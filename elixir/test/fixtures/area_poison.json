@@ -1,0 +1,1543 @@
+{
+  "schema_version": 1,
+  "reference": "actual _resolve area Poison without scarcity",
+  "classification": "python_area_resource_parity_not_scarce_allocation_parity",
+  "cases": [
+    {
+      "scope": "enemy_row",
+      "amount": 0,
+      "existing": 0,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 0,
+      "existing": 0,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 0,
+      "existing": 0,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 0,
+      "existing": 0,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 0,
+      "existing": 10,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 0,
+      "existing": 10,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 0,
+      "existing": 10,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 0,
+      "existing": 10,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 1,
+      "existing": 0,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 1,
+      "existing": 0,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 1,
+      "existing": 0,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 1,
+      "existing": 0,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 1,
+      "existing": 10,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 1,
+      "existing": 10,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 1,
+      "existing": 10,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 1,
+      "existing": 10,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 3,
+      "existing": 0,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 3,
+      "existing": 0,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 3,
+      "existing": 0,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 3,
+      "existing": 0,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 3,
+      "existing": 10,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 3,
+      "existing": 10,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 3,
+      "existing": 10,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "enemy_row",
+      "amount": 3,
+      "existing": 10,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 0,
+      "existing": 0,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 0,
+      "existing": 0,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 0,
+      "existing": 0,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 0,
+      "existing": 0,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 0,
+      "existing": 10,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 0,
+      "existing": 10,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 0,
+      "existing": 10,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 0,
+      "existing": 10,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 10
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 1,
+      "existing": 0,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 1,
+      "existing": 0,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 1,
+      "existing": 0,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 1,
+      "existing": 0,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 1,
+      "existing": 10,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 11
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 1,
+      "existing": 10,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 11
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 1,
+      "existing": 10,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 11
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 1,
+      "existing": 10,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 11
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 1
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 3,
+      "existing": 0,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 3,
+      "existing": 0,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 3,
+      "existing": 0,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 3,
+      "existing": 0,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 3,
+      "existing": 10,
+      "seed": 0,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 13
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 3,
+      "existing": 10,
+      "seed": 0,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 13
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 3,
+      "existing": 10,
+      "seed": 42,
+      "dead": null,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 13
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "scope": "all_enemies",
+      "amount": 3,
+      "existing": 10,
+      "seed": 42,
+      "dead": 1,
+      "after": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 13
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 3
+          }
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}

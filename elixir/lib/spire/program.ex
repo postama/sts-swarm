@@ -490,9 +490,13 @@ defmodule Spire.Program do
     end
   end
 
-  defp execute_rule(state, %EnemyEffect{} = effect, trace, _mode) do
-    {next, results} = EnemyEffect.resolve(state, effect)
-    {next, Enum.reverse(results, trace)}
+  defp execute_rule(state, %EnemyEffect{} = effect, trace, mode) do
+    if mode.preview and EnemyEffect.uncertain?(state, effect) do
+      {:chance, state, trace, EnemyEffect.chance(state, effect)}
+    else
+      {next, results} = EnemyEffect.resolve(state, effect)
+      {next, Enum.reverse(results, trace)}
+    end
   end
 
   defp execute_rule(state, %CardMove{} = move, trace, mode) do

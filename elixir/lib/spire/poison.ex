@@ -5,6 +5,7 @@ defmodule Spire.Poison do
   @type t :: %__MODULE__{}
   @trigger "@poison/proc"
   def proc, do: %__MODULE__{}
+  def remaining(state), do: 30 - Enum.sum(Map.values(state.poison))
 
   def count(state, target) do
     unless State.actor!(state, target).role == :enemy,
@@ -18,6 +19,7 @@ defmodule Spire.Poison do
       resource: :poison,
       capacity: Quantity.mechanics(Quantity.literal(:poison, 30)),
       scope: :all_enemies,
+      scarce_area_allocation: :random_target_order,
       end_turn: mechanics(proc())
     }
 
@@ -36,7 +38,7 @@ defmodule Spire.Poison do
   def apply(state, effect) do
     before = count(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
-    remaining = 30 - Enum.sum(Map.values(state.poison))
+    remaining = remaining(state)
     change = if State.actor!(state, effect.target).hp == 0, do: 0, else: min(amount, remaining)
     next = put(state, effect.target, before + change)
 

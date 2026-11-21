@@ -1,6 +1,6 @@
 defmodule Spire.EnemyEffect do
   @moduledoc "One ordinary non-hit resource effect applied to a selected enemy set."
-  alias Spire.{Effect, EnemySelection, Quantity, Resolver}
+  alias Spire.{Effect, EnemySelection, Poison, Quantity, Resolver, RNG}
 
   @operations [
     :damage,
@@ -13,7 +13,8 @@ defmodule Spire.EnemyEffect do
     :apply_weak,
     :remove_weak,
     :apply_vulnerable,
-    :remove_vulnerable
+    :remove_vulnerable,
+    :apply_poison
   ]
   @enforce_keys [:selection, :op, :amount]
   defstruct [:selection, :op, :amount]
@@ -46,17 +47,62 @@ defmodule Spire.EnemyEffect do
   def bind_context(rule, context),
     do: new(rule.selection, rule.op, Quantity.bind_context(rule.amount, context))
 
-  def mechanics(rule),
-    do: %{
+  def mechanics(rule) do
+    effect = %{op: rule.op, amount: Quantity.mechanics(rule.amount)}
+
+    effect =
+      if rule.op == :apply_poison,
+        do: Map.put(effect, :scarce_allocation, :random_target_order),
+        else: effect
+
+    %{
       op: :enemy_effect,
       selection: EnemySelection.mechanics(rule.selection),
-      effect: %{op: rule.op, amount: Quantity.mechanics(rule.amount)}
+      effect: effect
     }
+  end
+
+  def uncertain?(state, %{op: :apply_poison} = rule) do
+    targets = EnemySelection.resolve(state, rule.selection)
+    amount = Quantity.evaluate(rule.amount, state)
+    remaining = Poison.remaining(state)
+    length(targets) > 1 and remaining > 0 and amount * length(targets) > remaining
+  end
+
+  def uncertain?(_state, _rule), do: false
+
+  def chance(state, rule),
+    do:
+      Map.merge(mechanics(rule), %{
+        targets: EnemySelection.resolve(state, rule.selection),
+        amount_per_target: Quantity.evaluate(rule.amount, state),
+        pool_remaining: Poison.remaining(state)
+      })
 
   def resolve(state, rule) do
     targets = EnemySelection.resolve(state, rule.selection)
     amount = Quantity.literal(rule.amount.unit, Quantity.evaluate(rule.amount, state))
+
+    {targets, state, prefix} =
+      if uncertain?(state, rule) do
+        {order, rng} = RNG.shuffle(state.rng, targets)
+
+        {order, %{state | rng: rng},
+         [
+           %{
+             op: :allocate_poison,
+             policy: :random_target_order,
+             target_order: order,
+             amount_per_target: Quantity.evaluate(amount, state),
+             pool_remaining: Poison.remaining(state)
+           }
+         ]}
+      else
+        {targets, state, []}
+      end
+
     effects = Enum.map(targets, &apply(Effect, rule.op, [&1, amount]))
-    Resolver.resolve_batch(state, effects)
+    {next, results} = Resolver.resolve_batch(state, effects)
+    {next, prefix ++ results}
   end
 end

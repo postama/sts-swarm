@@ -33,6 +33,7 @@ Fumes may be ordered before or after Demon Form. Its target decision suspends
 other actions until complete.
 
 The all-enemy Noxious Fumes Power and the playable base/upgrade card are separate
-conversions. Area allocation under scarce tokens, multiplayer component sharing,
+conversions. Shared [area allocation under scarce tokens](../area_poison.md) is
+now available; multiplayer component sharing,
 reactive prevention and copy/replay behavior remain separate work. These
 correctness checks do not establish learned transfer or full-port completion.

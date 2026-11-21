@@ -1,9 +1,10 @@
 # Core state and rule exchange
 
 `Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
-and `payload`. Rules use version 34; triggers version 35; cards/catalogs version 38
+and `payload`. Rules use version 35; triggers version 36; cards/catalogs version 39
 (including intrinsic abilities, Ethereal and recovery eligibility); enemy patterns
-use version 33. These revisions preserve the optional event-actor role filter.
+use version 34. These revisions add area Poison with a required explicit
+`random_target_order` scarce-allocation convention and preserve actor-role filters.
 Combat version 5 adds a resumable before-draw ability boundary;
 it preserves
 the pending Wrath end-damage boundary, end-turn protected copies and causal reaction IDs;
@@ -11,7 +12,8 @@ Die-control version 8 includes typed Poison resources in conditions and preserve
 expanded fixed actor-binding grammar.
 Combat-action version 4 adds token use and excess-Shiv attack/skip choices, preserving Scry subset and enemy/row choices;
 base card-play actions remain version 1.
-State version 47 adds explicit event-actor role filters;
+State version 48 includes area Poison and its explicit scarce-allocation convention;
+it preserves explicit event-actor role filters from version 47;
 it preserves the shared Poison pool and derived end-turn HP-loss ability from version 46;
 it preserves explicit typed per-use Shiv damage bonuses from version 45;
 it preserves explicit hit kinds and passive bonus scopes from version 44;

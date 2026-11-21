@@ -33,11 +33,13 @@ the Python Poison or proccer Power keys.
 
 ## Reference comparisons and limits
 
-For a future area-application port, the user selected a simulator convention
+For [area applications](area_poison.md), the user selected a simulator convention
 for scarce tokens: allocate left-to-right when physical positions exist,
 otherwise randomly with the controlled RNG. Current enemy layout records rows
 and a Boss, not left-to-right positions. This is a user-selected convention,
-not an official clarification. Area allocation is not implemented yet.
+not an official clarification. The implementation shuffles target priority when
+the remaining supply is positive but insufficient, then fills each requested
+amount in that order. Deterministic previews stop before that random allocation.
 
 `scripts.port_poison_fixtures` executes Python's `APPLY_POISON` and actual
 `END_TURN_BEFORE_CARDS` Poison-proccer callbacks. Its 72 scenarios vary three
@@ -70,7 +72,8 @@ live Poison reads with scaled applications to multiply tokens under the cap.
 ordinary damage without consuming tokens. The single-target
 [Noxious Fumes Power](catalog/noxious_fumes_power.md) adds Poison through an
 ordered start-window ability and a fresh enemy choice. Area
-application allocation when tokens are scarce, Poison transfer, incoming HP-loss
+application now uses the explicit [scarce allocation convention](area_poison.md).
+Poison transfer, incoming HP-loss
 prevention, instant death responses, multi-phase enemies and complete
 multiplayer/run lifecycles need their own behavior ports and source checks.
 These correctness checks are not evidence of learned transfer or full-port
