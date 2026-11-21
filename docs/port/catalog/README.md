@@ -9,6 +9,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Accuracy Power | Python/Java token bonus parity; printed card pending | Stacks are runtime state | [Scoped bonus, stacking and ordinary-Attack exclusion](accuracy_power.md) |
 | Accuracy card | Python/Java cost and stack grant; printed card pending | Cost zero; same evidence limits | [Physical Power copies and later token damage](accuracy_card.md) |
 | Blade Dance | Python/Java two-token grant; printed card pending | Three tokens; same evidence limits | [Named gains, overflow decisions and Accuracy interaction](blade_dance.md) |
+| Cloak and Dagger | Python/Java values/order; official cap and overflow timing applied; printed card pending | Two tokens; same evidence limits | [Shivs before Block and lethal overflow interruption](cloak_and_dagger.md) |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |
 | Sentinel | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Solo behavior and multiplayer limit](sentinel.md) |
 | Dark Embrace Power | Exhaust draw/exception confirmed by rulebook p.18; stacking/guard from references | Not a separate upgraded Power | [Behavior and evidence limits](dark_embrace_power.md) |

@@ -1,0 +1,6743 @@
+{
+  "schema_version": 1,
+  "reference": "actual Cloak and Dagger CARD/UPGRADED, PlayCard and Shiv actions",
+  "classification": "normalized_python_parity_after_overflow_with_immediate_continuation_and_block_cap_corrections",
+  "cases": [
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 0,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 1,
+        "python_player_block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCloakAndDagger+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "block": 20,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "player_block": 20,
+        "python_player_block": 21,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGCloakAndDagger+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}
