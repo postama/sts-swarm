@@ -15,9 +15,10 @@ Ordering requires a private catalog snapshot. Costs are the shared typed card
 cost expressions, evaluated with current state, owner and physical copy bindings
 and the copy's retained-last-turn context before any selected copy moves. The
 model-facing tree explicitly records the criterion. No identity-based sort or
-cost table is maintained. Future cost mechanics, including X costs and other
-discount statuses, remain part of their own ports and must extend the same
-cost context when implemented.
+cost table is maintained. [X-cost cards](x_costs.md) now sort after fixed-cost
+cards, matching the reference's -1 ordering without encoding negative Energy.
+Other discount statuses remain separate ports and must extend the same cost
+context when implemented.
 
 Tests verify distinct costs, stable ties, conditional retained-copy costs,
 pending choice exchange, exact previews, and rejection without required catalog

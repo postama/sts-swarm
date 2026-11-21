@@ -49,11 +49,13 @@ end-of-combat resets/rewards remain the phase/run engine's responsibility.
 No playable catalog conversion is claimed here. Base [hit modifiers](hits.md)
 now have a separate compositional group. Powers' ongoing
 abilities, advanced turn phases/Ethereal,
-X costs, cost modifiers, row/area selection, target-choice continuations,
+Cost modifiers, row/area selection, target-choice continuations,
 copies, card acquisition, triggered fatal prevention and complete combat replay
 are still pending. A Power card currently has base placement only; no ongoing
 power may be considered ported without its separate structured rules. Base
 [Retain and play snapshots](retain.md) have separate evidence.
+Explicit [X-cost choices and captured play quantities](x_costs.md) now have
+separate evidence, including free-play and pending-choice interactions.
 Base [intrinsic abilities](intrinsic_abilities.md) now have a separate port.
 Public-zone [chosen-card decisions](choices.md) can pause printed text and
 preserve the playing copy until its continuation and cleanup finish.

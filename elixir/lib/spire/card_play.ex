@@ -3,6 +3,7 @@ defmodule Spire.CardPlay do
   alias Spire.{
     Action,
     Catalog,
+    CardCost,
     CardAbilities,
     CardMove,
     CardFilter,
@@ -38,11 +39,10 @@ defmodule Spire.CardPlay do
           bindings = bindings(player, target, copy),
           cost =
             card.cost
-            |> Quantity.bind_targets(bindings)
-            |> Quantity.bind_play(play_context(state, player, copy))
-            |> Quantity.evaluate(state),
-          cost <= actor.energy do
-        Action.play_card(copy, target)
+            |> CardCost.bind_targets(bindings)
+            |> CardCost.bind_play(play_context(state, player, copy)),
+          {x_energy, _payment} <- CardCost.choices(cost, state, player) do
+        Action.play_card(copy, target, x_energy)
       end
     end
   end
@@ -90,17 +90,28 @@ defmodule Spire.CardPlay do
     card = Catalog.card!(catalog, action.copy)
     bindings = bindings(player, action.target, action.copy)
     context = play_context(state, player, action.copy)
-    cost = card.cost |> Quantity.bind_targets(bindings) |> Quantity.bind_play(context)
+
+    cost =
+      card.cost
+      |> CardCost.bind_targets(bindings)
+      |> CardCost.bind_play(context)
+      |> CardCost.payment(action.x_energy)
+
     {state, payment} = Resolver.resolve(state, Effect.spend_energy(player, cost))
-    {state, body, budgets} = begin(state, catalog, player, action.copy, :hand, action.target)
+
+    {state, body, budgets} =
+      begin(state, catalog, player, action.copy, :hand, action.target, nil, %{
+        x_energy: action.x_energy || 0
+      })
+
     {state, card, body, [payment] ++ budgets ++ [%{op: :card_started, card: action.copy}]}
   end
 
   @doc false
-  def begin(state, catalog, owner, copy, from, target, override \\ nil) do
+  def begin(state, catalog, owner, copy, from, target, override \\ nil, context_overrides \\ %{}) do
     state = CardAbilities.sync(state, catalog, owner)
     card = Catalog.card!(catalog, copy)
-    context = play_context(state, owner, copy)
+    context = Map.merge(play_context(state, owner, copy), context_overrides)
     {state, budgets} = PowerChange.consume_card_play(state, owner, card)
     zones = State.zones!(state, owner)
     unless copy in Map.fetch!(zones, from), do: raise(ArgumentError, "card is not in play source")
@@ -179,5 +190,8 @@ defmodule Spire.CardPlay do
   defp bindings(player, target, copy), do: %{self: player, target: target, source_card: copy}
 
   defp play_context(state, player, copy),
-    do: %{retained_last_turn: if(copy in State.zones!(state, player).retained, do: 1, else: 0)}
+    do: %{
+      retained_last_turn: if(copy in State.zones!(state, player).retained, do: 1, else: 0),
+      x_energy: 0
+    }
 end

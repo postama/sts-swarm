@@ -105,6 +105,9 @@ defmodule Spire.Quantity do
   def played_card(:retained_last_turn),
     do: %__MODULE__{unit: :count, expression: {:played_card, :retained_last_turn}}
 
+  def played_card(:x_energy),
+    do: %__MODULE__{unit: :energy, expression: {:played_card, :x_energy}}
+
   def power(:stacks), do: %__MODULE__{unit: :count, expression: {:power, :stacks}}
 
   @doc "The typed value captured by the nearest enclosing Program.snapshot/2."

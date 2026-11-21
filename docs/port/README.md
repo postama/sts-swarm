@@ -65,6 +65,7 @@ coverage. Their individual notes record pending interactions.
 | Exchange | [Versioned JSON for the current core, not full game state](serialization.md) |
 | Targets | [Typed actor bindings through all rule structures](targets.md) |
 | Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |
+| X costs | [Explicit chosen payments, typed captured quantities and separate free-play context](x_costs.md) |
 | Status resources | [Ordinary Strength, Weak and Vulnerable arithmetic](status.md) |
 | Hit groups | [Attack-wide modifiers, token consumption and enemy corrections](hits.md) |
 | Combat phases | [Fixed-intent turn cycles, discard choices and replay checkpoints](combat.md) |

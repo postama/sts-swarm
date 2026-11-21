@@ -2,6 +2,7 @@ defmodule Spire.Choices do
   @moduledoc "Explicit choice suspension and resumption, independent of card names."
   alias Spire.{
     CardFilter,
+    CardCost,
     CardMove,
     CardPlay,
     Catalog,
@@ -286,11 +287,12 @@ defmodule Spire.Choices do
         card = Catalog.card!(pending.catalog, copy)
 
         card.cost
-        |> Quantity.bind_targets(%{self: owner, source_card: copy})
-        |> Quantity.bind_context(%{
-          retained_last_turn: if(copy in zones.retained, do: 1, else: 0)
+        |> CardCost.bind_targets(%{self: owner, source_card: copy})
+        |> CardCost.bind_play(%{
+          retained_last_turn: if(copy in zones.retained, do: 1, else: 0),
+          x_energy: 0
         })
-        |> Quantity.evaluate(state)
+        |> CardCost.sort_key(state)
       end,
       :desc
     )

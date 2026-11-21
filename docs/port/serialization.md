@@ -1,18 +1,20 @@
 # Core state and rule exchange
 
 `Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
-and `payload`. Rules use version 36; triggers version 37; cards/catalogs version 40
+and `payload`. Rules use version 37; triggers version 38; cards/catalogs version 41
 (including intrinsic abilities, Ethereal and recovery eligibility); enemy patterns
-use version 35. These revisions add typed event actor/target bindings and preserve
+use version 36. These revisions add captured typed X quantities and explicit
+X-cost card definitions, and preserve typed event actor/target bindings and
 area Poison's required `random_target_order` scarce-allocation convention and actor-role filters.
 Combat version 5 adds a resumable before-draw ability boundary;
 it preserves
 the pending Wrath end-damage boundary, end-turn protected copies and causal reaction IDs;
-Die-control version 9 uses the expanded typed actor-reference grammar; it preserves typed Poison resources in conditions and the Shiv resource and public Scry holding-zone location predicates alongside the
+Die-control version 10 accepts the expanded typed quantity grammar; it preserves typed actor references, Poison resources in conditions and the Shiv resource and public Scry holding-zone location predicates alongside the
 expanded fixed actor-binding grammar.
-Combat-action version 4 adds token use and excess-Shiv attack/skip choices, preserving Scry subset and enemy/row choices;
-base card-play actions remain version 1.
-State version 49 includes event actor/target references and captured recipients;
+Combat-action version 5 includes chosen X payments in nested plays, preserving token use, excess-Shiv, Scry subset and enemy/row choices;
+base card-play actions use version 2, requiring an explicit nullable `x_energy` field.
+State version 50 includes X-cost definitions and captured X play quantities;
+it preserves event actor/target references and captured recipients from version 49;
 it preserves area Poison and its explicit scarce-allocation convention from version 48;
 it preserves explicit event-actor role filters from version 47;
 it preserves the shared Poison pool and derived end-turn HP-loss ability from version 46;

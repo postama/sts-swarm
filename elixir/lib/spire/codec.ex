@@ -10,6 +10,7 @@ defmodule Spire.Codec do
     FinishScry,
     Action,
     Card,
+    CardCost,
     CardMove,
     CardRef,
     CardRetention,
@@ -112,25 +113,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 36)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 37)
 
-  def decode_rule(json), do: json |> envelope!("rule", 36) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 37) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 37)
-  def decode_trigger(json), do: json |> envelope!("trigger", 37) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 38)
+  def decode_trigger(json), do: json |> envelope!("trigger", 38) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 35)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 36)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 35) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 36) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
-    do: encode("die_control", DieControl.mechanics(control), 9)
+    do: encode("die_control", DieControl.mechanics(control), 10)
 
-  def decode_die_control(json), do: json |> envelope!("die_control", 9) |> die_control!()
+  def decode_die_control(json), do: json |> envelope!("die_control", 10) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 40)
-  def decode_card(json), do: json |> envelope!("card", 40) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 41)
+  def decode_card(json), do: json |> envelope!("card", 41) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -139,12 +140,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      40
+      41
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 40)
+    node = envelope!(json, "catalog", 41)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -158,13 +159,18 @@ defmodule Spire.Codec do
   end
 
   def encode_action(%Action{} = action),
-    do: encode("action", %{op: :play_card, copy: action.copy, target: action.target}, 1)
+    do:
+      encode(
+        "action",
+        %{op: :play_card, copy: action.copy, target: action.target, x_energy: action.x_energy},
+        2
+      )
 
   def decode_action(json) do
-    node = envelope!(json, "action", 1)
-    keys!(node, ["op", "copy", "target"])
+    node = envelope!(json, "action", 2)
+    keys!(node, ["op", "copy", "target", "x_energy"])
     unless node["op"] == "play_card", do: raise(ArgumentError, "unknown action")
-    Action.play_card(node["copy"], nullable(node["target"]))
+    Action.play_card(node["copy"], nullable(node["target"]), nullable(node["x_energy"]))
   end
 
   def encode_combat(%Combat{} = combat) do
@@ -242,38 +248,38 @@ defmodule Spire.Codec do
     )
   end
 
-  def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn}, 4)
-  def encode_combat_action(:lock_die), do: encode("combat_action", %{op: :lock_die}, 4)
+  def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn}, 5)
+  def encode_combat_action(:lock_die), do: encode("combat_action", %{op: :lock_die}, 5)
 
   def encode_combat_action({:die_control, id, choice}) when is_binary(id),
-    do: encode("combat_action", %{op: :die_control, id: id, choice: choice}, 4)
+    do: encode("combat_action", %{op: :die_control, id: id, choice: choice}, 5)
 
   def encode_combat_action({:reaction, id}) when is_integer(id) and id >= 0,
-    do: encode("combat_action", %{op: :reaction, id: id}, 4)
+    do: encode("combat_action", %{op: :reaction, id: id}, 5)
 
   def encode_combat_action({:discard, copy}) when is_binary(copy),
-    do: encode("combat_action", %{op: :discard, copy: copy}, 4)
+    do: encode("combat_action", %{op: :discard, copy: copy}, 5)
 
   def encode_combat_action({:choose_cards, cards}) when is_list(cards),
-    do: encode("combat_action", %{op: :choose_cards, cards: cards}, 4)
+    do: encode("combat_action", %{op: :choose_cards, cards: cards}, 5)
 
   def encode_combat_action({:choose_scry_discards, cards}) when is_list(cards),
-    do: encode("combat_action", %{op: :choose_scry_discards, cards: cards}, 4)
+    do: encode("combat_action", %{op: :choose_scry_discards, cards: cards}, 5)
 
   def encode_combat_action({:choose_shiv_overflow, targets}) when is_list(targets),
-    do: encode("combat_action", %{op: :choose_shiv_overflow, targets: targets}, 4)
+    do: encode("combat_action", %{op: :choose_shiv_overflow, targets: targets}, 5)
 
   def encode_combat_action({:use_shiv, target}) when is_binary(target),
-    do: encode("combat_action", %{op: :use_shiv, target: target}, 4)
+    do: encode("combat_action", %{op: :use_shiv, target: target}, 5)
 
   def encode_combat_action({:choose_enemy, target}) when is_binary(target),
-    do: encode("combat_action", %{op: :choose_enemy, target: target}, 4)
+    do: encode("combat_action", %{op: :choose_enemy, target: target}, 5)
 
   def encode_combat_action({:play, %Action{} = action}),
-    do: encode("combat_action", %{op: :play, action: :json.decode(encode_action(action))}, 4)
+    do: encode("combat_action", %{op: :play, action: :json.decode(encode_action(action))}, 5)
 
   def decode_combat_action(json) do
-    node = envelope!(json, "combat_action", 4)
+    node = envelope!(json, "combat_action", 5)
 
     case node["op"] do
       "lock_die" ->
@@ -372,12 +378,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      49
+      50
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 49)
+    data = envelope!(json, "state", 50)
 
     keys!(data, [
       "actors",
@@ -861,7 +867,7 @@ defmodule Spire.Codec do
 
   defp quantity!(%{"op" => "played_card"} = node) do
     keys!(node, ["op", "unit", "resource"])
-    quantity = Quantity.played_card(enum!(node["resource"], [:retained_last_turn]))
+    quantity = Quantity.played_card(enum!(node["resource"], [:retained_last_turn, :x_energy]))
     unit!(quantity, node["unit"])
   end
 
@@ -1190,6 +1196,24 @@ defmodule Spire.Codec do
     })
   end
 
+  defp card_cost!(%{"op" => "x_cost"} = node) do
+    keys!(node, ["op", "unit", "minimum", "maximum", "free_play_x", "discard_order"])
+
+    cost =
+      case quantity!(node["minimum"]) do
+        %Quantity{unit: :energy, expression: {:literal, n}} -> CardCost.x(n)
+        _ -> raise ArgumentError, "X minimum must be literal Energy"
+      end
+
+    expected =
+      cost |> CardCost.mechanics() |> canonical() |> IO.iodata_to_binary() |> :json.decode()
+
+    unless node == expected, do: raise(ArgumentError, "invalid X cost rules")
+    cost
+  end
+
+  defp card_cost!(node), do: quantity!(node)
+
   defp card!(node) do
     keys!(node, [
       "key",
@@ -1214,7 +1238,7 @@ defmodule Spire.Codec do
 
     Card.new(
       node["key"],
-      quantity!(node["cost"]),
+      card_cost!(node["cost"]),
       enum!(node["kind"], [:attack, :skill, :power, :status, :curse]),
       rule!(node["body"]),
       target: enum!(node["target"], [:none, :enemy]),

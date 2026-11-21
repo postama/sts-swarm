@@ -1,6 +1,6 @@
 defmodule Spire.Card do
   @moduledoc "Immutable base card rules. Identity is excluded from mechanic representation."
-  alias Spire.{CardFilter, CardRef, Program, Quantity, Target, Trigger}
+  alias Spire.{CardCost, CardFilter, CardRef, Program, Quantity, Target, Trigger}
   @enforce_keys [:key, :cost, :kind, :body]
   defstruct [
     :key,
@@ -25,7 +25,15 @@ defmodule Spire.Card do
 
   @type t :: %__MODULE__{}
 
-  def new(key, %Quantity{unit: :energy} = cost, kind, body, options \\ []) when is_binary(key) do
+  def new(key, cost, kind, body, options \\ [])
+
+  def new(key, %Quantity{unit: :energy} = cost, kind, body, options) when is_binary(key),
+    do: build(key, cost, kind, body, options)
+
+  def new(key, %CardCost{} = cost, kind, body, options) when is_binary(key),
+    do: build(key, cost, kind, body, options)
+
+  defp build(key, cost, kind, body, options) do
     defaults = if kind == :power, do: [destination: :powers], else: []
 
     card =
@@ -63,7 +71,7 @@ defmodule Spire.Card do
     bindings = Map.put(bindings, :source_card, "physical-card")
 
     _ = Program.bind_targets(body, bindings)
-    _ = Quantity.bind_targets(cost, bindings)
+    _ = CardCost.bind_targets(cost, bindings)
 
     unless is_nil(card.on_scry_discard) do
       _ =
@@ -101,7 +109,7 @@ defmodule Spire.Card do
 
   def mechanics(%__MODULE__{} = card) do
     %{
-      cost: Quantity.mechanics(card.cost),
+      cost: CardCost.mechanics(card.cost),
       kind: card.kind,
       body: Program.mechanics(card.body),
       target: card.target,
