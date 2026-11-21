@@ -1,0 +1,8839 @@
+{
+  "schema_version": 1,
+  "reference": "cards.flurry_of_blows; legal_actions and step/PlayCard",
+  "history_setup": "paired boolean/count fixture; full turn transitions verified separately",
+  "cases": [
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 80,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 80,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 80,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 80,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 60,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 60,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 60,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 60,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 63,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 63,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 63,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 63,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 46,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 46,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 46,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 46,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 49,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 49,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 49,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 49,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "neutral",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 80,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 80,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 80,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 80,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 43,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 43,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 43,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 43,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "wrath",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": false,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 46,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 46,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 46,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 46,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 49,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 49,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 49,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 49,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGFlurryOfBlows+",
+      "stance": "calm",
+      "changed": true,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGFlurryOfBlows+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}

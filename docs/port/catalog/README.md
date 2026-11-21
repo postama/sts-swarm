@@ -104,6 +104,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Simmering Fury card | Python/Java cost and one-stack application; printed check pending | Two-stack application; same evidence limits | [Wrath multi-hits, stance exit and stacked bonuses beyond Strength](simmering_fury_card.md) |
 | Halt | Python/Java ordered Block and Wrath condition; printed check pending | Larger conditional grant; same evidence limits | [Separate grants, caps, delayed stance changes and Body Slam](halt.md) |
 | Wallop | Python HP-loss-derived Block; Java delegates externally; printed/overkill checks pending | Larger hit; same evidence limits | [Shared HP difference, shields, caps, healing and victory correction](wallop.md) |
+| Flurry of Blows | Python/Java stance-history hit count; printed check pending | Three-hit conditional group; same evidence limits | [Captured count, deferred stance changes and full-turn reset](flurry_of_blows.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
