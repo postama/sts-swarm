@@ -22,6 +22,7 @@ defmodule Spire.Trigger do
     trigger = struct!(__MODULE__, Keyword.merge(options, event: event, body: body))
 
     unless event in Event.types() and (is_nil(trigger.actor) or Target.valid?(trigger.actor)) and
+             not match?({:event, _}, trigger.actor) and
              trigger.actor_role in [nil, :player, :enemy] and
              (is_nil(trigger.card) or CardRef.valid?(trigger.card)) and
              is_struct(trigger.condition, Condition) and
@@ -53,6 +54,9 @@ defmodule Spire.Trigger do
   end
 
   def bind_targets(%__MODULE__{} = trigger, bindings) do
+    # A nested/future trigger owns its event scope; installation only binds its source context.
+    bindings = Map.drop(bindings, [:event_actor, :event_target])
+
     %{
       trigger
       | actor: if(is_nil(trigger.actor), do: nil, else: Target.bind(trigger.actor, bindings)),
@@ -60,6 +64,22 @@ defmodule Spire.Trigger do
         body: Program.bind_targets(trigger.body, bindings),
         condition: Condition.bind_targets(trigger.condition, bindings),
         resolution_condition: Condition.bind_targets(trigger.resolution_condition, bindings)
+    }
+  end
+
+  @doc "Captures event actors and quantity, while resource reads and resolution guards remain live."
+  def capture(%__MODULE__{} = trigger, %Event{} = event) do
+    bindings = %{event_actor: event.actor, event_target: event.target}
+
+    %{
+      trigger
+      | body: trigger.body |> Program.bind_targets(bindings) |> Program.bind(event.amount),
+        condition:
+          trigger.condition |> Condition.bind_targets(bindings) |> Condition.bind(event.amount),
+        resolution_condition:
+          trigger.resolution_condition
+          |> Condition.bind_targets(bindings)
+          |> Condition.bind(event.amount)
     }
   end
 

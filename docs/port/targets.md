@@ -14,6 +14,8 @@ and round-trip unbound definitions. Card play supports living enemy selection.
 [shared row/area effect execution](enemy_areas.md) is implemented. Conditional
 target selection and dedicated row-choice actions are implemented through
 [scoped enemy choices](enemy_choices.md).
+Reactive bodies can also use [captured event actors and hit recipients](event_targets.md)
+without depending on a mutable active-enemy selection.
 
 Rule and trigger schema version 2 adds tagged actor-binding objects. State schema
 includes those nested definitions; see [serialization](serialization.md) for its current version. Older schema versions are rejected

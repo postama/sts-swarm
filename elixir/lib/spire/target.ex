@@ -1,14 +1,35 @@
 defmodule Spire.Target do
   @moduledoc "Typed actor references: concrete instance IDs or definition-relative bindings."
   @bindings [:self, :target, :chosen_enemy]
-  @type t :: String.t() | {:binding, :self | :target | :chosen_enemy}
+  @events [:actor, :target]
+  @type t :: String.t() | {:binding, :self | :target | :chosen_enemy} | {:event, :actor | :target}
+
+  defguard is_target(value)
+           when is_binary(value) or
+                  value in [
+                    {:binding, :self},
+                    {:binding, :target},
+                    {:binding, :chosen_enemy},
+                    {:event, :actor},
+                    {:event, :target}
+                  ]
 
   def relative(name) when name in @bindings, do: {:binding, name}
-  def valid?(id) when is_binary(id), do: true
-  def valid?({:binding, name}) when name in @bindings, do: true
+  def event(name) when name in @events, do: {:event, name}
+  def valid?(value) when is_target(value), do: true
   def valid?(_), do: false
 
   def bind(id, _bindings) when is_binary(id), do: id
+
+  def bind({:event, name} = reference, bindings) when name in @events do
+    key = if name == :actor, do: :event_actor, else: :event_target
+
+    case Map.fetch(bindings, key) do
+      :error -> reference
+      {:ok, id} when is_binary(id) -> id
+      _ -> raise ArgumentError, "the triggering event has no #{name} actor"
+    end
+  end
 
   def bind({:binding, name}, bindings) when name in @bindings do
     case Map.fetch!(bindings, name) do
@@ -20,4 +41,5 @@ defmodule Spire.Target do
 
   def mechanics(id) when is_binary(id), do: id
   def mechanics({:binding, name}) when name in @bindings, do: %{binding: name}
+  def mechanics({:event, name}) when name in @events, do: %{event_binding: name}
 end

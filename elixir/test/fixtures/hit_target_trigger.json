@@ -1,0 +1,1671 @@
+{
+  "schema_version": 1,
+  "reference": "actual Envenom POWER callbacks during generic two-hit cards",
+  "classification": "python_hit_recipient_and_deferred_liveness_resources_not_named_card_verification",
+  "cases": [
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 1,
+      "block": 0,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 1,
+      "block": 0,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 1,
+      "block": 0,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 1,
+      "block": 0,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 1,
+      "block": 3,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 1,
+      "block": 3,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 1,
+      "block": 3,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 1,
+      "block": 3,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 5,
+      "block": 0,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 5,
+      "block": 0,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 5,
+      "block": 0,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 5,
+      "block": 0,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 5,
+      "block": 3,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 5,
+      "block": 3,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 5,
+      "block": 3,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 0,
+      "hp": 5,
+      "block": 3,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 1,
+      "block": 0,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 1,
+      "block": 0,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 1,
+      "block": 0,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 1,
+      "block": 0,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 1,
+      "block": 3,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 1,
+      "block": 3,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 1,
+      "block": 3,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 1,
+      "block": 3,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 5,
+      "block": 0,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 5,
+      "block": 0,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 5,
+      "block": 0,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 5,
+      "block": 0,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 5,
+      "block": 3,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 5,
+      "block": 3,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 5,
+      "block": 3,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": false,
+      "damage": 2,
+      "hp": 5,
+      "block": 3,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 1,
+      "block": 0,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 1,
+      "block": 0,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 1,
+      "block": 0,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 1,
+      "block": 0,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 1,
+      "block": 3,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 2
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 1,
+      "block": 3,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 2
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 1,
+      "block": 3,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 4
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 1,
+      "block": 3,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 3,
+            "poison": 4
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 5,
+      "block": 0,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 2
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 5,
+      "block": 0,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 2
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 5,
+      "block": 0,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 4
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 5,
+      "block": 0,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 0,
+            "poison": 4
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 5,
+      "block": 3,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 2
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 5,
+      "block": 3,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 2
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 2
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 5,
+      "block": 3,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 4
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 0,
+      "hp": 5,
+      "block": 3,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 4
+          },
+          {
+            "hp": 5,
+            "block": 3,
+            "poison": 4
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 1,
+      "block": 0,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 1,
+      "block": 0,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 1,
+      "block": 0,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 1,
+      "block": 0,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 1,
+      "block": 3,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 1,
+      "block": 3,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 1,
+      "block": 3,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 1,
+      "block": 3,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 5,
+      "block": 0,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 5,
+      "block": 0,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 2
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 5,
+      "block": 0,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 5,
+      "block": 0,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 1,
+            "block": 0,
+            "poison": 4
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 5,
+      "block": 3,
+      "stacks": 1,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 2
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 5,
+      "block": 3,
+      "stacks": 1,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 2
+          },
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 2
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 5,
+      "block": 3,
+      "stacks": 2,
+      "seed": 0,
+      "after": {
+        "enemies": [
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 4
+          }
+        ],
+        "rng_state": 0,
+        "discard": [
+          "probe"
+        ]
+      }
+    },
+    {
+      "area": true,
+      "damage": 2,
+      "hp": 5,
+      "block": 3,
+      "stacks": 2,
+      "seed": 42,
+      "after": {
+        "enemies": [
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 4
+          },
+          {
+            "hp": 4,
+            "block": 0,
+            "poison": 4
+          }
+        ],
+        "rng_state": 42,
+        "discard": [
+          "probe"
+        ]
+      }
+    }
+  ]
+}

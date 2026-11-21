@@ -38,19 +38,21 @@ defmodule Spire.Event do
     :die_locked
   ]
   @enforce_keys [:type, :actor, :amount]
-  defstruct [:type, :actor, :amount, :card]
+  defstruct [:type, :actor, :amount, :card, :target]
 
   @type t :: %__MODULE__{
           type: atom(),
           actor: String.t(),
           amount: Quantity.t(),
-          card: String.t() | nil
+          card: String.t() | nil,
+          target: String.t() | nil
         }
   def types, do: @types
 
-  def new(type, actor, %Quantity{expression: {:literal, _}} = amount, card \\ nil)
-      when type in @types and is_binary(actor) and (is_binary(card) or is_nil(card)),
-      do: build(type, actor, amount, card)
+  def new(type, actor, %Quantity{expression: {:literal, _}} = amount, card \\ nil, target \\ nil)
+      when type in @types and is_binary(actor) and (is_binary(card) or is_nil(card)) and
+             (is_nil(target) or (type == :hit_dealt and is_binary(target))),
+      do: build(type, actor, amount, card, target)
 
   def unit(type) when type in [:block_gained, :block_broken], do: :block
   def unit(type) when type in [:hp_lost, :damage_hp_lost, :healed], do: :hp
@@ -60,11 +62,11 @@ defmodule Spire.Event do
   def unit(type) when type in [:hit_dealt, :hit_received], do: :damage
   def unit(type) when type in @types, do: :count
 
-  defp build(type, actor, amount, card) do
+  defp build(type, actor, amount, card, target) do
     unless amount.unit == unit(type),
       do: raise(ArgumentError, "event quantity has incompatible units")
 
-    %__MODULE__{type: type, actor: actor, amount: amount, card: card}
+    %__MODULE__{type: type, actor: actor, amount: amount, card: card, target: target}
   end
 
   def from_consequence(%{op: :damage} = result) do

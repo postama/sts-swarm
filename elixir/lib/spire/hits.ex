@@ -76,7 +76,13 @@ defmodule Spire.Hits do
                 state,
                 Enum.flat_map(results, fn result ->
                   [
-                    Event.new(:hit_dealt, source, Quantity.literal(:damage, result.amount)),
+                    Event.new(
+                      :hit_dealt,
+                      source,
+                      Quantity.literal(:damage, result.amount),
+                      nil,
+                      result.target
+                    ),
                     Event.new(
                       :hit_received,
                       result.target,

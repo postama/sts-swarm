@@ -64,16 +64,19 @@ defmodule Spire.Reactions do
 
   defp queue_event(state, %Event{} = event, batch) do
     _ = State.actor!(state, event.actor)
+    if event.target, do: State.actor!(state, event.target)
 
     Enum.reduce(Enum.sort(state.reactions.triggers), state, fn {id, trigger}, state ->
-      if matches?(state, trigger, event) and eligible?(state, id, trigger) and
-           Condition.evaluate(Condition.bind(trigger.condition, event.amount), state) do
+      with true <- matches?(state, trigger, event),
+           true <- eligible?(state, id, trigger),
+           captured <- Trigger.capture(trigger, event),
+           true <- Condition.evaluate(captured.condition, state) do
         reaction = %{
           id: state.reactions.next_id,
           batch: batch,
           trigger: id,
-          body: Program.bind(trigger.body, event.amount),
-          condition: Condition.bind(trigger.resolution_condition, event.amount)
+          body: captured.body,
+          condition: captured.resolution_condition
         }
 
         reactions = state.reactions
@@ -91,7 +94,7 @@ defmodule Spire.Reactions do
 
         if id in reactions.one_shots, do: unregister(state, id), else: state
       else
-        state
+        _ -> state
       end
     end)
   end

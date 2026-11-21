@@ -21,6 +21,9 @@ reserve uses when queued; turn resets retain combat uses. Event-amount quantity
 expressions snapshot actual gains/losses with their units, while ordinary
 resource reads remain live until resolution. Unregistering stops future matches
 without deleting previously queued snapshots. No probability is modeled yet.
+The [event-target binding port](event_targets.md) captures the event actor and
+dealt-hit recipient for bodies and predicates; nested future triggers keep their
+own event scope.
 
 An optional `actor_role` filter accepts `player` or `enemy`; nil accepts either.
 It tests the role of the event actor and combines with actor identity and card

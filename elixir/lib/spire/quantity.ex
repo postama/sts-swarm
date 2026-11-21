@@ -1,6 +1,7 @@
 defmodule Spire.Quantity do
   @moduledoc "Typed numerical expressions shared by execution and mechanic representation."
   alias Spire.{State, Target}
+  import Spire.Target, only: [is_target: 1]
 
   @units [
     :damage,
@@ -50,7 +51,7 @@ defmodule Spire.Quantity do
   end
 
   def resource(actor_id, resource)
-      when (is_binary(actor_id) or actor_id in [{:binding, :self}, {:binding, :target}]) and
+      when is_target(actor_id) and
              is_map_key(@resource_units, resource) do
     %__MODULE__{
       unit: Map.fetch!(@resource_units, resource),
