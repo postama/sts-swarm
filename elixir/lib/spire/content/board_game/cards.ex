@@ -3,6 +3,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.HeavyBlade
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
+  alias Spire.Content.BoardGame.Cards.ThirdEye
   alias Spire.Content.BoardGame.Cards.Sentinel
   alias Spire.Content.BoardGame.Cards.DarkEmbrace
   alias Spire.Content.BoardGame.Cards.TrueGrit
@@ -182,6 +183,7 @@ defmodule Spire.Content.BoardGame.Cards do
         MentalFortress.definitions() ++
         LikeWater.definitions() ++
         SimmeringFury.definitions() ++
+        ThirdEye.definitions() ++
         Conclude.definitions() ++
         Halt.definitions() ++
         Wallop.definitions() ++ FlurryOfBlows.definitions() ++ Meditate.definitions()
