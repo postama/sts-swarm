@@ -1,0 +1,1111 @@
+{
+  "schema_version": 1,
+  "reference": "actual Noxious Fumes POWER; TURN_START_AFTER_DRAW and ChooseEnemyTarget",
+  "classification": "python_callback_target_and_resource_parity_not_full_turn_timing_parity",
+  "cases": [
+    {
+      "stacks": 1,
+      "target": 0,
+      "other": 0,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 0,
+      "other": 0,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 0,
+      "other": 1,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "poison": 2
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 0,
+      "other": 1,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "poison": 2
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 10,
+      "other": 0,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 11
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 10
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 10,
+      "other": 0,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 11
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 10
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 10,
+      "other": 1,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 11
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 10
+              },
+              {
+                "hp": 100,
+                "poison": 2
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 10,
+      "other": 1,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 11
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 10
+              },
+              {
+                "hp": 100,
+                "poison": 2
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 29,
+      "other": 0,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 30
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 29,
+      "other": 0,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 30
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 29,
+      "other": 1,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "target": 29,
+      "other": 1,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 0,
+      "other": 0,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 3
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "poison": 3
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 0,
+      "other": 0,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 3
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "poison": 3
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 0,
+      "other": 1,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 3
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "poison": 4
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 0,
+      "other": 1,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 3
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "poison": 4
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 10,
+      "other": 0,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 13
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 10
+              },
+              {
+                "hp": 100,
+                "poison": 3
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 10,
+      "other": 0,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 13
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 10
+              },
+              {
+                "hp": 100,
+                "poison": 3
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 10,
+      "other": 1,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 13
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 10
+              },
+              {
+                "hp": 100,
+                "poison": 4
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 10,
+      "other": 1,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 13
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 10
+              },
+              {
+                "hp": 100,
+                "poison": 4
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 29,
+      "other": 0,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 30
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 29,
+      "other": 0,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 30
+              },
+              {
+                "hp": 100,
+                "poison": 0
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 29,
+      "other": 1,
+      "seed": 0,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "target": 29,
+      "other": 1,
+      "seed": 42,
+      "targets": [
+        0,
+        1
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 1,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "poison": 29
+              },
+              {
+                "hp": 100,
+                "poison": 1
+              }
+            ],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    }
+  ]
+}
