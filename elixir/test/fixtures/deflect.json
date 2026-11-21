@@ -1,0 +1,966 @@
+{
+  "schema_version": 1,
+  "reference": "actual Deflect CARD/UPGRADED; step/PlayCard",
+  "cases": [
+    {
+      "key": "BGDeflect",
+      "shivs": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "block": 1,
+        "python_block": 1,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "block": 1,
+        "python_block": 1,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 0,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "block": 19,
+        "python_block": 19,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 0,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "block": 19,
+        "python_block": 19,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 0,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 20,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 0,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 20,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 0,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 0,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "block": 2,
+        "python_block": 2,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "block": 2,
+        "python_block": 2,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 1,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 20,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 1,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 20,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 1,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 1,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 1,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 1,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 5,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "block": 2,
+        "python_block": 2,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 5,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "block": 2,
+        "python_block": 2,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 5,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 20,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 5,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 20,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 5,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 5,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 5,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect",
+      "shivs": 5,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "block": 2,
+        "python_block": 2,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "block": 2,
+        "python_block": 2,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 0,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 20,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 0,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 20,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 0,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 0,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 0,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 0,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "block": 3,
+        "python_block": 3,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "block": 3,
+        "python_block": 3,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 1,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 1,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 1,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 1,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 1,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 23,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 1,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 23,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 5,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "block": 3,
+        "python_block": 3,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 5,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "block": 3,
+        "python_block": 3,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 5,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 5,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 21,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 5,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 5,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 22,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 5,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "block": 20,
+        "python_block": 23,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGDeflect+",
+      "shivs": 5,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "block": 20,
+        "python_block": 23,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeflect+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    }
+  ]
+}

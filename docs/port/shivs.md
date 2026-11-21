@@ -81,6 +81,8 @@ discard selection and preserves deferred discard abilities across overflow.
 the ordinary turn-start trigger and supports excess decisions at that boundary.
 [Slice](catalog/slice.md) reads the live pool for conditional card damage
 without spending a token or becoming a token Attack.
+[Deflect](catalog/deflect.md) uses the same live resource comparison for a
+separate conditional Block grant.
 Other Shiv-producing cards,
 the surrogate catalog entries and replay/copy interactions need their own
 ports and evidence. The token rules are not a claim of complete Silent or
