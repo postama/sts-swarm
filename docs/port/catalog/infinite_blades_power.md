@@ -31,5 +31,7 @@ captured stack counts, capture/resolution living-enemy guards and mechanics
 invariance under renaming. A queued ability keeps its captured quantity after
 the Power is removed, subject to its living-enemy guard.
 
-The playable Infinite Blades card is a separate conversion. This coverage does
-not establish printed-card verification, multiplayer component sharing,+potion/copy/replay behavior, complete combat parity or learned transfer.
+The [playable Infinite Blades card](infinite_blades_card.md) has separate
+lifecycle evidence. This coverage does not establish printed-card verification,
+multiplayer component sharing, potion/copy/replay behavior, complete combat
+parity or learned transfer.
