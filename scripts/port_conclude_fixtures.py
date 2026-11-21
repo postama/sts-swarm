@@ -22,11 +22,11 @@ def snapshot(state):
             "rng_state": state.rng.state}
 
 
-def fixtures():
+def fixtures(card_definitions=(CARD, UPGRADED)):
     cases = []
     enemies = tuple(EnemyDefinition(f"e{i}", 100, 0) for i in range(4))
     for card, stance, modifiers, block, energy, seed in itertools.product(
-        (CARD, UPGRADED), Stance, ((0, 0, 0), (8, 0, 1), (2, 1, 1), (0, 1, 0)),
+        card_definitions, Stance, ((0, 0, 0), (8, 0, 1), (2, 1, 1), (0, 1, 0)),
         (0, 3), (0, 1), (0, 42)
     ):
         state = new_game(deck=(), cards={card.key: card}, enemies=enemies,
