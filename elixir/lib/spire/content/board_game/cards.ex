@@ -6,6 +6,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.ThirdEye
   alias Spire.Content.BoardGame.Cards.CutThroughFate
   alias Spire.Content.BoardGame.Cards.JustLucky
+  alias Spire.Content.BoardGame.Cards.Foresight
   alias Spire.Content.BoardGame.Cards.Sentinel
   alias Spire.Content.BoardGame.Cards.DarkEmbrace
   alias Spire.Content.BoardGame.Cards.TrueGrit
@@ -185,6 +186,7 @@ defmodule Spire.Content.BoardGame.Cards do
         MentalFortress.definitions() ++
         LikeWater.definitions() ++
         SimmeringFury.definitions() ++
+        Foresight.definitions() ++
         JustLucky.definitions() ++
         CutThroughFate.definitions() ++
         ThirdEye.definitions() ++

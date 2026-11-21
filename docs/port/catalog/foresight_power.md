@@ -32,6 +32,6 @@ nor the new die. Actual play completes the normal draw and roll, then queues
 Demon Form in the ordinary start window. This verifies distinct structured
 timings, not a shared generic start callback moved earlier for every Power.
 
-The playable Foresight card is a separate conversion. Forced Weave play during
+The [playable Foresight card](foresight_card.md) has separate conversion evidence. Forced Weave play during
 Scry, full multiplayer knowledge and end-of-combat cleanup remain unported.
 Execution/representation coverage does not establish learned transfer.

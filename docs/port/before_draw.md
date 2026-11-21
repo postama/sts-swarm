@@ -33,6 +33,7 @@ ordinary timing. There is no separate arithmetic or entity dispatch path.
 
 Combat envelope version 5 adds the resumable `draw` phase. Nested state and
 trigger schemas reject old timing grammars explicitly; see
-[serialization](serialization.md). Foresight's Power and playable card remain
-separate catalog conversions. Additional before-draw entities, triggered forced
+[serialization](serialization.md). Foresight's [Power](catalog/foresight_power.md)
+and [playable card](catalog/foresight_card.md) have separate conversion evidence.
+Additional before-draw entities, triggered forced
 plays and multiplayer are not completed by this prerequisite.
