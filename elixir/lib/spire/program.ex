@@ -6,6 +6,7 @@ defmodule Spire.Program do
   alias Spire.{
     Autoplay,
     VirtualAttack,
+    Shivs,
     FinishCard,
     FinishScry,
     CardFilter,
@@ -37,6 +38,7 @@ defmodule Spire.Program do
 
   @type rule ::
           VirtualAttack.t()
+          | Shivs.t()
           | Autoplay.t()
           | FinishCard.t()
           | FinishScry.t()
@@ -180,6 +182,8 @@ defmodule Spire.Program do
   def bind_targets(%VirtualAttack{} = rule, bindings),
     do: VirtualAttack.bind_targets(rule, bindings)
 
+  def bind_targets(%Shivs{} = rule, bindings), do: Shivs.bind_targets(rule, bindings)
+
   def bind_targets(%Autoplay{} = rule, bindings), do: Autoplay.bind_targets(rule, bindings)
   def bind_targets(%FinishScry{} = rule, bindings), do: FinishScry.bind_targets(rule, bindings)
   def bind_targets(%FinishCard{} = rule, bindings), do: FinishCard.bind_targets(rule, bindings)
@@ -256,6 +260,7 @@ defmodule Spire.Program do
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
   def bind(%VirtualAttack{} = rule, amount), do: VirtualAttack.bind(rule, amount)
+  def bind(%Shivs{} = rule, amount), do: Shivs.bind(rule, amount)
   def bind(%Autoplay{} = rule, amount), do: Autoplay.bind(rule, amount)
   def bind(%FinishScry{} = rule, _amount), do: rule
   def bind(%FinishCard{} = rule, _amount), do: rule
@@ -309,6 +314,7 @@ defmodule Spire.Program do
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
   def bind_play(%VirtualAttack{} = rule, context), do: VirtualAttack.bind_context(rule, context)
+  def bind_play(%Shivs{} = rule, context), do: Shivs.bind_context(rule, context)
   def bind_play(%Autoplay{} = rule, context), do: Autoplay.bind_context(rule, context)
   def bind_play(%FinishScry{} = rule, _context), do: rule
   def bind_play(%FinishCard{} = rule, _context), do: rule
@@ -376,6 +382,7 @@ defmodule Spire.Program do
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
   def mechanics(%VirtualAttack{} = rule), do: VirtualAttack.mechanics(rule)
+  def mechanics(%Shivs{} = rule), do: Shivs.mechanics(rule)
   def mechanics(%Autoplay{} = rule), do: Autoplay.mechanics(rule)
   def mechanics(%FinishScry{} = rule), do: FinishScry.mechanics(rule)
   def mechanics(%FinishCard{} = rule), do: FinishCard.mechanics(rule)
@@ -499,6 +506,11 @@ defmodule Spire.Program do
         [%{op: :virtual_attack_started, owner: rule.owner} | trace],
         mode
       )
+
+  defp execute_rule(state, %Shivs{} = rule, trace, mode) do
+    {next, body, marker} = Shivs.expand(state, rule, mode.catalog)
+    execute(next, body, [marker | trace], mode)
+  end
 
   defp execute_rule(state, %VirtualAttack{op: :finish_virtual_attack} = rule, trace, _mode) do
     {next, result} = VirtualAttack.complete(state, rule)
@@ -676,6 +688,7 @@ defmodule Spire.Program do
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
   defp rule!(%VirtualAttack{}), do: :ok
+  defp rule!(%Shivs{}), do: :ok
   defp rule!(%Autoplay{}), do: :ok
   defp rule!(%FinishScry{}), do: :ok
   defp rule!(%FinishCard{}), do: :ok

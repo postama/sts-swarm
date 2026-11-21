@@ -75,6 +75,7 @@ coverage. Their individual notes record pending interactions.
 | Before-draw timing | [Explicit exception window, reset, inspection and normal draw/roll order](before_draw.md) |
 | Free card play | [Physical lifecycle, scoped body, nested choices and inner cleanup](autoplay.md) |
 | Non-card Attacks | [Shared hits, Attack facts, nested completion and explicit non-card semantics](virtual_attacks.md) |
+| Shiv tokens | [Capped storage, separate Attacks, immediate overflow choices and combat lifetime](shivs.md) |
 | Power replacement | [Explicit positive-application assignment versus addition and zero no-op](power_replacement.md) |
 | Card-play budgets | [Typed remaining allowance, zero gates, reservation and free-play interaction](play_budgets.md) |
 | Immediate Scry discard | [Ordered callback timing, public holding copies and nested/victory cleanup](scry_inline.md) |

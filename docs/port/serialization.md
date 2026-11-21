@@ -1,16 +1,17 @@
 # Core state and rule exchange
 
 `Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
-and `payload`. Rules use version 29; triggers version 30; cards/catalogs version 33
+and `payload`. Rules use version 30; triggers version 31; cards/catalogs version 34
 (including intrinsic abilities, Ethereal and recovery eligibility); enemy patterns
-use version 28. Combat version 5 adds a resumable before-draw ability boundary;
+use version 29. Combat version 5 adds a resumable before-draw ability boundary;
 it preserves
 the pending Wrath end-damage boundary, end-turn protected copies and causal reaction IDs;
-Die-control version 6 includes public Scry holding-zone location predicates alongside the
+Die-control version 7 includes the typed Shiv resource in conditions and preserves public Scry holding-zone location predicates alongside the
 expanded fixed actor-binding grammar.
-Combat-action version 3 adds Scry subset choices, preserving enemy/row choices;
+Combat-action version 4 adds token use and excess-Shiv attack/skip choices, preserving Scry subset and enemy/row choices;
 base card-play actions remain version 1.
-State version 42 adds scoped non-card Attack bodies and their resumable finish boundaries;
+State version 43 adds capped player Shiv pools, typed token rules and pending excess decisions;
+it preserves scoped non-card Attack bodies and their resumable finish boundaries from version 42;
 it preserves typed card-play budget rules and active zero-allowance instances from version 41;
 it preserves explicit Power application replacement policy from version 40;
 it preserves replacement play directly from Scry holding before any physical discard from version 39;

@@ -7,6 +7,7 @@ defmodule Spire.State do
     :rng,
     enemy_layout: %EnemyLayout{},
     stances: %{},
+    shivs: %{},
     zones: %{},
     reactions: %ReactionState{},
     die: %Die{},
@@ -32,6 +33,7 @@ defmodule Spire.State do
       actors: actors,
       rng: RNG.new(seed),
       stances: stances,
+      shivs: Map.new(stances, fn {owner, _} -> {owner, 0} end),
       enemy_layout: EnemyLayout.new(actors)
     }
   end
@@ -78,6 +80,7 @@ defmodule Spire.State do
       enemy_layout: EnemyLayout.observe(state),
       stances:
         Map.new(state.stances, fn {id, stance} -> {id, Spire.Stance.mechanics(stance)} end),
+      shivs: state.shivs,
       zones: Map.new(zones, fn {id, piles} -> {id, Zones.observe(piles)} end),
       reactions: Reactions.observe_public(state),
       die: Die.observe(die),

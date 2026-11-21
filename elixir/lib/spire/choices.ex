@@ -11,6 +11,7 @@ defmodule Spire.Choices do
     Program,
     Quantity,
     Scry,
+    Shivs,
     State
   }
 
@@ -95,6 +96,9 @@ defmodule Spire.Choices do
   def action_tag(%State{pending_choice: %{spec: %ChooseCards{}}}), do: :choose_cards
   def action_tag(%State{pending_choice: %{spec: %Scry{}}}), do: :choose_scry_discards
 
+  def action_tag(%State{pending_choice: %{spec: %Shivs{op: :shiv_overflow}}}),
+    do: :choose_shiv_overflow
+
   def resolve(%State{} = state, selected, options \\ []),
     do: resume(state, selected, options, :execute)
 
@@ -119,6 +123,36 @@ defmodule Spire.Choices do
   def result(state, trace) do
     base = %{observation: State.observe(state), trace: trace}
     if state.pending_choice, do: Map.put(base, :status, :requires_choice), else: base
+  end
+
+  defp resume(
+         %State{pending_choice: %{spec: %Shivs{op: :shiv_overflow}}} = state,
+         selected,
+         options,
+         mode
+       ) do
+    _ = validate_state!(state)
+    unless selected in available(state), do: raise(ArgumentError, "illegal Shiv overflow choice")
+    pending = state.pending_choice
+    options = Keyword.put(options, :catalog, pending.catalog || Keyword.get(options, :catalog))
+    body = Program.sequence(Shivs.after_selection(pending.spec, selected) ++ pending.continuation)
+    cleared = %{state | pending_choice: nil}
+
+    result =
+      if mode == :execute,
+        do: Program.run(cleared, body, options),
+        else: Program.preview_transition(cleared, body, options)
+
+    marker = %{op: :shiv_overflow_chosen, owner: pending.spec.owner, targets: selected}
+
+    case result do
+      {next, trace} ->
+        {next, cleanup} = complete(next, pending)
+        {next, [marker | trace] ++ cleanup}
+
+      {:chance, next, trace, effect} ->
+        {:chance, next, [marker | trace], effect}
+    end
   end
 
   defp resume(%State{pending_choice: %{spec: %Scry{}}} = state, selected, options, mode) do
@@ -301,6 +335,21 @@ defmodule Spire.Choices do
     }
 
   def validate_state!(%State{pending_choice: nil} = state), do: state
+
+  def validate_state!(
+        %State{pending_choice: %PendingChoice{spec: %Shivs{op: :shiv_overflow} = spec} = choice} =
+          state
+      ) do
+    unless match?(%Quantity{unit: :count, expression: {:literal, n}} when n > 0, spec.count) and
+             Shivs.count(state, spec.owner) == 5 and
+             choice.candidates == Shivs.targets(state, spec.owner) and
+             choice.candidates != [] and choice.minimum == 0 and choice.maximum == 1 and
+             is_boolean(choice.ethereal),
+           do: raise(ArgumentError, "Shiv overflow snapshot disagrees with pool or targets")
+
+    validate_completion!(state, choice)
+    state
+  end
 
   def validate_state!(%State{pending_choice: %PendingChoice{spec: %Scry{}} = choice} = state) do
     live = Scry.candidates(state, choice.spec)

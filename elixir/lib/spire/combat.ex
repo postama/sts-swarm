@@ -21,6 +21,7 @@ defmodule Spire.Combat do
     Resolver,
     RNG,
     State,
+    Shivs,
     Zones
   }
 
@@ -101,6 +102,7 @@ defmodule Spire.Combat do
   def validate!(%__MODULE__{} = combat) do
     _ = Spire.EnemyLayout.validate!(combat.state.enemy_layout, combat.state.actors)
     _ = Spire.Stance.validate_state!(combat.state)
+    _ = Shivs.validate_state!(combat.state)
     _ = Die.validate!(combat.state.die)
     _ = DieControl.validate_state!(combat.state)
     _ = Spire.PowerChange.validate_state!(combat.state)
@@ -141,7 +143,9 @@ defmodule Spire.Combat do
                 (combat.turn == 0 and combat.state.reactions.pending == [])) and
              (combat.phase in [:setup, :won, :lost] or combat.turn > 0) and
              (combat.phase not in [:enemy_body, :enemy_after] or not is_nil(combat.acting_enemy)) and
-             (combat.phase not in [:won, :lost] or State.outcome(combat.state) == combat.phase) do
+             (combat.phase not in [:won, :lost] or
+                (State.outcome(combat.state) == combat.phase and
+                   Enum.all?(combat.state.shivs, fn {_, n} -> n == 0 end))) do
       raise ArgumentError, "inconsistent combat phase checkpoint"
     end
 
@@ -215,7 +219,14 @@ defmodule Spire.Combat do
         Enum.map(
           CardPlay.legal_actions(combat.state, combat.catalog, combat.player),
           &{:play, &1}
-        ) ++ [:end_turn]
+        ) ++
+          Enum.map(
+            if(Shivs.count(combat.state, combat.player) > 0,
+              do: Shivs.targets(combat.state, combat.player),
+              else: []
+            ),
+            &{:use_shiv, &1}
+          ) ++ [:end_turn]
 
       combat.phase == :discard ->
         Enum.map(discardable(combat), &{:discard, &1})
@@ -314,8 +325,20 @@ defmodule Spire.Combat do
     track_end_turn(combat, id, result)
   end
 
+  defp act(combat, {:use_shiv, target}, mode) do
+    rule = Shivs.use(combat.player, target)
+
+    result =
+      if mode == :execute,
+        do: Program.run(combat.state, rule, combat: true, catalog: combat.catalog),
+        else:
+          Program.preview_transition(combat.state, rule, combat: true, catalog: combat.catalog)
+
+    wrap(combat, result)
+  end
+
   defp act(combat, {tag, selected}, mode)
-       when tag in [:choose_cards, :choose_enemy, :choose_scry_discards] do
+       when tag in [:choose_cards, :choose_enemy, :choose_scry_discards, :choose_shiv_overflow] do
     result =
       if mode == :execute,
         do: Choices.resolve(combat.state, selected, combat: true, catalog: combat.catalog),
@@ -380,7 +403,7 @@ defmodule Spire.Combat do
   defp settle(combat, trace, mode) do
     cond do
       State.outcome(combat.state) != :ongoing ->
-        {%{combat | phase: State.outcome(combat.state)}, trace}
+        {%{combat | phase: State.outcome(combat.state), state: Shivs.clear(combat.state)}, trace}
 
       not is_nil(combat.state.pending_choice) ->
         {combat, trace}

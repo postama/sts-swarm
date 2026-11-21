@@ -12,8 +12,8 @@ exposing a nested choice. That permits the last allowed card to finish all its
 text while preventing its Scry-discarded Weave from using the same allowance.
 Forced target choices themselves spend nothing until the card starts. Cleanup
 does not spend again. Failed eligibility/payment checks do not start a play.
-Virtual Shiv actions remain a separate unported lifecycle; tagged physical
-cards exercise the source's spending exemption without claiming that lifecycle.
+[Virtual Shiv actions](shivs.md) have a separate non-card lifecycle and spend
+no card allowance; tagged physical cards exercise the source's spending exemption.
 
 Explicit positive reapplication can restore the remaining count, using ordinary
 replacement policy where declared. Zero application is still a no-op. A turn
@@ -50,6 +50,6 @@ exchange and fixed typed budget metadata.
 
 The [registered Time Warp Power](catalog/time_warp_power.md) has separate
 entity evidence. Actual
-virtual Shivs, copied/replayed cards and arbitrary mid-body allowance changes
-need their own lifecycle evidence. These execution checks are not learning
+virtual Shivs have [separate lifecycle evidence](shivs.md). Copied/replayed cards
+and arbitrary mid-body allowance changes still need their own evidence. These execution checks are not learning
 evidence or completion of the full port.

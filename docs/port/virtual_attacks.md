@@ -39,6 +39,7 @@ Native tests cover deferred Attack abilities, card gates and zero Time Warp
 allowance, nested Scry and worker round trips, lethal completion, modifier
 grouping, retained-source isolation and strict lifecycle metadata decoding.
 
-Shiv token storage, the five-token limit, overflow decisions, token-use legal
-actions, Accuracy and named Shiv-producing cards remain separate port work.
-This shared prerequisite does not establish those systems or learned transfer.
+[Shiv token storage, overflow decisions and legal actions](shivs.md) build on
+this shared lifecycle and have separate evidence. Accuracy and named
+Shiv-producing cards remain separate port work. This prerequisite alone does
+not establish those systems or learned transfer.

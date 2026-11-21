@@ -30,7 +30,8 @@ enemy program that explicitly reapplies an allowance of three. The following
 turn can play again. This exercises the source's refresh mechanism through
 ordinary enemy rule execution; it is not a claim that Time Eater is registered.
 
-Generic tagged-card tests verify the spending exemption, but actual virtual
-Shiv and Cunning Potion actions remain unported. Copies/replays, arbitrary
+Generic tagged-card tests verify the spending exemption. Actual non-card
+[Shiv token actions](../shivs.md) have separate zero-allowance coverage;
+Cunning Potion actions remain unported. Copies/replays, arbitrary
 mid-body budget changes and complete boss/encounter behavior require their own
 coverage. Passing these checks is not evidence of learned transfer.

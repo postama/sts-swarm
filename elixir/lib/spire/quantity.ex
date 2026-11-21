@@ -10,6 +10,7 @@ defmodule Spire.Quantity do
     strength: :strength,
     weak: :weak,
     vulnerable: :vulnerable,
+    shivs: :count,
     hand_count: :count,
     draw_count: :count,
     discard_count: :count,
@@ -237,6 +238,9 @@ defmodule Spire.Quantity do
 
     state |> State.zones!(id) |> Map.fetch!(field) |> length()
   end
+
+  def evaluate(%__MODULE__{expression: {:resource, id, :shivs}}, state),
+    do: Spire.Shivs.count(state, id)
 
   def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state),
     do: state |> State.actor!(id) |> Map.fetch!(resource)
