@@ -47,4 +47,5 @@ Definition-trait filters remain immutable: a grant does not change
 Python's `_outgoing_damage` calculation. This interaction has not received a
 printed-source check. Chosen end-turn Retain, Retain-all, retention-driven
 cost reductions and growing copy values remain separate unported mechanics.
-Meditate and its card-play restriction are not completed by this prerequisite.
+The [Meditate conversion](catalog/meditate.md) composes this prerequisite with
+recovery, stance change and the separately ported card-play restriction.

@@ -1,6 +1,7 @@
 defmodule Spire.Content.BoardGame.Cards do
   @moduledoc "Individually maintained board-game cards; registration does not prove printed verification."
   alias Spire.Content.BoardGame.Cards.HeavyBlade
+  alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Sentinel
   alias Spire.Content.BoardGame.Cards.DarkEmbrace
   alias Spire.Content.BoardGame.Cards.TrueGrit
@@ -180,7 +181,8 @@ defmodule Spire.Content.BoardGame.Cards do
         MentalFortress.definitions() ++
         LikeWater.definitions() ++
         SimmeringFury.definitions() ++
-        Halt.definitions() ++ Wallop.definitions() ++ FlurryOfBlows.definitions()
+        Halt.definitions() ++
+        Wallop.definitions() ++ FlurryOfBlows.definitions() ++ Meditate.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

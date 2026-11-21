@@ -1,0 +1,5791 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.meditate; actual legal_actions and step/PlayCard with discard_indices",
+  "cases": [
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "d1",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1"
+            ],
+            "discard": [
+              "d0",
+              "d2",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "d1",
+              "BGMeditate"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": true,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 0,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 0,
+      "seed": 42,
+      "results": []
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 1,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 0,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGMeditate+",
+      "discard": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "stance": "calm",
+      "energy": 6,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "d0",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "d2",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d1"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "d1",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d0",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "d0",
+              "BGMeditate+"
+            ],
+            "energy": 5,
+            "stance": "calm",
+            "changed": false,
+            "grants": [
+              "d1",
+              "d2"
+            ],
+            "retained": [
+              "held"
+            ],
+            "conclusion": 1,
+            "legal_plays": 0,
+            "rng_state": 42
+          }
+        }
+      ]
+    }
+  ]
+}

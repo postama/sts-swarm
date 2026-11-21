@@ -43,4 +43,5 @@ Java/Python replay parity or printed-card verification.
 
 Card-play budgets, selective card restrictions, forced/automatic card plays,
 free-play counters and other expiry boundaries remain unported. The Conclusion
-Power entity and Meditate card require their own conversions and evidence.
+Power entity and Meditate card have [separate](catalog/conclusion_power.md)
+[conversion evidence](catalog/meditate.md).
