@@ -1,0 +1,3751 @@
+{
+  "schema_version": 1,
+  "reference": "actual Deadly Poison CARD/UPGRADED; legal_actions, PlayCard and Poison callback",
+  "classification": "python_catalog_and_poison_resource_parity",
+  "cases": [
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 1,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 1,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 1,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 1,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 10,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 10,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 10,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 0,
+      "other": 10,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 1,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 1,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 1,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 1,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 10,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 10,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 10,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 1,
+      "other": 10,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 29,
+      "other": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 29,
+      "other": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 29,
+      "other": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 29,
+      "other": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 29,
+      "other": 1,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 29,
+      "other": 1,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 29,
+      "other": 1,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 29,
+      "other": 1,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 30,
+      "other": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 30,
+      "other": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "hand": [
+          "BGDeadlyPoison"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 30,
+      "other": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison",
+      "target": 30,
+      "other": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 1,
+      "energy": 0,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 1,
+      "energy": 0,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 1,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 1,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 10,
+      "energy": 0,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 10,
+      "energy": 0,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 10,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 0,
+      "other": 10,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 1,
+      "energy": 0,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 1,
+      "energy": 0,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 1,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 1,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 10,
+      "energy": 0,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 10,
+      "energy": 0,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 10,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 1,
+      "other": 10,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 98,
+            "block": 7,
+            "poison": 2
+          },
+          {
+            "hp": 90,
+            "block": 7,
+            "poison": 10
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 29,
+      "other": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 29,
+      "other": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 29,
+      "other": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 29,
+      "other": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 29,
+      "other": 1,
+      "energy": 0,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 29,
+      "other": 1,
+      "energy": 0,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 29,
+      "other": 1,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 29,
+      "other": 1,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 71,
+            "block": 7,
+            "poison": 29
+          },
+          {
+            "hp": 99,
+            "block": 7,
+            "poison": 1
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 30,
+      "other": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 30,
+      "other": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 0,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 30,
+      "other": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGDeadlyPoison+",
+      "target": 30,
+      "other": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after_play": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "enemies": [
+          {
+            "hp": 70,
+            "block": 7,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 7,
+            "poison": 0
+          }
+        ],
+        "energy": 1,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [],
+        "discard": [
+          "BGDeadlyPoison+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}

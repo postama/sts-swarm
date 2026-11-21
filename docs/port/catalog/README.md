@@ -18,6 +18,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Riddle with Holes | Python/Java four-token Skill; printed card pending | Five tokens; same evidence limits | [Larger token gains, overflow and Skill/Attack distinction](riddle_with_holes.md) |
 | Unload | Python/Java initial hit and separately targeted boosted tokens; printed card pending | Two extra token damage; same evidence limits | [Captured count, targeting and parent completion](unload.md) |
 | Dagger Spray | Recorded printed row correction/Python; Java hits all rows; fresh printed check pending | Three hits; same evidence limits | [One chosen row, grouped modifiers and Boss waves](dagger_spray.md) |
+| Deadly Poison | Python/Java one-token application; official shared pool and tick; printed card pending | Zero Energy; same evidence limits | [Shared-cap contention and later HP loss](deadly_poison.md) |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |
 | Sentinel | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Solo behavior and multiplayer limit](sentinel.md) |
 | Dark Embrace Power | Exhaust draw/exception confirmed by rulebook p.18; stacking/guard from references | Not a separate upgraded Power | [Behavior and evidence limits](dark_embrace_power.md) |

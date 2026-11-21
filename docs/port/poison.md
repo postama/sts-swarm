@@ -55,7 +55,8 @@ typed resource reads and malformed worker-state rejection. Tests also confirm
 that the global rule's fixed Block-bypass semantics cannot be substituted in
 serialized inputs.
 
-Named Poison-producing cards and Powers are separate conversions. Area
+[Deadly Poison](catalog/deadly_poison.md) has separate named-card and lifecycle
+evidence. Other Poison-producing cards and Powers remain separate conversions. Area
 application allocation when tokens are scarce, Poison transfer, incoming HP-loss
 prevention, instant death responses, multi-phase enemies and complete
 multiplayer/run lifecycles need their own behavior ports and source checks.
