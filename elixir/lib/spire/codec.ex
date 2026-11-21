@@ -3,6 +3,7 @@ defmodule Spire.Codec do
   alias Spire.{
     Actor,
     Autoplay,
+    VirtualAttack,
     FinishCard,
     FinishScry,
     Action,
@@ -95,25 +96,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 28)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 29)
 
-  def decode_rule(json), do: json |> envelope!("rule", 28) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 29) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 29)
-  def decode_trigger(json), do: json |> envelope!("trigger", 29) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 30)
+  def decode_trigger(json), do: json |> envelope!("trigger", 30) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 27)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 28)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 27) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 28) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
     do: encode("die_control", DieControl.mechanics(control), 6)
 
   def decode_die_control(json), do: json |> envelope!("die_control", 6) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 32)
-  def decode_card(json), do: json |> envelope!("card", 32) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 33)
+  def decode_card(json), do: json |> envelope!("card", 33) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -122,12 +123,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      32
+      33
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 32)
+    node = envelope!(json, "catalog", 33)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -333,12 +334,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      41
+      42
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 41)
+    data = envelope!(json, "state", 42)
 
     keys!(data, [
       "actors",
@@ -523,6 +524,33 @@ defmodule Spire.Codec do
     keys!(node, ["op", "lifetime", "trigger"])
     _ = enum!(node["lifetime"], [:once])
     Deferred.new(trigger!(node["trigger"]))
+  end
+
+  defp rule!(%{"op" => "virtual_attack"} = node) do
+    keys!(node, ["op", "owner", "body", "attack_plays", "card_plays", "spends_card_budget"])
+
+    expected_one =
+      Quantity.mechanics(Quantity.literal(:count, 1))
+      |> canonical()
+      |> IO.iodata_to_binary()
+      |> :json.decode()
+
+    expected_zero =
+      Quantity.mechanics(Quantity.literal(:count, 0))
+      |> canonical()
+      |> IO.iodata_to_binary()
+      |> :json.decode()
+
+    unless node["attack_plays"] == expected_one and node["card_plays"] == expected_zero and
+             node["spends_card_budget"] == false,
+           do: raise(ArgumentError, "incorrect non-card Attack lifecycle")
+
+    VirtualAttack.new(target!(node["owner"]), rule!(node["body"]))
+  end
+
+  defp rule!(%{"op" => "finish_virtual_attack"} = node) do
+    keys!(node, ["op", "owner"])
+    VirtualAttack.finish(target!(node["owner"]))
   end
 
   defp rule!(%{"op" => "autoplay_card"} = node) do

@@ -5,6 +5,7 @@ defmodule Spire.Program do
   """
   alias Spire.{
     Autoplay,
+    VirtualAttack,
     FinishCard,
     FinishScry,
     CardFilter,
@@ -35,7 +36,8 @@ defmodule Spire.Program do
   defstruct [:op, :arguments]
 
   @type rule ::
-          Autoplay.t()
+          VirtualAttack.t()
+          | Autoplay.t()
           | FinishCard.t()
           | FinishScry.t()
           | Effect.t()
@@ -175,6 +177,9 @@ defmodule Spire.Program do
   def bind_targets(%StanceChange{} = rule, bindings),
     do: StanceChange.bind_targets(rule, bindings)
 
+  def bind_targets(%VirtualAttack{} = rule, bindings),
+    do: VirtualAttack.bind_targets(rule, bindings)
+
   def bind_targets(%Autoplay{} = rule, bindings), do: Autoplay.bind_targets(rule, bindings)
   def bind_targets(%FinishScry{} = rule, bindings), do: FinishScry.bind_targets(rule, bindings)
   def bind_targets(%FinishCard{} = rule, bindings), do: FinishCard.bind_targets(rule, bindings)
@@ -250,6 +255,7 @@ defmodule Spire.Program do
   def bind(%EnemyEffect{} = effect, amount), do: EnemyEffect.bind(effect, amount)
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
+  def bind(%VirtualAttack{} = rule, amount), do: VirtualAttack.bind(rule, amount)
   def bind(%Autoplay{} = rule, amount), do: Autoplay.bind(rule, amount)
   def bind(%FinishScry{} = rule, _amount), do: rule
   def bind(%FinishCard{} = rule, _amount), do: rule
@@ -302,6 +308,7 @@ defmodule Spire.Program do
   def bind_play(%EnemyEffect{} = effect, context), do: EnemyEffect.bind_context(effect, context)
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
+  def bind_play(%VirtualAttack{} = rule, context), do: VirtualAttack.bind_context(rule, context)
   def bind_play(%Autoplay{} = rule, context), do: Autoplay.bind_context(rule, context)
   def bind_play(%FinishScry{} = rule, _context), do: rule
   def bind_play(%FinishCard{} = rule, _context), do: rule
@@ -368,6 +375,7 @@ defmodule Spire.Program do
   def mechanics(%EnemyEffect{} = effect), do: EnemyEffect.mechanics(effect)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
+  def mechanics(%VirtualAttack{} = rule), do: VirtualAttack.mechanics(rule)
   def mechanics(%Autoplay{} = rule), do: Autoplay.mechanics(rule)
   def mechanics(%FinishScry{} = rule), do: FinishScry.mechanics(rule)
   def mechanics(%FinishCard{} = rule), do: FinishCard.mechanics(rule)
@@ -428,6 +436,9 @@ defmodule Spire.Program do
       count: Quantity.mechanics(count)
     }
 
+  defp execute(state, %VirtualAttack{op: :finish_virtual_attack} = rule, trace, mode),
+    do: execute_rule(state, rule, trace, mode)
+
   defp execute(state, %FinishScry{} = rule, trace, mode),
     do: execute_rule(state, rule, trace, mode)
 
@@ -477,6 +488,20 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %Deferred{} = rule, trace, _mode) do
     {next, result} = Deferred.resolve(state, rule)
+    {next, [result | trace]}
+  end
+
+  defp execute_rule(state, %VirtualAttack{op: :virtual_attack} = rule, trace, mode),
+    do:
+      execute(
+        state,
+        VirtualAttack.expand(rule),
+        [%{op: :virtual_attack_started, owner: rule.owner} | trace],
+        mode
+      )
+
+  defp execute_rule(state, %VirtualAttack{op: :finish_virtual_attack} = rule, trace, _mode) do
+    {next, result} = VirtualAttack.complete(state, rule)
     {next, [result | trace]}
   end
 
@@ -650,6 +675,7 @@ defmodule Spire.Program do
   defp rule!(%EnemyEffect{}), do: :ok
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
+  defp rule!(%VirtualAttack{}), do: :ok
   defp rule!(%Autoplay{}), do: :ok
   defp rule!(%FinishScry{}), do: :ok
   defp rule!(%FinishCard{}), do: :ok

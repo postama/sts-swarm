@@ -1,0 +1,4811 @@
+{
+  "schema_version": 1,
+  "reference": "engine._play_virtual_attack with actual Shiv surrogates",
+  "classification": "python_arithmetic_and_count_parity_with_official_non_card_fact_correction",
+  "cases": [
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "damage": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "cards": 2,
+        "attacks": 2,
+        "energy": 0,
+        "hand": [
+          "held"
+        ],
+        "discard": [
+          "old"
+        ],
+        "rng_state": 42
+      }
+    }
+  ],
+  "card_trigger_example": {
+    "python_block": 1,
+    "official_block": 0
+  }
+}
