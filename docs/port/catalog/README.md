@@ -25,6 +25,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Noxious Fumes Power | Python/Java chosen-enemy stack grant; official start-window ordering; printed card pending | Area Power remains separate | [Captured gain and selectable target after draw/die](noxious_fumes_power.md) |
 | Noxious Fumes area Power | Recorded printed row correction to Java; Python callback parity; fresh printed check pending | Distinct upgraded Power | [Chosen row, shared Boss and scarce-token chance boundary](noxious_fumes_area_power.md) |
 | Noxious Fumes card | Python/Java cost and distinct Power grant; fresh printed check pending | Same cost; switches enemy choice to row choice | [Coexisting physical Powers and either turn-start ability order](noxious_fumes_card.md) |
+| Crippling Cloud | Recorded printed same-row correction; Python outcomes; fresh printed check pending | Two Poison instead of one | [Poison then Weak, scarcity continuation and Exhaust](crippling_cloud.md) |
 | Distraction Power | Python callback parity; recorded printed token-addition interpretation; fresh printed check pending | Fixed two Block; stacked-copy interpretation pending | [Enemy recipients and once-per-turn actual additions](distraction_power.md) |
 | Distraction card | Python/Java cost and Power grant; printed card pending | Cost one instead of two | [Physical persistence, deferred Block and next-turn reset](distraction_card.md) |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |

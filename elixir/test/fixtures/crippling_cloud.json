@@ -1,0 +1,4135 @@
+{
+  "schema_version": 1,
+  "reference": "actual Crippling Cloud CARD/UPGRADED; PlayCard and all row choices",
+  "classification": "python_non_scarce_parity_with_recorded_printed_same_row_correction",
+  "cases": [
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 20,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 20,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 20,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 20,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 20,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 21
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 20,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 21
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 20,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 21
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 0,
+      "existing": 20,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 21
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 20,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 20,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 20,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 20,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 20,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 21
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 20,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 21
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 20,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 21
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud",
+      "weak": 3,
+      "existing": 20,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 21
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 1
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 20,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 20,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 20,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 20,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 20,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 22
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 20,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 22
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 20,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 22
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 0,
+      "existing": 20,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 22
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 0,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 1,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 20,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 20,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 20,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 20,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "targets": [],
+      "choices": []
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 20,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 22
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 20,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 22
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 20,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 22
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGCripplingCloud+",
+      "weak": 3,
+      "existing": 20,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "targets": [
+        0,
+        2,
+        3
+      ],
+      "choices": [
+        {
+          "target": 0,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 2,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 22
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        },
+        {
+          "target": 3,
+          "after": {
+            "enemies": [
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 0
+              },
+              {
+                "hp": 0,
+                "weak": 0,
+                "poison": 0
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 20
+              },
+              {
+                "hp": 100,
+                "weak": 3,
+                "poison": 2
+              }
+            ],
+            "energy": 0,
+            "hand": [],
+            "discard": [],
+            "exhaust": [
+              "BGCripplingCloud+"
+            ],
+            "rng_state": 42
+          }
+        }
+      ]
+    }
+  ]
+}
