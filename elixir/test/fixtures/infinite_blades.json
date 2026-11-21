@@ -1,0 +1,2367 @@
+{
+  "schema_version": 1,
+  "reference": "actual Infinite Blades POWER, _trigger TURN_START and Shiv actions",
+  "classification": "normalized_python_callback_parity_not_full_turn_timing_parity",
+  "cases": [
+    {
+      "stacks": 1,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 1,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 1,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 1,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 1,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 1,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 1,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 1,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 1,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 2,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 2,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 2,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 2,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 0,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 0,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 3,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 3,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 4,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 3,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 3,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 4,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 4,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 4,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 4,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 4,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 4,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 5,
+      "accuracy": 0,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 4,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 4,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 4,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 4,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 4,
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 0,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 4,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 4,
+      "initial": 5,
+      "accuracy": 2,
+      "seed": 42,
+      "after_trigger": {
+        "stored": 5,
+        "excess": 4,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "cards": 0,
+        "attacks": 0,
+        "rng_state": 42
+      }
+    }
+  ]
+}
