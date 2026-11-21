@@ -83,7 +83,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card"))
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")

@@ -23,6 +23,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Malaise
   alias Spire.Content.BoardGame.Cards.Skewer
   alias Spire.Content.BoardGame.Cards.Whirlwind
+  alias Spire.Content.BoardGame.Cards.LegSweep
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
   alias Spire.Content.BoardGame.Cards.ThirdEye
@@ -145,6 +146,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Malaise.definitions() ++
         Skewer.definitions() ++
         Whirlwind.definitions() ++
+        LegSweep.definitions() ++
         Sentinel.definitions() ++
         DarkEmbrace.definitions() ++
         TrueGrit.definitions() ++
