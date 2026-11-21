@@ -103,7 +103,9 @@ defmodule Spire.Program do
     %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]}
   end
 
-  def hits(source, targets, amounts, count \\ Quantity.literal(:count, 1)) do
+  def hits(source, targets, amounts, count \\ Quantity.literal(:count, 1), options \\ []) do
+    kind = Keyword.get(options, :kind, :ordinary)
+
     valid_targets =
       is_struct(targets, EnemySelection) or
         (is_list(targets) and targets != [] and Enum.all?(targets, &Target.valid?/1) and
@@ -114,11 +116,12 @@ defmodule Spire.Program do
     unless Target.valid?(source) and valid_targets and
              is_list(amounts) and amounts != [] and
              Enum.all?(amounts, &match?(%Quantity{unit: :damage}, &1)) and
-             match?(%Quantity{unit: :count}, count) do
+             match?(%Quantity{unit: :count}, count) and kind in [:ordinary, :shiv_token] and
+             Keyword.keys(options) -- [:kind] == [] do
       raise ArgumentError, "invalid hit group"
     end
 
-    %__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}
+    %__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]}
   end
 
   def run(%State{} = state, rule, options \\ []) do
@@ -242,7 +245,7 @@ defmodule Spire.Program do
       do: transfer_all(Target.bind(owner, bindings), from, to, reason, filter: filter)
 
   def bind_targets(
-        %__MODULE__{op: :hits, arguments: [source, targets, amounts, count]},
+        %__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]},
         bindings
       ),
       do:
@@ -250,7 +253,8 @@ defmodule Spire.Program do
           Target.bind(source, bindings),
           bind_hit_targets(targets, bindings),
           Enum.map(amounts, &Quantity.bind_targets(&1, bindings)),
-          Quantity.bind_targets(count, bindings)
+          Quantity.bind_targets(count, bindings),
+          kind: kind
         )
 
   def bind(%Effect{} = effect, amount),
@@ -296,13 +300,14 @@ defmodule Spire.Program do
 
   def bind(%__MODULE__{op: :transfer_all} = rule, _amount), do: rule
 
-  def bind(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}, amount),
+  def bind(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]}, amount),
     do:
       hits(
         source,
         targets,
         Enum.map(amounts, &Quantity.bind(&1, amount)),
-        Quantity.bind(count, amount)
+        Quantity.bind(count, amount),
+        kind: kind
       )
 
   def bind_context(rule, context), do: bind_play(rule, context)
@@ -368,14 +373,18 @@ defmodule Spire.Program do
           bind_play(body, Map.delete(context, :saved_quantity))
         )
 
-  def bind_play(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}, context),
-    do:
-      hits(
-        source,
-        targets,
-        Enum.map(amounts, &Quantity.bind_play(&1, context)),
-        Quantity.bind_play(count, context)
-      )
+  def bind_play(
+        %__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]},
+        context
+      ),
+      do:
+        hits(
+          source,
+          targets,
+          Enum.map(amounts, &Quantity.bind_play(&1, context)),
+          Quantity.bind_play(count, context),
+          kind: kind
+        )
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
   def mechanics(%EnemyEffect{} = effect), do: EnemyEffect.mechanics(effect)
@@ -434,9 +443,10 @@ defmodule Spire.Program do
       filter: CardFilter.mechanics(filter)
     }
 
-  def mechanics(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}),
+  def mechanics(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]}),
     do: %{
       op: :hits,
+      kind: kind,
       source: Target.mechanics(source),
       targets: hit_target_mechanics(targets),
       amounts: Enum.map(amounts, &Quantity.mechanics/1),
@@ -655,12 +665,12 @@ defmodule Spire.Program do
 
   defp execute_rule(
          state,
-         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count]},
+         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]},
          trace,
          mode
        ) do
     {state, hit_trace} =
-      Hits.resolve(state, source, targets, amounts, count, combat: mode.combat)
+      Hits.resolve(state, source, targets, amounts, count, combat: mode.combat, kind: kind)
 
     {state, Enum.reverse(hit_trace, trace)}
   end

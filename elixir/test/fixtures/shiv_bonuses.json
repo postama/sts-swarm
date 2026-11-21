@@ -1,0 +1,8359 @@
+{
+  "schema_version": 1,
+  "classification": "python_accuracy_and_attack_scope_parity",
+  "reference": "actual Accuracy POWER; APPLY_POWER, UseShiv and ordinary PlayCard",
+  "cases": [
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 84,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 84,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 87,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 87,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 0,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 81,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 81,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 84,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 84,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 87,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 87,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 100,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 99,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 1,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 79,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 79,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 75,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 75,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 78,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 78,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 83,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 90,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 83,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 93,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 96,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 79,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 79,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 82,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 92,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 86,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 98,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 95,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 89,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 91,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 85,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 0
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "steps": [
+        {
+          "hp": 97,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 0,
+          "attacks": 1,
+          "energy": 0,
+          "hand": [
+            "ordinary"
+          ],
+          "discard": [],
+          "rng_state": 42
+        },
+        {
+          "hp": 94,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 1,
+          "cards": 1,
+          "attacks": 2,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        },
+        {
+          "hp": 88,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "bonus": 3,
+          "shivs": 0,
+          "cards": 1,
+          "attacks": 3,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "ordinary"
+          ],
+          "rng_state": 42
+        }
+      ]
+    }
+  ]
+}

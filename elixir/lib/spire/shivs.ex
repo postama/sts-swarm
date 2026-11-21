@@ -162,5 +162,11 @@ defmodule Spire.Shivs do
   end
 
   defp attack(owner, target),
-    do: VirtualAttack.new(owner, Program.hits(owner, [target], [Quantity.literal(:damage, 1)]))
+    do:
+      VirtualAttack.new(
+        owner,
+        Program.hits(owner, [target], [Quantity.literal(:damage, 1)], Quantity.literal(:count, 1),
+          kind: :shiv_token
+        )
+      )
 end

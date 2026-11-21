@@ -124,12 +124,17 @@ defmodule Spire.Power do
     }
 
   @doc "Captures all live owner-bound passive bonuses without changing state or consulting content IDs."
-  def hit_bonus(state, owner) do
+  def hit_bonus(state, owner, kind \\ :ordinary) when kind in [:ordinary, :shiv_token] do
     state.powers
     |> Map.get(owner, %{})
     |> Enum.filter(fn {_key, entry} -> entry.stacks > 0 end)
     |> Enum.reduce(0, fn {_key, entry}, sum ->
-      Enum.reduce(entry.definition.hit_bonuses, sum, fn bonus, current ->
+      entry.definition.hit_bonuses
+      |> Enum.filter(
+        &(&1.applies_to == :all_hits or
+            (&1.applies_to == :shiv_token and kind == :shiv_token))
+      )
+      |> Enum.reduce(sum, fn bonus, current ->
         bound =
           bonus
           |> HitBonus.bind_targets(%{self: owner})

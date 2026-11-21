@@ -70,7 +70,8 @@ execution checks, not evidence of learned understanding.
 
 ## Remaining scope
 
-Accuracy and other Shiv-specific damage bonuses, named Shiv-producing cards,
+[Scoped Shiv damage bonuses](shiv_bonuses.md) have separate primitive evidence.
+The named Accuracy definition, named Shiv-producing cards,
 the surrogate catalog entries and replay/copy interactions need their own
 ports and evidence. The token rules are not a claim of complete Silent or
 multiplayer support. Shared physical token availability across players and

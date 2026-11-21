@@ -11,7 +11,8 @@ defmodule Spire.Hits do
         else: targets
 
     attacker = State.actor!(state, source)
-    power_bonus = Spire.Power.hit_bonus(state, source)
+    kind = Keyword.get(options, :kind, :ordinary)
+    power_bonus = Spire.Power.hit_bonus(state, source, kind)
 
     stance_bonus =
       if attacker.role == :player,
@@ -89,6 +90,7 @@ defmodule Spire.Hits do
               Enum.map(results, fn result ->
                 Map.merge(result, %{
                   op: :hit,
+                  kind: kind,
                   source: source,
                   base_amount: base,
                   strength_bonus: attacker.strength,
