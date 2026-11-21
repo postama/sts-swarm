@@ -15,6 +15,8 @@ defmodule Spire.Event do
     :healed,
     :energy_gained,
     :card_drawn,
+    :scry,
+    :scry_discarded,
     :draw_pile_shuffled,
     :card_played,
     :attack_played,

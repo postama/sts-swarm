@@ -312,7 +312,8 @@ defmodule Spire.Combat do
     track_end_turn(combat, id, result)
   end
 
-  defp act(combat, {tag, selected}, mode) when tag in [:choose_cards, :choose_enemy] do
+  defp act(combat, {tag, selected}, mode)
+       when tag in [:choose_cards, :choose_enemy, :choose_scry_discards] do
     result =
       if mode == :execute,
         do: Choices.resolve(combat.state, selected, combat: true, catalog: combat.catalog),

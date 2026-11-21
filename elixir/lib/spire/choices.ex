@@ -10,10 +10,14 @@ defmodule Spire.Choices do
     PendingChoice,
     Program,
     Quantity,
+    Scry,
     State
   }
 
   def suspend(state, spec, catalog \\ nil)
+
+  def suspend(%State{pending_choice: nil} = state, %Scry{} = spec, catalog),
+    do: Scry.suspend(state, spec, catalog)
 
   def suspend(%State{pending_choice: nil} = state, %ChooseCards{} = spec, catalog) do
     if spec.order_by == :energy_desc and not is_struct(catalog, Catalog),
@@ -89,6 +93,7 @@ defmodule Spire.Choices do
 
   def action_tag(%State{pending_choice: %{spec: %ChooseEnemy{}}}), do: :choose_enemy
   def action_tag(%State{pending_choice: %{spec: %ChooseCards{}}}), do: :choose_cards
+  def action_tag(%State{pending_choice: %{spec: %Scry{}}}), do: :choose_scry_discards
 
   def resolve(%State{} = state, selected, options \\ []),
     do: resume(state, selected, options, :execute)
@@ -114,6 +119,31 @@ defmodule Spire.Choices do
   def result(state, trace) do
     base = %{observation: State.observe(state), trace: trace}
     if state.pending_choice, do: Map.put(base, :status, :requires_choice), else: base
+  end
+
+  defp resume(%State{pending_choice: %{spec: %Scry{}}} = state, selected, options, mode) do
+    _ = validate_state!(state)
+    unless selected in available(state), do: raise(ArgumentError, "illegal Scry selection")
+    pending = state.pending_choice
+    options = Keyword.put(options, :catalog, pending.catalog || Keyword.get(options, :catalog))
+    {cleared, prefix} = Scry.discard(%{state | pending_choice: nil}, pending.spec, selected)
+    rule = Program.sequence(pending.continuation)
+
+    result =
+      if mode == :execute,
+        do: Program.run(cleared, rule, options),
+        else: Program.preview_transition(cleared, rule, options)
+
+    marker = %{op: :scry_discards_chosen, owner: pending.spec.owner, cards: selected}
+
+    case result do
+      {next, trace} ->
+        {next, cleanup} = complete(next, pending)
+        {next, [marker] ++ prefix ++ trace ++ cleanup}
+
+      {:chance, next, trace, effect} ->
+        {:chance, next, [marker] ++ prefix ++ trace, effect}
+    end
   end
 
   defp resume(%State{pending_choice: %{spec: %ChooseEnemy{}}} = state, selected, options, mode) do
@@ -263,6 +293,19 @@ defmodule Spire.Choices do
     }
 
   def validate_state!(%State{pending_choice: nil} = state), do: state
+
+  def validate_state!(%State{pending_choice: %PendingChoice{spec: %Scry{}} = choice} = state) do
+    live = Scry.candidates(state, choice.spec)
+    known = State.zones!(state, choice.spec.owner).known_top
+
+    unless choice.candidates == live and live != [] and
+             live == Enum.take(known, length(live)) and choice.minimum == 0 and
+             choice.maximum == length(live) and is_boolean(choice.ethereal),
+           do: raise(ArgumentError, "Scry choice snapshot disagrees with revealed draw top")
+
+    validate_completion!(state, choice)
+    state
+  end
 
   def validate_state!(
         %State{pending_choice: %PendingChoice{spec: %ChooseEnemy{}} = choice} = state

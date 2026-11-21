@@ -1,14 +1,16 @@
 # Core state and rule exchange
 
 `Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
-and `payload`. Rules use version 21; triggers version 22; cards/catalogs version 25
+and `payload`. Rules use version 22; triggers version 23; cards/catalogs version 26
 (including intrinsic abilities, Ethereal and recovery eligibility); enemy patterns
-use version 20. Combat version 4 includes
+use version 21. Combat version 4 includes
 the pending Wrath end-damage boundary, end-turn protected copies and causal reaction IDs;
 Die-control version 5 includes per-copy Retain grant conditions alongside the
 expanded fixed actor-binding grammar.
-Combat-action version 2 adds enemy/row choices; base card-play actions remain version 1.
-State version 34 adds strict Power card-play restriction and end-turn expiry flags;
+Combat-action version 3 adds Scry subset choices, preserving enemy/row choices;
+base card-play actions remain version 1.
+State version 35 adds Scry rules, pending revealed-window choices, Scry facts and discard reasons;
+it preserves strict Power card-play restriction and end-turn expiry flags from version 34;
 it preserves public per-copy Retain grants and their typed rule/condition grammar from version 33;
 it preserves passive conditional hit-bonus definitions on Powers from version 32;
 it preserves explicit typed Power stack maxima from version 31;

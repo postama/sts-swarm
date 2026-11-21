@@ -25,5 +25,6 @@ overdraw, draw blocking, movement/reordering, reshuffles, visible mechanics and
 strict serialization. Physical transitions reuse verified draw/movement rules.
 These tests do not establish learned understanding.
 
-Scry, arbitrary known positions, random insertion and hidden-information search
-remain separate ports.
+[Scry](scry.md) extends and preserves this prefix through inspection and subset
+discard. Arbitrary known positions, random insertion and hidden-information
+search remain separate ports.

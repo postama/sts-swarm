@@ -72,7 +72,8 @@ defmodule Spire.Card do
                    :card_drawn,
                    :card_exhausted,
                    :manual_card_discarded,
-                   :card_turn_end
+                   :card_turn_end,
+                   :scry_discarded
                  ] and
                    trigger.actor in [nil, Target.relative(:self)] and
                    trigger.card in [nil, CardRef.relative(:source)],

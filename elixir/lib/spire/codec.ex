@@ -36,6 +36,7 @@ defmodule Spire.Codec do
     ReactionState,
     Reactions,
     State,
+    Scry,
     Stance,
     StanceChange,
     Target,
@@ -90,25 +91,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 21)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 22)
 
-  def decode_rule(json), do: json |> envelope!("rule", 21) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 22) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 22)
-  def decode_trigger(json), do: json |> envelope!("trigger", 22) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 23)
+  def decode_trigger(json), do: json |> envelope!("trigger", 23) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 20)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 21)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 20) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 21) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
     do: encode("die_control", DieControl.mechanics(control), 5)
 
   def decode_die_control(json), do: json |> envelope!("die_control", 5) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 25)
-  def decode_card(json), do: json |> envelope!("card", 25) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 26)
+  def decode_card(json), do: json |> envelope!("card", 26) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -117,12 +118,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      25
+      26
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 25)
+    node = envelope!(json, "catalog", 26)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -220,29 +221,32 @@ defmodule Spire.Codec do
     )
   end
 
-  def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn}, 2)
-  def encode_combat_action(:lock_die), do: encode("combat_action", %{op: :lock_die}, 2)
+  def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn}, 3)
+  def encode_combat_action(:lock_die), do: encode("combat_action", %{op: :lock_die}, 3)
 
   def encode_combat_action({:die_control, id, choice}) when is_binary(id),
-    do: encode("combat_action", %{op: :die_control, id: id, choice: choice}, 2)
+    do: encode("combat_action", %{op: :die_control, id: id, choice: choice}, 3)
 
   def encode_combat_action({:reaction, id}) when is_integer(id) and id >= 0,
-    do: encode("combat_action", %{op: :reaction, id: id}, 2)
+    do: encode("combat_action", %{op: :reaction, id: id}, 3)
 
   def encode_combat_action({:discard, copy}) when is_binary(copy),
-    do: encode("combat_action", %{op: :discard, copy: copy}, 2)
+    do: encode("combat_action", %{op: :discard, copy: copy}, 3)
 
   def encode_combat_action({:choose_cards, cards}) when is_list(cards),
-    do: encode("combat_action", %{op: :choose_cards, cards: cards}, 2)
+    do: encode("combat_action", %{op: :choose_cards, cards: cards}, 3)
+
+  def encode_combat_action({:choose_scry_discards, cards}) when is_list(cards),
+    do: encode("combat_action", %{op: :choose_scry_discards, cards: cards}, 3)
 
   def encode_combat_action({:choose_enemy, target}) when is_binary(target),
-    do: encode("combat_action", %{op: :choose_enemy, target: target}, 2)
+    do: encode("combat_action", %{op: :choose_enemy, target: target}, 3)
 
   def encode_combat_action({:play, %Action{} = action}),
-    do: encode("combat_action", %{op: :play, action: :json.decode(encode_action(action))}, 2)
+    do: encode("combat_action", %{op: :play, action: :json.decode(encode_action(action))}, 3)
 
   def decode_combat_action(json) do
-    node = envelope!(json, "combat_action", 2)
+    node = envelope!(json, "combat_action", 3)
 
     case node["op"] do
       "lock_die" ->
@@ -270,7 +274,7 @@ defmodule Spire.Codec do
         unless is_binary(node["copy"]), do: raise(ArgumentError, "invalid discard copy")
         {:discard, node["copy"]}
 
-      "choose_cards" ->
+      op when op in ["choose_cards", "choose_scry_discards"] ->
         keys!(node, ["op", "cards"])
         cards = node["cards"]
 
@@ -278,7 +282,7 @@ defmodule Spire.Codec do
                  length(Enum.uniq(cards)) == length(cards),
                do: raise(ArgumentError, "invalid selected copies")
 
-        {:choose_cards, cards}
+        {if(op == "choose_cards", do: :choose_cards, else: :choose_scry_discards), cards}
 
       "choose_enemy" ->
         keys!(node, ["op", "target"])
@@ -325,12 +329,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      34
+      35
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 34)
+    data = envelope!(json, "state", 35)
 
     keys!(data, [
       "actors",
@@ -514,6 +518,16 @@ defmodule Spire.Codec do
     keys!(node, ["op", "lifetime", "trigger"])
     _ = enum!(node["lifetime"], [:once])
     Deferred.new(trigger!(node["trigger"]))
+  end
+
+  defp rule!(%{"op" => "scry"} = node) do
+    keys!(node, ["op", "owner", "count", "reshuffle", "remainder_order", "discard_limit"])
+
+    unless node["reshuffle"] == false and node["remainder_order"] == "preserve" and
+             node["discard_limit"] == "any_revealed",
+           do: raise(ArgumentError, "incorrect shared Scry rules")
+
+    Scry.new(target!(node["owner"]), quantity!(node["count"]))
   end
 
   defp rule!(%{"op" => "retain_card"} = node) do
@@ -888,7 +902,7 @@ defmodule Spire.Codec do
 
     spec = rule!(node["spec"])
 
-    unless is_struct(spec, ChooseCards) or is_struct(spec, ChooseEnemy),
+    unless is_struct(spec, ChooseCards) or is_struct(spec, ChooseEnemy) or is_struct(spec, Scry),
       do: raise(ArgumentError, "invalid choice spec")
 
     candidates = node["candidates"]

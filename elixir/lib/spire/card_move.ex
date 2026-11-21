@@ -2,7 +2,7 @@ defmodule Spire.CardMove do
   @moduledoc "Shared physical-card movement, retention cleanup, and movement-derived events."
   alias Spire.{CardRef, Event, Quantity, Reactions, State, Target, Zones}
   @zones [:hand, :draw, :discard, :exhaust, :playing, :powers]
-  @reasons [:effect, :manual_discard, :end_turn, :ethereal, :cleanup]
+  @reasons [:effect, :manual_discard, :end_turn, :ethereal, :cleanup, :scry]
   @enforce_keys [:owner, :card, :from, :to, :reason]
   defstruct [:owner, :card, :from, :to, :reason]
   @type t :: %__MODULE__{}
@@ -16,6 +16,7 @@ defmodule Spire.CardMove do
              (reason != :manual_discard or {from, to} == {:hand, :discard}) and
              (reason != :end_turn or {from, to} == {:hand, :discard}) and
              (reason != :ethereal or {from, to} == {:hand, :exhaust}) and
+             (reason != :scry or {from, to} == {:draw, :discard}) and
              (reason != :cleanup or
                 (from == :playing and to in [:draw, :discard, :exhaust, :powers])) do
       raise ArgumentError, "invalid card movement"
@@ -131,6 +132,10 @@ defmodule Spire.CardMove do
           do: [
             Event.new(:manual_card_discarded, move.owner, Quantity.literal(:count, 1), move.card)
           ],
+          else: []
+        ) ++
+        if(move.reason == :scry,
+          do: [Event.new(:scry_discarded, move.owner, Quantity.literal(:count, 1), move.card)],
           else: []
         )
 
