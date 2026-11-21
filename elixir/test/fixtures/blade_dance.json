@@ -1,0 +1,6127 @@
+{
+  "schema_version": 1,
+  "reference": "actual Blade Dance CARD/UPGRADED, PlayCard, UseShiv and DiscardExcessShiv",
+  "classification": "normalized_python_parity_after_overflow_with_immediate_cleanup_timing_correction",
+  "cases": [
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 0,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 1,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 3,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 4,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance",
+      "initial": 5,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 0,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [],
+      "settled": {
+        "stored": 3,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 2,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 3,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 1,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 4,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 2,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 4,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 4,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 4,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "use",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "use",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 83,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 4,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "skip",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "skip",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "alternate",
+      "accuracy": 0,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "skip",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 0,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "decisions": [
+        "use",
+        "skip",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBladeDance+",
+      "initial": 5,
+      "policy": "alternate",
+      "accuracy": 2,
+      "seed": 42,
+      "after_play": {
+        "stored": 5,
+        "excess": 3,
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 0,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "decisions": [
+        "use",
+        "skip",
+        "use"
+      ],
+      "settled": {
+        "stored": 5,
+        "excess": 0,
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 2,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      },
+      "after_use": {
+        "stored": 4,
+        "excess": 0,
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "cards": 1,
+        "attacks": 3,
+        "hand": [
+          "idle"
+        ],
+        "discard": [
+          "BGBladeDance+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}

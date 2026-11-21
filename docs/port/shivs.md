@@ -72,7 +72,8 @@ execution checks, not evidence of learned understanding.
 
 [Scoped Shiv damage bonuses](shiv_bonuses.md) have separate primitive evidence.
 The [Accuracy Power](catalog/accuracy_power.md) is registered separately.
-Named Shiv-producing cards,
+[Blade Dance](catalog/blade_dance.md) has named gain and overflow evidence.
+Other Shiv-producing cards,
 the surrogate catalog entries and replay/copy interactions need their own
 ports and evidence. The token rules are not a claim of complete Silent or
 multiplayer support. Shared physical token availability across players and
