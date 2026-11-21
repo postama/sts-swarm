@@ -87,6 +87,8 @@ without spending a token or becoming a token Attack.
 separate conditional Block grant.
 [Riddle with Holes](catalog/riddle_with_holes.md) covers four/five-token gains
 and lethal overflow cleanup from a physical Skill.
+[Unload](catalog/unload.md) captures the held pool and forces separate boosted
+token uses with fresh enemy choices before parent-card completion.
 Other Shiv-producing cards,
 the surrogate catalog entries and replay/copy interactions need their own
 ports and evidence. The token rules are not a claim of complete Silent or

@@ -9,6 +9,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Slice
   alias Spire.Content.BoardGame.Cards.Deflect
   alias Spire.Content.BoardGame.Cards.RiddleWithHoles
+  alias Spire.Content.BoardGame.Cards.Unload
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
   alias Spire.Content.BoardGame.Cards.ThirdEye
@@ -117,6 +118,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Slice.definitions() ++
         Deflect.definitions() ++
         RiddleWithHoles.definitions() ++
+        Unload.definitions() ++
         Sentinel.definitions() ++
         DarkEmbrace.definitions() ++
         TrueGrit.definitions() ++

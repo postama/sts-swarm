@@ -28,7 +28,7 @@ non-persistence, typed binding and malformed worker trees. A composed program
 captures the held count, repeats one enemy choice per token and spends each
 through the shared lifecycle; it verifies separate facts and no card plays.
 
-This is the shared prerequisite for forced boosted token uses. The named Unload
-card, its initial hit and its complete lifecycle need separate catalog evidence.
+This is the shared prerequisite for forced boosted token uses. The named
+[Unload card](catalog/unload.md) has separate initial-hit and lifecycle evidence.
 It does not establish printed-card verification, multiplayer token availability,
 copy/replay support or learned transfer.

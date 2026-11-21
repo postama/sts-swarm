@@ -16,6 +16,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Slice | Python/Java held-token conditional hit; printed card pending | Two base damage; same evidence limits | [Live Shiv condition without token spending](slice.md) |
 | Deflect | Python/Java held-token condition and separate grants; official cap applied; printed card pending | Two base Block; same evidence limits | [Separate Block facts and live token eligibility](deflect.md) |
 | Riddle with Holes | Python/Java four-token Skill; printed card pending | Five tokens; same evidence limits | [Larger token gains, overflow and Skill/Attack distinction](riddle_with_holes.md) |
+| Unload | Python/Java initial hit and separately targeted boosted tokens; printed card pending | Two extra token damage; same evidence limits | [Captured count, targeting and parent completion](unload.md) |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |
 | Sentinel | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Solo behavior and multiplayer limit](sentinel.md) |
 | Dark Embrace Power | Exhaust draw/exception confirmed by rulebook p.18; stacking/guard from references | Not a separate upgraded Power | [Behavior and evidence limits](dark_embrace_power.md) |
