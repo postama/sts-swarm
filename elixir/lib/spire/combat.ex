@@ -528,12 +528,13 @@ defmodule Spire.Combat do
 
   defp advance(%{phase: :start_turn} = combat, trace, mode) do
     state = Reactions.reset_turn(combat.state)
+    {state, expiry} = Spire.PowerChange.expire_before_turn_start(state, combat.player)
     actor = State.actor!(state, combat.player)
 
     block =
       if Spire.Power.retains_on_reset?(state, combat.player, :block), do: actor.block, else: 0
 
-    next_actor = %{actor | energy: combat.energy_per_turn, block: block}
+    next_actor = %{actor | energy: combat.energy_per_turn, block: block, hp_lost_this_turn: 0}
     state = State.put_actor(%{state | die: %Die{}}, combat.player, next_actor)
     zones = State.zones!(state, combat.player)
     state = State.put_zones(state, combat.player, %{zones | draw_blocked: false})
@@ -554,7 +555,7 @@ defmodule Spire.Combat do
       )
 
     combat = %{combat | state: state, enemy_tracks: tracks, turn: combat.turn + 1, phase: :draw}
-    settle(combat, trace ++ [reset], mode)
+    settle(combat, trace ++ expiry ++ [reset], mode)
   end
 
   defp advance(%{phase: :draw} = combat, trace, mode) do

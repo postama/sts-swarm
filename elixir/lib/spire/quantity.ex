@@ -18,6 +18,7 @@ defmodule Spire.Quantity do
   @resource_units %{
     hp: :hp,
     max_hp: :hp,
+    hp_lost_this_turn: :hp,
     block: :block,
     card_block_bonus: :block,
     energy: :energy,

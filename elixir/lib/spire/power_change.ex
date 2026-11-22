@@ -55,6 +55,27 @@ defmodule Spire.PowerChange do
            PowerRestriction.budget?(change.power.restriction))
 
     state = put_instance(state, change.owner, change.power, after_count, present)
+    cap_before = State.actor!(state, change.owner).hp_loss_cap_remaining
+
+    state =
+      if change.power.hp_loss_cap do
+        cond do
+          change.op == :apply_power and after_count > 0 ->
+            Spire.HpLossCap.apply(state, change.owner, change.power.hp_loss_cap, after_count)
+
+          change.op == :remove_power and
+              not Enum.any?(Map.get(state.powers, change.owner, %{}), fn {_, entry} ->
+                entry.definition.hp_loss_cap != nil
+              end) ->
+            actor = State.actor!(state, change.owner)
+            State.put_actor(state, change.owner, %{actor | hp_loss_cap_remaining: nil})
+
+          true ->
+            state
+        end
+      else
+        state
+      end
 
     {state,
      %{
@@ -64,7 +85,9 @@ defmodule Spire.PowerChange do
        amount: amount,
        before_stacks: before,
        after_stacks: after_count,
-       stack_change: after_count - before
+       stack_change: after_count - before,
+       hp_loss_cap_before: cap_before,
+       hp_loss_cap_after: State.actor!(state, change.owner).hp_loss_cap_remaining
      }}
   end
 
@@ -176,6 +199,22 @@ defmodule Spire.PowerChange do
 
   def active_id(owner, key), do: prefix(owner, key) <> "active"
 
+  def expire_before_turn_start(state, owner) do
+    state.powers
+    |> Map.get(owner, %{})
+    |> Enum.sort()
+    |> Enum.filter(fn {_, entry} -> entry.definition.duration == :next_turn end)
+    |> Enum.reduce({state, []}, fn {_, entry}, {current, trace} ->
+      {next, result} =
+        resolve(
+          current,
+          new(:remove_power, owner, entry.definition, Quantity.literal(:count, entry.stacks))
+        )
+
+      {next, trace ++ [Map.put(result, :reason, :next_turn_expiry)]}
+    end)
+  end
+
   defp prefix(owner, key),
     do:
       "@power/" <>
@@ -195,6 +234,7 @@ defmodule Spire.PowerChange do
             card_block_bonus: entry.definition.card_block_bonus,
             card_rules: entry.definition.card_rules,
             active: entry.definition.active,
+            hp_loss_cap: entry.definition.hp_loss_cap,
             reset_retention: entry.definition.reset_retention,
             stacking: entry.definition.stacking,
             duration: entry.definition.duration,

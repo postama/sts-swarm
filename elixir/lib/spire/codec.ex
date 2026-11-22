@@ -98,6 +98,7 @@ defmodule Spire.Codec do
     :vulnerable,
     :hp,
     :max_hp,
+    :hp_lost_this_turn,
     :block,
     :energy,
     :hand_count,
@@ -450,6 +451,8 @@ defmodule Spire.Codec do
           "miracles",
           "hp",
           "max_hp",
+          "hp_lost_this_turn",
+          "hp_loss_cap_remaining",
           "block",
           "energy",
           "strength",
@@ -460,6 +463,8 @@ defmodule Spire.Codec do
         actor =
           Actor.new(enum!(fields["role"], [:player, :enemy]), fields["hp"], fields["max_hp"],
             block: fields["block"],
+            hp_lost_this_turn: fields["hp_lost_this_turn"],
+            hp_loss_cap_remaining: nullable(fields["hp_loss_cap_remaining"]),
             energy: fields["energy"],
             miracles: fields["miracles"],
             strength: fields["strength"],
@@ -1024,6 +1029,7 @@ defmodule Spire.Codec do
       "hit_bonuses",
       "card_block_bonus",
       "active",
+      "hp_loss_cap",
       "reset_retention",
       "card_rules",
       "stacking",
@@ -1049,10 +1055,12 @@ defmodule Spire.Codec do
       card_block_bonus:
         if(node["card_block_bonus"] == :null, do: nil, else: quantity!(node["card_block_bonus"])),
       active: if(node["active"] == :null, do: nil, else: trigger!(node["active"])),
+      hp_loss_cap:
+        if(node["hp_loss_cap"] == :null, do: nil, else: hp_loss_cap!(node["hp_loss_cap"])),
       reset_retention: Enum.map(node["reset_retention"], &reset_retention!/1),
       card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),
       stacking: enum!(node["stacking"], [:add, :replace]),
-      duration: enum!(node["duration"], [:combat, :end_turn]),
+      duration: enum!(node["duration"], [:combat, :end_turn, :next_turn]),
       restriction: restriction!(node["restriction"])
     )
   end
@@ -1066,6 +1074,17 @@ defmodule Spire.Codec do
            do: raise(ArgumentError, "invalid turn-reset retention quantity")
 
     resource
+  end
+
+  defp hp_loss_cap!(node) do
+    keys!(node, ["op", "limit", "scope", "accounts_for", "reapplication", "protects"])
+    cap = Spire.HpLossCap.new(quantity!(node["limit"]))
+
+    expected =
+      cap |> Spire.HpLossCap.mechanics() |> canonical() |> IO.iodata_to_binary() |> :json.decode()
+
+    unless node == expected, do: raise(ArgumentError, "invalid HP-loss cap rules")
+    cap
   end
 
   defp card_play_rule!(node) do

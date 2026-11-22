@@ -20,6 +20,7 @@ defmodule Spire.Power do
     hit_bonuses: [],
     card_block_bonus: nil,
     active: nil,
+    hp_loss_cap: nil,
     reset_retention: [],
     stacking: :add,
     duration: :combat,
@@ -28,7 +29,7 @@ defmodule Spire.Power do
 
   @type t :: %__MODULE__{
           stacking: :add | :replace,
-          duration: :combat | :end_turn,
+          duration: :combat | :end_turn | :next_turn,
           restriction: nil | PowerRestriction.t()
         }
 
@@ -41,6 +42,18 @@ defmodule Spire.Power do
     card_rules = Keyword.get(options, :card_rules, [])
     card_block_bonus = Keyword.get(options, :card_block_bonus)
     active = Keyword.get(options, :active)
+    hp_loss_cap = Keyword.get(options, :hp_loss_cap)
+
+    unless is_nil(hp_loss_cap) or
+             (is_struct(hp_loss_cap, Spire.HpLossCap) and duration == :next_turn),
+           do: raise(ArgumentError, "HP-loss cap Powers must expire at the next turn")
+
+    if hp_loss_cap do
+      hp_loss_cap.limit
+      |> Quantity.bind_targets(%{self: "owner"})
+      |> Quantity.bind_context(%{power_stacks: 1})
+    end
+
     reset_retention = Keyword.get(options, :reset_retention, [])
 
     unless is_list(reset_retention) and reset_retention == Enum.sort(Enum.uniq(reset_retention)) and
@@ -69,6 +82,7 @@ defmodule Spire.Power do
                  :hit_bonuses,
                  :card_block_bonus,
                  :active,
+                 :hp_loss_cap,
                  :reset_retention,
                  :stacking,
                  :duration,
@@ -82,7 +96,7 @@ defmodule Spire.Power do
     unless is_list(hit_bonuses) and Enum.all?(hit_bonuses, &is_struct(&1, HitBonus)),
       do: raise(ArgumentError, "Power hit bonuses must be typed modifier definitions")
 
-    unless stacking in [:add, :replace] and duration in [:combat, :end_turn] and
+    unless stacking in [:add, :replace] and duration in [:combat, :end_turn, :next_turn] and
              (is_nil(restriction) or is_struct(restriction, PowerRestriction)),
            do: raise(ArgumentError, "invalid Power policies")
 
@@ -117,6 +131,7 @@ defmodule Spire.Power do
       hit_bonuses: hit_bonuses,
       card_block_bonus: card_block_bonus,
       active: active,
+      hp_loss_cap: hp_loss_cap,
       reset_retention: reset_retention,
       card_rules: card_rules,
       stacking: stacking,
@@ -141,6 +156,8 @@ defmodule Spire.Power do
     do: %{
       triggers: Enum.map(power.triggers, &Trigger.mechanics/1),
       active: if(power.active, do: Trigger.mechanics(power.active), else: nil),
+      hp_loss_cap:
+        if(power.hp_loss_cap, do: Spire.HpLossCap.mechanics(power.hp_loss_cap), else: nil),
       reset_retention:
         Enum.map(power.reset_retention, fn resource ->
           %{

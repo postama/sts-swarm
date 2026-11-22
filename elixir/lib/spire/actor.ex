@@ -10,7 +10,9 @@ defmodule Spire.Actor do
     strength: 0,
     weak: 0,
     vulnerable: 0,
-    miracles: 0
+    miracles: 0,
+    hp_lost_this_turn: 0,
+    hp_loss_cap_remaining: nil
   ]
 
   @type t :: %__MODULE__{
@@ -22,12 +24,43 @@ defmodule Spire.Actor do
           strength: non_neg_integer(),
           weak: non_neg_integer(),
           miracles: non_neg_integer(),
+          hp_lost_this_turn: non_neg_integer(),
+          hp_loss_cap_remaining: non_neg_integer() | nil,
           vulnerable: non_neg_integer()
         }
 
   def new(role, hp, max_hp, options \\ []) do
     actor = struct!(__MODULE__, Keyword.merge(options, role: role, hp: hp, max_hp: max_hp))
     validate!(actor)
+  end
+
+  @doc "Consumes the player's current loss budget before recording actual HP changes. Healing never refunds it."
+  def lose_hp(%__MODULE__{} = actor, amount) when is_integer(amount) and amount >= 0 do
+    lost = min(actor.hp, amount)
+
+    lost =
+      if is_nil(actor.hp_loss_cap_remaining),
+        do: lost,
+        else: min(lost, actor.hp_loss_cap_remaining)
+
+    next = %{actor | hp: actor.hp - lost}
+
+    next =
+      if actor.role == :player do
+        %{
+          next
+          | hp_lost_this_turn: actor.hp_lost_this_turn + lost,
+            hp_loss_cap_remaining:
+              if(is_nil(actor.hp_loss_cap_remaining),
+                do: nil,
+                else: actor.hp_loss_cap_remaining - lost
+              )
+        }
+      else
+        next
+      end
+
+    {next, lost}
   end
 
   @doc "A newly defeated enemy loses combat tokens; report cleanup separately from damage absorption."
@@ -53,7 +86,12 @@ defmodule Spire.Actor do
              is_integer(actor.weak) and actor.weak in 0..3 and
              is_integer(actor.vulnerable) and actor.vulnerable in 0..3 and
              is_integer(actor.miracles) and actor.miracles in 0..5 and
-             (actor.role == :player or actor.miracles == 0) do
+             is_integer(actor.hp_lost_this_turn) and actor.hp_lost_this_turn >= 0 and
+             (is_nil(actor.hp_loss_cap_remaining) or
+                (is_integer(actor.hp_loss_cap_remaining) and actor.hp_loss_cap_remaining >= 0)) and
+             (actor.role == :player or
+                (actor.miracles == 0 and actor.hp_lost_this_turn == 0 and
+                   is_nil(actor.hp_loss_cap_remaining))) do
       raise ArgumentError, "invalid actor resources"
     end
 

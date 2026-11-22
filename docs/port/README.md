@@ -58,6 +58,7 @@ coverage. Their individual notes record pending interactions.
 | Reset retention | [Live Block preservation at turn reset, separate from gains and stacks](reset_retention.md) |
 | Block gain | [Printed player cap and intentional Python correction](block.md) |
 | Block removal | [Removal and composed clearing; phase scheduling pending](block_removal.md) |
+| HP-loss budgets | [Total-loss limits, prior damage, healing, reapplication and next-turn expiry](hp_loss_budgets.md) |
 | HP loss | [Block bypass and bounded actual loss](hp_loss.md) |
 | Healing | [Bounded actual recovery; restrictions pending](heal.md) |
 | Energy | [Gain, loss and affordable payment; cost modifiers pending](energy.md) |

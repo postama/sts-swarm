@@ -25,3 +25,36 @@ def fixtures():
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/combat_hp.json"
     destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+
+
+def budget_fixtures(*, limits=(1, 3), power_definition=None):
+    """Shared total-loss budgets across damage, direct loss, healing, reapplication and reset."""
+    from unittest.mock import patch
+    from spire_rl.game import PowerDefinition, Trigger, TriggeredEffect
+    from spire_rl.game.engine import _start_turn
+    from spire_rl.game.rng import RNG
+    cases = []
+    for limit, prior, block, heal, reapply, seed in product(limits, (0, 1, 2), (0, 2), (False, True), (False, True), (0, 42)):
+        power = power_definition or PowerDefinition('budget', (Effect(EffectType.SET_HP_LOSS_CAP, limit, Target.SELF),),
+            (TriggeredEffect(Trigger.TURN_START, 1.0, (Effect(EffectType.CLEAR_HP_LOSS_CAP, 0, Target.SELF),)),), max_stacks=1)
+        state = new_game(deck=(), cards={}, enemy_hp=100, enemy_attack=0, player_hp=10, player_max_hp=10)
+        state.block, state.rng = block, RNG(seed)
+        operations = [('loss', prior), ('apply', 1), ('damage', 5), ('damage', 2)]
+        if heal: operations.append(('heal', 3))
+        if reapply: operations.append(('apply', 1))
+        operations += [('loss', 1), ('damage', 4), ('reset', 0), ('loss', 2)]
+        checkpoints = []
+        for op, amount in operations:
+            if op == 'reset':
+                with patch('spire_rl.game.engine._complete_start_turn'):
+                    _start_turn(state)
+            else:
+                effect_type = {'loss': EffectType.LOSE_HP, 'apply': EffectType.APPLY_POWER, 'damage': EffectType.DEAL_DAMAGE, 'heal': EffectType.HEAL}[op]
+                _resolve(state, Effect(effect_type, amount, Target.PLAYER if op == 'damage' else Target.SELF,
+                                       power=power if op == 'apply' else None))
+            checkpoints.append({'op': op, 'amount': amount, 'hp': state.player_hp, 'block': state.block,
+                                'lost_this_turn': state.player_hp_lost_this_turn,
+                                'remaining': state.player_hp_loss_cap_remaining,
+                                'active': bool(state.power_stacks.get(power.key, 0)), 'rng_state': state.rng.state})
+        cases.append({'limit': limit, 'block': block, 'seed': seed, 'checkpoints': checkpoints})
+    return {'schema_version': 1, 'reference': 'actual engine._lose_player_hp, SET_HP_LOSS_CAP, healing and _start_turn; draws mocked after reset', 'cases': cases}

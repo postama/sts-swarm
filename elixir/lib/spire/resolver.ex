@@ -34,8 +34,8 @@ defmodule Spire.Resolver do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
     blocked = min(before.block, amount)
-    hp_lost = min(before.hp, amount - blocked)
-    after_actor = %{before | block: before.block - blocked, hp: before.hp - hp_lost}
+    {after_actor, hp_lost} = Actor.lose_hp(before, amount - blocked)
+    after_actor = %{after_actor | block: before.block - blocked}
     {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
     cleared = Spire.Poison.cleared_tokens(state, effect.target, after_actor, cleared)
     state = State.put_actor(state, effect.target, after_actor)
@@ -114,8 +114,7 @@ defmodule Spire.Resolver do
        ) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
-    hp_lost = min(before.hp, amount)
-    after_actor = %{before | hp: before.hp - hp_lost}
+    {after_actor, hp_lost} = Actor.lose_hp(before, amount)
     {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
     cleared = Spire.Poison.cleared_tokens(state, effect.target, after_actor, cleared)
 
