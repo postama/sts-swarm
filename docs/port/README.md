@@ -60,6 +60,7 @@ coverage. Their individual notes record pending interactions.
 | HP loss | [Block bypass and bounded actual loss](hp_loss.md) |
 | Healing | [Bounded actual recovery; restrictions pending](heal.md) |
 | Energy | [Gain, loss and affordable payment; cost modifiers pending](energy.md) |
+| Runtime count products | [Unit-preserving numeric scaling without repeating effects](quantity_products.md) |
 | Composition | [Ordered rules, conditions and repetition](composition.md) |
 | Reactions | [Deferred events, simultaneous choices, limits and bound quantities](reactions.md) |
 | Trigger actor roles | [Recipient roles, conjunctive filters and matching-only use limits](reactions.md) |

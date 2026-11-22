@@ -922,6 +922,11 @@ defmodule Spire.Codec do
     Quantity.subtract(quantity!(node["left"]), quantity!(node["right"])) |> unit!(node["unit"])
   end
 
+  defp quantity!(%{"op" => "multiply"} = node) do
+    keys!(node, ["op", "unit", "input", "count"])
+    Quantity.multiply(quantity!(node["input"]), quantity!(node["count"])) |> unit!(node["unit"])
+  end
+
   defp quantity!(%{"op" => "scale"} = node) do
     keys!(node, ["op", "unit", "input", "factor"])
     quantity = Quantity.scale(quantity!(node["input"]), node["factor"])
