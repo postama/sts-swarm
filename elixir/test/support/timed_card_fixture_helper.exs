@@ -34,12 +34,27 @@ defmodule Spire.TimedCardFixture do
           Map.new(example["draw"], &{&1, "idle"}) |> Map.put(key, key)
         )
 
+      enemies =
+        Map.new(0..(Map.get(example, "enemy_count", 1) - 1), fn i ->
+          {"e#{i}",
+           Actor.new(:enemy, Map.get(example, "enemy_hp", 100), 100,
+             block: Map.get(example, "enemy_block", 0),
+             vulnerable: Map.get(example, "vulnerable", 0)
+           )}
+        end)
+
       state =
         State.new(
-          %{
-            "p" => Actor.new(:player, 10, 10, energy: 6, miracles: example["miracles"]),
-            "e" => Actor.new(:enemy, 100, 100)
-          },
+          Map.put(
+            enemies,
+            "p",
+            Actor.new(:player, 10, 10,
+              energy: 6,
+              miracles: example["miracles"],
+              strength: Map.get(example, "strength", 0),
+              weak: Map.get(example, "weak", 0)
+            )
+          ),
           example["seed"]
         )
         |> State.put_zones("p", Zones.new(hand: [key], draw: example["draw"]))
@@ -56,12 +71,18 @@ defmodule Spire.TimedCardFixture do
       check(state, example["initial"])
 
       Enum.reduce(example["checkpoints"], state, fn expected, current ->
-        {current, _} = PowerChange.expire_before_turn_start(current, "p")
-        actor = State.actor!(current, "p")
+        event = String.to_existing_atom(Map.get(example, "event", "turn_start"))
 
         current =
-          State.put_actor(current, "p", %{actor | hp_lost_this_turn: 0})
-          |> Reactions.record(Event.new(:turn_start, "p", Quantity.literal(:count, 1)))
+          if event == :turn_start do
+            {next, _} = PowerChange.expire_before_turn_start(current, "p")
+            actor = State.actor!(next, "p")
+            State.put_actor(next, "p", %{actor | hp_lost_this_turn: 0})
+          else
+            current
+          end
+
+        current = Reactions.record(current, Event.new(event, "p", Quantity.literal(:count, 1)))
 
         done = drain(current, catalog)
         check(done, expected)
@@ -108,6 +129,18 @@ defmodule Spire.TimedCardFixture do
 
     assert length(state.reactions.one_shots) == expected["timed_instances"]
     assert state.rng.state == expected["rng_state"]
+
+    if Map.has_key?(expected, "enemies") do
+      for {enemy, i} <- Enum.with_index(expected["enemies"]) do
+        actual = State.actor!(state, "e#{i}")
+
+        assert {actual.hp, actual.block, actual.vulnerable, actual.weak} ==
+                 {enemy["hp"], enemy["block"], enemy["vulnerable"], enemy["weak"]}
+      end
+
+      assert actor.weak == expected["weak"]
+    end
+
     assert Codec.decode_state(Codec.encode_state(state)) == state
   end
 end

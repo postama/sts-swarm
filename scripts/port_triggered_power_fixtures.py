@@ -14,10 +14,14 @@ from .port_conclude_fixtures import snapshot as row_snapshot
 def fixtures(name):
     if name == "timed_probe":
         return timed_callbacks()
-    if name in ("wraith_form", "devotion"):
+    if name in ("wraith_form", "devotion", "the_bomb"):
         cards = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
         options = ({"prior_losses": (0,), "draw_sizes": (0, 6), "miracle_values": (0, 4, 5)}
                    if name == "devotion" else {})
+        if name == "the_bomb":
+            options = {"prior_losses": (0,), "trigger": Trigger.END_TURN_BEFORE_CARDS,
+                       "enemy_count": 4, "enemy_hp_values": (5, 40), "enemy_blocks": (0, 4),
+                       "modifiers": ((0, 0, 0), (8, 3, 3))}
         return timed_card_callbacks((cards.CARD, cards.UPGRADED),
             reference=f"cards.{name} and actual timed Power", **options)
     if name in ("evolve", "fire_breathing"):
@@ -192,38 +196,61 @@ def miracle_callbacks(power, *, trigger=Trigger.TURN_START, stack_values=(1, 2, 
 
 
 def timed_card_callbacks(card_definitions, *, reference, prior_losses=(0, 1, 2),
-                         draw_sizes=(0,), miracle_values=(0,), ticks=5):
+                         draw_sizes=(0,), miracle_values=(0,), ticks=5,
+                         trigger=Trigger.TURN_START_AFTER_DRAW, enemy_count=1,
+                         enemy_hp_values=(100,), enemy_blocks=(0,), modifiers=((0, 0, 0),)):
     """Actual plays and repeated early reset/post-draw callbacks, without opening draws."""
     from spire_rl.game import PlayCard
     cases = []
-    for card, lost, draw_size, miracles, seed in itertools.product(
-        card_definitions, prior_losses, draw_sizes, miracle_values, (0, 42)
+    for card, lost, draw_size, miracles, seed, enemy_hp, enemy_block, modifier in itertools.product(
+        card_definitions, prior_losses, draw_sizes, miracle_values, (0, 42),
+        enemy_hp_values, enemy_blocks, modifiers
     ):
         draw = [f"draw-{i}" for i in range(draw_size)]
         cards = {key: CardDefinition(key, 0, ()) for key in draw}
         cards[card.key] = card
-        state = new_game(deck=(), cards=cards, player_hp=10, enemy_hp=100, enemy_attack=0)
+        state = new_game(deck=(), cards=cards, player_hp=10,
+                         enemies=tuple(EnemyDefinition(f"e{i}", 100, 0) for i in range(enemy_count)),
+                         enemy_rows=tuple(i // 2 for i in range(enemy_count)),
+                         boss_enemy_index=enemy_count - 1 if enemy_count > 1 else None)
+        state.player_strength, state.player_weak, vulnerable = modifier
+        state.enemy_hp, state.enemy_block, state.enemy_vulnerable = enemy_hp, enemy_block, vulnerable
+        for member in state.enemy_members:
+            member.hp, member.block, member.vulnerable = enemy_hp, enemy_block, vulnerable
         state.hand, state.draw_pile, state.energy, state.miracles = [card.key], list(draw), 6, miracles
         state.rng = RNG(seed)
         _resolve(state, Effect(EffectType.LOSE_HP, lost, Target.SELF))
         state = step(state, PlayCard(0))
         def snapshot(s):
-            return {"hp": s.player_hp, "cap": s.player_hp_loss_cap_remaining,
+            result = {"hp": s.player_hp, "cap": s.player_hp_loss_cap_remaining,
                 "hp_lost_this_turn": s.player_hp_lost_this_turn, "energy": s.energy,
                 "miracles": s.miracles, "hand": list(s.hand), "draw": list(s.draw_pile),
                 "discard": list(s.discard_pile), "exhaust": list(s.exhaust_pile),
                 "powers": list(s.active_powers), "timed_instances": len(s.timed_power_instances),
                 "rng_state": s.rng.state}
+            if enemy_count > 1:
+                result["enemies"] = row_snapshot(s)["enemies"]
+                result["weak"] = s.player_weak
+                for enemy in result["enemies"]:
+                    if enemy["hp"] == 0:
+                        enemy["vulnerable"], enemy["weak"] = 0, 0
+            return result
         initial = snapshot(state)
         checkpoints = []
         for _ in range(ticks):
-            _trigger(state, Trigger.TURN_START)
-            state.player_hp_lost_this_turn = 0
-            _trigger(state, Trigger.TURN_START_AFTER_DRAW)
+            if trigger == Trigger.TURN_START_AFTER_DRAW:
+                _trigger(state, Trigger.TURN_START)
+                state.player_hp_lost_this_turn = 0
+            _trigger(state, trigger)
             checkpoints.append(snapshot(state))
-        cases.append({"key": card.key, "lost": lost, "draw": draw, "miracles": miracles,
-                      "seed": seed, "initial": initial, "checkpoints": checkpoints})
-    return {"schema_version": 1, "reference": reference + "; actual PlayCard, early reset and post-draw callbacks; opening draw/energy reset omitted", "cases": cases}
+        case = {"key": card.key, "lost": lost, "draw": draw, "miracles": miracles,
+                "seed": seed, "initial": initial, "checkpoints": checkpoints}
+        if enemy_count > 1:
+            case.update(event="turn_end" if trigger == Trigger.END_TURN_BEFORE_CARDS else "turn_start",
+                        enemy_count=enemy_count, enemy_hp=enemy_hp, enemy_block=enemy_block,
+                        strength=modifier[0], weak=modifier[1], vulnerable=vulnerable)
+        cases.append(case)
+    return {"schema_version": 1, "reference": reference + "; actual PlayCard and timed callbacks; opening draw/energy reset omitted", "cases": cases}
 
 
 def timed_callbacks():

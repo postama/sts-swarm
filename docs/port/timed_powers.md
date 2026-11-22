@@ -41,6 +41,13 @@ after a lethal final callback; later ordinary effects stop at combat victory.
 This matters for The Bomb and for a lethal mandatory draw callback. Native
 coverage checks terminal cleanup and suppression of subsequent HP loss.
 
+The Bomb reuses the same timed-card generator with end-turn callbacks, four
+enemies, two HP levels, two Block levels and Attack modifiers. Its callback
+uses ordinary non-Attack damage to **all enemies**, matching the imported
+explicit wording rather than the area icon's chosen-row meaning. Native full
+combat coverage confirms its third end-turn callback includes the played
+round, and a lethal explosion prevents Burn or a later end-turn ability.
+
 Regenerate with the existing environment (replace the name with `devotion`
 or `timed_probe` and choose the corresponding output filename):
 
