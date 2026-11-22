@@ -177,6 +177,15 @@ verification remains pending wherever indicated below.
 | Grand Finale | Python `grand_finale` and imported text; fresh printed check pending | Hit 12; same evidence limits | Cost 0, chosen-row/Boss hit 10; empty draw-pile legality; row choices, modifiers, previews and worker exchange |
 | Shockwave | Python `shockwave` and imported text; fresh printed check pending | Weak two, same row; same evidence limits | Cost two, chosen-row Vulnerable one then Weak one; Exhaust; row choices, modifiers, previews and worker exchange |
 
+| Injury | Python only; imported localization absent; printed check pending | No upgrade | Unplayable, ordinary discard; shared held-card cleanup fixtures |
+| Writhe | Python `writhe` and imported text; fresh printed check pending | No upgrade | One Energy, playable empty body and Exhaust; shared held-card cleanup fixtures |
+| Clumsy | Python only; imported localization absent; printed check pending | No upgrade | Unplayable, end-turn Ethereal Exhaust; shared held-card cleanup fixtures; nested Feel No Pain/Decay ordering unresolved ([notes](../reactions.md)) |
+| Regret | Python `regret` and imported text; fresh printed check pending | No upgrade | Unplayable, mandatory per-copy Retain; shared held-card cleanup fixtures |
+| Decay | Python `decay` and imported text; fresh printed check pending | No upgrade | End-turn one damage, Block absorption without hit modifiers; shared held-card cleanup fixtures; nested Exhaust ability ordering unresolved ([notes](../reactions.md)) |
+| Doubt | Python `doubt` and imported text; fresh printed check pending | No upgrade | End-turn one Weak, token cap three; shared held-card cleanup fixtures |
+| Shame | Python `shame` and imported text; fresh printed check pending | No upgrade | End-turn loss of one Block, bounded at zero; shared held-card cleanup fixtures |
+| Pain | Python `pain` and imported text; fresh printed check pending | No upgrade | End-turn one direct HP loss only with two or fewer held cards; shared held-card cleanup fixtures |
+
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.

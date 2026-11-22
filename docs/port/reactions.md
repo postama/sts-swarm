@@ -74,3 +74,23 @@ Base card/action and phase integration have separate ports. Outstanding: definit
 on-draw effects, replacement/coalescing, power stacks, die predicates, chance,
 duration cleanup, target-choice continuations, fatal prevention and terminal
 interruption. Queue tests do not claim full triggered-card or combat parity.
+
+## Unresolved nested end-turn ordering: Clumsy, Feel No Pain and Decay
+
+The curse batch exposes an unverified consequence of the existing scheduler.
+Clumsy's Ethereal and Decay's end-turn damage enter the original end-turn
+window. Exhausting Clumsy queues Feel No Pain in a later window; Decay must
+therefore resolve before the new Block ability, even if Clumsy was chosen
+first. Starting at ten HP and zero Block loses one HP with either original
+ability order. Python likewise runs held-card effects before Ethereal cleanup,
+so its eventual result agrees, but does not establish this selectable timing.
+
+Official rulebook v2.30 pp.12 and 19 permits ordering end-turn abilities and
+defines trigger timing, but the inspected text does not explicitly settle
+whether a newly triggered Exhaust ability can interrupt remaining simultaneous
+end-turn abilities. Imported Clumsy/Feel No Pain/Decay text supplies no ordering
+exception (Clumsy localization itself is absent). No Java source was consulted.
+This is an unresolved official-rule ambiguity, not a verified rule or a reason
+to silently alter the global queue. A focused test pins the existing convention;
+if immediate nested resolution is confirmed, change the shared scheduler and
+its cross-entity tests separately. The affected catalog entries remain qualified.

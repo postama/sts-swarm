@@ -143,9 +143,26 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.GrandFinale
   alias Spire.Content.BoardGame.Cards.Shockwave
 
+  alias Spire.Content.BoardGame.Cards.Injury
+  alias Spire.Content.BoardGame.Cards.Writhe
+  alias Spire.Content.BoardGame.Cards.Clumsy
+  alias Spire.Content.BoardGame.Cards.Regret
+  alias Spire.Content.BoardGame.Cards.Decay
+  alias Spire.Content.BoardGame.Cards.Doubt
+  alias Spire.Content.BoardGame.Cards.Shame
+  alias Spire.Content.BoardGame.Cards.Pain
+
   def definitions,
     do:
-      Cleave.definitions() ++
+      Injury.definitions() ++
+        Writhe.definitions() ++
+        Clumsy.definitions() ++
+        Regret.definitions() ++
+        Decay.definitions() ++
+        Doubt.definitions() ++
+        Shame.definitions() ++
+        Pain.definitions() ++
+        Cleave.definitions() ++
         Consecrate.definitions() ++
         DieDieDie.definitions() ++
         GrandFinale.definitions() ++
