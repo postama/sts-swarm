@@ -65,7 +65,7 @@ defmodule Spire.Choices do
       pending = %PendingChoice{
         spec: spec,
         candidates: candidates,
-        minimum: 1,
+        minimum: if(spec.optional, do: 0, else: 1),
         maximum: 1,
         catalog: catalog
       }
@@ -99,6 +99,11 @@ defmodule Spire.Choices do
   end
 
   def available(%State{pending_choice: nil}), do: []
+
+  def available(%State{
+        pending_choice: %{spec: %ChooseEnemy{optional: true}, candidates: candidates}
+      }),
+      do: [[] | Enum.map(candidates, &[&1])]
 
   def available(%State{pending_choice: %{spec: %ChooseEnemy{}, candidates: candidates}}),
     do: candidates
@@ -222,7 +227,13 @@ defmodule Spire.Choices do
     unless selected in available(state), do: raise(ArgumentError, "illegal enemy selection")
     pending = state.pending_choice
     options = Keyword.put(options, :catalog, pending.catalog || Keyword.get(options, :catalog))
-    body = Program.bind_targets(pending.spec.body, %{chosen_enemy: selected})
+    target = if pending.spec.optional, do: List.first(selected), else: selected
+
+    body =
+      if is_nil(target),
+        do: pending.spec.if_none,
+        else: Program.bind_targets(pending.spec.body, %{chosen_enemy: target})
+
     rule = Program.sequence([body | pending.continuation])
     cleared = %{state | pending_choice: nil}
 
@@ -235,7 +246,7 @@ defmodule Spire.Choices do
       op: :enemy_chosen,
       owner: pending.spec.owner,
       scope: pending.spec.scope,
-      target: selected
+      target: target
     }
 
     case result do
@@ -405,8 +416,11 @@ defmodule Spire.Choices do
   def validate_state!(
         %State{pending_choice: %PendingChoice{spec: %ChooseEnemy{}} = choice} = state
       ) do
+    minimum = if choice.spec.optional, do: 0, else: 1
+
     unless choice.candidates == ChooseEnemy.candidates(state, choice.spec) and
-             choice.candidates != [] and choice.minimum == 1 and choice.maximum == 1 and
+             choice.candidates != [] and
+             choice.minimum == minimum and choice.maximum == 1 and
              is_boolean(choice.ethereal),
            do: raise(ArgumentError, "enemy choice snapshot disagrees with living targets")
 

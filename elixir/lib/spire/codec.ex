@@ -294,6 +294,13 @@ defmodule Spire.Codec do
   def encode_combat_action({:choose_enemy, target}) when is_binary(target),
     do: encode("combat_action", %{op: :choose_enemy, target: target}, 5)
 
+  def encode_combat_action({:choose_enemy, targets}) when is_list(targets) do
+    unless length(targets) <= 1 and Enum.all?(targets, &is_binary/1),
+      do: raise(ArgumentError, "invalid optional enemy selection")
+
+    encode("combat_action", %{op: :choose_enemy, target: targets}, 5)
+  end
+
   def encode_combat_action({:play, %Action{} = action}),
     do: encode("combat_action", %{op: :play, action: :json.decode(encode_action(action))}, 5)
 
@@ -360,7 +367,12 @@ defmodule Spire.Codec do
 
       "choose_enemy" ->
         keys!(node, ["op", "target"])
-        unless is_binary(node["target"]), do: raise(ArgumentError, "invalid selected enemy")
+
+        unless is_binary(node["target"]) or
+                 (is_list(node["target"]) and length(node["target"]) <= 1 and
+                    Enum.all?(node["target"], &is_binary/1)),
+               do: raise(ArgumentError, "invalid selected enemy")
+
         {:choose_enemy, node["target"]}
 
       "use_shiv" ->
@@ -913,12 +925,15 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "choose_enemy"} = node) do
-    keys!(node, ["op", "owner", "scope", "body"])
+    keys!(node, ["op", "owner", "scope", "body", "exclude", "optional", "if_none"])
 
     ChooseEnemy.new(
       target!(node["owner"]),
       enum!(node["scope"], [:enemy, :enemy_row]),
-      rule!(node["body"])
+      rule!(node["body"]),
+      exclude: Enum.map(node["exclude"], &target!/1),
+      optional: node["optional"],
+      if_none: rule!(node["if_none"])
     )
   end
 

@@ -726,7 +726,10 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %ChooseEnemy{} = choice, trace, mode) do
     {next, result} = Choices.suspend(state, choice, mode.catalog)
-    {next, [result | trace]}
+
+    if is_nil(next.pending_choice),
+      do: execute(next, choice.if_none, [result | trace], mode),
+      else: {next, [result | trace]}
   end
 
   defp execute_rule(state, %__MODULE__{op: :sequence, arguments: rules}, trace, mode) do

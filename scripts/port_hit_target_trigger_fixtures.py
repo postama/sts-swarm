@@ -32,6 +32,42 @@ def fixtures():
             "classification": "python_hit_recipient_and_deferred_liveness_resources_not_named_card_verification", "cases": cases}
 
 
+def optional_other_fixtures(card_definitions=None, *, reference="generic optional second-target Attack"):
+    """Actual full legal primary/optional-other target pairs, using one shared hit group."""
+    from spire_rl.game import legal_actions
+    from scripts.port_conclude_fixtures import snapshot as ordinary_snapshot
+    if card_definitions is None:
+        card_definitions = (CardDefinition("probe", 2, (
+            Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),
+            Effect(EffectType.DEAL_DAMAGE, 3, Target.OTHER_ENEMY),
+        )),)
+    cases = []
+    for card, count, hp, modifiers, seed in itertools.product(
+        card_definitions, (1, 2, 3), (2, 40),
+        ((0, 0), (2, 1), (8, 0)), (0, 42)
+    ):
+        state = new_game(deck=(), cards={card.key: card}, player_hp=10,
+            enemies=tuple(EnemyDefinition(f"e{i}", 40, 0) for i in range(count)))
+        state.hand, state.energy, state.player_strength, state.player_weak, state.rng = [card.key], 2, *modifiers, RNG(seed)
+        state.enemy_hp = hp
+        for i, enemy in enumerate(state.enemy_members):
+            enemy.hp, enemy.block, enemy.vulnerable = hp, i % 2, 1 if i != 1 else 0
+        state.enemy_block, state.enemy_vulnerable = 0, 1
+        results = []
+        for action in legal_actions(state):
+            if not isinstance(action, PlayCard): continue
+            done = step(state, action)
+            after = ordinary_snapshot(done)
+            after["python_enemies"] = [dict(e) for e in after["enemies"]]
+            for enemy in after["enemies"]:
+                if enemy["hp"] == 0:
+                    enemy["block"], enemy["weak"], enemy["vulnerable"] = 0, 0, 0
+            results.append({"target": action.enemy_index, "other": action.other_enemy_index, "after": after})
+        cases.append({"key": card.key, "count": count, "hp": hp, "strength": modifiers[0],
+                      "weak": modifiers[1], "seed": seed, "results": results})
+    return {"schema_version": 1, "reference": reference + "; actual legal_actions/PlayCard target pairs; official defeated-token cleanup correction", "cases": cases}
+
+
 if __name__ == "__main__":
     path = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/hit_target_trigger.json"
     path.write_text(json.dumps(fixtures(), indent=2) + "\n")

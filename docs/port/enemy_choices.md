@@ -57,3 +57,28 @@ previews. Named catalog replay evidence belongs with each subsequent card
 conversion; this mechanic commit does not establish card-by-card printed
 verification or full Python observation parity. Model training and learned
 transfer are not claimed.
+## Optional distinct-enemy decisions
+
+`ChooseEnemy` also supports an explicit exclusion set, optional zero-or-one
+selection, and an `if_none` program. Exclusions bind independently of the
+choice's new chosen-enemy scope and must resolve to enemy actors. Excluded and
+defeated actors never become candidates. Actor exclusions are restricted to
+single-enemy choices rather than ambiguously modifying row membership.
+
+Required choices keep their existing binary selection interface. Optional
+choices use `[]` or `[enemy_id]`, exposed as structured combat actions and
+preserved in worker exchange. If no eligible enemy exists, the interpreter
+executes the fallback automatically without an empty decision. Both the
+explicit decline path and that automatic fallback continue the parent's printed
+text and physical-card cleanup. Preview uses the same branches.
+
+This supplies Carve Reality's optional second enemy while collecting targets
+before its two hits, as required by official v2.30 p.12's choose/resolve order.
+The existing hit group then captures modifiers and removes Weak once for the
+Attack and Vulnerable once per affected target (pp.14/24). The shared
+`optional_other_fixtures` generator in
+`scripts/port_hit_target_trigger_fixtures.py` accepts actual card definitions;
+its generic probe verifies all legal target pairs in 36 source scenarios.
+Native tests cover fallback, invalid/excluded choices, strict checkpoints,
+worker exchange and the unchanged required-choice interface. Development
+schema versions remain fixed.
