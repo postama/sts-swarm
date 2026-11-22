@@ -186,6 +186,12 @@ verification remains pending wherever indicated below.
 | Shame | Python `shame` and imported text; fresh printed check pending | No upgrade | End-turn loss of one Block, bounded at zero; shared held-card cleanup fixtures |
 | Pain | Python `pain` and imported text; fresh printed check pending | No upgrade | End-turn one direct HP loss only with two or fewer held cards; shared held-card cleanup fixtures |
 
+| Backstab | Python `backstab` and imported text; fresh printed check pending | Same evidence limits | Live target-full-HP bonus before ordinary hit modifiers; Exhaust |
+| Perfected Strike | Python `perfected_strike` and imported text; fresh printed check pending | Same evidence limits | Filtered Strike hand count excludes playing physical copy; live per-Strike scaling |
+| Foreign Influence | Python `foreign_influence` and imported text; fresh printed check pending | Same evidence limits | Solo damage branch only; printed other-player Attack-copy option remains unsupported per known gaps |
+| Predator | Python `predator` and imported text; fresh printed check pending | Same evidence limits | Hit then draw two immediately; final-enemy victory interrupts draw; imported any-player draw recipient remains solo-only |
+| Dodge And Roll | Python `dodge_and_roll` and imported text; fresh printed check pending | Same evidence limits | Two/three separate capped Block grants; any-player recipients remain solo-only |
+
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.

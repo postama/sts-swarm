@@ -152,9 +152,20 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Shame
   alias Spire.Content.BoardGame.Cards.Pain
 
+  alias Spire.Content.BoardGame.Cards.Backstab
+  alias Spire.Content.BoardGame.Cards.PerfectedStrike
+  alias Spire.Content.BoardGame.Cards.ForeignInfluence
+  alias Spire.Content.BoardGame.Cards.Predator
+  alias Spire.Content.BoardGame.Cards.DodgeAndRoll
+
   def definitions,
     do:
-      Injury.definitions() ++
+      Backstab.definitions() ++
+        PerfectedStrike.definitions() ++
+        ForeignInfluence.definitions() ++
+        Predator.definitions() ++
+        DodgeAndRoll.definitions() ++
+        Injury.definitions() ++
         Writhe.definitions() ++
         Clumsy.definitions() ++
         Regret.definitions() ++

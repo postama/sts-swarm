@@ -15,8 +15,8 @@ def fixtures(name):
     cases = []
     for card in (module.CARD, module.UPGRADED):
         for kinds, energy, modifiers, block in product(HANDS, (0, 2), ((0, 0, 0), (2, 1, 1)), (0, 3)):
-            held = [{"copy": f"held-{i}", "kind": kind.name.lower()} for i, kind in enumerate(kinds)]
-            cards = {record["copy"]: CardDefinition(record["copy"], 0, (), card_kind=kind, power=kind == CardKind.POWER)
+            held = [{"copy": f"held-{i}", "kind": kind.name.lower(), "strike": name == "perfected_strike" and kind == CardKind.ATTACK} for i, kind in enumerate(kinds)]
+            cards = {record["copy"]: CardDefinition(record["copy"], 0, (), card_kind=kind, power=kind == CardKind.POWER, strike=record["strike"])
                      for record, kind in zip(held, kinds)}
             cards[card.key] = card
             state = new_game(deck=(), cards=cards, enemy_hp=40, enemy_attack=0)
@@ -37,7 +37,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("clash", "signature_move"))
+    parser.add_argument("card", choices=("perfected_strike", "clash", "signature_move"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")

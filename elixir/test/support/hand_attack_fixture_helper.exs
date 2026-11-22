@@ -21,7 +21,8 @@ defmodule Spire.HandAttackFixture do
             record["copy"],
             Quantity.literal(:energy, 0),
             Map.fetch!(@kinds, record["kind"]),
-            Program.sequence([])
+            Program.sequence([]),
+            contains_strike: Map.get(record, "strike", false)
           )
         end)
 

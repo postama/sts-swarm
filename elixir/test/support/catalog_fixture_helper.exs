@@ -30,7 +30,7 @@ defmodule Spire.CatalogFixture do
                 weak: before["weak"]
               ),
             "e" =>
-              Actor.new(:enemy, 40, 40,
+              Actor.new(:enemy, Map.get(before, "enemy_hp", 40), 40,
                 block: before["enemy_block"],
                 weak: Map.get(before, "enemy_weak", 0),
                 vulnerable: before["vulnerable"]

@@ -23,12 +23,15 @@ def fixtures(name):
             enemy_weaks = (0, 1, 2, 3) if name in ("disarm", "blind") else (0,)
             enemy_vulnerables = (0, 1, 2, 3) if name in ("terror", "trip") else (0,)
             scenarios = product(strengths, (0,), enemy_vulnerables, (0,), blocks, (False, True), (0, 42), enemy_weaks)
-        for strength, weak, vulnerable, enemy_block, block, blocked, seed, enemy_weak in scenarios:
+        for strength, weak, vulnerable, enemy_block, block, blocked, seed, enemy_weak, enemy_hp in (
+            (*scenario, hp) for scenario in scenarios for hp in ((39, 40) if name == "backstab" else (40,))
+        ):
             other = ["idle", "draw-a", "discard-a", "discard-b"]
             cards = {key: CardDefinition(key, 0, ()) for key in other}
             cards[card.key] = card
-            state = new_game(deck=(), cards=cards, player_hp=10, enemy_hp=40, enemy_attack=0)
+            state = new_game(deck=(), cards=cards, player_hp=10, enemy_hp=enemy_hp, enemy_attack=0)
             state.hand, state.draw_pile, state.discard_pile = [card.key, "idle"], ["draw-a"], ["discard-a", "discard-b"]
+            state.enemy_max_hp = 40
             state.energy, state.block, state.no_draw = 3, block, blocked
             state.player_strength, state.player_weak = strength, weak
             state.enemy_vulnerable, state.enemy_block, state.rng = vulnerable, enemy_block, RNG(seed)
@@ -36,7 +39,7 @@ def fixtures(name):
             result = step(state, PlayCard(0))
             cases.append({"key": card.key, "seed": seed,
                 "before": {"strength": strength, "weak": weak, "vulnerable": vulnerable,
-                           "enemy_block": enemy_block, "enemy_weak": enemy_weak, "block": block, "draw_blocked": blocked},
+                           "enemy_block": enemy_block, "enemy_weak": enemy_weak, "enemy_hp": enemy_hp, "block": block, "draw_blocked": blocked},
                 "after": {"hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": result.enemy_block,
                           "python_vulnerable": result.enemy_vulnerable,
                           "python_enemy_weak": result.enemy_weak,
@@ -83,7 +86,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
+    parser.add_argument("card", choices=("backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")
