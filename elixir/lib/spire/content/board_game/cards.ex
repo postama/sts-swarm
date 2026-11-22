@@ -194,9 +194,20 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.LiveForever
   alias Spire.Content.BoardGame.Cards.FameAndFortune
 
+  alias Spire.Content.BoardGame.Cards.Anger
+  alias Spire.Content.BoardGame.Cards.Setup
+  alias Spire.Content.BoardGame.Cards.Panacea
+  alias Spire.Content.BoardGame.Cards.PiercingWail
+  alias Spire.Content.BoardGame.Cards.Vault
+
   def definitions,
     do:
-      Wish.definitions() ++
+      Anger.definitions() ++
+        Setup.definitions() ++
+        Panacea.definitions() ++
+        PiercingWail.definitions() ++
+        Vault.definitions() ++
+        Wish.definitions() ++
         BecomeAlmighty.definitions() ++
         LiveForever.definitions() ++
         FameAndFortune.definitions() ++

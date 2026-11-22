@@ -217,6 +217,11 @@ verification remains pending wherever indicated below.
 | Live Forever option | Python ten Block and imported Block placeholder; fresh printed check pending | Fifteen Block; same evidence limits | Unplayable Status alternative; official cap correction and actual Block-gain reactions |
 | Fame and Fortune option | Python four Miracles and imported icon count; fresh printed check pending | Five Miracles; same evidence limits | Unplayable Status alternative; manual versus free surplus convention remains qualified ([notes](../miracles.md)) |
 | Wish | Python cost three/options and imported choose-one text; fresh printed check pending | Selects all upgraded alternatives; same evidence limits | One parent Skill and Exhaust; original payment before choice, selected resource before deferred abilities ([timing](../printed_options.md)) |
+| Anger | Python hit one/cost zero and imported topdeck text; fresh printed check pending | Hit two; same evidence limits | Shared hit modifiers then parent topdeck cleanup, exact known redraw and final-enemy boundary |
+| Setup | Python Energy one and imported any-player text; fresh printed check pending | Energy two; same evidence limits | Cost zero, Energy cap six and Exhaust; teammate recipient remains unsupported |
+| Panacea | Python and imported clear-Weak/Vulnerable text; fresh printed check pending | Any player becomes all players; solo only | Cost zero, Retain, Exhaust and ordered live token removal; multiplayer recipients remain unsupported |
+| Piercing Wail | Python Block one then row Weak one and imported text; fresh printed check pending | Block three; same evidence limits | Block cap before choice, one row/Boss and Exhaust, deferred resource reactions |
+| Vault | Python and imported non-Retain discard/draw five/gain three Energy; fresh printed check pending | Cost two instead of three; same evidence limits | Filtered simultaneous manual discard, no hand limit, shuffle parity, draw lock and deferred discard abilities |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

@@ -18,21 +18,22 @@ def snapshot(state):
                         "vulnerable": state.enemy_vulnerable if active else member.vulnerable,
                         "weak": state.enemy_weak if active else member.weak})
     return {"enemies": enemies, "energy": state.energy, "weak": state.player_weak,
-            "hand": state.hand, "discard": state.discard_pile, "exhaust": state.exhaust_pile,
+            "player_block": min(20, state.block), "python_player_block": state.block, "hand": state.hand, "discard": state.discard_pile, "exhaust": state.exhaust_pile,
             "conclusion": state.power_stacks.get("BGConclusionPower", 0),
             "rng_state": state.rng.state}
 
 
-def fixtures(card_definitions=(CARD, UPGRADED), *, energy_values=(0, 1), draw_sizes=(0,)):
+def fixtures(card_definitions=(CARD, UPGRADED), *, energy_values=(0, 1), draw_sizes=(0,), player_blocks=(0,)):
     cases = []
     enemies = tuple(EnemyDefinition(f"e{i}", 100, 0) for i in range(4))
-    for card, stance, modifiers, block, energy, seed, draw_size in itertools.product(
+    for card, stance, modifiers, block, energy, seed, draw_size, player_block in itertools.product(
         card_definitions, Stance, ((0, 0, 0), (8, 0, 1), (2, 1, 1), (0, 1, 0)),
-        (0, 3), energy_values, (0, 42), draw_sizes
+        (0, 3), energy_values, (0, 42), draw_sizes, player_blocks
     ):
         state = new_game(deck=(), cards={card.key: card, "hidden": CardDefinition("hidden", 0, ())}, enemies=enemies,
                          enemy_rows=(0, 0, 1, 1), boss_enemy_index=3, player_hp=10)
         state.hand, state.stance, state.energy, state.rng = [card.key], stance, energy, RNG(seed)
+        state.block = player_block
         state.draw_pile = ["hidden"] * draw_size
         state.player_strength, state.player_weak, state.enemy_vulnerable = modifiers
         state.enemy_block = block
@@ -43,7 +44,7 @@ def fixtures(card_definitions=(CARD, UPGRADED), *, energy_values=(0, 1), draw_si
         choices = [a for a in legal_actions(after) if isinstance(a, ChooseEnemyTarget)]
         cases.append({"key": card.key, "stance": stance.name.lower(), "strength": modifiers[0],
                       "weak": modifiers[1], "vulnerable": modifiers[2], "block": block,
-                      "energy": energy, "seed": seed, "draw_size": draw_size, "played": played, "waiting": snapshot(after),
+                      "energy": energy, "player_block": player_block, "seed": seed, "draw_size": draw_size, "played": played, "waiting": snapshot(after),
                       "targets": [a.enemy_index for a in choices],
                       "choices": [{"target": a.enemy_index, "after": snapshot(step(after, a))} for a in choices]})
     return {"schema_version": 1, "classification": "python_catalog_parity",

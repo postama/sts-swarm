@@ -28,7 +28,8 @@ defmodule Spire.CatalogFixture do
                 miracles: Map.get(before, "miracles", 0),
                 block: before["block"],
                 strength: before["strength"],
-                weak: before["weak"]
+                weak: before["weak"],
+                vulnerable: Map.get(before, "player_vulnerable", 0)
               ),
             "e" =>
               Actor.new(
@@ -65,6 +66,7 @@ defmodule Spire.CatalogFixture do
       player = State.actor!(next, "p")
       enemy = State.actor!(next, "e")
       assert player.miracles == Map.get(after_case, "miracles", 0)
+      assert player.vulnerable == Map.get(after_case, "player_vulnerable", 0)
       assert player.hp == Map.get(after_case, "player_hp", 10)
 
       assert {enemy.hp, enemy.block, enemy.vulnerable} ==

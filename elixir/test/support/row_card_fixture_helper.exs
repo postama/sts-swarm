@@ -40,6 +40,7 @@ defmodule Spire.RowCardFixture do
           "p",
           Actor.new(:player, 10, 10,
             energy: example["energy"],
+            block: Map.get(example, "player_block", 0),
             strength: example["strength"],
             weak: example["weak"]
           )
@@ -80,6 +81,7 @@ defmodule Spire.RowCardFixture do
           end
 
           assert State.actor!(done, "p").energy == expected["energy"]
+          assert State.actor!(done, "p").block == Map.get(expected, "player_block", 0)
           assert State.actor!(done, "p").weak == expected["weak"]
           assert State.zones!(done, "p").hand == expected["hand"]
           assert State.zones!(done, "p").discard == expected["discard"]
