@@ -11,6 +11,7 @@ defmodule Spire.Codec do
     Action,
     Card,
     CardCost,
+    CardPlayRule,
     CardMove,
     CardRef,
     CardRetention,
@@ -946,6 +947,7 @@ defmodule Spire.Codec do
       "triggers",
       "max_stacks",
       "hit_bonuses",
+      "card_rules",
       "stacking",
       "duration",
       "restriction"
@@ -966,9 +968,29 @@ defmodule Spire.Codec do
     Power.new(node["key"], Enum.map(node["triggers"], &trigger!/1),
       max_stacks: limit,
       hit_bonuses: Enum.map(node["hit_bonuses"], &hit_bonus!/1),
+      card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),
       stacking: enum!(node["stacking"], [:add, :replace]),
       duration: enum!(node["duration"], [:combat, :end_turn]),
       restriction: restriction!(node["restriction"])
+    )
+  end
+
+  defp card_play_rule!(node) do
+    keys!(node, ["filter", "cost", "destination", "consume", "consume_at"])
+
+    unless node["consume_at"] == "card_start",
+      do: raise(ArgumentError, "invalid card-rule timing")
+
+    consume =
+      case quantity!(node["consume"]) do
+        %Quantity{unit: :count, expression: {:literal, count}} -> count
+        _ -> raise ArgumentError, "card-rule consumption must be a literal count"
+      end
+
+    CardPlayRule.new(card_filter!(node["filter"]),
+      cost: enum!(node["cost"], [:free, :unchanged]),
+      destination: enum!(node["destination"], [:exhaust, :unchanged]),
+      consume: consume
     )
   end
 
@@ -1284,13 +1306,19 @@ defmodule Spire.Codec do
   end
 
   defp card_cost!(%{"op" => "x_cost"} = node) do
-    keys!(node, ["op", "unit", "minimum", "maximum", "free_play_x", "discard_order"])
+    keys!(node, ["op", "unit", "minimum", "maximum", "free_play_x", "discard_order", "waived"])
 
     cost =
       case quantity!(node["minimum"]) do
         %Quantity{unit: :energy, expression: {:literal, n}} -> CardCost.x(n)
         _ -> raise ArgumentError, "X minimum must be literal Energy"
       end
+
+    unless is_boolean(node["waived"]) and
+             (not node["waived"] or cost.minimum == Quantity.literal(:energy, 0)),
+           do: raise(ArgumentError, "invalid waived X cost")
+
+    cost = %{cost | waived: node["waived"]}
 
     expected =
       cost |> CardCost.mechanics() |> canonical() |> IO.iodata_to_binary() |> :json.decode()

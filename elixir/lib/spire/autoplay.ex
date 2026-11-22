@@ -113,10 +113,12 @@ defmodule Spire.Autoplay do
       true ->
         target = if(card.target == :enemy, do: rule.target || hd(enemies), else: nil)
 
+        destination = Spire.CardPlayRule.destination(state, rule.owner, card)
+
         {state, body, budgets} =
           CardPlay.begin(state, catalog, rule.owner, rule.card, rule.from, target, rule.body)
 
-        cleanup = FinishCard.new(rule.owner, rule.card, card.kind, card.destination)
+        cleanup = FinishCard.new(rule.owner, rule.card, card.kind, destination)
 
         {state, Program.sequence([body, cleanup]),
          budgets ++ [%{op: :card_started, card: rule.card, mode: :free}]}

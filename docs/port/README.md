@@ -68,6 +68,7 @@ coverage. Their individual notes record pending interactions.
 | Draw | [Python draw/shuffle parity and conservative chance boundary](draw.md) |
 | Exchange | [Versioned JSON for the current core, not full game state](serialization.md) |
 | Targets | [Typed actor bindings through all rule structures](targets.md) |
+| Filtered card rules | [Cost waivers, start-time consumption and captured cleanup policies](card_play_rules.md) |
 | Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |
 | X costs | [Explicit chosen payments, typed captured quantities and separate free-play context](x_costs.md) |
 | Status resources | [Ordinary Strength, Weak and Vulnerable arithmetic](status.md) |

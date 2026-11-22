@@ -2,7 +2,7 @@ defmodule Spire.CardCost do
   @moduledoc "Explicit chosen X cost alongside ordinary typed fixed-cost expressions."
   alias Spire.{Effect, Quantity, Resolver, State}
   @enforce_keys [:minimum]
-  defstruct [:minimum]
+  defstruct [:minimum, waived: false]
   @type t :: %__MODULE__{minimum: Quantity.t()}
 
   def x(minimum \\ 0) when is_integer(minimum) and minimum >= 0,
@@ -13,10 +13,11 @@ defmodule Spire.CardCost do
   def bind_play(%__MODULE__{} = cost, _context), do: cost
   def bind_play(%Quantity{} = cost, context), do: Quantity.bind_play(cost, context)
 
-  def mechanics(%__MODULE__{minimum: minimum}),
+  def mechanics(%__MODULE__{minimum: minimum, waived: waived}),
     do: %{
       op: :x_cost,
       unit: :energy,
+      waived: waived,
       minimum: Quantity.mechanics(minimum),
       maximum: :available_energy_and_miracles,
       free_play_x: Quantity.mechanics(Quantity.literal(:energy, 0)),
@@ -24,6 +25,8 @@ defmodule Spire.CardCost do
     }
 
   def mechanics(%Quantity{} = cost), do: Quantity.mechanics(cost)
+
+  def choices(%__MODULE__{waived: true}, _state, _owner), do: [{0, 0}]
 
   def choices(%__MODULE__{minimum: minimum}, state, owner) do
     low = Quantity.evaluate(minimum, state)
@@ -34,6 +37,18 @@ defmodule Spire.CardCost do
   def choices(%Quantity{} = cost, state, owner) do
     amount = Quantity.evaluate(cost, state)
     if amount <= available(state, owner), do: [{nil, amount}], else: []
+  end
+
+  @doc "Uses the same filtered Power rules for legality and execution; a waived X card has X zero."
+  def effective(cost, state, owner, card) do
+    if Spire.CardPlayRule.free?(state, owner, card) do
+      case cost do
+        %__MODULE__{} -> %{x() | waived: true}
+        %Quantity{} -> Quantity.literal(:energy, 0)
+      end
+    else
+      cost
+    end
   end
 
   def available(state, owner) do

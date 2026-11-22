@@ -1,11 +1,22 @@
 defmodule Spire.Power do
   @moduledoc "Immutable stacked triggered abilities; identity groups applications, never dispatches rules."
-  alias Spire.{Condition, HitBonus, Program, PowerRestriction, Quantity, Target, Trigger}
+  alias Spire.{
+    CardPlayRule,
+    Condition,
+    HitBonus,
+    Program,
+    PowerRestriction,
+    Quantity,
+    Target,
+    Trigger
+  }
+
   @enforce_keys [:key, :triggers]
   defstruct [
     :key,
     :triggers,
     :max_stacks,
+    card_rules: [],
     hit_bonuses: [],
     stacking: :add,
     duration: :combat,
@@ -24,6 +35,7 @@ defmodule Spire.Power do
     stacking = Keyword.get(options, :stacking, :add)
     duration = Keyword.get(options, :duration, :combat)
     restriction = Keyword.get(options, :restriction)
+    card_rules = Keyword.get(options, :card_rules, [])
 
     unless Enum.all?(
              Keyword.keys(options),
@@ -32,7 +44,8 @@ defmodule Spire.Power do
                  :hit_bonuses,
                  :stacking,
                  :duration,
-                 :restriction
+                 :restriction,
+                 :card_rules
                ])
            ) and
              (is_nil(max_stacks) or (is_integer(max_stacks) and max_stacks > 0)),
@@ -44,6 +57,11 @@ defmodule Spire.Power do
     unless stacking in [:add, :replace] and duration in [:combat, :end_turn] and
              (is_nil(restriction) or is_struct(restriction, PowerRestriction)),
            do: raise(ArgumentError, "invalid Power policies")
+
+    unless is_list(card_rules) and Enum.all?(card_rules, &is_struct(&1, CardPlayRule)),
+      do: raise(ArgumentError, "Power card rules must be typed")
+
+    Enum.each(card_rules, &CardPlayRule.validate!/1)
 
     if restriction, do: PowerRestriction.validate!(restriction)
 
@@ -69,6 +87,7 @@ defmodule Spire.Power do
       triggers: triggers,
       max_stacks: max_stacks,
       hit_bonuses: hit_bonuses,
+      card_rules: card_rules,
       stacking: stacking,
       duration: duration,
       restriction: restriction
@@ -90,6 +109,7 @@ defmodule Spire.Power do
   def mechanics(%__MODULE__{} = power),
     do: %{
       triggers: Enum.map(power.triggers, &Trigger.mechanics/1),
+      card_rules: Enum.map(power.card_rules, &CardPlayRule.mechanics/1),
       hit_bonuses: Enum.map(power.hit_bonuses, &HitBonus.mechanics/1),
       stacking: power.stacking,
       duration: power.duration,

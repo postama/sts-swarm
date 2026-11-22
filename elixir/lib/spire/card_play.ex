@@ -35,7 +35,8 @@ defmodule Spire.CardPlay do
           cost =
             card.cost
             |> CardCost.bind_targets(bindings)
-            |> CardCost.bind_play(play_context(state, player, copy)),
+            |> CardCost.bind_play(play_context(state, player, copy))
+            |> CardCost.effective(state, player, card),
           {x_energy, _payment} <- CardCost.choices(cost, state, player) do
         Action.play_card(copy, target, x_energy)
       end
@@ -83,6 +84,7 @@ defmodule Spire.CardPlay do
       do: raise(ArgumentError, "illegal card play")
 
     card = Catalog.card!(catalog, action.copy)
+    card = %{card | destination: Spire.CardPlayRule.destination(state, player, card)}
     bindings = bindings(player, action.target, action.copy)
     context = play_context(state, player, action.copy)
 
@@ -90,6 +92,7 @@ defmodule Spire.CardPlay do
       card.cost
       |> CardCost.bind_targets(bindings)
       |> CardCost.bind_play(context)
+      |> CardCost.effective(state, player, card)
       |> CardCost.payment(action.x_energy)
 
     {state, payment} = CardCost.pay(state, player, cost)
@@ -109,6 +112,7 @@ defmodule Spire.CardPlay do
     card = Catalog.card!(catalog, copy)
     context = Map.merge(play_context(state, owner, copy), context_overrides)
     {state, budgets} = PowerChange.consume_card_play(state, owner, card)
+    {state, modifiers} = PowerChange.consume_card_rules(state, owner, card)
     zones = State.zones!(state, owner)
     unless copy in Map.fetch!(zones, from), do: raise(ArgumentError, "card is not in play source")
 
@@ -124,7 +128,7 @@ defmodule Spire.CardPlay do
       |> Program.bind_targets(bindings(owner, target, copy))
       |> Program.bind_play(context)
 
-    {state, body, budgets}
+    {state, body, budgets ++ modifiers}
   end
 
   defp complete_or_wait(%State{pending_choice: nil} = state, player, copy, card),

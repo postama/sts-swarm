@@ -68,6 +68,29 @@ defmodule Spire.PowerChange do
      }}
   end
 
+  @doc "Consumes each matching one-use source once, including free autoplay and already-zero-cost cards."
+  def consume_card_rules(state, owner, card) do
+    Spire.CardPlayRule.matching(state, owner, card)
+    |> Enum.group_by(fn {key, _, _} -> key end)
+    |> Enum.sort()
+    |> Enum.reduce({state, []}, fn {_key, matches}, {current, trace} ->
+      {_, entry, _} = hd(matches)
+      count = matches |> Enum.map(fn {_, _, rule} -> rule.consume end) |> Enum.max()
+
+      if count == 0 do
+        {current, trace}
+      else
+        {next, result} =
+          resolve(
+            current,
+            new(:remove_power, owner, entry.definition, Quantity.literal(:count, count))
+          )
+
+        {next, trace ++ [Map.put(result, :op, :card_rule_consumed)]}
+      end
+    end)
+  end
+
   @doc "Spends each active owner budget according to its restriction at card start; zero remains an active gate."
   def consume_card_play(state, owner, card) do
     state.powers
