@@ -19,8 +19,11 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.NoxiousFumesArea
   alias Spire.Content.BoardGame.Powers.Envenom
 
+  alias Spire.Content.BoardGame.Powers.Study
+
   def definitions,
     do: [
+      Study.definition(),
       DarkEmbrace.definition(),
       AfterImage.definition(),
       FeelNoPain.definition(),

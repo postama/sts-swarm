@@ -165,9 +165,12 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Worship
   alias Spire.Content.BoardGame.Cards.Brilliance
 
+  alias Spire.Content.BoardGame.Cards.Study
+
   def definitions,
     do:
-      Prostrate.definitions() ++
+      Study.definitions() ++
+        Prostrate.definitions() ++
         Pray.definitions() ++
         Collect.definitions() ++
         DeusExMachina.definitions() ++

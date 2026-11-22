@@ -194,6 +194,9 @@ verification remains pending wherever indicated below.
 | Worship | Python `worship` and imported text; fresh printed check pending | Same evidence limits | Chosen X payment then X+1 tokens; upgrade adds Retain; Exhaust; [surplus provenance limit](../miracles.md) |
 | Brilliance | Python `brilliance` and imported text; fresh printed check pending | Same evidence limits | Two/three damage per post-payment stored token; grouped zero-hit cleanup and modifiers; [surplus provenance limit](../miracles.md) |
 
+| Study Power | Python `powers.study` and imported Calm/draw text; fresh printed check pending | Fixed two draws regardless of combined stacks | Owner-scoped post-draw start window; Calm checked at trigger time; draw prevention and hidden preview boundary |
+| Study card | Python `cards.study` cost two and two-stack grant; imported text; printed check pending | Cost one; same evidence limits | Persistent physical copies combine stacks but retain fixed-two ability; full-turn normal draw then Study |
+
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.
