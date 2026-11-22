@@ -33,6 +33,20 @@ defmodule Spire.SelectionCountTest do
     )
   end
 
+  test "single-card choices canonicalize timing without changing movement or events" do
+    rule = choose(Program.sequence([]), 1)
+    assert rule.timing == :ordered
+    assert Program.mechanics(rule) == Program.mechanics(%{rule | timing: :ordered})
+    assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
+
+    for selected <- [[], ["a"]] do
+      {ordered, _} = Program.run(state(["a"]), rule)
+      # Exercise the former simultaneous execution path independently of normalization.
+      {simultaneous, _} = Program.run(state(["a"]), %{rule | timing: :simultaneous})
+      assert Choices.resolve(ordered, selected) == Choices.resolve(simultaneous, selected)
+    end
+  end
+
   test "one post-selection effect uses the total count, including an explicit empty selection" do
     reward =
       Effect.gain_energy(

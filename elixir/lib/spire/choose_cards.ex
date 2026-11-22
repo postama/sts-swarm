@@ -51,6 +51,9 @@ defmodule Spire.ChooseCards do
                )
     end
 
+    # Selecting at most one copy has no relative event ordering.
+    timing = if maximum.expression == {:literal, 1}, do: :ordered, else: timing
+
     %__MODULE__{
       owner: owner,
       zone: zone,
