@@ -1,4 +1,4 @@
-"""Actual Dagger Throw plays; preserve raw Python discard order beside correction."""
+"""Shared actual hit/discard plays; preserve raw Python cleanup beside correction."""
 import json
 from itertools import product
 from pathlib import Path
@@ -6,6 +6,54 @@ from pathlib import Path
 from spire_rl.game import CardDefinition, DiscardCard, PlayCard, legal_actions, new_game, step
 from spire_rl.game.content.board_game.cards.dagger_throw import CARD, UPGRADED
 from spire_rl.game.rng import RNG
+
+
+def area_discard_fixtures(card_definitions, *, reference):
+    """Exercise any chosen-row hit followed by one mandatory chosen discard."""
+    from spire_rl.game import ChooseEnemyTarget, EnemyDefinition
+    from scripts.port_conclude_fixtures import snapshot
+
+    cases = []
+    enemies = tuple(EnemyDefinition(f"e{i}", 40, 0) for i in range(4))
+    for card, held, modifiers, block, hp, seed in product(
+        card_definitions, ((), ("a",), ("a", "b")),
+        ((0, 0, 0), (2, 1, 1), (8, 0, 1)), (0, 3), (1, 40), (0, 42)
+    ):
+        cards = {key: CardDefinition(key, 0, ()) for key in ("a", "b", "old")}
+        cards[card.key] = card
+        state = new_game(deck=(), cards=cards, enemies=enemies,
+                         enemy_rows=(0, 0, 1, 1), boss_enemy_index=3, player_hp=10)
+        state.hand, state.discard_pile, state.energy = [card.key, *held], ["old"], 1
+        state.player_strength, state.player_weak, vulnerable = modifiers
+        state.enemy_hp, state.enemy_block, state.enemy_vulnerable = hp, block, vulnerable
+        for member in state.enemy_members:
+            member.hp, member.block, member.vulnerable = hp, block, vulnerable
+        state.rng = RNG(seed)
+        waiting = step(state, PlayCard(0))
+        rows = []
+        for row in (a for a in legal_actions(waiting) if isinstance(a, ChooseEnemyTarget)):
+            hit = step(waiting, row)
+            discards = [a for a in legal_actions(hit) if isinstance(a, DiscardCard)]
+            results = []
+            for action in discards or [None]:
+                done = step(hit, action) if action is not None else hit
+                after = snapshot(done)
+                after["python_discard"] = list(after["discard"])
+                # The played card remains outside discard until all printed text finishes.
+                after["discard"] = [k for k in after["discard"] if k != card.key] + [card.key]
+                after["manual_discards"] = done.cards_discarded_this_turn
+                for enemy in after["enemies"]:
+                    if enemy["hp"] == 0:
+                        enemy["vulnerable"], enemy["weak"] = 0, 0
+                results.append({"selected": [hit.hand[action.hand_index]] if action is not None else None,
+                                "after": after})
+            rows.append({"target": row.enemy_index, "results": results})
+        cases.append({"key": card.key, "held": list(held), "strength": modifiers[0],
+                      "weak": modifiers[1], "vulnerable": vulnerable, "block": block,
+                      "hp": hp, "seed": seed, "rows": rows})
+    return {"schema_version": 1, "reference": reference,
+            "corrections": ["printed discard before played-card cleanup", "defeat token cleanup"],
+            "cases": cases}
 
 
 def fixtures():

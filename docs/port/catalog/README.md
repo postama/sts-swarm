@@ -16,6 +16,7 @@ verification remains pending wherever indicated below.
 
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
+| All-Out Attack | Python actual row/discard transitions and imported area icon; recorded printed row correction; official v2.30 pp.12/14 targeting and sequencing; fresh printed values pending | Three damage instead of two; same evidence limits | 144 shared-generator scenarios, both row choices and Boss, chosen discard, empty hand, deferred Reflex/After Image, physical cleanup order correction and immediate victory |
 | Accuracy Power | Python token bonus parity; printed card pending | Stacks are runtime state | Scoped bonus, stacking and ordinary-Attack exclusion |
 | Accuracy card | Python cost and stack grant; printed card pending | Cost zero; same evidence limits | Physical Power copies and later token damage |
 | Blade Dance | Python two-token grant; printed card pending | Three tokens; same evidence limits | Named gains, overflow decisions and Accuracy interaction |
