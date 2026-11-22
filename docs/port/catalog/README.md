@@ -202,6 +202,8 @@ verification remains pending wherever indicated below.
 | Juggernaut card | Python cost two/one-stack grant; printed check pending | Two-stack grant; same evidence limits | Physical copies, separate Dodge and Roll grants, captured trigger amounts and modifier-independent damage |
 | Sadistic Nature Power | Python `powers.sadistic` callbacks/imported text; fresh printed check pending | Runtime stacks scale damage per token | Actual new-token count and captured recipient; capped attempts/player debuffs excluded; Python groups one application event into one scaled damage effect (independent printed grouping check pending) |
 | Sadistic Nature card | Python cost one/one-stack grant; printed check pending | Two-stack grant; same evidence limits | Combined physical Powers, Shockwave row recipients, shared Poison scarcity and deferred liveness |
+| Madness / Free Card Power | Python `powers.free_card`, imported Madness card and Power text; fresh printed check pending | One-use capped state; no upgraded Power | Any typed card cost waived, including explicit X=0; consume at start and expire after end-turn abilities; overlapping/autoplay convention remains qualified ([notes](../card_play_rules.md)) |
+| Madness card | Python cost zero/one-use grant, imported card text; fresh printed check pending | Adds Retain; same evidence limits | Exhaust, zero Energy Attack/Skill/Power/X plays and unspent next-turn expiry |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

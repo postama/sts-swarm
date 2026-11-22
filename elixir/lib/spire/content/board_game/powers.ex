@@ -29,8 +29,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.Sadistic
 
+  alias Spire.Content.BoardGame.Powers.FreeCard
+
   def definitions,
     do: [
+      FreeCard.definition(),
       Sadistic.definition(),
       Juggernaut.definition(),
       AThousandCuts.definition(),
