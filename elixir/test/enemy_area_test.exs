@@ -10,7 +10,6 @@ defmodule Spire.EnemyAreaTest do
     Codec,
     Condition,
     Effect,
-    EnemyEffect,
     EnemyLayout,
     EnemySelection,
     Program,
@@ -51,7 +50,7 @@ defmodule Spire.EnemyAreaTest do
 
       body =
         if kind == :skill do
-          EnemyEffect.new(selection, :apply_vulnerable, Quantity.literal(:vulnerable, 1))
+          Effect.apply_vulnerable(selection, Quantity.literal(:vulnerable, 1))
         else
           Program.hits("p", selection, [
             Quantity.literal(:damage, 2),
@@ -151,11 +150,7 @@ defmodule Spire.EnemyAreaTest do
       )
 
     rule =
-      EnemyEffect.new(
-        EnemySelection.row("a"),
-        :apply_vulnerable,
-        Quantity.literal(:vulnerable, 1)
-      )
+      Effect.apply_vulnerable(EnemySelection.row("a"), Quantity.literal(:vulnerable, 1))
 
     {queued, trace} = Program.run(initial, rule)
     assert Enum.map(trace, & &1.target) == ["a", "b", "boss"]
@@ -178,9 +173,8 @@ defmodule Spire.EnemyAreaTest do
       |> State.put_actor("c", Actor.new(:enemy, 0, 5))
 
     area =
-      EnemyEffect.new(
+      Effect.damage(
         EnemySelection.all(),
-        :damage,
         Quantity.as(:damage, Quantity.shared(:living_enemy_count))
       )
 
@@ -200,7 +194,7 @@ defmodule Spire.EnemyAreaTest do
     {same, empty} =
       Program.run(
         done,
-        EnemyEffect.new(EnemySelection.all(), :apply_weak, Quantity.literal(:weak, 1))
+        Effect.apply_weak(EnemySelection.all(), Quantity.literal(:weak, 1))
       )
 
     assert same == done
@@ -281,7 +275,7 @@ defmodule Spire.EnemyAreaTest do
     body =
       Program.snapshot(
         Quantity.literal(:vulnerable, 2),
-        EnemyEffect.new(selection, :apply_vulnerable, Quantity.saved(:vulnerable))
+        Effect.apply_vulnerable(selection, Quantity.saved(:vulnerable))
       )
 
     card = Card.new("row-card", Quantity.literal(:energy, 1), :skill, body, target: :enemy)
@@ -299,7 +293,7 @@ defmodule Spire.EnemyAreaTest do
     trigger =
       Trigger.new(
         :hit_dealt,
-        EnemyEffect.new(EnemySelection.row("a"), :damage, Quantity.event_amount(:damage)),
+        Effect.damage(EnemySelection.row("a"), Quantity.event_amount(:damage)),
         actor: "p"
       )
 
@@ -316,32 +310,31 @@ defmodule Spire.EnemyAreaTest do
 
   test "strict area grammars reject unknown selection fields, operations and incompatible units" do
     area =
-      EnemyEffect.new(
+      Effect.apply_vulnerable(
         EnemySelection.row(Target.relative(:target)),
-        :apply_vulnerable,
         Quantity.literal(:vulnerable, 1)
       )
 
     assert Codec.decode_rule(Codec.encode_rule(area)) == area
     hits = Program.hits("p", EnemySelection.all(), [Quantity.literal(:damage, 1)])
     assert Codec.decode_rule(Codec.encode_rule(hits)) == hits
-    assert Program.mechanics(area).effect.amount == %{op: :literal, unit: :vulnerable, value: 1}
+    assert Program.mechanics(area).amount == %{op: :literal, unit: :vulnerable, value: 1}
     encoded = :json.decode(Codec.encode_rule(area))
 
     for bad <- [
           Map.put(encoded, "schema_version", 15),
-          put_in(encoded, ["payload", "selection", "scope"], "run_code"),
-          put_in(encoded, ["payload", "selection", "unknown"], true),
-          put_in(encoded, ["payload", "effect", "op"], "draw"),
-          put_in(encoded, ["payload", "effect", "amount", "unit"], "damage")
+          put_in(encoded, ["payload", "target", "scope"], "run_code"),
+          put_in(encoded, ["payload", "target", "unknown"], true),
+          put_in(encoded, ["payload", "op"], "draw"),
+          put_in(encoded, ["payload", "amount", "unit"], "damage")
         ] do
       assert_raise ArgumentError, fn ->
         Codec.decode_rule(IO.iodata_to_binary(:json.encode(bad)))
       end
     end
 
-    assert_raise ArgumentError, fn ->
-      apply(EnemyEffect, :new, [EnemySelection.all(), :draw, Quantity.literal(:count, 1)])
+    assert_raise FunctionClauseError, fn ->
+      Effect.draw(EnemySelection.all(), Quantity.literal(:count, 1))
     end
 
     assert_raise ArgumentError, fn -> EnemySelection.row(nil) end

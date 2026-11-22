@@ -16,7 +16,6 @@ defmodule Spire.ChooseEnemyTest do
     Combat,
     Condition,
     Effect,
-    EnemyEffect,
     EnemyLayout,
     EnemySelection,
     Program,
@@ -54,11 +53,7 @@ defmodule Spire.ChooseEnemyTest do
       if scope == :enemy,
         do: Effect.apply_vulnerable(selected, Quantity.literal(:vulnerable, 1)),
         else:
-          EnemyEffect.new(
-            EnemySelection.row(selected),
-            :apply_vulnerable,
-            Quantity.literal(:vulnerable, 1)
-          )
+          Effect.apply_vulnerable(EnemySelection.row(selected), Quantity.literal(:vulnerable, 1))
 
     ChooseEnemy.new(Target.relative(:self), scope, effect)
   end

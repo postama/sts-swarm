@@ -1,15 +1,6 @@
 defmodule Spire.Content.BoardGame.Powers.NoxiousFumesArea do
   @moduledoc "Upgraded Noxious Fumes chosen-row start-of-turn Poison; printed-card verification pending."
-  alias Spire.{
-    ChooseEnemy,
-    Condition,
-    EnemyEffect,
-    EnemySelection,
-    Power,
-    Quantity,
-    Target,
-    Trigger
-  }
+  alias Spire.{ChooseEnemy, Condition, Effect, EnemySelection, Power, Quantity, Target, Trigger}
 
   def definition do
     own = Target.relative(:self)
@@ -23,9 +14,8 @@ defmodule Spire.Content.BoardGame.Powers.NoxiousFumesArea do
         ChooseEnemy.new(
           own,
           :enemy_row,
-          EnemyEffect.new(
+          Effect.apply_poison(
             EnemySelection.row(Target.relative(:chosen_enemy)),
-            :apply_poison,
             Quantity.as(:poison, Quantity.power(:stacks))
           )
         ),

@@ -6,7 +6,6 @@ defmodule Spire.AreaPoisonTest do
     Codec,
     Condition,
     Effect,
-    EnemyEffect,
     EnemyLayout,
     EnemySelection,
     Poison,
@@ -28,7 +27,7 @@ defmodule Spire.AreaPoisonTest do
   end
 
   defp area(n, selection \\ EnemySelection.row("e0")),
-    do: EnemyEffect.new(selection, :apply_poison, Quantity.literal(:poison, n))
+    do: Effect.apply_poison(selection, Quantity.literal(:poison, n))
 
   defp add(state, id, n),
     do: elem(Program.run(state, Effect.apply_poison(id, Quantity.literal(:poison, n))), 0)
@@ -120,7 +119,7 @@ defmodule Spire.AreaPoisonTest do
         assert preview.blocked_effect.targets == ["e0", "e1", "e3"]
         assert preview.blocked_effect.pool_remaining == 1
         assert preview.blocked_effect.amount_per_target == 2
-        assert preview.blocked_effect.effect.scarce_allocation == :random_target_order
+        assert preview.blocked_effect.scarce_allocation == :random_target_order
         refute Map.has_key?(preview.blocked_effect, :target_order)
         preview
       end
@@ -182,9 +181,9 @@ defmodule Spire.AreaPoisonTest do
     doc = :json.decode(Codec.encode_rule(rule))
 
     for bad <- [
-          update_in(doc, ["payload", "effect"], &Map.delete(&1, "scarce_allocation")),
-          put_in(doc, ["payload", "effect", "scarce_allocation"], "sorted_ids"),
-          put_in(doc, ["payload", "effect", "amount", "unit"], "block")
+          update_in(doc, ["payload"], &Map.delete(&1, "scarce_allocation")),
+          put_in(doc, ["payload", "scarce_allocation"], "sorted_ids"),
+          put_in(doc, ["payload", "amount", "unit"], "block")
         ] do
       assert_raise ArgumentError, fn ->
         Codec.decode_rule(IO.iodata_to_binary(:json.encode(bad)))

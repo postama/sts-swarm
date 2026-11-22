@@ -22,7 +22,6 @@ defmodule Spire.Program do
     Deferred,
     Condition,
     Effect,
-    EnemyEffect,
     EnemySelection,
     Hits,
     PowerChange,
@@ -45,7 +44,6 @@ defmodule Spire.Program do
           | FinishCard.t()
           | FinishScry.t()
           | Effect.t()
-          | EnemyEffect.t()
           | CardMove.t()
           | CardRetention.t()
           | Scry.t()
@@ -178,9 +176,6 @@ defmodule Spire.Program do
 
   def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
 
-  def bind_targets(%EnemyEffect{} = effect, bindings),
-    do: EnemyEffect.bind_targets(effect, bindings)
-
   def bind_targets(%StanceChange{} = rule, bindings),
     do: StanceChange.bind_targets(rule, bindings)
 
@@ -263,8 +258,6 @@ defmodule Spire.Program do
   def bind(%Effect{} = effect, amount),
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
 
-  def bind(%EnemyEffect{} = effect, amount), do: EnemyEffect.bind(effect, amount)
-
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
   def bind(%VirtualAttack{} = rule, amount), do: VirtualAttack.bind(rule, amount)
   def bind(%Shivs{} = rule, amount), do: Shivs.bind(rule, amount)
@@ -318,8 +311,6 @@ defmodule Spire.Program do
 
   def bind_play(%Effect{} = effect, context),
     do: %{effect | amount: Quantity.bind_play(effect.amount, context)}
-
-  def bind_play(%EnemyEffect{} = effect, context), do: EnemyEffect.bind_context(effect, context)
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
   def bind_play(%VirtualAttack{} = rule, context), do: VirtualAttack.bind_context(rule, context)
@@ -392,7 +383,6 @@ defmodule Spire.Program do
         )
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
-  def mechanics(%EnemyEffect{} = effect), do: EnemyEffect.mechanics(effect)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
   def mechanics(%VirtualAttack{} = rule), do: VirtualAttack.mechanics(rule)
@@ -474,6 +464,15 @@ defmodule Spire.Program do
       else: execute_rule(state, rule, trace, mode)
   end
 
+  defp execute_rule(state, %Effect{target: %EnemySelection{}} = effect, trace, mode) do
+    if mode.preview and Effect.selection_uncertain?(state, effect) do
+      {:chance, state, trace, Effect.selection_chance(state, effect)}
+    else
+      {next, results} = Effect.resolve_selection(state, effect)
+      {next, Enum.reverse(results, trace)}
+    end
+  end
+
   defp execute_rule(state, %Effect{op: :draw} = effect, trace, %{preview: true}) do
     case Draw.preview_transition(state, effect) do
       {next, results} -> {next, Enum.reverse(results, trace)}
@@ -487,15 +486,6 @@ defmodule Spire.Program do
     else
       {state, consequence} = Resolver.resolve(state, effect)
       {state, [consequence | trace]}
-    end
-  end
-
-  defp execute_rule(state, %EnemyEffect{} = effect, trace, mode) do
-    if mode.preview and EnemyEffect.uncertain?(state, effect) do
-      {:chance, state, trace, EnemyEffect.chance(state, effect)}
-    else
-      {next, results} = EnemyEffect.resolve(state, effect)
-      {next, Enum.reverse(results, trace)}
     end
   end
 
@@ -709,7 +699,6 @@ defmodule Spire.Program do
   end
 
   defp rule!(%Effect{}), do: :ok
-  defp rule!(%EnemyEffect{}), do: :ok
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
   defp rule!(%VirtualAttack{}), do: :ok

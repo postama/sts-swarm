@@ -1,29 +1,34 @@
 defmodule Spire.Effect do
   @moduledoc "Atomic typed operation; shared by every content source."
-  alias Spire.{Quantity, Target}
+  alias Spire.{EnemySelection, Poison, Quantity, Resolver, RNG, Target}
   import Spire.Target, only: [is_target: 1]
   @enforce_keys [:op, :target, :amount]
   defstruct [:op, :target, :amount]
-  @type t :: %__MODULE__{op: atom(), target: Target.t(), amount: Quantity.t()}
+
+  @type t :: %__MODULE__{
+          op: atom(),
+          target: Target.t() | EnemySelection.t(),
+          amount: Quantity.t()
+        }
 
   def damage(target, %Quantity{unit: :damage} = amount)
-      when is_target(target),
+      when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :damage, target: target, amount: amount}
 
   def gain_block(target, %Quantity{unit: :block} = amount)
-      when is_target(target),
+      when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :gain_block, target: target, amount: amount}
 
   def lose_block(target, %Quantity{unit: :block} = amount)
-      when is_target(target),
+      when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :lose_block, target: target, amount: amount}
 
   def lose_hp(target, %Quantity{unit: :hp} = amount)
-      when is_target(target),
+      when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :lose_hp, target: target, amount: amount}
 
   def heal(target, %Quantity{unit: :hp} = amount)
-      when is_target(target),
+      when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :heal, target: target, amount: amount}
 
   def gain_energy(target, %Quantity{unit: :energy} = amount)
@@ -43,11 +48,15 @@ defmodule Spire.Effect do
       do: %__MODULE__{op: :draw, target: target, amount: amount}
 
   def mechanics(%__MODULE__{} = effect) do
-    %{
+    node = %{
       op: effect.op,
-      target: Target.mechanics(effect.target),
+      target: target_mechanics(effect.target),
       amount: Quantity.mechanics(effect.amount)
     }
+
+    if effect.op == :apply_poison and is_struct(effect.target, EnemySelection),
+      do: Map.put(node, :scarce_allocation, :random_target_order),
+      else: node
   end
 
   def roll_die(
@@ -79,14 +88,68 @@ defmodule Spire.Effect do
     do: status(:apply_poison, target, amount)
 
   defp status(op, target, amount) do
-    unless Target.valid?(target), do: raise(ArgumentError, "invalid status target")
+    unless Target.valid?(target) or is_struct(target, EnemySelection),
+      do: raise(ArgumentError, "invalid status target")
+
     %__MODULE__{op: op, target: target, amount: amount}
   end
 
   def bind_targets(%__MODULE__{} = effect, bindings),
     do: %{
       effect
-      | target: Target.bind(effect.target, bindings),
+      | target: bind_target(effect.target, bindings),
         amount: Quantity.bind_targets(effect.amount, bindings)
     }
+
+  defp target_mechanics(%EnemySelection{} = selection), do: EnemySelection.mechanics(selection)
+  defp target_mechanics(target), do: Target.mechanics(target)
+
+  defp bind_target(%EnemySelection{} = selection, bindings),
+    do: EnemySelection.bind_targets(selection, bindings)
+
+  defp bind_target(target, bindings), do: Target.bind(target, bindings)
+
+  def selection_uncertain?(state, %{op: :apply_poison} = rule) do
+    targets = EnemySelection.resolve(state, rule.target)
+    amount = Quantity.evaluate(rule.amount, state)
+    remaining = Poison.remaining(state)
+    length(targets) > 1 and remaining > 0 and amount * length(targets) > remaining
+  end
+
+  def selection_uncertain?(_state, _rule), do: false
+
+  def selection_chance(state, rule),
+    do:
+      Map.merge(mechanics(rule), %{
+        targets: EnemySelection.resolve(state, rule.target),
+        amount_per_target: Quantity.evaluate(rule.amount, state),
+        pool_remaining: Poison.remaining(state)
+      })
+
+  def resolve_selection(state, rule) do
+    targets = EnemySelection.resolve(state, rule.target)
+    amount = Quantity.literal(rule.amount.unit, Quantity.evaluate(rule.amount, state))
+
+    {targets, state, prefix} =
+      if selection_uncertain?(state, rule) do
+        {order, rng} = RNG.shuffle(state.rng, targets)
+
+        {order, %{state | rng: rng},
+         [
+           %{
+             op: :allocate_poison,
+             policy: :random_target_order,
+             target_order: order,
+             amount_per_target: Quantity.evaluate(amount, state),
+             pool_remaining: Poison.remaining(state)
+           }
+         ]}
+      else
+        {targets, state, []}
+      end
+
+    effects = Enum.map(targets, &apply(__MODULE__, rule.op, [&1, amount]))
+    {next, results} = Resolver.resolve_batch(state, effects)
+    {next, prefix ++ results}
+  end
 end

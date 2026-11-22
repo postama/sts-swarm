@@ -5,7 +5,6 @@ defmodule Spire.Content.BoardGame.Cards.Indignation do
     ChooseEnemy,
     Condition,
     Effect,
-    EnemyEffect,
     EnemySelection,
     Program,
     Quantity,
@@ -25,11 +24,7 @@ defmodule Spire.Content.BoardGame.Cards.Indignation do
       if scope == :enemy,
         do: Effect.apply_vulnerable(selected, Quantity.literal(:vulnerable, 1)),
         else:
-          EnemyEffect.new(
-            EnemySelection.row(selected),
-            :apply_vulnerable,
-            Quantity.literal(:vulnerable, 1)
-          )
+          Effect.apply_vulnerable(EnemySelection.row(selected), Quantity.literal(:vulnerable, 1))
 
     Card.new(
       key,

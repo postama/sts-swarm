@@ -31,7 +31,6 @@ defmodule Spire.Codec do
     Event,
     EnemyMove,
     EnemyLayout,
-    EnemyEffect,
     EnemySelection,
     EnemyPattern,
     EnemyTrack,
@@ -550,26 +549,6 @@ defmodule Spire.Codec do
     Program.sequence(Enum.map(node["effects"], &rule!/1))
   end
 
-  defp rule!(%{"op" => "enemy_effect"} = node) do
-    keys!(node, ["op", "selection", "effect"])
-    effect = node["effect"]
-
-    if effect["op"] == "apply_poison" do
-      keys!(effect, ["op", "amount", "scarce_allocation"])
-
-      unless effect["scarce_allocation"] == "random_target_order",
-        do: raise(ArgumentError, "invalid scarce Poison allocation")
-    else
-      keys!(effect, ["op", "amount"])
-    end
-
-    EnemyEffect.new(
-      enemy_selection!(node["selection"]),
-      enum!(effect["op"], EnemyEffect.operations()),
-      quantity!(effect["amount"])
-    )
-  end
-
   defp rule!(%{"op" => "change_stance"} = node) do
     keys!(node, ["op", "owner", "stance"])
     stance = enum!(node["stance"]["stance"], Stance.values())
@@ -818,9 +797,26 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{} = node) do
-    keys!(node, ["op", "target", "amount"])
+    selection = is_map(node["target"]) and Map.has_key?(node["target"], "scope")
+
+    keys!(
+      node,
+      ["op", "target", "amount"] ++
+        if(selection and node["op"] == "apply_poison", do: ["scarce_allocation"], else: [])
+    )
+
+    if selection and node["op"] == "apply_poison" and
+         node["scarce_allocation"] != "random_target_order",
+       do: raise(ArgumentError, "invalid scarce Poison allocation")
+
     op = enum!(node["op"], @effects)
-    apply(Effect, op, [target!(node["target"]), quantity!(node["amount"])])
+
+    apply(Effect, op, [
+      if(selection, do: enemy_selection!(node["target"]), else: target!(node["target"])),
+      quantity!(node["amount"])
+    ])
+  rescue
+    FunctionClauseError -> raise ArgumentError, "invalid effect target or amount"
   end
 
   defp quantity!(%{"op" => "literal"} = node) do
