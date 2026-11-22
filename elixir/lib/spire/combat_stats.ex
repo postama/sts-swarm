@@ -1,14 +1,18 @@
 defmodule Spire.CombatStats do
   @moduledoc "Public combat-lifetime resource history, separate from current HP and turn counts."
-  defstruct hp_lost: 0
-  def fields, do: [:hp_lost]
+  defstruct hp_lost: 0, rounds_started: 0
+  def fields, do: [:hp_lost, :rounds_started]
   def unit(:hp_lost), do: :hp
+  def unit(:rounds_started), do: :count
 
   def new(options \\ []) do
     stats = struct!(__MODULE__, options)
 
-    unless is_integer(stats.hp_lost) and stats.hp_lost >= 0,
-      do: raise(ArgumentError, "combat HP loss must be nonnegative")
+    unless Enum.all?(
+             fields(),
+             &(is_integer(Map.fetch!(stats, &1)) and Map.fetch!(stats, &1) >= 0)
+           ),
+           do: raise(ArgumentError, "combat history values must be nonnegative integers")
 
     stats
   end
@@ -18,8 +22,25 @@ defmodule Spire.CombatStats do
     Map.get(state.combat_stats, actor, %__MODULE__{})
   end
 
+  @doc "Initializes an explicit combat checkpoint while preserving resource history."
+  def put_round(state, actor, round) when is_integer(round) and round >= 0 do
+    unless Spire.State.actor!(state, actor).role == :player,
+      do: raise(ArgumentError, "combat rounds belong to a player")
+
+    stats = %{get(state, actor) | rounds_started: round}
+    %{state | combat_stats: Map.put(state.combat_stats, actor, stats)}
+  end
+
   def record_window(state, events) do
     Enum.reduce(events, state, fn
+      %{type: :turn_start_before_draw} = event, state ->
+        if Spire.State.actor!(state, event.actor).role == :player do
+          stats = get(state, event.actor)
+          put_round(state, event.actor, stats.rounds_started + 1)
+        else
+          state
+        end
+
       %{type: :hp_lost} = event, state ->
         stats = get(state, event.actor)
         stats = %{stats | hp_lost: stats.hp_lost + Spire.Quantity.evaluate(event.amount, state)}

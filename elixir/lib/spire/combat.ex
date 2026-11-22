@@ -67,6 +67,7 @@ defmodule Spire.Combat do
   def phases, do: @phases
 
   def new(%State{} = state, %Catalog{} = catalog, player, enemy_order, enemy_rules, options \\ []) do
+    state = Spire.CombatStats.put_round(state, player, Keyword.get(options, :turn, 0))
     state = CardAbilities.sync(state, catalog, player)
     enemy_rules = Map.new(enemy_rules, fn {id, rule} -> {id, EnemyPattern.coerce(rule)} end)
 
@@ -128,6 +129,7 @@ defmodule Spire.Combat do
                Enum.any?(combat.state.reactions.pending, &(&1.id == id))
              end) and
              combat.phase in @phases and is_integer(combat.turn) and combat.turn >= 0 and
+             Spire.CombatStats.get(combat.state, combat.player).rounds_started == combat.turn and
              is_integer(combat.hand_size) and combat.hand_size > 0 and
              is_integer(combat.energy_per_turn) and combat.energy_per_turn in 1..6 and
              Enum.all?(combat.remaining_enemies, &(&1 in enemies)) and

@@ -98,6 +98,10 @@ defmodule Spire.CombatTest do
               expected["enemy_block"]}
 
     assert combat.turn == expected["turn"]
+
+    assert Quantity.evaluate(Quantity.combat_stat("player", :rounds_started), combat.state) ==
+             expected["turn"]
+
     assert combat.state.rng.state == expected["rng_state"]
     assert combat.state.die.face == expected["die_face"]
     assert combat.state.die.locked == expected["die_locked"]
