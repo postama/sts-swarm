@@ -218,10 +218,11 @@ defmodule Spire.Combat do
         DieControl.choices(combat.state) ++ [:lock_die]
 
       combat.phase == :play ->
-        Enum.map(
-          CardPlay.legal_actions(combat.state, combat.catalog, combat.player),
-          &{:play, &1}
-        ) ++
+        Enum.map(Spire.ActivePower.available(combat.state, combat.player), &{:activate_power, &1}) ++
+          Enum.map(
+            CardPlay.legal_actions(combat.state, combat.catalog, combat.player),
+            &{:play, &1}
+          ) ++
           Enum.map(
             if(Shivs.count(combat.state, combat.player) > 0,
               do: Shivs.targets(combat.state, combat.player),
@@ -318,6 +319,23 @@ defmodule Spire.Combat do
       if mode == :execute,
         do: CardPlay.play(combat.state, combat.catalog, combat.player, action),
         else: CardPlay.preview_transition(combat.state, combat.catalog, combat.player, action)
+
+    wrap(combat, result)
+  end
+
+  defp act(combat, {:activate_power, key}, mode) do
+    result =
+      if mode == :execute,
+        do:
+          Spire.ActivePower.activate(combat.state, combat.player, key,
+            combat: true,
+            catalog: combat.catalog
+          ),
+        else:
+          Spire.ActivePower.preview_transition(combat.state, combat.player, key,
+            combat: true,
+            catalog: combat.catalog
+          )
 
     wrap(combat, result)
   end

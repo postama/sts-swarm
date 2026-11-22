@@ -143,10 +143,9 @@ defmodule Spire.PowerChange do
       if not present or stacks == 0,
         do: triggers,
         else:
-          power.triggers
-          |> Enum.with_index()
-          |> Enum.reduce(triggers, fn {trigger, index}, acc ->
-            Map.put(acc, prefix <> Integer.to_string(index), Power.bind(trigger, owner, stacks))
+          Power.ability_entries(power)
+          |> Enum.reduce(triggers, fn {slot, trigger}, acc ->
+            Map.put(acc, prefix <> slot, Power.bind(trigger, owner, stacks))
           end)
 
     %{state | powers: owners, reactions: %{state.reactions | triggers: triggers}}
@@ -175,6 +174,8 @@ defmodule Spire.PowerChange do
     end)
   end
 
+  def active_id(owner, key), do: prefix(owner, key) <> "active"
+
   defp prefix(owner, key),
     do:
       "@power/" <>
@@ -191,6 +192,9 @@ defmodule Spire.PowerChange do
           Power.new(entry.definition.key, entry.definition.triggers,
             max_stacks: entry.definition.max_stacks,
             hit_bonuses: entry.definition.hit_bonuses,
+            card_block_bonus: entry.definition.card_block_bonus,
+            card_rules: entry.definition.card_rules,
+            active: entry.definition.active,
             stacking: entry.definition.stacking,
             duration: entry.definition.duration,
             restriction: entry.definition.restriction
@@ -208,11 +212,9 @@ defmodule Spire.PowerChange do
       for {owner, powers} <- state.powers,
           {key, entry} <- powers,
           entry.stacks > 0,
-          {trigger, index} <- Enum.with_index(entry.definition.triggers),
+          {slot, trigger} <- Power.ability_entries(entry.definition),
           into: %{},
-          do:
-            {prefix(owner, key) <> Integer.to_string(index),
-             Power.bind(trigger, owner, entry.stacks)}
+          do: {prefix(owner, key) <> slot, Power.bind(trigger, owner, entry.stacks)}
 
     actual =
       state.reactions.triggers

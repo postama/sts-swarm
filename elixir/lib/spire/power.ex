@@ -19,6 +19,7 @@ defmodule Spire.Power do
     card_rules: [],
     hit_bonuses: [],
     card_block_bonus: nil,
+    active: nil,
     stacking: :add,
     duration: :combat,
     restriction: nil
@@ -38,6 +39,12 @@ defmodule Spire.Power do
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
     card_block_bonus = Keyword.get(options, :card_block_bonus)
+    active = Keyword.get(options, :active)
+
+    unless is_nil(active) or
+             (is_struct(active, Trigger) and active.event == :turn_end and
+                is_integer(active.max_per_turn) and active.max_per_turn > 0),
+           do: raise(ArgumentError, "active Power must have a bounded end-turn ability")
 
     unless is_nil(card_block_bonus) or
              (is_struct(card_block_bonus, Quantity) and card_block_bonus.unit == :block),
@@ -55,6 +62,7 @@ defmodule Spire.Power do
                  :max_stacks,
                  :hit_bonuses,
                  :card_block_bonus,
+                 :active,
                  :stacking,
                  :duration,
                  :restriction,
@@ -84,7 +92,7 @@ defmodule Spire.Power do
       |> HitBonus.bind_context(%{power_stacks: 1})
     end)
 
-    Enum.each(triggers, fn
+    Enum.each(triggers ++ if(active, do: [active], else: []), fn
       %Trigger{card: nil} = trigger ->
         unless trigger.actor in [nil, Target.relative(:self)],
           do: raise(ArgumentError, "Power event actor must be its owner or unfiltered")
@@ -101,6 +109,7 @@ defmodule Spire.Power do
       max_stacks: max_stacks,
       hit_bonuses: hit_bonuses,
       card_block_bonus: card_block_bonus,
+      active: active,
       card_rules: card_rules,
       stacking: stacking,
       duration: duration,
@@ -123,6 +132,7 @@ defmodule Spire.Power do
   def mechanics(%__MODULE__{} = power),
     do: %{
       triggers: Enum.map(power.triggers, &Trigger.mechanics/1),
+      active: if(power.active, do: Trigger.mechanics(power.active), else: nil),
       card_rules: Enum.map(power.card_rules, &CardPlayRule.mechanics/1),
       hit_bonuses: Enum.map(power.hit_bonuses, &HitBonus.mechanics/1),
       card_block_bonus:
@@ -137,6 +147,16 @@ defmodule Spire.Power do
           else: Quantity.mechanics(Quantity.literal(:count, power.max_stacks))
         )
     }
+
+  @doc "Stable installation slots shared by automatic and manually activated abilities."
+  def ability_entries(power) do
+    ordinary =
+      power.triggers
+      |> Enum.with_index()
+      |> Enum.map(fn {trigger, index} -> {Integer.to_string(index), trigger} end)
+
+    ordinary ++ if(power.active, do: [{"active", power.active}], else: [])
+  end
 
   def card_play_blocked?(state, owner),
     do:

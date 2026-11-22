@@ -283,6 +283,9 @@ defmodule Spire.Codec do
   def encode_combat_action({:use_shiv, target}) when is_binary(target),
     do: encode("combat_action", %{op: :use_shiv, target: target}, 5)
 
+  def encode_combat_action({:activate_power, key}) when is_binary(key),
+    do: encode("combat_action", %{op: :activate_power, key: key}, 5)
+
   def encode_combat_action({:choose_option, index}) when is_integer(index) and index >= 0,
     do: encode("combat_action", %{op: :choose_option, index: index}, 5)
 
@@ -296,6 +299,11 @@ defmodule Spire.Codec do
     node = envelope!(json, "combat_action", 5)
 
     case node["op"] do
+      "activate_power" ->
+        keys!(node, ["op", "key"])
+        unless is_binary(node["key"]), do: raise(ArgumentError, "invalid Power activation key")
+        {:activate_power, node["key"]}
+
       "lock_die" ->
         keys!(node, ["op"])
         :lock_die
@@ -979,6 +987,7 @@ defmodule Spire.Codec do
       "max_stacks",
       "hit_bonuses",
       "card_block_bonus",
+      "active",
       "card_rules",
       "stacking",
       "duration",
@@ -1002,6 +1011,7 @@ defmodule Spire.Codec do
       hit_bonuses: Enum.map(node["hit_bonuses"], &hit_bonus!/1),
       card_block_bonus:
         if(node["card_block_bonus"] == :null, do: nil, else: quantity!(node["card_block_bonus"])),
+      active: if(node["active"] == :null, do: nil, else: trigger!(node["active"])),
       card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),
       stacking: enum!(node["stacking"], [:add, :replace]),
       duration: enum!(node["duration"], [:combat, :end_turn]),

@@ -66,37 +66,66 @@ defmodule Spire.Reactions do
     _ = State.actor!(state, event.actor)
     if event.target, do: State.actor!(state, event.target)
 
-    Enum.reduce(Enum.sort(state.reactions.triggers), state, fn {id, trigger}, state ->
-      with true <- matches?(state, trigger, event),
-           true <- eligible?(state, id, trigger),
-           captured <- Trigger.capture(trigger, event),
-           true <- Condition.evaluate(captured.condition, state) do
-        reaction = %{
-          id: state.reactions.next_id,
-          batch: batch,
-          trigger: id,
-          body: captured.body,
-          condition: captured.resolution_condition
-        }
-
-        reactions = state.reactions
-
-        state = %{
-          state
-          | reactions: %{
-              reactions
-              | pending: reactions.pending ++ [reaction],
-                next_id: reactions.next_id + 1,
-                turn_uses: Map.update(reactions.turn_uses, id, 1, &(&1 + 1)),
-                combat_uses: Map.update(reactions.combat_uses, id, 1, &(&1 + 1))
-            }
-        }
-
-        if id in reactions.one_shots, do: unregister(state, id), else: state
-      else
-        _ -> state
-      end
+    Enum.reduce(Enum.sort(state.reactions.triggers), state, fn {id, trigger}, current ->
+      queue_trigger(current, id, trigger, event, batch)
     end)
+  end
+
+  defp queue_trigger(state, id, trigger, event, batch) do
+    with true <- matches?(state, trigger, event),
+         true <- eligible?(state, id, trigger),
+         captured <- Trigger.capture(trigger, event),
+         true <- Condition.evaluate(captured.condition, state) do
+      reaction = %{
+        id: state.reactions.next_id,
+        batch: batch,
+        trigger: id,
+        body: captured.body,
+        condition: captured.resolution_condition
+      }
+
+      reactions = state.reactions
+
+      state = %{
+        state
+        | reactions: %{
+            reactions
+            | pending: reactions.pending ++ [reaction],
+              next_id: reactions.next_id + 1,
+              turn_uses: Map.update(reactions.turn_uses, id, 1, &(&1 + 1)),
+              combat_uses: Map.update(reactions.combat_uses, id, 1, &(&1 + 1))
+          }
+      }
+
+      if id in reactions.one_shots, do: unregister(state, id), else: state
+    else
+      _ -> state
+    end
+  end
+
+  @doc "Tests one installed ability's shared event-time guard and usage allowance."
+  def activatable?(state, id, event) do
+    case Map.get(state.reactions.triggers, id) do
+      nil ->
+        false
+
+      trigger ->
+        matches?(state, trigger, event) and eligible?(state, id, trigger) and
+          Condition.evaluate(Trigger.capture(trigger, event).condition, state)
+    end
+  end
+
+  @doc "Reserves one manually chosen ability without broadcasting an automatic timing event."
+  def activate(state, id, event) do
+    unless state.reactions.pending == [] and is_nil(state.pending_choice) and
+             activatable?(state, id, event),
+           do: raise(ArgumentError, "ability is unavailable for manual activation")
+
+    batch = state.reactions.next_batch
+    reaction_id = state.reactions.next_id
+    trigger = Map.fetch!(state.reactions.triggers, id)
+    state = %{state | reactions: %{state.reactions | next_batch: batch + 1}}
+    {queue_trigger(state, id, trigger, event, batch), reaction_id}
   end
 
   @doc "All reactions to the earliest unresolved event; the caller chooses among simultaneous abilities."

@@ -99,7 +99,19 @@ defmodule Spire.State do
         Map.new(state.powers, fn {owner, powers} ->
           {owner,
            Map.new(powers, fn {key, entry} ->
-             {key, %{definition: Spire.Power.mechanics(entry.definition), stacks: entry.stacks}}
+             value = %{definition: Spire.Power.mechanics(entry.definition), stacks: entry.stacks}
+
+             value =
+               if entry.definition.active,
+                 do:
+                   Map.put(
+                     value,
+                     :active_uses_remaining,
+                     Spire.ActivePower.remaining(state, owner, key)
+                   ),
+                 else: value
+
+             {key, value}
            end)}
         end),
       pending_choice: Spire.Choices.observe(state.pending_choice),
