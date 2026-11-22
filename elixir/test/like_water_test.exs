@@ -36,7 +36,7 @@ defmodule Spire.LikeWaterTest do
         "e" => Actor.new(:enemy, 40, 40)
       })
 
-  test "108 Python callbacks compare Calm eligibility, capped stacks and ordinary Block limits" do
+  test "108 Python callbacks compare Calm eligibility and Block, with the intentional unbounded-stack correction" do
     assert length(@fixtures["cases"]) == 108
 
     for example <- @fixtures["cases"] do
@@ -71,18 +71,26 @@ defmodule Spire.LikeWaterTest do
         end
 
       assert State.actor!(done, "p").block == example["after_block"]
-      assert done.powers["p"]["BGLikeWaterPower"].stacks == example["after_stacks"]
+      assert done.powers["p"]["BGLikeWaterPower"].stacks == example["stacks"]
       assert done.rng.state == example["rng_state"]
     end
 
-    assert Power.mechanics(LikeWater.definition()).max_stacks == %{
-             op: :literal,
-             unit: :count,
-             value: 999
-           }
+    assert Power.mechanics(LikeWater.definition()).max_stacks == nil
 
     assert Power.mechanics(%{LikeWater.definition() | key: "renamed"}) ==
              Power.mechanics(LikeWater.definition())
+  end
+
+  test "applications cross the former sentinel while queued callbacks retain their captured count" do
+    {state, _} = Program.run(State.put_stance(initial(), "p", :calm), change(999))
+    queued = Reactions.record(state, Event.new(:turn_end, "p", Quantity.literal(:count, 1)))
+    {larger, _} = Program.run(queued, change(2))
+    assert larger.powers["p"]["BGLikeWaterPower"].stacks == 1001
+    assert Codec.decode_state(Codec.encode_state(larger)) == larger
+    [id] = Reactions.available(larger)
+    {done, trace} = Reactions.resolve(larger, id)
+    assert Enum.find(trace, &(&1.op == :gain_block)).amount == 999
+    assert State.actor!(done, "p").block == 20
   end
 
   test "eligibility and stack amount are captured at the owner's end event, with no late re-check" do

@@ -120,7 +120,7 @@ defmodule Spire.LikeWaterCardTest do
     end
   end
 
-  test "playing another physical Power at its reference stack cap still pays and places the copy" do
+  test "playing another physical Power crosses the former sentinel and still pays and places the copy" do
     for {card, amount} <- [{LikeWater.base(), 1}, {LikeWater.upgraded(), 2}] do
       catalog = Catalog.new(LikeWater.definitions(), %{"copy" => card.key})
 
@@ -139,7 +139,10 @@ defmodule Spire.LikeWaterCardTest do
 
       {done, trace} = CardPlay.play(initial, catalog, "p", Action.play_card("copy"))
       applied = Enum.find(trace, &(&1.op == :apply_power))
-      assert {applied.amount, applied.stack_change, applied.after_stacks} == {amount, 0, 999}
+
+      assert {applied.amount, applied.stack_change, applied.after_stacks} ==
+               {amount, amount, 999 + amount}
+
       assert State.actor!(done, "p").energy == 0
       assert State.zones!(done, "p").powers == ["copy"]
 

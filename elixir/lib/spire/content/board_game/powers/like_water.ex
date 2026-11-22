@@ -14,8 +14,7 @@ defmodule Spire.Content.BoardGame.Powers.LikeWater do
           actor: own,
           condition: Condition.stance_is(own, :calm)
         )
-      ],
-      max_stacks: 999
+      ]
     )
   end
 end

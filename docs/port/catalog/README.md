@@ -131,8 +131,8 @@ are the authority, with Python and imported card text as starting references.
 | Tantrum | Python hits and placement; official Rushdown FAQ verified; printed values pending | Two-hit upgrade; same evidence limits | Printed placement before triggered redraw and victory correction |
 | Mental Fortress Power | Python inline Power/localized text; printed check pending | Stacks are runtime state | Per-change Block, cap correction and simultaneous Rushdown window |
 | Mental Fortress card | Python cost and one-stack application; printed check pending | Two-stack application; same evidence limits | Block-derived Body Slam damage and Wrath/enemy absorption |
-| Like Water Power | Python conditional end-turn Block; recorded reference stack bound; printed check pending | Stacks are runtime state | Calm eligibility, Block cap and selectable end-turn order |
-| Like Water card | Python cost and one-stack application; printed check pending | Two-stack application; same evidence limits | Calm-only protection over full turns and at-cap physical copies |
+| Like Water Power | Python conditional end-turn Block; imported card text lists no stack bound; printed check pending | Stacks are runtime state | Calm eligibility, Block cap and selectable end-turn order; Python 999 sentinel intentionally removed |
+| Like Water card | Python cost and one-stack application; printed check pending | Two-stack application; same evidence limits | Calm-only protection over full turns and stacked physical copies |
 | Simmering Fury Power | Python Wrath modifier and localization; printed check pending | Stacks are runtime state | Passive per-stack damage, live removal and unchanged Strength |
 | Conclusion Power | Python one-stack play denial; pinned nonpositive denial and later removal; printed check pending | No upgrade | Capped applications, owner-scoped blocking and end-turn release |
 | Meditate | Python/imported text cost, recover one with Retain, Calm and play denial; printed check pending | Recover two; same evidence limits | Every discard selection, temporary retention and next-turn release |

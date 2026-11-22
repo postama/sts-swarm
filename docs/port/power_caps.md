@@ -16,12 +16,14 @@ bound. Renaming a Power preserves that structure; changing a bound changes
 the mechanics. Stack-group identity still does not select engine behavior.
 
 Reference: Python `PowerDefinition.max_stacks` and additive `APPLY_POWER` in
-the frozen engine. Like Water's Python definition and inspected pinned
-`powers/BGLikeWaterPower.java` at
-`6001b5c26cca103085d9cf36eb44b5f405c52cb9` declare 999, motivating this shared
-cap. That value is reference implementation behavior, not a verified printed
-board-game stack limit. Individual entities must record their source and
-any official-rule corrections independently.
+the frozen engine. Explicit limits remain available for genuine bounded Powers.
+Like Water now uses `max_stacks: nil`: the pre-Subsystem-1 cleanup deliberately
+removes Python's 999 sentinel. The imported English card description states
+conditional end-turn Block without a stack maximum; printed-card verification
+remains pending. At 1000 applied stacks, Elixir preserves 1000 while the frozen
+Python fixture records 999. Its existing Block outcomes still agree because
+ordinary player Block is capped at 20. Tests distinguish this intentional stack
+correction from Python parity and preserve queued callback snapshots.
 
 64 actual Python applications compare caps 3/999, absent and existing stacks,
 at-cap applications, small/large increments and two seeds. They verify stack
