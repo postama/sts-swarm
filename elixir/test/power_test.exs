@@ -144,6 +144,19 @@ defmodule Spire.PowerTest do
     end
   end
 
+  test "renaming powers leaves card and change mechanics invariant while Codec retains identity" do
+    original = power()
+    renamed = %{original | key: "renamed"}
+    first = change(original, 1)
+    second = change(renamed, 1)
+    assert PowerChange.mechanics(first) == PowerChange.mechanics(second)
+    card = Spire.Card.new("card", Quantity.literal(:energy, 1), :power, Program.sequence([first]))
+    other = %{card | key: "renamed-card", body: Program.sequence([second])}
+    assert Spire.Card.mechanics(card) == Spire.Card.mechanics(other)
+    for item <- [card, other], do: assert(Codec.decode_card(Codec.encode_card(item)) == item)
+    for item <- [first, second], do: assert(Codec.decode_rule(Codec.encode_rule(item)) == item)
+  end
+
   test "worker exchange rejects stack values inconsistent with installed abilities" do
     {applied, _} = Program.run(state(), change(power(), 1))
     document = Codec.encode_state(applied) |> :json.decode()

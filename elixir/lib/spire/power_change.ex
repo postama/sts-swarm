@@ -22,7 +22,7 @@ defmodule Spire.PowerChange do
     do: %{
       op: change.op,
       owner: Target.mechanics(change.owner),
-      power: Map.put(Power.mechanics(change.power), :key, change.power.key),
+      power: Power.mechanics(change.power),
       amount: Quantity.mechanics(change.amount)
     }
 
@@ -85,7 +85,7 @@ defmodule Spire.PowerChange do
         result = %{
           op: :card_play_budget_spent,
           owner: owner,
-          power: Map.put(Power.mechanics(entry.definition), :key, entry.definition.key),
+          power: Power.mechanics(entry.definition),
           amount: 1,
           before_stacks: entry.stacks,
           after_stacks: after_count

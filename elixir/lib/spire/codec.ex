@@ -113,15 +113,15 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 37)
+  def encode_rule(rule), do: encode("rule", worker_data(rule), 37)
 
   def decode_rule(json), do: json |> envelope!("rule", 37) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 38)
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", worker_data(trigger), 38)
   def decode_trigger(json), do: json |> envelope!("trigger", 38) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 36)
+    do: encode("enemy_pattern", worker_data(pattern), 36)
 
   def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 36) |> enemy_pattern!()
 
@@ -183,7 +183,7 @@ defmodule Spire.Codec do
         enemy_order: combat.enemy_order,
         enemy_rules:
           Map.new(combat.enemy_rules, fn {id, pattern} ->
-            {id, EnemyPattern.mechanics(pattern)}
+            {id, worker_data(pattern)}
           end),
         enemy_tracks:
           Map.new(combat.enemy_tracks, fn {id, track} -> {id, Map.from_struct(track)} end),
@@ -357,7 +357,7 @@ defmodule Spire.Codec do
         enemy_layout: EnemyLayout.observe(state),
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
-        reactions: Reactions.observe(state.reactions),
+        reactions: reaction_data(state.reactions),
         die: Die.observe(state.die),
         die_controls:
           Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
@@ -372,7 +372,7 @@ defmodule Spire.Codec do
              Map.new(powers, fn {key, entry} ->
                {key,
                 %{
-                  definition: Map.put(Power.mechanics(entry.definition), :key, key),
+                  definition: worker_data(entry.definition),
                   stacks: entry.stacks
                 }}
              end)}
@@ -1056,17 +1056,67 @@ defmodule Spire.Codec do
     )
   end
 
-  defp card_data(card) do
-    card
-    |> Card.mechanics()
-    |> Map.put(:key, card.key)
-    |> Map.put(:upgrade, if(is_nil(card.upgrade), do: nil, else: card_data(card.upgrade)))
+  # Worker exchange preserves identity recursively; mechanics deliberately excludes it.
+  defp worker_data(%Program{op: :sequence, arguments: rules}),
+    do: %{op: :sequence, effects: Enum.map(rules, &worker_data/1)}
+
+  defp worker_data(%Program{op: :conditional, arguments: [condition, yes, no]}),
+    do: %{
+      op: :conditional,
+      condition: worker_data(condition),
+      yes: worker_data(yes),
+      no: worker_data(no)
+    }
+
+  defp worker_data(%Program{op: op, arguments: [quantity, body]} = rule)
+       when op in [:snapshot, :repeat],
+       do:
+         rule
+         |> Program.mechanics()
+         |> Map.put(:body, worker_data(body))
+         |> Map.put(if(op == :snapshot, do: :quantity, else: :count), worker_data(quantity))
+
+  defp worker_data(%Program{} = rule), do: Program.mechanics(rule)
+
+  defp worker_data(%module{} = value) do
+    node = module.mechanics(value)
+
+    node =
+      Enum.reduce(Map.from_struct(value), node, fn {key, child}, acc ->
+        if Map.has_key?(acc, key) and
+             (is_struct(child) or (is_list(child) and Enum.all?(child, &is_struct/1))),
+           do: Map.put(acc, key, worker_data(child)),
+           else: acc
+      end)
+
+    if module in [Card, Power], do: Map.put(node, :key, value.key), else: node
+  end
+
+  defp worker_data(values) when is_list(values), do: Enum.map(values, &worker_data/1)
+  defp worker_data(value), do: value
+
+  defp card_data(card), do: worker_data(card)
+
+  defp reaction_data(reactions) do
+    Reactions.observe(reactions)
+    |> Map.put(
+      :triggers,
+      Map.new(reactions.triggers, fn {id, trigger} -> {id, worker_data(trigger)} end)
+    )
+    |> Map.put(
+      :pending,
+      Enum.map(reactions.pending, fn pending ->
+        %{pending | body: worker_data(pending.body), condition: worker_data(pending.condition)}
+      end)
+    )
   end
 
   defp choice_data(nil), do: nil
 
   defp choice_data(choice) do
     Choices.observe(choice)
+    |> Map.put(:spec, worker_data(choice.spec))
+    |> Map.put(:continuation, Enum.map(choice.continuation, &worker_data/1))
     |> Map.put(
       :catalog,
       if(choice.catalog, do: :json.decode(encode_catalog(choice.catalog)), else: nil)
