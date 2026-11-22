@@ -26,3 +26,13 @@ Native tests verify source removal, independent sources, stacking, damage before
 reset, pre-draw event ordering, no gain event, state independence, name invariance
 and combat checkpoint exchange. Temporary one-reset retention and retention of
 other resources have not been introduced by this primitive.
+
+Barricade's Python state uses a boolean flag rather than a registered Power
+definition. Elixir represents that persistent effect as a capped one-stack
+Power carrying the shared reset policy. Actual Python fixture stacks (empty for
+this effect) and the actual `player_barricade` flag are retained, alongside an
+explicit expected Elixir Power mapping. This is a representation difference,
+not an invented additional Python catalog entity. Physical Power cards remain
+in play independently of the capped retention source. Native full-combat tests
+verify two copies, three successive attacks/resets, cost upgrades and immediate
+Block unchanged by application.

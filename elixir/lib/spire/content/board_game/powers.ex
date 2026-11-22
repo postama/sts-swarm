@@ -41,8 +41,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.BattleHymn
 
+  alias Spire.Content.BoardGame.Powers.Barricade
+
   def definitions,
     do: [
+      Barricade.definition(),
       BattleHymn.definition(),
       Combust.definition(),
       Dexterity.definition(),

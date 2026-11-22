@@ -45,7 +45,7 @@ def fixtures(name, *, dexterities=(0,)):
             cases.append({"key": card.key, "seed": seed,
                 "before": {"card_block_bonus": dexterity, "energy": energy, "player_vulnerable": player_vulnerable, "strength": strength, "weak": weak, "vulnerable": vulnerable,
                            "enemy_block": enemy_block, "enemy_weak": enemy_weak, "enemy_hp": enemy_hp, "block": block, "draw_blocked": blocked},
-                "after": {"power_stacks": result.power_stacks, "player_vulnerable": result.player_vulnerable, "hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": result.enemy_block,
+                "after": {"python_barricade": result.player_barricade, "power_stacks": result.power_stacks, "player_vulnerable": result.player_vulnerable, "hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": result.enemy_block,
                           "python_vulnerable": result.enemy_vulnerable,
                           "python_enemy_weak": result.enemy_weak,
                           "enemy_weak": 0 if result.enemy_hp == 0 else result.enemy_weak,
@@ -59,6 +59,11 @@ def fixtures(name, *, dexterities=(0,)):
                           "rng_state": result.rng.state},
                 "classification": "imported_card_icon_block_bonus_correction" if name == "wallop" and dexterity else "official_defeat_token_cleanup_correction" if result.enemy_hp == 0 and (result.enemy_vulnerable or result.enemy_weak) else
                     "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
+    if name == "barricade":
+        for case in cases:
+            # Preserve raw Python stacks; Elixir uses a structured capped Power for the boolean flag.
+            case["after"]["elixir_power_stacks"] = {"Barricade": 1} if case["after"]["python_barricade"] else {}
+            case["classification"] = "python_flag_as_structured_power"
     document = {"schema_version": 1, "reference": f"cards.{module_name}; step/PlayCard", "cases": cases}
     if name == "dash":
         document["terminal_examples"] = []
@@ -92,7 +97,7 @@ def fixtures(name, *, dexterities=(0,)):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
+    parser.add_argument("card", choices=("barricade", "battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")

@@ -236,6 +236,8 @@ verification remains pending wherever indicated below.
 | Combust card | Python cost one/one-stack grant and imported text; fresh printed check pending | Two-stack grant, same cost | Physical persistent copies, fresh-turn reset and reapplication without refreshing a spent use |
 | Battle Hymn Power | Python active callback and imported once-per-turn/Wrath text; fresh printed check pending | Runtime stacks scale both base and Wrath bonus | Chosen-enemy non-hit damage, ordinary hit modifiers excluded; shared manual/fallback allowance ([qualification](../active_powers.md)) |
 | Battle Hymn card | Python cost one/one-stack application and imported text; fresh printed check pending | Two stacks at the same cost | Combined physical Powers, live stance bonus and unchanged hit tokens |
+| Barricade card | Python persistent flag/cost two and imported keep-leftover-Block text; fresh printed check pending | Cost one, same effect | Physical Power copies, capped live Block after damage, repeated turn resets and normal Energy reset ([notes](../reset_retention.md)) |
+| Barricade retention policy | Elixir structural representation of Python `player_barricade`, not an extra inventoried Python Power | Boolean semantics via maximum one stack | Shared Power reset policy; additional physical copies do not multiply Block or create gain events |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

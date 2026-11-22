@@ -215,9 +215,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.BattleHymn
 
+  alias Spire.Content.BoardGame.Cards.Barricade
+
   def definitions,
     do:
-      BattleHymn.definitions() ++
+      Barricade.definitions() ++
+        BattleHymn.definitions() ++
         Dazed.definitions() ++
         Slimed.definitions() ++
         Combust.definitions() ++
