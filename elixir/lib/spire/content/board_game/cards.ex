@@ -223,9 +223,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Nirvana
 
+  alias Spire.Content.BoardGame.Cards.ToolsOfTheTrade
+
   def definitions,
     do:
-      Nirvana.definitions() ++
+      ToolsOfTheTrade.definitions() ++
+        Nirvana.definitions() ++
         Panache.definitions() ++
         Omega.definitions() ++
         Barricade.definitions() ++
