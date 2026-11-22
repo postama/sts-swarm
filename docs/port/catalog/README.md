@@ -252,6 +252,8 @@ verification remains pending wherever indicated below.
 | Fire Breathing card | Python cost one/two-stack grant and imported text; fresh printed check pending | Three-stack grant, same cost | Combined physical copies, simultaneous Evolve abilities and multiple eligible draws; hit modifiers excluded |
 | Deva Form Power | Python Miracle callback and imported start-turn icons; official post-draw/die start timing; fresh printed check pending | Runtime stacks scale token grant | Persistent capped Miracles; Python pre-draw timing corrected, Power surplus does not convert to Energy under the qualified reference convention ([notes](../miracles.md)) |
 | Deva Form card | Python cost two/one-stack application and imported text; fresh printed check pending | Two stacks, same cost | Combined physical copies grant on later turns; repeated cap and ordinary Energy reset checked |
+| Invincible player Power | Python `BGIntangible` cap/clear behavior and imported Apparition total-loss text; fresh printed check pending | Fixed one-stack policy | Shared HP budget, prior loss and reapplication; clear before next opening draw ([notes](../hp_loss_budgets.md)) |
+| Apparition | Python one-Energy cap grant, Ethereal and Exhaust; imported text; fresh printed check pending | Removes Ethereal, same effect/cost | Enemy multi-hit protection through the round, physical Exhaust, expiry and unplayed-card cleanup without granting protection |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

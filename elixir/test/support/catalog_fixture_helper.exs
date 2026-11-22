@@ -98,6 +98,13 @@ defmodule Spire.CatalogFixture do
           )
 
       player = State.actor!(next, "p")
+
+      if Map.has_key?(after_case, "hp_loss_cap_remaining") do
+        expected = after_case["hp_loss_cap_remaining"]
+        assert player.hp_loss_cap_remaining == if(expected == :null, do: nil, else: expected)
+        assert player.hp_lost_this_turn == after_case["hp_lost_this_turn"]
+      end
+
       enemy = State.actor!(next, "e")
       assert player.miracles == Map.get(after_case, "miracles", 0)
       assert player.vulnerable == Map.get(after_case, "player_vulnerable", 0)

@@ -57,8 +57,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.DevaForm
 
+  alias Spire.Content.BoardGame.Powers.InvinciblePlayer
+
   def definitions,
     do: [
+      InvinciblePlayer.definition(),
       DevaForm.definition(),
       FireBreathing.definition(),
       Evolve.definition(),
