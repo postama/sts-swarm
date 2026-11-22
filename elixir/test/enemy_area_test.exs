@@ -334,7 +334,7 @@ defmodule Spire.EnemyAreaTest do
     end
 
     assert_raise FunctionClauseError, fn ->
-      Effect.draw(EnemySelection.all(), Quantity.literal(:count, 1))
+      apply(Effect, :draw, [EnemySelection.all(), Quantity.literal(:count, 1)])
     end
 
     assert_raise ArgumentError, fn -> EnemySelection.row(nil) end

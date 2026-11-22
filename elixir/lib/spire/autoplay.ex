@@ -1,7 +1,7 @@
 defmodule Spire.Autoplay do
   @moduledoc "Free physical-card play from a public zone, with scoped body and normal cleanup."
   alias Spire.{
-    CardFilter,
+    Card,
     CardRef,
     CardPlay,
     Catalog,
@@ -81,10 +81,7 @@ defmodule Spire.Autoplay do
         Power.card_play_blocked?(state, rule.owner) ->
           :card_play_blocked
 
-        not Enum.all?(zones.hand, fn other ->
-          other == rule.card or
-              CardFilter.evaluate(card.other_hand_filter, Catalog.card!(catalog, other))
-        end) ->
+        not Card.play_condition_met?(card, state, catalog, rule.owner, rule.card) ->
           :hand_requirement
 
         true ->

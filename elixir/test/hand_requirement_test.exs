@@ -29,7 +29,16 @@ defmodule Spire.HandRequirementTest do
         Quantity.literal(:energy, 1),
         :skill,
         Effect.gain_energy("p", Quantity.literal(:energy, 2)),
-        other_hand_filter: CardFilter.kind(:attack),
+        play_condition:
+          Spire.Condition.compare(
+            :eq,
+            Quantity.card_count(
+              Spire.Target.relative(:self),
+              :hand,
+              CardFilter.negate(CardFilter.kind(:attack))
+            ),
+            Quantity.literal(:count, 0)
+          ),
         playable: playable
       )
 
@@ -79,11 +88,11 @@ defmodule Spire.HandRequirementTest do
 
   test "the model and strict card exchange preserve the requirement independently of names" do
     card = required()
-    assert Card.mechanics(card).other_hand_filter == %{op: :kind, kind: :attack}
+    assert Card.mechanics(card).play_condition == Spire.Condition.mechanics(card.play_condition)
     assert Card.mechanics(%{card | key: "renamed"}) == Card.mechanics(card)
     assert Codec.decode_card(Codec.encode_card(card)) == card
     json = Codec.encode_card(card) |> :json.decode()
-    bad = update_in(json, ["payload"], &Map.delete(&1, "other_hand_filter"))
+    bad = update_in(json, ["payload"], &Map.delete(&1, "play_condition"))
 
     assert_raise ArgumentError, fn ->
       Codec.decode_card(:json.encode(bad) |> IO.iodata_to_binary())

@@ -11,16 +11,14 @@ defmodule Spire.Content.BoardGame.Cards.SandsOfTime do
     damage =
       Quantity.add(
         Quantity.literal(:damage, 3),
-        Quantity.as(:damage, Quantity.scale(Quantity.saved(:count), multiplier))
+        Quantity.as(
+          :damage,
+          Quantity.scale(Quantity.card_count(own, :hand, CardFilter.flag(:retain)), multiplier)
+        )
       )
 
     body =
-      Program.snapshot_card_count(
-        own,
-        :hand,
-        CardFilter.flag(:retain),
-        Program.hits(own, [Target.relative(:target)], [damage])
-      )
+      Program.hits(own, [Target.relative(:target)], [damage])
 
     Card.new(
       key,

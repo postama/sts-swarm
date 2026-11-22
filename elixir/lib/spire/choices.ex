@@ -26,8 +26,8 @@ defmodule Spire.Choices do
       do: raise(ArgumentError, "energy-ordered choices require catalog context")
 
     candidates = candidates(state, spec, catalog)
-    minimum = Quantity.evaluate(spec.minimum, state)
-    maximum = Quantity.evaluate(spec.maximum, state)
+    minimum = Quantity.evaluate(spec.minimum, state, catalog)
+    maximum = Quantity.evaluate(spec.maximum, state, catalog)
     unless minimum <= maximum, do: raise(ArgumentError, "choice minimum exceeds maximum")
     maximum = min(maximum, length(candidates))
     minimum = min(minimum, maximum)
@@ -383,8 +383,8 @@ defmodule Spire.Choices do
       do: raise(ArgumentError, "energy-ordered choices require a catalog snapshot")
 
     live = candidates(state, choice.spec, choice.catalog)
-    raw_maximum = Quantity.evaluate(choice.spec.maximum, state)
-    raw_minimum = Quantity.evaluate(choice.spec.minimum, state)
+    raw_maximum = Quantity.evaluate(choice.spec.maximum, state, choice.catalog)
+    raw_minimum = Quantity.evaluate(choice.spec.minimum, state, choice.catalog)
     maximum = min(raw_maximum, length(live))
     minimum = min(raw_minimum, maximum)
 

@@ -18,7 +18,16 @@ defmodule Spire.Content.BoardGame.Cards.Clash do
           target: :enemy,
           rarity: :uncommon,
           character: :ironclad,
-          other_hand_filter: CardFilter.kind(:attack)
+          play_condition:
+            Spire.Condition.compare(
+              :eq,
+              Quantity.card_count(
+                Spire.Target.relative(:self),
+                :hand,
+                CardFilter.negate(CardFilter.kind(:attack))
+              ),
+              Quantity.literal(:count, 0)
+            )
         ]
     )
   end

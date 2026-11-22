@@ -6,7 +6,7 @@ defmodule Spire.CardPlay do
     CardCost,
     CardAbilities,
     CardMove,
-    CardFilter,
+    Card,
     Choices,
     Effect,
     Event,
@@ -31,10 +31,7 @@ defmodule Spire.CardPlay do
       for copy <- State.zones!(state, player).hand,
           card = Catalog.card!(catalog, copy),
           card.playable,
-          Enum.all?(State.zones!(state, player).hand, fn other ->
-            other == copy or
-              CardFilter.evaluate(card.other_hand_filter, Catalog.card!(catalog, other))
-          end),
+          Card.play_condition_met?(card, state, catalog, player, copy),
           target <- targets(state, card.target),
           bindings = bindings(player, target, copy),
           cost =

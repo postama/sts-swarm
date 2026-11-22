@@ -1,6 +1,6 @@
 defmodule Spire.Quantity do
   @moduledoc "Typed numerical expressions shared by execution and mechanic representation."
-  alias Spire.{State, Target}
+  alias Spire.{CardFilter, Catalog, State, Target}
   import Spire.Target, only: [is_target: 1]
 
   @units [
@@ -189,6 +189,7 @@ defmodule Spire.Quantity do
   def bind(%__MODULE__{expression: {kind, _}} = quantity, _amount) when kind == :literal,
     do: quantity
 
+  def bind(%__MODULE__{expression: {:card_count, _, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:turn_stat, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:combat_stat, _, _}} = quantity, _amount), do: quantity
@@ -197,6 +198,9 @@ defmodule Spire.Quantity do
   def bind(%__MODULE__{expression: {:power, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:saved}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:selection_count}} = quantity, _amount), do: quantity
+
+  def bind_targets(%__MODULE__{expression: {:card_count, owner, zone, filter}}, bindings),
+    do: card_count(Target.bind(owner, bindings), zone, filter)
 
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
@@ -228,6 +232,50 @@ defmodule Spire.Quantity do
     do: scale(bind_targets(quantity, bindings), factor)
 
   def bind_targets(%__MODULE__{} = quantity, _bindings), do: quantity
+
+  @doc "Counts matching physical cards in a public zone; filtered evaluation requires a catalog."
+  def card_count(owner, zone, %CardFilter{} = filter) do
+    unless Target.valid?(owner) and zone in [:hand, :discard, :exhaust, :playing, :powers, :scry],
+      do: raise(ArgumentError, "card counts require a valid owner and public zone")
+
+    %__MODULE__{unit: :count, expression: {:card_count, owner, zone, filter}}
+  end
+
+  def evaluate(quantity, state, catalog),
+    do: quantity |> bind_counts(state, catalog) |> evaluate(state)
+
+  @doc false
+  def bind_counts(%__MODULE__{expression: {:card_count, owner, zone, filter}}, state, catalog) do
+    if filter != CardFilter.all([]) and not is_struct(catalog, Catalog),
+      do: raise(ArgumentError, "filtered card counts require catalog context")
+
+    count =
+      state
+      |> State.zones!(owner)
+      |> Map.fetch!(zone)
+      |> Enum.count(fn copy ->
+        filter == CardFilter.all([]) or CardFilter.evaluate(filter, Catalog.card!(catalog, copy))
+      end)
+
+    literal(:count, count)
+  end
+
+  def bind_counts(%__MODULE__{} = quantity, state, catalog),
+    do: %{quantity | expression: bind_counts(quantity.expression, state, catalog)}
+
+  def bind_counts(%Spire.Condition{} = condition, state, catalog),
+    do: %{condition | arguments: bind_counts(condition.arguments, state, catalog)}
+
+  def bind_counts(tuple, state, catalog) when is_tuple(tuple),
+    do: tuple |> Tuple.to_list() |> Enum.map(&bind_counts(&1, state, catalog)) |> List.to_tuple()
+
+  def bind_counts(list, state, catalog) when is_list(list),
+    do: Enum.map(list, &bind_counts(&1, state, catalog))
+
+  def bind_counts(value, _state, _catalog), do: value
+
+  def evaluate(%__MODULE__{expression: {:card_count, _, _, _}} = quantity, state),
+    do: evaluate(quantity, state, nil)
 
   def evaluate(%__MODULE__{expression: {:literal, value}}, %State{}), do: value
 
@@ -298,6 +346,14 @@ defmodule Spire.Quantity do
             condition: Spire.Condition.mechanics(condition),
             yes: mechanics(yes),
             no: mechanics(no)
+          }
+
+        {:card_count, owner, zone, filter} ->
+          %{
+            op: :card_count,
+            owner: Target.mechanics(owner),
+            zone: zone,
+            filter: CardFilter.mechanics(filter)
           }
 
         {:resource, id, resource} ->

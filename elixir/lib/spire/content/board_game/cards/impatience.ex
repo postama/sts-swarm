@@ -9,14 +9,13 @@ defmodule Spire.Content.BoardGame.Cards.Impatience do
     own = Target.relative(:self)
 
     body =
-      Program.snapshot_card_count(
-        own,
-        :hand,
-        CardFilter.kind(:attack),
-        Program.conditional(
-          Condition.compare(:eq, Quantity.saved(:count), Quantity.literal(:count, 0)),
-          Effect.draw(own, Quantity.literal(:count, count))
-        )
+      Program.conditional(
+        Condition.compare(
+          :eq,
+          Quantity.card_count(own, :hand, CardFilter.kind(:attack)),
+          Quantity.literal(:count, 0)
+        ),
+        Effect.draw(own, Quantity.literal(:count, count))
       )
 
     Card.new(key, Quantity.literal(:energy, 0), :skill, body, options ++ [rarity: :uncommon])

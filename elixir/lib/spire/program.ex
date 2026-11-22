@@ -79,15 +79,6 @@ defmodule Spire.Program do
     %__MODULE__{op: :snapshot, arguments: [quantity, body]}
   end
 
-  @doc "Captures the number of matching physical copies in a public zone as saved(:count)."
-  def snapshot_card_count(owner, zone, %CardFilter{} = filter, body) do
-    unless Target.valid?(owner) and zone in [:hand, :discard, :exhaust, :playing, :powers, :scry],
-      do: raise(ArgumentError, "card counts require a valid owner and public zone")
-
-    rule!(body)
-    %__MODULE__{op: :snapshot_card_count, arguments: [owner, zone, filter, body]}
-  end
-
   @doc "Automatically transfers every copy in a public zone as one simultaneous batch."
   def transfer_all(owner, from, to, reason \\ :effect, options \\ []) do
     unless from in [:hand, :discard, :exhaust] and to in [:discard, :exhaust] and from != to,
@@ -225,18 +216,6 @@ defmodule Spire.Program do
     do: snapshot(Quantity.bind_targets(quantity, bindings), bind_targets(body, bindings))
 
   def bind_targets(
-        %__MODULE__{op: :snapshot_card_count, arguments: [owner, zone, filter, body]},
-        bindings
-      ),
-      do:
-        snapshot_card_count(
-          Target.bind(owner, bindings),
-          zone,
-          filter,
-          bind_targets(body, bindings)
-        )
-
-  def bind_targets(
         %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]},
         bindings
       ),
@@ -291,9 +270,6 @@ defmodule Spire.Program do
 
   def bind(%__MODULE__{op: :snapshot, arguments: [quantity, body]}, amount),
     do: snapshot(Quantity.bind(quantity, amount), bind(body, amount))
-
-  def bind(%__MODULE__{op: :snapshot_card_count, arguments: [owner, zone, filter, body]}, amount),
-    do: snapshot_card_count(owner, zone, filter, bind(body, amount))
 
   def bind(%__MODULE__{op: :transfer_all} = rule, _amount), do: rule
 
@@ -358,18 +334,6 @@ defmodule Spire.Program do
       )
 
   def bind_play(
-        %__MODULE__{op: :snapshot_card_count, arguments: [owner, zone, filter, body]},
-        context
-      ),
-      do:
-        snapshot_card_count(
-          owner,
-          zone,
-          filter,
-          bind_play(body, Map.delete(context, :saved_quantity))
-        )
-
-  def bind_play(
         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]},
         context
       ),
@@ -419,15 +383,6 @@ defmodule Spire.Program do
   def mechanics(%__MODULE__{op: :snapshot, arguments: [quantity, body]}),
     do: %{op: :snapshot, quantity: Quantity.mechanics(quantity), body: mechanics(body)}
 
-  def mechanics(%__MODULE__{op: :snapshot_card_count, arguments: [owner, zone, filter, body]}),
-    do: %{
-      op: :snapshot_card_count,
-      owner: Target.mechanics(owner),
-      zone: zone,
-      filter: CardFilter.mechanics(filter),
-      body: mechanics(body)
-    }
-
   def mechanics(%__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]}),
     do: %{
       op: :transfer_all,
@@ -465,6 +420,8 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %Effect{target: %EnemySelection{}} = effect, trace, mode) do
+    effect = %{effect | amount: Quantity.bind_counts(effect.amount, state, mode.catalog)}
+
     if mode.preview and Effect.selection_uncertain?(state, effect) do
       {:chance, state, trace, Effect.selection_chance(state, effect)}
     else
@@ -473,7 +430,9 @@ defmodule Spire.Program do
     end
   end
 
-  defp execute_rule(state, %Effect{op: :draw} = effect, trace, %{preview: true}) do
+  defp execute_rule(state, %Effect{op: :draw} = effect, trace, %{preview: true} = mode) do
+    effect = %{effect | amount: Quantity.bind_counts(effect.amount, state, mode.catalog)}
+
     case Draw.preview_transition(state, effect) do
       {next, results} -> {next, Enum.reverse(results, trace)}
       {:chance, next, results, blocked} -> {:chance, next, Enum.reverse(results, trace), blocked}
@@ -481,6 +440,8 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %Effect{} = effect, trace, mode) do
+    effect = %{effect | amount: Quantity.bind_counts(effect.amount, state, mode.catalog)}
+
     if mode.preview and Resolver.uncertain?(state, effect) do
       {:chance, state, trace, Resolver.chance(effect)}
     else
@@ -619,34 +580,8 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %__MODULE__{op: :snapshot, arguments: [quantity, body]}, trace, mode) do
-    saved = Quantity.literal(quantity.unit, Quantity.evaluate(quantity, state))
+    saved = Quantity.literal(quantity.unit, Quantity.evaluate(quantity, state, mode.catalog))
     execute(state, bind_context(body, %{saved_quantity: saved}), trace, mode)
-  end
-
-  defp execute_rule(
-         state,
-         %__MODULE__{op: :snapshot_card_count, arguments: [owner, zone, filter, body]},
-         trace,
-         mode
-       ) do
-    if filter != CardFilter.all([]) and not is_struct(mode.catalog, Catalog),
-      do: raise(ArgumentError, "filtered card counts require catalog context")
-
-    count =
-      state
-      |> State.zones!(owner)
-      |> Map.fetch!(zone)
-      |> Enum.count(fn copy ->
-        filter == CardFilter.all([]) or
-          CardFilter.evaluate(filter, Catalog.card!(mode.catalog, copy))
-      end)
-
-    execute(
-      state,
-      bind_context(body, %{saved_quantity: Quantity.literal(:count, count)}),
-      trace,
-      mode
-    )
   end
 
   defp execute_rule(
@@ -655,11 +590,16 @@ defmodule Spire.Program do
          trace,
          mode
        ) do
-    execute(state, if(Condition.evaluate(condition, state), do: yes, else: no), trace, mode)
+    execute(
+      state,
+      if(Condition.evaluate(condition, state, mode.catalog), do: yes, else: no),
+      trace,
+      mode
+    )
   end
 
   defp execute_rule(state, %__MODULE__{op: :repeat, arguments: [count, body]}, trace, mode) do
-    case Quantity.evaluate(count, state) do
+    case Quantity.evaluate(count, state, mode.catalog) do
       0 ->
         {state, trace}
 
@@ -675,7 +615,11 @@ defmodule Spire.Program do
          mode
        ) do
     {state, hit_trace} =
-      Hits.resolve(state, source, targets, amounts, count, combat: mode.combat, kind: kind)
+      Hits.resolve(state, source, targets, amounts, count,
+        combat: mode.combat,
+        kind: kind,
+        catalog: mode.catalog
+      )
 
     {state, Enum.reverse(hit_trace, trace)}
   end

@@ -99,6 +99,9 @@ defmodule Spire.Condition do
     %{condition | arguments: arguments}
   end
 
+  def evaluate(condition, state, catalog),
+    do: condition |> Quantity.bind_counts(state, catalog) |> evaluate(state)
+
   def evaluate(%__MODULE__{op: :all, arguments: conditions}, state),
     do: Enum.all?(conditions, &evaluate(&1, state))
 

@@ -9,15 +9,13 @@ defmodule Spire.Content.BoardGame.Cards.Flechettes do
     own = Target.relative(:self)
 
     body =
-      Program.snapshot_card_count(
+      Program.hits(
         own,
-        :hand,
-        CardFilter.kind(:skill),
-        Program.hits(
-          own,
-          [Target.relative(:target)],
-          [Quantity.literal(:damage, 1)],
-          Quantity.add(Quantity.saved(:count), Quantity.literal(:count, extra))
+        [Target.relative(:target)],
+        [Quantity.literal(:damage, 1)],
+        Quantity.add(
+          Quantity.card_count(own, :hand, CardFilter.kind(:skill)),
+          Quantity.literal(:count, extra)
         )
       )
 

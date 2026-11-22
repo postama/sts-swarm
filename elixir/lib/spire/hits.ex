@@ -20,8 +20,8 @@ defmodule Spire.Hits do
         else: 0
 
     if attacker.hp == 0, do: raise(ArgumentError, "a dead actor cannot attack")
-    count = Quantity.evaluate(count, state)
-    values = Enum.map(amounts, &Quantity.evaluate(&1, state))
+    count = Quantity.evaluate(count, state, Keyword.get(options, :catalog))
+    values = Enum.map(amounts, &Quantity.evaluate(&1, state, Keyword.get(options, :catalog)))
     vulnerability = Map.new(targets, &{&1, State.actor!(state, &1).vulnerable > 0})
 
     waves = if area, do: [targets], else: Enum.map(targets, &[&1])

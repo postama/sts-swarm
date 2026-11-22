@@ -44,10 +44,12 @@ defmodule Spire.CardCountTest do
     {state, catalog} = setup_state()
 
     rule =
-      Program.snapshot_card_count(
-        Target.relative(:self),
-        :hand,
-        CardFilter.kind(:attack),
+      Program.snapshot(
+        Quantity.card_count(
+          Target.relative(:self),
+          :hand,
+          CardFilter.kind(:attack)
+        ),
         Program.sequence([
           CardMove.new("p", "a", :hand, :discard),
           reward()
@@ -66,7 +68,7 @@ defmodule Spire.CardCountTest do
              trace: trace
            }
 
-    assert Program.mechanics(rule).filter == %{op: :kind, kind: :attack}
+    assert Program.mechanics(rule).quantity.filter == %{op: :kind, kind: :attack}
 
     assert Program.mechanics(rule).body.effects |> List.last() |> Map.fetch!(:amount) == %{
              op: :as,
@@ -94,7 +96,7 @@ defmodule Spire.CardCountTest do
             {CardFilter.kind(:curse), 0}
           ] do
         {done, _} =
-          Program.run(state, Program.snapshot_card_count("p", zone, filter, reward()),
+          Program.run(state, Program.snapshot(Quantity.card_count("p", zone, filter), reward()),
             catalog: catalog
           )
 
@@ -103,14 +105,17 @@ defmodule Spire.CardCountTest do
     end
 
     {done, _} =
-      Program.run(state, Program.snapshot_card_count("p", :exhaust, CardFilter.all([]), reward()))
+      Program.run(
+        state,
+        Program.snapshot(Quantity.card_count("p", :exhaust, CardFilter.all([])), reward())
+      )
 
     assert State.actor!(done, "p").block == 0
 
     assert_raise ArgumentError, fn ->
       Program.run(
         state,
-        Program.snapshot_card_count("p", :exhaust, CardFilter.kind(:attack), reward())
+        Program.snapshot(Quantity.card_count("p", :exhaust, CardFilter.kind(:attack)), reward())
       )
     end
   end
@@ -131,14 +136,19 @@ defmodule Spire.CardCountTest do
       Program.snapshot(
         Quantity.literal(:count, 5),
         Program.sequence([
-          Program.snapshot_card_count(
-            "p",
-            :hand,
-            CardFilter.kind(:attack),
+          Program.snapshot(
+            Quantity.card_count(
+              "p",
+              :hand,
+              CardFilter.kind(:attack)
+            ),
             Program.sequence([
               choose,
               reward(),
-              Program.snapshot_card_count("p", :discard, CardFilter.kind(:attack), reward()),
+              Program.snapshot(
+                Quantity.card_count("p", :discard, CardFilter.kind(:attack)),
+                reward()
+              ),
               reward()
             ])
           ),
@@ -154,14 +164,48 @@ defmodule Spire.CardCountTest do
     assert Choices.preview(waiting, ["a"]) == %{observation: State.observe(done), trace: trace}
   end
 
+  test "live filtered counts change after movement and on each repeat iteration" do
+    {state, catalog} = setup_state()
+    count = Quantity.card_count(Target.relative(:self), :hand, CardFilter.kind(:attack))
+    assert Quantity.mechanics(count).filter == %{op: :kind, kind: :attack}
+    count = Quantity.bind_targets(count, %{self: "p"})
+    assert Quantity.evaluate(count, state, catalog) == 2
+
+    body =
+      Program.sequence([
+        Effect.gain_block("p", Quantity.as(:block, count)),
+        ChooseCards.new(
+          "p",
+          :hand,
+          Quantity.literal(:count, 1),
+          Quantity.literal(:count, 1),
+          CardMove.new("p", CardRef.relative(:chosen), :hand, :discard),
+          filter: CardFilter.kind(:attack)
+        )
+      ])
+
+    rule = Program.repeat(Quantity.literal(:count, 2), body)
+    assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
+    {waiting, _} = Program.run(state, rule, catalog: catalog)
+    assert State.actor!(waiting, "p").block == 2
+    waiting = Codec.decode_state(Codec.encode_state(waiting))
+    {waiting, _} = Choices.resolve(waiting, ["a"])
+    assert State.actor!(waiting, "p").block == 3
+    {done, _} = Choices.resolve(waiting, ["b"])
+    assert Quantity.evaluate(count, done, catalog) == 0
+    assert State.actor!(done, "p").block == 3
+  end
+
   test "event binding remains independent and strict decoding rejects hidden-zone requests" do
     {state, catalog} = setup_state()
 
     rule =
-      Program.snapshot_card_count(
-        "p",
-        :hand,
-        CardFilter.kind(:attack),
+      Program.snapshot(
+        Quantity.card_count(
+          "p",
+          :hand,
+          CardFilter.kind(:attack)
+        ),
         Program.sequence([
           reward(),
           Effect.gain_energy("p", Quantity.as(:energy, Quantity.event_amount(:count)))
@@ -173,11 +217,11 @@ defmodule Spire.CardCountTest do
     assert {State.actor!(done, "p").block, State.actor!(done, "p").energy} == {2, 3}
 
     assert_raise ArgumentError, fn ->
-      apply(Program, :snapshot_card_count, ["p", :draw, CardFilter.all([]), reward()])
+      apply(Quantity, :card_count, ["p", :draw, CardFilter.all([])])
     end
 
     document = :json.decode(Codec.encode_rule(rule))
-    malformed = put_in(document, ["payload", "zone"], "draw")
+    malformed = put_in(document, ["payload", "quantity", "zone"], "draw")
 
     assert_raise ArgumentError, fn ->
       Codec.decode_rule(:json.encode(malformed) |> IO.iodata_to_binary())

@@ -56,10 +56,12 @@ defmodule Spire.ScryInlineTest do
 
     inline =
       Program.sequence([
-        Program.snapshot_card_count(
-          own(),
-          :scry,
-          CardFilter.all([]),
+        Program.snapshot(
+          Quantity.card_count(
+            own(),
+            :scry,
+            CardFilter.all([])
+          ),
           Effect.gain_block(own(), Quantity.as(:block, Quantity.saved(:count)))
         ),
         Autoplay.new(own(), CardRef.relative(:source), :scry, body: hit.(6))

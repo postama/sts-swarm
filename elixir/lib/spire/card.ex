@@ -1,6 +1,6 @@
 defmodule Spire.Card do
   @moduledoc "Immutable base card rules. Identity is excluded from mechanic representation."
-  alias Spire.{CardCost, CardFilter, CardRef, Program, Quantity, Target, Trigger}
+  alias Spire.{CardCost, Condition, CardRef, Program, Quantity, Target, Trigger}
   @enforce_keys [:key, :cost, :kind, :body]
   defstruct [
     :key,
@@ -14,7 +14,7 @@ defmodule Spire.Card do
     target: :none,
     destination: :discard,
     playable: true,
-    other_hand_filter: %CardFilter{op: :all, arguments: []},
+    play_condition: %Condition{op: :all, arguments: []},
     retain: false,
     ethereal: false,
     intrinsic: [],
@@ -44,7 +44,7 @@ defmodule Spire.Card do
 
     unless kind in [:attack, :skill, :power, :status, :curse] and card.target in [:none, :enemy] and
              card.destination in [:discard, :exhaust, :powers, :draw] and
-             is_boolean(card.playable) and is_struct(card.other_hand_filter, CardFilter) and
+             is_boolean(card.playable) and is_struct(card.play_condition, Condition) and
              is_boolean(card.retain) and is_boolean(card.ethereal) and
              kind == :power == (card.destination == :powers) do
       raise ArgumentError, "invalid card definition"
@@ -72,6 +72,7 @@ defmodule Spire.Card do
 
     _ = Program.bind_targets(body, bindings)
     _ = CardCost.bind_targets(cost, bindings)
+    _ = Condition.bind_targets(card.play_condition, bindings)
 
     unless is_nil(card.on_scry_discard) do
       _ =
@@ -115,7 +116,7 @@ defmodule Spire.Card do
       target: card.target,
       destination: card.destination,
       playable: card.playable,
-      other_hand_filter: CardFilter.mechanics(card.other_hand_filter),
+      play_condition: Condition.mechanics(card.play_condition),
       retain: card.retain,
       ethereal: card.ethereal,
       intrinsic: Enum.map(card.intrinsic, &Trigger.mechanics/1),
@@ -128,6 +129,22 @@ defmodule Spire.Card do
       recoverable_from_exhaust: card.recoverable_from_exhaust,
       upgrade: if(is_nil(card.upgrade), do: nil, else: mechanics(card.upgrade))
     }
+  end
+
+  @doc "Checks the condition with the source copy absent from hand, as during its body."
+  def play_condition_met?(card, state, catalog, owner, copy) do
+    zones = Spire.State.zones!(state, owner)
+
+    state =
+      Spire.State.put_zones(
+        state,
+        owner,
+        if(copy in zones.hand, do: Spire.Zones.remove_hand(zones, copy), else: zones)
+      )
+
+    card.play_condition
+    |> Condition.bind_targets(%{self: owner, source_card: copy})
+    |> Condition.evaluate(state, catalog)
   end
 
   def upgraded(%__MODULE__{upgrade: nil}), do: raise(ArgumentError, "card has no further upgrade")

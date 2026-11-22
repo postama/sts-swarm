@@ -18,7 +18,12 @@ defmodule Spire.Content.BoardGame.Cards.SignatureMove do
           target: :enemy,
           rarity: :uncommon,
           character: :watcher,
-          other_hand_filter: CardFilter.negate(CardFilter.kind(:attack))
+          play_condition:
+            Spire.Condition.compare(
+              :eq,
+              Quantity.card_count(Spire.Target.relative(:self), :hand, CardFilter.kind(:attack)),
+              Quantity.literal(:count, 0)
+            )
         ]
     )
   end

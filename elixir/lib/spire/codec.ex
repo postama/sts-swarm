@@ -700,17 +700,6 @@ defmodule Spire.Codec do
     Program.snapshot(quantity!(node["quantity"]), rule!(node["body"]))
   end
 
-  defp rule!(%{"op" => "snapshot_card_count"} = node) do
-    keys!(node, ["op", "owner", "zone", "filter", "body"])
-
-    Program.snapshot_card_count(
-      target!(node["owner"]),
-      enum!(node["zone"], [:hand, :discard, :exhaust, :playing, :powers, :scry]),
-      card_filter!(node["filter"]),
-      rule!(node["body"])
-    )
-  end
-
   defp rule!(%{"op" => "transfer_all"} = node) do
     keys!(node, ["op", "owner", "from", "to", "reason", "timing", "filter"])
     _ = enum!(node["timing"], [:simultaneous])
@@ -865,6 +854,17 @@ defmodule Spire.Codec do
     keys!(node, ["op", "unit", "resource"])
     quantity = Quantity.played_card(enum!(node["resource"], [:retained_last_turn, :x_energy]))
     unit!(quantity, node["unit"])
+  end
+
+  defp quantity!(%{"op" => "card_count"} = node) do
+    keys!(node, ["op", "unit", "owner", "zone", "filter"])
+    unless node["unit"] == "count", do: raise(ArgumentError, "card count unit must be count")
+
+    Quantity.card_count(
+      target!(node["owner"]),
+      enum!(node["zone"], [:hand, :discard, :exhaust, :playing, :powers, :scry]),
+      card_filter!(node["filter"])
+    )
   end
 
   defp quantity!(%{"op" => "resource"} = node) do
@@ -1269,7 +1269,7 @@ defmodule Spire.Codec do
       "target",
       "destination",
       "playable",
-      "other_hand_filter",
+      "play_condition",
       "retain",
       "ethereal",
       "intrinsic",
@@ -1290,7 +1290,7 @@ defmodule Spire.Codec do
       target: enum!(node["target"], [:none, :enemy]),
       destination: enum!(node["destination"], [:discard, :exhaust, :powers, :draw]),
       playable: node["playable"],
-      other_hand_filter: card_filter!(node["other_hand_filter"]),
+      play_condition: condition!(node["play_condition"]),
       retain: node["retain"],
       ethereal: node["ethereal"],
       intrinsic: Enum.map(node["intrinsic"], &trigger!/1),

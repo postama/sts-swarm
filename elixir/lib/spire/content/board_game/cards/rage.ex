@@ -9,14 +9,9 @@ defmodule Spire.Content.BoardGame.Cards.Rage do
     own = Target.relative(:self)
 
     body =
-      Program.snapshot_card_count(
-        own,
-        :hand,
-        CardFilter.kind(:attack),
-        Program.repeat(
-          Quantity.saved(:count),
-          Effect.gain_block(own, Quantity.literal(:block, 1))
-        )
+      Program.repeat(
+        Quantity.card_count(own, :hand, CardFilter.kind(:attack)),
+        Effect.gain_block(own, Quantity.literal(:block, 1))
       )
 
     Card.new(

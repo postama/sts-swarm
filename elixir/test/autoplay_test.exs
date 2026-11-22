@@ -203,7 +203,20 @@ defmodule Spire.AutoplayTest do
         playable: false
       )
 
-    requirement = %{attack() | key: "requirement", other_hand_filter: CardFilter.kind(:skill)}
+    requirement = %{
+      attack()
+      | key: "requirement",
+        play_condition:
+          Spire.Condition.compare(
+            :eq,
+            Quantity.card_count(
+              Spire.Target.relative(:self),
+              :hand,
+              CardFilter.negate(CardFilter.kind(:skill))
+            ),
+            Quantity.literal(:count, 0)
+          )
+    }
 
     catalog =
       Catalog.new([attack(), locked, requirement], %{
