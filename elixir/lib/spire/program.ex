@@ -21,6 +21,7 @@ defmodule Spire.Program do
     ChooseOption,
     Choices,
     Draw,
+    DrawBranch,
     DrawControl,
     Deferred,
     TimedPower,
@@ -61,6 +62,7 @@ defmodule Spire.Program do
           | Deferred.t()
           | TimedPower.t()
           | DrawControl.t()
+          | DrawBranch.t()
           | StanceChange.t()
           | t()
   @type t :: %__MODULE__{op: atom(), arguments: list()}
@@ -254,6 +256,7 @@ defmodule Spire.Program do
 
   def bind_targets(%DrawControl{} = rule, bindings), do: DrawControl.bind_targets(rule, bindings)
   def bind_targets(%Deferred{} = rule, bindings), do: Deferred.bind_targets(rule, bindings)
+  def bind_targets(%DrawBranch{} = rule, bindings), do: DrawBranch.bind_targets(rule, bindings)
   def bind_targets(%TimedPower{} = rule, bindings), do: TimedPower.bind_targets(rule, bindings)
   def bind_targets(%CardMove{} = move, bindings), do: CardMove.bind_targets(move, bindings)
 
@@ -315,6 +318,7 @@ defmodule Spire.Program do
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
+  def bind(%DrawBranch{} = rule, amount), do: DrawBranch.bind(rule, amount)
 
   def bind(%TimedPower{} = rule, amount),
     do: %{rule | remaining: Quantity.bind(rule.remaining, amount)}
@@ -376,6 +380,7 @@ defmodule Spire.Program do
     do: %{effect | amount: Quantity.bind_play(effect.amount, context)}
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
+  def bind_play(%DrawBranch{} = rule, context), do: DrawBranch.bind_context(rule, context)
   def bind_play(%TimedPower{} = rule, context), do: TimedPower.bind_context(rule, context)
   def bind_play(%VirtualAttack{} = rule, context), do: VirtualAttack.bind_context(rule, context)
   def bind_play(%Shivs{} = rule, context), do: Shivs.bind_context(rule, context)
@@ -441,6 +446,7 @@ defmodule Spire.Program do
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
+  def mechanics(%DrawBranch{} = rule), do: DrawBranch.mechanics(rule)
   def mechanics(%TimedPower{} = rule), do: TimedPower.mechanics(rule)
   def mechanics(%VirtualAttack{} = rule), do: VirtualAttack.mechanics(rule)
   def mechanics(%Shivs{} = rule), do: Shivs.mechanics(rule)
@@ -545,6 +551,30 @@ defmodule Spire.Program do
     else
       {next, results} = Effect.resolve_selection(state, effect)
       {next, Enum.reverse(results, trace)}
+    end
+  end
+
+  defp execute_rule(state, %DrawBranch{} = rule, trace, mode) do
+    unless is_struct(mode.catalog, Catalog),
+      do: raise(ArgumentError, "draw branches require catalog context")
+
+    result =
+      if mode.preview do
+        Draw.preview_transition(state, DrawBranch.draw_effect(rule), catalog: mode.catalog)
+      else
+        {next, result} = Draw.resolve(state, DrawBranch.draw_effect(rule), catalog: mode.catalog)
+        {next, [result]}
+      end
+
+    case result do
+      {:chance, next, results, blocked} ->
+        {:chance, next, Enum.reverse(results, trace),
+         Map.put(DrawBranch.mechanics(rule), :pending_draw, blocked)}
+
+      {next, results} ->
+        {body, matched} = DrawBranch.branch(rule, results, mode.catalog)
+        marker = %{op: :draw_branch_result, owner: rule.owner, matched: matched}
+        execute(next, body, [marker | Enum.reverse(results, trace)], mode)
     end
   end
 
@@ -791,6 +821,7 @@ defmodule Spire.Program do
   defp rule!(%Effect{}), do: :ok
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
+  defp rule!(%DrawBranch{}), do: :ok
   defp rule!(%TimedPower{}), do: :ok
   defp rule!(%VirtualAttack{}), do: :ok
   defp rule!(%Shivs{}), do: :ok

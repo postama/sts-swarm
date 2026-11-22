@@ -26,6 +26,32 @@ def fixtures():
     return {"schema_version": 1, "reference": "game.engine._draw (without triggers)", "cases": cases}
 
 
+def branch_fixtures(card_definitions=None, *, reference="generic draw-one Skill-Block probe"):
+    """Shared actual plays across drawn kinds, empty/blocked draws and reshuffles."""
+    from itertools import product
+    from spire_rl.game import CardKind, Effect, EffectType, PlayCard, Target, step
+    if card_definitions is None:
+        card_definitions = (CardDefinition("probe", 0, (
+            Effect(EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL, 1, Target.SELF),
+        ), card_kind=CardKind.SKILL),)
+    cases = []
+    for card, kind, zone, blocked, block, dexterity, seed in product(
+        card_definitions, CardKind, ("draw", "discard", "empty"), (False, True),
+        (0, 19), (0, 2), (0, 42)
+    ):
+        drawn = CardDefinition("drawn", 0, (), card_kind=kind)
+        state = new_game(deck=(), cards={card.key: card, "drawn": drawn}, player_hp=10, enemy_hp=100, enemy_attack=0)
+        state.hand, state.draw_pile, state.discard_pile = [card.key], ["drawn"] if zone == "draw" else [], ["drawn"] if zone == "discard" else []
+        state.energy, state.block, state.player_dexterity, state.no_draw, state.rng = 0, block, dexterity, blocked, RNG(seed)
+        done = step(state, PlayCard(0))
+        cases.append({"key": card.key, "kind": kind.name.lower(), "zone": zone, "blocked": blocked,
+            "block": block, "dexterity": dexterity, "seed": seed,
+            "after": {"block": min(20, done.block), "python_block": done.block,
+                "hand": done.hand, "draw": done.draw_pile, "discard": done.discard_pile,
+                "energy": done.energy, "rng_state": done.rng.state}})
+    return {"schema_version": 1, "reference": reference + "; actual PlayCard and draw-result continuation; official Block cap correction", "cases": cases}
+
+
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/draw.json"
     destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
