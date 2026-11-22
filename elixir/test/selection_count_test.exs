@@ -33,6 +33,22 @@ defmodule Spire.SelectionCountTest do
     )
   end
 
+  test "any-number catalog choices use the live hand size, including hands larger than 99" do
+    for card <-
+          Spire.Content.BoardGame.Cards.Concentrate.definitions() ++
+            Spire.Content.BoardGame.Cards.StormOfSteel.definitions() do
+      rule = Program.bind_targets(card.body, %{self: "p"})
+      assert rule.maximum == Quantity.card_count("p", :hand, Spire.CardFilter.all([]))
+      hand = Enum.map(1..100, &"copy-#{&1}")
+      idle = Spire.Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
+      catalog = Spire.Catalog.new([idle], Map.new(hand, &{&1, "idle"}))
+      {waiting, _} = Program.run(state(hand), rule, catalog: catalog)
+      assert waiting.pending_choice.maximum == 100
+      assert waiting.pending_choice.candidates == hand
+      assert Codec.decode_state(Codec.encode_state(waiting)) == waiting
+    end
+  end
+
   test "single-card choices canonicalize timing without changing movement or events" do
     rule = choose(Program.sequence([]), 1)
     assert rule.timing == :ordered
