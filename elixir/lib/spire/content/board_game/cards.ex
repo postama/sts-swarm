@@ -211,10 +211,13 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.GremlinHornDrawACard
   alias Spire.Content.BoardGame.Cards.GremlinHornGainEnergy
 
+  alias Spire.Content.BoardGame.Cards.Combust
+
   def definitions,
     do:
       Dazed.definitions() ++
         Slimed.definitions() ++
+        Combust.definitions() ++
         Burn.definitions() ++
         VoidCard.definitions() ++
         Duality2Block.definitions() ++

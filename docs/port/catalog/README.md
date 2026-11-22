@@ -232,6 +232,8 @@ verification remains pending wherever indicated below.
 | Duality damage option | Python fixed two non-hit damage and chosen enemy; imported Yang text; printed check pending | No upgrade | Unplayable Status body only; Strength/Weak/Vulnerable independence and target choice; Relic lifecycle outside scope |
 | Gremlin Horn draw option | Python draw one and imported Versatility text; printed check pending | No upgrade | Unplayable Status body only, exact known draw; Relic lifecycle outside scope |
 | Gremlin Horn Energy option | Python gain one Energy and imported Throughput text; printed check pending | No upgrade | Unplayable Status body only, capped Energy; Relic lifecycle outside scope |
+| Combust Power | Python active body and recorded printed chosen-row correction; imported once-per-turn text; fresh printed check pending | Runtime stacks scale fixed non-hit damage | Row/Boss targets, shared manual/fallback allowance and no HP loss; unused automatic fallback remains qualified ([notes](../active_powers.md)) |
+| Combust card | Python cost one/one-stack grant and imported text; fresh printed check pending | Two-stack grant, same cost | Physical persistent copies, fresh-turn reset and reapplication without refreshing a spent use |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
