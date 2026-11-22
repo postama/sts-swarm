@@ -12,6 +12,8 @@ from .port_conclude_fixtures import snapshot as row_snapshot
 
 
 def fixtures(name):
+    if name in ("evolve", "fire_breathing"):
+        return drawn_card_callbacks(name)
     module = importlib.import_module(f"spire_rl.game.content.board_game.powers.{name}")
     if name == "sadistic":
         return token_callbacks(module.POWER)
@@ -113,12 +115,6 @@ def token_callbacks(power):
     return {"schema_version": 1, "reference": "actual powers.sadistic; APPLY_POWER and positive-token recipient callbacks", "cases": cases}
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("power")
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    args.output.write_text(json.dumps(fixtures(args.power), separators=(",", ":")) + "\n")
 
 
 def draw_filter_fixtures():
@@ -168,3 +164,11 @@ def drawn_card_callbacks(name):
                       'targets': [a.enemy_index for a in actions],
                       'choices': [{'target': a.enemy_index, 'after': snapshot(step(state, a))} for a in actions]})
     return {'schema_version': 1, 'reference': f'actual cards.{name}.POWER; _trigger/CARD_DRAW with source definition and _flush_deferred_effects; callback-only final state', 'cases': cases}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("power")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    args.output.write_text(json.dumps(fixtures(args.power), separators=(",", ":")) + "\n")

@@ -31,3 +31,15 @@ missing-card cases against the actual Python predicate. Native tests verify
 matching-only usage reservations, combined owner/copy filters, strict codecs,
 mandatory payment before eligibility, and exact known-draw preview. These are
 simulator and representation checks, not evidence of learned generalization.
+
+## Printed draw completion
+
+Python's Fire Breathing callback can pause a multi-card draw for its chosen-row
+target. The official p.12 rule instead finishes the played card's printed text
+before triggered abilities take effect (see `reactions.md`). Elixir therefore
+finishes those draws and parent cleanup before offering Fire Breathing targets.
+This is an intentional timing correction, consistent with the existing shared
+deferred interpreter. Evolve's Python `defer_to_action_end` already supports
+that separation. Callback-only source fixtures test eligibility, quantities and
+target effects independently; native combined tests establish printed completion
+and selectable ability order. Fresh physical-card verification remains pending.

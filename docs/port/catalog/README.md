@@ -248,6 +248,8 @@ verification remains pending wherever indicated below.
 | Tools of the Trade card | Python cost one/one-stack grant and imported text; fresh printed check pending | Cost zero, same grant | Physical Power copies combine; next-turn opening draw and sequential choices finish before Play resumes |
 | Evolve Power | Python inline callback, recorded printed eligible-status correction and imported text; fresh printed check pending | Runtime stacks scale draws | Board-game-status tag only; excludes Curses/untagged options, respects draw lock and reshuffles, deferred until printed draws finish ([filter](../draw_event_filters.md)) |
 | Evolve card | Python cost one/one-stack grant and imported text; fresh printed check pending | Cost zero, same grant | Combined physical copies, multiple eligible draws and parent Exhaust before additional draws |
+| Fire Breathing Power | Python inline callback, recorded printed eligible-draw/row correction and imported text; fresh printed check pending | Runtime stacks scale fixed damage | Curses OR board-game-status tag, one row/Boss per event, excludes untagged options; printed draws finish before deferred targets ([notes](../draw_event_filters.md)) |
+| Fire Breathing card | Python cost one/two-stack grant and imported text; fresh printed check pending | Three-stack grant, same cost | Combined physical copies, simultaneous Evolve abilities and multiple eligible draws; hit modifiers excluded |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

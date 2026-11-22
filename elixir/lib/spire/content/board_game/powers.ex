@@ -53,8 +53,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.Evolve
 
+  alias Spire.Content.BoardGame.Powers.FireBreathing
+
   def definitions,
     do: [
+      FireBreathing.definition(),
       Evolve.definition(),
       ToolsOfTheTrade.definition(),
       Nirvana.definition(),
