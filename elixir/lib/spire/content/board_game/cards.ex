@@ -55,6 +55,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.WraithForm
   alias Spire.Content.BoardGame.Cards.Devotion
   alias Spire.Content.BoardGame.Cards.TheBomb
+  alias Spire.Content.BoardGame.Cards.Judgment
   alias Spire.Content.BoardGame.Cards.Acrobatics
   alias Spire.Content.BoardGame.Cards.CalculatedGamble
   alias Spire.Content.BoardGame.Cards.FiendFire
@@ -442,7 +443,7 @@ defmodule Spire.Content.BoardGame.Cards do
         AllOutAttack.definitions() ++
         WraithForm.definitions() ++
         Devotion.definitions() ++
-        TheBomb.definitions()
+        TheBomb.definitions() ++ Judgment.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

@@ -8,23 +8,26 @@ from spire_rl.game import CardDefinition, PlayCard, new_game, step
 from spire_rl.game.rng import RNG
 
 
-def fixtures(name, *, dexterities=(0,)):
+def fixtures(name, *, dexterities=(0,), hp_values=None, enemy_block_values=None):
     module_name = {"sadistic_nature_card": "sadistic_nature","juggernaut_card": "juggernaut","a_thousand_cuts_card": "a_thousand_cuts","berserk_card": "berserk","study_card": "study","feel_no_pain_card": "feel_no_pain", "metallicize_card": "metallicize", "demon_form_card": "demon_form", "rushdown_card": "rushdown", "mental_fortress_card": "mental_fortress", "like_water_card": "like_water", "simmering_fury_card": "simmering_fury", "foresight_card": "foresight", "accuracy_card": "accuracy", "infinite_blades_card": "infinite_blades", "distraction_card": "distraction", "noxious_fumes_card": "noxious_fumes", "envenom_card": "envenom"}.get(name, name)
     module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{module_name}")
     cases = []
+    if name == "judgment":
+        hp_values = hp_values or (1, 6, 7, 8, 9)
+        enemy_block_values = enemy_block_values or (0, 5, 20)
     for card in (module.CARD, module.UPGRADED):
         if card.is_attack:
             blocks = (0, 1, 7, 20) if name == "body_slam" else (0,)
             enemy_weaks = (0, 1, 3) if name in ("clothesline", "uppercut", "neutralize") else (0,)
-            scenarios = product((0, 2), (0, 1), (0, 1, 3), (0, 3), blocks, (False,), (0, 42), enemy_weaks)
+            scenarios = product((0, 2), (0, 1), (0, 1, 3), enemy_block_values or (0, 3), blocks, (False,), (0, 42), enemy_weaks)
         else:
             strengths = (0, 1, 4, 7, 8) if name in ("inflame", "rupture", "limit_break") else (0,)
             blocks = (0, 1, 4, 10, 11, 19, 20) if name == "entrench" else (0, 19)
             enemy_weaks = (0, 1, 2, 3) if name in ("disarm", "blind") else (0,)
             enemy_vulnerables = (0, 1, 2, 3) if name in ("terror", "trip") else (0,)
-            scenarios = product(strengths, (0, 2, 3) if name == "panacea" else (0,), enemy_vulnerables, (0,), blocks, (False, True), (0, 42), enemy_weaks)
+            scenarios = product(strengths, (0, 2, 3) if name == "panacea" else (0,), enemy_vulnerables, enemy_block_values or (0,), blocks, (False, True), (0, 42), enemy_weaks)
         for strength, weak, vulnerable, enemy_block, block, blocked, seed, enemy_weak, enemy_hp, energy, player_vulnerable, dexterity in (
-            (*scenario, hp, energy, pv, dexterity) for scenario in scenarios for hp in ((39, 40) if name == "backstab" else (40,))
+            (*scenario, hp, energy, pv, dexterity) for scenario in scenarios for hp in (hp_values or ((39, 40) if name == "backstab" else (40,)))
             for energy in ((0, 5, 6) if name == "setup" else (3,))
             for pv in ((0, 2, 3) if name == "panacea" else (0,))
             for dexterity in dexterities
@@ -45,7 +48,7 @@ def fixtures(name, *, dexterities=(0,)):
             cases.append({"key": card.key, "seed": seed,
                 "before": {"card_block_bonus": dexterity, "energy": energy, "player_vulnerable": player_vulnerable, "strength": strength, "weak": weak, "vulnerable": vulnerable,
                            "enemy_block": enemy_block, "enemy_weak": enemy_weak, "enemy_hp": enemy_hp, "block": block, "draw_blocked": blocked},
-                "after": {"hp_loss_cap_remaining": result.player_hp_loss_cap_remaining, "hp_lost_this_turn": result.player_hp_lost_this_turn, "python_barricade": result.player_barricade, "power_stacks": result.power_stacks, "player_vulnerable": result.player_vulnerable, "hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": result.enemy_block,
+                "after": {"hp_loss_cap_remaining": result.player_hp_loss_cap_remaining, "hp_lost_this_turn": result.player_hp_lost_this_turn, "python_barricade": result.player_barricade, "power_stacks": result.power_stacks, "player_vulnerable": result.player_vulnerable, "hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": 0 if result.enemy_hp == 0 else result.enemy_block, "python_enemy_block": result.enemy_block,
                           "python_vulnerable": result.enemy_vulnerable,
                           "python_enemy_weak": result.enemy_weak,
                           "enemy_weak": 0 if result.enemy_hp == 0 else result.enemy_weak,
@@ -57,7 +60,7 @@ def fixtures(name, *, dexterities=(0,)):
                           "powers": result.active_powers, "draw_blocked": result.no_draw,
                           "free_grants": sorted(result.hand[i] for i in result.free_hand_indices),
                           "rng_state": result.rng.state},
-                "classification": "imported_card_icon_block_bonus_correction" if name == "wallop" and dexterity else "official_defeat_token_cleanup_correction" if result.enemy_hp == 0 and (result.enemy_vulnerable or result.enemy_weak) else
+                "classification": "imported_card_icon_block_bonus_correction" if name == "wallop" and dexterity else "official_defeat_token_cleanup_correction" if result.enemy_hp == 0 and (result.enemy_vulnerable or result.enemy_weak or result.enemy_block) else
                     "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
     if name == "barricade":
         for case in cases:
@@ -97,7 +100,8 @@ def fixtures(name, *, dexterities=(0,)):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("apparition", "deva_form", "fire_breathing", "evolve", "tools_of_the_trade", "nirvana", "panache", "omega", "barricade", "battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
+    parser.add_argument("--compact", action="store_true")
+    parser.add_argument("card", choices=("judgment", "apparition", "deva_form", "fire_breathing", "evolve", "tools_of_the_trade", "nirvana", "panache", "omega", "barricade", "battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
-    destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")
+    destination.write_text(json.dumps(fixtures(args.card), **({"separators": (",", ":")} if args.compact else {"indent": 2})) + "\n")
