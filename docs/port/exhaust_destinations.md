@@ -36,3 +36,17 @@ finite shared Status supply or acquisition; those are separate mechanics. The
 printed dual-sided Status card uses only the side specified by its source for
 that combat. Separate Python Burn/Slimed/Void definitions remain distinct
 reference variants and must not be described as interchangeable printed cards.
+
+## Reference Status variants
+
+The frozen inventory includes both `BGSlimed` (manual cost-one Exhaust, no draw
+callback) and `BGVoidCard` (localized as Slimed, with mandatory immediate payment
+on draw). Only the latter has a matching imported localization entry. Both are
+preserved as reference definitions. The official rulebook describes the combined
+Status card and its source-selected side but does not establish which edition
+or variant supplies the additional mandatory-payment text. That printed variant
+mapping remains unresolved; do not present both Python entities as independently
+verified physical cards. No Java source was consulted.
+
+Burn has one base definition in the frozen inventory, despite an imported upgrade
+description. This port adds no upgraded Burn that the inventory does not contain.

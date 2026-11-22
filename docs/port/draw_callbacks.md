@@ -30,3 +30,16 @@ partial draws and reshuffles. Native coverage checks event ordering, hidden
 prefix preview, worker exchange, display-name independence and immediate defeat.
 Fresh printed-card verification of the Void/Slimed reference variant remains
 pending; the imported text and Python define this variant's starting behavior.
+
+## Shuffle abilities and mandatory payment
+
+The general p.12 rule (see `reactions.md`) finishes printed card text before
+abilities triggered by that card. A Thousand Cuts therefore remains deferred
+until that card's draw and other text finish; Void's explicit immediate-payment
+text is handled inside the draw. This intentionally differs from Python's
+pending-target pause described in `known_gameplay_gaps.json`, where a shuffle
+row choice precedes the next draw and its Void callback. The existing Battle
+Trance/Thousand Cuts test and the new Scrawl/Void/Thousand Cuts test apply the
+general written timing rule plus Void's explicit exception. Physical-card or
+applicable official clarification establishing a different shuffle exception
+would take precedence; fresh card-specific verification remains pending.

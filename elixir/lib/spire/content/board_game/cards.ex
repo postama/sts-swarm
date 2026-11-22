@@ -202,9 +202,26 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Footwork
 
+  alias Spire.Content.BoardGame.Cards.Dazed
+  alias Spire.Content.BoardGame.Cards.Slimed
+  alias Spire.Content.BoardGame.Cards.Burn
+  alias Spire.Content.BoardGame.Cards.VoidCard
+  alias Spire.Content.BoardGame.Cards.Duality2Block
+  alias Spire.Content.BoardGame.Cards.Duality2Damage
+  alias Spire.Content.BoardGame.Cards.GremlinHornDrawACard
+  alias Spire.Content.BoardGame.Cards.GremlinHornGainEnergy
+
   def definitions,
     do:
-      Footwork.definitions() ++
+      Dazed.definitions() ++
+        Slimed.definitions() ++
+        Burn.definitions() ++
+        VoidCard.definitions() ++
+        Duality2Block.definitions() ++
+        Duality2Damage.definitions() ++
+        GremlinHornDrawACard.definitions() ++
+        GremlinHornGainEnergy.definitions() ++
+        Footwork.definitions() ++
         Anger.definitions() ++
         Setup.definitions() ++
         Panacea.definitions() ++

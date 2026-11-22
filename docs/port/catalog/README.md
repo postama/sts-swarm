@@ -224,6 +224,14 @@ verification remains pending wherever indicated below.
 | Vault | Python and imported non-Retain discard/draw five/gain three Energy; fresh printed check pending | Cost two instead of three; same evidence limits | Filtered simultaneous manual discard, no hand limit, shuffle parity, draw lock and deferred discard abilities |
 | Dexterity Power | Python persistent stack tracking and imported Footwork per-icon bonus; fresh printed check pending | Stacks are runtime state | Shared typed card Block quantities, cap 999, removal and owner scope; Wallop correction ([notes](../block.md)) |
 | Footwork | Python cost two/one persistent Dexterity and imported per-icon text; fresh printed check pending | Adds Retain; same cost and grant | Physical Power copies stack, persist across turns, modify later Attacks/Skills and respect Block cap ([notes](../block.md)) |
+| Burn | Python unplayable end-turn one damage and imported text; fresh printed check pending | No upgraded definition in frozen inventory | Block absorption, fixed non-hit damage, lethal cleanup boundary and Exhaust-to-supply ([rules](../exhaust_destinations.md)) |
+| Dazed | Python/imported unplayable Ethereal; official p.24 supply destination checked | No upgrade | End-turn Exhaust and callbacks, returned copy excluded from recovery/counts |
+| Slimed (`BGSlimed`) | Python legacy/manual-only Status, cost one and Exhaust; no separate matching imported key found | No upgrade | Return to supply; distinct from mandatory-payment Void/Slimed reference variant; fresh printed variant mapping unresolved |
+| Void/Slimed (`BGVoidCard`) | Python and imported immediate one-Energy payment/Exhaust on draw; fresh printed check pending | No upgrade | Mandatory callback before next draw; insufficient Energy leaves a playable cost-one Status; return to supply ([timing](../draw_callbacks.md)) |
+| Duality Block option | Python fixed two Block, explicitly excludes Dexterity; imported Yin text; printed check pending | No upgrade | Unplayable Status body only; Block cap and no card bonus; Relic lifecycle outside scope |
+| Duality damage option | Python fixed two non-hit damage and chosen enemy; imported Yang text; printed check pending | No upgrade | Unplayable Status body only; Strength/Weak/Vulnerable independence and target choice; Relic lifecycle outside scope |
+| Gremlin Horn draw option | Python draw one and imported Versatility text; printed check pending | No upgrade | Unplayable Status body only, exact known draw; Relic lifecycle outside scope |
+| Gremlin Horn Energy option | Python gain one Energy and imported Throughput text; printed check pending | No upgrade | Unplayable Status body only, capped Energy; Relic lifecycle outside scope |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
