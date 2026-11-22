@@ -24,13 +24,17 @@ defmodule Spire.CatalogFixture do
           %{
             "p" =>
               Actor.new(:player, 10, 10,
-                energy: 3,
+                energy: Map.get(before, "energy", 3),
+                miracles: Map.get(before, "miracles", 0),
                 block: before["block"],
                 strength: before["strength"],
                 weak: before["weak"]
               ),
             "e" =>
-              Actor.new(:enemy, Map.get(before, "enemy_hp", 40), 40,
+              Actor.new(
+                :enemy,
+                Map.get(before, "enemy_hp", 40),
+                Map.get(before, "enemy_max_hp", 40),
                 block: before["enemy_block"],
                 weak: Map.get(before, "enemy_weak", 0),
                 vulnerable: before["vulnerable"]
@@ -48,12 +52,19 @@ defmodule Spire.CatalogFixture do
           )
         )
 
-      action = Action.play_card(card.key, if(card.target == :enemy, do: "e", else: nil))
+      action =
+        Action.play_card(
+          card.key,
+          if(card.target == :enemy, do: "e", else: nil),
+          Map.get(example, "x_energy")
+        )
+
       assert action in CardPlay.legal_actions(initial, catalog, "p")
       {next, trace} = CardPlay.play(initial, catalog, "p", action)
       after_case = example["after"]
       player = State.actor!(next, "p")
       enemy = State.actor!(next, "e")
+      assert player.miracles == Map.get(after_case, "miracles", 0)
       assert player.hp == Map.get(after_case, "player_hp", 10)
 
       assert {enemy.hp, enemy.block, enemy.vulnerable} ==
@@ -66,6 +77,10 @@ defmodule Spire.CatalogFixture do
                 after_case["block"]}
 
       zones = State.zones!(next, "p")
+
+      if Map.has_key?(after_case, "draw_blocked"),
+        do: assert(zones.draw_blocked == after_case["draw_blocked"])
+
       assert zones.hand == after_case["hand"]
       assert zones.draw == after_case["draw"]
       assert zones.discard == after_case["discard"]

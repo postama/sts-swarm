@@ -187,6 +187,13 @@ verification remains pending wherever indicated below.
 | Predator | Python `predator` and imported text; fresh printed check pending | Same evidence limits | Hit then draw two immediately; final-enemy victory interrupts draw; imported any-player draw recipient remains solo-only |
 | Dodge And Roll | Python `dodge_and_roll` and imported text; fresh printed check pending | Same evidence limits | Two/three separate capped Block grants; any-player recipients remain solo-only |
 
+| Prostrate | Python `prostrate` and imported text; fresh printed check pending | Same evidence limits | Block one/two before one token; separate capped resources; [surplus provenance limit](../miracles.md) |
+| Pray | Python `pray` and imported text; fresh printed check pending | Same evidence limits | Token gain then two draws and no-draw lock; deferred Exhaust draws respect lock; [surplus provenance limit](../miracles.md) |
+| Collect | Python `collect` and imported text; fresh printed check pending | Same evidence limits | Two/three tokens; cost one and Exhaust; [surplus provenance limit](../miracles.md) |
+| Deus Ex Machina | Python `deus_ex_machina` and imported text; fresh printed check pending | Same evidence limits | Two/three tokens; cost zero and Exhaust; [surplus provenance limit](../miracles.md) |
+| Worship | Python `worship` and imported text; fresh printed check pending | Same evidence limits | Chosen X payment then X+1 tokens; upgrade adds Retain; Exhaust; [surplus provenance limit](../miracles.md) |
+| Brilliance | Python `brilliance` and imported text; fresh printed check pending | Same evidence limits | Two/three damage per post-payment stored token; grouped zero-hit cleanup and modifiers; [surplus provenance limit](../miracles.md) |
+
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.

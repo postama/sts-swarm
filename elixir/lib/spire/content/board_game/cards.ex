@@ -158,9 +158,22 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Predator
   alias Spire.Content.BoardGame.Cards.DodgeAndRoll
 
+  alias Spire.Content.BoardGame.Cards.Prostrate
+  alias Spire.Content.BoardGame.Cards.Pray
+  alias Spire.Content.BoardGame.Cards.Collect
+  alias Spire.Content.BoardGame.Cards.DeusExMachina
+  alias Spire.Content.BoardGame.Cards.Worship
+  alias Spire.Content.BoardGame.Cards.Brilliance
+
   def definitions,
     do:
-      Backstab.definitions() ++
+      Prostrate.definitions() ++
+        Pray.definitions() ++
+        Collect.definitions() ++
+        DeusExMachina.definitions() ++
+        Worship.definitions() ++
+        Brilliance.definitions() ++
+        Backstab.definitions() ++
         PerfectedStrike.definitions() ++
         ForeignInfluence.definitions() ++
         Predator.definitions() ++
