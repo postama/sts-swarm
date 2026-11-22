@@ -16,3 +16,24 @@ with Python's out-of-range result.
 This is the base operation. Dexterity and card-specific bonuses, Block-gain
 triggers, token availability, reset/retention timing, and legal action integration
 remain outstanding. No complete Block-mechanic or full-game parity is claimed.
+
+## Juggernaut: gain reaching the cap
+
+Python's `powers.juggernaut` tests `state.block < 20` after the gain. This
+suppresses its ability when Block rises from 19 to 20 (or crosses 20, since
+Python does not cap the resource). Imported `BoardGame:BGJuggernaut` instead
+says that whenever you gain Block, deal damage; it includes no post-gain
+less-than-20 restriction. Combined with the official p.24 Block cap, a gain
+from 19 to 20 gains one Block and triggers once, while a gain at 20 gains
+nothing and cannot trigger. This intentionally corrects Python, using the
+shared actual `block_gained` event rather than a catalog-specific threshold.
+A request for several Block is still one gain event, not one per point.
+Distinct printed Block grants remain separate events; a later gain cannot
+retroactively suppress an earlier positive-gain trigger. Fresh physical-card
+verification remains pending. No Java source was consulted.
+
+The parameterized triggered-Power fixture harness preserves Python's actual
+Block and target results beside separately classified cap/actual-gain expected
+results. Focused tests cover partial gains, zero requests, full storage,
+separate grants, deferred targets, captured stacks, absorption, and hit-token
+independence.

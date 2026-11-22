@@ -25,8 +25,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.AThousandCuts
 
+  alias Spire.Content.BoardGame.Powers.Juggernaut
+
   def definitions,
     do: [
+      Juggernaut.definition(),
       AThousandCuts.definition(),
       Berserk.definition(),
       Study.definition(),

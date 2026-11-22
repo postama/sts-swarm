@@ -203,6 +203,9 @@ verification remains pending wherever indicated below.
 | A Thousand Cuts Power | Repository-recorded printed row correction; Python callback/imported text; fresh printed check pending | Runtime stacks scale ordinary damage | One fresh row/Boss choice per reshuffle, deferred until printed draw finishes; hit modifiers do not apply |
 | A Thousand Cuts card | Python cost two and five-stack grant; printed check pending | Seven-stack grant; same evidence limits | Stacked physical copies, draw/reshuffle trigger and Battle Trance draw lock before reaction |
 
+| Juggernaut Power | Python callback/imported text; official Block cap and actual-gain correction ([notes](../block.md)); fresh printed check pending | Runtime stacks scale damage | One fresh enemy choice per positive gain event, including gains reaching 20; zero actual gains do not trigger |
+| Juggernaut card | Python cost two/one-stack grant; printed check pending | Two-stack grant; same evidence limits | Physical copies, separate Dodge and Roll grants, captured trigger amounts and modifier-independent damage |
+
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.

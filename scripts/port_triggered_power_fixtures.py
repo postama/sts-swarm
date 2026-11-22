@@ -13,6 +13,8 @@ from .port_conclude_fixtures import snapshot as row_snapshot
 
 def fixtures(name):
     module = importlib.import_module(f"spire_rl.game.content.board_game.powers.{name}")
+    if name == "juggernaut":
+        return block_callbacks(module.POWER)
     if name in ("berserk", "a_thousand_cuts"):
         return row_callbacks(name, module.POWER)
     if name != "study":
@@ -49,6 +51,32 @@ def row_callbacks(name, power):
                       "vulnerable": modifiers[2], "seed": seed, "targets": [a.enemy_index for a in actions],
                       "choices": [{"target": a.enemy_index, "after": row_snapshot(step(state, a))} for a in actions]})
     return {"schema_version": 1, "reference": f"actual powers.{name}; APPLY_POWER, _trigger/{trigger.name}, ChooseEnemyTarget", "cases": cases}
+
+
+def block_callbacks(power):
+    cases = []
+    for stacks, block, amount, enemy_block in itertools.product((1, 2, 3), (0, 18, 19, 20), (0, 1, 3), (0, 2)):
+        enemies = tuple(EnemyDefinition(f"e{i}", 100, 0) for i in range(2))
+        state = new_game(deck=(), cards={}, enemies=enemies)
+        state.block, state.player_strength, state.player_weak = block, 8, 1
+        state.enemy_block, state.enemy_vulnerable = enemy_block, 1
+        for member in state.enemy_members:
+            member.block, member.vulnerable = enemy_block, 1
+        _resolve(state, Effect(EffectType.APPLY_POWER, stacks, Target.SELF, power=power))
+        _resolve(state, Effect(EffectType.GAIN_BLOCK, amount, Target.SELF))
+        actions = [a for a in legal_actions(state) if isinstance(a, ChooseEnemyTarget)]
+        corrected_block = min(20, block + amount)
+        targets = [0, 1] if corrected_block > block else []
+        outcomes = []
+        for target in targets:
+            after = [{"hp": 100 - max(0, stacks - enemy_block) if i == target else 100,
+                      "block": max(0, enemy_block - stacks) if i == target else enemy_block} for i in range(2)]
+            outcomes.append({"target": target, "enemies": after})
+        cases.append({"stacks": stacks, "block": block, "amount": amount, "enemy_block": enemy_block,
+                      "python_block": state.block, "python_targets": [a.enemy_index for a in actions],
+                      "block_after": corrected_block, "targets": targets, "outcomes": outcomes,
+                      "classification": "actual_positive_gain_cap_correction" if state.block != corrected_block or [a.enemy_index for a in actions] != targets else "python_callback_parity"})
+    return {"schema_version": 1, "reference": "actual powers.juggernaut and _resolve/GAIN_BLOCK; corrected actual-gain expectations from imported card text and rulebook v2.30 Block cap", "cases": cases}
 
 
 if __name__ == "__main__":
