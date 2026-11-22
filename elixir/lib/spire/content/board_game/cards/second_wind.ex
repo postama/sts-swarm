@@ -8,7 +8,10 @@ defmodule Spire.Content.BoardGame.Cards.SecondWind do
   defp definition(key, per_card, options) do
     own = Target.relative(:self)
     exhausted = Quantity.subtract(Quantity.saved(:count), Quantity.resource(own, :hand_count))
-    block = Quantity.as(:block, exhausted) |> Quantity.scale(per_card)
+
+    block =
+      Quantity.add(Quantity.literal(:block, per_card), Quantity.resource(own, :card_block_bonus))
+      |> Quantity.multiply(exhausted)
 
     Card.new(
       key,

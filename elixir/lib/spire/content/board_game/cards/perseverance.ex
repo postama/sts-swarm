@@ -17,8 +17,8 @@ defmodule Spire.Content.BoardGame.Cards.Perseverance do
 
     body =
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, block)),
-        Program.conditional(retained, Effect.gain_block(own, Quantity.literal(:block, 2)))
+        Effect.gain_card_block(own, Quantity.literal(:block, block)),
+        Program.conditional(retained, Effect.gain_card_block(own, Quantity.literal(:block, 2)))
       ])
 
     Card.new(

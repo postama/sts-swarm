@@ -13,7 +13,7 @@ defmodule Spire.Content.BoardGame.Cards.Prostrate do
       Quantity.literal(:energy, 1),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, amount)),
+        Effect.gain_card_block(own, Quantity.literal(:block, amount)),
         Miracles.card_gain(own, Quantity.literal(:count, 1))
       ]),
       options ++ [rarity: :common, character: :watcher]

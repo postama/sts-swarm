@@ -53,6 +53,26 @@ defmodule Spire.CatalogFixture do
           )
         )
 
+      initial =
+        case Map.get(before, "card_block_bonus", 0) do
+          0 ->
+            initial
+
+          stacks ->
+            power =
+              Spire.Power.new("fixture-card-block-bonus", [],
+                card_block_bonus: Quantity.as(:block, Quantity.power(:stacks))
+              )
+
+            elem(
+              Spire.PowerChange.resolve(
+                initial,
+                Spire.PowerChange.new(:apply_power, "p", power, Quantity.literal(:count, stacks))
+              ),
+              0
+            )
+        end
+
       action =
         Action.play_card(
           card.key,

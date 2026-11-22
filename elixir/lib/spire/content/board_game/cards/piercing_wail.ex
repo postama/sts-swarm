@@ -13,7 +13,7 @@ defmodule Spire.Content.BoardGame.Cards.PiercingWail do
       Quantity.literal(:energy, 1),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, amount)),
+        Effect.gain_card_block(own, Quantity.literal(:block, amount)),
         ChooseEnemy.new(
           own,
           :enemy_row,

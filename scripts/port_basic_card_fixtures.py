@@ -8,7 +8,7 @@ from spire_rl.game import CardDefinition, PlayCard, new_game, step
 from spire_rl.game.rng import RNG
 
 
-def fixtures(name):
+def fixtures(name, *, dexterities=(0,)):
     module_name = {"sadistic_nature_card": "sadistic_nature","juggernaut_card": "juggernaut","a_thousand_cuts_card": "a_thousand_cuts","berserk_card": "berserk","study_card": "study","feel_no_pain_card": "feel_no_pain", "metallicize_card": "metallicize", "demon_form_card": "demon_form", "rushdown_card": "rushdown", "mental_fortress_card": "mental_fortress", "like_water_card": "like_water", "simmering_fury_card": "simmering_fury", "foresight_card": "foresight", "accuracy_card": "accuracy", "infinite_blades_card": "infinite_blades", "distraction_card": "distraction", "noxious_fumes_card": "noxious_fumes", "envenom_card": "envenom"}.get(name, name)
     module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{module_name}")
     cases = []
@@ -23,10 +23,11 @@ def fixtures(name):
             enemy_weaks = (0, 1, 2, 3) if name in ("disarm", "blind") else (0,)
             enemy_vulnerables = (0, 1, 2, 3) if name in ("terror", "trip") else (0,)
             scenarios = product(strengths, (0, 2, 3) if name == "panacea" else (0,), enemy_vulnerables, (0,), blocks, (False, True), (0, 42), enemy_weaks)
-        for strength, weak, vulnerable, enemy_block, block, blocked, seed, enemy_weak, enemy_hp, energy, player_vulnerable in (
-            (*scenario, hp, energy, pv) for scenario in scenarios for hp in ((39, 40) if name == "backstab" else (40,))
+        for strength, weak, vulnerable, enemy_block, block, blocked, seed, enemy_weak, enemy_hp, energy, player_vulnerable, dexterity in (
+            (*scenario, hp, energy, pv, dexterity) for scenario in scenarios for hp in ((39, 40) if name == "backstab" else (40,))
             for energy in ((0, 5, 6) if name == "setup" else (3,))
             for pv in ((0, 2, 3) if name == "panacea" else (0,))
+            for dexterity in dexterities
         ):
             other = ["idle", "draw-a", "discard-a", "discard-b"]
             cards = {key: CardDefinition(key, 0, ()) for key in other}
@@ -36,12 +37,13 @@ def fixtures(name):
             state.enemy_max_hp = 40
             state.energy, state.block, state.no_draw = energy, block, blocked
             state.player_vulnerable = player_vulnerable
+            state.player_dexterity = dexterity
             state.player_strength, state.player_weak = strength, weak
             state.enemy_vulnerable, state.enemy_block, state.rng = vulnerable, enemy_block, RNG(seed)
             state.enemy_weak = enemy_weak
             result = step(state, PlayCard(0))
             cases.append({"key": card.key, "seed": seed,
-                "before": {"energy": energy, "player_vulnerable": player_vulnerable, "strength": strength, "weak": weak, "vulnerable": vulnerable,
+                "before": {"card_block_bonus": dexterity, "energy": energy, "player_vulnerable": player_vulnerable, "strength": strength, "weak": weak, "vulnerable": vulnerable,
                            "enemy_block": enemy_block, "enemy_weak": enemy_weak, "enemy_hp": enemy_hp, "block": block, "draw_blocked": blocked},
                 "after": {"player_vulnerable": result.player_vulnerable, "hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": result.enemy_block,
                           "python_vulnerable": result.enemy_vulnerable,
@@ -49,13 +51,13 @@ def fixtures(name):
                           "enemy_weak": 0 if result.enemy_hp == 0 else result.enemy_weak,
                           "vulnerable": 0 if result.enemy_hp == 0 else result.enemy_vulnerable, "strength": result.player_strength,
                           "weak": result.player_weak, "energy": result.energy,
-                          "python_block": result.block, "block": min(20, result.block),
+                          "python_block": result.block, "block": min(20, result.block + (dexterity if name == "wallop" else 0)),
                           "hand": result.hand, "draw": result.draw_pile, "discard": result.discard_pile,
                           "exhaust": result.exhaust_pile,
                           "powers": result.active_powers, "draw_blocked": result.no_draw,
                           "free_grants": sorted(result.hand[i] for i in result.free_hand_indices),
                           "rng_state": result.rng.state},
-                "classification": "official_defeat_token_cleanup_correction" if result.enemy_hp == 0 and (result.enemy_vulnerable or result.enemy_weak) else
+                "classification": "imported_card_icon_block_bonus_correction" if name == "wallop" and dexterity else "official_defeat_token_cleanup_correction" if result.enemy_hp == 0 and (result.enemy_vulnerable or result.enemy_weak) else
                     "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
     document = {"schema_version": 1, "reference": f"cards.{module_name}; step/PlayCard", "cases": cases}
     if name == "dash":

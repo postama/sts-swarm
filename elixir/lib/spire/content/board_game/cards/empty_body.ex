@@ -13,7 +13,7 @@ defmodule Spire.Content.BoardGame.Cards.EmptyBody do
       Quantity.literal(:energy, 1),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, block)),
+        Effect.gain_card_block(own, Quantity.literal(:block, block)),
         StanceChange.new(own, :neutral)
       ]),
       options ++ [rarity: :common, character: :watcher]

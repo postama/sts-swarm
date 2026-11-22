@@ -14,7 +14,7 @@ defmodule Spire.Content.BoardGame.Cards.Dash do
       :attack,
       Program.sequence([
         Program.hits(own, [Target.relative(:target)], [Quantity.literal(:damage, amount)]),
-        Effect.gain_block(own, Quantity.literal(:block, amount))
+        Effect.gain_card_block(own, Quantity.literal(:block, amount))
       ]),
       options ++ [target: :enemy, rarity: :uncommon, character: :silent]
     )

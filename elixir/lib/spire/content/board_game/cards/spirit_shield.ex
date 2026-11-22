@@ -11,7 +11,7 @@ defmodule Spire.Content.BoardGame.Cards.SpiritShield do
     body =
       Program.repeat(
         Quantity.resource(own, :hand_count),
-        Effect.gain_block(own, Quantity.literal(:block, 1))
+        Effect.gain_card_block(own, Quantity.literal(:block, 1))
       )
 
     Card.new(

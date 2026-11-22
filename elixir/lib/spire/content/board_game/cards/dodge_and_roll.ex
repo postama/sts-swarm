@@ -14,7 +14,7 @@ defmodule Spire.Content.BoardGame.Cards.DodgeAndRoll do
       :skill,
       Program.repeat(
         Quantity.literal(:count, amount),
-        Effect.gain_block(own, Quantity.literal(:block, 1))
+        Effect.gain_card_block(own, Quantity.literal(:block, 1))
       ),
       options ++ [rarity: :common, character: :silent]
     )

@@ -11,7 +11,7 @@ defmodule Spire.Content.BoardGame.Cards.IronWaveShield do
       :status,
       Program.sequence([
         Program.hits(own, [Target.relative(:target)], [Quantity.literal(:damage, 1)]),
-        Effect.gain_block(own, Quantity.literal(:block, 2))
+        Effect.gain_card_block(own, Quantity.literal(:block, 2))
       ]),
       playable: false,
       target: :enemy,

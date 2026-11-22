@@ -13,7 +13,7 @@ defmodule Spire.Content.BoardGame.Cards.Sentinel do
       key,
       Quantity.literal(:energy, 1),
       :skill,
-      Effect.gain_block(own, Quantity.literal(:block, block)),
+      Effect.gain_card_block(own, Quantity.literal(:block, block)),
       options ++
         [
           rarity: :uncommon,

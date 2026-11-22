@@ -13,7 +13,7 @@ defmodule Spire.Content.BoardGame.Cards.Finesse do
       Quantity.literal(:energy, 0),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, 1)),
+        Effect.gain_card_block(own, Quantity.literal(:block, 1)),
         Effect.draw(own, Quantity.literal(:count, 1))
       ]),
       options ++ [destination: destination, rarity: :uncommon]

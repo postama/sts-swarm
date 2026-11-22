@@ -20,7 +20,7 @@ defmodule Spire.Content.BoardGame.Cards.JustLucky do
           Program.conditional(
             low,
             Scry.new(own, Quantity.literal(:count, scry)),
-            Effect.gain_block(own, Quantity.literal(:block, 1))
+            Effect.gain_card_block(own, Quantity.literal(:block, 1))
           )
         )
       ]),

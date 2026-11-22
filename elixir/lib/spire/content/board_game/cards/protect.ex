@@ -10,7 +10,7 @@ defmodule Spire.Content.BoardGame.Cards.Protect do
       key,
       Quantity.literal(:energy, 2),
       :skill,
-      Effect.gain_block(Target.relative(:self), Quantity.literal(:block, amount)),
+      Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, amount)),
       options ++ [retain: true, rarity: :common, character: :watcher]
     )
   end

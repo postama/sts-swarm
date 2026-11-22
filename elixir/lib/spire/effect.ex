@@ -19,6 +19,10 @@ defmodule Spire.Effect do
       when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :gain_block, target: target, amount: amount}
 
+  @doc "A printed card Block grant, including the owner's live passive card bonus."
+  def gain_card_block(target, %Quantity{unit: :block} = amount) when is_target(target),
+    do: gain_block(target, Quantity.add(amount, Quantity.resource(target, :card_block_bonus)))
+
   def lose_block(target, %Quantity{unit: :block} = amount)
       when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :lose_block, target: target, amount: amount}

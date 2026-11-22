@@ -12,7 +12,7 @@ defmodule Spire.Content.BoardGame.Cards.IronWave do
       :attack,
       Program.sequence([
         Program.hits(own, [Target.relative(:target)], [Quantity.literal(:damage, 1)]),
-        Effect.gain_block(own, Quantity.literal(:block, 1))
+        Effect.gain_card_block(own, Quantity.literal(:block, 1))
       ]),
       target: :enemy,
       upgrade: upgraded(),

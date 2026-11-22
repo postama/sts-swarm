@@ -18,7 +18,7 @@ defmodule Spire.Content.BoardGame.Cards.Wallop do
         Quantity.resource(enemy, :hp),
         Program.sequence([
           Program.hits(own, [enemy], [Quantity.literal(:damage, damage)]),
-          Effect.gain_block(own, Quantity.as(:block, hp_lost))
+          Effect.gain_card_block(own, Quantity.as(:block, hp_lost))
         ])
       ),
       options ++ [target: :enemy, rarity: :uncommon, character: :watcher]

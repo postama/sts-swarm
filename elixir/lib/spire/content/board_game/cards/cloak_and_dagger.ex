@@ -14,7 +14,7 @@ defmodule Spire.Content.BoardGame.Cards.CloakAndDagger do
       :skill,
       Program.sequence([
         Shivs.gain(own, Quantity.literal(:count, tokens)),
-        Effect.gain_block(own, Quantity.literal(:block, 1))
+        Effect.gain_card_block(own, Quantity.literal(:block, 1))
       ]),
       options ++ [rarity: :common, character: :silent]
     )

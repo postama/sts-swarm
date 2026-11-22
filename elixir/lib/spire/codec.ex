@@ -89,6 +89,7 @@ defmodule Spire.Codec do
     :die_face
   ]
   @resources [
+    :card_block_bonus,
     :miracles,
     :poison,
     :shivs,
@@ -976,6 +977,7 @@ defmodule Spire.Codec do
       "triggers",
       "max_stacks",
       "hit_bonuses",
+      "card_block_bonus",
       "card_rules",
       "stacking",
       "duration",
@@ -997,6 +999,8 @@ defmodule Spire.Codec do
     Power.new(node["key"], Enum.map(node["triggers"], &trigger!/1),
       max_stacks: limit,
       hit_bonuses: Enum.map(node["hit_bonuses"], &hit_bonus!/1),
+      card_block_bonus:
+        if(node["card_block_bonus"] == :null, do: nil, else: quantity!(node["card_block_bonus"])),
       card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),
       stacking: enum!(node["stacking"], [:add, :replace]),
       duration: enum!(node["duration"], [:combat, :end_turn]),

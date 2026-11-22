@@ -11,7 +11,7 @@ defmodule Spire.Content.BoardGame.Cards.Impervious do
         key,
         Quantity.literal(:energy, 2),
         :skill,
-        Effect.gain_block(Target.relative(:self), Quantity.literal(:block, block)),
+        Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, block)),
         options ++ [destination: :exhaust, rarity: :rare, character: :ironclad]
       )
 end

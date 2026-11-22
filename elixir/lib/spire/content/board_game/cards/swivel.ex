@@ -14,7 +14,7 @@ defmodule Spire.Content.BoardGame.Cards.Swivel do
       Quantity.literal(:energy, 2),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, block)),
+        Effect.gain_card_block(own, Quantity.literal(:block, block)),
         PowerChange.new(:apply_power, own, Ability.definition(), Quantity.literal(:count, 1))
       ]),
       options ++ [rarity: :uncommon, character: :watcher]

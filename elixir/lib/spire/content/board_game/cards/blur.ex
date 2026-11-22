@@ -20,8 +20,8 @@ defmodule Spire.Content.BoardGame.Cards.Blur do
       Quantity.literal(:energy, 1),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, block)),
-        Program.conditional(discarded, Effect.gain_block(own, Quantity.literal(:block, 1)))
+        Effect.gain_card_block(own, Quantity.literal(:block, block)),
+        Program.conditional(discarded, Effect.gain_card_block(own, Quantity.literal(:block, 1)))
       ]),
       options ++ [rarity: :uncommon, character: :silent]
     )

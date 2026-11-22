@@ -10,7 +10,7 @@ defmodule Spire.Content.BoardGame.Cards.LiveForever do
       key,
       Quantity.literal(:energy, 0),
       :status,
-      Effect.gain_block(Target.relative(:self), Quantity.literal(:block, amount)),
+      Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, amount)),
       options ++ [playable: false, rarity: :special]
     )
   end

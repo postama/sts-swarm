@@ -10,7 +10,7 @@ defmodule Spire.Content.BoardGame.Cards.GhostlyArmor do
       key,
       Quantity.literal(:energy, 1),
       :skill,
-      Effect.gain_block(Target.relative(:self), Quantity.literal(:block, amount)),
+      Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, amount)),
       options ++ [ethereal: true, rarity: :common, character: :ironclad]
     )
   end

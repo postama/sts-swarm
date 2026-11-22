@@ -13,10 +13,10 @@ defmodule Spire.Content.BoardGame.Cards.Halt do
       Quantity.literal(:energy, 0),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, 1)),
+        Effect.gain_card_block(own, Quantity.literal(:block, 1)),
         Program.conditional(
           Condition.stance_is(own, :wrath),
-          Effect.gain_block(own, Quantity.literal(:block, bonus))
+          Effect.gain_card_block(own, Quantity.literal(:block, bonus))
         )
       ]),
       options ++ [rarity: :common, character: :watcher]

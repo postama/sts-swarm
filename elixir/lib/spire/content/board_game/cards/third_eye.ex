@@ -13,7 +13,7 @@ defmodule Spire.Content.BoardGame.Cards.ThirdEye do
       Quantity.literal(:energy, 1),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, block)),
+        Effect.gain_card_block(own, Quantity.literal(:block, block)),
         Scry.new(own, Quantity.literal(:count, scry))
       ]),
       options ++ [rarity: :common, character: :watcher]

@@ -19,6 +19,7 @@ defmodule Spire.Quantity do
     hp: :hp,
     max_hp: :hp,
     block: :block,
+    card_block_bonus: :block,
     energy: :energy,
     strength: :strength,
     weak: :weak,
@@ -329,6 +330,9 @@ defmodule Spire.Quantity do
 
     state |> State.zones!(id) |> Map.fetch!(field) |> length()
   end
+
+  def evaluate(%__MODULE__{expression: {:resource, id, :card_block_bonus}}, state),
+    do: Spire.Power.card_block_bonus(state, id)
 
   def evaluate(%__MODULE__{expression: {:resource, id, :shivs}}, state),
     do: Spire.Shivs.count(state, id)

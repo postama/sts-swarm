@@ -152,7 +152,7 @@ verification remains pending wherever indicated below.
 | Time Warp Power | Python replacement play allowance; independent printed check pending | Allowance is runtime count | Countdown, persistent zero gate, Weave and explicit enemy refresh |
 | Simmering Fury card | Python cost and one-stack application; printed check pending | Two-stack application; same evidence limits | Wrath multi-hits, stance exit and stacked bonuses beyond Strength |
 | Halt | Python ordered Block and Wrath condition; printed check pending | Larger conditional grant; same evidence limits | Separate grants, caps, delayed stance changes and Body Slam |
-| Wallop | Python HP-loss-derived Block; printed/overkill checks pending | Larger hit; same evidence limits | Shared HP difference, shields, caps, healing and victory correction |
+| Wallop | Python HP-loss-derived Block; printed/overkill checks pending | Larger hit; same evidence limits | Shared HP difference, shields, caps, healing and victory correction; Footwork icon bonus intentionally corrects Python ([notes](../block.md)) |
 | Flurry of Blows | Python stance-history hit count; printed check pending | Three-hit conditional group; same evidence limits | Captured count, deferred stance changes and full-turn reset |
 | Ironclad Strike (`BGStrike_R`) | Python `strike_red` and imported Hit text; fresh printed check pending | Two damage; same evidence limits | Cost one, starter/Strike metadata, shared hit modifiers and 96 replay cases |
 | Ironclad Defend (`BGDefend_R`) | Python `defend_red` and imported Block text; fresh printed check pending | Two Block to any player per imported text; solo recipient only | Cost one, starter metadata, Block cap and 16 replay cases; multiplayer recipient remains unsupported |

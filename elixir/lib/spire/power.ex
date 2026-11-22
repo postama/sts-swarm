@@ -18,6 +18,7 @@ defmodule Spire.Power do
     :max_stacks,
     card_rules: [],
     hit_bonuses: [],
+    card_block_bonus: nil,
     stacking: :add,
     duration: :combat,
     restriction: nil
@@ -36,12 +37,24 @@ defmodule Spire.Power do
     duration = Keyword.get(options, :duration, :combat)
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
+    card_block_bonus = Keyword.get(options, :card_block_bonus)
+
+    unless is_nil(card_block_bonus) or
+             (is_struct(card_block_bonus, Quantity) and card_block_bonus.unit == :block),
+           do: raise(ArgumentError, "card Block bonus must be a Block quantity")
+
+    if card_block_bonus do
+      card_block_bonus
+      |> Quantity.bind_targets(%{self: "owner"})
+      |> Quantity.bind_context(%{power_stacks: 1})
+    end
 
     unless Enum.all?(
              Keyword.keys(options),
              &(&1 in [
                  :max_stacks,
                  :hit_bonuses,
+                 :card_block_bonus,
                  :stacking,
                  :duration,
                  :restriction,
@@ -87,6 +100,7 @@ defmodule Spire.Power do
       triggers: triggers,
       max_stacks: max_stacks,
       hit_bonuses: hit_bonuses,
+      card_block_bonus: card_block_bonus,
       card_rules: card_rules,
       stacking: stacking,
       duration: duration,
@@ -111,6 +125,8 @@ defmodule Spire.Power do
       triggers: Enum.map(power.triggers, &Trigger.mechanics/1),
       card_rules: Enum.map(power.card_rules, &CardPlayRule.mechanics/1),
       hit_bonuses: Enum.map(power.hit_bonuses, &HitBonus.mechanics/1),
+      card_block_bonus:
+        if(power.card_block_bonus, do: Quantity.mechanics(power.card_block_bonus), else: nil),
       stacking: power.stacking,
       duration: power.duration,
       restriction:
@@ -128,6 +144,25 @@ defmodule Spire.Power do
       |> Map.get(owner, %{})
       |> Map.values()
       |> Enum.any?(&PowerRestriction.blocked?(&1.definition.restriction, &1.stacks))
+
+  @doc "Evaluates live stacked card Block modifiers without content-key dispatch."
+  def card_block_bonus(state, owner) do
+    state.powers
+    |> Map.get(owner, %{})
+    |> Map.values()
+    |> Enum.reduce(0, fn entry, total ->
+      if entry.stacks > 0 and entry.definition.card_block_bonus do
+        amount =
+          entry.definition.card_block_bonus
+          |> Quantity.bind_targets(%{self: owner})
+          |> Quantity.bind_context(%{power_stacks: entry.stacks})
+
+        total + Quantity.evaluate(amount, state)
+      else
+        total
+      end
+    end)
+  end
 
   @doc "Captures all live owner-bound passive bonuses without changing state or consulting content IDs."
   def hit_bonus(state, owner, kind \\ :ordinary) when kind in [:ordinary, :shiv_token] do

@@ -10,7 +10,7 @@ defmodule Spire.Content.BoardGame.Cards.Vigilance do
 
     body =
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, block)),
+        Effect.gain_card_block(own, Quantity.literal(:block, block)),
         StanceChange.new(own, :calm)
       ])
 

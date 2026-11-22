@@ -10,7 +10,7 @@ defmodule Spire.Content.BoardGame.Cards.GoodInstincts do
       key,
       Quantity.literal(:energy, 0),
       :skill,
-      Effect.gain_block(Target.relative(:self), Quantity.literal(:block, amount)),
+      Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, amount)),
       options ++ [rarity: :uncommon]
     )
   end

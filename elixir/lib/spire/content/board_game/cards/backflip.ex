@@ -13,7 +13,7 @@ defmodule Spire.Content.BoardGame.Cards.Backflip do
       Quantity.literal(:energy, 1),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, block)),
+        Effect.gain_card_block(own, Quantity.literal(:block, block)),
         Effect.draw(own, Quantity.literal(:count, 2))
       ]),
       options ++ [rarity: :common, character: :silent]

@@ -14,7 +14,7 @@ defmodule Spire.Content.BoardGame.Cards.TrueGrit do
       Quantity.literal(:energy, 1),
       :skill,
       Program.sequence([
-        Effect.gain_block(own, Quantity.literal(:block, block)),
+        Effect.gain_card_block(own, Quantity.literal(:block, block)),
         ChooseCards.new(
           own,
           :hand,
