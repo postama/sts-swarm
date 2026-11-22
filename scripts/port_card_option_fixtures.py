@@ -2,6 +2,7 @@
 import argparse
 import importlib
 import itertools
+from dataclasses import replace
 import json
 from pathlib import Path
 from spire_rl.game import CardDefinition, CardKind, ChooseCardOption, Effect, EffectType, PlayCard, Target, legal_actions, new_game, step
@@ -29,11 +30,12 @@ def probe():
     return (CardDefinition("probe", 1, (Effect(EffectType.CHOOSE_CARD_OPTION, 0, Target.SELF, options=options),), exhaust=True),)
 
 
-def fixtures(card_definitions=None, *, reference="generic two-option probe", miracles_values=(0,)):
+def fixtures(card_definitions=None, *, reference="generic two-option probe", miracles_values=(0,), preserve_attack_modifiers=False):
     card_definitions = probe() if card_definitions is None else card_definitions
     cases = []
+    modifier_cases = ((0, 0, 0), (2, 0, 1), (2, 1, 1), (0, 1, 0)) if preserve_attack_modifiers else ((0, 0, 0), (2, 1, 1))
     for card, modifiers, enemy_block, block, energy, miracles in itertools.product(
-            card_definitions, ((0, 0, 0), (2, 1, 1)), (0, 3), (0, 19), (0, 1, 3), miracles_values):
+            card_definitions, modifier_cases, (0, 3), (0, 19), (0, 1, 3), miracles_values):
         cards = {card.key: card, "idle": CardDefinition("idle", 0, ())}
         state = new_game(deck=(), cards=cards, player_hp=10, enemies=(EnemyDefinition("e0", 100, 0), EnemyDefinition("e1", 100, 0)))
         state.hand, state.energy, state.miracles, state.block = [card.key, "idle"], energy, miracles, block
@@ -46,7 +48,17 @@ def fixtures(card_definitions=None, *, reference="generic two-option probe", mir
         for action in actions:
             waiting = step(state, action)
             options = [a for a in legal_actions(waiting) if isinstance(a, ChooseCardOption)]
-            outcomes = [{"option": choice.option_index, "after": snapshot(step(waiting, choice))} for choice in options]
+            outcomes = []
+            for choice in options:
+                python = snapshot(step(waiting, choice))
+                expected = python
+                if preserve_attack_modifiers:
+                    selected = waiting.pending_card_options[choice.option_index]
+                    corrected = state.clone()
+                    corrected.cards[card.key] = replace(card, effects=selected.effects)
+                    expected = snapshot(step(corrected, action))
+                outcomes.append({"option": choice.option_index, "after": expected, "python_after": python,
+                                 "classification": "single_parent_attack_modifier_correction" if expected != python else "python_catalog_parity"})
             plays.append({"target": action.enemy_index if _card_effects_need_enemy_choice(card.effects) else None,
                           "options": [choice.option_index for choice in options], "outcomes": outcomes,
                           "after": snapshot(waiting) if not options else None})
@@ -59,10 +71,11 @@ def fixtures(card_definitions=None, *, reference="generic two-option probe", mir
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--card")
+    parser.add_argument("--preserve-attack-modifiers", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     definitions, reference = None, "generic two-option probe"
     if args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
         definitions, reference = (module.CARD, module.UPGRADED), f"actual cards.{args.card}"
-    args.output.write_text(json.dumps(fixtures(definitions, reference=reference), separators=(",", ":")) + "\n")
+    args.output.write_text(json.dumps(fixtures(definitions, reference=reference, preserve_attack_modifiers=args.preserve_attack_modifiers), separators=(",", ":")) + "\n")

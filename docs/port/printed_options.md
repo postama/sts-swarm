@@ -29,3 +29,21 @@ legal branch indexes, payment and final resources (with the existing official
 Block-cap correction). Tests also cover nested target choices, serialized parent
 continuations, one parent play, deferred Block abilities, invalid worker
 snapshots and previews that do not inspect unselected hidden branches.
+
+## Iron Wave: one Attack through option resolution
+
+The actual Python upgraded Iron Wave cleans up its parent Attack before the
+Spear/Shield choice. It consumes the player's Weak then; the option subsequently
+applies hit arithmetic without the original Weak and leaves the target's
+Vulnerable token. Official rulebook v2.30 pp.14 and 24 instead applies hit
+modifiers and consumes their tokens for the complete Attack, including its
+chosen printed branch. Elixir retains both tokens through the pending choice,
+resolves one selected hit group, then consumes each once and emits one parent
+Attack-play fact. For Strength two, Weak one and target Vulnerable one, Spear
+deals four (not Python's eight), and both tokens are consumed.
+
+The shared option fixture harness's `preserve_attack_modifiers` mode preserves
+actual Python results as `python_after` beside separately classified expected
+results. The corrected reference resolves the selected branch as the original
+Attack's printed effects, with the original payment and target. This mode is
+explicit and does not rewrite the frozen source or claim uncorrected parity.

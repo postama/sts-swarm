@@ -185,9 +185,16 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.ThinkingAhead
 
+  alias Spire.Content.BoardGame.Cards.IronWave
+  alias Spire.Content.BoardGame.Cards.IronWaveSpear
+  alias Spire.Content.BoardGame.Cards.IronWaveShield
+
   def definitions,
     do:
-      ThinkingAhead.definitions() ++
+      IronWave.definitions() ++
+        IronWaveSpear.definitions() ++
+        IronWaveShield.definitions() ++
+        ThinkingAhead.definitions() ++
         BulletTime.definitions() ++
         Corruption.definitions() ++
         Swivel.definitions() ++
