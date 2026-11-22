@@ -123,8 +123,16 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--optional-other", action="store_true")
     source.add_argument("--card", help="actual optional-other-target Attack module")
+    source.add_argument("--selected-hits", action="store_true")
+    source.add_argument("--selected-card", help="actual separately selected multi-hit Attack module")
     args = parser.parse_args()
-    if args.card:
+    if args.selected_card:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.selected_card}")
+        data = selected_hit_fixtures((module.CARD, module.UPGRADED), reference=f"actual cards.{args.selected_card} base and upgrade")
+        name = args.selected_card
+    elif args.selected_hits:
+        data, name = selected_hit_fixtures(), "selected_hits"
+    elif args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
         data = optional_other_fixtures((module.CARD, module.UPGRADED), reference=f"actual cards.{args.card} base and upgrade")
         name = args.card

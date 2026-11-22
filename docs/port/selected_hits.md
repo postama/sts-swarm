@@ -33,3 +33,16 @@ preserved beside official cleanup expectations. Native tests check captured
 modifier persistence through exchanged/counterfactual states, strict typed
 snapshot validation, lethal cleanup and physical-card completion. This is
 behavioral evidence, not a claim of learned understanding.
+
+Ragnarok's individually maintained definitions reuse this rule for five or six
+one-damage hits at cost three. Another 192 actual-card paths verify both variants
+after every hit. Native tests cover deferred Envenom, one completed Attack fact,
+full combat action/preview exchange and removal of defeated candidates. The
+printed numerical values still await fresh card verification.
+
+Regenerate the probe and actual-card fixtures through the same generator:
+
+```sh
+.venv/bin/python -m scripts.port_hit_target_trigger_fixtures --selected-hits
+.venv/bin/python -m scripts.port_hit_target_trigger_fixtures --selected-card ragnarok
+```
