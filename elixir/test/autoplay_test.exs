@@ -233,7 +233,7 @@ defmodule Spire.AutoplayTest do
       assert hd(trace).reason == reason
     end
 
-    power = Power.new("no-more", [], blocks_card_play: true)
+    power = Power.new("no-more", [], restriction: Spire.PowerRestriction.block_card_play())
     {blocked, _} = Program.run(initial, PowerChange.new(:apply_power, "p", power, count(1)))
     {done, trace} = Program.run(blocked, Autoplay.new("p", "a", :hand), catalog: catalog)
     assert done == blocked

@@ -1,6 +1,6 @@
 defmodule Spire.PowerChange do
   @moduledoc "Compositional application/removal of a structured Power with exact stack state."
-  alias Spire.{Power, Quantity, State, Target}
+  alias Spire.{Power, PowerRestriction, Quantity, State, Target}
   @enforce_keys [:op, :owner, :power, :amount]
   defstruct [:op, :owner, :power, :amount]
   @type t :: %__MODULE__{}
@@ -40,7 +40,7 @@ defmodule Spire.PowerChange do
     after_count =
       cond do
         change.op == :remove_power -> max(0, before - amount)
-        change.power.replace_stacks_on_apply and amount > 0 -> amount
+        change.power.stacking == :replace and amount > 0 -> amount
         true -> before + amount
       end
 
@@ -51,7 +51,8 @@ defmodule Spire.PowerChange do
 
     present =
       after_count > 0 or
-        (change.op == :apply_power and not is_nil(current) and change.power.card_play_budget)
+        (change.op == :apply_power and not is_nil(current) and
+           PowerRestriction.budget?(change.power.restriction))
 
     state = put_instance(state, change.owner, change.power, after_count, present)
 
@@ -67,33 +68,32 @@ defmodule Spire.PowerChange do
      }}
   end
 
-  @doc "Reserves one play at card start from every active owner budget; zero remains an active gate."
+  @doc "Spends each active owner budget according to its restriction at card start; zero remains an active gate."
   def consume_card_play(state, owner, card) do
-    if :shiv in card.tags do
-      {state, []}
-    else
-      state.powers
-      |> Map.get(owner, %{})
-      |> Enum.sort()
-      |> Enum.filter(fn {_key, entry} ->
-        entry.definition.card_play_budget and entry.stacks > 0
-      end)
-      |> Enum.reduce({state, []}, fn {_key, entry}, {state, trace} ->
-        after_count = entry.stacks - 1
-        state = put_instance(state, owner, entry.definition, after_count, true)
+    state.powers
+    |> Map.get(owner, %{})
+    |> Enum.sort()
+    |> Enum.filter(fn {_key, entry} ->
+      PowerRestriction.budget?(entry.definition.restriction) and
+        entry.stacks >= entry.definition.restriction.spend and
+        not PowerRestriction.exempt?(entry.definition.restriction, card)
+    end)
+    |> Enum.reduce({state, []}, fn {_key, entry}, {state, trace} ->
+      spend = entry.definition.restriction.spend
+      after_count = entry.stacks - spend
+      state = put_instance(state, owner, entry.definition, after_count, true)
 
-        result = %{
-          op: :card_play_budget_spent,
-          owner: owner,
-          power: Power.mechanics(entry.definition),
-          amount: 1,
-          before_stacks: entry.stacks,
-          after_stacks: after_count
-        }
+      result = %{
+        op: :card_play_budget_spent,
+        owner: owner,
+        power: Power.mechanics(entry.definition),
+        amount: spend,
+        before_stacks: entry.stacks,
+        after_stacks: after_count
+      }
 
-        {state, trace ++ [result]}
-      end)
-    end
+      {state, trace ++ [result]}
+    end)
   end
 
   defp put_instance(state, owner, power, stacks, present) do
@@ -132,7 +132,7 @@ defmodule Spire.PowerChange do
   def expiring_after_end_turn?(state, owner),
     do:
       Enum.any?(Map.get(state.powers, owner, %{}), fn {_key, entry} ->
-        entry.definition.expires_after_end_turn
+        entry.definition.duration == :end_turn
       end)
 
   @doc "Expires owner-bound Powers after end-turn abilities, before discard and enemy actions."
@@ -140,7 +140,7 @@ defmodule Spire.PowerChange do
     state.powers
     |> Map.get(owner, %{})
     |> Enum.sort()
-    |> Enum.filter(fn {_key, entry} -> entry.definition.expires_after_end_turn end)
+    |> Enum.filter(fn {_key, entry} -> entry.definition.duration == :end_turn end)
     |> Enum.reduce({state, []}, fn {_key, entry}, {state, trace} ->
       {next, result} =
         resolve(
@@ -168,14 +168,13 @@ defmodule Spire.PowerChange do
           Power.new(entry.definition.key, entry.definition.triggers,
             max_stacks: entry.definition.max_stacks,
             hit_bonuses: entry.definition.hit_bonuses,
-            replace_stacks_on_apply: entry.definition.replace_stacks_on_apply,
-            card_play_budget: entry.definition.card_play_budget,
-            blocks_card_play: entry.definition.blocks_card_play,
-            expires_after_end_turn: entry.definition.expires_after_end_turn
+            stacking: entry.definition.stacking,
+            duration: entry.definition.duration,
+            restriction: entry.definition.restriction
           )
 
         unless entry.definition.key == key and is_integer(entry.stacks) and entry.stacks >= 0 and
-                 (entry.stacks > 0 or entry.definition.card_play_budget) and
+                 (entry.stacks > 0 or PowerRestriction.budget?(entry.definition.restriction)) and
                  (is_nil(entry.definition.max_stacks) or
                     entry.stacks <= entry.definition.max_stacks),
                do: raise(ArgumentError, "invalid Power instance")

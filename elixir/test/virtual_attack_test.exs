@@ -153,7 +153,7 @@ defmodule Spire.VirtualAttackTest do
       Program.run(initial, PowerChange.new(:apply_power, "p", TimeWarp.definition(), count(1)))
 
     {zero, _} = CardPlay.play(initial, catalog, "p", Action.play_card("c"))
-    block = Power.new("no-cards", [], blocks_card_play: true)
+    block = Power.new("no-cards", [], restriction: Spire.PowerRestriction.block_card_play())
     {zero, _} = Program.run(zero, PowerChange.new(:apply_power, "p", block, count(1)))
     {done, trace} = Program.run(zero, VirtualAttack.new("p", hit(3)), combat: true)
     assert State.actor!(done, "e").hp == 97

@@ -203,7 +203,7 @@ defmodule Spire.ScryInlineTest do
   test "play blocks leave an inline autoplay discarded while remaining discards and the parent continuation finish" do
     catalog = Catalog.new([auto(), idle()], %{"auto" => "auto", "later" => "idle"})
     initial = state(Zones.new(draw: ["later", "auto"])) |> Spire.CardAbilities.sync(catalog, "p")
-    block = Power.new("block", [], blocks_card_play: true)
+    block = Power.new("block", [], restriction: Spire.PowerRestriction.block_card_play())
     {initial, _} = Program.run(initial, PowerChange.new(:apply_power, "p", block, count(1)))
 
     rule =

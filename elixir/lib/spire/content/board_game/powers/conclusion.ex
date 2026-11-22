@@ -6,7 +6,7 @@ defmodule Spire.Content.BoardGame.Powers.Conclusion do
     do:
       Power.new("BGConclusionPower", [],
         max_stacks: 1,
-        blocks_card_play: true,
-        expires_after_end_turn: true
+        restriction: Spire.PowerRestriction.block_card_play(),
+        duration: :end_turn
       )
 end

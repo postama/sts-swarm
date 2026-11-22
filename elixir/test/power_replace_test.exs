@@ -28,7 +28,7 @@ defmodule Spire.PowerReplaceTest do
       power =
         Power.new("group", [],
           max_stacks: if(example["cap"] == :null, do: nil, else: example["cap"]),
-          replace_stacks_on_apply: example["replace"]
+          stacking: if(example["replace"], do: :replace, else: :add)
         )
 
       {initial, _} = Program.run(state(example["seed"]), change(power, example["initial"]))
@@ -65,7 +65,7 @@ defmodule Spire.PowerReplaceTest do
             actor: Target.relative(:self)
           )
         ],
-        replace_stacks_on_apply: true
+        stacking: :replace
       )
 
     {initial, _} = Program.run(state(), change(power, 3))
@@ -83,11 +83,11 @@ defmodule Spire.PowerReplaceTest do
 
   test "replacement metadata is strict and changes mechanics independently of group identity" do
     additive = Power.new("group", [])
-    replacing = Power.new("group", [], replace_stacks_on_apply: true)
+    replacing = Power.new("group", [], stacking: :replace)
     refute Power.mechanics(additive) == Power.mechanics(replacing)
-    assert_raise ArgumentError, fn -> Power.new("group", [], replace_stacks_on_apply: 1) end
+    assert_raise ArgumentError, fn -> Power.new("group", [], stacking: 1) end
     doc = change(replacing, 3) |> Codec.encode_rule() |> :json.decode()
-    bad = update_in(doc, ["payload", "power"], &Map.delete(&1, "replace_stacks_on_apply"))
+    bad = update_in(doc, ["payload", "power"], &Map.delete(&1, "stacking"))
 
     assert_raise ArgumentError, fn ->
       Codec.decode_rule(IO.iodata_to_binary(:json.encode(bad)))

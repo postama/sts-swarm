@@ -3,5 +3,9 @@ defmodule Spire.Content.BoardGame.Powers.TimeWarp do
   alias Spire.Power
 
   def definition,
-    do: Power.new("BGTimeWarpPower", [], card_play_budget: true, replace_stacks_on_apply: true)
+    do:
+      Power.new("BGTimeWarpPower", [],
+        restriction: Spire.PowerRestriction.card_play_budget(exempt_tags: [:shiv]),
+        stacking: :replace
+      )
 end

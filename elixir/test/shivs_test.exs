@@ -258,7 +258,7 @@ defmodule Spire.ShivsTest do
         PowerChange.new(
           :apply_power,
           "p",
-          Power.new("gate", [], blocks_card_play: true),
+          Power.new("gate", [], restriction: Spire.PowerRestriction.block_card_play()),
           count(1)
         )
       )

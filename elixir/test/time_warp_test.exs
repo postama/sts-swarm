@@ -52,9 +52,9 @@ defmodule Spire.TimeWarpTest do
   test "24 actual Time Warp sequences compare 144 play attempts, reapplication and the zero gate" do
     power = TimeWarp.definition()
     assert Powers.fetch!(power.key) == power
-    assert power.card_play_budget
-    assert power.replace_stacks_on_apply
-    refute power.expires_after_end_turn
+    assert Spire.PowerRestriction.budget?(power.restriction)
+    assert power.stacking == :replace
+    assert power.duration == :combat
     assert Power.mechanics(%{power | key: "renamed"}) == Power.mechanics(power)
     catalog = Catalog.new([idle()], Map.new(0..5, &{"c#{&1}", "idle"}))
 

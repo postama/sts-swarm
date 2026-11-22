@@ -78,8 +78,9 @@ defmodule Spire.CardPlayBlockTest do
               actor: Target.relative(:self)
             )
           ],
-          blocks_card_play: example["blocked"],
-          expires_after_end_turn: example["expiry"]
+          restriction:
+            if(example["blocked"], do: Spire.PowerRestriction.block_card_play(), else: nil),
+          duration: if(example["expiry"], do: :end_turn, else: :combat)
         )
 
       catalog = Catalog.new([card("a"), card("b", 1)], %{"a" => "a", "b" => "b"})
@@ -129,7 +130,7 @@ defmodule Spire.CardPlayBlockTest do
   end
 
   test "restriction is owner-scoped, combines across sources and disappears only when every source is removed" do
-    power = gate(blocks_card_play: true)
+    power = gate(restriction: Spire.PowerRestriction.block_card_play())
     other = %{power | key: "other"}
     catalog = Catalog.new([card("a")], %{"a" => "a"})
     initial = state(Zones.new(hand: ["a"]))
@@ -154,7 +155,7 @@ defmodule Spire.CardPlayBlockTest do
 
   test "a restriction applied during a card permits its pending selection, continuation and reactions to finish" do
     own = Target.relative(:self)
-    power = gate(blocks_card_play: true, expires_after_end_turn: true)
+    power = gate(restriction: Spire.PowerRestriction.block_card_play(), duration: :end_turn)
 
     body =
       Program.sequence([
@@ -213,11 +214,13 @@ defmodule Spire.CardPlayBlockTest do
             )
           )
         ],
-        blocks_card_play: true,
-        expires_after_end_turn: true
+        restriction: Spire.PowerRestriction.block_card_play(),
+        duration: :end_turn
       )
 
-    persistent = Power.new("persistent", [], blocks_card_play: true)
+    persistent =
+      Power.new("persistent", [], restriction: Spire.PowerRestriction.block_card_play())
+
     catalog = Catalog.new([card("idle")], %{"a" => "idle", "b" => "idle"})
 
     {state, _} =
@@ -249,16 +252,16 @@ defmodule Spire.CardPlayBlockTest do
            )
   end
 
-  test "restriction and expiry flags are strict serialized definition semantics" do
-    power = gate(blocks_card_play: true, expires_after_end_turn: true)
+  test "restriction and duration policies are strict serialized definition semantics" do
+    power = gate(restriction: Spire.PowerRestriction.block_card_play(), duration: :end_turn)
 
-    for options <- [[blocks_card_play: 1], [expires_after_end_turn: :turn_end]] do
+    for options <- [[restriction: 1], [duration: :turn_end]] do
       assert_raise ArgumentError, fn -> gate(options) end
     end
 
     document = change(power, 1) |> Codec.encode_rule() |> :json.decode()
 
-    for field <- ["blocks_card_play", "expires_after_end_turn"] do
+    for field <- ["restriction", "duration"] do
       bad = update_in(document, ["payload", "power"], &Map.delete(&1, field))
 
       assert_raise ArgumentError, fn ->
@@ -267,9 +270,9 @@ defmodule Spire.CardPlayBlockTest do
     end
 
     {state, _} = Program.run(state(Zones.new()), change(power, 1))
-    assert State.observe(state).powers["p"]["gate"].definition.blocks_card_play
-    assert State.observe(state).powers["p"]["gate"].definition.expires_after_end_turn
-    tampered = put_in(state.powers["p"]["gate"].definition.blocks_card_play, 1)
+    assert State.observe(state).powers["p"]["gate"].definition.restriction
+    assert State.observe(state).powers["p"]["gate"].definition.duration == :end_turn
+    tampered = put_in(state.powers["p"]["gate"].definition.restriction, 1)
     assert_raise ArgumentError, fn -> PowerChange.validate_state!(tampered) end
   end
 end

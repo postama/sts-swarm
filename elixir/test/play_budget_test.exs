@@ -32,7 +32,13 @@ defmodule Spire.PlayBudgetTest do
       Power.new(
         "budget",
         [],
-        Keyword.merge([card_play_budget: true, replace_stacks_on_apply: true], options)
+        Keyword.merge(
+          [
+            restriction: Spire.PowerRestriction.card_play_budget(exempt_tags: [:shiv]),
+            stacking: :replace
+          ],
+          options
+        )
       )
 
   defp change(power, n, owner \\ "p", op \\ :apply_power),
@@ -175,7 +181,7 @@ defmodule Spire.PlayBudgetTest do
     {cleared, _} = Program.run(zero, change(budget(), 0, "p", :remove_power))
     assert Map.get(cleared.powers, "p", %{}) == %{}
     assert CardPlay.legal_actions(cleared, catalog, "p") == [Action.play_card("b")]
-    temporary = budget(expires_after_end_turn: true)
+    temporary = budget(duration: :end_turn)
     {initial, _} = Program.run(state(Zones.new(hand: ["a", "b"])), change(temporary, 1))
     {zero, _} = CardPlay.play(initial, catalog, "p", Action.play_card("a"))
     {expired, _} = PowerChange.expire_after_end_turn(zero, "p")
@@ -230,7 +236,7 @@ defmodule Spire.PlayBudgetTest do
             actor: Target.relative(:self)
           )
         ],
-        card_play_budget: true
+        restriction: Spire.PowerRestriction.card_play_budget(exempt_tags: [:shiv])
       )
 
     {initial, _} = Program.run(state(Zones.new()), change(power, 1))
@@ -247,16 +253,40 @@ defmodule Spire.PlayBudgetTest do
     assert Codec.decode_state(Codec.encode_state(done)) == done
   end
 
+  test "policy spending and exemptions compose with independent stacking and duration" do
+    restriction =
+      Spire.PowerRestriction.card_play_budget(
+        spend: 2,
+        minimum_to_play: 2,
+        exempt_tags: [:starter_strike]
+      )
+
+    power = budget(restriction: restriction, stacking: :add, duration: :end_turn)
+    assert Codec.decode_rule(Codec.encode_rule(change(power, 2))) == change(power, 2)
+
+    {state, _} =
+      Program.run(state(Zones.new()), Program.sequence([change(power, 2), change(power, 1)]))
+
+    {exempt, []} = PowerChange.consume_card_play(state, "p", %{idle() | tags: [:starter_strike]})
+    assert exempt == state
+    {spent, [result]} = PowerChange.consume_card_play(state, "p", idle())
+    assert result.amount == 2
+    assert remaining(spent) == 1
+    assert Power.card_play_blocked?(spent, "p")
+    {expired, _} = PowerChange.expire_after_end_turn(spent, "p")
+    assert expired.powers == %{}
+  end
+
   test "typed budget rules and zero-state validation survive exchange without turning zero into absence" do
     power = budget()
-    mechanics = Power.mechanics(power).card_play_budget
+    mechanics = Power.mechanics(power).restriction
     assert mechanics.spend == %{op: :literal, unit: :count, value: 1}
     assert mechanics.minimum_to_play == mechanics.spend
     assert mechanics.resource == :card_plays_remaining
     assert mechanics.consume_at == :card_start
     assert Power.mechanics(%{power | key: "renamed"}) == Power.mechanics(power)
     document = change(power, 1) |> Codec.encode_rule() |> :json.decode()
-    bad = put_in(document, ["payload", "power", "card_play_budget", "spend", "value"], 2)
+    bad = put_in(document, ["payload", "power", "restriction", "spend", "value"], 2)
 
     assert_raise ArgumentError, fn ->
       Codec.decode_rule(IO.iodata_to_binary(:json.encode(bad)))
@@ -268,6 +298,6 @@ defmodule Spire.PlayBudgetTest do
     }
 
     assert_raise ArgumentError, fn -> PowerChange.validate_state!(invalid) end
-    assert_raise ArgumentError, fn -> Power.new("bad", [], card_play_budget: 1) end
+    assert_raise ArgumentError, fn -> Power.new("bad", [], restriction: 1) end
   end
 end

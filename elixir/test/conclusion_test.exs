@@ -41,8 +41,8 @@ defmodule Spire.ConclusionTest do
     power = Conclusion.definition()
     assert Powers.fetch!(power.key) == power
     assert power.max_stacks == 1
-    assert power.blocks_card_play
-    assert power.expires_after_end_turn
+    assert power.restriction == Spire.PowerRestriction.block_card_play()
+    assert power.duration == :end_turn
     assert Power.mechanics(%{power | key: "renamed"}) == Power.mechanics(power)
 
     cards =

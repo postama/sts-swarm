@@ -36,6 +36,7 @@ defmodule Spire.Codec do
     EnemyTrack,
     Program,
     Power,
+    PowerRestriction,
     PowerChange,
     PendingChoice,
     Quantity,
@@ -514,7 +515,8 @@ defmodule Spire.Codec do
 
                unless definition.key == key and is_integer(entry["stacks"]) and
                         (entry["stacks"] > 0 or
-                           (entry["stacks"] == 0 and definition.card_play_budget)),
+                           (entry["stacks"] == 0 and
+                              PowerRestriction.budget?(definition.restriction))),
                       do: raise(ArgumentError, "invalid Power stack state")
 
                {key, %{definition: definition, stacks: entry["stacks"]}}
@@ -923,10 +925,9 @@ defmodule Spire.Codec do
       "triggers",
       "max_stacks",
       "hit_bonuses",
-      "replace_stacks_on_apply",
-      "card_play_budget",
-      "blocks_card_play",
-      "expires_after_end_turn"
+      "stacking",
+      "duration",
+      "restriction"
     ])
 
     limit =
@@ -941,28 +942,47 @@ defmodule Spire.Codec do
           end
       end
 
-    budget =
-      case node["card_play_budget"] do
-        :null ->
-          false
-
-        value ->
-          expected =
-            Power.budget_mechanics() |> canonical() |> IO.iodata_to_binary() |> :json.decode()
-
-          unless value == expected, do: raise(ArgumentError, "incorrect card-play budget rule")
-          true
-      end
-
     Power.new(node["key"], Enum.map(node["triggers"], &trigger!/1),
       max_stacks: limit,
       hit_bonuses: Enum.map(node["hit_bonuses"], &hit_bonus!/1),
-      replace_stacks_on_apply: node["replace_stacks_on_apply"],
-      card_play_budget: budget,
-      blocks_card_play: node["blocks_card_play"],
-      expires_after_end_turn: node["expires_after_end_turn"]
+      stacking: enum!(node["stacking"], [:add, :replace]),
+      duration: enum!(node["duration"], [:combat, :end_turn]),
+      restriction: restriction!(node["restriction"])
     )
   end
+
+  defp restriction!(:null), do: nil
+
+  defp restriction!(%{"op" => "block_card_play"} = node) do
+    keys!(node, ["op"])
+    PowerRestriction.block_card_play()
+  end
+
+  defp restriction!(%{"op" => "card_play_budget"} = node) do
+    keys!(node, ["op", "resource", "spend", "minimum_to_play", "consume_at", "exempt_tags"])
+
+    unless node["resource"] == "card_plays_remaining" and node["consume_at"] == "card_start",
+      do: raise(ArgumentError, "invalid card-play budget rules")
+
+    literal = fn value ->
+      case quantity!(value) do
+        %Quantity{unit: :count, expression: {:literal, n}} -> n
+        _ -> raise ArgumentError, "budget parameters must be literal counts"
+      end
+    end
+
+    PowerRestriction.card_play_budget(
+      spend: literal.(node["spend"]),
+      minimum_to_play: literal.(node["minimum_to_play"]),
+      exempt_tags:
+        Enum.map(
+          node["exempt_tags"],
+          &enum!(&1, [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv])
+        )
+    )
+  end
+
+  defp restriction!(_), do: raise(ArgumentError, "invalid Power restriction")
 
   defp hit_bonus!(node) do
     keys!(node, ["op", "applies_to", "condition", "amount"])
