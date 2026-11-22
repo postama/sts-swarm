@@ -21,3 +21,13 @@ retention expiry, actor/card binding, previews, state independence and strict
 serialization. Bullet Time's card values and source evidence belong in the
 catalog table. This primitive does not claim other cards have cost-grant effects;
 board-game Setup grants Energy and does not use this mechanic.
+
+## Existing Bullet Time ambiguity
+
+`known_gameplay_gaps.json` records that the correct board-game behavior when
+a discounted card leaves and reenters the hand remains unverified. The imported
+Bullet Time localization is absent, and the inspected written sources do not
+resolve that case. The port preserves Python's departure-clears-grant convention
+explicitly; tests of discard/recovery prove that convention, not official rule
+verification. This is an existing unresolved limitation, not a newly invented
+card effect. No Java source was consulted.

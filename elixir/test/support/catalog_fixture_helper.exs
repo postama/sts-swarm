@@ -81,6 +81,9 @@ defmodule Spire.CatalogFixture do
       if Map.has_key?(after_case, "draw_blocked"),
         do: assert(zones.draw_blocked == after_case["draw_blocked"])
 
+      if Map.has_key?(after_case, "free_grants"),
+        do: assert(zones.free_grants == after_case["free_grants"])
+
       assert zones.hand == after_case["hand"]
       assert zones.draw == after_case["draw"]
       assert zones.discard == after_case["discard"]
