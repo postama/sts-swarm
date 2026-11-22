@@ -50,3 +50,21 @@ discard hooks, multi-card choice enumeration, copy
 generation, purge, temporary cost memory and card acquisition remain separate
 ports. Base [intrinsic hooks](intrinsic_abilities.md) and
 [Ethereal scheduling](ethereal.md) now have separate evidence.
+
+## Thinking Ahead: choose after drawing
+
+Imported `BoardGame:BGThinking Ahead` explicitly draws, then puts a card from
+hand on top of the draw pile. Python's `cards.thinking_ahead` additionally uses
+`requires_nonempty_hand_before_effects=True`, skipping that choice if the hand
+was empty before the draw. The text has no such prerequisite. The port uses
+the post-draw hand and the existing mandatory one-card choice, naturally doing
+nothing only when that hand is empty. This corrects Python's guard, rather than
+adding a condition to the card's structured rules. Fresh printed verification
+remains pending; no Java source was consulted.
+
+The parameterized Warcry/topdeck fixture harness preserves actual Thinking
+Ahead's Python outcomes alongside the separately classified text-based cases.
+It removes only the contradictory pre-draw guard for corrected expectations;
+card values, RNG, draw restriction and pending topdeck behavior remain sourced
+from the actual definitions. The existing printed-text-before-trigger rule also
+requires topdeck selection and Exhaust cleanup before Dark Embrace can draw.

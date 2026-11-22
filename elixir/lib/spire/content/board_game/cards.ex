@@ -183,9 +183,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.BulletTime
 
+  alias Spire.Content.BoardGame.Cards.ThinkingAhead
+
   def definitions,
     do:
-      BulletTime.definitions() ++
+      ThinkingAhead.definitions() ++
+        BulletTime.definitions() ++
         Corruption.definitions() ++
         Swivel.definitions() ++
         Madness.definitions() ++

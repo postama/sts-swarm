@@ -209,6 +209,7 @@ verification remains pending wherever indicated below.
 | Corruption Power | Python `powers.corruption`; imported card/Power localization absent; printed check pending | One-stack persistent state | Filtered Skill cost waiver and captured Exhaust cleanup, including autoplay and suspended choices ([notes](../card_play_rules.md)) |
 | Corruption card | Python `cards.corruption` cost three and one-stack grant; localization absent; printed check pending | Cost two; same evidence limits | Physical Power persistence, True Grit with Dark Embrace/Feel No Pain, retained Skills across turns and X=0 |
 | Bullet Time | Python `cards.bullet_time` and known returned-copy gameplay gap; imported localization absent; printed check pending | Cost two instead of three; same evidence limits | Draw lock before current-hand free grants; later draws/recovery excluded; retained grants expire at turn end; leaving-and-returning copies lose the grant by Python convention, official interpretation unresolved ([notes](../card_cost_grants.md)) |
+| Thinking Ahead | Python values and imported draw-then-topdeck text; corrects pre-draw hand guard ([notes](../card_movement.md)); fresh printed check pending | Draw three instead of two; same evidence limits | Every post-draw choice, initially empty hands, draw locks, Exhaust and deferred Dark Embrace draws |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
