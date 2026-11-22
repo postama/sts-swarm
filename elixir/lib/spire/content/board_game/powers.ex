@@ -33,8 +33,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.FreeAttack
 
+  alias Spire.Content.BoardGame.Powers.Corruption
+
   def definitions,
     do: [
+      Corruption.definition(),
       FreeAttack.definition(),
       FreeCard.definition(),
       Sadistic.definition(),

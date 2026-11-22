@@ -206,6 +206,8 @@ verification remains pending wherever indicated below.
 | Madness card | Python cost zero/one-use grant, imported card text; fresh printed check pending | Adds Retain; same evidence limits | Exhaust, zero Energy Attack/Skill/Power/X plays and unspent next-turn expiry |
 | Swivel / Free Attack Power | Python `powers.free_attack`, imported Swivel card and Power text; fresh printed check pending | One-use capped state; no upgraded Power | Only Attack costs waived, explicit X=0, zero-cost use consumes it, end-turn expiry; overlapping/autoplay convention qualified ([notes](../card_play_rules.md)) |
 | Swivel card | Python cost two/Block two then grant; imported text; fresh printed check pending | Block three; imported any-player recipient remains solo-only | Separate Block and Power application, intervening Skill preserves waiver and Madness overlap |
+| Corruption Power | Python `powers.corruption`; imported card/Power localization absent; printed check pending | One-stack persistent state | Filtered Skill cost waiver and captured Exhaust cleanup, including autoplay and suspended choices ([notes](../card_play_rules.md)) |
+| Corruption card | Python `cards.corruption` cost three and one-stack grant; localization absent; printed check pending | Cost two; same evidence limits | Physical Power persistence, True Grit with Dark Embrace/Feel No Pain, retained Skills across turns and X=0 |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
