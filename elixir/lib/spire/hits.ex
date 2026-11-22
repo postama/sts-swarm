@@ -2,6 +2,22 @@ defmodule Spire.Hits do
   @moduledoc "One hit group: shared attack modifiers and once-per-action status consumption."
   alias Spire.{Effect, Event, Quantity, Reactions, Resolver, State}
 
+  @doc false
+  def capture_modifiers(state, source, kind \\ :ordinary) do
+    attacker = State.actor!(state, source)
+
+    %{
+      strength: attacker.strength,
+      weak: attacker.weak > 0,
+      power_bonus: Spire.Power.hit_bonus(state, source, kind),
+      stance_bonus:
+        if(attacker.role == :player,
+          do: Spire.Stance.rules(State.stance!(state, source)).hit_bonus,
+          else: 0
+        )
+    }
+  end
+
   def resolve(state, source, targets, amounts, count, options \\ []) do
     area = is_struct(targets, Spire.EnemySelection)
 
@@ -12,17 +28,21 @@ defmodule Spire.Hits do
 
     attacker = State.actor!(state, source)
     kind = Keyword.get(options, :kind, :ordinary)
-    power_bonus = Spire.Power.hit_bonus(state, source, kind)
 
-    stance_bonus =
-      if attacker.role == :player,
-        do: Spire.Stance.rules(State.stance!(state, source)).hit_bonus,
-        else: 0
+    modifiers =
+      Keyword.get_lazy(options, :modifiers, fn -> capture_modifiers(state, source, kind) end)
+
+    power_bonus = modifiers.power_bonus
+    stance_bonus = modifiers.stance_bonus
 
     if attacker.hp == 0, do: raise(ArgumentError, "a dead actor cannot attack")
     count = Quantity.evaluate(count, state, Keyword.get(options, :catalog))
     values = Enum.map(amounts, &Quantity.evaluate(&1, state, Keyword.get(options, :catalog)))
-    vulnerability = Map.new(targets, &{&1, State.actor!(state, &1).vulnerable > 0})
+
+    vulnerability =
+      Keyword.get_lazy(options, :vulnerability, fn ->
+        Map.new(targets, &{&1, State.actor!(state, &1).vulnerable > 0})
+      end)
 
     waves = if area, do: [targets], else: Enum.map(targets, &[&1])
 
@@ -49,13 +69,13 @@ defmodule Spire.Hits do
           if living == [] do
             {:cont, {state, trace, affected}}
           else
-            weak = attacker.weak > 0
+            weak = modifiers.weak
 
             effects =
               Enum.map(living, fn target ->
                 damage =
                   modified(
-                    base + attacker.strength + stance_bonus + power_bonus,
+                    base + modifiers.strength + stance_bonus + power_bonus,
                     weak,
                     Map.fetch!(vulnerability, target)
                   )
@@ -99,7 +119,7 @@ defmodule Spire.Hits do
                   kind: kind,
                   source: source,
                   base_amount: base,
-                  strength_bonus: attacker.strength,
+                  strength_bonus: modifiers.strength,
                   stance_bonus: stance_bonus,
                   power_bonus: power_bonus,
                   attacker_weak: weak,
@@ -114,7 +134,11 @@ defmodule Spire.Hits do
         end
       end)
 
-    {state, cleanup} = cleanup(state, source, attacker.weak > 0, vulnerability, affected)
+    {state, cleanup} =
+      if Keyword.get(options, :cleanup, true),
+        do: cleanup(state, source, modifiers.weak, vulnerability, affected),
+        else: {state, []}
+
     {state, Enum.reverse(trace) ++ cleanup}
   end
 
@@ -123,7 +147,8 @@ defmodule Spire.Hits do
   defp modified(damage, false, true), do: damage * 2
   defp modified(damage, false, false), do: damage
 
-  defp cleanup(state, source, weak, vulnerability, affected) do
+  @doc false
+  def cleanup(state, source, weak, vulnerability, affected) do
     if MapSet.size(affected) == 0 do
       {state, []}
     else

@@ -29,6 +29,7 @@ defmodule Spire.Program do
     Effect,
     EnemySelection,
     Hits,
+    SelectedHits,
     PowerChange,
     Quantity,
     Resolver,
@@ -63,6 +64,7 @@ defmodule Spire.Program do
           | TimedPower.t()
           | DrawControl.t()
           | DrawBranch.t()
+          | SelectedHits.t()
           | StanceChange.t()
           | t()
   @type t :: %__MODULE__{op: atom(), arguments: list()}
@@ -256,6 +258,10 @@ defmodule Spire.Program do
 
   def bind_targets(%DrawControl{} = rule, bindings), do: DrawControl.bind_targets(rule, bindings)
   def bind_targets(%Deferred{} = rule, bindings), do: Deferred.bind_targets(rule, bindings)
+
+  def bind_targets(%SelectedHits{} = rule, bindings),
+    do: SelectedHits.bind_targets(rule, bindings)
+
   def bind_targets(%DrawBranch{} = rule, bindings), do: DrawBranch.bind_targets(rule, bindings)
   def bind_targets(%TimedPower{} = rule, bindings), do: TimedPower.bind_targets(rule, bindings)
   def bind_targets(%CardMove{} = move, bindings), do: CardMove.bind_targets(move, bindings)
@@ -318,6 +324,7 @@ defmodule Spire.Program do
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
+  def bind(%SelectedHits{} = rule, amount), do: SelectedHits.bind(rule, amount)
   def bind(%DrawBranch{} = rule, amount), do: DrawBranch.bind(rule, amount)
 
   def bind(%TimedPower{} = rule, amount),
@@ -380,6 +387,7 @@ defmodule Spire.Program do
     do: %{effect | amount: Quantity.bind_play(effect.amount, context)}
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
+  def bind_play(%SelectedHits{} = rule, context), do: SelectedHits.bind_context(rule, context)
   def bind_play(%DrawBranch{} = rule, context), do: DrawBranch.bind_context(rule, context)
   def bind_play(%TimedPower{} = rule, context), do: TimedPower.bind_context(rule, context)
   def bind_play(%VirtualAttack{} = rule, context), do: VirtualAttack.bind_context(rule, context)
@@ -434,32 +442,36 @@ defmodule Spire.Program do
         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]},
         context
       ) do
-    amounts = Enum.map(amounts, &Quantity.bind_play(&1, context))
-
-    amounts =
-      case Map.get(context, :card_bonus_context) do
-        %{owner: ^source, traits: %{kind: :attack} = traits} when kind == :ordinary ->
-          if Map.get(context, :defer_card_context, false),
-            do: amounts,
-            else:
-              Enum.map(amounts, &Quantity.add(&1, Quantity.card_bonus(source, traits, :damage)))
-
-        _ ->
-          amounts
-      end
+    count = Quantity.bind_play(count, context)
 
     hits(
       source,
       targets,
-      amounts,
-      Quantity.bind_play(count, context),
+      bind_card_hit_amounts(source, amounts, kind, context),
+      count,
       kind: kind
     )
+  end
+
+  @doc false
+  def bind_card_hit_amounts(source, amounts, kind, context) do
+    amounts = Enum.map(amounts, &Quantity.bind_play(&1, context))
+
+    case Map.get(context, :card_bonus_context) do
+      %{owner: ^source, traits: %{kind: :attack} = traits} when kind == :ordinary ->
+        if Map.get(context, :defer_card_context, false),
+          do: amounts,
+          else: Enum.map(amounts, &Quantity.add(&1, Quantity.card_bonus(source, traits, :damage)))
+
+      _ ->
+        amounts
+    end
   end
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
+  def mechanics(%SelectedHits{} = rule), do: SelectedHits.mechanics(rule)
   def mechanics(%DrawBranch{} = rule), do: DrawBranch.mechanics(rule)
   def mechanics(%TimedPower{} = rule), do: TimedPower.mechanics(rule)
   def mechanics(%VirtualAttack{} = rule), do: VirtualAttack.mechanics(rule)
@@ -535,6 +547,9 @@ defmodule Spire.Program do
     do: execute_rule(state, rule, trace, mode)
 
   defp execute(state, %FinishCard{} = rule, trace, mode),
+    do: execute_rule(state, rule, trace, mode)
+
+  defp execute(state, %SelectedHits{op: :finish_selected_hits} = rule, trace, mode),
     do: execute_rule(state, rule, trace, mode)
 
   defp execute(state, %CardMove{reason: :expiry} = rule, trace, mode),
@@ -624,6 +639,21 @@ defmodule Spire.Program do
   defp execute_rule(state, %PowerChange{} = change, trace, _mode) do
     {state, result} = PowerChange.resolve(state, change)
     {state, [result | trace]}
+  end
+
+  defp execute_rule(state, %SelectedHits{op: :selected_hits} = rule, trace, mode),
+    do: execute(state, SelectedHits.start(state, rule, mode.catalog), trace, mode)
+
+  defp execute_rule(state, %SelectedHits{op: :selected_hit} = rule, trace, mode) do
+    {next, results, continuation} =
+      SelectedHits.step(state, rule, combat: mode.combat, catalog: mode.catalog)
+
+    execute(next, continuation, Enum.reverse(results, trace), mode)
+  end
+
+  defp execute_rule(state, %SelectedHits{op: :finish_selected_hits} = rule, trace, _mode) do
+    {next, results} = SelectedHits.finish(state, rule)
+    {next, Enum.reverse(results, trace)}
   end
 
   defp execute_rule(state, %Deferred{} = rule, trace, _mode) do
@@ -838,6 +868,7 @@ defmodule Spire.Program do
   defp rule!(%Effect{}), do: :ok
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
+  defp rule!(%SelectedHits{}), do: :ok
   defp rule!(%DrawBranch{}), do: :ok
   defp rule!(%TimedPower{}), do: :ok
   defp rule!(%VirtualAttack{}), do: :ok

@@ -651,6 +651,45 @@ defmodule Spire.Codec do
     Deferred.new(trigger!(node["trigger"]))
   end
 
+  defp rule!(%{"op" => op} = node)
+       when op in ["selected_hits", "selected_hit", "finish_selected_hits"] do
+    keys!(node, ["op", "source", "target", "amounts", "modifiers", "vulnerability", "cleanup"])
+
+    unless node["cleanup"] == "once_per_attack",
+      do: raise(ArgumentError, "invalid selected-hit cleanup")
+
+    modifiers =
+      if node["modifiers"] == :null do
+        nil
+      else
+        m = node["modifiers"]
+        keys!(m, ["strength", "weak", "stance_bonus", "power_bonus"])
+
+        literal = fn field, unit ->
+          case quantity!(m[field]) do
+            %Quantity{unit: ^unit, expression: {:literal, value}} -> value
+            _ -> raise ArgumentError, "hit snapshots require typed literal quantities"
+          end
+        end
+
+        %{
+          strength: literal.("strength", :strength),
+          weak: m["weak"],
+          stance_bonus: literal.("stance_bonus", :damage),
+          power_bonus: literal.("power_bonus", :damage)
+        }
+      end
+
+    Spire.SelectedHits.restore(
+      enum!(op, [:selected_hits, :selected_hit, :finish_selected_hits]),
+      target!(node["source"]),
+      if(node["target"] == :null, do: nil, else: target!(node["target"])),
+      Enum.map(node["amounts"], &quantity!/1),
+      modifiers,
+      node["vulnerability"]
+    )
+  end
+
   defp rule!(%{"op" => "draw_branch"} = node) do
     keys!(node, ["op", "owner", "count", "filter", "matched", "unmatched", "examines", "timing"])
 

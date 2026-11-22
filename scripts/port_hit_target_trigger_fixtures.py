@@ -68,6 +68,54 @@ def optional_other_fixtures(card_definitions=None, *, reference="generic optiona
     return {"schema_version": 1, "reference": reference + "; actual legal_actions/PlayCard target pairs; official defeated-token cleanup correction", "cases": cases}
 
 
+def selected_hit_fixtures(card_definitions=None, *, reference="generic separately chosen multi-hit Attacks"):
+    """Actual per-hit decisions and snapshots, including death and switching back."""
+    from spire_rl.game import ChooseEnemyTarget, Stance, legal_actions
+    from scripts.port_conclude_fixtures import snapshot as ordinary_snapshot
+    if card_definitions is None:
+        first = Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY)
+        followup = Effect(EffectType.DEAL_DAMAGE, 1, Target.CHOSEN_ENEMY)
+        card_definitions = tuple(CardDefinition(f"probe-{n}", 3, (first,) + (followup,) * (n - 1)) for n in (2, 3))
+    cases = []
+    for card, hp, modifiers, stance, seed, strategy in itertools.product(
+        card_definitions, (2, 40), ((0, 0), (2, 0), (0, 2), (2, 2)),
+        (Stance.NEUTRAL, Stance.WRATH), (0, 42), ((0,), (0, 1, 0, 2), (2, 1, 0))
+    ):
+        state = new_game(deck=(), cards={card.key: card}, player_hp=10,
+            enemies=tuple(EnemyDefinition(f"e{i}", 40, 0) for i in range(3)))
+        state.hand, state.energy, state.player_strength, state.player_weak, state.rng = [card.key], 3, *modifiers, RNG(seed)
+        state.stance, state.enemy_hp, state.enemy_block, state.enemy_vulnerable = stance, hp, 0, 1
+        for i, enemy in enumerate(state.enemy_members):
+            enemy.hp, enemy.block, enemy.vulnerable = hp, (0, 3, 1)[i], (1, 0, 2)[i]
+        def snapshot(s):
+            after = ordinary_snapshot(s)
+            targets = [a.enemy_index for a in legal_actions(s) if isinstance(a, ChooseEnemyTarget)]
+            after["targets"] = targets
+            after["python_discard"] = list(after["discard"])
+            # Printed text, including every remaining hit, precedes cleanup.
+            if targets: after["discard"] = [k for k in after["discard"] if k != card.key]
+            after["python_enemies"] = [dict(e) for e in after["enemies"]]
+            for enemy in after["enemies"]:
+                if enemy["hp"] == 0:
+                    enemy["block"], enemy["weak"], enemy["vulnerable"] = 0, 0, 0
+            return after
+        first_target = strategy[0]
+        state = step(state, PlayCard(0, enemy_index=first_target))
+        initial = snapshot(state)
+        steps = []
+        index = 1
+        while choices := [a for a in legal_actions(state) if isinstance(a, ChooseEnemyTarget)]:
+            desired = strategy[index % len(strategy)]
+            action = next((a for a in choices if a.enemy_index == desired), choices[0])
+            state = step(state, action)
+            steps.append({"target": action.enemy_index, "after": snapshot(state)})
+            index += 1
+        cases.append({"key": card.key, "hits": len(card.effects), "hp": hp, "strength": modifiers[0],
+            "weak": modifiers[1], "stance": stance.name.lower(), "seed": seed,
+            "first_target": first_target, "initial": initial, "steps": steps})
+    return {"schema_version": 1, "reference": reference + "; actual PlayCard/ChooseEnemyTarget after every hit; official cleanup corrections retained beside raw source", "cases": cases}
+
+
 if __name__ == "__main__":
     import argparse
     import importlib
