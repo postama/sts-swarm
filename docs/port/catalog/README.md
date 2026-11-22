@@ -234,6 +234,8 @@ verification remains pending wherever indicated below.
 | Gremlin Horn Energy option | Python gain one Energy and imported Throughput text; printed check pending | No upgrade | Unplayable Status body only, capped Energy; Relic lifecycle outside scope |
 | Combust Power | Python active body and recorded printed chosen-row correction; imported once-per-turn text; fresh printed check pending | Runtime stacks scale fixed non-hit damage | Row/Boss targets, shared manual/fallback allowance and no HP loss; unused automatic fallback remains qualified ([notes](../active_powers.md)) |
 | Combust card | Python cost one/one-stack grant and imported text; fresh printed check pending | Two-stack grant, same cost | Physical persistent copies, fresh-turn reset and reapplication without refreshing a spent use |
+| Battle Hymn Power | Python active callback and imported once-per-turn/Wrath text; fresh printed check pending | Runtime stacks scale both base and Wrath bonus | Chosen-enemy non-hit damage, ordinary hit modifiers excluded; shared manual/fallback allowance ([qualification](../active_powers.md)) |
+| Battle Hymn card | Python cost one/one-stack application and imported text; fresh printed check pending | Two stacks at the same cost | Combined physical Powers, live stance bonus and unchanged hit tokens |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

@@ -213,9 +213,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Combust
 
+  alias Spire.Content.BoardGame.Cards.BattleHymn
+
   def definitions,
     do:
-      Dazed.definitions() ++
+      BattleHymn.definitions() ++
+        Dazed.definitions() ++
         Slimed.definitions() ++
         Combust.definitions() ++
         Burn.definitions() ++
