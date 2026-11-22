@@ -16,6 +16,7 @@ verification remains pending wherever indicated below.
 
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
+| Escape Plan | Python actual draw-result continuation and imported Skill check; official v2.30 p.12 sequencing; fresh printed check pending | Unconditional Block before draw, matching Python/imported text | 480 shared-generator cases, all card kinds, draw prohibition, reshuffles, Dexterity/cap, mandatory callbacks and deferred abilities; see [draw results](../draw_results.md) |
 | Judgment | Python seven-HP threshold/Ethereal and imported set-HP-to-zero text; official v2.30 pp.12/13 cleanup; fresh printed values pending | Eight-HP threshold, Retain replaces Ethereal | Actual card plays across thresholds and enemy Block; non-damage defeat, Poison release, hand lifecycle and immediate victory; see [defeated tokens](../defeated_tokens.md) |
 | The Bomb Powers (10/12) | Python non-Attack damage to ALL enemies; imported all-enemy text; official v2.30 p.12 end-turn timing; fresh printed values pending | Twelve damage instead of ten | Expiry-only callback, all rows and Boss, Block absorption, no Strength/Weak/Vulnerable hit modifiers |
 | The Bomb card | Python two-Energy cost and three end-turn countdown; imported text; fresh printed check pending | Distinct twelve-damage Power; same duration | Independent physical countdowns, lethal expiry cleanup and immediate victory before Burn or other end-turn abilities; see [timed Powers](../timed_powers.md) |

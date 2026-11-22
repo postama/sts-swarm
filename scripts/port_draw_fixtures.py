@@ -53,5 +53,18 @@ def branch_fixtures(card_definitions=None, *, reference="generic draw-one Skill-
 
 
 if __name__ == "__main__":
-    destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/draw.json"
-    destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+    import argparse
+    import importlib
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--card", help="actual zero-cost draw-result card module, including upgrade")
+    source.add_argument("--branch", action="store_true", help="generic Skill-Block probe")
+    args = parser.parse_args()
+    if args.card:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
+        data = branch_fixtures((module.CARD, module.UPGRADED), reference=f"actual cards.{args.card} base and upgrade")
+        name = args.card
+    else:
+        data, name = (branch_fixtures(), "draw_branch") if args.branch else (fixtures(), "draw")
+    destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"
+    destination.write_text(json.dumps(data, separators=(",", ":")) + "\n")

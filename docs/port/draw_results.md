@@ -20,3 +20,16 @@ varies all card kinds, draw/discard/empty sources, draw prohibition, Block,
 Dexterity and controlled RNG. Raw Python Block is preserved beside the official
 20-Block cap correction. Native coverage checks mandatory movement, deferred
 abilities, hidden previews and lethal draw interruption.
+
+Escape Plan's base uses this branch to grant one printed Block only after
+drawing a Skill. Its upgrade instead grants that Block unconditionally before
+drawing. Both include the shared card Block bonus. The 480 actual-card cases
+distinguish those orders, including blocked and empty draws. Imported text
+confirms the distinction; fresh printed numerical verification remains pending.
+
+Regenerate the shared probe or actual-card fixtures with:
+
+```sh
+.venv/bin/python -m scripts.port_draw_fixtures --branch
+.venv/bin/python -m scripts.port_draw_fixtures --card escape_plan
+```
