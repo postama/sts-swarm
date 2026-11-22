@@ -223,6 +223,7 @@ verification remains pending wherever indicated below.
 | Piercing Wail | Python Block one then row Weak one and imported text; fresh printed check pending | Block three; same evidence limits | Block cap before choice, one row/Boss and Exhaust, deferred resource reactions |
 | Vault | Python and imported non-Retain discard/draw five/gain three Energy; fresh printed check pending | Cost two instead of three; same evidence limits | Filtered simultaneous manual discard, no hand limit, shuffle parity, draw lock and deferred discard abilities |
 | Dexterity Power | Python persistent stack tracking and imported Footwork per-icon bonus; fresh printed check pending | Stacks are runtime state | Shared typed card Block quantities, cap 999, removal and owner scope; Wallop correction ([notes](../block.md)) |
+| Footwork | Python cost two/one persistent Dexterity and imported per-icon text; fresh printed check pending | Adds Retain; same cost and grant | Physical Power copies stack, persist across turns, modify later Attacks/Skills and respect Block cap ([notes](../block.md)) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

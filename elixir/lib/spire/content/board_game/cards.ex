@@ -200,9 +200,12 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.PiercingWail
   alias Spire.Content.BoardGame.Cards.Vault
 
+  alias Spire.Content.BoardGame.Cards.Footwork
+
   def definitions,
     do:
-      Anger.definitions() ++
+      Footwork.definitions() ++
+        Anger.definitions() ++
         Setup.definitions() ++
         Panacea.definitions() ++
         PiercingWail.definitions() ++

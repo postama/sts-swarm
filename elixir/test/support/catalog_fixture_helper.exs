@@ -83,6 +83,14 @@ defmodule Spire.CatalogFixture do
       assert action in CardPlay.legal_actions(initial, catalog, "p")
       {next, trace} = CardPlay.play(initial, catalog, "p", action)
       after_case = example["after"]
+
+      if Map.has_key?(after_case, "power_stacks"),
+        do:
+          assert(
+            Map.new(Map.get(next.powers, "p", %{}), fn {key, entry} -> {key, entry.stacks} end) ==
+              after_case["power_stacks"]
+          )
+
       player = State.actor!(next, "p")
       enemy = State.actor!(next, "e")
       assert player.miracles == Map.get(after_case, "miracles", 0)
