@@ -24,6 +24,13 @@ defmodule Spire.TantrumTest do
   defp stance(name), do: Enum.find(Stance.values(), &(Atom.to_string(&1) == name))
   defp idle, do: Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
 
+  test "upgrade uses the shared uniform repeated-hit encoding" do
+    hits = Card.mechanics(Tantrum.upgraded()).body.effects |> hd()
+    assert hits.amounts == [%{op: :literal, unit: :damage, value: 1}]
+    assert hits.count == %{op: :literal, unit: :count, value: 2}
+    assert Codec.decode_card(Codec.encode_card(Tantrum.upgraded())) == Tantrum.upgraded()
+  end
+
   test "384 Python plays compare hit groups before Wrath, payment, Calm refunds and physical top-deck placement" do
     assert length(@fixtures["cases"]) == 384
 
