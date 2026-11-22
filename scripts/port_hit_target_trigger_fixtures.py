@@ -69,5 +69,20 @@ def optional_other_fixtures(card_definitions=None, *, reference="generic optiona
 
 
 if __name__ == "__main__":
-    path = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/hit_target_trigger.json"
-    path.write_text(json.dumps(fixtures(), indent=2) + "\n")
+    import argparse
+    import importlib
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--optional-other", action="store_true")
+    source.add_argument("--card", help="actual optional-other-target Attack module")
+    args = parser.parse_args()
+    if args.card:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
+        data = optional_other_fixtures((module.CARD, module.UPGRADED), reference=f"actual cards.{args.card} base and upgrade")
+        name = args.card
+    elif args.optional_other:
+        data, name = optional_other_fixtures(), "optional_other"
+    else:
+        data, name = fixtures(), "hit_target_trigger"
+    path = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"
+    path.write_text(json.dumps(data, separators=(",", ":")) + "\n")

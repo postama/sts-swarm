@@ -16,6 +16,7 @@ verification remains pending wherever indicated below.
 
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
+| Carve Reality | Python legal optional target pairs and imported one-or-two-enemy text; official v2.30 pp.12/14/24 selection and grouped modifiers; fresh printed values pending | Four damage per selected enemy instead of three | 72 source scenarios cover every primary/other target pair, death, Block, independent Vulnerable, one Weak cleanup, deferred Envenom and full combat optional actions; see [enemy choices](../enemy_choices.md) |
 | Choke | Python target Weak/Poison scaling and imported text; official v2.30 pp.14/24 hit rules; fresh printed values pending | Four base damage instead of three | 576 actual resource scenarios, eligible-token preservation, hit modifiers and payment; see [resource-scaled cards](../resource_scaled_cards.md) |
 | Reach Heaven | Python Miracle scaling and imported held-token text; official p.12 pay-before-resolve correction; fresh printed values pending | Two extra damage per remaining Miracle | 192 actual scenarios retain raw Python pre-payment snapshot damage beside equivalent explicit-Miracle-use results |
 | Talk to the Hand | Python hit then repeated Miracle-count Block and imported text; official cap/sequencing applied; fresh printed values pending | Three base damage instead of two | 768 actual scenarios, post-payment tokens, separate Block facts, Dexterity, deferred Juggernaut and immediate victory |

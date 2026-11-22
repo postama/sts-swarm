@@ -82,3 +82,15 @@ its generic probe verifies all legal target pairs in 36 source scenarios.
 Native tests cover fallback, invalid/excluded choices, strict checkpoints,
 worker exchange and the unchanged required-choice interface. Development
 schema versions remain fixed.
+
+Carve Reality applies that composition with three/four damage per selected
+enemy. Its 72 actual source scenarios verify all pair outcomes and native tests
+check that a first-target defeat does not consume Weak before the second hit,
+Envenom waits for both hits and card cleanup, and Combat exposes serializable
+decline/selection actions. Fresh printed numerical verification remains pending.
+Regenerate both sets through the shared generator:
+
+```sh
+.venv/bin/python -m scripts.port_hit_target_trigger_fixtures --optional-other
+.venv/bin/python -m scripts.port_hit_target_trigger_fixtures --card carve_reality
+```
