@@ -9,7 +9,7 @@ from spire_rl.game.rng import RNG
 
 
 def fixtures(name):
-    module_name = {"study_card": "study","feel_no_pain_card": "feel_no_pain", "metallicize_card": "metallicize", "demon_form_card": "demon_form", "rushdown_card": "rushdown", "mental_fortress_card": "mental_fortress", "like_water_card": "like_water", "simmering_fury_card": "simmering_fury", "foresight_card": "foresight", "accuracy_card": "accuracy", "infinite_blades_card": "infinite_blades", "distraction_card": "distraction", "noxious_fumes_card": "noxious_fumes", "envenom_card": "envenom"}.get(name, name)
+    module_name = {"berserk_card": "berserk","study_card": "study","feel_no_pain_card": "feel_no_pain", "metallicize_card": "metallicize", "demon_form_card": "demon_form", "rushdown_card": "rushdown", "mental_fortress_card": "mental_fortress", "like_water_card": "like_water", "simmering_fury_card": "simmering_fury", "foresight_card": "foresight", "accuracy_card": "accuracy", "infinite_blades_card": "infinite_blades", "distraction_card": "distraction", "noxious_fumes_card": "noxious_fumes", "envenom_card": "envenom"}.get(name, name)
     module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{module_name}")
     cases = []
     for card in (module.CARD, module.UPGRADED):
@@ -86,7 +86,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
+    parser.add_argument("card", choices=("berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")

@@ -197,6 +197,9 @@ verification remains pending wherever indicated below.
 | Study Power | Python `powers.study` and imported Calm/draw text; fresh printed check pending | Fixed two draws regardless of combined stacks | Owner-scoped post-draw start window; Calm checked at trigger time; draw prevention and hidden preview boundary |
 | Study card | Python `cards.study` cost two and two-stack grant; imported text; printed check pending | Cost one; same evidence limits | Persistent physical copies combine stacks but retain fixed-two ability; full-turn normal draw then Study |
 
+| Berserk Power | Repository-recorded printed row correction; Python callback/imported text; fresh printed check pending | Stacks scale damage per Exhaust | Fresh chosen row including Boss, ordinary damage independent of hit modifiers, captured stacks and deferred resolution |
+| Berserk card | Python cost one and one-stack grant; printed check pending | Two-stack grant; same evidence limits | Persistent physical Powers; Fiend Fire finishes before per-copy Exhaust reactions |
+
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.
