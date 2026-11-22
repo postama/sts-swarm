@@ -59,9 +59,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.InvinciblePlayer
   alias Spire.Content.BoardGame.Powers.WraithForm
+  alias Spire.Content.BoardGame.Powers.Devotion
 
   def definitions,
     do: [
+      Devotion.definition(),
       WraithForm.definition(),
       InvinciblePlayer.definition(),
       DevaForm.definition(),

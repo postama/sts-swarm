@@ -12,6 +12,14 @@ from .port_conclude_fixtures import snapshot as row_snapshot
 
 
 def fixtures(name):
+    if name == "timed_probe":
+        return timed_callbacks()
+    if name in ("wraith_form", "devotion"):
+        cards = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
+        options = ({"prior_losses": (0,), "draw_sizes": (0, 6), "miracle_values": (0, 4, 5)}
+                   if name == "devotion" else {})
+        return timed_card_callbacks((cards.CARD, cards.UPGRADED),
+            reference=f"cards.{name} and actual timed Power", **options)
     if name in ("evolve", "fire_breathing"):
         return drawn_card_callbacks(name)
     module = importlib.import_module(f"spire_rl.game.content.board_game.powers.{name}")

@@ -53,6 +53,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.DaggerThrow
   alias Spire.Content.BoardGame.Cards.AllOutAttack
   alias Spire.Content.BoardGame.Cards.WraithForm
+  alias Spire.Content.BoardGame.Cards.Devotion
   alias Spire.Content.BoardGame.Cards.Acrobatics
   alias Spire.Content.BoardGame.Cards.CalculatedGamble
   alias Spire.Content.BoardGame.Cards.FiendFire
@@ -437,7 +438,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Wallop.definitions() ++
         FlurryOfBlows.definitions() ++
         Meditate.definitions() ++
-        AllOutAttack.definitions() ++ WraithForm.definitions()
+        AllOutAttack.definitions() ++ WraithForm.definitions() ++ Devotion.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
