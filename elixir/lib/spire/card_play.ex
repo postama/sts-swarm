@@ -36,7 +36,7 @@ defmodule Spire.CardPlay do
             card.cost
             |> CardCost.bind_targets(bindings)
             |> CardCost.bind_play(play_context(state, player, copy))
-            |> CardCost.effective(state, player, card),
+            |> CardCost.effective(state, player, card, copy),
           {x_energy, _payment} <- CardCost.choices(cost, state, player) do
         Action.play_card(copy, target, x_energy)
       end
@@ -92,7 +92,7 @@ defmodule Spire.CardPlay do
       card.cost
       |> CardCost.bind_targets(bindings)
       |> CardCost.bind_play(context)
-      |> CardCost.effective(state, player, card)
+      |> CardCost.effective(state, player, card, action.copy)
       |> CardCost.payment(action.x_energy)
 
     {state, payment} = CardCost.pay(state, player, cost)

@@ -40,8 +40,9 @@ defmodule Spire.CardCost do
   end
 
   @doc "Uses the same filtered Power rules for legality and execution; a waived X card has X zero."
-  def effective(cost, state, owner, card) do
-    if Spire.CardPlayRule.free?(state, owner, card) do
+  def effective(cost, state, owner, card, copy \\ nil) do
+    if Spire.CardPlayRule.free?(state, owner, card) or
+         copy in State.zones!(state, owner).free_grants do
       case cost do
         %__MODULE__{} -> %{x() | waived: true}
         %Quantity{} -> Quantity.literal(:energy, 0)

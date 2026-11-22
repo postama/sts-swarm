@@ -10,6 +10,7 @@ defmodule Spire.Zones do
             draw_blocked: false,
             retained: [],
             retain_grants: [],
+            free_grants: [],
             known_top: []
 
   @type t :: %__MODULE__{}
@@ -53,7 +54,17 @@ defmodule Spire.Zones do
              Enum.all?(zones.retain_grants, &(&1 in zones.hand)),
            do: raise(ArgumentError, "Retain grants must identify unique hand copies")
 
-    %{zones | retained: Enum.sort(zones.retained), retain_grants: Enum.sort(zones.retain_grants)}
+    unless is_list(zones.free_grants) and
+             length(Enum.uniq(zones.free_grants)) == length(zones.free_grants) and
+             Enum.all?(zones.free_grants, &(&1 in zones.hand)),
+           do: raise(ArgumentError, "free-cost grants must identify unique hand copies")
+
+    %{
+      zones
+      | retained: Enum.sort(zones.retained),
+        retain_grants: Enum.sort(zones.retain_grants),
+        free_grants: Enum.sort(zones.free_grants)
+    }
   end
 
   @doc "Leaving hand clears per-copy retention memory before the copy enters another zone."
@@ -64,6 +75,7 @@ defmodule Spire.Zones do
       zones
       | hand: List.delete(zones.hand, copy),
         retained: List.delete(zones.retained, copy),
+        free_grants: List.delete(zones.free_grants, copy),
         retain_grants: List.delete(zones.retain_grants, copy)
     }
   end
@@ -79,6 +91,7 @@ defmodule Spire.Zones do
       scry: zones.scry,
       draw_blocked: zones.draw_blocked,
       retained: zones.retained,
+      free_grants: zones.free_grants,
       retain_grants: zones.retain_grants,
       known_top: zones.known_top
     }

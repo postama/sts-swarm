@@ -14,6 +14,7 @@ defmodule Spire.Program do
     Catalog,
     CardMove,
     CardRetention,
+    CardCostGrant,
     ChooseCards,
     ChooseEnemy,
     Choices,
@@ -46,6 +47,7 @@ defmodule Spire.Program do
           | Effect.t()
           | CardMove.t()
           | CardRetention.t()
+          | CardCostGrant.t()
           | Scry.t()
           | PowerChange.t()
           | ChooseCards.t()
@@ -182,6 +184,9 @@ defmodule Spire.Program do
 
   def bind_targets(%Scry{} = rule, bindings), do: Scry.bind_targets(rule, bindings)
 
+  def bind_targets(%CardCostGrant{} = rule, bindings),
+    do: CardCostGrant.bind_targets(rule, bindings)
+
   def bind_targets(%CardRetention{} = rule, bindings),
     do: CardRetention.bind_targets(rule, bindings)
 
@@ -247,6 +252,8 @@ defmodule Spire.Program do
 
   def bind(%Scry{} = rule, amount), do: Scry.bind(rule, amount)
 
+  def bind(%CardCostGrant{} = rule, _amount), do: rule
+
   def bind(%CardRetention{} = rule, _amount), do: rule
 
   def bind(%DrawControl{} = rule, _amount), do: rule
@@ -297,6 +304,8 @@ defmodule Spire.Program do
   def bind_play(%FinishCard{} = rule, _context), do: rule
 
   def bind_play(%Scry{} = rule, context), do: Scry.bind_context(rule, context)
+
+  def bind_play(%CardCostGrant{} = rule, _context), do: rule
 
   def bind_play(%CardRetention{} = rule, _context), do: rule
 
@@ -357,6 +366,8 @@ defmodule Spire.Program do
   def mechanics(%FinishCard{} = rule), do: FinishCard.mechanics(rule)
 
   def mechanics(%Scry{} = rule), do: Scry.mechanics(rule)
+
+  def mechanics(%CardCostGrant{} = rule), do: CardCostGrant.mechanics(rule)
 
   def mechanics(%CardRetention{} = rule), do: CardRetention.mechanics(rule)
 
@@ -517,6 +528,11 @@ defmodule Spire.Program do
     end
   end
 
+  defp execute_rule(state, %CardCostGrant{} = rule, trace, _mode) do
+    {next, result} = CardCostGrant.resolve(state, rule)
+    {next, [result | trace]}
+  end
+
   defp execute_rule(state, %CardRetention{} = rule, trace, _mode) do
     {next, result} = CardRetention.resolve(state, rule)
     {next, [result | trace]}
@@ -652,6 +668,7 @@ defmodule Spire.Program do
   defp rule!(%FinishScry{}), do: :ok
   defp rule!(%FinishCard{}), do: :ok
   defp rule!(%Scry{}), do: :ok
+  defp rule!(%CardCostGrant{}), do: :ok
   defp rule!(%CardRetention{}), do: :ok
   defp rule!(%DrawControl{}), do: :ok
   defp rule!(%CardMove{}), do: :ok

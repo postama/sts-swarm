@@ -15,6 +15,7 @@ defmodule Spire.Codec do
     CardMove,
     CardRef,
     CardRetention,
+    CardCostGrant,
     CardFilter,
     ChooseCards,
     ChooseEnemy,
@@ -114,6 +115,7 @@ defmodule Spire.Codec do
     :draw_blocked,
     :retained,
     :retain_grants,
+    :free_grants,
     :known_top
   ]
 
@@ -685,6 +687,19 @@ defmodule Spire.Codec do
            do: raise(ArgumentError, "incorrect shared Scry rules")
 
     Scry.new(target!(node["owner"]), quantity!(node["count"]))
+  end
+
+  defp rule!(%{"op" => "waive_card_cost"} = node) do
+    keys!(node, ["op", "owner", "scope", "card", "expires"])
+
+    unless node["expires"] == "leaving_hand_or_end_turn",
+      do: raise(ArgumentError, "invalid free-card lifetime")
+
+    case {node["scope"], node["card"]} do
+      {"hand", :null} -> CardCostGrant.hand(target!(node["owner"]))
+      {"card", card} -> CardCostGrant.new(target!(node["owner"]), card_ref!(card))
+      _ -> raise ArgumentError, "invalid free-card scope"
+    end
   end
 
   defp rule!(%{"op" => "retain_card"} = node) do

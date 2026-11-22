@@ -621,7 +621,8 @@ defmodule Spire.Combat do
       State.put_zones(combat.state, combat.player, %{
         zones
         | retained: Enum.sort(zones.hand -- combat.end_protected),
-          retain_grants: []
+          retain_grants: [],
+          free_grants: []
       })
 
     retained_trace =
