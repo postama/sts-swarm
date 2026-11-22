@@ -98,6 +98,41 @@ def fixtures(name, *, dexterities=(0,), hp_values=None, enemy_block_values=None)
     return document
 
 
+def resource_attack_fixtures(card_definitions, *, reference, miracle_values=(0,),
+        poison_values=(0,), enemy_weaks=(0,), dexterities=(0,), player_blocks=(0,), energy_values=(0, 3)):
+    """Actual resource-scaled Attack plays and legality, with post-payment Miracle reads."""
+    from spire_rl.game import UseMiracle, legal_actions
+    cases = []
+    for card, miracles, poison, enemy_weak, modifiers, dexterity, block, enemy_block, energy, seed in product(
+        card_definitions, miracle_values, poison_values, enemy_weaks,
+        ((0, 0, 0), (2, 0, 1), (2, 1, 1), (0, 1, 0)), dexterities, player_blocks, (0, 3), energy_values, (0, 42)
+    ):
+        state = new_game(deck=(), cards={card.key: card}, player_hp=10, enemy_hp=100, enemy_attack=0)
+        state.hand, state.energy, state.miracles = [card.key], energy, miracles
+        state.player_strength, state.player_weak, state.enemy_vulnerable = modifiers
+        state.player_dexterity, state.block = dexterity, block
+        state.enemy_poison, state.enemy_weak, state.enemy_block, state.rng = poison, enemy_weak, enemy_block, RNG(seed)
+        played = PlayCard(0) in legal_actions(state)
+        raw_after = step(state, PlayCard(0)) if played else state
+        # An actual equivalent source action path exposes the post-payment count:
+        # convert exactly the shortfall before playing, rather than use Python's
+        # automatic-payment pre-payment scaling snapshot.
+        prepared = state
+        if played:
+            for _ in range(max(0, card.cost - energy)):
+                prepared = step(prepared, UseMiracle())
+        after = step(prepared, PlayCard(0)) if played else state
+        cases.append({"key": card.key, "miracles": miracles, "poison": poison, "enemy_weak": enemy_weak,
+            "strength": modifiers[0], "weak": modifiers[1], "vulnerable": modifiers[2],
+            "dexterity": dexterity, "block": block, "enemy_block": enemy_block, "energy": energy, "seed": seed, "played": played,
+            "classification": "pay_before_resource_scaling_correction" if after.enemy_hp != raw_after.enemy_hp else "python_parity_with_block_cap_correction",
+            "after": {"hp": after.enemy_hp, "python_automatic_payment_hp": raw_after.enemy_hp, "enemy_block": after.enemy_block, "poison": after.enemy_poison,
+                "enemy_weak": after.enemy_weak, "vulnerable": after.enemy_vulnerable, "weak": after.player_weak,
+                "block": min(20, after.block), "python_block": after.block, "energy": after.energy,
+                "miracles": after.miracles, "hand": after.hand, "discard": after.discard_pile, "rng_state": after.rng.state}})
+    return {"schema_version": 1, "reference": reference + "; actual legal_actions/PlayCard; official Block cap correction", "cases": cases}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--compact", action="store_true")

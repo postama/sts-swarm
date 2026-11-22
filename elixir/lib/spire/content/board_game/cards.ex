@@ -59,6 +59,15 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.EscapePlan
   alias Spire.Content.BoardGame.Cards.Apotheosis
   alias Spire.Content.BoardGame.Cards.ConjureBlade
+
+  alias Spire.Content.BoardGame.Cards.{
+    Choke,
+    ReachHeaven,
+    TalkToTheHand,
+    DramaticEntrance,
+    WreathOfFlame
+  }
+
   alias Spire.Content.BoardGame.Cards.Acrobatics
   alias Spire.Content.BoardGame.Cards.CalculatedGamble
   alias Spire.Content.BoardGame.Cards.FiendFire
@@ -448,7 +457,13 @@ defmodule Spire.Content.BoardGame.Cards do
         Devotion.definitions() ++
         TheBomb.definitions() ++
         Judgment.definitions() ++
-        EscapePlan.definitions() ++ Apotheosis.definitions() ++ ConjureBlade.definitions()
+        EscapePlan.definitions() ++
+        Apotheosis.definitions() ++
+        ConjureBlade.definitions() ++
+        Choke.definitions() ++
+        ReachHeaven.definitions() ++
+        TalkToTheHand.definitions() ++
+        DramaticEntrance.definitions() ++ WreathOfFlame.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

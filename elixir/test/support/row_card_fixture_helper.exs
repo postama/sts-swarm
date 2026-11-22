@@ -48,6 +48,7 @@ defmodule Spire.RowCardFixture do
 
       initial =
         State.new(actors, example["seed"])
+        |> Spire.CombatStats.put_round("p", Map.get(example, "turn", 1))
         |> State.put_stance("p", String.to_existing_atom(example["stance"]))
         |> State.put_zones(
           "p",
