@@ -213,6 +213,10 @@ verification remains pending wherever indicated below.
 | Iron Wave Spear option | Python hit two/Block one and imported hit/Block text; fresh printed check pending | No upgrade | Unplayable Status definition used as a printed branch; hit modifiers apply without a separate option card play |
 | Iron Wave Shield option | Python hit one/Block two and imported hit/Block text; fresh printed check pending | No upgrade | Unplayable Status definition used as a printed branch; final-enemy hit stops later Block |
 | Iron Wave | Python cost one, hit one/Block one; imported text; printed check pending | Ordered Spear/Shield alternatives; same evidence limits | Original enemy target preserved, one Attack play, parent Weak/Vulnerable lifetime correction, deferred cleanup and immediate-victory correction ([timing](../printed_options.md)) |
+| Become Almighty option | Python one Strength and imported icon count; fresh printed check pending | Two Strength; same evidence limits | Unplayable Status alternative; selected Wish branch gains capped Strength without a second play |
+| Live Forever option | Python ten Block and imported Block placeholder; fresh printed check pending | Fifteen Block; same evidence limits | Unplayable Status alternative; official cap correction and actual Block-gain reactions |
+| Fame and Fortune option | Python four Miracles and imported icon count; fresh printed check pending | Five Miracles; same evidence limits | Unplayable Status alternative; manual versus free surplus convention remains qualified ([notes](../miracles.md)) |
+| Wish | Python cost three/options and imported choose-one text; fresh printed check pending | Selects all upgraded alternatives; same evidence limits | One parent Skill and Exhaust; original payment before choice, selected resource before deferred abilities ([timing](../printed_options.md)) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

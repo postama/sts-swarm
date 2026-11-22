@@ -58,7 +58,7 @@ def fixtures(card_definitions=None, *, reference="generic two-option probe", mir
                     corrected.cards[card.key] = replace(card, effects=selected.effects)
                     expected = snapshot(step(corrected, action))
                 outcomes.append({"option": choice.option_index, "after": expected, "python_after": python,
-                                 "classification": "single_parent_attack_modifier_correction" if expected != python else "python_catalog_parity"})
+                                 "classification": "single_parent_attack_modifier_correction" if expected != python else "official_block_cap_correction" if expected["python_block"] > 20 else "python_catalog_parity"})
             plays.append({"target": action.enemy_index if _card_effects_need_enemy_choice(card.effects) else None,
                           "options": [choice.option_index for choice in options], "outcomes": outcomes,
                           "after": snapshot(waiting) if not options else None})
@@ -72,10 +72,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--card")
     parser.add_argument("--preserve-attack-modifiers", action="store_true")
+    parser.add_argument("--miracles", type=int, nargs="+", default=[0])
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     definitions, reference = None, "generic two-option probe"
     if args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
         definitions, reference = (module.CARD, module.UPGRADED), f"actual cards.{args.card}"
-    args.output.write_text(json.dumps(fixtures(definitions, reference=reference, preserve_attack_modifiers=args.preserve_attack_modifiers), separators=(",", ":")) + "\n")
+    args.output.write_text(json.dumps(fixtures(definitions, reference=reference, miracles_values=tuple(args.miracles), preserve_attack_modifiers=args.preserve_attack_modifiers), separators=(",", ":")) + "\n")

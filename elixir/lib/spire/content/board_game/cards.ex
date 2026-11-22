@@ -189,9 +189,18 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.IronWaveSpear
   alias Spire.Content.BoardGame.Cards.IronWaveShield
 
+  alias Spire.Content.BoardGame.Cards.Wish
+  alias Spire.Content.BoardGame.Cards.BecomeAlmighty
+  alias Spire.Content.BoardGame.Cards.LiveForever
+  alias Spire.Content.BoardGame.Cards.FameAndFortune
+
   def definitions,
     do:
-      IronWave.definitions() ++
+      Wish.definitions() ++
+        BecomeAlmighty.definitions() ++
+        LiveForever.definitions() ++
+        FameAndFortune.definitions() ++
+        IronWave.definitions() ++
         IronWaveSpear.definitions() ++
         IronWaveShield.definitions() ++
         ThinkingAhead.definitions() ++
