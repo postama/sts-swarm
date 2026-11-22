@@ -133,3 +133,38 @@ def draw_filter_fixtures():
                       'kind': kind.name.lower(), 'tagged': tagged, 'matches': _matches_drawn_card(trigger, card),
                       'missing_matches': _matches_drawn_card(trigger, None)})
     return {'schema_version': 1, 'reference': 'engine._matches_drawn_card and actual TriggeredEffect drawn_card_kinds/tags', 'cases': cases}
+
+
+def drawn_card_callbacks(name):
+    """Actual Evolve/Fire Breathing callbacks from captured source-card definitions."""
+    from spire_rl.game.engine import _flush_deferred_effects, _matches_drawn_card
+    module = importlib.import_module(f'spire_rl.game.content.board_game.cards.{name}')
+    power = module.POWER
+    cases = []
+    for stacks, drawn_name, draw_size, blocked, seed in itertools.product((1, 2, 5), ('dazed', 'clumsy', 'duality_2_block', 'strike_red', 'void_card'), (0, 1, 4), (False, True), (0, 42)):
+        drawn = importlib.import_module(f'spire_rl.game.content.board_game.cards.{drawn_name}').CARD
+        draw = [f'draw-{i}' for i in range(draw_size)]
+        cards = {key: CardDefinition(key, 0, ()) for key in draw + ['old']}
+        cards[drawn.key] = drawn
+        state = new_game(deck=(), cards=cards, enemies=tuple(EnemyDefinition(f'e{i}', 100, 0) for i in range(4)), enemy_rows=(0, 0, 1, 1), boss_enemy_index=3)
+        state.hand, state.draw_pile, state.discard_pile = [], list(draw), ['old']
+        state.no_draw, state.rng = blocked, RNG(seed)
+        strength, weak, vulnerable = (8, 3, 3) if seed else (0, 0, 0)
+        block = 3 if draw_size else 0
+        state.player_strength, state.player_weak, state.enemy_vulnerable, state.enemy_block = strength, weak, vulnerable, block
+        for enemy in state.enemy_members:
+            enemy.block, enemy.vulnerable = block, vulnerable
+        _resolve(state, Effect(EffectType.APPLY_POWER, stacks, Target.SELF, power=power))
+        _trigger(state, Trigger.CARD_DRAW, drawn_card=drawn)
+        _flush_deferred_effects(state)
+        def snapshot(s):
+            result = row_snapshot(s)
+            result['draw'] = list(s.draw_pile)
+            return result
+        actions = [a for a in legal_actions(state) if isinstance(a, ChooseEnemyTarget)]
+        cases.append({'stacks': stacks, 'drawn_key': drawn.key, 'draw': draw, 'blocked': blocked, 'seed': seed,
+                      'strength': strength, 'weak': weak, 'vulnerable': vulnerable, 'block': block,
+                      'eligible': _matches_drawn_card(power.triggered_effects[0], drawn), 'waiting': snapshot(state),
+                      'targets': [a.enemy_index for a in actions],
+                      'choices': [{'target': a.enemy_index, 'after': snapshot(step(state, a))} for a in actions]})
+    return {'schema_version': 1, 'reference': f'actual cards.{name}.POWER; _trigger/CARD_DRAW with source definition and _flush_deferred_effects; callback-only final state', 'cases': cases}

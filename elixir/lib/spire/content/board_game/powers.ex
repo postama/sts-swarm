@@ -51,8 +51,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.ToolsOfTheTrade
 
+  alias Spire.Content.BoardGame.Powers.Evolve
+
   def definitions,
     do: [
+      Evolve.definition(),
       ToolsOfTheTrade.definition(),
       Nirvana.definition(),
       Panache.definition(),

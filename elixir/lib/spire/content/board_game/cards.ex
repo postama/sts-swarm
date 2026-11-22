@@ -225,9 +225,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.ToolsOfTheTrade
 
+  alias Spire.Content.BoardGame.Cards.Evolve
+
   def definitions,
     do:
-      ToolsOfTheTrade.definitions() ++
+      Evolve.definitions() ++
+        ToolsOfTheTrade.definitions() ++
         Nirvana.definitions() ++
         Panache.definitions() ++
         Omega.definitions() ++

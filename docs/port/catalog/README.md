@@ -246,6 +246,8 @@ verification remains pending wherever indicated below.
 | Nirvana card | Python cost one/one-stack grant and imported text; fresh printed check pending | Two-stack grant at the same cost | Combined physical Powers; Third Eye finishes Scry and cleanup before stacked ability Block |
 | Tools of the Trade Power | Python inline Power and repeated draw-one/discard-one transition; imported start-turn text; fresh printed check pending | Runtime stacks repeat separate pairs | Post-opening draw, Reflex/After Image before next pair, draw locks and reshuffles; stacked printed timing remains qualified ([notes](../reaction_checkpoints.md)) |
 | Tools of the Trade card | Python cost one/one-stack grant and imported text; fresh printed check pending | Cost zero, same grant | Physical Power copies combine; next-turn opening draw and sequential choices finish before Play resumes |
+| Evolve Power | Python inline callback, recorded printed eligible-status correction and imported text; fresh printed check pending | Runtime stacks scale draws | Board-game-status tag only; excludes Curses/untagged options, respects draw lock and reshuffles, deferred until printed draws finish ([filter](../draw_event_filters.md)) |
+| Evolve card | Python cost one/one-stack grant and imported text; fresh printed check pending | Cost zero, same grant | Combined physical copies, multiple eligible draws and parent Exhaust before additional draws |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
