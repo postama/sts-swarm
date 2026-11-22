@@ -27,9 +27,9 @@ explicit body overrides. Their card context stays separate from a parent's X.
 This follows Python autoplay and pinned `actions/BGXCostCardAction.java` at
 `6001b5c26cca103085d9cf36eb44b5f405c52cb9`; fresh official evidence for free-X
 interactions is pending. Card-specific minimums do not block a forced free play.
-For reference-only energy-descending discard order, X cards sort after all fixed
-costs, matching Python's internal -1 ordering without representing X as negative
-energy. Ties retain source order. This pile ordering is not claimed as an
+For reference-only energy-descending discard order, Python maps X to sort key
+eleven (`10 - (-1)`). This corrects the earlier X-last interpretation without
+representing X as negative Energy. Ties retain source order. This pile ordering is not claimed as an
 official requirement.
 
 `scripts.port_x_cost_fixtures` executes 16 generic Python scenarios and all 96

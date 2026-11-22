@@ -1,6 +1,6 @@
 defmodule Spire.CardCost do
   @moduledoc "Explicit chosen X cost alongside ordinary typed fixed-cost expressions."
-  alias Spire.{Effect, Quantity, Resolver, State}
+  alias Spire.{Catalog, Effect, Quantity, Resolver, State}
   @enforce_keys [:minimum]
   defstruct [:minimum, waived: false]
   @type t :: %__MODULE__{minimum: Quantity.t()}
@@ -21,7 +21,7 @@ defmodule Spire.CardCost do
       minimum: Quantity.mechanics(minimum),
       maximum: :available_energy_and_miracles,
       free_play_x: Quantity.mechanics(Quantity.literal(:energy, 0)),
-      discard_order: :after_fixed_costs
+      discard_order: %{op: :fixed_sort_key, key: Quantity.mechanics(Quantity.literal(:count, 11))}
     }
 
   def mechanics(%Quantity{} = cost), do: Quantity.mechanics(cost)
@@ -85,7 +85,26 @@ defmodule Spire.CardCost do
   def payment(%__MODULE__{}, chosen), do: Quantity.literal(:energy, chosen)
   def payment(%Quantity{} = cost, nil), do: cost
 
-  # Preserve the reference's X-after-fixed discard ordering without encoding X as negative energy.
-  def sort_key(%__MODULE__{}, _state), do: {0, 0}
+  # Python maps its X sentinel to 10 - (-1) for ordering, without negative Energy.
+  def sort_key(%__MODULE__{}, _state), do: {1, 11}
   def sort_key(%Quantity{} = cost, state), do: {1, Quantity.evaluate(cost, state)}
+
+  def order_copies(copies, state, catalog, owner) do
+    zones = State.zones!(state, owner)
+
+    Enum.sort_by(
+      copies,
+      fn copy ->
+        Catalog.card!(catalog, copy).cost
+        |> bind_targets(%{self: owner, source_card: copy})
+        |> bind_play(%{
+          retained_last_turn: if(copy in zones.retained, do: 1, else: 0),
+          x_energy: 0,
+          manual_play: 0
+        })
+        |> sort_key(state)
+      end,
+      :desc
+    )
+  end
 end

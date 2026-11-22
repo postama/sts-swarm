@@ -327,26 +327,8 @@ defmodule Spire.Choices do
 
   defp order_selected(_state, %{spec: %{order_by: :source}}, selected), do: selected
 
-  defp order_selected(state, pending, selected) do
-    owner = pending.spec.owner
-    zones = State.zones!(state, owner)
-
-    Enum.sort_by(
-      selected,
-      fn copy ->
-        card = Catalog.card!(pending.catalog, copy)
-
-        card.cost
-        |> CardCost.bind_targets(%{self: owner, source_card: copy})
-        |> CardCost.bind_play(%{
-          retained_last_turn: if(copy in zones.retained, do: 1, else: 0),
-          x_energy: 0
-        })
-        |> CardCost.sort_key(state)
-      end,
-      :desc
-    )
-  end
+  defp order_selected(state, pending, selected),
+    do: CardCost.order_copies(selected, state, pending.catalog, pending.spec.owner)
 
   defp transfer_batch(state, [], _options), do: {state, []}
 

@@ -38,3 +38,10 @@ Statuses and Curses, retained Attacks remaining in hand, empty matches, another
 public source zone, derived moved counts, exact previews, required catalog
 context and strict serialized filter presence. Deliberately misleading names
 verify that traits rather than text determine membership.
+
+`order_by: :energy_desc` optionally applies the same cost-key order as selected
+transfers, with a required catalog and stable ties. Python maps X to key eleven
+before descending ordering. The shared helper is also used by `ChooseCards`,
+correcting its previous X-last interpretation. This physical pile order is
+Python reference behavior; independent official ordering evidence is pending.
+The criterion is structural data in mechanics and strict serialization.

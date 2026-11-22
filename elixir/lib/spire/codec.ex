@@ -738,7 +738,7 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "transfer_all"} = node) do
-    keys!(node, ["op", "owner", "from", "to", "reason", "timing", "filter"])
+    keys!(node, ["op", "owner", "from", "to", "reason", "timing", "filter", "order_by"])
     _ = enum!(node["timing"], [:simultaneous])
 
     Program.transfer_all(
@@ -746,7 +746,8 @@ defmodule Spire.Codec do
       enum!(node["from"], [:hand, :discard, :exhaust]),
       enum!(node["to"], [:discard, :exhaust]),
       enum!(node["reason"], CardMove.reasons()),
-      filter: card_filter!(node["filter"])
+      filter: card_filter!(node["filter"]),
+      order_by: enum!(node["order_by"], [:source, :energy_desc])
     )
   end
 

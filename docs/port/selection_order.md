@@ -15,8 +15,10 @@ Ordering requires a private catalog snapshot. Costs are the shared typed card
 cost expressions, evaluated with current state, owner and physical copy bindings
 and the copy's retained-last-turn context before any selected copy moves. The
 model-facing tree explicitly records the criterion. No identity-based sort or
-cost table is maintained. [X-cost cards](x_costs.md) now sort after fixed-cost
-cards, matching the reference's -1 ordering without encoding negative Energy.
+cost table is maintained. [X-cost cards](x_costs.md) use the reference sorting key eleven: Python
+`_discard_chosen_hand` maps its -1 sentinel to `10 - (-1)` before sorting.
+This corrects the earlier port's mistaken X-last interpretation. Fixed costs
+retain their numeric keys and stable ties; no negative Energy is encoded.
 Other discount statuses remain separate ports and must extend the same cost
 context when implemented.
 

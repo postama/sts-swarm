@@ -189,7 +189,7 @@ defmodule Spire.XCostTest do
     assert TurnStats.get(done, "p").cards_played == 2
   end
 
-  test "X cards sort after fixed-cost copies in reference energy-descending discard order" do
+  test "X cards use reference sort key eleven rather than their zero payment" do
     alias Spire.Content.BoardGame.Cards.Concentrate
     variable = Card.new("x", CardCost.x(), :skill, Program.sequence([]))
     fixed = Card.new("zero", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
@@ -209,7 +209,7 @@ defmodule Spire.XCostTest do
         combat: true
       )
 
-    assert State.zones!(done, "p").discard == ["zero", "x"]
+    assert State.zones!(done, "p").discard == ["x", "zero"]
     assert State.actor!(done, "p").energy == 2
   end
 

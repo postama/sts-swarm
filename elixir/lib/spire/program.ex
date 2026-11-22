@@ -11,6 +11,7 @@ defmodule Spire.Program do
     FinishCard,
     FinishScry,
     CardFilter,
+    CardCost,
     Catalog,
     CardMove,
     CardRetention,
@@ -95,7 +96,9 @@ defmodule Spire.Program do
     _ = CardMove.new(owner, Spire.CardRef.relative(:chosen), from, to, reason)
     filter = Keyword.get(options, :filter, CardFilter.all([]))
     unless is_struct(filter, CardFilter), do: raise(ArgumentError, "invalid bulk-transfer filter")
-    %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]}
+    order_by = Keyword.get(options, :order_by, :source)
+    unless order_by in [:source, :energy_desc], do: raise(ArgumentError, "invalid transfer order")
+    %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter, order_by]}
   end
 
   def hits(source, targets, amounts, count \\ Quantity.literal(:count, 1), options \\ []) do
@@ -226,10 +229,14 @@ defmodule Spire.Program do
     do: snapshot(Quantity.bind_targets(quantity, bindings), bind_targets(body, bindings))
 
   def bind_targets(
-        %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]},
+        %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter, order_by]},
         bindings
       ),
-      do: transfer_all(Target.bind(owner, bindings), from, to, reason, filter: filter)
+      do:
+        transfer_all(Target.bind(owner, bindings), from, to, reason,
+          filter: filter,
+          order_by: order_by
+        )
 
   def bind_targets(
         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]},
@@ -405,16 +412,20 @@ defmodule Spire.Program do
   def mechanics(%__MODULE__{op: :snapshot, arguments: [quantity, body]}),
     do: %{op: :snapshot, quantity: Quantity.mechanics(quantity), body: mechanics(body)}
 
-  def mechanics(%__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]}),
-    do: %{
-      op: :transfer_all,
-      owner: Target.mechanics(owner),
-      from: from,
-      to: to,
-      reason: reason,
-      timing: :simultaneous,
-      filter: CardFilter.mechanics(filter)
-    }
+  def mechanics(%__MODULE__{
+        op: :transfer_all,
+        arguments: [owner, from, to, reason, filter, order_by]
+      }),
+      do: %{
+        op: :transfer_all,
+        order_by: order_by,
+        owner: Target.mechanics(owner),
+        from: from,
+        to: to,
+        reason: reason,
+        timing: :simultaneous,
+        filter: CardFilter.mechanics(filter)
+      }
 
   def mechanics(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]}),
     do: %{
@@ -590,7 +601,7 @@ defmodule Spire.Program do
 
   defp execute_rule(
          state,
-         %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]},
+         %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter, order_by]},
          trace,
          mode
        ) do
@@ -604,6 +615,16 @@ defmodule Spire.Program do
       |> Enum.filter(fn copy ->
         filter == CardFilter.all([]) or
           CardFilter.evaluate(filter, Catalog.card!(mode.catalog, copy))
+      end)
+      |> then(fn copies ->
+        if order_by == :energy_desc do
+          unless is_struct(mode.catalog, Catalog),
+            do: raise(ArgumentError, "ordered transfers require a catalog")
+
+          CardCost.order_copies(copies, state, mode.catalog, owner)
+        else
+          copies
+        end
       end)
       |> Enum.map(&CardMove.new(owner, &1, from, to, reason))
 
