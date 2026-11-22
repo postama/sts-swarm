@@ -72,7 +72,9 @@ defmodule Spire.Card do
 
     _ = Program.bind_targets(body, bindings)
     _ = CardCost.bind_targets(cost, bindings)
-    _ = Condition.bind_targets(card.play_condition, bindings)
+
+    _ =
+      Condition.bind_targets(card.play_condition, %{self: "owner", source_card: "physical-card"})
 
     unless is_nil(card.on_scry_discard) do
       _ =
@@ -131,19 +133,13 @@ defmodule Spire.Card do
     }
   end
 
-  @doc "Checks the condition with the source copy absent from hand, as during its body."
+  @doc "Checks a structured condition against the current state before payment or movement."
   def play_condition_met?(card, state, catalog, owner, copy) do
-    zones = Spire.State.zones!(state, owner)
-
-    state =
-      Spire.State.put_zones(
-        state,
-        owner,
-        if(copy in zones.hand, do: Spire.Zones.remove_hand(zones, copy), else: zones)
-      )
-
     card.play_condition
     |> Condition.bind_targets(%{self: owner, source_card: copy})
+    |> Condition.bind_play(%{
+      retained_last_turn: if(copy in Spire.State.zones!(state, owner).retained, do: 1, else: 0)
+    })
     |> Condition.evaluate(state, catalog)
   end
 

@@ -22,7 +22,15 @@ defmodule Spire.Content.BoardGame.Cards.SignatureMove do
             Spire.Condition.compare(
               :eq,
               Quantity.card_count(Spire.Target.relative(:self), :hand, CardFilter.kind(:attack)),
-              Quantity.literal(:count, 0)
+              Quantity.conditional(
+                Spire.Condition.card_in(
+                  Spire.Target.relative(:self),
+                  Spire.CardRef.relative(:source),
+                  :hand
+                ),
+                Quantity.literal(:count, 1),
+                Quantity.literal(:count, 0)
+              )
             )
         ]
     )

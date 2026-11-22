@@ -37,7 +37,15 @@ defmodule Spire.HandRequirementTest do
               :hand,
               CardFilter.negate(CardFilter.kind(:attack))
             ),
-            Quantity.literal(:count, 0)
+            Quantity.conditional(
+              Spire.Condition.card_in(
+                Spire.Target.relative(:self),
+                Spire.CardRef.relative(:source),
+                :hand
+              ),
+              Quantity.literal(:count, 1),
+              Quantity.literal(:count, 0)
+            )
           ),
         playable: playable
       )
@@ -84,6 +92,29 @@ defmodule Spire.HandRequirementTest do
 
     catalog = Catalog.new([required()], %{"copy" => "required"})
     assert Action.play_card("copy") in CardPlay.legal_actions(state(["copy"]), catalog, "p")
+  end
+
+  test "general play conditions inspect the actual pre-play state without removing the source" do
+    condition =
+      Spire.Condition.all([
+        Spire.Condition.card_in(
+          Spire.Target.relative(:self),
+          Spire.CardRef.relative(:source),
+          :hand
+        ),
+        Spire.Condition.compare(
+          :eq,
+          Quantity.card_count(Spire.Target.relative(:self), :hand, CardFilter.all([])),
+          Quantity.literal(:count, 1)
+        )
+      ])
+
+    card = %{required() | play_condition: condition}
+    catalog = Catalog.new([card], %{"self" => card.key})
+    initial = state(["self"])
+    assert CardPlay.legal_actions(initial, catalog, "p") == [Action.play_card("self")]
+    {done, _} = CardPlay.play(initial, catalog, "p", Action.play_card("self"))
+    assert State.zones!(done, "p").hand == []
   end
 
   test "the model and strict card exchange preserve the requirement independently of names" do
