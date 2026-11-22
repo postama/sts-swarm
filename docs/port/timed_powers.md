@@ -35,6 +35,12 @@ ability. Wraith Form's played round counts toward its protection duration;
 Devotion's duration counts its future start-of-turn callbacks, following Python
 and imported text. Fresh printed timing/value verification remains pending.
 
+Physical-source expiry uses the typed `CardMove` reason `expiry`, restricted
+to Powers-to-Exhaust cleanup. Like played-card cleanup, this still completes
+after a lethal final callback; later ordinary effects stop at combat victory.
+This matters for The Bomb and for a lethal mandatory draw callback. Native
+coverage checks terminal cleanup and suppression of subsequent HP loss.
+
 Regenerate with the existing environment (replace the name with `devotion`
 or `timed_probe` and choose the corresponding output filename):
 

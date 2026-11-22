@@ -21,7 +21,7 @@ defmodule Spire.Content.BoardGame.Cards.WraithForm do
           own,
           WraithForm.definition(),
           Quantity.literal(:count, rounds),
-          CardMove.new(own, CardRef.relative(:source), :powers, :exhaust),
+          CardMove.new(own, CardRef.relative(:source), :powers, :exhaust, :expiry),
           :except_final
         )
       ])

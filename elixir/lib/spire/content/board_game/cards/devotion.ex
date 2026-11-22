@@ -14,7 +14,7 @@ defmodule Spire.Content.BoardGame.Cards.Devotion do
         own,
         Devotion.definition(),
         Quantity.literal(:count, rounds),
-        CardMove.new(own, CardRef.relative(:source), :powers, :exhaust)
+        CardMove.new(own, CardRef.relative(:source), :powers, :exhaust, :expiry)
       )
 
     Card.new(

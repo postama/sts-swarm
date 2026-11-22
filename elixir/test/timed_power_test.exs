@@ -189,4 +189,41 @@ defmodule Spire.TimedPowerTest do
     assert State.zones!(done, "p").powers == []
     assert State.zones!(done, "p").exhaust == ["a"]
   end
+
+  test "expiry cleanup survives lethal callbacks while later ordinary effects stop" do
+    own = Target.relative(:self)
+    damage = Effect.damage(Spire.EnemySelection.all(), Quantity.literal(:damage, 100))
+
+    power =
+      Power.new("lethal", [
+        Trigger.new(
+          :turn_end,
+          damage,
+          actor: own
+        )
+      ])
+
+    expiry =
+      Program.sequence([
+        CardMove.new("p", "a", :powers, :exhaust, :expiry),
+        Effect.lose_hp("p", Quantity.literal(:hp, 3))
+      ])
+
+    rule = TimedPower.new("p", power, Quantity.literal(:count, 1), expiry, :expiry_only)
+    {state, _} = Program.run(initial(), rule)
+    state = Reactions.record(state, Event.new(:turn_end, "p", Quantity.literal(:count, 1)))
+    [id] = Reactions.available(state)
+    {done, trace} = Reactions.resolve(state, id, combat: true)
+    assert State.outcome(done) == :won
+    assert State.zones!(done, "p").exhaust == ["a"]
+    assert State.zones!(done, "p").powers == ["b"]
+    assert State.actor!(done, "p").hp == 10
+
+    assert Reactions.preview(state, id, combat: true) == %{
+             observation: State.observe(done),
+             trace: trace
+           }
+
+    assert_raise ArgumentError, fn -> CardMove.new("p", "a", :hand, :exhaust, :expiry) end
+  end
 end

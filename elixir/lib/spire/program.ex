@@ -517,6 +517,9 @@ defmodule Spire.Program do
   defp execute(state, %FinishCard{} = rule, trace, mode),
     do: execute_rule(state, rule, trace, mode)
 
+  defp execute(state, %CardMove{reason: :expiry} = rule, trace, mode),
+    do: execute_rule(state, rule, trace, mode)
+
   defp execute(state, %__MODULE__{op: :sequence} = rule, trace, mode),
     do: execute_rule(state, rule, trace, mode)
 
