@@ -19,6 +19,7 @@ defmodule Spire.Codec do
     CardFilter,
     ChooseCards,
     ChooseEnemy,
+    ChooseOption,
     Choices,
     Catalog,
     Combat,
@@ -280,6 +281,9 @@ defmodule Spire.Codec do
   def encode_combat_action({:use_shiv, target}) when is_binary(target),
     do: encode("combat_action", %{op: :use_shiv, target: target}, 5)
 
+  def encode_combat_action({:choose_option, index}) when is_integer(index) and index >= 0,
+    do: encode("combat_action", %{op: :choose_option, index: index}, 5)
+
   def encode_combat_action({:choose_enemy, target}) when is_binary(target),
     do: encode("combat_action", %{op: :choose_enemy, target: target}, 5)
 
@@ -337,6 +341,10 @@ defmodule Spire.Codec do
           do: raise(ArgumentError, "invalid Shiv overflow target")
 
         {:choose_shiv_overflow, targets}
+
+      "choose_option" ->
+        keys!(node, ["op", "index"])
+        {:choose_option, nonnegative!(node["index"])}
 
       "choose_enemy" ->
         keys!(node, ["op", "target"])
@@ -804,6 +812,11 @@ defmodule Spire.Codec do
     )
   end
 
+  defp rule!(%{"op" => "choose_option"} = node) do
+    keys!(node, ["op", "owner", "options"])
+    ChooseOption.new(target!(node["owner"]), Enum.map(node["options"], &rule!/1))
+  end
+
   defp rule!(%{"op" => "choose_enemy"} = node) do
     keys!(node, ["op", "owner", "scope", "body"])
 
@@ -1217,7 +1230,8 @@ defmodule Spire.Codec do
 
     spec = rule!(node["spec"])
 
-    unless is_struct(spec, ChooseCards) or is_struct(spec, ChooseEnemy) or is_struct(spec, Scry) or
+    unless is_struct(spec, ChooseCards) or is_struct(spec, ChooseEnemy) or
+             is_struct(spec, ChooseOption) or is_struct(spec, Scry) or
              match?(%Shivs{op: :shiv_overflow}, spec),
            do: raise(ArgumentError, "invalid choice spec")
 
@@ -1225,7 +1239,12 @@ defmodule Spire.Codec do
     minimum = nonnegative!(node["minimum"])
     maximum = nonnegative!(node["maximum"])
 
-    unless is_list(candidates) and Enum.all?(candidates, &is_binary/1) and
+    unless is_list(candidates) and
+             Enum.all?(candidates, fn value ->
+               if is_struct(spec, ChooseOption),
+                 do: is_integer(value) and value >= 0,
+                 else: is_binary(value)
+             end) and
              length(Enum.uniq(candidates)) == length(candidates) and minimum <= maximum and
              maximum <= length(candidates) and maximum > 0 and is_boolean(node["ethereal"]),
            do: raise(ArgumentError, "invalid pending choice bounds")

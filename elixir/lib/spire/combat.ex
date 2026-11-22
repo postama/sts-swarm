@@ -359,7 +359,13 @@ defmodule Spire.Combat do
   end
 
   defp act(combat, {tag, selected}, mode)
-       when tag in [:choose_cards, :choose_enemy, :choose_scry_discards, :choose_shiv_overflow] do
+       when tag in [
+              :choose_cards,
+              :choose_enemy,
+              :choose_option,
+              :choose_scry_discards,
+              :choose_shiv_overflow
+            ] do
     result =
       if mode == :execute,
         do: Choices.resolve(combat.state, selected, combat: true, catalog: combat.catalog),

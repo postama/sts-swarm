@@ -8,6 +8,7 @@ defmodule Spire.Choices do
     Catalog,
     ChooseCards,
     ChooseEnemy,
+    ChooseOption,
     PendingChoice,
     Program,
     Quantity,
@@ -79,9 +80,30 @@ defmodule Spire.Choices do
     end
   end
 
+  def suspend(%State{pending_choice: nil} = state, %ChooseOption{} = spec, catalog) do
+    unless State.actor!(state, spec.owner).role == :player,
+      do: raise(ArgumentError, "option chooser must be a player")
+
+    candidates = ChooseOption.candidates(spec)
+
+    pending = %PendingChoice{
+      spec: spec,
+      candidates: candidates,
+      minimum: 1,
+      maximum: 1,
+      catalog: catalog
+    }
+
+    {%{state | pending_choice: pending},
+     %{op: :option_choice_requested, owner: spec.owner, candidates: candidates}}
+  end
+
   def available(%State{pending_choice: nil}), do: []
 
   def available(%State{pending_choice: %{spec: %ChooseEnemy{}, candidates: candidates}}),
+    do: candidates
+
+  def available(%State{pending_choice: %{spec: %ChooseOption{}, candidates: candidates}}),
     do: candidates
 
   def available(%State{pending_choice: pending}),
@@ -92,6 +114,8 @@ defmodule Spire.Choices do
 
   defp combinations([first | rest], count),
     do: Enum.map(combinations(rest, count - 1), &[first | &1]) ++ combinations(rest, count)
+
+  def action_tag(%State{pending_choice: %{spec: %ChooseOption{}}}), do: :choose_option
 
   def action_tag(%State{pending_choice: %{spec: %ChooseEnemy{}}}), do: :choose_enemy
   def action_tag(%State{pending_choice: %{spec: %ChooseCards{}}}), do: :choose_cards
@@ -209,6 +233,32 @@ defmodule Spire.Choices do
       scope: pending.spec.scope,
       target: selected
     }
+
+    case result do
+      {next, trace} ->
+        {next, cleanup} = complete(next, pending)
+        {next, [marker | trace] ++ cleanup}
+
+      {:chance, next, trace, effect} ->
+        {:chance, next, [marker | trace], effect}
+    end
+  end
+
+  defp resume(%State{pending_choice: %{spec: %ChooseOption{}}} = state, selected, options, mode) do
+    _ = validate_state!(state)
+    unless selected in available(state), do: raise(ArgumentError, "illegal printed option")
+    pending = state.pending_choice
+    options = Keyword.put(options, :catalog, pending.catalog || Keyword.get(options, :catalog))
+    body = Enum.fetch!(pending.spec.options, selected)
+    rule = Program.sequence([body | pending.continuation])
+    cleared = %{state | pending_choice: nil}
+
+    result =
+      if mode == :execute,
+        do: Program.run(cleared, rule, options),
+        else: Program.preview_transition(cleared, rule, options)
+
+    marker = %{op: :option_chosen, owner: pending.spec.owner, option: selected}
 
     case result do
       {next, trace} ->
@@ -373,6 +423,18 @@ defmodule Spire.Choices do
              choice.candidates != [] and choice.minimum == 1 and choice.maximum == 1 and
              is_boolean(choice.ethereal),
            do: raise(ArgumentError, "enemy choice snapshot disagrees with living targets")
+
+    validate_completion!(state, choice)
+    state
+  end
+
+  def validate_state!(
+        %State{pending_choice: %PendingChoice{spec: %ChooseOption{} = spec} = choice} = state
+      ) do
+    unless State.actor!(state, spec.owner).role == :player and
+             choice.candidates == ChooseOption.candidates(spec) and
+             choice.minimum == 1 and choice.maximum == 1 and is_boolean(choice.ethereal),
+           do: raise(ArgumentError, "option choice snapshot disagrees with its rule branches")
 
     validate_completion!(state, choice)
     state
