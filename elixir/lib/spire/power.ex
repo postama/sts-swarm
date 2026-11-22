@@ -17,6 +17,7 @@ defmodule Spire.Power do
     :triggers,
     :max_stacks,
     card_rules: [],
+    card_bonuses: [],
     hit_bonuses: [],
     card_block_bonus: nil,
     active: nil,
@@ -40,6 +41,17 @@ defmodule Spire.Power do
     duration = Keyword.get(options, :duration, :combat)
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
+    card_bonuses = Keyword.get(options, :card_bonuses, [])
+
+    unless is_list(card_bonuses) and Enum.all?(card_bonuses, &is_struct(&1, Spire.CardBonus)),
+      do: raise(ArgumentError, "card bonuses must be typed filtered quantities")
+
+    Enum.each(card_bonuses, fn bonus ->
+      bonus.amount
+      |> Quantity.bind_targets(%{self: "owner"})
+      |> Quantity.bind_context(%{power_stacks: 1})
+    end)
+
     card_block_bonus = Keyword.get(options, :card_block_bonus)
     active = Keyword.get(options, :active)
     hp_loss_cap = Keyword.get(options, :hp_loss_cap)
@@ -87,7 +99,8 @@ defmodule Spire.Power do
                  :stacking,
                  :duration,
                  :restriction,
-                 :card_rules
+                 :card_rules,
+                 :card_bonuses
                ])
            ) and
              (is_nil(max_stacks) or (is_integer(max_stacks) and max_stacks > 0)),
@@ -134,6 +147,7 @@ defmodule Spire.Power do
       hp_loss_cap: hp_loss_cap,
       reset_retention: reset_retention,
       card_rules: card_rules,
+      card_bonuses: card_bonuses,
       stacking: stacking,
       duration: duration,
       restriction: restriction
@@ -167,6 +181,7 @@ defmodule Spire.Power do
           }
         end),
       card_rules: Enum.map(power.card_rules, &CardPlayRule.mechanics/1),
+      card_bonuses: Enum.map(power.card_bonuses, &Spire.CardBonus.mechanics/1),
       hit_bonuses: Enum.map(power.hit_bonuses, &HitBonus.mechanics/1),
       card_block_bonus:
         if(power.card_block_bonus, do: Quantity.mechanics(power.card_block_bonus), else: nil),
@@ -221,6 +236,30 @@ defmodule Spire.Power do
       else
         total
       end
+    end)
+  end
+
+  @doc "Live card-specific bonuses; typed Block totals also include unfiltered card Block bonuses."
+  def card_bonus(state, owner, traits, unit) do
+    base = if unit == :block, do: card_block_bonus(state, owner), else: 0
+
+    state.powers
+    |> Map.get(owner, %{})
+    |> Map.values()
+    |> Enum.reduce(base, fn entry, total ->
+      Enum.reduce(entry.definition.card_bonuses, total, fn bonus, subtotal ->
+        if entry.stacks > 0 and bonus.amount.unit == unit and
+             Spire.CardFilter.evaluate(bonus.filter, traits) do
+          amount =
+            bonus.amount
+            |> Quantity.bind_targets(%{self: owner})
+            |> Quantity.bind_context(%{power_stacks: entry.stacks})
+
+          subtotal + Quantity.evaluate(amount, state)
+        else
+          subtotal
+        end
+      end)
     end)
   end
 

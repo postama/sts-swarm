@@ -15,6 +15,7 @@ defmodule Spire.TimedPower do
     unless Target.valid?(owner) and activation in [:each_tick, :expiry_only, :except_final] and
              length(power.triggers) == 1 and power.active == nil and power.hp_loss_cap == nil and
              power.card_rules == [] and power.hit_bonuses == [] and power.card_block_bonus == nil and
+             power.card_bonuses == [] and
              power.reset_retention == [] and power.restriction == nil and
              power.duration == :combat,
            do:

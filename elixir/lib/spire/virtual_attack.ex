@@ -34,7 +34,10 @@ defmodule Spire.VirtualAttack do
     do:
       new(
         rule.owner,
-        Program.bind_context(rule.body, Map.put(context, :retained_last_turn, 0))
+        Program.bind_context(
+          rule.body,
+          context |> Map.delete(:card_bonus_context) |> Map.put(:retained_last_turn, 0)
+        )
       )
 
   def mechanics(%__MODULE__{op: :finish_virtual_attack} = rule),

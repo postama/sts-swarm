@@ -1015,6 +1015,22 @@ defmodule Spire.Codec do
     unit!(quantity, node["unit"])
   end
 
+  defp quantity!(%{"op" => "card_bonus"} = node) do
+    keys!(node, ["op", "unit", "owner", "traits"])
+    traits = node["traits"]
+    fields = [:kind, :tags] ++ Spire.CardFilter.flags()
+    keys!(traits, Enum.map(fields, &Atom.to_string/1))
+
+    traits =
+      Map.new(fields, fn
+        :kind -> {:kind, enum!(traits["kind"], Spire.CardFilter.kinds())}
+        :tags -> {:tags, Enum.map(traits["tags"], &enum!(&1, Spire.CardFilter.tags()))}
+        flag -> {flag, traits[Atom.to_string(flag)]}
+      end)
+
+    Quantity.card_bonus(target!(node["owner"]), traits, enum!(node["unit"], [:damage, :block]))
+  end
+
   defp quantity!(%{"op" => "turn_stat"} = node) do
     keys!(node, ["op", "unit", "actor", "field"])
 
@@ -1071,6 +1087,7 @@ defmodule Spire.Codec do
       "max_stacks",
       "hit_bonuses",
       "card_block_bonus",
+      "card_bonuses",
       "active",
       "hp_loss_cap",
       "reset_retention",
@@ -1097,6 +1114,11 @@ defmodule Spire.Codec do
       hit_bonuses: Enum.map(node["hit_bonuses"], &hit_bonus!/1),
       card_block_bonus:
         if(node["card_block_bonus"] == :null, do: nil, else: quantity!(node["card_block_bonus"])),
+      card_bonuses:
+        Enum.map(node["card_bonuses"], fn bonus ->
+          keys!(bonus, ["filter", "amount"])
+          Spire.CardBonus.new(card_filter!(bonus["filter"]), quantity!(bonus["amount"]))
+        end),
       active: if(node["active"] == :null, do: nil, else: trigger!(node["active"])),
       hp_loss_cap:
         if(node["hp_loss_cap"] == :null, do: nil, else: hp_loss_cap!(node["hp_loss_cap"])),

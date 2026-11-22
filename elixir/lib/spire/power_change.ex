@@ -232,6 +232,7 @@ defmodule Spire.PowerChange do
             max_stacks: entry.definition.max_stacks,
             hit_bonuses: entry.definition.hit_bonuses,
             card_block_bonus: entry.definition.card_block_bonus,
+            card_bonuses: entry.definition.card_bonuses,
             card_rules: entry.definition.card_rules,
             active: entry.definition.active,
             hp_loss_cap: entry.definition.hp_loss_cap,

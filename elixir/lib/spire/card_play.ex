@@ -112,6 +112,10 @@ defmodule Spire.CardPlay do
     state = CardAbilities.sync(state, catalog, owner)
     card = Catalog.card!(catalog, copy)
     context = Map.merge(play_context(state, owner, copy), context_overrides)
+
+    context =
+      Map.put(context, :card_bonus_context, %{owner: owner, traits: Spire.CardFilter.traits(card)})
+
     {state, budgets} = PowerChange.consume_card_play(state, owner, card)
     {state, modifiers} = PowerChange.consume_card_rules(state, owner, card)
     zones = State.zones!(state, owner)

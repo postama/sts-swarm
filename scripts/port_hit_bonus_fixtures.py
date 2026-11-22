@@ -30,6 +30,45 @@ def fixtures():
             "classification": "python_passive_hit_bonus_parity", "cases": cases}
 
 
+def scoped_card_fixtures(power_definition=None, *, stack_values=(0, 1, 3)):
+    """Shared actual tag-filtered damage/Block bonuses, including non-starter Strikes."""
+    from spire_rl.game import CardKind, CardTag, PowerDefinition
+    power = power_definition or PowerDefinition("scoped-probe", (
+        Effect(EffectType.GAIN_CARD_DAMAGE_BONUS, 1, Target.SELF, required_card_tag=CardTag.STARTER_STRIKE),
+        Effect(EffectType.GAIN_CARD_BLOCK_BONUS, 1, Target.SELF, required_card_tag=CardTag.STARTER_DEFEND),
+    ))
+    profiles = (("attack", "starter_strike", True), ("attack", None, False),
+                ("attack", None, True), ("skill", "starter_defend", False), ("skill", None, False))
+    cases = []
+    for stacks, profile, modifiers, player_block, enemy_block, dexterity, seed in product(
+        stack_values, profiles, ((0, 0, 0), (2, 0, 1), (2, 1, 1), (0, 1, 0)),
+        (0, 19), (0, 3), (0, 2), (0, 42)
+    ):
+        kind, tag, contains_strike = profile
+        key = "probe Strike" if contains_strike and tag is None else "probe"
+        tags = (getattr(CardTag, tag.upper()),) if tag else ()
+        effect = Effect(EffectType.DEAL_DAMAGE if kind == "attack" else EffectType.GAIN_BLOCK,
+                        1, Target.ENEMY if kind == "attack" else Target.SELF)
+        card = CardDefinition(key, 0, (effect, effect),
+                              card_kind=CardKind.ATTACK if kind == "attack" else CardKind.SKILL,
+                              tags=tags)
+        state = new_game(deck=(), cards={key: card}, player_hp=10, enemy_hp=100, enemy_attack=0)
+        state.hand, state.energy, state.block = [key], 0, player_block
+        state.player_strength, state.player_weak, state.enemy_vulnerable = modifiers
+        state.enemy_block, state.player_dexterity, state.rng = enemy_block, dexterity, RNG(seed)
+        if stacks:
+            _resolve(state, Effect(EffectType.APPLY_POWER, stacks, Target.SELF, power=power))
+        after = step(state, PlayCard(0))
+        cases.append({"key": key, "stacks": stacks, "kind": kind, "tag": tag, "contains_strike": contains_strike,
+            "strength": modifiers[0], "weak": modifiers[1], "vulnerable": modifiers[2],
+            "block": player_block, "enemy_block": enemy_block, "dexterity": dexterity, "seed": seed,
+            "after": {"hp": after.enemy_hp, "enemy_block": after.enemy_block,
+                "weak": after.player_weak, "vulnerable": after.enemy_vulnerable,
+                "block": min(20, after.block), "python_block": after.block,
+                "discard": after.discard_pile, "energy": after.energy, "rng_state": after.rng.state}})
+    return {"schema_version": 1, "reference": f"actual {power.key} stack effects; generic two-effect PlayCard; official Block cap correction", "cases": cases}
+
+
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/hit_bonuses.json"
     destination.write_text(json.dumps(fixtures(), indent=2) + "\n")

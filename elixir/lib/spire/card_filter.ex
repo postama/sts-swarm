@@ -8,6 +8,19 @@ defmodule Spire.CardFilter do
   def flags, do: @flags
   def kinds, do: @kinds
   def tags, do: @tags
+  def traits(card), do: Map.take(Map.from_struct(card), [:kind, :tags] ++ @flags)
+
+  def validate_traits!(traits) do
+    unless is_map(traits) and Enum.sort(Map.keys(traits)) == Enum.sort([:kind, :tags] ++ @flags) and
+             traits.kind in @kinds and is_list(traits.tags) and
+             traits.tags == Enum.sort(Enum.uniq(traits.tags)) and
+             Enum.all?(traits.tags, &(&1 in @tags)) and
+             Enum.all?(@flags, &is_boolean(Map.fetch!(traits, &1))),
+           do: raise(ArgumentError, "invalid immutable card traits")
+
+    traits
+  end
+
   def tag(tag) when tag in @tags, do: %__MODULE__{op: :tag, arguments: [tag]}
 
   def flag(name, value \\ true) when name in @flags and is_boolean(value),

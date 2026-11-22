@@ -433,15 +433,29 @@ defmodule Spire.Program do
   def bind_play(
         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]},
         context
-      ),
-      do:
-        hits(
-          source,
-          targets,
-          Enum.map(amounts, &Quantity.bind_play(&1, context)),
-          Quantity.bind_play(count, context),
-          kind: kind
-        )
+      ) do
+    amounts = Enum.map(amounts, &Quantity.bind_play(&1, context))
+
+    amounts =
+      case Map.get(context, :card_bonus_context) do
+        %{owner: ^source, traits: %{kind: :attack} = traits} when kind == :ordinary ->
+          if Map.get(context, :defer_card_context, false),
+            do: amounts,
+            else:
+              Enum.map(amounts, &Quantity.add(&1, Quantity.card_bonus(source, traits, :damage)))
+
+        _ ->
+          amounts
+      end
+
+    hits(
+      source,
+      targets,
+      amounts,
+      Quantity.bind_play(count, context),
+      kind: kind
+    )
+  end
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
