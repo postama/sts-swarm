@@ -157,6 +157,14 @@ are the authority, with Python and imported card text as starting references.
 | Watcher Defend (`BGDefend_W`) | Python `defend_watcher` and imported Block text; fresh printed check pending | Two Block to any player per imported text; solo recipient only | Cost one, starter metadata, Block cap and 16 replay cases; multiplayer recipient remains unsupported |
 | Neutralize | Python `neutralize` and imported Hit/Weak text; fresh printed check pending | Two damage then one Weak; same evidence limits | Zero-cost ordered hit/Weak, caps, 288 replay cases and immediate-victory correction |
 
+| Ghostly Armor | Python `ghostly_armor` and imported text; fresh printed check pending | Same evidence limits | Solo Block and cap; any-player targeting remains unsupported |
+| Protect | Python `protect` and imported text; fresh printed check pending | Same evidence limits | Solo Block and cap; any-player targeting remains unsupported |
+| Good Instincts | Python `good_instincts` and imported text; fresh printed check pending | Same evidence limits | Solo Block and cap; any-player targeting remains unsupported |
+| Swift Strike | Python `swift_strike` and imported text; fresh printed check pending | Same evidence limits | Ordinary modifiers, Strike-name metadata and physical cleanup; optional multiplayer row swap remains unsupported |
+| Blind | Python `blind` and imported text; fresh printed check pending | Same evidence limits | Weak cap and Exhaust cleanup |
+| Trip | Python `trip` and imported text; fresh printed check pending | Same evidence limits | Vulnerable cap, up-front cost and Exhaust cleanup |
+| Limit Break | Python `limit_break` and imported text; fresh printed check pending | Same evidence limits | Live Strength doubling, cap eight and upgrade-only Exhaust removal |
+
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.

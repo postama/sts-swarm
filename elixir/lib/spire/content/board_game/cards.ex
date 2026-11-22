@@ -129,9 +129,24 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.DefendWatcher
   alias Spire.Content.BoardGame.Cards.Neutralize
 
+  alias Spire.Content.BoardGame.Cards.GhostlyArmor
+  alias Spire.Content.BoardGame.Cards.Protect
+  alias Spire.Content.BoardGame.Cards.GoodInstincts
+  alias Spire.Content.BoardGame.Cards.SwiftStrike
+  alias Spire.Content.BoardGame.Cards.Blind
+  alias Spire.Content.BoardGame.Cards.Trip
+  alias Spire.Content.BoardGame.Cards.LimitBreak
+
   def definitions,
     do:
-      StrikeRed.definitions() ++
+      GhostlyArmor.definitions() ++
+        Protect.definitions() ++
+        GoodInstincts.definitions() ++
+        SwiftStrike.definitions() ++
+        Blind.definitions() ++
+        Trip.definitions() ++
+        LimitBreak.definitions() ++
+        StrikeRed.definitions() ++
         DefendRed.definitions() ++
         StrikeGreen.definitions() ++
         DefendGreen.definitions() ++
