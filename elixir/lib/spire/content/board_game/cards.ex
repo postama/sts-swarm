@@ -58,6 +58,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Judgment
   alias Spire.Content.BoardGame.Cards.EscapePlan
   alias Spire.Content.BoardGame.Cards.Apotheosis
+  alias Spire.Content.BoardGame.Cards.ConjureBlade
   alias Spire.Content.BoardGame.Cards.Acrobatics
   alias Spire.Content.BoardGame.Cards.CalculatedGamble
   alias Spire.Content.BoardGame.Cards.FiendFire
@@ -446,7 +447,8 @@ defmodule Spire.Content.BoardGame.Cards do
         WraithForm.definitions() ++
         Devotion.definitions() ++
         TheBomb.definitions() ++
-        Judgment.definitions() ++ EscapePlan.definitions() ++ Apotheosis.definitions()
+        Judgment.definitions() ++
+        EscapePlan.definitions() ++ Apotheosis.definitions() ++ ConjureBlade.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

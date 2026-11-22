@@ -39,3 +39,16 @@ Regenerate scoped fixtures with the shared generator:
 .venv/bin/python -m scripts.port_hit_bonus_fixtures --scoped
 .venv/bin/python -m scripts.port_hit_bonus_fixtures --power apotheosis
 ```
+
+Conjure Blade applies X+1 or X+2 stacks of the starter-Strike damage policy,
+without a Defend bonus. Its chosen-X fixture generator enumerates 56 actual
+legal plays across both variants and four Energy levels, including zero X.
+Native tests combine physical base/upgraded copies with Apotheosis, check that
+Defend receives only Apotheosis's bonus, and verify the existing zero-X free
+autoplay convention. Relic-specific X modifiers remain outside the current
+card/player-Power scope.
+
+```sh
+.venv/bin/python -m scripts.port_x_cost_fixtures --power-card conjure_blade
+.venv/bin/python -m scripts.port_hit_bonus_fixtures --power conjure_blade
+```

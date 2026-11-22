@@ -16,6 +16,8 @@ verification remains pending wherever indicated below.
 
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
+| Conjure Blade Power | Python starter-Strike tag bonus and imported scope; official v2.30 pp.14/24 hit modifiers; fresh printed values pending | Runtime stacked state | Shared actual-Power fixtures verify eligible hits, non-starter exclusion, Block/modifiers and absence of a Defend bonus |
+| Conjure Blade card | Python chosen-X payment and X+1 stack grant; imported text; fresh printed check pending | X+2 grant | Every legal payment at zero through six Energy, independent physical Powers and additive Apotheosis interaction; see [scoped bonuses](../scoped_card_bonuses.md) |
 | Apotheosis Power | Python tag-filtered stack effects and imported starter scope; official v2.30 pp.14/24 modifiers/cap; fresh printed values pending | Runtime stacked state | Starter upgrades across three non-Defect characters, non-starter exclusion, Dexterity, repeated hits and grants; see [scoped bonuses](../scoped_card_bonuses.md) |
 | Apotheosis card | Python two-Energy cost, one-stack grant and persistent Power cleanup; imported text; fresh printed check pending | One Energy; same persistent grant | Python's redundant Exhaust flag does not override its Power cleanup; imported text has no Exhaust instruction; physical copies stack and remain in Powers |
 | Escape Plan | Python actual draw-result continuation and imported Skill check; official v2.30 p.12 sequencing; fresh printed check pending | Unconditional Block before draw, matching Python/imported text | 480 shared-generator cases, all card kinds, draw prohibition, reshuffles, Dexterity/cap, mandatory callbacks and deferred abilities; see [draw results](../draw_results.md) |

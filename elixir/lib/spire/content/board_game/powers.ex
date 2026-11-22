@@ -62,9 +62,11 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.Devotion
   alias Spire.Content.BoardGame.Powers.TheBomb
   alias Spire.Content.BoardGame.Powers.Apotheosis
+  alias Spire.Content.BoardGame.Powers.ConjureBlade
 
   def definitions,
     do: [
+      ConjureBlade.definition(),
       Apotheosis.definition(),
       TheBomb.definition(),
       TheBomb.upgraded(),

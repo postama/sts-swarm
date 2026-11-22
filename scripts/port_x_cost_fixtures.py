@@ -34,6 +34,35 @@ def fixtures():
             "classification": "python_chosen_x_payment_and_typed_quantity_parity", "cases": cases}
 
 
+def power_card_fixtures(card_definitions, *, reference):
+    """Shared chosen-X Power plays, preserving every legal payment and physical cleanup."""
+    cases = []
+    for card, energy, seed in itertools.product(card_definitions, (0, 1, 3, 6), (0, 42)):
+        state = new_game(deck=(), cards={card.key: card}, player_hp=10, enemy_hp=100, enemy_attack=0)
+        state.hand, state.energy, state.rng = [card.key], energy, RNG(seed)
+        outcomes = []
+        for action in legal_actions(state):
+            if not isinstance(action, PlayCard):
+                continue
+            after = step(state, action)
+            outcomes.append({"x_energy": action.x_energy, "energy": after.energy,
+                "power_stacks": after.power_stacks, "hand": after.hand, "powers": after.active_powers,
+                "discard": after.discard_pile, "exhaust": after.exhaust_pile, "rng_state": after.rng.state})
+        cases.append({"key": card.key, "energy": energy, "seed": seed, "outcomes": outcomes})
+    return {"schema_version": 1, "reference": reference + "; actual legal_actions/PlayCard, all chosen payments", "cases": cases}
+
+
 if __name__ == "__main__":
-    path = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/x_cost.json"
-    path.write_text(json.dumps(fixtures(), indent=2) + "\n")
+    import argparse
+    import importlib
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--power-card", help="actual chosen-X Power card module")
+    args = parser.parse_args()
+    if args.power_card:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.power_card}")
+        data = power_card_fixtures((module.CARD, module.UPGRADED), reference=f"actual cards.{args.power_card} base and upgrade")
+        name = args.power_card + "_card"
+    else:
+        data, name = fixtures(), "x_cost"
+    path = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"
+    path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
