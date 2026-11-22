@@ -5,7 +5,7 @@ import itertools
 import json
 from pathlib import Path
 from spire_rl.game import ChooseEnemyTarget, legal_actions, step, CardDefinition, Effect, EffectType, Stance, Target, Trigger, new_game
-from spire_rl.game.engine import _resolve, _trigger
+from spire_rl.game.engine import _resolve, _trigger, _target_enemy
 from spire_rl.game.rng import RNG
 from spire_rl.game.definitions import EnemyDefinition
 from .port_conclude_fixtures import snapshot as row_snapshot
@@ -13,6 +13,8 @@ from .port_conclude_fixtures import snapshot as row_snapshot
 
 def fixtures(name):
     module = importlib.import_module(f"spire_rl.game.content.board_game.powers.{name}")
+    if name == "sadistic":
+        return token_callbacks(module.POWER)
     if name == "juggernaut":
         return block_callbacks(module.POWER)
     if name in ("berserk", "a_thousand_cuts"):
@@ -77,6 +79,33 @@ def block_callbacks(power):
                       "block_after": corrected_block, "targets": targets, "outcomes": outcomes,
                       "classification": "actual_positive_gain_cap_correction" if state.block != corrected_block or [a.enemy_index for a in actions] != targets else "python_callback_parity"})
     return {"schema_version": 1, "reference": "actual powers.juggernaut and _resolve/GAIN_BLOCK; corrected actual-gain expectations from imported card text and rulebook v2.30 Block cap", "cases": cases}
+
+
+def token_callbacks(power):
+    cases = []
+    for stacks, resource, near_cap, amount, block, target in itertools.product((1, 3), ("weak", "vulnerable", "poison"), (0, 1, 2), (0, 1, 3), (0, 2), (0, 1)):
+        cap = 30 if resource == "poison" else 3
+        initial_count = (0, cap - 1, cap)[near_cap]
+        op = {"weak": EffectType.APPLY_WEAK, "vulnerable": EffectType.APPLY_VULNERABLE, "poison": EffectType.APPLY_POISON}[resource]
+        state = new_game(deck=(), cards={}, enemies=tuple(EnemyDefinition(f"e{i}", 100, 0) for i in range(2)))
+        state.player_strength, state.player_weak, state.enemy_block = 8, 1, block
+        for member in state.enemy_members:
+            member.block = block
+        with _target_enemy(state, target):
+            _resolve(state, Effect(op, initial_count, Target.ENEMY))
+        _resolve(state, Effect(EffectType.APPLY_POWER, stacks, Target.SELF, power=power))
+        with _target_enemy(state, target):
+            _resolve(state, Effect(op, amount, Target.ENEMY))
+        after = []
+        for i, member in enumerate(state.enemy_members):
+            active = i == state.active_enemy_index
+            after.append({"hp": state.enemy_hp if active else member.hp, "block": state.enemy_block if active else member.block,
+                          "weak": state.enemy_weak if active else member.weak,
+                          "vulnerable": state.enemy_vulnerable if active else member.vulnerable,
+                          "poison": state.enemy_poison if active else member.poison})
+        cases.append({"stacks": stacks, "resource": resource, "initial_count": initial_count, "amount": amount,
+                      "block": block, "target": target, "after": after, "rng_state": state.rng.state})
+    return {"schema_version": 1, "reference": "actual powers.sadistic; APPLY_POWER and positive-token recipient callbacks", "cases": cases}
 
 
 if __name__ == "__main__":

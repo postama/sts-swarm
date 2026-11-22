@@ -173,9 +173,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Juggernaut
 
+  alias Spire.Content.BoardGame.Cards.SadisticNature
+
   def definitions,
     do:
-      Juggernaut.definitions() ++
+      SadisticNature.definitions() ++
+        Juggernaut.definitions() ++
         AThousandCuts.definitions() ++
         Berserk.definitions() ++
         Study.definitions() ++

@@ -186,25 +186,22 @@ verification remains pending wherever indicated below.
 | Foreign Influence | Python `foreign_influence` and imported text; fresh printed check pending | Same evidence limits | Solo damage branch only; printed other-player Attack-copy option remains unsupported per known gaps |
 | Predator | Python `predator` and imported text; fresh printed check pending | Same evidence limits | Hit then draw two immediately; final-enemy victory interrupts draw; imported any-player draw recipient remains solo-only |
 | Dodge And Roll | Python `dodge_and_roll` and imported text; fresh printed check pending | Same evidence limits | Two/three separate capped Block grants; any-player recipients remain solo-only |
-
 | Prostrate | Python `prostrate` and imported text; fresh printed check pending | Same evidence limits | Block one/two before one token; separate capped resources; [surplus provenance limit](../miracles.md) |
 | Pray | Python `pray` and imported text; fresh printed check pending | Same evidence limits | Token gain then two draws and no-draw lock; deferred Exhaust draws respect lock; [surplus provenance limit](../miracles.md) |
 | Collect | Python `collect` and imported text; fresh printed check pending | Same evidence limits | Two/three tokens; cost one and Exhaust; [surplus provenance limit](../miracles.md) |
 | Deus Ex Machina | Python `deus_ex_machina` and imported text; fresh printed check pending | Same evidence limits | Two/three tokens; cost zero and Exhaust; [surplus provenance limit](../miracles.md) |
 | Worship | Python `worship` and imported text; fresh printed check pending | Same evidence limits | Chosen X payment then X+1 tokens; upgrade adds Retain; Exhaust; [surplus provenance limit](../miracles.md) |
 | Brilliance | Python `brilliance` and imported text; fresh printed check pending | Same evidence limits | Two/three damage per post-payment stored token; grouped zero-hit cleanup and modifiers; [surplus provenance limit](../miracles.md) |
-
 | Study Power | Python `powers.study` and imported Calm/draw text; fresh printed check pending | Fixed two draws regardless of combined stacks | Owner-scoped post-draw start window; Calm checked at trigger time; draw prevention and hidden preview boundary |
 | Study card | Python `cards.study` cost two and two-stack grant; imported text; printed check pending | Cost one; same evidence limits | Persistent physical copies combine stacks but retain fixed-two ability; full-turn normal draw then Study |
-
 | Berserk Power | Repository-recorded printed row correction; Python callback/imported text; fresh printed check pending | Stacks scale damage per Exhaust | Fresh chosen row including Boss, ordinary damage independent of hit modifiers, captured stacks and deferred resolution |
 | Berserk card | Python cost one and one-stack grant; printed check pending | Two-stack grant; same evidence limits | Persistent physical Powers; Fiend Fire finishes before per-copy Exhaust reactions |
-
 | A Thousand Cuts Power | Repository-recorded printed row correction; Python callback/imported text; fresh printed check pending | Runtime stacks scale ordinary damage | One fresh row/Boss choice per reshuffle, deferred until printed draw finishes; hit modifiers do not apply |
 | A Thousand Cuts card | Python cost two and five-stack grant; printed check pending | Seven-stack grant; same evidence limits | Stacked physical copies, draw/reshuffle trigger and Battle Trance draw lock before reaction |
-
 | Juggernaut Power | Python callback/imported text; official Block cap and actual-gain correction ([notes](../block.md)); fresh printed check pending | Runtime stacks scale damage | One fresh enemy choice per positive gain event, including gains reaching 20; zero actual gains do not trigger |
 | Juggernaut card | Python cost two/one-stack grant; printed check pending | Two-stack grant; same evidence limits | Physical copies, separate Dodge and Roll grants, captured trigger amounts and modifier-independent damage |
+| Sadistic Nature Power | Python `powers.sadistic` callbacks/imported text; fresh printed check pending | Runtime stacks scale damage per token | Actual new-token count and captured recipient; capped attempts/player debuffs excluded; Python groups one application event into one scaled damage effect (independent printed grouping check pending) |
+| Sadistic Nature card | Python cost one/one-stack grant; printed check pending | Two-stack grant; same evidence limits | Combined physical Powers, Shockwave row recipients, shared Poison scarcity and deferred liveness |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

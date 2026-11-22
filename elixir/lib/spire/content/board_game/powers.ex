@@ -27,8 +27,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.Juggernaut
 
+  alias Spire.Content.BoardGame.Powers.Sadistic
+
   def definitions,
     do: [
+      Sadistic.definition(),
       Juggernaut.definition(),
       AThousandCuts.definition(),
       Berserk.definition(),
