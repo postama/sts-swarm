@@ -137,9 +137,20 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Trip
   alias Spire.Content.BoardGame.Cards.LimitBreak
 
+  alias Spire.Content.BoardGame.Cards.Cleave
+  alias Spire.Content.BoardGame.Cards.Consecrate
+  alias Spire.Content.BoardGame.Cards.DieDieDie
+  alias Spire.Content.BoardGame.Cards.GrandFinale
+  alias Spire.Content.BoardGame.Cards.Shockwave
+
   def definitions,
     do:
-      GhostlyArmor.definitions() ++
+      Cleave.definitions() ++
+        Consecrate.definitions() ++
+        DieDieDie.definitions() ++
+        GrandFinale.definitions() ++
+        Shockwave.definitions() ++
+        GhostlyArmor.definitions() ++
         Protect.definitions() ++
         GoodInstincts.definitions() ++
         SwiftStrike.definitions() ++

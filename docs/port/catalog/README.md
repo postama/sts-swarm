@@ -8,6 +8,12 @@ corrections, non-obvious interactions, or unresolved ambiguities. Do not
 consult Java mod source files; official written board-game rules and errata
 are the authority, with Python and imported card text as starting references.
 
+The starter/resource/row batches were checked against official
+[rulebook v2.30](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
+pp.14–16 and 24 for shared hit modifiers, chosen-row/Boss targeting, token
+limits, and cleanup. This checks shared rules; fresh printed-card numerical
+verification remains pending wherever indicated below.
+
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
 | Accuracy Power | Python token bonus parity; printed card pending | Stacks are runtime state | Scoped bonus, stacking and ordinary-Attack exclusion |
@@ -164,6 +170,12 @@ are the authority, with Python and imported card text as starting references.
 | Blind | Python `blind` and imported text; fresh printed check pending | Same evidence limits | Weak cap and Exhaust cleanup |
 | Trip | Python `trip` and imported text; fresh printed check pending | Same evidence limits | Vulnerable cap, up-front cost and Exhaust cleanup |
 | Limit Break | Python `limit_break` and imported text; fresh printed check pending | Same evidence limits | Live Strength doubling, cap eight and upgrade-only Exhaust removal |
+
+| Cleave | Python `cleave` and imported text; fresh printed check pending | Hit 3; same evidence limits | Cost 1, chosen-row/Boss hit 2; row choices, modifiers, previews and worker exchange |
+| Consecrate | Python `consecrate` and imported text; fresh printed check pending | Hit 2; same evidence limits | Cost 0, chosen-row/Boss hit 1; row choices, modifiers, previews and worker exchange |
+| Die Die Die | Python `die_die_die` and imported text; fresh printed check pending | Hit 4; same evidence limits | Cost 1, chosen-row/Boss hit 3; Exhaust; row choices, modifiers, previews and worker exchange |
+| Grand Finale | Python `grand_finale` and imported text; fresh printed check pending | Hit 12; same evidence limits | Cost 0, chosen-row/Boss hit 10; empty draw-pile legality; row choices, modifiers, previews and worker exchange |
+| Shockwave | Python `shockwave` and imported text; fresh printed check pending | Weak two, same row; same evidence limits | Cost two, chosen-row Vulnerable one then Weak one; Exhaust; row choices, modifiers, previews and worker exchange |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
