@@ -219,9 +219,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Omega
 
+  alias Spire.Content.BoardGame.Cards.Panache
+
   def definitions,
     do:
-      Omega.definitions() ++
+      Panache.definitions() ++
+        Omega.definitions() ++
         Barricade.definitions() ++
         BattleHymn.definitions() ++
         Dazed.definitions() ++

@@ -240,6 +240,8 @@ verification remains pending wherever indicated below.
 | Barricade retention policy | Elixir structural representation of Python `player_barricade`, not an extra inventoried Python Power | Boolean semantics via maximum one stack | Shared Power reset policy; additional physical copies do not multiply Block or create gain events |
 | Omega Power | Python callback, repository-recorded printed chosen-row correction and imported end-turn text; fresh printed check pending | Runtime stacks scale fixed non-hit damage | Chosen row/Boss, shields, unchanged hit tokens, repeated turns and immediate victory before discard |
 | Omega card | Python cost three/five-stack application and imported text; fresh printed check pending | Six-stack application at the same cost | Persistent physical copies combine, no manual activation, fresh end-turn choices |
+| Panache Power | Python conditional row callback and imported empty-hand text; official p.12/24 timing interpretation; fresh printed check pending | Runtime stacks scale fixed non-hit damage | Live hand condition at chosen ability resolution; intentional Python/Ethereal ordering correction ([notes](../end_turn_conditions.md)) |
+| Panache card | Python zero cost/three-stack application and imported text; fresh printed check pending | Five-stack application | Combined physical Powers leave hand, making later end-turn conditions eligible; one fresh row/Boss choice per eligible turn |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

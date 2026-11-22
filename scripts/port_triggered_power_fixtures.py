@@ -17,6 +17,8 @@ def fixtures(name):
         return token_callbacks(module.POWER)
     if name == "juggernaut":
         return block_callbacks(module.POWER)
+    if name == "panache":
+        return row_callbacks(name, module.POWER, stack_values=(1, 3, 5, 8), hand_sizes=(0, 1, 3))
     if name == "omega":
         return row_callbacks(name, module.POWER, stack_values=(1, 5, 6, 11))
     if name in ("berserk", "a_thousand_cuts"):
@@ -38,12 +40,13 @@ def fixtures(name):
     return {"schema_version": 1, "reference": f"actual powers.{name}; _resolve/APPLY_POWER and _trigger/TURN_START_AFTER_DRAW", "cases": cases}
 
 
-def row_callbacks(name, power, *, stack_values=(1, 2, 4)):
-    trigger = {"berserk": Trigger.CARD_EXHAUST, "a_thousand_cuts": Trigger.DRAW_PILE_SHUFFLED, "omega": Trigger.END_TURN_BEFORE_CARDS}[name]
+def row_callbacks(name, power, *, stack_values=(1, 2, 4), hand_sizes=(0,)):
+    trigger = {"berserk": Trigger.CARD_EXHAUST, "a_thousand_cuts": Trigger.DRAW_PILE_SHUFFLED, "omega": Trigger.END_TURN_BEFORE_CARDS, "panache": Trigger.END_TURN_BEFORE_CARDS}[name]
     cases = []
-    for stacks, block, modifiers, seed in itertools.product(stack_values, (0, 1, 3), ((0, 0, 0), (8, 3, 3)), (0, 42)):
+    for stacks, block, modifiers, seed, hand_size in itertools.product(stack_values, (0, 1, 3), ((0, 0, 0), (8, 3, 3)), (0, 42), hand_sizes):
         enemies = tuple(EnemyDefinition(f"e{i}", 100, 0) for i in range(4))
-        state = new_game(deck=(), cards={}, enemies=enemies, enemy_rows=(0, 0, 1, 1), boss_enemy_index=3)
+        state = new_game(deck=(), cards={"idle": CardDefinition("idle", 0, ())}, enemies=enemies, enemy_rows=(0, 0, 1, 1), boss_enemy_index=3)
+        state.hand = ["idle"] * hand_size
         state.player_strength, state.player_weak, state.enemy_vulnerable = modifiers
         state.enemy_block, state.rng = block, RNG(seed)
         for member in state.enemy_members:
@@ -51,7 +54,7 @@ def row_callbacks(name, power, *, stack_values=(1, 2, 4)):
         _resolve(state, Effect(EffectType.APPLY_POWER, stacks, Target.SELF, power=power))
         _trigger(state, trigger)
         actions = [a for a in legal_actions(state) if isinstance(a, ChooseEnemyTarget)]
-        cases.append({"stacks": stacks, "block": block, "strength": modifiers[0], "weak": modifiers[1],
+        cases.append({"hand_size": hand_size, "after_trigger": row_snapshot(state), "stacks": stacks, "block": block, "strength": modifiers[0], "weak": modifiers[1],
                       "vulnerable": modifiers[2], "seed": seed, "targets": [a.enemy_index for a in actions],
                       "choices": [{"target": a.enemy_index, "after": row_snapshot(step(state, a))} for a in actions]})
     return {"schema_version": 1, "reference": f"actual powers.{name}; APPLY_POWER, _trigger/{trigger.name}, ChooseEnemyTarget", "cases": cases}
