@@ -227,7 +227,11 @@ defmodule Spire.Combat do
               else: []
             ),
             &{:use_shiv, &1}
-          ) ++ [:end_turn]
+          ) ++
+          if(State.actor!(combat.state, combat.player).miracles > 0,
+            do: [:use_miracle, :end_turn],
+            else: [:end_turn]
+          )
 
       combat.phase == :discard ->
         Enum.map(discardable(combat), &{:discard, &1})
@@ -324,6 +328,22 @@ defmodule Spire.Combat do
           Reactions.preview_transition(combat.state, id, combat: true, catalog: combat.catalog)
 
     track_end_turn(combat, id, result)
+  end
+
+  defp act(combat, :use_miracle, mode) do
+    rule =
+      Program.sequence([
+        Effect.spend_miracles(combat.player, Quantity.literal(:count, 1)),
+        Effect.gain_energy(combat.player, Quantity.literal(:energy, 1))
+      ])
+
+    result =
+      if mode == :execute,
+        do: Program.run(combat.state, rule, combat: true, catalog: combat.catalog),
+        else:
+          Program.preview_transition(combat.state, rule, combat: true, catalog: combat.catalog)
+
+    wrap(combat, result)
   end
 
   defp act(combat, {:use_shiv, target}, mode) do

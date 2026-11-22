@@ -154,7 +154,6 @@ verification remains pending wherever indicated below.
 | Halt | Python ordered Block and Wrath condition; printed check pending | Larger conditional grant; same evidence limits | Separate grants, caps, delayed stance changes and Body Slam |
 | Wallop | Python HP-loss-derived Block; printed/overkill checks pending | Larger hit; same evidence limits | Shared HP difference, shields, caps, healing and victory correction |
 | Flurry of Blows | Python stance-history hit count; printed check pending | Three-hit conditional group; same evidence limits | Captured count, deferred stance changes and full-turn reset |
-
 | Ironclad Strike (`BGStrike_R`) | Python `strike_red` and imported Hit text; fresh printed check pending | Two damage; same evidence limits | Cost one, starter/Strike metadata, shared hit modifiers and 96 replay cases |
 | Ironclad Defend (`BGDefend_R`) | Python `defend_red` and imported Block text; fresh printed check pending | Two Block to any player per imported text; solo recipient only | Cost one, starter metadata, Block cap and 16 replay cases; multiplayer recipient remains unsupported |
 | Silent Strike (`BGStrike_G`) | Python `strike_green` and imported Hit text; fresh printed check pending | Two damage; same evidence limits | Cost one, starter/Strike metadata, shared hit modifiers and 96 replay cases |
@@ -162,7 +161,6 @@ verification remains pending wherever indicated below.
 | Watcher Strike (`BGStrike_W`) | Python `strike_watcher` and imported Hit text; fresh printed check pending | Two damage; same evidence limits | Cost one, starter/Strike metadata, shared hit modifiers and 96 replay cases |
 | Watcher Defend (`BGDefend_W`) | Python `defend_watcher` and imported Block text; fresh printed check pending | Two Block to any player per imported text; solo recipient only | Cost one, starter metadata, Block cap and 16 replay cases; multiplayer recipient remains unsupported |
 | Neutralize | Python `neutralize` and imported Hit/Weak text; fresh printed check pending | Two damage then one Weak; same evidence limits | Zero-cost ordered hit/Weak, caps, 288 replay cases and immediate-victory correction |
-
 | Ghostly Armor | Python `ghostly_armor` and imported text; fresh printed check pending | Same evidence limits | Solo Block and cap; any-player targeting remains unsupported |
 | Protect | Python `protect` and imported text; fresh printed check pending | Same evidence limits | Solo Block and cap; any-player targeting remains unsupported |
 | Good Instincts | Python `good_instincts` and imported text; fresh printed check pending | Same evidence limits | Solo Block and cap; any-player targeting remains unsupported |
@@ -170,13 +168,11 @@ verification remains pending wherever indicated below.
 | Blind | Python `blind` and imported text; fresh printed check pending | Same evidence limits | Weak cap and Exhaust cleanup |
 | Trip | Python `trip` and imported text; fresh printed check pending | Same evidence limits | Vulnerable cap, up-front cost and Exhaust cleanup |
 | Limit Break | Python `limit_break` and imported text; fresh printed check pending | Same evidence limits | Live Strength doubling, cap eight and upgrade-only Exhaust removal |
-
 | Cleave | Python `cleave` and imported text; fresh printed check pending | Hit 3; same evidence limits | Cost 1, chosen-row/Boss hit 2; row choices, modifiers, previews and worker exchange |
 | Consecrate | Python `consecrate` and imported text; fresh printed check pending | Hit 2; same evidence limits | Cost 0, chosen-row/Boss hit 1; row choices, modifiers, previews and worker exchange |
 | Die Die Die | Python `die_die_die` and imported text; fresh printed check pending | Hit 4; same evidence limits | Cost 1, chosen-row/Boss hit 3; Exhaust; row choices, modifiers, previews and worker exchange |
 | Grand Finale | Python `grand_finale` and imported text; fresh printed check pending | Hit 12; same evidence limits | Cost 0, chosen-row/Boss hit 10; empty draw-pile legality; row choices, modifiers, previews and worker exchange |
 | Shockwave | Python `shockwave` and imported text; fresh printed check pending | Weak two, same row; same evidence limits | Cost two, chosen-row Vulnerable one then Weak one; Exhaust; row choices, modifiers, previews and worker exchange |
-
 | Injury | Python only; imported localization absent; printed check pending | No upgrade | Unplayable, ordinary discard; shared held-card cleanup fixtures |
 | Writhe | Python `writhe` and imported text; fresh printed check pending | No upgrade | One Energy, playable empty body and Exhaust; shared held-card cleanup fixtures |
 | Clumsy | Python only; imported localization absent; printed check pending | No upgrade | Unplayable, end-turn Ethereal Exhaust; shared held-card cleanup fixtures; nested Feel No Pain/Decay ordering unresolved ([notes](../reactions.md)) |
@@ -185,7 +181,6 @@ verification remains pending wherever indicated below.
 | Doubt | Python `doubt` and imported text; fresh printed check pending | No upgrade | End-turn one Weak, token cap three; shared held-card cleanup fixtures |
 | Shame | Python `shame` and imported text; fresh printed check pending | No upgrade | End-turn loss of one Block, bounded at zero; shared held-card cleanup fixtures |
 | Pain | Python `pain` and imported text; fresh printed check pending | No upgrade | End-turn one direct HP loss only with two or fewer held cards; shared held-card cleanup fixtures |
-
 | Backstab | Python `backstab` and imported text; fresh printed check pending | Same evidence limits | Live target-full-HP bonus before ordinary hit modifiers; Exhaust |
 | Perfected Strike | Python `perfected_strike` and imported text; fresh printed check pending | Same evidence limits | Filtered Strike hand count excludes playing physical copy; live per-Strike scaling |
 | Foreign Influence | Python `foreign_influence` and imported text; fresh printed check pending | Same evidence limits | Solo damage branch only; printed other-player Attack-copy option remains unsupported per known gaps |

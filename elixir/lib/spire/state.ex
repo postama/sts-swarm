@@ -86,6 +86,7 @@ defmodule Spire.State do
       stances:
         Map.new(state.stances, fn {id, stance} -> {id, Spire.Stance.mechanics(stance)} end),
       shivs: state.shivs,
+      miracle_rules: Spire.Miracles.rules(),
       poison: state.poison,
       poison_rules: Spire.Poison.rules(),
       zones: Map.new(zones, fn {id, piles} -> {id, Zones.observe(piles)} end),

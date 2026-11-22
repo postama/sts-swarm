@@ -47,6 +47,12 @@ defmodule Spire.Effect do
       when is_target(target),
       do: %__MODULE__{op: :draw, target: target, amount: amount}
 
+  def gain_miracles(target, %Quantity{unit: :count} = amount) when is_target(target),
+    do: %__MODULE__{op: :gain_miracles, target: target, amount: amount}
+
+  def spend_miracles(target, %Quantity{unit: :count} = amount) when is_target(target),
+    do: %__MODULE__{op: :spend_miracles, target: target, amount: amount}
+
   def mechanics(%__MODULE__{} = effect) do
     node = %{
       op: effect.op,

@@ -1,7 +1,17 @@
 defmodule Spire.Actor do
   @moduledoc "Resource-bearing combat participant; identity belongs to State, not mechanics."
   @enforce_keys [:role, :hp, :max_hp]
-  defstruct [:role, :hp, :max_hp, block: 0, energy: 0, strength: 0, weak: 0, vulnerable: 0]
+  defstruct [
+    :role,
+    :hp,
+    :max_hp,
+    block: 0,
+    energy: 0,
+    strength: 0,
+    weak: 0,
+    vulnerable: 0,
+    miracles: 0
+  ]
 
   @type t :: %__MODULE__{
           role: :player | :enemy,
@@ -11,6 +21,7 @@ defmodule Spire.Actor do
           energy: non_neg_integer(),
           strength: non_neg_integer(),
           weak: non_neg_integer(),
+          miracles: non_neg_integer(),
           vulnerable: non_neg_integer()
         }
 
@@ -40,7 +51,9 @@ defmodule Spire.Actor do
              is_integer(actor.energy) and actor.energy in 0..6 and
              is_integer(actor.strength) and actor.strength in 0..8 and
              is_integer(actor.weak) and actor.weak in 0..3 and
-             is_integer(actor.vulnerable) and actor.vulnerable in 0..3 do
+             is_integer(actor.vulnerable) and actor.vulnerable in 0..3 and
+             is_integer(actor.miracles) and actor.miracles in 0..5 and
+             (actor.role == :player or actor.miracles == 0) do
       raise ArgumentError, "invalid actor resources"
     end
 

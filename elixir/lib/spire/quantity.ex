@@ -24,6 +24,7 @@ defmodule Spire.Quantity do
     weak: :weak,
     vulnerable: :vulnerable,
     shivs: :count,
+    miracles: :count,
     poison: :poison,
     hand_count: :count,
     draw_count: :count,
@@ -104,6 +105,9 @@ defmodule Spire.Quantity do
 
   def played_card(:retained_last_turn),
     do: %__MODULE__{unit: :count, expression: {:played_card, :retained_last_turn}}
+
+  def played_card(:manual_play),
+    do: %__MODULE__{unit: :count, expression: {:played_card, :manual_play}}
 
   def played_card(:x_energy),
     do: %__MODULE__{unit: :energy, expression: {:played_card, :x_energy}}

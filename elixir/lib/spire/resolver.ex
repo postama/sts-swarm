@@ -146,6 +146,32 @@ defmodule Spire.Resolver do
      }}
   end
 
+  defp apply_effect(state, %Effect{op: op, amount: %Quantity{unit: :count}} = effect)
+       when op in [:gain_miracles, :spend_miracles] do
+    before = State.actor!(state, effect.target)
+    unless before.role == :player, do: raise(ArgumentError, "only players hold Miracles")
+    amount = Quantity.evaluate(effect.amount, state)
+
+    count =
+      case op do
+        :gain_miracles -> min(5, before.miracles + amount)
+        :spend_miracles when amount <= before.miracles -> before.miracles - amount
+        :spend_miracles -> raise ArgumentError, "insufficient Miracles"
+      end
+
+    after_actor = %{before | miracles: count}
+
+    {State.put_actor(state, effect.target, after_actor),
+     %{
+       op: op,
+       target: effect.target,
+       amount: amount,
+       change: count - before.miracles,
+       before: Map.from_struct(before),
+       after: Map.from_struct(after_actor)
+     }}
+  end
+
   defp apply_effect(%State{} = state, %Effect{op: op, amount: %Quantity{unit: :energy}} = effect)
        when op in [:gain_energy, :spend_energy, :lose_energy] do
     before = State.actor!(state, effect.target)

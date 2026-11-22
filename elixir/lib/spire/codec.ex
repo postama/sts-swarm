@@ -53,6 +53,8 @@ defmodule Spire.Codec do
   }
 
   @effects [
+    :gain_miracles,
+    :spend_miracles,
     :apply_poison,
     :roll_die,
     :gain_strength,
@@ -84,6 +86,7 @@ defmodule Spire.Codec do
     :die_face
   ]
   @resources [
+    :miracles,
     :poison,
     :shivs,
     :strength,
@@ -257,6 +260,8 @@ defmodule Spire.Codec do
   def encode_combat_action({:reaction, id}) when is_integer(id) and id >= 0,
     do: encode("combat_action", %{op: :reaction, id: id}, 5)
 
+  def encode_combat_action(:use_miracle), do: encode("combat_action", %{op: :use_miracle}, 5)
+
   def encode_combat_action({:discard, copy}) when is_binary(copy),
     do: encode("combat_action", %{op: :discard, copy: copy}, 5)
 
@@ -293,6 +298,10 @@ defmodule Spire.Codec do
           do: raise(ArgumentError, "invalid die-control action")
 
         {:die_control, node["id"], nullable(node["choice"])}
+
+      "use_miracle" ->
+        keys!(node, ["op"])
+        :use_miracle
 
       "end_turn" ->
         keys!(node, ["op"])
@@ -407,6 +416,7 @@ defmodule Spire.Codec do
       Map.new(data["actors"], fn {id, fields} ->
         keys!(fields, [
           "role",
+          "miracles",
           "hp",
           "max_hp",
           "block",
@@ -420,6 +430,7 @@ defmodule Spire.Codec do
           Actor.new(enum!(fields["role"], [:player, :enemy]), fields["hp"], fields["max_hp"],
             block: fields["block"],
             energy: fields["energy"],
+            miracles: fields["miracles"],
             strength: fields["strength"],
             weak: fields["weak"],
             vulnerable: fields["vulnerable"]
@@ -854,7 +865,12 @@ defmodule Spire.Codec do
 
   defp quantity!(%{"op" => "played_card"} = node) do
     keys!(node, ["op", "unit", "resource"])
-    quantity = Quantity.played_card(enum!(node["resource"], [:retained_last_turn, :x_energy]))
+
+    quantity =
+      Quantity.played_card(
+        enum!(node["resource"], [:retained_last_turn, :x_energy, :manual_play])
+      )
+
     unit!(quantity, node["unit"])
   end
 

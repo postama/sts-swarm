@@ -81,6 +81,7 @@ coverage. Their individual notes record pending interactions.
 | Before-draw timing | [Explicit exception window, reset, inspection and normal draw/roll order](before_draw.md) |
 | Free card play | [Physical lifecycle, scoped body, nested choices and inner cleanup](autoplay.md) |
 | Non-card Attacks | [Shared hits, Attack facts, nested completion and explicit non-card semantics](virtual_attacks.md) |
+| Miracle tokens | [Capped storage, manual use, combined fixed/X payment and explicit surplus ambiguity](miracles.md) |
 | Shiv tokens | [Capped storage, separate Attacks, immediate overflow choices and combat lifetime](shivs.md) |
 | Scoped hit bonuses | [Shared hit kinds, token-only passive modifiers and ordinary modifier composition](shiv_bonuses.md) |
 | Per-use Shiv bonuses | [Typed temporary damage and separate targeted token uses](shiv_use_bonuses.md) |

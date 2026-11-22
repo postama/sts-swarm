@@ -8,14 +8,12 @@ defmodule Spire.CardPlay do
     CardMove,
     Card,
     Choices,
-    Effect,
     Event,
     Program,
     Power,
     PowerChange,
     Quantity,
     Reactions,
-    Resolver,
     State,
     Zones
   }
@@ -94,14 +92,15 @@ defmodule Spire.CardPlay do
       |> CardCost.bind_play(context)
       |> CardCost.payment(action.x_energy)
 
-    {state, payment} = Resolver.resolve(state, Effect.spend_energy(player, cost))
+    {state, payment} = CardCost.pay(state, player, cost)
 
     {state, body, budgets} =
       begin(state, catalog, player, action.copy, :hand, action.target, nil, %{
-        x_energy: action.x_energy || 0
+        x_energy: action.x_energy || 0,
+        manual_play: 1
       })
 
-    {state, card, body, [payment] ++ budgets ++ [%{op: :card_started, card: action.copy}]}
+    {state, card, body, payment ++ budgets ++ [%{op: :card_started, card: action.copy}]}
   end
 
   @doc false
@@ -189,6 +188,7 @@ defmodule Spire.CardPlay do
   defp play_context(state, player, copy),
     do: %{
       retained_last_turn: if(copy in State.zones!(state, player).retained, do: 1, else: 0),
-      x_energy: 0
+      x_energy: 0,
+      manual_play: 0
     }
 end

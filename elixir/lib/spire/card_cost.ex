@@ -1,6 +1,6 @@
 defmodule Spire.CardCost do
   @moduledoc "Explicit chosen X cost alongside ordinary typed fixed-cost expressions."
-  alias Spire.{Quantity, State}
+  alias Spire.{Effect, Quantity, Resolver, State}
   @enforce_keys [:minimum]
   defstruct [:minimum]
   @type t :: %__MODULE__{minimum: Quantity.t()}
@@ -18,7 +18,7 @@ defmodule Spire.CardCost do
       op: :x_cost,
       unit: :energy,
       minimum: Quantity.mechanics(minimum),
-      maximum: :available_energy,
+      maximum: :available_energy_and_miracles,
       free_play_x: Quantity.mechanics(Quantity.literal(:energy, 0)),
       discard_order: :after_fixed_costs
     }
@@ -27,13 +27,43 @@ defmodule Spire.CardCost do
 
   def choices(%__MODULE__{minimum: minimum}, state, owner) do
     low = Quantity.evaluate(minimum, state)
-    high = State.actor!(state, owner).energy
+    high = available(state, owner)
     if low <= high, do: Enum.map(low..high, &{&1, &1}), else: []
   end
 
   def choices(%Quantity{} = cost, state, owner) do
     amount = Quantity.evaluate(cost, state)
-    if amount <= State.actor!(state, owner).energy, do: [{nil, amount}], else: []
+    if amount <= available(state, owner), do: [{nil, amount}], else: []
+  end
+
+  def available(state, owner) do
+    actor = State.actor!(state, owner)
+    actor.energy + actor.miracles
+  end
+
+  @doc "Pays ordinary Energy first, then Miracles directly, without exceeding the Energy track."
+  def pay(state, owner, %Quantity{unit: :energy} = cost) do
+    amount = Quantity.evaluate(cost, state)
+
+    unless amount <= available(state, owner),
+      do: raise(ArgumentError, "insufficient card payment")
+
+    energy = min(amount, State.actor!(state, owner).energy)
+
+    {next, trace} =
+      Resolver.resolve(state, Effect.spend_energy(owner, Quantity.literal(:energy, energy)))
+
+    if amount > energy do
+      {done, tokens} =
+        Resolver.resolve(
+          next,
+          Effect.spend_miracles(owner, Quantity.literal(:count, amount - energy))
+        )
+
+      {done, [trace, tokens]}
+    else
+      {next, [trace]}
+    end
   end
 
   def payment(%__MODULE__{}, chosen), do: Quantity.literal(:energy, chosen)
