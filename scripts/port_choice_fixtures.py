@@ -63,5 +63,19 @@ def retention_fixtures(power=None, *, stack_values=(1, 2, 4)):
 
 
 if __name__ == "__main__":
-    destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/choices.json"
-    destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+    import argparse
+    import importlib
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--retain", action="store_true")
+    source.add_argument("--retain-power", help="card module exporting a chosen-retention POWER")
+    args = parser.parse_args()
+    if args.retain_power:
+        power = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.retain_power}").POWER
+        data, name = retention_fixtures(power), args.retain_power + "_power"
+    elif args.retain:
+        data, name = retention_fixtures(), "retention_choice"
+    else:
+        data, name = fixtures(), "choices"
+    destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"
+    destination.write_text(json.dumps(data, separators=(",", ":")) + "\n")

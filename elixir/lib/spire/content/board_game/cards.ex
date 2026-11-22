@@ -61,6 +61,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.ConjureBlade
   alias Spire.Content.BoardGame.Cards.CarveReality
   alias Spire.Content.BoardGame.Cards.Ragnarok
+  alias Spire.Content.BoardGame.Cards.WellLaidPlans
 
   alias Spire.Content.BoardGame.Cards.{
     Choke,
@@ -466,7 +467,8 @@ defmodule Spire.Content.BoardGame.Cards do
         ReachHeaven.definitions() ++
         TalkToTheHand.definitions() ++
         DramaticEntrance.definitions() ++
-        WreathOfFlame.definitions() ++ CarveReality.definitions() ++ Ragnarok.definitions()
+        WreathOfFlame.definitions() ++
+        CarveReality.definitions() ++ Ragnarok.definitions() ++ WellLaidPlans.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

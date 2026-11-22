@@ -24,3 +24,21 @@ event, without porting enemies. Forced/inherent Retain, Ethereal handling,
 selection, physical order, retention memory, previews and serialization are
 compared. A deterministic empty source picker is collapsed to the existing
 automatic no-candidate path. Native tests also verify stale-snapshot rejection.
+
+Well-Laid Plans represents Python's inline `RetainCard` Power as one stacked
+end-turn choice, granting at most one/two cards per physical base/upgraded copy.
+Sixteen actual card plays verify cost, stack application and persistent Power
+placement; 48 actual-Power scenarios repeat the source chooser coverage. Native
+full combat tests verify combined physical capacities, repeated rounds and
+renewing a grant on a previously retained copy. Temporary grants are distinct
+from last-round retention memory: the latter alone does not exclude a candidate
+or protect an Ethereal copy at the following end turn. End-turn reactions use
+the existing shared window and nesting policy; this addition does not settle
+the broader documented nested-Ethereal-draw ordering questions.
+
+Regenerate the shared picker and actual Power fixtures with:
+
+```sh
+.venv/bin/python -m scripts.port_choice_fixtures --retain
+.venv/bin/python -m scripts.port_choice_fixtures --retain-power well_laid_plans
+```
