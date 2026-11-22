@@ -238,6 +238,8 @@ verification remains pending wherever indicated below.
 | Battle Hymn card | Python cost one/one-stack application and imported text; fresh printed check pending | Two stacks at the same cost | Combined physical Powers, live stance bonus and unchanged hit tokens |
 | Barricade card | Python persistent flag/cost two and imported keep-leftover-Block text; fresh printed check pending | Cost one, same effect | Physical Power copies, capped live Block after damage, repeated turn resets and normal Energy reset ([notes](../reset_retention.md)) |
 | Barricade retention policy | Elixir structural representation of Python `player_barricade`, not an extra inventoried Python Power | Boolean semantics via maximum one stack | Shared Power reset policy; additional physical copies do not multiply Block or create gain events |
+| Omega Power | Python callback, repository-recorded printed chosen-row correction and imported end-turn text; fresh printed check pending | Runtime stacks scale fixed non-hit damage | Chosen row/Boss, shields, unchanged hit tokens, repeated turns and immediate victory before discard |
+| Omega card | Python cost three/five-stack application and imported text; fresh printed check pending | Six-stack application at the same cost | Persistent physical copies combine, no manual activation, fresh end-turn choices |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
