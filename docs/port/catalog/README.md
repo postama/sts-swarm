@@ -242,6 +242,8 @@ verification remains pending wherever indicated below.
 | Omega card | Python cost three/five-stack application and imported text; fresh printed check pending | Six-stack application at the same cost | Persistent physical copies combine, no manual activation, fresh end-turn choices |
 | Panache Power | Python conditional row callback and imported empty-hand text; official p.12/24 timing interpretation; fresh printed check pending | Runtime stacks scale fixed non-hit damage | Live hand condition at chosen ability resolution; intentional Python/Ethereal ordering correction ([notes](../end_turn_conditions.md)) |
 | Panache card | Python zero cost/three-stack application and imported text; fresh printed check pending | Five-stack application | Combined physical Powers leave hand, making later end-turn conditions eligible; one fresh row/Boss choice per eligible turn |
+| Nirvana Power | Python Scry callback and imported text; official Block cap and deferred card-ability timing; fresh printed check pending | Runtime stacks scale Block | Nonempty Scry only, every discard subset, draw-lock independence and no Dexterity on ability Block |
+| Nirvana card | Python cost one/one-stack grant and imported text; fresh printed check pending | Two-stack grant at the same cost | Combined physical Powers; Third Eye finishes Scry and cleanup before stacked ability Block |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

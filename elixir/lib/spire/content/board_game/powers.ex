@@ -47,8 +47,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.Panache
 
+  alias Spire.Content.BoardGame.Powers.Nirvana
+
   def definitions,
     do: [
+      Nirvana.definition(),
       Panache.definition(),
       Omega.definition(),
       Barricade.definition(),
