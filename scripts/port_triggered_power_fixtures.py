@@ -183,6 +183,41 @@ def miracle_callbacks(power, *, trigger=Trigger.TURN_START, stack_values=(1, 2, 
     return {"schema_version": 1, "reference": f"actual {power.key}; APPLY_POWER and _trigger/{trigger.name}; callback-only repeated grants", "cases": cases}
 
 
+def timed_card_callbacks(card_definitions, *, reference, prior_losses=(0, 1, 2),
+                         draw_sizes=(0,), miracle_values=(0,), ticks=5):
+    """Actual plays and repeated early reset/post-draw callbacks, without opening draws."""
+    from spire_rl.game import PlayCard
+    cases = []
+    for card, lost, draw_size, miracles, seed in itertools.product(
+        card_definitions, prior_losses, draw_sizes, miracle_values, (0, 42)
+    ):
+        draw = [f"draw-{i}" for i in range(draw_size)]
+        cards = {key: CardDefinition(key, 0, ()) for key in draw}
+        cards[card.key] = card
+        state = new_game(deck=(), cards=cards, player_hp=10, enemy_hp=100, enemy_attack=0)
+        state.hand, state.draw_pile, state.energy, state.miracles = [card.key], list(draw), 6, miracles
+        state.rng = RNG(seed)
+        _resolve(state, Effect(EffectType.LOSE_HP, lost, Target.SELF))
+        state = step(state, PlayCard(0))
+        def snapshot(s):
+            return {"hp": s.player_hp, "cap": s.player_hp_loss_cap_remaining,
+                "hp_lost_this_turn": s.player_hp_lost_this_turn, "energy": s.energy,
+                "miracles": s.miracles, "hand": list(s.hand), "draw": list(s.draw_pile),
+                "discard": list(s.discard_pile), "exhaust": list(s.exhaust_pile),
+                "powers": list(s.active_powers), "timed_instances": len(s.timed_power_instances),
+                "rng_state": s.rng.state}
+        initial = snapshot(state)
+        checkpoints = []
+        for _ in range(ticks):
+            _trigger(state, Trigger.TURN_START)
+            state.player_hp_lost_this_turn = 0
+            _trigger(state, Trigger.TURN_START_AFTER_DRAW)
+            checkpoints.append(snapshot(state))
+        cases.append({"key": card.key, "lost": lost, "draw": draw, "miracles": miracles,
+                      "seed": seed, "initial": initial, "checkpoints": checkpoints})
+    return {"schema_version": 1, "reference": reference + "; actual PlayCard, early reset and post-draw callbacks; opening draw/energy reset omitted", "cases": cases}
+
+
 def timed_callbacks():
     """Generic independent countdowns using the actual Python timed resolver."""
     from spire_rl.game.definitions import PowerDefinition, TriggeredEffect

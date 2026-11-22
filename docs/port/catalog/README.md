@@ -16,6 +16,8 @@ verification remains pending wherever indicated below.
 
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
+| Wraith Form Power | Python timed renewal callback; imported round protection; official v2.30 p.12 post-draw ability timing; fresh printed check pending | Runtime independent durations | Shared timed countdown renews one-HP budget except final tick; expiry Exhausts the physical source |
+| Wraith Form card | Python cost/rounds and imported text; prior-loss cap correction carried from known gaps; fresh printed check pending | Three rounds instead of two | Immediate protection, independent physical copies, no budget refresh on reapplication; see [timed Powers](../timed_powers.md) and [HP-loss budgets](../hp_loss_budgets.md) |
 | All-Out Attack | Python actual row/discard transitions and imported area icon; recorded printed row correction; official v2.30 pp.12/14 targeting and sequencing; fresh printed values pending | Three damage instead of two; same evidence limits | 144 shared-generator scenarios, both row choices and Boss, chosen discard, empty hand, deferred Reflex/After Image, physical cleanup order correction and immediate victory |
 | Accuracy Power | Python token bonus parity; printed card pending | Stacks are runtime state | Scoped bonus, stacking and ordinary-Attack exclusion |
 | Accuracy card | Python cost and stack grant; printed card pending | Cost zero; same evidence limits | Physical Power copies and later token damage |
