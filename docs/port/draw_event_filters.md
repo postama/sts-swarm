@@ -43,3 +43,25 @@ deferred interpreter. Evolve's Python `defer_to_action_end` already supports
 that separation. Callback-only source fixtures test eligibility, quantities and
 target effects independently; native combined tests establish printed completion
 and selectable ability order. Fresh physical-card verification remains pending.
+
+## Opening draws and die priority
+
+Combat opening draws now use the same catalog-backed Program path as card draws.
+This is required for both mandatory draw callbacks and captured source traits.
+Previously the execution path used a bare Resolver call, so it could miss those
+content behaviors even though the preview path had a catalog.
+
+Official rulebook v2.30 p.12 places the opening draw before the die roll, and
+requires die-changing abilities before other abilities resolve. Ordinary
+reactions recorded by that draw therefore remain queued while Combat advances
+through roll, modification and lock. Combat exposes die controls during that
+window, then offers the queued abilities after lock. Their captured event windows
+and resource conditions remain intact. Mandatory printed immediate callbacks,
+such as Void's payment, still execute within the draw itself. The existing
+explicit before-draw exception window is handled separately.
+
+Focused full-combat tests use opening Dazed/Void draws with Evolve, Feel No Pain,
+a die-selection control and a later start-turn Miracle grant. They verify
+immediate Energy payment and supply return, no premature ability effects,
+automatic lock when there is no control, worker checkpoints during modification,
+and a preview that stops before the hidden die outcome.

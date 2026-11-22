@@ -211,14 +211,17 @@ defmodule Spire.Combat do
       not is_nil(combat.state.pending_choice) ->
         Enum.map(Choices.available(combat.state), &{Choices.action_tag(combat.state), &1})
 
+      combat.phase == :die_modify ->
+        DieControl.choices(combat.state) ++ [:lock_die]
+
+      combat.phase in [:roll, :die_lock] ->
+        []
+
       combat.state.reactions.pending != [] ->
         Enum.map(Reactions.available(combat.state), &{:reaction, &1})
 
       combat.state.reaction_continuations != [] ->
         []
-
-      combat.phase == :die_modify ->
-        DieControl.choices(combat.state) ++ [:lock_die]
 
       combat.phase == :play ->
         Enum.map(Spire.ActivePower.available(combat.state, combat.player), &{:activate_power, &1}) ++
@@ -458,7 +461,7 @@ defmodule Spire.Combat do
       not is_nil(combat.state.pending_choice) ->
         {combat, trace}
 
-      combat.state.reactions.pending != [] ->
+      combat.state.reactions.pending != [] and combat.phase not in [:roll, :die_modify, :die_lock] ->
         {combat, trace}
 
       combat.phase == :play ->
@@ -561,12 +564,8 @@ defmodule Spire.Combat do
 
     result =
       if mode == :preview,
-        do: Program.preview_transition(state, draw, catalog: combat.catalog),
-        else:
-          (fn ->
-             {state, result} = Resolver.resolve(state, draw)
-             {state, [result]}
-           end).()
+        do: Program.preview_transition(state, draw, catalog: combat.catalog, combat: true),
+        else: Program.run(state, draw, catalog: combat.catalog, combat: true)
 
     continue(combat, result, trace, mode)
   end
