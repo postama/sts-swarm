@@ -177,9 +177,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Madness
 
+  alias Spire.Content.BoardGame.Cards.Swivel
+
   def definitions,
     do:
-      Madness.definitions() ++
+      Swivel.definitions() ++
+        Madness.definitions() ++
         SadisticNature.definitions() ++
         Juggernaut.definitions() ++
         AThousandCuts.definitions() ++

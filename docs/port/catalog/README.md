@@ -204,6 +204,8 @@ verification remains pending wherever indicated below.
 | Sadistic Nature card | Python cost one/one-stack grant; printed check pending | Two-stack grant; same evidence limits | Combined physical Powers, Shockwave row recipients, shared Poison scarcity and deferred liveness |
 | Madness / Free Card Power | Python `powers.free_card`, imported Madness card and Power text; fresh printed check pending | One-use capped state; no upgraded Power | Any typed card cost waived, including explicit X=0; consume at start and expire after end-turn abilities; overlapping/autoplay convention remains qualified ([notes](../card_play_rules.md)) |
 | Madness card | Python cost zero/one-use grant, imported card text; fresh printed check pending | Adds Retain; same evidence limits | Exhaust, zero Energy Attack/Skill/Power/X plays and unspent next-turn expiry |
+| Swivel / Free Attack Power | Python `powers.free_attack`, imported Swivel card and Power text; fresh printed check pending | One-use capped state; no upgraded Power | Only Attack costs waived, explicit X=0, zero-cost use consumes it, end-turn expiry; overlapping/autoplay convention qualified ([notes](../card_play_rules.md)) |
+| Swivel card | Python cost two/Block two then grant; imported text; fresh printed check pending | Block three; imported any-player recipient remains solo-only | Separate Block and Power application, intervening Skill preserves waiver and Madness overlap |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
