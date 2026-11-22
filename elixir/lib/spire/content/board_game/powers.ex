@@ -23,8 +23,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.Berserk
 
+  alias Spire.Content.BoardGame.Powers.AThousandCuts
+
   def definitions,
     do: [
+      AThousandCuts.definition(),
       Berserk.definition(),
       Study.definition(),
       DarkEmbrace.definition(),

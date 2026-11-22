@@ -169,9 +169,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Berserk
 
+  alias Spire.Content.BoardGame.Cards.AThousandCuts
+
   def definitions,
     do:
-      Berserk.definitions() ++
+      AThousandCuts.definitions() ++
+        Berserk.definitions() ++
         Study.definitions() ++
         Prostrate.definitions() ++
         Pray.definitions() ++

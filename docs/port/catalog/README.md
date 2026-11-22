@@ -200,6 +200,9 @@ verification remains pending wherever indicated below.
 | Berserk Power | Repository-recorded printed row correction; Python callback/imported text; fresh printed check pending | Stacks scale damage per Exhaust | Fresh chosen row including Boss, ordinary damage independent of hit modifiers, captured stacks and deferred resolution |
 | Berserk card | Python cost one and one-stack grant; printed check pending | Two-stack grant; same evidence limits | Persistent physical Powers; Fiend Fire finishes before per-copy Exhaust reactions |
 
+| A Thousand Cuts Power | Repository-recorded printed row correction; Python callback/imported text; fresh printed check pending | Runtime stacks scale ordinary damage | One fresh row/Boss choice per reshuffle, deferred until printed draw finishes; hit modifiers do not apply |
+| A Thousand Cuts card | Python cost two and five-stack grant; printed check pending | Seven-stack grant; same evidence limits | Stacked physical copies, draw/reshuffle trigger and Battle Trance draw lock before reaction |
+
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.
