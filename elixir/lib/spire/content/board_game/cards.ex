@@ -121,9 +121,24 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Wallop
   alias Spire.Content.BoardGame.Cards.FlurryOfBlows
 
+  alias Spire.Content.BoardGame.Cards.StrikeRed
+  alias Spire.Content.BoardGame.Cards.DefendRed
+  alias Spire.Content.BoardGame.Cards.StrikeGreen
+  alias Spire.Content.BoardGame.Cards.DefendGreen
+  alias Spire.Content.BoardGame.Cards.StrikeWatcher
+  alias Spire.Content.BoardGame.Cards.DefendWatcher
+  alias Spire.Content.BoardGame.Cards.Neutralize
+
   def definitions,
     do:
-      HeavyBlade.definitions() ++
+      StrikeRed.definitions() ++
+        DefendRed.definitions() ++
+        StrikeGreen.definitions() ++
+        DefendGreen.definitions() ++
+        StrikeWatcher.definitions() ++
+        DefendWatcher.definitions() ++
+        Neutralize.definitions() ++
+        HeavyBlade.definitions() ++
         Accuracy.definitions() ++
         BladeDance.definitions() ++
         CloakAndDagger.definitions() ++

@@ -149,6 +149,14 @@ are the authority, with Python and imported card text as starting references.
 | Wallop | Python HP-loss-derived Block; printed/overkill checks pending | Larger hit; same evidence limits | Shared HP difference, shields, caps, healing and victory correction |
 | Flurry of Blows | Python stance-history hit count; printed check pending | Three-hit conditional group; same evidence limits | Captured count, deferred stance changes and full-turn reset |
 
+| Ironclad Strike (`BGStrike_R`) | Python `strike_red` and imported Hit text; fresh printed check pending | Two damage; same evidence limits | Cost one, starter/Strike metadata, shared hit modifiers and 96 replay cases |
+| Ironclad Defend (`BGDefend_R`) | Python `defend_red` and imported Block text; fresh printed check pending | Two Block to any player per imported text; solo recipient only | Cost one, starter metadata, Block cap and 16 replay cases; multiplayer recipient remains unsupported |
+| Silent Strike (`BGStrike_G`) | Python `strike_green` and imported Hit text; fresh printed check pending | Two damage; same evidence limits | Cost one, starter/Strike metadata, shared hit modifiers and 96 replay cases |
+| Silent Defend (`BGDefend_G`) | Python `defend_green` and imported Block text; fresh printed check pending | Two Block to any player per imported text; solo recipient only | Cost one, starter metadata, Block cap and 16 replay cases; multiplayer recipient remains unsupported |
+| Watcher Strike (`BGStrike_W`) | Python `strike_watcher` and imported Hit text; fresh printed check pending | Two damage; same evidence limits | Cost one, starter/Strike metadata, shared hit modifiers and 96 replay cases |
+| Watcher Defend (`BGDefend_W`) | Python `defend_watcher` and imported Block text; fresh printed check pending | Two Block to any player per imported text; solo recipient only | Cost one, starter metadata, Block cap and 16 replay cases; multiplayer recipient remains unsupported |
+| Neutralize | Python `neutralize` and imported Hit/Weak text; fresh printed check pending | Two damage then one Weak; same evidence limits | Zero-cost ordered hit/Weak, caps, 288 replay cases and immediate-victory correction |
+
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.

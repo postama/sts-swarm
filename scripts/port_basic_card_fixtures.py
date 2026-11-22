@@ -15,7 +15,7 @@ def fixtures(name):
     for card in (module.CARD, module.UPGRADED):
         if card.is_attack:
             blocks = (0, 1, 7, 20) if name == "body_slam" else (0,)
-            enemy_weaks = (0, 1, 3) if name in ("clothesline", "uppercut") else (0,)
+            enemy_weaks = (0, 1, 3) if name in ("clothesline", "uppercut", "neutralize") else (0,)
             scenarios = product((0, 2), (0, 1), (0, 1, 3), (0, 3), blocks, (False,), (0, 42), enemy_weaks)
         else:
             strengths = (0, 1, 4, 7, 8) if name in ("inflame", "rupture") else (0,)
@@ -69,7 +69,7 @@ def fixtures(name):
             after = step(state, PlayCard(0))
             document["terminal_examples"].append({"key": card.key, "python_hand": after.hand,
                 "enemy_hp": after.enemy_hp, "classification": "official_immediate_victory_correction"})
-    if name in ("clothesline", "uppercut"):
+    if name in ("clothesline", "uppercut", "neutralize"):
         document["terminal_examples"] = []
         for card in (module.CARD, module.UPGRADED):
             state = new_game(deck=(), cards={card.key: card}, enemy_hp=1, enemy_attack=0)
@@ -83,7 +83,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
+    parser.add_argument("card", choices=("strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")
