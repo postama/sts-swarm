@@ -1,6 +1,7 @@
 # Remaining card-play budgets
 
-A Power can declare `card_play_budget`. Its runtime stack count means remaining
+A Power can declare `restriction: PowerRestriction.card_play_budget(...)`.
+Time Warp configures a one-count spend/minimum and Shiv spending exemption. Its runtime stack count means remaining
 card plays. Every started ordinary or free physical-card play spends one from
 each active budget on that owner, except cards tagged Shiv. At zero, the
 instance stays present and prevents new card plays. An absent Power is distinct
@@ -18,8 +19,8 @@ no card allowance; tagged physical cards exercise the source's spending exemptio
 Explicit positive reapplication can restore the remaining count, using ordinary
 replacement policy where declared. Zero application is still a no-op. A turn
 reset does not restore a persistent allowance. Explicit removal clears a zero
-instance; automatic expiry also clears it when the definition has that separate
-lifetime flag. Zero instances install no future triggered abilities and provide
+instance; automatic expiry also clears it when the definition has the independent
+`duration: :end_turn` policy. Zero instances install no future triggered abilities and provide
 no passive hit bonus, while already queued snapshots keep their old bodies.
 Validation accepts zero only for declared budget Powers.
 
@@ -46,7 +47,7 @@ seeds. Tests compare legal copies, count/presence, resources, piles, completed
 plays, RNG and exact previews. Native tests cover Third Eye plus two replacement
 Weaves at allowances 1/2/3, zero persistence/removal/expiry, owner/group scope,
 Shiv spending exemption, queued bodies across depletion, strict zero-state
-exchange and fixed typed budget metadata.
+exchange and typed budget metadata and independently configurable spending/exemptions.
 
 The [registered Time Warp Power](catalog/time_warp_power.md) has separate
 entity evidence. Actual

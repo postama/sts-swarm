@@ -1,6 +1,6 @@
 # Power stack replacement
 
-Power definitions may set `replace_stacks_on_apply`. Positive applications then
+Power definitions may set `stacking: :replace` (default `:add`). Positive applications then
 set the current group count to the applied count, subject to the same optional
 maximum; ordinary Powers still add stacks. Requested amount, before/after count
 and signed actual change remain separate consequences. Applying a smaller

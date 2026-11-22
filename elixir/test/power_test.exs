@@ -157,6 +157,26 @@ defmodule Spire.PowerTest do
     for item <- [first, second], do: assert(Codec.decode_rule(Codec.encode_rule(item)) == item)
   end
 
+  test "worker exchange retains independent identities in nested and queued rules" do
+    original = power()
+    renamed = %{original | key: "same-mechanics-other-group"}
+    body = Program.sequence([change(original, 1), change(renamed, 2)])
+    trigger = Trigger.new(:turn_start, body, actor: "p")
+    assert Codec.decode_trigger(Codec.encode_trigger(trigger)) == trigger
+
+    queued =
+      state()
+      |> Reactions.register("nested", trigger)
+      |> Reactions.record(Event.new(:turn_start, "p", Quantity.literal(:count, 1)))
+
+    restored = Codec.decode_state(Codec.encode_state(queued))
+    assert restored == queued
+    [id] = Reactions.available(restored)
+    {done, _} = Reactions.resolve(restored, id)
+    assert done.powers["p"][original.key].stacks == 1
+    assert done.powers["p"][renamed.key].stacks == 2
+  end
+
   test "worker exchange rejects stack values inconsistent with installed abilities" do
     {applied, _} = Program.run(state(), change(power(), 1))
     document = Codec.encode_state(applied) |> :json.decode()

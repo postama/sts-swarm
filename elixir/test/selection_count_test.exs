@@ -52,7 +52,6 @@ defmodule Spire.SelectionCountTest do
   test "single-card choices canonicalize timing without changing movement or events" do
     rule = choose(Program.sequence([]), 1)
     assert rule.timing == :ordered
-    assert Program.mechanics(rule) == Program.mechanics(%{rule | timing: :ordered})
     assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
 
     for selected <- [[], ["a"]] do
