@@ -70,5 +70,19 @@ def scoped_card_fixtures(power_definition=None, *, stack_values=(0, 1, 3)):
 
 
 if __name__ == "__main__":
-    destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/hit_bonuses.json"
-    destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+    import argparse
+    import importlib
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--scoped", action="store_true")
+    source.add_argument("--power", help="actual card-bonus Power module")
+    args = parser.parse_args()
+    if args.power:
+        power = importlib.import_module(f"spire_rl.game.content.board_game.powers.{args.power}").POWER
+        data, name = scoped_card_fixtures(power, stack_values=(1, 3)), args.power + "_power"
+    elif args.scoped:
+        data, name = scoped_card_fixtures(), "scoped_card_bonuses"
+    else:
+        data, name = fixtures(), "hit_bonuses"
+    destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"
+    destination.write_text(json.dumps(data, separators=(",", ":")) + "\n")

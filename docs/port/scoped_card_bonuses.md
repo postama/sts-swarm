@@ -24,3 +24,18 @@ cases cover stacks, tags, non-starter Strike exclusion, modifiers, Dexterity,
 Block absorption, cap corrections and deterministic previews. Native tests
 cover live installation/removal and nested play scope. Codec development
 versions remain unchanged.
+
+Apotheosis uses one stacked policy for each starter tag. Python marks its
+definition with both Power and Exhaust flags, but actual play prioritizes Power
+cleanup; imported text has no Exhaust instruction. The port follows actual
+play and official p.12's face-up Power placement. Actual card fixtures cover
+both Energy costs and persistence, while 640 actual Power scenarios exercise
+the scoped effects. Native tests cover all six non-Defect starter card families,
+their upgrades, stacked physical copies, and Pommel Strike exclusion.
+
+Regenerate scoped fixtures with the shared generator:
+
+```sh
+.venv/bin/python -m scripts.port_hit_bonus_fixtures --scoped
+.venv/bin/python -m scripts.port_hit_bonus_fixtures --power apotheosis
+```
