@@ -393,6 +393,15 @@ defmodule Spire.Codec do
           Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
         die_control_uses: state.die_control_uses,
         pending_choice: choice_data(state.pending_choice),
+        reaction_continuations:
+          Enum.map(state.reaction_continuations, fn frame ->
+            %{
+              body: worker_data(frame.body),
+              combat: frame.combat,
+              catalog:
+                if(frame.catalog, do: :json.decode(encode_catalog(frame.catalog)), else: nil)
+            }
+          end),
         turn_stats: Map.new(state.turn_stats, fn {id, stats} -> {id, Map.from_struct(stats)} end),
         combat_stats:
           Map.new(state.combat_stats, fn {id, stats} -> {id, Map.from_struct(stats)} end),
@@ -429,6 +438,7 @@ defmodule Spire.Codec do
       "die_control_uses",
       "powers",
       "pending_choice",
+      "reaction_continuations",
       "turn_stats",
       "combat_stats"
     ])
@@ -516,6 +526,23 @@ defmodule Spire.Codec do
         die_controls: controls,
         die_control_uses: usage!(data["die_control_uses"]),
         pending_choice: choice!(data["pending_choice"]),
+        reaction_continuations:
+          Enum.map(data["reaction_continuations"], fn frame ->
+            keys!(frame, ["body", "combat", "catalog"])
+
+            unless is_boolean(frame["combat"]),
+              do: raise(ArgumentError, "invalid reaction continuation mode")
+
+            %{
+              body: rule!(frame["body"]),
+              combat: frame["combat"],
+              catalog:
+                if(frame["catalog"] == :null,
+                  do: nil,
+                  else: decode_catalog(IO.iodata_to_binary(canonical(frame["catalog"])))
+                )
+            }
+          end),
         turn_stats:
           Map.new(data["turn_stats"], fn {actor, fields} ->
             _ = State.actor!(state, actor)
@@ -581,6 +608,15 @@ defmodule Spire.Codec do
   defp rule!(%{"op" => "sequence"} = node) do
     keys!(node, ["op", "effects"])
     Program.sequence(Enum.map(node["effects"], &rule!/1))
+  end
+
+  defp rule!(%{"op" => "reaction_checkpoint"} = node) do
+    keys!(node, ["op", "wait_for"])
+
+    unless node["wait_for"] == "all_pending_reactions",
+      do: raise(ArgumentError, "invalid reaction checkpoint")
+
+    Program.reaction_checkpoint()
   end
 
   defp rule!(%{"op" => "change_stance"} = node) do

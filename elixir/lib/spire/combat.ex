@@ -214,6 +214,9 @@ defmodule Spire.Combat do
       combat.state.reactions.pending != [] ->
         Enum.map(Reactions.available(combat.state), &{:reaction, &1})
 
+      combat.state.reaction_continuations != [] ->
+        []
+
       combat.phase == :die_modify ->
         DieControl.choices(combat.state) ++ [:lock_die]
 

@@ -64,6 +64,7 @@ coverage. Their individual notes record pending interactions.
 | Runtime count products | [Unit-preserving numeric scaling without repeating effects](quantity_products.md) |
 | Composition | [Ordered rules, conditions and repetition](composition.md) |
 | End-turn conditions | [Live conditional abilities, chosen order, and Panache/Ethereal correction](end_turn_conditions.md) |
+| Explicit reaction checkpoints | [Serialized continuations between separate ability steps and draw/discard pairs](reaction_checkpoints.md) |
 | Reactions | [Deferred events, simultaneous choices, limits and bound quantities](reactions.md) |
 | Trigger actor roles | [Recipient roles, conjunctive filters and matching-only use limits](reactions.md) |
 | Event actor bindings | [Captured actors and hit recipients, live guards and nested trigger scope](event_targets.md) |

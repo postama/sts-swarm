@@ -23,6 +23,7 @@ defmodule Spire.CardPlay do
     if actor.role != :player, do: raise(ArgumentError, "card owner must be a player")
 
     if not is_nil(state.pending_choice) or state.reactions.pending != [] or
+         state.reaction_continuations != [] or
          State.outcome(state) != :ongoing or Power.card_play_blocked?(state, player) do
       []
     else
@@ -131,10 +132,20 @@ defmodule Spire.CardPlay do
     {state, body, budgets ++ modifiers}
   end
 
-  defp complete_or_wait(%State{pending_choice: nil} = state, player, copy, card),
+  def complete_or_wait(
+        %State{pending_choice: nil, reaction_continuations: [_ | _]} = state,
+        player,
+        copy,
+        card
+      ) do
+    rule = Spire.FinishCard.new(player, copy, card.kind, card.destination)
+    {Program.append_completion(state, rule), %{op: :card_waiting, card: copy}}
+  end
+
+  def complete_or_wait(%State{pending_choice: nil} = state, player, copy, card),
     do: finish(state, player, copy, card)
 
-  defp complete_or_wait(state, player, copy, card) do
+  def complete_or_wait(state, player, copy, card) do
     pending = %{state.pending_choice | completion: %{owner: player, copy: copy, card: card}}
     {%{state | pending_choice: pending}, %{op: :card_waiting, card: copy}}
   end

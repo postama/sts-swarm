@@ -39,6 +39,8 @@ defmodule Spire.Program do
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
 
+  def reaction_checkpoint, do: %__MODULE__{op: :reaction_checkpoint, arguments: []}
+
   @type rule ::
           VirtualAttack.t()
           | Shivs.t()
@@ -134,8 +136,7 @@ defmodule Spire.Program do
       catalog: Keyword.get(options, :catalog)
     }
 
-    {state, reverse_trace} = execute(state, rule, [], mode)
-    {state, Enum.reverse(reverse_trace)}
+    finalize_execution(execute(state, rule, [], mode), mode)
   end
 
   def preview(%State{} = state, rule, options \\ []) do
@@ -166,11 +167,65 @@ defmodule Spire.Program do
       catalog: Keyword.get(options, :catalog)
     }
 
-    case execute(state, rule, [], mode) do
-      {next, trace} -> {next, Enum.reverse(trace)}
-      {:chance, next, trace, effect} -> {:chance, next, Enum.reverse(trace), effect}
+    finalize_execution(execute(state, rule, [], mode), mode)
+  end
+
+  defp finalize_execution({:reactions, state, trace, rest}, mode) do
+    frame = %{body: sequence(rest), catalog: mode.catalog, combat: mode.combat}
+    next = %{state | reaction_continuations: [frame | state.reaction_continuations]}
+    {next, Enum.reverse(trace)}
+  end
+
+  defp finalize_execution({state, trace}, _mode), do: {state, Enum.reverse(trace)}
+
+  defp finalize_execution({:chance, state, trace, effect}, _mode),
+    do: {:chance, state, Enum.reverse(trace), effect}
+
+  @doc "Resumes explicit reaction checkpoints after choices and queued abilities settle."
+  def resume_after_reactions(state, options \\ []) do
+    case state.reaction_continuations do
+      [] ->
+        {state, []}
+
+      [frame | rest] ->
+        terminal = frame.combat and State.outcome(state) != :ongoing
+
+        if is_nil(state.pending_choice) and (state.reactions.pending == [] or terminal) do
+          state = %{state | reaction_continuations: rest}
+
+          run_options = [
+            catalog: frame.catalog || Keyword.get(options, :catalog),
+            combat: frame.combat
+          ]
+
+          result =
+            if Keyword.get(options, :preview, false),
+              do: preview_transition(state, frame.body, run_options),
+              else: run(state, frame.body, run_options)
+
+          after_result(result, options)
+        else
+          {state, []}
+        end
     end
   end
+
+  @doc false
+  def after_result({next, trace}, options) do
+    case resume_after_reactions(next, options) do
+      {done, more} -> {done, trace ++ more}
+      {:chance, done, more, effect} -> {:chance, done, trace ++ more, effect}
+    end
+  end
+
+  def after_result({:chance, _, _, _} = chance, _options), do: chance
+
+  def append_completion(%State{reaction_continuations: [frame | rest]} = state, rule) do
+    frame = %{frame | body: sequence([frame.body, rule])}
+    %{state | reaction_continuations: [frame | rest]}
+  end
+
+  def bind_targets(%__MODULE__{op: :reaction_checkpoint} = rule, _bindings), do: rule
 
   def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
 
@@ -251,6 +306,8 @@ defmodule Spire.Program do
           kind: kind
         )
 
+  def bind(%__MODULE__{op: :reaction_checkpoint} = rule, _amount), do: rule
+
   def bind(%Effect{} = effect, amount),
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
 
@@ -305,6 +362,8 @@ defmodule Spire.Program do
       )
 
   def bind_context(rule, context), do: bind_play(rule, context)
+
+  def bind_play(%__MODULE__{op: :reaction_checkpoint} = rule, _context), do: rule
 
   def bind_play(%Effect{} = effect, context),
     do: %{effect | amount: Quantity.bind_play(effect.amount, context)}
@@ -427,6 +486,9 @@ defmodule Spire.Program do
         filter: CardFilter.mechanics(filter)
       }
 
+  def mechanics(%__MODULE__{op: :reaction_checkpoint}),
+    do: %{op: :reaction_checkpoint, wait_for: :all_pending_reactions}
+
   def mechanics(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count, kind]}),
     do: %{
       op: :hits,
@@ -446,10 +508,21 @@ defmodule Spire.Program do
   defp execute(state, %FinishCard{} = rule, trace, mode),
     do: execute_rule(state, rule, trace, mode)
 
+  defp execute(state, %__MODULE__{op: :sequence} = rule, trace, mode),
+    do: execute_rule(state, rule, trace, mode)
+
   defp execute(state, rule, trace, mode) do
     if mode.combat and State.outcome(state) != :ongoing,
       do: {state, trace},
       else: execute_rule(state, rule, trace, mode)
+  end
+
+  defp execute_rule(state, %__MODULE__{op: :reaction_checkpoint}, trace, _mode) do
+    marker = %{op: :reaction_checkpoint, waiting: state.reactions.pending != []}
+
+    if state.reactions.pending == [],
+      do: {state, [marker | trace]},
+      else: {:reactions, state, [marker | trace], []}
   end
 
   defp execute_rule(state, %Effect{target: %EnemySelection{}} = effect, trace, mode) do
@@ -681,6 +754,9 @@ defmodule Spire.Program do
 
   defp execute_sequence(state, [rule | rest], trace, mode) do
     case execute(state, rule, trace, mode) do
+      {:reactions, next, results, continuation} ->
+        {:reactions, next, results, continuation ++ rest}
+
       {:chance, _, _, _} = boundary ->
         boundary
 

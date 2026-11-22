@@ -125,10 +125,14 @@ defmodule Spire.Choices do
     do: :choose_shiv_overflow
 
   def resolve(%State{} = state, selected, options \\ []),
-    do: resume(state, selected, options, :execute)
+    do: Program.after_result(resume(state, selected, options, :execute), options)
 
   def preview_transition(%State{} = state, selected, options \\ []),
-    do: resume(state, selected, options, :preview)
+    do:
+      Program.after_result(
+        resume(state, selected, options, :preview),
+        Keyword.put(options, :preview, true)
+      )
 
   def preview(state, selected, options \\ []) do
     case preview_transition(state, selected, options) do
@@ -350,7 +354,7 @@ defmodule Spire.Choices do
   defp complete(state, %PendingChoice{completion: nil}), do: {state, []}
 
   defp complete(state, %PendingChoice{completion: %{owner: owner, copy: copy, card: card}}) do
-    {state, cleanup} = CardPlay.finish(state, owner, copy, card)
+    {state, cleanup} = CardPlay.complete_or_wait(state, owner, copy, card)
     {state, [cleanup]}
   end
 

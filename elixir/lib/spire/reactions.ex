@@ -138,12 +138,15 @@ defmodule Spire.Reactions do
   def resolve(%State{} = state, id, options \\ []) do
     {state, pending} = take!(state, id)
 
-    if Condition.evaluate(pending.condition, state) do
-      {next, trace} = Program.run(state, pending.body, options)
-      {next, [%{op: :reaction_resolved, id: id, trigger: pending.trigger} | trace]}
-    else
-      {state, [%{op: :reaction_skipped, id: id, trigger: pending.trigger}]}
-    end
+    result =
+      if Condition.evaluate(pending.condition, state) do
+        {next, trace} = Program.run(state, pending.body, options)
+        {next, [%{op: :reaction_resolved, id: id, trigger: pending.trigger} | trace]}
+      else
+        {state, [%{op: :reaction_skipped, id: id, trigger: pending.trigger}]}
+      end
+
+    Program.after_result(result, options)
   end
 
   def preview(%State{} = state, id, options \\ []) do
@@ -165,21 +168,25 @@ defmodule Spire.Reactions do
   def preview_transition(%State{} = state, id, options \\ []) do
     {state, pending} = take!(state, id)
 
-    if Condition.evaluate(pending.condition, state) do
-      marker = %{op: :reaction_resolved, id: id, trigger: pending.trigger}
+    result =
+      if Condition.evaluate(pending.condition, state) do
+        marker = %{op: :reaction_resolved, id: id, trigger: pending.trigger}
 
-      case Program.preview_transition(state, pending.body, options) do
-        {next, trace} -> {next, [marker | trace]}
-        {:chance, next, trace, effect} -> {:chance, next, [marker | trace], effect}
+        case Program.preview_transition(state, pending.body, options) do
+          {next, trace} -> {next, [marker | trace]}
+          {:chance, next, trace, effect} -> {:chance, next, [marker | trace], effect}
+        end
+      else
+        {state, [%{op: :reaction_skipped, id: id, trigger: pending.trigger}]}
       end
-    else
-      {state, [%{op: :reaction_skipped, id: id, trigger: pending.trigger}]}
-    end
+
+    Program.after_result(result, Keyword.put(options, :preview, true))
   end
 
   def reset_turn(%State{} = state) do
-    if state.reactions.pending != [] or not is_nil(state.pending_choice),
-      do: raise(ArgumentError, "resolve pending reactions before turn reset")
+    if state.reactions.pending != [] or not is_nil(state.pending_choice) or
+         state.reaction_continuations != [],
+       do: raise(ArgumentError, "resolve pending reactions before turn reset")
 
     %{state | reactions: %{state.reactions | turn_uses: %{}}, turn_stats: %{}}
   end

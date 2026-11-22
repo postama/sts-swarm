@@ -15,6 +15,7 @@ defmodule Spire.ActivePower do
 
   def available(state, owner) do
     if State.outcome(state) == :ongoing and is_nil(state.pending_choice) and
+         state.reaction_continuations == [] and
          state.reactions.pending == [] do
       state.powers
       |> Map.get(owner, %{})
