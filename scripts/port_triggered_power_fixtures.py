@@ -183,6 +183,35 @@ def miracle_callbacks(power, *, trigger=Trigger.TURN_START, stack_values=(1, 2, 
     return {"schema_version": 1, "reference": f"actual {power.key}; APPLY_POWER and _trigger/{trigger.name}; callback-only repeated grants", "cases": cases}
 
 
+def timed_callbacks():
+    """Generic independent countdowns using the actual Python timed resolver."""
+    from spire_rl.game.definitions import PowerDefinition, TriggeredEffect
+    cases = []
+    for durations, activation, trigger, seed in itertools.product(
+        ((1,), (2,), (4,), (1, 3), (2, 4)),
+        ("each_tick", "expiry_only", "except_final"),
+        (Trigger.TURN_START_AFTER_DRAW, Trigger.END_TURN_BEFORE_CARDS), (0, 42)
+    ):
+        power = PowerDefinition("timed-probe", (), (
+            TriggeredEffect(trigger, 1.0, (Effect(EffectType.GAIN_ENERGY, 1, Target.SELF),)),
+        ), skip_final_timed_trigger=activation == "except_final",
+            timed_trigger_on_expiry_only=activation == "expiry_only")
+        state = new_game(deck=(), cards={}, enemy_hp=100, enemy_attack=0)
+        state.rng = RNG(seed)
+        for rounds in durations:
+            _resolve(state, Effect(EffectType.APPLY_TIMED_POWER, rounds, Target.SELF, power=power))
+        checkpoints = []
+        for _ in range(6):
+            state.energy = 0
+            _trigger(state, trigger)
+            checkpoints.append({"energy": state.energy,
+                "remaining": sorted(n for _, n, _ in state.timed_power_instances), "rng_state": state.rng.state})
+        cases.append({"durations": durations, "activation": activation,
+                      "event": "turn_start" if trigger == Trigger.TURN_START_AFTER_DRAW else "turn_end",
+                      "seed": seed, "checkpoints": checkpoints})
+    return {"schema_version": 1, "reference": "actual engine APPLY_TIMED_POWER/_trigger; generic timed PowerDefinition policies", "cases": cases}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("power")

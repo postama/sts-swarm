@@ -23,6 +23,7 @@ defmodule Spire.Program do
     Draw,
     DrawControl,
     Deferred,
+    TimedPower,
     Condition,
     Effect,
     EnemySelection,
@@ -58,6 +59,7 @@ defmodule Spire.Program do
           | ChooseEnemy.t()
           | ChooseOption.t()
           | Deferred.t()
+          | TimedPower.t()
           | DrawControl.t()
           | StanceChange.t()
           | t()
@@ -252,6 +254,7 @@ defmodule Spire.Program do
 
   def bind_targets(%DrawControl{} = rule, bindings), do: DrawControl.bind_targets(rule, bindings)
   def bind_targets(%Deferred{} = rule, bindings), do: Deferred.bind_targets(rule, bindings)
+  def bind_targets(%TimedPower{} = rule, bindings), do: TimedPower.bind_targets(rule, bindings)
   def bind_targets(%CardMove{} = move, bindings), do: CardMove.bind_targets(move, bindings)
 
   def bind_targets(%ChooseCards{} = choice, bindings),
@@ -312,6 +315,10 @@ defmodule Spire.Program do
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
+
+  def bind(%TimedPower{} = rule, amount),
+    do: %{rule | remaining: Quantity.bind(rule.remaining, amount)}
+
   def bind(%VirtualAttack{} = rule, amount), do: VirtualAttack.bind(rule, amount)
   def bind(%Shivs{} = rule, amount), do: Shivs.bind(rule, amount)
   def bind(%Poison{} = rule, _amount), do: rule
@@ -369,6 +376,7 @@ defmodule Spire.Program do
     do: %{effect | amount: Quantity.bind_play(effect.amount, context)}
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
+  def bind_play(%TimedPower{} = rule, context), do: TimedPower.bind_context(rule, context)
   def bind_play(%VirtualAttack{} = rule, context), do: VirtualAttack.bind_context(rule, context)
   def bind_play(%Shivs{} = rule, context), do: Shivs.bind_context(rule, context)
   def bind_play(%Poison{} = rule, _context), do: rule
@@ -433,6 +441,7 @@ defmodule Spire.Program do
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
+  def mechanics(%TimedPower{} = rule), do: TimedPower.mechanics(rule)
   def mechanics(%VirtualAttack{} = rule), do: VirtualAttack.mechanics(rule)
   def mechanics(%Shivs{} = rule), do: Shivs.mechanics(rule)
   def mechanics(%Poison{} = rule), do: Poison.mechanics(rule)
@@ -572,6 +581,11 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %Deferred{} = rule, trace, _mode) do
     {next, result} = Deferred.resolve(state, rule)
+    {next, [result | trace]}
+  end
+
+  defp execute_rule(state, %TimedPower{} = rule, trace, _mode) do
+    {next, result} = TimedPower.resolve(state, rule)
     {next, [result | trace]}
   end
 
@@ -774,6 +788,7 @@ defmodule Spire.Program do
   defp rule!(%Effect{}), do: :ok
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
+  defp rule!(%TimedPower{}), do: :ok
   defp rule!(%VirtualAttack{}), do: :ok
   defp rule!(%Shivs{}), do: :ok
   defp rule!(%Poison{}), do: :ok

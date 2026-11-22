@@ -638,6 +638,32 @@ defmodule Spire.Codec do
     Deferred.new(trigger!(node["trigger"]))
   end
 
+  defp rule!(%{"op" => "timed_power"} = node) do
+    keys!(node, [
+      "op",
+      "owner",
+      "power",
+      "remaining",
+      "unit",
+      "activation",
+      "expiry",
+      "instances",
+      "tick"
+    ])
+
+    unless node["unit"] == "rounds" and node["instances"] == "independent" and
+             node["tick"] == "chosen_ability_resolution",
+           do: raise(ArgumentError, "invalid timed Power lifecycle")
+
+    Spire.TimedPower.new(
+      target!(node["owner"]),
+      power!(node["power"]),
+      quantity!(node["remaining"]),
+      rule!(node["expiry"]),
+      enum!(node["activation"], [:each_tick, :expiry_only, :except_final])
+    )
+  end
+
   defp rule!(%{"op" => "proc_poison"} = node) do
     expected =
       Poison.mechanics(Poison.proc()) |> canonical() |> IO.iodata_to_binary() |> :json.decode()
