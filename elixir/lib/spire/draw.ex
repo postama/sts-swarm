@@ -98,8 +98,14 @@ defmodule Spire.Draw do
         callbacks =
           if effects == [], do: callbacks, else: [%{card: card, effects: effects} | callbacks]
 
-        state =
-          Reactions.record(state, Event.new(:card_drawn, id, Quantity.literal(:count, 1), card))
+        event = Event.new(:card_drawn, id, Quantity.literal(:count, 1), card)
+
+        event =
+          if catalog,
+            do: Event.with_card_definition(event, Spire.Catalog.card!(catalog, card)),
+            else: event
+
+        state = Reactions.record(state, event)
 
         if ongoing and State.outcome(state) != :ongoing,
           do: {state, Enum.reverse([card | cards]), reshuffles, Enum.reverse(callbacks)},

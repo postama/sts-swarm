@@ -119,3 +119,17 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.write_text(json.dumps(fixtures(args.power), separators=(",", ":")) + "\n")
+
+
+def draw_filter_fixtures():
+    """Shared kind/tag union matching against Python's actual draw-trigger predicate."""
+    from spire_rl.game import CardKind, CardTag, TriggeredEffect
+    from spire_rl.game.engine import _matches_drawn_card
+    cases = []
+    for kinds, tags, kind, tagged in itertools.product(((), (CardKind.CURSE,)), ((), (CardTag.BOARD_GAME_STATUS,)), tuple(CardKind), (False, True)):
+        trigger = TriggeredEffect(Trigger.CARD_DRAW, 1.0, (), drawn_card_kinds=kinds, drawn_card_tags=tags)
+        card = CardDefinition('drawn', 0, (), card_kind=kind, tags=(CardTag.BOARD_GAME_STATUS,) if tagged else ())
+        cases.append({'kinds': [k.name.lower() for k in kinds], 'tags': ['board_game_status'] if tags else [],
+                      'kind': kind.name.lower(), 'tagged': tagged, 'matches': _matches_drawn_card(trigger, card),
+                      'missing_matches': _matches_drawn_card(trigger, None)})
+    return {'schema_version': 1, 'reference': 'engine._matches_drawn_card and actual TriggeredEffect drawn_card_kinds/tags', 'cases': cases}

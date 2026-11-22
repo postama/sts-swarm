@@ -1186,6 +1186,7 @@ defmodule Spire.Codec do
       "actor",
       "actor_role",
       "card",
+      "card_filter",
       "body",
       "condition",
       "resolution_condition",
@@ -1201,6 +1202,8 @@ defmodule Spire.Codec do
           else: enum!(node["actor_role"], [:player, :enemy])
         ),
       card: if(node["card"] == :null, do: nil, else: card_ref!(node["card"])),
+      card_filter:
+        if(node["card_filter"] == :null, do: nil, else: card_filter!(node["card_filter"])),
       condition: condition!(node["condition"]),
       resolution_condition: condition!(node["resolution_condition"]),
       max_per_turn: nullable(node["max_per_turn"]),
@@ -1575,6 +1578,11 @@ defmodule Spire.Codec do
   defp card_filter!(%{"op" => "kind"} = node) do
     keys!(node, ["op", "kind"])
     CardFilter.kind(enum!(node["kind"], CardFilter.kinds()))
+  end
+
+  defp card_filter!(%{"op" => "tag"} = node) do
+    keys!(node, ["op", "tag"])
+    CardFilter.tag(enum!(node["tag"], CardFilter.tags()))
   end
 
   defp card_filter!(node) do

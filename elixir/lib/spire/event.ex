@@ -38,7 +38,7 @@ defmodule Spire.Event do
     :die_locked
   ]
   @enforce_keys [:type, :actor, :amount]
-  defstruct [:type, :actor, :amount, :card, :target]
+  defstruct [:type, :actor, :amount, :card, :target, :card_traits]
 
   @type t :: %__MODULE__{
           type: atom(),
@@ -48,6 +48,13 @@ defmodule Spire.Event do
           target: String.t() | nil
         }
   def types, do: @types
+
+  @doc "Captures immutable source traits without retaining a definition's identity or executable body."
+  def with_card_definition(%__MODULE__{card: copy} = event, %Spire.Card{} = card)
+      when is_binary(copy) do
+    traits = Map.take(Map.from_struct(card), [:kind, :tags] ++ Spire.CardFilter.flags())
+    %{event | card_traits: traits}
+  end
 
   def new(type, actor, %Quantity{expression: {:literal, _}} = amount, card \\ nil, target \\ nil)
       when type in @types and is_binary(actor) and (is_binary(card) or is_nil(card)) and

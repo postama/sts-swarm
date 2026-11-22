@@ -248,7 +248,10 @@ defmodule Spire.Reactions do
     do:
       trigger.event == event.type and (is_nil(trigger.actor) or trigger.actor == event.actor) and
         (is_nil(trigger.actor_role) or State.actor!(state, event.actor).role == trigger.actor_role) and
-        (is_nil(trigger.card) or trigger.card == event.card)
+        (is_nil(trigger.card) or trigger.card == event.card) and
+        (is_nil(trigger.card_filter) or
+           (not is_nil(event.card_traits) and
+              Spire.CardFilter.evaluate(trigger.card_filter, event.card_traits)))
 
   defp eligible?(state, id, trigger) do
     within?(Map.get(state.reactions.turn_uses, id, 0), trigger.max_per_turn) and

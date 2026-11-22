@@ -1,6 +1,6 @@
 defmodule Spire.Trigger do
   @moduledoc "Shared deterministic triggered ability, independent of its card/relic/power source."
-  alias Spire.{CardRef, Condition, Event, Program, Quantity, Target}
+  alias Spire.{CardFilter, CardRef, Condition, Event, Program, Quantity, Target}
   @enforce_keys [:event, :body]
   defstruct [
     :event,
@@ -8,6 +8,7 @@ defmodule Spire.Trigger do
     :actor,
     :actor_role,
     :card,
+    :card_filter,
     :max_per_turn,
     :max_per_combat,
     condition: %Condition{op: :all, arguments: []},
@@ -25,6 +26,7 @@ defmodule Spire.Trigger do
              not match?({:event, _}, trigger.actor) and
              trigger.actor_role in [nil, :player, :enemy] and
              (is_nil(trigger.card) or CardRef.valid?(trigger.card)) and
+             (is_nil(trigger.card_filter) or is_struct(trigger.card_filter, CardFilter)) and
              is_struct(trigger.condition, Condition) and
              is_struct(trigger.resolution_condition, Condition) and
              limit?(trigger.max_per_turn) and limit?(trigger.max_per_combat) do
@@ -45,6 +47,8 @@ defmodule Spire.Trigger do
       actor: if(is_nil(trigger.actor), do: nil, else: Target.mechanics(trigger.actor)),
       actor_role: trigger.actor_role,
       card: if(is_nil(trigger.card), do: nil, else: CardRef.mechanics(trigger.card)),
+      card_filter:
+        if(trigger.card_filter, do: CardFilter.mechanics(trigger.card_filter), else: nil),
       body: Program.mechanics(trigger.body),
       condition: Condition.mechanics(trigger.condition),
       resolution_condition: Condition.mechanics(trigger.resolution_condition),

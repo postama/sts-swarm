@@ -2,10 +2,13 @@ defmodule Spire.CardFilter do
   @moduledoc "Typed predicates over immutable card traits, never names or definition keys."
   @flags [:recoverable_from_exhaust, :playable, :retain, :ethereal, :contains_strike]
   @kinds [:attack, :skill, :power, :status, :curse]
+  @tags [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv]
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
   def flags, do: @flags
   def kinds, do: @kinds
+  def tags, do: @tags
+  def tag(tag) when tag in @tags, do: %__MODULE__{op: :tag, arguments: [tag]}
 
   def flag(name, value \\ true) when name in @flags and is_boolean(value),
     do: %__MODULE__{op: :flag, arguments: [name, value]}
@@ -26,6 +29,7 @@ defmodule Spire.CardFilter do
     do: Map.fetch!(card, name) == value
 
   def evaluate(%__MODULE__{op: :kind, arguments: [kind]}, card), do: card.kind == kind
+  def evaluate(%__MODULE__{op: :tag, arguments: [tag]}, card), do: tag in card.tags
 
   def evaluate(%__MODULE__{op: :all, arguments: filters}, card),
     do: Enum.all?(filters, &evaluate(&1, card))
@@ -39,6 +43,7 @@ defmodule Spire.CardFilter do
     do: %{op: :flag, flag: name, value: value}
 
   def mechanics(%__MODULE__{op: :kind, arguments: [kind]}), do: %{op: :kind, kind: kind}
+  def mechanics(%__MODULE__{op: :tag, arguments: [tag]}), do: %{op: :tag, tag: tag}
 
   def mechanics(%__MODULE__{op: op, arguments: filters}),
     do: %{op: op, arguments: Enum.map(filters, &mechanics/1)}
