@@ -71,6 +71,7 @@ coverage. Their individual notes record pending interactions.
 | Printed branch choices | [Structured alternatives, nested decisions and parent lifecycle](printed_options.md) |
 | Physical cost grants | [Held-copy waivers, current-hand snapshots and expiry](card_cost_grants.md) |
 | Filtered card rules | [Cost waivers, start-time consumption and captured cleanup policies](card_play_rules.md) |
+| Exhaust destinations | [Ordinary Exhaust versus returned Status/Daze copies and preserved abilities](exhaust_destinations.md) |
 | Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |
 | X costs | [Explicit chosen payments, typed captured quantities and separate free-play context](x_costs.md) |
 | Status resources | [Ordinary Strength, Weak and Vulnerable arithmetic](status.md) |

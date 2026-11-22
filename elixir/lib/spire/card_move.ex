@@ -1,7 +1,7 @@
 defmodule Spire.CardMove do
   @moduledoc "Shared physical-card movement, retention cleanup, and movement-derived events."
-  alias Spire.{CardRef, Event, Quantity, Reactions, State, Target, Zones}
-  @zones [:hand, :draw, :discard, :exhaust, :playing, :powers, :scry]
+  alias Spire.{CardRef, Catalog, Event, Quantity, Reactions, State, Target, Zones}
+  @zones [:hand, :draw, :discard, :exhaust, :playing, :powers, :scry, :supply]
   @reasons [:effect, :manual_discard, :end_turn, :ethereal, :cleanup, :scry]
   @enforce_keys [:owner, :card, :from, :to, :reason]
   defstruct [:owner, :card, :from, :to, :reason]
@@ -47,8 +47,8 @@ defmodule Spire.CardMove do
 
   def uncertain?(_state, %__MODULE__{}), do: false
 
-  def resolve(state, move) do
-    {state, result, events} = transition(state, move)
+  def resolve(state, move, options \\ []) do
+    {state, result, events} = transition(state, move, options)
 
     events =
       if move.reason == :manual_discard,
@@ -59,9 +59,10 @@ defmodule Spire.CardMove do
   end
 
   @doc "Moves a homogeneous public-zone batch before recording a single event window."
-  def resolve_batch(state, []), do: {state, []}
+  def resolve_batch(state, moves, options \\ [])
+  def resolve_batch(state, [], _options), do: {state, []}
 
-  def resolve_batch(%State{} = state, [%__MODULE__{} = first | _] = moves) do
+  def resolve_batch(%State{} = state, [%__MODULE__{} = first | _] = moves, options) do
     unless first.from in [:hand, :discard, :exhaust] and first.to in [:discard, :exhaust] and
              Enum.all?(moves, fn
                %__MODULE__{} = move ->
@@ -79,7 +80,7 @@ defmodule Spire.CardMove do
 
     {state, trace, events} =
       Enum.reduce(moves, {state, [], []}, fn move, {state, trace, events} ->
-        {state, result, facts} = transition(state, move)
+        {state, result, facts} = transition(state, move, options)
         {state, trace ++ [result], events ++ facts}
       end)
 
@@ -92,8 +93,21 @@ defmodule Spire.CardMove do
   end
 
   @doc "Authoritative transition without dispatch, so cleanup can join one larger event window."
-  def transition(%State{} = state, %__MODULE__{} = move) do
+  def transition(%State{} = state, %__MODULE__{} = move, options \\ []) do
     before = State.zones!(state, move.owner)
+
+    destination =
+      if move.to == :exhaust do
+        case Keyword.get(options, :catalog) do
+          %Catalog{} = catalog -> Catalog.card!(catalog, move.card).exhaust_destination
+          nil -> Keyword.get(options, :exhaust_destination, :exhaust)
+        end
+      else
+        move.to
+      end
+
+    unless destination in @zones and (move.to != :exhaust or destination in [:exhaust, :supply]),
+      do: raise(ArgumentError, "invalid physical destination")
 
     unless move.card in Map.fetch!(before, move.from),
       do: raise(ArgumentError, "card is not in the source zone")
@@ -103,16 +117,17 @@ defmodule Spire.CardMove do
         do: Zones.remove_hand(before, move.card),
         else: Map.update!(before, move.from, &List.delete(&1, move.card))
 
-    zones = Map.update!(zones, move.to, &(&1 ++ [move.card]))
+    zones = Map.update!(zones, destination, &(&1 ++ [move.card]))
 
     known =
       if move.from == :draw, do: List.delete(before.known_top, move.card), else: before.known_top
 
-    zones = %{zones | known_top: if(move.to == :draw, do: [move.card | known], else: known)}
+    zones = %{zones | known_top: if(destination == :draw, do: [move.card | known], else: known)}
     state = State.put_zones(state, move.owner, zones)
 
     result =
       Map.merge(mechanics(move), %{
+        destination: destination,
         before: Zones.observe(before),
         after: Zones.observe(zones),
         retention_cleared: move.from == :hand and move.card in before.retained

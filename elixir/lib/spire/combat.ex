@@ -155,7 +155,8 @@ defmodule Spire.Combat do
 
       Enum.each(
         zones.draw ++
-          zones.hand ++ zones.discard ++ zones.exhaust ++ zones.playing ++ zones.powers,
+          zones.hand ++
+          zones.discard ++ zones.exhaust ++ zones.playing ++ zones.powers ++ zones.supply,
         &Catalog.card!(combat.catalog, &1)
       )
     end)
@@ -277,7 +278,8 @@ defmodule Spire.Combat do
     visible =
       zones.hand ++
         zones.discard ++
-        zones.exhaust ++ zones.playing ++ zones.powers ++ zones.scry ++ zones.known_top
+        zones.exhaust ++
+        zones.playing ++ zones.powers ++ zones.scry ++ zones.known_top ++ zones.supply
 
     %{
       state: State.observe(combat.state),

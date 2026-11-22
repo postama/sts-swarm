@@ -1,6 +1,6 @@
 defmodule Spire.FinishCard do
   @moduledoc "A queued card lifecycle boundary, retained in suspended free-play continuations."
-  alias Spire.{CardFilter, CardPlay, CardRef, Target}
+  alias Spire.{CardFilter, CardPlay, CardRef, Catalog, Target}
   @enforce_keys [:owner, :card, :kind, :destination]
   defstruct [:owner, :card, :kind, :destination]
   @type t :: %__MODULE__{}
@@ -30,10 +30,12 @@ defmodule Spire.FinishCard do
       destination: rule.destination
     }
 
-  def resolve(state, rule),
+  def resolve(state, rule, catalog \\ nil),
     do:
       CardPlay.finish(state, rule.owner, rule.card, %{
         kind: rule.kind,
-        destination: rule.destination
+        destination: rule.destination,
+        exhaust_destination:
+          if(catalog, do: Catalog.card!(catalog, rule.card).exhaust_destination, else: :exhaust)
       })
 end

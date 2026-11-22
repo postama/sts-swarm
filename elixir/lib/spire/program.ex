@@ -487,7 +487,7 @@ defmodule Spire.Program do
     if mode.preview and CardMove.uncertain?(state, move) do
       {:chance, state, trace, CardMove.mechanics(move)}
     else
-      {state, result} = CardMove.resolve(state, move)
+      {state, result} = CardMove.resolve(state, move, catalog: mode.catalog)
       {state, [result | trace]}
     end
   end
@@ -536,8 +536,8 @@ defmodule Spire.Program do
     {next, Enum.reverse(results, trace)}
   end
 
-  defp execute_rule(state, %FinishCard{} = rule, trace, _mode) do
-    {next, result} = FinishCard.resolve(state, rule)
+  defp execute_rule(state, %FinishCard{} = rule, trace, mode) do
+    {next, result} = FinishCard.resolve(state, rule, mode.catalog)
     {next, [result | trace]}
   end
 
@@ -628,7 +628,7 @@ defmodule Spire.Program do
       end)
       |> Enum.map(&CardMove.new(owner, &1, from, to, reason))
 
-    {next, results} = CardMove.resolve_batch(state, moves)
+    {next, results} = CardMove.resolve_batch(state, moves, catalog: mode.catalog)
     {next, Enum.reverse(results, trace)}
   end
 

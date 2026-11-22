@@ -17,6 +17,7 @@ defmodule Spire.Card do
     play_condition: %Condition{op: :all, arguments: []},
     retain: false,
     ethereal: false,
+    exhaust_destination: :exhaust,
     intrinsic: [],
     tags: [],
     contains_strike: false,
@@ -46,6 +47,7 @@ defmodule Spire.Card do
              card.destination in [:discard, :exhaust, :powers, :draw] and
              is_boolean(card.playable) and is_struct(card.play_condition, Condition) and
              is_boolean(card.retain) and is_boolean(card.ethereal) and
+             card.exhaust_destination in [:exhaust, :supply] and
              kind == :power == (card.destination == :powers) do
       raise ArgumentError, "invalid card definition"
     end
@@ -121,6 +123,7 @@ defmodule Spire.Card do
       play_condition: Condition.mechanics(card.play_condition),
       retain: card.retain,
       ethereal: card.ethereal,
+      exhaust_destination: card.exhaust_destination,
       intrinsic: Enum.map(card.intrinsic, &Trigger.mechanics/1),
       on_scry_discard:
         if(is_nil(card.on_scry_discard), do: nil, else: Program.mechanics(card.on_scry_discard)),

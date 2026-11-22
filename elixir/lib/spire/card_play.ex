@@ -147,7 +147,8 @@ defmodule Spire.CardPlay do
       if copy in zones.playing do
         CardMove.transition(
           state,
-          CardMove.new(player, copy, :playing, card.destination, :cleanup)
+          CardMove.new(player, copy, :playing, card.destination, :cleanup),
+          exhaust_destination: Map.get(card, :exhaust_destination, :exhaust)
         )
       else
         # Printed effects may already have moved this physical copy.

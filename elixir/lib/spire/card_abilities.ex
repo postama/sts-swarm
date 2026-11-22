@@ -8,6 +8,7 @@ defmodule Spire.CardAbilities do
 
     expected =
       CardMove.zones()
+      |> Enum.reject(&(&1 == :supply))
       |> Enum.flat_map(&Map.fetch!(zones, &1))
       |> Enum.flat_map(fn copy ->
         card = Catalog.card!(catalog, copy)

@@ -4,6 +4,7 @@ defmodule Spire.Zones do
             hand: [],
             discard: [],
             exhaust: [],
+            supply: [],
             playing: [],
             powers: [],
             scry: [],
@@ -26,6 +27,7 @@ defmodule Spire.Zones do
       zones.hand,
       zones.discard,
       zones.exhaust,
+      zones.supply,
       zones.playing,
       zones.powers,
       zones.scry
@@ -86,6 +88,7 @@ defmodule Spire.Zones do
       hand: zones.hand,
       discard: zones.discard,
       exhaust: zones.exhaust,
+      supply: zones.supply,
       playing: zones.playing,
       powers: zones.powers,
       scry: zones.scry,

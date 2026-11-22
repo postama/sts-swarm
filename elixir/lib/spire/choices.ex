@@ -336,7 +336,7 @@ defmodule Spire.Choices do
     if Keyword.get(options, :combat, false) and State.outcome(state) != :ongoing do
       {state, []}
     else
-      CardMove.resolve_batch(state, moves)
+      CardMove.resolve_batch(state, moves, catalog: Keyword.get(options, :catalog))
     end
   end
 

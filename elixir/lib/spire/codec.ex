@@ -107,6 +107,7 @@ defmodule Spire.Codec do
   ]
   @comparisons [:eq, :lt, :lte, :gt, :gte]
   @zone_fields [
+    :supply,
     :draw,
     :hand,
     :discard,
@@ -1380,6 +1381,7 @@ defmodule Spire.Codec do
       "play_condition",
       "retain",
       "ethereal",
+      "exhaust_destination",
       "intrinsic",
       "on_scry_discard",
       "upgrade",
@@ -1401,6 +1403,7 @@ defmodule Spire.Codec do
       play_condition: condition!(node["play_condition"]),
       retain: node["retain"],
       ethereal: node["ethereal"],
+      exhaust_destination: enum!(node["exhaust_destination"], [:exhaust, :supply]),
       intrinsic: Enum.map(node["intrinsic"], &trigger!/1),
       on_scry_discard:
         if(node["on_scry_discard"] == :null, do: nil, else: rule!(node["on_scry_discard"])),

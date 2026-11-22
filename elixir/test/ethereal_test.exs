@@ -22,10 +22,13 @@ defmodule Spire.EtherealTest do
 
   @fixtures __DIR__ |> Path.join("fixtures/ethereal.json") |> File.read!() |> :json.decode()
 
-  test "eight end-turn cleanup boundaries agree with Python, including Exhaust-triggered draws" do
+  test "sixteen end-turn boundaries cover ordinary Exhaust and returns to supply" do
     own = Target.relative(:self)
 
-    for example <- @fixtures["cases"] do
+    supply_fixtures =
+      __DIR__ |> Path.join("fixtures/ethereal_supply.json") |> File.read!() |> :json.decode()
+
+    for example <- @fixtures["cases"] ++ supply_fixtures["cases"] do
       hooks =
         if example["draw"],
           do: [
@@ -36,7 +39,12 @@ defmodule Spire.EtherealTest do
       combat =
         build(
           [
-            card("ethereal", ethereal: true, retain: example["retain"], intrinsic: hooks),
+            card("ethereal",
+              ethereal: true,
+              retain: example["retain"],
+              intrinsic: hooks,
+              exhaust_destination: if(example["return_to_supply"], do: :supply, else: :exhaust)
+            ),
             card("normal"),
             card("retained", retain: true),
             card("new",
@@ -55,6 +63,7 @@ defmodule Spire.EtherealTest do
       assert zones.hand == example["hand"]
       assert zones.discard == example["discard"]
       assert zones.exhaust == example["exhaust"]
+      assert zones.supply == Map.get(example, "supply", [])
       assert zones.draw == example["draw_pile"]
       assert zones.retained == example["retained"]
       assert State.actor!(done.state, "p").hp == example["hp"]
