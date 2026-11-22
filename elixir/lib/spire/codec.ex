@@ -56,6 +56,7 @@ defmodule Spire.Codec do
   }
 
   @effects [
+    :defeat_if_hp_at_most,
     :gain_miracles,
     :spend_miracles,
     :apply_poison,

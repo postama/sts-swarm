@@ -31,6 +31,10 @@ defmodule Spire.Effect do
       when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :lose_hp, target: target, amount: amount}
 
+  @doc "Defeats an enemy at or below a live HP threshold without damage or HP-loss facts."
+  def defeat_if_hp_at_most(target, %Quantity{unit: :hp} = threshold) when is_target(target),
+    do: %__MODULE__{op: :defeat_if_hp_at_most, target: target, amount: threshold}
+
   def heal(target, %Quantity{unit: :hp} = amount)
       when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :heal, target: target, amount: amount}

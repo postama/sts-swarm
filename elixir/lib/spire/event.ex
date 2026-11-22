@@ -10,6 +10,7 @@ defmodule Spire.Event do
     :block_broken,
     :hp_lost,
     :damage_hp_lost,
+    :actor_defeated,
     :hit_dealt,
     :hit_received,
     :healed,
@@ -78,6 +79,7 @@ defmodule Spire.Event do
 
   def from_consequence(%{op: :damage} = result) do
     hp_events(result, true) ++
+      defeat_events(result) ++
       if result.before.block > 0 and result.after.block == 0 do
         [new(:block_broken, result.target, Quantity.literal(:block, result.before.block))]
       else
@@ -85,7 +87,10 @@ defmodule Spire.Event do
       end
   end
 
-  def from_consequence(%{op: :lose_hp} = result), do: hp_events(result, false)
+  def from_consequence(%{op: :lose_hp} = result),
+    do: hp_events(result, false) ++ defeat_events(result)
+
+  def from_consequence(%{op: :defeat_if_hp_at_most} = result), do: defeat_events(result)
 
   def from_consequence(%{op: :gain_block} = result),
     do: positive(:block_gained, result.target, :block, result.block_gained)
@@ -105,6 +110,11 @@ defmodule Spire.Event do
 
   # Draw records its events internally at each intermediate state.
   def from_consequence(_), do: []
+
+  defp defeat_events(%{defeated: true} = result),
+    do: [new(:actor_defeated, result.target, Quantity.literal(:count, 1))]
+
+  defp defeat_events(_), do: []
 
   defp hp_events(result, damage?) do
     positive(:hp_lost, result.target, :hp, result.hp_lost) ++

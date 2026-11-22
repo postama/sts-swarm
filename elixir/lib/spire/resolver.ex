@@ -59,6 +59,33 @@ defmodule Spire.Resolver do
     do: Spire.Poison.apply(state, effect)
 
   defp apply_effect(
+         state,
+         %Effect{op: :defeat_if_hp_at_most, amount: %Quantity{unit: :hp}} = effect
+       ) do
+    before = State.actor!(state, effect.target)
+    unless before.role == :enemy, do: raise(ArgumentError, "threshold defeat targets enemies")
+    threshold = Quantity.evaluate(effect.amount, state)
+    defeated = before.hp > 0 and before.hp <= threshold
+    after_actor = if defeated, do: %{before | hp: 0}, else: before
+    {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
+    cleared = Spire.Poison.cleared_tokens(state, effect.target, after_actor, cleared)
+
+    {State.put_actor(state, effect.target, after_actor),
+     %{
+       op: :defeat_if_hp_at_most,
+       target: effect.target,
+       threshold: threshold,
+       defeated: defeated,
+       hp_removed: before.hp - after_actor.hp,
+       hp_lost: 0,
+       block_consumed: 0,
+       tokens_cleared: cleared,
+       before: Map.from_struct(before),
+       after: Map.from_struct(after_actor)
+     }}
+  end
+
+  defp apply_effect(
          %State{} = state,
          %Effect{op: :gain_block, amount: %Quantity{unit: :block}} = effect
        ) do

@@ -22,6 +22,22 @@ def fixtures():
             "reference": "engine._resolve; player_lost_hp_this_combat", "cases": cases}
 
 
+def threshold_defeat_fixtures(*, thresholds=(1, 3, 7, 8), hp_values=(0, 1, 6, 7, 8, 9, 20)):
+    """Actual non-damage defeats, retaining raw tokens beside official cleanup."""
+    cases = []
+    for threshold, hp, block, vulnerable in product(thresholds, hp_values, (0, 5), (0, 2)):
+        state = new_game(deck=(), cards={}, enemy_hp=20, enemy_attack=0)
+        state.enemy_hp, state.enemy_block, state.enemy_vulnerable = hp, block, vulnerable
+        _resolve(state, Effect(EffectType.DEFEAT_ENEMY_IF_HP_AT_MOST, threshold, Target.ENEMY))
+        defeated = hp > 0 and state.enemy_hp == 0
+        cases.append({"threshold": threshold, "hp": hp, "block": block, "vulnerable": vulnerable,
+            "after_hp": state.enemy_hp, "python_block": state.enemy_block,
+            "python_vulnerable": state.enemy_vulnerable, "defeated": defeated,
+            "after_block": 0 if defeated else block, "after_vulnerable": 0 if defeated else vulnerable})
+    return {"schema_version": 1, "reference": "actual engine._resolve DEFEAT_ENEMY_IF_HP_AT_MOST",
+            "correction": "official newly defeated enemy token cleanup", "cases": cases}
+
+
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/combat_hp.json"
     destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
