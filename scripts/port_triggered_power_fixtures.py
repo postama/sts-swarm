@@ -15,6 +15,8 @@ def fixtures(name):
     if name in ("evolve", "fire_breathing"):
         return drawn_card_callbacks(name)
     module = importlib.import_module(f"spire_rl.game.content.board_game.powers.{name}")
+    if name == "deva_form":
+        return miracle_callbacks(module.POWER)
     if name == "sadistic":
         return token_callbacks(module.POWER)
     if name == "juggernaut":
@@ -164,6 +166,21 @@ def drawn_card_callbacks(name):
                       'targets': [a.enemy_index for a in actions],
                       'choices': [{'target': a.enemy_index, 'after': snapshot(step(state, a))} for a in actions]})
     return {'schema_version': 1, 'reference': f'actual cards.{name}.POWER; _trigger/CARD_DRAW with source definition and _flush_deferred_effects; callback-only final state', 'cases': cases}
+
+
+def miracle_callbacks(power, *, trigger=Trigger.TURN_START, stack_values=(1, 2, 4)):
+    """Shared capped token callbacks, preserving the non-card surplus convention."""
+    cases = []
+    for stacks, miracles, energy, seed in itertools.product(stack_values, (0, 4, 5), (0, 3, 6), (0, 42)):
+        state = new_game(deck=(), cards={}, enemy_hp=100, enemy_attack=0)
+        state.miracles, state.energy, state.rng = miracles, energy, RNG(seed)
+        _resolve(state, Effect(EffectType.APPLY_POWER, stacks, Target.SELF, power=power))
+        checkpoints = []
+        for _ in range(3):
+            _trigger(state, trigger)
+            checkpoints.append({"miracles": state.miracles, "energy": state.energy, "rng_state": state.rng.state})
+        cases.append({"stacks": stacks, "miracles": miracles, "energy": energy, "seed": seed, "checkpoints": checkpoints})
+    return {"schema_version": 1, "reference": f"actual {power.key}; APPLY_POWER and _trigger/{trigger.name}; callback-only repeated grants", "cases": cases}
 
 
 if __name__ == "__main__":

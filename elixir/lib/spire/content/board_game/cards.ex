@@ -229,9 +229,12 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.FireBreathing
 
+  alias Spire.Content.BoardGame.Cards.DevaForm
+
   def definitions,
     do:
-      FireBreathing.definitions() ++
+      DevaForm.definitions() ++
+        FireBreathing.definitions() ++
         Evolve.definitions() ++
         ToolsOfTheTrade.definitions() ++
         Nirvana.definitions() ++

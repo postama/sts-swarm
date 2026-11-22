@@ -55,8 +55,11 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.FireBreathing
 
+  alias Spire.Content.BoardGame.Powers.DevaForm
+
   def definitions,
     do: [
+      DevaForm.definition(),
       FireBreathing.definition(),
       Evolve.definition(),
       ToolsOfTheTrade.definition(),
