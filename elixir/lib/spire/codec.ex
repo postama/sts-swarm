@@ -1384,6 +1384,7 @@ defmodule Spire.Codec do
       "exhaust_destination",
       "intrinsic",
       "on_scry_discard",
+      "on_draw",
       "upgrade",
       "rarity",
       "character",
@@ -1407,6 +1408,7 @@ defmodule Spire.Codec do
       intrinsic: Enum.map(node["intrinsic"], &trigger!/1),
       on_scry_discard:
         if(node["on_scry_discard"] == :null, do: nil, else: rule!(node["on_scry_discard"])),
+      on_draw: if(node["on_draw"] == :null, do: nil, else: rule!(node["on_draw"])),
       upgrade: if(node["upgrade"] == :null, do: nil, else: card!(node["upgrade"])),
       rarity:
         if(node["rarity"] == :null,

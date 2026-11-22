@@ -11,6 +11,7 @@ defmodule Spire.Card do
     :rarity,
     :character,
     :on_scry_discard,
+    :on_draw,
     target: :none,
     destination: :discard,
     playable: true,
@@ -70,6 +71,12 @@ defmodule Spire.Card do
     bindings =
       if card.target == :enemy, do: %{self: "owner", target: "enemy"}, else: %{self: "owner"}
 
+    Spire.DrawCallback.validate!(card.on_draw)
+
+    if card.on_draw do
+      _ = Program.bind_targets(card.on_draw, %{self: "owner", source_card: "physical-card"})
+    end
+
     bindings = Map.put(bindings, :source_card, "physical-card")
 
     _ = Program.bind_targets(body, bindings)
@@ -127,6 +134,7 @@ defmodule Spire.Card do
       intrinsic: Enum.map(card.intrinsic, &Trigger.mechanics/1),
       on_scry_discard:
         if(is_nil(card.on_scry_discard), do: nil, else: Program.mechanics(card.on_scry_discard)),
+      on_draw: if(is_nil(card.on_draw), do: nil, else: Program.mechanics(card.on_draw)),
       rarity: card.rarity,
       character: card.character,
       tags: card.tags,

@@ -466,7 +466,7 @@ defmodule Spire.Program do
   defp execute_rule(state, %Effect{op: :draw} = effect, trace, %{preview: true} = mode) do
     effect = %{effect | amount: Quantity.bind_counts(effect.amount, state, mode.catalog)}
 
-    case Draw.preview_transition(state, effect) do
+    case Draw.preview_transition(state, effect, catalog: mode.catalog) do
       {next, results} -> {next, Enum.reverse(results, trace)}
       {:chance, next, results, blocked} -> {:chance, next, Enum.reverse(results, trace), blocked}
     end
@@ -478,7 +478,7 @@ defmodule Spire.Program do
     if mode.preview and Resolver.uncertain?(state, effect) do
       {:chance, state, trace, Resolver.chance(effect)}
     else
-      {state, consequence} = Resolver.resolve(state, effect)
+      {state, consequence} = Resolver.resolve(state, effect, catalog: mode.catalog)
       {state, [consequence | trace]}
     end
   end

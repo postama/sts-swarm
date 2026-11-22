@@ -65,6 +65,7 @@ coverage. Their individual notes record pending interactions.
 | Reactions | [Deferred events, simultaneous choices, limits and bound quantities](reactions.md) |
 | Trigger actor roles | [Recipient roles, conjunctive filters and matching-only use limits](reactions.md) |
 | Event actor bindings | [Captured actors and hit recipients, live guards and nested trigger scope](event_targets.md) |
+| Mandatory draw callbacks | [Immediate source-copy payments before the next draw and deferred abilities](draw_callbacks.md) |
 | Draw | [Python draw/shuffle parity and conservative chance boundary](draw.md) |
 | Exchange | [Versioned JSON for the current core, not full game state](serialization.md) |
 | Targets | [Typed actor bindings through all rule structures](targets.md) |

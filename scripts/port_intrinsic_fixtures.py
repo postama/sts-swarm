@@ -39,3 +39,27 @@ def fixtures():
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/intrinsic.json"
     destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+
+
+def mandatory_draw_fixtures(*, payments=(1, 2)):
+    """Shared immediate payment/Exhaust hook matrix; independent of catalog IDs."""
+    from itertools import product
+    from spire_rl.game.engine import _draw
+    from spire_rl.game.rng import RNG
+    cases = []
+    for payment, energy, count, blocked, seed in product(payments, (0, 1, 2, 6), (0, 1, 4), (False, True), (0, 42)):
+        cards = {key: CardDefinition(key, 0, (), purge_on_exhaust=True,
+                    on_draw_effects=(Effect(EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY, payment, Target.SELF),))
+                 for key in ('s0', 's1', 's2')}
+        cards['idle'] = CardDefinition('idle', 0, ())
+        state = new_game(deck=(), cards=cards, enemy_hp=100, enemy_attack=0)
+        state.hand, state.draw_pile, state.discard_pile = [], ['s1', 'idle', 's0'], ['s2']
+        state.energy, state.no_draw, state.rng = energy, blocked, RNG(seed)
+        drawn = _draw(state, count)
+        cases.append({'payment': payment, 'energy': energy, 'count': count, 'blocked': blocked, 'seed': seed,
+                      'after': {'energy': state.energy, 'hand': state.hand, 'draw': state.draw_pile,
+                                'discard': state.discard_pile, 'exhaust': state.exhaust_pile,
+                                'supply': [key for key in drawn if key.startswith('s') and key not in state.hand],
+                                'drawn': list(drawn), 'rng_state': state.rng.state}})
+    return {'schema_version': 1, 'reference': 'engine._draw and _resolve EXHAUST_DRAWN_CARD_IF_ENERGY; mandatory payment before next draw',
+            'classification': 'python_parity_and_explicit_returned_copy_tracking', 'cases': cases}

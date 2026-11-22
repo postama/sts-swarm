@@ -2,8 +2,12 @@ defmodule Spire.Resolver do
   @moduledoc "Exact atomic resolution and its consequences use a single execution path."
   alias Spire.{Actor, Die, Draw, Effect, Event, Quantity, Reactions, State, Status}
 
-  def resolve(%State{} = state, %Effect{} = effect) do
-    {state, consequence} = apply_effect(state, effect)
+  def resolve(%State{} = state, %Effect{} = effect, options \\ []) do
+    {state, consequence} =
+      if effect.op == :draw,
+        do: Draw.resolve(state, effect, options),
+        else: apply_effect(state, effect)
+
     {Reactions.record_all(state, Event.from_consequence(consequence)), consequence}
   end
 
