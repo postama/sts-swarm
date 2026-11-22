@@ -43,6 +43,31 @@ def fixtures():
             "scope": "Explicit post-setup checkpoint; two distinct retained physical copies", "cases": cases}
 
 
+def discount_fixtures(power_definition=None):
+    """Actual retained-card cost queries and all legal fixed/X plays, after activation."""
+    from itertools import product
+    from spire_rl.game import PowerDefinition, Trigger, legal_actions
+    from spire_rl.game.engine import _effective_card_cost, _resolve, _trigger
+    power = power_definition or PowerDefinition("discount-probe", (), retained_card_cost_discount_per_stack=1)
+    cases = []
+    for stacks, cost, retained, energy, miracles, seed in product((1, 2, 4), (0, 1, 2, 5, -1), (False, True), (0, 3, 6), (0, 2), (0, 42)):
+        card = CardDefinition("probe", cost, (), card_kind=CardKind.SKILL)
+        state = new_game(deck=(), cards={"probe": card}, player_hp=10, enemy_hp=100, enemy_attack=0)
+        state.hand, state.energy, state.miracles, state.rng = ["probe"], energy, miracles, RNG(seed)
+        state.retained_hand_indices = {0} if retained else set()
+        _resolve(state, Effect(EffectType.APPLY_POWER, stacks, Target.SELF, power=power))
+        _trigger(state, Trigger.END_TURN)  # Activate deferred stacks without drawing or enemy turns.
+        actions = [a for a in legal_actions(state) if isinstance(a, PlayCard)]
+        results = []
+        for action in actions:
+            done = step(state, action)
+            results.append({"x_energy": action.x_energy, "energy": done.energy, "miracles": done.miracles,
+                "hand": done.hand, "discard": done.discard_pile, "retained": sorted(done.retained_hand_indices), "rng_state": done.rng.state})
+        cases.append({"stacks": stacks, "cost": cost, "retained": retained, "energy": energy,
+            "miracles": miracles, "seed": seed, "effective_cost": _effective_card_cost(state, card, retained_last_turn=retained), "results": results})
+    return {"schema_version": 1, "reference": f"actual {power.key}; _effective_card_cost and all legal PlayCard choices; deferred stacks activated by END_TURN, timing tested separately", "cases": cases}
+
+
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/retain.json"
     destination.write_text(json.dumps(fixtures(), indent=2) + "\n")

@@ -12,6 +12,7 @@ defmodule Spire.Zones do
             retained: [],
             retain_grants: [],
             free_grants: [],
+            cost_discounts: %{},
             known_top: []
 
   @type t :: %__MODULE__{}
@@ -22,6 +23,16 @@ defmodule Spire.Zones do
   end
 
   def validate!(%__MODULE__{} = zones) do
+    unless is_map(zones.cost_discounts) and
+             Enum.all?(zones.cost_discounts, fn {copy, amount} ->
+               is_binary(copy) and copy in zones.hand and is_integer(amount) and amount > 0
+             end),
+           do:
+             raise(
+               ArgumentError,
+               "cost discounts require held copies and positive Energy amounts"
+             )
+
     piles = [
       zones.draw,
       zones.hand,
@@ -78,6 +89,7 @@ defmodule Spire.Zones do
       | hand: List.delete(zones.hand, copy),
         retained: List.delete(zones.retained, copy),
         free_grants: List.delete(zones.free_grants, copy),
+        cost_discounts: Map.delete(zones.cost_discounts, copy),
         retain_grants: List.delete(zones.retain_grants, copy)
     }
   end
@@ -95,6 +107,10 @@ defmodule Spire.Zones do
       draw_blocked: zones.draw_blocked,
       retained: zones.retained,
       free_grants: zones.free_grants,
+      cost_discounts:
+        Map.new(zones.cost_discounts, fn {copy, amount} ->
+          {copy, Spire.Quantity.mechanics(Spire.Quantity.literal(:energy, amount))}
+        end),
       retain_grants: zones.retain_grants,
       known_top: zones.known_top
     }

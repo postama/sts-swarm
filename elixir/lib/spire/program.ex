@@ -339,7 +339,7 @@ defmodule Spire.Program do
 
   def bind(%Scry{} = rule, amount), do: Scry.bind(rule, amount)
 
-  def bind(%CardCostGrant{} = rule, _amount), do: rule
+  def bind(%CardCostGrant{} = rule, amount), do: CardCostGrant.bind(rule, amount)
 
   def bind(%CardRetention{} = rule, _amount), do: rule
 
@@ -399,7 +399,7 @@ defmodule Spire.Program do
 
   def bind_play(%Scry{} = rule, context), do: Scry.bind_context(rule, context)
 
-  def bind_play(%CardCostGrant{} = rule, _context), do: rule
+  def bind_play(%CardCostGrant{} = rule, context), do: CardCostGrant.bind_context(rule, context)
 
   def bind_play(%CardRetention{} = rule, _context), do: rule
 
@@ -714,8 +714,8 @@ defmodule Spire.Program do
     end
   end
 
-  defp execute_rule(state, %CardCostGrant{} = rule, trace, _mode) do
-    {next, result} = CardCostGrant.resolve(state, rule)
+  defp execute_rule(state, %CardCostGrant{} = rule, trace, mode) do
+    {next, result} = CardCostGrant.resolve(state, rule, catalog: mode.catalog)
     {next, [result | trace]}
   end
 

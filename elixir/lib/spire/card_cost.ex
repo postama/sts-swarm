@@ -48,8 +48,16 @@ defmodule Spire.CardCost do
         %Quantity{} -> Quantity.literal(:energy, 0)
       end
     else
-      cost
+      discounted(cost, state, owner, copy)
     end
+  end
+
+  @doc "Fixed-cost reductions do not change the choices of an X card."
+  def discounted(%__MODULE__{} = cost, _state, _owner, _copy), do: cost
+
+  def discounted(%Quantity{} = cost, state, owner, copy) do
+    discount = Map.get(State.zones!(state, owner).cost_discounts, copy, 0)
+    if discount == 0, do: cost, else: Quantity.subtract(cost, Quantity.literal(:energy, discount))
   end
 
   def available(state, owner) do
@@ -102,6 +110,7 @@ defmodule Spire.CardCost do
           x_energy: 0,
           manual_play: 0
         })
+        |> discounted(state, owner, copy)
         |> sort_key(state)
       end,
       :desc

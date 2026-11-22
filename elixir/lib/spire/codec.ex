@@ -121,6 +121,7 @@ defmodule Spire.Codec do
     :retained,
     :retain_grants,
     :free_grants,
+    :cost_discounts,
     :known_top
   ]
 
@@ -852,6 +853,30 @@ defmodule Spire.Codec do
       {"hand", :null} -> CardCostGrant.hand(target!(node["owner"]))
       {"card", card} -> CardCostGrant.new(target!(node["owner"]), card_ref!(card))
       _ -> raise ArgumentError, "invalid free-card scope"
+    end
+  end
+
+  defp rule!(%{"op" => "discount_card_cost"} = node) do
+    keys!(node, ["op", "owner", "scope", "card", "expires", "amount", "applies_to"])
+
+    unless node["expires"] == "leaving_hand_or_end_turn" and node["applies_to"] == "fixed_costs",
+      do: raise(ArgumentError, "invalid discount grant lifetime")
+
+    owner = target!(node["owner"])
+    amount = quantity!(node["amount"])
+
+    case {node["scope"], node["card"]} do
+      {"card", card} when is_map(card) or is_binary(card) ->
+        CardCostGrant.discount(owner, card_ref!(card), amount)
+
+      {"hand", :null} ->
+        CardCostGrant.discount_hand(owner, amount)
+
+      {"retained", :null} ->
+        CardCostGrant.discount_retained(owner, amount)
+
+      _ ->
+        raise ArgumentError, "invalid discount grant scope"
     end
   end
 
