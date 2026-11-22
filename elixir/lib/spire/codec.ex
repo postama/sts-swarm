@@ -942,6 +942,7 @@ defmodule Spire.Codec do
       "filter",
       "timing",
       "after_selection",
+      "condition",
       "order_by"
     ])
 
@@ -952,6 +953,7 @@ defmodule Spire.Codec do
       quantity!(node["maximum"]),
       rule!(node["body"]),
       filter: card_filter!(node["filter"]),
+      condition: condition!(node["condition"]),
       timing: enum!(node["timing"], [:ordered, :simultaneous]),
       order_by: enum!(node["order_by"], [:source, :energy_desc]),
       after_selection: rule!(node["after_selection"])

@@ -1,6 +1,6 @@
 defmodule Spire.ChooseCards do
   @moduledoc "A bounded public-zone choice whose body binds each selected physical copy."
-  alias Spire.{CardFilter, CardMove, CardRef, Program, Quantity, Target}
+  alias Spire.{CardFilter, CardMove, CardRef, Condition, Program, Quantity, Target}
   @enforce_keys [:owner, :zone, :minimum, :maximum, :body]
   defstruct [
     :owner,
@@ -9,6 +9,7 @@ defmodule Spire.ChooseCards do
     :maximum,
     :body,
     filter: %CardFilter{op: :all, arguments: []},
+    condition: %Condition{op: :all, arguments: []},
     timing: :ordered,
     order_by: :source,
     after_selection: %Program{op: :sequence, arguments: []}
@@ -28,6 +29,11 @@ defmodule Spire.ChooseCards do
     unless Target.valid?(owner), do: raise(ArgumentError, "invalid choice owner")
     _ = Program.mechanics(body)
     filter = Keyword.get(options, :filter, CardFilter.all([]))
+    condition = Keyword.get(options, :condition, Condition.all([]))
+
+    unless is_struct(condition, Condition),
+      do: raise(ArgumentError, "invalid card choice condition")
+
     timing = Keyword.get(options, :timing, :ordered)
     order_by = Keyword.get(options, :order_by, :source)
 
@@ -61,6 +67,7 @@ defmodule Spire.ChooseCards do
       maximum: maximum,
       body: body,
       filter: filter,
+      condition: condition,
       timing: timing,
       order_by: order_by,
       after_selection: after_selection
@@ -73,6 +80,11 @@ defmodule Spire.ChooseCards do
       | owner: Target.bind(choice.owner, bindings),
         minimum: Quantity.bind_targets(choice.minimum, bindings),
         maximum: Quantity.bind_targets(choice.maximum, bindings),
+        condition:
+          Condition.bind_targets(
+            choice.condition,
+            Map.put(bindings, :chosen_card, CardRef.relative(:chosen))
+          ),
         after_selection: Program.bind_targets(choice.after_selection, bindings),
         body:
           Program.bind_targets(
@@ -87,6 +99,7 @@ defmodule Spire.ChooseCards do
       choice
       | minimum: Quantity.bind(choice.minimum, amount),
         maximum: Quantity.bind(choice.maximum, amount),
+        condition: Condition.bind(choice.condition, amount),
         body: Program.bind(choice.body, amount),
         after_selection: Program.bind(choice.after_selection, amount)
     }
@@ -96,6 +109,7 @@ defmodule Spire.ChooseCards do
       choice
       | minimum: Quantity.bind_context(choice.minimum, context),
         maximum: Quantity.bind_context(choice.maximum, context),
+        condition: Condition.bind_context(choice.condition, context),
         body: Program.bind_context(choice.body, Map.delete(context, :selection_count)),
         after_selection:
           Program.bind_context(choice.after_selection, Map.delete(context, :selection_count))
@@ -110,6 +124,7 @@ defmodule Spire.ChooseCards do
       maximum: Quantity.mechanics(choice.maximum),
       body: Program.mechanics(choice.body),
       filter: CardFilter.mechanics(choice.filter),
+      condition: Condition.mechanics(choice.condition),
       timing: choice.timing,
       order_by: choice.order_by,
       after_selection: Program.mechanics(choice.after_selection)

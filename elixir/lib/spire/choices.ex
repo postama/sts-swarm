@@ -471,13 +471,20 @@ defmodule Spire.Choices do
   defp candidates(state, spec, catalog) do
     copies = Map.fetch!(State.zones!(state, spec.owner), spec.zone)
 
-    if spec.filter == CardFilter.all([]) do
-      copies
-    else
-      unless is_struct(catalog, Catalog),
-        do: raise(ArgumentError, "filtered choices require catalog context")
+    copies =
+      if spec.filter == CardFilter.all([]) do
+        copies
+      else
+        unless is_struct(catalog, Catalog),
+          do: raise(ArgumentError, "filtered choices require catalog context")
 
-      Enum.filter(copies, &CardFilter.evaluate(spec.filter, Catalog.card!(catalog, &1)))
-    end
+        Enum.filter(copies, &CardFilter.evaluate(spec.filter, Catalog.card!(catalog, &1)))
+      end
+
+    Enum.filter(copies, fn copy ->
+      spec.condition
+      |> Spire.Condition.bind_targets(%{chosen_card: copy})
+      |> Spire.Condition.evaluate(state, catalog)
+    end)
   end
 end

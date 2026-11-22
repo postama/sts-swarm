@@ -30,6 +30,38 @@ def fixtures():
             "reference": "engine.legal_actions and step/PlayCard", "cases": cases}
 
 
+def retention_fixtures(power=None, *, stack_values=(1, 2, 4)):
+    """Actual chosen-Retain picker and discard boundary, including forced grants."""
+    from itertools import product
+    from unittest.mock import patch
+    from spire_rl.game import ChooseRetainCards
+    from spire_rl.game.engine import _finish_end_turn_after_effects, _resolve
+    from spire_rl.game.rng import RNG
+    cases = []
+    for stacks, hand, forced, seed in product(stack_values,
+        ((), ("innate",), ("a", "innate", "b"), ("a", "innate", "ethereal", "b")), (False, True), (0, 42)):
+        cards = {key: CardDefinition(key, 0, (), retain=key == "innate", ethereal=key == "ethereal") for key in hand}
+        state = new_game(deck=(), cards=cards, player_hp=10, enemy_hp=100, enemy_attack=0)
+        state.hand, state.rng = list(hand), RNG(seed)
+        forced_copies = ["a"] if forced and "a" in hand else []
+        state.forced_retain_hand_indices = {hand.index(k) for k in forced_copies}
+        effect = Effect(EffectType.APPLY_POWER, stacks, Target.SELF, power=power) if power else Effect(EffectType.GAIN_CHOSEN_RETAIN, stacks, Target.SELF)
+        _resolve(state, effect)
+        results = []
+        with patch("spire_rl.game.engine._finish_end_turn_enemy_phase"):
+            _finish_end_turn_after_effects(state)
+            actions = [a for a in legal_actions(state) if isinstance(a, ChooseRetainCards)]
+            for action in actions or [None]:
+                done = step(state, action) if action is not None else state
+                results.append({"selected": [state.hand[i] for i in action.hand_indices] if action is not None else [],
+                    "hand": done.hand, "discard": done.discard_pile, "exhaust": done.exhaust_pile,
+                    "retained": sorted(done.hand[i] for i in done.retained_hand_indices), "rng_state": done.rng.state})
+        candidates = [k for k in hand if k != "innate" and k not in forced_copies]
+        cases.append({"stacks": stacks, "hand": hand, "forced": forced_copies, "seed": seed,
+                      "candidates": candidates, "results": results})
+    return {"schema_version": 1, "reference": f"actual {power.key if power else 'GAIN_CHOSEN_RETAIN'}; legal_actions/ChooseRetainCards and end-turn discard; enemy phase mocked at boundary", "cases": cases}
+
+
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/choices.json"
     destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
