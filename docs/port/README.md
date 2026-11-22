@@ -55,6 +55,7 @@ coverage. Their individual notes record pending interactions.
 | --- | --- |
 | RNG | [Exact Python draw/shuffle parity and independent tasks](rng.md) |
 | Damage | [Typed damage, Block absorption, Python resource transitions](damage.md) |
+| Reset retention | [Live Block preservation at turn reset, separate from gains and stacks](reset_retention.md) |
 | Block gain | [Printed player cap and intentional Python correction](block.md) |
 | Block removal | [Removal and composed clearing; phase scheduling pending](block_removal.md) |
 | HP loss | [Block bypass and bounded actual loss](hp_loss.md) |

@@ -20,6 +20,7 @@ defmodule Spire.Power do
     hit_bonuses: [],
     card_block_bonus: nil,
     active: nil,
+    reset_retention: [],
     stacking: :add,
     duration: :combat,
     restriction: nil
@@ -40,6 +41,11 @@ defmodule Spire.Power do
     card_rules = Keyword.get(options, :card_rules, [])
     card_block_bonus = Keyword.get(options, :card_block_bonus)
     active = Keyword.get(options, :active)
+    reset_retention = Keyword.get(options, :reset_retention, [])
+
+    unless is_list(reset_retention) and reset_retention == Enum.sort(Enum.uniq(reset_retention)) and
+             Enum.all?(reset_retention, &(&1 in [:block])),
+           do: raise(ArgumentError, "invalid turn-reset resource retention")
 
     unless is_nil(active) or
              (is_struct(active, Trigger) and active.event == :turn_end and
@@ -63,6 +69,7 @@ defmodule Spire.Power do
                  :hit_bonuses,
                  :card_block_bonus,
                  :active,
+                 :reset_retention,
                  :stacking,
                  :duration,
                  :restriction,
@@ -110,6 +117,7 @@ defmodule Spire.Power do
       hit_bonuses: hit_bonuses,
       card_block_bonus: card_block_bonus,
       active: active,
+      reset_retention: reset_retention,
       card_rules: card_rules,
       stacking: stacking,
       duration: duration,
@@ -133,6 +141,14 @@ defmodule Spire.Power do
     do: %{
       triggers: Enum.map(power.triggers, &Trigger.mechanics/1),
       active: if(power.active, do: Trigger.mechanics(power.active), else: nil),
+      reset_retention:
+        Enum.map(power.reset_retention, fn resource ->
+          %{
+            at: :turn_reset,
+            resource: resource,
+            amount: Quantity.mechanics(Quantity.resource(Target.relative(:self), resource))
+          }
+        end),
       card_rules: Enum.map(power.card_rules, &CardPlayRule.mechanics/1),
       hit_bonuses: Enum.map(power.hit_bonuses, &HitBonus.mechanics/1),
       card_block_bonus:
@@ -156,6 +172,13 @@ defmodule Spire.Power do
       |> Enum.map(fn {trigger, index} -> {Integer.to_string(index), trigger} end)
 
     ordinary ++ if(power.active, do: [{"active", power.active}], else: [])
+  end
+
+  def retains_on_reset?(state, owner, resource) when resource in [:block] do
+    state.powers
+    |> Map.get(owner, %{})
+    |> Map.values()
+    |> Enum.any?(&(&1.stacks > 0 and resource in &1.definition.reset_retention))
   end
 
   def card_play_blocked?(state, owner),

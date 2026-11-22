@@ -69,3 +69,21 @@ def fixtures():
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/combat.json"
     destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+
+
+def reset_fixtures(*, blocks=(0, 1, 5, 19, 20)):
+    """Shared turn-reset boundary with persistent Block retention; before draws/RNG."""
+    from itertools import product
+    from unittest.mock import patch
+    from spire_rl.game.engine import _start_turn
+    from spire_rl.game.rng import RNG
+    cases = []
+    for block, energy, retain, draw_blocked, seed in product(blocks, (0, 6), (False, True), (False, True), (0, 42)):
+        state = new_game(deck=(), cards={}, enemy_hp=100, enemy_attack=0)
+        state.block, state.energy = block, energy
+        state.player_barricade, state.no_draw, state.rng = retain, draw_blocked, RNG(seed)
+        with patch('spire_rl.game.engine._complete_start_turn'):
+            _start_turn(state)
+        cases.append({'block': block, 'energy': energy, 'retain': retain, 'draw_blocked': draw_blocked, 'seed': seed,
+                      'after': {'block': state.block, 'energy': state.energy, 'draw_blocked': state.no_draw, 'rng_state': state.rng.state}})
+    return {'schema_version': 1, 'reference': 'engine._start_turn before _complete_start_turn; persistent player_barricade flag', 'cases': cases}

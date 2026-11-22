@@ -988,6 +988,7 @@ defmodule Spire.Codec do
       "hit_bonuses",
       "card_block_bonus",
       "active",
+      "reset_retention",
       "card_rules",
       "stacking",
       "duration",
@@ -1012,11 +1013,23 @@ defmodule Spire.Codec do
       card_block_bonus:
         if(node["card_block_bonus"] == :null, do: nil, else: quantity!(node["card_block_bonus"])),
       active: if(node["active"] == :null, do: nil, else: trigger!(node["active"])),
+      reset_retention: Enum.map(node["reset_retention"], &reset_retention!/1),
       card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),
       stacking: enum!(node["stacking"], [:add, :replace]),
       duration: enum!(node["duration"], [:combat, :end_turn]),
       restriction: restriction!(node["restriction"])
     )
+  end
+
+  defp reset_retention!(node) do
+    keys!(node, ["at", "resource", "amount"])
+    resource = enum!(node["resource"], [:block])
+
+    unless node["at"] == "turn_reset" and
+             quantity!(node["amount"]) == Quantity.resource(Target.relative(:self), resource),
+           do: raise(ArgumentError, "invalid turn-reset retention quantity")
+
+    resource
   end
 
   defp card_play_rule!(node) do

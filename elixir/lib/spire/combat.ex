@@ -523,7 +523,11 @@ defmodule Spire.Combat do
   defp advance(%{phase: :start_turn} = combat, trace, mode) do
     state = Reactions.reset_turn(combat.state)
     actor = State.actor!(state, combat.player)
-    next_actor = %{actor | energy: combat.energy_per_turn, block: 0}
+
+    block =
+      if Spire.Power.retains_on_reset?(state, combat.player, :block), do: actor.block, else: 0
+
+    next_actor = %{actor | energy: combat.energy_per_turn, block: block}
     state = State.put_actor(%{state | die: %Die{}}, combat.player, next_actor)
     zones = State.zones!(state, combat.player)
     state = State.put_zones(state, combat.player, %{zones | draw_blocked: false})

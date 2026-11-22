@@ -195,6 +195,7 @@ defmodule Spire.PowerChange do
             card_block_bonus: entry.definition.card_block_bonus,
             card_rules: entry.definition.card_rules,
             active: entry.definition.active,
+            reset_retention: entry.definition.reset_retention,
             stacking: entry.definition.stacking,
             duration: entry.definition.duration,
             restriction: entry.definition.restriction
