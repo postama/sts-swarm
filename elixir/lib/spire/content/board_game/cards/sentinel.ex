@@ -1,6 +1,6 @@
 defmodule Spire.Content.BoardGame.Cards.Sentinel do
-  @moduledoc "Solo Sentinel and upgrade (any-player Block selection unported); printed-card verification pending."
-  alias Spire.{Card, Effect, Quantity, Target, Trigger}
+  @moduledoc "Sentinel and upgrade with a selected Block recipient; printed-card verification pending."
+  alias Spire.{Card, ChoosePlayer, Effect, Quantity, Target, Trigger}
 
   def base, do: definition("BGSentinel", 2, 2, upgrade: upgraded())
   def upgraded, do: definition("BGSentinel+", 3, 3, [])
@@ -13,7 +13,14 @@ defmodule Spire.Content.BoardGame.Cards.Sentinel do
       key,
       Quantity.literal(:energy, 1),
       :skill,
-      Effect.gain_card_block(own, Quantity.literal(:block, block)),
+      ChoosePlayer.new(
+        own,
+        Effect.gain_block(
+          Target.relative(:chosen_player),
+          Quantity.add(Quantity.literal(:block, block), Quantity.resource(own, :card_block_bonus))
+        ),
+        auto_single: true
+      ),
       options ++
         [
           rarity: :uncommon,

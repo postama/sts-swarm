@@ -41,3 +41,15 @@ definitions with both recipients, caster-owned Block bonuses, payment/cleanup
 ownership, worker continuations and separate Burst copy/original targets.
 These remove those three card-level target approximations in `CardPlay`; the
 full multiplayer Combat limitation remains separate.
+
+Sentinel and Vigilance now also use selected Block recipients in both variants;
+Swivel keeps its base self-only and selects another player only when upgraded.
+Their recorded Python definitions and imported target text distinguish those
+recipients from later caster-only effects. Existing solo source fixtures still
+match (20 Sentinel, 144 Vigilance and 16 Swivel scenarios). Native tests check
+Sentinel's Exhaust Energy remains with the physical caster, Vigilance changes
+only the caster's stance after choosing Block, and Swivel's free Attack remains
+with the caster. Shared Block triggers only the recipient's Juggernaut, whose
+deferred target decision resolves after parent cleanup and belongs to that
+recipient. This removes those card-level target approximations without changing
+the single-player full-Combat boundary.

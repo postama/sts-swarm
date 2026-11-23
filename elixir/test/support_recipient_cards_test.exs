@@ -121,4 +121,116 @@ defmodule Spire.SupportRecipientCardsTest do
     assert State.zones!(done, "p").discard == ["physical"]
     assert done.card_copies == %{}
   end
+
+  test "Sentinel's chosen Block recipient does not receive its caster-owned Exhaust Energy" do
+    for {card, block, energy} <- [
+          {Cards.Sentinel.base(), 2, 2},
+          {Cards.Sentinel.upgraded(), 3, 3}
+        ] do
+      {state, catalog} = initial(card)
+      {waiting, _} = CardPlay.play(state, catalog, "p", Action.play_card("physical"))
+      assert Choices.available(waiting) == ["p", "q"]
+
+      {played, _} =
+        Choices.resolve(Codec.decode_state(Codec.encode_state(waiting)), "q", combat: true)
+
+      assert State.actor!(played, "q").block == block + 2
+      assert State.actor!(played, "p").block == 0
+
+      {exhausted, _} =
+        Spire.CardMove.resolve(played, Spire.CardMove.new("p", "physical", :discard, :exhaust),
+          catalog: catalog
+        )
+
+      [id] = Spire.Reactions.available(exhausted)
+      {done, _} = Spire.Reactions.resolve(Codec.decode_state(Codec.encode_state(exhausted)), id)
+      assert State.actor!(done, "p").energy == 2 + energy
+      assert State.actor!(done, "q").energy == 0
+    end
+  end
+
+  test "Vigilance grants another player's Block before changing only its caster's stance" do
+    for {card, block} <- [{Cards.Vigilance.base(), 2}, {Cards.Vigilance.upgraded(), 3}] do
+      {state, catalog} = initial(card)
+      state = State.put_stance(state, "p", :wrath)
+      {waiting, _} = CardPlay.play(state, catalog, "p", Action.play_card("physical"))
+      assert State.stance!(waiting, "p") == :wrath
+
+      {done, _} =
+        Choices.resolve(Codec.decode_state(Codec.encode_state(waiting)), "q", combat: true)
+
+      assert State.actor!(done, "q").block == block + 2
+      assert State.actor!(done, "p").block == 0
+      assert State.stance!(done, "p") == :calm
+      assert State.stance!(done, "q") == :neutral
+      assert State.actor!(done, "p").energy == 1
+    end
+  end
+
+  test "Swivel base remains self-only and its upgrade shares Block without sharing the free Attack" do
+    key = Powers.FreeAttack.definition().key
+
+    for {card, upgraded} <- [{Cards.Swivel.base(), false}, {Cards.Swivel.upgraded(), true}] do
+      {state, catalog} = initial(card)
+      {waiting, _} = CardPlay.play(state, catalog, "p", Action.play_card("physical"))
+
+      done =
+        if upgraded do
+          assert Choices.available(waiting) == ["p", "q"]
+          refute Map.has_key?(waiting.powers["p"], key)
+
+          {result, _} =
+            Choices.resolve(Codec.decode_state(Codec.encode_state(waiting)), "q", combat: true)
+
+          assert State.actor!(result, "q").block == 5
+          assert State.actor!(result, "p").block == 0
+          result
+        else
+          assert waiting.pending_choice == nil
+          assert State.actor!(waiting, "p").block == 4
+          assert State.actor!(waiting, "q").block == 0
+          waiting
+        end
+
+      assert done.powers["p"][key].stacks == 1
+      refute Map.has_key?(done.powers["q"], key)
+      assert State.actor!(done, "p").energy == 1
+    end
+  end
+
+  test "shared Block triggers only the recipient's Juggernaut, whose target choice stays with them" do
+    card = Cards.Sentinel.base()
+    {state, catalog} = initial(card)
+
+    state =
+      Enum.reduce([{"p", 5}, {"q", 2}], state, fn {owner, stacks}, current ->
+        {next, _} =
+          PowerChange.resolve(
+            current,
+            PowerChange.new(
+              :apply_power,
+              owner,
+              Powers.Juggernaut.definition(),
+              Quantity.literal(:count, stacks)
+            )
+          )
+
+        next
+      end)
+
+    {waiting, _} = CardPlay.play(state, catalog, "p", Action.play_card("physical"))
+    {played, _} = Choices.resolve(waiting, "q", combat: true)
+    assert State.zones!(played, "p").discard == ["physical"]
+    [id] = Spire.Reactions.available(played)
+    {choosing, _} = Spire.Reactions.resolve(Codec.decode_state(Codec.encode_state(played)), id)
+    assert choosing.pending_choice.spec.owner == "q"
+
+    {done, _} =
+      Choices.resolve(Codec.decode_state(Codec.encode_state(choosing)), "e", combat: true)
+
+    assert State.actor!(done, "e").hp == 98
+    assert Spire.Reactions.available(done) == []
+    assert TurnStats.get(done, "p").cards_played == 1
+    assert TurnStats.get(done, "q").cards_played == 0
+  end
 end
