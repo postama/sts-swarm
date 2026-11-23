@@ -1,8 +1,11 @@
 defmodule Spire.Target do
   @moduledoc "Typed actor references: concrete instance IDs or definition-relative bindings."
-  @bindings [:self, :target, :chosen_enemy]
+  @bindings [:self, :target, :chosen_enemy, :chosen_player]
   @events [:actor, :target]
-  @type t :: String.t() | {:binding, :self | :target | :chosen_enemy} | {:event, :actor | :target}
+  @type t ::
+          String.t()
+          | {:binding, :self | :target | :chosen_enemy | :chosen_player}
+          | {:event, :actor | :target}
 
   defguard is_target(value)
            when is_binary(value) or
@@ -10,6 +13,7 @@ defmodule Spire.Target do
                     {:binding, :self},
                     {:binding, :target},
                     {:binding, :chosen_enemy},
+                    {:binding, :chosen_player},
                     {:event, :actor},
                     {:event, :target}
                   ]
@@ -33,9 +37,15 @@ defmodule Spire.Target do
 
   def bind({:binding, name}, bindings) when name in @bindings do
     case Map.fetch!(bindings, name) do
-      id when is_binary(id) -> id
-      {:binding, :chosen_enemy} = reference when name == :chosen_enemy -> reference
-      _ -> raise ArgumentError, "actor binding must resolve to an instance ID"
+      id when is_binary(id) ->
+        id
+
+      {:binding, same} = reference
+      when same == name and name in [:chosen_enemy, :chosen_player] ->
+        reference
+
+      _ ->
+        raise ArgumentError, "actor binding must resolve to an instance ID"
     end
   end
 

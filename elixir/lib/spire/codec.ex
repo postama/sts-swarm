@@ -19,6 +19,7 @@ defmodule Spire.Codec do
     CardFilter,
     ChooseCards,
     ChooseEnemy,
+    ChoosePlayer,
     ChooseOption,
     Choices,
     Catalog,
@@ -296,6 +297,9 @@ defmodule Spire.Codec do
   def encode_combat_action({:choose_option, index}) when is_integer(index) and index >= 0,
     do: encode("combat_action", %{op: :choose_option, index: index}, 5)
 
+  def encode_combat_action({:choose_player, target}) when is_binary(target),
+    do: encode("combat_action", %{op: :choose_player, target: target}, 5)
+
   def encode_combat_action({:choose_enemy, target}) when is_binary(target),
     do: encode("combat_action", %{op: :choose_enemy, target: target}, 5)
 
@@ -369,6 +373,11 @@ defmodule Spire.Codec do
       "choose_option" ->
         keys!(node, ["op", "index"])
         {:choose_option, nonnegative!(node["index"])}
+
+      "choose_player" ->
+        keys!(node, ["op", "target"])
+        unless is_binary(node["target"]), do: raise(ArgumentError, "invalid selected player")
+        {:choose_player, node["target"]}
 
       "choose_enemy" ->
         keys!(node, ["op", "target"])
@@ -1349,6 +1358,12 @@ defmodule Spire.Codec do
     ChooseOption.new(target!(node["owner"]), Enum.map(node["options"], &rule!/1))
   end
 
+  defp rule!(%{"op" => "choose_player"} = node) do
+    keys!(node, ["op", "owner", "body", "scope"])
+    unless node["scope"] == "living_players", do: raise(ArgumentError, "invalid player scope")
+    ChoosePlayer.new(target!(node["owner"]), rule!(node["body"]))
+  end
+
   defp rule!(%{"op" => "choose_enemy"} = node) do
     keys!(node, ["op", "owner", "scope", "body", "exclude", "optional", "if_none"])
 
@@ -1852,6 +1867,7 @@ defmodule Spire.Codec do
     spec = rule!(node["spec"])
 
     unless is_struct(spec, ChooseCards) or is_struct(spec, ChooseEnemy) or
+             is_struct(spec, ChoosePlayer) or
              is_struct(spec, ChooseOption) or is_struct(spec, Scry) or
              match?(%Shivs{op: :shiv_overflow}, spec),
            do: raise(ArgumentError, "invalid choice spec")
@@ -2205,7 +2221,7 @@ defmodule Spire.Codec do
 
   defp target!(%{"binding" => name} = reference) do
     keys!(reference, ["binding"])
-    Target.relative(enum!(name, [:self, :target, :chosen_enemy]))
+    Target.relative(enum!(name, [:self, :target, :chosen_enemy, :chosen_player]))
   end
 
   defp keys!(map, keys) when is_map(map) do

@@ -24,6 +24,7 @@ defmodule Spire.Program do
     CardCostGrant,
     ChooseCards,
     ChooseEnemy,
+    ChoosePlayer,
     ChooseOption,
     Choices,
     Draw,
@@ -73,6 +74,7 @@ defmodule Spire.Program do
           | PowerChange.t()
           | ChooseCards.t()
           | ChooseEnemy.t()
+          | ChoosePlayer.t()
           | ChooseOption.t()
           | Deferred.t()
           | TimedPower.t()
@@ -311,6 +313,9 @@ defmodule Spire.Program do
   def bind_targets(%ChooseOption{} = rule, bindings),
     do: ChooseOption.bind_targets(rule, bindings)
 
+  def bind_targets(%ChoosePlayer{} = rule, bindings),
+    do: ChoosePlayer.bind_targets(rule, bindings)
+
   def bind_targets(%ChooseEnemy{} = choice, bindings),
     do: ChooseEnemy.bind_targets(choice, bindings)
 
@@ -406,6 +411,7 @@ defmodule Spire.Program do
   def bind(%ChooseCards{} = choice, amount), do: ChooseCards.bind(choice, amount)
   def bind(%ChooseOption{} = rule, amount), do: ChooseOption.bind(rule, amount)
 
+  def bind(%ChoosePlayer{} = rule, amount), do: ChoosePlayer.bind(rule, amount)
   def bind(%ChooseEnemy{} = choice, amount), do: ChooseEnemy.bind(choice, amount)
 
   def bind(%PowerChange{} = change, amount),
@@ -482,6 +488,7 @@ defmodule Spire.Program do
   def bind_play(%ChooseCards{} = choice, context), do: ChooseCards.bind_context(choice, context)
   def bind_play(%ChooseOption{} = rule, context), do: ChooseOption.bind_context(rule, context)
 
+  def bind_play(%ChoosePlayer{} = rule, context), do: ChoosePlayer.bind_context(rule, context)
   def bind_play(%ChooseEnemy{} = choice, context), do: ChooseEnemy.bind_context(choice, context)
 
   def bind_play(%__MODULE__{op: :sequence, arguments: rules}, context),
@@ -574,6 +581,7 @@ defmodule Spire.Program do
   def mechanics(%ChooseCards{} = choice), do: ChooseCards.mechanics(choice)
   def mechanics(%ChooseOption{} = rule), do: ChooseOption.mechanics(rule)
 
+  def mechanics(%ChoosePlayer{} = rule), do: ChoosePlayer.mechanics(rule)
   def mechanics(%ChooseEnemy{} = choice), do: ChooseEnemy.mechanics(choice)
   def mechanics(%PowerChange{} = change), do: PowerChange.mechanics(change)
 
@@ -907,6 +915,11 @@ defmodule Spire.Program do
     {next, [result | trace]}
   end
 
+  defp execute_rule(state, %ChoosePlayer{} = rule, trace, mode) do
+    {next, result} = Choices.suspend(state, rule, mode.catalog)
+    {next, [result | trace]}
+  end
+
   defp execute_rule(state, %ChooseEnemy{} = choice, trace, mode) do
     {next, result} = Choices.suspend(state, choice, mode.catalog)
 
@@ -1069,6 +1082,7 @@ defmodule Spire.Program do
   defp rule!(%PowerChange{}), do: :ok
   defp rule!(%ChooseCards{}), do: :ok
   defp rule!(%ChooseOption{}), do: :ok
+  defp rule!(%ChoosePlayer{}), do: :ok
   defp rule!(%ChooseEnemy{}), do: :ok
   defp rule!(%__MODULE__{}), do: :ok
   defp rule!(_), do: raise(ArgumentError, "expected a typed effect or program")

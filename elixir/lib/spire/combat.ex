@@ -401,6 +401,7 @@ defmodule Spire.Combat do
        when tag in [
               :choose_cards,
               :choose_enemy,
+              :choose_player,
               :choose_option,
               :choose_scry_discards,
               :choose_shiv_overflow
