@@ -115,7 +115,8 @@ defmodule Spire.CardHistoryTest do
 
     catalog = Catalog.new([base, up], %{"copy" => base.key})
     {waiting, _} = CardPlay.play(initial(["copy"]), catalog, "p", Action.play_card("copy"))
-    assert waiting.card_history == []
+    assert [started] = waiting.card_history
+    assert started.card == base
     assert waiting.card_play_snapshots["copy"].card == base
     upgraded = Catalog.upgrade_copy(catalog, "copy")
     waiting = %{waiting | pending_choice: %{waiting.pending_choice | catalog: upgraded}}
@@ -142,7 +143,7 @@ defmodule Spire.CardHistoryTest do
     assert CardHistory.complete(done, "p", "copy") == done
   end
 
-  test "players share completion order, and turn reset refuses an unfinished chance-boundary play" do
+  test "players share play order, and turn reset refuses an unfinished chance-boundary play" do
     card = Card.new("probe", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
     catalog = Catalog.new([card], %{"p-copy" => card.key, "q-copy" => card.key})
 
@@ -177,7 +178,7 @@ defmodule Spire.CardHistoryTest do
       CardPlay.preview_transition(initial, draws, "p", Action.play_card("copy"))
 
     assert map_size(pending.card_play_snapshots) == 1
-    assert pending.card_history == []
+    assert length(pending.card_history) == 1
     assert_raise ArgumentError, fn -> Reactions.reset_turn(pending) end
   end
 

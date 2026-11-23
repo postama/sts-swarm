@@ -166,12 +166,20 @@ defmodule Spire.Card do
   end
 
   @doc "Checks a structured condition against the current state before payment or movement."
-  def play_condition_met?(card, state, catalog, owner, copy) do
+  def play_condition_met?(card, state, catalog, owner, copy, context \\ %{}) do
     card.play_condition
     |> Condition.bind_targets(%{self: owner, source_card: copy})
-    |> Condition.bind_play(%{
-      retained_last_turn: if(copy in Spire.State.zones!(state, owner).retained, do: 1, else: 0)
-    })
+    |> Condition.bind_play(
+      Map.merge(
+        %{
+          retained_last_turn:
+            if(copy in Spire.State.zones!(state, owner).retained, do: 1, else: 0),
+          x_energy: 0,
+          manual_play: 0
+        },
+        context
+      )
+    )
     |> Condition.evaluate(state, catalog)
   end
 

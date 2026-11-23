@@ -10,9 +10,13 @@ and modifiers, and the prohibition on copying copies.
 
 The primitive leaves the original in its current zone. The
 [multiplication wrapper](card_replays.md) holds the original aside and plays
-copies first as p.19 requires. History search/storage and the remaining replay
-cards are not implemented by this primitive. Its source
-must currently be an owned card, including an original held in `playing`.
+copies first as p.19 requires. The ordinary source is an owned card, including an original held in `playing`.
+`CardCopy.history` instead uses an immutable turn-history definition, including
+another player's card or a nonphysical source. `HistoryCopy` selects the last
+eligible definition at the copying player's current cost; see
+[history and cost identity](card_history.md). The historical source need not be
+in the copying player's zones. Active links preserve the history ID and nullable
+physical source without changing original ownership.
 
 Copies support nested choices and worker serialization. Their finish
 continuation removes the temporary instance from gameplay zones even after
@@ -39,8 +43,8 @@ The shared `copy_play_fixtures` generator in
 effect from a known singleton history checkpoint for 108 combinations of
 definition flags, original destination, resources, modifiers, draw supply and
 seed. It retains source Block beside the existing official Block-cap and
-defeat-cleanup corrections. This checks copy execution, not a native history
-selector or original-card play.
+defeat-cleanup corrections. The same 108 fixtures also run through native history selection. Additional
+copier-context cost corrections and nested ordering are covered separately.
 
 Native coverage also checks fresh multi-enemy targets, nested Third Eye/Scry
 worker exchange, inherited X/Retain inputs, non-manual play context, ordinary

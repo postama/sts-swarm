@@ -9,6 +9,13 @@ defmodule Spire.Condition do
   @doc "Whether the public shared die has a face, including a tentative roll."
   def die_rolled, do: %__MODULE__{op: :die_rolled, arguments: []}
 
+  def history_match(owner, %Quantity{unit: :energy} = cost, current_card \\ nil) do
+    unless Target.valid?(owner) and (is_nil(current_card) or CardRef.valid?(current_card)),
+      do: raise(ArgumentError, "invalid history matcher")
+
+    %__MODULE__{op: :history_match, arguments: [owner, cost, current_card]}
+  end
+
   def stance_is(owner, stance) do
     unless Target.valid?(owner) and stance in Spire.Stance.values(),
       do: raise(ArgumentError, "invalid stance predicate")
@@ -54,6 +61,9 @@ defmodule Spire.Condition do
   def bind(%__MODULE__{op: :card_in} = condition, _amount), do: condition
   def bind(%__MODULE__{op: :stance_is} = condition, _amount), do: condition
 
+  def bind(%__MODULE__{op: :history_match, arguments: [owner, cost, card]}, amount),
+    do: history_match(owner, Quantity.bind(cost, amount), card)
+
   def bind(%__MODULE__{} = condition, amount) do
     arguments =
       Enum.map(condition.arguments, fn
@@ -69,6 +79,14 @@ defmodule Spire.Condition do
 
   def bind_targets(%__MODULE__{op: :stance_is, arguments: [owner, stance]}, bindings),
     do: stance_is(Target.bind(owner, bindings), stance)
+
+  def bind_targets(%__MODULE__{op: :history_match, arguments: [owner, cost, card]}, bindings),
+    do:
+      history_match(
+        Target.bind(owner, bindings),
+        Quantity.bind_targets(cost, bindings),
+        if(card, do: CardRef.bind(card, bindings), else: nil)
+      )
 
   def bind_targets(%__MODULE__{op: :card_retention_granted, arguments: [owner, card]}, bindings),
     do: card_retention_granted(Target.bind(owner, bindings), CardRef.bind(card, bindings))
@@ -87,6 +105,10 @@ defmodule Spire.Condition do
 
   def bind_play(%__MODULE__{op: :card_in} = condition, _context), do: condition
   def bind_play(%__MODULE__{op: :stance_is} = condition, _context), do: condition
+
+  def bind_play(%__MODULE__{op: :history_match, arguments: [owner, cost, card]}, context),
+    do: history_match(owner, Quantity.bind_play(cost, context), card)
+
   def bind_play(%__MODULE__{op: :card_retention_granted} = condition, _context), do: condition
 
   def bind_play(%__MODULE__{} = condition, context) do
@@ -100,13 +122,63 @@ defmodule Spire.Condition do
   end
 
   def evaluate(condition, state, catalog),
-    do: condition |> Quantity.bind_counts(state, catalog) |> evaluate(state)
+    do:
+      condition
+      |> bind_history(state, catalog)
+      |> Quantity.bind_counts(state, catalog)
+      |> evaluate(state)
+
+  defp bind_history(
+         %__MODULE__{op: :history_match, arguments: [owner, cost, card]},
+         state,
+         catalog
+       ) do
+    projected =
+      if card do
+        definition = Spire.Catalog.card!(catalog, state, card)
+        {projected, _} = Spire.PowerChange.consume_card_play(state, owner, definition)
+        {projected, _} = Spire.PowerChange.consume_card_rules(projected, owner, definition)
+        zones = State.zones!(projected, owner)
+
+        if card in zones.hand do
+          zones = Spire.Zones.remove_hand(zones, card)
+          State.put_zones(projected, owner, %{zones | playing: zones.playing ++ [card]})
+        else
+          projected
+        end
+      else
+        state
+      end
+
+    match =
+      Spire.CardHistory.last_match(
+        projected,
+        owner,
+        Quantity.evaluate(cost, state, catalog),
+        catalog
+      )
+
+    if is_nil(match), do: any([]), else: all([])
+  end
+
+  defp bind_history(%__MODULE__{} = condition, state, catalog),
+    do: %{
+      condition
+      | arguments:
+          Enum.map(condition.arguments, fn
+            %__MODULE__{} = nested -> bind_history(nested, state, catalog)
+            value -> value
+          end)
+    }
 
   def evaluate(%__MODULE__{op: :all, arguments: conditions}, state),
     do: Enum.all?(conditions, &evaluate(&1, state))
 
   def evaluate(%__MODULE__{op: :die_rolled, arguments: []}, %State{die: die}),
     do: die.face in 1..6
+
+  def evaluate(%__MODULE__{op: :history_match} = condition, state),
+    do: condition |> bind_history(state, nil) |> evaluate(state)
 
   def evaluate(%__MODULE__{op: :stance_is, arguments: [owner, stance]}, state),
     do: State.stance!(state, owner) == stance
@@ -141,6 +213,16 @@ defmodule Spire.Condition do
       op: :card_retention_granted,
       owner: Target.mechanics(owner),
       card: CardRef.mechanics(card)
+    }
+
+  def mechanics(%__MODULE__{op: :history_match, arguments: [owner, cost, card]}),
+    do: %{
+      op: :history_match,
+      owner: Target.mechanics(owner),
+      cost: Quantity.mechanics(cost),
+      current_card: if(card, do: CardRef.mechanics(card), else: nil),
+      scope: :any_player_this_turn,
+      cost_rules: :copying_player_current_cost
     }
 
   def mechanics(%__MODULE__{op: :card_in, arguments: [owner, card, zone]}),

@@ -48,6 +48,7 @@ defmodule Spire.SeeingRedTest do
           assert Enum.map(trace, & &1.op) == [
                    :spend_energy,
                    :card_started,
+                   :card_body_started,
                    :gain_energy,
                    :card_cleanup
                  ]

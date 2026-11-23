@@ -405,10 +405,20 @@ defmodule Spire.Codec do
         card_copies: state.card_copies,
         card_play_snapshots:
           Map.new(state.card_play_snapshots, fn {copy, entry} ->
-            {copy, %{owner: entry.owner, card: card_data(entry.card)}}
+            {copy,
+             %{
+               owner: entry.owner,
+               entered: entry.entered,
+               card: card_data(entry.card),
+               x_energy: Quantity.mechanics(Quantity.literal(:energy, entry.x_energy))
+             }}
           end),
         card_history:
-          Enum.map(state.card_history, fn entry -> Map.update!(entry, :card, &card_data/1) end),
+          Enum.map(state.card_history, fn entry ->
+            entry
+            |> Map.update!(:card, &card_data/1)
+            |> Map.update!(:x_energy, &Quantity.mechanics(Quantity.literal(:energy, &1)))
+          end),
         next_card_history: state.next_card_history,
         card_attachments:
           Map.new(state.card_attachments, fn {card, entry} ->
@@ -580,22 +590,43 @@ defmodule Spire.Codec do
         next_card_instance: data["next_card_instance"],
         card_copies:
           Map.new(data["card_copies"], fn {copy, entry} ->
-            keys!(entry, ["owner", "source"])
-            {copy, %{owner: entry["owner"], source: entry["source"]}}
+            if Map.has_key?(entry, "history") do
+              keys!(entry, ["owner", "source", "history"])
+
+              {copy,
+               %{
+                 owner: entry["owner"],
+                 source: nullable(entry["source"]),
+                 history: entry["history"]
+               }}
+            else
+              keys!(entry, ["owner", "source"])
+              {copy, %{owner: entry["owner"], source: entry["source"]}}
+            end
           end),
         card_play_snapshots:
           Map.new(data["card_play_snapshots"], fn {copy, entry} ->
-            keys!(entry, ["owner", "card"])
-            {copy, %{owner: entry["owner"], card: card!(entry["card"])}}
+            keys!(entry, ["owner", "card", "x_energy", "entered"])
+            %Quantity{unit: :energy, expression: {:literal, x}} = quantity!(entry["x_energy"])
+
+            {copy,
+             %{
+               owner: entry["owner"],
+               card: card!(entry["card"]),
+               x_energy: x,
+               entered: entry["entered"]
+             }}
           end),
         card_history:
           Enum.map(data["card_history"], fn entry ->
-            keys!(entry, ["id", "owner", "source", "card"])
+            keys!(entry, ["id", "owner", "source", "card", "x_energy"])
+            %Quantity{unit: :energy, expression: {:literal, x}} = quantity!(entry["x_energy"])
 
             %{
               id: entry["id"],
               owner: entry["owner"],
               source: nullable(entry["source"]),
+              x_energy: x,
               card: card!(entry["card"])
             }
           end),
@@ -973,6 +1004,52 @@ defmodule Spire.Codec do
       do: raise(ArgumentError, "invalid attachment release destination")
 
     Spire.CardAttachment.release(target!(node["owner"]), card_ref!(node["card"]))
+  end
+
+  defp rule!(%{"op" => "record_card_body_start"} = node) do
+    keys!(node, ["op", "owner", "card"])
+    Spire.CardHistory.body_start(target!(node["owner"]), card_ref!(node["card"]))
+  end
+
+  defp rule!(%{"op" => "copy_last_matching_history"} = node) do
+    keys!(node, ["op", "owner", "cost", "target", "scope", "cost_rules", "eligibility"])
+
+    unless node["scope"] == "any_player_this_turn" and
+             node["cost_rules"] == "copying_player_current_cost" and
+             card_filter!(node["eligibility"]) == CardFilter.history_copy_eligible(),
+           do: raise(ArgumentError, "invalid history copy policy")
+
+    Spire.HistoryCopy.new(
+      target!(node["owner"]),
+      quantity!(node["cost"]),
+      if(node["target"] == :null, do: nil, else: target!(node["target"]))
+    )
+  end
+
+  defp rule!(%{"op" => "play_history_card_copy"} = node) do
+    keys!(node, [
+      "op",
+      "owner",
+      "history_id",
+      "target",
+      "x_energy",
+      "retained_last_turn",
+      "eligibility",
+      "energy_cost",
+      "cleanup",
+      "copies_cannot_be_copied"
+    ])
+
+    unless node["energy_cost"] == "free" and node["cleanup"] == "vanish" and
+             node["copies_cannot_be_copied"] == true,
+           do: raise(ArgumentError, "invalid history instance policy")
+
+    Spire.CardCopy.history(target!(node["owner"]), node["history_id"],
+      target: if(node["target"] == :null, do: nil, else: target!(node["target"])),
+      x_energy: quantity!(node["x_energy"]),
+      retained_last_turn: quantity!(node["retained_last_turn"]),
+      eligibility: card_filter!(node["eligibility"])
+    )
   end
 
   defp rule!(%{"op" => "play_card_copy"} = node) do
@@ -1552,6 +1629,20 @@ defmodule Spire.Codec do
 
     HitBonus.new(condition!(node["condition"]), quantity!(node["amount"]),
       applies_to: enum!(node["applies_to"], [:all_hits, :shiv_token])
+    )
+  end
+
+  defp condition!(%{"op" => "history_match"} = node) do
+    keys!(node, ["op", "owner", "cost", "current_card", "scope", "cost_rules"])
+
+    unless node["scope"] == "any_player_this_turn" and
+             node["cost_rules"] == "copying_player_current_cost",
+           do: raise(ArgumentError, "invalid history match policy")
+
+    Condition.history_match(
+      target!(node["owner"]),
+      quantity!(node["cost"]),
+      if(node["current_card"] == :null, do: nil, else: card_ref!(node["current_card"]))
     )
   end
 

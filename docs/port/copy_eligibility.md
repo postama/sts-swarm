@@ -8,7 +8,7 @@ schema version change.
 
 `CardFilter.replay_eligible` requires an Attack or Skill that is both copyable
 and replayable. `CardFilter.history_copy_eligible` requires an Attack or Skill
-that is copyable or has the explicit history exception; matching its printed
+that is copyable or has the explicit history exception; matching its copying-player current
 cost is a separate operation. These preserve Python's `_can_play_twice` and
 `_last_copyable_card_at_cost` eligibility. Neither predicate grants play
 permission or bypasses play conditions. The distinctions matter for Burst,
@@ -18,7 +18,7 @@ remain separate catalog work.
 Official v2.30 p.19 establishes separate free copies, inherited X, separate
 targets/modifiers, no copying copies, and one multiplication effect per card.
 The traits are prerequisites for the [copy execution primitive](card_copies.md).
-History storage remains unported; [replay grants](card_replays.md) now consume
+[History storage and lookup](card_history.md) are implemented; [replay grants](card_replays.md) now consume
 one matching source per original. The source history exception is a mod surrogate convention and is
 not presented as an additional printed physical Shiv card.
 

@@ -27,14 +27,25 @@ distinction. The user clarified that the copied card uses what it would cost
 the copying player to play it: Blood for Blood therefore uses the Silent's own
 HP-loss history. Native lookup must evaluate the copy's current cost rules in
 that player's context, rather than always match Python's printed three. This
-resolves the policy; the history-copy selector and execution still need to be
-connected and verified.
+resolves the policy. `HistoryCopy` now selects and plays the immutable historical
+definition using current copier-context costs, including applicable live Power
+modifiers. Held-card discounts belonging to the original physical card do not
+transfer. Symbolic X stays X and does not match a fixed numeric lookup.
 
-## Completed-play history
+The shared generator retains 64 raw Python transitions alongside explicitly
+corrected transitions for both Blood for Blood and Masterful Stab variants,
+with and without copier HP loss, all fixed costs zero through three, and two
+seeds. Native tests check those transitions and reuse the existing 108 copy
+fixtures through history lookup. Cross-player source ownership, live FreeAttack,
+FreeCard consumption by the requesting card, inherited X through Burst, nested
+choices, nonphysical sources, and worker exchange have focused coverage.
+
+## Card-play history
 
 `CardHistory` captures the immutable original definition when `CardPlay.begin`
-starts a physical or transient play. Completion records that snapshot in a
-global chronological list for the current board-game player turn. This retains
+starts a physical or transient play. A typed body-entry rule records that
+snapshot in a global chronological list for the current board-game player
+turn before resolving its text. Copies enter before the delayed original body. This retains
 the definition even if the current catalog copy upgrades before a suspended
 play finishes. Costs, bodies, traits and copy eligibility remain structured
 data; the history ID only identifies a record. Transient copies keep their
@@ -42,9 +53,9 @@ noncopyable flags and finish before the physical original in a multiplier.
 The recorder also accepts an explicit nonphysical definition for future virtual
 history sources; Shiv history is not connected by this commit.
 
-Active snapshots are private worker data. Completed public history exposes
+Active snapshots are private worker data. Public history exposes
 the full mechanics, owner and source-copy reference, without RNG. The shared
-turn reset clears completed history while retaining deterministic monotonic
+turn reset clears history while retaining deterministic monotonic
 IDs, and refuses an unfinished active play. Worker validation checks snapshot
 ownership, normalized definitions, chronological unique IDs and the counter.
 No Codec development schema versions were changed.
@@ -57,14 +68,17 @@ verify a suspended play whose current physical definition upgrades, copy-before-
 original history, global two-player ordering, hidden active snapshots, turn
 reset, worker round trips and malformed records.
 
-The source records some card-effect stages before their pending nested choices
-finish. The native list records full lifecycle completion, consistent with its
-existing completed-card facts; the simple source fixtures do not establish
-parity for those nested timing cases. History lookup and copying still need to
-resolve any observable ordering discrepancy against written rules rather than
-silently treating this recorder as proof of full Doppelganger behavior.
+The source records initial effects before pending nested choices finish. Actual
+Just Lucky (die one) -> Scry-discard Weave records Just Lucky then Weave; a
+subsequent zero-cost history lookup must select Weave. Native body-entry history
+preserves that order across suspended choices, rather than reversing it through
+lifecycle completion. Cleanup and completed-card event counters retain their
+separate timing. The worker snapshot records whether body entry already ran,
+preventing duplicate recording when resolution resumes. If victory skips a
+reserved original body, cleanup removes its snapshot without inventing a play.
 
 ```sh
 python -m scripts.port_card_policy_fixtures --printed-costs blood_for_blood masterful_stab strike_red skewer --output elixir/test/fixtures/printed_costs.json
+python -m scripts.port_card_policy_fixtures --history-cost-cards blood_for_blood masterful_stab --output elixir/test/fixtures/history_costs.json
 python -m scripts.port_card_policy_fixtures --history --output elixir/test/fixtures/card_history.json
 ```

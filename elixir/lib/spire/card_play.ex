@@ -30,7 +30,6 @@ defmodule Spire.CardPlay do
       for copy <- State.zones!(state, player).hand,
           card = Catalog.card!(catalog, state, copy),
           card.playable,
-          Card.play_condition_met?(card, state, catalog, player, copy),
           target <- targets(state, card.target),
           bindings = bindings(player, target, copy),
           cost =
@@ -38,7 +37,11 @@ defmodule Spire.CardPlay do
             |> CardCost.bind_targets(bindings)
             |> CardCost.bind_play(play_context(state, player, copy))
             |> CardCost.effective(state, player, card, copy),
-          {x_energy, _payment} <- CardCost.choices(cost, state, player) do
+          {x_energy, _payment} <- CardCost.choices(cost, state, player),
+          Card.play_condition_met?(card, state, catalog, player, copy, %{
+            x_energy: x_energy || 0,
+            manual_play: 1
+          }) do
         Action.play_card(copy, target, x_energy)
       end
     end
@@ -160,7 +163,7 @@ defmodule Spire.CardPlay do
         else: zones
 
     state = State.put_zones(state, owner, %{zones | playing: zones.playing ++ [copy]})
-    state = Spire.CardHistory.start(state, owner, copy, card)
+    state = Spire.CardHistory.start(state, owner, copy, card, context.x_energy)
 
     body =
       if copies > 0 do
@@ -174,9 +177,12 @@ defmodule Spire.CardPlay do
 
   @doc false
   def bind_body(body, owner, target, copy, context) do
-    body
-    |> Program.bind_targets(bindings(owner, target, copy))
-    |> Program.bind_play(context)
+    bound =
+      body
+      |> Program.bind_targets(bindings(owner, target, copy))
+      |> Program.bind_play(context)
+
+    Program.sequence([Spire.CardHistory.body_start(owner, copy), bound])
   end
 
   def complete_or_wait(

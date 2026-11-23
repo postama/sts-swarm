@@ -2,6 +2,7 @@ defmodule Spire.CardCopy do
   @moduledoc "Free, non-copyable Attack/Skill instances with separate play facts and transient cleanup."
   alias Spire.{
     Card,
+    CardHistory,
     CardAbilities,
     CardFilter,
     CardMove,
@@ -27,7 +28,8 @@ defmodule Spire.CardCopy do
     :kind,
     :x_energy,
     :retained_last_turn,
-    :eligibility
+    :eligibility,
+    :history
   ]
 
   @type t :: %__MODULE__{}
@@ -69,6 +71,26 @@ defmodule Spire.CardCopy do
     %__MODULE__{op: :finish_card_copy, owner: owner, copy: copy, kind: kind}
   end
 
+  def history(owner, id, options \\ []) when is_integer(id) and id > 0 do
+    rule =
+      new(
+        owner,
+        "@history",
+        Keyword.put_new(options, :eligibility, CardFilter.history_copy_eligible())
+      )
+
+    %{rule | op: :play_history_card_copy, source: nil, history: id}
+  end
+
+  def bind_targets(%{op: :play_history_card_copy} = rule, bindings),
+    do:
+      history(Target.bind(rule.owner, bindings), rule.history,
+        target: if(rule.target, do: Target.bind(rule.target, bindings), else: nil),
+        x_energy: Quantity.bind_targets(rule.x_energy, bindings),
+        retained_last_turn: Quantity.bind_targets(rule.retained_last_turn, bindings),
+        eligibility: rule.eligibility
+      )
+
   def bind_targets(%{op: :finish_card_copy} = rule, bindings),
     do: finish(Target.bind(rule.owner, bindings), CardRef.bind(rule.copy, bindings), rule.kind)
 
@@ -107,6 +129,15 @@ defmodule Spire.CardCopy do
       kind: rule.kind
     }
 
+  def mechanics(%{op: :play_history_card_copy} = rule) do
+    normal = mechanics(%{rule | op: :play_card_copy, source: "@history"})
+
+    normal
+    |> Map.delete(:source)
+    |> Map.put(:op, :play_history_card_copy)
+    |> Map.put(:history_id, rule.history)
+  end
+
   def mechanics(rule),
     do: %{
       op: :play_card_copy,
@@ -121,11 +152,22 @@ defmodule Spire.CardCopy do
       copies_cannot_be_copied: true
     }
 
+  def uncertain?(_state, %{op: :play_history_card_copy}), do: false
+
   def uncertain?(state, rule) do
     zones = State.zones!(state, rule.owner)
 
     rule.source in zones.draw and rule.source not in zones.known_top and
       rule.source not in zones.known_draw
+  end
+
+  def expand(state, %{op: :play_history_card_copy} = rule, %Catalog{} = catalog) do
+    entry = CardHistory.fetch!(state, rule.history)
+
+    unless State.actor!(state, rule.owner).role == :player,
+      do: raise(ArgumentError, "history copy owner must be a player")
+
+    expand_card(state, %{rule | source: entry.source}, entry.card, catalog)
   end
 
   def expand(state, rule, %Catalog{} = catalog) do
@@ -136,7 +178,10 @@ defmodule Spire.CardCopy do
            do: raise(ArgumentError, "copy source must be an owned card")
 
     card = Catalog.card!(catalog, state, rule.source)
+    expand_card(state, rule, card, catalog)
+  end
 
+  defp expand_card(state, rule, card, catalog) do
     reason =
       cond do
         State.outcome(state) != :ongoing ->
@@ -189,20 +234,25 @@ defmodule Spire.CardCopy do
     original_state = state
     copied = %{card | copyable: false, copyable_by_history: false}
     {state, copy} = Catalog.instantiate(state, catalog, copied)
+    x = Quantity.evaluate(rule.x_energy, state, catalog)
+    retained = Quantity.evaluate(rule.retained_last_turn, state, catalog)
 
-    if Card.play_condition_met?(copied, state, catalog, rule.owner, copy) do
-      x = Quantity.evaluate(rule.x_energy, state, catalog)
-      retained = Quantity.evaluate(rule.retained_last_turn, state, catalog)
-
+    if Card.play_condition_met?(copied, state, catalog, rule.owner, copy, %{
+         x_energy: x,
+         retained_last_turn: retained
+       }) do
       unless retained in [0, 1],
         do: raise(ArgumentError, "retained copy context must be zero or one")
 
       zones = State.zones!(state, rule.owner)
       state = State.put_zones(state, rule.owner, %{zones | playing: zones.playing ++ [copy]})
 
+      entry = %{owner: rule.owner, source: rule.source}
+      entry = if rule.history, do: Map.put(entry, :history, rule.history), else: entry
+
       state = %{
         state
-        | card_copies: Map.put(state.card_copies, copy, %{owner: rule.owner, source: rule.source})
+        | card_copies: Map.put(state.card_copies, copy, entry)
       }
 
       {state, body, budgets} =
@@ -255,15 +305,28 @@ defmodule Spire.CardCopy do
     unless is_map(state.card_copies), do: raise(ArgumentError, "invalid active card copies")
 
     for {copy, entry} <- state.card_copies do
-      unless is_binary(copy) and is_map(entry) and Enum.sort(Map.keys(entry)) == [:owner, :source] and
-               is_binary(entry.owner) and is_binary(entry.source) and copy != entry.source and
+      historical = Map.has_key?(entry, :history)
+      keys = if historical, do: [:history, :owner, :source], else: [:owner, :source]
+
+      unless is_binary(copy) and is_map(entry) and Enum.sort(Map.keys(entry)) == keys and
+               is_binary(entry.owner) and
+               (is_binary(entry.source) or (historical and is_nil(entry.source))) and
+               copy != entry.source and
                State.actor!(state, entry.owner).role == :player,
              do: raise(ArgumentError, "invalid active copy relationship")
 
       card = Map.fetch!(state.card_instances, copy)
       zones = State.zones!(state, entry.owner)
 
-      unless Enum.any?(CardMove.zones(), &(entry.source in Map.fetch!(zones, &1))) and
+      source_valid =
+        if historical do
+          historical_entry = CardHistory.fetch!(state, entry.history)
+          historical_entry.source == entry.source
+        else
+          Enum.any?(CardMove.zones(), &(entry.source in Map.fetch!(zones, &1)))
+        end
+
+      unless source_valid and
                card.kind in [:attack, :skill] and not card.copyable and
                not card.copyable_by_history and
                Enum.any?(CardMove.zones(), &(copy in Map.fetch!(zones, &1))),

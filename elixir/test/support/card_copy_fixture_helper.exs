@@ -46,7 +46,7 @@ defmodule Spire.CardCopyFixture do
     Card.new("probe", Quantity.literal(:energy, 2), kind, body, options)
   end
 
-  def verify(name) do
+  def verify(name, options \\ []) do
     cases =
       __DIR__
       |> Path.join("../fixtures/" <> name <> ".json")
@@ -96,7 +96,16 @@ defmodule Spire.CardCopyFixture do
         )
         |> State.put_zones("p", zones)
 
-      rule = CardCopy.new("p", "probe", eligibility: CardFilter.history_copy_eligible())
+      state =
+        if Keyword.get(options, :history, false),
+          do: Spire.CardHistory.record(state, "p", "probe", template),
+          else: state
+
+      rule =
+        if Keyword.get(options, :history, false),
+          do: Spire.HistoryCopy.new("p", Quantity.literal(:energy, 2)),
+          else: CardCopy.new("p", "probe", eligibility: CardFilter.history_copy_eligible())
+
       {done, trace} = Program.run(state, rule, catalog: catalog, combat: true)
       expected = example["after"]
       actor = State.actor!(done, "p")
