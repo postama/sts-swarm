@@ -28,6 +28,7 @@ defmodule Spire.StatusCardsTest do
   alias Spire.Content.BoardGame.Cards
 
   @modules [
+    Cards.Parasite,
     Cards.AscendersBane,
     Cards.Burn,
     Cards.Dazed,
@@ -39,7 +40,7 @@ defmodule Spire.StatusCardsTest do
     Cards.GremlinHornGainEnergy
   ]
   @fixtures Enum.reduce(
-              ["status_cards", "ascenders_bane"],
+              ["status_cards", "ascenders_bane", "parasite"],
               %{"cases" => [], "options" => []},
               fn file, acc ->
                 data =
@@ -108,8 +109,8 @@ defmodule Spire.StatusCardsTest do
     end
   end
 
-  test "648 actual card cases cover legality, paid cleanup, chosen Exhaust, draw hooks, and turn end" do
-    assert length(@fixtures["cases"]) == 648
+  test "720 actual card cases cover legality, paid cleanup, chosen Exhaust, draw hooks, and turn end" do
+    assert length(@fixtures["cases"]) == 720
     catalog = catalog()
 
     for example <- @fixtures["cases"] do
@@ -305,5 +306,31 @@ defmodule Spire.StatusCardsTest do
     assert done.phase == :lost
     assert State.zones!(done.state, "p").hand == ["BGBurn", "idle"]
     assert State.zones!(done.state, "p").discard == []
+  end
+
+  test "Parasite preserves its source removal penalty without applying it on combat movement" do
+    card = Cards.Parasite.base()
+    source = Enum.find(@fixtures["cases"], &(&1["key"] == card.key))["definition"]
+
+    assert source["removal_effects"] == [
+             %{"type" => "lose_hp", "target" => "self", "amount" => 2}
+           ]
+
+    assert card.purgeable
+
+    assert card.on_master_deck_remove ==
+             Effect.lose_hp(Target.relative(:self), Quantity.literal(:hp, 2))
+
+    # Standalone typed effect verification; there is no native master deck/removal action.
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10, block: 5),
+        "e" => Actor.new(:enemy, 100, 100)
+      })
+
+    body = Program.bind_targets(card.on_master_deck_remove, %{self: "p"})
+    {hurt, _} = Program.run(state, body)
+    assert State.actor!(hurt, "p").hp == 8
+    assert State.actor!(hurt, "p").block == 5
   end
 end

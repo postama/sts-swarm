@@ -19,3 +19,15 @@ only board-game card with `purgeable=False` and Parasite as the only card with
 and resolves the latter after removing a physical master-deck copy. No Java
 source was read. The named Curse definitions and combat behavior have separate
 entity verification; future Run execution remains outside the current request.
+
+Named Curse coverage uses the shared `scripts.port_status_card_fixtures` generator:
+
+```sh
+python -m scripts.port_status_card_fixtures --cards ascenders_bane --output elixir/test/fixtures/ascenders_bane.json
+python -m scripts.port_status_card_fixtures --cards parasite --output elixir/test/fixtures/parasite.json
+```
+
+Each card has 72 actual Python cases for playability, draw, chosen Exhaust and
+turn-end cleanup. The generator retains source removal/ethereal metadata.
+Parasite's two-HP body is checked as an ordinary typed effect that bypasses
+Block; this does not claim a native Run removal transition.
