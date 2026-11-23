@@ -53,8 +53,8 @@ Then run from the repository root:
 uv run python -m scripts.port_catalog_audit --registry /tmp/spire-registry.json
 ```
 
-After Establishment, Dark Shackles and Flame Barrier, the audit reports 34 absent
-card keys across 20 modules, five absent associated Power keys, and no
+After Havoc, Mayhem and Hand of Greed, the audit reports 28 absent
+card keys across 17 modules, four absent associated Power keys, and no
 unclassified frozen card keys. This is incomplete coverage; it includes special
 reference cards whose surrounding Relic/Monster/Run systems remain outside the
 current task. Those systems must not be started merely to close this count.

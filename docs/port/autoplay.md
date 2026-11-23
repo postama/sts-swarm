@@ -36,10 +36,9 @@ existing completion metadata; free-play finish instructions nest inside it.
 This is the shared lifecycle prerequisite for Weave. Python
 `_queued_card_playable`, `_play_scry_autoplay` and `_scry_autoplay_actions`
 provide eligibility, zero-cost play and fresh enemy selection references.
-Pinned `actions/BGPlayCardFromDiscardPileAction.java` at
-`6001b5c26cca103085d9cf36eb44b5f405c52cb9` puts the copy in limbo, requests a
-target and queues its play; its external queue action implementation has not
-been inspected. The Python reference explicitly uses `played_cost=0`.
+The current verification workflow uses Python and written rules; Java source
+is not a verification dependency. The Python reference explicitly uses
+`played_cost=0`.
 The repository records that no-more-cards restrictions suppress Weave, while
 the mod leaves that interaction as a TODO. This port honors the shared block.
 Rulebook v2.30 p.12 supplies physical playing/cleanup and printed order; p.13
@@ -55,9 +54,8 @@ lifecycle; they are not Python Weave replay parity or learned transfer evidence.
 
 Scry now invokes [immediate card-specific discard rules](scry_inline.md), with
 staging for multiple selections. [Weave](catalog/weave.md) has separate catalog
-evidence and limits. Hidden draw-pile
-autoplay, copies/replays and other replacement rules remain
-unported. Generic deferred reactions keep their existing timing; this primitive
+evidence and limits. Draw-and-play is described below; copies/replays and other
+replacement rules remain unported. Generic deferred reactions keep their existing timing; this primitive
 does not resolve all queued triggers in the middle of an enclosing printed body.
 
 ## Draw-and-play cleanup
