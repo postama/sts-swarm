@@ -53,8 +53,8 @@ Then run from the repository root:
 uv run python -m scripts.port_catalog_audit --registry /tmp/spire-registry.json
 ```
 
-After Havoc, Mayhem and Hand of Greed, the audit reports 28 absent
-card keys across 17 modules, four absent associated Power keys, and no
+After Feed, the audit reports 26 absent
+card keys across 16 modules, four absent associated Power keys, and no
 unclassified frozen card keys. This is incomplete coverage; it includes special
 reference cards whose surrounding Relic/Monster/Run systems remain outside the
 current task. Those systems must not be started merely to close this count.
@@ -107,6 +107,7 @@ coverage. Their individual notes record pending interactions.
 | Physical cost reductions | [Typed per-copy discounts, retained snapshots and Establishment timing](card_discounts.md) |
 | Declared enemy hits | [Selected move queries, scoped iteration, Dark Shackles and Flame Barrier](enemy_intent_queries.md) |
 | Carried Gold | [Typed combat input, threshold reads and Hand of Greed](carried_gold.md) |
+| Defeat bonuses | [Actual-hit outcomes, atomic rewards and Feed's clarified Summon eligibility](defeat_bonuses.md) |
 | Filtered card rules | [Cost waivers, start-time consumption and captured cleanup policies](card_play_rules.md) |
 | Exhaust destinations | [Ordinary Exhaust versus returned Status/Daze copies and preserved abilities](exhaust_destinations.md) |
 | Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |
