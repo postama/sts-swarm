@@ -105,14 +105,15 @@ defmodule Spire.Program do
     %__MODULE__{op: :snapshot, arguments: [quantity, body]}
   end
 
-  @doc "Automatically transfers every copy in a public zone as one simultaneous batch."
+  @doc "Transfers a public-zone batch, or Exhausts the draw pile top first."
   def transfer_all(owner, from, to, reason \\ :effect, options \\ []) do
-    unless from in [:hand, :discard, :exhaust] and to in [:discard, :exhaust] and from != to,
-      do:
-        raise(
-          ArgumentError,
-          "bulk transfers require distinct public source and discard/exhaust destination"
-        )
+    unless (from in [:hand, :discard, :exhaust] and to in [:discard, :exhaust] and from != to) or
+             {from, to, reason} == {:draw, :exhaust, :effect},
+           do:
+             raise(
+               ArgumentError,
+               "bulk transfers require a public transfer or draw-pile Exhaust"
+             )
 
     _ = CardMove.new(owner, Spire.CardRef.relative(:chosen), from, to, reason)
     filter = Keyword.get(options, :filter, CardFilter.all([]))
@@ -851,35 +852,43 @@ defmodule Spire.Program do
 
   defp execute_rule(
          state,
-         %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter, order_by]},
+         %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter, order_by]} =
+           rule,
          trace,
          mode
        ) do
     if filter != CardFilter.all([]) and not is_struct(mode.catalog, Catalog),
       do: raise(ArgumentError, "filtered bulk transfers require catalog context")
 
-    moves =
-      state
-      |> State.zones!(owner)
-      |> Map.fetch!(from)
-      |> Enum.filter(fn copy ->
-        filter == CardFilter.all([]) or
-          CardFilter.evaluate(filter, Catalog.card!(mode.catalog, state, copy))
-      end)
-      |> then(fn copies ->
-        if order_by == :energy_desc do
-          unless is_struct(mode.catalog, Catalog),
-            do: raise(ArgumentError, "ordered transfers require a catalog")
+    zones = State.zones!(state, owner)
 
-          CardCost.order_copies(copies, state, mode.catalog, owner)
-        else
-          copies
-        end
-      end)
-      |> Enum.map(&CardMove.new(owner, &1, from, to, reason))
+    if mode.preview and from == :draw and Enum.any?(zones.draw, &(&1 not in zones.known_top)) do
+      {:chance, state, trace, Map.put(mechanics(rule), :unknown_source, true)}
+    else
+      moves =
+        state
+        |> State.zones!(owner)
+        |> Map.fetch!(from)
+        |> then(fn copies -> if from == :draw, do: Enum.reverse(copies), else: copies end)
+        |> Enum.filter(fn copy ->
+          filter == CardFilter.all([]) or
+            CardFilter.evaluate(filter, Catalog.card!(mode.catalog, state, copy))
+        end)
+        |> then(fn copies ->
+          if order_by == :energy_desc do
+            unless is_struct(mode.catalog, Catalog),
+              do: raise(ArgumentError, "ordered transfers require a catalog")
 
-    {next, results} = CardMove.resolve_batch(state, moves, catalog: mode.catalog)
-    {next, Enum.reverse(results, trace)}
+            CardCost.order_copies(copies, state, mode.catalog, owner)
+          else
+            copies
+          end
+        end)
+        |> Enum.map(&CardMove.new(owner, &1, from, to, reason))
+
+      {next, results} = CardMove.resolve_batch(state, moves, catalog: mode.catalog)
+      {next, Enum.reverse(results, trace)}
+    end
   end
 
   defp execute_rule(state, %__MODULE__{op: :snapshot, arguments: [quantity, body]}, trace, mode) do

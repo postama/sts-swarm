@@ -1050,7 +1050,7 @@ defmodule Spire.Codec do
 
     Program.transfer_all(
       target!(node["owner"]),
-      enum!(node["from"], [:hand, :discard, :exhaust]),
+      enum!(node["from"], [:hand, :draw, :discard, :exhaust]),
       enum!(node["to"], [:discard, :exhaust]),
       enum!(node["reason"], CardMove.reasons()),
       filter: card_filter!(node["filter"]),

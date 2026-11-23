@@ -59,12 +59,13 @@ defmodule Spire.CardMove do
     {Reactions.record_window(state, events), result}
   end
 
-  @doc "Moves a homogeneous public-zone batch before recording a single event window."
+  @doc "Moves a homogeneous public batch or draw-pile Exhaust before recording one event window."
   def resolve_batch(state, moves, options \\ [])
   def resolve_batch(state, [], _options), do: {state, []}
 
   def resolve_batch(%State{} = state, [%__MODULE__{} = first | _] = moves, options) do
-    unless first.from in [:hand, :discard, :exhaust] and first.to in [:discard, :exhaust] and
+    unless ((first.from in [:hand, :discard, :exhaust] and first.to in [:discard, :exhaust]) or
+              {first.from, first.to, first.reason} == {:draw, :exhaust, :effect}) and
              Enum.all?(moves, fn
                %__MODULE__{} = move ->
                  {move.owner, move.from, move.to, move.reason} ==

@@ -33,9 +33,29 @@ def fixtures(name):
     return {"schema_version": 1, "reference": f"actual cards.{name}; step/PlayCard, typed mixed-cost hands and controlled RNG", "cases": cases}
 
 
+def draw_exhaust_fixtures():
+    """Actual draw-pile Exhaust for distinct physical probe IDs and existing destinations."""
+    from spire_rl.game import Effect, EffectType, Target
+    from spire_rl.game.engine import _resolve
+    cases = []
+    for draw, previous, seed in itertools.product(((), ("a",), ("a", "b"), ("b", "a"), ("a", "b", "c", "d")), ((), ("old",)), (0, 42)):
+        cards = {key: CardDefinition(key, 0, ()) for key in (*draw, *previous, "held")}
+        state = new_game(deck=(), cards=cards, enemy_hp=100, enemy_attack=0)
+        state.hand, state.draw_pile, state.exhaust_pile = ["held"], list(draw), list(previous)
+        state.rng = RNG(seed)
+        _resolve(state, Effect(EffectType.EXHAUST_DRAW_PILE, 0, Target.SELF))
+        cases.append({"draw": draw, "previous": previous, "seed": seed,
+            "after": {"draw": state.draw_pile, "exhaust": state.exhaust_pile, "hand": state.hand, "rng_state": state.rng.state}})
+    return {"schema_version": 1, "reference": "actual EXHAUST_DRAW_PILE and _exhaust_card; distinct probe IDs, top-first order, no callbacks", "cases": cases}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("card")
+    parser.add_argument("card", nargs="?")
+    parser.add_argument("--draw-exhaust", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(fixtures(args.card), separators=(",", ":")) + "\n")
+    if bool(args.card) == args.draw_exhaust:
+        parser.error("select a card or --draw-exhaust")
+    data = draw_exhaust_fixtures() if args.draw_exhaust else fixtures(args.card)
+    args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")
