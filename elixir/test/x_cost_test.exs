@@ -250,7 +250,7 @@ defmodule Spire.XCostTest do
     doc = :json.decode(Codec.encode_action(Action.play_card("copy", nil, 0)))
 
     for bad <- [
-          Map.put(doc, "schema_version", 1),
+          Map.put(doc, "schema_version", 0),
           update_in(doc, ["payload"], &Map.delete(&1, "x_energy"))
         ] do
       assert_raise ArgumentError, fn ->

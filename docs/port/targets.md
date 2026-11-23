@@ -17,8 +17,7 @@ target selection and dedicated row-choice actions are implemented through
 Reactive bodies can also use [captured event actors and hit recipients](event_targets.md)
 without depending on a mutable active-enemy selection.
 
-Rule and trigger schema version 2 adds tagged actor-binding objects. State schema
-includes those nested definitions; see [serialization](serialization.md) for its current version. Older schema versions are rejected
-explicitly. References are represented structurally for model input, not as
+Rules, triggers and nested state use tagged actor bindings in the same fixed
+[development schema](serialization.md). Incompatible payloads are rejected. References are represented structurally for model input, not as
 learned entity-name embeddings. These tests establish mechanics preservation,
 not learned transfer.

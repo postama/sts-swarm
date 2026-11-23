@@ -30,7 +30,7 @@ defmodule Spire.CodecTest do
     encoded = Codec.encode_rule(rule())
     assert Codec.decode_rule(encoded) == rule()
     assert Codec.encode_rule(Codec.decode_rule(encoded)) == encoded
-    assert :json.decode(encoded)["schema_version"] == 37
+    assert :json.decode(encoded)["schema_version"] == 1
     assert Program.mechanics(Codec.decode_rule(encoded)) == Program.mechanics(rule())
   end
 
@@ -80,6 +80,85 @@ defmodule Spire.CodecTest do
 
     assert_raise ArgumentError, fn ->
       Codec.decode_rule(IO.iodata_to_binary(:json.encode(bad)))
+    end
+  end
+
+  test "all document kinds share development schema one and reject other versions strictly" do
+    empty = Program.sequence([])
+    card = Spire.Card.new("probe", Quantity.literal(:energy, 0), :skill, empty)
+    catalog = Spire.Catalog.new([card], %{"copy" => card.key})
+
+    actor_state =
+      State.new(
+        %{"player" => Actor.new(:player, 5, 10), "enemy" => Actor.new(:enemy, 10, 10)},
+        -1
+      )
+      |> State.put_zones("player", Zones.new(hand: ["copy"]))
+
+    combat = Spire.Combat.new(actor_state, catalog, "player", ["enemy"], %{"enemy" => empty})
+    action = Spire.Action.play_card("copy")
+
+    records = [
+      {"rule", rule(), &Codec.encode_rule/1, &Codec.decode_rule/1},
+      {"trigger", Spire.Trigger.new(:card_played, empty, actor: "player"),
+       &Codec.encode_trigger/1, &Codec.decode_trigger/1},
+      {"enemy_pattern", Spire.EnemyPattern.fixed(empty), &Codec.encode_enemy_pattern/1,
+       &Codec.decode_enemy_pattern/1},
+      {"die_control", Spire.DieControl.new(:select), &Codec.encode_die_control/1,
+       &Codec.decode_die_control/1},
+      {"card", card, &Codec.encode_card/1, &Codec.decode_card/1},
+      {"catalog", catalog, &Codec.encode_catalog/1, &Codec.decode_catalog/1},
+      {"action", action, &Codec.encode_action/1, &Codec.decode_action/1},
+      {"combat", combat, &Codec.encode_combat/1, &Codec.decode_combat/1},
+      {"combat_action", {:play, action}, &Codec.encode_combat_action/1,
+       &Codec.decode_combat_action/1},
+      {"state", actor_state, &Codec.encode_state/1, &Codec.decode_state/1}
+    ]
+
+    assert Codec.schema_version() == 1
+
+    for {kind, value, encode, decode} <- records do
+      encoded = encode.(value)
+      doc = :json.decode(encoded)
+      assert doc["schema_version"] === 1
+      assert doc["kind"] == kind
+      assert decode.(encoded) == value
+      assert encode.(decode.(encoded)) == encoded
+
+      for version <- [0, -1, 2, 5, 10, 36, 37, 38, 41, 50, 1.0, "1", true, :null] do
+        bad = Map.put(doc, "schema_version", version)
+        assert_raise ArgumentError, fn -> decode.(:json.encode(bad) |> IO.iodata_to_binary()) end
+      end
+    end
+  end
+
+  test "nested combat and action envelopes use and validate the same development schema" do
+    empty = Program.sequence([])
+    card = Spire.Card.new("probe", Quantity.literal(:energy, 0), :skill, empty)
+    catalog = Spire.Catalog.new([card], %{"copy" => card.key})
+
+    actor_state =
+      State.new(%{"player" => Actor.new(:player, 5, 10), "enemy" => Actor.new(:enemy, 10, 10)})
+      |> State.put_zones("player", Zones.new(hand: ["copy"]))
+
+    combat = Spire.Combat.new(actor_state, catalog, "player", ["enemy"], %{"enemy" => empty})
+    doc = :json.decode(Codec.encode_combat(combat))
+
+    for nested <- ["state", "catalog"] do
+      assert doc["payload"][nested]["schema_version"] === 1
+      bad = put_in(doc, ["payload", nested, "schema_version"], 50)
+
+      assert_raise ArgumentError, fn ->
+        Codec.decode_combat(:json.encode(bad) |> IO.iodata_to_binary())
+      end
+    end
+
+    doc = :json.decode(Codec.encode_combat_action({:play, Spire.Action.play_card("copy")}))
+    assert doc["payload"]["action"]["schema_version"] === 1
+    bad = put_in(doc, ["payload", "action", "schema_version"], 2)
+
+    assert_raise ArgumentError, fn ->
+      Codec.decode_combat_action(:json.encode(bad) |> IO.iodata_to_binary())
     end
   end
 end

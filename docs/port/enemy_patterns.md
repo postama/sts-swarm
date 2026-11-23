@@ -35,9 +35,8 @@ coverage. Conditional branches are synthetic composition tests, not a claim
 that specific conditional catalog entities have been verified. Model trees
 preserve numerical faces, order, conditions, effects and transition edges.
 
-Combat schema version 2 includes pattern definitions, tracks and pending intent
-effects. Standalone patterns use version 1. Worker checkpoints preserve this
-state; see [serialization](serialization.md) for the current core state version. Existing fixed-program callers
+The fixed [development schema](serialization.md) preserves pattern definitions,
+tracks and pending intent effects in Combat and standalone records. Existing fixed-program callers
 are lowered to one-position repeating patterns through the same interpreter.
 
 Remaining: named enemy definitions/catalog conversion, HP/ally/summon phase

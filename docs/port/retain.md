@@ -26,10 +26,9 @@ face and RNG. Other tests verify drawing the full count, excluding retained
 copies from discard choices, conditional costs per copy, serialized definitions
 and memory loss when a triggered draw returns the played copy immediately.
 
-Card/catalog version 2 introduced Retain; see [serialization](serialization.md)
-for current versions. Core state version 7 includes retention markers.
-Existing rules/conditions keep their compositional representation.
-Older incompatible payloads are rejected explicitly.
+Cards, catalogs and state use the fixed [development schema](serialization.md),
+including retention markers and compositional conditions. Incompatible payloads
+are rejected explicitly.
 
 Ethereal ordering is covered in [Ethereal](ethereal.md), and temporary per-copy
 grants in [temporary Retain](retain_grants.md), with source limitations explicit.

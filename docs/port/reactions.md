@@ -66,9 +66,8 @@ simultaneous-order choices, nested reactions, intermediate draw conditions,
 limits, stale resolution conditions, source removal, serialization and previews
 that stop at unknown draws.
 
-State exchange added reactions in version 2. See [serialization](serialization.md)
-for current state and definition versions. Earlier schemas are rejected rather
-than silently dropping reactions or target structure.
+State and reaction definitions use the same fixed [development schema](serialization.md).
+Payloads missing reactions or target structure are rejected rather than silently widened.
 
 Base card/action and phase integration have separate ports. Outstanding: definition-specific intrinsic
 on-draw effects, replacement/coalescing, power stacks, die predicates, chance,

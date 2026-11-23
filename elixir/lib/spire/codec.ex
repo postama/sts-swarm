@@ -56,6 +56,10 @@ defmodule Spire.Codec do
     Zones
   }
 
+  # One fixed development version for all document kinds. Do not bump per mechanic.
+  @development_schema_version 1
+  def schema_version, do: @development_schema_version
+
   @effects [
     :defeat_if_hp_at_most,
     :gain_miracles,
@@ -130,25 +134,25 @@ defmodule Spire.Codec do
     :known_draw
   ]
 
-  def encode_rule(rule), do: encode("rule", worker_data(rule), 37)
+  def encode_rule(rule), do: encode("rule", worker_data(rule))
 
-  def decode_rule(json), do: json |> envelope!("rule", 37) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule") |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", worker_data(trigger), 38)
-  def decode_trigger(json), do: json |> envelope!("trigger", 38) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", worker_data(trigger))
+  def decode_trigger(json), do: json |> envelope!("trigger") |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", worker_data(pattern), 36)
+    do: encode("enemy_pattern", worker_data(pattern))
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 36) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern") |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
-    do: encode("die_control", DieControl.mechanics(control), 10)
+    do: encode("die_control", DieControl.mechanics(control))
 
-  def decode_die_control(json), do: json |> envelope!("die_control", 10) |> die_control!()
+  def decode_die_control(json), do: json |> envelope!("die_control") |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 41)
-  def decode_card(json), do: json |> envelope!("card", 41) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card))
+  def decode_card(json), do: json |> envelope!("card") |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -156,13 +160,12 @@ defmodule Spire.Codec do
       %{
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
-      },
-      41
+      }
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 41)
+    node = envelope!(json, "catalog")
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -179,12 +182,11 @@ defmodule Spire.Codec do
     do:
       encode(
         "action",
-        %{op: :play_card, copy: action.copy, target: action.target, x_energy: action.x_energy},
-        2
+        %{op: :play_card, copy: action.copy, target: action.target, x_energy: action.x_energy}
       )
 
   def decode_action(json) do
-    node = envelope!(json, "action", 2)
+    node = envelope!(json, "action")
     keys!(node, ["op", "copy", "target", "x_energy"])
     unless node["op"] == "play_card", do: raise(ArgumentError, "unknown action")
     Action.play_card(node["copy"], nullable(node["target"]), nullable(node["x_energy"]))
@@ -214,13 +216,12 @@ defmodule Spire.Codec do
         end_protected: combat.end_protected,
         ethereal_reactions: combat.ethereal_reactions,
         wrath_end_pending: combat.wrath_end_pending
-      },
-      5
+      }
     )
   end
 
   def decode_combat(json) do
-    node = envelope!(json, "combat", 5)
+    node = envelope!(json, "combat")
 
     keys!(node, [
       "state",
@@ -265,56 +266,56 @@ defmodule Spire.Codec do
     )
   end
 
-  def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn}, 5)
-  def encode_combat_action(:lock_die), do: encode("combat_action", %{op: :lock_die}, 5)
+  def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn})
+  def encode_combat_action(:lock_die), do: encode("combat_action", %{op: :lock_die})
 
   def encode_combat_action({:die_control, id, choice}) when is_binary(id),
-    do: encode("combat_action", %{op: :die_control, id: id, choice: choice}, 5)
+    do: encode("combat_action", %{op: :die_control, id: id, choice: choice})
 
   def encode_combat_action({:reaction, id}) when is_integer(id) and id >= 0,
-    do: encode("combat_action", %{op: :reaction, id: id}, 5)
+    do: encode("combat_action", %{op: :reaction, id: id})
 
-  def encode_combat_action(:use_miracle), do: encode("combat_action", %{op: :use_miracle}, 5)
+  def encode_combat_action(:use_miracle), do: encode("combat_action", %{op: :use_miracle})
 
   def encode_combat_action({:discard, copy}) when is_binary(copy),
-    do: encode("combat_action", %{op: :discard, copy: copy}, 5)
+    do: encode("combat_action", %{op: :discard, copy: copy})
 
   def encode_combat_action({:choose_cards, cards}) when is_list(cards),
-    do: encode("combat_action", %{op: :choose_cards, cards: cards}, 5)
+    do: encode("combat_action", %{op: :choose_cards, cards: cards})
 
   def encode_combat_action({:choose_scry_discards, cards}) when is_list(cards),
-    do: encode("combat_action", %{op: :choose_scry_discards, cards: cards}, 5)
+    do: encode("combat_action", %{op: :choose_scry_discards, cards: cards})
 
   def encode_combat_action({:choose_shiv_overflow, targets}) when is_list(targets),
-    do: encode("combat_action", %{op: :choose_shiv_overflow, targets: targets}, 5)
+    do: encode("combat_action", %{op: :choose_shiv_overflow, targets: targets})
 
   def encode_combat_action({:use_shiv, target}) when is_binary(target),
-    do: encode("combat_action", %{op: :use_shiv, target: target}, 5)
+    do: encode("combat_action", %{op: :use_shiv, target: target})
 
   def encode_combat_action({:activate_power, key}) when is_binary(key),
-    do: encode("combat_action", %{op: :activate_power, key: key}, 5)
+    do: encode("combat_action", %{op: :activate_power, key: key})
 
   def encode_combat_action({:choose_option, index}) when is_integer(index) and index >= 0,
-    do: encode("combat_action", %{op: :choose_option, index: index}, 5)
+    do: encode("combat_action", %{op: :choose_option, index: index})
 
   def encode_combat_action({:choose_player, target}) when is_binary(target),
-    do: encode("combat_action", %{op: :choose_player, target: target}, 5)
+    do: encode("combat_action", %{op: :choose_player, target: target})
 
   def encode_combat_action({:choose_enemy, target}) when is_binary(target),
-    do: encode("combat_action", %{op: :choose_enemy, target: target}, 5)
+    do: encode("combat_action", %{op: :choose_enemy, target: target})
 
   def encode_combat_action({:choose_enemy, targets}) when is_list(targets) do
     unless length(targets) <= 1 and Enum.all?(targets, &is_binary/1),
       do: raise(ArgumentError, "invalid optional enemy selection")
 
-    encode("combat_action", %{op: :choose_enemy, target: targets}, 5)
+    encode("combat_action", %{op: :choose_enemy, target: targets})
   end
 
   def encode_combat_action({:play, %Action{} = action}),
-    do: encode("combat_action", %{op: :play, action: :json.decode(encode_action(action))}, 5)
+    do: encode("combat_action", %{op: :play, action: :json.decode(encode_action(action))})
 
   def decode_combat_action(json) do
-    node = envelope!(json, "combat_action", 5)
+    node = envelope!(json, "combat_action")
 
     case node["op"] do
       "activate_power" ->
@@ -474,13 +475,12 @@ defmodule Spire.Codec do
                 }}
              end)}
           end)
-      },
-      50
+      }
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 50)
+    data = envelope!(json, "state")
 
     keys!(data, [
       "actors",
@@ -729,18 +729,18 @@ defmodule Spire.Codec do
     |> Choices.validate_state!()
   end
 
-  defp encode(kind, payload, version) do
-    %{schema_version: version, kind: kind, payload: payload}
+  defp encode(kind, payload) do
+    %{schema_version: @development_schema_version, kind: kind, payload: payload}
     |> data()
     |> canonical()
     |> IO.iodata_to_binary()
   end
 
-  defp envelope!(json, kind, version) do
+  defp envelope!(json, kind) do
     document = :json.decode(json)
     keys!(document, ["schema_version", "kind", "payload"])
 
-    unless document["schema_version"] == version and document["kind"] == kind,
+    unless document["schema_version"] === @development_schema_version and document["kind"] == kind,
       do: raise(ArgumentError, "unsupported schema version or document kind")
 
     document["payload"]

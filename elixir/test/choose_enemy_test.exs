@@ -310,7 +310,7 @@ defmodule Spire.ChooseEnemyTest do
 
     old =
       :json.decode(Codec.encode_combat_action({:choose_enemy, "a"}))
-      |> Map.put("schema_version", 1)
+      |> Map.put("schema_version", 0)
 
     assert_raise ArgumentError, fn ->
       Codec.decode_combat_action(IO.iodata_to_binary(:json.encode(old)))

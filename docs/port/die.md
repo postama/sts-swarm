@@ -21,8 +21,8 @@ comparisons include face/lock state and still cover 69 transitions.
 
 Tests verify equal-outcome chance descriptions, lock restrictions, numeric face
 conditions, simultaneous die/start abilities, cross-RNG preview invariance,
-phase timing and serialization. State schema version 5 introduced the die;
-see [serialization](serialization.md) for the current schema.
+phase timing and serialization. Die state uses the same fixed
+[development schema](serialization.md) as the other core records.
 
 Enemy die-pattern selection and scripted transitions have [separate evidence](enemy_patterns.md).
 [Pre-lock controls](die_controls.md) cover adjustments, rerolls and selections.

@@ -41,6 +41,6 @@ need their entity-specific review. The fixtures deliberately avoid ambiguous
 mixed selector/adjustment commitment. The generic engine records the provider
 the player actually selected rather than inferring it from the final number.
 
-State schema version 6 includes controls, usage and pending provider identity.
-Standalone controls use version 1. Other active-ability windows, per-room/turn
+The fixed [development schema](serialization.md) includes controls, usage and
+pending provider identity in both full-state and standalone records. Other active-ability windows, per-room/turn
 budgets, die-ability copying and enemy reactive rerolls remain outstanding.

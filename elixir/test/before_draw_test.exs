@@ -179,11 +179,11 @@ defmodule Spire.BeforeDrawTest do
     assert Codec.decode_combat(Codec.encode_combat(after_draw)) == after_draw
   end
 
-  test "the new phase schema rejects old envelope versions rather than changing resume timing silently" do
+  test "the development Combat schema rejects unsupported envelope versions" do
     {before, _} = Combat.step(build(), :end_turn)
     encoded = Codec.encode_combat(before)
     document = :json.decode(encoded)
-    assert document["schema_version"] == 5
+    assert document["schema_version"] == 1
     old = Map.put(document, "schema_version", 4)
 
     assert_raise ArgumentError, fn ->

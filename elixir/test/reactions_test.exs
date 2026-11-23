@@ -249,8 +249,8 @@ defmodule Spire.ReactionsTest do
     assert Reactions.preview(state, id).status == :requires_chance
     assert Codec.decode_state(Codec.encode_state(state)) == state
     document = Codec.encode_state(state) |> :json.decode()
-    assert document["schema_version"] == 50
-    document = Map.put(document, "schema_version", 1)
+    assert document["schema_version"] == 1
+    document = Map.put(document, "schema_version", 0)
 
     assert_raise ArgumentError, fn ->
       Codec.decode_state(IO.iodata_to_binary(:json.encode(document)))
@@ -338,7 +338,7 @@ defmodule Spire.ReactionsTest do
   test "serialized copy filters are required rather than silently widened to all cards" do
     trigger = Trigger.new(:card_exhausted, Program.sequence([]), card: "c")
     document = Codec.encode_trigger(trigger) |> :json.decode()
-    assert document["schema_version"] == 38
+    assert document["schema_version"] == 1
     missing = put_in(document, ["payload"], Map.delete(document["payload"], "card"))
 
     assert_raise ArgumentError, fn ->

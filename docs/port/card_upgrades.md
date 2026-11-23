@@ -19,7 +19,6 @@ when each catalog module is converted. Tests verify numerical behavior before
 and after an upgrade, one-copy isolation, legal affordability, full codec
 round-trips, identity invariance and invalid registry relationships.
 
-Card/catalog envelopes introduced metadata in version 3; current versions are
-listed in [serialization](serialization.md). Old incompatible versions are rejected.
-The core state and combat envelopes are unchanged. Run/campfire/reward upgrade
+Card/catalog metadata and nested state records use the same fixed
+[development schema](serialization.md). Incompatible payloads are rejected. Run/campfire/reward upgrade
 eligibility and actual named catalog entries remain separate work.
