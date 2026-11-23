@@ -107,18 +107,19 @@ def fixtures(name, *, dexterities=(0,), hp_values=None, enemy_block_values=None,
 
 
 def resource_attack_fixtures(card_definitions, *, reference, miracle_values=(0,),
-        poison_values=(0,), enemy_weaks=(0,), dexterities=(0,), player_blocks=(0,), energy_values=(0, 3)):
+        poison_values=(0,), enemy_weaks=(0,), dexterities=(0,), player_blocks=(0,), energy_values=(0, 3), gold_values=(0,)):
     """Actual resource-scaled Attack plays and legality, with post-payment Miracle reads."""
     from spire_rl.game import UseMiracle, legal_actions
     cases = []
-    for card, miracles, poison, enemy_weak, modifiers, dexterity, block, enemy_block, energy, seed in product(
+    for card, miracles, poison, enemy_weak, modifiers, dexterity, block, enemy_block, energy, seed, gold in product(
         card_definitions, miracle_values, poison_values, enemy_weaks,
-        ((0, 0, 0), (2, 0, 1), (2, 1, 1), (0, 1, 0)), dexterities, player_blocks, (0, 3), energy_values, (0, 42)
+        ((0, 0, 0), (2, 0, 1), (2, 1, 1), (0, 1, 0)), dexterities, player_blocks, (0, 3), energy_values, (0, 42), gold_values
     ):
         state = new_game(deck=(), cards={card.key: card}, player_hp=10, enemy_hp=100, enemy_attack=0)
         state.hand, state.energy, state.miracles = [card.key], energy, miracles
         state.player_strength, state.player_weak, state.enemy_vulnerable = modifiers
         state.player_dexterity, state.block = dexterity, block
+        state.player_gold = gold
         state.enemy_poison, state.enemy_weak, state.enemy_block, state.rng = poison, enemy_weak, enemy_block, RNG(seed)
         played = PlayCard(0) in legal_actions(state)
         raw_after = step(state, PlayCard(0)) if played else state
@@ -132,9 +133,9 @@ def resource_attack_fixtures(card_definitions, *, reference, miracle_values=(0,)
         after = step(prepared, PlayCard(0)) if played else state
         cases.append({"key": card.key, "miracles": miracles, "poison": poison, "enemy_weak": enemy_weak,
             "strength": modifiers[0], "weak": modifiers[1], "vulnerable": modifiers[2],
-            "dexterity": dexterity, "block": block, "enemy_block": enemy_block, "energy": energy, "seed": seed, "played": played,
+            "dexterity": dexterity, "block": block, "enemy_block": enemy_block, "energy": energy, "gold": gold, "seed": seed, "played": played,
             "classification": "pay_before_resource_scaling_correction" if after.enemy_hp != raw_after.enemy_hp else "python_parity_with_block_cap_correction",
-            "after": {"hp": after.enemy_hp, "python_automatic_payment_hp": raw_after.enemy_hp, "enemy_block": after.enemy_block, "poison": after.enemy_poison,
+            "after": {"gold": after.player_gold, "hp": after.enemy_hp, "python_automatic_payment_hp": raw_after.enemy_hp, "enemy_block": after.enemy_block, "poison": after.enemy_poison,
                 "enemy_weak": after.enemy_weak, "vulnerable": after.enemy_vulnerable, "weak": after.player_weak,
                 "block": min(20, after.block), "python_block": after.block, "energy": after.energy,
                 "miracles": after.miracles, "hand": after.hand, "discard": after.discard_pile, "rng_state": after.rng.state}})
@@ -145,8 +146,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
     parser.add_argument("--include-pending-powers", action="store_true")
+    parser.add_argument("--resource-attack", action="store_true")
+    parser.add_argument("--gold-values", nargs="+", type=int, default=[0])
     parser.add_argument("--compact", action="store_true")
-    parser.add_argument("card", choices=("mayhem", "establishment", "well_laid_plans", "judgment", "apparition", "deva_form", "fire_breathing", "evolve", "tools_of_the_trade", "nirvana", "panache", "omega", "barricade", "battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
+    parser.add_argument("card", choices=("hand_of_greed", "mayhem", "establishment", "well_laid_plans", "judgment", "apparition", "deva_form", "fire_breathing", "evolve", "tools_of_the_trade", "nirvana", "panache", "omega", "barricade", "battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
     args = parser.parse_args()
     destination = args.output or Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
-    destination.write_text(json.dumps(fixtures(args.card, include_pending_powers=args.include_pending_powers), **({"separators": (",", ":")} if args.compact else {"indent": 2})) + "\n")
+    if args.resource_attack:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
+        data = resource_attack_fixtures((module.CARD, module.UPGRADED), reference=f"cards.{args.card}", gold_values=args.gold_values)
+    else:
+        data = fixtures(args.card, include_pending_powers=args.include_pending_powers)
+    destination.write_text(json.dumps(data, **({"separators": (",", ":")} if args.compact else {"indent": 2})) + "\n")

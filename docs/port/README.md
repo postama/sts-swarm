@@ -106,6 +106,7 @@ coverage. Their individual notes record pending interactions.
 | Physical cost grants | [Held-copy waivers, current-hand snapshots and expiry](card_cost_grants.md) |
 | Physical cost reductions | [Typed per-copy discounts, retained snapshots and Establishment timing](card_discounts.md) |
 | Declared enemy hits | [Selected move queries, scoped iteration, Dark Shackles and Flame Barrier](enemy_intent_queries.md) |
+| Carried Gold | [Typed combat input, threshold reads and Hand of Greed](carried_gold.md) |
 | Filtered card rules | [Cost waivers, start-time consumption and captured cleanup policies](card_play_rules.md) |
 | Exhaust destinations | [Ordinary Exhaust versus returned Status/Daze copies and preserved abilities](exhaust_destinations.md) |
 | Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |
