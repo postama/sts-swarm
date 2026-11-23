@@ -8,6 +8,7 @@ defmodule Spire.Quantity do
     :hp,
     :block,
     :energy,
+    :gold,
     :count,
     :strength,
     :weak,
@@ -22,6 +23,7 @@ defmodule Spire.Quantity do
     block: :block,
     card_block_bonus: :block,
     energy: :energy,
+    gold: :gold,
     strength: :strength,
     weak: :weak,
     vulnerable: :vulnerable,
@@ -41,6 +43,7 @@ defmodule Spire.Quantity do
           | :hp
           | :block
           | :energy
+          | :gold
           | :count
           | :strength
           | :weak

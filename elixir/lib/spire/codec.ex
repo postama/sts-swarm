@@ -82,6 +82,7 @@ defmodule Spire.Codec do
     :hp,
     :block,
     :energy,
+    :gold,
     :count,
     :strength,
     :weak,
@@ -90,6 +91,7 @@ defmodule Spire.Codec do
     :die_face
   ]
   @resources [
+    :gold,
     :card_block_bonus,
     :miracles,
     :poison,
@@ -471,6 +473,7 @@ defmodule Spire.Codec do
           "hp_loss_cap_remaining",
           "block",
           "energy",
+          "gold",
           "strength",
           "weak",
           "vulnerable"
@@ -482,6 +485,7 @@ defmodule Spire.Codec do
             hp_lost_this_turn: fields["hp_lost_this_turn"],
             hp_loss_cap_remaining: nullable(fields["hp_loss_cap_remaining"]),
             energy: fields["energy"],
+            gold: fields["gold"],
             miracles: fields["miracles"],
             strength: fields["strength"],
             weak: fields["weak"],

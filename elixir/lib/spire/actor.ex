@@ -7,6 +7,7 @@ defmodule Spire.Actor do
     :max_hp,
     block: 0,
     energy: 0,
+    gold: 0,
     strength: 0,
     weak: 0,
     vulnerable: 0,
@@ -21,6 +22,7 @@ defmodule Spire.Actor do
           max_hp: pos_integer(),
           block: non_neg_integer(),
           energy: non_neg_integer(),
+          gold: non_neg_integer(),
           strength: non_neg_integer(),
           weak: non_neg_integer(),
           miracles: non_neg_integer(),
@@ -82,6 +84,8 @@ defmodule Spire.Actor do
              is_integer(actor.block) and actor.block >= 0 and
              (actor.role != :player or actor.block <= 20) and
              is_integer(actor.energy) and actor.energy in 0..6 and
+             is_integer(actor.gold) and actor.gold >= 0 and
+             (actor.role == :player or actor.gold == 0) and
              is_integer(actor.strength) and actor.strength in 0..8 and
              is_integer(actor.weak) and actor.weak in 0..3 and
              is_integer(actor.vulnerable) and actor.vulnerable in 0..3 and
