@@ -52,6 +52,54 @@ def fixtures():
     return {"schema_version": 1, "reference": "Python card step / enemy turn; rulebook v2.30 pp.14,24", "cases": cases}
 
 
+def defeat_bonus_fixtures(card_definitions=None):
+    """Actual card hits and their previous-damage-kill reward, with explicit minion input."""
+    from itertools import product
+    from spire_rl.game import PowerDefinition
+    from spire_rl.game.rng import RNG
+    cards = card_definitions or (CardDefinition("probe", 1, (
+        Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),
+        Effect(EffectType.GAIN_STRENGTH, 1, Target.SELF, requires_previous_damage_kill=True, excludes_minion=True),
+    ), card_kind=CardKind.ATTACK, exhaust=True),)
+    minion_power = PowerDefinition("minion-input", (), is_minion=True)
+    cases = []
+    for card, hp, block, strength, weak, vulnerable, minion, spare, seed in product(
+        cards, (1, 3, 4, 7), (0, 2), (0, 2, 7), (0, 1), (0, 1), (False, True), (False, True), (0, 42)
+    ):
+        enemies = tuple(EnemyDefinition(f"e{i}", 100, 0) for i in range(2 if spare else 1))
+        state = new_game(deck=(), cards={card.key: card}, enemies=enemies, player_hp=10)
+        state.hand, state.energy, state.rng = [card.key], 3, RNG(seed)
+        state.player_strength, state.player_weak = strength, weak
+        state.enemy_hp, state.enemy_block, state.enemy_vulnerable, state.enemy_weak = hp, block, vulnerable, 1
+        if minion:
+            state.enemy_power_definitions[minion_power.key] = minion_power
+            state.enemy_power_stacks[minion_power.key] = 1
+        after = step(state, PlayCard(0))
+        raw = {"hp": after.enemy_hp, "block": after.enemy_block, "vulnerable": after.enemy_vulnerable,
+            "enemy_weak": after.enemy_weak, "strength": after.player_strength, "weak": after.player_weak,
+            "energy": after.energy, "hand": after.hand, "discard": after.discard_pile,
+            "exhaust": after.exhaust_pile, "won": after.winner == "player", "rng_state": after.rng.state}
+        expected = dict(raw)
+        if after.enemy_hp == 0:
+            expected.update(block=0, vulnerable=0, enemy_weak=0)
+        cases.append({"key": card.key, "hp": hp, "block": block, "strength": strength, "weak": weak,
+            "vulnerable": vulnerable, "minion": minion, "spare": spare, "seed": seed,
+            "python_after": raw, "after": expected})
+    return {"schema_version": 1, "reference": "actual PlayCard, previous-damage-kill and is_minion; ordinary enemies only, no Monster phase systems; official defeat-token cleanup",
+        "qualification": "Python minion exclusion retained as an unverified source convention; Feed written clarification pending", "cases": cases}
+
+
 if __name__ == "__main__":
-    destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/hits.json"
-    destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+    import argparse
+    import importlib
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--defeat-bonus", action="store_true")
+    parser.add_argument("--card", choices=("feed",))
+    args = parser.parse_args()
+    if args.card:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
+        data, name = defeat_bonus_fixtures((module.CARD, module.UPGRADED)), args.card
+    else:
+        data, name = (defeat_bonus_fixtures(), "defeat_bonuses") if args.defeat_bonus else (fixtures(), "hits")
+    destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"
+    destination.write_text(json.dumps(data, separators=(",", ":")) + "\n")

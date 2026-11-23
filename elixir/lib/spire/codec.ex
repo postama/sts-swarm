@@ -701,6 +701,19 @@ defmodule Spire.Codec do
     )
   end
 
+  defp rule!(%{"op" => "on_hit_defeat"} = node) do
+    keys!(node, ["op", "hit", "bonus", "eligibility", "eligibility_timing", "reward_timing"])
+
+    unless node["eligibility_timing"] == "before_hit" and node["reward_timing"] == "same_hit",
+      do: raise(ArgumentError, "invalid defeat bonus timing")
+
+    Spire.DefeatBonus.from_hit(
+      rule!(node["hit"]),
+      rule!(node["bonus"]),
+      condition!(node["eligibility"])
+    )
+  end
+
   defp rule!(%{"op" => "draw_branch"} = node) do
     keys!(node, [
       "op",
