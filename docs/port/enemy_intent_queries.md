@@ -45,3 +45,15 @@ each enemy's own declared hits while composing the normal damage resolver.
 Native tests verify per-target reads, nested binding scopes, death, previews,
 and suspension/resumption across worker serialization. The structured selector,
 body and iteration policy are model-facing and serialized on the same schema.
+
+Flame Barrier first grants ordinary card Block, then immediately repeats one
+non-Attack damage against each enemy for that enemy's declared hit count. It
+does not wait for enemy execution. This matches Python's immediate Thorns path
+and the imported instruction to deal damage for each hit in the next action.
+Each point is a separate ordinary damage resolution, consuming enemy Block;
+Strength, Weak, Vulnerable and Attack-hit callbacks do not modify it. Its shared
+generator mode `--card flame_barrier` verifies 1,536 actual plays across two
+rows and a Boss, zero/positive declared damage, defeated enemies, Block,
+Dexterity and status modifiers. Native tests additionally verify no Envenom or
+Attack cleanup, lethal termination and physical discard on victory. Fresh
+printed values remain pending.

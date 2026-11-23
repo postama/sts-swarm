@@ -69,40 +69,46 @@ def fixtures():
             "cases": cases}
 
 
-def intent_fixtures(card_definitions=None):
+def intent_fixtures(card_definitions=None, *, enemy_blocks=(0,), modifiers=((0, 0, 0, 0),)):
     """Selected declared hits, optional actual defensive card plays; no enemy catalog."""
     from itertools import product
     from spire_rl.game import PlayCard
     from spire_rl.game.engine import _attacking_enemy_count, _enemy_intended_hit_count, _target_enemy
     from spire_rl.game.rng import RNG
     cases = []
-    for counts, damage, dead, seed, card, dexterity, block in product(
+    for counts, damage, dead, seed, card, dexterity, block, enemy_block, statuses in product(
         ((0, 0, 0), (1, 0, 2), (3, 1, 0), (0, 2, 4)), (0, 2), (None, 0, 2), (0, 42),
-        card_definitions or (None,), (0, 2) if card_definitions else (0,), (0, 19) if card_definitions else (0,)
+        card_definitions or (None,), (0, 2) if card_definitions else (0,), (0, 19) if card_definitions else (0,), enemy_blocks, modifiers
     ):
         enemies = tuple(EnemyDefinition(f"e{i}", 100, 0, moves=(
             EnemyMove("selected", (1, 2, 3, 4, 5, 6), tuple(effect("hit", damage) for _ in range(n))),))
             for i, n in enumerate(counts))
-        state = new_game(deck=(), cards={card.key: card} if card else {}, enemies=enemies, player_hp=10)
+        state = new_game(deck=(), cards={card.key: card} if card else {}, enemies=enemies, enemy_rows=(0, 1, 1), boss_enemy_index=2, player_hp=10)
         for i in range(3):
             with _target_enemy(state, i):
                 _set_enemy_move_for_roll(state, 3)
                 state.enemy_hp = 0 if i == dead else 100
+                state.enemy_block, state.enemy_weak, state.enemy_vulnerable = enemy_block, statuses[2], statuses[3]
         state.hand = [card.key] if card else []
         state.energy, state.block, state.player_dexterity, state.rng = 3, block, dexterity, RNG(seed)
+        state.player_strength, state.player_weak = statuses[:2]
         hits = []
         for i in range(3):
             with _target_enemy(state, i):
                 hits.append(_enemy_intended_hit_count(state) if state.enemy_hp > 0 else 0)
         after = step(state, PlayCard(0)) if card else state
-        enemies_after = []
+        enemies_after, blocks_after, weaks_after, vulnerables_after = [], [], [], []
         for i in range(3):
             with _target_enemy(after, i):
                 enemies_after.append(after.enemy_hp)
-        cases.append({"counts": counts, "damage": damage, "dead": dead, "seed": seed,
+                blocks_after.append(after.enemy_block)
+                weaks_after.append(after.enemy_weak)
+                vulnerables_after.append(after.enemy_vulnerable)
+        cases.append({"counts": counts, "rows": (0, 1, 1), "boss": 2, "damage": damage, "dead": dead, "seed": seed,
             "key": card.key if card else None, "dexterity": dexterity, "block": block,
+            "enemy_block": enemy_block, "strength": statuses[0], "weak": statuses[1], "enemy_weak": statuses[2], "vulnerable": statuses[3],
             "hits": hits, "attackers": _attacking_enemy_count(state),
-            "after": {"enemy_hp": enemies_after, "block": min(20, after.block), "python_block": after.block,
+            "after": {"enemy_hp": enemies_after, "enemy_block": blocks_after, "enemy_weak": weaks_after, "vulnerable": vulnerables_after, "weak": after.player_weak, "block": min(20, after.block), "python_block": after.block,
                 "energy": after.energy, "hand": after.hand, "discard": after.discard_pile,
                 "exhaust": after.exhaust_pile, "rng_state": after.rng.state}})
     return {"schema_version": 1, "reference": "actual selected Python moves, _enemy_intended_hit_count, _attacking_enemy_count and optional PlayCard; official Block cap", "cases": cases}
@@ -117,7 +123,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
-        data, name = intent_fixtures((module.CARD, module.UPGRADED)), args.card
+        data, name = intent_fixtures((module.CARD, module.UPGRADED), **({"enemy_blocks": (0, 2), "modifiers": ((0, 0, 0, 0), (8, 1, 1, 1))} if args.card == "flame_barrier" else {})), args.card
     elif args.intents:
         data, name = intent_fixtures(), "enemy_intent_queries"
     else:

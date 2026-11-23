@@ -32,14 +32,41 @@ defmodule Spire.IntentFixture do
       actors =
         Map.new(0..2, fn i ->
           hp = if i == example["dead"], do: 0, else: 100
-          {"e#{i}", Actor.new(:enemy, hp, 100)}
+
+          {"e#{i}",
+           Actor.new(:enemy, hp, 100,
+             block: Map.get(example, "enemy_block", 0),
+             weak: Map.get(example, "enemy_weak", 0),
+             vulnerable: Map.get(example, "vulnerable", 0)
+           )}
         end)
-        |> Map.put("p", Actor.new(:player, 10, 10, energy: 3, block: example["block"]))
+        |> Map.put(
+          "p",
+          Actor.new(:player, 10, 10,
+            energy: 3,
+            block: example["block"],
+            strength: Map.get(example, "strength", 0),
+            weak: Map.get(example, "weak", 0)
+          )
+        )
 
       state =
         State.new(actors, example["seed"])
         |> State.put_zones("p", Zones.new(hand: cards))
         |> Map.put(:die, %Die{initial: 3, face: 3, locked: true})
+
+      state =
+        if Map.has_key?(example, "rows") do
+          state =
+            Enum.with_index(example["rows"])
+            |> Enum.reduce(state, fn {row, i}, state ->
+              Spire.EnemyLayout.put_row(state, "e#{i}", row)
+            end)
+
+          Spire.EnemyLayout.put_boss(state, "e#{example["boss"]}")
+        else
+          state
+        end
 
       state =
         if example["dexterity"] == 0 do
@@ -92,6 +119,21 @@ defmodule Spire.IntentFixture do
         {done, trace} = Combat.step(combat, action)
         expected = example["after"]
         assert Enum.map(0..2, &State.actor!(done.state, "e#{&1}").hp) == expected["enemy_hp"]
+
+        for field <- [:block, :weak, :vulnerable] do
+          expected_key = if field == :vulnerable, do: "vulnerable", else: "enemy_#{field}"
+
+          if Map.has_key?(expected, expected_key),
+            do:
+              assert(
+                Enum.map(0..2, &Map.fetch!(State.actor!(done.state, "e#{&1}"), field)) ==
+                  expected[expected_key]
+              )
+        end
+
+        assert State.actor!(done.state, "p").weak ==
+                 Map.get(expected, "weak", Map.get(example, "weak", 0))
+
         assert State.actor!(done.state, "p").block == expected["block"]
         assert State.actor!(done.state, "p").energy == expected["energy"]
         zones = State.zones!(done.state, "p")
