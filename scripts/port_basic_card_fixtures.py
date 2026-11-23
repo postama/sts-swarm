@@ -8,7 +8,7 @@ from spire_rl.game import CardDefinition, PlayCard, new_game, step
 from spire_rl.game.rng import RNG
 
 
-def fixtures(name, *, dexterities=(0,), hp_values=None, enemy_block_values=None):
+def fixtures(name, *, dexterities=(0,), hp_values=None, enemy_block_values=None, include_pending_powers=False):
     module_name = {"sadistic_nature_card": "sadistic_nature","juggernaut_card": "juggernaut","a_thousand_cuts_card": "a_thousand_cuts","berserk_card": "berserk","study_card": "study","feel_no_pain_card": "feel_no_pain", "metallicize_card": "metallicize", "demon_form_card": "demon_form", "rushdown_card": "rushdown", "mental_fortress_card": "mental_fortress", "like_water_card": "like_water", "simmering_fury_card": "simmering_fury", "foresight_card": "foresight", "accuracy_card": "accuracy", "infinite_blades_card": "infinite_blades", "distraction_card": "distraction", "noxious_fumes_card": "noxious_fumes", "envenom_card": "envenom"}.get(name, name)
     module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{module_name}")
     cases = []
@@ -48,7 +48,7 @@ def fixtures(name, *, dexterities=(0,), hp_values=None, enemy_block_values=None)
             cases.append({"key": card.key, "seed": seed,
                 "before": {"card_block_bonus": dexterity, "energy": energy, "player_vulnerable": player_vulnerable, "strength": strength, "weak": weak, "vulnerable": vulnerable,
                            "enemy_block": enemy_block, "enemy_weak": enemy_weak, "enemy_hp": enemy_hp, "block": block, "draw_blocked": blocked},
-                "after": {"hp_loss_cap_remaining": result.player_hp_loss_cap_remaining, "hp_lost_this_turn": result.player_hp_lost_this_turn, "python_barricade": result.player_barricade, "power_stacks": result.power_stacks, "player_vulnerable": result.player_vulnerable, "hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": 0 if result.enemy_hp == 0 else result.enemy_block, "python_enemy_block": result.enemy_block,
+                "after": {**({"pending_power_stacks": result.pending_power_stacks} if include_pending_powers else {}), "hp_loss_cap_remaining": result.player_hp_loss_cap_remaining, "hp_lost_this_turn": result.player_hp_lost_this_turn, "python_barricade": result.player_barricade, "power_stacks": result.power_stacks, "player_vulnerable": result.player_vulnerable, "hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": 0 if result.enemy_hp == 0 else result.enemy_block, "python_enemy_block": result.enemy_block,
                           "python_vulnerable": result.enemy_vulnerable,
                           "python_enemy_weak": result.enemy_weak,
                           "enemy_weak": 0 if result.enemy_hp == 0 else result.enemy_weak,
@@ -62,6 +62,14 @@ def fixtures(name, *, dexterities=(0,), hp_values=None, enemy_block_values=None)
                           "rng_state": result.rng.state},
                 "classification": "imported_card_icon_block_bonus_correction" if name == "wallop" and dexterity else "official_defeat_token_cleanup_correction" if result.enemy_hp == 0 and (result.enemy_vulnerable or result.enemy_weak or result.enemy_block) else
                     "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
+    if include_pending_powers:
+        # Native installed Powers schedule their first effect at the next start.
+        # Keep the raw deferred source state alongside that equivalent view.
+        for case in cases:
+            active = case["after"]["power_stacks"]
+            pending = case["after"]["pending_power_stacks"]
+            case["after"]["elixir_power_stacks"] = {key: active.get(key, 0) + pending.get(key, 0) for key in active.keys() | pending.keys()}
+            case["classification"] = "deferred_source_stacks_as_start_turn_trigger"
     if name == "barricade":
         for case in cases:
             # Preserve raw Python stacks; Elixir uses a structured capped Power for the boolean flag.
@@ -136,8 +144,9 @@ def resource_attack_fixtures(card_definitions, *, reference, miracle_values=(0,)
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--include-pending-powers", action="store_true")
     parser.add_argument("--compact", action="store_true")
-    parser.add_argument("card", choices=("well_laid_plans", "judgment", "apparition", "deva_form", "fire_breathing", "evolve", "tools_of_the_trade", "nirvana", "panache", "omega", "barricade", "battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
+    parser.add_argument("card", choices=("establishment", "well_laid_plans", "judgment", "apparition", "deva_form", "fire_breathing", "evolve", "tools_of_the_trade", "nirvana", "panache", "omega", "barricade", "battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
     args = parser.parse_args()
     destination = args.output or Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
-    destination.write_text(json.dumps(fixtures(args.card), **({"separators": (",", ":")} if args.compact else {"indent": 2})) + "\n")
+    destination.write_text(json.dumps(fixtures(args.card, include_pending_powers=args.include_pending_powers), **({"separators": (",", ":")} if args.compact else {"indent": 2})) + "\n")

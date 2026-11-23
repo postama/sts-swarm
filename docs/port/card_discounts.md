@@ -24,3 +24,21 @@ Miracles and controlled RNG. Deferred source stacks are activated separately
 from the queried plays. Native tests additionally verify physical scope,
 stacking, typed observations, departure/re-entry, sorting, waiver precedence,
 end-turn expiry, strict storage, previews and worker exchange.
+
+Establishment uses this grant in a stacked `turn_start` Power. Imported card
+text explicitly says "Start of turn"; the imported Power text says it starts
+next turn. Native installation therefore schedules the first grant at that
+next post-draw, post-die ability window (official v2.30 p.12), without a live
+passive discount during the installation turn. Python instead keeps new stacks
+in `pending_power_stacks`, activates them at end turn and queries them passively.
+The basic-card fixtures preserve both raw dictionaries and the combined native
+installed-stack view. Timing tests verify no immediate discount even for cards
+already marked retained, one grant per subsequent round, newly drawn exclusion,
+stacked physical Powers and actual Protect payment. The actual Establishment
+Power also runs all 360 shared cost/payment scenarios. Fresh printed numerical
+verification remains pending; Python parity alone is not printed-card evidence.
+
+Regenerate the shared and actual-Power cases with
+`python -m scripts.port_retain_fixtures --discounts` and
+`python -m scripts.port_retain_fixtures --power establishment`. The basic-card
+generator accepts `--include-pending-powers` for deferred source Power stacks.

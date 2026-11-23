@@ -69,5 +69,15 @@ def discount_fixtures(power_definition=None):
 
 
 if __name__ == "__main__":
-    destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/retain.json"
-    destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+    import argparse
+    import importlib
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--discounts", action="store_true")
+    parser.add_argument("--power", choices=("establishment",))
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    power = importlib.import_module(f"spire_rl.game.content.board_game.powers.{args.power}").POWER if args.power else None
+    data = discount_fixtures(power) if args.discounts or power else fixtures()
+    default = f"{args.power}_power" if power else "card_discounts" if args.discounts else "retain"
+    destination = args.output or Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{default}.json"
+    destination.write_text(json.dumps(data, separators=(",", ":")) + "\n")
