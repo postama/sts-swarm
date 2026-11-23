@@ -123,15 +123,56 @@ def replay_grant_fixtures():
     return {"schema_version": 1, "reference": "actual named source grants and PlayCard/ReplayCard; fixed-cost nonterminal probes, no per-copy target/timing parity claim; official Block cap", "cases": cases}
 
 
+def grant_card_fixtures(names, *, remove_active_gate=False):
+    """Actual grant cards followed by two ordinary probes, retaining raw active-gate legality."""
+    from dataclasses import replace
+    from spire_rl.game import ReplayCard
+    cases = []
+    for name in names:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
+        for original, preload, kind, block in itertools.product((module.CARD, module.UPGRADED), range(3), (CardKind.ATTACK, CardKind.SKILL), (0, 19)):
+            power = original.effects[0].power
+            effects = (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),) if kind == CardKind.ATTACK else (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),)
+            probes = {key: CardDefinition(key, 1, effects, card_kind=kind) for key in ("one", "two")}
+            card = replace(original, blocked_by_power=None) if remove_active_gate else original
+            state = new_game(deck=(), cards={original.key: original, **probes}, enemy_hp=100, enemy_attack=0)
+            state.hand, state.energy, state.block = [original.key, "one", "two"], 6, block
+            if preload:
+                _resolve(state, Effect(EffectType.APPLY_POWER, preload, Target.SELF, power=power))
+            raw_legal = PlayCard(0) in legal_actions(state)
+            state.cards[card.key] = card
+            played = PlayCard(0) in legal_actions(state)
+            if played:
+                state = step(state, PlayCard(0))
+            snapshots = []
+            for key in ("one", "two"):
+                state = step(state, PlayCard(state.hand.index(key)))
+                while state.pending_skill_replay is not None or state.pending_attack_replay is not None:
+                    state = step(state, next(a for a in legal_actions(state) if isinstance(a, ReplayCard)))
+                snapshots.append({"hp": state.enemy_hp, "block": min(20, state.block), "python_block": state.block,
+                    "energy": state.energy, "stacks": state.power_stacks.get(power.key, 0),
+                    "hand": state.hand, "discard": state.discard_pile, "cards_played": state.cards_played_this_turn,
+                    "attacks_played": state.attacks_played_this_turn})
+            cases.append({"module": name, "key": card.key, "preload": preload, "kind": kind.name.lower(),
+                "block": block, "raw_python_parent_legal": raw_legal, "parent_legal": played,
+                "has_active_gate": original.blocked_by_power is not None,
+                "active_gate_removed": remove_active_gate, "after_probes": snapshots})
+    return {"schema_version": 1, "reference": "actual grant cards/Power plus PlayCard/ReplayCard; raw legality retained beside optional explicit active-gate removal; official Block cap", "cases": cases}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--powers", nargs="+")
     parser.add_argument("--eligibility", action="store_true")
     parser.add_argument("--copies", action="store_true")
     parser.add_argument("--replays", action="store_true")
+    parser.add_argument("--grant-cards", nargs="+")
+    parser.add_argument("--remove-active-gate", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if sum((args.eligibility, args.copies, args.replays, bool(args.powers))) != 1:
-        parser.error("select exactly one of --eligibility, --copies, --replays or --powers")
-    data = replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
+    if sum((args.eligibility, args.copies, args.replays, bool(args.powers), bool(args.grant_cards))) != 1:
+        parser.error("select exactly one fixture mode")
+    if args.remove_active_gate and not args.grant_cards:
+        parser.error("--remove-active-gate requires --grant-cards")
+    data = grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
     args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")

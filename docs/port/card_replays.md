@@ -45,8 +45,33 @@ copies-first requirement instead of Python's original-first repetition.
 Focused native scenarios verify retargeting after a copy defeats the original
 target, Envenom reactions before the original, X inheritance, free autoplay,
 nested Third Eye/Scry continuations, preview parity and worker round trips.
-This shared commit does not register the remaining replay card families or
+This shared mechanic does not by itself register the remaining replay card families or
 claim learned understanding from mechanics exchange.
+
+## Burst active-grant correction
+
+Python's Burst definitions set `blocked_by_power` to their own Burst Power,
+preventing another manual or free Burst while a Skill grant is waiting. The
+imported text prohibits copying or playing Burst twice, not manually playing
+another Burst. Official p.19 says additional multiplication effects wait for
+the next valid card. Native Burst is noncopyable, leaves the old Skill grant
+waiting, and adds its own grant; it has no active-grant play gate. Each later
+eligible Skill consumes only one stack. This is an intentional correction,
+not a claim of raw Python parity.
+
+The shared `grant_card_fixtures(names, remove_active_gate=...)` generator retains
+raw parent legality and removes exactly that metadata field when requested,
+then executes the actual source card, Power and two follow-up probe plays.
+Burst's 24 sequences cover both variants, zero/one/two preexisting stacks,
+Attack/Skill probes and Block cap. Sixteen sequences retain Python's rejected
+parent action beside the corrected legal transition. Separate source-card
+fixtures check 16 ordinary plays without an existing grant. Native tests also
+check two physical Bursts, no copying Burst, expiry and independent Blind
+targets with the physical original's Exhaust destination.
+
+```sh
+python -m scripts.port_card_policy_fixtures --grant-cards burst --remove-active-gate --output elixir/test/fixtures/burst_sequences.json
+```
 
 ```sh
 python -m scripts.port_card_policy_fixtures --replays --output elixir/test/fixtures/replay_grants.json
