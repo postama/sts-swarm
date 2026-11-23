@@ -1094,6 +1094,15 @@ defmodule Spire.Codec do
     )
   end
 
+  defp rule!(%{"op" => "shuffle_draw_pile"} = node) do
+    keys!(node, ["op", "owner", "preserve_known_contents", "reveal_order"])
+
+    unless node["preserve_known_contents"] == true and node["reveal_order"] == false,
+      do: raise(ArgumentError, "invalid shuffle visibility policy")
+
+    Spire.Shuffle.new(target!(node["owner"]))
+  end
+
   defp rule!(%{"op" => "choose_cards"} = node) do
     keys!(node, [
       "op",

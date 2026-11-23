@@ -88,7 +88,14 @@ defmodule Spire.WarcryTest do
         assert zones.discard == result["discard"]
         assert zones.exhaust == result["exhaust"]
         assert zones.retained == result["retained"]
-        assert zones.known_top == result["selected"]
+        remainder = result["draw"] -- result["selected"]
+
+        inferred =
+          if length(remainder) == 1 and hd(remainder) in example["before_discard"],
+            do: remainder,
+            else: []
+
+        assert zones.known_top == result["selected"] ++ inferred
         assert State.actor!(done, "p").energy == result["energy"]
         assert done.rng.state == result["rng_state"]
       end

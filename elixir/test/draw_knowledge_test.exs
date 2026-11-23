@@ -86,10 +86,12 @@ defmodule Spire.DrawKnowledgeTest do
     assert State.zones!(reordered, "p").known_top == ["a", "b"]
   end
 
-  test "reshuffling forgets prior top knowledge and worker decoding rejects inconsistent knowledge" do
+  test "reshuffling forgets prior positions but a known last copy is inferable; worker knowledge is strict" do
     initial = state(Zones.new(draw: ["known"], known_top: ["known"], discard: ["a", "b"]))
     {next, _} = Program.run(initial, draw(2))
-    assert State.zones!(next, "p").known_top == []
+    assert State.zones!(next, "p").known_top == State.zones!(next, "p").draw
+    assert State.zones!(next, "p").known_draw == State.zones!(next, "p").draw
+    assert length(State.zones!(next, "p").draw) == 1
     assert Codec.decode_state(Codec.encode_state(initial)) == initial
     doc = Codec.encode_state(initial) |> :json.decode()
     bad = put_in(doc, ["payload", "zones", "p", "known_top"], ["a"])

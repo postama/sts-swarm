@@ -52,6 +52,24 @@ def branch_fixtures(card_definitions=None, *, reference="generic draw-one Skill-
     return {"schema_version": 1, "reference": reference + "; actual PlayCard and draw-result continuation; official Block cap correction", "cases": cases}
 
 
+def shuffle_fixtures():
+    """Actual explicit draw shuffle, including empty/singleton events and repeated RNG use."""
+    from itertools import product
+    from spire_rl.game import Effect, EffectType, Target
+    from spire_rl.game.engine import _resolve
+    cases = []
+    for draw, seed, repeats, blocked in product(((), ("a",), ("a", "b"), ("c", "a", "b"), ("e", "a", "c", "b", "d")), (0, 42, -1), (1, 2), (False, True)):
+        cards = {key: CardDefinition(key, 0, ()) for key in (*draw, "held", "old")}
+        state = new_game(deck=(), cards=cards, enemy_hp=100, enemy_attack=0)
+        state.hand, state.draw_pile, state.discard_pile = ["held"], list(draw), ["old"]
+        state.rng, state.no_draw = RNG(seed), blocked
+        for _ in range(repeats):
+            _resolve(state, Effect(EffectType.SHUFFLE_DRAW_PILE, 0, Target.SELF))
+        cases.append({"draw": draw, "seed": seed, "repeats": repeats, "blocked": blocked,
+            "after": {"draw": state.draw_pile, "hand": state.hand, "discard": state.discard_pile, "rng_state": state.rng.state}})
+    return {"schema_version": 1, "reference": "actual SHUFFLE_DRAW_PILE and _shuffle_draw_pile; no pending search or callbacks", "cases": cases}
+
+
 if __name__ == "__main__":
     import argparse
     import importlib
@@ -59,11 +77,14 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--card", help="actual zero-cost draw-result card module, including upgrade")
     source.add_argument("--branch", action="store_true", help="generic Skill-Block probe")
+    source.add_argument("--shuffle", action="store_true", help="explicit draw-pile shuffle")
     args = parser.parse_args()
     if args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
         data = branch_fixtures((module.CARD, module.UPGRADED), reference=f"actual cards.{args.card} base and upgrade")
         name = args.card
+    elif args.shuffle:
+        data, name = shuffle_fixtures(), "shuffle"
     else:
         data, name = (branch_fixtures(), "draw_branch") if args.branch else (fixtures(), "draw")
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"

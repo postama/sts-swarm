@@ -38,6 +38,7 @@ defmodule Spire.Program do
     Resolver,
     State,
     Scry,
+    Shuffle,
     StanceChange,
     Target
   }
@@ -68,6 +69,7 @@ defmodule Spire.Program do
           | Deferred.t()
           | TimedPower.t()
           | DrawControl.t()
+          | Shuffle.t()
           | DrawBranch.t()
           | DefeatBonus.t()
           | SelectedHits.t()
@@ -274,6 +276,7 @@ defmodule Spire.Program do
     do: CardRetention.bind_targets(rule, bindings)
 
   def bind_targets(%DrawControl{} = rule, bindings), do: DrawControl.bind_targets(rule, bindings)
+  def bind_targets(%Shuffle{} = rule, bindings), do: Shuffle.bind_targets(rule, bindings)
   def bind_targets(%Deferred{} = rule, bindings), do: Deferred.bind_targets(rule, bindings)
 
   def bind_targets(%SelectedHits{} = rule, bindings),
@@ -375,6 +378,7 @@ defmodule Spire.Program do
   def bind(%CardRetention{} = rule, _amount), do: rule
 
   def bind(%DrawControl{} = rule, _amount), do: rule
+  def bind(%Shuffle{} = rule, _amount), do: rule
   def bind(%StanceChange{} = rule, _amount), do: rule
 
   def bind(%CardMove{} = move, _amount), do: move
@@ -443,6 +447,7 @@ defmodule Spire.Program do
   def bind_play(%CardRetention{} = rule, _context), do: rule
 
   def bind_play(%DrawControl{} = rule, _context), do: rule
+  def bind_play(%Shuffle{} = rule, _context), do: rule
   def bind_play(%StanceChange{} = rule, _context), do: rule
 
   def bind_play(%PowerChange{} = change, context),
@@ -535,6 +540,7 @@ defmodule Spire.Program do
   def mechanics(%CardRetention{} = rule), do: CardRetention.mechanics(rule)
 
   def mechanics(%DrawControl{} = rule), do: DrawControl.mechanics(rule)
+  def mechanics(%Shuffle{} = rule), do: Shuffle.mechanics(rule)
   def mechanics(%CardMove{} = move), do: CardMove.mechanics(move)
   def mechanics(%ChooseCards{} = choice), do: ChooseCards.mechanics(choice)
   def mechanics(%ChooseOption{} = rule), do: ChooseOption.mechanics(rule)
@@ -813,6 +819,15 @@ defmodule Spire.Program do
     {next, [result | trace]}
   end
 
+  defp execute_rule(state, %Shuffle{} = rule, trace, mode) do
+    if mode.preview and Shuffle.uncertain?(state, rule) do
+      {:chance, state, trace, Shuffle.mechanics(rule)}
+    else
+      {next, result} = Shuffle.resolve(state, rule)
+      {next, [result | trace]}
+    end
+  end
+
   defp execute_rule(state, %StanceChange{} = rule, trace, _mode) do
     {next, results} = StanceChange.resolve(state, rule)
     {next, Enum.reverse(results, trace)}
@@ -995,6 +1010,7 @@ defmodule Spire.Program do
   defp rule!(%CardCostGrant{}), do: :ok
   defp rule!(%CardRetention{}), do: :ok
   defp rule!(%DrawControl{}), do: :ok
+  defp rule!(%Shuffle{}), do: :ok
   defp rule!(%CardMove{}), do: :ok
   defp rule!(%PowerChange{}), do: :ok
   defp rule!(%ChooseCards{}), do: :ok

@@ -32,8 +32,29 @@ kind, copyable/replayable/playable flags and opposite pile orders. Native
 coverage compares candidate membership, hidden previews, unordered observations,
 selection/movement, later draw uncertainty, public definitions, top insertion,
 malformed exchange and inline Weave/Scry movement. This verifies search and
-information handling; Omniscience's free double play, Exhaust and explicit
-shuffle remain separate work.
+information handling; Omniscience's free double play and Exhaust remain
+separate work.
+
+## Explicit shuffle
+
+`Shuffle.new(owner)` randomizes only the draw pile using the shared controlled
+RNG and records one `draw_pile_shuffled` fact, including empty and singleton
+piles as Python does. It does not draw, consult the ordinary draw restriction,
+mix in discard, or expose the resulting order in its trace. Previously known
+top cards remain known unordered contents after their positions are lost.
+An already known singleton logically determines its own top position.
+
+Shuffle previews stop before RNG use when at least two cards remain; empty
+and singleton piles have exact transitions. Shuffle visibility policies are
+explicit mechanics fields checked during worker exchange. The shared shuffle
+generator's 60 actual Python cases cover short/long piles, three seeds,
+repeated shuffles and blocked draws. Native checks also cover per-shuffle
+reaction facts, search/movement before a shuffle boundary, singleton knowledge
+and rejection of an order-revealing serialized policy.
+
+```sh
+python -m scripts.port_draw_fixtures --shuffle
+```
 
 ```sh
 python -m scripts.port_card_policy_fixtures --search --output elixir/test/fixtures/draw_search.json

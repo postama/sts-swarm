@@ -81,6 +81,11 @@ defmodule Spire.Zones do
     %{
       zones
       | retained: Enum.sort(zones.retained),
+        known_top:
+          if(length(zones.draw) == 1 and hd(zones.draw) in zones.known_draw,
+            do: zones.draw,
+            else: zones.known_top
+          ),
         retain_grants: Enum.sort(zones.retain_grants),
         free_grants: Enum.sort(zones.free_grants)
     }
