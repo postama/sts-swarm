@@ -3,6 +3,7 @@ defmodule Spire.Autoplay do
   alias Spire.{
     Card,
     CardRef,
+    CardMove,
     CardPlay,
     Catalog,
     ChooseEnemy,
@@ -15,14 +16,24 @@ defmodule Spire.Autoplay do
 
   @sources [:hand, :discard, :exhaust, :scry]
   @enforce_keys [:owner, :card, :from]
-  defstruct [:owner, :card, :from, :target, :body]
+  defstruct [:owner, :card, :from, :target, :body, cleanup: :normal, on_skip: :leave]
   @type t :: %__MODULE__{}
+
+  @doc "Draws one physical card and immediately attempts its free play after mandatory callbacks."
+  def draw_one(owner, options \\ []) do
+    drawn = CardRef.relative(:drawn)
+    play = new(owner, drawn, :hand, Keyword.put_new(options, :on_skip, :discard))
+    held = Spire.Condition.card_in(owner, drawn, :hand)
+    Spire.DrawBranch.new(owner, Spire.CardFilter.all([]), Program.conditional(held, play))
+  end
 
   def new(owner, card, from, options \\ []) do
     rule = struct!(__MODULE__, Keyword.merge(options, owner: owner, card: card, from: from))
 
     unless Target.valid?(owner) and CardRef.valid?(card) and from in @sources and
-             (is_nil(rule.target) or Target.valid?(rule.target)),
+             (is_nil(rule.target) or Target.valid?(rule.target)) and
+             rule.cleanup in [:normal, :exhaust_unless_power] and
+             rule.on_skip in [:leave, :discard],
            do: raise(ArgumentError, "invalid free card play")
 
     unless is_nil(rule.body), do: Program.mechanics(rule.body)
@@ -59,7 +70,9 @@ defmodule Spire.Autoplay do
       from: rule.from,
       target: if(rule.target, do: Target.mechanics(rule.target), else: nil),
       body: if(rule.body, do: Program.mechanics(rule.body), else: nil),
-      energy_cost: :free
+      energy_cost: :free,
+      cleanup: rule.cleanup,
+      on_skip: rule.on_skip
     }
 
   def expand(state, rule, %Catalog{} = catalog) do
@@ -96,7 +109,7 @@ defmodule Spire.Autoplay do
 
     cond do
       reason ->
-        skip(state, rule, reason)
+        skip(state, rule, reason, card)
 
       card.target == :enemy and is_nil(rule.target) and length(enemies) > 1 ->
         choice =
@@ -105,7 +118,7 @@ defmodule Spire.Autoplay do
         {state, choice, [%{op: :autoplay_target_requested, card: rule.card}]}
 
       card.target == :enemy and (rule.target || List.first(enemies)) not in enemies ->
-        skip(state, rule, :target_unavailable)
+        skip(state, rule, :target_unavailable, card)
 
       card.target == :none and not is_nil(rule.target) ->
         raise ArgumentError, "untargeted free play cannot select an enemy"
@@ -113,7 +126,10 @@ defmodule Spire.Autoplay do
       true ->
         target = if(card.target == :enemy, do: rule.target || hd(enemies), else: nil)
 
-        destination = Spire.CardPlayRule.destination(state, rule.owner, card)
+        destination =
+          if rule.cleanup == :exhaust_unless_power and card.kind != :power,
+            do: :exhaust,
+            else: Spire.CardPlayRule.destination(state, rule.owner, card)
 
         {state, body, budgets} =
           CardPlay.begin(state, catalog, rule.owner, rule.card, rule.from, target, rule.body)
@@ -128,6 +144,14 @@ defmodule Spire.Autoplay do
   def expand(_state, _rule, _catalog),
     do: raise(ArgumentError, "free card play requires catalog context")
 
-  defp skip(state, rule, reason),
-    do: {state, Program.sequence([]), [%{op: :autoplay_skipped, card: rule.card, reason: reason}]}
+  defp skip(state, rule, reason, card) do
+    destination = if reason == :unplayable, do: card.unplayable_destination, else: :discard
+
+    body =
+      if rule.on_skip == :discard and rule.from != destination and reason != :combat_finished,
+        do: CardMove.new(rule.owner, rule.card, rule.from, destination),
+        else: Program.sequence([])
+
+    {state, body, [%{op: :autoplay_skipped, card: rule.card, reason: reason}]}
+  end
 end

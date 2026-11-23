@@ -1,0 +1,91 @@
+defmodule Spire.AutoplayCleanupTest do
+  use ExUnit.Case, async: true
+
+  alias Spire.{
+    Actor,
+    Autoplay,
+    CardMove,
+    CardRef,
+    Catalog,
+    Codec,
+    Effect,
+    PowerChange,
+    Program,
+    Quantity,
+    Reactions,
+    State,
+    Target,
+    Trigger,
+    TurnStats,
+    Zones
+  }
+
+  alias Spire.Content.BoardGame.{Cards, Powers}
+
+  test "384 actual queued paths verify free/X payment, failures, Power exception and Daze correction" do
+    assert Spire.QueuedPlayFixture.verify("queued_plays") == 384
+  end
+
+  test "Daze Exhaust is a movement fact, not a successful play, and triggers Feel No Pain" do
+    card = Cards.Dazed.base()
+    catalog = Catalog.new([card], %{"d" => card.key})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 100, 100)})
+      |> State.put_zones("p", Zones.new(draw: ["d"], known_top: ["d"]))
+
+    {state, _} =
+      PowerChange.resolve(
+        state,
+        PowerChange.new(
+          :apply_power,
+          "p",
+          Powers.FeelNoPain.definition(),
+          Quantity.literal(:count, 1)
+        )
+      )
+
+    {done, _} = Program.run(state, Autoplay.draw_one("p"), catalog: catalog)
+    assert State.zones!(done, "p").supply == ["d"]
+    assert TurnStats.get(done, "p").cards_played == 0
+    assert State.actor!(done, "p").block == 0
+    [id] = Reactions.available(done)
+    {resolved, _} = Reactions.resolve(done, id)
+    assert State.actor!(resolved, "p").block == 1
+    assert Codec.decode_card(Codec.encode_card(card)) == card
+  end
+
+  test "a mandatory callback that moves the drawn copy away prevents a second play or movement" do
+    callback = CardMove.new(Target.relative(:self), CardRef.relative(:source), :hand, :discard)
+
+    body = Effect.gain_block(Target.relative(:self), Quantity.literal(:block, 2))
+
+    card =
+      Spire.Card.new(
+        "moving",
+        Quantity.literal(:energy, 0),
+        :skill,
+        body,
+        on_draw: callback
+      )
+
+    catalog = Catalog.new([card], %{"c" => card.key})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 100, 100)})
+      |> State.put_zones("p", Zones.new(draw: ["c"], known_top: ["c"]))
+
+    state =
+      Reactions.register(
+        state,
+        "later",
+        Trigger.new(:card_drawn, Effect.gain_energy("p", Quantity.literal(:energy, 1)))
+      )
+
+    {done, _} = Program.run(state, Autoplay.draw_one("p"), catalog: catalog)
+    assert State.zones!(done, "p").discard == ["c"]
+    assert State.actor!(done, "p").block == 0
+    assert State.actor!(done, "p").energy == 0
+    assert length(Reactions.available(done)) == 1
+  end
+end

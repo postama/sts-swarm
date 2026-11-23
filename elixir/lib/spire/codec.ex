@@ -819,7 +819,18 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "autoplay_card"} = node) do
-    keys!(node, ["op", "owner", "card", "from", "target", "body", "energy_cost"])
+    keys!(node, [
+      "op",
+      "owner",
+      "card",
+      "from",
+      "target",
+      "body",
+      "energy_cost",
+      "cleanup",
+      "on_skip"
+    ])
+
     _ = enum!(node["energy_cost"], [:free])
 
     Autoplay.new(
@@ -827,7 +838,9 @@ defmodule Spire.Codec do
       card_ref!(node["card"]),
       enum!(node["from"], [:hand, :discard, :exhaust, :scry]),
       target: if(node["target"] == :null, do: nil, else: target!(node["target"])),
-      body: if(node["body"] == :null, do: nil, else: rule!(node["body"]))
+      body: if(node["body"] == :null, do: nil, else: rule!(node["body"])),
+      cleanup: enum!(node["cleanup"], [:normal, :exhaust_unless_power]),
+      on_skip: enum!(node["on_skip"], [:leave, :discard])
     )
   end
 
@@ -1643,6 +1656,7 @@ defmodule Spire.Codec do
       "retain",
       "ethereal",
       "exhaust_destination",
+      "unplayable_destination",
       "intrinsic",
       "on_scry_discard",
       "on_draw",
@@ -1666,6 +1680,7 @@ defmodule Spire.Codec do
       retain: node["retain"],
       ethereal: node["ethereal"],
       exhaust_destination: enum!(node["exhaust_destination"], [:exhaust, :supply]),
+      unplayable_destination: enum!(node["unplayable_destination"], [:discard, :exhaust]),
       intrinsic: Enum.map(node["intrinsic"], &trigger!/1),
       on_scry_discard:
         if(node["on_scry_discard"] == :null, do: nil, else: rule!(node["on_scry_discard"])),

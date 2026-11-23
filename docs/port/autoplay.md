@@ -10,8 +10,9 @@ arithmetic such as an added Scry bonus without mutating the catalog definition.
 Subsequent plays use the unchanged definition again.
 
 Unplayable cards, active owner-scoped card-play blocks and other-hand trait
-requirements suppress the play and leave its copy at the source. Caller effects
-remain responsible for any required discard fallback. A single living enemy is
+requirements suppress the play. `on_skip` explicitly chooses between leaving
+the copy at its source and applying a discard fallback. `Autoplay.draw_one`
+uses the discard fallback required by official v2.30 p.18. A single living enemy is
 selected directly; multiple enemies use the existing scoped enemy choice.
 An explicit unavailable target does not retarget. Target selection precedes
 movement into playing, and an untargeted definition cannot choose an enemy.
@@ -58,3 +59,31 @@ evidence and limits. Hidden draw-pile
 autoplay, copies/replays and other replacement rules remain
 unported. Generic deferred reactions keep their existing timing; this primitive
 does not resolve all queued triggers in the middle of an enclosing printed body.
+
+## Draw-and-play cleanup
+
+`Autoplay.draw_one(owner, options)` composes a one-card DrawBranch, its scoped
+physical `drawn` reference and the free-play lifecycle. Mandatory draw callbacks
+finish first. If a callback moved that copy away, the hand-location condition
+prevents duplicate play or movement. Empty/blocked draws do nothing. Previews
+stop before unknown draw outcomes through the existing Draw chance boundary.
+
+The `:exhaust_unless_power` cleanup policy Exhausts a successfully played
+non-Power; a Power still remains in play. The policy survives target choices
+and nested continuations. Ordinary failed requirements discard the attempted
+copy without recording a successful card play. Card definitions carry a shared
+`unplayable_destination` policy: the default is discard, while Dazed Exhausts
+and returns to supply. This is the specific Daze exception on official v2.30
+p.18 (rendered page checked). It records the ordinary Exhaust event, so Feel
+No Pain can trigger, without fabricating a successful card-play fact.
+
+The shared `queued_fixtures` generator in `scripts/port_card_play_fixtures.py`
+accepts optional actual parent cards. Its 384 generic cases execute actual
+Python draw/queue, ordering and legal queued-play actions across fixed/X costs,
+Attacks, Skills, Powers, failed requirements, Status/Curse/Dazed, blocked/empty
+draws and reshuffles. Raw Python state is preserved beside the official Daze
+correction: Python discards an unplayable queued Dazed, whereas the FAQ Exhausts
+it. Native coverage also verifies the resulting Feel No Pain reaction,
+mandatory movement guards, previews and worker exchange. Development schema
+versions are unchanged. Regenerate with
+`python -m scripts.port_card_play_fixtures --queued`.

@@ -15,6 +15,7 @@ defmodule Spire.Card do
     target: :none,
     destination: :discard,
     playable: true,
+    unplayable_destination: :discard,
     play_condition: %Condition{op: :all, arguments: []},
     retain: false,
     ethereal: false,
@@ -46,6 +47,7 @@ defmodule Spire.Card do
 
     unless kind in [:attack, :skill, :power, :status, :curse] and card.target in [:none, :enemy] and
              card.destination in [:discard, :exhaust, :powers, :draw] and
+             card.unplayable_destination in [:discard, :exhaust] and
              is_boolean(card.playable) and is_struct(card.play_condition, Condition) and
              is_boolean(card.retain) and is_boolean(card.ethereal) and
              card.exhaust_destination in [:exhaust, :supply] and
@@ -127,6 +129,7 @@ defmodule Spire.Card do
       target: card.target,
       destination: card.destination,
       playable: card.playable,
+      unplayable_destination: card.unplayable_destination,
       play_condition: Condition.mechanics(card.play_condition),
       retain: card.retain,
       ethereal: card.ethereal,

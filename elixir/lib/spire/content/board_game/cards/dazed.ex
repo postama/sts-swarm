@@ -5,6 +5,7 @@ defmodule Spire.Content.BoardGame.Cards.Dazed do
   def base do
     Card.new("BGDazed", Quantity.literal(:energy, 0), :status, Program.sequence([]),
       playable: false,
+      unplayable_destination: :exhaust,
       ethereal: true,
       exhaust_destination: :supply,
       tags: [:board_game_status]

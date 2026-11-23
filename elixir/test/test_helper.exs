@@ -18,3 +18,5 @@ Code.require_file("support/retention_choice_fixture_helper.exs", __DIR__)
 Code.require_file("support/card_discount_fixture_helper.exs", __DIR__)
 
 Code.require_file("support/intent_fixture_helper.exs", __DIR__)
+
+Code.require_file("support/queued_play_fixture_helper.exs", __DIR__)
