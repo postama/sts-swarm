@@ -158,3 +158,30 @@ python -m scripts.port_card_play_fixtures --search-double
 cd elixir
 mix test test/explicit_copy_play_test.exs
 ```
+
+Omniscience's registered definition composes this lifecycle with a filtered
+draw search and a final shuffle. Imported text orders the two plays and
+physical Exhaust before shuffling; Python's selection handler shuffles before
+its queued plays, and Python cleans up the parent before those plays. Native
+Omniscience follows the text order and holds the parent in `playing`. A child
+reaction checkpoint precedes the shuffle and parent cleanup, preserving the
+ordinary card-completion ability window (v2.30 p.12); it retains the existing
+all-pending checkpoint limitation described above.
+
+The same fixture generator's 432 real Omniscience plays cover both costs,
+insufficient Energy, all nine probe modes, spare-pile sizes, modifiers and
+seeds. Raw Python snapshots are retained beside Block-cap and parent-cleanup
+corrections. These simple probes do not draw, so final RNG/piles agree despite
+the different shuffle timing. A native actual-Finesse scenario verifies the
+intentional timing correction by drawing both cards in their original order
+before shuffling the now-empty pile, with no RNG consumption. Other native
+scenarios cover independent targets, nested Third Eye/Scry choices, actual
+Feel No Pain windows after the physical child and parent, empty searches and
+final victory during the first copy. Virtual-copy Exhaust cleanup remains the
+separately documented unresolved question.
+
+```sh
+python -m scripts.port_card_play_fixtures --card omniscience
+cd elixir
+mix test test/omniscience_test.exs
+```

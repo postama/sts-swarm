@@ -32,8 +32,8 @@ kind, copyable/replayable/playable flags and opposite pile orders. Native
 coverage compares candidate membership, hidden previews, unordered observations,
 selection/movement, later draw uncertainty, public definitions, top insertion,
 malformed exchange and inline Weave/Scry movement. This verifies search and
-information handling; Omniscience's free double play and Exhaust remain
-separate work.
+information handling. Omniscience composes this search with the
+[explicit free-copy and Exhaust lifecycle](autoplay.md).
 
 ## Explicit shuffle
 
