@@ -30,3 +30,9 @@ expressions, target binding, previews, die selection changes, storage and
 worker validation. Imported Dark Shackles and Flame Barrier text supplies the
 intended-attack and per-hit scopes; fresh printed numerical checks remain
 pending. Python parity is distinct from printed verification.
+
+Dark Shackles repeats the ordinary card Block grant once per living attacker,
+not once per hit. Dexterity applies to each grant; the Block cap and deferred
+Block reactions use the shared resolver. The shared source generator's
+`--card dark_shackles` mode verifies both variants in 384 actual plays, and a
+native three-attacker interaction verifies three deferred Juggernaut reactions.
