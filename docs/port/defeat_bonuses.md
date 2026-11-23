@@ -41,3 +41,13 @@ the source exclusion and run the same Python engine transition again. Native
 tests also cover pre-hit predicate capture, no reward for an already-dead
 target, scoped Apotheosis bonuses, invalid benefit shapes, previews and worker
 exchange. Regenerate with `python -m scripts.port_hit_fixtures --defeat-bonus`.
+
+Feed and its upgrade compose this primitive with three damage, a one/two
+Strength benefit, one Energy and physical Exhaust. There is no minion exclusion.
+The shared generator's `--card feed` mode verifies 1,536 source scenarios,
+including the clarified summoned-enemy reward. It retains raw source state and
+runs an equivalent actual Python transition with only the contradictory
+`excludes_minion` flag removed. Native tests verify a following Strike uses the
+new Strength, a later Poison death does not award it, and Havoc's free Feed can
+award it at final victory before both nested cleanups complete. No Monster
+phase system has been started or claimed verified.
