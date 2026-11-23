@@ -45,10 +45,29 @@ enemy, optional Boss, defeated-target cleanup, Block, status modifiers, neighbor
 survival and seed. Native checks additionally cover copy/source identity,
 combat-wide uniqueness, Omniscience-style cleanup, defeat between plays,
 terminal release, worker round trips and malformed ability metadata. Named
-Corpse Explosion content is registered separately after this shared mechanic.
+Corpse Explosion content is registered in a separate entity commit. Its own
+128 source cases additionally verify both Poison amounts, two-Energy payment
+and card/Power registration. Native named-card tests cover Burst assigning
+independent Poison targets while sharing one marker, Poison-caused defeat,
+actual Omniscience keeping the physical card attached, and Sadistic Nature
+defeating the first copied target before the original resumes without creating
+a second marker. The card's base six and upgraded ten damage values remain
+Python-derived pending a fresh printed numerical check.
+
+## Marked Boss ambiguity
+
+The official rulebook treats Bosses as being in every row. Corpse Explosion's
+text refers to the marked enemy's row without explicitly describing this case.
+Python uses the Boss's nominal stored row when it is the marked target; native
+row selection currently preserves that source convention. Whether a marked
+Boss's death should affect every row or one chosen row has been raised for
+clarification. The fixtures verify a Boss affected as a neighbor of a marked
+ordinary enemy; they do not establish an official marked-Boss ruling. This
+limitation remains explicit rather than treating source parity as proof.
 
 ```sh
 python -m scripts.port_enemy_area_fixtures --attachments
+python -m scripts.port_enemy_area_fixtures --card corpse_explosion
 cd elixir
 mix test test/card_attachment_test.exs
 ```
