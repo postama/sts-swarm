@@ -1,0 +1,80 @@
+{
+  "scope": "frozen cards; Defect classified by existing Python module provenance, without reading Java",
+  "missing_card_modules": [
+    {
+      "module": "shield_spear_shield",
+      "missing_keys": [
+        "BGShieldSpear_Shield"
+      ]
+    },
+    {
+      "module": "shield_spear_spear",
+      "missing_keys": [
+        "BGShieldSpear_Spear"
+      ]
+    },
+    {
+      "module": "snecko_eye_draw_two_cards",
+      "missing_keys": [
+        "BGSneckoEyeDrawTwoCards"
+      ]
+    },
+    {
+      "module": "snecko_eye_gain_dazed",
+      "missing_keys": [
+        "BGSneckoEyeGainDazed"
+      ]
+    }
+  ],
+  "missing_card_keys": [
+    "BGShieldSpear_Shield",
+    "BGShieldSpear_Spear",
+    "BGSneckoEyeDrawTwoCards",
+    "BGSneckoEyeGainDazed"
+  ],
+  "unclassified_frozen_card_keys": [],
+  "associated_power_keys_absent_from_registry": [],
+  "definition_metadata": {
+    "status": "checked",
+    "checked_card_keys": 450,
+    "fields": [
+      "playable",
+      "copyable",
+      "replayable",
+      "copyable_by_history",
+      "ethereal",
+      "retain",
+      "recoverable_from_exhaust",
+      "purgeable",
+      "kind",
+      "contains_strike",
+      "tags",
+      "character",
+      "explicit_source_rarity",
+      "destination",
+      "exhaust_destination",
+      "printed_cost",
+      "upgrade",
+      "min_x_energy",
+      "six_callback_presence_checks"
+    ],
+    "differences": [
+      {
+        "key": "BGTantrum",
+        "module": "tantrum",
+        "field": "destination",
+        "python": "draw",
+        "elixir": "discard"
+      },
+      {
+        "key": "BGTantrum+",
+        "module": "tantrum",
+        "field": "destination",
+        "python": "draw",
+        "elixir": "discard"
+      }
+    ],
+    "qualification": "Field parity is not behavioral/rule verification. Differences may be intentional written-rule corrections and require review."
+  },
+  "qualification": "Exact-key comparison requires review of intentional aliases; registration does not establish implementation, tests, or printed verification."
+}

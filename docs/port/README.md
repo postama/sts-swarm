@@ -50,7 +50,7 @@ mix run -e 'cards = Spire.Content.BoardGame.Cards.definitions(); File.write!("/t
 Then run from the repository root:
 
 ```sh
-uv run python -m scripts.port_catalog_audit --registry /tmp/spire-registry.json
+uv run python -m scripts.port_catalog_audit --registry /tmp/spire-registry.json --output docs/port/catalog_audit.json
 ```
 
 After the named card and Shiv-history ports, the audit reports **four absent
@@ -69,9 +69,10 @@ X, upgrade link, ordinary/Exhaust destinations and presence of six callback
 categories. Callback presence and metadata parity do not prove the callback's
 behavior, numeric rules, legal actions or multiplayer support.
 
-The first extended audit covers 450 registered keys and found 28 rarity
-mismatches requiring source review, plus two intentional Tantrum destination
-field differences. Tantrum moves its own physical source to draw through card
+The current extended audit covers 450 registered keys. Its 28 discovered rarity
+mismatches were corrected in three small source-verified metadata batches
+(eight character, ten Colorless/reference and ten Status/option definitions).
+The remaining two field differences are intentional Tantrum destinations. Tantrum moves its own physical source to draw through card
 text; its default discard cleanup is needed when immediate victory skips that
 text. The source comparison retains that difference rather than erasing it.
 The 384 actual Tantrum scenarios, Rushdown ordering and lethal-interruption tests

@@ -144,6 +144,12 @@ def audit(registry, inventory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--registry", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    print(json.dumps(audit(json.loads(args.registry.read_text()),
-        json.loads((ROOT / "docs/port/python_inventory.json").read_text())), indent=2))
+    report = audit(json.loads(args.registry.read_text()),
+        json.loads((ROOT / "docs/port/python_inventory.json").read_text()))
+    rendered = json.dumps(report, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(rendered)
+    else:
+        print(rendered, end="")
