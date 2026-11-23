@@ -5,6 +5,7 @@ defmodule Spire.CardFilter do
     :replayable,
     :copyable_by_history,
     :recoverable_from_exhaust,
+    :purgeable,
     :playable,
     :retain,
     :ethereal,
@@ -19,7 +20,7 @@ defmodule Spire.CardFilter do
     all([any([kind(:attack), kind(:skill)]), flag(:copyable), flag(:replayable)])
   end
 
-  @doc "Eligible historical Attack/Skill definition; exact printed cost is checked separately."
+  @doc "Eligible historical Attack/Skill definition; copying-player current cost is checked separately."
   def history_copy_eligible do
     all([any([kind(:attack), kind(:skill)]), any([flag(:copyable), flag(:copyable_by_history)])])
   end

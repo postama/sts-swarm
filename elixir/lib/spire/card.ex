@@ -13,6 +13,7 @@ defmodule Spire.Card do
     :character,
     :on_scry_discard,
     :on_draw,
+    :on_master_deck_remove,
     target: :none,
     destination: :discard,
     playable: true,
@@ -27,7 +28,8 @@ defmodule Spire.Card do
     intrinsic: [],
     tags: [],
     contains_strike: false,
-    recoverable_from_exhaust: true
+    recoverable_from_exhaust: true,
+    purgeable: true
   ]
 
   @type t :: %__MODULE__{}
@@ -72,7 +74,7 @@ defmodule Spire.Card do
     unless card.rarity in [nil, :basic, :common, :uncommon, :rare, :special, :curse] and
              card.character in [nil, :ironclad, :silent, :defect, :watcher] and
              is_boolean(card.contains_strike) and
-             is_boolean(card.recoverable_from_exhaust) and
+             is_boolean(card.recoverable_from_exhaust) and is_boolean(card.purgeable) and
              is_list(card.tags) and length(Enum.uniq(card.tags)) == length(card.tags) and
              Enum.all?(
                card.tags,
@@ -86,6 +88,14 @@ defmodule Spire.Card do
 
     bindings =
       if card.target == :enemy, do: %{self: "owner", target: "enemy"}, else: %{self: "owner"}
+
+    unless is_nil(card.on_master_deck_remove) do
+      _ =
+        Program.bind_targets(
+          card.on_master_deck_remove,
+          Map.put(bindings, :source_card, "physical-card")
+        )
+    end
 
     Spire.DrawCallback.validate!(card.on_draw)
 
@@ -161,6 +171,12 @@ defmodule Spire.Card do
       tags: card.tags,
       contains_strike: card.contains_strike,
       recoverable_from_exhaust: card.recoverable_from_exhaust,
+      purgeable: card.purgeable,
+      on_master_deck_remove:
+        if(card.on_master_deck_remove,
+          do: Program.mechanics(card.on_master_deck_remove),
+          else: nil
+        ),
       upgrade: if(is_nil(card.upgrade), do: nil, else: mechanics(card.upgrade))
     }
   end

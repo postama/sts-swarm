@@ -1986,7 +1986,9 @@ defmodule Spire.Codec do
       "character",
       "tags",
       "contains_strike",
-      "recoverable_from_exhaust"
+      "recoverable_from_exhaust",
+      "purgeable",
+      "on_master_deck_remove"
     ])
 
     Card.new(
@@ -2028,7 +2030,13 @@ defmodule Spire.Codec do
           &enum!(&1, [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv])
         ),
       contains_strike: node["contains_strike"],
-      recoverable_from_exhaust: node["recoverable_from_exhaust"]
+      recoverable_from_exhaust: node["recoverable_from_exhaust"],
+      purgeable: node["purgeable"],
+      on_master_deck_remove:
+        if(node["on_master_deck_remove"] == :null,
+          do: nil,
+          else: rule!(node["on_master_deck_remove"])
+        )
     )
   end
 
