@@ -127,4 +127,28 @@ defmodule Spire.DrawBranchTest do
     assert State.outcome(done) == :lost
     assert State.actor!(done, "p").block == 0
   end
+
+  test "matched branches bind the actual physical copy and nested draws retain their own scope" do
+    drawn = CardRef.relative(:drawn)
+    move = CardMove.new("p", drawn, :hand, :discard)
+    inner = DrawBranch.new("p", CardFilter.all([]), move)
+    rule = DrawBranch.new("p", CardFilter.all([]), Program.sequence([inner, move]))
+    rule = Program.bind_targets(rule, %{drawn_card: "unrelated"})
+    {state, catalog} = build(:skill)
+    catalog = Catalog.new(Map.values(catalog.definitions), %{"d" => "drawn", "second" => "drawn"})
+
+    state =
+      State.put_zones(state, "p", Zones.new(draw: ["second", "d"], known_top: ["d", "second"]))
+
+    {done, _} = Program.run(state, rule, catalog: catalog)
+    assert State.zones!(done, "p").hand == []
+    assert State.zones!(done, "p").discard == ["second", "d"]
+    assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
+    assert Codec.decode_state(Codec.encode_state(done)) == done
+
+    for zones <- [Zones.new(), Zones.new(draw: ["d"], draw_blocked: true)] do
+      {done, _} = Program.run(State.put_zones(state, "p", zones), rule, catalog: catalog)
+      assert State.zones!(done, "p") == zones
+    end
+  end
 end

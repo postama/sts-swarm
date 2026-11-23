@@ -18,7 +18,7 @@ defmodule Spire.CardRef do
 
     case Map.fetch!(bindings, key) do
       copy when is_binary(copy) -> copy
-      {:card_binding, :chosen} = deferred when name == :chosen -> deferred
+      {:card_binding, ^name} = deferred when name in [:chosen, :drawn] -> deferred
       _ -> raise ArgumentError, "card binding must resolve to a physical-copy ID"
     end
   end

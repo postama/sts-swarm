@@ -1,6 +1,6 @@
 defmodule Spire.DrawBranch do
   @moduledoc "Draws one card, then branches on its immutable traits rather than the resulting hand."
-  alias Spire.{CardFilter, Catalog, Effect, Program, Quantity, Target}
+  alias Spire.{CardRef, CardFilter, Catalog, Effect, Program, Quantity, Target}
   @enforce_keys [:owner, :filter, :matched, :unmatched]
   defstruct [:owner, :filter, :matched, :unmatched]
   @type t :: %__MODULE__{}
@@ -16,7 +16,11 @@ defmodule Spire.DrawBranch do
     do: %{
       rule
       | owner: Target.bind(rule.owner, bindings),
-        matched: Program.bind_targets(rule.matched, bindings),
+        matched:
+          Program.bind_targets(
+            rule.matched,
+            Map.put(bindings, :drawn_card, CardRef.relative(:drawn))
+          ),
         unmatched: Program.bind_targets(rule.unmatched, bindings)
     }
 
@@ -43,17 +47,20 @@ defmodule Spire.DrawBranch do
       matched: Program.mechanics(rule.matched),
       unmatched: Program.mechanics(rule.unmatched),
       examines: :actually_drawn_card,
+      matched_card_binding: :drawn,
       timing: :after_mandatory_draw_callback
     }
 
   def draw_effect(rule), do: Effect.draw(rule.owner, Quantity.literal(:count, 1))
 
   def branch(rule, results, %Catalog{} = catalog) do
-    matched =
-      Enum.any?(results, fn result ->
-        Enum.any?(result.cards, &CardFilter.evaluate(rule.filter, Catalog.card!(catalog, &1)))
+    copy =
+      Enum.find_value(results, fn result ->
+        Enum.find(result.cards, &CardFilter.evaluate(rule.filter, Catalog.card!(catalog, &1)))
       end)
 
-    {if(matched, do: rule.matched, else: rule.unmatched), matched}
+    if copy,
+      do: {Program.bind_targets(rule.matched, %{drawn_card: copy}), true},
+      else: {rule.unmatched, false}
   end
 end

@@ -14,6 +14,14 @@ filter is tested and expose the unresolved structured branch rather than the
 hidden card's kind. Public known-top draws resolve normally. Worker exchange
 preserves both branches without adding runtime state or changing schema versions.
 
+Matched branches also bind `CardRef.relative(:drawn)` to the actual physical
+copy, after its mandatory draw callback. This binding is scoped: nested draws
+bind their own copy and cannot overwrite their parent's reference. An empty or
+blocked draw executes only the unmatched branch, without inventing a card
+binding. The model-facing rule explicitly declares this binding; worker
+serialization preserves it on the current development schema. Native tests
+cover nested physical movement, empty/blocked draws and worker exchange.
+
 The shared `branch_fixtures` generator in `scripts/port_draw_fixtures.py` accepts
 actual card definitions, with a generic Skill-Block probe as its default. It
 varies all card kinds, draw/discard/empty sources, draw prohibition, Block,

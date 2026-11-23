@@ -696,10 +696,20 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "draw_branch"} = node) do
-    keys!(node, ["op", "owner", "count", "filter", "matched", "unmatched", "examines", "timing"])
+    keys!(node, [
+      "op",
+      "owner",
+      "count",
+      "filter",
+      "matched",
+      "unmatched",
+      "examines",
+      "timing",
+      "matched_card_binding"
+    ])
 
     unless quantity!(node["count"]) == Quantity.literal(:count, 1) and
-             node["examines"] == "actually_drawn_card" and
+             node["examines"] == "actually_drawn_card" and node["matched_card_binding"] == "drawn" and
              node["timing"] == "after_mandatory_draw_callback",
            do: raise(ArgumentError, "invalid draw branch semantics")
 
