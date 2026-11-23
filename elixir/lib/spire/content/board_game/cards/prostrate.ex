@@ -16,7 +16,7 @@ defmodule Spire.Content.BoardGame.Cards.Prostrate do
         Effect.gain_card_block(own, Quantity.literal(:block, amount)),
         Miracles.card_gain(own, Quantity.literal(:count, 1))
       ]),
-      options ++ [rarity: :common, character: :watcher]
+      options ++ [rarity: :uncommon, character: :watcher]
     )
   end
 end

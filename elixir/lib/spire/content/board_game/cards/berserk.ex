@@ -17,7 +17,7 @@ defmodule Spire.Content.BoardGame.Cards.Berserk do
         Ability.definition(),
         Quantity.literal(:count, stacks)
       ),
-      options ++ [rarity: :uncommon, character: :ironclad]
+      options ++ [rarity: :rare, character: :ironclad]
     )
   end
 end

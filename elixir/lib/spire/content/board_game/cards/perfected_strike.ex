@@ -25,7 +25,7 @@ defmodule Spire.Content.BoardGame.Cards.PerfectedStrike do
           )
         )
       ]),
-      options ++ [target: :enemy, rarity: :common, character: :ironclad, contains_strike: true]
+      options ++ [target: :enemy, rarity: :uncommon, character: :ironclad, contains_strike: true]
     )
   end
 end
