@@ -108,6 +108,7 @@ coverage. Their individual notes record pending interactions.
 | Declared enemy hits | [Selected move queries, scoped iteration, Dark Shackles and Flame Barrier](enemy_intent_queries.md) |
 | Carried Gold | [Typed combat input, threshold reads and Hand of Greed](carried_gold.md) |
 | Defeat bonuses | [Actual-hit outcomes, atomic rewards and Feed's clarified Summon eligibility](defeat_bonuses.md) |
+| Copy eligibility | [Copy/replay/history traits and actual Python predicate comparisons; execution still pending](copy_eligibility.md) |
 | Filtered card rules | [Cost waivers, start-time consumption and captured cleanup policies](card_play_rules.md) |
 | Exhaust destinations | [Ordinary Exhaust versus returned Status/Daze copies and preserved abilities](exhaust_destinations.md) |
 | Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |

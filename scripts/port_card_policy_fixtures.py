@@ -33,9 +33,30 @@ def fixtures(names):
     return {"schema_version": 1, "reference": "actual named Power definitions; APPLY_POWER, legal_actions and PlayCard with synthetic typed cards", "cases": cases}
 
 
+def eligibility_fixtures():
+    """Actual source predicates and history lookup for all typed eligibility flags."""
+    from spire_rl.game.engine import _can_play_twice, _last_copyable_card_at_cost
+    cases = []
+    for kind, copyable, replayable, by_history, playable in itertools.product(CardKind, (False, True), (False, True), (False, True), (False, True)):
+        card = CardDefinition("probe", 2, (), card_kind=kind, power=kind == CardKind.POWER,
+            copyable=copyable, replayable=replayable, copyable_by_history=by_history, playable=playable)
+        state = new_game(deck=(), cards={card.key: card}, enemy_hp=100, enemy_attack=0)
+        state.played_cards_this_turn = (card,)
+        cases.append({"kind": kind.name.lower(), "copyable": copyable, "replayable": replayable,
+            "copyable_by_history": by_history, "playable": playable, "replay_eligible": _can_play_twice(card),
+            "history_copy_eligible": _last_copyable_card_at_cost(state, 2) is not None})
+    return {"schema_version": 1, "reference": "actual _can_play_twice and _last_copyable_card_at_cost, all card kinds and boolean traits; no virtual-copy execution", "cases": cases}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--powers", nargs="+", required=True)
+    parser.add_argument("--powers", nargs="+")
+    parser.add_argument("--eligibility", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(fixtures(args.powers), separators=(",", ":")) + "\n")
+    if args.eligibility and args.powers:
+        parser.error("select either --eligibility or --powers")
+    if not args.eligibility and not args.powers:
+        parser.error("--powers or --eligibility is required")
+    data = eligibility_fixtures() if args.eligibility else fixtures(args.powers)
+    args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")

@@ -1,10 +1,29 @@
 defmodule Spire.CardFilter do
   @moduledoc "Typed predicates over immutable card traits, never names or definition keys."
-  @flags [:recoverable_from_exhaust, :playable, :retain, :ethereal, :contains_strike]
+  @flags [
+    :copyable,
+    :replayable,
+    :copyable_by_history,
+    :recoverable_from_exhaust,
+    :playable,
+    :retain,
+    :ethereal,
+    :contains_strike
+  ]
   @kinds [:attack, :skill, :power, :status, :curse]
   @tags [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv]
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
+  @doc "Trait eligibility for an effect that repeats an Attack or Skill; not play permission."
+  def replay_eligible do
+    all([any([kind(:attack), kind(:skill)]), flag(:copyable), flag(:replayable)])
+  end
+
+  @doc "Eligible historical Attack/Skill definition; exact printed cost is checked separately."
+  def history_copy_eligible do
+    all([any([kind(:attack), kind(:skill)]), any([flag(:copyable), flag(:copyable_by_history)])])
+  end
+
   def flags, do: @flags
   def kinds, do: @kinds
   def tags, do: @tags
