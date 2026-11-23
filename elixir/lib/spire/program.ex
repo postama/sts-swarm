@@ -5,6 +5,7 @@ defmodule Spire.Program do
   """
   alias Spire.{
     Autoplay,
+    CardCopy,
     VirtualAttack,
     Shivs,
     Poison,
@@ -50,6 +51,7 @@ defmodule Spire.Program do
           | Shivs.t()
           | Poison.t()
           | Autoplay.t()
+          | CardCopy.t()
           | FinishCard.t()
           | FinishScry.t()
           | Effect.t()
@@ -253,6 +255,8 @@ defmodule Spire.Program do
   def bind_targets(%Shivs{} = rule, bindings), do: Shivs.bind_targets(rule, bindings)
   def bind_targets(%Poison{} = rule, _bindings), do: rule
 
+  def bind_targets(%CardCopy{} = rule, bindings), do: CardCopy.bind_targets(rule, bindings)
+
   def bind_targets(%Autoplay{} = rule, bindings), do: Autoplay.bind_targets(rule, bindings)
   def bind_targets(%FinishScry{} = rule, bindings), do: FinishScry.bind_targets(rule, bindings)
   def bind_targets(%FinishCard{} = rule, bindings), do: FinishCard.bind_targets(rule, bindings)
@@ -353,6 +357,8 @@ defmodule Spire.Program do
   def bind(%VirtualAttack{} = rule, amount), do: VirtualAttack.bind(rule, amount)
   def bind(%Shivs{} = rule, amount), do: Shivs.bind(rule, amount)
   def bind(%Poison{} = rule, _amount), do: rule
+  def bind(%CardCopy{} = rule, amount), do: CardCopy.bind(rule, amount)
+
   def bind(%Autoplay{} = rule, amount), do: Autoplay.bind(rule, amount)
   def bind(%FinishScry{} = rule, _amount), do: rule
   def bind(%FinishCard{} = rule, _amount), do: rule
@@ -418,6 +424,8 @@ defmodule Spire.Program do
   def bind_play(%VirtualAttack{} = rule, context), do: VirtualAttack.bind_context(rule, context)
   def bind_play(%Shivs{} = rule, context), do: Shivs.bind_context(rule, context)
   def bind_play(%Poison{} = rule, _context), do: rule
+  def bind_play(%CardCopy{} = rule, context), do: CardCopy.bind_context(rule, context)
+
   def bind_play(%Autoplay{} = rule, context), do: Autoplay.bind_context(rule, context)
   def bind_play(%FinishScry{} = rule, _context), do: rule
   def bind_play(%FinishCard{} = rule, _context), do: rule
@@ -507,6 +515,8 @@ defmodule Spire.Program do
   def mechanics(%VirtualAttack{} = rule), do: VirtualAttack.mechanics(rule)
   def mechanics(%Shivs{} = rule), do: Shivs.mechanics(rule)
   def mechanics(%Poison{} = rule), do: Poison.mechanics(rule)
+  def mechanics(%CardCopy{} = rule), do: CardCopy.mechanics(rule)
+
   def mechanics(%Autoplay{} = rule), do: Autoplay.mechanics(rule)
   def mechanics(%FinishScry{} = rule), do: FinishScry.mechanics(rule)
   def mechanics(%FinishCard{} = rule), do: FinishCard.mechanics(rule)
@@ -584,6 +594,9 @@ defmodule Spire.Program do
     do: execute_rule(state, rule, trace, mode)
 
   defp execute(state, %FinishScry{} = rule, trace, mode),
+    do: execute_rule(state, rule, trace, mode)
+
+  defp execute(state, %CardCopy{op: :finish_card_copy} = rule, trace, mode),
     do: execute_rule(state, rule, trace, mode)
 
   defp execute(state, %FinishCard{} = rule, trace, mode),
@@ -733,6 +746,20 @@ defmodule Spire.Program do
   defp execute_rule(state, %VirtualAttack{op: :finish_virtual_attack} = rule, trace, _mode) do
     {next, result} = VirtualAttack.complete(state, rule)
     {next, [result | trace]}
+  end
+
+  defp execute_rule(state, %CardCopy{op: :finish_card_copy} = rule, trace, mode) do
+    {next, result} = CardCopy.complete(state, rule, mode.catalog)
+    {next, [result | trace]}
+  end
+
+  defp execute_rule(state, %CardCopy{} = rule, trace, mode) do
+    if mode.preview and CardCopy.uncertain?(state, rule) do
+      {:chance, state, trace, Map.put(CardCopy.mechanics(rule), :unknown_source, true)}
+    else
+      {next, body, prefix} = CardCopy.expand(state, rule, mode.catalog)
+      execute(next, body, Enum.reverse(prefix, trace), mode)
+    end
   end
 
   defp execute_rule(state, %Autoplay{} = rule, trace, mode) do
@@ -935,6 +962,7 @@ defmodule Spire.Program do
   defp rule!(%VirtualAttack{}), do: :ok
   defp rule!(%Shivs{}), do: :ok
   defp rule!(%Poison{}), do: :ok
+  defp rule!(%CardCopy{}), do: :ok
   defp rule!(%Autoplay{}), do: :ok
   defp rule!(%FinishScry{}), do: :ok
   defp rule!(%FinishCard{}), do: :ok

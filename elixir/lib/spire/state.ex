@@ -8,6 +8,7 @@ defmodule Spire.State do
     enemy_layout: %EnemyLayout{},
     enemy_intents: %{},
     card_instances: %{},
+    card_copies: %{},
     next_card_instance: 1,
     stances: %{},
     shivs: %{},
@@ -87,6 +88,7 @@ defmodule Spire.State do
     %{
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
       enemy_layout: EnemyLayout.observe(state),
+      card_copies: state.card_copies,
       enemy_intents:
         Map.new(state.enemy_intents, fn {id, rule} -> {id, Spire.Program.mechanics(rule)} end),
       stances:

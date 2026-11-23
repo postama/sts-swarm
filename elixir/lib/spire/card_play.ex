@@ -174,8 +174,14 @@ defmodule Spire.CardPlay do
       Enum.find(CardMove.zones(), &(copy in Map.fetch!(State.zones!(state, player), &1))) ||
         raise(ArgumentError, "played card has no physical location")
 
+    state = record_completion(state, player, copy, card.kind, events)
+    {state, %{op: :card_cleanup, card: copy, destination: destination, movement: movement}}
+  end
+
+  @doc false
+  def record_completion(state, player, copy, kind, events \\ []) do
     kind_event =
-      case card.kind do
+      case kind do
         :attack -> [:attack_played]
         :skill -> [:skill_played]
         :power -> [:power_played]
@@ -189,8 +195,7 @@ defmodule Spire.CardPlay do
           &Event.new(&1, player, Quantity.literal(:count, 1), copy)
         )
 
-    state = Reactions.record_window(state, events)
-    {state, %{op: :card_cleanup, card: copy, destination: destination, movement: movement}}
+    Reactions.record_window(state, events)
   end
 
   defp targets(_state, :none), do: [nil]

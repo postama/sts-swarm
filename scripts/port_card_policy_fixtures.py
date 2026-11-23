@@ -48,15 +48,59 @@ def eligibility_fixtures():
     return {"schema_version": 1, "reference": "actual _can_play_twice and _last_copyable_card_at_cost, all card kinds and boolean traits; no virtual-copy execution", "cases": cases}
 
 
+def copy_play_fixtures():
+    """Actual transient-copy resolution from a known historical definition; no history search port claim."""
+    from spire_rl.game.rng import RNG
+    probes = {
+        "attack": CardDefinition("probe", 2, (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),), card_kind=CardKind.ATTACK),
+        "skill": CardDefinition("probe", 2, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), card_kind=CardKind.SKILL),
+        "exhaust": CardDefinition("probe", 2, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), card_kind=CardKind.SKILL, exhaust=True),
+        "rebound": CardDefinition("probe", 2, (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),), card_kind=CardKind.ATTACK, rebound=True),
+        "draw": CardDefinition("probe", 2, (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),), card_kind=CardKind.SKILL),
+        "ineligible": CardDefinition("probe", 2, (), card_kind=CardKind.ATTACK, copyable=False),
+        "history": CardDefinition("probe", 2, (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),), card_kind=CardKind.ATTACK, copyable=False, copyable_by_history=True),
+        "unreplayable": CardDefinition("probe", 2, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), card_kind=CardKind.SKILL, replayable=False),
+        "power": CardDefinition("probe", 2, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), card_kind=CardKind.POWER, power=True),
+    }
+    profiles = ((0, 0, 0, 0, 0, 0, 0, 100), (3, 2, 2, 1, 1, 3, 19, 1), (0, 2, 0, 1, 0, 3, 0, 100))
+    cases = []
+    for (mode, card), profile, draw_size, seed in itertools.product(probes.items(), profiles, (0, 1), (0, 42)):
+        energy, miracles, strength, weak, vulnerable, enemy_block, block, hp = profile
+        cards = {card.key: card, "tail": CardDefinition("tail", 0, (), card_kind=CardKind.SKILL)}
+        state = new_game(deck=(), cards=cards, player_hp=10, enemy_hp=hp, enemy_attack=0)
+        state.hand, state.discard_pile, state.draw_pile = [], [card.key], ["tail"] * draw_size
+        if card.power:
+            state.discard_pile, state.active_powers = [], [card.key]
+        elif card.exhaust:
+            state.discard_pile, state.exhaust_pile = [], [card.key]
+        elif card.rebound:
+            state.discard_pile = []
+            state.draw_pile.append(card.key)
+        state.played_cards_this_turn = (card,)
+        state.cards_played_this_turn = 1
+        state.attacks_played_this_turn = int(card.is_attack)
+        state.energy, state.miracles, state.player_strength, state.player_weak = energy, miracles, strength, weak
+        state.enemy_vulnerable, state.enemy_block, state.block, state.rng = vulnerable, enemy_block, block, RNG(seed)
+        _resolve(state, Effect(EffectType.PLAY_COPY_LAST_CARD_AT_X_COST, 1, Target.SELF), x_energy=2)
+        cases.append({"mode": mode, "energy": energy, "miracles": miracles, "strength": strength, "weak": weak,
+            "vulnerable": vulnerable, "enemy_block": enemy_block, "block": block, "hp": hp, "draw_size": draw_size, "seed": seed,
+            "after": {"energy": state.energy, "miracles": state.miracles, "block": min(20, state.block), "python_block": state.block,
+                "hp": state.enemy_hp, "enemy_block": 0 if state.enemy_hp == 0 else state.enemy_block,
+                "vulnerable": 0 if state.enemy_hp == 0 else state.enemy_vulnerable, "weak": state.player_weak,
+                "hand": state.hand, "draw": state.draw_pile, "discard": state.discard_pile, "exhaust": state.exhaust_pile,
+                "powers": state.active_powers, "cards_played": state.cards_played_this_turn - 1, "attacks_played": state.attacks_played_this_turn - int(card.is_attack),
+                "skills_played": sum(played.is_skill for played in state.played_cards_this_turn[1:]), "rng_state": state.rng.state}})
+    return {"schema_version": 1, "reference": "actual transient-copy effect and _resolve_played_card; explicit known-history checkpoint, fixed costs; no direct original play; physical cleanup vanishes as source convention; official Block cap/defeat cleanup", "cases": cases}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--powers", nargs="+")
     parser.add_argument("--eligibility", action="store_true")
+    parser.add_argument("--copies", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.eligibility and args.powers:
-        parser.error("select either --eligibility or --powers")
-    if not args.eligibility and not args.powers:
-        parser.error("--powers or --eligibility is required")
-    data = eligibility_fixtures() if args.eligibility else fixtures(args.powers)
+    if sum((args.eligibility, args.copies, bool(args.powers))) != 1:
+        parser.error("select exactly one of --eligibility, --copies or --powers")
+    data = copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
     args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")

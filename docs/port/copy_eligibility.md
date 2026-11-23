@@ -17,9 +17,8 @@ remain separate catalog work.
 
 Official v2.30 p.19 establishes separate free copies, inherited X, separate
 targets/modifiers, no copying copies, and one multiplication effect per card.
-These traits are prerequisites, not an implementation of those lifecycle
-rules. History storage, virtual copies and replay-grant consumption remain
-unported. The source history exception is a mod surrogate convention and is
+The traits are prerequisites for the [copy execution primitive](card_copies.md).
+History storage and replay-grant consumption remain unported. The source history exception is a mod surrogate convention and is
 not presented as an additional printed physical Shiv card.
 
 The shared `eligibility_fixtures` function in

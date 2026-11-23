@@ -400,6 +400,7 @@ defmodule Spire.Codec do
         card_instances:
           Map.new(state.card_instances, fn {copy, card} -> {copy, card_data(card)} end),
         next_card_instance: state.next_card_instance,
+        card_copies: state.card_copies,
         actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
         stances: state.stances,
         shivs: state.shivs,
@@ -449,6 +450,7 @@ defmodule Spire.Codec do
       "actors",
       "card_instances",
       "next_card_instance",
+      "card_copies",
       "stances",
       "shivs",
       "poison",
@@ -554,6 +556,11 @@ defmodule Spire.Codec do
         card_instances:
           Map.new(data["card_instances"], fn {copy, card} -> {copy, card!(card)} end),
         next_card_instance: data["next_card_instance"],
+        card_copies:
+          Map.new(data["card_copies"], fn {copy, entry} ->
+            keys!(entry, ["owner", "source"])
+            {copy, %{owner: entry["owner"], source: entry["source"]}}
+          end),
         enemy_intents: Map.new(data["enemy_intents"], fn {id, rule} -> {id, rule!(rule)} end),
         poison: data["poison"],
         die: die,
@@ -617,6 +624,7 @@ defmodule Spire.Codec do
           end)
     })
     |> Catalog.validate_instances!()
+    |> Spire.CardCopy.validate_state!()
     |> Spire.EnemyIntent.validate_state!()
     |> PowerChange.validate_state!()
     |> Poison.validate_state!()
@@ -842,6 +850,42 @@ defmodule Spire.Codec do
   defp rule!(%{"op" => "finish_virtual_attack"} = node) do
     keys!(node, ["op", "owner"])
     VirtualAttack.finish(target!(node["owner"]))
+  end
+
+  defp rule!(%{"op" => "play_card_copy"} = node) do
+    keys!(node, [
+      "op",
+      "owner",
+      "source",
+      "target",
+      "x_energy",
+      "retained_last_turn",
+      "eligibility",
+      "energy_cost",
+      "cleanup",
+      "copies_cannot_be_copied"
+    ])
+
+    unless node["energy_cost"] == "free" and node["cleanup"] == "vanish" and
+             node["copies_cannot_be_copied"] == true,
+           do: raise(ArgumentError, "invalid copy policy")
+
+    Spire.CardCopy.new(target!(node["owner"]), card_ref!(node["source"]),
+      target: if(node["target"] == :null, do: nil, else: target!(node["target"])),
+      x_energy: quantity!(node["x_energy"]),
+      retained_last_turn: quantity!(node["retained_last_turn"]),
+      eligibility: card_filter!(node["eligibility"])
+    )
+  end
+
+  defp rule!(%{"op" => "finish_card_copy"} = node) do
+    keys!(node, ["op", "owner", "copy", "kind"])
+
+    Spire.CardCopy.finish(
+      target!(node["owner"]),
+      card_ref!(node["copy"]),
+      enum!(node["kind"], [:attack, :skill])
+    )
   end
 
   defp rule!(%{"op" => "autoplay_card"} = node) do

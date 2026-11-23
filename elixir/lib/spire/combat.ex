@@ -102,6 +102,7 @@ defmodule Spire.Combat do
 
   def validate!(%__MODULE__{} = combat) do
     _ = Catalog.validate_instances!(combat.state, combat.catalog)
+    _ = Spire.CardCopy.validate_state!(combat.state)
     _ = Spire.EnemyIntent.validate_state!(combat.state)
 
     unless combat.state.enemy_intents == Spire.EnemyIntent.selected(combat),
