@@ -1,7 +1,7 @@
 # Free physical-card play
 
-`Autoplay` plays one owned physical copy from hand, discard, Exhaust or the
-public Scry holding zone without
+`Autoplay` plays one owned physical copy from hand, discard, Exhaust, a searched
+draw pile or a public holding/playing zone without
 paying its ordinary Energy cost. It reuses ordinary card-start binding and
 cleanup rather than executing a hit as though it were a complete card play.
 The played definition supplies kind, target policy, eligibility and destination.
@@ -15,7 +15,10 @@ the copy at its source and applying a discard fallback. `Autoplay.draw_one`
 uses the discard fallback required by official v2.30 p.18. A single living enemy is
 selected directly; multiple enemies use the existing scoped enemy choice.
 An explicit unavailable target does not retarget. Target selection precedes
-movement into playing, and an untargeted definition cannot choose an enemy.
+movement into playing for ordinary public sources, and an untargeted definition
+cannot choose an enemy. A searched draw source first leaves the pile for the
+playing zone, before checking requirements or choosing a target; a last-card
+empty-draw requirement therefore sees the actual remaining pile.
 
 Actor/source-card bindings in an overridden body belong to the new play.
 Its retained-last-turn input is captured from the played copy before that copy
@@ -119,3 +122,39 @@ generator's `mayhem` argument.
 The existing checkpoint waits for all pending reactions. Interactions with
 unrelated simultaneous abilities still inherit that scheduler limitation;
 these tests do not establish complete nested-ability ordering in those windows.
+
+## Explicit multiplication and final Exhaust
+
+The typed `copies` count optionally reserves an explicit multiplier for this
+free play. A positive count uses the existing copies-before-original wrapper
+and does not consume waiting multiplication Powers, as official v2.30 p.19
+allows only one multiplication effect per original. The selected definition
+must be replay eligible; a custom body override cannot be combined with an
+explicit multiplier. Zero keeps ordinary Power-grant selection. Free X plays
+use X zero. Hidden direct draw-source previews stop before definition lookup;
+an unordered search makes the selected ID deterministic without exposing the
+rest of the pile's order.
+
+`cleanup: :exhaust_after_play` forces the physical original's final Exhaust.
+The existing non-Power Havoc cleanup now uses the same enforced finish. If card
+text moved the physical copy elsewhere, such as Tantrum returning to draw top,
+`FinishCard.force_destination` moves it from there into its proper Exhaust
+destination. An already Exhausted or returned-to-supply copy does not Exhaust
+again. Nested choices preserve this finish policy through worker exchange.
+This is physical-original cleanup; the unresolved virtual-copy Exhaust question
+under [free copies](card_copies.md) remains separate.
+
+The shared `search_double_fixtures(parent_cards=...)` generator executes actual
+Python search, selection and queued copy/original plays. Its 216 generic cases
+cover fixed/X costs, Attack/Skill kinds, Exhaust/Rebound destinations, invalid
+plays, last-card conditions, spare draw contents, modifiers and RNG. These
+probes have no draw callbacks, so the source's early shuffle and the native
+text-ordered late shuffle agree on final effects and pile order. Native tests
+also cover waiting Power grants, real Tantrum topdeck/Exhaust, nested Third Eye
+choices and unknown-source previews. Development Codec versions are unchanged.
+
+```sh
+python -m scripts.port_card_play_fixtures --search-double
+cd elixir
+mix test test/explicit_copy_play_test.exs
+```

@@ -929,7 +929,8 @@ defmodule Spire.Codec do
       "body",
       "energy_cost",
       "cleanup",
-      "on_skip"
+      "on_skip",
+      "copies"
     ])
 
     _ = enum!(node["energy_cost"], [:free])
@@ -937,11 +938,16 @@ defmodule Spire.Codec do
     Autoplay.new(
       target!(node["owner"]),
       card_ref!(node["card"]),
-      enum!(node["from"], [:hand, :discard, :exhaust, :scry]),
+      enum!(node["from"], [:hand, :draw, :discard, :exhaust, :scry, :playing]),
       target: if(node["target"] == :null, do: nil, else: target!(node["target"])),
       body: if(node["body"] == :null, do: nil, else: rule!(node["body"])),
-      cleanup: enum!(node["cleanup"], [:normal, :exhaust_unless_power]),
-      on_skip: enum!(node["on_skip"], [:leave, :discard])
+      cleanup: enum!(node["cleanup"], [:normal, :exhaust_unless_power, :exhaust_after_play]),
+      on_skip: enum!(node["on_skip"], [:leave, :discard]),
+      copies:
+        case quantity!(node["copies"]) do
+          %Quantity{unit: :count, expression: {:literal, count}} -> count
+          _ -> raise ArgumentError, "free-play copies must be a literal count"
+        end
     )
   end
 
@@ -951,13 +957,14 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "finish_card"} = node) do
-    keys!(node, ["op", "owner", "card", "kind", "destination"])
+    keys!(node, ["op", "owner", "card", "kind", "destination", "force_destination"])
 
     FinishCard.new(
       target!(node["owner"]),
       card_ref!(node["card"]),
       enum!(node["kind"], CardFilter.kinds()),
-      enum!(node["destination"], [:draw, :discard, :exhaust, :powers])
+      enum!(node["destination"], [:draw, :discard, :exhaust, :powers]),
+      node["force_destination"]
     )
   end
 

@@ -384,7 +384,7 @@ defmodule Spire.AutoplayTest do
       Codec.decode_rule(IO.iodata_to_binary(:json.encode(bad)))
     end
 
-    assert_raise ArgumentError, fn -> apply(Autoplay, :new, ["p", "copy", :playing]) end
+    assert_raise ArgumentError, fn -> apply(Autoplay, :new, ["p", "copy", :supply]) end
     assert_raise ArgumentError, fn -> apply(FinishCard, :new, ["p", "copy", :attack, :hand]) end
 
     assert_raise ArgumentError, fn ->

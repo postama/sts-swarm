@@ -111,13 +111,36 @@ defmodule Spire.CardPlay do
   def begin(state, catalog, owner, copy, from, target, override \\ nil, context_overrides \\ %{}) do
     state = CardAbilities.sync(state, catalog, owner)
     card = Catalog.card!(catalog, state, copy)
-    context = Map.merge(play_context(state, owner, copy), context_overrides)
+    forced_copies = Map.get(context_overrides, :forced_copies, 0)
+
+    unless is_integer(forced_copies) and forced_copies >= 0,
+      do: raise(ArgumentError, "invalid forced-copy count")
+
+    context =
+      Map.merge(play_context(state, owner, copy), Map.delete(context_overrides, :forced_copies))
 
     context =
       Map.put(context, :card_bonus_context, %{owner: owner, traits: Spire.CardFilter.traits(card)})
 
     {state, budgets} = PowerChange.consume_card_play(state, owner, card)
-    {state, copies, replay_trace} = PowerChange.consume_replay(state, owner, card)
+
+    {state, copies, replay_trace} =
+      if forced_copies > 0 do
+        unless Spire.CardFilter.evaluate(Spire.CardFilter.replay_eligible(), card),
+          do: raise(ArgumentError, "forced multiplication requires an eligible original")
+
+        {state, forced_copies,
+         [
+           %{
+             op: :explicit_copies_reserved,
+             card: copy,
+             copies: Quantity.mechanics(Quantity.literal(:count, forced_copies))
+           }
+         ]}
+      else
+        PowerChange.consume_replay(state, owner, card)
+      end
+
     {state, modifiers} = PowerChange.consume_card_rules(state, owner, card)
     zones = State.zones!(state, owner)
     unless copy in Map.fetch!(zones, from), do: raise(ArgumentError, "card is not in play source")
@@ -176,6 +199,7 @@ defmodule Spire.CardPlay do
   @doc false
   def finish(state, player, copy, card) do
     zones = State.zones!(state, player)
+    from = Enum.find(CardMove.zones(), &(copy in Map.fetch!(zones, &1)))
 
     {state, movement, events} =
       if copy in zones.playing do
@@ -185,8 +209,15 @@ defmodule Spire.CardPlay do
           exhaust_destination: Map.get(card, :exhaust_destination, :exhaust)
         )
       else
-        # Printed effects may already have moved this physical copy.
-        {state, nil, []}
+        if Map.get(card, :force_destination, false) and
+             from != Map.get(card, :exhaust_destination, :exhaust) do
+          CardMove.transition(state, CardMove.new(player, copy, from, :exhaust),
+            exhaust_destination: Map.get(card, :exhaust_destination, :exhaust)
+          )
+        else
+          # Printed effects may already have moved this physical copy.
+          {state, nil, []}
+        end
       end
 
     destination =

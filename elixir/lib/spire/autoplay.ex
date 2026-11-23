@@ -14,9 +14,9 @@ defmodule Spire.Autoplay do
     Target
   }
 
-  @sources [:hand, :discard, :exhaust, :scry]
+  @sources [:hand, :draw, :discard, :exhaust, :scry, :playing]
   @enforce_keys [:owner, :card, :from]
-  defstruct [:owner, :card, :from, :target, :body, cleanup: :normal, on_skip: :leave]
+  defstruct [:owner, :card, :from, :target, :body, cleanup: :normal, on_skip: :leave, copies: 0]
   @type t :: %__MODULE__{}
 
   @doc "Draws one physical card and immediately attempts its free play after mandatory callbacks."
@@ -32,7 +32,9 @@ defmodule Spire.Autoplay do
 
     unless Target.valid?(owner) and CardRef.valid?(card) and from in @sources and
              (is_nil(rule.target) or Target.valid?(rule.target)) and
-             rule.cleanup in [:normal, :exhaust_unless_power] and
+             rule.cleanup in [:normal, :exhaust_unless_power, :exhaust_after_play] and
+             is_integer(rule.copies) and rule.copies >= 0 and
+             (rule.copies == 0 or is_nil(rule.body)) and
              rule.on_skip in [:leave, :discard],
            do: raise(ArgumentError, "invalid free card play")
 
@@ -72,8 +74,35 @@ defmodule Spire.Autoplay do
       body: if(rule.body, do: Program.mechanics(rule.body), else: nil),
       energy_cost: :free,
       cleanup: rule.cleanup,
+      copies: Spire.Quantity.mechanics(Spire.Quantity.literal(:count, rule.copies)),
       on_skip: rule.on_skip
     }
+
+  def uncertain?(state, %{from: :draw} = rule) do
+    zones = State.zones!(state, rule.owner)
+    rule.card not in zones.known_top and rule.card not in zones.known_draw
+  end
+
+  def uncertain?(_state, _rule), do: false
+
+  def expand(state, %{from: :draw} = rule, %Catalog{} = catalog) do
+    unless State.actor!(state, rule.owner).role == :player and
+             rule.card in State.zones!(state, rule.owner).draw,
+           do: raise(ArgumentError, "searched free play requires an owned draw-pile copy")
+
+    if State.outcome(state) == :ongoing do
+      {staged, movement} =
+        CardMove.resolve(state, CardMove.new(rule.owner, rule.card, :draw, :playing),
+          catalog: catalog
+        )
+
+      {next, body, trace} = expand(staged, %{rule | from: :playing}, catalog)
+      {next, body, [movement | trace]}
+    else
+      {state, Program.sequence([]),
+       [%{op: :autoplay_skipped, card: rule.card, reason: :combat_finished}]}
+    end
+  end
 
   def expand(state, rule, %Catalog{} = catalog) do
     card = Catalog.card!(catalog, state, rule.card)
@@ -87,6 +116,10 @@ defmodule Spire.Autoplay do
       cond do
         State.outcome(state) != :ongoing ->
           :combat_finished
+
+        rule.copies > 0 and
+            not Spire.CardFilter.evaluate(Spire.CardFilter.replay_eligible(), card) ->
+          :ineligible
 
         not card.playable ->
           :unplayable
@@ -127,14 +160,21 @@ defmodule Spire.Autoplay do
         target = if(card.target == :enemy, do: rule.target || hd(enemies), else: nil)
 
         destination =
-          if rule.cleanup == :exhaust_unless_power and card.kind != :power,
-            do: :exhaust,
-            else: Spire.CardPlayRule.destination(state, rule.owner, card)
+          if rule.cleanup == :exhaust_after_play or
+               (rule.cleanup == :exhaust_unless_power and card.kind != :power),
+             do: :exhaust,
+             else: Spire.CardPlayRule.destination(state, rule.owner, card)
 
         {state, body, budgets} =
-          CardPlay.begin(state, catalog, rule.owner, rule.card, rule.from, target, rule.body)
+          CardPlay.begin(state, catalog, rule.owner, rule.card, rule.from, target, rule.body, %{
+            forced_copies: rule.copies
+          })
 
-        cleanup = FinishCard.new(rule.owner, rule.card, card.kind, destination)
+        force =
+          rule.cleanup == :exhaust_after_play or
+            (rule.cleanup == :exhaust_unless_power and card.kind != :power)
+
+        cleanup = FinishCard.new(rule.owner, rule.card, card.kind, destination, force)
 
         {state, Program.sequence([body, cleanup]),
          budgets ++ [%{op: :card_started, card: rule.card, mode: :free}]}

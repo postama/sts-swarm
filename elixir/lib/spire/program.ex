@@ -781,8 +781,12 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %Autoplay{} = rule, trace, mode) do
-    {next, body, markers} = Autoplay.expand(state, rule, mode.catalog)
-    execute(next, body, Enum.reverse(markers, trace), mode)
+    if mode.preview and Autoplay.uncertain?(state, rule) do
+      {:chance, state, trace, Map.put(Autoplay.mechanics(rule), :unknown_source, true)}
+    else
+      {next, body, markers} = Autoplay.expand(state, rule, mode.catalog)
+      execute(next, body, Enum.reverse(markers, trace), mode)
+    end
   end
 
   defp execute_rule(state, %FinishScry{} = rule, trace, _mode) do

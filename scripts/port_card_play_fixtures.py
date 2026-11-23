@@ -148,12 +148,71 @@ def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True), power_d
     return {"schema_version": 1, "reference": "actual DRAW_AND_QUEUE_PLAY, ChooseAutoplayOrder and legal PlayQueuedCard; optional actual parent cards; official v2.30 p.18 Daze correction", "cases": cases}
 
 
+def search_double_fixtures(parent_cards=None):
+    """Actual search/selection and two queued plays; simple probes isolate the free-copy lifecycle."""
+    from itertools import product
+    from spire_rl.game import ChooseDrawPileCardToPlayTwice, PlayQueuedCard
+    from spire_rl.game.engine import _resolve
+    probes = {
+        "attack": CardDefinition("probe", 2, (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),), card_kind=CardKind.ATTACK),
+        "skill": CardDefinition("probe", 2, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), card_kind=CardKind.SKILL),
+        "exhaust": CardDefinition("probe", 2, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), card_kind=CardKind.SKILL, exhaust=True),
+        "rebound": CardDefinition("probe", 2, (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),), card_kind=CardKind.ATTACK, rebound=True),
+        "x": CardDefinition("probe", -1, (Effect(EffectType.GAIN_BLOCK, 0, Target.SELF, x_amount_per_energy=1),), card_kind=CardKind.SKILL),
+        "condition": CardDefinition("probe", 2, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), card_kind=CardKind.SKILL, requires_empty_draw_pile=True),
+        "unplayable": CardDefinition("probe", 2, (), card_kind=CardKind.SKILL, playable=False),
+        "power": CardDefinition("probe", 2, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), card_kind=CardKind.POWER, power=True),
+        "ineligible": CardDefinition("probe", 2, (), card_kind=CardKind.ATTACK, copyable=False),
+    }
+    cases = []
+    for (mode, probe), draw_size, energy, profile, seed, parent in product(probes.items(), range(3), (0, 6), ((0, 0, 0, 0, 0), (2, 1, 1, 3, 19)), (0, 42), parent_cards or (None,)):
+        strength, weak, vulnerable, enemy_block, block = profile
+        tail = [f"tail-{i}" for i in range(draw_size)]
+        cards = {key: CardDefinition(key, 0, (), card_kind=CardKind.STATUS, playable=False) for key in tail}
+        cards[probe.key] = probe
+        if parent:
+            cards[parent.key] = parent
+        state = new_game(deck=(), cards=cards, enemy_hp=100, enemy_attack=0, player_hp=10)
+        state.hand, state.draw_pile = [parent.key] if parent else [], tail + [probe.key]
+        state.energy, state.block, state.rng = energy, block, RNG(seed)
+        state.player_strength, state.player_weak, state.enemy_vulnerable, state.enemy_block = strength, weak, vulnerable, enemy_block
+        played = parent is None or PlayCard(0) in legal_actions(state)
+        if parent and played:
+            state = step(state, PlayCard(0))
+        elif played:
+            _resolve(state, Effect(EffectType.SEARCH_DRAW_TO_PLAY_TWICE, 1, Target.SELF))
+            _resolve(state, Effect(EffectType.SHUFFLE_DRAW_PILE, 0, Target.SELF))
+        selections = [a for a in legal_actions(state) if isinstance(a, ChooseDrawPileCardToPlayTwice)]
+        if selections:
+            state = step(state, selections[0])
+        for _ in range(10):
+            queued = [a for a in legal_actions(state) if isinstance(a, PlayQueuedCard)]
+            if not queued:
+                break
+            state = step(state, queued[0])
+        else:
+            raise AssertionError("search double-play queue did not settle")
+        raw = {"hp": state.enemy_hp, "block": state.block, "enemy_block": state.enemy_block,
+            "energy": state.energy, "weak": state.player_weak, "vulnerable": state.enemy_vulnerable,
+            "hand": state.hand, "draw": state.draw_pile, "discard": state.discard_pile, "exhaust": state.exhaust_pile,
+            "cards_played": state.cards_played_this_turn, "attacks_played": state.attacks_played_this_turn, "rng_state": state.rng.state}
+        expected = {**raw, "block": min(20, state.block), "exhaust": list(state.exhaust_pile)}
+        if parent and played and parent.key in expected["exhaust"]:
+            expected["exhaust"].remove(parent.key)
+            expected["exhaust"].append(parent.key)
+        cases.append({"mode": mode, "draw_size": draw_size, "energy": energy, "strength": strength, "weak": weak,
+            "vulnerable": vulnerable, "enemy_block": enemy_block, "block": block, "seed": seed,
+            "parent": parent.key if parent else None, "played": played, "selected": bool(selections), "python_after": raw, "after": expected})
+    return {"schema_version": 1, "reference": "actual SEARCH_DRAW_TO_PLAY_TWICE, selection and PlayQueuedCard; optional actual parent; no draw callbacks; native shuffle follows plays per imported text, Python shuffles before queue; Block cap and parent-cleanup corrections retained", "cases": cases}
+
+
 if __name__ == "__main__":
     import argparse
     import importlib
     parser = argparse.ArgumentParser()
     parser.add_argument("--queued", action="store_true")
-    parser.add_argument("--card", choices=("havoc",))
+    parser.add_argument("--search-double", action="store_true")
+    parser.add_argument("--card", choices=("havoc", "omniscience"))
     parser.add_argument("--power", choices=("mayhem",))
     args = parser.parse_args()
     if args.power:
@@ -161,7 +220,10 @@ if __name__ == "__main__":
         data, name = queued_fixtures(power_definition=power, stack_values=(1, 2, 3), exhaust_options=(False,)), args.power + "_power"
     elif args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
-        data, name = queued_fixtures((module.CARD, module.UPGRADED), exhaust_options=(True,)), args.card
+        data = search_double_fixtures((module.CARD, module.UPGRADED)) if args.card == "omniscience" else queued_fixtures((module.CARD, module.UPGRADED), exhaust_options=(True,))
+        name = args.card
+    elif args.search_double:
+        data, name = search_double_fixtures(), "search_double"
     else:
         data, name = (queued_fixtures(), "queued_plays") if args.queued else (fixtures(), "card_play")
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"
