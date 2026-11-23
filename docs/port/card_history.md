@@ -54,8 +54,8 @@ trait, copy effects and original zones, modifiers, Energy/Miracles, draw and
 controlled RNG. Native entity tests add the user's copying-player Blood for
 Blood ruling with independent original/copier HP-loss states and a copied Third
 Eye choice before parent cleanup. The existing virtual Exhaust/FNP question
-remains qualified in [card copies](card_copies.md). Source Shiv surrogate history
-is still separate remaining work.
+remains qualified in [card copies](card_copies.md). Real Shiv token history is connected below with an explicitly provisional
+source modifier convention.
 
 ## Card-play history
 
@@ -68,7 +68,7 @@ play finishes. Costs, bodies, traits and copy eligibility remain structured
 data; the history ID only identifies a record. Transient copies keep their
 noncopyable flags and finish before the physical original in a multiplier.
 The recorder also accepts an explicit nonphysical definition for future virtual
-history sources; Shiv history is not connected by this commit.
+history sources, including the Shiv token hook described below.
 
 Active snapshots are private worker data. Public history exposes
 the full mechanics, owner and source-copy reference, without RNG. The shared
@@ -111,8 +111,45 @@ source debug-card plays verify the templates, and native tests select an
 explicit nonphysical surrogate definition through actual Doppelganger. A tagged
 physical debug card remains an ordinary hit and does not receive Accuracy.
 
-The real token-history hook and original-boost versus copying-player-modifier
-question remain separate. Python's `_use_shiv` records a definition whose base
+The real token-history hook is now connected; the original-boost versus
+copying-player-modifier question remains unresolved. Python's `_use_shiv` records a definition whose base
 damage already includes Accuracy and per-use bonus. That copied damage policy
 has been raised for clarification; it is not independently verified by the
 written token/copy rules.
+
+Real stored and excess Shiv uses now record one nonphysical immutable definition
+before their Attack. Skipped excess tokens add no history. These definitions
+retain the history-only exception, fixed zero cost and ordinary copied hit body.
+The shared constructor also builds the registered source reference templates;
+there is no card-ID dispatch. The real token remains a non-card Attack, spends
+no card-play budget and emits no card-play fact.
+
+**Provisional source convention, raised for clarification:** Python folds
+Accuracy and per-use bonuses into the recorded base damage. Native construction
+preserves that convention pending clarification, snapshotting only token-specific
+passive hit bonuses and the explicit per-use bonus. Strength, Weak, Vulnerable,
+stance and global all-hit bonuses are not frozen. A later copy uses its own
+player's live ordinary hit modifiers and does not apply Accuracy a second time.
+The model mechanics expose the template and additional snapshot scope; history
+observations expose the resulting typed immutable definition.
+
+The source also executes a copied Shiv surrogate through its ordinary transient
+card-copy lifecycle, which counts that copy as a card even though the original
+token is not a card. Native history copies currently preserve that convention.
+The written token-versus-copy-card distinction does not independently establish
+this edge-case count; it remains a qualified source behavior, alongside virtual
+Exhaust cleanup in [card copies](card_copies.md). These conventions are not
+claimed as independently verified printed rules.
+
+The shared per-use Shiv generator accepts named history-copy parent cards. Its
+192 real Shiv -> Doppelganger/base-upgrade scenarios compare original boosted
+history damage and final HP, Block, statuses, Energy, stored tokens, card/Attack
+counters and RNG across bonuses, Accuracy, stances and hit modifiers. Native
+coverage additionally checks cross-player Strength and frozen-source scope,
+overflow use/skip, turn reset, preview equality and worker exchange. A token
+inside another card follows native card-body history entry order, rather than
+Python's delayed parent-history append; nested play ordering is described above.
+
+```sh
+python -m scripts.port_shiv_use_bonus_fixtures --history-copy-cards doppelganger --output elixir/test/fixtures/shiv_history_copy.json
+```

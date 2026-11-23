@@ -51,7 +51,7 @@ worker exchange, body-entry ordering, definition renaming and rejection of a
 non-Attack history definition. Existing callers can omit history and keep their
 non-recording behavior. No Codec development versions changed.
 
-Shiv token history and its named surrogate registration remain separate from
-this generic capability. The copied Shiv damage-modifier interpretation has
+Shiv token history and its named surrogate registration now build on
+this generic capability; see [history and its qualified modifier policy](card_history.md). The copied Shiv damage-modifier interpretation has
 been raised with the user; Python records the already-boosted definition.
 This primitive does not decide that catalog policy or establish learned transfer.

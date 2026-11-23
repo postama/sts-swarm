@@ -89,8 +89,7 @@ separate conditional Block grant.
 and lethal overflow cleanup from a physical Skill.
 [Unload](catalog/unload.md) captures the held pool and forces separate boosted
 token uses with fresh enemy choices before parent-card completion.
-Other Shiv-producing cards,
-the surrogate catalog entries and replay/copy interactions need their own
-ports and evidence. The token rules are not a claim of complete Silent or
+The registered source surrogate templates and real-token history-copy hook
+have [separate evidence and unresolved modifier/count qualifications](card_history.md). The token rules are not a claim of complete Silent or
 multiplayer support. Shared physical token availability across players and
 multi-phase enemy combat remain outside the current scheduler.

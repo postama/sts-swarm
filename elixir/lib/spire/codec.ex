@@ -942,7 +942,7 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => op} = node) when op in ["use_shiv", "use_excess_shiv"] do
-    keys!(node, ["op", "owner", "target", "bonus_damage", "attack", "tokens_spent"])
+    keys!(node, ["op", "owner", "target", "bonus_damage", "attack", "history", "tokens_spent"])
     owner = target!(node["owner"])
     target = target!(node["target"])
 

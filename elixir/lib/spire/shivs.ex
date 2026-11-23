@@ -1,6 +1,17 @@
 defmodule Spire.Shivs do
   @moduledoc "Player Shiv tokens, separate non-card Attacks and immediate overflow decisions."
-  alias Spire.{ChooseEnemy, PendingChoice, Program, Quantity, State, Target, VirtualAttack}
+  alias Spire.{
+    Card,
+    ChooseEnemy,
+    PendingChoice,
+    Power,
+    Program,
+    Quantity,
+    State,
+    Target,
+    VirtualAttack
+  }
+
   @enforce_keys [:op, :owner]
   defstruct [
     :op,
@@ -74,6 +85,18 @@ defmodule Spire.Shivs do
       target: Target.mechanics(rule.target),
       bonus_damage: Quantity.mechanics(rule.bonus_damage),
       attack: Program.mechanics(attack(rule.owner, rule.target, rule.bonus_damage)),
+      history: %{
+        template:
+          Card.mechanics(
+            surrogate(
+              "@shiv-token",
+              Quantity.add(Quantity.literal(:damage, 1), rule.bonus_damage)
+            )
+          ),
+        additional_snapshot_scope: :token_specific_hit_bonuses,
+        source: :nonphysical,
+        timing: :before_attack
+      },
       tokens_spent:
         Quantity.mechanics(Quantity.literal(:count, if(rule.op == :use_shiv, do: 1, else: 0)))
     }
@@ -153,7 +176,7 @@ defmodule Spire.Shivs do
      }}
   end
 
-  def expand(state, %{op: op} = rule, _catalog) when op in [:use_shiv, :use_excess_shiv] do
+  def expand(state, %{op: op} = rule, catalog) when op in [:use_shiv, :use_excess_shiv] do
     unless rule.target in targets(state, rule.owner),
       do: raise(ArgumentError, "invalid Shiv target")
 
@@ -161,7 +184,16 @@ defmodule Spire.Shivs do
     if op == :use_shiv and before == 0, do: raise(ArgumentError, "no Shiv token to spend")
     next = if op == :use_shiv, do: put(state, rule.owner, before - 1), else: state
 
-    {next, attack(rule.owner, rule.target, rule.bonus_damage),
+    # Preserve Python's boosted history definition pending the written-rule clarification.
+    scoped_bonus =
+      Power.hit_bonus(state, rule.owner, :shiv_token) -
+        Power.hit_bonus(state, rule.owner, :ordinary)
+
+    damage = 1 + Quantity.evaluate(rule.bonus_damage, state, catalog) + scoped_bonus
+    history = surrogate("@shiv-token", Quantity.literal(:damage, damage))
+    attack = %{attack(rule.owner, rule.target, rule.bonus_damage) | history: history}
+
+    {next, attack,
      %{
        op: op,
        owner: rule.owner,
@@ -182,6 +214,24 @@ defmodule Spire.Shivs do
       end
 
     attack ++ if remaining > 0, do: [overflow(rule.owner, remaining)], else: []
+  end
+
+  @doc false
+  def surrogate(key, %Quantity{unit: :damage} = damage, options \\ []) do
+    Card.new(
+      key,
+      Quantity.literal(:energy, 0),
+      :attack,
+      Program.hits(Target.relative(:self), [Target.relative(:target)], [damage]),
+      options ++
+        [
+          target: :enemy,
+          destination: :exhaust,
+          tags: [:shiv],
+          copyable: false,
+          copyable_by_history: true
+        ]
+    )
   end
 
   defp attack(owner, target, bonus),
