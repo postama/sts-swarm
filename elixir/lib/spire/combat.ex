@@ -97,10 +97,15 @@ defmodule Spire.Combat do
         )
       )
 
-    validate!(combat)
+    combat |> Spire.EnemyIntent.sync() |> validate!()
   end
 
   def validate!(%__MODULE__{} = combat) do
+    _ = Spire.EnemyIntent.validate_state!(combat.state)
+
+    unless combat.state.enemy_intents == Spire.EnemyIntent.selected(combat),
+      do: raise(ArgumentError, "selected enemy intents disagree with combat tracks")
+
     _ = Spire.EnemyLayout.validate!(combat.state.enemy_layout, combat.state.actors)
     _ = Spire.Stance.validate_state!(combat.state)
     _ = Shivs.validate_state!(combat.state)
@@ -456,6 +461,8 @@ defmodule Spire.Combat do
   defp act(combat, :lock_die, _mode), do: {%{combat | phase: :die_lock}, []}
 
   defp settle(combat, trace, mode) do
+    combat = Spire.EnemyIntent.sync(combat)
+
     cond do
       State.outcome(combat.state) != :ongoing ->
         {%{combat | phase: State.outcome(combat.state), state: Shivs.clear(combat.state)}, trace}

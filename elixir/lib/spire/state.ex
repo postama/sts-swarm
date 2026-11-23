@@ -6,6 +6,7 @@ defmodule Spire.State do
     :actors,
     :rng,
     enemy_layout: %EnemyLayout{},
+    enemy_intents: %{},
     stances: %{},
     shivs: %{},
     poison: %{},
@@ -84,6 +85,8 @@ defmodule Spire.State do
     %{
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
       enemy_layout: EnemyLayout.observe(state),
+      enemy_intents:
+        Map.new(state.enemy_intents, fn {id, rule} -> {id, Spire.Program.mechanics(rule)} end),
       stances:
         Map.new(state.stances, fn {id, stance} -> {id, Spire.Stance.mechanics(stance)} end),
       shivs: state.shivs,

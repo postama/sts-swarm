@@ -69,6 +69,58 @@ def fixtures():
             "cases": cases}
 
 
+def intent_fixtures(card_definitions=None):
+    """Selected declared hits, optional actual defensive card plays; no enemy catalog."""
+    from itertools import product
+    from spire_rl.game import PlayCard
+    from spire_rl.game.engine import _attacking_enemy_count, _enemy_intended_hit_count, _target_enemy
+    from spire_rl.game.rng import RNG
+    cases = []
+    for counts, damage, dead, seed, card, dexterity, block in product(
+        ((0, 0, 0), (1, 0, 2), (3, 1, 0), (0, 2, 4)), (0, 2), (None, 0, 2), (0, 42),
+        card_definitions or (None,), (0, 2) if card_definitions else (0,), (0, 19) if card_definitions else (0,)
+    ):
+        enemies = tuple(EnemyDefinition(f"e{i}", 100, 0, moves=(
+            EnemyMove("selected", (1, 2, 3, 4, 5, 6), tuple(effect("hit", damage) for _ in range(n))),))
+            for i, n in enumerate(counts))
+        state = new_game(deck=(), cards={card.key: card} if card else {}, enemies=enemies, player_hp=10)
+        for i in range(3):
+            with _target_enemy(state, i):
+                _set_enemy_move_for_roll(state, 3)
+                state.enemy_hp = 0 if i == dead else 100
+        state.hand = [card.key] if card else []
+        state.energy, state.block, state.player_dexterity, state.rng = 3, block, dexterity, RNG(seed)
+        hits = []
+        for i in range(3):
+            with _target_enemy(state, i):
+                hits.append(_enemy_intended_hit_count(state) if state.enemy_hp > 0 else 0)
+        after = step(state, PlayCard(0)) if card else state
+        enemies_after = []
+        for i in range(3):
+            with _target_enemy(after, i):
+                enemies_after.append(after.enemy_hp)
+        cases.append({"counts": counts, "damage": damage, "dead": dead, "seed": seed,
+            "key": card.key if card else None, "dexterity": dexterity, "block": block,
+            "hits": hits, "attackers": _attacking_enemy_count(state),
+            "after": {"enemy_hp": enemies_after, "block": min(20, after.block), "python_block": after.block,
+                "energy": after.energy, "hand": after.hand, "discard": after.discard_pile,
+                "exhaust": after.exhaust_pile, "rng_state": after.rng.state}})
+    return {"schema_version": 1, "reference": "actual selected Python moves, _enemy_intended_hit_count, _attacking_enemy_count and optional PlayCard; official Block cap", "cases": cases}
+
+
 if __name__ == "__main__":
-    destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/enemy_patterns.json"
-    destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+    import argparse
+    import importlib
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--intents", action="store_true")
+    parser.add_argument("--card", choices=("dark_shackles", "flame_barrier"))
+    args = parser.parse_args()
+    if args.card:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
+        data, name = intent_fixtures((module.CARD, module.UPGRADED)), args.card
+    elif args.intents:
+        data, name = intent_fixtures(), "enemy_intent_queries"
+    else:
+        data, name = fixtures(), "enemy_patterns"
+    destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"
+    destination.write_text(json.dumps(data, separators=(",", ":")) + "\n")

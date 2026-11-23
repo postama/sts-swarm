@@ -400,6 +400,7 @@ defmodule Spire.Codec do
         shivs: state.shivs,
         poison: state.poison,
         enemy_layout: EnemyLayout.observe(state),
+        enemy_intents: Map.new(state.enemy_intents, fn {id, rule} -> {id, worker_data(rule)} end),
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
         reactions: reaction_data(state.reactions),
@@ -445,6 +446,7 @@ defmodule Spire.Codec do
       "shivs",
       "poison",
       "enemy_layout",
+      "enemy_intents",
       "rng",
       "zones",
       "reactions",
@@ -540,6 +542,7 @@ defmodule Spire.Codec do
     DieControl.validate_state!(%{
       state
       | reactions: reactions!(data["reactions"]),
+        enemy_intents: Map.new(data["enemy_intents"], fn {id, rule} -> {id, rule!(rule)} end),
         poison: data["poison"],
         die: die,
         die_controls: controls,
@@ -601,6 +604,7 @@ defmodule Spire.Codec do
              end)}
           end)
     })
+    |> Spire.EnemyIntent.validate_state!()
     |> PowerChange.validate_state!()
     |> Poison.validate_state!()
     |> Stance.validate_state!()
@@ -1062,9 +1066,19 @@ defmodule Spire.Codec do
     Quantity.power(enum!(node["resource"], [:stacks])) |> unit!(node["unit"])
   end
 
+  defp quantity!(%{"op" => "intended_hits"} = node) do
+    keys!(node, ["op", "unit", "actor"])
+    Quantity.intended_hits(target!(node["actor"])) |> unit!(node["unit"])
+  end
+
   defp quantity!(%{"op" => "shared"} = node) do
     keys!(node, ["op", "unit", "resource"])
-    quantity = Quantity.shared(enum!(node["resource"], [:die_face, :living_enemy_count]))
+
+    quantity =
+      Quantity.shared(
+        enum!(node["resource"], [:die_face, :living_enemy_count, :attacking_enemy_count])
+      )
+
     unit!(quantity, node["unit"])
   end
 

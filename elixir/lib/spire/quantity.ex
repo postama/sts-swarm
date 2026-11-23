@@ -106,8 +106,14 @@ defmodule Spire.Quantity do
 
   def shared(:die_face), do: %__MODULE__{unit: :die_face, expression: {:shared, :die_face}}
 
+  def shared(:attacking_enemy_count),
+    do: %__MODULE__{unit: :count, expression: {:shared, :attacking_enemy_count}}
+
   def shared(:living_enemy_count),
     do: %__MODULE__{unit: :count, expression: {:shared, :living_enemy_count}}
+
+  def intended_hits(enemy) when is_target(enemy),
+    do: %__MODULE__{unit: :count, expression: {:intended_hits, enemy}}
 
   def played_card(:retained_last_turn),
     do: %__MODULE__{unit: :count, expression: {:played_card, :retained_last_turn}}
@@ -224,6 +230,7 @@ defmodule Spire.Quantity do
   def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:turn_stat, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:combat_stat, _, _}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:intended_hits, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:shared, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:played_card, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:power, _}} = quantity, _amount), do: quantity
@@ -235,6 +242,9 @@ defmodule Spire.Quantity do
 
   def bind_targets(%__MODULE__{expression: {:card_bonus, owner, traits}, unit: unit}, bindings),
     do: card_bonus(Target.bind(owner, bindings), traits, unit)
+
+  def bind_targets(%__MODULE__{expression: {:intended_hits, id}}, bindings),
+    do: intended_hits(Target.bind(id, bindings))
 
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
@@ -333,6 +343,12 @@ defmodule Spire.Quantity do
 
   def evaluate(%__MODULE__{expression: {:shared, :die_face}}, %State{die: %{face: face}})
       when face in 1..6, do: face
+
+  def evaluate(%__MODULE__{expression: {:intended_hits, enemy}}, state),
+    do: Spire.EnemyIntent.hit_count(state, enemy)
+
+  def evaluate(%__MODULE__{expression: {:shared, :attacking_enemy_count}}, state),
+    do: Spire.EnemyIntent.attacking_count(state)
 
   def evaluate(%__MODULE__{expression: {:shared, :living_enemy_count}}, %State{actors: actors}),
     do: Enum.count(actors, fn {_id, actor} -> actor.role == :enemy and actor.hp > 0 end)
@@ -437,6 +453,9 @@ defmodule Spire.Quantity do
 
         {:selection_count} ->
           %{op: :selection_count}
+
+        {:intended_hits, actor} ->
+          %{op: :intended_hits, actor: Target.mechanics(actor)}
 
         {:shared, resource} ->
           %{op: :shared, resource: resource}
