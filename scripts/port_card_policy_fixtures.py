@@ -123,6 +123,30 @@ def replay_grant_fixtures():
     return {"schema_version": 1, "reference": "actual named source grants and PlayCard/ReplayCard; fixed-cost nonterminal probes, no per-copy target/timing parity claim; official Block cap", "cases": cases}
 
 
+def history_fixtures():
+    """Actual completed simple card plays, retaining their immutable source history definitions."""
+    from spire_rl.game.engine import _last_copyable_card_at_cost
+    cases = []
+    for order, copyable, replayable in itertools.product(itertools.permutations(("a", "b", "c", "x")), (False, True), (False, True)):
+        cards = {
+            "a": CardDefinition("a", 2, (), card_kind=CardKind.ATTACK, copyable=copyable, replayable=replayable),
+            "b": CardDefinition("b", 1, (), card_kind=CardKind.SKILL, copyable=False, copyable_by_history=True, replayable=False),
+            "c": CardDefinition("c", 0, (), card_kind=CardKind.POWER, power=True),
+            "x": CardDefinition("x", -1, (), card_kind=CardKind.SKILL),
+        }
+        state = new_game(deck=(), cards=cards, enemy_hp=100, enemy_attack=0)
+        state.hand, state.energy = list(order), 6
+        for key in order:
+            state = step(state, PlayCard(state.hand.index(key), x_energy=0 if key == "x" else None))
+        cases.append({"order": order, "copyable": copyable, "replayable": replayable,
+            "history": [{"key": card.key, "cost": card.cost, "kind": card.card_kind.name.lower(),
+                "copyable": card.copyable, "replayable": card.replayable, "copyable_by_history": card.copyable_by_history}
+                for card in state.played_cards_this_turn],
+            "queries": [{"cost": cost, "source": source.key if (source := _last_copyable_card_at_cost(state, cost)) else None} for cost in (-1, 0, 1, 2)],
+            "energy": state.energy, "cards_played": state.cards_played_this_turn})
+    return {"schema_version": 1, "reference": "actual PlayCard and played_cards_this_turn definitions for completed non-nested simple plays; source printed-cost query retained without choosing native policy", "cases": cases}
+
+
 def printed_cost_fixtures(names):
     cases = []
     for name in names:
@@ -197,12 +221,13 @@ if __name__ == "__main__":
     parser.add_argument("--grant-cards", nargs="+")
     parser.add_argument("--search", action="store_true")
     parser.add_argument("--printed-costs", nargs="+")
+    parser.add_argument("--history", action="store_true")
     parser.add_argument("--remove-active-gate", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if sum((args.eligibility, args.copies, args.replays, args.search, bool(args.printed_costs), bool(args.powers), bool(args.grant_cards))) != 1:
+    if sum((args.eligibility, args.copies, args.replays, args.search, args.history, bool(args.printed_costs), bool(args.powers), bool(args.grant_cards))) != 1:
         parser.error("select exactly one fixture mode")
     if args.remove_active_gate and not args.grant_cards:
         parser.error("--remove-active-gate requires --grant-cards")
-    data = printed_cost_fixtures(args.printed_costs) if args.printed_costs else draw_search_fixtures() if args.search else grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
+    data = history_fixtures() if args.history else printed_cost_fixtures(args.printed_costs) if args.printed_costs else draw_search_fixtures() if args.search else grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
     args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")

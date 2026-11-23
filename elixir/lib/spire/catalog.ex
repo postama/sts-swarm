@@ -90,7 +90,8 @@ defmodule Spire.Catalog do
     state
   end
 
-  defp validate_card!(%Card{} = card) do
+  @doc false
+  def validate_card!(%Card{} = card) do
     options = card |> Map.from_struct() |> Map.drop([:key, :cost, :kind, :body]) |> Map.to_list()
 
     unless Card.new(card.key, card.cost, card.kind, card.body, options) == card,
@@ -99,7 +100,7 @@ defmodule Spire.Catalog do
     :ok
   end
 
-  defp validate_card!(_), do: raise(ArgumentError, "invalid local card definition")
+  def validate_card!(_), do: raise(ArgumentError, "invalid local card definition")
 
   def upgrade_copy(%__MODULE__{} = catalog, copy) do
     upgraded = catalog |> card!(copy) |> Card.upgraded()

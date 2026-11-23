@@ -402,6 +402,13 @@ defmodule Spire.Codec do
           Map.new(state.card_instances, fn {copy, card} -> {copy, card_data(card)} end),
         next_card_instance: state.next_card_instance,
         card_copies: state.card_copies,
+        card_play_snapshots:
+          Map.new(state.card_play_snapshots, fn {copy, entry} ->
+            {copy, %{owner: entry.owner, card: card_data(entry.card)}}
+          end),
+        card_history:
+          Enum.map(state.card_history, fn entry -> Map.update!(entry, :card, &card_data/1) end),
+        next_card_history: state.next_card_history,
         actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
         stances: state.stances,
         shivs: state.shivs,
@@ -452,6 +459,9 @@ defmodule Spire.Codec do
       "card_instances",
       "next_card_instance",
       "card_copies",
+      "card_play_snapshots",
+      "card_history",
+      "next_card_history",
       "stances",
       "shivs",
       "poison",
@@ -562,6 +572,23 @@ defmodule Spire.Codec do
             keys!(entry, ["owner", "source"])
             {copy, %{owner: entry["owner"], source: entry["source"]}}
           end),
+        card_play_snapshots:
+          Map.new(data["card_play_snapshots"], fn {copy, entry} ->
+            keys!(entry, ["owner", "card"])
+            {copy, %{owner: entry["owner"], card: card!(entry["card"])}}
+          end),
+        card_history:
+          Enum.map(data["card_history"], fn entry ->
+            keys!(entry, ["id", "owner", "source", "card"])
+
+            %{
+              id: entry["id"],
+              owner: entry["owner"],
+              source: nullable(entry["source"]),
+              card: card!(entry["card"])
+            }
+          end),
+        next_card_history: data["next_card_history"],
         enemy_intents: Map.new(data["enemy_intents"], fn {id, rule} -> {id, rule!(rule)} end),
         poison: data["poison"],
         die: die,
@@ -625,6 +652,7 @@ defmodule Spire.Codec do
           end)
     })
     |> Catalog.validate_instances!()
+    |> Spire.CardHistory.validate_state!()
     |> Spire.CardCopy.validate_state!()
     |> Spire.EnemyIntent.validate_state!()
     |> PowerChange.validate_state!()

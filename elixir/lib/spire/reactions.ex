@@ -185,10 +185,10 @@ defmodule Spire.Reactions do
 
   def reset_turn(%State{} = state) do
     if state.reactions.pending != [] or not is_nil(state.pending_choice) or
-         state.reaction_continuations != [],
+         state.reaction_continuations != [] or map_size(state.card_play_snapshots) > 0,
        do: raise(ArgumentError, "resolve pending reactions before turn reset")
 
-    %{state | reactions: %{state.reactions | turn_uses: %{}}, turn_stats: %{}}
+    %{state | reactions: %{state.reactions | turn_uses: %{}}, turn_stats: %{}, card_history: []}
   end
 
   def observe(reactions) do

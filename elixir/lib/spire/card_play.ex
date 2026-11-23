@@ -160,6 +160,7 @@ defmodule Spire.CardPlay do
         else: zones
 
     state = State.put_zones(state, owner, %{zones | playing: zones.playing ++ [copy]})
+    state = Spire.CardHistory.start(state, owner, copy, card)
 
     body =
       if copies > 0 do
@@ -230,6 +231,8 @@ defmodule Spire.CardPlay do
 
   @doc false
   def record_completion(state, player, copy, kind, events \\ []) do
+    state = Spire.CardHistory.complete(state, player, copy)
+
     kind_event =
       case kind do
         :attack -> [:attack_played]
