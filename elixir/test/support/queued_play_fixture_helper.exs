@@ -75,7 +75,7 @@ defmodule Spire.QueuedPlayFixture do
     Card.new("probe", cost, type, body, options)
   end
 
-  def verify(name, module \\ nil) do
+  def verify(name, module \\ nil, power \\ nil) do
     cases =
       __DIR__
       |> Path.join("../fixtures/" <> name <> ".json")
@@ -112,6 +112,24 @@ defmodule Spire.QueuedPlayFixture do
           )
         )
 
+      initial =
+        if power do
+          elem(
+            Spire.PowerChange.resolve(
+              initial,
+              Spire.PowerChange.new(
+                :apply_power,
+                "p",
+                power,
+                Quantity.literal(:count, example["stacks"])
+              )
+            ),
+            0
+          )
+        else
+          initial
+        end
+
       cleanup = if example["exhaust_after_play"], do: :exhaust_unless_power, else: :normal
       rule = Autoplay.draw_one("p", cleanup: cleanup)
       action = if module, do: Action.play_card(example["parent"]), else: nil
@@ -121,9 +139,17 @@ defmodule Spire.QueuedPlayFixture do
 
       {done, trace} =
         cond do
-          not example["played"] -> {initial, []}
-          module -> CardPlay.play(initial, catalog, "p", action)
-          true -> Program.run(initial, rule, catalog: catalog, combat: true)
+          not example["played"] ->
+            {initial, []}
+
+          power ->
+            Spire.ActivePower.activate(initial, "p", power.key, catalog: catalog, combat: true)
+
+          module ->
+            CardPlay.play(initial, catalog, "p", action)
+
+          true ->
+            Program.run(initial, rule, catalog: catalog, combat: true)
         end
 
       expected = example["after"]
@@ -149,16 +175,49 @@ defmodule Spire.QueuedPlayFixture do
       assert Codec.decode_state(Codec.encode_state(done)) == done
       assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
 
+      if power do
+        assert Spire.ActivePower.remaining(done, "p", power.key) == 0
+
+        assert power.key in Spire.ActivePower.available(done, "p") ==
+                 example["activation_available_after"]
+      end
+
       if example["played"] do
         preview =
-          if module,
-            do: CardPlay.preview(initial, catalog, "p", action),
-            else: Program.preview(initial, rule, catalog: catalog, combat: true)
+          cond do
+            power ->
+              case Spire.ActivePower.preview_transition(initial, "p", power.key,
+                     catalog: catalog,
+                     combat: true
+                   ) do
+                {next, trace} ->
+                  %{observation: State.observe(next), trace: trace}
+
+                {:chance, next, trace, blocked} ->
+                  %{
+                    status: :requires_chance,
+                    observation: State.observe(next),
+                    trace: trace,
+                    blocked_effect: blocked
+                  }
+              end
+
+            module ->
+              CardPlay.preview(initial, catalog, "p", action)
+
+            true ->
+              Program.preview(initial, rule, catalog: catalog, combat: true)
+          end
 
         if Map.get(preview, :status) == :requires_chance do
-          assert preview.observation.actors ==
-                   State.observe(initial).actors
-                   |> Map.update!("p", &Map.put(&1, :energy, actor.energy))
+          refute Map.has_key?(preview.observation, :rng)
+          refute Map.has_key?(preview.observation.zones["p"], :draw)
+
+          unless power do
+            assert preview.observation.actors ==
+                     State.observe(initial).actors
+                     |> Map.update!("p", &Map.put(&1, :energy, actor.energy))
+          end
         else
           assert preview == %{observation: State.observe(done), trace: trace}
         end

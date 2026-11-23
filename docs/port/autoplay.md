@@ -97,3 +97,27 @@ order for failed children discarded before Havoc. Native target and nested
 Scry choices verify the parent's held cleanup, scoped child target, free cost,
 retained forced-Exhaust destination, worker exchange and completed play facts.
 Regenerate with `python -m scripts.port_card_play_fixtures --card havoc`.
+
+Mayhem composes sequential `draw_one` iterations, with an explicit reaction
+checkpoint after each completed card. The activation snapshots its stack
+count, uses one shared once-per-turn budget, and does not spend Energy on its
+children. Its cards cost two/one and each grant one stack. Existing ActivePower
+machinery supplies manual activation and Python's unused end-turn fallback;
+the latter remains a source convention pending a written timing clarification,
+as for the other clickable Powers. The imported text says once per turn and
+does not independently establish mandatory unused activation.
+
+`queued_fixtures` accepts an actual Power and stack values. Mayhem's 576 source
+activation cases compare actual `UsePower`, queued-play and `ContinueAutoplay`
+paths for stacks one/two/three. For Dazed, the corrected path performs the
+ordinary source Exhaust callback before continuing to the next draw; it does
+not leave a discarded Dazed available for reshuffle. Raw uncorrected source
+state is also retained. Native tests verify inter-card Envenom, checkpoint
+worker exchange, physical stacking, fallback, manual-use suppression and
+next-round renewal. Regenerate with
+`python -m scripts.port_card_play_fixtures --power mayhem` and the basic-card
+generator's `mayhem` argument.
+
+The existing checkpoint waits for all pending reactions. Interactions with
+unrelated simultaneous abilities still inherit that scheduler limitation;
+these tests do not establish complete nested-ability ordering in those windows.

@@ -1,6 +1,7 @@
 defmodule Spire.Content.BoardGame.Powers do
   @moduledoc "Individually maintained Power definitions; see catalog evidence for source limits."
   alias Spire.Content.BoardGame.Powers.DarkEmbrace
+  alias Spire.Content.BoardGame.Powers.Mayhem
   alias Spire.Content.BoardGame.Powers.Establishment
   alias Spire.Content.BoardGame.Powers.RetainCard
   alias Spire.Content.BoardGame.Powers.AfterImage
@@ -68,6 +69,7 @@ defmodule Spire.Content.BoardGame.Powers do
 
   def definitions,
     do: [
+      Mayhem.definition(),
       Establishment.definition(),
       RetainCard.definition(),
       ConjureBlade.definition(),

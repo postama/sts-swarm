@@ -61,11 +61,11 @@ def fixtures():
     return {"schema_version": 1, "reference": "engine.legal_actions and step/PlayCard", "cases": cases}
 
 
-def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True)):
+def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True), power_definition=None, stack_values=(1,)):
     """Actual draw/queue/order/free-play paths, optionally begun by real catalog cards."""
     from itertools import product
-    from spire_rl.game import ChooseAutoplayOrder, PlayQueuedCard
-    from spire_rl.game.engine import _resolve
+    from spire_rl.game import ChooseAutoplayOrder, ContinueAutoplay, PlayQueuedCard, UsePower
+    from spire_rl.game.engine import _resolve, _exhaust_card
     from spire_rl.game.content.board_game.cards.dazed import CARD as DAZED
     probes = {
         "attack": CardDefinition("probe", 2, (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),), card_kind=CardKind.ATTACK),
@@ -83,10 +83,31 @@ def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True)):
             "draw": state.draw_pile, "discard": state.discard_pile, "exhaust": state.exhaust_pile,
             "powers": state.active_powers, "cards_played": state.cards_played_this_turn,
             "attacks_played": state.attacks_played_this_turn, "rng_state": state.rng.state, "supply": []}
+    def finish_queue(state, correct_daze):
+        supply = []
+        for _ in range(100):
+            actions = legal_actions(state)
+            ordering = [a for a in actions if isinstance(a, ChooseAutoplayOrder)]
+            queued = [a for a in actions if isinstance(a, PlayQueuedCard)]
+            chain = [a for a in actions if isinstance(a, ContinueAutoplay)]
+            if ordering:
+                state = step(state, ordering[0])
+            elif queued:
+                key = state.autoplay_queue[0]
+                state = step(state, queued[0])
+                if correct_daze and key == DAZED.key and key in state.discard_pile:
+                    state.discard_pile.remove(key)
+                    _exhaust_card(state, key)
+                    supply.append(key)
+            elif chain:
+                state = step(state, chain[0])
+            else:
+                return state, supply
+        raise AssertionError("queued fixture failed to settle")
     cases = []
-    for (kind, probe), source, blocked, exhaust, energy, seed, parent in product(
+    for (kind, probe), source, blocked, exhaust, energy, seed, parent, stacks in product(
         probes.items(), ("draw", "shuffle", "empty"), (False, True), exhaust_options,
-        (0, 3), (0, 42), parent_cards or (None,)
+        (0, 3), (0, 42), parent_cards or (None,), stack_values
     ):
         cards = {probe.key: probe, "tail": CardDefinition("tail", 0, (), card_kind=CardKind.SKILL)}
         if parent:
@@ -97,33 +118,32 @@ def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True)):
         state.discard_pile = [probe.key] if source == "shuffle" else []
         state.energy, state.no_draw, state.rng = energy, blocked, RNG(seed)
         state.player_strength, state.player_weak, state.enemy_vulnerable = 2, 1, 1
+        if power_definition:
+            _resolve(state, Effect(EffectType.APPLY_POWER, stacks, Target.SELF, power=power_definition))
         played = parent is None or PlayCard(0) in legal_actions(state)
-        if parent and played:
+        if power_definition:
+            assert UsePower(power_definition.key) in legal_actions(state)
+            after = step(state, UsePower(power_definition.key))
+        elif parent and played:
             after = step(state, PlayCard(0))
         else:
             after = state.clone()
             if played:
                 _resolve(after, Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF, exhaust_queued_played=exhaust))
         queued = bool(after.pending_autoplay_cards)
-        if queued:
-            action = ChooseAutoplayOrder((0,))
-            assert action in legal_actions(after)
-            after = step(after, action)
-            actions = [a for a in legal_actions(after) if isinstance(a, PlayQueuedCard)]
-            assert len(actions) == 1
-            after = step(after, actions[0])
-        raw = snapshot(after)
-        expected = {**raw, "discard": list(raw["discard"])}
-        if queued and kind == "dazed":
-            expected["discard"].remove(probe.key)
-            expected["supply"] = [probe.key]
+        raw_state, _ = finish_queue(after.clone(), False)
+        corrected_state, supply = finish_queue(after.clone(), True)
+        raw = snapshot(raw_state)
+        expected = snapshot(corrected_state)
+        expected["supply"] = supply
         if parent and queued and parent.key in expected["discard"]:
             # The original remains being played until its immediate nested play ends.
             expected["discard"].remove(parent.key)
             expected["discard"].append(parent.key)
         cases.append({"kind": kind, "key": probe.key, "source": source, "blocked": blocked,
             "exhaust_after_play": exhaust, "energy": energy, "seed": seed, "parent": parent.key if parent else None,
-            "played": played, "queued": queued, "python_after": raw, "after": expected,
+            "played": played, "queued": queued, "stacks": stacks,
+            "activation_available_after": UsePower(power_definition.key) in legal_actions(corrected_state) if power_definition else None, "python_after": raw, "after": expected,
             "classification": "official_daze_exhaust_correction" if queued and kind == "dazed" else "official_nested_cleanup_order_correction" if expected["discard"] != raw["discard"] else "python_parity"})
     return {"schema_version": 1, "reference": "actual DRAW_AND_QUEUE_PLAY, ChooseAutoplayOrder and legal PlayQueuedCard; optional actual parent cards; official v2.30 p.18 Daze correction", "cases": cases}
 
@@ -134,8 +154,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--queued", action="store_true")
     parser.add_argument("--card", choices=("havoc",))
+    parser.add_argument("--power", choices=("mayhem",))
     args = parser.parse_args()
-    if args.card:
+    if args.power:
+        power = importlib.import_module(f"spire_rl.game.content.board_game.powers.{args.power}").POWER
+        data, name = queued_fixtures(power_definition=power, stack_values=(1, 2, 3), exhaust_options=(False,)), args.power + "_power"
+    elif args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
         data, name = queued_fixtures((module.CARD, module.UPGRADED), exhaust_options=(True,)), args.card
     else:

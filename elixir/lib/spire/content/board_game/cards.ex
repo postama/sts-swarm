@@ -61,6 +61,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.ConjureBlade
   alias Spire.Content.BoardGame.Cards.CarveReality
   alias Spire.Content.BoardGame.Cards.Ragnarok
+  alias Spire.Content.BoardGame.Cards.Mayhem
   alias Spire.Content.BoardGame.Cards.Havoc
   alias Spire.Content.BoardGame.Cards.FlameBarrier
   alias Spire.Content.BoardGame.Cards.DarkShackles
@@ -476,7 +477,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Ragnarok.definitions() ++
         WellLaidPlans.definitions() ++
         Establishment.definitions() ++
-        DarkShackles.definitions() ++ FlameBarrier.definitions() ++ Havoc.definitions()
+        DarkShackles.definitions() ++
+        FlameBarrier.definitions() ++ Havoc.definitions() ++ Mayhem.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
