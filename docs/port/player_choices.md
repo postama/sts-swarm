@@ -25,3 +25,10 @@ multiplayer replay parity: Python has no corresponding multi-player state.
 `Combat` lifecycle still validates a single-player encounter. Its native test
 checks the solo player-choice action and paid-card continuation; this mechanic
 does not start a full multiplayer combat lifecycle or revise that boundary.
+
+An explicit `auto_single` policy allows a sole eligible recipient to resolve
+directly. It retains the same scoped binding and printed-text continuation;
+with multiple recipients it still suspends for a public choice. The default
+keeps explicit choices, preserving existing callers. Typed mechanics and worker
+exchange preserve the policy on the existing development schema. Native coverage
+compares direct execution/preview and a two-player suspended worker continuation.

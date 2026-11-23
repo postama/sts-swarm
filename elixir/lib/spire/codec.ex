@@ -1359,9 +1359,12 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "choose_player"} = node) do
-    keys!(node, ["op", "owner", "body", "scope"])
+    keys!(node, ["op", "owner", "body", "scope", "auto_single"])
     unless node["scope"] == "living_players", do: raise(ArgumentError, "invalid player scope")
-    ChoosePlayer.new(target!(node["owner"]), rule!(node["body"]))
+
+    ChoosePlayer.new(target!(node["owner"]), rule!(node["body"]),
+      auto_single: node["auto_single"]
+    )
   end
 
   defp rule!(%{"op" => "choose_enemy"} = node) do

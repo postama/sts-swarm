@@ -125,4 +125,31 @@ defmodule Spire.ChoosePlayerTest do
       Codec.decode_state(:json.encode(bad) |> IO.iodata_to_binary())
     end
   end
+
+  test "an explicit sole-player policy resolves directly without losing bindings or continuation" do
+    target = Target.relative(:chosen_player)
+
+    choice =
+      ChoosePlayer.new("p", Effect.gain_block(target, Quantity.literal(:block, 3)),
+        auto_single: true
+      )
+
+    rule = Program.sequence([choice, Effect.gain_energy("p", Quantity.literal(:energy, 1))])
+    state = State.new(Map.delete(initial().actors, "q")) |> State.put_zones("p", Zones.new())
+    {done, trace} = Program.run(state, rule)
+    assert done.pending_choice == nil
+    assert State.actor!(done, "p").block == 20
+    assert State.actor!(done, "p").energy == 4
+    assert Enum.any?(trace, &match?(%{op: :player_chosen, target: "p", automatic: true}, &1))
+    assert Program.preview(state, rule) == %{observation: State.observe(done), trace: trace}
+    assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
+
+    {waiting, _} = Program.run(initial(), rule)
+    assert Choices.available(waiting) == ["p", "q"]
+    assert waiting.pending_choice.spec.auto_single
+    {selected, _} = Choices.resolve(Codec.decode_state(Codec.encode_state(waiting)), "q")
+    assert State.actor!(selected, "q").block == 3
+    assert State.actor!(selected, "p").energy == 4
+    assert_raise ArgumentError, fn -> ChoosePlayer.new("p", choice.body, auto_single: 1) end
+  end
 end

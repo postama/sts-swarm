@@ -916,8 +916,16 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %ChoosePlayer{} = rule, trace, mode) do
-    {next, result} = Choices.suspend(state, rule, mode.catalog)
-    {next, [result | trace]}
+    case {rule.auto_single, ChoosePlayer.candidates(state, rule)} do
+      {true, [target]} ->
+        body = bind_targets(rule.body, %{chosen_player: target})
+        marker = %{op: :player_chosen, owner: rule.owner, target: target, automatic: true}
+        execute(state, body, [marker | trace], mode)
+
+      _ ->
+        {next, result} = Choices.suspend(state, rule, mode.catalog)
+        {next, [result | trace]}
+    end
   end
 
   defp execute_rule(state, %ChooseEnemy{} = choice, trace, mode) do
