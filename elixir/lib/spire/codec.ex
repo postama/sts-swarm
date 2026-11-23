@@ -474,7 +474,6 @@ defmodule Spire.Codec do
           "block",
           "energy",
           "gold",
-          "minion",
           "strength",
           "weak",
           "vulnerable"
@@ -487,7 +486,6 @@ defmodule Spire.Codec do
             hp_loss_cap_remaining: nullable(fields["hp_loss_cap_remaining"]),
             energy: fields["energy"],
             gold: fields["gold"],
-            minion: fields["minion"],
             miracles: fields["miracles"],
             strength: fields["strength"],
             weak: fields["weak"],
@@ -1358,11 +1356,6 @@ defmodule Spire.Codec do
     HitBonus.new(condition!(node["condition"]), quantity!(node["amount"]),
       applies_to: enum!(node["applies_to"], [:all_hits, :shiv_token])
     )
-  end
-
-  defp condition!(%{"op" => "actor_flag"} = node) do
-    keys!(node, ["op", "actor", "flag", "value"])
-    Condition.actor_flag(target!(node["actor"]), enum!(node["flag"], [:minion]), node["value"])
   end
 
   defp condition!(%{"op" => "stance_is"} = node) do

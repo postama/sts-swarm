@@ -24,19 +24,6 @@ defmodule Spire.DefeatBonusFixture do
     target = Target.relative(:target)
     benefit = Effect.gain_strength(own, Quantity.literal(:strength, 1))
 
-    body =
-      DefeatBonus.new(own, target, Quantity.literal(:damage, 3), benefit,
-        condition: Condition.actor_flag(target, :minion, false)
-      )
-
-    probe =
-      Card.new("probe", Quantity.literal(:energy, 1), :attack, body,
-        target: :enemy,
-        destination: :exhaust
-      )
-
-    definitions = if module, do: module.definitions(), else: [probe]
-
     cases =
       __DIR__
       |> Path.join("../fixtures/" <> name <> ".json")
@@ -45,6 +32,19 @@ defmodule Spire.DefeatBonusFixture do
       |> Map.fetch!("cases")
 
     for example <- cases do
+      eligible = if example["eligible"], do: Condition.all([]), else: Condition.any([])
+
+      body =
+        DefeatBonus.new(own, target, Quantity.literal(:damage, 3), benefit, condition: eligible)
+
+      probe =
+        Card.new("probe", Quantity.literal(:energy, 1), :attack, body,
+          target: :enemy,
+          destination: :exhaust
+        )
+
+      definitions = if module, do: module.definitions(), else: [probe]
+
       actors = %{
         "p" =>
           Actor.new(:player, 10, 10,
@@ -56,8 +56,7 @@ defmodule Spire.DefeatBonusFixture do
           Actor.new(:enemy, example["hp"], 100,
             block: example["block"],
             weak: 1,
-            vulnerable: example["vulnerable"],
-            minion: example["minion"]
+            vulnerable: example["vulnerable"]
           )
       }
 

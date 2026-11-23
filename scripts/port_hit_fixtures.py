@@ -52,9 +52,10 @@ def fixtures():
     return {"schema_version": 1, "reference": "Python card step / enemy turn; rulebook v2.30 pp.14,24", "cases": cases}
 
 
-def defeat_bonus_fixtures(card_definitions=None):
+def defeat_bonus_fixtures(card_definitions=None, *, exclude_minions=True):
     """Actual card hits and their previous-damage-kill reward, with explicit minion input."""
     from itertools import product
+    from dataclasses import replace
     from spire_rl.game import PowerDefinition
     from spire_rl.game.rng import RNG
     cards = card_definitions or (CardDefinition("probe", 1, (
@@ -80,13 +81,22 @@ def defeat_bonus_fixtures(card_definitions=None):
             "energy": after.energy, "hand": after.hand, "discard": after.discard_pile,
             "exhaust": after.exhaust_pile, "won": after.winner == "player", "rng_state": after.rng.state}
         expected = dict(raw)
+        if not exclude_minions:
+            # The user clarified that Feed rewards kills of summoned enemies.
+            # Keep raw source state; run the same actual engine transition with
+            # only the contradicting exclusion removed, rather than add a reward arithmetically.
+            corrected_card = replace(card, effects=tuple(replace(effect, excludes_minion=False) for effect in card.effects))
+            corrected = state.clone()
+            corrected.cards[card.key] = corrected_card
+            corrected = step(corrected, PlayCard(0))
+            expected["strength"] = corrected.player_strength
         if after.enemy_hp == 0:
             expected.update(block=0, vulnerable=0, enemy_weak=0)
         cases.append({"key": card.key, "hp": hp, "block": block, "strength": strength, "weak": weak,
-            "vulnerable": vulnerable, "minion": minion, "spare": spare, "seed": seed,
+            "vulnerable": vulnerable, "minion": minion, "eligible": not (minion and exclude_minions), "spare": spare, "seed": seed,
             "python_after": raw, "after": expected})
     return {"schema_version": 1, "reference": "actual PlayCard, previous-damage-kill and is_minion; ordinary enemies only, no Monster phase systems; official defeat-token cleanup",
-        "qualification": "Python minion exclusion retained as an unverified source convention; Feed written clarification pending", "cases": cases}
+        "qualification": "Generic probe preserves source eligibility; actual Feed rewards summoned enemies per user clarification, with raw source retained", "cases": cases}
 
 
 if __name__ == "__main__":
@@ -98,7 +108,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
-        data, name = defeat_bonus_fixtures((module.CARD, module.UPGRADED)), args.card
+        data, name = defeat_bonus_fixtures((module.CARD, module.UPGRADED), exclude_minions=False), args.card
     else:
         data, name = (defeat_bonus_fixtures(), "defeat_bonuses") if args.defeat_bonus else (fixtures(), "hits")
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{name}.json"

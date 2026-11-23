@@ -1,19 +1,16 @@
 # Defeat-conditioned bonuses
 
-`Actor.minion` is an explicit boolean combat input corresponding to Python's
-positive `is_minion` Power flag. `Condition.actor_flag(actor, :minion, value)`
-reads it without naming an enemy definition or introducing a numerical token
-for a category. Observations and worker exchange preserve the input; players
-cannot be minions. It does not implement enemy definitions, summoning or phase
-transitions. Development schema versions remain unchanged.
+**Feed correction from user clarification:** The user confirmed that Feed's
+Strength bonus applies to summoned enemies. Imported English Feed text says
+"If this kills the enemy" without a minion exception, and official v2.30 p.10
+describes Summons as enemies. The native definition therefore does not exclude
+summoned enemies. This is recorded as a user clarification, not an independently
+located official erratum. Fresh printed numerical verification remains pending.
 
-**Unresolved Feed qualification:** Python excludes minions from Feed's Strength
-bonus. Imported English Feed text says "If this kills the enemy" without that
-exclusion, and official v2.30 p.10 describes Summons as enemies. The examined
-rulebook and written-source searches did not establish a Feed-specific
-exception. The question has been raised with the user for an official written
-clarification. Keeping the source classification explicit does not verify that
-exclusion as a board-game rule or establish a mapping for every Summon.
+Python's minion classification is retained in fixture context so the raw
+exclusion remains visible. No minion flag or actor-category predicate is needed
+in the native runtime for Feed; the provisional input added during investigation
+was removed after the clarification.
 
 The existing Python gap record also distinguishes Slime Boss's pending split
 from Awakened One's first lethal phase. Those require the excluded Monster
@@ -36,9 +33,11 @@ development schema, and no new mutable outcome accumulator is introduced.
 The parameterized `defeat_bonus_fixtures` generator in
 `scripts/port_hit_fixtures.py` uses actual `PlayCard` transitions and accepts
 actual card definitions. Its 768 generic cases cover lethal/nonlethal/blocked
-hits, modifiers, the Strength cap, explicit minion classification, additional
+hits, modifiers, the Strength cap, parameterized eligibility, additional
 living enemies, final victory and controlled RNG. Raw source state is retained
-beside the established official p.13 defeat-token cleanup correction. Native
+beside the established official p.13 defeat-token cleanup correction. Generic
+probe eligibility is parameterized directly; actual Feed fixtures remove only
+the source exclusion and run the same Python engine transition again. Native
 tests also cover pre-hit predicate capture, no reward for an already-dead
 target, scoped Apotheosis bonuses, invalid benefit shapes, previews and worker
 exchange. Regenerate with `python -m scripts.port_hit_fixtures --defeat-bonus`.
