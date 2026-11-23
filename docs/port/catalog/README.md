@@ -16,6 +16,7 @@ verification remains pending wherever indicated below.
 
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
+| Feed — unported | Python hit-conditioned Strength with minion exclusion; imported text has no exclusion; fresh printed check pending | Two Strength instead of one | [Minion eligibility unresolved](../defeat_bonuses.md); shared hit-outcome mechanic still needed; Monster phase transitions remain outside this task |
 | Hand of Greed | Python four-damage hit and imported ten-Gold condition; official v2.30 hit modifiers; fresh printed values pending | Five bonus damage instead of three, same two-Energy cost | 384 shared resource scenarios cover 0/1/9/10/11/100 carried Gold, legality, payment, Block and status modifiers; live input, no Gold spending, turn reset, previews and worker exchange; see [carried Gold](../carried_gold.md) |
 | Mayhem Power | Python once-per-turn scaled sequential draw/play and imported clickable text; official v2.30 pp.12/18 play/skip rules; fresh printed check pending | Runtime stacked activations | 576 actual source activations, inter-card Envenom checkpoints, serialized continuation and shared manual/end-turn budget; automatic unused fallback remains the existing Python convention; see [autoplay](../autoplay.md) |
 | Mayhem | Python two-Energy Power applying one stack; imported text; fresh printed values pending | One Energy, same stack grant | 16 actual card plays, additive physical Powers, end-turn fallback and next-round usage renewal |
