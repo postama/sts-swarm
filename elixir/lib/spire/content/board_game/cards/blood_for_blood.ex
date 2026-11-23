@@ -23,7 +23,13 @@ defmodule Spire.Content.BoardGame.Cards.BloodForBlood do
       cost,
       :attack,
       Program.hits(own, [Target.relative(:target)], [Quantity.literal(:damage, 4)]),
-      options ++ [target: :enemy, rarity: :uncommon, character: :ironclad]
+      options ++
+        [
+          target: :enemy,
+          rarity: :uncommon,
+          character: :ironclad,
+          printed_cost: Quantity.literal(:energy, 3)
+        ]
     )
   end
 end

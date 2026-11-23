@@ -1769,6 +1769,7 @@ defmodule Spire.Codec do
     keys!(node, [
       "key",
       "cost",
+      "printed_cost",
       "kind",
       "body",
       "target",
@@ -1798,6 +1799,8 @@ defmodule Spire.Codec do
       card_cost!(node["cost"]),
       enum!(node["kind"], [:attack, :skill, :power, :status, :curse]),
       rule!(node["body"]),
+      printed_cost:
+        if(node["printed_cost"] == :null, do: nil, else: card_cost!(node["printed_cost"])),
       target: enum!(node["target"], [:none, :enemy]),
       destination: enum!(node["destination"], [:discard, :exhaust, :powers, :draw]),
       playable: node["playable"],

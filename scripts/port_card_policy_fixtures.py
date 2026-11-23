@@ -123,6 +123,15 @@ def replay_grant_fixtures():
     return {"schema_version": 1, "reference": "actual named source grants and PlayCard/ReplayCard; fixed-cost nonterminal probes, no per-copy target/timing parity claim; official Block cap", "cases": cases}
 
 
+def printed_cost_fixtures(names):
+    cases = []
+    for name in names:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
+        for card in (module.CARD, module.UPGRADED):
+            cases.append({"module": name, "key": card.key, "printed_cost": card.cost})
+    return {"schema_version": 1, "reference": "actual CardDefinition.cost; independent of temporary payment waivers or conditional cost fields", "cases": cases}
+
+
 def draw_search_fixtures():
     """Actual draw search activation and legal search actions, without resolving queued plays."""
     from spire_rl.game import ChooseDrawPileCardToPlayTwice
@@ -187,12 +196,13 @@ if __name__ == "__main__":
     parser.add_argument("--replays", action="store_true")
     parser.add_argument("--grant-cards", nargs="+")
     parser.add_argument("--search", action="store_true")
+    parser.add_argument("--printed-costs", nargs="+")
     parser.add_argument("--remove-active-gate", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if sum((args.eligibility, args.copies, args.replays, args.search, bool(args.powers), bool(args.grant_cards))) != 1:
+    if sum((args.eligibility, args.copies, args.replays, args.search, bool(args.printed_costs), bool(args.powers), bool(args.grant_cards))) != 1:
         parser.error("select exactly one fixture mode")
     if args.remove_active_gate and not args.grant_cards:
         parser.error("--remove-active-gate requires --grant-cards")
-    data = draw_search_fixtures() if args.search else grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
+    data = printed_cost_fixtures(args.printed_costs) if args.printed_costs else draw_search_fixtures() if args.search else grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
     args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")

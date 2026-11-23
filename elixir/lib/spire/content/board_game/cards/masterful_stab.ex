@@ -23,7 +23,13 @@ defmodule Spire.Content.BoardGame.Cards.MasterfulStab do
       cost,
       :attack,
       Program.hits(own, [Target.relative(:target)], [Quantity.literal(:damage, damage)]),
-      options ++ [target: :enemy, rarity: :uncommon, character: :silent]
+      options ++
+        [
+          target: :enemy,
+          rarity: :uncommon,
+          character: :silent,
+          printed_cost: Quantity.literal(:energy, 0)
+        ]
     )
   end
 end

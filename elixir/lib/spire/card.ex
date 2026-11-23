@@ -5,6 +5,7 @@ defmodule Spire.Card do
   defstruct [
     :key,
     :cost,
+    :printed_cost,
     :kind,
     :body,
     :upgrade,
@@ -40,7 +41,14 @@ defmodule Spire.Card do
     do: build(key, cost, kind, body, options)
 
   defp build(key, cost, kind, body, options) do
-    defaults = if kind == :power, do: [destination: :powers], else: []
+    printed =
+      case cost do
+        %Quantity{expression: {:literal, _}} -> cost
+        %CardCost{} -> cost
+        _ -> nil
+      end
+
+    defaults = [printed_cost: printed] ++ if(kind == :power, do: [destination: :powers], else: [])
 
     card =
       struct!(
@@ -48,7 +56,8 @@ defmodule Spire.Card do
         Keyword.merge(defaults ++ options, key: key, cost: cost, kind: kind, body: body)
       )
 
-    unless kind in [:attack, :skill, :power, :status, :curse] and card.target in [:none, :enemy] and
+    unless valid_printed_cost?(card.printed_cost) and
+             kind in [:attack, :skill, :power, :status, :curse] and card.target in [:none, :enemy] and
              card.destination in [:discard, :exhaust, :powers, :draw] and
              card.unplayable_destination in [:discard, :exhaust] and
              is_boolean(card.copyable) and is_boolean(card.replayable) and
@@ -129,6 +138,7 @@ defmodule Spire.Card do
   def mechanics(%__MODULE__{} = card) do
     %{
       cost: CardCost.mechanics(card.cost),
+      printed_cost: if(card.printed_cost, do: CardCost.mechanics(card.printed_cost), else: nil),
       kind: card.kind,
       body: Program.mechanics(card.body),
       target: card.target,
@@ -167,4 +177,17 @@ defmodule Spire.Card do
 
   def upgraded(%__MODULE__{upgrade: nil}), do: raise(ArgumentError, "card has no further upgrade")
   def upgraded(%__MODULE__{upgrade: upgrade}), do: upgrade
+
+  defp valid_printed_cost?(nil), do: true
+
+  defp valid_printed_cost?(%Quantity{unit: :energy, expression: {:literal, n}}),
+    do: is_integer(n) and n >= 0
+
+  defp valid_printed_cost?(%CardCost{
+         waived: false,
+         minimum: %Quantity{unit: :energy, expression: {:literal, n}}
+       }),
+       do: is_integer(n) and n >= 0
+
+  defp valid_printed_cost?(_), do: false
 end
