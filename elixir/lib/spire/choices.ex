@@ -26,6 +26,14 @@ defmodule Spire.Choices do
     if spec.order_by == :energy_desc and not is_struct(catalog, Catalog),
       do: raise(ArgumentError, "energy-ordered choices require catalog context")
 
+    state =
+      if spec.zone == :draw do
+        zones = State.zones!(state, spec.owner)
+        State.put_zones(state, spec.owner, %{zones | known_draw: Enum.sort(zones.draw)})
+      else
+        state
+      end
+
     candidates = candidates(state, spec, catalog)
     minimum = Quantity.evaluate(spec.minimum, state, catalog)
     maximum = Quantity.evaluate(spec.maximum, state, catalog)
@@ -441,6 +449,13 @@ defmodule Spire.Choices do
   end
 
   def validate_state!(%State{pending_choice: %PendingChoice{} = choice} = state) do
+    if choice.spec.zone == :draw do
+      zones = State.zones!(state, choice.spec.owner)
+
+      unless zones.known_draw == Enum.sort(zones.draw),
+        do: raise(ArgumentError, "draw search must reveal unordered contents")
+    end
+
     if choice.spec.order_by == :energy_desc and not is_struct(choice.catalog, Catalog),
       do: raise(ArgumentError, "energy-ordered choices require a catalog snapshot")
 
@@ -470,6 +485,7 @@ defmodule Spire.Choices do
 
   defp candidates(state, spec, catalog) do
     copies = Map.fetch!(State.zones!(state, spec.owner), spec.zone)
+    copies = if spec.zone == :draw, do: Enum.sort(copies), else: copies
 
     copies =
       if spec.filter == CardFilter.all([]) do

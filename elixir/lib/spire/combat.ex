@@ -295,7 +295,8 @@ defmodule Spire.Combat do
       zones.hand ++
         zones.discard ++
         zones.exhaust ++
-        zones.playing ++ zones.powers ++ zones.scry ++ zones.known_top ++ zones.supply
+        zones.playing ++
+        zones.powers ++ zones.scry ++ zones.known_top ++ zones.known_draw ++ zones.supply
 
     %{
       state: State.observe(combat.state),

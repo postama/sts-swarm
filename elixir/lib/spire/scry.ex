@@ -103,6 +103,7 @@ defmodule Spire.Scry do
         State.put_zones(state, rule.owner, %{
           zones
           | draw: zones.draw -- cards,
+            known_draw: zones.known_draw -- cards,
             known_top: zones.known_top -- cards,
             scry: zones.scry ++ cards
         })

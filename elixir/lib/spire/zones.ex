@@ -13,7 +13,8 @@ defmodule Spire.Zones do
             retain_grants: [],
             free_grants: [],
             cost_discounts: %{},
-            known_top: []
+            known_top: [],
+            known_draw: []
 
   @type t :: %__MODULE__{}
 
@@ -61,6 +62,11 @@ defmodule Spire.Zones do
     unless is_list(zones.known_top) and
              zones.known_top == Enum.take(Enum.reverse(zones.draw), length(zones.known_top)),
            do: raise(ArgumentError, "known top cards must be the actual top-first draw prefix")
+
+    unless is_list(zones.known_draw) and
+             zones.known_draw == Enum.sort(Enum.uniq(zones.known_draw)) and
+             Enum.all?(zones.known_draw, &(&1 in zones.draw)),
+           do: raise(ArgumentError, "known draw contents must be a sorted subset without order")
 
     unless is_list(zones.retain_grants) and
              length(Enum.uniq(zones.retain_grants)) == length(zones.retain_grants) and
@@ -112,7 +118,8 @@ defmodule Spire.Zones do
           {copy, Spire.Quantity.mechanics(Spire.Quantity.literal(:energy, amount))}
         end),
       retain_grants: zones.retain_grants,
-      known_top: zones.known_top
+      known_top: zones.known_top,
+      known_draw: zones.known_draw
     }
   end
 end

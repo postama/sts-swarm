@@ -73,6 +73,7 @@ defmodule Spire.Draw do
             zones
             | draw: pile,
               discard: [],
+              known_draw: Enum.sort(discard),
               known_top: []
           })
 
@@ -89,6 +90,7 @@ defmodule Spire.Draw do
             zones
             | draw: pile,
               hand: zones.hand ++ [card],
+              known_draw: List.delete(zones.known_draw, card),
               known_top: Enum.drop(zones.known_top, 1)
           })
 

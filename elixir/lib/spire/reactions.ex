@@ -217,7 +217,10 @@ defmodule Spire.Reactions do
   @doc "Dormant copy-bound rules in the hidden draw pile are private worker data."
   def observe_public(%State{} = state) do
     hidden =
-      state.zones |> Map.values() |> Enum.flat_map(&(&1.draw -- &1.known_top)) |> MapSet.new()
+      state.zones
+      |> Map.values()
+      |> Enum.flat_map(&(&1.draw -- (&1.known_top ++ &1.known_draw)))
+      |> MapSet.new()
 
     hidden_ids =
       state.reactions.triggers

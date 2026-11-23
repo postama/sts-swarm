@@ -123,7 +123,9 @@ defmodule Spire.CardCopy do
 
   def uncertain?(state, rule) do
     zones = State.zones!(state, rule.owner)
-    rule.source in zones.draw and rule.source not in zones.known_top
+
+    rule.source in zones.draw and rule.source not in zones.known_top and
+      rule.source not in zones.known_draw
   end
 
   def expand(state, rule, %Catalog{} = catalog) do
@@ -235,7 +237,12 @@ defmodule Spire.CardCopy do
         Map.update!(zones, zone, &List.delete(&1, rule.copy))
       end)
 
-    zones = %{zones | known_top: List.delete(zones.known_top, rule.copy)}
+    zones = %{
+      zones
+      | known_top: List.delete(zones.known_top, rule.copy),
+        known_draw: List.delete(zones.known_draw, rule.copy)
+    }
+
     state = State.put_zones(state, rule.owner, zones)
     state = %{state | card_copies: Map.delete(state.card_copies, rule.copy)}
     state = CardPlay.record_completion(state, rule.owner, rule.copy, rule.kind)

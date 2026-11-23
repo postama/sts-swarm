@@ -123,6 +123,23 @@ def replay_grant_fixtures():
     return {"schema_version": 1, "reference": "actual named source grants and PlayCard/ReplayCard; fixed-cost nonterminal probes, no per-copy target/timing parity claim; official Block cap", "cases": cases}
 
 
+def draw_search_fixtures():
+    """Actual draw search activation and legal search actions, without resolving queued plays."""
+    from spire_rl.game import ChooseDrawPileCardToPlayTwice
+    cases = []
+    for kind, copyable, replayable, playable, reverse in itertools.product(CardKind, (False, True), (False, True), (False, True), (False, True)):
+        probe = CardDefinition("probe", 2, (), card_kind=kind, power=kind == CardKind.POWER,
+            copyable=copyable, replayable=replayable, playable=playable)
+        anchor = CardDefinition("anchor", 0, (), card_kind=CardKind.POWER, power=True)
+        state = new_game(deck=(), cards={"probe": probe, "anchor": anchor}, enemy_hp=100, enemy_attack=0)
+        state.hand, state.draw_pile = [], ["anchor", "probe"] if reverse else ["probe", "anchor"]
+        _resolve(state, Effect(EffectType.SEARCH_DRAW_TO_PLAY_TWICE, 1, Target.SELF))
+        candidates = sorted(state.draw_pile[a.draw_index] for a in legal_actions(state) if isinstance(a, ChooseDrawPileCardToPlayTwice))
+        cases.append({"kind": kind.name.lower(), "copyable": copyable, "replayable": replayable,
+            "playable": playable, "draw": state.draw_pile, "candidates": candidates})
+    return {"schema_version": 1, "reference": "actual SEARCH_DRAW_TO_PLAY_TWICE and legal ChooseDrawPileCardToPlayTwice actions; contents/candidates only, no queued play", "cases": cases}
+
+
 def grant_card_fixtures(names, *, remove_active_gate=False):
     """Actual grant cards followed by two ordinary probes, retaining raw active-gate legality."""
     from dataclasses import replace
@@ -169,12 +186,13 @@ if __name__ == "__main__":
     parser.add_argument("--copies", action="store_true")
     parser.add_argument("--replays", action="store_true")
     parser.add_argument("--grant-cards", nargs="+")
+    parser.add_argument("--search", action="store_true")
     parser.add_argument("--remove-active-gate", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if sum((args.eligibility, args.copies, args.replays, bool(args.powers), bool(args.grant_cards))) != 1:
+    if sum((args.eligibility, args.copies, args.replays, args.search, bool(args.powers), bool(args.grant_cards))) != 1:
         parser.error("select exactly one fixture mode")
     if args.remove_active_gate and not args.grant_cards:
         parser.error("--remove-active-gate requires --grant-cards")
-    data = grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
+    data = draw_search_fixtures() if args.search else grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
     args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")

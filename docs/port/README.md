@@ -111,6 +111,7 @@ coverage. Their individual notes record pending interactions.
 | Copy eligibility | [Copy/replay/history traits and actual Python predicate comparisons](copy_eligibility.md) |
 | Free card copies | [Independent transient instances, targets, inherited inputs and resumable cleanup; Exhaust cleanup clarification pending](card_copies.md) |
 | Multiplication grants | [One reserved source, copies before the original and delayed original targeting/modifiers](card_replays.md) |
+| Draw-pile search | [Unordered revealed contents, bounded filtered selection and separate top-order knowledge](draw_search.md) |
 | Generated card definitions | [State-local instances, deterministic allocation and shared runtime lookup](card_instances.md) |
 | Filtered card rules | [Cost waivers, start-time consumption and captured cleanup policies](card_play_rules.md) |
 | Exhaust destinations | [Ordinary Exhaust versus returned Status/Daze copies and preserved abilities](exhaust_destinations.md) |

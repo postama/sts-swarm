@@ -44,7 +44,9 @@ defmodule Spire.CardMove do
     }
 
   def uncertain?(state, %__MODULE__{from: :draw} = move),
-    do: move.card not in State.zones!(state, move.owner).known_top
+    do:
+      move.card not in State.zones!(state, move.owner).known_top and
+        move.card not in State.zones!(state, move.owner).known_draw
 
   def uncertain?(_state, %__MODULE__{}), do: false
 
@@ -124,7 +126,20 @@ defmodule Spire.CardMove do
     known =
       if move.from == :draw, do: List.delete(before.known_top, move.card), else: before.known_top
 
-    zones = %{zones | known_top: if(destination == :draw, do: [move.card | known], else: known)}
+    contents =
+      if move.from == :draw,
+        do: List.delete(before.known_draw, move.card),
+        else: before.known_draw
+
+    contents =
+      if destination == :draw, do: Enum.sort(Enum.uniq([move.card | contents])), else: contents
+
+    zones = %{
+      zones
+      | known_top: if(destination == :draw, do: [move.card | known], else: known),
+        known_draw: contents
+    }
+
     state = State.put_zones(state, move.owner, zones)
 
     result =

@@ -819,17 +819,21 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %ChooseCards{} = choice, trace, mode) do
-    {state, result} = Choices.suspend(state, choice, mode.catalog)
-
-    if state.pending_choice do
-      {state, [result | trace]}
+    if mode.preview and ChooseCards.uncertain?(state, choice) do
+      {:chance, state, trace, Map.put(ChooseCards.mechanics(choice), :unknown_contents, true)}
     else
-      execute(
-        state,
-        bind_context(choice.after_selection, %{selection_count: 0}),
-        [result | trace],
-        mode
-      )
+      {state, result} = Choices.suspend(state, choice, mode.catalog)
+
+      if state.pending_choice do
+        {state, [result | trace]}
+      else
+        execute(
+          state,
+          bind_context(choice.after_selection, %{selection_count: 0}),
+          [result | trace],
+          mode
+        )
+      end
     end
   end
 

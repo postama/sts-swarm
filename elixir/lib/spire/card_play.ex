@@ -127,6 +127,15 @@ defmodule Spire.CardPlay do
         do: Zones.remove_hand(zones, copy),
         else: Map.update!(zones, from, &List.delete(&1, copy))
 
+    zones =
+      if from == :draw,
+        do: %{
+          zones
+          | known_top: List.delete(zones.known_top, copy),
+            known_draw: List.delete(zones.known_draw, copy)
+        },
+        else: zones
+
     state = State.put_zones(state, owner, %{zones | playing: zones.playing ++ [copy]})
 
     body =

@@ -124,7 +124,8 @@ defmodule Spire.Codec do
     :retain_grants,
     :free_grants,
     :cost_discounts,
-    :known_top
+    :known_top,
+    :known_draw
   ]
 
   def encode_rule(rule), do: encode("rule", worker_data(rule), 37)
@@ -1110,7 +1111,7 @@ defmodule Spire.Codec do
 
     ChooseCards.new(
       target!(node["owner"]),
-      enum!(node["zone"], [:hand, :discard, :exhaust]),
+      enum!(node["zone"], [:hand, :draw, :discard, :exhaust]),
       quantity!(node["minimum"]),
       quantity!(node["maximum"]),
       rule!(node["body"]),

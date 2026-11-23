@@ -1,5 +1,5 @@
 defmodule Spire.ChooseCards do
-  @moduledoc "A bounded public-zone choice whose body binds each selected physical copy."
+  @moduledoc "A bounded public-zone choice or unordered draw-pile search, binding selected copies."
   alias Spire.{CardFilter, CardMove, CardRef, Condition, Program, Quantity, Target}
   @enforce_keys [:owner, :zone, :minimum, :maximum, :body]
   defstruct [
@@ -25,7 +25,7 @@ defmodule Spire.ChooseCards do
         body,
         options \\ []
       )
-      when zone in [:hand, :discard, :exhaust] do
+      when zone in [:hand, :draw, :discard, :exhaust] do
     unless Target.valid?(owner), do: raise(ArgumentError, "invalid choice owner")
     _ = Program.mechanics(body)
     filter = Keyword.get(options, :filter, CardFilter.all([]))
@@ -46,6 +46,9 @@ defmodule Spire.ChooseCards do
 
     unless timing in [:ordered, :simultaneous],
       do: raise(ArgumentError, "invalid selection timing")
+
+    if zone == :draw and timing != :ordered,
+      do: raise(ArgumentError, "draw searches require ordered selected-card effects")
 
     if timing == :simultaneous do
       unless is_struct(body, CardMove) and body.owner == owner and body.from == zone and
@@ -73,6 +76,13 @@ defmodule Spire.ChooseCards do
       after_selection: after_selection
     }
   end
+
+  def uncertain?(state, %{zone: :draw} = choice) do
+    zones = Spire.State.zones!(state, choice.owner)
+    Enum.any?(zones.draw, &(&1 not in zones.known_draw and &1 not in zones.known_top))
+  end
+
+  def uncertain?(_state, _choice), do: false
 
   def bind_targets(choice, bindings) do
     %{

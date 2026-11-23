@@ -127,7 +127,11 @@ defmodule Spire.CombatTest do
     refute Map.has_key?(observation.state.zones["player"], :draw)
 
     assert Map.keys(observation.cards) |> Enum.sort() ==
-             Enum.sort(zones.hand ++ zones.discard ++ zones.exhaust ++ zones.powers)
+             Enum.sort(
+               Enum.uniq(
+                 zones.hand ++ zones.discard ++ zones.exhaust ++ zones.powers ++ zones.known_draw
+               )
+             )
   end
 
   test "fixed-intent multi-turn replays match Python choices, resources, piles and RNG" do
