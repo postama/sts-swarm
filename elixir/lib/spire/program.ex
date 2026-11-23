@@ -805,7 +805,7 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %CardHistory{} = rule, trace, _mode),
-    do: {CardHistory.enter(state, rule), trace ++ [%{op: :card_body_started, card: rule.card}]}
+    do: {CardHistory.enter(state, rule), [%{op: :card_body_started, card: rule.card} | trace]}
 
   defp execute_rule(state, %HistoryCopy{} = rule, trace, mode) do
     {next, body, prefix} = HistoryCopy.expand(state, rule, mode.catalog)

@@ -207,4 +207,35 @@ defmodule Spire.CardHistoryTest do
     active = CardHistory.start(initial([]), "p", "absent", card)
     assert_raise ArgumentError, fn -> CardHistory.validate_state!(active) end
   end
+
+  test "a nested history entry follows the caller's preceding effects in the trace" do
+    card =
+      Card.new(
+        "probe",
+        Quantity.literal(:energy, 0),
+        :skill,
+        Effect.gain_block(Target.relative(:self), Quantity.literal(:block, 1))
+      )
+
+    catalog = Catalog.new([card], %{"copy" => card.key})
+
+    rule =
+      Program.sequence([
+        Effect.gain_block("p", Quantity.literal(:block, 2)),
+        Spire.Autoplay.new("p", "copy", :hand)
+      ])
+
+    state = initial(["copy"])
+    {done, trace} = Program.run(state, rule, catalog: catalog)
+
+    assert Enum.find_index(trace, &(&1.op == :gain_block)) <
+             Enum.find_index(trace, &(&1.op == :card_body_started))
+
+    assert State.actor!(done, "p").block == 3
+
+    assert Program.preview(state, rule, catalog: catalog) == %{
+             observation: State.observe(done),
+             trace: trace
+           }
+  end
 end
