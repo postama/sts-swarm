@@ -100,3 +100,19 @@ python -m scripts.port_card_policy_fixtures --printed-costs blood_for_blood mast
 python -m scripts.port_card_policy_fixtures --history-cost-cards blood_for_blood masterful_stab --output elixir/test/fixtures/history_costs.json
 python -m scripts.port_card_policy_fixtures --history --output elixir/test/fixtures/card_history.json
 ```
+
+## Shiv reference definitions
+
+The inventory's base/upgraded `ShivSurrogate` entries are source debug/reference
+definitions, as their imported text explicitly says. Registration preserves
+those templates and their history-only copy exception; it does not add physical
+Shivs to a reward deck or a way to upgrade the token resource. Ninety-six actual
+source debug-card plays verify the templates, and native tests select an
+explicit nonphysical surrogate definition through actual Doppelganger. A tagged
+physical debug card remains an ordinary hit and does not receive Accuracy.
+
+The real token-history hook and original-boost versus copying-player-modifier
+question remain separate. Python's `_use_shiv` records a definition whose base
+damage already includes Accuracy and per-use bonus. That copied damage policy
+has been raised for clarification; it is not independently verified by the
+written token/copy rules.
