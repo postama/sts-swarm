@@ -48,8 +48,8 @@ def eligibility_fixtures():
     return {"schema_version": 1, "reference": "actual _can_play_twice and _last_copyable_card_at_cost, all card kinds and boolean traits; no virtual-copy execution", "cases": cases}
 
 
-def copy_play_fixtures():
-    """Actual transient-copy resolution from a known historical definition; no history search port claim."""
+def copy_play_fixtures(parent_cards=None):
+    """Actual transient-copy resolution, optionally through named X-cost history-copy parents."""
     from spire_rl.game.rng import RNG
     probes = {
         "attack": CardDefinition("probe", 2, (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),), card_kind=CardKind.ATTACK),
@@ -64,7 +64,13 @@ def copy_play_fixtures():
     }
     profiles = ((0, 0, 0, 0, 0, 0, 0, 100), (3, 2, 2, 1, 1, 3, 19, 1), (0, 2, 0, 1, 0, 3, 0, 100))
     cases = []
-    for (mode, card), profile, draw_size, seed in itertools.product(probes.items(), profiles, (0, 1), (0, 42)):
+    parents = [(None, None)]
+    if parent_cards:
+        parents = []
+        for name in parent_cards:
+            module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
+            parents.extend((name, parent) for parent in (module.CARD, module.UPGRADED))
+    for (name, parent), (mode, card), profile, draw_size, seed in itertools.product(parents, probes.items(), profiles, (0, 1), (0, 42)):
         energy, miracles, strength, weak, vulnerable, enemy_block, block, hp = profile
         cards = {card.key: card, "tail": CardDefinition("tail", 0, (), card_kind=CardKind.SKILL)}
         state = new_game(deck=(), cards=cards, player_hp=10, enemy_hp=hp, enemy_attack=0)
@@ -81,8 +87,18 @@ def copy_play_fixtures():
         state.attacks_played_this_turn = int(card.is_attack)
         state.energy, state.miracles, state.player_strength, state.player_weak = energy, miracles, strength, weak
         state.enemy_vulnerable, state.enemy_block, state.block, state.rng = vulnerable, enemy_block, block, RNG(seed)
-        _resolve(state, Effect(EffectType.PLAY_COPY_LAST_CARD_AT_X_COST, 1, Target.SELF), x_energy=2)
-        cases.append({"mode": mode, "energy": energy, "miracles": miracles, "strength": strength, "weak": weak,
+        allowed = True
+        if parent:
+            state.cards[parent.key] = parent
+            state.hand = [parent.key]
+            state.energy = energy = max(2, energy)
+            action = PlayCard(0, x_energy=2)
+            allowed = action in legal_actions(state)
+            if allowed:
+                state = step(state, action)
+        else:
+            _resolve(state, Effect(EffectType.PLAY_COPY_LAST_CARD_AT_X_COST, 1, Target.SELF), x_energy=2)
+        cases.append({"parent": parent.key if parent else None, "allowed": allowed, "mode": mode, "energy": energy, "miracles": miracles, "strength": strength, "weak": weak,
             "vulnerable": vulnerable, "enemy_block": enemy_block, "block": block, "hp": hp, "draw_size": draw_size, "seed": seed,
             "after": {"energy": state.energy, "miracles": state.miracles, "block": min(20, state.block), "python_block": state.block,
                 "hp": state.enemy_hp, "enemy_block": 0 if state.enemy_hp == 0 else state.enemy_block,
@@ -90,7 +106,7 @@ def copy_play_fixtures():
                 "hand": state.hand, "draw": state.draw_pile, "discard": state.discard_pile, "exhaust": state.exhaust_pile,
                 "powers": state.active_powers, "cards_played": state.cards_played_this_turn - 1, "attacks_played": state.attacks_played_this_turn - int(card.is_attack),
                 "skills_played": sum(played.is_skill for played in state.played_cards_this_turn[1:]), "rng_state": state.rng.state}})
-    return {"schema_version": 1, "reference": "actual transient-copy effect and _resolve_played_card; explicit known-history checkpoint, fixed costs; no direct original play; physical cleanup vanishes as source convention; official Block cap/defeat cleanup", "cases": cases}
+    return {"schema_version": 1, "reference": "actual transient-copy effect and _resolve_played_card, or named parent PlayCard when requested; explicit known-history checkpoint, fixed costs; virtual cleanup vanishes as source convention; official Block cap/defeat cleanup", "cases": cases}
 
 
 def replay_grant_fixtures():
@@ -253,12 +269,13 @@ if __name__ == "__main__":
     parser.add_argument("--printed-costs", nargs="+")
     parser.add_argument("--history", action="store_true")
     parser.add_argument("--history-cost-cards", nargs="+")
+    parser.add_argument("--copy-cards", nargs="+")
     parser.add_argument("--remove-active-gate", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if sum((args.eligibility, args.copies, args.replays, args.search, args.history, bool(args.history_cost_cards), bool(args.printed_costs), bool(args.powers), bool(args.grant_cards))) != 1:
+    if sum((args.eligibility, args.copies, args.replays, args.search, args.history, bool(args.history_cost_cards), bool(args.copy_cards), bool(args.printed_costs), bool(args.powers), bool(args.grant_cards))) != 1:
         parser.error("select exactly one fixture mode")
     if args.remove_active_gate and not args.grant_cards:
         parser.error("--remove-active-gate requires --grant-cards")
-    data = history_cost_fixtures(args.history_cost_cards) if args.history_cost_cards else history_fixtures() if args.history else printed_cost_fixtures(args.printed_costs) if args.printed_costs else draw_search_fixtures() if args.search else grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
+    data = copy_play_fixtures(args.copy_cards) if args.copy_cards else history_cost_fixtures(args.history_cost_cards) if args.history_cost_cards else history_fixtures() if args.history else printed_cost_fixtures(args.printed_costs) if args.printed_costs else draw_search_fixtures() if args.search else grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
     args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")

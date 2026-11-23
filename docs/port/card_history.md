@@ -40,6 +40,23 @@ fixtures through history lookup. Cross-player source ownership, live FreeAttack,
 FreeCard consumption by the requesting card, inherited X through Burst, nested
 choices, nonphysical sources, and worker exchange have focused coverage.
 
+## Doppelganger
+
+Both variants compose X payment, a chosen-X history-match play condition, and
+`HistoryCopy`. Base Exhausts; the upgrade discards normally. The play condition
+projects consumption of the requesting card's one-use cost rules so eligibility
+and body lookup agree. Applicable Attack waivers remain available to the copied
+Attack; a general waiver consumed by Doppelganger does not remain available.
+
+The parameterized copy generator accepts actual parent cards. Its 216
+Doppelganger cases cover both variants, rejected matches, each source eligibility
+trait, copy effects and original zones, modifiers, Energy/Miracles, draw and
+controlled RNG. Native entity tests add the user's copying-player Blood for
+Blood ruling with independent original/copier HP-loss states and a copied Third
+Eye choice before parent cleanup. The existing virtual Exhaust/FNP question
+remains qualified in [card copies](card_copies.md). Source Shiv surrogate history
+is still separate remaining work.
+
 ## Card-play history
 
 `CardHistory` captures the immutable original definition when `CardPlay.begin`
@@ -78,6 +95,7 @@ preventing duplicate recording when resolution resumes. If victory skips a
 reserved original body, cleanup removes its snapshot without inventing a play.
 
 ```sh
+python -m scripts.port_card_policy_fixtures --copy-cards doppelganger --output elixir/test/fixtures/doppelganger.json
 python -m scripts.port_card_policy_fixtures --printed-costs blood_for_blood masterful_stab strike_red skewer --output elixir/test/fixtures/printed_costs.json
 python -m scripts.port_card_policy_fixtures --history-cost-cards blood_for_blood masterful_stab --output elixir/test/fixtures/history_costs.json
 python -m scripts.port_card_policy_fixtures --history --output elixir/test/fixtures/card_history.json

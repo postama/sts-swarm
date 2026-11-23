@@ -57,7 +57,21 @@ defmodule Spire.CardCopyFixture do
     for example <- cases do
       template = card(example["mode"])
       tail = Card.new("tail", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
-      catalog = Catalog.new([template, tail], %{"probe" => "probe", "tail" => "tail"})
+
+      parent =
+        if example["parent"],
+          do: Spire.Content.BoardGame.Cards.fetch!(example["parent"]),
+          else: nil
+
+      catalog =
+        Catalog.new(
+          [template, tail] ++ if(parent, do: [parent], else: []),
+          Map.merge(
+            %{"probe" => "probe", "tail" => "tail"},
+            if(parent, do: %{parent.key => parent.key}, else: %{})
+          )
+        )
+
       draw = List.duplicate("tail", example["draw_size"])
 
       zones =
@@ -74,6 +88,8 @@ defmodule Spire.CardCopyFixture do
           _ ->
             Zones.new(draw: draw, known_top: Enum.reverse(draw), discard: ["probe"])
         end
+
+      zones = if parent, do: %{zones | hand: [parent.key]}, else: zones
 
       state =
         State.new(
@@ -97,16 +113,35 @@ defmodule Spire.CardCopyFixture do
         |> State.put_zones("p", zones)
 
       state =
-        if Keyword.get(options, :history, false),
+        if Keyword.get(options, :history, false) or parent,
           do: Spire.CardHistory.record(state, "p", "probe", template),
           else: state
 
       rule =
-        if Keyword.get(options, :history, false),
+        if Keyword.get(options, :history, false) or parent,
           do: Spire.HistoryCopy.new("p", Quantity.literal(:energy, 2)),
           else: CardCopy.new("p", "probe", eligibility: CardFilter.history_copy_eligible())
 
-      {done, trace} = Program.run(state, rule, catalog: catalog, combat: true)
+      action = if parent, do: Spire.Action.play_card(parent.key, nil, 2), else: nil
+
+      if parent,
+        do:
+          assert(
+            action in Spire.CardPlay.legal_actions(state, catalog, "p") == example["allowed"]
+          )
+
+      {done, trace} =
+        cond do
+          parent && example["allowed"] ->
+            Spire.CardPlay.play(state, catalog, "p", action)
+
+          parent ->
+            {state, []}
+
+          true ->
+            Program.run(state, rule, catalog: catalog, combat: true)
+        end
+
       expected = example["after"]
       actor = State.actor!(done, "p")
       enemy = State.actor!(done, "e")
@@ -131,10 +166,28 @@ defmodule Spire.CardCopyFixture do
       assert Catalog.card!(catalog, "probe") == template
       assert Codec.decode_state(Codec.encode_state(done)) == done
       assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
-      preview = Program.preview(state, rule, catalog: catalog, combat: true)
+
+      preview =
+        cond do
+          parent && example["allowed"] ->
+            Spire.CardPlay.preview(state, catalog, "p", action)
+
+          parent ->
+            %{observation: State.observe(state), trace: []}
+
+          true ->
+            Program.preview(state, rule, catalog: catalog, combat: true)
+        end
 
       if Map.get(preview, :status) == :requires_chance do
-        assert preview.observation.actors == State.observe(state).actors
+        expected_actors = State.observe(state).actors
+
+        expected_actors =
+          if parent,
+            do: put_in(expected_actors["p"].energy, State.actor!(state, "p").energy - 2),
+            else: expected_actors
+
+        assert preview.observation.actors == expected_actors
       else
         assert preview == %{observation: State.observe(done), trace: trace}
       end
