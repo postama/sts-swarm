@@ -4,6 +4,7 @@ defmodule Spire.Content.BoardGame.Cards.VoidCard do
 
   def base do
     Card.new("BGVoidCard", Quantity.literal(:energy, 1), :status, Program.sequence([]),
+      rarity: :common,
       destination: :exhaust,
       exhaust_destination: :supply,
       tags: [:board_game_status],

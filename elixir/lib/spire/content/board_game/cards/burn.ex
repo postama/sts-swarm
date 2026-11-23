@@ -4,6 +4,7 @@ defmodule Spire.Content.BoardGame.Cards.Burn do
 
   def base do
     Card.new("BGBurn", Quantity.literal(:energy, 0), :status, Program.sequence([]),
+      rarity: :common,
       playable: false,
       exhaust_destination: :supply,
       tags: [:board_game_status],

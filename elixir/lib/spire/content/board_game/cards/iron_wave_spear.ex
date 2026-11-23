@@ -15,7 +15,7 @@ defmodule Spire.Content.BoardGame.Cards.IronWaveSpear do
       ]),
       playable: false,
       target: :enemy,
-      rarity: :special,
+      rarity: :common,
       character: :ironclad
     )
   end

@@ -8,6 +8,7 @@ defmodule Spire.Content.BoardGame.Cards.GremlinHornGainEnergy do
       Quantity.literal(:energy, 0),
       :status,
       Effect.gain_energy(Target.relative(:self), Quantity.literal(:energy, 1)),
+      rarity: :special,
       playable: false
     )
   end

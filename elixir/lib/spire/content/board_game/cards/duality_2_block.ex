@@ -8,6 +8,7 @@ defmodule Spire.Content.BoardGame.Cards.Duality2Block do
       Quantity.literal(:energy, 0),
       :status,
       Effect.gain_block(Target.relative(:self), Quantity.literal(:block, 2)),
+      rarity: :special,
       playable: false
     )
   end

@@ -8,6 +8,7 @@ defmodule Spire.Content.BoardGame.Cards.GremlinHornDrawACard do
       Quantity.literal(:energy, 0),
       :status,
       Effect.draw(Target.relative(:self), Quantity.literal(:count, 1)),
+      rarity: :special,
       playable: false
     )
   end

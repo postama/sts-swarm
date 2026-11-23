@@ -12,6 +12,7 @@ defmodule Spire.Content.BoardGame.Cards.Duality2Damage do
         :enemy,
         Effect.damage(Target.relative(:chosen_enemy), Quantity.literal(:damage, 2))
       ),
+      rarity: :special,
       playable: false
     )
   end
