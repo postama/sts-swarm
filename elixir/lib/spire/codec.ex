@@ -1018,6 +1018,30 @@ defmodule Spire.Codec do
     Spire.CardAttachment.release(target!(node["owner"]), card_ref!(node["card"]))
   end
 
+  defp rule!(%{"op" => "gain_card_from_supply"} = node) do
+    keys!(node, [
+      "op",
+      "owner",
+      "template",
+      "count",
+      "source",
+      "destination",
+      "matching",
+      "insufficient_supply"
+    ])
+
+    unless node["source"] == "shared_physical_supply" and node["destination"] == "draw_top" and
+             node["matching"] == "immutable_mechanics" and
+             node["insufficient_supply"] == "unresolved",
+           do: raise(ArgumentError, "invalid physical supply policy")
+
+    Spire.CardSupply.new(
+      target!(node["owner"]),
+      card!(node["template"]),
+      quantity!(node["count"])
+    )
+  end
+
   defp rule!(%{"op" => "record_card_body_start"} = node) do
     keys!(node, ["op", "owner", "card"])
     Spire.CardHistory.body_start(target!(node["owner"]), card_ref!(node["card"]))
