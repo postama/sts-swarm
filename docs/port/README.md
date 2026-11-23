@@ -44,7 +44,7 @@ aliases. Registry membership does not establish behavior or printed verification
 Export the registry from the `elixir` directory:
 
 ```sh
-mix run -e 'File.write!("/tmp/spire-registry.json", :json.encode(%{cards: Enum.map(Spire.Content.BoardGame.Cards.definitions(), & &1.key), powers: Enum.map(Spire.Content.BoardGame.Powers.definitions(), & &1.key)}))'
+mix run -e 'cards = Spire.Content.BoardGame.Cards.definitions(); File.write!("/tmp/spire-registry.json", :json.encode(%{cards: Enum.map(cards, & &1.key), definitions: Map.new(cards, fn card -> {card.key, :json.decode(Spire.Codec.encode_card(card))["payload"]} end), powers: Enum.map(Spire.Content.BoardGame.Powers.definitions(), & &1.key)}))'
 ```
 
 Then run from the repository root:
@@ -53,12 +53,30 @@ Then run from the repository root:
 uv run python -m scripts.port_catalog_audit --registry /tmp/spire-registry.json
 ```
 
-After Feed, the audit reports 26 absent
-card keys across 16 modules, four absent associated Power keys, and no
-unclassified frozen card keys. This is incomplete coverage; it includes special
-reference cards whose surrounding Relic/Monster/Run systems remain outside the
-current task. Those systems must not be started merely to close this count.
-The [Daze supply question](card_supply.md) is unresolved and has been raised.
+After the named card and Shiv-history ports, the audit reports **four absent
+card keys**: the two Shield/Spear facing options and Snecko Eye's two option
+references. Their surrounding Monster/Relic systems are explicitly excluded;
+the scope treatment of these option definitions has been raised for clarification.
+There are no unclassified frozen card keys and no absent associated Power keys.
+This is not a completion claim. The [Daze shortage question](card_supply.md),
+[copy/attachment qualifications](card_history.md) and recorded source limitations
+remain part of the audit.
+
+An export containing `definitions` also audits source metadata for every
+registered frozen non-Defect definition. It checks eight booleans, kind, Strike,
+tags, character provenance, known source rarity, fixed/X printed cost, minimum
+X, upgrade link, ordinary/Exhaust destinations and presence of six callback
+categories. Callback presence and metadata parity do not prove the callback's
+behavior, numeric rules, legal actions or multiplayer support.
+
+The first extended audit covers 450 registered keys and found 28 rarity
+mismatches requiring source review, plus two intentional Tantrum destination
+field differences. Tantrum moves its own physical source to draw through card
+text; its default discard cleanup is needed when immediate victory skips that
+text. The source comparison retains that difference rather than erasing it.
+The 384 actual Tantrum scenarios, Rushdown ordering and lethal-interruption tests
+provide the behavioral evidence. Fresh printed-card verification and broader
+behavioral coverage remain distinct from this metadata check.
 
 ## Checklist
 

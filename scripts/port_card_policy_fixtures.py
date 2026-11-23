@@ -258,6 +258,22 @@ def grant_card_fixtures(names, *, remove_active_gate=False):
     return {"schema_version": 1, "reference": "actual grant cards/Power plus PlayCard/ReplayCard; raw legality retained beside optional explicit active-gate removal; official Block cap", "cases": cases}
 
 
+def metadata_fixtures(names):
+    """Named source definition metadata, independent of native declarations."""
+    cases = []
+    for name in names:
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
+        cards = [module.CARD]
+        if module.CARD.upgrade:
+            cards.append(module.CARD.upgrade)
+        for card in cards:
+            cases.append({"key": card.key, "module": name, "rarity": card.rarity.name.lower() if card.rarity else None,
+                "kind": card.kind.name.lower(), "cost": card.cost,
+                "purgeable": card.purgeable, "copyable": card.copyable, "replayable": card.replayable,
+                "copyable_by_history": card.copyable_by_history})
+    return {"schema_version": 1, "reference": "actual named CardDefinition metadata; rarity from existing Python card_rarity_catalog, not freshly verified printed evidence", "cases": cases}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--powers", nargs="+")
@@ -270,12 +286,13 @@ if __name__ == "__main__":
     parser.add_argument("--history", action="store_true")
     parser.add_argument("--history-cost-cards", nargs="+")
     parser.add_argument("--copy-cards", nargs="+")
+    parser.add_argument("--metadata-cards", nargs="+")
     parser.add_argument("--remove-active-gate", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if sum((args.eligibility, args.copies, args.replays, args.search, args.history, bool(args.history_cost_cards), bool(args.copy_cards), bool(args.printed_costs), bool(args.powers), bool(args.grant_cards))) != 1:
+    if sum((args.eligibility, args.copies, args.replays, args.search, args.history, bool(args.history_cost_cards), bool(args.copy_cards), bool(args.metadata_cards), bool(args.printed_costs), bool(args.powers), bool(args.grant_cards))) != 1:
         parser.error("select exactly one fixture mode")
     if args.remove_active_gate and not args.grant_cards:
         parser.error("--remove-active-gate requires --grant-cards")
-    data = copy_play_fixtures(args.copy_cards) if args.copy_cards else history_cost_fixtures(args.history_cost_cards) if args.history_cost_cards else history_fixtures() if args.history else printed_cost_fixtures(args.printed_costs) if args.printed_costs else draw_search_fixtures() if args.search else grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
+    data = metadata_fixtures(args.metadata_cards) if args.metadata_cards else copy_play_fixtures(args.copy_cards) if args.copy_cards else history_cost_fixtures(args.history_cost_cards) if args.history_cost_cards else history_fixtures() if args.history else printed_cost_fixtures(args.printed_costs) if args.printed_costs else draw_search_fixtures() if args.search else grant_card_fixtures(args.grant_cards, remove_active_gate=args.remove_active_gate) if args.grant_cards else replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
     args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")
