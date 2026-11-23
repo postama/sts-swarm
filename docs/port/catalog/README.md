@@ -16,6 +16,7 @@ verification remains pending wherever indicated below.
 
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
+| Havoc | Python one-Energy draw/free-play/Exhaust policy and imported explicit Power exception; official v2.30 pp.12/18 cleanup and Daze rules; fresh printed values pending | Zero cost, same effect | 384 actual source plays across drawn kinds, fixed/X costs, blocked/empty draws and reshuffles; target/Scry continuations keep parent playing and retain child Exhaust; Python Daze and early-parent-cleanup corrections; see [autoplay](../autoplay.md) |
 | Wild Strike — unported | Python one-Energy hit then one Dazed on draw top; imported text; fresh printed check pending | Four damage instead of three | Needs physical acquisition primitive; [Daze-deck depletion](../card_supply.md) unresolved |
 | Power Through — unported | Python one-Energy Block then one Dazed; known printed any-player scope, solo recipient supported by source | Four Block instead of three | Needs physical acquisition primitive; [Daze-deck depletion](../card_supply.md) unresolved; multiplayer remains an existing gap |
 | Immolate — unported | Python/known-gap printed chosen-row correction followed by two Dazed | Seven damage instead of five, same two-Energy cost | Needs physical acquisition primitive; [Daze-deck depletion](../card_supply.md) unresolved |

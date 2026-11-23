@@ -117,10 +117,14 @@ def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True)):
         if queued and kind == "dazed":
             expected["discard"].remove(probe.key)
             expected["supply"] = [probe.key]
+        if parent and queued and parent.key in expected["discard"]:
+            # The original remains being played until its immediate nested play ends.
+            expected["discard"].remove(parent.key)
+            expected["discard"].append(parent.key)
         cases.append({"kind": kind, "key": probe.key, "source": source, "blocked": blocked,
             "exhaust_after_play": exhaust, "energy": energy, "seed": seed, "parent": parent.key if parent else None,
             "played": played, "queued": queued, "python_after": raw, "after": expected,
-            "classification": "official_daze_exhaust_correction" if queued and kind == "dazed" else "python_parity"})
+            "classification": "official_daze_exhaust_correction" if queued and kind == "dazed" else "official_nested_cleanup_order_correction" if expected["discard"] != raw["discard"] else "python_parity"})
     return {"schema_version": 1, "reference": "actual DRAW_AND_QUEUE_PLAY, ChooseAutoplayOrder and legal PlayQueuedCard; optional actual parent cards; official v2.30 p.18 Daze correction", "cases": cases}
 
 

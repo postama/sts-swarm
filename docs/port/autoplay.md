@@ -87,3 +87,13 @@ it. Native coverage also verifies the resulting Feel No Pain reaction,
 mandatory movement guards, previews and worker exchange. Development schema
 versions are unchanged. Regenerate with
 `python -m scripts.port_card_play_fixtures --queued`.
+
+Havoc composes `draw_one` with `:exhaust_unless_power`, at source costs one/zero.
+Its 384 actual-card fixture cases include failed card plays and both upgrades.
+Python cleans up Havoc before its queued child is played; the native physical
+parent stays being played until its immediate nested text finishes, following
+p.12. The generator retains raw source discard order and an explicit corrected
+order for failed children discarded before Havoc. Native target and nested
+Scry choices verify the parent's held cleanup, scoped child target, free cost,
+retained forced-Exhaust destination, worker exchange and completed play facts.
+Regenerate with `python -m scripts.port_card_play_fixtures --card havoc`.
