@@ -103,6 +103,7 @@ defmodule Spire.Combat do
   def validate!(%__MODULE__{} = combat) do
     _ = Catalog.validate_instances!(combat.state, combat.catalog)
     _ = Spire.CardHistory.validate_state!(combat.state)
+    _ = Spire.CardAttachment.validate_state!(combat.state)
     _ = Spire.CardCopy.validate_state!(combat.state)
     _ = Spire.EnemyIntent.validate_state!(combat.state)
 
@@ -297,7 +298,8 @@ defmodule Spire.Combat do
         zones.discard ++
         zones.exhaust ++
         zones.playing ++
-        zones.powers ++ zones.scry ++ zones.known_top ++ zones.known_draw ++ zones.supply
+        zones.powers ++
+        zones.scry ++ zones.attached ++ zones.known_top ++ zones.known_draw ++ zones.supply
 
     %{
       state: State.observe(combat.state),

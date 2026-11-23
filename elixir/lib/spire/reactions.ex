@@ -59,7 +59,9 @@ defmodule Spire.Reactions do
     # Sorting makes storage reproducible; no resolution order is selected here.
     batch = state.reactions.next_batch
     state = %{state | reactions: %{state.reactions | next_batch: batch + 1}}
+
     Enum.reduce(events, state, fn event, state -> queue_event(state, event, batch) end)
+    |> Spire.CardAttachment.flush_terminal()
   end
 
   defp queue_event(state, %Event{} = event, batch) do

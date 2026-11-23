@@ -6,6 +6,7 @@ defmodule Spire.Program do
   alias Spire.{
     Autoplay,
     CardCopy,
+    CardAttachment,
     CardReplay,
     VirtualAttack,
     Shivs,
@@ -54,6 +55,7 @@ defmodule Spire.Program do
           | Poison.t()
           | Autoplay.t()
           | CardCopy.t()
+          | CardAttachment.t()
           | CardReplay.t()
           | FinishCard.t()
           | FinishScry.t()
@@ -261,6 +263,10 @@ defmodule Spire.Program do
   def bind_targets(%Poison{} = rule, _bindings), do: rule
 
   def bind_targets(%CardCopy{} = rule, bindings), do: CardCopy.bind_targets(rule, bindings)
+
+  def bind_targets(%CardAttachment{} = rule, bindings),
+    do: CardAttachment.bind_targets(rule, bindings)
+
   def bind_targets(%CardReplay{} = rule, bindings), do: CardReplay.bind_targets(rule, bindings)
 
   def bind_targets(%Autoplay{} = rule, bindings), do: Autoplay.bind_targets(rule, bindings)
@@ -365,6 +371,7 @@ defmodule Spire.Program do
   def bind(%Shivs{} = rule, amount), do: Shivs.bind(rule, amount)
   def bind(%Poison{} = rule, _amount), do: rule
   def bind(%CardCopy{} = rule, amount), do: CardCopy.bind(rule, amount)
+  def bind(%CardAttachment{} = rule, amount), do: CardAttachment.bind(rule, amount)
   def bind(%CardReplay{} = rule, amount), do: CardReplay.bind(rule, amount)
 
   def bind(%Autoplay{} = rule, amount), do: Autoplay.bind(rule, amount)
@@ -434,6 +441,7 @@ defmodule Spire.Program do
   def bind_play(%Shivs{} = rule, context), do: Shivs.bind_context(rule, context)
   def bind_play(%Poison{} = rule, _context), do: rule
   def bind_play(%CardCopy{} = rule, context), do: CardCopy.bind_context(rule, context)
+  def bind_play(%CardAttachment{} = rule, context), do: CardAttachment.bind_context(rule, context)
   def bind_play(%CardReplay{} = rule, _context), do: rule
 
   def bind_play(%Autoplay{} = rule, context), do: Autoplay.bind_context(rule, context)
@@ -527,6 +535,7 @@ defmodule Spire.Program do
   def mechanics(%Shivs{} = rule), do: Shivs.mechanics(rule)
   def mechanics(%Poison{} = rule), do: Poison.mechanics(rule)
   def mechanics(%CardCopy{} = rule), do: CardCopy.mechanics(rule)
+  def mechanics(%CardAttachment{} = rule), do: CardAttachment.mechanics(rule)
   def mechanics(%CardReplay{} = rule), do: CardReplay.mechanics(rule)
 
   def mechanics(%Autoplay{} = rule), do: Autoplay.mechanics(rule)
@@ -613,6 +622,9 @@ defmodule Spire.Program do
     do: execute_rule(state, rule, trace, mode)
 
   defp execute(state, %FinishCard{} = rule, trace, mode),
+    do: execute_rule(state, rule, trace, mode)
+
+  defp execute(state, %CardAttachment{op: :release_card_attachment} = rule, trace, mode),
     do: execute_rule(state, rule, trace, mode)
 
   defp execute(state, %SelectedHits{op: :finish_selected_hits} = rule, trace, mode),
@@ -763,6 +775,11 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %CardCopy{op: :finish_card_copy} = rule, trace, mode) do
     {next, result} = CardCopy.complete(state, rule, mode.catalog)
+    {next, [result | trace]}
+  end
+
+  defp execute_rule(state, %CardAttachment{} = rule, trace, _mode) do
+    {next, result} = CardAttachment.resolve(state, rule)
     {next, [result | trace]}
   end
 
@@ -1006,6 +1023,7 @@ defmodule Spire.Program do
   defp rule!(%Shivs{}), do: :ok
   defp rule!(%Poison{}), do: :ok
   defp rule!(%CardCopy{}), do: :ok
+  defp rule!(%CardAttachment{}), do: :ok
   defp rule!(%CardReplay{}), do: :ok
   defp rule!(%Autoplay{}), do: :ok
   defp rule!(%FinishScry{}), do: :ok

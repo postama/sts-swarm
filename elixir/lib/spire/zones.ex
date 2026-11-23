@@ -8,6 +8,7 @@ defmodule Spire.Zones do
             playing: [],
             powers: [],
             scry: [],
+            attached: [],
             draw_blocked: false,
             retained: [],
             retain_grants: [],
@@ -42,7 +43,8 @@ defmodule Spire.Zones do
       zones.supply,
       zones.playing,
       zones.powers,
-      zones.scry
+      zones.scry,
+      zones.attached
     ]
 
     unless Enum.all?(piles, &is_list/1) and is_boolean(zones.draw_blocked) do
@@ -115,6 +117,7 @@ defmodule Spire.Zones do
       playing: zones.playing,
       powers: zones.powers,
       scry: zones.scry,
+      attached: zones.attached,
       draw_blocked: zones.draw_blocked,
       retained: zones.retained,
       free_grants: zones.free_grants,

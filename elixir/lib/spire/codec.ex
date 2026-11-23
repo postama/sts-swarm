@@ -119,6 +119,7 @@ defmodule Spire.Codec do
     :playing,
     :powers,
     :scry,
+    :attached,
     :draw_blocked,
     :retained,
     :retain_grants,
@@ -409,6 +410,14 @@ defmodule Spire.Codec do
         card_history:
           Enum.map(state.card_history, fn entry -> Map.update!(entry, :card, &card_data/1) end),
         next_card_history: state.next_card_history,
+        card_attachments:
+          Map.new(state.card_attachments, fn {card, entry} ->
+            {card,
+             entry
+             |> Map.update!(:power, &worker_data/1)
+             |> Map.update!(:damage, &Quantity.mechanics(Quantity.literal(:damage, &1)))}
+          end),
+        next_card_attachment: state.next_card_attachment,
         actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
         stances: state.stances,
         shivs: state.shivs,
@@ -462,6 +471,8 @@ defmodule Spire.Codec do
       "card_play_snapshots",
       "card_history",
       "next_card_history",
+      "card_attachments",
+      "next_card_attachment",
       "stances",
       "shivs",
       "poison",
@@ -589,6 +600,22 @@ defmodule Spire.Codec do
             }
           end),
         next_card_history: data["next_card_history"],
+        card_attachments:
+          Map.new(data["card_attachments"], fn {card, entry} ->
+            keys!(entry, ["id", "owner", "target", "phase", "power", "damage"])
+            %Quantity{unit: :damage, expression: {:literal, damage}} = quantity!(entry["damage"])
+
+            {card,
+             %{
+               id: entry["id"],
+               owner: entry["owner"],
+               target: entry["target"],
+               phase: enum!(entry["phase"], [:reserved, :attached, :released]),
+               power: power!(entry["power"]),
+               damage: damage
+             }}
+          end),
+        next_card_attachment: data["next_card_attachment"],
         enemy_intents: Map.new(data["enemy_intents"], fn {id, rule} -> {id, rule!(rule)} end),
         poison: data["poison"],
         die: die,
@@ -653,6 +680,7 @@ defmodule Spire.Codec do
     })
     |> Catalog.validate_instances!()
     |> Spire.CardHistory.validate_state!()
+    |> Spire.CardAttachment.validate_state!()
     |> Spire.CardCopy.validate_state!()
     |> Spire.EnemyIntent.validate_state!()
     |> PowerChange.validate_state!()
@@ -909,6 +937,42 @@ defmodule Spire.Codec do
       retained,
       manual
     )
+  end
+
+  defp rule!(%{"op" => "attach_card"} = node) do
+    keys!(node, [
+      "op",
+      "owner",
+      "card",
+      "target",
+      "power",
+      "damage",
+      "uniqueness",
+      "copy_marker",
+      "terminal_cleanup"
+    ])
+
+    unless node["uniqueness"] == "combat_per_definition" and
+             node["copy_marker"] == "physical_source" and
+             node["terminal_cleanup"] == "discard_without_damage",
+           do: raise(ArgumentError, "invalid physical attachment policy")
+
+    Spire.CardAttachment.new(
+      target!(node["owner"]),
+      card_ref!(node["card"]),
+      target!(node["target"]),
+      power!(node["power"]),
+      quantity!(node["damage"])
+    )
+  end
+
+  defp rule!(%{"op" => "release_card_attachment"} = node) do
+    keys!(node, ["op", "owner", "card", "destination"])
+
+    unless node["destination"] == "discard",
+      do: raise(ArgumentError, "invalid attachment release destination")
+
+    Spire.CardAttachment.release(target!(node["owner"]), card_ref!(node["card"]))
   end
 
   defp rule!(%{"op" => "play_card_copy"} = node) do

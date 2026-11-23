@@ -16,16 +16,19 @@ the actual Python definitions for both variants of conditional, fixed and X
 examples. Native tests also exercise conditional changes and a live free-card
 Power while retaining the printed values.
 
-## Unresolved Doppelganger cost match
+## Clarified Doppelganger cost match
 
 Python's `_last_copyable_card_at_cost` compares the historical definition's
 base `cost` field directly. Thus Blood for Blood matches three even after HP
 loss makes its own cost ability reduce it to one. Official v2.30 p.18 says a
 card's own cost-changing ability can still apply in discard. The imported
 Doppelganger text refers to Energy cost without explicitly resolving that
-distinction. Which value Doppelganger should match has been raised for
-clarification. Retaining both typed values does not select an answer or claim
-that the history-copy selector and execution have been completed.
+distinction. The user clarified that the copied card uses what it would cost
+the copying player to play it: Blood for Blood therefore uses the Silent's own
+HP-loss history. Native lookup must evaluate the copy's current cost rules in
+that player's context, rather than always match Python's printed three. This
+resolves the policy; the history-copy selector and execution still need to be
+connected and verified.
 
 ## Completed-play history
 

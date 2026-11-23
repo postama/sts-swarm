@@ -11,6 +11,8 @@ defmodule Spire.State do
     card_copies: %{},
     card_play_snapshots: %{},
     card_history: [],
+    card_attachments: %{},
+    next_card_attachment: 1,
     next_card_history: 1,
     next_card_instance: 1,
     stances: %{},
@@ -93,6 +95,7 @@ defmodule Spire.State do
       enemy_layout: EnemyLayout.observe(state),
       card_copies: state.card_copies,
       card_history: Spire.CardHistory.observe(state),
+      card_attachments: Spire.CardAttachment.observe(state),
       enemy_intents:
         Map.new(state.enemy_intents, fn {id, rule} -> {id, Spire.Program.mechanics(rule)} end),
       stances:

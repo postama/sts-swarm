@@ -199,6 +199,7 @@ defmodule Spire.CardPlay do
 
   @doc false
   def finish(state, player, copy, card) do
+    {state, card} = Spire.CardAttachment.finish(state, player, copy, card)
     zones = State.zones!(state, player)
     from = Enum.find(CardMove.zones(), &(copy in Map.fetch!(zones, &1)))
 
