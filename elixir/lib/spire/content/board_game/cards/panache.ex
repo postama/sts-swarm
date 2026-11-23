@@ -17,7 +17,7 @@ defmodule Spire.Content.BoardGame.Cards.Panache do
         Ability.definition(),
         Quantity.literal(:count, stacks)
       ),
-      options ++ [rarity: :rare]
+      options ++ [rarity: :uncommon]
     )
   end
 end

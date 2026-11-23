@@ -23,7 +23,7 @@ defmodule Spire.Content.BoardGame.Cards.ThinkingAhead do
           CardMove.new(own, CardRef.relative(:chosen), :hand, :draw)
         )
       ]),
-      options ++ [destination: :exhaust, rarity: :rare]
+      options ++ [destination: :exhaust, rarity: :uncommon]
     )
   end
 end

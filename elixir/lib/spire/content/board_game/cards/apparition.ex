@@ -17,7 +17,7 @@ defmodule Spire.Content.BoardGame.Cards.Apparition do
         Ability.definition(),
         Quantity.literal(:count, 1)
       ),
-      options ++ [destination: :exhaust, ethereal: ethereal, rarity: :special]
+      options ++ [destination: :exhaust, ethereal: ethereal, rarity: :uncommon]
     )
   end
 end

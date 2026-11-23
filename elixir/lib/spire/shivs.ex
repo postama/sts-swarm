@@ -225,6 +225,7 @@ defmodule Spire.Shivs do
       Program.hits(Target.relative(:self), [Target.relative(:target)], [damage]),
       options ++
         [
+          rarity: :special,
           target: :enemy,
           destination: :exhaust,
           tags: [:shiv],

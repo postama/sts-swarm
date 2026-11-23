@@ -3,7 +3,7 @@ defmodule Spire.CatalogMetadataTest do
   alias Spire.{Card, CardCost, Codec, Quantity}
   alias Spire.Content.BoardGame.Cards
 
-  for {file, count} <- [{"character_card_metadata", 8}] do
+  for {file, count} <- [{"character_card_metadata", 8}, {"colorless_card_metadata", 10}] do
     @file_name file
     @case_count count
     test "source metadata matches #{file}" do
