@@ -32,6 +32,34 @@ Do not consult Java mod source files during the port; if Python is incomplete
 or ambiguous and official written rules, errata, and imported card text do not
 resolve a question, record and raise it as an unresolved ambiguity.
 
+## Current non-Defect registry audit
+
+`scripts.port_catalog_audit` compares an exported Elixir registry with the frozen
+inventory. It reads Python modules and their existing provenance docstrings;
+it never reads Java files. It includes base and upgrade keys and recursively
+collects associated Power definitions. Unclassified frozen keys are reported,
+not silently excluded. Exact-key mismatches require reviewing intentional
+aliases. Registry membership does not establish behavior or printed verification.
+
+Export the registry from the `elixir` directory:
+
+```sh
+mix run -e 'File.write!("/tmp/spire-registry.json", :json.encode(%{cards: Enum.map(Spire.Content.BoardGame.Cards.definitions(), & &1.key), powers: Enum.map(Spire.Content.BoardGame.Powers.definitions(), & &1.key)}))'
+```
+
+Then run from the repository root:
+
+```sh
+uv run python -m scripts.port_catalog_audit --registry /tmp/spire-registry.json
+```
+
+After Establishment, Dark Shackles and Flame Barrier, the audit reports 34 absent
+card keys across 20 modules, five absent associated Power keys, and no
+unclassified frozen card keys. This is incomplete coverage; it includes special
+reference cards whose surrounding Relic/Monster/Run systems remain outside the
+current task. Those systems must not be started merely to close this count.
+The [Daze supply question](card_supply.md) is unresolved and has been raised.
+
 ## Checklist
 
 - [x] Freeze Python inventory and identify source hierarchy.
@@ -76,6 +104,8 @@ coverage. Their individual notes record pending interactions.
 | Targets | [Typed actor bindings through all rule structures](targets.md) |
 | Printed branch choices | [Structured alternatives, nested decisions and parent lifecycle](printed_options.md) |
 | Physical cost grants | [Held-copy waivers, current-hand snapshots and expiry](card_cost_grants.md) |
+| Physical cost reductions | [Typed per-copy discounts, retained snapshots and Establishment timing](card_discounts.md) |
+| Declared enemy hits | [Selected move queries, scoped iteration, Dark Shackles and Flame Barrier](enemy_intent_queries.md) |
 | Filtered card rules | [Cost waivers, start-time consumption and captured cleanup policies](card_play_rules.md) |
 | Exhaust destinations | [Ordinary Exhaust versus returned Status/Daze copies and preserved abilities](exhaust_destinations.md) |
 | Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |
