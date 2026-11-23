@@ -93,14 +93,45 @@ def copy_play_fixtures():
     return {"schema_version": 1, "reference": "actual transient-copy effect and _resolve_played_card; explicit known-history checkpoint, fixed costs; no direct original play; physical cleanup vanishes as source convention; official Block cap/defeat cleanup", "cases": cases}
 
 
+def replay_grant_fixtures():
+    """Actual named source grants and PlayCard/ReplayCard, using nonterminal fixed-cost probes."""
+    from spire_rl.game import ReplayCard
+    from spire_rl.game.content.board_game.powers.double_attack import POWER as DOUBLE
+    from spire_rl.game.content.board_game.powers.triple_attack import POWER as TRIPLE
+    from spire_rl.game.content.board_game.powers.burst import POWER as BURST
+    cases = []
+    for kind, copyable, replayable, double, triple, skill, block in itertools.product(
+            (CardKind.ATTACK, CardKind.SKILL), (False, True), (False, True), range(3), range(2), range(3), (0, 19)):
+        effects = (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),) if kind == CardKind.ATTACK else (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),)
+        card = CardDefinition("probe", 1, effects, card_kind=kind, copyable=copyable, replayable=replayable)
+        state = new_game(deck=(), cards={card.key: card}, enemy_hp=100, enemy_attack=0)
+        state.hand, state.energy, state.block = [card.key], 3, block
+        for power, amount in ((DOUBLE, double), (TRIPLE, triple), (BURST, skill)):
+            if amount:
+                _resolve(state, Effect(EffectType.APPLY_POWER, amount, Target.SELF, power=power))
+        state = step(state, PlayCard(0))
+        while state.pending_skill_replay is not None or state.pending_attack_replay is not None:
+            actions = [a for a in legal_actions(state) if isinstance(a, ReplayCard)]
+            assert actions
+            state = step(state, actions[0])
+        cases.append({"kind": kind.name.lower(), "copyable": copyable, "replayable": replayable,
+            "double": double, "triple": triple, "skill": skill, "block": block,
+            "after": {"hp": state.enemy_hp, "block": min(20, state.block), "python_block": state.block,
+                "energy": state.energy, "discard": state.discard_pile, "cards_played": state.cards_played_this_turn,
+                "attacks_played": state.attacks_played_this_turn,
+                "double": state.attack_replays, "triple": state.triple_attack_replays, "skill": state.skill_replays}})
+    return {"schema_version": 1, "reference": "actual named source grants and PlayCard/ReplayCard; fixed-cost nonterminal probes, no per-copy target/timing parity claim; official Block cap", "cases": cases}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--powers", nargs="+")
     parser.add_argument("--eligibility", action="store_true")
     parser.add_argument("--copies", action="store_true")
+    parser.add_argument("--replays", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if sum((args.eligibility, args.copies, bool(args.powers))) != 1:
-        parser.error("select exactly one of --eligibility, --copies or --powers")
-    data = copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
+    if sum((args.eligibility, args.copies, args.replays, bool(args.powers))) != 1:
+        parser.error("select exactly one of --eligibility, --copies, --replays or --powers")
+    data = replay_grant_fixtures() if args.replays else copy_play_fixtures() if args.copies else eligibility_fixtures() if args.eligibility else fixtures(args.powers)
     args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n")

@@ -852,6 +852,36 @@ defmodule Spire.Codec do
     VirtualAttack.finish(target!(node["owner"]))
   end
 
+  defp rule!(%{"op" => "resume_original_card"} = node) do
+    keys!(node, [
+      "op",
+      "owner",
+      "card",
+      "target",
+      "body",
+      "x_energy",
+      "retained_last_turn",
+      "manual_play"
+    ])
+
+    %Quantity{unit: :energy, expression: {:literal, x}} = quantity!(node["x_energy"])
+
+    %Quantity{unit: :count, expression: {:literal, retained}} =
+      quantity!(node["retained_last_turn"])
+
+    %Quantity{unit: :count, expression: {:literal, manual}} = quantity!(node["manual_play"])
+
+    Spire.CardReplay.new(
+      target!(node["owner"]),
+      card_ref!(node["card"]),
+      if(node["target"] == :null, do: nil, else: target!(node["target"])),
+      rule!(node["body"]),
+      x,
+      retained,
+      manual
+    )
+  end
+
   defp rule!(%{"op" => "play_card_copy"} = node) do
     keys!(node, [
       "op",
@@ -1351,7 +1381,7 @@ defmodule Spire.Codec do
   end
 
   defp card_play_rule!(node) do
-    keys!(node, ["filter", "cost", "destination", "consume", "consume_at"])
+    keys!(node, ["filter", "cost", "destination", "consume", "consume_at", "copies"])
 
     unless node["consume_at"] == "card_start",
       do: raise(ArgumentError, "invalid card-rule timing")
@@ -1365,7 +1395,12 @@ defmodule Spire.Codec do
     CardPlayRule.new(card_filter!(node["filter"]),
       cost: enum!(node["cost"], [:free, :unchanged]),
       destination: enum!(node["destination"], [:exhaust, :unchanged]),
-      consume: consume
+      consume: consume,
+      copies:
+        case quantity!(node["copies"]) do
+          %Quantity{unit: :count, expression: {:literal, count}} -> count
+          _ -> raise ArgumentError, "card-rule copies must be a literal count"
+        end
     )
   end
 

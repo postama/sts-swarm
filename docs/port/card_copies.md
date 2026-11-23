@@ -8,10 +8,10 @@ These are structured rule fields, not entity-name dispatch. Official rulebook
 v2.30 p.19 establishes free separate copies, inherited X, independent targets
 and modifiers, and the prohibition on copying copies.
 
-The primitive leaves the original in its current zone; a future multiplication
-wrapper must hold the original aside and play copies first as p.19 requires.
-History search/storage, multiplication-grant reservation and consumption, and
-the remaining replay cards are not implemented by this primitive. Its source
+The primitive leaves the original in its current zone. The
+[multiplication wrapper](card_replays.md) holds the original aside and plays
+copies first as p.19 requires. History search/storage and the remaining replay
+cards are not implemented by this primitive. Its source
 must currently be an owned card, including an original held in `playing`.
 
 Copies support nested choices and worker serialization. Their finish

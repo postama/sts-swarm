@@ -94,6 +94,7 @@ defmodule Spire.PowerChange do
   @doc "Consumes each matching one-use source once, including free autoplay and already-zero-cost cards."
   def consume_card_rules(state, owner, card) do
     Spire.CardPlayRule.matching(state, owner, card)
+    |> Enum.filter(fn {_, _, rule} -> rule.copies == 0 end)
     |> Enum.group_by(fn {key, _, _} -> key end)
     |> Enum.sort()
     |> Enum.reduce({state, []}, fn {_key, matches}, {current, trace} ->
@@ -112,6 +113,29 @@ defmodule Spire.PowerChange do
         {next, trace ++ [Map.put(result, :op, :card_rule_consumed)]}
       end
     end)
+  end
+
+  @doc "Reserves one eligible multiplication source; larger multipliers take precedence as in Python."
+  def consume_replay(state, owner, card) do
+    matches =
+      if Spire.CardFilter.evaluate(Spire.CardFilter.replay_eligible(), card) do
+        Spire.CardPlayRule.matching(state, owner, card)
+        |> Enum.filter(fn {_, _, rule} -> rule.copies > 0 end)
+        |> Enum.sort_by(fn {key, _, rule} -> {-rule.copies, key} end)
+      else
+        []
+      end
+
+    case matches do
+      [] ->
+        {state, 0, []}
+
+      [{_, entry, rule} | _] ->
+        {next, result} =
+          resolve(state, new(:remove_power, owner, entry.definition, Quantity.literal(:count, 1)))
+
+        {next, rule.copies, [Map.put(result, :op, :replay_grant_reserved)]}
+    end
   end
 
   @doc "Spends each active owner budget according to its restriction at card start; zero remains an active gate."

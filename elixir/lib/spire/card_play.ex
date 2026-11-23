@@ -117,6 +117,7 @@ defmodule Spire.CardPlay do
       Map.put(context, :card_bonus_context, %{owner: owner, traits: Spire.CardFilter.traits(card)})
 
     {state, budgets} = PowerChange.consume_card_play(state, owner, card)
+    {state, copies, replay_trace} = PowerChange.consume_replay(state, owner, card)
     {state, modifiers} = PowerChange.consume_card_rules(state, owner, card)
     zones = State.zones!(state, owner)
     unless copy in Map.fetch!(zones, from), do: raise(ArgumentError, "card is not in play source")
@@ -129,11 +130,20 @@ defmodule Spire.CardPlay do
     state = State.put_zones(state, owner, %{zones | playing: zones.playing ++ [copy]})
 
     body =
-      (override || card.body)
-      |> Program.bind_targets(bindings(owner, target, copy))
-      |> Program.bind_play(context)
+      if copies > 0 do
+        Spire.CardReplay.sequence(owner, copy, target, override || card.body, context, copies)
+      else
+        bind_body(override || card.body, owner, target, copy, context)
+      end
 
-    {state, body, budgets ++ modifiers}
+    {state, body, budgets ++ replay_trace ++ modifiers}
+  end
+
+  @doc false
+  def bind_body(body, owner, target, copy, context) do
+    body
+    |> Program.bind_targets(bindings(owner, target, copy))
+    |> Program.bind_play(context)
   end
 
   def complete_or_wait(
