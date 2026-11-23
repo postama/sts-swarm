@@ -80,6 +80,13 @@ defmodule Spire.Program do
     %__MODULE__{op: :conditional, arguments: [condition, yes, no]}
   end
 
+  @doc "Snapshots living selected enemies; each body binds chosen_enemy in its own scope."
+  def each_enemy(%EnemySelection{} = selection, body) do
+    _ = EnemySelection.mechanics(selection)
+    rule!(body)
+    %__MODULE__{op: :each_enemy, arguments: [selection, body]}
+  end
+
   @doc "Count is evaluated once on entry; effect quantities are evaluated on each iteration."
   def repeat(%Quantity{unit: :count} = count, body) do
     rule!(body)
@@ -289,6 +296,13 @@ defmodule Spire.Program do
         bind_targets(no, bindings)
       )
 
+  def bind_targets(%__MODULE__{op: :each_enemy, arguments: [selection, body]}, bindings),
+    do:
+      each_enemy(
+        EnemySelection.bind_targets(selection, bindings),
+        bind_targets(body, Map.put(bindings, :chosen_enemy, Target.relative(:chosen_enemy)))
+      )
+
   def bind_targets(%__MODULE__{op: :repeat, arguments: [count, body]}, bindings),
     do: repeat(Quantity.bind_targets(count, bindings), bind_targets(body, bindings))
 
@@ -361,6 +375,9 @@ defmodule Spire.Program do
   def bind(%__MODULE__{op: :conditional, arguments: [condition, yes, no]}, amount),
     do: conditional(Condition.bind(condition, amount), bind(yes, amount), bind(no, amount))
 
+  def bind(%__MODULE__{op: :each_enemy, arguments: [selection, body]}, amount),
+    do: each_enemy(selection, bind(body, amount))
+
   def bind(%__MODULE__{op: :repeat, arguments: [count, body]}, amount),
     do: repeat(Quantity.bind(count, amount), bind(body, amount))
 
@@ -425,6 +442,9 @@ defmodule Spire.Program do
         bind_play(yes, context),
         bind_play(no, context)
       )
+
+  def bind_play(%__MODULE__{op: :each_enemy, arguments: [selection, body]}, context),
+    do: each_enemy(selection, bind_play(body, context))
 
   def bind_play(%__MODULE__{op: :repeat, arguments: [count, body]}, context),
     do: repeat(Quantity.bind_play(count, context), bind_play(body, context))
@@ -504,6 +524,16 @@ defmodule Spire.Program do
       condition: Condition.mechanics(condition),
       yes: mechanics(yes),
       no: mechanics(no)
+    }
+
+  def mechanics(%__MODULE__{op: :each_enemy, arguments: [selection, body]}),
+    do: %{
+      op: :each_enemy,
+      selection: EnemySelection.mechanics(selection),
+      body: mechanics(body),
+      order: :actor_id,
+      candidates: :living_on_entry,
+      skip_defeated: true
     }
 
   def mechanics(%__MODULE__{op: :repeat, arguments: [count, body]}),
@@ -816,6 +846,21 @@ defmodule Spire.Program do
       trace,
       mode
     )
+  end
+
+  defp execute_rule(
+         state,
+         %__MODULE__{op: :each_enemy, arguments: [selection, body]},
+         trace,
+         mode
+       ) do
+    rules =
+      for id <- EnemySelection.resolve(state, selection) do
+        alive = Condition.compare(:gt, Quantity.resource(id, :hp), Quantity.literal(:hp, 0))
+        conditional(alive, bind_targets(body, %{chosen_enemy: id}))
+      end
+
+    execute_sequence(state, rules, trace, mode)
   end
 
   defp execute_rule(state, %__MODULE__{op: :repeat, arguments: [count, body]}, trace, mode) do

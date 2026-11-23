@@ -911,6 +911,16 @@ defmodule Spire.Codec do
     Program.snapshot(quantity!(node["quantity"]), rule!(node["body"]))
   end
 
+  defp rule!(%{"op" => "each_enemy"} = node) do
+    keys!(node, ["op", "selection", "body", "order", "candidates", "skip_defeated"])
+
+    unless node["order"] == "actor_id" and node["candidates"] == "living_on_entry" and
+             node["skip_defeated"] == true,
+           do: raise(ArgumentError, "invalid enemy iteration policy")
+
+    Program.each_enemy(enemy_selection!(node["selection"]), rule!(node["body"]))
+  end
+
   defp rule!(%{"op" => "transfer_all"} = node) do
     keys!(node, ["op", "owner", "from", "to", "reason", "timing", "filter", "order_by"])
     _ = enum!(node["timing"], [:simultaneous])

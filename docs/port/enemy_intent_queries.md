@@ -36,3 +36,12 @@ not once per hit. Dexterity applies to each grant; the Block cap and deferred
 Block reactions use the shared resolver. The shared source generator's
 `--card dark_shackles` mode verifies both variants in 384 actual plays, and a
 native three-attacker interaction verifies three deferred Juggernaut reactions.
+
+`Program.each_enemy(selection, body)` snapshots the existing living enemy
+selection in deterministic actor-ID order, binds `chosen_enemy` separately for
+each body and skips candidates defeated before their iteration. Nested choices
+and nested iterations keep their own bindings. This lets an effect repeat for
+each enemy's own declared hits while composing the normal damage resolver.
+Native tests verify per-target reads, nested binding scopes, death, previews,
+and suspension/resumption across worker serialization. The structured selector,
+body and iteration policy are model-facing and serialized on the same schema.
