@@ -64,6 +64,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Feed
   alias Spire.Content.BoardGame.Cards.DoubleTap
   alias Spire.Content.BoardGame.Cards.Burst
+  alias Spire.Content.BoardGame.Cards.Blasphemy
   alias Spire.Content.BoardGame.Cards.HandOfGreed
   alias Spire.Content.BoardGame.Cards.Mayhem
   alias Spire.Content.BoardGame.Cards.Havoc
@@ -486,7 +487,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Havoc.definitions() ++
         Mayhem.definitions() ++
         HandOfGreed.definitions() ++
-        Feed.definitions() ++ DoubleTap.definitions() ++ Burst.definitions()
+        Feed.definitions() ++
+        DoubleTap.definitions() ++ Burst.definitions() ++ Blasphemy.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

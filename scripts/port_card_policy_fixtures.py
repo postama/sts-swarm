@@ -131,7 +131,7 @@ def grant_card_fixtures(names, *, remove_active_gate=False):
     for name in names:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
         for original, preload, kind, block in itertools.product((module.CARD, module.UPGRADED), range(3), (CardKind.ATTACK, CardKind.SKILL), (0, 19)):
-            power = original.effects[0].power
+            power = next(effect.power for effect in original.effects if effect.type == EffectType.APPLY_POWER)
             effects = (Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),) if kind == CardKind.ATTACK else (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),)
             probes = {key: CardDefinition(key, 1, effects, card_kind=kind) for key in ("one", "two")}
             card = replace(original, blocked_by_power=None) if remove_active_gate else original
@@ -151,7 +151,9 @@ def grant_card_fixtures(names, *, remove_active_gate=False):
                     state = step(state, next(a for a in legal_actions(state) if isinstance(a, ReplayCard)))
                 snapshots.append({"hp": state.enemy_hp, "block": min(20, state.block), "python_block": state.block,
                     "energy": state.energy, "stacks": state.power_stacks.get(power.key, 0),
-                    "hand": state.hand, "discard": state.discard_pile, "cards_played": state.cards_played_this_turn,
+                    "hand": state.hand, "discard": state.discard_pile,
+                    **({"exhaust": state.exhaust_pile} if state.exhaust_pile else {}),
+                    "cards_played": state.cards_played_this_turn,
                     "attacks_played": state.attacks_played_this_turn})
             cases.append({"module": name, "key": card.key, "preload": preload, "kind": kind.name.lower(),
                 "block": block, "raw_python_parent_legal": raw_legal, "parent_legal": played,

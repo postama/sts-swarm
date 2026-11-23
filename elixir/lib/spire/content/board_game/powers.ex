@@ -4,6 +4,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.Mayhem
   alias Spire.Content.BoardGame.Powers.DoubleAttack
   alias Spire.Content.BoardGame.Powers.Burst
+  alias Spire.Content.BoardGame.Powers.TripleAttack
   alias Spire.Content.BoardGame.Powers.Establishment
   alias Spire.Content.BoardGame.Powers.RetainCard
   alias Spire.Content.BoardGame.Powers.AfterImage
@@ -74,6 +75,7 @@ defmodule Spire.Content.BoardGame.Powers do
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),
+      TripleAttack.definition(),
       Establishment.definition(),
       RetainCard.definition(),
       ConjureBlade.definition(),

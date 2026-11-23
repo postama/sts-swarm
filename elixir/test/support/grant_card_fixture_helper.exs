@@ -88,6 +88,7 @@ defmodule Spire.GrantCardFixture do
 
         assert normalize.(State.zones!(done, "p").discard) == expected["discard"]
         assert normalize.(State.zones!(done, "p").hand) == expected["hand"]
+        assert normalize.(State.zones!(done, "p").exhaust) == Map.get(expected, "exhaust", [])
         assert State.zones!(done, "p").playing == []
         assert done.card_copies == %{}
         assert TurnStats.get(done, "p").cards_played == expected["cards_played"]

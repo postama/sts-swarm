@@ -27,6 +27,7 @@ def fixtures(name):
                       "draw": draw, "blocked": blocked, "seed": seed, "energy": energy,
                       "after": {"hand": after.hand, "draw": after.draw_pile, "discard": after.discard_pile,
                                 "exhaust": after.exhaust_pile, "energy": after.energy,
+                                "power_stacks": after.power_stacks,
                                 "manual_discards": after.cards_discarded_this_turn,
                                 "retained": sorted(after.hand[i] for i in after.retained_hand_indices),
                                 "rng_state": after.rng.state}})

@@ -17,7 +17,7 @@ defmodule Spire.BulkHandCardFixture do
     Zones
   }
 
-  def verify(module, name) do
+  def verify(module, name, options \\ []) do
     fixtures =
       __DIR__ |> Path.join("../fixtures/" <> name <> ".json") |> File.read!() |> :json.decode()
 
@@ -66,6 +66,12 @@ defmodule Spire.BulkHandCardFixture do
       assert action in CardPlay.legal_actions(initial, catalog, "p")
       {done, trace} = CardPlay.play(initial, catalog, "p", action)
       result = ex["after"]
+
+      if Map.has_key?(result, "power_stacks") do
+        assert Map.new(Map.get(done.powers, "p", %{}), fn {key, entry} -> {key, entry.stacks} end) ==
+                 result["power_stacks"]
+      end
+
       zones = State.zones!(done, "p")
 
       assert {zones.hand, zones.draw, zones.discard, zones.exhaust, zones.retained} ==
@@ -78,11 +84,22 @@ defmodule Spire.BulkHandCardFixture do
       assert Codec.decode_state(Codec.encode_state(done)) == done
       preview = CardPlay.preview(initial, catalog, "p", action)
 
-      if ex["blocked"] do
-        assert preview == %{observation: State.observe(done), trace: trace}
+      if Keyword.get(options, :draw_exhaust, false) do
+        if ex["draw"] == [] do
+          assert preview == %{observation: State.observe(done), trace: trace}
+        else
+          assert preview.status == :requires_chance
+          assert preview.blocked_effect.unknown_source
+          assert preview.observation.zones["p"].hand == ex["held"]
+          assert preview.observation.zones["p"].playing == [ex["key"]]
+        end
       else
-        assert preview.status == :requires_chance
-        assert preview.observation.zones["p"].hand == Enum.filter(ex["held"], &(&1 == "keep"))
+        if ex["blocked"] do
+          assert preview == %{observation: State.observe(done), trace: trace}
+        else
+          assert preview.status == :requires_chance
+          assert preview.observation.zones["p"].hand == Enum.filter(ex["held"], &(&1 == "keep"))
+        end
       end
     end
 

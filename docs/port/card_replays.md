@@ -73,6 +73,16 @@ targets with the physical original's Exhaust destination.
 python -m scripts.port_card_policy_fixtures --grant-cards burst --remove-active-gate --output elixir/test/fixtures/burst_sequences.json
 ```
 
+Blasphemy uses the same extra-copy count with two copies and ordinary end-turn
+expiry. Its native body follows imported text order: grant the next-Attack
+multiplier, then Exhaust the draw pile. Python lists those effects in reverse
+order. The shared 192 actual bulk-card fixtures establish final zone/resource
+and grant parity across mixed retained hands, draw-pile sizes, blocked draw and
+seeds; they do not establish parity of the intermediate occurrence window.
+Native trace coverage checks the text's grant-first order. Another 24 shared
+grant-card sequences verify successive Attack/Skill probes and waiting stacks.
+Physical Daze supply return and real Sentinel callbacks are also covered.
+
 ```sh
 python -m scripts.port_card_policy_fixtures --replays --output elixir/test/fixtures/replay_grants.json
 cd elixir
