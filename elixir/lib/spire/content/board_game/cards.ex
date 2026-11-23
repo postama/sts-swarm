@@ -66,6 +66,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Burst
   alias Spire.Content.BoardGame.Cards.Blasphemy
   alias Spire.Content.BoardGame.Cards.Omniscience
+  alias Spire.Content.BoardGame.Cards.{WildStrike, PowerThrough, Immolate}
   alias Spire.Content.BoardGame.Cards.Doppelganger
   alias Spire.Content.BoardGame.Cards.CorpseExplosion
   alias Spire.Content.BoardGame.Cards.HandOfGreed
@@ -498,7 +499,10 @@ defmodule Spire.Content.BoardGame.Cards do
         DoubleTap.definitions() ++
         Burst.definitions() ++
         Blasphemy.definitions() ++
-        Omniscience.definitions() ++ CorpseExplosion.definitions() ++ Doppelganger.definitions()
+        Omniscience.definitions() ++
+        CorpseExplosion.definitions() ++
+        Doppelganger.definitions() ++
+        WildStrike.definitions() ++ PowerThrough.definitions() ++ Immolate.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

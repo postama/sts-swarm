@@ -16,7 +16,7 @@ appends the requested number of keys without consulting a supply. Wild Strike
 and Power Through request one Dazed; Immolate requests two. Their ordinary
 damage/Block and row behavior is defined in Python and imported text, but the
 physical acquisition primitive is now implemented for sufficient-supply states.
-The named acquiring cards remain separate catalog work.
+Both variants of Wild Strike, Power Through and Immolate now compose it.
 
 **Unresolved ambiguity:** When all ten physical Daze cards are in use, does a
 gain fail or partially resolve, prevent the originating card from being played,
@@ -61,4 +61,35 @@ shortage errors without partial acquisition. No Codec development versions chang
 
 ```sh
 python -m scripts.port_card_move_fixtures --supply-cards dazed --output elixir/test/fixtures/card_supply.json
+```
+
+## Acquiring card batch
+
+The six definitions compose existing hit groups/Block, chosen row/player targets
+and supply acquisition. Wild Strike costs one and hits for three/four, retains
+its structural Strike trait, then gains one Daze. Power Through costs one,
+grants three/four printed Block to a chosen player using the caster's card
+modifiers, then gains one Daze for the caster. Immolate costs two, hits one
+chosen row (including the Boss once) for five/seven, then gains two Dazes.
+
+The shared generator's `--gain-cards` mode executes all three actual Python
+parents and finishes source row-target choices. Its 288 cases cover both
+variants, Strength/Weak/Vulnerable, enemy Block, current player Block, Dexterity,
+nonlethal/lethal targets and two seeds. Raw source Block and draw piles remain
+beside the Block cap, defeat-token cleanup and immediate-victory corrections.
+Python can acquire Dazes after lethal damage, and its pending row-hit path can
+acquire them before resolving the target. Native text order resolves the hit
+before acquisition and stops on immediate victory. This matters for an empty
+pool after a winning attack: no later acquisition is attempted.
+
+Native entity coverage also checks different-player Block recipients versus
+caster payment/Daze ownership, a chosen row plus Boss, two distinct acquired
+physical cards, Double Tap copy/original acquisition, previews, worker state,
+card history and identity-independent definitions. These checks assume enough
+physical supply; the unresolved shortage case remains explicit. The native
+state/rule API supports player recipients; the existing full Combat lifecycle
+continues to validate a single-player encounter.
+
+```sh
+python -m scripts.port_card_move_fixtures --gain-cards wild_strike power_through immolate --output elixir/test/fixtures/daze_cards.json
 ```
