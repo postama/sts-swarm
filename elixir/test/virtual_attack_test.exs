@@ -58,7 +58,24 @@ defmodule Spire.VirtualAttackTest do
         | turn_stats: %{"p" => TurnStats.new(cards_played: 2, attacks_played: 1)}
       }
 
-      rule = VirtualAttack.new("p", hit(example["damage"]))
+      [history] = example["history"]
+
+      card =
+        Card.new(
+          history["key"],
+          Quantity.literal(:energy, history["cost"]),
+          :attack,
+          Program.hits(Target.relative(:self), [Target.relative(:target)], [
+            damage(example["damage"])
+          ]),
+          target: :enemy,
+          destination: :exhaust,
+          tags: [:shiv],
+          copyable: history["copyable"],
+          copyable_by_history: history["copyable_by_history"]
+        )
+
+      rule = VirtualAttack.new("p", hit(example["damage"]), card)
       {done, trace} = Program.run(initial, rule, combat: true)
       expected = example["after"]
       player = State.actor!(done, "p")
@@ -77,6 +94,8 @@ defmodule Spire.VirtualAttackTest do
                {expected["cards"], expected["attacks"]}
 
       assert done.rng.state == expected["rng_state"]
+      assert [%{source: nil, owner: "p", card: ^card}] = done.card_history
+      assert done.card_play_snapshots == %{}
 
       assert Program.preview(initial, rule, combat: true) == %{
                observation: State.observe(done),
@@ -280,5 +299,30 @@ defmodule Spire.VirtualAttackTest do
 
     finish = VirtualAttack.finish("p")
     assert Codec.decode_rule(Codec.encode_rule(finish)) == finish
+  end
+
+  test "virtual history is visible before a nested choice without creating a physical card" do
+    definition =
+      Card.new("virtual", Quantity.literal(:energy, 0), :attack, hit(2),
+        copyable: false,
+        copyable_by_history: true
+      )
+
+    rule = VirtualAttack.new("p", Spire.ChooseEnemy.new("p", :enemy, hit(2)), definition)
+    initial = state()
+    {waiting, _} = Program.run(initial, rule)
+    assert [%{source: nil, card: ^definition}] = waiting.card_history
+    assert waiting.card_instances == %{}
+    assert TurnStats.get(waiting, "p").cards_played == 0
+    {done, _} = Choices.resolve(Codec.decode_state(Codec.encode_state(waiting)), "e")
+    assert length(done.card_history) == 1
+    assert TurnStats.get(done, "p").attacks_played == 1
+    assert Spire.CardHistory.last_match(done, "p", 0).card == definition
+    assert Card.mechanics(%{definition | key: "renamed"}) == Card.mechanics(definition)
+    assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
+
+    assert_raise ArgumentError, fn ->
+      VirtualAttack.new("p", hit(1), %{definition | kind: :skill})
+    end
   end
 end

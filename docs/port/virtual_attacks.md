@@ -12,7 +12,12 @@ An explicit finish rule survives nested choices, serialized continuations and
 lethal interruption. It finishes before the caller's remaining text. A repeated
 virtual Attack consumes hit modifiers separately on each iteration; multiple
 hits within one body retain ordinary grouped-hit behavior. A virtual body has
-no physical source-card binding or inherited retained-card memory. External
+no physical source-card binding or inherited retained-card memory. An optional
+immutable Attack definition is recorded as a nonphysical turn-history entry
+before its body, independently of Attack/card event counters. It preserves
+copy eligibility, typed cost and body without allocating a physical card or
+requiring a catalog lookup. Owner bindings and caller quantities in the live
+body do not rewrite the immutable historical definition. External
 event quantities and actor targets still use the shared binding grammar.
 
 The mechanics tree exposes the body, owner, typed one-Attack and zero-card
@@ -40,6 +45,13 @@ allowance, nested Scry and worker round trips, lethal completion, modifier
 grouping, retained-source isolation and strict lifecycle metadata decoding.
 
 [Shiv token storage, overflow decisions and legal actions](shivs.md) build on
-this shared lifecycle and have separate evidence. Accuracy and named
-Shiv-producing cards remain separate port work. This prerequisite alone does
-not establish those systems or learned transfer.
+this shared lifecycle and have separate evidence. The 192 cases now also compare the source surrogate's immutable history
+metadata. Native coverage checks history during a nested target choice, after
+worker exchange, body-entry ordering, definition renaming and rejection of a
+non-Attack history definition. Existing callers can omit history and keep their
+non-recording behavior. No Codec development versions changed.
+
+Shiv token history and its named surrogate registration remain separate from
+this generic capability. The copied Shiv damage-modifier interpretation has
+been raised with the user; Python records the already-boosted definition.
+This primitive does not decide that catalog policy or establish learned transfer.

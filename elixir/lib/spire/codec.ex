@@ -878,7 +878,15 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "virtual_attack"} = node) do
-    keys!(node, ["op", "owner", "body", "attack_plays", "card_plays", "spends_card_budget"])
+    keys!(node, [
+      "op",
+      "owner",
+      "body",
+      "history",
+      "attack_plays",
+      "card_plays",
+      "spends_card_budget"
+    ])
 
     expected_one =
       Quantity.mechanics(Quantity.literal(:count, 1))
@@ -896,7 +904,11 @@ defmodule Spire.Codec do
              node["spends_card_budget"] == false,
            do: raise(ArgumentError, "incorrect non-card Attack lifecycle")
 
-    VirtualAttack.new(target!(node["owner"]), rule!(node["body"]))
+    VirtualAttack.new(
+      target!(node["owner"]),
+      rule!(node["body"]),
+      if(node["history"] == :null, do: nil, else: card!(node["history"]))
+    )
   end
 
   defp rule!(%{"op" => op} = node) when op in ["gain_shivs", "shiv_overflow"] do

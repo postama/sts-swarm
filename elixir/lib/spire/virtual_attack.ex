@@ -1,14 +1,19 @@
 defmodule Spire.VirtualAttack do
   @moduledoc "A non-card Attack: ordinary effects/hits, one Attack fact, no card or play-budget cost."
-  alias Spire.{Event, Program, Quantity, Reactions, Target}
+  alias Spire.{Card, CardHistory, Catalog, Event, Program, Quantity, Reactions, Target}
   @enforce_keys [:op, :owner]
-  defstruct [:op, :owner, :body]
+  defstruct [:op, :owner, :body, :history]
   @type t :: %__MODULE__{}
 
-  def new(owner, body) do
+  def new(owner, body, history \\ nil) do
     unless Target.valid?(owner), do: raise(ArgumentError, "invalid virtual Attack owner")
     _ = Program.mechanics(body)
-    %__MODULE__{op: :virtual_attack, owner: owner, body: body}
+
+    unless is_nil(history) or (is_struct(history, Card) and history.kind == :attack),
+      do: raise(ArgumentError, "virtual history must be an Attack definition")
+
+    if history, do: Catalog.validate_card!(history)
+    %__MODULE__{op: :virtual_attack, owner: owner, body: body, history: history}
   end
 
   def finish(owner) do
@@ -23,11 +28,12 @@ defmodule Spire.VirtualAttack do
     do:
       new(
         Target.bind(rule.owner, bindings),
-        Program.bind_targets(rule.body, Map.delete(bindings, :source_card))
+        Program.bind_targets(rule.body, Map.delete(bindings, :source_card)),
+        rule.history
       )
 
   def bind(%__MODULE__{op: :finish_virtual_attack} = rule, _amount), do: rule
-  def bind(rule, amount), do: new(rule.owner, Program.bind(rule.body, amount))
+  def bind(rule, amount), do: new(rule.owner, Program.bind(rule.body, amount), rule.history)
   def bind_context(%__MODULE__{op: :finish_virtual_attack} = rule, _context), do: rule
 
   def bind_context(rule, context),
@@ -37,7 +43,8 @@ defmodule Spire.VirtualAttack do
         Program.bind_context(
           rule.body,
           context |> Map.delete(:card_bonus_context) |> Map.put(:retained_last_turn, 0)
-        )
+        ),
+        rule.history
       )
 
   def mechanics(%__MODULE__{op: :finish_virtual_attack} = rule),
@@ -48,10 +55,18 @@ defmodule Spire.VirtualAttack do
       op: :virtual_attack,
       owner: Target.mechanics(rule.owner),
       body: Program.mechanics(rule.body),
+      history: if(rule.history, do: Card.mechanics(rule.history), else: nil),
       attack_plays: Quantity.mechanics(Quantity.literal(:count, 1)),
       card_plays: Quantity.mechanics(Quantity.literal(:count, 0)),
       spends_card_budget: false
     }
+
+  def start(state, rule) do
+    state =
+      if rule.history, do: CardHistory.record(state, rule.owner, nil, rule.history), else: state
+
+    {state, expand(rule)}
+  end
 
   def expand(rule) do
     body =

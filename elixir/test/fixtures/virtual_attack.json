@@ -4,6 +4,14 @@
   "classification": "python_arithmetic_and_count_parity_with_official_non_card_fact_correction",
   "cases": [
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -29,6 +37,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -54,6 +70,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -79,6 +103,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -104,6 +136,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -129,6 +169,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -154,6 +202,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -179,6 +235,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -204,6 +268,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -229,6 +301,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -254,6 +334,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -279,6 +367,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -304,6 +400,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -329,6 +433,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -354,6 +466,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -379,6 +499,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 0,
@@ -404,6 +532,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -429,6 +565,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -454,6 +598,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -479,6 +631,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -504,6 +664,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -529,6 +697,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -554,6 +730,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -579,6 +763,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -604,6 +796,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -629,6 +829,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -654,6 +862,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -679,6 +895,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -704,6 +928,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -729,6 +961,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -754,6 +994,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -779,6 +1027,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "neutral",
       "strength": 2,
@@ -804,6 +1060,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -829,6 +1093,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -854,6 +1126,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -879,6 +1159,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -904,6 +1192,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -929,6 +1225,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -954,6 +1258,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -979,6 +1291,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -1004,6 +1324,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -1029,6 +1357,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -1054,6 +1390,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -1079,6 +1423,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -1104,6 +1456,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -1129,6 +1489,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -1154,6 +1522,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -1179,6 +1555,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 0,
@@ -1204,6 +1588,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1229,6 +1621,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1254,6 +1654,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1279,6 +1687,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1304,6 +1720,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1329,6 +1753,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1354,6 +1786,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1379,6 +1819,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1404,6 +1852,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1429,6 +1885,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1454,6 +1918,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1479,6 +1951,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1504,6 +1984,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1529,6 +2017,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1554,6 +2050,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1579,6 +2083,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "wrath",
       "strength": 2,
@@ -1604,6 +2116,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1629,6 +2149,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1654,6 +2182,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1679,6 +2215,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1704,6 +2248,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1729,6 +2281,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1754,6 +2314,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1779,6 +2347,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1804,6 +2380,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1829,6 +2413,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1854,6 +2446,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1879,6 +2479,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1904,6 +2512,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1929,6 +2545,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1954,6 +2578,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -1979,6 +2611,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 0,
@@ -2004,6 +2644,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2029,6 +2677,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2054,6 +2710,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2079,6 +2743,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2104,6 +2776,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2129,6 +2809,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2154,6 +2842,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2179,6 +2875,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2204,6 +2908,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2229,6 +2941,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2254,6 +2974,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2279,6 +3007,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2304,6 +3040,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2329,6 +3073,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2354,6 +3106,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2379,6 +3139,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 1,
       "stance": "calm",
       "strength": 2,
@@ -2404,6 +3172,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2429,6 +3205,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2454,6 +3238,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2479,6 +3271,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2504,6 +3304,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2529,6 +3337,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2554,6 +3370,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2579,6 +3403,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2604,6 +3436,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2629,6 +3469,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2654,6 +3502,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2679,6 +3535,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2704,6 +3568,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2729,6 +3601,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2754,6 +3634,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2779,6 +3667,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 0,
@@ -2804,6 +3700,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -2829,6 +3733,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -2854,6 +3766,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -2879,6 +3799,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -2904,6 +3832,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -2929,6 +3865,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -2954,6 +3898,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -2979,6 +3931,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -3004,6 +3964,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -3029,6 +3997,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -3054,6 +4030,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -3079,6 +4063,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -3104,6 +4096,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -3129,6 +4129,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -3154,6 +4162,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -3179,6 +4195,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "neutral",
       "strength": 2,
@@ -3204,6 +4228,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3229,6 +4261,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3254,6 +4294,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3279,6 +4327,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3304,6 +4360,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3329,6 +4393,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3354,6 +4426,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3379,6 +4459,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3404,6 +4492,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3429,6 +4525,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3454,6 +4558,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3479,6 +4591,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3504,6 +4624,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3529,6 +4657,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3554,6 +4690,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3579,6 +4723,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 0,
@@ -3604,6 +4756,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3629,6 +4789,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3654,6 +4822,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3679,6 +4855,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3704,6 +4888,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3729,6 +4921,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3754,6 +4954,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3779,6 +4987,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3804,6 +5020,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3829,6 +5053,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3854,6 +5086,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3879,6 +5119,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3904,6 +5152,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3929,6 +5185,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3954,6 +5218,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -3979,6 +5251,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "wrath",
       "strength": 2,
@@ -4004,6 +5284,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4029,6 +5317,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4054,6 +5350,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4079,6 +5383,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4104,6 +5416,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4129,6 +5449,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4154,6 +5482,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4179,6 +5515,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4204,6 +5548,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4229,6 +5581,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4254,6 +5614,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4279,6 +5647,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4304,6 +5680,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4329,6 +5713,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4354,6 +5746,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4379,6 +5779,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 0,
@@ -4404,6 +5812,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4429,6 +5845,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4454,6 +5878,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4479,6 +5911,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4504,6 +5944,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4529,6 +5977,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4554,6 +6010,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4579,6 +6043,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4604,6 +6076,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4629,6 +6109,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4654,6 +6142,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4679,6 +6175,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4704,6 +6208,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4729,6 +6241,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4754,6 +6274,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,
@@ -4779,6 +6307,14 @@
       }
     },
     {
+      "history": [
+        {
+          "key": "BGShivSurrogate+",
+          "cost": 0,
+          "copyable": false,
+          "copyable_by_history": true
+        }
+      ],
       "damage": 2,
       "stance": "calm",
       "strength": 2,

@@ -762,14 +762,10 @@ defmodule Spire.Program do
     {next, [result | trace]}
   end
 
-  defp execute_rule(state, %VirtualAttack{op: :virtual_attack} = rule, trace, mode),
-    do:
-      execute(
-        state,
-        VirtualAttack.expand(rule),
-        [%{op: :virtual_attack_started, owner: rule.owner} | trace],
-        mode
-      )
+  defp execute_rule(state, %VirtualAttack{op: :virtual_attack} = rule, trace, mode) do
+    {next, body} = VirtualAttack.start(state, rule)
+    execute(next, body, [%{op: :virtual_attack_started, owner: rule.owner} | trace], mode)
+  end
 
   defp execute_rule(state, %Shivs{} = rule, trace, mode) do
     {next, body, marker} = Shivs.expand(state, rule, mode.catalog)
