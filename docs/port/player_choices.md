@@ -32,3 +32,12 @@ with multiple recipients it still suspends for a public choice. The default
 keeps explicit choices, preserving existing callers. Typed mechanics and worker
 exchange preserve the policy on the existing development schema. Native coverage
 compares direct execution/preview and a two-player suspended worker continuation.
+
+Good Instincts, Protect and Ghostly Armor now use this recipient choice in both
+variants. Their imported any-player text and Python `ANY_PLAYER` definitions
+supply the target evidence. Forty-eight existing actual solo source scenarios
+still match with automatic sole-player resolution. Native tests exercise all six
+definitions with both recipients, caster-owned Block bonuses, payment/cleanup
+ownership, worker continuations and separate Burst copy/original targets.
+These remove those three card-level target approximations in `CardPlay`; the
+full multiplayer Combat limitation remains separate.

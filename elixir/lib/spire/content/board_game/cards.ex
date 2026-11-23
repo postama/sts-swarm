@@ -67,6 +67,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Blasphemy
   alias Spire.Content.BoardGame.Cards.Omniscience
   alias Spire.Content.BoardGame.Cards.{WildStrike, PowerThrough, Immolate}
+  alias Spire.Content.BoardGame.Cards.{SneckoEyeDrawTwoCards, SneckoEyeGainDazed}
   alias Spire.Content.BoardGame.Cards.ShivSurrogate
   alias Spire.Content.BoardGame.Cards.Doppelganger
   alias Spire.Content.BoardGame.Cards.CorpseExplosion
@@ -504,7 +505,10 @@ defmodule Spire.Content.BoardGame.Cards do
         CorpseExplosion.definitions() ++
         Doppelganger.definitions() ++
         WildStrike.definitions() ++
-        PowerThrough.definitions() ++ Immolate.definitions() ++ ShivSurrogate.definitions()
+        PowerThrough.definitions() ++
+        Immolate.definitions() ++
+        ShivSurrogate.definitions() ++
+        SneckoEyeDrawTwoCards.definitions() ++ SneckoEyeGainDazed.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

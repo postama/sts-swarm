@@ -47,3 +47,31 @@ actual Python results as `python_after` beside separately classified expected
 results. The corrected reference resolves the selected branch as the original
 Attack's printed effects, with the original payment and target. This mode is
 explicit and does not rewrite the frozen source or claim uncorrected parity.
+
+## Standalone Snecko Eye reference options
+
+The zero-cost unplayable Status-shaped source references now have standalone
+bodies: Draw two, or gain one physical Daze on draw top. Their imported English
+Versatility/Recklessness descriptions agree. These are definitions for composing
+a choice, not a Snecko Eye Relic implementation or an additional playable deck
+card. Their physical reference-card legality, draw, Exhaust and cleanup use the
+same parameterized status fixtures as the other unplayable options.
+
+The shared generator adds 144 status-lifecycle scenarios and 864 explicit
+option-body scenarios across the two references, including empty, one-card and
+three-card draw piles. Native Daze acquisition consumes an existing supplied
+physical copy. The known insufficient-Daze rule question remains open.
+
+These new Draw-two boundaries expose Python's early parent cleanup: resolving
+a choice after its parent has already entered discard can reshuffle and redraw
+the parent during the chosen body. Native resolution keeps the parent aside
+until that text finishes, following the written pay/resolve/cleanup ordering.
+The generator's explicit `--defer-parent-cleanup` mode runs the same source
+choice transition with the parent temporarily held outside discard, then restores
+its cleanup after the body. Raw Python hand/draw/discard/RNG outcomes remain
+beside those corrected expectations, and tests require an actual divergence.
+This correction is separate from random seed parity or Relic execution.
+
+```sh
+python -m scripts.port_status_card_fixtures --cards snecko_eye_draw_two_cards snecko_eye_gain_dazed --option-draw-sizes 0 1 3 --defer-parent-cleanup --output elixir/test/fixtures/snecko_options.json
+```

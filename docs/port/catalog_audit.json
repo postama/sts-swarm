@@ -12,31 +12,17 @@
       "missing_keys": [
         "BGShieldSpear_Spear"
       ]
-    },
-    {
-      "module": "snecko_eye_draw_two_cards",
-      "missing_keys": [
-        "BGSneckoEyeDrawTwoCards"
-      ]
-    },
-    {
-      "module": "snecko_eye_gain_dazed",
-      "missing_keys": [
-        "BGSneckoEyeGainDazed"
-      ]
     }
   ],
   "missing_card_keys": [
     "BGShieldSpear_Shield",
-    "BGShieldSpear_Spear",
-    "BGSneckoEyeDrawTwoCards",
-    "BGSneckoEyeGainDazed"
+    "BGShieldSpear_Spear"
   ],
   "unclassified_frozen_card_keys": [],
   "associated_power_keys_absent_from_registry": [],
   "definition_metadata": {
     "status": "checked",
-    "checked_card_keys": 450,
+    "checked_card_keys": 452,
     "fields": [
       "playable",
       "copyable",

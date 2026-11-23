@@ -53,10 +53,12 @@ Then run from the repository root:
 uv run python -m scripts.port_catalog_audit --registry /tmp/spire-registry.json --output docs/port/catalog_audit.json
 ```
 
-After the named card and Shiv-history ports, the audit reports **four absent
-card keys**: the two Shield/Spear facing options and Snecko Eye's two option
-references. Their surrounding Monster/Relic systems are explicitly excluded;
-the scope treatment of these option definitions has been raised for clarification.
+After the named card, Shiv-history and standalone option ports, the audit reports
+**two absent card keys**: the Shield/Spear facing options. Their surrounding
+Monster/encounter system is explicitly excluded; the treatment of these two
+reference definitions remains raised for scope clarification. Snecko Eye's two
+reference bodies are now registered using shared Draw/supply rules without
+starting a Relic lifecycle.
 There are no unclassified frozen card keys and no absent associated Power keys.
 This is not a completion claim. The [Daze shortage question](card_supply.md),
 [copy/attachment qualifications](card_history.md) and recorded source limitations
@@ -69,7 +71,7 @@ X, upgrade link, ordinary/Exhaust destinations and presence of six callback
 categories. Callback presence and metadata parity do not prove the callback's
 behavior, numeric rules, legal actions or multiplayer support.
 
-The current extended audit covers 450 registered keys. Its 28 discovered rarity
+The current extended audit covers 452 registered keys. Its 28 discovered rarity
 mismatches were corrected in three small source-verified metadata batches
 (eight character, ten Colorless/reference and ten Status/option definitions).
 The remaining two field differences are intentional Tantrum destinations. Tantrum moves its own physical source to draw through card

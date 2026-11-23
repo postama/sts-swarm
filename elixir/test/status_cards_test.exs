@@ -28,6 +28,8 @@ defmodule Spire.StatusCardsTest do
   alias Spire.Content.BoardGame.Cards
 
   @modules [
+    Cards.SneckoEyeDrawTwoCards,
+    Cards.SneckoEyeGainDazed,
     Cards.Parasite,
     Cards.AscendersBane,
     Cards.Burn,
@@ -40,7 +42,7 @@ defmodule Spire.StatusCardsTest do
     Cards.GremlinHornGainEnergy
   ]
   @fixtures Enum.reduce(
-              ["status_cards", "ascenders_bane", "parasite"],
+              ["status_cards", "ascenders_bane", "parasite", "snecko_options"],
               %{"cases" => [], "options" => []},
               fn file, acc ->
                 data =
@@ -109,8 +111,8 @@ defmodule Spire.StatusCardsTest do
     end
   end
 
-  test "720 actual card cases cover legality, paid cleanup, chosen Exhaust, draw hooks, and turn end" do
-    assert length(@fixtures["cases"]) == 720
+  test "864 actual card cases cover legality, paid cleanup, chosen Exhaust, draw hooks, and turn end" do
+    assert length(@fixtures["cases"]) == 864
     catalog = catalog()
 
     for example <- @fixtures["cases"] do
@@ -188,8 +190,13 @@ defmodule Spire.StatusCardsTest do
     end
   end
 
-  test "576 option bodies preserve fixed damage and Block, capped Energy, and known draws" do
-    assert length(@fixtures["options"]) == 576
+  test "1440 option bodies preserve fixed damage and Block, capped Energy, and known draws" do
+    assert length(@fixtures["options"]) == 1440
+
+    assert Enum.any?(@fixtures["options"], fn ex ->
+             Map.has_key?(ex["after"], "python_hand") and
+               ex["after"]["python_hand"] != ex["after"]["hand"]
+           end)
 
     for example <- @fixtures["options"] do
       option = Cards.fetch!(example["key"])
@@ -203,7 +210,15 @@ defmodule Spire.StatusCardsTest do
         )
 
       idle = Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
-      catalog = Catalog.new([parent, idle], %{"parent" => "parent", "idle" => "idle"})
+      draw = Map.get(example, "draw_before", ["idle"])
+      dazes = for n <- 1..10, do: "daze#{n}"
+
+      copies =
+        Map.new(draw, &{&1, "idle"})
+        |> Map.merge(%{"parent" => "parent", "idle" => "idle"})
+        |> Map.merge(Map.new(dazes, &{&1, "BGDazed"}))
+
+      catalog = Catalog.new([parent, idle, Cards.Dazed.base()], copies)
 
       initial =
         State.new(%{
@@ -216,7 +231,10 @@ defmodule Spire.StatusCardsTest do
             ),
           "e" => Actor.new(:enemy, 100, 100, vulnerable: example["vulnerable"])
         })
-        |> State.put_zones("p", Zones.new(hand: ["parent"], draw: ["idle"], known_top: ["idle"]))
+        |> State.put_zones(
+          "p",
+          Zones.new(hand: ["parent"], draw: draw, known_top: Enum.reverse(draw), supply: dazes)
+        )
 
       bonus =
         Power.new("bonus", [], card_block_bonus: Quantity.as(:block, Quantity.power(:stacks)))
@@ -247,7 +265,13 @@ defmodule Spire.StatusCardsTest do
                 expected["vulnerable"]}
 
       assert State.zones!(next, "p").hand == expected["hand"]
-      assert State.zones!(next, "p").draw == expected["draw"]
+
+      assert Enum.map(State.zones!(next, "p").draw, &if(&1 in dazes, do: "BGDazed", else: &1)) ==
+               expected["draw"]
+
+      assert length(State.zones!(next, "p").supply) ==
+               if(option.key == "BGSneckoEyeGainDazed", do: 9, else: 10)
+
       assert State.zones!(next, "p").discard == ["parent"]
     end
   end
