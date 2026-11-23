@@ -28,6 +28,7 @@ defmodule Spire.StatusCardsTest do
   alias Spire.Content.BoardGame.Cards
 
   @modules [
+    Cards.AscendersBane,
     Cards.Burn,
     Cards.Dazed,
     Cards.Slimed,
@@ -37,7 +38,21 @@ defmodule Spire.StatusCardsTest do
     Cards.GremlinHornDrawACard,
     Cards.GremlinHornGainEnergy
   ]
-  @fixtures __DIR__ |> Path.join("fixtures/status_cards.json") |> File.read!() |> :json.decode()
+  @fixtures Enum.reduce(
+              ["status_cards", "ascenders_bane"],
+              %{"cases" => [], "options" => []},
+              fn file, acc ->
+                data =
+                  __DIR__
+                  |> Path.join("fixtures/" <> file <> ".json")
+                  |> File.read!()
+                  |> :json.decode()
+
+                Map.merge(acc, data, fn _key, old, new ->
+                  if is_list(old) and is_list(new), do: old ++ new, else: new
+                end)
+              end
+            )
 
   defp catalog do
     idle = Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
@@ -93,13 +108,28 @@ defmodule Spire.StatusCardsTest do
     end
   end
 
-  test "576 actual card cases cover legality, paid cleanup, chosen Exhaust, draw hooks, and turn end" do
-    assert length(@fixtures["cases"]) == 576
+  test "648 actual card cases cover legality, paid cleanup, chosen Exhaust, draw hooks, and turn end" do
+    assert length(@fixtures["cases"]) == 648
     catalog = catalog()
 
     for example <- @fixtures["cases"] do
       initial = state(example["before"])
       key = example["key"]
+
+      if metadata = example["definition"] do
+        definition = Cards.fetch!(key)
+        assert definition.purgeable == metadata["purgeable"]
+        assert definition.ethereal == metadata["ethereal"]
+        assert definition.playable == metadata["playable"]
+        assert Atom.to_string(definition.kind) == metadata["kind"]
+
+        assert Spire.CardCost.mechanics(definition.cost) ==
+                 if(metadata["cost"] == -1,
+                   do: Spire.CardCost.mechanics(Spire.CardCost.x()),
+                   else: Quantity.mechanics(Quantity.literal(:energy, metadata["cost"]))
+                 )
+      end
+
       action = Action.play_card(key)
       assert action in CardPlay.legal_actions(initial, catalog, "p") == example["playable"]
 

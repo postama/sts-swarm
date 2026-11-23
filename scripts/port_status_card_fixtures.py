@@ -1,4 +1,5 @@
 """Parameterized actual Status/Curse and unplayable-option fixtures."""
+import argparse
 import importlib
 import json
 from itertools import product
@@ -40,7 +41,10 @@ def fixtures(names=DEFAULT_NAMES):
             cleanup = state.clone()
             with patch('spire_rl.game.engine._finish_end_turn_enemy_phase'):
                 _resolve_end_turn_events(cleanup, ())
-            cases.append({'name': name, 'key': card.key, 'before': before, 'playable': playable, 'played': played,
+            cases.append({'name': name, 'key': card.key,
+                          'definition': {'cost': card.cost, 'kind': card.kind.name.lower(), 'purgeable': card.purgeable,
+                                         'ethereal': card.ethereal, 'playable': card.playable,
+                                         'removal_effects': [{'type': e.type.name.lower(), 'target': e.target.name.lower(), 'amount': e.amount} for e in card.on_master_deck_remove_effects]}, 'before': before, 'playable': playable, 'played': played,
                           'exhausted': snapshot(exhausted, card.key), 'drawn': snapshot(drawn, card.key),
                           'cleanup': snapshot(cleanup, card.key)})
         if name in OPTION_NAMES:
@@ -63,5 +67,8 @@ def fixtures(names=DEFAULT_NAMES):
 
 
 if __name__ == '__main__':
-    destination = Path(__file__).resolve().parents[1] / 'elixir/test/fixtures/status_cards.json'
-    destination.write_text(json.dumps(fixtures(), separators=(',', ':')) + '\n')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cards', nargs='+', default=DEFAULT_NAMES)
+    parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1] / 'elixir/test/fixtures/status_cards.json')
+    args = parser.parse_args()
+    args.output.write_text(json.dumps(fixtures(args.cards), separators=(',', ':')) + '\n')

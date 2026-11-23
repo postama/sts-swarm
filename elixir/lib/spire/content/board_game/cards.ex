@@ -178,6 +178,7 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Injury
   alias Spire.Content.BoardGame.Cards.Writhe
+  alias Spire.Content.BoardGame.Cards.AscendersBane
   alias Spire.Content.BoardGame.Cards.Clumsy
   alias Spire.Content.BoardGame.Cards.Regret
   alias Spire.Content.BoardGame.Cards.Decay
@@ -324,6 +325,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Injury.definitions() ++
         Writhe.definitions() ++
         Clumsy.definitions() ++
+        AscendersBane.definitions() ++
         Regret.definitions() ++
         Decay.definitions() ++
         Doubt.definitions() ++
