@@ -103,7 +103,7 @@ defmodule Spire.CardCost do
     Enum.sort_by(
       copies,
       fn copy ->
-        Catalog.card!(catalog, copy).cost
+        Catalog.card!(catalog, state, copy).cost
         |> bind_targets(%{self: owner, source_card: copy})
         |> bind_play(%{
           retained_last_turn: if(copy in zones.retained, do: 1, else: 0),

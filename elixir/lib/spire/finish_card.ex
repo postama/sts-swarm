@@ -36,6 +36,9 @@ defmodule Spire.FinishCard do
         kind: rule.kind,
         destination: rule.destination,
         exhaust_destination:
-          if(catalog, do: Catalog.card!(catalog, rule.card).exhaust_destination, else: :exhaust)
+          if(catalog,
+            do: Catalog.card!(catalog, state, rule.card).exhaust_destination,
+            else: :exhaust
+          )
       })
 end

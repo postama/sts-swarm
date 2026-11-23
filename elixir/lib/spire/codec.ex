@@ -397,6 +397,9 @@ defmodule Spire.Codec do
     encode(
       "state",
       %{
+        card_instances:
+          Map.new(state.card_instances, fn {copy, card} -> {copy, card_data(card)} end),
+        next_card_instance: state.next_card_instance,
         actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
         stances: state.stances,
         shivs: state.shivs,
@@ -444,6 +447,8 @@ defmodule Spire.Codec do
 
     keys!(data, [
       "actors",
+      "card_instances",
+      "next_card_instance",
       "stances",
       "shivs",
       "poison",
@@ -546,6 +551,9 @@ defmodule Spire.Codec do
     DieControl.validate_state!(%{
       state
       | reactions: reactions!(data["reactions"]),
+        card_instances:
+          Map.new(data["card_instances"], fn {copy, card} -> {copy, card!(card)} end),
+        next_card_instance: data["next_card_instance"],
         enemy_intents: Map.new(data["enemy_intents"], fn {id, rule} -> {id, rule!(rule)} end),
         poison: data["poison"],
         die: die,
@@ -608,6 +616,7 @@ defmodule Spire.Codec do
              end)}
           end)
     })
+    |> Catalog.validate_instances!()
     |> Spire.EnemyIntent.validate_state!()
     |> PowerChange.validate_state!()
     |> Poison.validate_state!()

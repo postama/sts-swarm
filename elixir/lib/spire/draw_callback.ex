@@ -28,7 +28,7 @@ defmodule Spire.DrawCallback do
   def resolve(state, _owner, _copy, nil), do: {state, []}
 
   def resolve(state, owner, copy, %Catalog{} = catalog) do
-    case Catalog.card!(catalog, copy).on_draw do
+    case Catalog.card!(catalog, state, copy).on_draw do
       nil ->
         {state, []}
 

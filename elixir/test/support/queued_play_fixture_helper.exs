@@ -75,7 +75,7 @@ defmodule Spire.QueuedPlayFixture do
     Card.new("probe", cost, type, body, options)
   end
 
-  def verify(name, module \\ nil, power \\ nil) do
+  def verify(name, module \\ nil, power \\ nil, options \\ []) do
     cases =
       __DIR__
       |> Path.join("../fixtures/" <> name <> ".json")
@@ -88,7 +88,13 @@ defmodule Spire.QueuedPlayFixture do
       tail = Card.new("tail", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
       parents = if module, do: module.definitions(), else: []
       definitions = parents ++ [child, tail]
-      catalog = Catalog.new(definitions, Map.new(definitions, &{&1.key, &1.key}))
+      local = Keyword.get(options, :local_definitions, false)
+
+      catalog =
+        if local,
+          do: Catalog.new([], %{}),
+          else: Catalog.new(definitions, Map.new(definitions, &{&1.key, &1.key}))
+
       draw = if example["source"] == "draw", do: ["tail", child.key], else: []
       discard = if example["source"] == "shuffle", do: [child.key], else: []
       hand = if example["parent"] == :null, do: [], else: [example["parent"]]
@@ -111,6 +117,15 @@ defmodule Spire.QueuedPlayFixture do
             draw_blocked: example["blocked"]
           )
         )
+
+      initial =
+        if local do
+          Enum.reduce(definitions, initial, fn card, state ->
+            Catalog.put_instance(state, catalog, card.key, card)
+          end)
+        else
+          initial
+        end
 
       initial =
         if power do

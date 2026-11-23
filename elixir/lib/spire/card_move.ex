@@ -100,7 +100,7 @@ defmodule Spire.CardMove do
     destination =
       if move.to == :exhaust do
         case Keyword.get(options, :catalog) do
-          %Catalog{} = catalog -> Catalog.card!(catalog, move.card).exhaust_destination
+          %Catalog{} = catalog -> Catalog.card!(catalog, state, move.card).exhaust_destination
           nil -> Keyword.get(options, :exhaust_destination, :exhaust)
         end
       else

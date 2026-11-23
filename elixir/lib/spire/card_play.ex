@@ -28,7 +28,7 @@ defmodule Spire.CardPlay do
       []
     else
       for copy <- State.zones!(state, player).hand,
-          card = Catalog.card!(catalog, copy),
+          card = Catalog.card!(catalog, state, copy),
           card.playable,
           Card.play_condition_met?(card, state, catalog, player, copy),
           target <- targets(state, card.target),
@@ -84,7 +84,7 @@ defmodule Spire.CardPlay do
     unless action in legal_actions(state, catalog, player),
       do: raise(ArgumentError, "illegal card play")
 
-    card = Catalog.card!(catalog, action.copy)
+    card = Catalog.card!(catalog, state, action.copy)
     card = %{card | destination: Spire.CardPlayRule.destination(state, player, card)}
     bindings = bindings(player, action.target, action.copy)
     context = play_context(state, player, action.copy)
@@ -110,7 +110,7 @@ defmodule Spire.CardPlay do
   @doc false
   def begin(state, catalog, owner, copy, from, target, override \\ nil, context_overrides \\ %{}) do
     state = CardAbilities.sync(state, catalog, owner)
-    card = Catalog.card!(catalog, copy)
+    card = Catalog.card!(catalog, state, copy)
     context = Map.merge(play_context(state, owner, copy), context_overrides)
 
     context =

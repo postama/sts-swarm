@@ -646,7 +646,7 @@ defmodule Spire.Program do
          Map.put(DrawBranch.mechanics(rule), :pending_draw, blocked)}
 
       {next, results} ->
-        {body, matched} = DrawBranch.branch(rule, results, mode.catalog)
+        {body, matched} = DrawBranch.branch(rule, results, mode.catalog, next)
         marker = %{op: :draw_branch_result, owner: rule.owner, matched: matched}
         execute(next, body, [marker | Enum.reverse(results, trace)], mode)
     end
@@ -826,7 +826,7 @@ defmodule Spire.Program do
       |> Map.fetch!(from)
       |> Enum.filter(fn copy ->
         filter == CardFilter.all([]) or
-          CardFilter.evaluate(filter, Catalog.card!(mode.catalog, copy))
+          CardFilter.evaluate(filter, Catalog.card!(mode.catalog, state, copy))
       end)
       |> then(fn copies ->
         if order_by == :energy_desc do

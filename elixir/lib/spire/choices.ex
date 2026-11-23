@@ -478,7 +478,7 @@ defmodule Spire.Choices do
         unless is_struct(catalog, Catalog),
           do: raise(ArgumentError, "filtered choices require catalog context")
 
-        Enum.filter(copies, &CardFilter.evaluate(spec.filter, Catalog.card!(catalog, &1)))
+        Enum.filter(copies, &CardFilter.evaluate(spec.filter, Catalog.card!(catalog, state, &1)))
       end
 
     Enum.filter(copies, fn copy ->

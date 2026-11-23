@@ -102,7 +102,7 @@ defmodule Spire.Draw do
 
         event =
           if catalog,
-            do: Event.with_card_definition(event, Spire.Catalog.card!(catalog, card)),
+            do: Event.with_card_definition(event, Spire.Catalog.card!(catalog, state, card)),
             else: event
 
         state = Reactions.record(state, event)

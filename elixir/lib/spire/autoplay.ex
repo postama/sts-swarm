@@ -76,7 +76,7 @@ defmodule Spire.Autoplay do
     }
 
   def expand(state, rule, %Catalog{} = catalog) do
-    card = Catalog.card!(catalog, rule.card)
+    card = Catalog.card!(catalog, state, rule.card)
     zones = State.zones!(state, rule.owner)
 
     unless State.actor!(state, rule.owner).role == :player and

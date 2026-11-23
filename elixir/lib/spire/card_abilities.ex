@@ -11,7 +11,7 @@ defmodule Spire.CardAbilities do
       |> Enum.reject(&(&1 == :supply))
       |> Enum.flat_map(&Map.fetch!(zones, &1))
       |> Enum.flat_map(fn copy ->
-        card = Catalog.card!(catalog, copy)
+        card = Catalog.card!(catalog, state, copy)
 
         abilities(card)
         |> Enum.with_index()

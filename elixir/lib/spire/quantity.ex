@@ -304,7 +304,8 @@ defmodule Spire.Quantity do
       |> State.zones!(owner)
       |> Map.fetch!(zone)
       |> Enum.count(fn copy ->
-        filter == CardFilter.all([]) or CardFilter.evaluate(filter, Catalog.card!(catalog, copy))
+        filter == CardFilter.all([]) or
+          CardFilter.evaluate(filter, Catalog.card!(catalog, state, copy))
       end)
 
     literal(:count, count)

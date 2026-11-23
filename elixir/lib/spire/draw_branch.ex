@@ -53,10 +53,13 @@ defmodule Spire.DrawBranch do
 
   def draw_effect(rule), do: Effect.draw(rule.owner, Quantity.literal(:count, 1))
 
-  def branch(rule, results, %Catalog{} = catalog) do
+  def branch(rule, results, %Catalog{} = catalog, state) do
     copy =
       Enum.find_value(results, fn result ->
-        Enum.find(result.cards, &CardFilter.evaluate(rule.filter, Catalog.card!(catalog, &1)))
+        Enum.find(
+          result.cards,
+          &CardFilter.evaluate(rule.filter, Catalog.card!(catalog, state, &1))
+        )
       end)
 
     if copy,

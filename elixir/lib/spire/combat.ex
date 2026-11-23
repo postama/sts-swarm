@@ -101,6 +101,7 @@ defmodule Spire.Combat do
   end
 
   def validate!(%__MODULE__{} = combat) do
+    _ = Catalog.validate_instances!(combat.state, combat.catalog)
     _ = Spire.EnemyIntent.validate_state!(combat.state)
 
     unless combat.state.enemy_intents == Spire.EnemyIntent.selected(combat),
@@ -164,7 +165,7 @@ defmodule Spire.Combat do
         zones.draw ++
           zones.hand ++
           zones.discard ++ zones.exhaust ++ zones.playing ++ zones.powers ++ zones.supply,
-        &Catalog.card!(combat.catalog, &1)
+        &Catalog.card!(combat.catalog, combat.state, &1)
       )
     end)
 
@@ -303,7 +304,7 @@ defmodule Spire.Combat do
       enemy_order: combat.enemy_order,
       cards:
         Map.new(visible, fn copy ->
-          {copy, Spire.Card.mechanics(Catalog.card!(combat.catalog, copy))}
+          {copy, Spire.Card.mechanics(Catalog.card!(combat.catalog, combat.state, copy))}
         end),
       enemy_rules:
         Map.new(combat.enemy_rules, fn {id, pattern} -> {id, EnemyPattern.mechanics(pattern)} end),
@@ -782,7 +783,7 @@ defmodule Spire.Combat do
 
     Enum.reject(
       zones.hand,
-      &(Catalog.card!(combat.catalog, &1).retain or &1 in combat.end_protected or
+      &(Catalog.card!(combat.catalog, combat.state, &1).retain or &1 in combat.end_protected or
           &1 in zones.retain_grants)
     )
   end

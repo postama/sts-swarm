@@ -7,6 +7,8 @@ defmodule Spire.State do
     :rng,
     enemy_layout: %EnemyLayout{},
     enemy_intents: %{},
+    card_instances: %{},
+    next_card_instance: 1,
     stances: %{},
     shivs: %{},
     poison: %{},

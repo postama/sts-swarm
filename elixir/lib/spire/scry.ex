@@ -93,7 +93,7 @@ defmodule Spire.Scry do
       is_struct(catalog, Catalog) and
         Enum.any?(
           cards,
-          &(not is_nil(Catalog.card!(catalog, &1).on_scry_discard))
+          &(not is_nil(Catalog.card!(catalog, state, &1).on_scry_discard))
         )
 
     if inline? do
@@ -109,7 +109,7 @@ defmodule Spire.Scry do
 
       rules =
         Enum.flat_map(cards, fn copy ->
-          inline = Catalog.card!(catalog, copy).on_scry_discard
+          inline = Catalog.card!(catalog, state, copy).on_scry_discard
 
           if is_nil(inline),
             do: [FinishScry.new(rule.owner, [copy])],
