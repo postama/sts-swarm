@@ -79,12 +79,15 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.StaticDischarge
 
+  alias Spire.Content.BoardGame.Powers.Electro
+
   def definitions,
     do: [
       Amplify.definition(),
       OrbEvoke.definition(),
       OrbEndOfTurn.definition(),
       StaticDischarge.definition(),
+      Electro.definition(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),

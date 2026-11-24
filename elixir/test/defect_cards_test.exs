@@ -287,4 +287,12 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(done, "e").hp == hp
     end
   end
+
+  test "Electrodynamics and its chosen-row Lightning Power resolves through CardPlay" do
+    for {key, orbs} <- [{"BGElectrodynamics", 2}, {"BGElectrodynamics+", 3}] do
+      state = play(key)
+      assert State.actor!(state, "p").orbs == List.duplicate(:lightning, orbs)
+      assert state.powers["p"]["BGElectroPower"].stacks == 1
+    end
+  end
 end
