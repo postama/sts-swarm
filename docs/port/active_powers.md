@@ -24,6 +24,19 @@ choice or reaction; worker action/definition/state exchange preserves it without
 changing the development schema numbers. Low-level activation functions expect
 the caller to enforce the combat phase, as other low-level action helpers do.
 
+## Physical-copy limitation
+
+Combust, Battle Hymn and Mayhem currently merge physical copies into one
+stack-scaled active ability and one shared per-turn usage slot. This preserves
+the Python aggregation convention; it does not model each physical card's
+independent activation. In particular, separate copies cannot be activated at
+different times or on different targets, and a second copy played after manual
+activation cannot use a fresh allowance that turn. Supporting independent
+physical activations needs per-copy usage identity and effect binding while
+preserving typed aggregate mechanics and deterministic reactions. This remains
+a known gameplay gap; current stacked-effect tests do not establish physical
+activation equivalence.
+
 ## Source qualifications
 
 Python automatically uses an unused Combust/Battle Hymn activation when EndTurn

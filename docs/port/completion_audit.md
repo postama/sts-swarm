@@ -17,12 +17,12 @@ The reproducible [catalog audit](catalog_audit.json) currently accounts for:
 | Missing required keys | Current scoped registry audit | None; rule questions below remain |
 | Required associated Power keys | Recursive closure of source card definitions | 47 of 47 registered; registration alone does not establish behavior |
 | Unclassified frozen card keys | Audit output | None |
-| Metadata comparisons | All 452 registered required definitions | Two intentional Tantrum destination-field differences; text movement and victory cleanup have behavioral tests |
+| Metadata comparisons | All 452 registered required definitions | Four intentional differences: Tantrum destinations and Parasite zero-cost/non-X metadata; behavioral checks cover the corrections |
 | Development exchange schema | `Spire.Codec`, `codec_test.exs`, [exchange contract](serialization.md) | One fixed version 1 across all ten envelope kinds and nested envelopes |
 
-The last full Elixir run after the Daze clarification passed 1,088 tests;
+The last full Elixir run after the closeout fixes passed 1,096 tests;
 `mix format --check-formatted` passed. Source-generator/audit checks use
-`uv run pytest -q`; counts and fixture parity are supporting evidence, not a
+`uv run pytest -q` (4,213 passed); counts and fixture parity are supporting evidence, not a
 claim of independently verified printed numbers or learned understanding.
 Per-entity sources, behavior checks and remaining qualifications belong in the
 single [catalog summary](catalog/README.md).
@@ -71,6 +71,41 @@ requirements for excluded systems or claimed as freshly verified printed rules.
 See [cost grants](card_cost_grants.md), [active Powers](active_powers.md),
 [Miracles](miracles.md), [Status destinations](exhaust_destinations.md) and
 [reaction ordering](reactions.md).
+
+## Goal 1 closeout review
+
+The closeout fixes intentionally differ from raw Python where noted. Imported
+English power descriptions interpolate the displayed draw/Block amount, while
+Study and Distraction cards each apply two stacks. Native Study now draws the
+captured stack count in Calm, and Distraction grants that count as Block once
+per turn. Two physical copies therefore provide four, rather than silently
+retaining two. Python fixtures still preserve their fixed-two results; native
+stacked-copy tests cover the correction. Fresh physical-card verification of
+these stacking interpretations remains pending; no one-copy cap was inferred.
+Dexterity has no artificial 999-stack ceiling. Parasite remains unplayable but
+has a literal zero-Energy cost, consistent with other native Curses; Python's
+negative cost sentinel is retained in the source fixture, not treated as X.
+Fire Breathing rechecks living enemies when a queued ability resolves, avoiding
+a stale enemy-row choice after all enemies die.
+
+The following review findings are explicitly qualified, rather than treated as
+resolved printed rules:
+
+| Finding | Decision and remaining boundary |
+| --- | --- |
+| Omniscience can select Reflex/Tactician | Keep current search eligibility. Imported `DefaultMod-Card-Strings.json` says Attack or Skill, without excluding unplayable Skills; `CardFilter.replay_eligible/0` intentionally describes repeat eligibility rather than play permission. `Autoplay` checks playability separately: a selected unplayable Skill is skipped and discarded by `on_skip: :discard`, then the draw pile is shuffled. This is a retained source-qualified convention, not independently verified official permission to select or discard such a card. An official ruling on this search/failed-play interaction is still needed; do not silently add a playable filter. |
+| Double Tap `replayable: false` | Retain the Python flag for both variants pending written clarification. Imported upgrade text explicitly labels its cannot-be-played-twice sentence `(DEPRECATED)`; that sentence alone is insufficient authority for the restriction. Current tests verify this compatibility convention, not an official prohibition. Whether Omniscience/Burst may multiply Double Tap remains unresolved. |
+| Multiple physical active Powers | Combust, Battle Hymn and Mayhem merge copies into a stack-scaled ability with one shared once-per-turn slot. They cannot activate copies independently, select separate targets between copies, or use a newly played second copy after the slot was spent. This is a known gameplay limitation, not verified physical-copy equivalence. See [active Powers](active_powers.md). |
+| Vault discard order | `order_by: :energy_desc` preserves the Python automatic ordering convention for non-Retain discards. It does not implement a player's chosen discard order. Goal 2 must address ordered multi-card discards before validating top-discard interactions such as Claw, Scrape and Steam Barrier. No Defect behavior is added in this closeout. |
+
+Focused additional checks cover Barricade retaining Block without preventing
+HP loss or Shame's explicit Block loss, and full `Combat.preview/2` chance
+boundaries for Mayhem and Havoc with waiting Double Tap/Burst grants.
+The optional `Power.card_block_bonus` / `Power.card_bonuses` consolidation is
+not performed here: it spans execution, mechanics and worker exchange, and
+should be a separate shared-representation change with its own validation.
+The observation projection, consequence features, caps and canonicalization
+items explicitly assigned to Goal 6 remain deferred.
 
 ## Workflow and boundaries
 
