@@ -51,22 +51,23 @@ def fixtures():
 
 
 def supply_fixtures(names):
-    """Actual source ADD_TO_DRAW_TOP; only states with sufficient physical supply."""
+    """Actual source acquisitions; retain unlimited Python beside user-clarified finite supply."""
     from spire_rl.game.rng import RNG
     cases = []
     for name in names:
         card = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}").CARD
-        for amount, available, draw_size, seed in itertools.product((0, 1, 2, 10), (2, 10), (0, 2), (0, 42)):
-            if amount > available:
-                continue
+        for amount, available, draw_size, seed in itertools.product((0, 1, 2, 10), (0, 1, 2, 10), (0, 2), (0, 42)):
             idle = CardDefinition("idle", 0, ())
             state = new_game(deck=(), cards={"idle": idle}, enemy_hp=100, enemy_attack=0)
             state.hand, state.draw_pile, state.discard_pile = [], ["idle"] * draw_size, []
             state.rng = RNG(seed)
-            _resolve(state, Effect(EffectType.ADD_TO_DRAW_TOP, amount, Target.SELF, card=card))
-            cases.append({"key": card.key, "amount": amount, "available": available, "draw_size": draw_size,
-                          "seed": seed, "draw": state.draw_pile, "rng_state": state.rng.state})
-    return {"schema_version": 1, "reference": "actual ADD_TO_DRAW_TOP with named definitions; physical supply availability is an explicit sufficient-state precondition, absent in unlimited Python",
+            raw = state.clone()
+            _resolve(raw, Effect(EffectType.ADD_TO_DRAW_TOP, amount, Target.SELF, card=card))
+            gained = min(amount, available)
+            _resolve(state, Effect(EffectType.ADD_TO_DRAW_TOP, gained, Target.SELF, card=card))
+            cases.append({"key": card.key, "amount": amount, "available": available, "gained": gained, "draw_size": draw_size,
+                          "seed": seed, "draw": state.draw_pile, "python_draw": raw.draw_pile, "rng_state": state.rng.state})
+    return {"schema_version": 1, "reference": "actual ADD_TO_DRAW_TOP with named definitions; unlimited raw Python retained beside user-clarified partial gain using only available physical copies",
             "cases": cases}
 
 

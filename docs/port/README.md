@@ -68,7 +68,7 @@ associated Power keys. Snecko Eye's two
 reference bodies are now registered using shared Draw/supply rules without
 starting a Relic lifecycle.
 There are no unclassified frozen card keys and no absent associated Power keys.
-This is not a completion claim. The [Daze shortage question](card_supply.md),
+This is not a completion claim. The [user-clarified Daze shortage policy](card_supply.md),
 [copy/attachment qualifications](card_history.md) and recorded source limitations
 remain part of the audit.
 

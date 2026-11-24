@@ -41,8 +41,9 @@ defmodule Spire.CardSupplyTest do
     {state, catalog}
   end
 
-  test "28 actual source acquisitions compare sufficient-supply draw contents, order and RNG" do
-    assert length(@fixtures["cases"]) == 28
+  test "64 actual source acquisitions retain raw unlimited gains beside clarified physical shortages" do
+    assert length(@fixtures["cases"]) == 64
+    assert Enum.any?(@fixtures["cases"], &(&1["python_draw"] != &1["draw"]))
 
     for ex <- @fixtures["cases"] do
       {state, catalog} = initial(ex["available"], ex["draw_size"])
@@ -51,8 +52,15 @@ defmodule Spire.CardSupplyTest do
       {done, trace} = Program.run(state, rule, catalog: catalog)
       zones = State.zones!(done, "p")
       assert Enum.map(zones.draw, &Catalog.card!(catalog, done, &1).key) == ex["draw"]
-      assert length(zones.supply) == ex["available"] - ex["amount"]
+      assert length(zones.supply) == ex["available"] - ex["gained"]
       assert done.rng.state == ex["rng_state"]
+      [result] = trace
+      assert result.count == Quantity.mechanics(Quantity.literal(:count, ex["gained"]))
+      assert result.requested == Quantity.mechanics(Quantity.literal(:count, ex["amount"]))
+
+      assert result.shortfall ==
+               Quantity.mechanics(Quantity.literal(:count, ex["amount"] - ex["gained"]))
+
       assert done.card_instances == %{}
       assert done.card_history == []
       assert Spire.TurnStats.get(done, "p").cards_played == 0
@@ -64,8 +72,8 @@ defmodule Spire.CardSupplyTest do
                trace: trace
              }
 
-      assert Enum.take(Enum.reverse(zones.draw), ex["amount"]) ==
-               Enum.take(zones.known_top, ex["amount"])
+      assert Enum.take(Enum.reverse(zones.draw), ex["gained"]) ==
+               Enum.take(zones.known_top, ex["gained"])
     end
   end
 
@@ -97,19 +105,29 @@ defmodule Spire.CardSupplyTest do
     assert Codec.decode_state(Codec.encode_state(done)) == done
   end
 
-  test "shortage is explicitly unresolved and cannot silently create or partially gain cards" do
+  test "partial and empty gains continue subsequent printed effects without creating copies" do
     for available <- [0, 1] do
       {state, catalog} = initial(available)
-      rule = CardSupply.new("p", Dazed.base(), Quantity.literal(:count, 2))
 
-      assert_raise ArgumentError,
-                   ~r/unresolved written rule: insufficient physical card supply/,
-                   fn ->
-                     Program.run(state, rule, catalog: catalog)
-                   end
+      rule =
+        Program.sequence([
+          CardSupply.new("p", Dazed.base(), Quantity.literal(:count, 2)),
+          Effect.gain_energy("p", Quantity.literal(:energy, 1))
+        ])
 
-      assert State.zones!(state, "p").draw == []
-      assert length(State.zones!(state, "p").supply) == available
+      {done, trace} = Program.run(state, rule, catalog: catalog)
+      assert length(State.zones!(done, "p").draw) == available
+      assert State.zones!(done, "p").supply == []
+      assert State.actor!(done, "p").energy == 1
+      assert done.card_instances == %{}
+      assert done.rng == state.rng
+
+      assert Program.preview(state, rule, catalog: catalog) == %{
+               observation: State.observe(done),
+               trace: trace
+             }
+
+      assert Codec.decode_state(Codec.encode_state(done)) == done
     end
   end
 end

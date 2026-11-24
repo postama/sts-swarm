@@ -20,7 +20,7 @@ The reproducible [catalog audit](catalog_audit.json) currently accounts for:
 | Metadata comparisons | All 452 registered required definitions | Two intentional Tantrum destination-field differences; text movement and victory cleanup have behavioral tests |
 | Development exchange schema | `Spire.Codec`, `codec_test.exs`, [exchange contract](serialization.md) | One fixed version 1 across all ten envelope kinds and nested envelopes |
 
-The last full Elixir run after schema consolidation passed 1,086 tests;
+The last full Elixir run after the Daze clarification passed 1,088 tests;
 `mix format --check-formatted` passed. Source-generator/audit checks use
 `uv run pytest -q`; counts and fixture parity are supporting evidence, not a
 claim of independently verified printed numbers or learned understanding.
@@ -34,7 +34,6 @@ none has been silently promoted to a verified official rule.
 
 | Issue | Current implementation or boundary | Needed resolution |
 | --- | --- | --- |
-| Insufficient physical Daze supply | Available physical copies are acquired and reused. An insufficient pool raises an explicitly unresolved-rule error, before acquisition; no official failure, partial gain or play-legality policy is claimed. | Written or user clarification of an empty/insufficient ten-card Daze deck. [Details](card_supply.md) |
 | Exhausting virtual card copies | Python's transient copy disappears without ordinary Exhaust cleanup, so an Exhaust destination alone does not trigger Feel No Pain. Native copies retain that qualified convention. | Whether such a virtual Exhaust copy should produce an Exhaust event. [Details](card_copies.md) |
 | Competing double/triple multipliers | One grant applies to an original; others wait. The native selector retains Python's larger-multiplier-first convention. | Which grant takes priority when the written one-multiplier rule permits more than one candidate. [Details](card_replays.md) |
 | Corpse Explosion attached to a Boss | Its single physical attachment is implemented. Marked-Boss damage currently uses Python's nominal stored row; ordinary marked enemies and a neighboring Boss are tested separately. | Whether the marked Boss's death affects all rows or one selected row. [Details](card_attachments.md) |
@@ -45,6 +44,9 @@ The card-count question concerns card-play facts/counters. Board-game After
 Image reacts to discards and is not an example of a card-play trigger.
 
 ## Clarifications already applied
+
+- Daze gains take all available copies up to the requested count, ignore the
+  shortfall and continue resolving the card.
 
 - Shield/Spear facing reference options are explicitly excluded from this goal
   and will be handled with the later Monster/encounter port.

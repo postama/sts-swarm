@@ -231,4 +231,88 @@ defmodule Spire.DazeCardsTest do
     assert CardHistory.last_match(done, "p", 1, catalog).source == card.key
     assert done.card_copies == %{}
   end
+
+  test "both variants remain playable and finish their other effects with zero or one Daze available" do
+    cases = [
+      {Cards.WildStrike.base(), 1, 3, 0, 1},
+      {Cards.WildStrike.upgraded(), 1, 4, 0, 1},
+      {Cards.PowerThrough.base(), 1, 0, 3, 1},
+      {Cards.PowerThrough.upgraded(), 1, 0, 4, 1},
+      {Cards.Immolate.base(), 2, 5, 0, 2},
+      {Cards.Immolate.upgraded(), 2, 7, 0, 2}
+    ]
+
+    for {card, cost, damage, block, requested} <- cases, available <- [0, 1] do
+      {state, catalog} = initial(card, @plain, %{"q" => Actor.new(:player, 10, 10)})
+      zones = State.zones!(state, "p")
+      {supply, in_use} = Enum.split(zones.supply, available)
+
+      state =
+        state
+        |> State.put_zones("p", %{zones | supply: supply})
+        |> State.put_zones("q", Zones.new(discard: in_use))
+
+      action = Action.play_card(card.key, if(card.target == :enemy, do: "e", else: nil))
+      assert action in CardPlay.legal_actions(state, catalog, "p")
+      {waiting, trace} = CardPlay.play(state, catalog, "p", action)
+      assert CardPlay.preview(state, catalog, "p", action) == Choices.result(waiting, trace)
+
+      done =
+        if waiting.pending_choice do
+          target =
+            if match?(%Spire.ChoosePlayer{}, waiting.pending_choice.spec), do: "p", else: "e"
+
+          {result, _} =
+            Choices.resolve(Codec.decode_state(Codec.encode_state(waiting)), target, combat: true)
+
+          result
+        else
+          waiting
+        end
+
+      gained = min(available, requested)
+      assert State.actor!(done, "p").energy == 3 - cost
+      assert State.actor!(done, "p").block == block
+      assert State.actor!(done, "e").hp == 40 - damage
+      assert labels(State.zones!(done, "p").draw) == ["old"] ++ List.duplicate("BGDazed", gained)
+      assert State.zones!(done, "p").discard == ["old-discard", card.key]
+      assert State.zones!(done, "q").discard == in_use
+      assert done.card_instances == %{}
+      assert done.rng == state.rng
+      assert Codec.decode_state(Codec.encode_state(done)) == done
+    end
+  end
+
+  test "a replay consumes the last available Daze and the original still hits and finishes" do
+    card = Cards.WildStrike.base()
+    {state, catalog} = initial(card, @plain, %{"q" => Actor.new(:player, 10, 10)})
+    zones = State.zones!(state, "p")
+    [last | in_use] = zones.supply
+
+    state =
+      state
+      |> State.put_zones("p", %{zones | supply: [last]})
+      |> State.put_zones("q", Zones.new(discard: in_use))
+
+    {state, _} =
+      PowerChange.resolve(
+        state,
+        PowerChange.new(
+          :apply_power,
+          "p",
+          Powers.DoubleAttack.definition(),
+          Quantity.literal(:count, 1)
+        )
+      )
+
+    {done, trace} = CardPlay.play(state, catalog, "p", Action.play_card(card.key, "e"))
+    assert State.actor!(done, "e").hp == 34
+    assert labels(State.zones!(done, "p").draw) == ["old", "BGDazed"]
+    assert State.zones!(done, "p").supply == []
+    assert State.zones!(done, "p").discard == ["old-discard", card.key]
+    gains = Enum.filter(trace, &(&1.op == :card_supply_gained))
+    assert Enum.map(gains, & &1.count.value) == [1, 0]
+    assert Enum.map(gains, & &1.shortfall.value) == [0, 1]
+    assert done.card_copies == %{}
+  end
 end

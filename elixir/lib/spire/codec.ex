@@ -1041,7 +1041,7 @@ defmodule Spire.Codec do
 
     unless node["source"] == "shared_physical_supply" and node["destination"] == "draw_top" and
              node["matching"] == "immutable_mechanics" and
-             node["insufficient_supply"] == "unresolved",
+             node["insufficient_supply"] == "take_available",
            do: raise(ArgumentError, "invalid physical supply policy")
 
     Spire.CardSupply.new(

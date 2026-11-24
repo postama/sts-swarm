@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.WildStrike do
-  @moduledoc "Wild Strike and upgrade; Daze shortage remains an explicit unresolved rule."
+  @moduledoc "Wild Strike and upgrade; Daze shortages take available copies without stopping resolution."
   alias Spire.{Card, CardSupply, Program, Quantity, Target}
   alias Spire.Content.BoardGame.Cards.Dazed
   def base, do: definition("BGWild Strike", 3, upgrade: upgraded())

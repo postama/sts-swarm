@@ -31,7 +31,7 @@ defmodule Spire.CardSupply do
       source: :shared_physical_supply,
       destination: :draw_top,
       matching: :immutable_mechanics,
-      insufficient_supply: :unresolved
+      insufficient_supply: :take_available
     }
 
   def resolve(state, rule, %Catalog{} = catalog) do
@@ -53,11 +53,6 @@ defmodule Spire.CardSupply do
 
     unless length(Enum.uniq_by(available, &elem(&1, 1))) == length(available),
       do: raise(ArgumentError, "physical supply copies must be unique")
-
-    if length(available) < amount do
-      raise ArgumentError,
-            "unresolved written rule: insufficient physical card supply (requested #{amount}, available #{length(available)})"
-    end
 
     selected = Enum.take(available, amount)
 
@@ -87,7 +82,9 @@ defmodule Spire.CardSupply do
      %{
        op: :card_supply_gained,
        owner: rule.owner,
-       count: Quantity.mechanics(Quantity.literal(:count, amount)),
+       count: Quantity.mechanics(Quantity.literal(:count, length(selected))),
+       requested: Quantity.mechanics(Quantity.literal(:count, amount)),
+       shortfall: Quantity.mechanics(Quantity.literal(:count, amount - length(selected))),
        available_before: Quantity.mechanics(Quantity.literal(:count, length(available))),
        copies: Enum.map(selected, &elem(&1, 1)),
        movements: movements
