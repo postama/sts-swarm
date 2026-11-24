@@ -278,4 +278,13 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(done, "p").block == 2
     end
   end
+
+  test "Static Discharge and its Lightning passive Power resolves through CardPlay" do
+    for {key, hp} <- [{"BGStaticDischarge", 18}, {"BGStaticDischarge+", 17}] do
+      state = play(key, orbs: [:lightning])
+      rule = Spire.Orbs.new(:orb_passive, "p", :lightning, Spire.Quantity.literal(:count, 1))
+      {done, _} = Spire.Program.run(state, rule)
+      assert State.actor!(done, "e").hp == hp
+    end
+  end
 end

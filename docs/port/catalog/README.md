@@ -361,3 +361,4 @@ remain pending except where specific printed evidence is cited.
 | Amplify | Python catalog and imported card text | Python upgrade values and imported changes where specified | Dark-only Evoke damage, with the one-per-Power term added separately per v2.30 FAQ. Imported text and Python Power destination leave Amplify in play. |
 | Consume | Python catalog and imported card text | Python upgrade values and imported changes where specified | Raises the Evoke base magnitude for all three Orb types. Dark also counts this physical Power, as specified in the v2.30 FAQ. |
 | Defragment | Python catalog and imported card text | Python upgrade values and imported changes where specified | Raises Lightning damage and Frost Block at end of turn. The upgrade removes Ethereal. |
+| StaticDischarge | Python catalog and imported card text | Python upgrade values and imported changes where specified | Raises Lightning passive damage only, by two on upgrade. |

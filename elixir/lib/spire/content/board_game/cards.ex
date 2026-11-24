@@ -357,6 +357,8 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Defragment
 
+  alias Spire.Content.BoardGame.Cards.StaticDischarge
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -402,6 +404,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Amplify.definitions() ++
         Consume.definitions() ++
         Defragment.definitions() ++
+        StaticDischarge.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++
