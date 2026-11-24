@@ -10,6 +10,7 @@ defmodule Spire.Content.BoardGame.Potions do
     Potions.FearPotion,
     Potions.FirePotion,
     Potions.SwiftPotion,
+    Potions.SteroidPotion,
     Potions.AttackPotion,
     Potions.SkillPotion,
     Potions.FairyPotion,

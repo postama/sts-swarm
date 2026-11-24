@@ -104,8 +104,19 @@ defmodule Spire.CombatItemReplayTest do
     assert Enum.map(~w(e f g), &State.actor!(combat.state, &1).hp) == [10, 10, 12]
   end
 
+  test "Steroid Potion removes only the Strength it actually granted" do
+    combat = item_combat(["BGSteroidPotion"], strength: 7)
+    {combat, _} = Combat.step(combat, {:use_potion, 0})
+    assert State.actor!(combat.state, "p").strength == 8
+    {combat, _} = Combat.step(combat, :end_turn)
+    [{:reaction, id}] = Combat.legal_actions(combat)
+    {combat, _} = Combat.step(combat, {:reaction, id})
+    assert State.actor!(combat.state, "p").strength == 7
+  end
+
   defp item_combat(keys, options \\ []) do
     {kind, options} = Keyword.pop(options, :kind, :skill)
+    {strength, options} = Keyword.pop(options, :strength, 0)
 
     cards =
       for key <- ~w(a b c d),
@@ -117,7 +128,7 @@ defmodule Spire.CombatItemReplayTest do
       Map.merge(Map.new(cards, &{&1.key, &1.key}), %{"daze-a" => daze.key, "daze-b" => daze.key})
 
     state =
-      %{"p" => Actor.new(:player, 4, 12), "e" => Actor.new(:enemy, 12, 12)}
+      %{"p" => Actor.new(:player, 4, 12, strength: strength), "e" => Actor.new(:enemy, 12, 12)}
       |> State.new()
       |> State.put_zones("p", Zones.new(options))
       |> PotionInventory.put("p", PotionInventory.new(Enum.map(keys, &Potions.fetch!/1)))
@@ -129,7 +140,10 @@ defmodule Spire.CombatItemReplayTest do
       Catalog.new([daze | cards], copies),
       "p",
       ["e"],
-      %{"e" => Program.sequence([])}, phase: :play, turn: 1)
+      %{"e" => Program.sequence([])},
+      phase: :play,
+      turn: 1
+    )
   end
 
   defp combat(before) do

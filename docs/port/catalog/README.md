@@ -479,3 +479,4 @@ and the listed outside-combat uses require their respective run integration.
 | Explosive Potion | Imported row target and prior printed correction in the known gameplay gaps | Two non-Attack damage to one chosen row using the shared row rule. |
 | Liquid Memories | Python definition and physical per-copy cost waiver | Brings one discard to hand and waives its cost until used or turn end. Fresh printed wording remains unchecked. |
 | Snecko Oil | Imported draw-before-Daze order, Python magnitudes and destinations | Draws five before adding up to two physical Dazes to the draw top. Fresh printed magnitudes remain unchecked. |
+| Steroid Potion | Imported Flex Potion text and Python definition | Uses the same temporary Strength program as Flex. The deferred reduction is limited to the actual gain. |
