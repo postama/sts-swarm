@@ -353,6 +353,8 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Amplify
 
+  alias Spire.Content.BoardGame.Cards.Consume
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -396,6 +398,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Recursion.definitions() ++
         Fission.definitions() ++
         Amplify.definitions() ++
+        Consume.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++

@@ -73,9 +73,12 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.Amplify
 
+  alias Spire.Content.BoardGame.Powers.OrbEvoke
+
   def definitions,
     do: [
       Amplify.definition(),
+      OrbEvoke.definition(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),

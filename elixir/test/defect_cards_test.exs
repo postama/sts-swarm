@@ -257,4 +257,15 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(done, "e").hp == hp
     end
   end
+
+  test "Consume and its Orb Evoke Power resolves through CardPlay" do
+    for key <- ["BGConsume", "BGConsume+"] do
+      state = play(key, orbs: [:dark])
+
+      {done, _} =
+        Spire.Program.run(state, Spire.Orbs.evoke("p", Spire.Quantity.literal(:count, 1)))
+
+      assert State.actor!(done, "e").hp == 15
+    end
+  end
 end
