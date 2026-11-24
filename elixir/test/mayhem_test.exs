@@ -64,6 +64,21 @@ defmodule Spire.MayhemTest do
     {state, catalog}
   end
 
+  test "Combat preview stops before an unknown Mayhem draw" do
+    {state, catalog} = build(1, ["first"])
+    state = State.put_zones(state, "p", Zones.new(draw: ["first"]))
+
+    combat =
+      Combat.new(state, catalog, "p", ["e"], %{"e" => Program.sequence([])},
+        phase: :play,
+        turn: 1
+      )
+
+    assert Combat.preview(combat, {:activate_power, "BGMayhemPower"}).status == :requires_chance
+    assert State.actor!(combat.state, "e").hp == 100
+    assert combat.state.rng == state.rng
+  end
+
   test "card-triggered reactions finish between stacked draws and serialize the remaining activation" do
     {state, catalog} = build(2, ["second", "first"])
 
