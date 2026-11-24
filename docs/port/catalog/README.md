@@ -380,3 +380,60 @@ remain pending except where specific printed evidence is cited.
 | Heatsinks | Python catalog and imported card text | Python upgrade values and imported changes where specified | Already active Heatsinks draw after a Power finishes. Activation on the physical source’s completion preserves Python’s earlier-trigger snapshot. Official written self-trigger clarification remains pending. |
 | CoreSurge | Python catalog and imported card text | Python upgrade values and imported changes where specified | Removes Weak and Vulnerable from one chosen player (all players on upgrade) before the hit. Retain on both versions. |
 | Buffer | Python catalog and imported card text | Python upgrade values and imported changes where specified | Uses one charge for each HP loss that would occur after Block and other limits. Rulebook v2.30 p.18 confirms each hit can use a charge separately. The physical source Exhausts when its last charge is used. Multiple active copies follow Python’s oldest-first convention pending an official clarification. |
+
+### Orb rules and Power evidence
+
+| Entity | Evidence | Port behavior |
+| --- | --- | --- |
+| Lightning | Defect player board component photo and v2.30 p.16 | One end-of-turn damage and two Evoke damage. Each effect has its own target and follows ordinary damage and Block rules. |
+| Frost | Defect player board component photo and v2.30 p.16 | One Block at end of turn and one Block upon Evoke. The card Block bonus does not apply to either. |
+| Dark | Defect player board component photo and v2.30 pp.12, 16, 18 | Evoke for three damage plus one per physical Power in play. Evoke modifiers add to the base and leave the per-Power term intact. Powers enter play during cleanup. Dark has no end-of-turn ability. |
+| Orb slots and Channel | v2.30 pp.12–13, 16, 19, Defect player board, and photographed base-game components | Defect starts with three slots and Channels one Lightning in its first start-of-combat ability window. The Prismatic board starts with two slots and no starting Orb. Slots are interchangeable. When a cube is available and all slots are filled, choose one held Orb to Evoke before placing the new Orb. Resolve repeated Channels one at a time. |
+| Orb pool and cleanup | v2.30 pp.13, 16, 18–19 and physical component count | The model uses six Lightning, six Frost, and three Dark cubes from the shared pool. Skip Channel when its color is depleted. Return held Orbs to the pool at combat end. Early box counts support the color limits. The color split in later 55-cube printings remains unconfirmed. |
+| Evoke and passive timing | v2.30 pp.12, 16 and Defect player board | Choose an Orb when the rule calls for Evoke. A repeated Evoke removes one Orb, then resolves its effect the stated number of times with independent targets. The player can order Lightning and Frost passives alongside other end-of-turn reactions. |
+| `BGAmplifyPower` | Amplify imported text and v2.30 p.18 Dark FAQ | Dark-only Evoke damage bonus. |
+| `BGElectroPower` | Electrodynamics imported text, known gameplay gap, and v2.30 pp.15–16 | Lightning passives and Evokes select a row individually and include the Boss. Stacking copies do not multiply the area targeting. |
+| `BGLoopPower` | Loop and Loop+ imported text and v2.30 pp.12, 16 | Each physical Loop chooses a Lightning or Frost passive. Loop+ repeats the chosen Orb's effect twice within that card's reaction. |
+| `BGOrbEndOfTurnPower` | Defragment imported text and v2.30 p.16 | Increases the end-of-turn magnitude of Orbs that have an end-of-turn effect. |
+| `BGOrbEvokePower` | Consume imported text and v2.30 p.18 Dark FAQ | Increases Evoke magnitudes independently of the Dark per-Power term. |
+| `BGStaticDischargePower` | Static Discharge imported text and v2.30 p.16 | Adds to Lightning end-of-turn damage only. |
+| `BGStormPower` | Storm and Storm+ imported text and v2.30 pp.12, 16, 19 | Each base or upgraded Storm independently Channels its printed count of Lightning at each subsequent start-of-turn window. |
+| `BGEnergyUpPower` | Fusion imported text and v2.30 p.12 | Each physical Fusion grants one Energy in the start-of-turn ability window. |
+| `BGTemporaryRetainCardsPower` | Equilibrium imported text and v2.30 pp.12, 24 | Optional hand selection takes place before discard and expires that turn. |
+| `BoardGame:BGEchoFormPower` | Echo Form imported text and v2.30 p.19 | Installs a fresh Attack or Skill repetition grant at start of turn. |
+| `BoardGame:BGBufferPower` | Buffer imported text and v2.30 p.18 | The finite HP-loss guard is attached to its physical Buffer card and Exhausts that source at depletion. |
+| Machine Learning and Heatsink | Imported Power card text and v2.30 p.12 | Machine Learning draws in the start-ability window, after the round's normal draw. Heatsink counts the Powers installed before the triggering card began resolving, following the Python timing convention pending a written ruling. |
+| `BGOrbWalkerPower` | Python enemy Power metadata | This inventory name describes the Orb Walker enemy's Strength gain. Its effect does not access the Defect Orb system. |
+
+Sources include the [v2.30 reprint rulebook and printed FAQ](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf),
+the [publisher's Defect component photo](https://contentiongames.myshopify.com/products/slay-the-spire-the-board-game-collectors-edition),
+the [photographed component count](https://boardgamegeek.com/image/8229378/slay-the-spire-the-board-game),
+and the [publisher update on later cube totals](https://gamefound.com/en/projects/contention-games/slay-the-spire-the-board-game---downfall/updates/4).
+The Python starter relic reference and the printed character-board material
+identify the starting Lightning. Python definitions supply values where an
+independent printed card check remains pending. Shared card rulings and
+published clarifications take precedence when they conflict with a source
+transition.
+
+The registry check covers 62 Defect card families and 124 definitions,
+including the two distinct Claw families. The basic and Orb fixtures use one
+generator. The Orb fixture compares 168 actual Python plays or legality
+checks against Elixir, including X values, public piles, observed resource
+changes, and unchanged RNG where the play involves no chance. Native rule
+tests cover changes in shared timing, selectable overflow, independent
+targets, finite supply, worker exchange, and preview privacy.
+
+```sh
+PYTHONPATH=. python3 scripts/port_basic_card_fixtures.py defect_basic --compact
+PYTHONPATH=. python3 scripts/port_basic_card_fixtures.py defect_orbs --compact
+cd elixir
+mix test
+mix format --check-formatted
+```
+
+Written clarification is still needed for multiple active Buffers competing
+to prevent the same HP loss and whether newly played Heatsinks should draw from
+its own play. The current behavior follows the Python source for both. The
+existing single-player Combat interface leaves Leap's optional multiplayer row
+switch outside runtime coverage. Printed numeric and rarity checks remain
+pending where the catalog table cites Python or imported text alone.
