@@ -1,7 +1,7 @@
 defmodule Spire.OrbsTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Actor, Choices, Codec, Orbs, Program, Quantity, State, Zones}
+  alias Spire.{Actor, Catalog, Choices, Codec, Combat, Orbs, Program, Quantity, State, Zones}
 
   defp state(orbs, slots \\ 3) do
     State.new(%{
@@ -60,5 +60,30 @@ defmodule Spire.OrbsTest do
   test "an exhausted Dark supply leaves even a full Orb board unchanged" do
     initial = state([:dark, :dark, :dark])
     assert {^initial, []} = Program.run(initial, Orbs.channel("p", :dark))
+  end
+
+  test "turn-end Frost and Lightning queue separately, and Dark has no passive" do
+    state = state([:dark, :frost, :lightning]) |> State.put_zones("p", Zones.new())
+    state = %{state | die: %Spire.Die{initial: 3, face: 3, locked: true}}
+    idle = Program.sequence([])
+
+    combat =
+      Combat.new(state, Catalog.new([], %{}), "p", ["a", "b"], %{"a" => idle, "b" => idle},
+        phase: :play,
+        turn: 1
+      )
+
+    {ending, _} = Combat.step(combat, :end_turn)
+    assert length(ending.state.reactions.pending) == 2
+    assert Codec.decode_combat(Codec.encode_combat(ending)) == ending
+
+    [frost, lightning] = Spire.Reactions.available(ending.state)
+    {blocked, _} = Combat.step(ending, {:reaction, frost})
+    assert State.actor!(blocked.state, "p").block == 1
+    {targeting, _} = Combat.step(blocked, {:reaction, lightning})
+    assert targeting.state.pending_choice.candidates == ["a", "b"]
+    {next, _} = Combat.step(targeting, {:choose_enemy, "b"})
+    assert State.actor!(next.state, "p").orbs == [:dark, :frost, :lightning]
+    assert State.actor!(next.state, "b").hp == 9
   end
 end

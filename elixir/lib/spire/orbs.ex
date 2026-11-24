@@ -7,12 +7,14 @@ defmodule Spire.Orbs do
     EnemySelection,
     Program,
     Quantity,
+    Reactions,
     State,
-    Target
+    Target,
+    Trigger
   }
 
   @types [:dark, :frost, :lightning]
-  @operations [:evoke_orb, :remove_orb, :orb_evoke, :channel_orb, :place_orb]
+  @operations [:evoke_orb, :remove_orb, :orb_evoke, :channel_orb, :place_orb, :orb_passive]
   @enforce_keys [:op, :owner, :type, :count]
   defstruct [:op, :owner, :type, :count]
 
@@ -24,6 +26,22 @@ defmodule Spire.Orbs do
 
   def channel(owner, type, count \\ Quantity.literal(:count, 1)) do
     Program.repeat(count, new(:channel_orb, owner, type, Quantity.literal(:count, 1)))
+  end
+
+  @doc "Queues each end-of-turn Orb in the same timing window as the other abilities."
+  def queue_passives(state, owner) do
+    owner!(state, owner).orbs
+    |> Enum.reject(&(&1 == :dark))
+    |> Enum.reduce(state, fn type, current ->
+      body = new(:orb_passive, owner, type, Quantity.literal(:count, 1))
+      {next, _id} = Reactions.schedule(current, Trigger.new(:turn_end, body, actor: owner))
+      next
+    end)
+  end
+
+  def clear(state, owner) do
+    actor = owner!(state, owner)
+    State.put_actor(state, owner, %{actor | orbs: []})
   end
 
   def new(op, owner, type, count) do
@@ -100,6 +118,17 @@ defmodule Spire.Orbs do
 
   def resolve(state, %{op: :orb_evoke, owner: owner, type: type}, _catalog) do
     {state, [%{op: :orb_evoke, owner: owner, orb: type}], effect(state, owner, type)}
+  end
+
+  def resolve(state, %{op: :orb_passive, owner: owner, type: type}, _catalog) do
+    body =
+      case type do
+        :lightning -> damage(state, owner, Quantity.literal(:damage, 1))
+        :frost -> Effect.gain_block(owner, Quantity.literal(:block, 1))
+        :dark -> Program.sequence([])
+      end
+
+    {state, [%{op: :orb_passive, owner: owner, orb: type}], body}
   end
 
   # Python records three Dark cubes. Lightning and Frost supply exceed the

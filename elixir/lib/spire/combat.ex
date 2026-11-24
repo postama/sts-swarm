@@ -15,6 +15,7 @@ defmodule Spire.Combat do
     EnemyTrack,
     EnemyMove,
     Event,
+    Orbs,
     Program,
     Quantity,
     Reactions,
@@ -430,10 +431,9 @@ defmodule Spire.Combat do
     ]
 
     state =
-      Reactions.record_window(
-        combat.state,
-        events
-      )
+      combat.state
+      |> Orbs.queue_passives(combat.player)
+      |> Reactions.record_window(events)
 
     {%{
        combat
@@ -472,7 +472,8 @@ defmodule Spire.Combat do
 
     cond do
       State.outcome(combat.state) != :ongoing ->
-        {%{combat | phase: State.outcome(combat.state), state: Shivs.clear(combat.state)}, trace}
+        state = combat.state |> Shivs.clear() |> Orbs.clear(combat.player)
+        {%{combat | phase: State.outcome(state), state: state}, trace}
 
       not is_nil(combat.state.pending_choice) ->
         {combat, trace}
