@@ -110,8 +110,8 @@ defmodule Spire.OrbsTest do
     end
   end
 
-  test "the Defect Channels its initial Lightning during the first start-ability window" do
-    for {board, slots, orbs} <- [{:defect, 3, [:lightning]}, {:prismatic, 2, []}] do
+  test "Orb boards initialize capacity without scheduling a starting Orb" do
+    for {board, slots} <- [{:defect, 3}, {:prismatic, 2}] do
       initial = state([]) |> State.put_actor("p", Actor.new(:player, 10, 10, orb_board: board))
       initial = State.put_zones(initial, "p", Zones.new())
       idle = Program.sequence([])
@@ -123,19 +123,13 @@ defmodule Spire.OrbsTest do
       assert State.actor!(started.state, "p").orbs == []
       assert State.actor!(started.state, "p").orb_slots == slots
 
-      checkpoint =
-        case Combat.legal_actions(started) do
-          [{:reaction, _} = action] -> elem(Combat.step(started, action), 0)
-          _ -> started
-        end
-
-      assert State.actor!(checkpoint.state, "p").orbs == orbs
+      assert Combat.legal_actions(started) == [:end_turn]
 
       {expanded, _} =
-        Program.run(checkpoint.state, Orbs.gain_slots("p", Quantity.literal(:count, 2)))
+        Program.run(started.state, Orbs.gain_slots("p", Quantity.literal(:count, 2)))
 
       assert State.actor!(expanded, "p").orb_slots == slots + 2
-      assert State.actor!(expanded, "p").orbs == orbs
+      assert State.actor!(expanded, "p").orbs == []
       assert Codec.decode_state(Codec.encode_state(expanded)) == expanded
       assert State.actor!(Orbs.finish(expanded, "p"), "p").orb_slots == slots
     end

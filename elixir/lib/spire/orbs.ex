@@ -82,20 +82,6 @@ defmodule Spire.Orbs do
     end
   end
 
-  def queue_start(state, owner) do
-    if owner!(state, owner).orb_board == :defect do
-      {next, _id} =
-        Reactions.schedule(
-          state,
-          Trigger.new(:combat_start, channel(owner, :lightning), actor: owner)
-        )
-
-      next
-    else
-      state
-    end
-  end
-
   def finish(state, owner) do
     actor = owner!(state, owner)
     if actor.orb_board, do: setup(state, owner), else: clear(state, owner)
