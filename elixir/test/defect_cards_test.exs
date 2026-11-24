@@ -295,4 +295,19 @@ defmodule Spire.DefectCardsTest do
       assert state.powers["p"]["BGElectroPower"].stacks == 1
     end
   end
+  defp resolve_window(state, event) do
+    state = Spire.Reactions.record(state, Spire.Event.new(event, "p", Spire.Quantity.literal(:count, 1)))
+    [reaction] = Spire.Reactions.available(state)
+    {done, _} = Spire.Reactions.resolve(state, reaction)
+    choose(done)
+  end
+
+  test "Loop and its selected passive Power resolves through CardPlay" do
+    for {key, block} <- [{"BGLoop", 1}, {"BGLoop+", 2}] do
+      state = play(key, orbs: [:frost])
+      done = resolve_window(state, :turn_end)
+      assert State.actor!(done, "p").block == block
+      assert State.actor!(done, "p").orbs == [:frost]
+    end
+  end
 end
