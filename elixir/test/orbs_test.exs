@@ -215,4 +215,72 @@ defmodule Spire.OrbsTest do
     assert visible.orb_rules.effects.frost.evoke.amount == %{op: :literal, unit: :block, value: 1}
     refute Map.has_key?(visible, :rng)
   end
+
+  test "a native Zap preview, Orb choice, Evoke target, and terminal passive replay exactly" do
+    alias Spire.{Action, Die, RNG}
+    alias Spire.Content.BoardGame.Cards
+
+    zap = Cards.Zap.base()
+
+    catalog =
+      Catalog.new([zap], %{"play" => zap.key, "private-a" => zap.key, "private-b" => zap.key})
+
+    current =
+      State.new(%{
+        "p" =>
+          Actor.new(:player, 10, 10,
+            orb_board: :defect,
+            orbs: [:lightning, :dark, :frost],
+            energy: 3
+          ),
+        "a" => Actor.new(:enemy, 3, 3),
+        "b" => Actor.new(:enemy, 1, 1)
+      })
+      |> Map.put(:die, %Die{face: 1, initial: 1, locked: true})
+      |> State.put_zones("p", Zones.new(hand: ["play"], draw: ["private-a", "private-b"]))
+
+    idle = Program.sequence([])
+
+    combat =
+      Combat.new(current, catalog, "p", ["a", "b"], %{"a" => idle, "b" => idle},
+        phase: :play,
+        turn: 1
+      )
+
+    action = {:play, Action.play_card("play")}
+    preview = Combat.preview(combat, action)
+    assert preview.status == :requires_choice
+
+    changed_private =
+      combat.state
+      |> Map.put(:rng, RNG.new(99))
+      |> State.put_zones("p", Zones.new(hand: ["play"], draw: ["private-b", "private-a"]))
+
+    assert Combat.preview(%{combat | state: changed_private}, action) == preview
+
+    {selection, trace} = Combat.step(combat, action)
+    assert Combat.observe(selection) == preview.observation
+    assert trace == preview.trace
+    assert Codec.decode_combat(Codec.encode_combat(selection)) == selection
+
+    assert Combat.legal_actions(selection) == [
+             {:choose_option, 0},
+             {:choose_option, 1},
+             {:choose_option, 2}
+           ]
+
+    {target, _} = Combat.step(selection, {:choose_option, 0})
+    assert Combat.legal_actions(target) == [{:choose_enemy, "a"}, {:choose_enemy, "b"}]
+    assert Codec.decode_combat(Codec.encode_combat(target)) == target
+    {ok, _} = Combat.step(target, {:choose_enemy, "a"})
+    assert State.actor!(ok.state, "p").orbs == [:frost, :lightning, :lightning]
+    assert State.zones!(ok.state, "p").discard == ["play"]
+
+    {ending, _} = Combat.step(ok, :end_turn)
+    [_, lightning | _] = Combat.legal_actions(ending)
+    {won, _} = Combat.step(ending, lightning)
+    assert won.phase == :won
+    assert Combat.legal_actions(won) == []
+    assert State.actor!(won.state, "p").orbs == []
+  end
 end

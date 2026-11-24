@@ -5,14 +5,20 @@ defmodule Spire.DefectCardsTest do
   alias Spire.Content.BoardGame.Cards
 
   defp play(key, options \\ []) do
+    {state, catalog, action} = prepare(key, options)
+    assert action in CardPlay.legal_actions(state, catalog, "p")
+    {next, _} = CardPlay.play(state, catalog, "p", action)
+    choose(next)
+  end
+
+  defp prepare(key, options) do
     card = Cards.fetch!(key)
 
     idle =
       Card.new("idle", Spire.Quantity.literal(:energy, 0), :skill, Spire.Program.sequence([]))
 
     powers =
-      for n <- List.duplicate(:power, options[:powers] || 0) |> Enum.with_index(),
-          do: "power-#{elem(n, 1)}"
+      for index <- Range.new(1, options[:powers] || 0, 1), do: "power-#{index}"
 
     power =
       Card.new("power", Spire.Quantity.literal(:energy, 0), :power, Spire.Program.sequence([]))
@@ -42,22 +48,25 @@ defmodule Spire.DefectCardsTest do
     roll = Keyword.get(options, :roll, 1)
 
     state =
-      State.new(%{
-        "p" =>
-          Actor.new(:player, 10, 10,
-            energy: 3,
-            orb_slots: 3,
-            orbs: orbs,
-            block: options[:block] || 0,
-            strength: options[:strength] || 0,
-            weak: options[:weak] || 0
-          ),
-        "e" =>
-          Actor.new(:enemy, Keyword.get(options, :hp, 20), 40,
-            block: Keyword.get(options, :enemy_block, 0),
-            vulnerable: options[:vulnerable] || 0
-          )
-      })
+      State.new(
+        %{
+          "p" =>
+            Actor.new(:player, 10, 10,
+              energy: Keyword.get(options, :energy, 3),
+              orb_slots: Keyword.get(options, :orb_slots, 3),
+              orbs: orbs,
+              block: options[:block] || 0,
+              strength: options[:strength] || 0,
+              weak: options[:weak] || 0
+            ),
+          "e" =>
+            Actor.new(:enemy, Keyword.get(options, :hp, 20), 40,
+              block: Keyword.get(options, :enemy_block, 0),
+              vulnerable: options[:vulnerable] || 0
+            )
+        },
+        options[:seed] || 0
+      )
       |> Map.put(:die, %Die{face: roll, initial: roll, locked: true})
       |> State.put_zones(
         "p",
@@ -71,10 +80,8 @@ defmodule Spire.DefectCardsTest do
       )
 
     action = Action.play_card("play", if(card.target == :enemy, do: "e"), options[:x])
-    assert action in CardPlay.legal_actions(state, catalog, "p")
     assert Codec.decode_rule(Codec.encode_rule(card.body)) == card.body
-    {next, _} = CardPlay.play(state, catalog, "p", action)
-    choose(next)
+    {state, catalog, action}
   end
 
   defp choose(%{pending_choice: nil} = state), do: state
@@ -481,6 +488,78 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(done, "p").hp == 10
       assert State.zones!(done, "p").powers == []
       assert State.zones!(done, "p").exhaust == ["play"]
+    end
+  end
+
+  defp orb_fixture do
+    [__DIR__, "fixtures", "defect_orbs.json"] |> Path.join() |> File.read!() |> :json.decode()
+  end
+
+  test "the public catalog contains each frozen Defect definition and both versions survive exchange" do
+    definition_list = Enum.filter(Cards.definitions(), &(&1.character == :defect))
+    keys = Enum.map(definition_list, & &1.key) |> Enum.sort()
+    assert keys == orb_fixture()["inventory_keys"]
+
+    catalog = Catalog.new(definition_list, %{})
+    assert Codec.decode_catalog(Codec.encode_catalog(catalog)) == catalog
+
+    for key <-
+          ~w(BGAmplifyPower BGElectroPower BGLoopPower BGOrbEndOfTurnPower BGOrbEvokePower BGStaticDischargePower BGStormPower) do
+      assert Spire.Content.BoardGame.Powers.fetch!(key).key == key
+    end
+  end
+
+  test "Orb replays agree with Python on legality and public resource transitions" do
+    fixture = orb_fixture()
+    types = %{"frost" => :frost, "dark" => :dark, "lightning" => :lightning}
+
+    for row <- fixture["cases"] do
+      key = row["card"]
+      orbs = Enum.map(row["orbs"], &Map.fetch!(types, &1))
+      label = inspect({key, orbs, row["energy"], row["x"]})
+
+      {initial, catalog, action} =
+        prepare(key,
+          hp: 40,
+          energy: row["energy"],
+          orb_slots: fixture["orb_slots"],
+          orbs: orbs,
+          x: if(is_integer(row["x"]), do: row["x"]),
+          seed: fixture["seed"]
+        )
+
+      actions = CardPlay.legal_actions(initial, catalog, "p")
+      assert action in actions == row["playable"], label
+
+      assert Enum.sort(for legal <- actions, is_integer(legal.x_energy), do: legal.x_energy) ==
+               row["legal_x"],
+             label
+
+      done =
+        if row["playable"] do
+          {next, _} = CardPlay.play(initial, catalog, "p", action)
+          assert Codec.decode_state(Codec.encode_state(next)) == next
+          choose(next)
+        else
+          initial
+        end
+
+      visible = State.observe(done)
+      player = visible.actors["p"]
+      zones = visible.zones["p"]
+      expected = row["after"]
+      relevant_keys = fn copies -> Enum.map(copies, &if(&1 == "play", do: key, else: &1)) end
+
+      assert Enum.map(player.orbs, &Atom.to_string/1) == expected["orbs"], label
+      assert visible.actors["e"].hp == expected["hp"], label
+      assert player.energy == expected["energy"], label
+      assert player.block == expected["block"], label
+      assert relevant_keys.(zones.hand) == expected["hand"], label
+      assert relevant_keys.(zones.discard) == expected["discard"], label
+      assert relevant_keys.(zones.exhaust) == expected["exhaust"], label
+      assert zones.draw_count == expected["draw_count"], label
+      assert done.rng.state == expected["rng"], label
+      refute Map.has_key?(zones, :draw)
     end
   end
 end

@@ -142,6 +142,99 @@ def resource_attack_fixtures(card_definitions, *, reference, miracle_values=(0,)
     return {"schema_version": 1, "reference": reference + "; actual legal_actions/PlayCard; official Block cap correction", "cases": cases}
 
 
+def defect_basic_fixtures():
+    """Project deterministic resource transitions from the shared basic generator."""
+    cases = []
+    input_fields = ("strength", "weak", "vulnerable", "enemy_block", "block")
+    output_fields = ("hp", "block", "energy")
+    for name in ("strike_blue", "defend_blue", "melter", "double_energy"):
+        for entry in fixtures(name)["cases"]:
+            if entry["seed"] != 0:
+                continue
+            cases.append([
+                entry["key"],
+                *(entry["before"][field] for field in input_fields),
+                *(entry["after"][field] for field in output_fields),
+            ])
+    return {
+        "reference": "scripts.port_basic_card_fixtures.fixtures; seed 0; projected combat resources",
+        "cases": cases,
+    }
+
+
+def orb_card_fixtures(names, orb_rows, energies, *, seed=42):
+    """Actual solo plays on open boards, with fixed enemy targeting and coupled RNG."""
+    from spire_rl.game import ChooseEnemyTarget, legal_actions
+    from spire_rl.game.content.board_game.orbs import DARK, FROST, LIGHTNING
+
+    orbs = {"dark": DARK, "frost": FROST, "lightning": LIGHTNING}
+    display_types = {definition.key: label for label, definition in orbs.items()}
+    draw = [f"draw-{index}" for index in range(1, 6)]
+    cases = []
+
+    for name, orb_row, energy in product(names, orb_rows, energies):
+        module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
+        for card in (module.CARD, module.UPGRADED):
+            cards = {key: CardDefinition(key, 0, ()) for key in draw}
+            cards[card.key] = card
+            state = new_game(deck=(), cards=cards, player_hp=10, enemy_hp=40, enemy_attack=0)
+            state.hand, state.draw_pile, state.energy = [card.key], draw.copy(), energy
+            state.orbs = [orbs[orb] for orb in orb_row]
+            state.rng = RNG(seed)
+            state.orb_slots = 7
+
+            actions = [action for action in legal_actions(state) if isinstance(action, PlayCard)]
+            # Elixir asks for Orb choice after payment. Use the same first available
+            # Orb type when projecting a source action, and keep one enemy.
+            action = next((action for action in actions if action.x_energy in (None, energy)), None)
+            result = step(state, action) if action else state
+            while targets := [
+                candidate for candidate in legal_actions(result)
+                if isinstance(candidate, ChooseEnemyTarget)
+            ]:
+                assert len(targets) == 1
+                result = step(result, targets[0])
+
+            cases.append({
+                "card": card.key,
+                "orbs": list(orb_row),
+                "energy": energy,
+                "x": action.x_energy if action else None,
+                "legal_x": sorted({value.x_energy for value in actions}) if card.cost == -1 else [],
+                "playable": bool(actions),
+                "after": {
+                    "orbs": sorted(display_types[orb.key] for orb in result.orbs),
+                    "hp": result.enemy_hp,
+                    "block": result.block,
+                    "energy": result.energy,
+                    "hand": result.hand,
+                    "discard": result.discard_pile,
+                    "exhaust": result.exhaust_pile,
+                    "draw_count": len(result.draw_pile),
+                    "rng": result.rng.state,
+                },
+            })
+
+    return {"reference": "Python legal_actions and PlayCard, one enemy and open Orb slots", "seed": seed, "cases": cases}
+
+
+def frozen_defect_card_keys(root):
+    """Resolve color from the Python module's source metadata and verify frozen membership."""
+    inventory = json.loads((root / "docs/port/python_inventory.json").read_text())
+    keys = []
+    for path in sorted(inventory["files"]):
+        if not path.startswith("spire_rl/game/content/board_game/cards/"):
+            continue
+        if "cards/BGBlue" not in (root / path).read_text():
+            continue
+        module = importlib.import_module(path.removesuffix(".py").replace("/", "."))
+        keys.extend((module.CARD.key, module.UPGRADED.key))
+
+    if len(keys) != len(set(keys)) or not set(keys).issubset(inventory["catalog"]["cards"]):
+        raise ValueError("Defect keys disagree with the frozen card inventory")
+    return sorted(keys)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
@@ -149,10 +242,23 @@ if __name__ == "__main__":
     parser.add_argument("--resource-attack", action="store_true")
     parser.add_argument("--gold-values", nargs="+", type=int, default=[0])
     parser.add_argument("--compact", action="store_true")
-    parser.add_argument("card", choices=("shiv_surrogate", "burst", "double_tap", "hand_of_greed", "mayhem", "establishment", "well_laid_plans", "judgment", "apparition", "deva_form", "fire_breathing", "evolve", "tools_of_the_trade", "nirvana", "panache", "omega", "barricade", "battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
+    parser.add_argument("card", choices=("defect_basic", "defect_orbs", "shiv_surrogate", "burst", "double_tap", "hand_of_greed", "mayhem", "establishment", "well_laid_plans", "judgment", "apparition", "deva_form", "fire_breathing", "evolve", "tools_of_the_trade", "nirvana", "panache", "omega", "barricade", "battle_hymn", "combust", "footwork", "anger", "setup", "panacea", "bullet_time", "corruption", "swivel", "madness", "sadistic_nature_card", "juggernaut_card", "a_thousand_cuts_card", "berserk_card", "study_card", "backstab", "foreign_influence", "predator", "dodge_and_roll", "ghostly_armor", "protect", "good_instincts", "swift_strike", "blind", "trip", "limit_break", "strike_red", "strike_green", "strike_watcher", "defend_red", "defend_green", "defend_watcher", "neutralize", "bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves", "rushdown_card", "mental_fortress_card", "like_water_card", "simmering_fury_card", "foresight_card", "weave", "accuracy_card", "infinite_blades_card", "distraction_card", "noxious_fumes_card", "envenom_card", "leg_sweep"))
     args = parser.parse_args()
-    destination = args.output or Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
-    if args.resource_attack:
+    root = Path(__file__).resolve().parents[1]
+    destination = args.output or root / f"elixir/test/fixtures/{args.card}.json"
+    if args.card == "defect_basic":
+        data = defect_basic_fixtures()
+    elif args.card == "defect_orbs":
+        data = orb_card_fixtures(
+            ("zap", "dualcast", "recursion", "multi_cast", "coolheaded", "cold_snap",
+             "charge_battery", "compile_driver", "barrage", "stack", "blizzard",
+             "thunder_strike", "tempest", "fission"),
+            ((), ("frost",), ("dark", "frost", "lightning")),
+            (0, 3),
+        )
+        data["inventory_keys"] = frozen_defect_card_keys(root)
+        data["orb_slots"] = 7
+    elif args.resource_attack:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
         data = resource_attack_fixtures((module.CARD, module.UPGRADED), reference=f"cards.{args.card}", gold_values=args.gold_values)
     else:
