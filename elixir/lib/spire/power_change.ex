@@ -47,7 +47,7 @@ defmodule Spire.PowerChange do
            entry.stacks > 0 and not is_nil(entry.definition.lethal_revival)
          end) do
       nil ->
-        {state, nil}
+        Spire.PotionInventory.revive(state, owner)
 
       {key, entry} ->
         {next, _} =

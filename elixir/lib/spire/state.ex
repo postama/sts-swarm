@@ -25,6 +25,7 @@ defmodule Spire.State do
     die_controls: %{},
     die_control_uses: %{},
     powers: %{},
+    potions: %{},
     pending_choice: nil,
     reaction_continuations: [],
     turn_stats: %{},
@@ -135,6 +136,7 @@ defmodule Spire.State do
              {key, value}
            end)}
         end),
+      potions: Spire.PotionInventory.observe(state),
       pending_choice: Spire.Choices.observe(state.pending_choice),
       reaction_continuations:
         Enum.map(state.reaction_continuations, &Spire.Program.mechanics(&1.body)),

@@ -16,6 +16,7 @@ defmodule Spire.Combat do
     EnemyMove,
     Event,
     Orbs,
+    PotionInventory,
     Program,
     Quantity,
     Reactions,
@@ -241,7 +242,11 @@ defmodule Spire.Combat do
         []
 
       combat.phase == :play ->
-        Enum.map(Spire.ActivePower.available(combat.state, combat.player), &{:activate_power, &1}) ++
+        PotionInventory.available(combat.state, combat.player) ++
+          Enum.map(
+            Spire.ActivePower.available(combat.state, combat.player),
+            &{:activate_power, &1}
+          ) ++
           Enum.map(
             CardPlay.legal_actions(combat.state, combat.catalog, combat.player),
             &{:play, &1}
@@ -344,6 +349,16 @@ defmodule Spire.Combat do
       if mode == :execute,
         do: CardPlay.play(combat.state, combat.catalog, combat.player, action),
         else: CardPlay.preview_transition(combat.state, combat.catalog, combat.player, action)
+
+    wrap(combat, result)
+  end
+
+  defp act(combat, {:use_potion, index}, mode) do
+    result =
+      PotionInventory.use(combat.state, combat.player, index, mode,
+        combat: true,
+        catalog: combat.catalog
+      )
 
     wrap(combat, result)
   end

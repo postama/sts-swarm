@@ -46,6 +46,8 @@ defmodule Spire.Codec do
     Power,
     PowerRestriction,
     PowerChange,
+    Potion,
+    PotionInventory,
     PendingChoice,
     Quantity,
     ReactionState,
@@ -285,6 +287,9 @@ defmodule Spire.Codec do
   def encode_combat_action({:reaction, id}) when is_integer(id) and id >= 0,
     do: encode("combat_action", %{op: :reaction, id: id})
 
+  def encode_combat_action({:use_potion, index}) when is_integer(index) and index >= 0,
+    do: encode("combat_action", %{op: :use_potion, index: index})
+
   def encode_combat_action(:use_miracle), do: encode("combat_action", %{op: :use_miracle})
 
   def encode_combat_action({:discard, copy}) when is_binary(copy),
@@ -344,6 +349,10 @@ defmodule Spire.Codec do
           do: raise(ArgumentError, "invalid die-control action")
 
         {:die_control, node["id"], nullable(node["choice"])}
+
+      "use_potion" ->
+        keys!(node, ["op", "index"])
+        {:use_potion, nonnegative!(node["index"])}
 
       "use_miracle" ->
         keys!(node, ["op"])
@@ -462,6 +471,10 @@ defmodule Spire.Codec do
         die_controls:
           Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
         die_control_uses: state.die_control_uses,
+        potions:
+          Map.new(state.potions, fn {owner, inventory} ->
+            {owner, %{limit: inventory.limit, items: Enum.map(inventory.items, &worker_data/1)}}
+          end),
         pending_choice: choice_data(state.pending_choice),
         reaction_continuations:
           Enum.map(state.reaction_continuations, fn frame ->
@@ -491,7 +504,11 @@ defmodule Spire.Codec do
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state") |> Map.put_new("hp_loss_guards", %{})
+    data =
+      json
+      |> envelope!("state")
+      |> Map.put_new("hp_loss_guards", %{})
+      |> Map.put_new("potions", %{})
 
     keys!(data, [
       "actors",
@@ -516,6 +533,7 @@ defmodule Spire.Codec do
       "die_controls",
       "die_control_uses",
       "powers",
+      "potions",
       "pending_choice",
       "reaction_continuations",
       "turn_stats",
@@ -765,6 +783,24 @@ defmodule Spire.Codec do
     |> Stance.validate_state!()
     |> Orbs.validate_state!()
     |> Choices.validate_state!()
+    |> decode_potion_inventories(data["potions"])
+  end
+
+  defp decode_potion_inventories(state, inventories) do
+    Enum.reduce(inventories, state, fn {owner, inventory}, current ->
+      keys!(inventory, ["limit", "items"])
+      items = Enum.map(inventory["items"], &potion!/1)
+      PotionInventory.put(current, owner, PotionInventory.new(items, inventory["limit"]))
+    end)
+  end
+
+  defp potion!(node) do
+    keys!(node, ["key", "body", "lethal_revival"])
+
+    Potion.new(node["key"],
+      body: if(node["body"] != :null, do: rule!(node["body"])),
+      lethal_revival: if(node["lethal_revival"] != :null, do: quantity!(node["lethal_revival"]))
+    )
   end
 
   defp encode(kind, payload) do
@@ -1927,7 +1963,7 @@ defmodule Spire.Codec do
            else: acc
       end)
 
-    if module in [Card, Power], do: Map.put(node, :key, value.key), else: node
+    if module in [Card, Power, Potion], do: Map.put(node, :key, value.key), else: node
   end
 
   defp worker_data(values) when is_list(values), do: Enum.map(values, &worker_data/1)
