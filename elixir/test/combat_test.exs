@@ -62,6 +62,48 @@ defmodule Spire.CombatTest do
     )
   end
 
+  test "victory opens one combat-end reaction window before terminal cleanup" do
+    combat = build(0, 5)
+    state = State.put_actor(combat.state, "enemy", Actor.new(:enemy, 2, 12))
+    state = State.put_actor(state, "player", Actor.new(:player, 5, 10, energy: 3))
+    state = State.put_zones(state, "player", Zones.new(hand: ["hit"]))
+    state = %{state | die: %Spire.Die{initial: 1, face: 1, locked: true}}
+
+    heal =
+      Spire.ChooseOption.new("player", [
+        Effect.heal("player", Quantity.literal(:hp, 2)),
+        Effect.heal("player", Quantity.literal(:hp, 3))
+      ])
+
+    state = Reactions.register(state, "on-victory", Trigger.new(:combat_end, heal))
+
+    combat =
+      Combat.new(state, combat.catalog, combat.player, combat.enemy_order, combat.enemy_rules,
+        phase: :play,
+        turn: 1
+      )
+
+    attack = {:play, Action.play_card("hit", "enemy")}
+    preview = Combat.preview(combat, attack)
+    {ending, trace} = Combat.step(combat, attack)
+    assert ending.phase == :combat_end
+    assert Enum.count(trace, &(&1.op == :combat_end)) == 1
+    assert Combat.observe(ending) == preview.observation
+    assert Codec.decode_combat(Codec.encode_combat(ending)) == ending
+
+    [reaction] = Combat.legal_actions(ending)
+    {choosing, _} = Combat.step(ending, reaction)
+    action = {:choose_option, 1}
+    preview = Combat.preview(choosing, action)
+    {won, trace} = Combat.step(choosing, action)
+    assert won.phase == :won
+    assert State.actor!(won.state, "player").hp == 8
+    assert won.state.reactions.combat_uses["on-victory"] == 1
+    assert Combat.legal_actions(won) == []
+    assert Combat.observe(won) == preview.observation
+    refute Enum.any?(trace, &(&1.op == :combat_end))
+  end
+
   defp canonical_action({:play, action}),
     do: %{"op" => "play", "copy" => action.copy, "target" => action.target || :null}
 

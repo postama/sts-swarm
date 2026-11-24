@@ -62,6 +62,7 @@ defmodule Spire.Combat do
     :enemy_next,
     :enemy_body,
     :enemy_after,
+    :combat_end,
     :won,
     :lost
   ]
@@ -156,8 +157,9 @@ defmodule Spire.Combat do
                 combat.state.reactions.pending != [] or not is_nil(combat.state.pending_choice)) and
              (combat.phase != :setup or
                 (combat.turn == 0 and combat.state.reactions.pending == [])) and
-             (combat.phase in [:setup, :won, :lost] or combat.turn > 0) and
+             (combat.phase in [:setup, :combat_end, :won, :lost] or combat.turn > 0) and
              (combat.phase not in [:enemy_body, :enemy_after] or not is_nil(combat.acting_enemy)) and
+             (combat.phase != :combat_end or State.outcome(combat.state) == :won) and
              (combat.phase not in [:won, :lost] or
                 (State.outcome(combat.state) == combat.phase and
                    Enum.all?(combat.state.shivs, fn {_, n} -> n == 0 end))) do
@@ -219,7 +221,8 @@ defmodule Spire.Combat do
 
   def legal_actions(%__MODULE__{} = combat) do
     cond do
-      State.outcome(combat.state) != :ongoing or combat.phase in [:won, :lost, :setup] ->
+      combat.phase in [:won, :lost, :setup] or
+          (combat.phase != :combat_end and State.outcome(combat.state) != :ongoing) ->
         []
 
       not is_nil(combat.state.pending_choice) ->
@@ -363,11 +366,12 @@ defmodule Spire.Combat do
   end
 
   defp act(combat, {:reaction, id}, mode) do
+    options = [combat: combat.phase != :combat_end, catalog: combat.catalog]
+
     result =
       if mode == :execute,
-        do: Reactions.resolve(combat.state, id, combat: true, catalog: combat.catalog),
-        else:
-          Reactions.preview_transition(combat.state, id, combat: true, catalog: combat.catalog)
+        do: Reactions.resolve(combat.state, id, options),
+        else: Reactions.preview_transition(combat.state, id, options)
 
     track_end_turn(combat, id, result)
   end
@@ -409,14 +413,12 @@ defmodule Spire.Combat do
               :choose_scry_discards,
               :choose_shiv_overflow
             ] do
+    options = [combat: combat.phase != :combat_end, catalog: combat.catalog]
+
     result =
       if mode == :execute,
-        do: Choices.resolve(combat.state, selected, combat: true, catalog: combat.catalog),
-        else:
-          Choices.preview_transition(combat.state, selected,
-            combat: true,
-            catalog: combat.catalog
-          )
+        do: Choices.resolve(combat.state, selected, options),
+        else: Choices.preview_transition(combat.state, selected, options)
 
     track_end_turn(combat, :choice, result)
   end
@@ -472,10 +474,17 @@ defmodule Spire.Combat do
   defp settle(combat, trace, mode) do
     combat = Spire.EnemyIntent.sync(combat)
 
+    outcome = State.outcome(combat.state)
+
     cond do
-      State.outcome(combat.state) != :ongoing ->
+      outcome == :won and combat.phase not in [:combat_end, :won] ->
+        begin_combat_end(combat, trace, mode)
+
+      outcome == :lost or
+          (combat.phase == :combat_end and is_nil(combat.state.pending_choice) and
+             combat.state.reactions.pending == [] and combat.state.reaction_continuations == []) ->
         state = combat.state |> Shivs.clear() |> Orbs.finish(combat.player)
-        {%{combat | phase: State.outcome(state), state: state}, trace}
+        {%{combat | phase: outcome, state: state}, trace}
 
       not is_nil(combat.state.pending_choice) ->
         {combat, trace}
@@ -503,6 +512,32 @@ defmodule Spire.Combat do
       true ->
         advance(combat, trace, mode)
     end
+  end
+
+  defp begin_combat_end(combat, trace, mode) do
+    # Victory closes the previous window before combat-end abilities are queued.
+    state = %{
+      combat.state
+      | reactions: %{combat.state.reactions | pending: []},
+        pending_choice: nil,
+        reaction_continuations: []
+    }
+
+    event = Event.new(:combat_end, combat.player, Quantity.literal(:count, 1))
+    state = Reactions.record(state, event)
+
+    settle(
+      %{
+        combat
+        | state: state,
+          phase: :combat_end,
+          end_protected: [],
+          ethereal_reactions: [],
+          wrath_end_pending: false
+      },
+      trace ++ [%{op: :combat_end}],
+      mode
+    )
   end
 
   defp finish_end_damage(combat, trace, mode) do
