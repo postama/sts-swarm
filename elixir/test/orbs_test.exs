@@ -110,17 +110,34 @@ defmodule Spire.OrbsTest do
     end
   end
 
-  test "Defect and Prismatic boards start with different capacity and starting Orbs" do
+  test "the Defect Channels its initial Lightning during the first start-ability window" do
     for {board, slots, orbs} <- [{:defect, 3, [:lightning]}, {:prismatic, 2, []}] do
       initial = state([]) |> State.put_actor("p", Actor.new(:player, 10, 10, orb_board: board))
-      setup = Orbs.setup(initial, "p")
-      assert State.actor!(setup, "p").orbs == orbs
-      assert State.actor!(setup, "p").orb_slots == slots
+      initial = State.put_zones(initial, "p", Zones.new())
+      idle = Program.sequence([])
 
-      {expanded, _} = Program.run(setup, Orbs.gain_slots("p", Quantity.literal(:count, 2)))
+      combat =
+        Combat.new(initial, Catalog.new([], %{}), "p", ["a", "b"], %{"a" => idle, "b" => idle})
+
+      {started, _} = Combat.start(combat)
+      assert State.actor!(started.state, "p").orbs == []
+      assert State.actor!(started.state, "p").orb_slots == slots
+
+      checkpoint =
+        case Combat.legal_actions(started) do
+          [{:reaction, _} = action] -> elem(Combat.step(started, action), 0)
+          _ -> started
+        end
+
+      assert State.actor!(checkpoint.state, "p").orbs == orbs
+
+      {expanded, _} =
+        Program.run(checkpoint.state, Orbs.gain_slots("p", Quantity.literal(:count, 2)))
+
       assert State.actor!(expanded, "p").orb_slots == slots + 2
       assert State.actor!(expanded, "p").orbs == orbs
       assert Codec.decode_state(Codec.encode_state(expanded)) == expanded
+      assert State.actor!(Orbs.finish(expanded, "p"), "p").orb_slots == slots
     end
   end
 
@@ -186,5 +203,16 @@ defmodule Spire.OrbsTest do
     assert target.pending_choice.spec.scope == :enemy
     {dark, _} = Choices.resolve(target, "a")
     assert State.actor!(dark, "a").hp == 0
+  end
+
+  test "Orb observations leave no rule or public quantity implicit in display names" do
+    initial = state([:lightning, :dark, :lightning])
+    visible = State.observe(initial)
+    assert visible.actors["p"].orbs == [:dark, :lightning, :lightning]
+    assert visible.orb_rules.supply.lightning == %{capacity: 6, remaining: 4}
+    assert visible.orb_rules.effects.dark.end_turn == nil
+    assert visible.orb_rules.effects.dark.evoke.amount.unit == :damage
+    assert visible.orb_rules.effects.frost.evoke.amount == %{op: :literal, unit: :block, value: 1}
+    refute Map.has_key?(visible, :rng)
   end
 end

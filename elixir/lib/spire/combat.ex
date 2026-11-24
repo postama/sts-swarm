@@ -474,7 +474,7 @@ defmodule Spire.Combat do
 
     cond do
       State.outcome(combat.state) != :ongoing ->
-        state = combat.state |> Shivs.clear() |> Orbs.clear(combat.player)
+        state = combat.state |> Shivs.clear() |> Orbs.finish(combat.player)
         {%{combat | phase: State.outcome(state), state: state}, trace}
 
       not is_nil(combat.state.pending_choice) ->
@@ -600,7 +600,10 @@ defmodule Spire.Combat do
           do: [Event.new(:combat_start, combat.player, Quantity.literal(:count, 1))],
           else: []
 
-    state = Reactions.record_window(combat.state, events)
+    state =
+      if combat.turn == 1, do: Orbs.queue_start(combat.state, combat.player), else: combat.state
+
+    state = Reactions.record_window(state, events)
     settle(%{combat | state: state, phase: :play}, trace, mode)
   end
 

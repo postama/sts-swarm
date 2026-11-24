@@ -76,10 +76,29 @@ defmodule Spire.Orbs do
     actor = owner!(state, owner)
 
     case actor.orb_board do
-      :defect -> State.put_actor(state, owner, %{actor | orb_slots: 3, orbs: [:lightning]})
+      :defect -> State.put_actor(state, owner, %{actor | orb_slots: 3, orbs: []})
       :prismatic -> State.put_actor(state, owner, %{actor | orb_slots: 2, orbs: []})
       nil -> state
     end
+  end
+
+  def queue_start(state, owner) do
+    if owner!(state, owner).orb_board == :defect do
+      {next, _id} =
+        Reactions.schedule(
+          state,
+          Trigger.new(:combat_start, channel(owner, :lightning), actor: owner)
+        )
+
+      next
+    else
+      state
+    end
+  end
+
+  def finish(state, owner) do
+    actor = owner!(state, owner)
+    if actor.orb_board, do: setup(state, owner), else: clear(state, owner)
   end
 
   def new(op, owner, type, count) do
@@ -222,6 +241,35 @@ defmodule Spire.Orbs do
     state
   end
 
+  @doc "Player-visible base effects and public supply used by the same evaluator."
+  def observe(state) do
+    %{
+      supply:
+        Map.new(
+          @types,
+          &{&1, %{capacity: Map.fetch!(@supply, &1), remaining: remaining(state, &1)}}
+        ),
+      effects:
+        Map.new(@types, fn type ->
+          owner = Target.relative(:self)
+
+          {type,
+           %{
+             end_turn: if(type != :dark, do: base_effect_mechanics(owner, type, :passive)),
+             evoke: base_effect_mechanics(owner, type, :evoke)
+           }}
+        end)
+    }
+  end
+
+  defp base_effect_mechanics(owner, type, timing) do
+    amount = base_amount(owner, type, timing)
+
+    if type == :frost,
+      do: Effect.mechanics(Effect.gain_block(owner, amount)),
+      else: Effect.mechanics(Effect.damage(Target.relative(:chosen_enemy), amount))
+  end
+
   defp available?(state, type), do: remaining(state, type) > 0
 
   defp owner!(state, owner) do
@@ -255,7 +303,12 @@ defmodule Spire.Orbs do
   defp effect(state, owner, type, timing) do
     modifiers = OrbModifier.applicable(state, owner, type, timing)
     base = base_amount(owner, type, timing)
-    amount = Enum.reduce(OrbModifier.amount(modifiers, base.unit, owner), base, &Quantity.add/2)
+
+    amount =
+      modifiers
+      |> OrbModifier.amount(base.unit, owner)
+      |> Enum.sort()
+      |> Enum.reduce(base, &Quantity.add/2)
 
     if type == :frost do
       Effect.gain_block(owner, amount)
