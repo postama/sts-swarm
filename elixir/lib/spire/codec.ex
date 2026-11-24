@@ -1096,7 +1096,7 @@ defmodule Spire.Codec do
       "insufficient_supply"
     ])
 
-    unless node["source"] == "shared_physical_supply" and node["destination"] == "draw_top" and
+    unless node["source"] == "shared_physical_supply" and
              node["matching"] == "immutable_mechanics" and
              node["insufficient_supply"] == "take_available",
            do: raise(ArgumentError, "invalid physical supply policy")
@@ -1104,7 +1104,8 @@ defmodule Spire.Codec do
     Spire.CardSupply.new(
       target!(node["owner"]),
       card!(node["template"]),
-      quantity!(node["count"])
+      quantity!(node["count"]),
+      enum!(node["destination"], [:draw_top, :discard])
     )
   end
 

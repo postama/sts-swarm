@@ -1,14 +1,16 @@
 defmodule Spire.CardSupply do
-  @moduledoc "Moves existing matching physical supply cards onto a player's draw pile."
+  @moduledoc "Moves existing matching physical supply cards to a player's printed destination."
   alias Spire.{Card, CardMove, Catalog, Quantity, State, Target}
   @enforce_keys [:owner, :template, :count]
-  defstruct [:owner, :template, :count]
+  defstruct [:owner, :template, :count, destination: :draw_top]
   @type t :: %__MODULE__{}
 
-  def new(owner, %Card{} = template, %Quantity{unit: :count} = count) do
-    unless Target.valid?(owner), do: raise(ArgumentError, "invalid supply recipient")
+  def new(owner, %Card{} = template, %Quantity{unit: :count} = count, destination \\ :draw_top) do
+    unless Target.valid?(owner) and destination in [:draw_top, :discard],
+      do: raise(ArgumentError, "invalid supply recipient")
+
     _ = Catalog.validate_card!(template)
-    %__MODULE__{owner: owner, template: template, count: count}
+    %__MODULE__{owner: owner, template: template, count: count, destination: destination}
   end
 
   def bind_targets(rule, bindings),
@@ -16,7 +18,8 @@ defmodule Spire.CardSupply do
       new(
         Target.bind(rule.owner, bindings),
         rule.template,
-        Quantity.bind_targets(rule.count, bindings)
+        Quantity.bind_targets(rule.count, bindings),
+        rule.destination
       )
 
   def bind(rule, amount), do: %{rule | count: Quantity.bind(rule.count, amount)}
@@ -29,7 +32,7 @@ defmodule Spire.CardSupply do
       template: Card.mechanics(rule.template),
       count: Quantity.mechanics(rule.count),
       source: :shared_physical_supply,
-      destination: :draw_top,
+      destination: rule.destination,
       matching: :immutable_mechanics,
       insufficient_supply: :take_available
     }
@@ -55,6 +58,7 @@ defmodule Spire.CardSupply do
       do: raise(ArgumentError, "physical supply copies must be unique")
 
     selected = Enum.take(available, amount)
+    destination = if rule.destination == :draw_top, do: :draw, else: :discard
 
     {next, movements} =
       Enum.reduce(selected, {state, []}, fn {holder, copy}, {current, trace} ->
@@ -71,7 +75,7 @@ defmodule Spire.CardSupply do
           end
 
         {current, movement} =
-          CardMove.resolve(current, CardMove.new(rule.owner, copy, :supply, :draw),
+          CardMove.resolve(current, CardMove.new(rule.owner, copy, :supply, destination),
             catalog: catalog
           )
 
