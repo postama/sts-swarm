@@ -464,4 +464,23 @@ defmodule Spire.DefectCardsTest do
       assert Cards.fetch!(key).retain
     end
   end
+
+  test "Buffer enters play with one or two charges and Exhausts on the last prevented loss" do
+    for {key, charges} <- [{"BGBuffer", 1}, {"BGBuffer+", 2}] do
+      state = play(key)
+      assert State.zones!(state, "p").powers == ["play"]
+      assert state.hp_loss_guards["p"] == [%{card: "play", remaining: charges}]
+      hit = Spire.Effect.damage("p", Spire.Quantity.literal(:damage, 2))
+
+      {done, _} =
+        Spire.Program.run(
+          state,
+          Spire.Program.repeat(Spire.Quantity.literal(:count, charges), hit)
+        )
+
+      assert State.actor!(done, "p").hp == 10
+      assert State.zones!(done, "p").powers == []
+      assert State.zones!(done, "p").exhaust == ["play"]
+    end
+  end
 end

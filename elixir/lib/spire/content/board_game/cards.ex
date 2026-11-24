@@ -393,6 +393,8 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.CoreSurge
 
+  alias Spire.Content.BoardGame.Cards.Buffer
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -456,6 +458,7 @@ defmodule Spire.Content.BoardGame.Cards do
         EchoForm.definitions() ++
         Heatsinks.definitions() ++
         CoreSurge.definitions() ++
+        Buffer.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++
