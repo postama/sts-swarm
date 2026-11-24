@@ -49,6 +49,31 @@ defmodule Spire.BurstTest do
         Action.play_card(copy, target)
       )
 
+  test "Combat preview of Havoc with a waiting multiplier stops at hidden draw" do
+    {state, catalog} = build(["base", "havoc"], ["one"])
+    {state, _} = play(state, catalog, "base")
+    state = State.put_zones(state, "p", %{State.zones!(state, "p") | known_top: []})
+    state = %{state | die: %Spire.Die{initial: 3, face: 3, locked: true}}
+    enemies = Map.keys(state.actors) -- ["p"]
+
+    combat =
+      Spire.Combat.new(
+        state,
+        catalog,
+        "p",
+        enemies,
+        Map.new(enemies, &{&1, Spire.Program.sequence([])}),
+        phase: :play,
+        turn: 1
+      )
+
+    assert Spire.Combat.preview(combat, {:play, Action.play_card("havoc")}).status ==
+             :requires_chance
+
+    assert State.zones!(combat.state, "p").draw == ["one"]
+    assert combat.state.rng == state.rng
+  end
+
   test "actual source card plays and corrected repeated-grant sequences retain raw Python rejection" do
     assert Spire.CatalogFixture.verify(Cards.Burst, "burst_card") == 16
 
