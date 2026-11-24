@@ -13,7 +13,11 @@ defmodule Spire.Content.BoardGame.Cards.Consume do
           Target.relative(:self),
           Spire.Content.BoardGame.Powers.OrbEvoke.definition(),
           Quantity.literal(:count, 1)
-        ), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+        ),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -26,7 +30,10 @@ defmodule Spire.Content.BoardGame.Cards.Consume do
           Target.relative(:self),
           Spire.Content.BoardGame.Powers.OrbEvoke.definition(),
           Quantity.literal(:count, 1)
-        ), rarity: :uncommon, character: :defect)
+        ),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

@@ -26,7 +26,10 @@ defmodule Spire.Content.BoardGame.Cards.MultiCast do
             Quantity.as(:count, Quantity.played_card(:x_energy)),
             Quantity.literal(:count, 1)
           )
-        ), rarity: :rare, character: :defect)
+        ),
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

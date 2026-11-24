@@ -13,7 +13,12 @@ defmodule Spire.Content.BoardGame.Cards.Barrage do
           [Target.relative(:target)],
           [Quantity.literal(:damage, 1)],
           Quantity.resource(Target.relative(:self), :orb_count)
-        ), upgrade: upgraded(), target: :enemy, rarity: :common, character: :defect)
+        ),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -29,7 +34,11 @@ defmodule Spire.Content.BoardGame.Cards.Barrage do
             Quantity.resource(Target.relative(:self), :orb_count),
             Quantity.literal(:count, 1)
           )
-        ), target: :enemy, rarity: :common, character: :defect)
+        ),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

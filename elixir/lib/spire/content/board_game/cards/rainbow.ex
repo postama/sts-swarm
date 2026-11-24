@@ -12,7 +12,12 @@ defmodule Spire.Content.BoardGame.Cards.Rainbow do
           Orbs.channel(Target.relative(:self), :lightning),
           Orbs.channel(Target.relative(:self), :frost),
           Orbs.channel(Target.relative(:self), :dark)
-        ]), upgrade: upgraded(), rarity: :rare, character: :defect, destination: :exhaust)
+        ]),
+        upgrade: upgraded(),
+        rarity: :rare,
+        character: :defect,
+        destination: :exhaust
+      )
 
   def upgraded,
     do:
@@ -24,7 +29,10 @@ defmodule Spire.Content.BoardGame.Cards.Rainbow do
           Orbs.channel(Target.relative(:self), :lightning),
           Orbs.channel(Target.relative(:self), :frost),
           Orbs.channel(Target.relative(:self), :dark)
-        ]), rarity: :rare, character: :defect)
+        ]),
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

@@ -11,7 +11,12 @@ defmodule Spire.Content.BoardGame.Cards.DoubleEnergy do
         Effect.gain_energy(
           Target.relative(:self),
           Quantity.resource(Target.relative(:self), :energy)
-        ), upgrade: upgraded(), destination: :exhaust, rarity: :uncommon, character: :defect)
+        ),
+        upgrade: upgraded(),
+        destination: :exhaust,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -22,7 +27,11 @@ defmodule Spire.Content.BoardGame.Cards.DoubleEnergy do
         Effect.gain_energy(
           Target.relative(:self),
           Quantity.resource(Target.relative(:self), :energy)
-        ), destination: :exhaust, rarity: :uncommon, character: :defect)
+        ),
+        destination: :exhaust,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

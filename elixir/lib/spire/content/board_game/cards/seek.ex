@@ -17,7 +17,12 @@ defmodule Spire.Content.BoardGame.Cards.Seek do
             CardMove.new(Target.relative(:self), CardRef.relative(:chosen), :draw, :hand, :effect)
           ),
           Shuffle.new(Target.relative(:self))
-        ]), upgrade: upgraded(), destination: :exhaust, rarity: :rare, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        destination: :exhaust,
+        rarity: :rare,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -34,7 +39,11 @@ defmodule Spire.Content.BoardGame.Cards.Seek do
             CardMove.new(Target.relative(:self), CardRef.relative(:chosen), :draw, :hand, :effect)
           ),
           Shuffle.new(Target.relative(:self))
-        ]), destination: :exhaust, rarity: :rare, character: :defect)
+        ]),
+        destination: :exhaust,
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

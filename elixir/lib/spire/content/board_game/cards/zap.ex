@@ -20,7 +20,10 @@ defmodule Spire.Content.BoardGame.Cards.Zap do
         "BGZap+",
         Quantity.literal(:energy, 0),
         :skill,
-        Orbs.channel(Target.relative(:self), :lightning), rarity: :basic, character: :defect)
+        Orbs.channel(Target.relative(:self), :lightning),
+        rarity: :basic,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

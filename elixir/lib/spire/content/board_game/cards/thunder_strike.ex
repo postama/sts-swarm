@@ -17,7 +17,12 @@ defmodule Spire.Content.BoardGame.Cards.ThunderStrike do
             [Quantity.literal(:damage, 4)],
             Quantity.resource(Target.relative(:self), :lightning_count)
           )
-        ), upgrade: upgraded(), contains_strike: true, rarity: :rare, character: :defect)
+        ),
+        upgrade: upgraded(),
+        contains_strike: true,
+        rarity: :rare,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -34,7 +39,11 @@ defmodule Spire.Content.BoardGame.Cards.ThunderStrike do
             [Quantity.literal(:damage, 6)],
             Quantity.resource(Target.relative(:self), :lightning_count)
           )
-        ), contains_strike: true, rarity: :rare, character: :defect)
+        ),
+        contains_strike: true,
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

@@ -33,7 +33,11 @@ defmodule Spire.Content.BoardGame.Cards.Chaos do
             ]),
             Orbs.channel(Target.relative(:self), :dark)
           )
-        ]), upgrade: upgraded(), rarity: :common, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -66,7 +70,10 @@ defmodule Spire.Content.BoardGame.Cards.Chaos do
             ]),
             Orbs.channel(Target.relative(:self), :dark)
           )
-        ]), rarity: :common, character: :defect)
+        ]),
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

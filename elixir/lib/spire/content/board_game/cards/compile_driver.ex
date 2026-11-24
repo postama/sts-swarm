@@ -16,7 +16,12 @@ defmodule Spire.Content.BoardGame.Cards.CompileDriver do
             Target.relative(:self),
             Quantity.resource(Target.relative(:self), :orb_type_count)
           )
-        ]), upgrade: upgraded(), target: :enemy, rarity: :common, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -32,7 +37,11 @@ defmodule Spire.Content.BoardGame.Cards.CompileDriver do
             Target.relative(:self),
             Quantity.resource(Target.relative(:self), :orb_type_count)
           )
-        ]), target: :enemy, rarity: :common, character: :defect)
+        ]),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

@@ -13,7 +13,12 @@ defmodule Spire.Content.BoardGame.Cards.Sunder do
           Target.relative(:target),
           Quantity.literal(:damage, 5),
           Effect.gain_energy(Target.relative(:self), Quantity.literal(:energy, 3))
-        ), upgrade: upgraded(), target: :enemy, rarity: :uncommon, character: :defect)
+        ),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -26,7 +31,11 @@ defmodule Spire.Content.BoardGame.Cards.Sunder do
           Target.relative(:target),
           Quantity.literal(:damage, 7),
           Effect.gain_energy(Target.relative(:self), Quantity.literal(:energy, 3))
-        ), target: :enemy, rarity: :uncommon, character: :defect)
+        ),
+        target: :enemy,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

@@ -13,7 +13,12 @@ defmodule Spire.Content.BoardGame.Cards.BallLightning do
             Quantity.literal(:damage, 1)
           ]),
           Orbs.channel(Target.relative(:self), :lightning)
-        ]), upgrade: upgraded(), target: :enemy, rarity: :common, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -26,7 +31,11 @@ defmodule Spire.Content.BoardGame.Cards.BallLightning do
             Quantity.literal(:damage, 2)
           ]),
           Orbs.channel(Target.relative(:self), :lightning)
-        ]), target: :enemy, rarity: :common, character: :defect)
+        ]),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

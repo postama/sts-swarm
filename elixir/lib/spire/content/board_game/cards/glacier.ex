@@ -11,7 +11,11 @@ defmodule Spire.Content.BoardGame.Cards.Glacier do
         Program.sequence([
           Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, 2)),
           Orbs.channel(Target.relative(:self), :frost)
-        ]), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -31,7 +35,10 @@ defmodule Spire.Content.BoardGame.Cards.Glacier do
             )
           ),
           Orbs.channel(Target.relative(:self), :frost)
-        ]), rarity: :uncommon, character: :defect)
+        ]),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

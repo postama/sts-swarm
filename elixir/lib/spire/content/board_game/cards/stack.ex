@@ -17,7 +17,11 @@ defmodule Spire.Content.BoardGame.Cards.Stack do
               Quantity.resource(Target.relative(:self), :card_block_bonus)
             )
           )
-        ), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+        ),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -37,7 +41,10 @@ defmodule Spire.Content.BoardGame.Cards.Stack do
               Quantity.resource(Target.relative(:self), :card_block_bonus)
             )
           )
-        ), rarity: :uncommon, character: :defect)
+        ),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

@@ -20,7 +20,12 @@ defmodule Spire.Content.BoardGame.Cards.FTL do
             ),
             Effect.draw(Target.relative(:self), Quantity.literal(:count, 1))
           )
-        ]), upgrade: upgraded(), target: :enemy, rarity: :uncommon, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -40,7 +45,11 @@ defmodule Spire.Content.BoardGame.Cards.FTL do
             ),
             Effect.draw(Target.relative(:self), Quantity.literal(:count, 1))
           )
-        ]), target: :enemy, rarity: :uncommon, character: :defect)
+        ]),
+        target: :enemy,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

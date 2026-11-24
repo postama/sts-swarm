@@ -17,7 +17,12 @@ defmodule Spire.Content.BoardGame.Cards.Claw do
           Program.hits(Target.relative(:self), [Target.relative(:target)], [
             Quantity.literal(:damage, 1)
           ])
-        ), upgrade: upgraded(), target: :enemy, rarity: :common, character: :defect)
+        ),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -34,7 +39,11 @@ defmodule Spire.Content.BoardGame.Cards.Claw do
           Program.hits(Target.relative(:self), [Target.relative(:target)], [
             Quantity.literal(:damage, 1)
           ])
-        ), target: :enemy, rarity: :common, character: :defect)
+        ),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

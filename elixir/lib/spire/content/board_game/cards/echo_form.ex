@@ -13,7 +13,12 @@ defmodule Spire.Content.BoardGame.Cards.EchoForm do
           Target.relative(:self),
           Spire.Content.BoardGame.Powers.EchoForm.definition(),
           Quantity.literal(:count, 1)
-        ), upgrade: upgraded(), rarity: :rare, character: :defect, ethereal: true)
+        ),
+        upgrade: upgraded(),
+        rarity: :rare,
+        character: :defect,
+        ethereal: true
+      )
 
   def upgraded,
     do:
@@ -26,7 +31,10 @@ defmodule Spire.Content.BoardGame.Cards.EchoForm do
           Target.relative(:self),
           Spire.Content.BoardGame.Powers.EchoForm.definition(),
           Quantity.literal(:count, 1)
-        ), rarity: :rare, character: :defect)
+        ),
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

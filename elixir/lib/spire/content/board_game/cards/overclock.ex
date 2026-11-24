@@ -16,7 +16,11 @@ defmodule Spire.Content.BoardGame.Cards.Overclock do
             Quantity.literal(:count, 1),
             :discard
           )
-        ]), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -32,7 +36,10 @@ defmodule Spire.Content.BoardGame.Cards.Overclock do
             Quantity.literal(:count, 1),
             :discard
           )
-        ]), rarity: :uncommon, character: :defect)
+        ]),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

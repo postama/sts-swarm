@@ -19,7 +19,12 @@ defmodule Spire.Content.BoardGame.Cards.BeamCell do
             ]),
             Effect.apply_vulnerable(Target.relative(:target), Quantity.literal(:vulnerable, 1))
           )
-        ]), upgrade: upgraded(), target: :enemy, rarity: :uncommon, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -32,7 +37,11 @@ defmodule Spire.Content.BoardGame.Cards.BeamCell do
             Quantity.literal(:damage, 1)
           ]),
           Effect.apply_vulnerable(Target.relative(:target), Quantity.literal(:vulnerable, 1))
-        ]), target: :enemy, rarity: :uncommon, character: :defect)
+        ]),
+        target: :enemy,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

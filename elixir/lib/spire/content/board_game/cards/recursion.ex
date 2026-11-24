@@ -20,7 +20,10 @@ defmodule Spire.Content.BoardGame.Cards.Recursion do
         "BGRecursion+",
         Quantity.literal(:energy, 0),
         :skill,
-        Orbs.recurse(Target.relative(:self)), rarity: :common, character: :defect)
+        Orbs.recurse(Target.relative(:self)),
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

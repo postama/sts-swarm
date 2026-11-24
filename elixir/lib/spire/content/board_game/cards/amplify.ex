@@ -13,7 +13,11 @@ defmodule Spire.Content.BoardGame.Cards.Amplify do
           Target.relative(:self),
           Spire.Content.BoardGame.Powers.Amplify.definition(),
           Quantity.literal(:count, 3)
-        ), upgrade: upgraded(), rarity: :rare, character: :defect)
+        ),
+        upgrade: upgraded(),
+        rarity: :rare,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -26,7 +30,10 @@ defmodule Spire.Content.BoardGame.Cards.Amplify do
           Target.relative(:self),
           Spire.Content.BoardGame.Powers.Amplify.definition(),
           Quantity.literal(:count, 5)
-        ), rarity: :rare, character: :defect)
+        ),
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

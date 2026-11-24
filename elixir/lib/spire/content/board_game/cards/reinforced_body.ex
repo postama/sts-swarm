@@ -14,7 +14,11 @@ defmodule Spire.Content.BoardGame.Cards.ReinforcedBody do
             Quantity.as(:block, Quantity.played_card(:x_energy)),
             Quantity.literal(:block, 1)
           )
-        ), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+        ),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -31,7 +35,10 @@ defmodule Spire.Content.BoardGame.Cards.ReinforcedBody do
             Target.relative(:self),
             Quantity.as(:block, Quantity.played_card(:x_energy))
           )
-        ]), rarity: :uncommon, character: :defect)
+        ]),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

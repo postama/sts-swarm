@@ -16,7 +16,12 @@ defmodule Spire.Content.BoardGame.Cards.TURBO do
             Quantity.literal(:count, 1),
             :discard
           )
-        ]), upgrade: upgraded(), destination: :exhaust, rarity: :uncommon, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        destination: :exhaust,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -32,7 +37,11 @@ defmodule Spire.Content.BoardGame.Cards.TURBO do
             Quantity.literal(:count, 1),
             :discard
           )
-        ]), destination: :exhaust, rarity: :uncommon, character: :defect)
+        ]),
+        destination: :exhaust,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

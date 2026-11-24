@@ -19,7 +19,11 @@ defmodule Spire.Content.BoardGame.Cards.Hyperbeam do
             )
           ),
           Orbs.remove_all(Target.relative(:self))
-        ]), upgrade: upgraded(), rarity: :rare, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        rarity: :rare,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -38,7 +42,10 @@ defmodule Spire.Content.BoardGame.Cards.Hyperbeam do
             )
           ),
           Orbs.remove_all(Target.relative(:self))
-        ]), rarity: :rare, character: :defect)
+        ]),
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

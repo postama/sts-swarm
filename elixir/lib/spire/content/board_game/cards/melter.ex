@@ -16,7 +16,12 @@ defmodule Spire.Content.BoardGame.Cards.Melter do
           Program.hits(Target.relative(:self), [Target.relative(:target)], [
             Quantity.literal(:damage, 2)
           ])
-        ]), upgrade: upgraded(), target: :enemy, rarity: :uncommon, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -32,7 +37,11 @@ defmodule Spire.Content.BoardGame.Cards.Melter do
           Program.hits(Target.relative(:self), [Target.relative(:target)], [
             Quantity.literal(:damage, 3)
           ])
-        ]), target: :enemy, rarity: :uncommon, character: :defect)
+        ]),
+        target: :enemy,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

@@ -23,7 +23,12 @@ defmodule Spire.Content.BoardGame.Cards.Hologram do
               :effect
             )
           )
-        ]), upgrade: upgraded(), rarity: :uncommon, character: :defect, destination: :exhaust)
+        ]),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect,
+        destination: :exhaust
+      )
 
   def upgraded,
     do:
@@ -46,7 +51,10 @@ defmodule Spire.Content.BoardGame.Cards.Hologram do
               :effect
             )
           )
-        ]), rarity: :uncommon, character: :defect)
+        ]),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

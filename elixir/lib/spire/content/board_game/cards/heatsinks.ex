@@ -16,8 +16,15 @@ defmodule Spire.Content.BoardGame.Cards.Heatsinks do
               Target.relative(:self),
               Spire.Content.BoardGame.Powers.Heatsinks.definition(),
               Quantity.literal(:count, 2)
-            ), actor: Target.relative(:self), card: CardRef.relative(:source))
-        ), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+            ),
+            actor: Target.relative(:self),
+            card: CardRef.relative(:source)
+          )
+        ),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -33,8 +40,14 @@ defmodule Spire.Content.BoardGame.Cards.Heatsinks do
               Target.relative(:self),
               Spire.Content.BoardGame.Powers.Heatsinks.definition(),
               Quantity.literal(:count, 3)
-            ), actor: Target.relative(:self), card: CardRef.relative(:source))
-        ), rarity: :uncommon, character: :defect)
+            ),
+            actor: Target.relative(:self),
+            card: CardRef.relative(:source)
+          )
+        ),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

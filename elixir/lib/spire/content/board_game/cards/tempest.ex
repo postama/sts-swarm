@@ -12,7 +12,12 @@ defmodule Spire.Content.BoardGame.Cards.Tempest do
           Target.relative(:self),
           :lightning,
           Quantity.as(:count, Quantity.played_card(:x_energy))
-        ), upgrade: upgraded(), destination: :exhaust, rarity: :uncommon, character: :defect)
+        ),
+        upgrade: upgraded(),
+        destination: :exhaust,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -27,7 +32,11 @@ defmodule Spire.Content.BoardGame.Cards.Tempest do
             Quantity.as(:count, Quantity.played_card(:x_energy)),
             Quantity.literal(:count, 1)
           )
-        ), destination: :exhaust, rarity: :uncommon, character: :defect)
+        ),
+        destination: :exhaust,
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

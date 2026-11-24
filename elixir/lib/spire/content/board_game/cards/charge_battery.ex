@@ -18,7 +18,11 @@ defmodule Spire.Content.BoardGame.Cards.ChargeBattery do
             ),
             Effect.gain_energy(Target.relative(:self), Quantity.literal(:energy, 1))
           )
-        ]), upgrade: upgraded(), rarity: :common, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -36,7 +40,10 @@ defmodule Spire.Content.BoardGame.Cards.ChargeBattery do
             ),
             Effect.gain_energy(Target.relative(:self), Quantity.literal(:energy, 1))
           )
-        ]), rarity: :common, character: :defect)
+        ]),
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

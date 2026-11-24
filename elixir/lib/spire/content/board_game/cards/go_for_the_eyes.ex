@@ -19,7 +19,12 @@ defmodule Spire.Content.BoardGame.Cards.GoForTheEyes do
             ]),
             Effect.apply_weak(Target.relative(:target), Quantity.literal(:weak, 1))
           )
-        ]), upgrade: upgraded(), target: :enemy, rarity: :common, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -32,7 +37,11 @@ defmodule Spire.Content.BoardGame.Cards.GoForTheEyes do
             Quantity.literal(:damage, 1)
           ]),
           Effect.apply_weak(Target.relative(:target), Quantity.literal(:weak, 1))
-        ]), target: :enemy, rarity: :common, character: :defect)
+        ]),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

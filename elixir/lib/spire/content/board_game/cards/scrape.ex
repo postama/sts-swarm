@@ -17,7 +17,12 @@ defmodule Spire.Content.BoardGame.Cards.Scrape do
             Quantity.literal(:energy, 0),
             CardMove.new(Target.relative(:self), CardRef.relative(:chosen), :discard, :hand)
           )
-        ]), upgrade: upgraded(), target: :enemy, rarity: :common, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -34,7 +39,11 @@ defmodule Spire.Content.BoardGame.Cards.Scrape do
             Quantity.literal(:energy, 0),
             CardMove.new(Target.relative(:self), CardRef.relative(:chosen), :discard, :hand)
           )
-        ]), target: :enemy, rarity: :common, character: :defect)
+        ]),
+        target: :enemy,
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

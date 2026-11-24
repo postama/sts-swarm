@@ -13,7 +13,11 @@ defmodule Spire.Content.BoardGame.Cards.SteamBarrier do
           Quantity.literal(:energy, 0),
           Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, 2)),
           Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, 1))
-        ), upgrade: upgraded(), rarity: :common, character: :defect)
+        ),
+        upgrade: upgraded(),
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -26,7 +30,10 @@ defmodule Spire.Content.BoardGame.Cards.SteamBarrier do
           Quantity.literal(:energy, 0),
           Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, 3)),
           Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, 2))
-        ), rarity: :common, character: :defect)
+        ),
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

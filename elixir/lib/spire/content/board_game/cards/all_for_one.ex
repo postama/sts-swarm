@@ -13,7 +13,12 @@ defmodule Spire.Content.BoardGame.Cards.AllForOne do
             Quantity.literal(:damage, 2)
           ]),
           CardEconomy.recover_cost(Target.relative(:self), Quantity.literal(:energy, 0))
-        ]), upgrade: upgraded(), target: :enemy, rarity: :rare, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        target: :enemy,
+        rarity: :rare,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -26,7 +31,11 @@ defmodule Spire.Content.BoardGame.Cards.AllForOne do
             Quantity.literal(:damage, 3)
           ]),
           CardEconomy.recover_cost(Target.relative(:self), Quantity.literal(:energy, 0))
-        ]), target: :enemy, rarity: :rare, character: :defect)
+        ]),
+        target: :enemy,
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

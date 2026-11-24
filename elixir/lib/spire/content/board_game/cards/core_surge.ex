@@ -25,7 +25,13 @@ defmodule Spire.Content.BoardGame.Cards.CoreSurge do
           Program.hits(Target.relative(:self), [Target.relative(:target)], [
             Quantity.literal(:damage, 3)
           ])
-        ]), upgrade: upgraded(), target: :enemy, retain: true, rarity: :rare, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        target: :enemy,
+        retain: true,
+        rarity: :rare,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -45,11 +51,18 @@ defmodule Spire.Content.BoardGame.Cards.CoreSurge do
                 Target.relative(:chosen_player),
                 Quantity.resource(Target.relative(:chosen_player), :vulnerable)
               )
-            ]), all: true),
+            ]),
+            all: true
+          ),
           Program.hits(Target.relative(:self), [Target.relative(:target)], [
             Quantity.literal(:damage, 4)
           ])
-        ]), target: :enemy, retain: true, rarity: :rare, character: :defect)
+        ]),
+        target: :enemy,
+        retain: true,
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

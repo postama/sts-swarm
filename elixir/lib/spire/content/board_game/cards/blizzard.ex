@@ -17,7 +17,11 @@ defmodule Spire.Content.BoardGame.Cards.Blizzard do
             [Quantity.literal(:damage, 2)],
             Quantity.resource(Target.relative(:self), :frost_count)
           )
-        ), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+        ),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -34,7 +38,10 @@ defmodule Spire.Content.BoardGame.Cards.Blizzard do
             [Quantity.literal(:damage, 3)],
             Quantity.resource(Target.relative(:self), :frost_count)
           )
-        ), rarity: :uncommon, character: :defect)
+        ),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

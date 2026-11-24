@@ -18,7 +18,12 @@ defmodule Spire.Content.BoardGame.Cards.Fission do
             ),
             Effect.draw(Target.relative(:self), Quantity.saved(:count))
           ])
-        ), upgrade: upgraded(), destination: :exhaust, rarity: :rare, character: :defect)
+        ),
+        upgrade: upgraded(),
+        destination: :exhaust,
+        rarity: :rare,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -36,7 +41,11 @@ defmodule Spire.Content.BoardGame.Cards.Fission do
             ),
             Effect.draw(Target.relative(:self), Quantity.saved(:count))
           ])
-        ), destination: :exhaust, rarity: :rare, character: :defect)
+        ),
+        destination: :exhaust,
+        rarity: :rare,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

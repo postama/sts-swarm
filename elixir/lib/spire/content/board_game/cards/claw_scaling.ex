@@ -42,7 +42,12 @@ defmodule Spire.Content.BoardGame.Cards.ClawScaling do
             Spire.Content.BoardGame.Powers.ClawScaling.definition(),
             Quantity.literal(:count, 1)
           )
-        ]), target: :enemy, tags: [:claw_2], rarity: :common, character: :defect)
+        ]),
+        target: :enemy,
+        tags: [:claw_2],
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

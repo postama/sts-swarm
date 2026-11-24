@@ -20,7 +20,10 @@ defmodule Spire.Content.BoardGame.Cards.Darkness do
         "BGDarkness+",
         Quantity.literal(:energy, 0),
         :skill,
-        Orbs.channel(Target.relative(:self), :dark), rarity: :uncommon, character: :defect)
+        Orbs.channel(Target.relative(:self), :dark),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

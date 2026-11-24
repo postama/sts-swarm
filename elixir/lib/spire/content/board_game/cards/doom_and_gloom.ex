@@ -19,7 +19,11 @@ defmodule Spire.Content.BoardGame.Cards.DoomAndGloom do
             )
           ),
           Orbs.channel(Target.relative(:self), :dark)
-        ]), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -38,7 +42,10 @@ defmodule Spire.Content.BoardGame.Cards.DoomAndGloom do
             )
           ),
           Orbs.channel(Target.relative(:self), :dark)
-        ]), rarity: :uncommon, character: :defect)
+        ]),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

@@ -23,7 +23,10 @@ defmodule Spire.Content.BoardGame.Cards.Coolheaded do
         Program.sequence([
           Orbs.channel(Target.relative(:self), :frost),
           Effect.draw(Target.relative(:self), Quantity.literal(:count, 1))
-        ]), rarity: :common, character: :defect)
+        ]),
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

@@ -14,7 +14,11 @@ defmodule Spire.Content.BoardGame.Cards.Recycle do
           Quantity.literal(:count, 1),
           Quantity.literal(:count, 1),
           CardEconomy.recycle(Target.relative(:self), CardRef.relative(:chosen))
-        ), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+        ),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -28,7 +32,10 @@ defmodule Spire.Content.BoardGame.Cards.Recycle do
           Quantity.literal(:count, 1),
           Quantity.literal(:count, 1),
           CardEconomy.recycle(Target.relative(:self), CardRef.relative(:chosen))
-        ), rarity: :uncommon, character: :defect)
+        ),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

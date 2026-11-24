@@ -17,7 +17,11 @@ defmodule Spire.Content.BoardGame.Cards.Leap do
               Quantity.resource(Target.relative(:self), :card_block_bonus)
             )
           )
-        ), upgrade: upgraded(), rarity: :common, character: :defect)
+        ),
+        upgrade: upgraded(),
+        rarity: :common,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -34,7 +38,10 @@ defmodule Spire.Content.BoardGame.Cards.Leap do
               Quantity.resource(Target.relative(:self), :card_block_bonus)
             )
           )
-        ), rarity: :common, character: :defect)
+        ),
+        rarity: :common,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

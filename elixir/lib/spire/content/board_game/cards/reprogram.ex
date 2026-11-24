@@ -11,7 +11,11 @@ defmodule Spire.Content.BoardGame.Cards.Reprogram do
         Program.sequence([
           Effect.gain_strength(Target.relative(:self), Quantity.literal(:strength, 1)),
           Orbs.remove_all(Target.relative(:self))
-        ]), upgrade: upgraded(), rarity: :uncommon, character: :defect)
+        ]),
+        upgrade: upgraded(),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def upgraded,
     do:
@@ -22,7 +26,10 @@ defmodule Spire.Content.BoardGame.Cards.Reprogram do
         Program.sequence([
           Effect.gain_strength(Target.relative(:self), Quantity.literal(:strength, 1)),
           Orbs.remove_all(Target.relative(:self))
-        ]), rarity: :uncommon, character: :defect)
+        ]),
+        rarity: :uncommon,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end

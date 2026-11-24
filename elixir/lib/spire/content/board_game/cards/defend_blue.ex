@@ -30,7 +30,11 @@ defmodule Spire.Content.BoardGame.Cards.DefendBlue do
               Quantity.resource(Target.relative(:self), :card_block_bonus)
             )
           )
-        ), tags: [:starter_defend], rarity: :basic, character: :defect)
+        ),
+        tags: [:starter_defend],
+        rarity: :basic,
+        character: :defect
+      )
 
   def definitions, do: [base(), upgraded()]
 end
