@@ -114,6 +114,26 @@ defmodule Spire.CombatItemReplayTest do
     assert State.actor!(combat.state, "p").strength == 7
   end
 
+  test "Cunning Potion resolves a reaction between its independent Attacks" do
+    combat = item_combat(["BGCunningPotion"])
+    defense = Spire.Effect.gain_block("e", Quantity.literal(:block, 2))
+    trigger = Spire.Trigger.new(:damage_hp_lost, defense, actor: "e", max_per_combat: 1)
+    state = Spire.Reactions.register(combat.state, "defense", trigger)
+
+    {combat, _} = Combat.step(%{combat | state: state}, {:use_potion, 0})
+    {combat, _} = Combat.step(combat, {:choose_enemy, "e"})
+    [{:reaction, id}] = Combat.legal_actions(combat)
+    {combat, _} = Combat.step(combat, {:reaction, id})
+    {combat, _} = Combat.step(combat, {:choose_enemy, "e"})
+    {combat, _} = Combat.step(combat, {:choose_enemy, "e"})
+
+    assert State.actor!(combat.state, "e").hp == 11
+    assert State.actor!(combat.state, "e").block == 0
+    assert Spire.TurnStats.get(combat.state, "p").attacks_played == 3
+    assert Spire.TurnStats.get(combat.state, "p").cards_played == 0
+    assert Spire.Shivs.count(combat.state, "p") == 0
+  end
+
   defp item_combat(keys, options \\ []) do
     {kind, options} = Keyword.pop(options, :kind, :skill)
     {strength, options} = Keyword.pop(options, :strength, 0)

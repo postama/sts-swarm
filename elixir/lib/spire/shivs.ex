@@ -216,6 +216,16 @@ defmodule Spire.Shivs do
     attack ++ if remaining > 0, do: [overflow(rule.owner, remaining)], else: []
   end
 
+  @doc "Play separate zero-cost Shiv Attacks without gaining or spending Shiv tokens."
+  def virtual_attacks(owner, %Quantity{unit: :count} = count) do
+    target = Target.relative(:chosen_enemy)
+    damage = Quantity.literal(:damage, 1)
+    history = surrogate("BGShivSurrogate", damage)
+    attack = VirtualAttack.new(owner, Program.hits(owner, [target], [damage]), history)
+    choose = Spire.ChooseEnemy.new(owner, :enemy, attack)
+    Program.repeat(count, Program.sequence([choose, Program.reaction_checkpoint()]))
+  end
+
   @doc false
   def surrogate(key, %Quantity{unit: :damage} = damage, options \\ []) do
     Card.new(
