@@ -132,6 +132,14 @@ def audit(registry, inventory):
 
     return {
         "scope": "frozen cards; Defect classified by existing Python module provenance, without reading Java",
+        "counts": {
+            "frozen_card_keys": len(frozen),
+            "excluded_defect_card_keys": len(excluded),
+            "required_non_defect_card_keys": len(frozen - excluded),
+            "registered_required_card_keys": len((frozen - excluded) & set(registry["cards"])),
+            "required_associated_power_keys": len(powers),
+            "registered_required_associated_power_keys": len(powers & set(registry["powers"])),
+        },
         "missing_card_modules": entities,
         "missing_card_keys": sorted(frozen - excluded - set(registry["cards"])),
         "unclassified_frozen_card_keys": sorted(frozen - represented),

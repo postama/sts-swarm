@@ -1,5 +1,13 @@
 {
   "scope": "frozen cards; Defect classified by existing Python module provenance, without reading Java",
+  "counts": {
+    "frozen_card_keys": 578,
+    "excluded_defect_card_keys": 124,
+    "required_non_defect_card_keys": 454,
+    "registered_required_card_keys": 452,
+    "required_associated_power_keys": 47,
+    "registered_required_associated_power_keys": 47
+  },
   "missing_card_modules": [
     {
       "module": "shield_spear_shield",

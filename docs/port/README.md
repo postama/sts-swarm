@@ -32,6 +32,13 @@ Do not consult Java mod source files during the port; if Python is incomplete
 or ambiguous and official written rules, errata, and imported card text do not
 resolve a question, record and raise it as an unresolved ambiguity.
 
+## Remaining completion requirements
+
+The [completion audit](completion_audit.md) consolidates current inventory
+counts, required checks, already-applied user clarifications and the remaining
+scope/rules questions. The goal remains incomplete; known source conventions and
+missing encounter-facing references are not hidden by the registry count.
+
 ## Current non-Defect registry audit
 
 `scripts.port_catalog_audit` compares an exported Elixir registry with the frozen

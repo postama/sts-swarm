@@ -80,7 +80,7 @@ No Codec development schema versions were changed.
 The shared Python generator's 96 actual `PlayCard` scenarios compare completed
 simple Attack/Skill/Power/X definitions in all orders with copyable/replayable
 variations and a history-only exception. It retains source printed-cost query
-results without selecting that unresolved native policy. Native scenarios also
+results separately from the native copier-context policy clarified by the user. Native scenarios also
 verify a suspended play whose current physical definition upgrades, copy-before-
 original history, global two-player ordering, hidden active snapshots, turn
 reset, worker round trips and malformed records.
