@@ -40,4 +40,25 @@ defmodule Spire.OrbsTest do
       assert done.pending_choice == nil
     end
   end
+
+  test "a full board makes a new Evoke choice for every Channel and places after the effect" do
+    initial = state([:dark, :frost], 2)
+    rule = Orbs.channel("p", :lightning, Quantity.literal(:count, 2))
+    {first, _} = Program.run(initial, rule)
+    {targeting, _} = Choices.resolve(first, 0)
+    assert State.actor!(targeting, "p").orbs == [:frost]
+
+    {second, _} = Choices.resolve(targeting, "b")
+    assert State.actor!(second, "p").orbs == [:frost, :lightning]
+
+    {done, _} = Choices.resolve(second, 0)
+    assert State.actor!(done, "p").orbs == [:lightning, :lightning]
+    assert State.actor!(done, "p").block == 1
+    assert State.actor!(done, "b").hp == 6
+  end
+
+  test "an exhausted Dark supply leaves even a full Orb board unchanged" do
+    initial = state([:dark, :dark, :dark])
+    assert {^initial, []} = Program.run(initial, Orbs.channel("p", :dark))
+  end
 end

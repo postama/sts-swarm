@@ -12,7 +12,7 @@ defmodule Spire.Orbs do
   }
 
   @types [:dark, :frost, :lightning]
-  @operations [:evoke_orb, :remove_orb, :orb_evoke]
+  @operations [:evoke_orb, :remove_orb, :orb_evoke, :channel_orb, :place_orb]
   @enforce_keys [:op, :owner, :type, :count]
   defstruct [:op, :owner, :type, :count]
 
@@ -21,6 +21,10 @@ defmodule Spire.Orbs do
   def operations, do: @operations
 
   def evoke(owner, count), do: new(:evoke_orb, owner, nil, count)
+
+  def channel(owner, type, count \\ Quantity.literal(:count, 1)) do
+    Program.repeat(count, new(:channel_orb, owner, type, Quantity.literal(:count, 1)))
+  end
 
   def new(op, owner, type, count) do
     unless op in @operations and Target.valid?(owner) and
@@ -49,6 +53,37 @@ defmodule Spire.Orbs do
       count: Quantity.mechanics(rule.count)
     }
 
+  def resolve(state, %{op: :channel_orb, owner: owner, type: type}, _catalog) do
+    actor = owner!(state, owner)
+    place = new(:place_orb, owner, type, Quantity.literal(:count, 1))
+
+    body =
+      cond do
+        actor.orb_slots == 0 or not available?(state, type) ->
+          Program.sequence([])
+
+        length(actor.orbs) < actor.orb_slots ->
+          place
+
+        true ->
+          select(state, owner, &Program.sequence([evoke_body(owner, &1, 1), place]))
+      end
+
+    {state, [], body}
+  end
+
+  def resolve(state, %{op: :place_orb, owner: owner, type: type}, _catalog) do
+    actor = owner!(state, owner)
+
+    next =
+      if length(actor.orbs) < actor.orb_slots and available?(state, type),
+        do: State.put_actor(state, owner, %{actor | orbs: [type | actor.orbs]}),
+        else: state
+
+    {next, [%{op: :channel_orb, owner: owner, orb: type, placed: next != state}],
+     Program.sequence([])}
+  end
+
   def resolve(state, %{op: :evoke_orb, owner: owner, count: count}, catalog) do
     case Quantity.evaluate(count, state, catalog) do
       0 -> {state, [], Program.sequence([])}
@@ -66,6 +101,15 @@ defmodule Spire.Orbs do
   def resolve(state, %{op: :orb_evoke, owner: owner, type: type}, _catalog) do
     {state, [%{op: :orb_evoke, owner: owner, orb: type}], effect(state, owner, type)}
   end
+
+  # Python records three Dark cubes. Lightning and Frost supply exceed the
+  # slots on a solo board without multiple Capacitor plays.
+  defp available?(state, :dark) do
+    count = Enum.sum(for {_id, actor} <- state.actors, do: Enum.count(actor.orbs, &(&1 == :dark)))
+    count < 3
+  end
+
+  defp available?(_state, _type), do: true
 
   defp owner!(state, owner) do
     case State.actor!(state, owner) do

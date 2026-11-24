@@ -769,7 +769,7 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => op} = node)
-       when op in ["evoke_orb", "remove_orb", "orb_evoke"] do
+       when op in ["evoke_orb", "remove_orb", "orb_evoke", "channel_orb", "place_orb"] do
     keys!(node, ["op", "owner", "orb", "count"])
     type = if node["orb"] == :null, do: nil, else: enum!(node["orb"], Orbs.types())
     Orbs.new(enum!(op, Orbs.operations()), target!(node["owner"]), type, quantity!(node["count"]))
