@@ -402,4 +402,17 @@ defmodule Spire.DefectCardsTest do
       assert State.zones!(state, "p").supply == [], key
     end
   end
+
+  test "Recycle exhausts the chosen copy and distinguishes fixed cost from X" do
+    for {key, copy, energy} <- [
+          {"BGRecycle", "hand-paid", 4},
+          {"BGRecycle", "hand-variable", 4},
+          {"BGRecycle+", "hand-paid", 5},
+          {"BGRecycle+", "hand-variable", 6}
+        ] do
+      state = play(key, hand: [copy])
+      assert State.actor!(state, "p").energy == energy
+      assert State.zones!(state, "p").exhaust == [copy]
+    end
+  end
 end

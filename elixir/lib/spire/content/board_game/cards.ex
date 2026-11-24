@@ -383,6 +383,8 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Overclock
 
+  alias Spire.Content.BoardGame.Cards.Recycle
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -441,6 +443,7 @@ defmodule Spire.Content.BoardGame.Cards do
         SteamBarrier.definitions() ++
         TURBO.definitions() ++
         Overclock.definitions() ++
+        Recycle.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++
