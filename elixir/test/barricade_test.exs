@@ -98,4 +98,45 @@ defmodule Spire.BarricadeTest do
              }
     end
   end
+
+  test "retention does not prevent direct HP loss or Shame's explicit Block loss" do
+    catalog = Catalog.new(Cards.definitions(), %{"shame" => "BGShame"})
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10, block: 5),
+        "e" => Actor.new(:enemy, 100, 100)
+      })
+      |> State.put_zones("p", Zones.new(hand: ["shame"]))
+      |> Map.put(:die, %Die{initial: 3, face: 3, locked: true})
+
+    {state, _} =
+      Spire.PowerChange.resolve(
+        state,
+        Spire.PowerChange.new(
+          :apply_power,
+          "p",
+          Powers.Barricade.definition(),
+          Quantity.literal(:count, 1)
+        )
+      )
+
+    {state, _} = Program.run(state, Spire.Effect.lose_hp("p", Quantity.literal(:hp, 2)))
+    assert State.actor!(state, "p").hp == 8
+    assert State.actor!(state, "p").block == 5
+
+    combat =
+      Combat.new(state, catalog, "p", ["e"], %{"e" => Program.sequence([])},
+        phase: :play,
+        turn: 1
+      )
+
+    {waiting, _} = Combat.step(combat, :end_turn)
+    [{:reaction, id}] = Combat.legal_actions(waiting)
+    {waiting, _} = Combat.step(waiting, {:reaction, id})
+    assert State.actor!(waiting.state, "p").block == 4
+    {done, _} = Combat.step(waiting, {:discard, "shame"})
+    assert State.actor!(done.state, "p").block == 4
+    assert State.actor!(done.state, "p").hp == 8
+  end
 end
