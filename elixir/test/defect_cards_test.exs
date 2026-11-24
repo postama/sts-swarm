@@ -268,4 +268,14 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(done, "e").hp == 15
     end
   end
+
+  test "Defragment and its Orb passive Power resolves through CardPlay" do
+    for {key, ethereal} <- [{"BGDefragment", true}, {"BGDefragment+", false}] do
+      state = play(key, orbs: [:frost])
+      assert Cards.fetch!(key).ethereal == ethereal
+      rule = Spire.Orbs.new(:orb_passive, "p", :frost, Spire.Quantity.literal(:count, 1))
+      {done, _} = Spire.Program.run(state, rule)
+      assert State.actor!(done, "p").block == 2
+    end
+  end
 end
