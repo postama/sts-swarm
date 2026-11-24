@@ -1,6 +1,6 @@
 defmodule Spire.Content.BoardGame.Powers.TemporaryRetainCards do
   @moduledoc false
-  alias Spire.{Power, Spire}
+  alias Spire.Power
 
   def definition do
     retain = Spire.Content.BoardGame.Powers.RetainCard.definition()

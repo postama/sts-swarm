@@ -4,7 +4,7 @@ defmodule Spire.DefectCardsTest do
   alias Spire.{Action, Actor, Card, CardPlay, Catalog, Choices, Codec, Die, State, Zones}
   alias Spire.Content.BoardGame.Cards
 
-  defp play(key, options) do
+  defp play(key, options \\ []) do
     card = Cards.fetch!(key)
 
     idle =
