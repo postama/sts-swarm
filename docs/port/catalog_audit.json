@@ -43,6 +43,20 @@
     ],
     "differences": [
       {
+        "key": "BGParasite",
+        "module": "parasite",
+        "field": "printed_cost",
+        "python": "x",
+        "elixir": 0
+      },
+      {
+        "key": "BGParasite",
+        "module": "parasite",
+        "field": "min_x_energy",
+        "python": 0,
+        "elixir": null
+      },
+      {
         "key": "BGTantrum",
         "module": "tantrum",
         "field": "destination",

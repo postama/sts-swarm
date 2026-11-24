@@ -57,6 +57,13 @@ defmodule Spire.StatusCardsTest do
               end
             )
 
+  test "Parasite is an unplayable zero-Energy Curse, never an X-cost card" do
+    card = Cards.Parasite.base()
+    assert card.cost == Quantity.literal(:energy, 0)
+    refute card.playable
+    assert Codec.decode_card(Codec.encode_card(card)) == card
+  end
+
   defp catalog do
     idle = Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
     definitions = Enum.flat_map(@modules, & &1.definitions()) ++ [idle]
@@ -126,10 +133,11 @@ defmodule Spire.StatusCardsTest do
         assert definition.playable == metadata["playable"]
         assert Atom.to_string(definition.kind) == metadata["kind"]
 
+        # Python uses -1 for Parasite; native Curses expose zero rather than X.
         assert Spire.CardCost.mechanics(definition.cost) ==
-                 if(metadata["cost"] == -1,
+                 if(metadata["cost"] == -1 and definition.key != "BGParasite",
                    do: Spire.CardCost.mechanics(Spire.CardCost.x()),
-                   else: Quantity.mechanics(Quantity.literal(:energy, metadata["cost"]))
+                   else: Quantity.mechanics(Quantity.literal(:energy, max(metadata["cost"], 0)))
                  )
       end
 
