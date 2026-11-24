@@ -3,6 +3,7 @@ defmodule Spire.Codec do
   alias Spire.{
     Actor,
     Orbs,
+    OrbModifier,
     Autoplay,
     VirtualAttack,
     Shivs,
@@ -1589,12 +1590,31 @@ defmodule Spire.Codec do
     quantity
   end
 
+  defp orb_modifier!(node) do
+    keys!(node, ["orb", "timing", "op", "amount"])
+    orb = enum!(node["orb"], [:all | Orbs.types()])
+
+    case {node["op"], node["timing"], node["amount"]} do
+      {"chosen_row", "both", :null} ->
+        OrbModifier.chosen_row(orb)
+
+      {"bonus", timing, amount} ->
+        OrbModifier.bonus(orb, enum!(timing, [:passive, :evoke]), quantity!(amount))
+
+      _ ->
+        raise ArgumentError, "invalid Orb modifier"
+    end
+  end
+
   defp power!(node) do
+    node = Map.put_new(node, "orb_modifiers", [])
+
     keys!(node, [
       "key",
       "triggers",
       "max_stacks",
       "hit_bonuses",
+      "orb_modifiers",
       "card_block_bonus",
       "card_bonuses",
       "active",
@@ -1621,6 +1641,7 @@ defmodule Spire.Codec do
     Power.new(node["key"], Enum.map(node["triggers"], &trigger!/1),
       max_stacks: limit,
       hit_bonuses: Enum.map(node["hit_bonuses"], &hit_bonus!/1),
+      orb_modifiers: Enum.map(node["orb_modifiers"], &orb_modifier!/1),
       card_block_bonus:
         if(node["card_block_bonus"] == :null, do: nil, else: quantity!(node["card_block_bonus"])),
       card_bonuses:

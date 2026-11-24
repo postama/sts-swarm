@@ -146,4 +146,37 @@ defmodule Spire.OrbsTest do
     assert State.actor!(looped, "p").block == 2
     assert State.actor!(looped, "p").orbs == [:dark, :frost]
   end
+
+  test "Power modifiers compose with base Orb quantities and preserve independent row choices" do
+    alias Spire.{EnemyLayout, OrbModifier, Power, PowerChange}
+
+    owner = "p"
+    initial = state([:dark, :lightning]) |> EnemyLayout.put_row("b", 1)
+
+    power =
+      Power.new("renamed", [],
+        orb_modifiers: [
+          OrbModifier.bonus(:all, :evoke, Quantity.power(:stacks)),
+          OrbModifier.bonus(:dark, :evoke, Quantity.literal(:count, 1)),
+          OrbModifier.chosen_row(:lightning)
+        ]
+      )
+
+    install = PowerChange.new(:apply_power, owner, power, Quantity.literal(:count, 2))
+    assert Codec.decode_rule(Codec.encode_rule(install)) == install
+    {powered, _} = Program.run(initial, install)
+
+    {select, _} = Program.run(powered, Orbs.evoke(owner, Quantity.literal(:count, 2)))
+    {row1, _} = Choices.resolve(select, 1)
+    assert row1.pending_choice.spec.scope == :enemy_row
+    {row2, _} = Choices.resolve(row1, "a")
+    {done, _} = Choices.resolve(row2, "b")
+    assert State.actor!(done, "a").hp == 7
+    assert State.actor!(done, "b").hp == 6
+
+    {target, _} = Program.run(done, Orbs.evoke(owner, Quantity.literal(:count, 1)))
+    assert target.pending_choice.spec.scope == :enemy
+    {dark, _} = Choices.resolve(target, "a")
+    assert State.actor!(dark, "a").hp == 0
+  end
 end

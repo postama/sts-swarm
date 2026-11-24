@@ -4,6 +4,7 @@ defmodule Spire.Power do
     CardPlayRule,
     Condition,
     HitBonus,
+    OrbModifier,
     Program,
     PowerRestriction,
     Quantity,
@@ -19,6 +20,7 @@ defmodule Spire.Power do
     card_rules: [],
     card_bonuses: [],
     hit_bonuses: [],
+    orb_modifiers: [],
     card_block_bonus: nil,
     active: nil,
     hp_loss_cap: nil,
@@ -37,6 +39,11 @@ defmodule Spire.Power do
   def new(key, triggers, options \\ []) when is_binary(key) and is_list(triggers) do
     max_stacks = Keyword.get(options, :max_stacks)
     hit_bonuses = Keyword.get(options, :hit_bonuses, [])
+    orb_modifiers = Keyword.get(options, :orb_modifiers, [])
+
+    unless is_list(orb_modifiers) and Enum.all?(orb_modifiers, &is_struct(&1, OrbModifier)),
+      do: raise(ArgumentError, "Power Orb modifiers must be typed definitions")
+
     stacking = Keyword.get(options, :stacking, :add)
     duration = Keyword.get(options, :duration, :combat)
     restriction = Keyword.get(options, :restriction)
@@ -92,6 +99,7 @@ defmodule Spire.Power do
              &(&1 in [
                  :max_stacks,
                  :hit_bonuses,
+                 :orb_modifiers,
                  :card_block_bonus,
                  :active,
                  :hp_loss_cap,
@@ -142,6 +150,7 @@ defmodule Spire.Power do
       triggers: triggers,
       max_stacks: max_stacks,
       hit_bonuses: hit_bonuses,
+      orb_modifiers: orb_modifiers,
       card_block_bonus: card_block_bonus,
       active: active,
       hp_loss_cap: hp_loss_cap,
@@ -183,6 +192,7 @@ defmodule Spire.Power do
       card_rules: Enum.map(power.card_rules, &CardPlayRule.mechanics/1),
       card_bonuses: Enum.map(power.card_bonuses, &Spire.CardBonus.mechanics/1),
       hit_bonuses: Enum.map(power.hit_bonuses, &HitBonus.mechanics/1),
+      orb_modifiers: Enum.map(power.orb_modifiers, &OrbModifier.mechanics/1),
       card_block_bonus:
         if(power.card_block_bonus, do: Quantity.mechanics(power.card_block_bonus), else: nil),
       stacking: power.stacking,

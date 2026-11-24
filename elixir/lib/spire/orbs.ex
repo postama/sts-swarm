@@ -5,6 +5,7 @@ defmodule Spire.Orbs do
     ChooseOption,
     Effect,
     EnemySelection,
+    OrbModifier,
     Program,
     Quantity,
     Reactions,
@@ -199,18 +200,11 @@ defmodule Spire.Orbs do
   end
 
   def resolve(state, %{op: :orb_evoke, owner: owner, type: type}, _catalog) do
-    {state, [%{op: :orb_evoke, owner: owner, orb: type}], effect(state, owner, type)}
+    {state, [%{op: :orb_evoke, owner: owner, orb: type}], effect(state, owner, type, :evoke)}
   end
 
   def resolve(state, %{op: :orb_passive, owner: owner, type: type}, _catalog) do
-    body =
-      case type do
-        :lightning -> damage(state, owner, Quantity.literal(:damage, 1))
-        :frost -> Effect.gain_block(owner, Quantity.literal(:block, 1))
-        :dark -> Program.sequence([])
-      end
-
-    {state, [%{op: :orb_passive, owner: owner, orb: type}], body}
+    {state, [%{op: :orb_passive, owner: owner, orb: type}], effect(state, owner, type, :passive)}
   end
 
   # Python records three Dark cubes. Lightning and Frost supply exceed the
@@ -248,27 +242,46 @@ defmodule Spire.Orbs do
     ])
   end
 
-  defp effect(_state, owner, :frost),
-    do: Effect.gain_block(owner, Quantity.literal(:block, 1))
+  defp effect(_state, _owner, :dark, :passive), do: Program.sequence([])
 
-  defp effect(state, owner, :lightning),
-    do: damage(state, owner, Quantity.literal(:damage, 2))
+  defp effect(state, owner, type, timing) do
+    modifiers = OrbModifier.applicable(state, owner, type, timing)
+    base = base_amount(owner, type, timing)
+    amount = Enum.reduce(OrbModifier.amount(modifiers, base.unit, owner), base, &Quantity.add/2)
 
-  defp effect(state, owner, :dark) do
-    power_count = Quantity.resource(owner, :power_count)
-
-    damage(
-      state,
-      owner,
-      Quantity.add(Quantity.literal(:damage, 3), Quantity.as(:damage, power_count))
-    )
+    if type == :frost do
+      Effect.gain_block(owner, amount)
+    else
+      damage(state, owner, amount, OrbModifier.row?(modifiers))
+    end
   end
 
-  defp damage(state, owner, amount) do
+  defp base_amount(_owner, :frost, _timing), do: Quantity.literal(:block, 1)
+  defp base_amount(_owner, :lightning, :evoke), do: Quantity.literal(:damage, 2)
+  defp base_amount(_owner, :lightning, :passive), do: Quantity.literal(:damage, 1)
+
+  defp base_amount(owner, :dark, :evoke) do
+    power_count = Quantity.resource(owner, :power_count)
+    Quantity.add(Quantity.literal(:damage, 3), Quantity.as(:damage, power_count))
+  end
+
+  defp damage(state, owner, amount, row) do
+    chosen = Target.relative(:chosen_enemy)
+    selection = if row, do: EnemySelection.row(chosen), else: chosen
+
     case EnemySelection.resolve(state, EnemySelection.all()) do
-      [] -> Program.sequence([])
-      [target] -> Effect.damage(target, amount)
-      _ -> ChooseEnemy.new(owner, :enemy, Effect.damage(Target.relative(:chosen_enemy), amount))
+      [] ->
+        Program.sequence([])
+
+      [target] ->
+        Effect.damage(target, amount)
+
+      _ ->
+        ChooseEnemy.new(
+          owner,
+          if(row, do: :enemy_row, else: :enemy),
+          Effect.damage(selection, amount)
+        )
     end
   end
 end
