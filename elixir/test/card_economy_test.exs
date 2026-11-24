@@ -22,12 +22,23 @@ defmodule Spire.CardEconomyTest do
     variable = Card.new("variable", CardCost.x(), :skill, blank)
     paid = Card.new("paid", Quantity.literal(:energy, 1), :skill, blank)
 
+    unplayable =
+      Card.new("unplayable", Quantity.literal(:energy, 0), :curse, blank, playable: false)
+
     catalog =
-      Catalog.new([free, paid, variable], %{"a" => "free", "b" => "paid", "c" => "variable"})
+      Catalog.new([free, paid, variable, unplayable], %{
+        "a" => "free",
+        "b" => "paid",
+        "c" => "variable",
+        "d" => "unplayable",
+        "e" => "unplayable"
+      })
 
     state =
       State.new(%{"p" => Actor.new(:player, 10, 10)})
-      |> State.put_zones("p", Zones.new(discard: ["a", "b", "c"]))
+      |> State.put_zones("p", Zones.new(discard: ["a", "b", "c", "d"], hand: ["e"]))
+
+    assert CardEconomy.current_cost(state, "p", "d", catalog) == :unplayable
 
     zero = Quantity.literal(:energy, 0)
     selected = CardMove.new("p", CardRef.relative(:chosen), :discard, :hand)
@@ -36,7 +47,11 @@ defmodule Spire.CardEconomyTest do
     assert {^state, []} = Program.run(state, top, catalog: catalog)
 
     {next, _} = Program.run(state, CardEconomy.recover_cost("p", zero), catalog: catalog)
-    assert State.zones!(next, "p").hand == ["a"]
-    assert State.zones!(next, "p").discard == ["b", "c"]
+    assert State.zones!(next, "p").hand == ["e", "a"]
+    assert State.zones!(next, "p").discard == ["b", "c", "d"]
+
+    {recycled, _} = Program.run(next, CardEconomy.recycle("p", "e"), catalog: catalog)
+    assert State.actor!(recycled, "p").energy == 0
+    assert State.zones!(recycled, "p").exhaust == ["e"]
   end
 end

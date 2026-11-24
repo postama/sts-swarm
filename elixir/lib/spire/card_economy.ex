@@ -104,6 +104,7 @@ defmodule Spire.CardEconomy do
     amount =
       case current_cost(state, rule.owner, rule.card, catalog) do
         :x -> Quantity.resource(rule.owner, :energy)
+        :unplayable -> Quantity.literal(:energy, 0)
         cost -> Quantity.literal(:energy, cost)
       end
 
@@ -113,8 +114,15 @@ defmodule Spire.CardEconomy do
     ])
   end
 
-  defp current_cost(state, owner, copy, %Catalog{} = catalog) do
-    card = Catalog.card!(catalog, state, copy)
+  @doc "Reads a physical card's current cost, distinguishing X and cards with no Energy cost."
+  def current_cost(state, owner, copy, %Catalog{} = catalog) do
+    case Catalog.card!(catalog, state, copy) do
+      %{playable: false} -> :unplayable
+      card -> playable_cost(state, owner, copy, card, catalog)
+    end
+  end
+
+  defp playable_cost(state, owner, copy, card, catalog) do
     cost = CardCost.bind_targets(card.cost, %{self: owner, target: owner})
 
     case CardCost.effective(cost, state, owner, card, copy) do
