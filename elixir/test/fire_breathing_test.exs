@@ -78,6 +78,32 @@ defmodule Spire.FireBreathingTest do
     assert Codec.decode_state(Codec.encode_state(done)) == done
   end
 
+  test "a queued draw ability skips its row choice after the last enemy dies" do
+    state = State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 1, 1)})
+
+    {state, _} =
+      Spire.PowerChange.resolve(
+        state,
+        Spire.PowerChange.new(
+          :apply_power,
+          "p",
+          Powers.FireBreathing.definition(),
+          Spire.Quantity.literal(:count, 2)
+        )
+      )
+
+    event =
+      Spire.Event.new(:card_drawn, "p", Spire.Quantity.literal(:count, 1), "curse")
+      |> Spire.Event.with_card_definition(Cards.Clumsy.base())
+
+    queued = Reactions.record(state, event)
+    [id] = Reactions.available(queued)
+    dead = State.put_actor(queued, "e", Actor.new(:enemy, 0, 1))
+    {done, trace} = Reactions.resolve(dead, id)
+    assert done.pending_choice == nil
+    assert Enum.any?(trace, &(&1.op == :reaction_skipped))
+  end
+
   defp drain(state, catalog) do
     cond do
       state.pending_choice ->

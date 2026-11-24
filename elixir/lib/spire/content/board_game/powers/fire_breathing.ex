@@ -29,7 +29,14 @@ defmodule Spire.Content.BoardGame.Powers.FireBreathing do
         )
       )
 
-    trigger = Trigger.new(:card_drawn, body, actor: own, card_filter: eligible, condition: living)
+    trigger =
+      Trigger.new(:card_drawn, body,
+        actor: own,
+        card_filter: eligible,
+        condition: living,
+        resolution_condition: living
+      )
+
     Power.new("Fire Breathing", [trigger])
   end
 end
