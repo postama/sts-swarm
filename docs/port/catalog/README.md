@@ -347,3 +347,12 @@ remain pending except where specific printed evidence is cited.
 | Streamline | Python catalog and imported card text | Python upgrade values and imported changes where specified | Current physical Powers in play reduce cost to a minimum of zero. Rulebook v2.30 p.18 confirms discard-pile Streamline uses the same current cost. |
 | MeteorStrike | Python catalog and imported card text | Python upgrade values and imported changes where specified | Current physical Powers in play reduce cost to a minimum of zero. Rulebook v2.30 p.18 confirms discard-pile Streamline uses the same current cost. |
 | ForceField | Python catalog and imported card text | Python upgrade values and imported changes where specified | Current physical Powers in play reduce cost to a minimum of zero. Rulebook v2.30 p.18 confirms discard-pile Streamline uses the same current cost. |
+| Dualcast | Python catalog and imported card text | Python upgrade values and imported changes where specified | Rulebook v2.30 p.16 confirms one selected Orb resolves twice with independent targets. |
+| MultiCast | Python catalog and imported card text | Python upgrade values and imported changes where specified | One selected Orb Evokes X or X+1 times. |
+| Chaos | Python catalog and imported card text | Python upgrade values and imported changes where specified | Channels one Orb according to the locked shared die brackets. |
+| Reprogram | Python catalog and imported card text | Python upgrade values and imported changes where specified | Gains Strength before removing all Orbs. Removal leaves slots available. |
+| Hyperbeam | Python catalog and imported card text | Python upgrade values and imported changes where specified | Hit one chosen row plus any Boss before removing all Orbs without Evoking. |
+| Capacitor | Python catalog and imported card text | Python upgrade values and imported changes where specified | Adds slots without affecting held Orbs. Base values also shown on the publisher component photo. |
+| FTL | Python catalog and imported card text | Python upgrade values and imported changes where specified | Checks completed plays before rewarding the first card of the turn. |
+| Hologram | Python catalog and imported card text | Python upgrade values and imported changes where specified | Retrieves one discard after gaining Block. Upgrade removes Exhaust. |
+| Seek | Python catalog and imported card text | Python upgrade values and imported changes where specified | Draw-pile search exposes only the unordered inspected contents, then shuffles. |

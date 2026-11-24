@@ -59,8 +59,14 @@ defmodule Spire.DefectCardsTest do
   defp choose(%{pending_choice: nil} = state), do: state
 
   defp choose(state) do
-    [first | _] = state.pending_choice.candidates
-    {next, _} = Choices.resolve(state, first)
+    pending = state.pending_choice
+
+    choice =
+      if is_struct(pending.spec, Spire.ChooseCards),
+        do: Enum.take(pending.candidates, pending.minimum),
+        else: hd(pending.candidates)
+
+    {next, _} = Choices.resolve(state, choice)
     choose(next)
   end
 
@@ -187,6 +193,36 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(state, "p").block == block, key
       assert State.actor!(state, "p").energy == energy, key
       assert length(State.zones!(state, "p").hand) == drawn, key
+    end
+  end
+
+  test "Defect cards exercise Evoke, die Channel, slot growth and public transfers" do
+    for {key, options, orbs, slots, hp, block, hand_count} <- [
+          {"BGDualcast", [orbs: [:lightning]], [], 3, 16, 0, 0},
+          {"BGDualcast+", [orbs: [:frost]], [], 3, 20, 2, 0},
+          {"BGMultiCast", [orbs: [:dark], x: 0], [:dark], 3, 20, 0, 0},
+          {"BGMultiCast+", [orbs: [:dark], x: 0], [], 3, 17, 0, 0},
+          {"BGChaos", [roll: 6], [:dark], 3, 20, 0, 0},
+          {"BGChaos+", [roll: 4], [:frost], 3, 20, 0, 0},
+          {"BGReprogram", [orbs: [:lightning]], [], 3, 20, 0, 0},
+          {"BGReprogram+", [orbs: [:frost]], [], 3, 20, 0, 0},
+          {"BGHyperbeam", [orbs: [:dark]], [], 3, 15, 0, 0},
+          {"BGHyperbeam+", [orbs: [:dark]], [], 3, 13, 0, 0},
+          {"BGCapacitor", [orbs: [:dark]], [:dark], 5, 20, 0, 0},
+          {"BGCapacitor+", [orbs: [:dark]], [:dark], 6, 20, 0, 0},
+          {"BGFTL", [], [], 3, 19, 0, 1},
+          {"BGFTL+", [], [], 3, 18, 0, 1},
+          {"BGHologram", [], [], 3, 20, 1, 0},
+          {"BGHologram+", [], [], 3, 20, 1, 0},
+          {"BGSeek", [], [], 3, 20, 0, 1},
+          {"BGSeek+", [], [], 3, 20, 0, 2}
+        ] do
+      state = play(key, options)
+      assert State.actor!(state, "p").orbs == orbs, key
+      assert State.actor!(state, "p").orb_slots == slots, key
+      assert State.actor!(state, "e").hp == hp, key
+      assert State.actor!(state, "p").block == block, key
+      assert length(State.zones!(state, "p").hand) == hand_count, key
     end
   end
 end

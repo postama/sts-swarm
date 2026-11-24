@@ -329,6 +329,24 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.ForceField
 
+  alias Spire.Content.BoardGame.Cards.Dualcast
+
+  alias Spire.Content.BoardGame.Cards.MultiCast
+
+  alias Spire.Content.BoardGame.Cards.Chaos
+
+  alias Spire.Content.BoardGame.Cards.Reprogram
+
+  alias Spire.Content.BoardGame.Cards.Hyperbeam
+
+  alias Spire.Content.BoardGame.Cards.Capacitor
+
+  alias Spire.Content.BoardGame.Cards.FTL
+
+  alias Spire.Content.BoardGame.Cards.Hologram
+
+  alias Spire.Content.BoardGame.Cards.Seek
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -360,6 +378,15 @@ defmodule Spire.Content.BoardGame.Cards do
         Streamline.definitions() ++
         MeteorStrike.definitions() ++
         ForceField.definitions() ++
+        Dualcast.definitions() ++
+        MultiCast.definitions() ++
+        Chaos.definitions() ++
+        Reprogram.definitions() ++
+        Hyperbeam.definitions() ++
+        Capacitor.definitions() ++
+        FTL.definitions() ++
+        Hologram.definitions() ++
+        Seek.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++
