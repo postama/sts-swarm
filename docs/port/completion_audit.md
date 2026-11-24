@@ -1,6 +1,6 @@
 # Remaining non-Defect port audit
 
-**The goal is incomplete.** This audit preserves the requested frozen scope;
+**The goal is incomplete.** This audit preserves the frozen inventory and the user-approved scope exclusion;
 it does not redefine completion as registry membership or passing tests.
 
 ## Inventory and verification
@@ -11,9 +11,10 @@ The reproducible [catalog audit](catalog_audit.json) currently accounts for:
 | --- | --- | --- |
 | Frozen card keys | `python_inventory.json` | 578 |
 | Excluded Defect card keys | Existing Python provenance classification; no Java files read by the audit | 124 |
-| Required non-Defect card keys | Frozen inventory minus Defect | 454 |
+| Excluded encounter-facing references | User-approved [scope exclusions](scope_exclusions.json) | 2 |
+| Required non-Defect card keys | Frozen inventory minus Defect and approved references | 452 |
 | Registered required keys | Current Elixir catalog | 452 |
-| Missing required keys | Shield/Spear facing references below | 2; incomplete |
+| Missing required keys | Current scoped registry audit | None; rule questions below remain |
 | Required associated Power keys | Recursive closure of source card definitions | 47 of 47 registered; registration alone does not establish behavior |
 | Unclassified frozen card keys | Audit output | None |
 | Metadata comparisons | All 452 registered required definitions | Two intentional Tantrum destination-field differences; text movement and victory cleanup have behavioral tests |
@@ -26,14 +27,13 @@ claim of independently verified printed numbers or learned understanding.
 Per-entity sources, behavior checks and remaining qualifications belong in the
 single [catalog summary](catalog/README.md).
 
-## Open scope and ruling questions
+## Open ruling questions
 
 These questions have already been raised. Their current behavior is explicit;
 none has been silently promoted to a verified official rule.
 
 | Issue | Current implementation or boundary | Needed resolution |
 | --- | --- | --- |
-| Shield/Spear facing reference options | `BGShieldSpear_Shield` and `BGShieldSpear_Spear` are unported. Python bodies select encounter-facing effects; their owning Monster/encounter system is explicitly excluded. No inert placeholder was registered to close the count. | Clarify treatment of these two inventoried references within the no-Monsters boundary. See the catalog rows. |
 | Insufficient physical Daze supply | Available physical copies are acquired and reused. An insufficient pool raises an explicitly unresolved-rule error, before acquisition; no official failure, partial gain or play-legality policy is claimed. | Written or user clarification of an empty/insufficient ten-card Daze deck. [Details](card_supply.md) |
 | Exhausting virtual card copies | Python's transient copy disappears without ordinary Exhaust cleanup, so an Exhaust destination alone does not trigger Feel No Pain. Native copies retain that qualified convention. | Whether such a virtual Exhaust copy should produce an Exhaust event. [Details](card_copies.md) |
 | Competing double/triple multipliers | One grant applies to an original; others wait. The native selector retains Python's larger-multiplier-first convention. | Which grant takes priority when the written one-multiplier rule permits more than one candidate. [Details](card_replays.md) |
@@ -45,6 +45,9 @@ The card-count question concerns card-play facts/counters. Board-game After
 Image reacts to discards and is not an example of a card-play trigger.
 
 ## Clarifications already applied
+
+- Shield/Spear facing reference options are explicitly excluded from this goal
+  and will be handled with the later Monster/encounter port.
 
 - Feed's Strength reward applies to summoned enemies.
 - Copied Corpse Explosion plays share the attachment tied to its one physical card.

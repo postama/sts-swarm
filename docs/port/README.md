@@ -36,8 +36,8 @@ resolve a question, record and raise it as an unresolved ambiguity.
 
 The [completion audit](completion_audit.md) consolidates current inventory
 counts, required checks, already-applied user clarifications and the remaining
-scope/rules questions. The goal remains incomplete; known source conventions and
-missing encounter-facing references are not hidden by the registry count.
+rules questions. The goal remains incomplete while those rulings are open;
+user-approved encounter-facing exclusions are recorded explicitly.
 
 ## Current non-Defect registry audit
 
@@ -60,10 +60,11 @@ Then run from the repository root:
 uv run python -m scripts.port_catalog_audit --registry /tmp/spire-registry.json --output docs/port/catalog_audit.json
 ```
 
-After the named card, Shiv-history and standalone option ports, the audit reports
-**two absent card keys**: the Shield/Spear facing options. Their surrounding
-Monster/encounter system is explicitly excluded; the treatment of these two
-reference definitions remains raised for scope clarification. Snecko Eye's two
+The user explicitly excluded the two Shield/Spear facing reference options until
+Monster/encounter work. The frozen inventory is unchanged; these approved
+[scope exclusions](scope_exclusions.json) are subtracted separately from Defect.
+All **452 required card keys** are registered, with no missing scoped card or
+associated Power keys. Snecko Eye's two
 reference bodies are now registered using shared Draw/supply rules without
 starting a Relic lifecycle.
 There are no unclassified frozen card keys and no absent associated Power keys.

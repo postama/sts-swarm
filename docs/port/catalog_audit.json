@@ -3,29 +3,18 @@
   "counts": {
     "frozen_card_keys": 578,
     "excluded_defect_card_keys": 124,
-    "required_non_defect_card_keys": 454,
+    "excluded_reference_card_keys": 2,
+    "required_non_defect_card_keys": 452,
     "registered_required_card_keys": 452,
     "required_associated_power_keys": 47,
     "registered_required_associated_power_keys": 47
   },
-  "missing_card_modules": [
-    {
-      "module": "shield_spear_shield",
-      "missing_keys": [
-        "BGShieldSpear_Shield"
-      ]
-    },
-    {
-      "module": "shield_spear_spear",
-      "missing_keys": [
-        "BGShieldSpear_Spear"
-      ]
-    }
-  ],
-  "missing_card_keys": [
+  "excluded_reference_card_keys": [
     "BGShieldSpear_Shield",
     "BGShieldSpear_Spear"
   ],
+  "missing_card_modules": [],
+  "missing_card_keys": [],
   "unclassified_frozen_card_keys": [],
   "associated_power_keys_absent_from_registry": [],
   "definition_metadata": {

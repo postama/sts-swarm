@@ -103,6 +103,9 @@ def metadata_audit(registry, inventory):
 
 def audit(registry, inventory):
     frozen = set(inventory["catalog"]["cards"])
+    approved = set(json.loads((ROOT / "docs/port/scope_exclusions.json").read_text())["card_keys"])
+    if not approved <= frozen:
+        raise ValueError("approved scope exclusion is absent from frozen inventory")
     represented, excluded, entities, powers = set(), set(), [], set()
     directory = ROOT / "spire_rl/game/content/board_game/cards"
     for path in sorted(directory.glob("*.py")):
@@ -124,6 +127,9 @@ def audit(registry, inventory):
         if "/BGBlue/" in doc:
             excluded |= variants
             continue
+        variants -= approved
+        if not variants:
+            continue
         powers |= associated_powers(card)
         powers |= associated_powers(upgraded) if isinstance(upgraded, CardDefinition) else set()
         missing = sorted(variants - set(registry["cards"]))
@@ -135,13 +141,15 @@ def audit(registry, inventory):
         "counts": {
             "frozen_card_keys": len(frozen),
             "excluded_defect_card_keys": len(excluded),
-            "required_non_defect_card_keys": len(frozen - excluded),
-            "registered_required_card_keys": len((frozen - excluded) & set(registry["cards"])),
+            "excluded_reference_card_keys": len(approved),
+            "required_non_defect_card_keys": len(frozen - excluded - approved),
+            "registered_required_card_keys": len((frozen - excluded - approved) & set(registry["cards"])),
             "required_associated_power_keys": len(powers),
             "registered_required_associated_power_keys": len(powers & set(registry["powers"])),
         },
+        "excluded_reference_card_keys": sorted(approved),
         "missing_card_modules": entities,
-        "missing_card_keys": sorted(frozen - excluded - set(registry["cards"])),
+        "missing_card_keys": sorted(frozen - excluded - approved - set(registry["cards"])),
         "unclassified_frozen_card_keys": sorted(frozen - represented),
         "associated_power_keys_absent_from_registry": sorted(powers - set(registry["powers"])),
         "definition_metadata": metadata_audit(registry, inventory),
