@@ -115,4 +115,21 @@ defmodule Spire.OrbsTest do
       assert Codec.decode_state(Codec.encode_state(expanded)) == expanded
     end
   end
+
+  test "removing all Orbs yields no effect while evoking all resolves each Orb" do
+    initial = state([:dark, :frost, :lightning])
+    {removed, _} = Program.run(initial, Orbs.remove_all("p"))
+    assert State.actor!(removed, "p").orbs == []
+    assert State.actor!(removed, "p").block == 0
+
+    {first, _} = Program.run(initial, Orbs.evoke_all("p"))
+    {target, _} = Choices.resolve(first, 0)
+    {second, _} = Choices.resolve(target, "b")
+    {target, _} = Choices.resolve(second, 1)
+    {done, _} = Choices.resolve(target, "a")
+    assert State.actor!(done, "p").orbs == []
+    assert State.actor!(done, "p").block == 1
+    assert State.actor!(done, "a").hp == 9
+    assert State.actor!(done, "b").hp == 6
+  end
 end

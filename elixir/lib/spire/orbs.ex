@@ -21,7 +21,8 @@ defmodule Spire.Orbs do
     :channel_orb,
     :place_orb,
     :orb_passive,
-    :gain_orb_slots
+    :gain_orb_slots,
+    :remove_all_orbs
   ]
   @enforce_keys [:op, :owner, :type, :count]
   defstruct [:op, :owner, :type, :count]
@@ -52,6 +53,15 @@ defmodule Spire.Orbs do
     State.put_actor(state, owner, %{actor | orbs: []})
   end
 
+  def remove_all(owner), do: new(:remove_all_orbs, owner, nil, Quantity.literal(:count, 1))
+
+  def evoke_all(owner) do
+    Program.repeat(
+      Quantity.resource(owner, :orb_count),
+      evoke(owner, Quantity.literal(:count, 1))
+    )
+  end
+
   def gain_slots(owner, count), do: new(:gain_orb_slots, owner, nil, count)
 
   def setup(state, owner) do
@@ -66,7 +76,10 @@ defmodule Spire.Orbs do
 
   def new(op, owner, type, count) do
     unless op in @operations and Target.valid?(owner) and
-             if(op in [:evoke_orb, :gain_orb_slots], do: is_nil(type), else: type in @types) and
+             if(op in [:evoke_orb, :gain_orb_slots, :remove_all_orbs],
+               do: is_nil(type),
+               else: type in @types
+             ) and
              match?(%Quantity{unit: :count}, count),
            do: raise(ArgumentError, "invalid Orb rule")
 
@@ -90,6 +103,13 @@ defmodule Spire.Orbs do
       orb: rule.type,
       count: Quantity.mechanics(rule.count)
     }
+
+  def resolve(state, %{op: :remove_all_orbs, owner: owner}, _catalog) do
+    removed = owner!(state, owner).orbs
+
+    {clear(state, owner), [%{op: :remove_all_orbs, owner: owner, orbs: removed}],
+     Program.sequence([])}
+  end
 
   def resolve(state, %{op: :gain_orb_slots, owner: owner, count: count}, catalog) do
     actor = owner!(state, owner)
