@@ -245,4 +245,16 @@ defmodule Spire.DefectCardsTest do
       assert State.zones!(state, "p").exhaust == ["play"]
     end
   end
+
+  test "Amplify stays in play and increases the Dark Evoke base independently of Power count" do
+    for {key, hp} <- [{"BGAmplify", 13}, {"BGAmplify+", 11}] do
+      state = play(key, orbs: [:dark])
+      assert State.zones!(state, "p").powers == ["play"]
+
+      {done, _} =
+        Spire.Program.run(state, Spire.Orbs.evoke("p", Spire.Quantity.literal(:count, 1)))
+
+      assert State.actor!(done, "e").hp == hp
+    end
+  end
 end
