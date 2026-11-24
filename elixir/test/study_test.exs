@@ -21,7 +21,7 @@ defmodule Spire.StudyTest do
   alias Spire.Content.BoardGame.Cards.Study
   @fixtures __DIR__ |> Path.join("fixtures/study_power.json") |> File.read!() |> :json.decode()
 
-  test "108 callback cases match fixed two draws, Calm eligibility, draw locks and stack persistence" do
+  test "108 source cases retain raw fixed-two results beside stack-scaled draw correction" do
     assert length(@fixtures["cases"]) == 108
     power = Powers.Study.definition()
     assert Powers.fetch!(power.key) == power
@@ -74,8 +74,14 @@ defmodule Spire.StudyTest do
             next
         end
 
-      assert State.zones!(done, "p").hand == ex["after"]["hand"]
-      assert State.zones!(done, "p").draw == ex["after"]["draw"]
+      # Python's fixed-two result remains in the fixture; native draws use captured stacks.
+      count = if ex["stance"] == "calm" and not ex["blocked"], do: ex["stacks"], else: 0
+      expected = Enum.take(Enum.reverse(ex["draw"]), count)
+      assert State.zones!(done, "p").hand == expected
+
+      assert State.zones!(done, "p").draw ==
+               Enum.take(ex["draw"], length(ex["draw"]) - length(expected))
+
       assert done.powers["p"][power.key].stacks == ex["after"]["stacks"]
       assert done.rng.state == ex["after"]["rng_state"]
     end
@@ -90,7 +96,7 @@ defmodule Spire.StudyTest do
     for c <- Study.definitions(), do: assert(Cards.fetch!(c.key) == c)
   end
 
-  test "two physical Studies still draw two after next turn's normal draw and die" do
+  test "two physical Studies draw four after next turn's normal draw and die" do
     idle = Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
     draws = for i <- 1..8, do: "draw-#{i}"
 
@@ -143,7 +149,15 @@ defmodule Spire.StudyTest do
     assert combat.state.die.face in 1..6
     [id] = Reactions.available(combat.state)
     {done, _} = Combat.step(combat, {:reaction, id})
-    assert State.zones!(done.state, "p").hand == ["draw-7", "draw-6", "draw-5"]
+
+    assert State.zones!(done.state, "p").hand == [
+             "draw-7",
+             "draw-6",
+             "draw-5",
+             "draw-4",
+             "draw-3"
+           ]
+
     assert State.zones!(done.state, "p").powers == ["a", "b"]
     assert done.state.powers["p"]["BGStudyPower"].stacks == 4
   end
