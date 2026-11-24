@@ -105,6 +105,7 @@ defmodule Spire.Combat do
     _ = Catalog.validate_instances!(combat.state, combat.catalog)
     _ = Spire.CardHistory.validate_state!(combat.state)
     _ = Spire.CardAttachment.validate_state!(combat.state)
+    _ = Spire.HpLossGuard.validate_state!(combat.state)
     _ = Spire.CardCopy.validate_state!(combat.state)
     _ = Spire.EnemyIntent.validate_state!(combat.state)
 

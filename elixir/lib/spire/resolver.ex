@@ -1,6 +1,6 @@
 defmodule Spire.Resolver do
   @moduledoc "Exact atomic resolution and its consequences use a single execution path."
-  alias Spire.{Actor, Die, Draw, Effect, Event, Quantity, Reactions, State, Status}
+  alias Spire.{Actor, Die, Draw, Effect, Event, HpLossGuard, Quantity, Reactions, State, Status}
 
   def resolve(%State{} = state, %Effect{} = effect, options \\ []) do
     {state, consequence} =
@@ -34,7 +34,10 @@ defmodule Spire.Resolver do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
     blocked = min(before.block, amount)
-    {after_actor, hp_lost} = Actor.lose_hp(before, amount - blocked)
+
+    {state, after_actor, hp_lost, prevention} =
+      lose_hp(state, effect.target, before, amount - blocked)
+
     after_actor = %{after_actor | block: before.block - blocked}
     {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
     cleared = Spire.Poison.cleared_tokens(state, effect.target, after_actor, cleared)
@@ -52,7 +55,7 @@ defmodule Spire.Resolver do
       after: Map.from_struct(after_actor)
     }
 
-    {state, consequence}
+    {state, add_prevention(consequence, prevention)}
   end
 
   defp apply_effect(state, %Effect{op: :apply_poison, amount: %Quantity{unit: :poison}} = effect),
@@ -141,22 +144,23 @@ defmodule Spire.Resolver do
        ) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
-    {after_actor, hp_lost} = Actor.lose_hp(before, amount)
+    {state, after_actor, hp_lost, prevention} = lose_hp(state, effect.target, before, amount)
     {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
     cleared = Spire.Poison.cleared_tokens(state, effect.target, after_actor, cleared)
 
-    {State.put_actor(state, effect.target, after_actor),
-     %{
-       op: :lose_hp,
-       target: effect.target,
-       amount: amount,
-       hp_lost: hp_lost,
-       block_consumed: 0,
-       tokens_cleared: cleared,
-       defeated: before.hp > 0 and after_actor.hp == 0,
-       before: Map.from_struct(before),
-       after: Map.from_struct(after_actor)
-     }}
+    consequence = %{
+      op: :lose_hp,
+      target: effect.target,
+      amount: amount,
+      hp_lost: hp_lost,
+      block_consumed: 0,
+      tokens_cleared: cleared,
+      defeated: before.hp > 0 and after_actor.hp == 0,
+      before: Map.from_struct(before),
+      after: Map.from_struct(after_actor)
+    }
+
+    {State.put_actor(state, effect.target, after_actor), add_prevention(consequence, prevention)}
   end
 
   defp apply_effect(%State{} = state, %Effect{op: :heal, amount: %Quantity{unit: :hp}} = effect) do
@@ -296,4 +300,18 @@ defmodule Spire.Resolver do
       consequence
     end
   end
+
+  defp lose_hp(state, target, before, amount) do
+    {after_actor, lost} = Actor.lose_hp(before, amount)
+    {state, prevention} = HpLossGuard.prevent(state, target, lost)
+
+    if prevention,
+      do: {state, before, 0, prevention},
+      else: {state, after_actor, lost, nil}
+  end
+
+  defp add_prevention(consequence, nil), do: consequence
+
+  defp add_prevention(consequence, prevention),
+    do: Map.put(consequence, :hp_loss_prevention, prevention)
 end

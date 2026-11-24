@@ -3,6 +3,7 @@ defmodule Spire.Codec do
   alias Spire.{
     Actor,
     CardEconomy,
+    HpLossGuard,
     Orbs,
     OrbModifier,
     Autoplay,
@@ -447,6 +448,7 @@ defmodule Spire.Codec do
              |> Map.update!(:damage, &Quantity.mechanics(Quantity.literal(:damage, &1)))}
           end),
         next_card_attachment: state.next_card_attachment,
+        hp_loss_guards: state.hp_loss_guards,
         actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
         stances: state.stances,
         shivs: state.shivs,
@@ -489,7 +491,7 @@ defmodule Spire.Codec do
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state")
+    data = envelope!(json, "state") |> Map.put_new("hp_loss_guards", %{})
 
     keys!(data, [
       "actors",
@@ -501,6 +503,7 @@ defmodule Spire.Codec do
       "next_card_history",
       "card_attachments",
       "next_card_attachment",
+      "hp_loss_guards",
       "stances",
       "shivs",
       "poison",
@@ -681,6 +684,14 @@ defmodule Spire.Codec do
              }}
           end),
         next_card_attachment: data["next_card_attachment"],
+        hp_loss_guards:
+          Map.new(data["hp_loss_guards"], fn {owner, guards} ->
+            {owner,
+             Enum.map(guards, fn guard ->
+               keys!(guard, ["card", "remaining"])
+               %{card: guard["card"], remaining: guard["remaining"]}
+             end)}
+          end),
         enemy_intents: Map.new(data["enemy_intents"], fn {id, rule} -> {id, rule!(rule)} end),
         poison: data["poison"],
         die: die,
@@ -746,6 +757,7 @@ defmodule Spire.Codec do
     |> Catalog.validate_instances!()
     |> Spire.CardHistory.validate_state!()
     |> Spire.CardAttachment.validate_state!()
+    |> HpLossGuard.validate_state!()
     |> Spire.CardCopy.validate_state!()
     |> Spire.EnemyIntent.validate_state!()
     |> PowerChange.validate_state!()
@@ -815,6 +827,15 @@ defmodule Spire.Codec do
       body: if(node["body"] != :null, do: rule!(node["body"])),
       otherwise: if(node["otherwise"] != :null, do: rule!(node["otherwise"]))
     )
+  end
+
+  defp rule!(%{"op" => "guard_hp_loss"} = node) do
+    keys!(node, ["op", "owner", "card", "count", "scope", "on_depletion"])
+
+    unless node["scope"] == "any_hp_loss" and node["on_depletion"] == "exhaust_source",
+      do: raise(ArgumentError, "invalid HP-loss guard policy")
+
+    HpLossGuard.new(target!(node["owner"]), card_ref!(node["card"]), quantity!(node["count"]))
   end
 
   defp rule!(%{"op" => "change_stance"} = node) do

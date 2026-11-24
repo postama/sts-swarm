@@ -12,6 +12,7 @@ defmodule Spire.State do
     card_play_snapshots: %{},
     card_history: [],
     card_attachments: %{},
+    hp_loss_guards: %{},
     next_card_attachment: 1,
     next_card_history: 1,
     next_card_instance: 1,
@@ -86,7 +87,9 @@ defmodule Spire.State do
 
   def put_zones(%__MODULE__{} = state, id, %Zones{} = zones) do
     _ = actor!(state, id)
-    %{state | zones: Map.put(state.zones, id, Zones.validate!(zones))}
+    zones = Zones.validate!(zones)
+    state = %{state | zones: Map.put(state.zones, id, zones)}
+    Spire.HpLossGuard.prune(state, id, zones)
   end
 
   @doc "Visible resource projection; never returns RNG. More observation fields follow their ports."
@@ -97,6 +100,7 @@ defmodule Spire.State do
       card_copies: state.card_copies,
       card_history: Spire.CardHistory.observe(state),
       card_attachments: Spire.CardAttachment.observe(state),
+      hp_loss_guards: state.hp_loss_guards,
       enemy_intents:
         Map.new(state.enemy_intents, fn {id, rule} -> {id, Spire.Program.mechanics(rule)} end),
       stances:
