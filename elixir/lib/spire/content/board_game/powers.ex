@@ -87,6 +87,8 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.EnergyUp
 
+  alias Spire.Content.BoardGame.Powers.MachineLearning
+
   def definitions,
     do: [
       Amplify.definition(),
@@ -98,6 +100,7 @@ defmodule Spire.Content.BoardGame.Powers do
       Loop.upgraded(),
       Storm.definition(),
       EnergyUp.definition(),
+      MachineLearning.definition(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),

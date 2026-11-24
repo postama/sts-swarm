@@ -366,3 +366,4 @@ remain pending except where specific printed evidence is cited.
 | Loop | Python catalog and imported card text | Python upgrade values and imported changes where specified | At end of turn choose Lightning or Frost for an extra passive. A Loop+ repeats that same Orb twice. Separate physical Loops select independently. |
 | Storm | Python catalog and imported card text | Python upgrade values and imported changes where specified | Channels one or two Lightning at the next start-of-turn window, one Orb at a time. |
 | Fusion | Python catalog and imported card text | Python upgrade values and imported changes where specified | Installs Energy Up for subsequent start-of-turn windows. |
+| MachineLearning | Python catalog and imported card text | Python upgrade values and imported changes where specified | Each active Power contributes one draw at start of turn. |

@@ -333,4 +333,12 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(resolve_window(state, :turn_start), "p").energy == energy + 1
     end
   end
+
+  test "Machine Learning and its start-turn draw Power resolves through CardPlay" do
+    for key <- ["BGMachineLearning", "BGMachineLearning+"] do
+      state = play(key)
+      done = resolve_window(state, :turn_start)
+      assert length(State.zones!(done, "p").hand) == 1
+    end
+  end
 end
