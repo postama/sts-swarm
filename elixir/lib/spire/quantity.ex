@@ -31,6 +31,11 @@ defmodule Spire.Quantity do
     miracles: :count,
     poison: :poison,
     hand_count: :count,
+    orb_count: :count,
+    lightning_count: :count,
+    frost_count: :count,
+    dark_count: :count,
+    orb_type_count: :count,
     power_count: :count,
     draw_count: :count,
     discard_count: :count,
@@ -383,6 +388,19 @@ defmodule Spire.Quantity do
 
   def evaluate(%__MODULE__{expression: {:resource, id, :poison}}, state),
     do: Spire.Poison.count(state, id)
+
+  def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state)
+      when resource in [:orb_count, :lightning_count, :frost_count, :dark_count, :orb_type_count] do
+    orbs = State.actor!(state, id).orbs
+
+    case resource do
+      :orb_count -> length(orbs)
+      :orb_type_count -> length(Enum.uniq(orbs))
+      :dark_count -> Enum.count(orbs, &(&1 == :dark))
+      :frost_count -> Enum.count(orbs, &(&1 == :frost))
+      :lightning_count -> Enum.count(orbs, &(&1 == :lightning))
+    end
+  end
 
   def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state),
     do: state |> State.actor!(id) |> Map.fetch!(resource)

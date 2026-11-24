@@ -112,6 +112,11 @@ defmodule Spire.Codec do
     :energy,
     :hand_count,
     :power_count,
+    :orb_count,
+    :lightning_count,
+    :frost_count,
+    :dark_count,
+    :orb_type_count,
     :draw_count,
     :discard_count,
     :exhaust_count

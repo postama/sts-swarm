@@ -86,4 +86,19 @@ defmodule Spire.OrbsTest do
     assert State.actor!(next.state, "p").orbs == [:dark, :frost, :lightning]
     assert State.actor!(next.state, "b").hp == 9
   end
+
+  test "Orb counts preserve multiplicity, type and distinct types" do
+    initial = state([:lightning, :frost, :lightning])
+
+    for {resource, count} <- [
+          orb_count: 3,
+          lightning_count: 2,
+          frost_count: 1,
+          dark_count: 0,
+          orb_type_count: 2
+        ] do
+      quantity = Quantity.resource("p", resource)
+      assert Quantity.evaluate(quantity, initial) == count
+    end
+  end
 end
