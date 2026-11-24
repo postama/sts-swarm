@@ -111,4 +111,37 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(state, "p").energy == energy, key
     end
   end
+
+  test "Channel card upgrades preserve order, cost, and physical destinations" do
+    for {key, options, orbs, hp, block, draws, destination} <- [
+          {"BGZap", [], [:lightning], 20, 0, 0, :discard},
+          {"BGZap+", [], [:lightning], 20, 0, 0, :discard},
+          {"BGDarkness", [], [:dark], 20, 0, 0, :discard},
+          {"BGDarkness+", [], [:dark], 20, 0, 0, :discard},
+          {"BGBallLightning", [], [:lightning], 19, 0, 0, :discard},
+          {"BGBallLightning+", [], [:lightning], 18, 0, 0, :discard},
+          {"BGColdSnap", [], [:frost], 18, 0, 0, :discard},
+          {"BGColdSnap+", [], [:frost], 17, 0, 0, :discard},
+          {"BGCoolheaded", [], [:frost], 20, 0, 0, :discard},
+          {"BGCoolheaded+", [], [:frost], 20, 0, 1, :discard},
+          {"BGGlacier", [], [:frost], 20, 2, 0, :discard},
+          {"BGGlacier+", [], [:frost], 20, 3, 0, :discard},
+          {"BGDoomAndGloom", [], [:dark], 18, 0, 0, :discard},
+          {"BGDoomAndGloom+", [], [:dark], 17, 0, 0, :discard},
+          {"BGRainbow", [], [:dark, :frost, :lightning], 20, 0, 0, :exhaust},
+          {"BGRainbow+", [], [:dark, :frost, :lightning], 20, 0, 0, :discard},
+          {"BGTempest", [x: 2], [:lightning, :lightning], 20, 0, 0, :exhaust},
+          {"BGTempest+", [x: 1], [:lightning, :lightning], 20, 0, 0, :exhaust},
+          {"BGReinforcedBody", [x: 2], [], 20, 3, 0, :discard},
+          {"BGReinforcedBody+", [x: 2], [], 20, 4, 0, :discard}
+        ] do
+      state = play(key, options)
+      zones = State.zones!(state, "p")
+      assert State.actor!(state, "p").orbs == orbs, key
+      assert State.actor!(state, "e").hp == hp, key
+      assert State.actor!(state, "p").block == block, key
+      assert length(zones.hand) == draws, key
+      assert "play" in Map.fetch!(zones, destination), key
+    end
+  end
 end

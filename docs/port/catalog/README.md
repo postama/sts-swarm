@@ -328,3 +328,13 @@ remain pending except where specific printed evidence is cited.
 | SweepingBeam | Python catalog and imported card text | Python upgrade values and imported changes where specified | One chosen row and any Boss, followed by a draw. |
 | Sunder | Python catalog and imported card text | Python upgrade values and imported changes where specified | The hit itself must defeat its target to gain Energy. |
 | DoubleEnergy | Python catalog and imported card text | Python upgrade values and imported changes where specified | Doubles Energy after payment, subject to the normal cap. |
+| Zap | Python catalog and imported card text | Python upgrade values and imported changes where specified | One Channel with a cost-only upgrade. |
+| Darkness | Python catalog and imported card text | Python upgrade values and imported changes where specified | One Channel with a cost-only upgrade. |
+| BallLightning | Python catalog and imported card text | Python upgrade values and imported changes where specified | Hit before Channel. Full slots use the shared Orb choice. |
+| ColdSnap | Python catalog and imported card text | Python upgrade values and imported changes where specified | Hit before Channel. Full slots use the shared Orb choice. |
+| Coolheaded | Python catalog and imported card text | Python upgrade values and imported changes where specified | Upgraded draw follows the completed Channel. |
+| Glacier | Python catalog and imported card text | Python upgrade values and imported changes where specified | Upgrade chooses a Block recipient before Channel. |
+| DoomAndGloom | Python catalog and imported card text | Python upgrade values and imported changes where specified | Hits one chosen row and any Boss before Channel. |
+| Rainbow | Python catalog and imported card text | Python upgrade values and imported changes where specified | Three ordered Channels. Upgrade removes Exhaust. |
+| Tempest | Python catalog and imported card text | Python upgrade values and imported changes where specified | Channels one at a time using the paid X, with one more Channel on upgrade. |
+| ReinforcedBody | Python catalog and imported card text | Python upgrade values and imported changes where specified | The upgrade has two distinct Block icons and allows X = 0. |

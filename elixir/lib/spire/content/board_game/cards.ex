@@ -291,6 +291,26 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.DoubleEnergy
 
+  alias Spire.Content.BoardGame.Cards.Zap
+
+  alias Spire.Content.BoardGame.Cards.Darkness
+
+  alias Spire.Content.BoardGame.Cards.BallLightning
+
+  alias Spire.Content.BoardGame.Cards.ColdSnap
+
+  alias Spire.Content.BoardGame.Cards.Coolheaded
+
+  alias Spire.Content.BoardGame.Cards.Glacier
+
+  alias Spire.Content.BoardGame.Cards.DoomAndGloom
+
+  alias Spire.Content.BoardGame.Cards.Rainbow
+
+  alias Spire.Content.BoardGame.Cards.Tempest
+
+  alias Spire.Content.BoardGame.Cards.ReinforcedBody
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -303,6 +323,16 @@ defmodule Spire.Content.BoardGame.Cards do
         SweepingBeam.definitions() ++
         Sunder.definitions() ++
         DoubleEnergy.definitions() ++
+        Zap.definitions() ++
+        Darkness.definitions() ++
+        BallLightning.definitions() ++
+        ColdSnap.definitions() ++
+        Coolheaded.definitions() ++
+        Glacier.definitions() ++
+        DoomAndGloom.definitions() ++
+        Rainbow.definitions() ++
+        Tempest.definitions() ++
+        ReinforcedBody.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++
