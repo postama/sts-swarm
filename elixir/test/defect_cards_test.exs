@@ -295,8 +295,14 @@ defmodule Spire.DefectCardsTest do
       assert state.powers["p"]["BGElectroPower"].stacks == 1
     end
   end
+
   defp resolve_window(state, event) do
-    state = Spire.Reactions.record(state, Spire.Event.new(event, "p", Spire.Quantity.literal(:count, 1)))
+    state =
+      Spire.Reactions.record(
+        state,
+        Spire.Event.new(event, "p", Spire.Quantity.literal(:count, 1))
+      )
+
     [reaction] = Spire.Reactions.available(state)
     {done, _} = Spire.Reactions.resolve(state, reaction)
     choose(done)
@@ -308,6 +314,15 @@ defmodule Spire.DefectCardsTest do
       done = resolve_window(state, :turn_end)
       assert State.actor!(done, "p").block == block
       assert State.actor!(done, "p").orbs == [:frost]
+    end
+  end
+
+  test "Storm and its start-turn Lightning Power resolves through CardPlay" do
+    for {key, orbs} <- [{"BGStorm", 1}, {"BGStorm+", 2}] do
+      state = play(key)
+      assert State.actor!(state, "p").orbs == []
+      done = resolve_window(state, :turn_start)
+      assert State.actor!(done, "p").orbs == List.duplicate(:lightning, orbs)
     end
   end
 end

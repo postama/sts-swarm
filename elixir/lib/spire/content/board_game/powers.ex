@@ -83,6 +83,8 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.Loop
 
+  alias Spire.Content.BoardGame.Powers.Storm
+
   def definitions,
     do: [
       Amplify.definition(),
@@ -92,6 +94,7 @@ defmodule Spire.Content.BoardGame.Powers do
       Electro.definition(),
       Loop.definition(),
       Loop.upgraded(),
+      Storm.definition(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),
