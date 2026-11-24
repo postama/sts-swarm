@@ -375,3 +375,4 @@ remain pending except where specific printed evidence is cited.
 | TURBO | Python catalog and imported card text | Python upgrade values and imported changes where specified | Imported card explicitly places the physical Daze into discard. Exhausts itself. |
 | Overclock | Python catalog and imported card text | Python upgrade values and imported changes where specified | Draws before putting a physical Daze into discard, per imported text. |
 | Recycle | Python catalog and imported card text | Python upgrade values and imported changes where specified | Captures the chosen hand card’s current cost before Exhaust. Fixed costs refund that Energy, while X doubles remaining Energy. |
+| ClawScaling | Python catalog and imported card text | Python upgrade values and imported changes where specified | The structured Claw trait scales current and later-created Claw copies in this combat. |

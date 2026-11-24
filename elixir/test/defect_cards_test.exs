@@ -415,4 +415,19 @@ defmodule Spire.DefectCardsTest do
       assert State.zones!(state, "p").exhaust == [copy]
     end
   end
+
+  test "Claw2 installs a combat bonus for its card trait" do
+    for {key, hp} <- [{"BGClaw2", 19}, {"BGClaw2+", 18}] do
+      state = play(key)
+      assert State.actor!(state, "e").hp == hp
+      assert state.powers["p"]["ClawDamage"].stacks == 1
+
+      bonus = fn card ->
+        Spire.Power.card_bonus(state, "p", Spire.CardFilter.traits(card), :damage)
+      end
+
+      assert bonus.(Cards.fetch!("BGClaw2+")) == 1
+      assert bonus.(Cards.fetch!("BGClaw+")) == 0
+    end
+  end
 end

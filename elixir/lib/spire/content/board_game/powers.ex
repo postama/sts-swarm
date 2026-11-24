@@ -91,6 +91,8 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.TemporaryRetainCards
 
+  alias Spire.Content.BoardGame.Powers.ClawScaling
+
   def definitions,
     do: [
       Amplify.definition(),
@@ -104,6 +106,7 @@ defmodule Spire.Content.BoardGame.Powers do
       EnergyUp.definition(),
       MachineLearning.definition(),
       TemporaryRetainCards.definition(),
+      ClawScaling.definition(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),
