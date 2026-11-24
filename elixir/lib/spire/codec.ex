@@ -2,6 +2,7 @@ defmodule Spire.Codec do
   @moduledoc "Versioned, canonical JSON for worker state and compositional rule exchange."
   alias Spire.{
     Actor,
+    CardEconomy,
     Orbs,
     OrbModifier,
     Autoplay,
@@ -800,6 +801,20 @@ defmodule Spire.Codec do
     keys!(node, ["op", "owner", "orb", "count"])
     type = if node["orb"] == :null, do: nil, else: enum!(node["orb"], Orbs.types())
     Orbs.new(enum!(op, Orbs.operations()), target!(node["owner"]), type, quantity!(node["count"]))
+  end
+
+  defp rule!(%{"op" => op} = node)
+       when op in ["on_discard_top_cost", "recover_discard_cost", "exhaust_for_energy"] do
+    keys!(node, ["op", "owner", "cost", "card", "body", "otherwise"])
+
+    CardEconomy.new(
+      enum!(op, [:on_discard_top_cost, :recover_discard_cost, :exhaust_for_energy]),
+      target!(node["owner"]),
+      cost: if(node["cost"] != :null, do: quantity!(node["cost"])),
+      card: if(node["card"] != :null, do: card_ref!(node["card"])),
+      body: if(node["body"] != :null, do: rule!(node["body"])),
+      otherwise: if(node["otherwise"] != :null, do: rule!(node["otherwise"]))
+    )
   end
 
   defp rule!(%{"op" => "change_stance"} = node) do

@@ -19,6 +19,7 @@ defmodule Spire.Program do
     FinishScry,
     CardFilter,
     CardCost,
+    CardEconomy,
     Catalog,
     CardMove,
     CardRetention,
@@ -71,6 +72,7 @@ defmodule Spire.Program do
           | Effect.t()
           | CardMove.t()
           | CardRetention.t()
+          | CardEconomy.t()
           | CardCostGrant.t()
           | Scry.t()
           | PowerChange.t()
@@ -263,6 +265,8 @@ defmodule Spire.Program do
 
   def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
 
+  def bind_targets(%CardEconomy{} = rule, bindings), do: CardEconomy.bind_targets(rule, bindings)
+
   def bind_targets(%Orbs{} = rule, bindings), do: Orbs.bind_targets(rule, bindings)
 
   def bind_targets(%StanceChange{} = rule, bindings),
@@ -409,6 +413,7 @@ defmodule Spire.Program do
 
   def bind(%DrawControl{} = rule, _amount), do: rule
   def bind(%Shuffle{} = rule, _amount), do: rule
+  def bind(%CardEconomy{} = rule, amount), do: CardEconomy.bind(rule, amount)
   def bind(%Orbs{} = rule, amount), do: Orbs.bind(rule, amount)
   def bind(%StanceChange{} = rule, _amount), do: rule
 
@@ -484,6 +489,7 @@ defmodule Spire.Program do
 
   def bind_play(%DrawControl{} = rule, _context), do: rule
   def bind_play(%Shuffle{} = rule, _context), do: rule
+  def bind_play(%CardEconomy{} = rule, context), do: CardEconomy.bind_context(rule, context)
   def bind_play(%Orbs{} = rule, context), do: Orbs.bind_context(rule, context)
   def bind_play(%StanceChange{} = rule, _context), do: rule
 
@@ -554,6 +560,7 @@ defmodule Spire.Program do
   end
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
+  def mechanics(%CardEconomy{} = rule), do: CardEconomy.mechanics(rule)
   def mechanics(%Orbs{} = rule), do: Orbs.mechanics(rule)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
@@ -893,6 +900,9 @@ defmodule Spire.Program do
     end
   end
 
+  defp execute_rule(state, %CardEconomy{} = rule, trace, mode),
+    do: execute(state, CardEconomy.expand(state, rule, mode.catalog), trace, mode)
+
   defp execute_rule(state, %Orbs{} = rule, trace, mode) do
     {next, results, body} = Orbs.resolve(state, rule, mode.catalog)
     execute(next, body, Enum.reverse(results, trace), mode)
@@ -1075,6 +1085,7 @@ defmodule Spire.Program do
   end
 
   defp rule!(%Effect{}), do: :ok
+  defp rule!(%CardEconomy{}), do: :ok
   defp rule!(%Orbs{}), do: :ok
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
