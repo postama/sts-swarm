@@ -367,3 +367,4 @@ remain pending except where specific printed evidence is cited.
 | Storm | Python catalog and imported card text | Python upgrade values and imported changes where specified | Channels one or two Lightning at the next start-of-turn window, one Orb at a time. |
 | Fusion | Python catalog and imported card text | Python upgrade values and imported changes where specified | Installs Energy Up for subsequent start-of-turn windows. |
 | MachineLearning | Python catalog and imported card text | Python upgrade values and imported changes where specified | Each active Power contributes one draw at start of turn. |
+| Equilibrium | Python catalog and imported card text | Python upgrade values and imported changes where specified | End-turn Retain uses the shared optional selection and expires after the current turn. |

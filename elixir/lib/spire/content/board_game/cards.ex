@@ -369,6 +369,8 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.MachineLearning
 
+  alias Spire.Content.BoardGame.Cards.Equilibrium
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -420,6 +422,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Storm.definitions() ++
         Fusion.definitions() ++
         MachineLearning.definitions() ++
+        Equilibrium.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++

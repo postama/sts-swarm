@@ -89,6 +89,8 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.MachineLearning
 
+  alias Spire.Content.BoardGame.Powers.TemporaryRetainCards
+
   def definitions,
     do: [
       Amplify.definition(),
@@ -101,6 +103,7 @@ defmodule Spire.Content.BoardGame.Powers do
       Storm.definition(),
       EnergyUp.definition(),
       MachineLearning.definition(),
+      TemporaryRetainCards.definition(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),

@@ -341,4 +341,12 @@ defmodule Spire.DefectCardsTest do
       assert length(State.zones!(done, "p").hand) == 1
     end
   end
+
+  test "Equilibrium and its temporary Retain Power resolves through CardPlay" do
+    for {key, block, stacks} <- [{"BGEquilibrium", 3, 1}, {"BGEquilibrium+", 4, 2}] do
+      state = play(key)
+      assert State.actor!(state, "p").block == block
+      assert state.powers["p"]["BGTemporaryRetainCardsPower"].stacks == stacks
+    end
+  end
 end
