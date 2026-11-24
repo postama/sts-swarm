@@ -14,6 +14,7 @@ defmodule Spire.Program do
     VirtualAttack,
     Shivs,
     Poison,
+    Orbs,
     FinishCard,
     FinishScry,
     CardFilter,
@@ -57,6 +58,7 @@ defmodule Spire.Program do
           VirtualAttack.t()
           | Shivs.t()
           | Poison.t()
+          | Orbs.t()
           | Autoplay.t()
           | CardCopy.t()
           | CardAttachment.t()
@@ -261,6 +263,8 @@ defmodule Spire.Program do
 
   def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
 
+  def bind_targets(%Orbs{} = rule, bindings), do: Orbs.bind_targets(rule, bindings)
+
   def bind_targets(%StanceChange{} = rule, bindings),
     do: StanceChange.bind_targets(rule, bindings)
 
@@ -405,6 +409,7 @@ defmodule Spire.Program do
 
   def bind(%DrawControl{} = rule, _amount), do: rule
   def bind(%Shuffle{} = rule, _amount), do: rule
+  def bind(%Orbs{} = rule, amount), do: Orbs.bind(rule, amount)
   def bind(%StanceChange{} = rule, _amount), do: rule
 
   def bind(%CardMove{} = move, _amount), do: move
@@ -479,6 +484,7 @@ defmodule Spire.Program do
 
   def bind_play(%DrawControl{} = rule, _context), do: rule
   def bind_play(%Shuffle{} = rule, _context), do: rule
+  def bind_play(%Orbs{} = rule, context), do: Orbs.bind_context(rule, context)
   def bind_play(%StanceChange{} = rule, _context), do: rule
 
   def bind_play(%PowerChange{} = change, context),
@@ -548,6 +554,7 @@ defmodule Spire.Program do
   end
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
+  def mechanics(%Orbs{} = rule), do: Orbs.mechanics(rule)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
   def mechanics(%SelectedHits{} = rule), do: SelectedHits.mechanics(rule)
@@ -886,6 +893,11 @@ defmodule Spire.Program do
     end
   end
 
+  defp execute_rule(state, %Orbs{} = rule, trace, mode) do
+    {next, results, body} = Orbs.resolve(state, rule, mode.catalog)
+    execute(next, body, Enum.reverse(results, trace), mode)
+  end
+
   defp execute_rule(state, %StanceChange{} = rule, trace, _mode) do
     {next, results} = StanceChange.resolve(state, rule)
     {next, Enum.reverse(results, trace)}
@@ -1063,6 +1075,7 @@ defmodule Spire.Program do
   end
 
   defp rule!(%Effect{}), do: :ok
+  defp rule!(%Orbs{}), do: :ok
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
   defp rule!(%SelectedHits{}), do: :ok

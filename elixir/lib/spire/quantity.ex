@@ -31,6 +31,7 @@ defmodule Spire.Quantity do
     miracles: :count,
     poison: :poison,
     hand_count: :count,
+    power_count: :count,
     draw_count: :count,
     discard_count: :count,
     exhaust_count: :count
@@ -358,10 +359,11 @@ defmodule Spire.Quantity do
     do: Enum.count(actors, fn {_id, actor} -> actor.role == :enemy and actor.hp > 0 end)
 
   def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state)
-      when resource in [:hand_count, :draw_count, :discard_count, :exhaust_count] do
+      when resource in [:hand_count, :draw_count, :discard_count, :exhaust_count, :power_count] do
     field =
       case resource do
         :hand_count -> :hand
+        :power_count -> :powers
         :draw_count -> :draw
         :discard_count -> :discard
         :exhaust_count -> :exhaust

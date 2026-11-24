@@ -2,6 +2,7 @@ defmodule Spire.Codec do
   @moduledoc "Versioned, canonical JSON for worker state and compositional rule exchange."
   alias Spire.{
     Actor,
+    Orbs,
     Autoplay,
     VirtualAttack,
     Shivs,
@@ -110,6 +111,7 @@ defmodule Spire.Codec do
     :block,
     :energy,
     :hand_count,
+    :power_count,
     :draw_count,
     :discard_count,
     :exhaust_count
@@ -764,6 +766,13 @@ defmodule Spire.Codec do
       do: raise(ArgumentError, "invalid reaction checkpoint")
 
     Program.reaction_checkpoint()
+  end
+
+  defp rule!(%{"op" => op} = node)
+       when op in ["evoke_orb", "remove_orb", "orb_evoke"] do
+    keys!(node, ["op", "owner", "orb", "count"])
+    type = if node["orb"] == :null, do: nil, else: enum!(node["orb"], Orbs.types())
+    Orbs.new(enum!(op, Orbs.operations()), target!(node["owner"]), type, quantity!(node["count"]))
   end
 
   defp rule!(%{"op" => "change_stance"} = node) do
