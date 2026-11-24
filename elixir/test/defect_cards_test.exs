@@ -444,4 +444,15 @@ defmodule Spire.DefectCardsTest do
       refute Map.has_key?(spent.powers["p"], "EchoFormRepeat")
     end
   end
+
+  test "new Heatsinks waits for completion and only draws on a later Power" do
+    for {key, draws} <- [{"BGHeatsinks", 2}, {"BGHeatsinks+", 3}] do
+      state = play(key)
+      assert State.zones!(state, "p").hand == []
+      [activate] = Spire.Reactions.available(state)
+      {active, _} = Spire.Reactions.resolve(state, activate)
+      assert State.zones!(active, "p").hand == []
+      assert length(State.zones!(resolve_window(active, :power_played), "p").hand) == draws
+    end
+  end
 end

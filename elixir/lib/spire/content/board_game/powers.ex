@@ -95,6 +95,8 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.EchoForm
 
+  alias Spire.Content.BoardGame.Powers.Heatsinks
+
   def definitions,
     do: [
       Amplify.definition(),
@@ -110,6 +112,7 @@ defmodule Spire.Content.BoardGame.Powers do
       TemporaryRetainCards.definition(),
       ClawScaling.definition(),
       EchoForm.definition(),
+      Heatsinks.definition(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),
