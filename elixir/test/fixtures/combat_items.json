@@ -1,0 +1,617 @@
+{
+  "schema_version": 1,
+  "potions": [
+    {
+      "potion": "BGAncientPotion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 2,
+        "vulnerable": 1,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGAncientPotion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGBlock Potion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGBlock Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 2,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGBlock Potion",
+      "before": {
+        "hp": 4,
+        "block": 19,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGBlock Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 20,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "python_block": 21,
+      "rule_correction": "v2.30 Block track limit"
+    },
+    {
+      "potion": "BGBloodPotion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGBloodPotion"
+        ]
+      },
+      "after": {
+        "hp": 6,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGBloodPotion",
+      "before": {
+        "hp": 9,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGBloodPotion"
+        ]
+      },
+      "after": {
+        "hp": 10,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGEnergy Potion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGEnergy Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 4,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGEnergy Potion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 5,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGEnergy Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 6,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGFearPotion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGFearPotion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 1,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGFearPotion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 2,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGFearPotion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 3,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGFire Potion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGFire Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 8,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGFire Potion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 4,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGFire Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 0,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGSwift Potion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGSwift Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [
+          "d",
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGSwift Potion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a"
+        ],
+        "potions": [
+          "BGSwift Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [
+          "a"
+        ],
+        "draw": [],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGWeak_Potion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGWeak_Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 2,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "potion": "BGWeak_Potion",
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 2,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": [
+          "BGWeak_Potion"
+        ]
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 3,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    }
+  ]
+}

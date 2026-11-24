@@ -452,3 +452,22 @@ its own play. The current behavior follows the Python source for both. The
 existing single-player Combat interface leaves Leap's optional multiplayer row
 switch outside runtime coverage. Printed numeric and rarity checks remain
 pending where the catalog table cites Python or imported text alone.
+
+### Potions
+
+The [v2.30 base-game reprint rulebook and FAQ](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
+covers one to four players. The frozen Python combat scope schedules one player.
+Use and capacity follow pp. 8, 12 and 20. Potions are consumed as their effects
+begin and the Ascension 4 limit is two instead of three. Reward deck rotation
+and the listed outside-combat uses require their respective run integration.
+
+| Entity | Evidence | Port behavior |
+| --- | --- | --- |
+| Ancient Potion | Imported text and Python definition | Removes all Weak and Vulnerable from the user. |
+| Block Potion | Imported target, Python magnitude, and v2.30 targeting rules | Two Block to a living player, with the sole recipient selected automatically. The board's 20-Block limit applies, correcting the Python potion transition at 19 Block. |
+| Blood Potion | Imported text, Python definition, and v2.30 p. 8 | Heals two HP, capped at maximum. Outside-combat use awaits the run integration. |
+| Energy Potion | Python definition, v2.30 Energy cap | Grants two Energy. Fresh printed value remains unchecked. |
+| Fear Potion | Imported icon, Python definition, and v2.30 status rules | Applies one Vulnerable to a chosen enemy, using the shared token cap. |
+| Fire Potion | Python definition, v2.30 damage rules | Deals four non-Attack damage to a chosen enemy. Fresh printed value remains unchecked. |
+| Swift Potion | Python definition, v2.30 draw rules | Draws three cards, stopping preview before hidden draws. Fresh printed value remains unchecked. |
+| Weak Potion | Imported icons and Python definition | Applies two Weak to a chosen enemy, using the shared token cap. |
