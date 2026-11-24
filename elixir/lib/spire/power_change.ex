@@ -26,6 +26,38 @@ defmodule Spire.PowerChange do
       amount: Quantity.mechanics(change.amount)
     }
 
+  @doc "Live sources share the same stack, modifier and trigger evaluation."
+  def sources(state, owner), do: state.powers |> Map.get(owner, %{}) |> Enum.sort()
+
+  @doc "Projects one combat item instance into the shared ability path without playing a Power card."
+  def install_item(state, owner, kind, instance, %Power{} = abilities)
+      when kind in [:relic, :potion] and is_binary(instance) do
+    key = "@" <> Atom.to_string(kind) <> "/" <> Base.url_encode64(instance, padding: false)
+    power = %{abilities | key: key}
+
+    if Enum.any?(sources(state, owner), fn {id, _entry} -> id == key end),
+      do: raise(ArgumentError, "combat item already installed")
+
+    resolve(state, new(:apply_power, owner, power, Quantity.literal(:count, 1)))
+  end
+
+  @doc "Consumes a lethal revival only after all earlier HP-loss rules have allowed lethal loss."
+  def revive(state, owner) do
+    case Enum.find(sources(state, owner), fn {_key, entry} ->
+           entry.stacks > 0 and not is_nil(entry.definition.lethal_revival)
+         end) do
+      nil ->
+        {state, nil}
+
+      {key, entry} ->
+        {next, _} =
+          resolve(state, new(:remove_power, owner, entry.definition, Quantity.literal(:count, 1)))
+
+        hp = Quantity.evaluate(entry.definition.lethal_revival, state)
+        {next, %{source: key, restored_hp: min(hp, State.actor!(state, owner).max_hp)}}
+    end
+  end
+
   def resolve(%State{} = state, %__MODULE__{} = change) do
     _ = State.actor!(state, change.owner)
     powers = Map.get(state.powers, change.owner, %{})
@@ -262,6 +294,8 @@ defmodule Spire.PowerChange do
             active: entry.definition.active,
             hp_loss_cap: entry.definition.hp_loss_cap,
             reset_retention: entry.definition.reset_retention,
+            skip_end_turn_discard: entry.definition.skip_end_turn_discard,
+            lethal_revival: entry.definition.lethal_revival,
             stacking: entry.definition.stacking,
             trigger_resolution: entry.definition.trigger_resolution,
             duration: entry.definition.duration,

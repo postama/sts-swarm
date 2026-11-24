@@ -245,7 +245,8 @@ defmodule Spire.CardAttachment do
              power.card_bonuses == [] and
              power.hit_bonuses == [] and power.card_block_bonus == nil and
              power.hp_loss_cap == nil and
-             power.restriction == nil and power.reset_retention == [],
+             power.restriction == nil and power.reset_retention == [] and
+             not power.skip_end_turn_discard and is_nil(power.lethal_revival),
            do:
              raise(
                ArgumentError,

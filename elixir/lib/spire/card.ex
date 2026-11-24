@@ -78,7 +78,7 @@ defmodule Spire.Card do
              is_list(card.tags) and length(Enum.uniq(card.tags)) == length(card.tags) and
              Enum.all?(
                card.tags,
-               &(&1 in [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv])
+               &(&1 in Spire.CardFilter.tags())
              ) and
              (is_nil(card.upgrade) or
                 (is_struct(card.upgrade, __MODULE__) and

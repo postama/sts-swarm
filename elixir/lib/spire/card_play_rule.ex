@@ -35,9 +35,7 @@ defmodule Spire.CardPlayRule do
     }
 
   def matching(state, owner, card) do
-    state.powers
-    |> Map.get(owner, %{})
-    |> Enum.sort()
+    Spire.PowerChange.sources(state, owner)
     |> Enum.flat_map(fn {key, entry} ->
       for rule <- entry.definition.card_rules,
           entry.stacks > 0,

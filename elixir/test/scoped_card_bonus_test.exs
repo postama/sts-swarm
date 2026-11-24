@@ -101,6 +101,42 @@ defmodule Spire.ScopedCardBonusTest do
     assert Codec.decode_state(Codec.encode_state(done)) == done
   end
 
+  test "combat item card rules and hit bonuses resolve through ordinary card play" do
+    own = Target.relative(:self)
+    play_rule = Spire.CardPlayRule.new(CardFilter.flag(:contains_strike), cost: :free, consume: 1)
+
+    relic = Power.new("strike rule", [], card_rules: [play_rule])
+
+    bonus =
+      Power.new("strike bonus", [],
+        card_bonuses: [
+          CardBonus.new(CardFilter.flag(:contains_strike), Quantity.literal(:damage, 2))
+        ],
+        hit_bonuses: [Spire.HitBonus.new(Spire.Condition.all([]), Quantity.literal(:damage, 1))]
+      )
+
+    strike =
+      Card.new(
+        "strike",
+        Quantity.literal(:energy, 1),
+        :attack,
+        Program.hits(own, [Target.relative(:target)], [Quantity.literal(:damage, 1)]),
+        target: :enemy,
+        contains_strike: true
+      )
+
+    catalog = Catalog.new([strike], %{"a" => "strike", "b" => "strike"})
+    state = State.put_zones(initial(), "p", Zones.new(hand: ["a", "b"]))
+    {state, _} = PowerChange.install_item(state, "p", :relic, "waiver", relic)
+    {state, _} = PowerChange.install_item(state, "p", :relic, "bonus", bonus)
+    assert Codec.decode_state(Codec.encode_state(state)) == state
+
+    {done, _} = CardPlay.play(state, catalog, "p", Action.play_card("a", "e"))
+    assert State.actor!(done, "e").hp == 96
+    assert CardPlay.legal_actions(done, catalog, "p") == []
+    assert State.zones!(done, "p").powers == []
+  end
+
   test "traits contain no identity and incompatible bonus units are rejected" do
     card =
       Card.new("one", Quantity.literal(:energy, 0), :skill, Program.sequence([]),

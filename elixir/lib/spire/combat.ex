@@ -585,10 +585,10 @@ defmodule Spire.Combat do
     {state, expiry} = Spire.PowerChange.expire_before_turn_start(state, combat.player)
     actor = State.actor!(state, combat.player)
 
-    block =
-      if Spire.Power.retains_on_reset?(state, combat.player, :block), do: actor.block, else: 0
-
-    next_actor = %{actor | energy: combat.energy_per_turn, block: block, hp_lost_this_turn: 0}
+    block = Spire.Power.retained_on_reset(state, combat.player, :block)
+    carryover = Spire.Power.retained_on_reset(state, combat.player, :energy)
+    energy = min(6, carryover + combat.energy_per_turn)
+    next_actor = %{actor | energy: energy, block: block, hp_lost_this_turn: 0}
     state = State.put_actor(%{state | die: %Die{}}, combat.player, next_actor)
     zones = State.zones!(state, combat.player)
     state = State.put_zones(state, combat.player, %{zones | draw_blocked: false})
@@ -704,19 +704,19 @@ defmodule Spire.Combat do
   defp advance(%{phase: :discard} = combat, trace, mode) do
     zones = State.zones!(combat.state, combat.player)
 
+    retained = Enum.sort(zones.hand -- (combat.end_protected ++ ordinary_discards(combat)))
+
     state =
       State.put_zones(combat.state, combat.player, %{
         zones
-        | retained: Enum.sort(zones.hand -- combat.end_protected),
+        | retained: retained,
           retain_grants: [],
           free_grants: [],
           cost_discounts: %{}
       })
 
     retained_trace =
-      if zones.hand -- combat.end_protected == [],
-        do: [],
-        else: [%{op: :retain, cards: Enum.sort(zones.hand -- combat.end_protected)}]
+      if retained == [], do: [], else: [%{op: :retain, cards: retained}]
 
     settle(
       %{combat | state: state, phase: :enemy_reset, end_protected: [], ethereal_reactions: []},
@@ -823,6 +823,12 @@ defmodule Spire.Combat do
       end)
 
   defp discardable(combat) do
+    if Spire.Power.skips_end_turn_discard?(combat.state, combat.player),
+      do: [],
+      else: ordinary_discards(combat)
+  end
+
+  defp ordinary_discards(combat) do
     zones = State.zones!(combat.state, combat.player)
 
     Enum.reject(

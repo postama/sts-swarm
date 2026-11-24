@@ -1646,7 +1646,12 @@ defmodule Spire.Codec do
   end
 
   defp power!(node) do
-    node = node |> Map.put_new("orb_modifiers", []) |> Map.put_new("trigger_resolution", "scaled")
+    node =
+      node
+      |> Map.put_new("orb_modifiers", [])
+      |> Map.put_new("trigger_resolution", "scaled")
+      |> Map.put_new("skip_end_turn_discard", false)
+      |> Map.put_new("lethal_revival", :null)
 
     keys!(node, [
       "key",
@@ -1659,6 +1664,8 @@ defmodule Spire.Codec do
       "active",
       "hp_loss_cap",
       "reset_retention",
+      "skip_end_turn_discard",
+      "lethal_revival",
       "card_rules",
       "stacking",
       "trigger_resolution",
@@ -1693,6 +1700,8 @@ defmodule Spire.Codec do
       hp_loss_cap:
         if(node["hp_loss_cap"] == :null, do: nil, else: hp_loss_cap!(node["hp_loss_cap"])),
       reset_retention: Enum.map(node["reset_retention"], &reset_retention!/1),
+      skip_end_turn_discard: node["skip_end_turn_discard"],
+      lethal_revival: if(node["lethal_revival"] != :null, do: quantity!(node["lethal_revival"])),
       card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),
       stacking: enum!(node["stacking"], [:add, :replace]),
       trigger_resolution: enum!(node["trigger_resolution"], [:scaled, :per_stack]),
@@ -1703,13 +1712,13 @@ defmodule Spire.Codec do
 
   defp reset_retention!(node) do
     keys!(node, ["at", "resource", "amount"])
-    resource = enum!(node["resource"], [:block])
+    resource = enum!(node["resource"], [:block, :energy])
+    amount = quantity!(node["amount"])
 
-    unless node["at"] == "turn_reset" and
-             quantity!(node["amount"]) == Quantity.resource(Target.relative(:self), resource),
-           do: raise(ArgumentError, "invalid turn-reset retention quantity")
+    unless node["at"] == "turn_reset" and amount.unit == resource,
+      do: raise(ArgumentError, "invalid turn-reset retention quantity")
 
-    resource
+    if amount == Quantity.resource(Target.relative(:self), resource), do: resource, else: amount
   end
 
   defp hp_loss_cap!(node) do
@@ -1773,7 +1782,7 @@ defmodule Spire.Codec do
       exempt_tags:
         Enum.map(
           node["exempt_tags"],
-          &enum!(&1, [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv])
+          &enum!(&1, Spire.CardFilter.tags())
         )
     )
   end
@@ -2173,7 +2182,7 @@ defmodule Spire.Codec do
       tags:
         Enum.map(
           node["tags"],
-          &enum!(&1, [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv])
+          &enum!(&1, Spire.CardFilter.tags())
         ),
       contains_strike: node["contains_strike"],
       recoverable_from_exhaust: node["recoverable_from_exhaust"],

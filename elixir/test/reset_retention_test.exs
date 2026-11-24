@@ -100,6 +100,67 @@ defmodule Spire.ResetRetentionTest do
              Quantity.mechanics(Quantity.resource(Spire.Target.relative(:self), :block))
   end
 
+  test "combat items share full Energy and partial Block retention through exchange" do
+    own = Spire.Target.relative(:self)
+    partial = Quantity.subtract(Quantity.resource(own, :block), Quantity.literal(:block, 3))
+    definition = Power.new("carryover", [], reset_retention: [partial, :energy])
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10, block: 7, energy: 5),
+        "e" => Actor.new(:enemy, 100, 100)
+      })
+      |> State.put_zones("p", Zones.new())
+
+    {state, _} = PowerChange.install_item(state, "p", :relic, "carryover", definition)
+    assert Codec.decode_state(Codec.encode_state(state)) == state
+    {started, _} = start(state)
+    assert State.actor!(started.state, "p").block == 4
+    assert State.actor!(started.state, "p").energy == 6
+
+    {both, _} = start(apply_power(state, power(), 1))
+    assert State.actor!(both.state, "p").block == 7
+
+    low = State.put_actor(state, "p", Actor.new(:player, 10, 10, block: 2, energy: 1))
+    {started, _} = start(low)
+    assert State.actor!(started.state, "p").block == 0
+    assert State.actor!(started.state, "p").energy == 4
+  end
+
+  test "skipping end-turn discard preserves ordinary cards without marking them Retained" do
+    cards = [
+      Spire.Card.new("ordinary", Quantity.literal(:energy, 0), :skill, Program.sequence([])),
+      Spire.Card.new("retain", Quantity.literal(:energy, 0), :skill, Program.sequence([]),
+        retain: true
+      )
+    ]
+
+    catalog = Catalog.new(cards, %{"a" => "ordinary", "b" => "retain"})
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "e" => Actor.new(:enemy, 100, 100)
+      })
+      |> Map.put(:die, %Spire.Die{face: 1, initial: 1, locked: true})
+      |> State.put_zones("p", Zones.new(hand: ["a", "b"]))
+
+    definition = Power.new("skip discard", [], skip_end_turn_discard: true)
+    {state, _} = PowerChange.install_item(state, "p", :relic, "skip", definition)
+    assert Codec.decode_state(Codec.encode_state(state)) == state
+
+    combat =
+      Combat.new(state, catalog, "p", ["e"], %{"e" => Program.sequence([])},
+        phase: :play,
+        turn: 1
+      )
+
+    {next, trace} = Combat.step(combat, :end_turn)
+    assert State.zones!(next.state, "p").hand == ["a", "b"]
+    assert State.zones!(next.state, "p").retained == ["b"]
+    assert Enum.any?(trace, &(&1 == %{op: :retain, cards: ["b"]}))
+  end
+
   test "removing the last source restores ordinary reset and invalid retention resources are rejected" do
     state =
       State.new(%{

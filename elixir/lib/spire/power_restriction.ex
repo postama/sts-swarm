@@ -25,7 +25,7 @@ defmodule Spire.PowerRestriction do
              is_list(rule.exempt_tags) and
              Enum.all?(
                rule.exempt_tags,
-               &(&1 in [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv])
+               &(&1 in Spire.CardFilter.tags())
              ) and
              rule.exempt_tags == Enum.sort(Enum.uniq(rule.exempt_tags)) and
              (rule.op != :block_card_play or rule == block_card_play()),

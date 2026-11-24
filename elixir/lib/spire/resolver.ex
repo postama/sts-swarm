@@ -55,7 +55,7 @@ defmodule Spire.Resolver do
       after: Map.from_struct(after_actor)
     }
 
-    {state, add_prevention(consequence, prevention)}
+    {state, add_hp_loss_response(consequence, prevention)}
   end
 
   defp apply_effect(state, %Effect{op: :apply_poison, amount: %Quantity{unit: :poison}} = effect),
@@ -160,7 +160,8 @@ defmodule Spire.Resolver do
       after: Map.from_struct(after_actor)
     }
 
-    {State.put_actor(state, effect.target, after_actor), add_prevention(consequence, prevention)}
+    {State.put_actor(state, effect.target, after_actor),
+     add_hp_loss_response(consequence, prevention)}
   end
 
   defp apply_effect(%State{} = state, %Effect{op: :heal, amount: %Quantity{unit: :hp}} = effect) do
@@ -305,13 +306,29 @@ defmodule Spire.Resolver do
     {after_actor, lost} = Actor.lose_hp(before, amount)
     {state, prevention} = HpLossGuard.prevent(state, target, lost)
 
-    if prevention,
-      do: {state, before, 0, prevention},
-      else: {state, after_actor, lost, nil}
+    cond do
+      prevention ->
+        {state, before, 0, prevention}
+
+      before.role == :player and lost > 0 and after_actor.hp == 0 ->
+        case Spire.PowerChange.revive(state, target) do
+          {next, nil} ->
+            {next, after_actor, lost, nil}
+
+          {next, revival} ->
+            {next, %{after_actor | hp: revival.restored_hp}, lost, {:revived, revival}}
+        end
+
+      true ->
+        {state, after_actor, lost, nil}
+    end
   end
 
-  defp add_prevention(consequence, nil), do: consequence
+  defp add_hp_loss_response(consequence, nil), do: consequence
 
-  defp add_prevention(consequence, prevention),
+  defp add_hp_loss_response(consequence, {:revived, revival}),
+    do: Map.put(consequence, :lethal_revival, revival)
+
+  defp add_hp_loss_response(consequence, prevention),
     do: Map.put(consequence, :hp_loss_prevention, prevention)
 end

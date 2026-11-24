@@ -25,6 +25,8 @@ defmodule Spire.Power do
     active: nil,
     hp_loss_cap: nil,
     reset_retention: [],
+    skip_end_turn_discard: false,
+    lethal_revival: nil,
     stacking: :add,
     trigger_resolution: :scaled,
     duration: :combat,
@@ -76,10 +78,20 @@ defmodule Spire.Power do
     end
 
     reset_retention = Keyword.get(options, :reset_retention, [])
+    skip_end_turn_discard = Keyword.get(options, :skip_end_turn_discard, false)
+    lethal_revival = Keyword.get(options, :lethal_revival)
 
-    unless is_list(reset_retention) and reset_retention == Enum.sort(Enum.uniq(reset_retention)) and
-             Enum.all?(reset_retention, &(&1 in [:block])),
+    unless is_list(reset_retention) and Enum.all?(reset_retention, &valid_retention?/1) and
+             Enum.map(reset_retention, &retention_resource/1) ==
+               Enum.sort(Enum.uniq(Enum.map(reset_retention, &retention_resource/1))),
            do: raise(ArgumentError, "invalid turn-reset resource retention")
+
+    unless is_boolean(skip_end_turn_discard),
+      do: raise(ArgumentError, "invalid end-turn discard policy")
+
+    unless is_nil(lethal_revival) or
+             match?(%Quantity{unit: :hp, expression: {:literal, hp}} when hp > 0, lethal_revival),
+           do: raise(ArgumentError, "lethal revival requires a positive HP amount")
 
     unless is_nil(active) or
              (is_struct(active, Trigger) and active.event == :turn_end and
@@ -106,6 +118,8 @@ defmodule Spire.Power do
                  :active,
                  :hp_loss_cap,
                  :reset_retention,
+                 :skip_end_turn_discard,
+                 :lethal_revival,
                  :stacking,
                  :trigger_resolution,
                  :duration,
@@ -158,7 +172,9 @@ defmodule Spire.Power do
       card_block_bonus: card_block_bonus,
       active: active,
       hp_loss_cap: hp_loss_cap,
-      reset_retention: reset_retention,
+      reset_retention: Enum.map(reset_retention, &canonical_retention/1),
+      skip_end_turn_discard: skip_end_turn_discard,
+      lethal_revival: lethal_revival,
       card_rules: card_rules,
       card_bonuses: card_bonuses,
       stacking: stacking,
@@ -180,8 +196,8 @@ defmodule Spire.Power do
     }
   end
 
-  def mechanics(%__MODULE__{} = power),
-    do: %{
+  def mechanics(%__MODULE__{} = power) do
+    %{
       triggers: Enum.map(power.triggers, &Trigger.mechanics/1),
       active: if(power.active, do: Trigger.mechanics(power.active), else: nil),
       hp_loss_cap:
@@ -190,8 +206,8 @@ defmodule Spire.Power do
         Enum.map(power.reset_retention, fn resource ->
           %{
             at: :turn_reset,
-            resource: resource,
-            amount: Quantity.mechanics(Quantity.resource(Target.relative(:self), resource))
+            resource: retention_resource(resource),
+            amount: Quantity.mechanics(retention_amount(resource))
           }
         end),
       card_rules: Enum.map(power.card_rules, &CardPlayRule.mechanics/1),
@@ -211,6 +227,43 @@ defmodule Spire.Power do
           else: Quantity.mechanics(Quantity.literal(:count, power.max_stacks))
         )
     }
+    |> put_if(:skip_end_turn_discard, power.skip_end_turn_discard, power.skip_end_turn_discard)
+    |> put_if(
+      :lethal_revival,
+      power.lethal_revival,
+      power.lethal_revival && Quantity.mechanics(power.lethal_revival)
+    )
+  end
+
+  defp put_if(map, _key, condition, _value) when condition in [nil, false], do: map
+  defp put_if(map, key, _condition, value), do: Map.put(map, key, value)
+
+  defp valid_retention?(resource) when resource in [:block, :energy], do: true
+
+  defp valid_retention?(%Quantity{unit: unit} = amount) when unit in [:block, :energy] do
+    _ = bind_amount(amount, "owner", 1)
+    true
+  end
+
+  defp valid_retention?(_), do: false
+
+  defp canonical_retention(%Quantity{unit: resource} = amount) do
+    if amount == retention_amount(resource), do: resource, else: amount
+  end
+
+  defp canonical_retention(resource), do: resource
+
+  defp retention_resource(%Quantity{unit: resource}), do: resource
+  defp retention_resource(resource), do: resource
+
+  defp retention_amount(%Quantity{} = amount), do: amount
+  defp retention_amount(resource), do: Quantity.resource(Target.relative(:self), resource)
+
+  defp bind_amount(amount, owner, stacks) do
+    amount
+    |> Quantity.bind_targets(%{self: owner})
+    |> Quantity.bind_context(%{power_stacks: stacks})
+  end
 
   @doc "Stable installation slots shared by automatic and manually activated abilities."
   def ability_entries(power, stacks) do
@@ -227,31 +280,50 @@ defmodule Spire.Power do
     ordinary ++ if(power.active, do: [{"active", power.active, stacks}], else: [])
   end
 
-  def retains_on_reset?(state, owner, resource) when resource in [:block] do
-    state.powers
-    |> Map.get(owner, %{})
-    |> Map.values()
-    |> Enum.any?(&(&1.stacks > 0 and resource in &1.definition.reset_retention))
+  @doc "Evaluates full or partial retention against the live resource; use the strongest active rule."
+  def retained_on_reset(state, owner, resource) when resource in [:block, :energy] do
+    current = Map.fetch!(Spire.State.actor!(state, owner), resource)
+
+    for {_key, entry} <- Spire.PowerChange.sources(state, owner),
+        entry.stacks > 0,
+        rule <- entry.definition.reset_retention,
+        retention_resource(rule) == resource,
+        reduce: 0 do
+      retained ->
+        amount = rule |> retention_amount() |> bind_amount(owner, entry.stacks)
+        max(retained, min(current, Quantity.evaluate(amount, state)))
+    end
   end
 
-  def card_play_blocked?(state, owner),
-    do:
-      state.powers
-      |> Map.get(owner, %{})
-      |> Map.values()
-      |> Enum.any?(&PowerRestriction.blocked?(&1.definition.restriction, &1.stacks))
+  def retains_on_reset?(state, owner, resource) when resource in [:block, :energy] do
+    Enum.any?(Spire.PowerChange.sources(state, owner), fn {_key, entry} ->
+      entry.stacks > 0 and
+        Enum.any?(
+          entry.definition.reset_retention,
+          &(retention_resource(&1) == resource)
+        )
+    end)
+  end
+
+  def skips_end_turn_discard?(state, owner) do
+    Enum.any?(Spire.PowerChange.sources(state, owner), fn {_key, entry} ->
+      entry.stacks > 0 and entry.definition.skip_end_turn_discard
+    end)
+  end
+
+  def card_play_blocked?(state, owner) do
+    Enum.any?(Spire.PowerChange.sources(state, owner), fn {_key, entry} ->
+      PowerRestriction.blocked?(entry.definition.restriction, entry.stacks)
+    end)
+  end
 
   @doc "Evaluates live stacked card Block modifiers without content-key dispatch."
   def card_block_bonus(state, owner) do
-    state.powers
-    |> Map.get(owner, %{})
-    |> Map.values()
-    |> Enum.reduce(0, fn entry, total ->
+    Spire.PowerChange.sources(state, owner)
+    |> Enum.reduce(0, fn {_key, entry}, total ->
       if entry.stacks > 0 and entry.definition.card_block_bonus do
         amount =
-          entry.definition.card_block_bonus
-          |> Quantity.bind_targets(%{self: owner})
-          |> Quantity.bind_context(%{power_stacks: entry.stacks})
+          bind_amount(entry.definition.card_block_bonus, owner, entry.stacks)
 
         total + Quantity.evaluate(amount, state)
       else
@@ -264,17 +336,12 @@ defmodule Spire.Power do
   def card_bonus(state, owner, traits, unit) do
     base = if unit == :block, do: card_block_bonus(state, owner), else: 0
 
-    state.powers
-    |> Map.get(owner, %{})
-    |> Map.values()
-    |> Enum.reduce(base, fn entry, total ->
+    Spire.PowerChange.sources(state, owner)
+    |> Enum.reduce(base, fn {_key, entry}, total ->
       Enum.reduce(entry.definition.card_bonuses, total, fn bonus, subtotal ->
         if entry.stacks > 0 and bonus.amount.unit == unit and
              Spire.CardFilter.evaluate(bonus.filter, traits) do
-          amount =
-            bonus.amount
-            |> Quantity.bind_targets(%{self: owner})
-            |> Quantity.bind_context(%{power_stacks: entry.stacks})
+          amount = bind_amount(bonus.amount, owner, entry.stacks)
 
           subtotal + Quantity.evaluate(amount, state)
         else
@@ -286,15 +353,11 @@ defmodule Spire.Power do
 
   @doc "Captures all live owner-bound passive bonuses without changing state or consulting content IDs."
   def hit_bonus(state, owner, kind \\ :ordinary) when kind in [:ordinary, :shiv_token] do
-    state.powers
-    |> Map.get(owner, %{})
+    Spire.PowerChange.sources(state, owner)
     |> Enum.filter(fn {_key, entry} -> entry.stacks > 0 end)
     |> Enum.reduce(0, fn {_key, entry}, sum ->
       entry.definition.hit_bonuses
-      |> Enum.filter(
-        &(&1.applies_to == :all_hits or
-            (&1.applies_to == :shiv_token and kind == :shiv_token))
-      )
+      |> Enum.filter(&(&1.applies_to in [:all_hits, kind]))
       |> Enum.reduce(sum, fn bonus, current ->
         bound =
           bonus

@@ -75,7 +75,8 @@ defmodule Spire.CombatTest do
         Effect.heal("player", Quantity.literal(:hp, 3))
       ])
 
-    state = Reactions.register(state, "on-victory", Trigger.new(:combat_end, heal))
+    ability = Spire.Power.new("victory-heal", [Trigger.new(:combat_end, heal)])
+    {state, _} = Spire.PowerChange.install_item(state, "player", :relic, "victory-heal", ability)
 
     combat =
       Combat.new(state, combat.catalog, combat.player, combat.enemy_order, combat.enemy_rules,
@@ -98,7 +99,7 @@ defmodule Spire.CombatTest do
     {won, trace} = Combat.step(choosing, action)
     assert won.phase == :won
     assert State.actor!(won.state, "player").hp == 8
-    assert won.state.reactions.combat_uses["on-victory"] == 1
+    assert Map.values(won.state.reactions.combat_uses) == [1]
     assert Combat.legal_actions(won) == []
     assert Combat.observe(won) == preview.observation
     refute Enum.any?(trace, &(&1.op == :combat_end))

@@ -381,6 +381,21 @@ remain pending except where specific printed evidence is cited.
 | CoreSurge | Python catalog and imported card text | Python upgrade values and imported changes where specified | Removes Weak and Vulnerable from one chosen player (all players on upgrade) before the hit. Retain on both versions. |
 | Buffer | Python catalog and imported card text | Python upgrade values and imported changes where specified | Uses one charge for each HP loss that would occur after Block and other limits. Rulebook v2.30 p.18 confirms each hit can use a charge separately. The physical source Exhausts when its last charge is used. Multiple active copies follow Python’s oldest-first convention pending an official clarification. |
 
+### Combat item hooks
+
+Combat-active items can install their abilities through the same mechanics
+and trigger path as stacked Powers. Projected item abilities do not occupy the
+physical Power zone and do not count toward Dark Evoke or Power-based card
+discounts. The projection supports full or quantity-based Block and Energy
+carryover, a discard exemption, and a consumable lethal revival. Energy
+carryover is added to the next turn's grant up to the track limit. When more
+than one rule preserves a resource, the greatest retained amount applies.
+A lethal revival runs only after Block, the HP-loss cap, and Buffer have
+allowed a lethal loss. It restores HP without refunding the loss budget.
+Victory resolves the combat-end ability window before turn-independent
+combat cleanup. Item inventory, activations, and physical relic and potion
+definitions belong to the item port.
+
 ### Orb rules and Power evidence
 
 | Entity | Evidence | Port behavior |
