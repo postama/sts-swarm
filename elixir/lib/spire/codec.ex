@@ -1416,12 +1416,13 @@ defmodule Spire.Codec do
     ChooseOption.new(target!(node["owner"]), Enum.map(node["options"], &rule!/1))
   end
 
-  defp rule!(%{"op" => "choose_player"} = node) do
+  defp rule!(%{"op" => op} = node) when op in ["choose_player", "each_player"] do
     keys!(node, ["op", "owner", "body", "scope", "auto_single"])
     unless node["scope"] == "living_players", do: raise(ArgumentError, "invalid player scope")
 
     ChoosePlayer.new(target!(node["owner"]), rule!(node["body"]),
-      auto_single: node["auto_single"]
+      auto_single: node["auto_single"],
+      all: op == "each_player"
     )
   end
 

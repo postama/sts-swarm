@@ -1,19 +1,21 @@
 defmodule Spire.ChoosePlayer do
-  @moduledoc "A public living-player choice with a scoped recipient binding."
+  @moduledoc "A public living-player choice or traversal with a scoped recipient binding."
   alias Spire.{Program, State, Target}
   @enforce_keys [:owner, :body]
-  defstruct [:owner, :body, auto_single: false]
+  defstruct [:owner, :body, auto_single: false, all: false]
   @type t :: %__MODULE__{}
 
   def new(owner, body, options \\ []) do
     unless Target.valid?(owner), do: raise(ArgumentError, "invalid player choice owner")
     _ = Program.mechanics(body)
     auto_single = Keyword.get(options, :auto_single, false)
+    all = Keyword.get(options, :all, false)
 
-    unless Keyword.keys(options) -- [:auto_single] == [] and is_boolean(auto_single),
-      do: raise(ArgumentError, "invalid player-choice resolution policy")
+    unless Keyword.keys(options) -- [:auto_single, :all] == [] and is_boolean(auto_single) and
+             is_boolean(all) and not (all and auto_single),
+           do: raise(ArgumentError, "invalid player-choice resolution policy")
 
-    %__MODULE__{owner: owner, body: body, auto_single: auto_single}
+    %__MODULE__{owner: owner, body: body, auto_single: auto_single, all: all}
   end
 
   def bind_targets(rule, bindings),
@@ -24,7 +26,8 @@ defmodule Spire.ChoosePlayer do
           rule.body,
           Map.put(bindings, :chosen_player, Target.relative(:chosen_player))
         ),
-        auto_single: rule.auto_single
+        auto_single: rule.auto_single,
+        all: rule.all
       )
 
   def bind(rule, amount), do: %{rule | body: Program.bind(rule.body, amount)}
@@ -32,7 +35,7 @@ defmodule Spire.ChoosePlayer do
 
   def mechanics(rule),
     do: %{
-      op: :choose_player,
+      op: if(rule.all, do: :each_player, else: :choose_player),
       owner: Target.mechanics(rule.owner),
       body: Program.mechanics(rule.body),
       scope: :living_players,

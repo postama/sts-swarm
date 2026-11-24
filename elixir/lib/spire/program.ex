@@ -937,6 +937,14 @@ defmodule Spire.Program do
     {next, [result | trace]}
   end
 
+  defp execute_rule(state, %ChoosePlayer{all: true} = rule, trace, mode) do
+    bodies =
+      for owner <- ChoosePlayer.candidates(state, rule),
+          do: bind_targets(rule.body, %{chosen_player: owner})
+
+    execute_sequence(state, bodies, trace, mode)
+  end
+
   defp execute_rule(state, %ChoosePlayer{} = rule, trace, mode) do
     case {rule.auto_single, ChoosePlayer.candidates(state, rule)} do
       {true, [target]} ->
