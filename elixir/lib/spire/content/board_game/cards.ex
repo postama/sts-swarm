@@ -311,6 +311,24 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.ReinforcedBody
 
+  alias Spire.Content.BoardGame.Cards.Barrage
+
+  alias Spire.Content.BoardGame.Cards.Blizzard
+
+  alias Spire.Content.BoardGame.Cards.ThunderStrike
+
+  alias Spire.Content.BoardGame.Cards.ChargeBattery
+
+  alias Spire.Content.BoardGame.Cards.CompileDriver
+
+  alias Spire.Content.BoardGame.Cards.Stack
+
+  alias Spire.Content.BoardGame.Cards.Streamline
+
+  alias Spire.Content.BoardGame.Cards.MeteorStrike
+
+  alias Spire.Content.BoardGame.Cards.ForceField
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -333,6 +351,15 @@ defmodule Spire.Content.BoardGame.Cards do
         Rainbow.definitions() ++
         Tempest.definitions() ++
         ReinforcedBody.definitions() ++
+        Barrage.definitions() ++
+        Blizzard.definitions() ++
+        ThunderStrike.definitions() ++
+        ChargeBattery.definitions() ++
+        CompileDriver.definitions() ++
+        Stack.definitions() ++
+        Streamline.definitions() ++
+        MeteorStrike.definitions() ++
+        ForceField.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++

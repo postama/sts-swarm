@@ -10,8 +10,19 @@ defmodule Spire.DefectCardsTest do
     idle =
       Card.new("idle", Spire.Quantity.literal(:energy, 0), :skill, Spire.Program.sequence([]))
 
-    copies = Map.new(1..5, &{"draw-#{&1}", idle.key}) |> Map.put("play", key)
-    catalog = Catalog.new([card, idle], copies)
+    powers =
+      for n <- List.duplicate(:power, options[:powers] || 0) |> Enum.with_index(),
+          do: "power-#{elem(n, 1)}"
+
+    power =
+      Card.new("power", Spire.Quantity.literal(:energy, 0), :power, Spire.Program.sequence([]))
+
+    copies =
+      Map.new(1..5, &{"draw-#{&1}", idle.key})
+      |> Map.put("play", key)
+      |> Map.merge(Map.new(powers, &{&1, power.key}))
+
+    catalog = Catalog.new([card, idle, power], copies)
     orbs = Keyword.get(options, :orbs, [])
     roll = Keyword.get(options, :roll, 1)
 
@@ -33,7 +44,10 @@ defmodule Spire.DefectCardsTest do
           )
       })
       |> Map.put(:die, %Die{face: roll, initial: roll, locked: true})
-      |> State.put_zones("p", Zones.new(hand: ["play"], draw: Map.keys(copies) -- ["play"]))
+      |> State.put_zones(
+        "p",
+        Zones.new(hand: ["play"], draw: Map.keys(copies) -- ["play" | powers], powers: powers)
+      )
 
     action = Action.play_card("play", if(card.target == :enemy, do: "e"), options[:x])
     assert action in CardPlay.legal_actions(state, catalog, "p")
@@ -142,6 +156,37 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(state, "p").block == block, key
       assert length(zones.hand) == draws, key
       assert "play" in Map.fetch!(zones, destination), key
+    end
+  end
+
+  test "Orb and Power reads use the current typed quantities" do
+    orbs = [:frost, :lightning, :lightning]
+
+    for {key, options, hp, block, energy, drawn} <- [
+          {"BGBarrage", [orbs: orbs], 17, 0, 2, 0},
+          {"BGBarrage+", [orbs: orbs], 16, 0, 2, 0},
+          {"BGBlizzard", [orbs: orbs], 18, 0, 2, 0},
+          {"BGBlizzard+", [orbs: orbs], 17, 0, 2, 0},
+          {"BGThunderStrike", [orbs: orbs], 12, 0, 0, 0},
+          {"BGThunderStrike+", [orbs: orbs], 8, 0, 0, 0},
+          {"BGCompileDriver", [orbs: orbs], 19, 0, 2, 2},
+          {"BGCompileDriver+", [orbs: orbs], 18, 0, 2, 2},
+          {"BGChargeBattery", [orbs: orbs], 20, 2, 3, 0},
+          {"BGChargeBattery+", [orbs: [:frost]], 20, 3, 2, 0},
+          {"BGStack", [orbs: orbs], 20, 3, 2, 0},
+          {"BGStack+", [], 20, 1, 2, 0},
+          {"BGForceField", [powers: 1], 20, 3, 1, 0},
+          {"BGForceField+", [powers: 4], 20, 4, 3, 0},
+          {"BGMeteorStrike", [powers: 2], 10, 0, 0, 0},
+          {"BGMeteorStrike+", [powers: 3], 5, 0, 1, 0},
+          {"BGStreamline", [powers: 1], 17, 0, 2, 0},
+          {"BGStreamline+", [powers: 2], 16, 0, 3, 0}
+        ] do
+      state = play(key, options)
+      assert State.actor!(state, "e").hp == hp, key
+      assert State.actor!(state, "p").block == block, key
+      assert State.actor!(state, "p").energy == energy, key
+      assert length(State.zones!(state, "p").hand) == drawn, key
     end
   end
 end
