@@ -12,6 +12,8 @@ defmodule Spire.Actor do
     weak: 0,
     vulnerable: 0,
     miracles: 0,
+    orb_slots: 0,
+    orbs: [],
     hp_lost_this_turn: 0,
     hp_loss_cap_remaining: nil
   ]
@@ -26,6 +28,8 @@ defmodule Spire.Actor do
           strength: non_neg_integer(),
           weak: non_neg_integer(),
           miracles: non_neg_integer(),
+          orb_slots: non_neg_integer(),
+          orbs: [:lightning | :frost | :dark],
           hp_lost_this_turn: non_neg_integer(),
           hp_loss_cap_remaining: non_neg_integer() | nil,
           vulnerable: non_neg_integer()
@@ -90,15 +94,18 @@ defmodule Spire.Actor do
              is_integer(actor.weak) and actor.weak in 0..3 and
              is_integer(actor.vulnerable) and actor.vulnerable in 0..3 and
              is_integer(actor.miracles) and actor.miracles in 0..5 and
+             is_integer(actor.orb_slots) and actor.orb_slots >= 0 and
+             is_list(actor.orbs) and length(actor.orbs) <= actor.orb_slots and
+             Enum.all?(actor.orbs, &(&1 in [:lightning, :frost, :dark])) and
              is_integer(actor.hp_lost_this_turn) and actor.hp_lost_this_turn >= 0 and
              (is_nil(actor.hp_loss_cap_remaining) or
                 (is_integer(actor.hp_loss_cap_remaining) and actor.hp_loss_cap_remaining >= 0)) and
              (actor.role == :player or
-                (actor.miracles == 0 and actor.hp_lost_this_turn == 0 and
+                (actor.miracles == 0 and actor.orb_slots == 0 and actor.hp_lost_this_turn == 0 and
                    is_nil(actor.hp_loss_cap_remaining))) do
       raise ArgumentError, "invalid actor resources"
     end
 
-    actor
+    %{actor | orbs: Enum.sort(actor.orbs)}
   end
 end

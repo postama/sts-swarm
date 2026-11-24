@@ -512,9 +512,13 @@ defmodule Spire.Codec do
 
     actors =
       Map.new(data["actors"], fn {id, fields} ->
+        fields = fields |> Map.put_new("orb_slots", 0) |> Map.put_new("orbs", [])
+
         keys!(fields, [
           "role",
           "miracles",
+          "orb_slots",
+          "orbs",
           "hp",
           "max_hp",
           "hp_lost_this_turn",
@@ -535,6 +539,8 @@ defmodule Spire.Codec do
             energy: fields["energy"],
             gold: fields["gold"],
             miracles: fields["miracles"],
+            orb_slots: fields["orb_slots"],
+            orbs: Enum.map(fields["orbs"], &enum!(&1, [:lightning, :frost, :dark])),
             strength: fields["strength"],
             weak: fields["weak"],
             vulnerable: fields["vulnerable"]

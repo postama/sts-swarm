@@ -33,10 +33,11 @@ defmodule Spire.State do
   @type t :: %__MODULE__{actors: %{String.t() => Actor.t()}, rng: RNG.t()}
 
   def new(actors, seed \\ 0) when is_map(actors) do
-    Enum.each(actors, fn {id, actor} ->
-      unless is_binary(id), do: raise(ArgumentError, "actor IDs must be strings")
-      Actor.validate!(actor)
-    end)
+    actors =
+      Map.new(actors, fn {id, actor} ->
+        unless is_binary(id), do: raise(ArgumentError, "actor IDs must be strings")
+        {id, Actor.validate!(actor)}
+      end)
 
     stances = for {id, actor} <- actors, actor.role == :player, into: %{}, do: {id, :neutral}
 
