@@ -357,3 +357,4 @@ remain pending except where specific printed evidence is cited.
 | Hologram | Python catalog and imported card text | Python upgrade values and imported changes where specified | Retrieves one discard after gaining Block. Upgrade removes Exhaust. |
 | Seek | Python catalog and imported card text | Python upgrade values and imported changes where specified | Draw-pile search exposes only the unordered inspected contents, then shuffles. |
 | Recursion | Python catalog and imported card text | Python upgrade values and imported changes where specified | Records the chosen Orb type through a suspended Evoke and Channels that type after resolution. |
+| Fission | Python catalog and imported card text | Python upgrade values and imported changes where specified | Snapshots the initial Orb count before removal or individual Evokes, then gains Energy and draws. Elixir lets the player select the Evoke order under v2.30 p.16. |

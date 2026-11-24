@@ -349,6 +349,8 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Recursion
 
+  alias Spire.Content.BoardGame.Cards.Fission
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -390,6 +392,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Hologram.definitions() ++
         Seek.definitions() ++
         Recursion.definitions() ++
+        Fission.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++

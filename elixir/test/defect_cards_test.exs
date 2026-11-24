@@ -233,4 +233,16 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(state, "e").hp == 18
     end
   end
+
+  test "Fission pays out the captured Orb count after removal or Evoking" do
+    for {key, hp, block} <- [{"BGFission", 20, 0}, {"BGFission+", 18, 1}] do
+      state = play(key, orbs: [:lightning, :frost])
+      assert State.actor!(state, "p").orbs == []
+      assert State.actor!(state, "p").block == block
+      assert State.actor!(state, "p").energy == 5
+      assert State.actor!(state, "e").hp == hp
+      assert length(State.zones!(state, "p").hand) == 2
+      assert State.zones!(state, "p").exhaust == ["play"]
+    end
+  end
 end
