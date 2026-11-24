@@ -792,6 +792,8 @@ defmodule Spire.Codec do
               "place_orb",
               "gain_orb_slots",
               "remove_all_orbs",
+              "recurse_orb",
+              "repeat_orb_passive",
               "orb_passive"
             ] do
     keys!(node, ["op", "owner", "orb", "count"])

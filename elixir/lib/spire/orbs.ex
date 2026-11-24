@@ -22,7 +22,9 @@ defmodule Spire.Orbs do
     :place_orb,
     :orb_passive,
     :gain_orb_slots,
-    :remove_all_orbs
+    :remove_all_orbs,
+    :recurse_orb,
+    :repeat_orb_passive
   ]
   @enforce_keys [:op, :owner, :type, :count]
   defstruct [:op, :owner, :type, :count]
@@ -53,6 +55,10 @@ defmodule Spire.Orbs do
     State.put_actor(state, owner, %{actor | orbs: []})
   end
 
+  def recurse(owner), do: new(:recurse_orb, owner, nil, Quantity.literal(:count, 1))
+
+  def repeat_passive(owner, count), do: new(:repeat_orb_passive, owner, nil, count)
+
   def remove_all(owner), do: new(:remove_all_orbs, owner, nil, Quantity.literal(:count, 1))
 
   def evoke_all(owner) do
@@ -76,7 +82,14 @@ defmodule Spire.Orbs do
 
   def new(op, owner, type, count) do
     unless op in @operations and Target.valid?(owner) and
-             if(op in [:evoke_orb, :gain_orb_slots, :remove_all_orbs],
+             if(
+               op in [
+                 :evoke_orb,
+                 :gain_orb_slots,
+                 :remove_all_orbs,
+                 :recurse_orb,
+                 :repeat_orb_passive
+               ],
                do: is_nil(type),
                else: type in @types
              ) and
@@ -103,6 +116,26 @@ defmodule Spire.Orbs do
       orb: rule.type,
       count: Quantity.mechanics(rule.count)
     }
+
+  def resolve(state, %{op: :recurse_orb, owner: owner}, _catalog) do
+    body = select(state, owner, &Program.sequence([evoke_body(owner, &1, 1), channel(owner, &1)]))
+    {state, [], body}
+  end
+
+  def resolve(state, %{op: :repeat_orb_passive, owner: owner, count: count}, catalog) do
+    times = Quantity.evaluate(count, state, catalog)
+    types = Enum.reject(owner!(state, owner).orbs, &(&1 == :dark))
+
+    body =
+      select_types(owner, types, fn type ->
+        Program.repeat(
+          Quantity.literal(:count, times),
+          new(:orb_passive, owner, type, Quantity.literal(:count, 1))
+        )
+      end)
+
+    {state, [], body}
+  end
 
   def resolve(state, %{op: :remove_all_orbs, owner: owner}, _catalog) do
     removed = owner!(state, owner).orbs
@@ -196,8 +229,10 @@ defmodule Spire.Orbs do
     end
   end
 
-  defp select(state, owner, body) do
-    case Enum.uniq(owner!(state, owner).orbs) do
+  defp select(state, owner, body), do: select_types(owner, owner!(state, owner).orbs, body)
+
+  defp select_types(owner, types, body) do
+    case Enum.uniq(types) do
       [] -> Program.sequence([])
       [type] -> body.(type)
       types -> ChooseOption.new(owner, Enum.map(types, body))

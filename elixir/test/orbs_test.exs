@@ -132,4 +132,18 @@ defmodule Spire.OrbsTest do
     assert State.actor!(done, "a").hp == 9
     assert State.actor!(done, "b").hp == 6
   end
+
+  test "recursion re-Channels after its damage target and a repeated passive keeps the Orb" do
+    initial = state([:dark, :frost])
+    {selection, _} = Program.run(initial, Orbs.recurse("p"))
+    {target, _} = Choices.resolve(selection, 0)
+    assert State.actor!(target, "p").orbs == [:frost]
+    {recursed, _} = Choices.resolve(target, "b")
+    assert State.actor!(recursed, "p").orbs == [:dark, :frost]
+    assert State.actor!(recursed, "b").hp == 6
+
+    {looped, _} = Program.run(recursed, Orbs.repeat_passive("p", Quantity.literal(:count, 2)))
+    assert State.actor!(looped, "p").block == 2
+    assert State.actor!(looped, "p").orbs == [:dark, :frost]
+  end
 end
