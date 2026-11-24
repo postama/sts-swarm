@@ -6,7 +6,7 @@ defmodule Spire.Content.BoardGame.Powers.Distraction do
     Power.new("BGDistractionPower", [
       Trigger.new(
         :debuff_applied,
-        Effect.gain_block(Target.relative(:self), Quantity.literal(:block, 2)),
+        Effect.gain_block(Target.relative(:self), Quantity.as(:block, Quantity.power(:stacks))),
         actor_role: :enemy,
         max_per_turn: 1
       )

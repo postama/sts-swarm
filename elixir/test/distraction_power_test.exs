@@ -77,7 +77,7 @@ defmodule Spire.DistractionPowerTest do
     end
   end
 
-  test "reapplication does not refresh the turn allowance or scale the fixed Block" do
+  test "reapplication preserves captured stacks and allowance; next turn uses combined stacks" do
     {state, _} = Program.run(initial(), change(2))
     {queued, _} = Program.run(state, weak("e"))
     {queued, _} = Program.run(queued, change(2))
@@ -90,7 +90,17 @@ defmodule Spire.DistractionPowerTest do
     {next, _} = Program.run(Reactions.reset_turn(done), weak("e"))
     [id] = Reactions.available(next)
     {next, _} = Reactions.resolve(next, id)
-    assert State.actor!(next, "p").block == 4
+    assert State.actor!(next, "p").block == 6
+  end
+
+  test "two applications before a token event grant four Block once" do
+    {state, _} = Program.run(initial(), Program.sequence([change(2), change(2)]))
+    {queued, _} = Program.run(state, weak("e"))
+    [id] = Reactions.available(queued)
+    {done, _} = Reactions.resolve(queued, id)
+    assert State.actor!(done, "p").block == 4
+    {done, _} = Program.run(done, weak("e"))
+    assert Reactions.available(done) == []
   end
 
   test "removal preserves queued Block but prevents future matches; mechanics ignore the name" do
