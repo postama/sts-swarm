@@ -376,3 +376,4 @@ remain pending except where specific printed evidence is cited.
 | Overclock | Python catalog and imported card text | Python upgrade values and imported changes where specified | Draws before putting a physical Daze into discard, per imported text. |
 | Recycle | Python catalog and imported card text | Python upgrade values and imported changes where specified | Captures the chosen hand card’s current cost before Exhaust. Fixed costs refund that Energy, while X doubles remaining Energy. |
 | ClawScaling | Python catalog and imported card text | Python upgrade values and imported changes where specified | The structured Claw trait scales current and later-created Claw copies in this combat. |
+| EchoForm | Python catalog and imported card text | Python upgrade values and imported changes where specified | Grants separate Attack or Skill copies beginning next turn. Rulebook v2.30 p.19 supports independent copy targets and one multiplier per card. |

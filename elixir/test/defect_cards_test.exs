@@ -430,4 +430,18 @@ defmodule Spire.DefectCardsTest do
       assert bonus.(Cards.fetch!("BGClaw+")) == 0
     end
   end
+
+  test "Echo Form grants one Attack or Skill repeat on the next turn" do
+    for {key, ethereal} <- [{"BGEchoForm", true}, {"BGEchoForm+", false}] do
+      state = play(key)
+      assert Cards.fetch!(key).ethereal == ethereal
+      refute Map.has_key?(state.powers["p"], "EchoFormRepeat")
+
+      next = resolve_window(state, :turn_start)
+      strike = Cards.fetch!("BGStrike_B")
+      {spent, 1, traces} = Spire.PowerChange.consume_replay(next, "p", strike)
+      assert traces != []
+      refute Map.has_key?(spent.powers["p"], "EchoFormRepeat")
+    end
+  end
 end

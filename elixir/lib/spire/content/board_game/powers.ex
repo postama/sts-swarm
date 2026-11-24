@@ -93,6 +93,8 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.ClawScaling
 
+  alias Spire.Content.BoardGame.Powers.EchoForm
+
   def definitions,
     do: [
       Amplify.definition(),
@@ -107,6 +109,7 @@ defmodule Spire.Content.BoardGame.Powers do
       MachineLearning.definition(),
       TemporaryRetainCards.definition(),
       ClawScaling.definition(),
+      EchoForm.definition(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),

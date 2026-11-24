@@ -387,6 +387,8 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.ClawScaling
 
+  alias Spire.Content.BoardGame.Cards.EchoForm
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -447,6 +449,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Overclock.definitions() ++
         Recycle.definitions() ++
         ClawScaling.definitions() ++
+        EchoForm.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++
