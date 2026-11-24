@@ -271,9 +271,39 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Apparition
 
+  alias Spire.Content.BoardGame.Cards.StrikeBlue
+
+  alias Spire.Content.BoardGame.Cards.DefendBlue
+
+  alias Spire.Content.BoardGame.Cards.Leap
+
+  alias Spire.Content.BoardGame.Cards.Skim
+
+  alias Spire.Content.BoardGame.Cards.BeamCell
+
+  alias Spire.Content.BoardGame.Cards.GoForTheEyes
+
+  alias Spire.Content.BoardGame.Cards.Melter
+
+  alias Spire.Content.BoardGame.Cards.SweepingBeam
+
+  alias Spire.Content.BoardGame.Cards.Sunder
+
+  alias Spire.Content.BoardGame.Cards.DoubleEnergy
+
   def definitions,
     do:
-      Apparition.definitions() ++
+      StrikeBlue.definitions() ++
+        DefendBlue.definitions() ++
+        Leap.definitions() ++
+        Skim.definitions() ++
+        BeamCell.definitions() ++
+        GoForTheEyes.definitions() ++
+        Melter.definitions() ++
+        SweepingBeam.definitions() ++
+        Sunder.definitions() ++
+        DoubleEnergy.definitions() ++
+        Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++
         Evolve.definitions() ++

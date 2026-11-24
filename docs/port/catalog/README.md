@@ -309,3 +309,22 @@ verification remains pending wherever indicated below.
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
 unported, and recorded limitations must be included in the final completion audit.
+
+## Defect and Orbs
+
+This batch targets the base-game rules in v2.30 for the existing solo Combat
+interface. The published game supports 1–4 players. Fresh printed card values
+remain pending except where specific printed evidence is cited.
+
+| Entity | Base evidence | Upgrade evidence | Detail |
+| --- | --- | --- | --- |
+| StrikeBlue | Python catalog and imported card text | Python upgrade values and imported changes where specified | Starter Strike trait and cost-only upgrade. |
+| DefendBlue | Python catalog and imported card text | Python upgrade values and imported changes where specified | Upgrade selects a Block recipient. |
+| Leap | Python catalog and imported card text | Python upgrade values and imported changes where specified | Optional row-switch text has no effect in solo combat. The Python and Elixir Combat interfaces do not implement a multiplayer row switch. |
+| Skim | Python catalog and imported card text | Python upgrade values and imported changes where specified | Shared draw and reshuffle rules. |
+| BeamCell | Python catalog and imported card text | Python upgrade values and imported changes where specified | Base debuff checks the shared die. Upgrade always applies it after the hit. |
+| GoForTheEyes | Python catalog and imported card text | Python upgrade values and imported changes where specified | Base debuff checks the shared die. Upgrade always applies it after the hit. |
+| Melter | Python catalog and imported card text | Python upgrade values and imported changes where specified | Clears the target’s Block before the hit. |
+| SweepingBeam | Python catalog and imported card text | Python upgrade values and imported changes where specified | One chosen row and any Boss, followed by a draw. |
+| Sunder | Python catalog and imported card text | Python upgrade values and imported changes where specified | The hit itself must defeat its target to gain Energy. |
+| DoubleEnergy | Python catalog and imported card text | Python upgrade values and imported changes where specified | Doubles Energy after payment, subject to the normal cap. |
