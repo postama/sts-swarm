@@ -85,6 +85,8 @@ defmodule Spire.Content.BoardGame.Powers do
 
   alias Spire.Content.BoardGame.Powers.Storm
 
+  alias Spire.Content.BoardGame.Powers.EnergyUp
+
   def definitions,
     do: [
       Amplify.definition(),
@@ -95,6 +97,7 @@ defmodule Spire.Content.BoardGame.Powers do
       Loop.definition(),
       Loop.upgraded(),
       Storm.definition(),
+      EnergyUp.definition(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),

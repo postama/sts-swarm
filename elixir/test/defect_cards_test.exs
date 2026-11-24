@@ -325,4 +325,12 @@ defmodule Spire.DefectCardsTest do
       assert State.actor!(done, "p").orbs == List.duplicate(:lightning, orbs)
     end
   end
+
+  test "Fusion and its Energy Up Power resolves through CardPlay" do
+    for {key, energy} <- [{"BGFusion", 1}, {"BGFusion+", 2}] do
+      state = play(key)
+      assert State.actor!(state, "p").energy == energy
+      assert State.actor!(resolve_window(state, :turn_start), "p").energy == energy + 1
+    end
+  end
 end

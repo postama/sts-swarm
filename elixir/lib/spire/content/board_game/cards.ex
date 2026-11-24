@@ -365,6 +365,8 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Storm
 
+  alias Spire.Content.BoardGame.Cards.Fusion
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -414,6 +416,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Electrodynamics.definitions() ++
         Loop.definitions() ++
         Storm.definitions() ++
+        Fusion.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++
