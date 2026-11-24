@@ -114,6 +114,7 @@ defmodule Spire.Content.BoardGame.Powers do
       ClawScaling.definition(),
       EchoForm.definition(),
       Heatsinks.definition(),
+      Heatsinks.upgraded(),
       Mayhem.definition(),
       DoubleAttack.definition(),
       Burst.definition(),

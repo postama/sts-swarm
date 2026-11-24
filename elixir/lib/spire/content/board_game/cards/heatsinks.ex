@@ -15,7 +15,7 @@ defmodule Spire.Content.BoardGame.Cards.Heatsinks do
               :apply_power,
               Target.relative(:self),
               Spire.Content.BoardGame.Powers.Heatsinks.definition(),
-              Quantity.literal(:count, 2)
+              Quantity.literal(:count, 1)
             ),
             actor: Target.relative(:self),
             card: CardRef.relative(:source)
@@ -38,8 +38,8 @@ defmodule Spire.Content.BoardGame.Cards.Heatsinks do
             PowerChange.new(
               :apply_power,
               Target.relative(:self),
-              Spire.Content.BoardGame.Powers.Heatsinks.definition(),
-              Quantity.literal(:count, 3)
+              Spire.Content.BoardGame.Powers.Heatsinks.upgraded(),
+              Quantity.literal(:count, 1)
             ),
             actor: Target.relative(:self),
             card: CardRef.relative(:source)
