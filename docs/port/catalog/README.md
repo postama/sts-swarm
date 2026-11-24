@@ -356,3 +356,4 @@ remain pending except where specific printed evidence is cited.
 | FTL | Python catalog and imported card text | Python upgrade values and imported changes where specified | Checks completed plays before rewarding the first card of the turn. |
 | Hologram | Python catalog and imported card text | Python upgrade values and imported changes where specified | Retrieves one discard after gaining Block. Upgrade removes Exhaust. |
 | Seek | Python catalog and imported card text | Python upgrade values and imported changes where specified | Draw-pile search exposes only the unordered inspected contents, then shuffles. |
+| Recursion | Python catalog and imported card text | Python upgrade values and imported changes where specified | Records the chosen Orb type through a suspended Evoke and Channels that type after resolution. |

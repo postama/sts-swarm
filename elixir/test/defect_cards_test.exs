@@ -225,4 +225,12 @@ defmodule Spire.DefectCardsTest do
       assert length(State.zones!(state, "p").hand) == hand_count, key
     end
   end
+
+  test "Recursion Evokes a chosen Orb before restoring its type" do
+    for key <- ["BGRecursion", "BGRecursion+"] do
+      state = play(key, orbs: [:lightning])
+      assert State.actor!(state, "p").orbs == [:lightning]
+      assert State.actor!(state, "e").hp == 18
+    end
+  end
 end
