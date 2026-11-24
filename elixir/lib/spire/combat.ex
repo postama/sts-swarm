@@ -523,7 +523,7 @@ defmodule Spire.Combat do
   end
 
   defp advance(%{phase: :setup} = combat, trace, mode) do
-    state = State.put_stance(combat.state, combat.player, :neutral)
+    state = combat.state |> State.put_stance(combat.player, :neutral) |> Orbs.setup(combat.player)
     combat = %{combat | state: %{state | combat_stats: %{}}}
     zones = State.zones!(combat.state, combat.player)
     # Initial setup shuffles the supplied deck once; no draw-order preview is exposed.

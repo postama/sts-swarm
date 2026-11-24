@@ -101,4 +101,18 @@ defmodule Spire.OrbsTest do
       assert Quantity.evaluate(quantity, initial) == count
     end
   end
+
+  test "Defect and Prismatic boards start with different capacity and starting Orbs" do
+    for {board, slots, orbs} <- [{:defect, 3, [:lightning]}, {:prismatic, 2, []}] do
+      initial = state([]) |> State.put_actor("p", Actor.new(:player, 10, 10, orb_board: board))
+      setup = Orbs.setup(initial, "p")
+      assert State.actor!(setup, "p").orbs == orbs
+      assert State.actor!(setup, "p").orb_slots == slots
+
+      {expanded, _} = Program.run(setup, Orbs.gain_slots("p", Quantity.literal(:count, 2)))
+      assert State.actor!(expanded, "p").orb_slots == slots + 2
+      assert State.actor!(expanded, "p").orbs == orbs
+      assert Codec.decode_state(Codec.encode_state(expanded)) == expanded
+    end
+  end
 end
