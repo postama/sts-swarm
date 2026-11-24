@@ -107,6 +107,7 @@ defmodule Spire.Content.BoardGame.Powers do
       Loop.definition(),
       Loop.upgraded(),
       Storm.definition(),
+      Storm.upgraded(),
       EnergyUp.definition(),
       MachineLearning.definition(),
       TemporaryRetainCards.definition(),

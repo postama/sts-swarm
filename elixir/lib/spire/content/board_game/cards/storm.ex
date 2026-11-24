@@ -28,8 +28,8 @@ defmodule Spire.Content.BoardGame.Cards.Storm do
         PowerChange.new(
           :apply_power,
           Target.relative(:self),
-          Spire.Content.BoardGame.Powers.Storm.definition(),
-          Quantity.literal(:count, 2)
+          Spire.Content.BoardGame.Powers.Storm.upgraded(),
+          Quantity.literal(:count, 1)
         ),
         rarity: :uncommon,
         character: :defect
