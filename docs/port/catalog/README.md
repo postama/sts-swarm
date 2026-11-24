@@ -471,3 +471,11 @@ and the listed outside-combat uses require their respective run integration.
 | Fire Potion | Python definition, v2.30 damage rules | Deals four non-Attack damage to a chosen enemy. Fresh printed value remains unchecked. |
 | Swift Potion | Python definition, v2.30 draw rules | Draws three cards, stopping preview before hidden draws. Fresh printed value remains unchecked. |
 | Weak Potion | Imported icons and Python definition | Applies two Weak to a chosen enemy, using the shared token cap. |
+| Attack Potion | Imported text, Python definition, and v2.30 p. 19 | Grants one extra play of the next eligible Attack this turn. |
+| Skill Potion | Imported text, Python definition, and explicit v2.30 FAQ | Grants one extra play of the next eligible Skill this turn. Repeated drinks reserve one charge per qualifying card. |
+| Fairy in a Bottle | Imported text, Python definition, and known gameplay gaps | Consumes one potion on lethal damage or direct HP loss and restores HP to two. |
+| Ghost in a Jar | Imported text, Python definition, and known gameplay gaps | Shares the total HP-loss cap, including prior loss this round. Protection survives the enemy phase and expires at the next turn start. |
+| Elixir | Imported text and Python definition | Selects up to three held copies, then Exhausts the selection together. |
+| Explosive Potion | Imported row target and prior printed correction in the known gameplay gaps | Two non-Attack damage to one chosen row using the shared row rule. |
+| Liquid Memories | Python definition and physical per-copy cost waiver | Brings one discard to hand and waives its cost until used or turn end. Fresh printed wording remains unchecked. |
+| Snecko Oil | Imported draw-before-Daze order, Python magnitudes and destinations | Draws five before adding up to two physical Dazes to the draw top. Fresh printed magnitudes remain unchecked. |

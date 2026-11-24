@@ -27,6 +27,111 @@ defmodule Spire.CombatItemReplayTest do
     end
   end
 
+  test "a potion reserves one replay per eligible card and keeps the remaining charge" do
+    for {key, kind} <- [{"BGAttackPotion", :attack}, {"BGSkillPotion", :skill}] do
+      combat = item_combat([key, key], kind: kind, hand: ~w(a b))
+      {combat, _} = Combat.step(combat, {:use_potion, 0})
+      {combat, _} = Combat.step(combat, {:use_potion, 0})
+
+      assert [{_, %{stacks: 2}}] = Spire.PowerChange.sources(combat.state, "p")
+      {combat, trace} = Combat.step(combat, {:play, Spire.Action.play_card("a")})
+      assert Enum.count(trace, &(&1.op == :replay_grant_reserved)) == 1
+      assert [{_, %{stacks: 1}}] = Spire.PowerChange.sources(combat.state, "p")
+      {combat, trace} = Combat.step(combat, {:play, Spire.Action.play_card("b")})
+      assert Enum.count(trace, &(&1.op == :replay_grant_reserved)) == 1
+      assert Spire.PowerChange.sources(combat.state, "p") == []
+    end
+  end
+
+  test "Elixir and Liquid Memories share physical selection and movement" do
+    combat = item_combat(["BGElixirPotion", "BGLiquidMemories"], hand: ~w(a b), discard: ~w(c d))
+    {combat, _} = Combat.step(combat, {:use_potion, 0})
+    {combat, _} = Combat.step(combat, {:choose_cards, ~w(a b)})
+    assert State.zones!(combat.state, "p").exhaust == ~w(a b)
+
+    {combat, _} = Combat.step(combat, {:use_potion, 0})
+    {combat, _} = Combat.step(combat, {:choose_cards, ["d"]})
+    assert State.zones!(combat.state, "p").hand == ["d"]
+    assert State.zones!(combat.state, "p").discard == ["c"]
+    assert State.zones!(combat.state, "p").free_grants == ["d"]
+  end
+
+  test "Snecko Oil draws before placing available physical Dazes" do
+    combat = item_combat(["BGSneckoOil"], draw: ~w(a b c d), supply: ~w(daze-a daze-b))
+    assert Combat.preview(combat, {:use_potion, 0}).status == :requires_chance
+    {combat, _} = Combat.step(combat, {:use_potion, 0})
+    zones = State.zones!(combat.state, "p")
+    assert zones.hand == ~w(d c b a)
+    assert Enum.sort(zones.draw) == ~w(daze-a daze-b)
+    assert zones.supply == []
+  end
+
+  test "Fairy is consumed only by lethal loss that passes Ghost in a Jar" do
+    combat = item_combat(["BGFairyPotion", "BGGhostInAJar"])
+    refute {:use_potion, 0} in Combat.legal_actions(combat)
+    # Lose HP and heal it back before applying the potion.
+    {state, _} =
+      Spire.Resolver.resolve(combat.state, Spire.Effect.lose_hp("p", Quantity.literal(:hp, 1)))
+
+    {state, _} = Spire.Resolver.resolve(state, Spire.Effect.heal("p", Quantity.literal(:hp, 1)))
+    {combat, _} = Combat.step(%{combat | state: state}, {:use_potion, 1})
+
+    {state, _} =
+      Spire.Resolver.resolve(combat.state, Spire.Effect.lose_hp("p", Quantity.literal(:hp, 9)))
+
+    assert State.actor!(state, "p").hp == 4
+    assert Enum.map(PotionInventory.get(state, "p").items, & &1.key) == ["BGFairyPotion"]
+  end
+
+  test "Explosive Potion applies one row choice including its members" do
+    combat = item_combat(["BGExplosive Potion"])
+    state = combat.state
+
+    actors =
+      Map.merge(state.actors, %{
+        "f" => Actor.new(:enemy, 12, 12),
+        "g" => Actor.new(:enemy, 12, 12)
+      })
+
+    layout = %Spire.EnemyLayout{rows: %{"e" => 1, "f" => 1, "g" => 2}}
+    state = %{state | actors: actors, enemy_layout: layout}
+    rules = Map.new(~w(e f g), &{&1, Program.sequence([])})
+    combat = Combat.new(state, combat.catalog, "p", ~w(e f g), rules, phase: :play, turn: 1)
+
+    {combat, _} = Combat.step(combat, {:use_potion, 0})
+    assert Combat.legal_actions(combat) == [{:choose_enemy, "e"}, {:choose_enemy, "g"}]
+    {combat, _} = Combat.step(combat, {:choose_enemy, "e"})
+    assert Enum.map(~w(e f g), &State.actor!(combat.state, &1).hp) == [10, 10, 12]
+  end
+
+  defp item_combat(keys, options \\ []) do
+    {kind, options} = Keyword.pop(options, :kind, :skill)
+
+    cards =
+      for key <- ~w(a b c d),
+          do: Card.new(key, Quantity.literal(:energy, 0), kind, Program.sequence([]))
+
+    daze = Spire.Content.BoardGame.Cards.Dazed.base()
+
+    copies =
+      Map.merge(Map.new(cards, &{&1.key, &1.key}), %{"daze-a" => daze.key, "daze-b" => daze.key})
+
+    state =
+      %{"p" => Actor.new(:player, 4, 12), "e" => Actor.new(:enemy, 12, 12)}
+      |> State.new()
+      |> State.put_zones("p", Zones.new(options))
+      |> PotionInventory.put("p", PotionInventory.new(Enum.map(keys, &Potions.fetch!/1)))
+
+    state = %{state | die: %Die{initial: 1, face: 1, locked: true}}
+
+    Combat.new(
+      state,
+      Catalog.new([daze | cards], copies),
+      "p",
+      ["e"],
+      %{"e" => Program.sequence([])}, phase: :play, turn: 1)
+  end
+
   defp combat(before) do
     cards =
       for key <- ~w(a b c d),
