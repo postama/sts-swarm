@@ -13,6 +13,9 @@ defmodule Spire.Content.BoardGame.Powers.EchoForm do
       )
 
     body = PowerChange.new(:apply_power, owner, repeat, Quantity.power(:stacks))
-    Power.new("BoardGame:BGEchoFormPower", [Trigger.new(:turn_start, body, actor: owner)])
+
+    Power.new("BoardGame:BGEchoFormPower", [Trigger.new(:turn_start, body, actor: owner)],
+      trigger_resolution: :per_stack
+    )
   end
 end
