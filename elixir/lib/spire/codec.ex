@@ -1646,7 +1646,7 @@ defmodule Spire.Codec do
   end
 
   defp power!(node) do
-    node = Map.put_new(node, "orb_modifiers", [])
+    node = node |> Map.put_new("orb_modifiers", []) |> Map.put_new("trigger_resolution", "scaled")
 
     keys!(node, [
       "key",
@@ -1661,6 +1661,7 @@ defmodule Spire.Codec do
       "reset_retention",
       "card_rules",
       "stacking",
+      "trigger_resolution",
       "duration",
       "restriction"
     ])
@@ -1694,6 +1695,7 @@ defmodule Spire.Codec do
       reset_retention: Enum.map(node["reset_retention"], &reset_retention!/1),
       card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),
       stacking: enum!(node["stacking"], [:add, :replace]),
+      trigger_resolution: enum!(node["trigger_resolution"], [:scaled, :per_stack]),
       duration: enum!(node["duration"], [:combat, :end_turn, :next_turn]),
       restriction: restriction!(node["restriction"])
     )

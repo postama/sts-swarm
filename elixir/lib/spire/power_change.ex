@@ -190,9 +190,9 @@ defmodule Spire.PowerChange do
       if not present or stacks == 0,
         do: triggers,
         else:
-          Power.ability_entries(power)
-          |> Enum.reduce(triggers, fn {slot, trigger}, acc ->
-            Map.put(acc, prefix <> slot, Power.bind(trigger, owner, stacks))
+          Power.ability_entries(power, stacks)
+          |> Enum.reduce(triggers, fn {slot, trigger, captured_stacks}, acc ->
+            Map.put(acc, prefix <> slot, Power.bind(trigger, owner, captured_stacks))
           end)
 
     %{state | powers: owners, reactions: %{state.reactions | triggers: triggers}}
@@ -255,6 +255,7 @@ defmodule Spire.PowerChange do
           Power.new(entry.definition.key, entry.definition.triggers,
             max_stacks: entry.definition.max_stacks,
             hit_bonuses: entry.definition.hit_bonuses,
+            orb_modifiers: entry.definition.orb_modifiers,
             card_block_bonus: entry.definition.card_block_bonus,
             card_bonuses: entry.definition.card_bonuses,
             card_rules: entry.definition.card_rules,
@@ -262,6 +263,7 @@ defmodule Spire.PowerChange do
             hp_loss_cap: entry.definition.hp_loss_cap,
             reset_retention: entry.definition.reset_retention,
             stacking: entry.definition.stacking,
+            trigger_resolution: entry.definition.trigger_resolution,
             duration: entry.definition.duration,
             restriction: entry.definition.restriction
           )
@@ -278,9 +280,10 @@ defmodule Spire.PowerChange do
       for {owner, powers} <- state.powers,
           {key, entry} <- powers,
           entry.stacks > 0,
-          {slot, trigger} <- Power.ability_entries(entry.definition),
+          {slot, trigger, captured_stacks} <-
+            Power.ability_entries(entry.definition, entry.stacks),
           into: %{},
-          do: {prefix(owner, key) <> slot, Power.bind(trigger, owner, entry.stacks)}
+          do: {prefix(owner, key) <> slot, Power.bind(trigger, owner, captured_stacks)}
 
     actual =
       state.reactions.triggers

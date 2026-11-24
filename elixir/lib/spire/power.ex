@@ -26,6 +26,7 @@ defmodule Spire.Power do
     hp_loss_cap: nil,
     reset_retention: [],
     stacking: :add,
+    trigger_resolution: :scaled,
     duration: :combat,
     restriction: nil
   ]
@@ -45,6 +46,7 @@ defmodule Spire.Power do
       do: raise(ArgumentError, "Power Orb modifiers must be typed definitions")
 
     stacking = Keyword.get(options, :stacking, :add)
+    trigger_resolution = Keyword.get(options, :trigger_resolution, :scaled)
     duration = Keyword.get(options, :duration, :combat)
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
@@ -105,6 +107,7 @@ defmodule Spire.Power do
                  :hp_loss_cap,
                  :reset_retention,
                  :stacking,
+                 :trigger_resolution,
                  :duration,
                  :restriction,
                  :card_rules,
@@ -117,7 +120,8 @@ defmodule Spire.Power do
     unless is_list(hit_bonuses) and Enum.all?(hit_bonuses, &is_struct(&1, HitBonus)),
       do: raise(ArgumentError, "Power hit bonuses must be typed modifier definitions")
 
-    unless stacking in [:add, :replace] and duration in [:combat, :end_turn, :next_turn] and
+    unless stacking in [:add, :replace] and trigger_resolution in [:scaled, :per_stack] and
+             duration in [:combat, :end_turn, :next_turn] and
              (is_nil(restriction) or is_struct(restriction, PowerRestriction)),
            do: raise(ArgumentError, "invalid Power policies")
 
@@ -158,6 +162,7 @@ defmodule Spire.Power do
       card_rules: card_rules,
       card_bonuses: card_bonuses,
       stacking: stacking,
+      trigger_resolution: trigger_resolution,
       duration: duration,
       restriction: restriction
     }
@@ -196,6 +201,7 @@ defmodule Spire.Power do
       card_block_bonus:
         if(power.card_block_bonus, do: Quantity.mechanics(power.card_block_bonus), else: nil),
       stacking: power.stacking,
+      trigger_resolution: power.trigger_resolution,
       duration: power.duration,
       restriction:
         if(power.restriction, do: PowerRestriction.mechanics(power.restriction), else: nil),
@@ -207,13 +213,18 @@ defmodule Spire.Power do
     }
 
   @doc "Stable installation slots shared by automatic and manually activated abilities."
-  def ability_entries(power) do
+  def ability_entries(power, stacks) do
     ordinary =
       power.triggers
       |> Enum.with_index()
-      |> Enum.map(fn {trigger, index} -> {Integer.to_string(index), trigger} end)
+      |> Enum.flat_map(fn {trigger, index} ->
+        case power.trigger_resolution do
+          :scaled -> [{Integer.to_string(index), trigger, stacks}]
+          :per_stack -> for n <- 1..stacks, do: {"#{index}/#{n}", trigger, 1}
+        end
+      end)
 
-    ordinary ++ if(power.active, do: [{"active", power.active}], else: [])
+    ordinary ++ if(power.active, do: [{"active", power.active, stacks}], else: [])
   end
 
   def retains_on_reset?(state, owner, resource) when resource in [:block] do

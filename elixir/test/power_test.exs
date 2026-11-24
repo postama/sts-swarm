@@ -222,4 +222,25 @@ defmodule Spire.PowerTest do
 
     assert Quantity.evaluate(Quantity.shared(:living_enemy_count), more) == 2
   end
+
+  test "per-stack Power reactions share one simultaneous window without scaling one body" do
+    owner = Target.relative(:self)
+    body = Effect.gain_energy(owner, Quantity.as(:energy, Quantity.power(:stacks)))
+    trigger = Trigger.new(:turn_start, body, actor: owner)
+    definition = Power.new("multi", [trigger], trigger_resolution: :per_stack)
+    initial = State.new(%{"p" => Actor.new(:player, 4, 4)})
+    rule = PowerChange.new(:apply_power, "p", definition, Quantity.literal(:count, 2))
+    {installed, _} = Program.run(initial, rule)
+
+    pending =
+      Reactions.record(installed, Spire.Event.new(:turn_start, "p", Quantity.literal(:count, 1)))
+
+    assert Spire.Codec.decode_state(Spire.Codec.encode_state(pending)) == pending
+    [first, second] = Reactions.available(pending)
+    {half, _} = Reactions.resolve(pending, second)
+    assert State.actor!(half, "p").energy == 1
+    assert Reactions.available(half) == [first]
+    {done, _} = Reactions.resolve(half, first)
+    assert State.actor!(done, "p").energy == 2
+  end
 end
