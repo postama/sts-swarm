@@ -57,9 +57,17 @@ defmodule Spire.OrbsTest do
     assert State.actor!(done, "b").hp == 6
   end
 
-  test "an exhausted Dark supply leaves even a full Orb board unchanged" do
-    initial = state([:dark, :dark, :dark])
-    assert {^initial, []} = Program.run(initial, Orbs.channel("p", :dark))
+  test "an exhausted shared pool leaves a full or open board unchanged for each Orb type" do
+    for {type, limit} <- Orbs.supply(), extra_slots <- [0, 1] do
+      initial = state(List.duplicate(type, limit), limit + extra_slots)
+      assert {^initial, []} = Program.run(initial, Orbs.channel("p", type))
+
+      shared =
+        State.new(Map.put(initial.actors, "ally", Actor.new(:player, 8, 8, orb_slots: 2)))
+        |> State.put_zones("ally", Zones.new())
+
+      assert {^shared, []} = Program.run(shared, Orbs.channel("ally", type))
+    end
   end
 
   test "turn-end Frost and Lightning queue separately, and Dark has no passive" do

@@ -763,6 +763,7 @@ defmodule Spire.Codec do
     |> PowerChange.validate_state!()
     |> Poison.validate_state!()
     |> Stance.validate_state!()
+    |> Orbs.validate_state!()
     |> Choices.validate_state!()
   end
 

@@ -14,6 +14,7 @@ defmodule Spire.Orbs do
     Trigger
   }
 
+  @supply %{dark: 3, frost: 6, lightning: 6}
   @types [:dark, :frost, :lightning]
   @operations [
     :evoke_orb,
@@ -207,14 +208,21 @@ defmodule Spire.Orbs do
     {state, [%{op: :orb_passive, owner: owner, orb: type}], effect(state, owner, type, :passive)}
   end
 
-  # Python records three Dark cubes. Lightning and Frost supply exceed the
-  # slots on a solo board without multiple Capacitor plays.
-  defp available?(state, :dark) do
-    count = Enum.sum(for {_id, actor} <- state.actors, do: Enum.count(actor.orbs, &(&1 == :dark)))
-    count < 3
+  def supply, do: @supply
+
+  def remaining(state, type) when type in @types do
+    held = Enum.sum(for {_id, actor} <- state.actors, do: Enum.count(actor.orbs, &(&1 == type)))
+    Map.fetch!(@supply, type) - held
   end
 
-  defp available?(_state, _type), do: true
+  def validate_state!(state) do
+    unless Enum.all?(@types, &(remaining(state, &1) >= 0)),
+      do: raise(ArgumentError, "Orb supply exceeded")
+
+    state
+  end
+
+  defp available?(state, type), do: remaining(state, type) > 0
 
   defp owner!(state, owner) do
     case State.actor!(state, owner) do
