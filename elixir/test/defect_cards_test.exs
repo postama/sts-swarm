@@ -22,7 +22,22 @@ defmodule Spire.DefectCardsTest do
       |> Map.put("play", key)
       |> Map.merge(Map.new(powers, &{&1, power.key}))
 
-    catalog = Catalog.new([card, idle, power], copies)
+    paid =
+      Card.new("paid", Spire.Quantity.literal(:energy, 2), :skill, Spire.Program.sequence([]))
+
+    variable = Card.new("variable", Spire.CardCost.x(), :skill, Spire.Program.sequence([]))
+    dazed = Cards.Dazed.base()
+
+    copies =
+      Map.merge(copies, %{
+        "discard-free" => "idle",
+        "discard-paid" => "paid",
+        "hand-variable" => "variable",
+        "hand-paid" => "paid",
+        "supply" => dazed.key
+      })
+
+    catalog = Catalog.new([card, idle, power, paid, variable, dazed], copies)
     orbs = Keyword.get(options, :orbs, [])
     roll = Keyword.get(options, :roll, 1)
 
@@ -46,7 +61,13 @@ defmodule Spire.DefectCardsTest do
       |> Map.put(:die, %Die{face: roll, initial: roll, locked: true})
       |> State.put_zones(
         "p",
-        Zones.new(hand: ["play"], draw: Map.keys(copies) -- ["play" | powers], powers: powers)
+        Zones.new(
+          hand: ["play" | options[:hand] || []],
+          draw: Enum.map(1..5, &"draw-#{&1}"),
+          powers: powers,
+          discard: options[:discard] || [],
+          supply: ["supply"]
+        )
       )
 
     action = Action.play_card("play", if(card.target == :enemy, do: "e"), options[:x])
@@ -347,6 +368,38 @@ defmodule Spire.DefectCardsTest do
       state = play(key)
       assert State.actor!(state, "p").block == block
       assert state.powers["p"]["BGTemporaryRetainCardsPower"].stacks == stacks
+    end
+  end
+
+  test "discard costs and supplied Dazes use the printed physical card locations" do
+    for {key, hp, block, hand, discard} <- [
+          {"BGAllForOne", 18, 0, ["discard-free"], ["discard-paid", "play"]},
+          {"BGAllForOne+", 17, 0, ["discard-free"], ["discard-paid", "play"]},
+          {"BGScrape", 18, 0, ["discard-free"], ["discard-paid", "play"]},
+          {"BGScrape+", 17, 0, ["discard-free"], ["discard-paid", "play"]},
+          {"BGClaw", 18, 0, [], ["discard-paid", "discard-free", "play"]},
+          {"BGClaw+", 17, 0, [], ["discard-paid", "discard-free", "play"]},
+          {"BGSteamBarrier", 20, 2, [], ["discard-paid", "discard-free", "play"]},
+          {"BGSteamBarrier+", 20, 3, [], ["discard-paid", "discard-free", "play"]}
+        ] do
+      state = play(key, discard: ["discard-paid", "discard-free"])
+      assert State.actor!(state, "e").hp == hp, key
+      assert State.actor!(state, "p").block == block, key
+      assert State.zones!(state, "p").hand == hand, key
+      assert State.zones!(state, "p").discard == discard, key
+    end
+
+    for {key, energy, drawn, discard} <- [
+          {"BGTURBO", 5, 0, ["supply"]},
+          {"BGTURBO+", 6, 0, ["supply"]},
+          {"BGOverclock", 3, 2, ["supply", "play"]},
+          {"BGOverclock+", 3, 3, ["supply", "play"]}
+        ] do
+      state = play(key)
+      assert State.actor!(state, "p").energy == energy, key
+      assert length(State.zones!(state, "p").hand) == drawn, key
+      assert State.zones!(state, "p").discard == discard, key
+      assert State.zones!(state, "p").supply == [], key
     end
   end
 end

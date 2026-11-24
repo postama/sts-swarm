@@ -371,6 +371,18 @@ defmodule Spire.Content.BoardGame.Cards do
 
   alias Spire.Content.BoardGame.Cards.Equilibrium
 
+  alias Spire.Content.BoardGame.Cards.AllForOne
+
+  alias Spire.Content.BoardGame.Cards.Scrape
+
+  alias Spire.Content.BoardGame.Cards.Claw
+
+  alias Spire.Content.BoardGame.Cards.SteamBarrier
+
+  alias Spire.Content.BoardGame.Cards.TURBO
+
+  alias Spire.Content.BoardGame.Cards.Overclock
+
   def definitions,
     do:
       StrikeBlue.definitions() ++
@@ -423,6 +435,12 @@ defmodule Spire.Content.BoardGame.Cards do
         Fusion.definitions() ++
         MachineLearning.definitions() ++
         Equilibrium.definitions() ++
+        AllForOne.definitions() ++
+        Scrape.definitions() ++
+        Claw.definitions() ++
+        SteamBarrier.definitions() ++
+        TURBO.definitions() ++
+        Overclock.definitions() ++
         Apparition.definitions() ++
         DevaForm.definitions() ++
         FireBreathing.definitions() ++

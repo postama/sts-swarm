@@ -368,3 +368,9 @@ remain pending except where specific printed evidence is cited.
 | Fusion | Python catalog and imported card text | Python upgrade values and imported changes where specified | Installs Energy Up for subsequent start-of-turn windows. |
 | MachineLearning | Python catalog and imported card text | Python upgrade values and imported changes where specified | Each active Power contributes one draw at start of turn. |
 | Equilibrium | Python catalog and imported card text | Python upgrade values and imported changes where specified | End-turn Retain uses the shared optional selection and expires after the current turn. |
+| AllForOne | Python catalog and imported card text | Python upgrade values and imported changes where specified | Moves each current fixed-zero discard to hand after the hit. |
+| Scrape | Python catalog and imported card text | Python upgrade values and imported changes where specified | Returns only the topmost discard if its current cost is zero. |
+| Claw | Python catalog and imported card text | Python upgrade values and imported changes where specified | The alternate Claw checks the topmost discard and does not use the other Claw variant’s permanent scaling. |
+| SteamBarrier | Python catalog and imported card text | Python upgrade values and imported changes where specified | Topmost zero-cost discard adds one Block before the single card modifier. |
+| TURBO | Python catalog and imported card text | Python upgrade values and imported changes where specified | Imported card explicitly places the physical Daze into discard. Exhausts itself. |
+| Overclock | Python catalog and imported card text | Python upgrade values and imported changes where specified | Draws before putting a physical Daze into discard, per imported text. |
