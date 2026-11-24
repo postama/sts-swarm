@@ -455,4 +455,13 @@ defmodule Spire.DefectCardsTest do
       assert length(State.zones!(resolve_window(active, :power_played), "p").hand) == draws
     end
   end
+
+  test "Core Surge clears tokens before applying player Weak to the hit" do
+    for {key, hp} <- [{"BGCoreSurge", 17}, {"BGCoreSurge+", 16}] do
+      state = play(key, weak: 2)
+      assert State.actor!(state, "p").weak == 0
+      assert State.actor!(state, "e").hp == hp
+      assert Cards.fetch!(key).retain
+    end
+  end
 end
