@@ -202,6 +202,43 @@ defmodule Spire.EnemyPatternTest do
     assert Enum.filter(trace, &(&1.op == :hit)) |> Enum.map(& &1.source) == ["fast"]
   end
 
+  test "each enemy applies its own setup rules once before the first round" do
+    state =
+      State.new(%{
+        "player" => Actor.new(:player, 20, 20),
+        "a" => Actor.new(:enemy, 5, 5),
+        "b" => Actor.new(:enemy, 5, 5)
+      })
+      |> State.put_zones("player", Zones.new())
+
+    pattern =
+      EnemyPattern.new(
+        script: [EnemyMove.new(hit())],
+        setup: Effect.gain_strength(Target.relative(:self), Quantity.literal(:strength, 1))
+      )
+
+    combat =
+      Combat.new(state, Catalog.new([], %{}), "player", ["a", "b"], %{
+        "a" => pattern,
+        "b" => pattern
+      })
+
+    {combat, trace} = combat |> Codec.encode_combat() |> Codec.decode_combat() |> Combat.start()
+
+    assert Enum.take(Enum.map(trace, & &1.op), 3) == [
+             :combat_setup,
+             :gain_strength,
+             :gain_strength
+           ]
+
+    assert combat.state.actors["a"].strength == 1
+    assert combat.state.actors["b"].strength == 1
+    {next, _} = Combat.step(combat, :end_turn)
+    assert next.state.actors["player"].hp == 16
+    assert next.state.actors["a"].strength == 1
+    assert next.state.actors["b"].strength == 1
+  end
+
   test "enemy turns follow board rows and placement before delayed actions and the Boss" do
     placement = ["boss", "bottom", "top-left", "top-right", "late"]
 

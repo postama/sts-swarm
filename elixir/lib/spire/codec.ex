@@ -2513,12 +2513,13 @@ defmodule Spire.Codec do
   end
 
   defp enemy_pattern!(node) do
-    keys!(node, ["script", "die_moves", "loop_start"])
+    keys!(node, ["script", "die_moves", "loop_start", "setup"])
 
     EnemyPattern.new(
       script: Enum.map(node["script"], &enemy_move!/1),
       die_moves: Enum.map(node["die_moves"], &enemy_move!/1),
-      loop_start: nullable(node["loop_start"])
+      loop_start: nullable(node["loop_start"]),
+      setup: rule!(node["setup"])
     )
   end
 

@@ -1,11 +1,17 @@
 defmodule Spire.EnemyPattern do
   @moduledoc "Shared fixed, die, opening-script, looping and conditional enemy patterns."
   alias Spire.{Condition, Effect, EnemyMove, EnemyTrack, Program}
-  defstruct script: [], die_moves: [], loop_start: nil
+
+  defstruct script: [],
+            die_moves: [],
+            loop_start: nil,
+            setup: %Program{op: :sequence, arguments: []}
+
   @type t :: %__MODULE__{}
 
   def new(options) do
     pattern = struct!(__MODULE__, options)
+    _ = Program.mechanics(pattern.setup)
 
     unless is_list(pattern.script) and is_list(pattern.die_moves) and
              pattern.script ++ pattern.die_moves != [] and
@@ -115,7 +121,8 @@ defmodule Spire.EnemyPattern do
     do: %{
       script: Enum.map(pattern.script, &EnemyMove.mechanics/1),
       die_moves: Enum.map(pattern.die_moves, &EnemyMove.mechanics/1),
-      loop_start: pattern.loop_start
+      loop_start: pattern.loop_start,
+      setup: Program.mechanics(pattern.setup)
     }
 
   defp index?(index, items), do: is_integer(index) and index >= 0 and index < length(items)

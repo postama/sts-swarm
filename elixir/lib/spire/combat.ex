@@ -630,7 +630,18 @@ defmodule Spire.Combat do
             known_top: []
         })
 
-      settle(%{combat | state: state, phase: :start_turn}, trace ++ [%{op: :combat_setup}], mode)
+      setup =
+        Enum.map(combat.enemy_order, fn id ->
+          Program.bind_targets(combat.enemy_rules[id].setup, %{self: id, target: combat.player})
+        end)
+        |> Program.sequence()
+
+      result =
+        if mode == :execute,
+          do: Program.run(state, setup, combat: true, catalog: combat.catalog),
+          else: Program.preview_transition(state, setup, combat: true, catalog: combat.catalog)
+
+      continue(%{combat | phase: :start_turn}, result, trace ++ [%{op: :combat_setup}], mode)
     end
   end
 
