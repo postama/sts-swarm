@@ -4,7 +4,7 @@ defmodule Spire.Content.BoardGame.Powers.SporeCloud do
 
   def definition do
     owner = Target.relative(:self)
-    player = Target.relative(:target)
+    player = Target.relative(:row_player)
     amount = Quantity.multiply(Quantity.literal(:vulnerable, 1), Quantity.power(:stacks))
 
     continuing =

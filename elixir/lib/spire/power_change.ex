@@ -239,8 +239,9 @@ defmodule Spire.PowerChange do
 
   defp bind_trigger(state, trigger, owner, stacks) do
     bindings =
-      case for({id, actor} <- state.actors, actor.role == :player, do: id) do
-        [player] -> %{target: player, all_players: player}
+      case {State.actor!(state, owner).role,
+            for({id, actor} <- state.actors, actor.role == :player, do: id)} do
+        {:enemy, [player]} -> %{row_player: player, all_players: player}
         _ -> %{}
       end
 
