@@ -576,3 +576,4 @@ and imported text.
 | Regal Pillow | Python and imported text | Adds three HP of healing after a Rest, subject to the shared maximum. |
 | Ssserpent Head | Python and imported text | Grants two Gold when the run scheduler opens an eligible Event room. |
 | Omamori | Python and imported text | Prevents Curse acquisition through shared run gain rules. |
+| Wrist Blade | Imported text, known gameplay gaps, and explicit v2.30 p. 18 FAQ | Adds one to each hit of a fixed-zero Attack or Shiv. A replay uses the original Attack’s effective cost. X remains distinct even when paid with zero Energy. |

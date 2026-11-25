@@ -155,5 +155,43 @@ defmodule Spire.RelicTest do
     end
   end
 
+  test "Wrist Blade uses the original fixed cost for copies and keeps X and Shivs distinct" do
+    owner = Target.relative(:self)
+    target = Target.relative(:target)
+    hit = Program.hits(owner, [target], [q(:damage, 1)])
+    fixed = Spire.Card.new("fixed", q(:energy, 1), :attack, hit, target: :enemy)
+    x = Spire.Card.new("x", Spire.CardCost.x(), :attack, hit, target: :enemy)
+    cards = Catalog.new([fixed, x], %{"normal" => "fixed", "free" => "fixed", "x" => "x"})
+    wrist = Spire.Content.BoardGame.Relics.fetch!("BGWristBlade")
+
+    for {copy, x_energy, hp} <- [{"normal", nil, 8}, {"free", nil, 6}, {"x", 0, 8}] do
+      state =
+        State.new(%{
+          "p" => Actor.new(:player, 10, 10, energy: 2),
+          "e" => Actor.new(:enemy, 10, 10)
+        })
+        |> State.put_zones(
+          "p",
+          Zones.new(hand: [copy], free_grants: if(copy == "free", do: [copy], else: []))
+        )
+        |> Relic.install("p", wrist)
+
+      replay = Spire.Content.BoardGame.Powers.DoubleAttack.definition()
+
+      {state, _} =
+        PowerChange.resolve(state, PowerChange.new(:apply_power, "p", replay, q(:count, 1)))
+
+      {state, _} =
+        Spire.CardPlay.play(state, cards, "p", Spire.Action.play_card(copy, "e", x_energy))
+
+      assert State.actor!(state, "e").hp == hp
+      assert Codec.decode_state(Codec.encode_state(state)) == state
+
+      state = Spire.Shivs.put(state, "p", 1)
+      {state, _} = Program.run(state, Spire.Shivs.use("p", "e"))
+      assert State.actor!(state, "e").hp == hp - 2
+    end
+  end
+
   defp q(unit, amount), do: Quantity.literal(unit, amount)
 end

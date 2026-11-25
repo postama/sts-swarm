@@ -81,7 +81,8 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.PeacePipe,
     Relics.RegalPillow,
     Relics.SsserpentHead,
-    Relics.Omamori
+    Relics.Omamori,
+    Relics.WristBlade
   ]
 
   def all do
