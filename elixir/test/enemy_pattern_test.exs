@@ -264,6 +264,39 @@ defmodule Spire.EnemyPatternTest do
              ["top-left", "top-right", "bottom", "late", "boss"]
   end
 
+  test "enemy Block reset honors the same typed retention as player Block" do
+    power = Spire.Content.BoardGame.Powers.Barricade.definition()
+
+    setup =
+      Spire.PowerChange.new(
+        :apply_power,
+        Target.relative(:self),
+        power,
+        Quantity.literal(:count, 1)
+      )
+
+    keeper = EnemyPattern.new(script: [EnemyMove.new(block())], setup: setup)
+
+    initial =
+      State.new(%{
+        "player" => Actor.new(:player, 20, 20),
+        "keeper" => Actor.new(:enemy, 5, 5, block: 3),
+        "ordinary" => Actor.new(:enemy, 5, 5, block: 3)
+      })
+      |> State.put_zones("player", Zones.new())
+
+    combat =
+      Combat.new(initial, Catalog.new([], %{}), "player", ["keeper", "ordinary"], %{
+        "keeper" => keeper,
+        "ordinary" => EnemyPattern.fixed(block())
+      })
+
+    {combat, _} = combat |> Codec.encode_combat() |> Codec.decode_combat() |> Combat.start()
+    {next, _} = Combat.step(combat, :end_turn)
+    assert next.state.actors["keeper"].block == 4
+    assert next.state.actors["ordinary"].block == 1
+  end
+
   test "invalid face coverage, loops, transitions and serialized positions fail explicitly" do
     assert_raise ArgumentError, fn ->
       EnemyPattern.new(die_moves: [EnemyMove.new(hit(), faces: [1])])

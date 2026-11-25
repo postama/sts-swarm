@@ -629,3 +629,4 @@ target choices when clearing space for the new potion.
 | --- | --- | --- |
 | Shared enemy action order | Official v2.30 pp. 11 and 13 | Combat derives top-to-bottom row order from the visible layout, uses supplied left-to-right placement within each row, and runs delayed actions and then the Boss. The Python enemy loop used member order across rows. |
 | Shared enemy setup effects | Official v2.30 pp. 10–11 setup abilities, Python `EnemyDefinition.prebattle_effects` | Each enemy runs its typed setup program under its own actor binding before the first round. Covered with two instances and a combat worker round trip. |
+| Enemy Barricade | Official v2.30 p. 13 ordinary Block reset and p. 18 card-text precedence; imported Spheric Guardian Barricade text; Python `GAIN_BARRICADE` | Reuses typed Block retention. Tests contrast retained and ordinary enemy Block through setup, worker exchange, and the enemy reset. |

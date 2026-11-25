@@ -798,8 +798,11 @@ defmodule Spire.Combat do
   defp advance(%{phase: :enemy_reset} = combat, trace, mode) do
     {state, reset_trace} =
       Enum.reduce(combat.enemy_order, {combat.state, []}, fn id, {state, results} ->
+        remaining = Spire.Power.retained_on_reset(state, id, :block)
+        amount = State.actor!(state, id).block - remaining
+
         {state, result} =
-          Resolver.resolve(state, Effect.lose_block(id, Quantity.resource(id, :block)))
+          Resolver.resolve(state, Effect.lose_block(id, Quantity.literal(:block, amount)))
 
         {state, results ++ [result]}
       end)
