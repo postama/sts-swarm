@@ -388,6 +388,13 @@ defmodule Spire.EnemyPowersTest do
              [:hit, :hit, :hit, :defeat_if_hp_at_most]
   end
 
+  test "Fading takes four actions and expires through the same defeat path" do
+    power = Spire.Content.BoardGame.Powers.Fading.definition()
+    {state, _} = countdown_outcome(power, 4)
+    assert State.actor!(state, "p").hp == 6
+    assert PowerChange.sources(state, "e") == []
+  end
+
   defp countdown_outcome(power, rounds) do
     owner = Target.relative(:self)
     hit = Program.hits(owner, [Target.relative(:target)], [Quantity.literal(:damage, 1)])
