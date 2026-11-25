@@ -15,6 +15,7 @@ defmodule Spire.Event do
     :hit_received,
     :hit_hp_lost,
     :hit_hp_damage_dealt,
+    :attack_hp_damage_dealt,
     :healed,
     :energy_gained,
     :card_drawn,
@@ -63,13 +64,21 @@ defmodule Spire.Event do
   def new(type, actor, %Quantity{expression: {:literal, _}} = amount, card \\ nil, target \\ nil)
       when type in @types and is_binary(actor) and (is_binary(card) or is_nil(card)) and
              (is_nil(target) or
-                (type in [:hit_dealt, :hit_hp_lost, :hit_hp_damage_dealt] and is_binary(target))),
+                (type in [:hit_dealt, :hit_hp_lost, :hit_hp_damage_dealt, :attack_hp_damage_dealt] and
+                   is_binary(target))),
       do: build(type, actor, amount, card, target)
 
   def unit(type) when type in [:block_gained, :block_broken], do: :block
 
   def unit(type)
-      when type in [:hp_lost, :damage_hp_lost, :hit_hp_lost, :hit_hp_damage_dealt, :healed],
+      when type in [
+             :hp_lost,
+             :damage_hp_lost,
+             :hit_hp_lost,
+             :hit_hp_damage_dealt,
+             :attack_hp_damage_dealt,
+             :healed
+           ],
       do: :hp
 
   def unit(:energy_gained), do: :energy

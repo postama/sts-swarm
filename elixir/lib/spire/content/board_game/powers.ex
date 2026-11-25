@@ -102,6 +102,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.SporeCloud
   alias Spire.Content.BoardGame.Powers.Ritual
   alias Spire.Content.BoardGame.Powers.Slow
+  alias Spire.Content.BoardGame.Powers.PainfulStabs
 
   def definitions,
     do: [
@@ -111,6 +112,7 @@ defmodule Spire.Content.BoardGame.Powers do
       SporeCloud.definition(),
       Ritual.definition(),
       Slow.definition(),
+      PainfulStabs.definition(),
       Amplify.definition(),
       OrbEvoke.definition(),
       OrbEndOfTurn.definition(),

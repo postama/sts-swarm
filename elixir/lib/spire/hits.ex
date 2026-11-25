@@ -124,7 +124,32 @@ defmodule Spire.Hits do
         do: cleanup(state, source, modifiers.weak, vulnerability, affected),
         else: {state, []}
 
-    {state, Enum.reverse(trace) ++ cleanup}
+    trace = Enum.reverse(trace)
+
+    state =
+      if Keyword.get(options, :cleanup, true),
+        do: record_attack_damage(state, source, trace),
+        else: state
+
+    {state, trace ++ cleanup}
+  end
+
+  defp record_attack_damage(state, source, trace) do
+    events =
+      for %{op: :hit, target: target, hp_lost: lost} <- trace, lost > 0, reduce: %{} do
+        totals -> Map.update(totals, target, lost, &(&1 + lost))
+      end
+
+    if map_size(events) == 0 do
+      state
+    else
+      events =
+        Enum.map(Enum.sort(events), fn {target, total} ->
+          Event.new(:attack_hp_damage_dealt, source, Quantity.literal(:hp, total), nil, target)
+        end)
+
+      Reactions.record_window(state, events)
+    end
   end
 
   defp modified(damage, true, true), do: damage

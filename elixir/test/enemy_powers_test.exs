@@ -15,7 +15,15 @@ defmodule Spire.EnemyPowersTest do
     Trigger
   }
 
-  alias Spire.Content.BoardGame.Powers.{Enraged, Flight, OrbWalker, Ritual, Slow, SporeCloud}
+  alias Spire.Content.BoardGame.Powers.{
+    Enraged,
+    Flight,
+    OrbWalker,
+    PainfulStabs,
+    Ritual,
+    Slow,
+    SporeCloud
+  }
 
   test "Enraged reacts to the player who played a Skill and deals blockable non-hit damage" do
     state =
@@ -184,6 +192,33 @@ defmodule Spire.EnemyPowersTest do
       Program.run(blocked, Effect.damage("e", two))
 
     assert Reactions.available(direct) == []
+  end
+
+  test "Painful Stabs gains one physical Daze for the entire attack with unblocked damage" do
+    daze = Spire.Content.BoardGame.Cards.Dazed.base()
+    catalog = Spire.Catalog.new([daze], %{"d1" => daze.key, "d2" => daze.key})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10, block: 2), "e" => Actor.new(:enemy, 5, 5)})
+      |> State.put_zones("p", Spire.Zones.new(supply: ["d1", "d2"]))
+
+    {state, _} =
+      PowerChange.resolve(
+        state,
+        PowerChange.new(:apply_power, "e", PainfulStabs.definition(), count(1))
+      )
+
+    two = Quantity.literal(:damage, 2)
+    {state, _} = Program.run(state, Program.hits("e", ["p"], [two, two, two]), catalog: catalog)
+    assert State.actor!(state, "p").hp == 6
+    assert State.zones!(state, "p").draw == []
+
+    state = state |> Codec.encode_state() |> Codec.decode_state()
+    [reaction] = Reactions.available(state)
+    {next, _} = Reactions.resolve(state, reaction, catalog: catalog)
+    assert State.zones!(next, "p").draw == ["d1"]
+    assert State.zones!(next, "p").supply == ["d2"]
+    assert Reactions.available(next) == []
   end
 
   defp count(n), do: Quantity.literal(:count, n)
