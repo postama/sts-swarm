@@ -3,6 +3,8 @@ defmodule Spire.RunItemHook do
   alias Spire.{Effect, PotionReward, Program, RunItemEffect}
 
   @events [:equip, :manual, :rest, :event_entered, :passive, :move, :after_relic_offers]
+  def events, do: @events
+
   @enforce_keys [:event, :effects]
   defstruct [:event, :effects]
 

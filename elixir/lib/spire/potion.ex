@@ -13,7 +13,12 @@ defmodule Spire.Potion do
            do: raise(ArgumentError, "invalid potion timing")
 
     case potion do
-      %{body: nil, lethal_revival: %Quantity{unit: :hp}, die_control: nil} ->
+      %{
+        body: nil,
+        lethal_revival: %Quantity{unit: :hp, expression: {:literal, hp}},
+        die_control: nil
+      }
+      when hp > 0 ->
         potion
 
       %{body: body, lethal_revival: nil, die_control: nil} when not is_nil(body) ->

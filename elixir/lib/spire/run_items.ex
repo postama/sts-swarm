@@ -12,7 +12,19 @@ defmodule Spire.RunItems do
     Program
   }
 
-  alias Spire.{Power, PowerChange, Quantity, Relic, RunItemEffect, RunItemHandoff, State, Zones}
+  alias Spire.{
+    Die,
+    DieControl,
+    Power,
+    PowerChange,
+    Quantity,
+    Relic,
+    Resolver,
+    RunItemEffect,
+    RunItemHandoff,
+    State,
+    Zones
+  }
 
   @enforce_keys [:state, :owner, :catalog, :deck]
   defstruct [
@@ -104,6 +116,51 @@ defmodule Spire.RunItems do
     run |> apply_rule(request.effect) |> advance()
   end
 
+  @doc "Lets a paused combat resolve current card choices and owned potion uses inside a purchase."
+  def combat_item_actions(run, %Combat{} = combat) do
+    combat = unsuspended_item_combat(run, combat)
+    run_actions = legal_actions(run)
+
+    cond do
+      combat.state.pending_choice || combat.state.reactions.pending != [] ->
+        Combat.legal_actions(combat)
+
+      run.pending || PotionInventory.offers(run.state, run.owner) == [] ->
+        run_actions
+
+      true ->
+        Enum.uniq(
+          run_actions ++ Enum.filter(Combat.legal_actions(combat), &match?({:use_potion, _}, &1))
+        )
+    end
+  end
+
+  def step_combat_item(run, %Combat{} = blocked_combat, action) do
+    unless action in combat_item_actions(run, blocked_combat),
+      do: raise(ArgumentError, "illegal action during combat item purchase")
+
+    combat = unsuspended_item_combat(run, blocked_combat)
+    request = run.combat_item
+
+    if combat.state.pending_choice || combat.state.reactions.pending != [] ||
+         (is_nil(run.pending) and match?({:use_potion, _}, action) and
+            action in Combat.legal_actions(combat)) do
+      {combat, trace} = Combat.step(combat, action)
+      run = %{run | state: copy_player_resources(run.state, combat.state, run.owner)}
+      {run, %{combat | state: %{combat.state | run_item_request: request}}, trace}
+    else
+      {step(run, action), blocked_combat, []}
+    end
+  end
+
+  defp unsuspended_item_combat(run, combat) do
+    unless run.combat_item && run.combat_item == combat.state.run_item_request,
+      do: raise(ArgumentError, "combat item request has not been opened")
+
+    state = copy_player_resources(combat.state, run.state, run.owner)
+    %{combat | state: %{state | run_item_request: nil}}
+  end
+
   def resume_combat_item(
         run,
         %Combat{state: %{run_item_request: %RunItemHandoff{} = request}} = combat
@@ -131,7 +188,13 @@ defmodule Spire.RunItems do
     before = State.actor!(destination, owner)
     after_actor = source |> State.actor!(owner) |> Map.take([:hp, :max_hp, :gold])
     destination = State.put_actor(destination, owner, struct!(before, after_actor))
-    %{destination | potions: source.potions, potion_deck: source.potion_deck}
+
+    %{
+      destination
+      | potions: source.potions,
+        potion_deck: source.potion_deck,
+        potion_offers: source.potion_offers
+    }
   end
 
   def equip(run, %Relic{} = relic) do
@@ -150,6 +213,20 @@ defmodule Spire.RunItems do
     if policy?(run, :block_smith), do: raise(ArgumentError, "Smith is blocked")
     unless copy in run.deck, do: raise(ArgumentError, "Smith requires an owned card")
     upgrade(run, copy)
+  end
+
+  def enter_event(run, options \\ []) do
+    ready!(run)
+    state = %{run.state | die: %Die{}, die_control_uses: %{}}
+    run = %{run | state: state}
+    if Keyword.get(options, :ending_region, false), do: run, else: dispatch(run, :event_entered)
+  end
+
+  def roll_event_die(run) do
+    ready!(run)
+    {state, _} = Resolver.resolve(run.state, Effect.roll_die(run.owner))
+    state = PotionInventory.register_die_controls(state, run.owner)
+    %{run | state: state, pending: %{kind: :event_die}}
   end
 
   def dispatch(run, event) when event in [:rest, :event_entered] do
@@ -194,8 +271,10 @@ defmodule Spire.RunItems do
   end
 
   @doc "Map topology stays with the run scheduler; a portal may choose any supplied higher room."
-  def room_targets(run, targets) when is_list(targets),
-    do: %{run | room_targets: Enum.uniq(targets)}
+  def room_targets(run, targets) when is_list(targets) do
+    unless Enum.all?(targets, &is_binary/1), do: raise(ArgumentError, "room IDs must be strings")
+    %{run | room_targets: Enum.uniq(targets)}
+  end
 
   def owned_relics(run), do: Enum.map(run.order, &run.relics[&1].relic)
 
@@ -211,7 +290,12 @@ defmodule Spire.RunItems do
       relics:
         Enum.map(run.order, fn key ->
           entry = run.relics[key]
-          %{definition: Relic.mechanics(entry.relic), charges: entry.charges}
+
+          %{
+            definition: Relic.mechanics(entry.relic),
+            charges:
+              if(entry.charges, do: Quantity.mechanics(Quantity.literal(:count, entry.charges)))
+          }
         end),
       deck: Enum.map(run.deck, &{&1, Card.mechanics(Catalog.card!(run.catalog, run.state, &1))}),
       bottled: run.bottled,
@@ -243,6 +327,9 @@ defmodule Spire.RunItems do
   def legal_actions(%{pending: %{kind: :rooms, targets: rooms}}),
     do: Enum.map(rooms, &{:jump_room, &1})
 
+  def legal_actions(%{pending: %{kind: :event_die}} = run),
+    do: DieControl.choices(run.state) ++ [:lock_event_die]
+
   def legal_actions(%{pending: %{kind: :purchase_deck, decks: decks}}),
     do: Enum.map(decks, &{:select_item_deck, &1})
 
@@ -260,8 +347,14 @@ defmodule Spire.RunItems do
     run |> resolve(action) |> advance()
   end
 
-  def obtain_card(run, %Card{} = card) do
+  def obtain_card(run, %Card{} = card, options \\ []) do
     ready!(run)
+
+    card =
+      if Keyword.get(options, :upgraded, false) and card.upgrade,
+        do: Card.upgraded(card),
+        else: card
+
     add_card(run, card)
   end
 
@@ -474,9 +567,10 @@ defmodule Spire.RunItems do
   defp remove(run, copy), do: %{run | deck: List.delete(run.deck, copy)}
 
   defp transform(run, copy) do
-    case take(run, :normal, 1) do
+    case take_pack(run, :normal, 1) do
       {[], run} -> run
-      {[card], run} -> run |> remove(copy) |> add_card(card)
+      {[{:normal, card}], run} -> run |> remove(copy) |> add_card(card)
+      {[{:rare, card}], run} -> run |> remove(copy) |> add_card(card)
     end
   end
 
@@ -488,20 +582,53 @@ defmodule Spire.RunItems do
   defp offer_pack(run, _kind, 0, _size, _minimum), do: run
 
   defp offer_pack(run, kind, packs, size, minimum) do
-    {revealed, run} = take(run, kind, size)
+    {revealed, run} = take_pack(run, kind, size)
 
-    if revealed == [],
-      do: run,
-      else: %{
+    if revealed == [] do
+      run
+    else
+      {sources, cards} = Enum.unzip(revealed)
+
+      %{
         run
         | pending: %{
             kind: kind,
-            cards: revealed,
+            cards: cards,
+            sources: sources,
             packs: packs,
             size: size,
             minimum: minimum
           }
       }
+    end
+  end
+
+  defp take_pack(run, kind, size) do
+    {cards, run} = take(run, kind, size)
+
+    {groups, run} =
+      Enum.map_reduce(cards, run, fn
+        :golden_ticket, run when kind == :normal ->
+          {rare, run} = take(run, :rare, 1)
+          decks = Map.update!(run.decks, :normal, &(&1 ++ [:golden_ticket]))
+          {Enum.map(rare, &{:rare, &1}), %{run | decks: decks}}
+
+        card, run ->
+          {[{kind, card}], run}
+      end)
+
+    {List.flatten(groups), run}
+  end
+
+  defp resolve(run, {:die_control, id, choice}) do
+    {state, _} = DieControl.use(run.state, run.owner, id, choice)
+    %{run | state: state}
+  end
+
+  defp resolve(run, :lock_event_die) do
+    {state, _} = DieControl.commit(run.state)
+    {state, _} = PotionInventory.commit_die_control(state, run.owner)
+    %{run | state: %{state | die: Die.lock(state.die)}, pending: nil}
   end
 
   defp resolve(run, {:select_item_deck, :potion}) do
@@ -586,8 +713,14 @@ defmodule Spire.RunItems do
 
   defp close_pack(%{pending: offer} = run, index) do
     selected = if not is_nil(index), do: Enum.fetch!(offer.cards, index)
-    skipped = if is_nil(index), do: offer.cards, else: List.delete_at(offer.cards, index)
-    decks = Map.update!(run.decks, offer.kind, &(&1 ++ skipped))
+    copies = Enum.zip(offer.sources, offer.cards)
+    skipped = if is_nil(index), do: copies, else: List.delete_at(copies, index)
+
+    decks =
+      Enum.reduce(skipped, run.decks, fn {source, card}, decks ->
+        Map.update!(decks, source, &(&1 ++ [card]))
+      end)
+
     run = %{run | decks: decks, pending: nil}
 
     run =
@@ -631,6 +764,9 @@ defmodule Spire.RunItems do
 
   defp observe_offer(%{kind: :purchase, item: %module{} = item}),
     do: %{kind: :purchase, item: module.mechanics(item)}
+
+  defp observe_offer(%{kind: :gold, amount: amount}),
+    do: %{kind: :gold, amount: Quantity.mechanics(amount)}
 
   defp observe_offer(offer), do: offer
 end

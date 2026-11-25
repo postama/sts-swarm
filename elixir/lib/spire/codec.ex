@@ -53,6 +53,9 @@ defmodule Spire.Codec do
     PotionReward,
     RunItemEffect,
     RunItemHandoff,
+    RunItemHook,
+    RunItems,
+    Relic,
     PendingChoice,
     Quantity,
     ReactionState,
@@ -168,6 +171,147 @@ defmodule Spire.Codec do
     do: encode("die_control", DieControl.mechanics(control))
 
   def decode_die_control(json), do: json |> envelope!("die_control") |> die_control!()
+
+  def encode_potion(%Potion{} = potion), do: encode("potion", worker_data(potion))
+  def decode_potion(json), do: json |> envelope!("potion") |> potion!()
+
+  def encode_relic(%Relic{} = relic), do: encode("relic", relic_data(relic))
+  def decode_relic(json), do: json |> envelope!("relic") |> relic!()
+
+  @doc "Trusted run item snapshot, including hidden reward decks and resumable decisions."
+  def encode_run_items(%RunItems{} = run) do
+    encode("run_items", %{
+      state: :json.decode(encode_state(run.state)),
+      catalog: :json.decode(encode_catalog(run.catalog)),
+      owner: run.owner,
+      deck: run.deck,
+      bottled: run.bottled,
+      relics:
+        Map.new(run.relics, fn {key, entry} ->
+          {key, %{relic: relic_data(entry.relic), charges: entry.charges}}
+        end),
+      order: run.order,
+      decks:
+        Map.new(run.decks, fn {kind, cards} -> {kind, Enum.map(cards, &run_reward_data/1)} end),
+      pending: run_offer_data(run.pending),
+      queue: Enum.map(run.queue, &worker_data/1),
+      room_targets: run.room_targets,
+      room_jump: run.room_jump,
+      combat_item: if(run.combat_item, do: worker_data(run.combat_item))
+    })
+  end
+
+  def decode_run_items(json) do
+    node = envelope!(json, "run_items")
+
+    keys!(node, [
+      "state",
+      "catalog",
+      "owner",
+      "deck",
+      "bottled",
+      "relics",
+      "order",
+      "decks",
+      "pending",
+      "queue",
+      "room_targets",
+      "room_jump",
+      "combat_item"
+    ])
+
+    state = decode_state(IO.iodata_to_binary(canonical(node["state"])))
+    catalog = decode_catalog(IO.iodata_to_binary(canonical(node["catalog"])))
+
+    decks =
+      Map.new(node["decks"], fn {kind, cards} ->
+        kind = enum!(kind, [:normal, :rare, :relic, :curse])
+        {kind, Enum.map(cards, &run_reward!(&1, kind))}
+      end)
+
+    relics =
+      Map.new(node["relics"], fn {key, entry} ->
+        keys!(entry, ["relic", "charges"])
+        relic = relic!(entry["relic"])
+        unless relic.key == key, do: raise(ArgumentError, "invalid owned relic key")
+        charges = if entry["charges"] != :null, do: nonnegative!(entry["charges"])
+        {key, %{relic: relic, charges: charges}}
+      end)
+
+    unless Enum.sort(node["order"]) == Enum.sort(Map.keys(relics)),
+      do: raise(ArgumentError, "invalid acquired relic order")
+
+    RunItems.new(state, node["owner"], catalog, node["deck"],
+      bottled: node["bottled"],
+      relics: relics,
+      order: node["order"],
+      decks: decks,
+      pending: run_offer!(node["pending"]),
+      queue: Enum.map(node["queue"], &run_rule!/1),
+      room_targets: node["room_targets"],
+      room_jump: nullable(node["room_jump"]),
+      combat_item: if(node["combat_item"] != :null, do: rule!(node["combat_item"]))
+    )
+  end
+
+  def encode_run_item_action(op)
+      when op in [:skip_run_reward, :claim_gold, :buy_item, :skip_item_purchase, :lock_event_die],
+      do: encode("run_item_action", %{op: op})
+
+  def encode_run_item_action({op, value})
+      when op in [:jump_room, :claim_run_reward, :choose_run_cards, :select_item_deck],
+      do: encode("run_item_action", %{op: op, value: value})
+
+  def encode_run_item_action(action),
+    do:
+      encode("run_item_action", %{op: :shared, action: :json.decode(encode_combat_action(action))})
+
+  def decode_run_item_action(json) do
+    node = envelope!(json, "run_item_action")
+
+    case node["op"] do
+      op
+      when op in [
+             "skip_run_reward",
+             "claim_gold",
+             "buy_item",
+             "skip_item_purchase",
+             "lock_event_die"
+           ] ->
+        keys!(node, ["op"])
+
+        enum!(op, [:skip_run_reward, :claim_gold, :buy_item, :skip_item_purchase, :lock_event_die])
+
+      "jump_room" ->
+        keys!(node, ["op", "value"])
+        unless is_binary(node["value"]), do: raise(ArgumentError, "invalid destination room")
+        {:jump_room, node["value"]}
+
+      "claim_run_reward" ->
+        keys!(node, ["op", "value"])
+        {:claim_run_reward, nonnegative!(node["value"])}
+
+      "choose_run_cards" ->
+        keys!(node, ["op", "value"])
+        cards = node["value"]
+
+        unless is_list(cards) and Enum.all?(cards, &is_binary/1) and Enum.uniq(cards) == cards,
+          do: raise(ArgumentError, "invalid master-deck selection")
+
+        {:choose_run_cards, cards}
+
+      "select_item_deck" ->
+        keys!(node, ["op", "value"])
+        {:select_item_deck, enum!(node["value"], [:potion, :relic])}
+
+      "shared" ->
+        keys!(node, ["op", "action"])
+        decode_combat_action(IO.iodata_to_binary(canonical(node["action"])))
+
+      _ ->
+        raise ArgumentError, "invalid run item action"
+    end
+  end
 
   def encode_card(%Card{} = card), do: encode("card", card_data(card))
   def decode_card(json), do: json |> envelope!("card") |> card!()
@@ -891,6 +1035,146 @@ defmodule Spire.Codec do
     amount = if node["amount"] != :null, do: quantity!(node["amount"])
     filter = if node["filter"] != :null, do: card_filter!(node["filter"])
     RunItemEffect.new(op, amount, minimum: minimum, filter: filter)
+  end
+
+  defp relic_data(relic) do
+    relic
+    |> worker_data()
+    |> Map.put(:key, relic.key)
+    |> Map.put(:stored_resource, relic.stored_resource)
+  end
+
+  defp relic!(node) do
+    keys!(node, [
+      "key",
+      "abilities",
+      "run_hooks",
+      "price",
+      "charges",
+      "consume_on",
+      "payment",
+      "inventory_marker",
+      "orb_board",
+      "stored_resource",
+      "die_control"
+    ])
+
+    hooks =
+      Enum.map(node["run_hooks"], fn hook ->
+        keys!(hook, ["event", "effects"])
+
+        RunItemHook.new(
+          enum!(hook["event"], RunItemHook.events()),
+          Enum.map(hook["effects"], &run_rule!/1)
+        )
+      end)
+
+    Relic.new(node["key"], power!(node["abilities"]),
+      run_hooks: hooks,
+      price: if(node["price"] != :null, do: quantity!(node["price"])),
+      charges: if(node["charges"] != :null, do: quantity!(node["charges"])),
+      consume_on:
+        if(node["consume_on"] != :null,
+          do: enum!(node["consume_on"], [:equip, :manual, :depletion])
+        ),
+      payment: node["payment"],
+      inventory_marker: node["inventory_marker"],
+      orb_board: if(node["orb_board"] != :null, do: enum!(node["orb_board"], [:prismatic])),
+      stored_resource:
+        if(node["stored_resource"] != :null,
+          do: enum!(node["stored_resource"], [:shivs, :miracles])
+        ),
+      die_control: if(node["die_control"] != :null, do: die_control!(node["die_control"]))
+    )
+  end
+
+  defp run_rule!(%{"minimum" => _} = node), do: run_item_effect!(node)
+  defp run_rule!(node), do: rule!(node)
+
+  defp run_reward_data(%Relic{} = relic), do: relic_data(relic)
+  defp run_reward_data(%Card{} = card), do: card_data(card)
+  defp run_reward_data(:golden_ticket), do: :golden_ticket
+
+  defp run_reward!("golden_ticket", :normal), do: :golden_ticket
+  defp run_reward!(node, :relic), do: relic!(node)
+  defp run_reward!(node, kind) when kind in [:normal, :rare, :curse], do: card!(node)
+
+  defp run_offer_data(nil), do: nil
+
+  defp run_offer_data(%{kind: :purchase, item: %Relic{} = relic}),
+    do: %{kind: :purchase, item: relic_data(relic)}
+
+  defp run_offer_data(%{kind: :purchase, item: %Potion{} = potion}),
+    do: %{kind: :purchase, item: worker_data(potion)}
+
+  defp run_offer_data(%{cards: cards} = offer),
+    do: %{offer | cards: Enum.map(cards, &run_reward_data/1)}
+
+  defp run_offer_data(%{kind: :gold, amount: amount} = offer),
+    do: %{offer | amount: worker_data(amount)}
+
+  defp run_offer_data(offer), do: offer
+
+  defp run_offer!(:null), do: nil
+
+  defp run_offer!(%{"kind" => kind} = node) when kind in ["normal", "rare", "relic"] do
+    keys!(node, ["kind", "cards", "sources", "packs", "size", "minimum"])
+    kind = enum!(kind, [:normal, :rare, :relic])
+    sources = Enum.map(node["sources"], &enum!(&1, [:normal, :rare, :relic]))
+    cards = Enum.map(node["cards"], &run_reward!(&1, kind))
+
+    unless length(sources) == length(cards),
+      do: raise(ArgumentError, "invalid physical reward sources")
+
+    %{
+      kind: kind,
+      cards: cards,
+      sources: sources,
+      packs: nonnegative!(node["packs"]),
+      size: nonnegative!(node["size"]),
+      minimum: nonnegative!(node["minimum"])
+    }
+  end
+
+  defp run_offer!(%{"kind" => "cards"} = node) do
+    keys!(node, ["kind", "op", "candidates", "minimum", "maximum"])
+
+    %{
+      kind: :cards,
+      op: enum!(node["op"], [:upgrade_cards, :remove_cards, :transform_cards]),
+      candidates: node["candidates"],
+      minimum: nonnegative!(node["minimum"]),
+      maximum: nonnegative!(node["maximum"])
+    }
+  end
+
+  defp run_offer!(%{"kind" => "purchase", "item" => item} = node) do
+    keys!(node, ["kind", "item"])
+
+    %{
+      kind: :purchase,
+      item: if(Map.has_key?(item, "abilities"), do: relic!(item), else: potion!(item))
+    }
+  end
+
+  defp run_offer!(%{"kind" => "purchase_deck"} = node) do
+    keys!(node, ["kind", "decks"])
+    %{kind: :purchase_deck, decks: Enum.map(node["decks"], &enum!(&1, [:potion, :relic]))}
+  end
+
+  defp run_offer!(%{"kind" => "event_die"} = node) do
+    keys!(node, ["kind"])
+    %{kind: :event_die}
+  end
+
+  defp run_offer!(%{"kind" => "gold"} = node) do
+    keys!(node, ["kind", "amount"])
+    %{kind: :gold, amount: quantity!(node["amount"])}
+  end
+
+  defp run_offer!(%{"kind" => "rooms"} = node) do
+    keys!(node, ["kind", "targets"])
+    %{kind: :rooms, targets: node["targets"]}
   end
 
   defp encode(kind, payload) do
@@ -1695,7 +1979,12 @@ defmodule Spire.Codec do
 
     quantity =
       Quantity.shared(
-        enum!(node["resource"], [:die_face, :living_enemy_count, :attacking_enemy_count])
+        enum!(node["resource"], [
+          :die_face,
+          :living_enemy_count,
+          :attacking_enemy_count,
+          :player_count
+        ])
       )
 
     unit!(quantity, node["unit"])

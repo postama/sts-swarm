@@ -24,7 +24,8 @@ defmodule Spire.RunItemEffect do
       end
 
     unless valid_amount and is_integer(effect.minimum) and effect.minimum >= 0 and
-             (is_nil(effect.filter) or is_struct(effect.filter, CardFilter)),
+             (is_nil(effect.filter) or is_struct(effect.filter, CardFilter)) and
+             (op != :upgrade_obtained or is_struct(effect.filter, CardFilter)),
            do: raise(ArgumentError, "invalid run item effect")
 
     effect

@@ -195,6 +195,7 @@ defmodule Spire.RunItemsTest do
     assert RunItems.legal_actions(run) == [{:select_item_deck, :relic}]
     run = RunItems.step(run, {:select_item_deck, :relic})
     assert run.pending.item.key == "sale"
+    assert Spire.Codec.decode_run_items(Spire.Codec.encode_run_items(run)) == run
     run = RunItems.step(run, :buy_item)
     {run, combat} = RunItems.resume_combat_item(run, combat)
     assert State.actor!(combat.state, "p").gold == 4
@@ -311,6 +312,105 @@ defmodule Spire.RunItemsTest do
     assert Catalog.card!(run.catalog, "a").key == "skill+"
     assert Spire.PotionInventory.get(run.state, "p").items == [potion]
     assert RunItems.owned_relics(run) == []
+  end
+
+  test "Event dice share adjustable relics and consume Gambler's Brew only on lock" do
+    run = RunItems.equip(run(), Spire.Content.BoardGame.Relics.fetch!("BGToolbox"))
+    brew = Spire.Content.BoardGame.Potions.fetch!("BGGamblersBrew")
+    inventory = Spire.PotionInventory.for_ascension([brew], 4)
+    run = %{run | state: Spire.PotionInventory.put(run.state, "p", inventory)}
+    run = run |> RunItems.enter_event() |> RunItems.roll_event_die()
+
+    assert {:die_control, Spire.PowerChange.item_key(:relic, "BGToolbox"), nil} in RunItems.legal_actions(
+             run
+           )
+
+    target = Enum.find(1..6, &(&1 != run.state.die.face))
+    run = RunItems.step(run, {:die_control, "@potion-die/0", target})
+    assert Spire.PotionInventory.get(run.state, "p").items == [brew]
+    assert Spire.Codec.decode_run_items(Spire.Codec.encode_run_items(run)) == run
+    run = RunItems.step(run, :lock_event_die)
+    assert run.state.die.locked and run.state.die.face == target
+    assert Spire.PotionInventory.get(run.state, "p").items == []
+  end
+
+  test "Golden Tickets return to normal rewards while unpicked rare copies return to their own deck" do
+    base = run()
+    rare = %{Catalog.card!(base.catalog, "a") | key: "rare"}
+    run = %{base | decks: %{normal: [:golden_ticket], rare: [rare]}}
+    orrery = Spire.Content.BoardGame.Relics.fetch!("BGOrrery")
+    run = RunItems.equip(run, orrery)
+    assert run.pending.sources == [:rare]
+    assert Spire.Codec.decode_run_items(Spire.Codec.encode_run_items(run)) == run
+    assert run.decks.normal == [:golden_ticket]
+    assert run.decks.rare == []
+    run = RunItems.step(run, :skip_run_reward)
+    assert run.pending.cards == [rare]
+    run = RunItems.step(run, {:claim_run_reward, 0})
+    assert run.pending == nil
+    assert run.decks.rare == []
+    assert run.decks.normal == [:golden_ticket]
+  end
+
+  test "Courier can clear a full belt by resolving a combat-only potion before claiming the purchase" do
+    potions = Spire.Content.BoardGame.Potions
+    courier = Spire.Content.BoardGame.Relics.fetch!("BGTheCourier")
+    fire = potions.fetch!("BGFire Potion")
+    energy = potions.fetch!("BGEnergy Potion")
+    swift = potions.fetch!("BGSwift Potion")
+    base = run()
+    {state, _} = Spire.Resolver.resolve(base.state, Effect.gain_gold("p", q(:gold, 6)))
+
+    state =
+      state
+      |> Spire.PotionInventory.put("p", Spire.PotionInventory.new([fire, energy], 2))
+      |> Spire.PotionInventory.put_deck([swift])
+
+    run = RunItems.equip(%{base | state: state}, courier)
+    enemies = %{"e" => Actor.new(:enemy, 10, 10)}
+    combat = RunItems.begin_combat(run, enemies, ["e"], %{"e" => Program.sequence([])})
+    {combat, _} = Spire.Combat.start(combat)
+
+    {combat, _} =
+      Spire.Combat.step(combat, {:use_relic, Spire.PowerChange.item_key(:relic, courier.key)})
+
+    run = RunItems.open_combat_item(run, combat)
+
+    {run, combat, _} = RunItems.step_combat_item(run, combat, {:select_item_deck, :potion})
+    {run, combat, _} = RunItems.step_combat_item(run, combat, :buy_item)
+    assert {:use_potion, 0} in RunItems.combat_item_actions(run, combat)
+    {run, combat, _} = RunItems.step_combat_item(run, combat, {:use_potion, 0})
+    assert RunItems.combat_item_actions(run, combat) == [{:choose_enemy, "e"}]
+    {run, combat, _} = RunItems.step_combat_item(run, combat, {:choose_enemy, "e"})
+    {run, combat, _} = RunItems.step_combat_item(run, combat, {:claim_potion_offer, 0})
+    {_run, combat} = RunItems.resume_combat_item(run, combat)
+
+    assert State.actor!(combat.state, "e").hp == 6
+    assert State.actor!(combat.state, "p").gold == 4
+    assert Spire.PotionInventory.get(combat.state, "p").items == [energy, swift]
+    assert combat.state.potion_deck == [fire]
+  end
+
+  test "run item and shared combat choices round-trip in the same action schema" do
+    actions = [
+      :buy_item,
+      :skip_item_purchase,
+      :claim_gold,
+      :skip_run_reward,
+      :lock_event_die,
+      {:select_item_deck, :potion},
+      {:claim_run_reward, 0},
+      {:choose_run_cards, ["b"]},
+      {:jump_room, "elite"},
+      {:use_potion, 0},
+      {:die_control, "chip", nil},
+      {:choose_enemy, "e"}
+    ]
+
+    for action <- actions do
+      assert Spire.Codec.decode_run_item_action(Spire.Codec.encode_run_item_action(action)) ==
+               action
+    end
   end
 
   defp q(unit, count), do: Quantity.literal(unit, count)

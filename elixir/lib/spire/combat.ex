@@ -126,6 +126,7 @@ defmodule Spire.Combat do
     _ = Spire.Poison.validate_state!(combat.state)
     _ = Die.validate!(combat.state.die)
     _ = DieControl.validate_state!(combat.state)
+    _ = PotionInventory.validate_state!(combat.state)
     _ = Spire.PowerChange.validate_state!(combat.state)
     _ = Choices.validate_state!(combat.state)
     players = for {id, actor} <- combat.state.actors, actor.role == :player, do: id
@@ -227,6 +228,9 @@ defmodule Spire.Combat do
 
   def legal_actions(%__MODULE__{} = combat) do
     cond do
+      not is_nil(combat.state.run_item_request) ->
+        []
+
       combat.phase == :won and PotionInventory.offers(combat.state, combat.player) != [] ->
         PotionInventory.reward_actions(combat.state, combat.player) ++
           PotionInventory.available(combat.state, combat.player, :outside_combat)
@@ -237,9 +241,6 @@ defmodule Spire.Combat do
 
       not is_nil(combat.state.pending_choice) ->
         Enum.map(Choices.available(combat.state), &{Choices.action_tag(combat.state), &1})
-
-      not is_nil(combat.state.run_item_request) ->
-        []
 
       combat.phase == :die_modify ->
         DieControl.choices(combat.state) ++ [:lock_die]

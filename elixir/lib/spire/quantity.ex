@@ -113,6 +113,8 @@ defmodule Spire.Quantity do
     %__MODULE__{unit: Spire.CombatStats.unit(field), expression: {:combat_stat, actor, field}}
   end
 
+  def shared(:player_count), do: %__MODULE__{unit: :count, expression: {:shared, :player_count}}
+
   def shared(:die_face), do: %__MODULE__{unit: :die_face, expression: {:shared, :die_face}}
 
   def shared(:attacking_enemy_count),
@@ -368,6 +370,9 @@ defmodule Spire.Quantity do
 
   def evaluate(%__MODULE__{expression: {:shared, :attacking_enemy_count}}, state),
     do: Spire.EnemyIntent.attacking_count(state)
+
+  def evaluate(%__MODULE__{expression: {:shared, :player_count}}, %State{actors: actors}),
+    do: Enum.count(actors, fn {_, actor} -> actor.role == :player end)
 
   def evaluate(%__MODULE__{expression: {:shared, :living_enemy_count}}, %State{actors: actors}),
     do: Enum.count(actors, fn {_id, actor} -> actor.role == :enemy and actor.hp > 0 end)

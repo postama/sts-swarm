@@ -10,6 +10,26 @@ defmodule Spire.PotionInventory do
     %__MODULE__{items: items, limit: limit}
   end
 
+  def for_ascension(items, level) when is_integer(level) and level >= 0,
+    do: new(items, if(level >= 4, do: 2, else: 3))
+
+  def validate_state!(state) do
+    Enum.each(state.potions, fn {owner, inventory} ->
+      unless State.actor!(state, owner).role == :player,
+        do: raise(ArgumentError, "only players can own potions")
+
+      _ = new(inventory.items, inventory.limit)
+    end)
+
+    Enum.each(state.potion_offers, fn {owner, offers} ->
+      unless State.actor!(state, owner).role == :player and is_list(offers) and offers != [] and
+               Enum.all?(offers, &is_struct(&1, Potion)),
+             do: raise(ArgumentError, "invalid potion reward offers")
+    end)
+
+    if state.potion_deck, do: put_deck(state, state.potion_deck), else: state
+  end
+
   def put_deck(state, deck) when is_list(deck) do
     unless Enum.all?(deck, &is_struct(&1, Potion)),
       do: raise(ArgumentError, "invalid potion deck")
