@@ -265,9 +265,91 @@ defmodule Spire.CombatItemReplayTest do
     assert State.zones!(state, "p").supply == []
   end
 
+  test "HP loss and a completed Power unlock their matching relics" do
+    puzzle = "BGCentennialPuzzle"
+    clay = "BGSelf Forming Clay"
+    hand = "BGMummified Hand"
+    combat = item_combat([], relics: [puzzle, clay, hand], draw: ~w(a b c d))
+    Enum.each([puzzle, clay, hand], &refute(relic_action(&1) in Combat.legal_actions(combat)))
+
+    {state, _} =
+      Spire.Resolver.resolve(combat.state, Spire.Effect.lose_hp("p", Quantity.literal(:hp, 1)))
+
+    combat = %{combat | state: state}
+    assert Combat.preview(combat, relic_action(puzzle)).status == :requires_chance
+    {combat, _} = Combat.step(combat, relic_action(puzzle))
+    assert length(State.zones!(combat.state, "p").hand) == 3
+    {combat, _} = Combat.step(combat, relic_action(clay))
+    assert State.actor!(combat.state, "p").block == 3
+
+    state =
+      Spire.Reactions.record(
+        combat.state,
+        Spire.Event.new(:power_played, "p", Quantity.literal(:count, 1))
+      )
+
+    {combat, _} = Combat.step(%{combat | state: state}, relic_action(hand))
+    assert State.actor!(combat.state, "p").energy == 2
+    Enum.each([puzzle, clay, hand], &refute(relic_action(&1) in Combat.legal_actions(combat)))
+  end
+
+  test "optional relic selections use shared Exhaust, Retain and Scry choices" do
+    candle = "BGBlue Candle"
+    pyramid = "BGRunic Pyramid"
+    eye = "BGGoldenEye"
+    combat = item_combat([], relics: [candle, pyramid, eye], hand: ~w(a b c), draw: ["d"])
+    {combat, _} = Combat.step(combat, relic_action(candle))
+    {combat, _} = Combat.step(combat, {:choose_cards, ["a"]})
+    assert State.zones!(combat.state, "p").exhaust == ["a"]
+
+    {combat, _} = Combat.step(combat, relic_action(eye))
+    assert {:choose_scry_discards, ["d"]} in Combat.legal_actions(combat)
+    {combat, _} = Combat.step(combat, {:choose_scry_discards, []})
+
+    {combat, _} = Combat.step(combat, relic_action(pyramid))
+    {combat, _} = Combat.step(combat, :end_turn)
+    [{:reaction, id}] = Combat.legal_actions(combat)
+    {combat, _} = Combat.step(combat, {:reaction, id})
+    {combat, _} = Combat.step(combat, {:choose_cards, ["b"]})
+    assert State.zones!(combat.state, "p").hand == ["b", "c"]
+    assert Combat.legal_actions(combat) == [{:discard, "c"}]
+  end
+
+  test "Holy Water, Dead Branch, Ninja Scroll and Ice Cream retain their own usage and resources" do
+    water = "BGHolyWater"
+    branch = "BGDead Branch"
+    scroll = "BGNinjaScroll"
+
+    combat =
+      item_combat([],
+        relics: [water, branch, scroll, "BGIce Cream"],
+        exhaust: ["a"],
+        draw: ~w(b c)
+      )
+
+    {combat, _} = Combat.step(combat, relic_action(water))
+    {combat, _} = Combat.step(combat, relic_action(water))
+    refute relic_action(water) in Combat.legal_actions(combat)
+
+    {combat, _} = Combat.step(combat, relic_action(branch))
+    assert State.zones!(combat.state, "p").hand == ["c"]
+
+    {combat, _} = Combat.step(combat, relic_action(scroll))
+    {combat, _} = Combat.step(combat, {:choose_enemy, "e"})
+    {combat, _} = Combat.step(combat, {:choose_enemy, "e"})
+    assert State.actor!(combat.state, "e").hp == 10
+
+    {combat, _} = Combat.step(combat, :end_turn)
+    {combat, _} = Combat.step(combat, {:discard, "c"})
+    assert State.actor!(combat.state, "p").energy == 5
+  end
+
+  defp relic_action(key), do: {:use_relic, Spire.PowerChange.item_key(:relic, key)}
+
   defp item_combat(keys, options \\ []) do
     {kind, options} = Keyword.pop(options, :kind, :skill)
     {strength, options} = Keyword.pop(options, :strength, 0)
+    {relics, options} = Keyword.pop(options, :relics, [])
 
     cards =
       for key <- ~w(a b c d),
@@ -292,6 +374,7 @@ defmodule Spire.CombatItemReplayTest do
       "p",
       ["e"],
       %{"e" => Program.sequence([])},
+      relics: Enum.map(relics, &Relics.fetch!/1),
       phase: :play,
       turn: 1
     )

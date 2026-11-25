@@ -526,3 +526,13 @@ and imported text.
 | Incense Burner | Python, imported text, and shared HP-loss cap evidence | Face 6 applies the round-long one-HP-loss cap. |
 | Necronomicon | Python, imported text, and v2.30 p. 19 copy rules | Face 1 grants a copy of the owner's next eligible Attack that turn. |
 | Snecko Eye | Python and imported text | Faces 1–2 draw two, faces 3–4 grant one Energy, and faces 5–6 place one available physical Daze on the draw top. |
+| Blue Candle | Python and imported text | Once per combat, simultaneously Exhausts up to two held copies. |
+| Centennial Puzzle | Python, imported text, and previously checked wording in known gameplay gaps | Draws three once per combat after any qualifying HP loss in that combat. |
+| Dead Branch | Python and imported text | Draws once per combat, based on the currently Exhausted physical copies. |
+| Golden Eye | Python and imported text | Scries three once per combat. |
+| Holy Water | Python and imported text | Grants one Energy per activation, twice per combat. |
+| Mummified Hand | Python and imported text | Grants two Energy once per combat after a Power is played that turn. |
+| Ninja Scroll | Python and imported text | Once per combat, resolves two independent non-card Shiv Attacks with the same timing as Cunning Potion. |
+| Runic Pyramid | Python and imported text | Once per combat, grants an end-of-turn choice to Retain any number of held copies. |
+| Self-Forming Clay | Python, imported text, and previously checked wording in known gameplay gaps | Grants three Block once per combat after any qualifying HP loss in that combat. |
+| Ice Cream | Python and imported text | Preserves leftover Energy at turn reset, up to the six-Energy track limit. |

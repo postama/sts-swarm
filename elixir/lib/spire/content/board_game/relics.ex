@@ -31,7 +31,17 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.GremlinHorn,
     Relics.IncenseBurner,
     Relics.Necronomicon,
-    Relics.SneckoEye
+    Relics.SneckoEye,
+    Relics.BlueCandle,
+    Relics.CentennialPuzzle,
+    Relics.DeadBranch,
+    Relics.GoldenEye,
+    Relics.HolyWater,
+    Relics.MummifiedHand,
+    Relics.NinjaScroll,
+    Relics.RunicPyramid,
+    Relics.SelfFormingClay,
+    Relics.IceCream
   ]
 
   def all do
