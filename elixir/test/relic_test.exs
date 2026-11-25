@@ -81,5 +81,34 @@ defmodule Spire.RelicTest do
     assert State.actor!(combat.state, "p").energy == 4
   end
 
+  test "Akabeko increases every hit of exactly one completed Attack" do
+    owner = Target.relative(:self)
+    enemy = Target.relative(:target)
+    hits = Program.hits(owner, [enemy], [q(:damage, 1), q(:damage, 1)])
+    attack = Spire.Card.new("attack", q(:energy, 0), :attack, hits, target: :enemy)
+    catalog = Catalog.new([attack], %{"a" => "attack", "b" => "attack"})
+
+    state =
+      %{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)}
+      |> State.new()
+      |> State.put_zones("p", Zones.new(hand: ["a", "b"]))
+
+    state = %{state | die: %Spire.Die{initial: 1, face: 1, locked: true}}
+    relic = Spire.Content.BoardGame.Relics.fetch!("BGAkabeko")
+
+    combat =
+      Combat.new(state, catalog, "p", ["e"], %{"e" => Program.sequence([])},
+        relics: [relic],
+        phase: :play,
+        turn: 1
+      )
+
+    {combat, _} = Combat.step(combat, {:use_relic, PowerChange.item_key(:relic, relic.key)})
+    {combat, _} = Combat.step(combat, {:play, Spire.Action.play_card("a", "e")})
+    assert State.actor!(combat.state, "e").hp == 6
+    {combat, _} = Combat.step(combat, {:play, Spire.Action.play_card("b", "e")})
+    assert State.actor!(combat.state, "e").hp == 4
+  end
+
   defp q(unit, amount), do: Quantity.literal(unit, amount)
 end

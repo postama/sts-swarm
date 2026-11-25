@@ -550,3 +550,4 @@ and imported text.
 | Dolly’s Mirror | Python and imported text | Face 1 selects an owned die ability in solo play. With no eligible target the effect ends. Whether a copier can itself be copied remains unresolved. |
 | Nilry’s Codex | Python and imported text | Face 2 draws one. Face 4 chooses an ability that can trigger on face 2, including its own draw. Resolves in the start window before manual plays. |
 | Charon's Ashes | Imported optional Exhaust wording, Python magnitude, and v2.30 die timing | On face 1 or 2, optionally Exhaust one held card before choosing an enemy for two non-Attack damage. The start-window decision replaces Python’s separate activation window. |
+| Akabeko | Python, imported one-Attack wording, and v2.30 p. 19 copy rules | Once per combat, adds one damage to each hit of the next Attack. The first completed Attack consumes it, including the first copy in a replay. |

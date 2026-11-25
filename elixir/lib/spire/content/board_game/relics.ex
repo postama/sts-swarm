@@ -55,7 +55,8 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.LoadedDie,
     Relics.DollysMirror,
     Relics.NilrysCodex,
-    Relics.CharonsAshes
+    Relics.CharonsAshes,
+    Relics.Akabeko
   ]
 
   def all do
