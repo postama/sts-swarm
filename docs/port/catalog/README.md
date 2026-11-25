@@ -503,3 +503,12 @@ and imported text.
 | Ring of the Snake | Python and imported text | Draws two at combat start after the ordinary draw. |
 | Orichalcum | Python and imported text | Gains one Block at end of turn if Block is still zero when the ability resolves. |
 | Red Skull | Python and imported text | Gains one Strength on the first draw-pile reshuffle. The initial combat setup shuffle is excluded. |
+| Captain's Wheel | Python and imported text | Face 3 grants three Block. |
+| Horn Cleat | Python and imported text | Faces 1–2 grant one Block. |
+| Ink Bottle | Python and imported text | Faces 5–6 draw one. |
+| Oddly Smooth Stone | Python and imported text | Face 4 grants two Block to any player. |
+| Pen Nib | Python and imported text | Face 5 applies one Vulnerable to a chosen enemy. |
+| Pocketwatch | Python and imported text | Face 3 draws three. |
+| Red Mask | Python and imported text | Faces 5–6 apply one Weak to a chosen enemy. |
+| Sundial | Python and imported text | Face 2 grants two Energy. |
+| The Boot | Python and imported text | Faces 4–6 deal one non-Attack damage to a chosen enemy. |

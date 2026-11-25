@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from spire_rl.game import CardDefinition, CardKind, UsePotion, legal_actions, new_game, step
+from spire_rl.game import CardDefinition, CardKind, ChooseEnemyTarget, UsePotion, legal_actions, new_game, step
 from spire_rl.game.content.board_game.potions import POTIONS
 from spire_rl.game.content.board_game.relics import RELICS
 from spire_rl.game.definitions import Trigger
@@ -35,14 +35,19 @@ def combat(**items):
     return state
 
 
-def relic_case(key, trigger, event, *, block=0, repeats=1):
+def relic_case(key, trigger, event, *, block=0, repeats=1, face=None):
     state = combat()
     state.relics = (RELICS[key],)
     state.block = block
+    if face is not None:
+        state.enemy_roll = face
     before = snapshot(state)
     for _ in range(repeats):
         _trigger(state, trigger)
-    return {"relic": key, "event": event, "repeats": repeats, "before": before,
+        while state.pending_enemy_target_effects:
+            action = next(action for action in legal_actions(state) if isinstance(action, ChooseEnemyTarget))
+            state = step(state, action)
+    return {"relic": key, "event": event, "repeats": repeats, "face": face, "before": before,
             "after": snapshot(state)}
 
 
@@ -85,6 +90,21 @@ def fixtures():
     relics = [relic_case(*relic) for relic in relic_triggers]
     relics.append(relic_case(*relic_triggers[-2], block=1))
     relics.append(relic_case(*relic_triggers[-1], repeats=2))
+    die_relics = {
+        "BGCaptainsWheel": 3,
+        "BGHornCleat": 2,
+        "BGInkBottle": 5,
+        "BGOddly Smooth Stone": 4,
+        "BGPen Nib": 5,
+        "BGPocketwatch": 3,
+        "BGRedMask": 6,
+        "BGSundial": 2,
+        "BGTheBoot": 4,
+    }
+    for key, face in die_relics.items():
+        relics.extend(relic_case(key, Trigger.DIE_LOCK, "die_locked", face=roll)
+                      for roll in (face, 3 if face == 2 else 1)
+                      if not (key == "BGHornCleat" and roll == 1))
     return {
         "schema_version": 1,
         "relics": relics,

@@ -1,6 +1,6 @@
 defmodule Spire.Relic do
   @moduledoc "An owned relic definition with shared combat abilities and optional die control."
-  alias Spire.{DieControl, Power, PowerChange, Target, Trigger}
+  alias Spire.{Condition, DieControl, Power, PowerChange, Quantity, Target, Trigger}
 
   @enforce_keys [:key, :abilities]
   defstruct [:key, :abilities, :die_control]
@@ -17,6 +17,20 @@ defmodule Spire.Relic do
 
   def active(body, options) do
     Trigger.new(:activate_item, body, Keyword.put_new(options, :actor, Target.relative(:self)))
+  end
+
+  @doc "Routes a locked face through the same conditions and reactions as other printed triggers."
+  def die_trigger(owner, faces, body) when is_list(faces) and faces != [] do
+    event_face = Quantity.event_amount(:die_face)
+
+    condition =
+      faces
+      |> Enum.map(fn face when face in 1..6 ->
+        Condition.compare(:eq, event_face, Quantity.literal(:die_face, face))
+      end)
+      |> Condition.any()
+
+    Trigger.new(:die_locked, body, actor: owner, condition: condition)
   end
 
   def mechanics(relic) do

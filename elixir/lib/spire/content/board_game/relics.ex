@@ -12,7 +12,16 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.Lantern,
     Relics.SnakeRing,
     Relics.Orichalcum,
-    Relics.RedSkull
+    Relics.RedSkull,
+    Relics.CaptainsWheel,
+    Relics.HornCleat,
+    Relics.InkBottle,
+    Relics.OddlySmoothStone,
+    Relics.PenNib,
+    Relics.Pocketwatch,
+    Relics.RedMask,
+    Relics.Sundial,
+    Relics.TheBoot
   ]
 
   def all do

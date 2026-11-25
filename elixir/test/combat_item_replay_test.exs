@@ -33,7 +33,8 @@ defmodule Spire.CombatItemReplayTest do
       combat = combat(@scenario["before"])
       state = Spire.Relic.install(combat.state, "p", Relics.fetch!(@scenario["relic"]))
       type = String.to_existing_atom(@scenario["event"])
-      event = Spire.Event.new(type, "p", Quantity.literal(:count, 1))
+      amount = if type == :die_locked, do: @scenario["face"], else: 1
+      event = Spire.Event.new(type, "p", Quantity.literal(Spire.Event.unit(type), amount))
 
       final =
         Enum.reduce(1..@scenario["repeats"], state, fn _, state ->
@@ -43,7 +44,14 @@ defmodule Spire.CombatItemReplayTest do
             {state, _} =
               Spire.Reactions.resolve(state, id, catalog: combat.catalog, combat: false)
 
-            state
+            case Spire.Choices.available(state) do
+              ["e"] ->
+                Spire.Choices.resolve(state, "e", catalog: combat.catalog, combat: false)
+                |> elem(0)
+
+              [] ->
+                state
+            end
           end)
         end)
 
