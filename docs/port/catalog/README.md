@@ -546,3 +546,4 @@ and imported text.
 | Gambling Chip | Printed illustration in official v2.30 p. 19 and imported text | Rerolls once per room before lock. Preview stops before the random result. Combat path implemented. |
 | Strike Dummy | Python and imported text | Adds one damage to starter Strikes using the shared trait. |
 | White Beast Statue | Python, imported text, and v2.30 p. 8 | Offers a physical potion on victory. Use or discard an owned potion during an open reward window as applicable. |
+| Loaded Die | Official v2.30 p. 7 component and FAQ, Python and imported die faces | Faces 4–5 grant one Block. On face 6 choose an owned die relic ability, including the Loaded Die's Block. |

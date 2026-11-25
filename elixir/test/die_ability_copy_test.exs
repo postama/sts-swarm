@@ -44,5 +44,37 @@ defmodule Spire.DieAbilityCopyTest do
     assert next.reactions.combat_uses == %{}
   end
 
+  test "Loaded Die can trigger its own Block or a different face ability" do
+    state = ready(["BoardGame:BGTheDieRelic", "BGSundial"], 6)
+    [id] = Spire.Reactions.available(state)
+    {next, _} = Spire.Reactions.resolve(state, id)
+
+    assert Choices.available(next) == [0, 1]
+
+    outcomes =
+      for option <- [0, 1] do
+        {result, _} = Choices.resolve(next, option)
+        actor = State.actor!(result, "p")
+        {actor.block, actor.energy}
+      end
+
+    assert Enum.sort(outcomes) == [{0, 2}, {1, 0}]
+  end
+
+  defp ready(keys, face) do
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)})
+      |> State.put_zones("p", Spire.Zones.new())
+
+    state =
+      Enum.reduce(keys, state, fn key, state ->
+        Relic.install(state, "p", Spire.Content.BoardGame.Relics.fetch!(key))
+      end)
+
+    die = %Die{initial: face, face: face, locked: true}
+    event = Spire.Event.new(:die_locked, "p", q(:die_face, face))
+    Spire.Reactions.record(%{state | die: die}, event)
+  end
+
   defp q(unit, value), do: Quantity.literal(unit, value)
 end
