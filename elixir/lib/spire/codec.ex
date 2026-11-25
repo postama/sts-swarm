@@ -2898,6 +2898,16 @@ defmodule Spire.Codec do
     EnemySelection.row(target!(node["anchor"]))
   end
 
+  defp enemy_selection!(%{"scope" => "other_enemies"} = node) do
+    keys!(node, ["scope", "anchor"])
+    EnemySelection.other(target!(node["anchor"]))
+  end
+
+  defp enemy_selection!(%{"scope" => "summoner"} = node) do
+    keys!(node, ["scope", "anchor"])
+    EnemySelection.summoner(target!(node["anchor"]))
+  end
+
   defp enemy_selection!(_), do: raise(ArgumentError, "invalid enemy set selector")
 
   defp hit_targets!(targets) when is_list(targets), do: Enum.map(targets, &target!/1)

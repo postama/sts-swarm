@@ -74,5 +74,24 @@ defmodule Spire.SummonTest do
     assert two.rng == one.rng
   end
 
+  test "a summoned enemy can grant Block to its living summoner independently of identity" do
+    state = State.new(%{"p" => Actor.new(:player, 20, 20), "e" => Actor.new(:enemy, 15, 15)})
+    minion = EnemyDefinition.new("any minion", 5, Program.sequence([]))
+    {state, _} = Program.run(state, Summon.new("e", [minion], count(1)))
+
+    anchor = "@summon/1"
+    selector = Spire.EnemySelection.summoner(anchor)
+    grant = Effect.gain_block(selector, Quantity.literal(:block, 3))
+    assert Codec.decode_rule(Codec.encode_rule(grant)) == grant
+    {next, _} = Program.run(state, grant)
+    assert State.actor!(next, "e").block == 3
+    assert State.actor!(next, anchor).block == 0
+    assert Spire.EnemySelection.resolve(state, Spire.EnemySelection.other(anchor)) == ["e"]
+
+    {dead, _} = Program.run(next, Effect.damage("e", Quantity.literal(:damage, 20)))
+    assert Spire.EnemySelection.resolve(dead, selector) == []
+    assert {^dead, []} = Program.run(dead, grant)
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end
