@@ -221,5 +221,25 @@ defmodule Spire.EnemyPowersTest do
     assert Reactions.available(next) == []
   end
 
+  test "Angry gains Strength for surviving hits that cost the owner HP" do
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "e" => Actor.new(:enemy, 5, 5, block: 1)
+      })
+
+    power = Spire.Content.BoardGame.Powers.Angry.definition()
+    {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "e", power, count(1)))
+    one = Quantity.literal(:damage, 1)
+    {state, _} = Program.run(state, Program.hits("p", ["e"], [one, one]))
+    [reaction] = Reactions.available(state)
+    {next, _} = Reactions.resolve(state, reaction)
+    assert State.actor!(next, "e").strength == 1
+
+    lethal = Quantity.literal(:damage, 4)
+    {defeated, _} = Program.run(next, Program.hits("p", ["e"], [lethal]))
+    assert Reactions.available(defeated) == []
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end
