@@ -110,5 +110,50 @@ defmodule Spire.RelicTest do
     assert State.actor!(combat.state, "e").hp == 4
   end
 
+  test "Calipers preserves only leftover Block and Ring of the Serpent changes the normal draw" do
+    cards =
+      for key <- ~w(a b c), do: Spire.Card.new(key, q(:energy, 0), :skill, Program.sequence([]))
+
+    catalog = Catalog.new(cards, Map.new(cards, &{&1.key, &1.key}))
+
+    state =
+      %{"p" => Actor.new(:player, 10, 10, block: 5), "e" => Actor.new(:enemy, 10, 10)}
+      |> State.new()
+      |> State.put_zones("p", Zones.new(draw: ~w(a b c)))
+
+    state = %{state | die: %Spire.Die{initial: 1, face: 1, locked: true}}
+
+    relics =
+      Enum.map(["BGCalipers", "BGRing of the Serpent"], &Spire.Content.BoardGame.Relics.fetch!/1)
+
+    attack = Effect.damage("p", q(:damage, 2))
+
+    combat =
+      Combat.new(state, catalog, "p", ["e"], %{"e" => attack},
+        relics: relics,
+        phase: :play,
+        turn: 1,
+        hand_size: 1
+      )
+
+    {combat, _} = Combat.step(combat, {:use_relic, PowerChange.item_key(:relic, "BGCalipers")})
+    {combat, _} = Combat.step(combat, :end_turn)
+    assert State.actor!(combat.state, "p").block == 3
+    assert State.zones!(combat.state, "p").hand == ~w(c b)
+    refute Map.has_key?(combat.state.powers["p"], "preserve_block_at_next_reset")
+  end
+
+  test "Prismatic Shard opens its own board while keeping the Defect board" do
+    relic = Spire.Content.BoardGame.Relics.fetch!("BGPrismaticShard")
+
+    for {board, expected, slots} <- [{nil, :prismatic, 2}, {:defect, :defect, 3}] do
+      state = State.new(%{"p" => Actor.new(:player, 10, 10, orb_board: board)})
+      state = Relic.install(state, "p", relic)
+      actor = State.actor!(state, "p")
+      assert actor.orb_board == expected
+      assert actor.orb_slots == slots
+    end
+  end
+
   defp q(unit, amount), do: Quantity.literal(unit, amount)
 end

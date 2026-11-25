@@ -551,3 +551,9 @@ and imported text.
 | Nilry’s Codex | Python and imported text | Face 2 draws one. Face 4 chooses an ability that can trigger on face 2, including its own draw. Resolves in the start window before manual plays. |
 | Charon's Ashes | Imported optional Exhaust wording, Python magnitude, and v2.30 die timing | On face 1 or 2, optionally Exhaust one held card before choosing an enemy for two non-Attack damage. The start-window decision replaces Python’s separate activation window. |
 | Akabeko | Python, imported one-Attack wording, and v2.30 p. 19 copy rules | Once per combat, adds one damage to each hit of the next Attack. The first completed Attack consumes it, including the first copy in a replay. |
+| Calipers | Imported next-turn wording and Python definition | Once per combat, preserve the Block left after enemy actions across the next reset. The grant expires after that reset. |
+| Golden Idol | Imported text and Python definition | Gains one Gold at the end of won combat, subject to Gold restrictions. |
+| Ring of the Serpent | Imported text and Python definition | Increases the ordinary draw by one each turn. |
+| Miracles | Official v2.30 pp. 16–17 and Python Watcher starting relic | Starts combat with one Miracle when equipped on the starting Watcher. Uses the shared capacity, token action and payment rules. |
+| Shiv board | Official v2.30 pp. 16–17 and Python Silent reference relic | Describes the shared Shiv token and Attack rules. Starts with zero tokens. |
+| Prismatic Shard | Official v2.30 p. 19 and Python definition | Equips the two-slot Orb board when the owner has no Orb board. Does not change the Defect’s native slots. Daily mixed rewards require the run reward context. |
