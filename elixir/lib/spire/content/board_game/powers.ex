@@ -96,9 +96,11 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.EchoForm
 
   alias Spire.Content.BoardGame.Powers.Heatsinks
+  alias Spire.Content.BoardGame.Powers.Enraged
 
   def definitions,
     do: [
+      Enraged.definition(),
       Amplify.definition(),
       OrbEvoke.definition(),
       OrbEndOfTurn.definition(),
