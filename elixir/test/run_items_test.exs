@@ -205,5 +205,73 @@ defmodule Spire.RunItemsTest do
     assert :end_turn in Spire.Combat.legal_actions(combat)
   end
 
+  test "Eggs upgrade only matching acquisitions and discard after three charges" do
+    catalog = Spire.Content.BoardGame.Relics
+    base = run()
+    skill = Catalog.card!(base.catalog, "a")
+
+    for {key, kind} <- [{"BGMolten Egg 2", :attack}, {"BGToxic Egg 2", :skill}] do
+      card = %{skill | kind: kind, upgrade: %{skill.upgrade | kind: kind}}
+      run = RunItems.equip(base, catalog.fetch!(key))
+      run = RunItems.obtain_card(run, card.upgrade)
+      assert run.relics[key].charges == 3
+
+      run = Enum.reduce(1..3, run, fn _, run -> RunItems.obtain_card(run, card) end)
+      refute Map.has_key?(run.relics, key)
+      assert Catalog.card!(run.catalog, run.state, List.last(run.deck)).key == "skill+"
+    end
+  end
+
+  test "War Paint and Whetstone upgrade the starter copy before offering another" do
+    catalog = Spire.Content.BoardGame.Relics
+
+    for {key, kind, tag} <- [
+          {"BGWar Paint", :skill, :starter_defend},
+          {"BGWhetstone", :attack, :starter_strike}
+        ] do
+      state = State.new(%{"p" => Actor.new(:player, 10, 10)})
+      upgraded = Card.new("upgraded", q(:energy, 0), kind, Program.sequence([]))
+
+      starter =
+        Card.new("starter", q(:energy, 1), kind, Program.sequence([]),
+          upgrade: upgraded,
+          tags: [tag]
+        )
+
+      other = Card.new("other", q(:energy, 1), kind, Program.sequence([]), upgrade: upgraded)
+      cards = Catalog.new([starter, other, upgraded], %{"a" => "starter", "b" => "other"})
+      run = RunItems.new(state, "p", cards, ["a", "b"]) |> RunItems.equip(catalog.fetch!(key))
+      run = RunItems.activate(run, key)
+      assert Catalog.card!(run.catalog, "a").key == "upgraded"
+      assert RunItems.legal_actions(run) == [{:choose_run_cards, ["b"]}]
+      run = RunItems.step(run, {:choose_run_cards, ["b"]})
+      assert Catalog.card!(run.catalog, "b").key == "upgraded"
+      refute Map.has_key?(run.relics, key)
+    end
+  end
+
+  test "Wing Boots spend physical charges and Secret Portal hands back a higher room" do
+    catalog = Spire.Content.BoardGame.Relics
+    key = "BGWingedGreaves"
+    run = RunItems.equip(run(), catalog.fetch!(key))
+
+    run =
+      Enum.reduce(1..3, run, fn _, run ->
+        assert RunItems.can_ignore_path?(run, key)
+        RunItems.spend_path_charge(run, key)
+      end)
+
+    refute RunItems.can_ignore_path?(run, key)
+    refute Map.has_key?(run.relics, key)
+
+    run =
+      run
+      |> RunItems.room_targets(["elite", "campfire"])
+      |> RunItems.equip(catalog.fetch!("BGSecretPortalRelic"))
+
+    assert RunItems.legal_actions(run) == [{:jump_room, "elite"}, {:jump_room, "campfire"}]
+    assert RunItems.step(run, {:jump_room, "campfire"}).room_jump == "campfire"
+  end
+
   defp q(unit, count), do: Quantity.literal(unit, count)
 end

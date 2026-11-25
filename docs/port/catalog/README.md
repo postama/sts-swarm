@@ -577,3 +577,9 @@ and imported text.
 | Ssserpent Head | Python and imported text | Grants two Gold when the run scheduler opens an eligible Event room. |
 | Omamori | Python and imported text | Prevents Curse acquisition through shared run gain rules. |
 | Wrist Blade | Imported text, known gameplay gaps, and explicit v2.30 p. 18 FAQ | Adds one to each hit of a fixed-zero Attack or Shiv. A replay uses the original Attack’s effective cost. X remains distinct even when paid with zero Energy. |
+| War Paint | Python and imported text | Outside combat, upgrades the first eligible starter Defend and offers one other eligible Skill upgrade, then is consumed. |
+| Whetstone | Python and imported text | Outside combat, upgrades the first eligible starter Strike and offers one other eligible Attack upgrade, then is consumed. |
+| Molten Egg | Python and imported text | Upgrades three otherwise unupgraded Attack gains. Already upgraded rewards spend no charge. |
+| Toxic Egg | Python and imported text | Upgrades three otherwise unupgraded Skill gains. Already upgraded rewards spend no charge. |
+| Wing Boots | Python, imported text, and v2.30 p. 9 movement rule | Spends one of three charges when the map scheduler authorizes a next-floor move across an unconnected path. |
+| Secret Portal | Python and imported text | Offers a jump to a higher room supplied by the map scheduler. |

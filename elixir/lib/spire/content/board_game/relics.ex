@@ -82,7 +82,13 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.RegalPillow,
     Relics.SsserpentHead,
     Relics.Omamori,
-    Relics.WristBlade
+    Relics.WristBlade,
+    Relics.WarPaint,
+    Relics.Whetstone,
+    Relics.MoltenEgg,
+    Relics.ToxicEgg,
+    Relics.WingBoots,
+    Relics.SecretPortal
   ]
 
   def all do
