@@ -1,8 +1,8 @@
 defmodule Spire.MonsterCatalogTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Actor, Catalog, Codec, Combat, Encounter, EnemyIntent, State, Zones}
-  alias Spire.Content.BoardGame.Cards.{Burn, Dazed, Slimed, VoidCard}
+  alias Spire.{Action, Actor, Catalog, Codec, Combat, Encounter, EnemyIntent, State, Zones}
+  alias Spire.Content.BoardGame.Cards.{Bludgeon, Burn, Dazed, Slimed, VoidCard}
   alias Spire.Content.BoardGame.Monsters
 
   @cases Path.join(__DIR__, "fixtures/monster_catalog.json")
@@ -31,6 +31,48 @@ defmodule Spire.MonsterCatalogTest do
     {second, _} = Combat.step(first, :end_turn)
     assert second.state.die.face == 1
     assert confusion_stacks(second) == 2
+  end
+
+  test "Guardian enters Defensive Mode next round when its Attack 2 Block is broken" do
+    bludgeon = Bludgeon.base()
+    catalog = Catalog.new([bludgeon], %{"first" => bludgeon.key, "second" => bludgeon.key})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 30, 30)}, 42)
+      |> State.put_zones("p", Zones.new(draw: ["first", "second"]))
+
+    encounter = Encounter.new("guardian", [{Monsters.fetch!("BGTheGuardian"), 0}], boss: 0)
+
+    {combat, _} =
+      encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+    after_charge = end_round(combat)
+    assert State.actor!(after_charge.state, "@enemy/0").block == 5
+    assert EnemyIntent.hit_count(after_charge.state, "@enemy/0") == 1
+
+    after_bash = end_round(after_charge)
+    assert State.actor!(after_bash.state, "p").hp == 22
+    assert State.actor!(after_bash.state, "@enemy/0").block == 0
+
+    restored = after_charge |> Codec.encode_combat() |> Codec.decode_combat()
+    [copy] = State.zones!(restored.state, "p").hand
+    {broken, _} = Combat.step(restored, {:play, Action.play_card(copy, "@enemy/0")})
+    assert EnemyIntent.hit_count(broken.state, "@enemy/0") == 0
+    assert State.actor!(broken.state, "p").hp == 28
+
+    defense_a = end_round(broken)
+    [copy] = State.zones!(defense_a.state, "p").hand
+    {hide_reaction, _} = Combat.step(defense_a, {:play, Action.play_card(copy, "@enemy/0")})
+    defense_a = finish_end_turn(hide_reaction)
+    assert State.actor!(defense_a.state, "p").hp == 27
+    attack_one = defense_a |> end_round() |> end_round()
+    assert State.actor!(attack_one.state, "p").hp == 21
+    assert Spire.PowerChange.sources(attack_one.state, "@enemy/0") == []
+  end
+
+  defp end_round(combat) do
+    {next, _} = Combat.step(combat, :end_turn)
+    finish_end_turn(next)
   end
 
   defp confusion_stacks(combat) do
