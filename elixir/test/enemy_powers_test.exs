@@ -110,6 +110,7 @@ defmodule Spire.EnemyPowersTest do
 
       state = state |> Codec.encode_state() |> Codec.decode_state()
       {state, _} = Program.run(state, Effect.damage("cloud", Quantity.literal(:damage, 1)))
+      assert PowerChange.sources(state, "cloud") == []
 
       case Reactions.available(state) do
         [] ->

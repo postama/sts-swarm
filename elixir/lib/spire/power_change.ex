@@ -29,6 +29,16 @@ defmodule Spire.PowerChange do
   @doc "Live sources share the same stack, modifier and trigger evaluation."
   def sources(state, owner), do: state.powers |> Map.get(owner, %{}) |> Enum.sort()
 
+  @doc "Retires a defeated enemy's installed effects after capturing its death window."
+  def retire_defeated(state, %{target: owner, defeated: true, before: %{role: :enemy}}) do
+    Enum.reduce(sources(state, owner), state, fn {_, entry}, current ->
+      power = entry.definition
+      put_instance(current, owner, power, 0, false)
+    end)
+  end
+
+  def retire_defeated(state, _result), do: state
+
   @doc "Projects one combat item instance into the shared ability path without playing a Power card."
   def install_item(state, owner, kind, instance, %Power{} = abilities)
       when kind in [:relic, :potion] and is_binary(instance) do
