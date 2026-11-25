@@ -107,13 +107,15 @@ defmodule Spire.PotionInventory do
     {state, %{op: decision, owner: owner, potion: potion.key}}
   end
 
-  def available(state, owner) do
+  def available(state, owner, timing \\ :combat) do
     state
     |> get(owner)
     |> Map.fetch!(:items)
     |> Enum.with_index()
     |> Enum.flat_map(fn {potion, index} ->
-      if potion.body, do: [{:use_potion, index}], else: []
+      if not is_nil(potion.body) and (timing == :combat or potion.outside_combat),
+        do: [{:use_potion, index}],
+        else: []
     end)
   end
 

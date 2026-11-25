@@ -99,5 +99,23 @@ defmodule Spire.PotionTest do
     assert PotionInventory.offers(combat.state, "p") == []
   end
 
+  test "after victory a reward window accepts only potions with outside-combat timing" do
+    outside = Potion.new("outside", body: Effect.heal("p", q(:hp, 2)), outside_combat: true)
+    combat_only = Potion.new("combat", body: Effect.gain_energy("p", q(:energy, 1)))
+    base = combat([outside, combat_only], limit: 2)
+    state = PotionInventory.put_deck(base.state, [outside])
+    {state, _} = PotionInventory.offer(state, "p", 1)
+    state = State.put_actor(state, "e", Actor.new(:enemy, 0, 8))
+    won = %{base | state: state, phase: :won}
+
+    assert {:use_potion, 0} in Combat.legal_actions(won)
+    refute {:use_potion, 1} in Combat.legal_actions(won)
+    {won, _} = Combat.step(won, {:use_potion, 0})
+    assert State.actor!(won.state, "p").hp == 5
+    {won, _} = Combat.step(won, {:claim_potion_offer, 0})
+    assert won.phase == :won
+    assert Combat.legal_actions(won) == []
+  end
+
   defp q(unit, amount), do: Quantity.literal(unit, amount)
 end

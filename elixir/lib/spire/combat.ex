@@ -227,6 +227,10 @@ defmodule Spire.Combat do
 
   def legal_actions(%__MODULE__{} = combat) do
     cond do
+      combat.phase == :won and PotionInventory.offers(combat.state, combat.player) != [] ->
+        PotionInventory.reward_actions(combat.state, combat.player) ++
+          PotionInventory.available(combat.state, combat.player, :outside_combat)
+
       combat.phase in [:won, :lost, :setup] or
           (combat.phase != :combat_end and State.outcome(combat.state) != :ongoing) ->
         []
@@ -375,7 +379,7 @@ defmodule Spire.Combat do
   defp act(combat, {:use_potion, index}, mode) do
     result =
       PotionInventory.use(combat.state, combat.player, index, mode,
-        combat: true,
+        combat: combat.phase != :won,
         catalog: combat.catalog
       )
 
@@ -515,6 +519,9 @@ defmodule Spire.Combat do
     outcome = State.outcome(combat.state)
 
     cond do
+      combat.phase == :won ->
+        {combat, trace}
+
       outcome == :won and combat.phase not in [:combat_end, :won] ->
         begin_combat_end(combat, trace, mode)
 
