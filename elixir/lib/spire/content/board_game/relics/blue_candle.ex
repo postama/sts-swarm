@@ -14,7 +14,9 @@ defmodule Spire.Content.BoardGame.Relics.BlueCandle do
         :hand,
         Quantity.literal(:count, 0),
         Quantity.literal(:count, 2),
-        move, timing: :simultaneous)
+        move,
+        timing: :simultaneous
+      )
 
     activation = Relic.active(body, max_per_combat: 1)
     Relic.new("BGBlue Candle", Power.new("BGBlue Candle", [], active: activation))

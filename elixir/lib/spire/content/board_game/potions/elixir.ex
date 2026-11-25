@@ -12,7 +12,9 @@ defmodule Spire.Content.BoardGame.Potions.Elixir do
         :hand,
         Quantity.literal(:count, 0),
         Quantity.literal(:count, 3),
-        exhaust, timing: :simultaneous)
+        exhaust,
+        timing: :simultaneous
+      )
 
     Potion.new("BGElixirPotion", body: choice)
   end
