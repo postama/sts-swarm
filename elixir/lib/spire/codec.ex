@@ -643,6 +643,7 @@ defmodule Spire.Codec do
         death_arrivals:
           Map.new(state.death_arrivals, fn {id, rules} -> {id, worker_data(rules)} end),
         enemy_jumps: state.enemy_jumps,
+        regrowing: Map.new(state.regrowing, fn {owner, power} -> {owner, worker_data(power)} end),
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
         reactions: reaction_data(state.reactions),
@@ -702,6 +703,7 @@ defmodule Spire.Codec do
       |> Map.put_new("next_summon", 1)
       |> Map.put_new("death_arrivals", %{})
       |> Map.put_new("enemy_jumps", %{})
+      |> Map.put_new("regrowing", %{})
 
     keys!(data, [
       "actors",
@@ -724,6 +726,7 @@ defmodule Spire.Codec do
       "next_summon",
       "death_arrivals",
       "enemy_jumps",
+      "regrowing",
       "rng",
       "zones",
       "reactions",
@@ -934,6 +937,7 @@ defmodule Spire.Codec do
         death_arrivals:
           Map.new(data["death_arrivals"], fn {id, rules} -> {id, Enum.map(rules, &rule!/1)} end),
         enemy_jumps: data["enemy_jumps"],
+        regrowing: Map.new(data["regrowing"], fn {owner, power} -> {owner, power!(power)} end),
         poison: data["poison"],
         die: die,
         die_controls: controls,
@@ -1004,6 +1008,7 @@ defmodule Spire.Codec do
     |> Spire.Summon.validate_state!()
     |> Spire.EnemyArrival.validate_state!()
     |> Spire.EnemyRecovery.validate_state!()
+    |> Spire.EnemyRegrowth.validate_state!()
     |> PowerChange.validate_state!()
     |> Poison.validate_state!()
     |> Stance.validate_state!()
@@ -2219,6 +2224,7 @@ defmodule Spire.Codec do
       |> Map.put_new("expiry", :null)
       |> Map.put_new("death_arrival", [])
       |> Map.put_new("enemy_recovery", :null)
+      |> Map.put_new("regrowth", :null)
       |> Map.put_new("turn_bonuses", [])
       |> Map.put_new("blocked_gains", [])
 
@@ -2248,6 +2254,7 @@ defmodule Spire.Codec do
       "expiry",
       "death_arrival",
       "enemy_recovery",
+      "regrowth",
       "restriction"
     ])
 
@@ -2314,8 +2321,20 @@ defmodule Spire.Codec do
       expiry: if(node["expiry"] == :null, do: nil, else: rule!(node["expiry"])),
       death_arrival: Enum.map(node["death_arrival"], &rule!/1),
       enemy_recovery: enemy_recovery!(node["enemy_recovery"]),
+      regrowth: regrowth!(node["regrowth"]),
       restriction: restriction!(node["restriction"])
     )
+  end
+
+  defp regrowth!(:null), do: nil
+
+  defp regrowth!(node) do
+    keys!(node, ["group", "hp", "condition", "timing"])
+
+    unless node["condition"] == "living_same_group" and node["timing"] == "round_start",
+      do: raise(ArgumentError, "invalid regrowth condition")
+
+    Spire.EnemyRegrowth.new(node["group"], quantity!(node["hp"]))
   end
 
   defp enemy_recovery!(:null), do: nil
@@ -2537,6 +2556,10 @@ defmodule Spire.Codec do
          |> Map.put(if(op == :snapshot, do: :quantity, else: :count), worker_data(quantity))
 
   defp worker_data(%Program{} = rule), do: Program.mechanics(rule)
+
+  defp worker_data(%Spire.EnemyRegrowth{} = rule) do
+    Map.put(Spire.EnemyRegrowth.mechanics(rule), :group, rule.group)
+  end
 
   defp worker_data(%Spire.Summon{} = rule) do
     Map.merge(Spire.Summon.mechanics(rule), %{

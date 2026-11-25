@@ -126,6 +126,7 @@ defmodule Spire.Combat do
     _ = Summon.validate_state!(combat.state)
     _ = Spire.EnemyArrival.validate_state!(combat.state)
     _ = Spire.EnemyRecovery.validate_state!(combat.state)
+    _ = Spire.EnemyRegrowth.validate_state!(combat.state)
     _ = Spire.Stance.validate_state!(combat.state)
     _ = Shivs.validate_state!(combat.state)
     _ = Orbs.validate_state!(combat.state)
@@ -675,6 +676,13 @@ defmodule Spire.Combat do
       chance ->
         continue(combat, chance, trace, mode)
     end
+  end
+
+  defp advance(%{phase: :start_turn, state: %{regrowing: regrowing}} = combat, trace, mode)
+       when map_size(regrowing) > 0 do
+    {effects, state} = Spire.EnemyRegrowth.restore(combat.state)
+    tracks = Enum.reduce(effects, combat.enemy_tracks, &Map.put(&2, &1.owner, %EnemyTrack{}))
+    settle(%{combat | state: state, enemy_tracks: tracks}, trace ++ effects, mode)
   end
 
   defp advance(%{phase: :start_turn} = combat, trace, mode) do

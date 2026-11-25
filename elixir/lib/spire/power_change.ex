@@ -80,7 +80,7 @@ defmodule Spire.PowerChange do
 
     if actor.role != :enemy and
          (change.power.duration == :enemy_action or change.power.death_arrival != [] or
-            not is_nil(change.power.enemy_recovery)),
+            not is_nil(change.power.enemy_recovery) or not is_nil(change.power.regrowth)),
        do: raise(ArgumentError, "enemy-action countdowns and recovery require an enemy owner")
 
     powers = Map.get(state.powers, change.owner, %{})
@@ -371,6 +371,7 @@ defmodule Spire.PowerChange do
             expiry: entry.definition.expiry,
             death_arrival: entry.definition.death_arrival,
             enemy_recovery: entry.definition.enemy_recovery,
+            regrowth: entry.definition.regrowth,
             restriction: entry.definition.restriction
           )
 

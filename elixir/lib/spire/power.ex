@@ -39,6 +39,7 @@ defmodule Spire.Power do
     expiry: nil,
     death_arrival: [],
     enemy_recovery: nil,
+    regrowth: nil,
     restriction: nil
   ]
 
@@ -62,6 +63,7 @@ defmodule Spire.Power do
     expiry = Keyword.get(options, :expiry)
     death_arrival = Keyword.get(options, :death_arrival, [])
     enemy_recovery = Keyword.get(options, :enemy_recovery)
+    regrowth = Keyword.get(options, :regrowth)
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
     card_bonuses = Keyword.get(options, :card_bonuses, [])
@@ -185,6 +187,7 @@ defmodule Spire.Power do
                  :expiry,
                  :death_arrival,
                  :enemy_recovery,
+                 :regrowth,
                  :restriction,
                  :card_rules,
                  :card_bonuses
@@ -230,6 +233,9 @@ defmodule Spire.Power do
     if not is_nil(enemy_recovery) and
          (not is_struct(enemy_recovery, Spire.EnemyRecovery) or death_arrival != []),
        do: raise(ArgumentError, "enemy recovery must be a typed alternative to a death arrival")
+
+    unless is_nil(regrowth) or is_struct(regrowth, Spire.EnemyRegrowth),
+      do: raise(ArgumentError, "enemy regrowth must be a typed rule")
 
     unless is_list(card_rules) and Enum.all?(card_rules, &is_struct(&1, CardPlayRule)),
       do: raise(ArgumentError, "Power card rules must be typed")
@@ -283,6 +289,7 @@ defmodule Spire.Power do
       expiry: expiry,
       death_arrival: death_arrival,
       enemy_recovery: enemy_recovery,
+      regrowth: regrowth,
       restriction: restriction
     }
   end
@@ -338,6 +345,11 @@ defmodule Spire.Power do
       :enemy_recovery,
       power.enemy_recovery,
       power.enemy_recovery && Spire.EnemyRecovery.mechanics(power.enemy_recovery)
+    )
+    |> put_if(
+      :regrowth,
+      power.regrowth,
+      power.regrowth && Spire.EnemyRegrowth.mechanics(power.regrowth)
     )
     |> put_if(:expiry, power.expiry, power.expiry && Program.mechanics(power.expiry))
     |> put_if(

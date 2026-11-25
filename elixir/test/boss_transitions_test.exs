@@ -19,6 +19,47 @@ defmodule Spire.BossTransitionsTest do
 
   alias Spire.Content.BoardGame.Monsters
 
+  test "Regrow revives a defeated cohort member at round start only while an ally survives" do
+    power = Spire.Content.BoardGame.Powers.Regrow.definition()
+    self = Spire.Target.relative(:self)
+    setup = PowerChange.new(:apply_power, self, power, Quantity.literal(:count, 1))
+    idle = Program.sequence([])
+
+    pattern =
+      Spire.EnemyPattern.new(script: [Spire.EnemyMove.new(idle)], setup: setup)
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 15, 15),
+        "a" => Actor.new(:enemy, 8, 8, strength: 2),
+        "b" => Actor.new(:enemy, 8, 8),
+        "other" => Actor.new(:enemy, 5, 5)
+      })
+      |> State.put_zones("p", Zones.new())
+
+    initial =
+      Combat.new(state, Catalog.new([], %{}), "p", ["a", "b", "other"], %{
+        "a" => pattern,
+        "b" => pattern,
+        "other" => idle
+      })
+
+    {started, _} = Combat.start(initial)
+    lethal = Quantity.literal(:damage, 8)
+    {defeated, _} = Program.run(started.state, Effect.damage("a", lethal))
+    assert State.observe(defeated).regrowing == ["a"]
+    waiting = %{started | state: defeated} |> Codec.encode_combat() |> Codec.decode_combat()
+    {restored, _} = Combat.step(waiting, :end_turn)
+    assert %{hp: 4, strength: 0} = State.actor!(restored.state, "a")
+    assert restored.enemy_tracks["a"].turns_taken == 0
+
+    {dead, _} = Program.run(restored.state, Effect.damage("a", lethal))
+    {dead, _} = Program.run(dead, Effect.damage("b", lethal))
+    assert State.observe(dead).regrowing == []
+    {later, _} = Combat.step(%{restored | state: dead}, :end_turn)
+    assert Enum.map(["a", "b", "other"], &State.actor!(later.state, &1).hp) == [0, 0, 5]
+  end
+
   test "a one-use recovery changes the same enemy's selected action before the next decision" do
     owner = Spire.Target.relative(:self)
     victim = Spire.Target.relative(:target)
