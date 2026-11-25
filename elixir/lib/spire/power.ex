@@ -37,7 +37,7 @@ defmodule Spire.Power do
 
   @type t :: %__MODULE__{
           stacking: :add | :replace,
-          duration: :combat | :end_turn | :next_turn | :after_reset,
+          duration: :combat | :end_turn | :next_turn | :after_reset | :attack_end,
           restriction: nil | PowerRestriction.t()
         }
 
@@ -155,7 +155,7 @@ defmodule Spire.Power do
       do: raise(ArgumentError, "Power hit bonuses must be typed modifier definitions")
 
     unless stacking in [:add, :replace] and trigger_resolution in [:scaled, :per_stack] and
-             duration in [:combat, :end_turn, :next_turn, :after_reset] and
+             duration in [:combat, :end_turn, :next_turn, :after_reset, :attack_end] and
              (is_nil(restriction) or is_struct(restriction, PowerRestriction)),
            do: raise(ArgumentError, "invalid Power policies")
 

@@ -1834,7 +1834,8 @@ defmodule Spire.Codec do
       card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),
       stacking: enum!(node["stacking"], [:add, :replace]),
       trigger_resolution: enum!(node["trigger_resolution"], [:scaled, :per_stack]),
-      duration: enum!(node["duration"], [:combat, :end_turn, :next_turn, :after_reset]),
+      duration:
+        enum!(node["duration"], [:combat, :end_turn, :next_turn, :after_reset, :attack_end]),
       restriction: restriction!(node["restriction"])
     )
   end

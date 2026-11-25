@@ -263,12 +263,15 @@ defmodule Spire.PowerChange do
   def active_id(owner, key), do: prefix(owner, key) <> "active"
 
   def expire_before_turn_start(state, owner),
-    do: expire_at_reset(state, owner, :next_turn, :next_turn_expiry)
+    do: expire_matching(state, owner, :next_turn, :next_turn_expiry)
 
   def expire_after_turn_reset(state, owner),
-    do: expire_at_reset(state, owner, :after_reset, :after_reset_expiry)
+    do: expire_matching(state, owner, :after_reset, :after_reset_expiry)
 
-  defp expire_at_reset(state, owner, duration, reason) do
+  def expire_after_attack(state, owner),
+    do: expire_matching(state, owner, :attack_end, :attack_end_expiry)
+
+  defp expire_matching(state, owner, duration, reason) do
     state.powers
     |> Map.get(owner, %{})
     |> Enum.sort()

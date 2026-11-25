@@ -60,7 +60,16 @@ defmodule Spire.Reactions do
     batch = state.reactions.next_batch
     state = %{state | reactions: %{state.reactions | next_batch: batch + 1}}
 
-    Enum.reduce(events, state, fn event, state -> queue_event(state, event, batch) end)
+    Enum.reduce(events, state, fn event, state ->
+      next = queue_event(state, event, batch)
+
+      if event.type == :attack_played do
+        {next, _} = Spire.PowerChange.expire_after_attack(next, event.actor)
+        next
+      else
+        next
+      end
+    end)
     |> Spire.CardAttachment.flush_terminal()
   end
 
