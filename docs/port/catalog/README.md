@@ -557,3 +557,12 @@ and imported text.
 | Miracles | Official v2.30 pp. 16–17 and Python Watcher starting relic | Starts combat with one Miracle when equipped on the starting Watcher. Uses the shared capacity, token action and payment rules. |
 | Shiv board | Official v2.30 pp. 16–17 and Python Silent reference relic | Describes the shared Shiv token and Attack rules. Starts with zero tokens. |
 | Prismatic Shard | Official v2.30 p. 19 and Python definition | Equips the two-slot Orb board when the owner has no Orb board. Does not change the Defect’s native slots. Daily mixed rewards require the run reward context. |
+| Coffee Dripper | Python and imported text | Adds one Energy in the start-of-turn ability window and blocks the Rest action. |
+| Cursed Key | Python and imported text | Adds one Energy at start of turn. Equipping draws two physical Curses unless blocked. |
+| Ectoplasm | Python, imported text, and known gameplay gaps | Adds one Energy at start of turn and blocks Gold gain. Availability after Act I remains unresolved. |
+| Fusion Hammer | Python and imported text | Adds one Energy at start of turn and blocks the Smith action. |
+| Mark of Pain | Python sets maximum HP to six. Imported text describes HP being capped at six | Applies the Python maximum-HP interpretation provisionally and adds one Energy at start of turn. The distinction when maximum HP changes remains unresolved. |
+| Sozu | Python and imported text | Adds one Energy at start of turn and blocks new potion gains, including Entropic Brew and White Beast Statue draws. Already owned potions remain usable. |
+| Discarded Hallway Event | Frozen Python inventory marker | Represents a historical display marker with no effect or equipment slot. |
+| Discarded Merchant Event | Frozen Python inventory marker | Represents a historical display marker with no effect or equipment slot. |
+| Discarded Old Coin | Frozen Python inventory marker | Represents the historical Merchant discard. The physical rule redraws and grants no marker. |

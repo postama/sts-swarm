@@ -62,7 +62,16 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.RingOfTheSerpent,
     Relics.Miracles,
     Relics.Shivs,
-    Relics.PrismaticShard
+    Relics.PrismaticShard,
+    Relics.CoffeeDripper,
+    Relics.CursedKey,
+    Relics.Ectoplasm,
+    Relics.FusionHammer,
+    Relics.MarkOfPain,
+    Relics.Sozu,
+    Relics.DiscardedHallwayEvent,
+    Relics.DiscardedMerchantEvent,
+    Relics.DiscardedOldCoin
   ]
 
   def all do

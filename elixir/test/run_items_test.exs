@@ -72,5 +72,32 @@ defmodule Spire.RunItemsTest do
     assert RunItems.legal_actions(run) == []
   end
 
+  test "boss relic restrictions and equip effects use shared run and combat state" do
+    catalog = Spire.Content.BoardGame.Relics
+
+    for {key, policy} <- [{"BGCoffee Dripper", :block_rest}, {"BGFusion Hammer", :block_smith}] do
+      run = RunItems.equip(run(), catalog.fetch!(key))
+      assert RunItems.policy?(run, policy)
+    end
+
+    marked = RunItems.equip(run(), catalog.fetch!("BGMarkOfPain"))
+    assert State.actor!(marked.state, "p").max_hp == 6
+
+    cursed = RunItems.equip(run(), catalog.fetch!("BGCursed Key"))
+
+    assert Enum.map(cursed.deck, &Catalog.card!(cursed.catalog, cursed.state, &1).kind) ==
+             [:skill, :skill, :curse]
+
+    for {key, resource} <- [{"BGEctoplasm", :gold}, {"BGSozu", :potions}] do
+      run = RunItems.equip(run(), catalog.fetch!(key))
+      assert Power.blocks_gain?(run.state, "p", resource)
+    end
+
+    for key <- ["BGDiscardedHallwayEvent", "BGDiscardedMerchantEvent", "BGDiscardedOld Coin"] do
+      run = run()
+      assert RunItems.equip(run, catalog.fetch!(key)) == run
+    end
+  end
+
   defp q(unit, count), do: Quantity.literal(unit, count)
 end
