@@ -21,9 +21,39 @@ defmodule Spire.EnemyPowersTest do
     OrbWalker,
     PainfulStabs,
     Ritual,
+    SharpHide,
     Slow,
     SporeCloud
   }
+
+  test "Sharp Hide reacts to an Attack by any player while its owner lives" do
+    state =
+      State.new(%{
+        "guardian" => Actor.new(:enemy, 5, 5),
+        "other" => Actor.new(:enemy, 5, 5),
+        "p1" => Actor.new(:player, 10, 10),
+        "p2" => Actor.new(:player, 10, 10, block: 1)
+      })
+
+    {state, _} =
+      PowerChange.resolve(
+        state,
+        PowerChange.new(:apply_power, "guardian", SharpHide.definition(), count(1))
+      )
+
+    state = Reactions.record(state, Event.new(:skill_played, "p2", count(1)))
+    assert Reactions.available(state) == []
+    state = Reactions.record(state, Event.new(:attack_played, "p2", count(1)))
+    state = state |> Codec.encode_state() |> Codec.decode_state()
+    [reaction] = Reactions.available(state)
+    {state, _} = Reactions.resolve(state, reaction)
+    assert %{hp: 10, block: 0} = State.actor!(state, "p2")
+
+    state = Reactions.record(state, Event.new(:attack_played, "p1", count(1)))
+    [reaction] = Reactions.available(state)
+    {state, _} = Reactions.resolve(state, reaction)
+    assert %{hp: 9} = State.actor!(state, "p1")
+  end
 
   test "Enraged reacts to the player who played a Skill and deals blockable non-hit damage" do
     state =
