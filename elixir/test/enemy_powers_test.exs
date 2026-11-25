@@ -18,6 +18,7 @@ defmodule Spire.EnemyPowersTest do
   alias Spire.Content.BoardGame.Powers.{
     Enraged,
     Flight,
+    ModeShift,
     OrbWalker,
     PainfulStabs,
     Ritual,
@@ -25,6 +26,29 @@ defmodule Spire.EnemyPowersTest do
     Slow,
     SporeCloud
   }
+
+  test "Mode Shift keeps leftover Block for the branch and clears it after the action" do
+    state =
+      State.new(%{"e" => Actor.new(:enemy, 10, 10, block: 4), "p" => Actor.new(:player, 10, 10)})
+
+    {state, _} =
+      PowerChange.resolve(
+        state,
+        PowerChange.new(:apply_power, "e", ModeShift.definition(), count(1))
+      )
+
+    state = state |> Codec.encode_state() |> Codec.decode_state()
+    assert Spire.Power.retained_on_reset(state, "e", :block) == 4
+
+    condition = Spire.Condition.bind_targets(ModeShift.blocked?(), %{self: "e"})
+    assert Spire.Condition.evaluate(condition, state)
+
+    {state, _, [expiry]} = PowerChange.tick_enemy_action(state, "e")
+    {state, _} = Program.run(state, expiry)
+    assert State.actor!(state, "e").block == 0
+    refute Spire.Condition.evaluate(condition, state)
+    assert PowerChange.sources(state, "e") == []
+  end
 
   test "Sharp Hide reacts to an Attack by any player while its owner lives" do
     state =
