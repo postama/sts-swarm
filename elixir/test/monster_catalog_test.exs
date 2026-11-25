@@ -10,9 +10,38 @@ defmodule Spire.MonsterCatalogTest do
          |> :json.decode()
          |> Map.fetch!("cases")
 
+  @summon_cases Path.join(__DIR__, "fixtures/monster_summons.json")
+                |> File.read!()
+                |> :json.decode()
+                |> Map.fetch!("cases")
+
   test "the native registry and named replays cover the same unique keys" do
     assert Monsters.definitions() |> Enum.map(& &1.key) |> Enum.sort() ==
-             @cases |> Enum.map(& &1["key"]) |> Enum.uniq() |> Enum.sort()
+             (@cases ++ @summon_cases) |> Enum.map(& &1["key"]) |> Enum.uniq() |> Enum.sort()
+  end
+
+  for %{"key" => key, "seed" => seed, "frames" => [first | subsequent]} <- @summon_cases do
+    @tag :monster_replay
+    test "#{key} matches the source's summon checkpoints and can continue after worker exchange" do
+      key = unquote(key)
+      enemy = Monsters.fetch!(key)
+      encounter = Encounter.new(key, [{enemy, 0}])
+      {state, catalog} = initial(unquote(seed), 1000)
+      initial = Encounter.combat(encounter, state, catalog, "p", hand_size: 1)
+      {started, _} = initial |> Codec.encode_combat() |> Codec.decode_combat() |> Combat.start()
+      started = finish_end_turn(started)
+      check_summons(started, unquote(Macro.escape(first)), key)
+
+      Enum.reduce(unquote(Macro.escape(subsequent)), started, fn expected, combat ->
+        restored = combat |> Codec.encode_combat() |> Codec.decode_combat()
+        assert changed_fields(restored, combat) == []
+        assert changed_fields(restored.state, combat.state) == []
+        {next, _} = Combat.step(restored, :end_turn)
+        next = finish_end_turn(next)
+        check_summons(next, expected, key)
+        next
+      end)
+    end
   end
 
   for {key, cases} <- Enum.group_by(@cases, & &1["key"]) do
@@ -52,7 +81,35 @@ defmodule Spire.MonsterCatalogTest do
     end
   end
 
-  defp initial(seed) do
+  defp changed_fields(left, right) do
+    left
+    |> Map.from_struct()
+    |> Enum.reject(fn {field, value} -> field == :state or Map.fetch!(right, field) == value end)
+    |> Enum.map(&elem(&1, 0))
+  end
+
+  defp check_summons(combat, expected, key) do
+    assert map_size(combat.state.summons) == expected["summons"]
+    assert Spire.Summon.living_count(combat.state, "@enemy/0") == expected["living_summons"]
+    assert State.actor!(combat.state, "@enemy/0").hp == expected["enemy_hp"]
+    assert combat.phase in [:won, :lost] == expected["terminal"]
+
+    for {id, summon} <- combat.state.summons do
+      assert summon.owner == "@enemy/0"
+      assert id in combat.enemy_order
+    end
+
+    if String.starts_with?(key, [
+         "BGTheCollector",
+         "BGReptomancer",
+         "BGSnakeDagger",
+         "BGBronzeOrb_"
+       ]) do
+      assert State.actor!(combat.state, "p").hp == Map.get(expected, "rules_hp", expected["hp"])
+    end
+  end
+
+  defp initial(seed, hp \\ 100) do
     cards = [Dazed.base(), Burn.base(), Slimed.base(), VoidCard.base()]
 
     copies =
@@ -61,7 +118,7 @@ defmodule Spire.MonsterCatalogTest do
       end
 
     state =
-      State.new(%{"p" => Actor.new(:player, 100, 100)}, seed)
+      State.new(%{"p" => Actor.new(:player, hp, hp)}, seed)
       |> State.put_zones("p", Zones.new(supply: Enum.sort(Map.keys(copies))))
 
     {state, Catalog.new(cards, copies)}

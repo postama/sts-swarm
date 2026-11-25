@@ -36,6 +36,15 @@ defmodule Spire.Content.BoardGame.Monsters.Actions do
   def status(card, count, destination, scope),
     do: CardSupply.new(target(scope), card, Quantity.literal(:count, count), destination)
 
+  def die_moves(pattern, actions) do
+    symbols = String.to_charlist(pattern)
+    faces_per_action = div(6, length(symbols))
+
+    Enum.zip_with(symbols, Enum.chunk_every(1..6, faces_per_action), fn symbol, faces ->
+      move(Map.fetch!(actions, symbol), faces: faces)
+    end)
+  end
+
   defp target(:row), do: Target.relative(:target)
   defp target(:party), do: Target.relative(:all_players)
   defp target(:self), do: Target.relative(:self)

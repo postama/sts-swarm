@@ -140,6 +140,40 @@ def encounter_fixtures():
     }
 
 
+def summon_fixtures(keys, *, seed=42, rounds=5):
+    """Named summon-combat checkpoints independent of the selected physical variant."""
+    from spire_rl.game.content.board_game.enemies import ENEMIES
+
+    def visible(state):
+        return {
+            "hp": state.player_hp,
+            "enemy_hp": state.enemy_hp,
+            "summons": len([m for m in state.enemy_members if m.summoner_index == 0]),
+            "living_summons": len([m for m in state.enemy_members if m.summoner_index == 0 and m.hp > 0]),
+            "terminal": state.terminal,
+        }
+
+    cases = []
+    for key in sorted(keys):
+        enemy = ENEMIES[key]
+        state = new_game(deck=(), enemy=enemy, hand_size=1, seed=seed,
+                         player_hp=1000, player_max_hp=1000)
+        frames = [visible(state)]
+        for _ in range(rounds):
+            if state.terminal:
+                break
+            state = step(state, EndTurn())
+            frames.append(visible(state))
+        if key in {"BGTheCollector", "BGTheCollector_a10"}:
+            # Official board order puts both Torch Heads before each Strength grant.
+            # Python takes the Collector's action first.
+            fireballs = (2, *range(6, rounds + 1, 3))
+            for index, frame in enumerate(frames):
+                frame["rules_hp"] = frame["hp"] + 2 * sum(turn <= index for turn in fireballs)
+        cases.append({"key": key, "seed": seed, "frames": frames})
+    return {"schema_version": 1, "cases": cases}
+
+
 def intent_fixtures(card_definitions=None, *, enemy_blocks=(0,), modifiers=((0, 0, 0, 0),)):
     """Selected declared hits, optional actual defensive card plays; no enemy catalog."""
     from itertools import product
@@ -193,9 +227,12 @@ if __name__ == "__main__":
     parser.add_argument("--card", choices=("dark_shackles", "flame_barrier"))
     parser.add_argument("--monsters", nargs="+", help="Frozen Python enemy keys to replay")
     parser.add_argument("--encounters", action="store_true")
+    parser.add_argument("--summons", nargs="+", help="Frozen enemy keys for summon combat checkpoints")
     args = parser.parse_args()
     if args.encounters:
         data, name = encounter_fixtures(), "encounter_catalog"
+    elif args.summons:
+        data, name = summon_fixtures(args.summons), "monster_summons"
     elif args.monsters:
         data, name = monster_fixtures(args.monsters), "monster_catalog"
     elif args.card:

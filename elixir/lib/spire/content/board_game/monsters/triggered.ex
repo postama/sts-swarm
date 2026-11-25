@@ -165,13 +165,4 @@ defmodule Spire.Content.BoardGame.Monsters.Triggered do
   defp power(definition) do
     PowerChange.new(:apply_power, Target.relative(:self), definition, Quantity.literal(:count, 1))
   end
-
-  defp die_moves(pattern, actions) do
-    symbols = String.to_charlist(pattern)
-    faces_per_action = div(6, length(symbols))
-
-    Enum.zip_with(symbols, Enum.chunk_every(1..6, faces_per_action), fn symbol, faces ->
-      move(Map.fetch!(actions, symbol), faces: faces)
-    end)
-  end
 end
