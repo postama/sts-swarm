@@ -13,6 +13,8 @@ defmodule Spire.Event do
     :actor_defeated,
     :hit_dealt,
     :hit_received,
+    :hit_hp_lost,
+    :hit_hp_damage_dealt,
     :healed,
     :energy_gained,
     :card_drawn,
@@ -60,11 +62,16 @@ defmodule Spire.Event do
 
   def new(type, actor, %Quantity{expression: {:literal, _}} = amount, card \\ nil, target \\ nil)
       when type in @types and is_binary(actor) and (is_binary(card) or is_nil(card)) and
-             (is_nil(target) or (type == :hit_dealt and is_binary(target))),
+             (is_nil(target) or
+                (type in [:hit_dealt, :hit_hp_lost, :hit_hp_damage_dealt] and is_binary(target))),
       do: build(type, actor, amount, card, target)
 
   def unit(type) when type in [:block_gained, :block_broken], do: :block
-  def unit(type) when type in [:hp_lost, :damage_hp_lost, :healed], do: :hp
+
+  def unit(type)
+      when type in [:hp_lost, :damage_hp_lost, :hit_hp_lost, :hit_hp_damage_dealt, :healed],
+      do: :hp
+
   def unit(:energy_gained), do: :energy
   def unit(:strength_gained), do: :strength
   def unit(:die_locked), do: :die_face
@@ -76,6 +83,26 @@ defmodule Spire.Event do
       do: raise(ArgumentError, "event quantity has incompatible units")
 
     %__MODULE__{type: type, actor: actor, amount: amount, card: card, target: target}
+  end
+
+  @doc "Hit facts distinguish actual HP loss from the nominal damage before Block."
+  def from_hit(source, %{target: target, amount: amount, hp_lost: hp_lost}) do
+    hits = [
+      new(:hit_dealt, source, Quantity.literal(:damage, amount), nil, target),
+      new(:hit_received, target, Quantity.literal(:damage, amount))
+    ]
+
+    if hp_lost > 0 do
+      lost = Quantity.literal(:hp, hp_lost)
+
+      hits ++
+        [
+          new(:hit_hp_lost, target, lost, nil, source),
+          new(:hit_hp_damage_dealt, source, lost, nil, target)
+        ]
+    else
+      hits
+    end
   end
 
   def from_consequence(%{op: :damage} = result) do

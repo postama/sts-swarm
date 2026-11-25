@@ -1,6 +1,20 @@
 defmodule Spire.EnemyPowersTest do
   use ExUnit.Case, async: true
-  alias Spire.{Actor, Codec, Effect, Event, PowerChange, Program, Quantity, Reactions, State}
+
+  alias Spire.{
+    Actor,
+    Codec,
+    Effect,
+    Event,
+    PowerChange,
+    Program,
+    Quantity,
+    Reactions,
+    State,
+    Target,
+    Trigger
+  }
+
   alias Spire.Content.BoardGame.Powers.{Enraged, Flight, OrbWalker, Ritual, Slow, SporeCloud}
 
   test "Enraged reacts to the player who played a Skill and deals blockable non-hit damage" do
@@ -137,6 +151,39 @@ defmodule Spire.EnemyPowersTest do
     assert for(%{op: :hit, amount: amount} <- trace, do: amount) == [4, 4]
     {next, _} = Program.run(next, Effect.damage("e", one))
     assert State.actor!(next, "e").hp == 3
+  end
+
+  test "hit HP-loss events name both actors and skip damage fully absorbed by Block" do
+    target = Target.event(:target)
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 12, 12),
+        "e" => Actor.new(:enemy, 12, 12, block: 2)
+      })
+      |> Reactions.register(
+        "loser",
+        Trigger.new(:hit_hp_lost, Effect.gain_strength(target, Quantity.literal(:strength, 1)))
+      )
+      |> Reactions.register(
+        "hitter",
+        Trigger.new(
+          :hit_hp_damage_dealt,
+          Effect.gain_strength(target, Quantity.literal(:strength, 1))
+        )
+      )
+
+    two = Quantity.literal(:damage, 2)
+    {blocked, _} = Program.run(state, Program.hits("p", ["e"], [two]))
+    assert Reactions.available(blocked) == []
+
+    {landed, _} = Program.run(blocked, Program.hits("p", ["e"], [two]))
+    assert Enum.sort(Enum.map(landed.reactions.pending, & &1.body.target)) == ["e", "p"]
+
+    {direct, _} =
+      Program.run(blocked, Effect.damage("e", two))
+
+    assert Reactions.available(direct) == []
   end
 
   defp count(n), do: Quantity.literal(:count, n)

@@ -94,22 +94,7 @@ defmodule Spire.Hits do
             state =
               Reactions.record_window(
                 state,
-                Enum.flat_map(results, fn result ->
-                  [
-                    Event.new(
-                      :hit_dealt,
-                      source,
-                      Quantity.literal(:damage, result.amount),
-                      nil,
-                      result.target
-                    ),
-                    Event.new(
-                      :hit_received,
-                      result.target,
-                      Quantity.literal(:damage, result.amount)
-                    )
-                  ]
-                end)
+                Enum.flat_map(results, &Event.from_hit(source, &1))
               )
 
             results =
