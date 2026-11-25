@@ -52,7 +52,8 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.GamblingChip,
     Relics.StrikeDummy,
     Relics.WhiteBeast,
-    Relics.LoadedDie
+    Relics.LoadedDie,
+    Relics.DollysMirror
   ]
 
   def all do

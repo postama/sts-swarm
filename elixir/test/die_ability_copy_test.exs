@@ -61,6 +61,14 @@ defmodule Spire.DieAbilityCopyTest do
     assert Enum.sort(outcomes) == [{0, 2}, {1, 0}]
   end
 
+  test "Dolly's Mirror can trigger a different face without changing the roll" do
+    state = ready(["BGDollysMirror", "BGSundial"], 1)
+    [id] = Spire.Reactions.available(state)
+    {state, _} = Spire.Reactions.resolve(state, id)
+    assert State.actor!(state, "p").energy == 2
+    assert state.die.face == 1
+  end
+
   defp ready(keys, face) do
     state =
       State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)})
