@@ -20,6 +20,24 @@ defmodule Spire.MonsterCatalogTest do
              (@cases ++ @summon_cases) |> Enum.map(& &1["key"]) |> Enum.uniq() |> Enum.sort()
   end
 
+  test "Snecko sets the first-card price from the locked intent even after a pass" do
+    {state, catalog} = initial(42)
+    encounter = Encounter.new("snecko", [{Monsters.fetch!("BGSnecko"), 0}])
+    combat = Encounter.combat(encounter, state, catalog, "p", hand_size: 1)
+    {first, _} = Combat.start(combat)
+    assert first.state.die.face == 5
+    assert confusion_stacks(first) == 3
+
+    {second, _} = Combat.step(first, :end_turn)
+    assert second.state.die.face == 1
+    assert confusion_stacks(second) == 2
+  end
+
+  defp confusion_stacks(combat) do
+    [{_, %{stacks: stacks}}] = Spire.PowerChange.sources(combat.state, "p")
+    stacks
+  end
+
   for %{"key" => key, "seed" => seed, "frames" => [first | subsequent]} <- @summon_cases do
     @tag :monster_replay
     test "#{key} matches the source's summon checkpoints and can continue after worker exchange" do
