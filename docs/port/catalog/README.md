@@ -584,3 +584,4 @@ and imported text.
 | Wing Boots | Python, imported text, and v2.30 p. 9 movement rule | Spends one of three charges when the map scheduler authorizes a next-floor move across an unconnected path. |
 | Secret Portal | Python and imported text | Offers a jump to a higher room supplied by the map scheduler. |
 | Calling Bell | Python, imported text, and v2.30 relic reward rules | Opens three physical relic rewards before drawing a Curse. Acquisition effects resolve before the next reward; the Bell is consumed. |
+| Tiny House | Imported text and known gameplay gaps | Offers one normal pack, one potion, three Gold, and one optional upgrade. It is consumed on equip. |

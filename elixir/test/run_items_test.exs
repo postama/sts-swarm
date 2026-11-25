@@ -298,5 +298,22 @@ defmodule Spire.RunItemsTest do
     assert Catalog.card!(run.catalog, run.state, List.last(run.deck)).kind == :curse
   end
 
+  test "Tiny House resolves all four reward decisions without retaining the relic" do
+    catalog = Spire.Content.BoardGame.Relics
+    run = run()
+    potion = Spire.Content.BoardGame.Potions.fetch!("BGEnergy Potion")
+    run = %{run | state: Spire.PotionInventory.put_deck(run.state, [potion])}
+    run = RunItems.equip(run, catalog.fetch!("BGTiny House"))
+    run = RunItems.step(run, :skip_run_reward)
+    assert {:claim_potion_offer, 0} in RunItems.legal_actions(run)
+    run = RunItems.step(run, {:claim_potion_offer, 0})
+    run = RunItems.step(run, :claim_gold)
+    run = RunItems.step(run, {:choose_run_cards, ["a"]})
+    assert State.actor!(run.state, "p").gold == 3
+    assert Catalog.card!(run.catalog, "a").key == "skill+"
+    assert Spire.PotionInventory.get(run.state, "p").items == [potion]
+    assert RunItems.owned_relics(run) == []
+  end
+
   defp q(unit, count), do: Quantity.literal(unit, count)
 end
