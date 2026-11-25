@@ -1,30 +1,35 @@
 defmodule Spire.Potion do
   @moduledoc "A single-use item with a shared combat program or lethal-loss response."
-  alias Spire.{Program, Quantity, Target}
+  alias Spire.{DieControl, Program, Quantity, Target}
 
   @enforce_keys [:key]
-  defstruct [:key, :body, :lethal_revival]
+  defstruct [:key, :body, :lethal_revival, :die_control]
 
   def new(key, options) when is_binary(key) and byte_size(key) > 0 do
     potion = struct!(__MODULE__, Keyword.put(options, :key, key))
 
     case potion do
-      %{body: nil, lethal_revival: %Quantity{unit: :hp}} ->
+      %{body: nil, lethal_revival: %Quantity{unit: :hp}, die_control: nil} ->
         potion
 
-      %{body: body, lethal_revival: nil} when not is_nil(body) ->
+      %{body: body, lethal_revival: nil, die_control: nil} when not is_nil(body) ->
         _ = Program.mechanics(body)
         potion
 
+      %{body: nil, lethal_revival: nil, die_control: %DieControl{mode: :select}} ->
+        potion
+
       _ ->
-        raise ArgumentError, "a potion needs an activation program or a lethal-loss response"
+        raise ArgumentError,
+              "a potion needs an activation program a lethal-loss response, or a die selection"
     end
   end
 
   def mechanics(potion) do
     %{
       body: if(potion.body, do: Program.mechanics(potion.body)),
-      lethal_revival: if(potion.lethal_revival, do: Quantity.mechanics(potion.lethal_revival))
+      lethal_revival: if(potion.lethal_revival, do: Quantity.mechanics(potion.lethal_revival)),
+      die_control: if(potion.die_control, do: DieControl.mechanics(potion.die_control))
     }
   end
 

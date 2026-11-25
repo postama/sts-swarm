@@ -661,6 +661,7 @@ defmodule Spire.Combat do
       {:chance, combat, trace, Resolver.chance(effect)}
     else
       {state, result} = Resolver.resolve(combat.state, effect)
+      state = PotionInventory.register_die_controls(state, combat.player)
       phase = if DieControl.available(state) == [], do: :die_lock, else: :die_modify
 
       settle(
@@ -673,6 +674,7 @@ defmodule Spire.Combat do
 
   defp advance(%{phase: :die_lock} = combat, trace, mode) do
     {state, control_trace} = DieControl.commit(combat.state)
+    {state, potion_trace} = PotionInventory.commit_die_control(state, combat.player)
     state = %{state | die: Die.lock(state.die)}
 
     tracks =
@@ -688,7 +690,7 @@ defmodule Spire.Combat do
           pending_intents: combat.enemy_order,
           phase: :intent_effects
       },
-      trace ++ control_trace ++ [%{op: :die_locked, face: state.die.face}],
+      trace ++ control_trace ++ potion_trace ++ [%{op: :die_locked, face: state.die.face}],
       mode
     )
   end

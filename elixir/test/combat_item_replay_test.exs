@@ -134,6 +134,29 @@ defmodule Spire.CombatItemReplayTest do
     assert Spire.Shivs.count(combat.state, "p") == 0
   end
 
+  test "Gambler's Brew uses the pre-lock window and consumes the chosen copy on commitment" do
+    combat = item_combat(["BGGamblersBrew", "BGEnergy Potion", "BGGamblersBrew"])
+    fresh = Combat.new(combat.state, combat.catalog, "p", ["e"], %{"e" => Program.sequence([])})
+    {ready, _} = Combat.start(fresh)
+    assert ready.phase == :die_modify
+
+    face = Enum.find(1..6, &(&1 != ready.state.die.initial))
+    action = {:die_control, "@potion-die/2", face}
+    {selected, _} = Combat.step(ready, action)
+    assert Codec.decode_combat(Codec.encode_combat(selected)) == selected
+    assert length(PotionInventory.get(selected.state, "p").items) == 3
+
+    {declined, _} = Combat.step(ready, :lock_die)
+    assert length(PotionInventory.get(declined.state, "p").items) == 3
+
+    {accepted, _} = Combat.step(selected, :lock_die)
+    assert accepted.state.die.face == face
+    assert accepted.state.die_controls == %{}
+
+    assert Enum.map(PotionInventory.get(accepted.state, "p").items, & &1.key) ==
+             ["BGGamblersBrew", "BGEnergy Potion"]
+  end
+
   defp item_combat(keys, options \\ []) do
     {kind, options} = Keyword.pop(options, :kind, :skill)
     {strength, options} = Keyword.pop(options, :strength, 0)

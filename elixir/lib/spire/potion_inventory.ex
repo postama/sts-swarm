@@ -1,6 +1,6 @@
 defmodule Spire.PotionInventory do
   @moduledoc "Owned potion copies and capacity, independent of the reward deck."
-  alias Spire.{Potion, Program, Quantity, State}
+  alias Spire.{DieControl, Potion, Program, Quantity, State}
   defstruct limit: 3, items: []
 
   def new(items, limit \\ 3) when is_list(items) and limit in [2, 3] do
@@ -44,10 +44,49 @@ defmodule Spire.PotionInventory do
     end)
   end
 
+  def register_die_controls(state, owner) do
+    Enum.reduce(die_controls(state, owner), state, fn {id, _index, potion}, current ->
+      DieControl.register(current, id, potion.die_control)
+    end)
+  end
+
+  def commit_die_control(state, owner) do
+    controls = die_controls(state, owner)
+    ids = Enum.map(controls, &elem(&1, 0))
+
+    {state, trace} =
+      case Enum.find(controls, fn {id, _, _} -> Map.has_key?(state.die_control_uses, id) end) do
+        nil ->
+          {state, []}
+
+        {_, index, potion} ->
+          {state, _} = discard(state, owner, index)
+          {state, [use_marker(owner, index, potion)]}
+      end
+
+    {%{
+       state
+       | die_controls: Map.drop(state.die_controls, ids),
+         die_control_uses: Map.drop(state.die_control_uses, ids)
+     }, trace}
+  end
+
+  defp die_controls(state, owner) do
+    state
+    |> get(owner)
+    |> Map.fetch!(:items)
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {potion, index} ->
+      if potion.die_control,
+        do: [{"@potion-die/" <> Integer.to_string(index), index, potion}],
+        else: []
+    end)
+  end
+
   def use(state, owner, index, mode, options) do
     {state, potion} = discard(state, owner, index)
     rule = Potion.bind(potion, owner)
-    marker = %{op: :potion_used, owner: owner, index: index, potion: potion.key}
+    marker = use_marker(owner, index, potion)
 
     case mode do
       :execute ->
@@ -61,6 +100,9 @@ defmodule Spire.PotionInventory do
         end
     end
   end
+
+  defp use_marker(owner, index, potion),
+    do: %{op: :potion_used, owner: owner, index: index, potion: potion.key}
 
   def revive(state, owner) do
     case Enum.find_index(get(state, owner).items, & &1.lethal_revival) do

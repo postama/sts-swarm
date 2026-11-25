@@ -795,11 +795,13 @@ defmodule Spire.Codec do
   end
 
   defp potion!(node) do
-    keys!(node, ["key", "body", "lethal_revival"])
+    node = Map.put_new(node, "die_control", :null)
+    keys!(node, ["key", "body", "lethal_revival", "die_control"])
 
     Potion.new(node["key"],
       body: if(node["body"] != :null, do: rule!(node["body"])),
-      lethal_revival: if(node["lethal_revival"] != :null, do: quantity!(node["lethal_revival"]))
+      lethal_revival: if(node["lethal_revival"] != :null, do: quantity!(node["lethal_revival"])),
+      die_control: if(node["die_control"] != :null, do: die_control!(node["die_control"]))
     )
   end
 
