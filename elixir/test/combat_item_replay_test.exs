@@ -3,7 +3,7 @@ defmodule Spire.CombatItemReplayTest do
 
   alias Spire.{Actor, Card, Catalog, Codec, Combat, Die, PotionInventory, Program, Quantity}
   alias Spire.{State, Zones}
-  alias Spire.Content.BoardGame.Potions
+  alias Spire.Content.BoardGame.{Potions, Relics}
 
   @fixture __DIR__ |> Path.join("fixtures/combat_items.json") |> File.read!() |> :json.decode()
 
@@ -24,6 +24,30 @@ defmodule Spire.CombatItemReplayTest do
 
       assert snapshot(final.state) == @scenario["after"]
       refute {:use_potion, 0} in Combat.legal_actions(final)
+    end
+  end
+
+  for {scenario, index} <- Enum.with_index(@fixture["relics"]) do
+    @scenario scenario
+    test "#{scenario["relic"]} matches the Python trigger transition (#{index})" do
+      combat = combat(@scenario["before"])
+      state = Spire.Relic.install(combat.state, "p", Relics.fetch!(@scenario["relic"]))
+      type = String.to_existing_atom(@scenario["event"])
+      event = Spire.Event.new(type, "p", Quantity.literal(:count, 1))
+
+      final =
+        Enum.reduce(1..@scenario["repeats"], state, fn _, state ->
+          state = Spire.Reactions.record(state, event)
+
+          Enum.reduce(Spire.Reactions.available(state), state, fn id, state ->
+            {state, _} =
+              Spire.Reactions.resolve(state, id, catalog: combat.catalog, combat: false)
+
+            state
+          end)
+        end)
+
+      assert snapshot(final) == @scenario["after"]
     end
   end
 
@@ -201,6 +225,7 @@ defmodule Spire.CombatItemReplayTest do
         "p" =>
           Actor.new(:player, before["hp"], 10,
             energy: before["energy"],
+            strength: before["strength"],
             block: before["block"],
             weak: before["weak"],
             vulnerable: before["vulnerable"]
@@ -232,6 +257,7 @@ defmodule Spire.CombatItemReplayTest do
       "hp" => player.hp,
       "block" => player.block,
       "energy" => player.energy,
+      "strength" => player.strength,
       "weak" => player.weak,
       "vulnerable" => player.vulnerable,
       "enemy_hp" => enemy.hp,

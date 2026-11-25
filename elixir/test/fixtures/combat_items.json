@@ -1,5 +1,525 @@
 {
   "schema_version": 1,
+  "relics": [
+    {
+      "relic": "BGAnchor",
+      "event": "combat_start",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 2,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGBag of Preparation",
+      "event": "combat_start",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [
+          "d",
+          "c"
+        ],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGBird Faced Urn",
+      "event": "power_played",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 1,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGBlack Blood",
+      "event": "combat_end",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 6,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGBlood Vial",
+      "event": "combat_start",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 5,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BoardGame:BurningBlood",
+      "event": "combat_end",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 5,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGLantern",
+      "event": "combat_start",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 4,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGRing of the Snake",
+      "event": "combat_start",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [
+          "d",
+          "c"
+        ],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGOrichalcum",
+      "event": "turn_end",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 1,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGRed Skull",
+      "event": "draw_pile_shuffled",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGOrichalcum",
+      "event": "turn_end",
+      "repeats": 1,
+      "before": {
+        "hp": 4,
+        "block": 1,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 1,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGRed Skull",
+      "event": "draw_pile_shuffled",
+      "repeats": 2,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    }
+  ],
   "potions": [
     {
       "potion": "BGAncientPotion",
@@ -7,6 +527,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 2,
         "vulnerable": 1,
         "enemy_hp": 12,
@@ -27,6 +548,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -48,6 +570,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -68,6 +591,7 @@
         "hp": 4,
         "block": 2,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -89,6 +613,7 @@
         "hp": 4,
         "block": 19,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -109,6 +634,7 @@
         "hp": 4,
         "block": 20,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -132,6 +658,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -152,6 +679,7 @@
         "hp": 6,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -173,6 +701,7 @@
         "hp": 9,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -193,6 +722,7 @@
         "hp": 10,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -214,6 +744,7 @@
         "hp": 4,
         "block": 0,
         "energy": 2,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -234,6 +765,7 @@
         "hp": 4,
         "block": 0,
         "energy": 4,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -255,6 +787,7 @@
         "hp": 4,
         "block": 0,
         "energy": 5,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -275,6 +808,7 @@
         "hp": 4,
         "block": 0,
         "energy": 6,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -296,6 +830,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -316,6 +851,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -337,6 +873,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -357,6 +894,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -378,6 +916,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -398,6 +937,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 8,
@@ -419,6 +959,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 4,
@@ -439,6 +980,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 0,
@@ -460,6 +1002,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -480,6 +1023,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -502,6 +1046,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -519,6 +1064,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -537,6 +1083,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -557,6 +1104,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -578,6 +1126,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,
@@ -598,6 +1147,7 @@
         "hp": 4,
         "block": 0,
         "energy": 3,
+        "strength": 0,
         "weak": 0,
         "vulnerable": 0,
         "enemy_hp": 12,

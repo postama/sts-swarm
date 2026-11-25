@@ -482,3 +482,24 @@ and the listed outside-combat uses require their respective run integration.
 | Steroid Potion | Imported Flex Potion text and Python definition | Uses the same temporary Strength program as Flex. The deferred reduction is limited to the actual gain. |
 | Cunning Potion | Imported text, Python virtual Attacks and known gameplay gaps | Three separate one-damage Attacks with independent targets and reactions between Attacks. No Shiv token is spent. Conclusion's interaction with these non-card Attacks remains unresolved. |
 | Gambler's Brew | Imported text and v2.30 pp. 8, 12 | Selects a face in the shared pre-lock window. The tentative face can be revised or abandoned before the choice is committed and its potion consumed. Outside-combat application awaits Event dice. |
+
+### Relics
+
+Combat timing follows the [v2.30 reprint rulebook and FAQ](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
+(pp. 12–13, 19). Combat uses the frozen solo Python inventory. Relic combat
+abilities share the same typed rules and counters as card abilities. Fresh
+printed values remain unchecked wherever the evidence column lists only Python
+and imported text.
+
+| Entity | Evidence | Port behavior |
+| --- | --- | --- |
+| Anchor | Python and imported text | Gains two Block in the first start-of-turn ability window. |
+| Bag of Preparation | Python and imported text | Draws two in the first start-of-turn ability window, after normal draw. |
+| Bird-Faced Urn | Python, imported text, and known Juggernaut interaction | Grants one Block when a physical Power finishes. |
+| Black Blood | Python and imported text | Heals two in the combat-end window. |
+| Blood Vial | Python and imported text | Heals one at combat start. |
+| Burning Blood | Python and imported text | Heals one in the combat-end window. |
+| Lantern | Python and imported text | Gains one Energy in the first start-of-turn ability window. |
+| Ring of the Snake | Python and imported text | Draws two at combat start after the ordinary draw. |
+| Orichalcum | Python and imported text | Gains one Block at end of turn if Block is still zero when the ability resolves. |
+| Red Skull | Python and imported text | Gains one Strength on the first draw-pile reshuffle. The initial combat setup shuffle is excluded. |
