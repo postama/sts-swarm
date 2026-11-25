@@ -458,8 +458,10 @@ pending where the catalog table cites Python or imported text alone.
 The [v2.30 base-game reprint rulebook and FAQ](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
 covers one to four players. The frozen Python combat scope schedules one player.
 Use and capacity follow pp. 8, 12 and 20. Potions are consumed as their effects
-begin and the Ascension 4 limit is two instead of three. Reward deck rotation
-and the listed outside-combat uses require their respective run integration.
+begin and the Ascension 4 limit is two instead of three. Combat can receive the remaining ordered potion deck through
+`Combat.new/6` or `PotionInventory.put_deck/2`. The catalog helper builds the
+29-copy deck with a separate seed. Used, skipped, and discarded copies return
+to the bottom, per p. 8. Outside-combat uses still need their run integration.
 
 | Entity | Evidence | Port behavior |
 | --- | --- | --- |
@@ -483,6 +485,7 @@ and the listed outside-combat uses require their respective run integration.
 | Cunning Potion | Imported text, Python virtual Attacks and known gameplay gaps | Three separate one-damage Attacks with independent targets and reactions between Attacks. No Shiv token is spent. Conclusion's interaction with these non-card Attacks remains unresolved. |
 | Gambler's Brew | Imported text and v2.30 pp. 8, 12 | Selects a face in the shared pre-lock window. The tentative face can be revised or abandoned before the choice is committed and its potion consumed. Outside-combat application awaits Event dice. |
 | Distilled Chaos | Imported text, prior known gap, and v2.30 p. 18 FAQ | Draws three, then lets the player choose and attempt each free play as the preceding play resolves. Uses the shared Unplayable cleanup rules. |
+| Entropic Brew | Imported text, Python definition, and v2.30 p. 8 | Reveals two physical potions. Each can be claimed or skipped, and at capacity the player can use or discard an owned potion first. This follows the printed reward choice over Python’s automatic claim when space is available. |
 
 ### Relics
 

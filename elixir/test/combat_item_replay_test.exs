@@ -212,6 +212,28 @@ defmodule Spire.CombatItemReplayTest do
     assert State.actor!(combat.state, "p").energy == 0
   end
 
+  test "the potion catalog matches the frozen inventory and Entropic Brew reveals two copies" do
+    frozen =
+      __DIR__
+      |> Path.join("../../docs/port/python_inventory.json")
+      |> File.read!()
+      |> :json.decode()
+
+    assert Enum.sort(Map.keys(Potions.all())) == frozen["catalog"]["potions"]
+    assert length(Potions.shuffled_deck(42)) == 29
+
+    brew = Potions.fetch!("BGEntropicBrew")
+    deck = Potions.shuffled_deck(42, [brew])
+    assert length(deck) == 28
+    refute brew in deck
+
+    combat = item_combat([brew.key])
+    state = PotionInventory.put_deck(combat.state, deck)
+    {combat, _} = Combat.step(%{combat | state: state}, {:use_potion, 0})
+    assert PotionInventory.offers(combat.state, "p") == Enum.take(deck, 2)
+    assert combat.state.potion_deck == Enum.drop(deck, 2) ++ [brew]
+  end
+
   defp item_combat(keys, options \\ []) do
     {kind, options} = Keyword.pop(options, :kind, :skill)
     {strength, options} = Keyword.pop(options, :strength, 0)
