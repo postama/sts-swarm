@@ -395,6 +395,27 @@ defmodule Spire.EnemyPowersTest do
     assert PowerChange.sources(state, "e") == []
   end
 
+  test "Beat of Death uses the player end-turn window and Block, capped at the current tier" do
+    power = Spire.Content.BoardGame.Powers.BeatOfDeath.definition()
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10, block: 2),
+        "boss" => Actor.new(:enemy, 20, 20)
+      })
+
+    {state, _} =
+      PowerChange.resolve(state, PowerChange.new(:apply_power, "boss", power, count(6)))
+
+    state = Reactions.record(state, Event.new(:enemy_turn_start, "boss", count(1)))
+    assert Reactions.available(state) == []
+    state = Reactions.record(state, Event.new(:turn_end, "p", count(1)))
+    [reaction] = Reactions.available(state)
+    {next, _} = Reactions.resolve(state, reaction)
+    assert %{hp: 9, block: 0} = State.actor!(next, "p")
+    assert [{"BGBeatOfDeathPower", %{stacks: 3}}] = PowerChange.sources(next, "boss")
+  end
+
   defp countdown_outcome(power, rounds) do
     owner = Target.relative(:self)
     hit = Program.hits(owner, [Target.relative(:target)], [Quantity.literal(:damage, 1)])

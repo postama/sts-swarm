@@ -110,6 +110,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.Shifting
   alias Spire.Content.BoardGame.Powers.Explosive
   alias Spire.Content.BoardGame.Powers.Fading
+  alias Spire.Content.BoardGame.Powers.BeatOfDeath
 
   def definitions,
     do: [
@@ -127,6 +128,7 @@ defmodule Spire.Content.BoardGame.Powers do
       Shifting.definition(),
       Explosive.definition(),
       Fading.definition(),
+      BeatOfDeath.definition(),
       Amplify.definition(),
       OrbEvoke.definition(),
       OrbEndOfTurn.definition(),
