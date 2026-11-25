@@ -40,6 +40,7 @@ defmodule Spire.Power do
     death_arrival: [],
     enemy_recovery: nil,
     regrowth: nil,
+    escape_gold_cost: nil,
     restriction: nil
   ]
 
@@ -64,6 +65,7 @@ defmodule Spire.Power do
     death_arrival = Keyword.get(options, :death_arrival, [])
     enemy_recovery = Keyword.get(options, :enemy_recovery)
     regrowth = Keyword.get(options, :regrowth)
+    escape_gold_cost = Keyword.get(options, :escape_gold_cost)
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
     card_bonuses = Keyword.get(options, :card_bonuses, [])
@@ -188,6 +190,7 @@ defmodule Spire.Power do
                  :death_arrival,
                  :enemy_recovery,
                  :regrowth,
+                 :escape_gold_cost,
                  :restriction,
                  :card_rules,
                  :card_bonuses
@@ -236,6 +239,13 @@ defmodule Spire.Power do
 
     unless is_nil(regrowth) or is_struct(regrowth, Spire.EnemyRegrowth),
       do: raise(ArgumentError, "enemy regrowth must be a typed rule")
+
+    if not is_nil(escape_gold_cost) do
+      unless match?(%Quantity{unit: :gold}, escape_gold_cost),
+        do: raise(ArgumentError, "escape cost requires a Gold quantity")
+
+      _ = bind_amount(escape_gold_cost, "owner", 1)
+    end
 
     unless is_list(card_rules) and Enum.all?(card_rules, &is_struct(&1, CardPlayRule)),
       do: raise(ArgumentError, "Power card rules must be typed")
@@ -290,6 +300,7 @@ defmodule Spire.Power do
       death_arrival: death_arrival,
       enemy_recovery: enemy_recovery,
       regrowth: regrowth,
+      escape_gold_cost: escape_gold_cost,
       restriction: restriction
     }
   end
@@ -350,6 +361,11 @@ defmodule Spire.Power do
       :regrowth,
       power.regrowth,
       power.regrowth && Spire.EnemyRegrowth.mechanics(power.regrowth)
+    )
+    |> put_if(
+      :escape_gold_cost,
+      power.escape_gold_cost,
+      power.escape_gold_cost && Quantity.mechanics(power.escape_gold_cost)
     )
     |> put_if(:expiry, power.expiry, power.expiry && Program.mechanics(power.expiry))
     |> put_if(
@@ -503,6 +519,16 @@ defmodule Spire.Power do
         quantity,
         reduce: 0 do
       floor -> max(floor, Quantity.evaluate(bind_amount(quantity, owner, entry.stacks), state))
+    end
+  end
+
+  def escape_gold_cost(state, owner) do
+    for {_, entry} <- Spire.PowerChange.sources(state, owner),
+        entry.stacks > 0,
+        quantity = entry.definition.escape_gold_cost,
+        quantity,
+        reduce: 0 do
+      gold -> gold + Quantity.evaluate(bind_amount(quantity, owner, entry.stacks), state)
     end
   end
 

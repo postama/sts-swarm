@@ -127,6 +127,7 @@ defmodule Spire.Combat do
     _ = Spire.EnemyArrival.validate_state!(combat.state)
     _ = Spire.EnemyRecovery.validate_state!(combat.state)
     _ = Spire.EnemyRegrowth.validate_state!(combat.state)
+    _ = Spire.EnemyEscape.validate_state!(combat.state)
     _ = Spire.Stance.validate_state!(combat.state)
     _ = Shivs.validate_state!(combat.state)
     _ = Orbs.validate_state!(combat.state)

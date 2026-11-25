@@ -93,6 +93,7 @@ defmodule Spire.Codec do
     :heal,
     :gain_energy,
     :gain_gold,
+    :lose_gold,
     :lose_energy,
     :spend_energy,
     :draw
@@ -643,6 +644,7 @@ defmodule Spire.Codec do
         death_arrivals:
           Map.new(state.death_arrivals, fn {id, rules} -> {id, worker_data(rules)} end),
         enemy_jumps: state.enemy_jumps,
+        escaped: state.escaped,
         regrowing: Map.new(state.regrowing, fn {owner, power} -> {owner, worker_data(power)} end),
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
@@ -704,6 +706,7 @@ defmodule Spire.Codec do
       |> Map.put_new("death_arrivals", %{})
       |> Map.put_new("enemy_jumps", %{})
       |> Map.put_new("regrowing", %{})
+      |> Map.put_new("escaped", [])
 
     keys!(data, [
       "actors",
@@ -727,6 +730,7 @@ defmodule Spire.Codec do
       "death_arrivals",
       "enemy_jumps",
       "regrowing",
+      "escaped",
       "rng",
       "zones",
       "reactions",
@@ -937,6 +941,7 @@ defmodule Spire.Codec do
         death_arrivals:
           Map.new(data["death_arrivals"], fn {id, rules} -> {id, Enum.map(rules, &rule!/1)} end),
         enemy_jumps: data["enemy_jumps"],
+        escaped: data["escaped"],
         regrowing: Map.new(data["regrowing"], fn {owner, power} -> {owner, power!(power)} end),
         poison: data["poison"],
         die: die,
@@ -1009,6 +1014,7 @@ defmodule Spire.Codec do
     |> Spire.EnemyArrival.validate_state!()
     |> Spire.EnemyRecovery.validate_state!()
     |> Spire.EnemyRegrowth.validate_state!()
+    |> Spire.EnemyEscape.validate_state!()
     |> PowerChange.validate_state!()
     |> Poison.validate_state!()
     |> Stance.validate_state!()
@@ -1625,6 +1631,12 @@ defmodule Spire.Codec do
     )
   end
 
+  defp rule!(%{"op" => "enemy_escape"} = node) do
+    keys!(node, ["op", "owner", "row_player", "defeat"])
+    unless node["defeat"] == false, do: raise(ArgumentError, "escape is not defeat")
+    Spire.EnemyEscape.new(target!(node["owner"]), target!(node["row_player"]))
+  end
+
   defp rule!(%{"op" => "summon_enemy"} = node) do
     node =
       node
@@ -2225,6 +2237,7 @@ defmodule Spire.Codec do
       |> Map.put_new("death_arrival", [])
       |> Map.put_new("enemy_recovery", :null)
       |> Map.put_new("regrowth", :null)
+      |> Map.put_new("escape_gold_cost", :null)
       |> Map.put_new("turn_bonuses", [])
       |> Map.put_new("blocked_gains", [])
 
@@ -2255,6 +2268,7 @@ defmodule Spire.Codec do
       "death_arrival",
       "enemy_recovery",
       "regrowth",
+      "escape_gold_cost",
       "restriction"
     ])
 
@@ -2322,6 +2336,8 @@ defmodule Spire.Codec do
       death_arrival: Enum.map(node["death_arrival"], &rule!/1),
       enemy_recovery: enemy_recovery!(node["enemy_recovery"]),
       regrowth: regrowth!(node["regrowth"]),
+      escape_gold_cost:
+        if(node["escape_gold_cost"] == :null, do: nil, else: quantity!(node["escape_gold_cost"])),
       restriction: restriction!(node["restriction"])
     )
   end

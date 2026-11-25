@@ -13,6 +13,7 @@ defmodule Spire.State do
     death_arrivals: %{},
     enemy_jumps: %{},
     regrowing: %{},
+    escaped: [],
     card_instances: %{},
     card_copies: %{},
     card_play_snapshots: %{},
@@ -113,6 +114,7 @@ defmodule Spire.State do
     %{
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
       enemy_layout: EnemyLayout.observe(state),
+      escaped: state.escaped,
       summons: Map.new(state.summons, fn {id, summon} -> {id, %{owner: summon.owner}} end),
       death_arrivals: Enum.sort(Map.keys(state.death_arrivals)),
       regrowing: state |> Spire.EnemyRegrowth.eligible() |> Enum.map(&elem(&1, 0)) |> Enum.sort(),

@@ -115,6 +115,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.ChampAnger
   alias Spire.Content.BoardGame.Powers.Haste
   alias Spire.Content.BoardGame.Powers.Regrow
+  alias Spire.Content.BoardGame.Powers.Thievery
   alias Spire.Content.BoardGame.Monsters.{Awakened, SlimeBoss}
 
   def definitions,
@@ -138,6 +139,7 @@ defmodule Spire.Content.BoardGame.Powers do
       ChampAnger.definition(),
       Haste.definition(),
       Regrow.definition(),
+      Thievery.definition(),
       Awakened.rebirth(Awakened.second_phase(false)),
       SlimeBoss.split_power(),
       Amplify.definition(),

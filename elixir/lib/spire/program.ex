@@ -11,6 +11,7 @@ defmodule Spire.Program do
     CardHistory,
     CardSupply,
     Summon,
+    EnemyEscape,
     CardReplay,
     VirtualAttack,
     Shivs,
@@ -73,6 +74,7 @@ defmodule Spire.Program do
           | CardHistory.t()
           | CardSupply.t()
           | Summon.t()
+          | EnemyEscape.t()
           | CardReplay.t()
           | FinishCard.t()
           | FinishScry.t()
@@ -310,6 +312,8 @@ defmodule Spire.Program do
   def bind_targets(%Poison{} = rule, _bindings), do: rule
 
   def bind_targets(%CardCopy{} = rule, bindings), do: CardCopy.bind_targets(rule, bindings)
+  def bind_targets(%EnemyEscape{} = rule, bindings), do: EnemyEscape.bind_targets(rule, bindings)
+
   def bind_targets(%Summon{} = rule, bindings), do: Summon.bind_targets(rule, bindings)
 
   def bind_targets(%CardSupply{} = rule, bindings), do: CardSupply.bind_targets(rule, bindings)
@@ -447,6 +451,8 @@ defmodule Spire.Program do
   def bind(%Shivs{} = rule, amount), do: Shivs.bind(rule, amount)
   def bind(%Poison{} = rule, _amount), do: rule
   def bind(%CardCopy{} = rule, amount), do: CardCopy.bind(rule, amount)
+  def bind(%EnemyEscape{} = rule, _amount), do: rule
+
   def bind(%Summon{} = rule, amount), do: %{rule | count: Quantity.bind(rule.count, amount)}
 
   def bind(%CardSupply{} = rule, amount), do: CardSupply.bind(rule, amount)
@@ -534,6 +540,8 @@ defmodule Spire.Program do
   def bind_play(%Shivs{} = rule, context), do: Shivs.bind_context(rule, context)
   def bind_play(%Poison{} = rule, _context), do: rule
   def bind_play(%CardCopy{} = rule, context), do: CardCopy.bind_context(rule, context)
+
+  def bind_play(%EnemyEscape{} = rule, _context), do: rule
 
   def bind_play(%Summon{} = rule, context),
     do: %{rule | count: Quantity.bind_context(rule.count, context)}
@@ -656,6 +664,7 @@ defmodule Spire.Program do
   def mechanics(%Shivs{} = rule), do: Shivs.mechanics(rule)
   def mechanics(%Poison{} = rule), do: Poison.mechanics(rule)
   def mechanics(%CardCopy{} = rule), do: CardCopy.mechanics(rule)
+  def mechanics(%EnemyEscape{} = rule), do: EnemyEscape.mechanics(rule)
   def mechanics(%Summon{} = rule), do: Summon.mechanics(rule)
   def mechanics(%CardSupply{} = rule), do: CardSupply.mechanics(rule)
   def mechanics(%CardHistory{} = rule), do: CardHistory.mechanics(rule)
@@ -928,6 +937,11 @@ defmodule Spire.Program do
   defp execute_rule(state, %CardAttachment{} = rule, trace, _mode) do
     {next, result} = CardAttachment.resolve(state, rule)
     {next, [result | trace]}
+  end
+
+  defp execute_rule(state, %EnemyEscape{} = rule, trace, _mode) do
+    {next, results} = EnemyEscape.resolve(state, rule)
+    {next, Enum.reverse(results, trace)}
   end
 
   defp execute_rule(state, %Summon{} = rule, trace, mode) do
@@ -1237,6 +1251,7 @@ defmodule Spire.Program do
   defp rule!(%Shivs{}), do: :ok
   defp rule!(%Poison{}), do: :ok
   defp rule!(%CardCopy{}), do: :ok
+  defp rule!(%EnemyEscape{}), do: :ok
   defp rule!(%Summon{}), do: :ok
   defp rule!(%CardSupply{}), do: :ok
   defp rule!(%CardHistory{}), do: :ok

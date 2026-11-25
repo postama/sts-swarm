@@ -76,6 +76,7 @@ defmodule Spire.EnemyIntent do
   defp count(%Spire.Effect{}, _state, _enemy), do: 0
   defp count(%Spire.PowerChange{}, _state, _enemy), do: 0
   defp count(%Spire.Deferred{}, _state, _enemy), do: 0
+  defp count(%Spire.EnemyEscape{}, _state, _enemy), do: 0
   defp count(%Spire.Summon{}, _state, _enemy), do: 0
   defp count(%Spire.Shuffle{}, _state, _enemy), do: 0
   defp count(%Spire.CardSupply{}, _state, _enemy), do: 0

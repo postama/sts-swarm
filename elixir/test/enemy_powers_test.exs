@@ -486,6 +486,33 @@ defmodule Spire.EnemyPowersTest do
     assert PowerChange.sources(next, "e") == []
   end
 
+  test "Thievery takes available Gold on escape without producing a defeat" do
+    power = Spire.Content.BoardGame.Powers.Thievery.definition()
+    escape = Spire.EnemyEscape.new("e", "p") |> Codec.encode_rule() |> Codec.decode_rule()
+
+    for gold <- [0, 1, 5] do
+      state =
+        State.new(%{
+          "p" => Actor.new(:player, 10, 10, gold: gold),
+          "e" => Actor.new(:enemy, 5, 5)
+        })
+        |> Reactions.register(
+          "death",
+          Trigger.new(:actor_defeated, Program.sequence([]), actor: "e")
+        )
+
+      {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "e", power, count(2)))
+      {next, trace} = Program.run(state, escape)
+      assert [%{op: :lose_gold, gold_lost: lost}, %{op: :enemy_escape, hp_at_escape: 5}] = trace
+      assert lost == min(2, gold)
+      assert State.actor!(next, "p").gold == gold - lost
+      assert State.outcome(next) == :won
+      assert State.observe(next).escaped == ["e"]
+      assert Reactions.available(next) == []
+      assert Codec.decode_state(Codec.encode_state(next)) == next
+    end
+  end
+
   defp countdown_outcome(power, rounds) do
     owner = Target.relative(:self)
     hit = Program.hits(owner, [Target.relative(:target)], [Quantity.literal(:damage, 1)])
