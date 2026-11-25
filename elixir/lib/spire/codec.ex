@@ -2394,21 +2394,30 @@ defmodule Spire.Codec do
       do: raise(ArgumentError, "invalid card-rule timing")
 
     consume =
-      case quantity!(node["consume"]) do
-        %Quantity{unit: :count, expression: {:literal, count}} -> count
-        _ -> raise ArgumentError, "card-rule consumption must be a literal count"
+      case node["consume"] do
+        "all" -> :all
+        quantity -> card_rule_count!(quantity)
+      end
+
+    cost =
+      case node["cost"] do
+        %{} = quantity -> quantity!(quantity)
+        mode -> enum!(mode, [:free, :unchanged])
       end
 
     CardPlayRule.new(card_filter!(node["filter"]),
-      cost: enum!(node["cost"], [:free, :unchanged]),
+      cost: cost,
       destination: enum!(node["destination"], [:exhaust, :unchanged]),
       consume: consume,
-      copies:
-        case quantity!(node["copies"]) do
-          %Quantity{unit: :count, expression: {:literal, count}} -> count
-          _ -> raise ArgumentError, "card-rule copies must be a literal count"
-        end
+      copies: card_rule_count!(node["copies"])
     )
+  end
+
+  defp card_rule_count!(node) do
+    case quantity!(node) do
+      %Quantity{unit: :count, expression: {:literal, count}} -> count
+      _ -> raise ArgumentError, "card-rule count must be a literal count"
+    end
   end
 
   defp restriction!(:null), do: nil

@@ -157,7 +157,11 @@ defmodule Spire.PowerChange do
     |> Enum.sort()
     |> Enum.reduce({state, []}, fn {_key, matches}, {current, trace} ->
       {_, entry, _} = hd(matches)
-      count = matches |> Enum.map(fn {_, _, rule} -> rule.consume end) |> Enum.max()
+
+      count =
+        matches
+        |> Enum.map(fn {_, entry, rule} -> Spire.CardPlayRule.consumption(rule, entry) end)
+        |> Enum.max()
 
       if count == 0 do
         {current, trace}

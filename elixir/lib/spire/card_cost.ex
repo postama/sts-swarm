@@ -2,7 +2,7 @@ defmodule Spire.CardCost do
   @moduledoc "Explicit chosen X cost alongside ordinary typed fixed-cost expressions."
   alias Spire.{Catalog, Effect, Quantity, Resolver, State}
   @enforce_keys [:minimum]
-  defstruct [:minimum, waived: false]
+  defstruct [:minimum, :forced, waived: false]
   @type t :: %__MODULE__{minimum: Quantity.t()}
 
   def x(minimum \\ 0) when is_integer(minimum) and minimum >= 0,
@@ -28,6 +28,9 @@ defmodule Spire.CardCost do
 
   def choices(%__MODULE__{waived: true}, _state, _owner), do: [{0, 0}]
 
+  def choices(%__MODULE__{forced: amount}, state, owner) when is_integer(amount),
+    do: if(amount <= available(state, owner), do: [{amount, amount}], else: [])
+
   def choices(%__MODULE__{minimum: minimum}, state, owner) do
     low = Quantity.evaluate(minimum, state)
     high = available(state, owner)
@@ -41,16 +44,18 @@ defmodule Spire.CardCost do
 
   @doc "Uses the same filtered Power rules for legality and execution; a waived X card has X zero."
   def effective(cost, state, owner, card, copy \\ nil) do
-    if Spire.CardPlayRule.free?(state, owner, card) or
-         copy in State.zones!(state, owner).free_grants do
-      case cost do
-        %__MODULE__{} -> %{x() | waived: true}
-        %Quantity{} -> Quantity.literal(:energy, 0)
-      end
-    else
-      discounted(cost, state, owner, copy)
+    replacement = Spire.CardPlayRule.cost(state, owner, card)
+
+    cond do
+      replacement == :free or copy in State.zones!(state, owner).free_grants -> waive(cost)
+      replacement == :unchanged -> discounted(cost, state, owner, copy)
+      is_struct(cost, __MODULE__) -> %{cost | forced: replacement}
+      true -> Quantity.literal(:energy, replacement)
     end
   end
+
+  defp waive(%__MODULE__{}), do: %{x() | waived: true}
+  defp waive(%Quantity{}), do: Quantity.literal(:energy, 0)
 
   @doc "Fixed-cost reductions do not change the choices of an X card."
   def discounted(%__MODULE__{} = cost, _state, _owner, _copy), do: cost
