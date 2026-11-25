@@ -238,6 +238,9 @@ defmodule Spire.Combat do
       not is_nil(combat.state.pending_choice) ->
         Enum.map(Choices.available(combat.state), &{Choices.action_tag(combat.state), &1})
 
+      not is_nil(combat.state.run_item_request) ->
+        []
+
       combat.phase == :die_modify ->
         DieControl.choices(combat.state) ++ [:lock_die]
 
@@ -306,7 +309,12 @@ defmodule Spire.Combat do
     case result do
       {next, trace} ->
         result = %{observation: observe(next), trace: trace}
-        if next.state.pending_choice, do: Map.put(result, :status, :requires_choice), else: result
+
+        cond do
+          next.state.pending_choice -> Map.put(result, :status, :requires_choice)
+          next.state.run_item_request -> Map.put(result, :status, :requires_run_choice)
+          true -> result
+        end
 
       {:chance, next, trace, effect} ->
         %{

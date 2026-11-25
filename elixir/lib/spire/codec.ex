@@ -51,6 +51,8 @@ defmodule Spire.Codec do
     Potion,
     PotionInventory,
     PotionReward,
+    RunItemEffect,
+    RunItemHandoff,
     PendingChoice,
     Quantity,
     ReactionState,
@@ -500,6 +502,7 @@ defmodule Spire.Codec do
           Map.new(state.potion_offers, fn {owner, offers} ->
             {owner, Enum.map(offers, &worker_data/1)}
           end),
+        run_item_request: if(state.run_item_request, do: worker_data(state.run_item_request)),
         potions:
           Map.new(state.potions, fn {owner, inventory} ->
             {owner, %{limit: inventory.limit, items: Enum.map(inventory.items, &worker_data/1)}}
@@ -540,6 +543,7 @@ defmodule Spire.Codec do
       |> Map.put_new("potions", %{})
       |> Map.put_new("potion_deck", :null)
       |> Map.put_new("potion_offers", %{})
+      |> Map.put_new("run_item_request", :null)
 
     keys!(data, [
       "actors",
@@ -567,6 +571,7 @@ defmodule Spire.Codec do
       "potions",
       "potion_deck",
       "potion_offers",
+      "run_item_request",
       "pending_choice",
       "reaction_continuations",
       "turn_stats",
@@ -822,6 +827,7 @@ defmodule Spire.Codec do
     |> Choices.validate_state!()
     |> decode_potion_inventories(data["potions"])
     |> decode_potion_rewards(data["potion_deck"], data["potion_offers"])
+    |> decode_run_item_request(data["run_item_request"])
   end
 
   defp decode_potion_inventories(state, inventories) do
@@ -830,6 +836,17 @@ defmodule Spire.Codec do
       items = Enum.map(inventory["items"], &potion!/1)
       PotionInventory.put(current, owner, PotionInventory.new(items, inventory["limit"]))
     end)
+  end
+
+  defp decode_run_item_request(state, :null), do: state
+
+  defp decode_run_item_request(state, node) do
+    %RunItemHandoff{owner: owner} = request = rule!(node)
+
+    unless State.actor!(state, owner).role == :player,
+      do: raise(ArgumentError, "invalid run item owner")
+
+    %{state | run_item_request: request}
   end
 
   defp decode_potion_rewards(state, deck, offers) do
@@ -850,15 +867,30 @@ defmodule Spire.Codec do
   end
 
   defp potion!(node) do
-    node = node |> Map.put_new("die_control", :null) |> Map.put_new("outside_combat", false)
-    keys!(node, ["key", "body", "lethal_revival", "die_control", "outside_combat"])
+    node =
+      node
+      |> Map.put_new("die_control", :null)
+      |> Map.put_new("outside_combat", false)
+      |> Map.put_new("price", :null)
+
+    keys!(node, ["key", "body", "lethal_revival", "die_control", "outside_combat", "price"])
 
     Potion.new(node["key"],
       body: if(node["body"] != :null, do: rule!(node["body"])),
       lethal_revival: if(node["lethal_revival"] != :null, do: quantity!(node["lethal_revival"])),
       die_control: if(node["die_control"] != :null, do: die_control!(node["die_control"])),
-      outside_combat: node["outside_combat"]
+      outside_combat: node["outside_combat"],
+      price: if(node["price"] != :null, do: quantity!(node["price"]))
     )
+  end
+
+  defp run_item_effect!(node) do
+    keys!(node, ["op", "amount", "filter", "minimum"])
+    op = enum!(node["op"], RunItemEffect.operations())
+    %Quantity{unit: :count, expression: {:literal, minimum}} = quantity!(node["minimum"])
+    amount = if node["amount"] != :null, do: quantity!(node["amount"])
+    filter = if node["filter"] != :null, do: card_filter!(node["filter"])
+    RunItemEffect.new(op, amount, minimum: minimum, filter: filter)
   end
 
   defp encode(kind, payload) do
@@ -997,6 +1029,11 @@ defmodule Spire.Codec do
       rule!(node["bonus"]),
       condition!(node["eligibility"])
     )
+  end
+
+  defp rule!(%{"op" => "run_item_handoff"} = node) do
+    keys!(node, ["op", "owner", "effect"])
+    RunItemHandoff.new(target!(node["owner"]), run_item_effect!(node["effect"]))
   end
 
   defp rule!(%{"op" => "offer_potions"} = node) do

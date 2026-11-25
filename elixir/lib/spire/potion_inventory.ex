@@ -47,6 +47,18 @@ defmodule Spire.PotionInventory do
   defp recycle(%{potion_deck: nil} = state, _potion), do: state
   defp recycle(state, potion), do: %{state | potion_deck: state.potion_deck ++ [potion]}
 
+  def reveal_for_purchase(%{potion_deck: [potion | rest]} = state),
+    do: {potion, %{state | potion_deck: rest}}
+
+  def reveal_for_purchase(state), do: {nil, state}
+
+  def return_to_deck(state, %Potion{} = potion), do: recycle(state, potion)
+
+  def put_offer(state, owner, %Potion{} = potion) do
+    offers = Map.update(state.potion_offers, owner, [potion], &(&1 ++ [potion]))
+    %{state | potion_offers: offers}
+  end
+
   def offers(state, owner), do: Map.get(state.potion_offers, owner, [])
 
   def offerable_count(state, owner, count) do

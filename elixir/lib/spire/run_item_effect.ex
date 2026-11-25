@@ -7,6 +7,8 @@ defmodule Spire.RunItemEffect do
   @policies [:block_rest, :block_smith, :block_curses, :redraw_for_purchase, :ignore_paths]
   @ops @card_ops ++
          @reward_ops ++ @policies ++ [:set_max_hp, :jump_rooms, :upgrade_obtained, :courier]
+  def operations, do: @ops
+
   @enforce_keys [:op]
   defstruct [:op, :amount, :filter, minimum: 0]
 

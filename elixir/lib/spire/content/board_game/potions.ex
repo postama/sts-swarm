@@ -26,6 +26,30 @@ defmodule Spire.Content.BoardGame.Potions do
     Potions.WeakPotion
   ]
 
+  @prices %{
+    "BGAncientPotion" => 2,
+    "BGAttackPotion" => 2,
+    "BGBlock Potion" => 2,
+    "BGBloodPotion" => 3,
+    "BGCunningPotion" => 3,
+    "BGDistilledChaos" => 3,
+    "BGElixirPotion" => 2,
+    "BGEnergy Potion" => 2,
+    "BGEntropicBrew" => 3,
+    "BGExplosive Potion" => 2,
+    "BGFairyPotion" => 3,
+    "BGFearPotion" => 2,
+    "BGFire Potion" => 2,
+    "BGGamblersBrew" => 3,
+    "BGGhostInAJar" => 4,
+    "BGLiquidMemories" => 3,
+    "BGSkillPotion" => 2,
+    "BGSneckoOil" => 3,
+    "BGSteroidPotion" => 2,
+    "BGSwift Potion" => 2,
+    "BGWeak_Potion" => 2
+  }
+
   @two_copies [
     "BGBlock Potion",
     "BGEnergy Potion",
@@ -56,7 +80,9 @@ defmodule Spire.Content.BoardGame.Potions do
     do:
       Map.new(@definitions, fn module ->
         potion = module.definition()
-        {potion.key, potion}
+
+        {potion.key,
+         %{potion | price: Spire.Quantity.literal(:gold, Map.fetch!(@prices, potion.key))}}
       end)
 
   def fetch!(key), do: Map.fetch!(all(), key)

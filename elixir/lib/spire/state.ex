@@ -28,6 +28,7 @@ defmodule Spire.State do
     potions: %{},
     potion_deck: nil,
     potion_offers: %{},
+    run_item_request: nil,
     pending_choice: nil,
     reaction_continuations: [],
     turn_stats: %{},
@@ -139,6 +140,8 @@ defmodule Spire.State do
            end)}
         end),
       potions: Spire.PotionInventory.observe(state),
+      run_item_request:
+        if(state.run_item_request, do: Spire.RunItemHandoff.mechanics(state.run_item_request)),
       potion_deck_count: length(state.potion_deck || []),
       potion_offers:
         Map.new(state.potion_offers, fn {owner, offers} ->

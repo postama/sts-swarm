@@ -1,7 +1,18 @@
 defmodule Spire.RunItems do
   @moduledoc "Run-facing item hooks with physical rewards and explicit, resumable decisions."
-  alias Spire.{Card, CardFilter, Catalog, Effect, PotionInventory, PotionReward, Program}
-  alias Spire.{Quantity, Relic, RunItemEffect, State}
+  alias Spire.{
+    Card,
+    CardFilter,
+    Catalog,
+    Combat,
+    Effect,
+    Potion,
+    PotionInventory,
+    PotionReward,
+    Program
+  }
+
+  alias Spire.{Power, PowerChange, Quantity, Relic, RunItemEffect, RunItemHandoff, State, Zones}
 
   @enforce_keys [:state, :owner, :catalog, :deck]
   defstruct [
@@ -11,6 +22,7 @@ defmodule Spire.RunItems do
     :deck,
     :pending,
     :room_jump,
+    :combat_item,
     bottled: [],
     relics: %{},
     order: [],
@@ -36,6 +48,90 @@ defmodule Spire.RunItems do
       do: raise(ArgumentError, "invalid bottled cards")
 
     run
+  end
+
+  def begin_combat(run, enemies, order, enemy_rules, options \\ []) do
+    ready!(run)
+    {seed, options} = Keyword.pop(options, :seed, 0)
+    {supply, options} = Keyword.pop(options, :supply, [])
+    player = State.actor!(run.state, run.owner)
+
+    state = State.new(Map.put(enemies, run.owner, player), seed)
+
+    state = %{
+      state
+      | card_instances: Map.take(run.state.card_instances, run.deck ++ supply),
+        next_card_instance: run.state.next_card_instance
+    }
+
+    state = copy_player_resources(state, run.state, run.owner)
+    state = State.put_zones(state, run.owner, Zones.new(draw: run.deck, supply: supply))
+
+    Combat.new(
+      state,
+      run.catalog,
+      run.owner,
+      order,
+      enemy_rules,
+      Keyword.put(options, :relics, owned_relics(run))
+    )
+  end
+
+  def finish_combat(run, %Combat{phase: outcome} = combat) when outcome in [:won, :lost] do
+    ready!(run)
+
+    unless combat.player == run.owner and PotionInventory.offers(combat.state, run.owner) == [],
+      do: raise(ArgumentError, "resolve combat potion offers first")
+
+    %{run | state: copy_player_resources(run.state, combat.state, run.owner)}
+  end
+
+  def open_combat_item(
+        run,
+        %Combat{state: %{run_item_request: %RunItemHandoff{} = request}} = combat
+      ) do
+    ready!(run)
+
+    unless combat.player == run.owner and request.owner == run.owner and is_nil(run.combat_item),
+      do: raise(ArgumentError, "combat item is already open or has a different owner")
+
+    run = %{
+      run
+      | state: copy_player_resources(run.state, combat.state, run.owner),
+        combat_item: request
+    }
+
+    run |> apply_rule(request.effect) |> advance()
+  end
+
+  def resume_combat_item(
+        run,
+        %Combat{state: %{run_item_request: %RunItemHandoff{} = request}} = combat
+      ) do
+    ready!(run)
+
+    unless combat.player == run.owner and request.owner == run.owner and
+             run.combat_item == request,
+           do: raise(ArgumentError, "combat item's run decision has to be opened and resolved")
+
+    state = copy_player_resources(combat.state, run.state, run.owner)
+    installed = PowerChange.sources(state, run.owner) |> Map.new()
+
+    state =
+      Enum.reduce(owned_relics(run), state, fn relic, state ->
+        if Map.has_key?(installed, PowerChange.item_key(:relic, relic.key)),
+          do: state,
+          else: Relic.install(state, run.owner, relic)
+      end)
+
+    {%{run | combat_item: nil}, %{combat | state: %{state | run_item_request: nil}}}
+  end
+
+  defp copy_player_resources(destination, source, owner) do
+    before = State.actor!(destination, owner)
+    after_actor = source |> State.actor!(owner) |> Map.take([:hp, :max_hp, :gold])
+    destination = State.put_actor(destination, owner, struct!(before, after_actor))
+    %{destination | potions: source.potions, potion_deck: source.potion_deck}
   end
 
   def equip(run, %Relic{} = relic) do
@@ -126,12 +222,11 @@ defmodule Spire.RunItems do
   end
 
   def legal_actions(%{pending: nil} = run) do
-    if PotionInventory.offers(run.state, run.owner) == [] do
-      []
-    else
-      PotionInventory.reward_actions(run.state, run.owner) ++
-        PotionInventory.available(run.state, run.owner, :outside_combat)
-    end
+    potions = PotionInventory.available(run.state, run.owner, :outside_combat)
+
+    if PotionInventory.offers(run.state, run.owner) == [],
+      do: potions,
+      else: PotionInventory.reward_actions(run.state, run.owner) ++ potions
   end
 
   def legal_actions(%{pending: %{kind: :cards, candidates: cards, minimum: low, maximum: high}}),
@@ -147,6 +242,18 @@ defmodule Spire.RunItems do
 
   def legal_actions(%{pending: %{kind: :rooms, targets: rooms}}),
     do: Enum.map(rooms, &{:jump_room, &1})
+
+  def legal_actions(%{pending: %{kind: :purchase_deck, decks: decks}}),
+    do: Enum.map(decks, &{:select_item_deck, &1})
+
+  def legal_actions(%{pending: %{kind: :purchase, item: item}} = run) do
+    gold = State.actor!(run.state, run.owner).gold
+    owned = is_struct(item, Relic) and Map.has_key?(run.relics, item.key)
+
+    if (item.price && Quantity.evaluate(item.price, run.state) <= gold) and not owned,
+      do: [:buy_item, :skip_item_purchase],
+      else: [:skip_item_purchase]
+  end
 
   def step(run, action) do
     unless action in legal_actions(run), do: raise(ArgumentError, "illegal item reward action")
@@ -288,6 +395,18 @@ defmodule Spire.RunItems do
       else: %{run | pending: %{kind: :rooms, targets: run.room_targets}}
   end
 
+  defp apply_rule(run, %RunItemEffect{op: :courier}) do
+    relics = if Map.get(run.decks, :relic, []) == [], do: [], else: [:relic]
+
+    potions =
+      if run.state.potion_deck in [nil, []] or Power.blocks_gain?(run.state, run.owner, :potions),
+        do: [],
+        else: [:potion]
+
+    decks = potions ++ relics
+    if decks == [], do: run, else: %{run | pending: %{kind: :purchase_deck, decks: decks}}
+  end
+
   defp eligible?(run, copy, rule) do
     card = Catalog.card!(run.catalog, run.state, copy)
     matches = is_nil(rule.filter) or CardFilter.evaluate(rule.filter, card)
@@ -385,6 +504,40 @@ defmodule Spire.RunItems do
       }
   end
 
+  defp resolve(run, {:select_item_deck, :potion}) do
+    {potion, state} = PotionInventory.reveal_for_purchase(run.state)
+    %{run | state: state, pending: %{kind: :purchase, item: potion}}
+  end
+
+  defp resolve(run, {:select_item_deck, :relic}) do
+    count = length(run.decks.relic)
+    reveal_relic_purchase(%{run | pending: nil}, count)
+  end
+
+  defp resolve(%{pending: %{item: %Potion{} = potion}} = run, :skip_item_purchase),
+    do: %{run | pending: nil, state: PotionInventory.return_to_deck(run.state, potion)}
+
+  defp resolve(%{pending: %{item: %Relic{} = relic}} = run, :skip_item_purchase),
+    do: %{run | pending: nil, decks: Map.update!(run.decks, :relic, &(&1 ++ [relic]))}
+
+  defp resolve(%{pending: %{item: item}} = run, :buy_item) do
+    actor = State.actor!(run.state, run.owner)
+    remaining = actor.gold - Quantity.evaluate(item.price, run.state)
+    state = State.put_actor(run.state, run.owner, %{actor | gold: remaining})
+    run = %{run | state: state, pending: nil}
+
+    case item do
+      %Potion{} = potion ->
+        case PotionInventory.gain(run.state, run.owner, potion) do
+          {:ok, state} -> %{run | state: state}
+          {:full, state} -> %{run | state: PotionInventory.put_offer(state, run.owner, potion)}
+        end
+
+      %Relic{} = relic ->
+        acquire_relic(run, relic)
+    end
+  end
+
   defp resolve(run, {:use_potion, index}) do
     {state, _} = PotionInventory.use(run.state, run.owner, index, :execute, catalog: run.catalog)
     %{run | state: state}
@@ -417,6 +570,19 @@ defmodule Spire.RunItems do
 
   defp resolve(run, :skip_run_reward), do: close_pack(run, nil)
   defp resolve(run, {:claim_run_reward, index}), do: close_pack(run, index)
+
+  defp reveal_relic_purchase(run, 0), do: run
+
+  defp reveal_relic_purchase(run, count) do
+    {[relic], run} = take(run, :relic, 1)
+
+    if Enum.any?(hooks(relic, :passive), &match?(%RunItemEffect{op: :redraw_for_purchase}, &1)) do
+      run = %{run | decks: Map.update!(run.decks, :relic, &(&1 ++ [relic]))}
+      reveal_relic_purchase(run, count - 1)
+    else
+      %{run | pending: %{kind: :purchase, item: relic}}
+    end
+  end
 
   defp close_pack(%{pending: offer} = run, index) do
     selected = if not is_nil(index), do: Enum.fetch!(offer.cards, index)
@@ -462,6 +628,9 @@ defmodule Spire.RunItems do
           end)
     }
   end
+
+  defp observe_offer(%{kind: :purchase, item: %module{} = item}),
+    do: %{kind: :purchase, item: module.mechanics(item)}
 
   defp observe_offer(offer), do: offer
 end

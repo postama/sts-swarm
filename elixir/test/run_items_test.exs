@@ -167,5 +167,43 @@ defmodule Spire.RunItemsTest do
     assert result.deck == normal.deck
   end
 
+  test "combat item handoff retains the spent use and buys out of a physical hidden deck" do
+    run =
+      run(
+        decks: %{
+          relic: [
+            Spire.Content.BoardGame.Relics.fetch!("BGOld Coin"),
+            Relic.new("sale", Power.new("sale", []), price: q(:gold, 4))
+          ]
+        }
+      )
+
+    {state, _} = Spire.Resolver.resolve(run.state, Effect.gain_gold("p", q(:gold, 8)))
+    request = Spire.RunItemHandoff.new(Target.relative(:self), RunItemEffect.new(:courier))
+    active = Relic.active(request, max_per_combat: 1)
+    relic = Relic.new("action", Power.new("action", [], active: active))
+    run = RunItems.equip(%{run | state: state}, relic)
+    enemies = %{"e" => Actor.new(:enemy, 10, 10)}
+    combat = RunItems.begin_combat(run, enemies, ["e"], %{"e" => Program.sequence([])})
+    {combat, _} = Spire.Combat.start(combat)
+
+    action = {:use_relic, Spire.PowerChange.item_key(:relic, "action")}
+    assert Spire.Combat.preview(combat, action).status == :requires_run_choice
+    {combat, _} = Spire.Combat.step(combat, action)
+    assert Spire.Combat.legal_actions(combat) == []
+    assert Spire.Codec.decode_combat(Spire.Codec.encode_combat(combat)) == combat
+
+    run = RunItems.open_combat_item(run, combat)
+    assert RunItems.legal_actions(run) == [{:select_item_deck, :relic}]
+    run = RunItems.step(run, {:select_item_deck, :relic})
+    assert run.pending.item.key == "sale"
+    run = RunItems.step(run, :buy_item)
+    {run, combat} = RunItems.resume_combat_item(run, combat)
+    assert State.actor!(combat.state, "p").gold == 4
+    assert Enum.map(RunItems.owned_relics(run), & &1.key) == ["action", "sale"]
+    refute action in Spire.Combat.legal_actions(combat)
+    assert :end_turn in Spire.Combat.legal_actions(combat)
+  end
+
   defp q(unit, count), do: Quantity.literal(unit, count)
 end
