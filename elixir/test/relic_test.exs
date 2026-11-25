@@ -193,5 +193,23 @@ defmodule Spire.RelicTest do
     end
   end
 
+  test "Tungsten Rod uses the party count to select the printed Block value" do
+    relic = Spire.Content.BoardGame.Relics.fetch!("BGTungstenRod")
+
+    actors = %{
+      "p" => Actor.new(:player, 10, 10),
+      "q" => Actor.new(:player, 10, 10),
+      "e" => Actor.new(:enemy, 10, 10)
+    }
+
+    state = actors |> State.new() |> Relic.install("p", relic)
+    state = Spire.Reactions.record(state, Spire.Event.new(:die_locked, "p", q(:die_face, 5)))
+    [id] = Spire.Reactions.available(state)
+    {state, _} = Spire.Reactions.resolve(state, id)
+    assert State.actor!(state, "p").block == 1
+    assert State.actor!(state, "q").block == 1
+    assert State.actor!(state, "e").block == 0
+  end
+
   defp q(unit, amount), do: Quantity.literal(unit, amount)
 end
