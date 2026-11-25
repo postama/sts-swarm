@@ -71,10 +71,34 @@ defmodule Spire.DieAbilityCopyTest do
 
   test "Nilry's Codex excludes other faces and retains the owner's printed draw" do
     state = ready(["BGNilry's Codex", "BGSundial", "BGHappy Flower"], 4)
-    [copy, flower] = Spire.Reactions.available(state)
+
+    copy =
+      Enum.find_value(state.reactions.pending, fn pending ->
+        if is_struct(pending.body, DieAbilityCopy), do: pending.id
+      end)
+
+    [flower] = Spire.Reactions.available(state) -- [copy]
     {state, _} = Spire.Reactions.resolve(state, copy)
     assert Choices.available(state) == [0, 1]
     assert flower in Spire.Reactions.available(%{state | pending_choice: nil})
+  end
+
+  test "Charon's Ashes deals damage only after paying its optional Exhaust" do
+    state = ready(["BGCharonsAshes"], 2)
+    state = State.put_zones(state, "p", Spire.Zones.new(hand: ["payment"]))
+    card = Spire.Card.new("definition", q(:energy, 0), :skill, Program.sequence([]))
+    catalog = Spire.Catalog.new([card], %{"payment" => "definition"})
+    [id] = Spire.Reactions.available(state)
+    {choice, _} = Spire.Reactions.resolve(state, id, catalog: catalog)
+
+    {skipped, _} = Choices.resolve(choice, [], catalog: catalog)
+    assert State.zones!(skipped, "p").exhaust == []
+    assert skipped.pending_choice == nil
+
+    {paid, _} = Choices.resolve(choice, ["payment"], catalog: catalog)
+    assert State.zones!(paid, "p").exhaust == ["payment"]
+    {resolved, _} = Choices.resolve(paid, "e", catalog: catalog)
+    assert State.actor!(resolved, "e").hp == 8
   end
 
   defp ready(keys, face) do

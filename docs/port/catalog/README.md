@@ -549,3 +549,4 @@ and imported text.
 | Loaded Die | Official v2.30 p. 7 component and FAQ, Python and imported die faces | Faces 4–5 grant one Block. On face 6 choose an owned die relic ability, including the Loaded Die's Block. |
 | Dolly’s Mirror | Python and imported text | Face 1 selects an owned die ability in solo play. With no eligible target the effect ends. Whether a copier can itself be copied remains unresolved. |
 | Nilry’s Codex | Python and imported text | Face 2 draws one. Face 4 chooses an ability that can trigger on face 2, including its own draw. Resolves in the start window before manual plays. |
+| Charon's Ashes | Imported optional Exhaust wording, Python magnitude, and v2.30 die timing | On face 1 or 2, optionally Exhaust one held card before choosing an enemy for two non-Attack damage. The start-window decision replaces Python’s separate activation window. |
