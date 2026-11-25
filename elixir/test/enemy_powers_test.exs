@@ -1,7 +1,7 @@
 defmodule Spire.EnemyPowersTest do
   use ExUnit.Case, async: true
   alias Spire.{Actor, Codec, Effect, Event, PowerChange, Program, Quantity, Reactions, State}
-  alias Spire.Content.BoardGame.Powers.{Enraged, Flight, OrbWalker, SporeCloud}
+  alias Spire.Content.BoardGame.Powers.{Enraged, Flight, OrbWalker, Ritual, SporeCloud}
 
   test "Enraged reacts to the player who played a Skill and deals blockable non-hit damage" do
     state =
@@ -99,6 +99,26 @@ defmodule Spire.EnemyPowersTest do
           assert State.actor!(next, "p").vulnerable == 1
       end
     end
+  end
+
+  test "Ritual adds Strength after the hit on each enemy action" do
+    power = PowerChange.new(:apply_power, "e", Ritual.definition(), count(1))
+    hit = Program.hits("e", ["p"], [Quantity.literal(:damage, 1)])
+    pattern = Spire.EnemyPattern.new(script: [Spire.EnemyMove.new(hit)], setup: power)
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 5, 5)})
+      |> State.put_zones("p", Spire.Zones.new())
+
+    initial = Spire.Combat.new(state, Spire.Catalog.new([], %{}), "p", ["e"], %{"e" => pattern})
+    {started, _} = Spire.Combat.start(initial)
+    {first, _} = Spire.Combat.step(started, :end_turn)
+    assert State.actor!(first.state, "p").hp == 9
+    [reaction] = Spire.Combat.legal_actions(first)
+    {second, _} = Spire.Combat.step(first, reaction)
+    assert State.actor!(second.state, "e").strength == 1
+    {third, _} = Spire.Combat.step(second, :end_turn)
+    assert State.actor!(third.state, "p").hp == 7
   end
 
   defp count(n), do: Quantity.literal(:count, n)
