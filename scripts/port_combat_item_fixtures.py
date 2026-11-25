@@ -6,7 +6,10 @@ from pathlib import Path
 from spire_rl.game import CardDefinition, CardKind, ChooseEnemyTarget, UsePotion, legal_actions, new_game, step
 from spire_rl.game.content.board_game.potions import POTIONS
 from spire_rl.game.content.board_game.relics import RELICS
+from spire_rl.game.boss_relic_deck import shuffled_boss_relic_deck
 from spire_rl.game.definitions import Trigger
+from spire_rl.game.potion_deck import POTION_DRAW_ID, shuffled_potion_deck
+from spire_rl.game.relic_deck import shuffled_relic_deck
 from spire_rl.game.engine import _trigger
 
 
@@ -118,6 +121,15 @@ def fixtures():
     return {
         "schema_version": 1,
         "relics": relics,
+        "decks": [
+            {
+                "seed": seed,
+                "potions": [POTION_DRAW_ID.get(key, key) for key in shuffled_potion_deck(seed)],
+                "relics": shuffled_relic_deck(seed),
+                "boss": shuffled_boss_relic_deck(seed),
+            }
+            for seed in (0, 7, 2026)
+        ],
         "potions": [potion_case(key, setup) for key, setups in scenarios.items() for setup in setups],
     }
 

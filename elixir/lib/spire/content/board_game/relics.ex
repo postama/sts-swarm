@@ -94,10 +94,170 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.TheCourier
   ]
 
+  @shared_deck [
+    "BGAkabeko",
+    "BGAnchor",
+    "BGBag of Preparation",
+    "BGBird Faced Urn",
+    "BGBlood Vial",
+    "BGBlue Candle",
+    "BGCalipers",
+    "BGCaptainsWheel",
+    "BGCentennialPuzzle",
+    "BGCharonsAshes",
+    "BGDead Branch",
+    "BGDollysMirror",
+    "BGDuality",
+    "BGDu-Vu Doll",
+    "BGGambling Chip",
+    "BGGoldenEye",
+    "BGGolden Idol",
+    "BGGremlin Horn",
+    "BGHappy Flower",
+    "BGHornCleat",
+    "BGIce Cream",
+    "BGIncense Burner",
+    "BGInkBottle",
+    "BGLantern",
+    "BGMeat on the Bone",
+    "BGMercury Hourglass",
+    "BGMolten Egg 2",
+    "BGMummified Hand",
+    "BGMutagenicStrength",
+    "BGNecronomicon",
+    "BGNilry's Codex",
+    "BGNinjaScroll",
+    "BGOddly Smooth Stone",
+    "BGOld Coin",
+    "BGOmamori",
+    "BGOrichalcum",
+    "BGPeace Pipe",
+    "BGPen Nib",
+    "BGPocketwatch",
+    "BGRedMask",
+    "BGRed Skull",
+    "BGRegal Pillow",
+    "BGRunic Pyramid",
+    "BGSelf Forming Clay",
+    "BGStoneCalendar",
+    "BGStrikeDummy",
+    "BGSsserpentHead",
+    "BGSundial",
+    "BGTheBoot",
+    "BGTheAbacus",
+    "BGTheCourier",
+    "BGToolbox",
+    "BGToxic Egg 2",
+    "BGTungstenRod",
+    "BGVajra",
+    "BGWar Paint",
+    "BGWhetstone",
+    "BGWingedGreaves"
+  ]
+
+  @boss_deck [
+    "BGAstrolabe",
+    "BGPandora's Box",
+    "BGEmpty Cage",
+    "BGOrrery",
+    "BGCalling Bell",
+    "BGEnchiridion",
+    "BGBlack Blood",
+    "BGHolyWater",
+    "BGSnecko Eye",
+    "BGCoffee Dripper",
+    "BGFusion Hammer",
+    "BGEctoplasm",
+    "BGRing of the Serpent",
+    "BGWristBlade",
+    "BGCursed Key",
+    "BGSozu",
+    "BGMarkOfPain",
+    "BGTiny House",
+    "BGWhite Beast Statue",
+    "BGFrozenCore"
+  ]
+
+  @merchant_terms %{
+    "BGAkabeko" => {6, true},
+    "BGAnchor" => {6, true},
+    "BGBag of Preparation" => {7, true},
+    "BGBird Faced Urn" => {9, true},
+    "BGBlood Vial" => {6, true},
+    "BGBlue Candle" => {7, true},
+    "BGCalipers" => {6, true},
+    "BGCaptainsWheel" => {8, true},
+    "BGCentennialPuzzle" => {8, true},
+    "BGCharonsAshes" => {7, true},
+    "BGDead Branch" => {9, true},
+    "BGDollysMirror" => {7, true},
+    "BGDu-Vu Doll" => {7, true},
+    "BGDuality" => {8, true},
+    "BGGambling Chip" => {6, true},
+    "BGGolden Idol" => {4, true},
+    "BGGoldenEye" => {7, true},
+    "BGGremlin Horn" => {8, true},
+    "BGHappy Flower" => {6, true},
+    "BGHornCleat" => {6, true},
+    "BGIce Cream" => {7, true},
+    "BGIncense Burner" => {11, true},
+    "BGInkBottle" => {6, true},
+    "BGLantern" => {6, true},
+    "BGMeat on the Bone" => {8, true},
+    "BGMercury Hourglass" => {6, true},
+    "BGMolten Egg 2" => {8, true},
+    "BGMummified Hand" => {10, true},
+    "BGMutagenicStrength" => {6, true},
+    "BGNecronomicon" => {9, true},
+    "BGNilry's Codex" => {7, true},
+    "BGNinjaScroll" => {6, false},
+    "BGOddly Smooth Stone" => {7, true},
+    "BGOmamori" => {5, true},
+    "BGOrichalcum" => {5, true},
+    "BGPeace Pipe" => {8, true},
+    "BGPen Nib" => {8, true},
+    "BGPocketwatch" => {9, true},
+    "BGRed Skull" => {8, true},
+    "BGRedMask" => {7, true},
+    "BGRegal Pillow" => {6, true},
+    "BGRunic Pyramid" => {6, true},
+    "BGSelf Forming Clay" => {8, true},
+    "BGSsserpentHead" => {6, true},
+    "BGStoneCalendar" => {7, true},
+    "BGStrikeDummy" => {8, true},
+    "BGSundial" => {8, true},
+    "BGTheAbacus" => {6, true},
+    "BGTheBoot" => {5, true},
+    "BGTheCourier" => {6, true},
+    "BGToolbox" => {7, true},
+    "BGToxic Egg 2" => {8, true},
+    "BGTungstenRod" => {8, true},
+    "BGVajra" => {7, true},
+    "BGWar Paint" => {8, true},
+    "BGWhetstone" => {7, true},
+    "BGWingedGreaves" => {7, true}
+  }
+
+  @doc "Builds a deterministic physical relic deck in the frozen inventory."
+  def shuffled_deck(kind, seed, owned \\ []) when kind in [:shared, :boss] do
+    deck = if kind == :shared, do: @shared_deck, else: @boss_deck
+    owned = Enum.map(owned, & &1.key)
+    {keys, _} = Spire.RNG.shuffle(Spire.RNG.new(seed), deck -- owned)
+    definitions = all()
+    Enum.map(keys, &Map.fetch!(definitions, &1))
+  end
+
   def all do
     Map.new(@definitions, fn module ->
       relic = module.definition()
-      {relic.key, relic}
+
+      case Map.fetch(@merchant_terms, relic.key) do
+        {:ok, {gold, payment}} ->
+          {relic.key, %{relic | price: Spire.Quantity.literal(:gold, gold), payment: payment}}
+
+        :error ->
+          {relic.key, relic}
+      end
     end)
   end
 

@@ -212,6 +212,35 @@ defmodule Spire.CombatItemReplayTest do
     assert State.actor!(combat.state, "p").energy == 0
   end
 
+  test "all frozen item definitions round-trip at the current development schema" do
+    frozen =
+      __DIR__
+      |> Path.join("../../docs/port/python_inventory.json")
+      |> File.read!()
+      |> :json.decode()
+
+    relics = Relics.all()
+    assert Enum.sort(Map.keys(relics)) == frozen["catalog"]["relics"]
+    assert Enum.count(relics, fn {_, relic} -> relic.inventory_marker end) == 3
+
+    for relic <- Map.values(relics),
+        do: assert(Codec.decode_relic(Codec.encode_relic(relic)) == relic)
+
+    for potion <- Map.values(Potions.all()),
+        do: assert(Codec.decode_potion(Codec.encode_potion(potion)) == potion)
+
+    assert Codec.schema_version() == 1
+  end
+
+  test "physical item decks match Python seeds independently of combat RNG" do
+    for scenario <- @fixture["decks"] do
+      seed = scenario["seed"]
+      assert Enum.map(Potions.shuffled_deck(seed), & &1.key) == scenario["potions"]
+      assert Enum.map(Relics.shuffled_deck(:shared, seed), & &1.key) == scenario["relics"]
+      assert Enum.map(Relics.shuffled_deck(:boss, seed), & &1.key) == scenario["boss"]
+    end
+  end
+
   test "the potion catalog matches the frozen inventory and Entropic Brew reveals two copies" do
     frozen =
       __DIR__

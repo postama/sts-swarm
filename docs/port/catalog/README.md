@@ -393,8 +393,9 @@ than one rule preserves a resource, the greatest retained amount applies.
 A lethal revival runs only after Block, the HP-loss cap, and Buffer have
 allowed a lethal loss. It restores HP without refunding the loss budget.
 Victory resolves the combat-end ability window before turn-independent
-combat cleanup. Item inventory, activations, and physical relic and potion
-definitions belong to the item port.
+combat cleanup. `Spire.PotionInventory`, `Spire.Relic`, and `Spire.RunItems`
+provide physical items, activation, and reward decisions for the registered
+potion and relic definitions.
 
 ### Orb rules and Power evidence
 
@@ -461,13 +462,13 @@ Use and capacity follow pp. 8, 12 and 20. Potions are consumed as their effects
 begin and the Ascension 4 limit is two instead of three. Combat can receive the remaining ordered potion deck through
 `Combat.new/6` or `PotionInventory.put_deck/2`. The catalog helper builds the
 29-copy deck with a separate seed. Used, skipped, and discarded copies return
-to the bottom, per p. 8. Outside-combat uses still need their run integration.
+to the bottom, per p. 8. The run item interface supports applicable outside-combat uses and Event dice.
 
 | Entity | Evidence | Port behavior |
 | --- | --- | --- |
 | Ancient Potion | Imported text and Python definition | Removes all Weak and Vulnerable from the user. |
 | Block Potion | Imported target, Python magnitude, and v2.30 targeting rules | Two Block to a living player, with the sole recipient selected automatically. The board's 20-Block limit applies, correcting the Python potion transition at 19 Block. |
-| Blood Potion | Imported text, Python definition, and v2.30 p. 8 | Heals two HP, capped at maximum. Outside-combat use awaits the run integration. |
+| Blood Potion | Imported text, Python definition, and v2.30 p. 8 | Heals two HP, capped at maximum. Can be used through the run item interface outside combat. |
 | Energy Potion | Python definition, v2.30 Energy cap | Grants two Energy. Fresh printed value remains unchecked. |
 | Fear Potion | Imported icon, Python definition, and v2.30 status rules | Applies one Vulnerable to a chosen enemy, using the shared token cap. |
 | Fire Potion | Python definition, v2.30 damage rules | Deals four non-Attack damage to a chosen enemy. Fresh printed value remains unchecked. |
@@ -480,10 +481,10 @@ to the bottom, per p. 8. Outside-combat uses still need their run integration.
 | Elixir | Imported text and Python definition | Selects up to three held copies, then Exhausts the selection together. |
 | Explosive Potion | Imported row target and prior printed correction in the known gameplay gaps | Two non-Attack damage to one chosen row using the shared row rule. |
 | Liquid Memories | Python definition and physical per-copy cost waiver | Brings one discard to hand and waives its cost until used or turn end. Fresh printed wording remains unchecked. |
-| Snecko Oil | Imported draw-before-Daze order, Python magnitudes and destinations | Draws five before adding up to two physical Dazes to the draw top. Fresh printed magnitudes remain unchecked. |
+| Snecko Oil | Imported draw-before-Daze order, Python magnitudes, and v2.30 p. 24 Daze rules | Draws five before adding up to two physical Dazes to the draw top. Fresh printed magnitudes remain unchecked. |
 | Steroid Potion | Imported Flex Potion text and Python definition | Uses the same temporary Strength program as Flex. The deferred reduction is limited to the actual gain. |
 | Cunning Potion | Imported text, Python virtual Attacks and known gameplay gaps | Three separate one-damage Attacks with independent targets and reactions between Attacks. No Shiv token is spent. Conclusion's interaction with these non-card Attacks remains unresolved. |
-| Gambler's Brew | Imported text and v2.30 pp. 8, 12 | Selects a face in the shared pre-lock window. The tentative face can be revised or abandoned before the choice is committed and its potion consumed. Outside-combat application awaits Event dice. |
+| Gambler's Brew | Imported text and v2.30 pp. 8, 12 | Selects a face in the shared pre-lock window. The tentative face can be revised or abandoned before the choice is committed and its potion consumed. Also works in the run item Event die window. |
 | Distilled Chaos | Imported text, prior known gap, and v2.30 p. 18 FAQ | Draws three, then lets the player choose and attempt each free play as the preceding play resolves. Uses the shared Unplayable cleanup rules. |
 | Entropic Brew | Imported text, Python definition, and v2.30 p. 8 | Reveals two physical potions. Each can be claimed or skipped, and at capacity the player can use or discard an owned potion first. This follows the printed reward choice over Python’s automatic claim when space is available. |
 
@@ -518,14 +519,14 @@ and imported text.
 | The Boot | Python and imported text | Faces 4–6 deal one non-Attack damage to a chosen enemy. |
 | Mercury Hourglass | Imported text and previously checked row wording in known gameplay gaps | Faces 1–2 deal one non-Attack damage to a chosen row, including the Boss. |
 | Stone Calendar | Python and imported text | Face 4 deals four non-Attack damage to a chosen enemy. |
-| Tungsten Rod | Imported text and previously checked solo value in known gameplay gaps | Face 5 grants three Block in solo combat. The multiplayer branch needs the multiplayer scheduler. |
+| Tungsten Rod | Imported text and previously checked solo value in known gameplay gaps | Face 5 grants three Block in solo combat. With multiple player actors, grants one Block to each living player. The combat scheduler remains solo. |
 | Vajra | Python and imported text | Face 2 grants one temporary Strength using the shared Strength rule. |
 | Happy Flower | Printed illustration in official v2.30 p. 12, Python, and imported text | Faces 3–4 grant one Energy. |
 | Duality | Python and imported text | Face 2 grants two Block, and face 4 deals two non-Attack damage to a chosen enemy. |
 | Gremlin Horn | Python and imported text | Face 4 draws one, and face 5 grants one Energy. |
 | Incense Burner | Python, imported text, and shared HP-loss cap evidence | Face 6 applies the round-long one-HP-loss cap. |
 | Necronomicon | Python, imported text, and v2.30 p. 19 copy rules | Face 1 grants a copy of the owner's next eligible Attack that turn. |
-| Snecko Eye | Python and imported text | Faces 1–2 draw two, faces 3–4 grant one Energy, and faces 5–6 place one available physical Daze on the draw top. |
+| Snecko Eye | Python, imported text, and v2.30 p. 24 Daze rules | Faces 1–2 draw two, faces 3–4 grant one Energy, and faces 5–6 place one available physical Daze on the draw top. |
 | Blue Candle | Python and imported text | Once per combat, simultaneously Exhausts up to two held copies. |
 | Centennial Puzzle | Python, imported text, and previously checked wording in known gameplay gaps | Draws three once per combat after any qualifying HP loss in that combat. |
 | Dead Branch | Python and imported text | Draws once per combat, based on the currently Exhausted physical copies. |
@@ -541,9 +542,9 @@ and imported text.
 | Du-Vu Doll | Python and imported text | A Curse draw grants temporary Strength, using the shared drawn-card trait and expiry. |
 | Mutagenic Strength | Python and imported text | Grants one temporary Strength at combat start. |
 | Meat on the Bone | Python, imported text, and v2.30 combat-end timing | Heals to four if below four when resolved. The combat-end abilities share a window, so other healing can change whether this effect applies. |
-| The Abacus | Imported adjustment and official v2.30 p. 18 Event FAQ | Once per room, increase the tentative face by one, wrapping six to one. Combat path implemented. |
-| Toolbox | Imported adjustment and official v2.30 p. 18 Event FAQ | Once per room, decrease the tentative face by one, wrapping one to six. Combat path implemented. |
-| Gambling Chip | Printed illustration in official v2.30 p. 19 and imported text | Rerolls once per room before lock. Preview stops before the random result. Combat path implemented. |
+| The Abacus | Imported adjustment and official v2.30 p. 18 Event FAQ | Once per room, increase the tentative face by one, wrapping six to one. Available in combat and in the run item Event die window. |
+| Toolbox | Imported adjustment and official v2.30 p. 18 Event FAQ | Once per room, decrease the tentative face by one, wrapping one to six. Available in combat and in the run item Event die window. |
+| Gambling Chip | Printed illustration in official v2.30 p. 19 and imported text | Rerolls once per room before lock. Preview stops before the random result. Available in combat and in the run item Event die window. |
 | Strike Dummy | Python and imported text | Adds one damage to starter Strikes using the shared trait. |
 | White Beast Statue | Python, imported text, and v2.30 p. 8 | Offers a physical potion on victory. Use or discard an owned potion during an open reward window as applicable. |
 | Loaded Die | Official v2.30 p. 7 component and FAQ, Python and imported die faces | Faces 4–5 grant one Block. On face 6 choose an owned die relic ability, including the Loaded Die's Block. |
@@ -571,7 +572,7 @@ and imported text.
 | Enchiridion | Imported text and known gameplay gaps | Reveals five cards from the supplied rare deck and requires one claim if available. Its interaction with mixed-character Prismatic Shard decks remains unresolved. |
 | Orrery | Imported four-pack text and prior Python correction | Reveals four normal packs sequentially and is consumed. Each pack can be skipped. |
 | Pandora's Box | Imported text and known gameplay gaps | Transforms up to the available three eligible non-Curse, unbottled copies using physical rewards, then is consumed. |
-| Old Coin | Imported text and known gameplay gaps | Grants ten Gold and is consumed when equipped. Can be flagged for replacement when revealed for purchase. |
+| Old Coin | Imported text and known gameplay gaps | Grants ten Gold and is consumed when equipped. Is replaced if revealed for a Courier purchase, returning it to the bottom of the deck. |
 | Peace Pipe | Imported text and known gameplay gaps | Adds an optional removal decision after a Rest. |
 | Regal Pillow | Python and imported text | Adds three HP of healing after a Rest, subject to the shared maximum. |
 | Ssserpent Head | Python and imported text | Grants two Gold when the run scheduler opens an eligible Event room. |
@@ -579,10 +580,45 @@ and imported text.
 | Wrist Blade | Imported text, known gameplay gaps, and explicit v2.30 p. 18 FAQ | Adds one to each hit of a fixed-zero Attack or Shiv. A replay uses the original Attack’s effective cost. X remains distinct even when paid with zero Energy. |
 | War Paint | Python and imported text | Outside combat, upgrades the first eligible starter Defend and offers one other eligible Skill upgrade, then is consumed. |
 | Whetstone | Python and imported text | Outside combat, upgrades the first eligible starter Strike and offers one other eligible Attack upgrade, then is consumed. |
-| Molten Egg | Python and imported text | Upgrades three otherwise unupgraded Attack gains. Already upgraded rewards spend no charge. |
-| Toxic Egg | Python and imported text | Upgrades three otherwise unupgraded Skill gains. Already upgraded rewards spend no charge. |
+| Molten Egg | Python and imported text | Upgrades three otherwise unupgraded Attack gains. Already upgraded rewards spend no charge. See the late-Act Elite note below. |
+| Toxic Egg | Python and imported text | Upgrades three otherwise unupgraded Skill gains. Already upgraded rewards spend no charge. See the late-Act Elite note below. |
 | Wing Boots | Python, imported text, and v2.30 p. 9 movement rule | Spends one of three charges when the map scheduler authorizes a next-floor move across an unconnected path. |
 | Secret Portal | Python and imported text | Offers a jump to a higher room supplied by the map scheduler. |
 | Calling Bell | Python, imported text, and v2.30 relic reward rules | Opens three physical relic rewards before drawing a Curse. Acquisition effects resolve before the next reward; the Bell is consumed. |
 | Tiny House | Imported text and known gameplay gaps | Offers one normal pack, one potion, three Gold, and one optional upgrade. It is consumed on equip. |
 | The Courier | Imported text, Python purchase path, and v2.30 pp. 8, 12, 19 | Once per combat during play, suspend combat to reveal one physical Potion or Relic for purchase or discard. Old Coin is replaced. Combat resumes with purchase effects, Gold and potion inventory carried forward. |
+
+
+The frozen inventory includes 21 potion definitions and 89 relic records. Three
+relic records are historical markers and have no executable effect. The
+shared and Boss relic decks hold 58 and 20 physical copies, respectively.
+The deck helpers use the frozen Python deck order with independent seeds and
+the shared replay generator checks three seed-to-deck permutations. Remaining
+individual prices and payment eligibility come from Python and still need
+printed verification. Happy Flower’s printed 6-Gold price is visible in the
+rulebook illustration.
+
+Use `Spire.PotionInventory.for_ascension/2` for the initial potion inventory,
+`Spire.Combat.new/6` with `:relics` and `:potion_deck` for stand-alone combat,
+or the `Spire.RunItems` interface to carry the physical inventories and Gold
+between fights. The Courier returns a typed request. Open it with `RunItems.open_combat_item/2`, resolve choices through
+`RunItems.combat_item_actions/2` and `RunItems.step_combat_item/3`, then call
+`RunItems.resume_combat_item/2`. The full event, campfire, and map schedule
+supply room boundaries and eligible destinations to the item interface.
+`Spire.Codec` uses the same development version for item rules, trusted run
+snapshots, combat, and actions. The observation APIs omit hidden deck order.
+Regenerate the parameterized Python evidence with
+`uv run python -m scripts.port_combat_item_fixtures`.
+
+Open evidence questions include Frozen Core’s one- versus two-Block value,
+whether Mark of Pain imposes a cap or sets maximum HP, whether Ectoplasm
+can be offered after Act I, and how to order or restrict copied copier
+abilities. The Cunning Potion interaction with Conclusion and Enchiridion’s
+five-card mixed-character offer remain unresolved. The Egg hooks treat
+upgraded rewards as already upgraded, per v2.30 p. 8. When a late-Act Elite
+grants a normal reward, whether the Egg may upgrade it for free remains
+unchecked in the printed rules. Below-cap Entropic Brew offers can be
+skipped, consistent with the written potion reward rule. The full Daily Climb
+mixed-reward scheduler and multiplayer run trading are outside this item
+interface. During a Courier purchase, the handoff accepts combat potion plays and their
+target choices when clearing space for the new potion.

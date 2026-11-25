@@ -50,7 +50,7 @@ defmodule Spire.Content.BoardGame.Potions do
     "BGWeak_Potion" => 2
   }
 
-  @two_copies [
+  @physical_copies [
     "BGBlock Potion",
     "BGEnergy Potion",
     "BGExplosive Potion",
@@ -58,16 +58,36 @@ defmodule Spire.Content.BoardGame.Potions do
     "BGSwift Potion",
     "BGWeak_Potion",
     "BGFearPotion",
-    "BGSteroidPotion"
+    "BGSteroidPotion",
+    "BGGamblersBrew",
+    "BGBloodPotion",
+    "BGGhostInAJar",
+    "BGDistilledChaos",
+    "BGEntropicBrew",
+    "BGFairyPotion",
+    "BGAttackPotion",
+    "BGSkillPotion",
+    "BGAncientPotion",
+    "BGBlock Potion",
+    "BGEnergy Potion",
+    "BGExplosive Potion",
+    "BGFire Potion",
+    "BGSwift Potion",
+    "BGWeak_Potion",
+    "BGFearPotion",
+    "BGSteroidPotion",
+    "BGLiquidMemories",
+    "BGSneckoOil",
+    "BGElixirPotion",
+    "BGCunningPotion"
   ]
 
   @doc "Builds a separately seeded physical reward deck, omitting supplied owned copies."
   def shuffled_deck(seed, owned \\ []) do
     definitions = all()
-    copies = Enum.sort(Map.keys(definitions)) ++ @two_copies
 
     remaining =
-      Enum.reduce(owned, copies, fn %{key: key}, deck ->
+      Enum.reduce(owned, @physical_copies, fn %{key: key}, deck ->
         unless key in deck, do: raise(ArgumentError, "owned potions exceed physical supply")
         List.delete(deck, key)
       end)
