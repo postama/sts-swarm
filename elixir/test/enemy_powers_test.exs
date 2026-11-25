@@ -471,6 +471,21 @@ defmodule Spire.EnemyPowersTest do
     assert next.enemy_jumps == %{"e" => 3}
   end
 
+  test "Haste immediately heals, gains Strength and removes both debuffs without moving intent" do
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "e" => Actor.new(:enemy, 3, 64, strength: 1, vulnerable: 2, weak: 2)
+      })
+
+    power = Spire.Content.BoardGame.Powers.Haste.definition(32)
+    {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "e", power, count(1)))
+    {next, [_]} = Program.run(state, Effect.damage("e", Quantity.literal(:damage, 3)))
+    assert %{hp: 32, strength: 2, weak: 0, vulnerable: 0} = State.actor!(next, "e")
+    assert next.enemy_jumps == %{}
+    assert PowerChange.sources(next, "e") == []
+  end
+
   defp countdown_outcome(power, rounds) do
     owner = Target.relative(:self)
     hit = Program.hits(owner, [Target.relative(:target)], [Quantity.literal(:damage, 1)])
