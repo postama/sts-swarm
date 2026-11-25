@@ -1,0 +1,63 @@
+defmodule Spire.Encounter do
+  @moduledoc "Immutable solo encounter placement and construction through the standard combat entry point."
+  alias Spire.{Actor, Catalog, Combat, EnemyDefinition, EnemyLayout, State}
+
+  @enforce_keys [:key, :members]
+  defstruct [:key, :members, :boss]
+  @type t :: %__MODULE__{}
+
+  def new(key, members, options \\ [])
+      when is_binary(key) and key != "" and is_list(members) and members != [] do
+    encounter = struct!(__MODULE__, Keyword.merge(options, key: key, members: members))
+
+    unless Enum.all?(members, fn
+             {%EnemyDefinition{}, row} when is_integer(row) and row >= 0 -> true
+             _ -> false
+           end) and
+             (is_nil(encounter.boss) or
+                (is_integer(encounter.boss) and encounter.boss in 0..(length(members) - 1))) do
+      raise ArgumentError, "invalid encounter placement"
+    end
+
+    encounter
+  end
+
+  @doc "Builds Combat from a prepared player state. Member position determines physical instance identity."
+  def combat(
+        %__MODULE__{} = encounter,
+        %State{} = state,
+        %Catalog{} = catalog,
+        player,
+        options \\ []
+      ) do
+    unless match?(%{^player => %Actor{role: :player}}, state.actors) and
+             map_size(state.actors) == 1,
+           do: raise(ArgumentError, "encounter requires a prepared solo player state")
+
+    {ids, {actors, rules, rows}} =
+      encounter.members
+      |> Enum.with_index()
+      |> Enum.map_reduce({state.actors, %{}, %{}}, fn {{enemy, row}, index},
+                                                      {actors, rules, rows} ->
+        id = "@enemy/" <> Integer.to_string(index)
+
+        if id == player, do: raise(ArgumentError, "player ID collides with enemy placement")
+
+        {id,
+         {Map.put(actors, id, EnemyDefinition.actor(enemy)), Map.put(rules, id, enemy.pattern),
+          Map.put(rows, id, row)}}
+      end)
+
+    boss = if is_nil(encounter.boss), do: nil, else: Enum.fetch!(ids, encounter.boss)
+    layout = EnemyLayout.validate!(%EnemyLayout{rows: rows, boss: boss}, actors)
+
+    Combat.new(
+      %{state | actors: actors, enemy_layout: layout},
+      catalog,
+      player,
+      ids,
+      rules,
+      options
+    )
+  end
+end
