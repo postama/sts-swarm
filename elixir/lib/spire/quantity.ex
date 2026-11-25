@@ -126,6 +126,9 @@ defmodule Spire.Quantity do
   def intended_hits(enemy) when is_target(enemy),
     do: %__MODULE__{unit: :count, expression: {:intended_hits, enemy}}
 
+  def living_summons(enemy) when is_target(enemy),
+    do: %__MODULE__{unit: :count, expression: {:living_summons, enemy}}
+
   def played_card(:retained_last_turn),
     do: %__MODULE__{unit: :count, expression: {:played_card, :retained_last_turn}}
 
@@ -248,6 +251,7 @@ defmodule Spire.Quantity do
   def bind(%__MODULE__{expression: {:turn_stat, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:combat_stat, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:intended_hits, _}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:living_summons, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:shared, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:played_card, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:power, _}} = quantity, _amount), do: quantity
@@ -265,6 +269,9 @@ defmodule Spire.Quantity do
 
   def bind_targets(%__MODULE__{expression: {:intended_hits, id}}, bindings),
     do: intended_hits(Target.bind(id, bindings))
+
+  def bind_targets(%__MODULE__{expression: {:living_summons, id}}, bindings),
+    do: living_summons(Target.bind(id, bindings))
 
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
@@ -367,6 +374,9 @@ defmodule Spire.Quantity do
 
   def evaluate(%__MODULE__{expression: {:intended_hits, enemy}}, state),
     do: Spire.EnemyIntent.hit_count(state, enemy)
+
+  def evaluate(%__MODULE__{expression: {:living_summons, enemy}}, state),
+    do: Spire.Summon.living_count(state, enemy)
 
   def evaluate(%__MODULE__{expression: {:shared, :attacking_enemy_count}}, state),
     do: Spire.EnemyIntent.attacking_count(state)
@@ -502,6 +512,9 @@ defmodule Spire.Quantity do
 
         {:intended_hits, actor} ->
           %{op: :intended_hits, actor: Target.mechanics(actor)}
+
+        {:living_summons, actor} ->
+          %{op: :living_summons, actor: Target.mechanics(actor)}
 
         {:shared, resource} ->
           %{op: :shared, resource: resource}

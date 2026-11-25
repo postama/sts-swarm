@@ -93,5 +93,24 @@ defmodule Spire.SummonTest do
     assert {^dead, []} = Program.run(dead, grant)
   end
 
+  test "a branch checks its owner's surviving summons after the action" do
+    owner = Target.relative(:self)
+    living = Spire.Condition.compare(:gt, Quantity.living_summons(owner), count(0))
+    idle = Program.sequence([])
+
+    move = EnemyMove.new(idle, next_index: 0, branches: [{living, 1}])
+    pattern = EnemyPattern.new(script: [move, EnemyMove.new(idle)])
+    pattern = pattern |> Codec.encode_enemy_pattern() |> Codec.decode_enemy_pattern()
+    track = EnemyPattern.select(pattern, %Spire.EnemyTrack{}, 1)
+
+    state = State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 15, 15)})
+    minion = EnemyDefinition.new("minion", 1, idle)
+    {spawned, _} = Program.run(state, Summon.new("e", [minion], count(1)))
+    {dead, _} = Program.run(spawned, Effect.damage("@summon/1", Quantity.literal(:damage, 1)))
+
+    assert EnemyPattern.advance(pattern, track, spawned, %{self: "e"}).forced_index == 1
+    assert EnemyPattern.advance(pattern, track, dead, %{self: "e"}).forced_index == 0
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end

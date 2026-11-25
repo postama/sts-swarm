@@ -2044,6 +2044,11 @@ defmodule Spire.Codec do
     Quantity.intended_hits(target!(node["actor"])) |> unit!(node["unit"])
   end
 
+  defp quantity!(%{"op" => "living_summons"} = node) do
+    keys!(node, ["op", "actor", "unit"])
+    Quantity.living_summons(target!(node["actor"])) |> unit!(node["unit"])
+  end
+
   defp quantity!(%{"op" => "shared"} = node) do
     keys!(node, ["op", "unit", "resource"])
 
