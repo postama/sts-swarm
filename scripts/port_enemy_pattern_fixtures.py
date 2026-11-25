@@ -1,5 +1,6 @@
 """Real Python enemy-pattern replays with explicit round-roll coupling for script-only enemies."""
 import json
+from itertools import product
 from pathlib import Path
 
 from spire_rl.game import Effect, EffectType, EndTurn, EnemyDefinition, Target, new_game, step
@@ -69,6 +70,49 @@ def fixtures():
             "cases": cases}
 
 
+def monster_fixtures(keys, *, seeds=(0, 1, 42), rounds=4):
+    """Replay actual named enemies, with a shared roll even for fixed actions."""
+    from spire_rl.game import legal_actions
+    from spire_rl.game.content.board_game.enemies import ENEMIES
+    from spire_rl.game.engine import _enemy_intended_hit_count
+
+    def visible(state):
+        return {
+            "hp": state.player_hp,
+            "weak": state.player_weak,
+            "vulnerable": state.player_vulnerable,
+            "enemy_hp": state.enemy_hp,
+            "enemy_block": state.enemy_block,
+            "enemy_strength": state.enemy_strength,
+            "intent_hits": _enemy_intended_hit_count(state),
+            "face": state.enemy_roll,
+            "hand": state.hand,
+            "draw_count": len(state.draw_pile),
+            "discard": state.discard_pile,
+            "end_turn": EndTurn() in legal_actions(state),
+        }
+
+    cases = []
+    for key, seed in product(sorted(keys), seeds):
+        enemy = ENEMIES[key]
+        state = new_game(deck=(), enemy=enemy, hand_size=1, seed=seed,
+                         player_hp=100, player_max_hp=100)
+        couple_roll(state, enemy)
+        frames = [visible(state)]
+        for _ in range(rounds):
+            state = step(state, EndTurn())
+            couple_roll(state, enemy)
+            frames.append(visible(state))
+        case = {"key": key, "seed": seed, "frames": frames}
+        if key in {"BGMaw", "BGMaw_a7"}:
+            # Rulebook v2.30 p. 14: both 2-damage bites are doubled by the
+            # opening Vulnerable. Python consumes it after only the first bite.
+            case["rules_hp"] = [frame["hp"] - (2 if round_index >= 2 else 0)
+                                for round_index, frame in enumerate(frames)]
+        cases.append(case)
+    return {"schema_version": 1, "cases": cases}
+
+
 def intent_fixtures(card_definitions=None, *, enemy_blocks=(0,), modifiers=((0, 0, 0, 0),)):
     """Selected declared hits, optional actual defensive card plays; no enemy catalog."""
     from itertools import product
@@ -120,8 +164,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--intents", action="store_true")
     parser.add_argument("--card", choices=("dark_shackles", "flame_barrier"))
+    parser.add_argument("--monsters", nargs="+", help="Frozen Python enemy keys to replay")
     args = parser.parse_args()
-    if args.card:
+    if args.monsters:
+        data, name = monster_fixtures(args.monsters), "monster_catalog"
+    elif args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
         data, name = intent_fixtures((module.CARD, module.UPGRADED), **({"enemy_blocks": (0, 2), "modifiers": ((0, 0, 0, 0), (8, 1, 1, 1))} if args.card == "flame_barrier" else {})), args.card
     elif args.intents:
