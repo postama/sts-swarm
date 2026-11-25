@@ -26,6 +26,7 @@ defmodule Spire.Power do
     hp_loss_cap: nil,
     incoming_hit_cap: nil,
     incoming_hit_bonus: nil,
+    block_after_damage: nil,
     reset_retention: [],
     turn_bonuses: [],
     blocked_gains: [],
@@ -72,6 +73,7 @@ defmodule Spire.Power do
     hp_loss_cap = Keyword.get(options, :hp_loss_cap)
     incoming_hit_cap = Keyword.get(options, :incoming_hit_cap)
     incoming_hit_bonus = Keyword.get(options, :incoming_hit_bonus)
+    block_after_damage = Keyword.get(options, :block_after_damage)
 
     unless is_nil(hp_loss_cap) or
              (is_struct(hp_loss_cap, Spire.HpLossCap) and duration == :next_turn),
@@ -88,6 +90,13 @@ defmodule Spire.Power do
         do: raise(ArgumentError, "incoming hit modifier requires a damage quantity")
 
       _ = bind_amount(amount, "owner", 1)
+    end
+
+    if block_after_damage do
+      unless match?(%Quantity{unit: :block}, block_after_damage),
+        do: raise(ArgumentError, "damage response requires a Block quantity")
+
+      _ = bind_amount(block_after_damage, "owner", 1)
     end
 
     reset_retention = Keyword.get(options, :reset_retention, [])
@@ -148,6 +157,7 @@ defmodule Spire.Power do
                  :hp_loss_cap,
                  :incoming_hit_cap,
                  :incoming_hit_bonus,
+                 :block_after_damage,
                  :reset_retention,
                  :turn_bonuses,
                  :blocked_gains,
@@ -207,6 +217,7 @@ defmodule Spire.Power do
       hp_loss_cap: hp_loss_cap,
       incoming_hit_cap: incoming_hit_cap,
       incoming_hit_bonus: incoming_hit_bonus,
+      block_after_damage: block_after_damage,
       reset_retention: Enum.map(reset_retention, &canonical_retention/1),
       turn_bonuses: turn_bonuses,
       blocked_gains: Enum.sort(blocked_gains),
@@ -278,6 +289,11 @@ defmodule Spire.Power do
       power.incoming_hit_bonus && Quantity.mechanics(power.incoming_hit_bonus)
     )
     |> put_if(
+      :block_after_damage,
+      power.block_after_damage,
+      power.block_after_damage && Quantity.mechanics(power.block_after_damage)
+    )
+    |> put_if(
       :lethal_revival,
       power.lethal_revival,
       power.lethal_revival && Quantity.mechanics(power.lethal_revival)
@@ -307,6 +323,15 @@ defmodule Spire.Power do
         reduce: 0 do
       extra -> extra + Quantity.evaluate(bind_amount(bonus, target, entry.stacks), state)
     end
+  end
+
+  @doc "Returns each one-use Block response and its typed amount after a surviving damage event."
+  def damage_block_responses(state, owner) do
+    for {_, entry} <- Spire.PowerChange.sources(state, owner),
+        entry.stacks > 0,
+        amount = entry.definition.block_after_damage,
+        amount,
+        do: {entry.definition, entry.stacks, bind_amount(amount, owner, entry.stacks)}
   end
 
   defp valid_retention?(resource) when resource in [:block, :energy], do: true

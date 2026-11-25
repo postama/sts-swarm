@@ -55,6 +55,7 @@ defmodule Spire.Resolver do
       after: Map.from_struct(after_actor)
     }
 
+    {state, consequence} = block_after_damage(state, consequence)
     {state, add_hp_loss_response(consequence, prevention)}
   end
 
@@ -319,6 +320,30 @@ defmodule Spire.Resolver do
       consequence
     end
   end
+
+  defp block_after_damage(state, %{hp_lost: lost, after: %{hp: hp}} = damage)
+       when lost > 0 and hp > 0 do
+    {responses, state} =
+      state
+      |> Spire.Power.damage_block_responses(damage.target)
+      |> Enum.map_reduce(state, fn {power, stacks, block}, state ->
+        consume =
+          Spire.PowerChange.new(
+            :remove_power,
+            damage.target,
+            power,
+            Quantity.literal(:count, stacks)
+          )
+
+        {state, consumed} = Spire.PowerChange.resolve(state, consume)
+        {state, gained} = apply_effect(state, Effect.gain_block(damage.target, block))
+        {%{consumed: consumed, block: gained}, state}
+      end)
+
+    {state, if(responses == [], do: damage, else: Map.put(damage, :damage_responses, responses))}
+  end
+
+  defp block_after_damage(state, damage), do: {state, damage}
 
   defp lose_hp(state, target, before, amount) do
     {after_actor, lost} = Actor.lose_hp(before, amount)

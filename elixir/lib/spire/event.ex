@@ -115,13 +115,19 @@ defmodule Spire.Event do
   end
 
   def from_consequence(%{op: :damage} = result) do
-    hp_events(result, true) ++
-      defeat_events(result) ++
+    block_events =
       if result.before.block > 0 and result.after.block == 0 do
         [new(:block_broken, result.target, Quantity.literal(:block, result.before.block))]
       else
         []
       end
+
+    responses =
+      result
+      |> Map.get(:damage_responses, [])
+      |> Enum.flat_map(&from_consequence(&1.block))
+
+    hp_events(result, true) ++ defeat_events(result) ++ block_events ++ responses
   end
 
   def from_consequence(%{op: :lose_hp} = result),

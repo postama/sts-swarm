@@ -241,5 +241,29 @@ defmodule Spire.EnemyPowersTest do
     assert Reactions.available(defeated) == []
   end
 
+  test "Curl Up blocks later hits in the same action and also responds to direct damage" do
+    initial = fn ->
+      state = State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 8, 8)})
+      curl_up = Spire.Content.BoardGame.Powers.CurlUp.definition()
+
+      {state, _} =
+        PowerChange.resolve(state, PowerChange.new(:apply_power, "e", curl_up, count(1)))
+
+      state |> Codec.encode_state() |> Codec.decode_state()
+    end
+
+    one = Quantity.literal(:damage, 1)
+    {state, trace} = Program.run(initial.(), Program.hits("p", ["e"], [one, one, one]))
+    assert for(%{op: :hit, hp_lost: lost} <- trace, do: lost) == [1, 0, 0]
+    assert %{hp: 7, block: 0} = State.actor!(state, "e")
+    assert PowerChange.sources(state, "e") == []
+
+    {state, _} = Program.run(initial.(), Effect.damage("e", one))
+    assert %{hp: 7, block: 2} = State.actor!(state, "e")
+    {state, _} = Program.run(initial.(), Effect.lose_hp("e", Quantity.literal(:hp, 1)))
+    assert %{hp: 7, block: 0} = State.actor!(state, "e")
+    refute PowerChange.sources(state, "e") == []
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end
