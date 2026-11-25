@@ -189,6 +189,29 @@ defmodule Spire.CombatItemReplayTest do
              ["BGGamblersBrew", "BGEnergy Potion"]
   end
 
+  test "Distilled Chaos offers only its drawn copies and chooses again after each play" do
+    combat = item_combat(["BGDistilledChaos"], draw: ~w(b c d), hand: ["a"])
+    assert Combat.preview(combat, {:use_potion, 0}).status == :requires_chance
+    {combat, _} = Combat.step(combat, {:use_potion, 0})
+
+    assert Combat.legal_actions(combat) == [
+             {:choose_option, 0},
+             {:choose_option, 1},
+             {:choose_option, 2}
+           ]
+
+    assert Codec.decode_combat(Codec.encode_combat(combat)) == combat
+
+    {combat, trace} = Combat.step(combat, {:choose_option, 1})
+    assert Enum.any?(trace, &match?(%{op: :card_started, card: "c", mode: :free}, &1))
+    assert Combat.legal_actions(combat) == [{:choose_option, 0}, {:choose_option, 1}]
+    {combat, _} = Combat.step(combat, {:choose_option, 1})
+    zones = State.zones!(combat.state, "p")
+    assert zones.hand == ["a"]
+    assert zones.discard == ~w(c b d)
+    assert State.actor!(combat.state, "p").energy == 0
+  end
+
   defp item_combat(keys, options \\ []) do
     {kind, options} = Keyword.pop(options, :kind, :skill)
     {strength, options} = Keyword.pop(options, :strength, 0)

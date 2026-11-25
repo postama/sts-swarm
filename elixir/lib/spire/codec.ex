@@ -33,6 +33,7 @@ defmodule Spire.Codec do
     Die,
     Deferred,
     DrawControl,
+    DrawAndPlay,
     DieControl,
     Effect,
     HitBonus,
@@ -949,6 +950,16 @@ defmodule Spire.Codec do
       rule!(node["bonus"]),
       condition!(node["eligibility"])
     )
+  end
+
+  defp rule!(%{"op" => "draw_and_play"} = node) do
+    keys!(node, ["op", "owner", "count", "drawn", "timing", "energy"])
+
+    unless node["timing"] == "choose_each_after_previous_play" and
+             quantity!(node["energy"]) == Quantity.literal(:energy, 0),
+           do: raise(ArgumentError, "invalid draw-and-play policy")
+
+    DrawAndPlay.new(target!(node["owner"]), quantity!(node["count"]), nullable(node["drawn"]))
   end
 
   defp rule!(%{"op" => "draw_branch"} = node) do

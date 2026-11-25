@@ -482,6 +482,7 @@ and the listed outside-combat uses require their respective run integration.
 | Steroid Potion | Imported Flex Potion text and Python definition | Uses the same temporary Strength program as Flex. The deferred reduction is limited to the actual gain. |
 | Cunning Potion | Imported text, Python virtual Attacks and known gameplay gaps | Three separate one-damage Attacks with independent targets and reactions between Attacks. No Shiv token is spent. Conclusion's interaction with these non-card Attacks remains unresolved. |
 | Gambler's Brew | Imported text and v2.30 pp. 8, 12 | Selects a face in the shared pre-lock window. The tentative face can be revised or abandoned before the choice is committed and its potion consumed. Outside-combat application awaits Event dice. |
+| Distilled Chaos | Imported text, prior known gap, and v2.30 p. 18 FAQ | Draws three, then lets the player choose and attempt each free play as the preceding play resolves. Uses the shared Unplayable cleanup rules. |
 
 ### Relics
 

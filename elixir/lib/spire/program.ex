@@ -32,6 +32,7 @@ defmodule Spire.Program do
     Choices,
     Draw,
     DrawBranch,
+    DrawAndPlay,
     DefeatBonus,
     DrawControl,
     Deferred,
@@ -336,6 +337,8 @@ defmodule Spire.Program do
 
   def bind_targets(%DefeatBonus{} = rule, bindings), do: DefeatBonus.bind_targets(rule, bindings)
 
+  def bind_targets(%DrawAndPlay{} = rule, bindings), do: DrawAndPlay.bind_targets(rule, bindings)
+
   def bind_targets(%DrawBranch{} = rule, bindings), do: DrawBranch.bind_targets(rule, bindings)
   def bind_targets(%TimedPower{} = rule, bindings), do: TimedPower.bind_targets(rule, bindings)
   def bind_targets(%CardMove{} = move, bindings), do: CardMove.bind_targets(move, bindings)
@@ -410,6 +413,8 @@ defmodule Spire.Program do
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
   def bind(%SelectedHits{} = rule, amount), do: SelectedHits.bind(rule, amount)
   def bind(%DefeatBonus{} = rule, amount), do: DefeatBonus.bind(rule, amount)
+
+  def bind(%DrawAndPlay{} = rule, amount), do: DrawAndPlay.bind(rule, amount)
 
   def bind(%DrawBranch{} = rule, amount), do: DrawBranch.bind(rule, amount)
 
@@ -490,6 +495,8 @@ defmodule Spire.Program do
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
   def bind_play(%SelectedHits{} = rule, context), do: SelectedHits.bind_context(rule, context)
   def bind_play(%DefeatBonus{} = rule, context), do: DefeatBonus.bind_context(rule, context)
+
+  def bind_play(%DrawAndPlay{} = rule, context), do: DrawAndPlay.bind_context(rule, context)
 
   def bind_play(%DrawBranch{} = rule, context), do: DrawBranch.bind_context(rule, context)
   def bind_play(%TimedPower{} = rule, context), do: TimedPower.bind_context(rule, context)
@@ -594,6 +601,8 @@ defmodule Spire.Program do
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
   def mechanics(%SelectedHits{} = rule), do: SelectedHits.mechanics(rule)
   def mechanics(%DefeatBonus{} = rule), do: DefeatBonus.mechanics(rule)
+
+  def mechanics(%DrawAndPlay{} = rule), do: DrawAndPlay.mechanics(rule)
 
   def mechanics(%DrawBranch{} = rule), do: DrawBranch.mechanics(rule)
   def mechanics(%TimedPower{} = rule), do: TimedPower.mechanics(rule)
@@ -734,6 +743,16 @@ defmodule Spire.Program do
   defp execute_rule(state, %DefeatBonus{} = rule, trace, mode) do
     {next, results} = DefeatBonus.resolve(state, rule, catalog: mode.catalog, combat: mode.combat)
     {next, Enum.reverse(results, trace)}
+  end
+
+  defp execute_rule(state, %DrawAndPlay{} = rule, trace, mode) do
+    case DrawAndPlay.expand(state, rule, mode) do
+      {:chance, next, results, blocked} ->
+        {:chance, next, Enum.reverse(results, trace), blocked}
+
+      {next, results, body} ->
+        execute(next, body, Enum.reverse(results, trace), mode)
+    end
   end
 
   defp execute_rule(state, %DrawBranch{} = rule, trace, mode) do
@@ -1134,6 +1153,7 @@ defmodule Spire.Program do
   defp rule!(%SelectedHits{}), do: :ok
   defp rule!(%DefeatBonus{}), do: :ok
   defp rule!(%DrawBranch{}), do: :ok
+  defp rule!(%DrawAndPlay{}), do: :ok
   defp rule!(%TimedPower{}), do: :ok
   defp rule!(%VirtualAttack{}), do: :ok
   defp rule!(%Shivs{}), do: :ok
