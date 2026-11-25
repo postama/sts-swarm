@@ -112,7 +112,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.Fading
   alias Spire.Content.BoardGame.Powers.BeatOfDeath
   alias Spire.Content.BoardGame.Powers.Curiosity
-  alias Spire.Content.BoardGame.Monsters.Awakened
+  alias Spire.Content.BoardGame.Monsters.{Awakened, SlimeBoss}
 
   def definitions,
     do: [
@@ -133,6 +133,7 @@ defmodule Spire.Content.BoardGame.Powers do
       BeatOfDeath.definition(),
       Curiosity.definition(),
       Awakened.rebirth(Awakened.second_phase(false)),
+      SlimeBoss.split_power(),
       Amplify.definition(),
       OrbEvoke.definition(),
       OrbEndOfTurn.definition(),
