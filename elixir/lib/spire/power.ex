@@ -24,6 +24,7 @@ defmodule Spire.Power do
     card_block_bonus: nil,
     active: nil,
     hp_loss_cap: nil,
+    incoming_hit_cap: nil,
     reset_retention: [],
     turn_bonuses: [],
     blocked_gains: [],
@@ -68,6 +69,7 @@ defmodule Spire.Power do
     card_block_bonus = Keyword.get(options, :card_block_bonus)
     active = Keyword.get(options, :active)
     hp_loss_cap = Keyword.get(options, :hp_loss_cap)
+    incoming_hit_cap = Keyword.get(options, :incoming_hit_cap)
 
     unless is_nil(hp_loss_cap) or
              (is_struct(hp_loss_cap, Spire.HpLossCap) and duration == :next_turn),
@@ -77,6 +79,13 @@ defmodule Spire.Power do
       hp_loss_cap.limit
       |> Quantity.bind_targets(%{self: "owner"})
       |> Quantity.bind_context(%{power_stacks: 1})
+    end
+
+    if incoming_hit_cap do
+      unless match?(%Quantity{unit: :damage}, incoming_hit_cap),
+        do: raise(ArgumentError, "incoming hit cap requires a damage quantity")
+
+      _ = bind_amount(incoming_hit_cap, "owner", 1)
     end
 
     reset_retention = Keyword.get(options, :reset_retention, [])
@@ -135,6 +144,7 @@ defmodule Spire.Power do
                  :card_block_bonus,
                  :active,
                  :hp_loss_cap,
+                 :incoming_hit_cap,
                  :reset_retention,
                  :turn_bonuses,
                  :blocked_gains,
@@ -192,6 +202,7 @@ defmodule Spire.Power do
       card_block_bonus: card_block_bonus,
       active: active,
       hp_loss_cap: hp_loss_cap,
+      incoming_hit_cap: incoming_hit_cap,
       reset_retention: Enum.map(reset_retention, &canonical_retention/1),
       turn_bonuses: turn_bonuses,
       blocked_gains: Enum.sort(blocked_gains),
@@ -253,6 +264,11 @@ defmodule Spire.Power do
     }
     |> put_if(:skip_end_turn_discard, power.skip_end_turn_discard, power.skip_end_turn_discard)
     |> put_if(
+      :incoming_hit_cap,
+      power.incoming_hit_cap,
+      power.incoming_hit_cap && Quantity.mechanics(power.incoming_hit_cap)
+    )
+    |> put_if(
       :lethal_revival,
       power.lethal_revival,
       power.lethal_revival && Quantity.mechanics(power.lethal_revival)
@@ -261,6 +277,17 @@ defmodule Spire.Power do
 
   defp put_if(map, _key, condition, _value) when condition in [nil, false], do: map
   defp put_if(map, key, _condition, value), do: Map.put(map, key, value)
+
+  @doc "Limits an already modified hit before it consumes Block."
+  def limit_hit(state, target, amount) do
+    for {_key, entry} <- Spire.PowerChange.sources(state, target),
+        entry.stacks > 0,
+        cap = entry.definition.incoming_hit_cap,
+        cap,
+        reduce: amount do
+      damage -> min(damage, Quantity.evaluate(bind_amount(cap, target, entry.stacks), state))
+    end
+  end
 
   defp valid_retention?(resource) when resource in [:block, :energy], do: true
 

@@ -98,11 +98,13 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.Heatsinks
   alias Spire.Content.BoardGame.Powers.Enraged
   alias Spire.Content.BoardGame.Powers.OrbWalker
+  alias Spire.Content.BoardGame.Powers.Flight
 
   def definitions,
     do: [
       Enraged.definition(),
       OrbWalker.definition(),
+      Flight.definition(),
       Amplify.definition(),
       OrbEvoke.definition(),
       OrbEndOfTurn.definition(),

@@ -309,6 +309,7 @@ defmodule Spire.PowerChange do
             card_rules: entry.definition.card_rules,
             active: entry.definition.active,
             hp_loss_cap: entry.definition.hp_loss_cap,
+            incoming_hit_cap: entry.definition.incoming_hit_cap,
             reset_retention: entry.definition.reset_retention,
             turn_bonuses: entry.definition.turn_bonuses,
             blocked_gains: entry.definition.blocked_gains,
