@@ -622,3 +622,9 @@ skipped, consistent with the written potion reward rule. The full Daily Climb
 mixed-reward scheduler and multiplayer run trading are outside this item
 interface. During a Courier purchase, the handoff accepts combat potion plays and their
 target choices when clearing space for the new potion.
+
+## Enemies and encounters
+
+| Scope | Sources | Verification and qualifications |
+| --- | --- | --- |
+| Shared enemy action order | Official v2.30 pp. 11 and 13 | Combat derives top-to-bottom row order from the visible layout, uses supplied left-to-right placement within each row, and runs delayed actions and then the Boss. The Python enemy loop used member order across rows. |

@@ -799,7 +799,7 @@ defmodule Spire.Combat do
         | state: state,
           phase: :enemy_next,
           remaining_enemies:
-            Enum.sort_by(combat.enemy_order, fn id ->
+            Spire.EnemyLayout.action_order(combat.state.enemy_layout, combat.enemy_order, fn id ->
               EnemyPattern.move(combat.enemy_rules[id], combat.enemy_tracks[id]).acts_last
             end)
       },

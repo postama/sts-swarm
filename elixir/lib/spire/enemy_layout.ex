@@ -1,5 +1,5 @@
 defmodule Spire.EnemyLayout do
-  @moduledoc "Public enemy row membership and the shared Boss, independent of enemy definitions."
+  @moduledoc "Public enemy row membership and the shared Boss. Row zero is the top row."
   defstruct rows: %{}, boss: nil
   @type t :: %__MODULE__{rows: %{String.t() => non_neg_integer()}, boss: String.t() | nil}
 
@@ -43,6 +43,13 @@ defmodule Spire.EnemyLayout do
   def put_boss(state, enemy) do
     layout = validate!(%{state.enemy_layout | boss: enemy}, state.actors)
     %{state | enemy_layout: layout}
+  end
+
+  @doc "Derives action order from rows and left-to-right placement, with delayed moves and then the Boss."
+  def action_order(%__MODULE__{} = layout, placement, acts_last?) do
+    Enum.sort_by(placement, fn id ->
+      {id == layout.boss, acts_last?.(id), Map.fetch!(layout.rows, id)}
+    end)
   end
 
   @doc "Living enemies affected by a row effect, including a living Boss once regardless of its assigned row."

@@ -202,6 +202,31 @@ defmodule Spire.EnemyPatternTest do
     assert Enum.filter(trace, &(&1.op == :hit)) |> Enum.map(& &1.source) == ["fast"]
   end
 
+  test "enemy turns follow board rows and placement before delayed actions and the Boss" do
+    placement = ["boss", "bottom", "top-left", "top-right", "late"]
+
+    state =
+      placement
+      |> Map.new(&{&1, Actor.new(:enemy, 5, 5)})
+      |> Map.put("player", Actor.new(:player, 20, 20))
+      |> State.new()
+      |> State.put_zones("player", Zones.new())
+      |> Spire.EnemyLayout.put_row("bottom", 1)
+      |> Spire.EnemyLayout.put_boss("boss")
+
+    rules =
+      Map.new(placement, fn id ->
+        {id, EnemyPattern.new(script: [EnemyMove.new(hit(), acts_last: id == "late")])}
+      end)
+
+    combat = Combat.new(state, Catalog.new([], %{}), "player", placement, rules)
+    {combat, _} = Combat.start(combat)
+    {_, trace} = Combat.step(combat, :end_turn)
+
+    assert for(%{op: :hit, source: id} <- trace, do: id) ==
+             ["top-left", "top-right", "bottom", "late", "boss"]
+  end
+
   test "invalid face coverage, loops, transitions and serialized positions fail explicitly" do
     assert_raise ArgumentError, fn ->
       EnemyPattern.new(die_moves: [EnemyMove.new(hit(), faces: [1])])
