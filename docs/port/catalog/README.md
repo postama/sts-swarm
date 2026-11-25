@@ -516,3 +516,13 @@ and imported text.
 | Red Mask | Python and imported text | Faces 5–6 apply one Weak to a chosen enemy. |
 | Sundial | Python and imported text | Face 2 grants two Energy. |
 | The Boot | Python and imported text | Faces 4–6 deal one non-Attack damage to a chosen enemy. |
+| Mercury Hourglass | Imported text and previously checked row wording in known gameplay gaps | Faces 1–2 deal one non-Attack damage to a chosen row, including the Boss. |
+| Stone Calendar | Python and imported text | Face 4 deals four non-Attack damage to a chosen enemy. |
+| Tungsten Rod | Imported text and previously checked solo value in known gameplay gaps | Face 5 grants three Block in solo combat. The multiplayer branch needs the multiplayer scheduler. |
+| Vajra | Python and imported text | Face 2 grants one temporary Strength using the shared Strength rule. |
+| Happy Flower | Printed illustration in official v2.30 p. 12, Python, and imported text | Faces 3–4 grant one Energy. |
+| Duality | Python and imported text | Face 2 grants two Block, and face 4 deals two non-Attack damage to a chosen enemy. |
+| Gremlin Horn | Python and imported text | Face 4 draws one, and face 5 grants one Energy. |
+| Incense Burner | Python, imported text, and shared HP-loss cap evidence | Face 6 applies the round-long one-HP-loss cap. |
+| Necronomicon | Python, imported text, and v2.30 p. 19 copy rules | Face 1 grants a copy of the owner's next eligible Attack that turn. |
+| Snecko Eye | Python and imported text | Faces 1–2 draw two, faces 3–4 grant one Energy, and faces 5–6 place one available physical Daze on the draw top. |

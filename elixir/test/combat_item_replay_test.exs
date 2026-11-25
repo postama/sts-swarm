@@ -234,6 +234,37 @@ defmodule Spire.CombatItemReplayTest do
     assert combat.state.potion_deck == Enum.drop(deck, 2) ++ [brew]
   end
 
+  test "Incense Burner and Necronomicon install shared consumable Powers on their faces" do
+    for {key, face, power} <- [
+          {"BGIncense Burner", 6, "BGIntangible"},
+          {"BGNecronomicon", 1, "BGDouble Attack"}
+        ] do
+      combat = item_combat([])
+      state = Spire.Relic.install(combat.state, "p", Relics.fetch!(key))
+      event = Spire.Event.new(:die_locked, "p", Quantity.literal(:die_face, face))
+      state = Spire.Reactions.record(state, event)
+      [id] = Spire.Reactions.available(state)
+      {state, _} = Spire.Reactions.resolve(state, id, catalog: combat.catalog)
+      assert state.powers["p"][power].stacks == 1
+    end
+  end
+
+  test "Snecko Eye can place a Daze only from available physical copies" do
+    combat = item_combat([], supply: ["daze-a"])
+    state = Spire.Relic.install(combat.state, "p", Relics.fetch!("BGSnecko Eye"))
+
+    state =
+      Spire.Reactions.record(
+        state,
+        Spire.Event.new(:die_locked, "p", Quantity.literal(:die_face, 6))
+      )
+
+    [id] = Spire.Reactions.available(state)
+    {state, _} = Spire.Reactions.resolve(state, id, catalog: combat.catalog)
+    assert State.zones!(state, "p").draw == ["daze-a"]
+    assert State.zones!(state, "p").supply == []
+  end
+
   defp item_combat(keys, options \\ []) do
     {kind, options} = Keyword.pop(options, :kind, :skill)
     {strength, options} = Keyword.pop(options, :strength, 0)

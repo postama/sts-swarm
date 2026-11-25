@@ -1324,6 +1324,800 @@
         ],
         "potions": []
       }
+    },
+    {
+      "relic": "BGMercury Hourglass",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 2,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 11,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGMercury Hourglass",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 3,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGStoneCalendar",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 4,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 8,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGStoneCalendar",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGTungstenRod",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 5,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 3,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGTungstenRod",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGVajra",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 2,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGVajra",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 3,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGHappy Flower",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 4,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 4,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGHappy Flower",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGDuality",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 4,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 10,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGDuality",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGGremlin Horn",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 5,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 4,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGGremlin Horn",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGSnecko Eye",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 1,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [
+          "d",
+          "c"
+        ],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGDuality",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 2,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 2,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGGremlin Horn",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 4,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [
+          "d"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "potions": []
+      }
+    },
+    {
+      "relic": "BGSnecko Eye",
+      "event": "die_locked",
+      "repeats": 1,
+      "face": 3,
+      "before": {
+        "hp": 4,
+        "block": 0,
+        "energy": 3,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      },
+      "after": {
+        "hp": 4,
+        "block": 0,
+        "energy": 4,
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_hp": 12,
+        "enemy_weak": 0,
+        "enemy_vulnerable": 0,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "potions": []
+      }
     }
   ],
   "potions": [

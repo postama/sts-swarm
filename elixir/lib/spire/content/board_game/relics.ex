@@ -21,7 +21,17 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.Pocketwatch,
     Relics.RedMask,
     Relics.Sundial,
-    Relics.TheBoot
+    Relics.TheBoot,
+    Relics.MercuryHourglass,
+    Relics.StoneCalendar,
+    Relics.TungstenRod,
+    Relics.Vajra,
+    Relics.HappyFlower,
+    Relics.Duality,
+    Relics.GremlinHorn,
+    Relics.IncenseBurner,
+    Relics.Necronomicon,
+    Relics.SneckoEye
   ]
 
   def all do

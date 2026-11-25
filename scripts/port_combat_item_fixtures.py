@@ -100,11 +100,21 @@ def fixtures():
         "BGRedMask": 6,
         "BGSundial": 2,
         "BGTheBoot": 4,
+        "BGMercury Hourglass": 2,
+        "BGStoneCalendar": 4,
+        "BGTungstenRod": 5,
+        "BGVajra": 2,
+        "BGHappy Flower": 4,
+        "BGDuality": 4,
+        "BGGremlin Horn": 5,
+        "BGSnecko Eye": 1,
     }
     for key, face in die_relics.items():
-        relics.extend(relic_case(key, Trigger.DIE_LOCK, "die_locked", face=roll)
-                      for roll in (face, 3 if face == 2 else 1)
-                      if not (key == "BGHornCleat" and roll == 1))
+        nonmatching_face = 3 if face == 2 else 1
+        faces = (face,) if key == "BGSnecko Eye" else (face, nonmatching_face)
+        relics.extend(relic_case(key, Trigger.DIE_LOCK, "die_locked", face=roll) for roll in faces)
+    relics.extend(relic_case(key, Trigger.DIE_LOCK, "die_locked", face=face)
+                  for key, face in (("BGDuality", 2), ("BGGremlin Horn", 4), ("BGSnecko Eye", 3)))
     return {
         "schema_version": 1,
         "relics": relics,
