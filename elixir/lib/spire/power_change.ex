@@ -320,6 +320,7 @@ defmodule Spire.PowerChange do
             active: entry.definition.active,
             hp_loss_cap: entry.definition.hp_loss_cap,
             incoming_hit_cap: entry.definition.incoming_hit_cap,
+            incoming_hit_bonus: entry.definition.incoming_hit_bonus,
             reset_retention: entry.definition.reset_retention,
             turn_bonuses: entry.definition.turn_bonuses,
             blocked_gains: entry.definition.blocked_gains,

@@ -1,7 +1,7 @@
 defmodule Spire.EnemyPowersTest do
   use ExUnit.Case, async: true
   alias Spire.{Actor, Codec, Effect, Event, PowerChange, Program, Quantity, Reactions, State}
-  alias Spire.Content.BoardGame.Powers.{Enraged, Flight, OrbWalker, Ritual, SporeCloud}
+  alias Spire.Content.BoardGame.Powers.{Enraged, Flight, OrbWalker, Ritual, Slow, SporeCloud}
 
   test "Enraged reacts to the player who played a Skill and deals blockable non-hit damage" do
     state =
@@ -119,6 +119,24 @@ defmodule Spire.EnemyPowersTest do
     assert State.actor!(second.state, "e").strength == 1
     {third, _} = Spire.Combat.step(second, :end_turn)
     assert State.actor!(third.state, "p").hp == 7
+  end
+
+  test "Slow adds one per hit before doubling, without affecting direct damage" do
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "e" => Actor.new(:enemy, 12, 12, vulnerable: 1)
+      })
+
+    {state, _} =
+      PowerChange.resolve(state, PowerChange.new(:apply_power, "e", Slow.definition(), count(1)))
+
+    assert Codec.decode_state(Codec.encode_state(state)) == state
+    one = Quantity.literal(:damage, 1)
+    {next, trace} = Program.run(state, Program.hits("p", ["e"], [one, one]))
+    assert for(%{op: :hit, amount: amount} <- trace, do: amount) == [4, 4]
+    {next, _} = Program.run(next, Effect.damage("e", one))
+    assert State.actor!(next, "e").hp == 3
   end
 
   defp count(n), do: Quantity.literal(:count, n)

@@ -25,6 +25,7 @@ defmodule Spire.Power do
     active: nil,
     hp_loss_cap: nil,
     incoming_hit_cap: nil,
+    incoming_hit_bonus: nil,
     reset_retention: [],
     turn_bonuses: [],
     blocked_gains: [],
@@ -70,6 +71,7 @@ defmodule Spire.Power do
     active = Keyword.get(options, :active)
     hp_loss_cap = Keyword.get(options, :hp_loss_cap)
     incoming_hit_cap = Keyword.get(options, :incoming_hit_cap)
+    incoming_hit_bonus = Keyword.get(options, :incoming_hit_bonus)
 
     unless is_nil(hp_loss_cap) or
              (is_struct(hp_loss_cap, Spire.HpLossCap) and duration == :next_turn),
@@ -81,11 +83,11 @@ defmodule Spire.Power do
       |> Quantity.bind_context(%{power_stacks: 1})
     end
 
-    if incoming_hit_cap do
-      unless match?(%Quantity{unit: :damage}, incoming_hit_cap),
-        do: raise(ArgumentError, "incoming hit cap requires a damage quantity")
+    for amount <- [incoming_hit_cap, incoming_hit_bonus], not is_nil(amount) do
+      unless match?(%Quantity{unit: :damage}, amount),
+        do: raise(ArgumentError, "incoming hit modifier requires a damage quantity")
 
-      _ = bind_amount(incoming_hit_cap, "owner", 1)
+      _ = bind_amount(amount, "owner", 1)
     end
 
     reset_retention = Keyword.get(options, :reset_retention, [])
@@ -145,6 +147,7 @@ defmodule Spire.Power do
                  :active,
                  :hp_loss_cap,
                  :incoming_hit_cap,
+                 :incoming_hit_bonus,
                  :reset_retention,
                  :turn_bonuses,
                  :blocked_gains,
@@ -203,6 +206,7 @@ defmodule Spire.Power do
       active: active,
       hp_loss_cap: hp_loss_cap,
       incoming_hit_cap: incoming_hit_cap,
+      incoming_hit_bonus: incoming_hit_bonus,
       reset_retention: Enum.map(reset_retention, &canonical_retention/1),
       turn_bonuses: turn_bonuses,
       blocked_gains: Enum.sort(blocked_gains),
@@ -269,6 +273,11 @@ defmodule Spire.Power do
       power.incoming_hit_cap && Quantity.mechanics(power.incoming_hit_cap)
     )
     |> put_if(
+      :incoming_hit_bonus,
+      power.incoming_hit_bonus,
+      power.incoming_hit_bonus && Quantity.mechanics(power.incoming_hit_bonus)
+    )
+    |> put_if(
       :lethal_revival,
       power.lethal_revival,
       power.lethal_revival && Quantity.mechanics(power.lethal_revival)
@@ -286,6 +295,17 @@ defmodule Spire.Power do
         cap,
         reduce: amount do
       damage -> min(damage, Quantity.evaluate(bind_amount(cap, target, entry.stacks), state))
+    end
+  end
+
+  @doc "Adds the target-side bonuses before applying Weak and Vulnerable."
+  def incoming_hit_bonus(state, target) do
+    for {_key, entry} <- Spire.PowerChange.sources(state, target),
+        entry.stacks > 0,
+        bonus = entry.definition.incoming_hit_bonus,
+        bonus,
+        reduce: 0 do
+      extra -> extra + Quantity.evaluate(bind_amount(bonus, target, entry.stacks), state)
     end
   end
 

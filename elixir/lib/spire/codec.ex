@@ -2113,6 +2113,7 @@ defmodule Spire.Codec do
       |> Map.put_new("skip_end_turn_discard", false)
       |> Map.put_new("lethal_revival", :null)
       |> Map.put_new("incoming_hit_cap", :null)
+      |> Map.put_new("incoming_hit_bonus", :null)
       |> Map.put_new("turn_bonuses", [])
       |> Map.put_new("blocked_gains", [])
 
@@ -2127,6 +2128,7 @@ defmodule Spire.Codec do
       "active",
       "hp_loss_cap",
       "incoming_hit_cap",
+      "incoming_hit_bonus",
       "reset_retention",
       "turn_bonuses",
       "blocked_gains",
@@ -2171,6 +2173,11 @@ defmodule Spire.Codec do
         if(node["hp_loss_cap"] == :null, do: nil, else: hp_loss_cap!(node["hp_loss_cap"])),
       incoming_hit_cap:
         if(node["incoming_hit_cap"] == :null, do: nil, else: quantity!(node["incoming_hit_cap"])),
+      incoming_hit_bonus:
+        if(node["incoming_hit_bonus"] == :null,
+          do: nil,
+          else: quantity!(node["incoming_hit_bonus"])
+        ),
       reset_retention: Enum.map(node["reset_retention"], &reset_retention!/1),
       turn_bonuses: Enum.map(node["turn_bonuses"], &quantity!/1),
       blocked_gains: Enum.map(node["blocked_gains"], &enum!(&1, [:gold, :potions])),

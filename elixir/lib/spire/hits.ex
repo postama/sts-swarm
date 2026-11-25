@@ -73,8 +73,10 @@ defmodule Spire.Hits do
 
             effects =
               Enum.map(living, fn target ->
+                target_bonus = Spire.Power.incoming_hit_bonus(state, target)
+
                 damage =
-                  (base + modifiers.strength + stance_bonus + power_bonus)
+                  (base + modifiers.strength + stance_bonus + power_bonus + target_bonus)
                   |> modified(weak, Map.fetch!(vulnerability, target))
                   |> then(&Spire.Power.limit_hit(state, target, &1))
 
