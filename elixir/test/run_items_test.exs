@@ -179,15 +179,13 @@ defmodule Spire.RunItemsTest do
       )
 
     {state, _} = Spire.Resolver.resolve(run.state, Effect.gain_gold("p", q(:gold, 8)))
-    request = Spire.RunItemHandoff.new(Target.relative(:self), RunItemEffect.new(:courier))
-    active = Relic.active(request, max_per_combat: 1)
-    relic = Relic.new("action", Power.new("action", [], active: active))
+    relic = Spire.Content.BoardGame.Relics.fetch!("BGTheCourier")
     run = RunItems.equip(%{run | state: state}, relic)
     enemies = %{"e" => Actor.new(:enemy, 10, 10)}
     combat = RunItems.begin_combat(run, enemies, ["e"], %{"e" => Program.sequence([])})
     {combat, _} = Spire.Combat.start(combat)
 
-    action = {:use_relic, Spire.PowerChange.item_key(:relic, "action")}
+    action = {:use_relic, Spire.PowerChange.item_key(:relic, relic.key)}
     assert Spire.Combat.preview(combat, action).status == :requires_run_choice
     {combat, _} = Spire.Combat.step(combat, action)
     assert Spire.Combat.legal_actions(combat) == []
@@ -200,7 +198,7 @@ defmodule Spire.RunItemsTest do
     run = RunItems.step(run, :buy_item)
     {run, combat} = RunItems.resume_combat_item(run, combat)
     assert State.actor!(combat.state, "p").gold == 4
-    assert Enum.map(RunItems.owned_relics(run), & &1.key) == ["action", "sale"]
+    assert Enum.map(RunItems.owned_relics(run), & &1.key) == [relic.key, "sale"]
     refute action in Spire.Combat.legal_actions(combat)
     assert :end_turn in Spire.Combat.legal_actions(combat)
   end

@@ -90,7 +90,8 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.WingBoots,
     Relics.SecretPortal,
     Relics.CallingBell,
-    Relics.TinyHouse
+    Relics.TinyHouse,
+    Relics.TheCourier
   ]
 
   def all do

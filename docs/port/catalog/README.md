@@ -585,3 +585,4 @@ and imported text.
 | Secret Portal | Python and imported text | Offers a jump to a higher room supplied by the map scheduler. |
 | Calling Bell | Python, imported text, and v2.30 relic reward rules | Opens three physical relic rewards before drawing a Curse. Acquisition effects resolve before the next reward; the Bell is consumed. |
 | Tiny House | Imported text and known gameplay gaps | Offers one normal pack, one potion, three Gold, and one optional upgrade. It is consumed on equip. |
+| The Courier | Imported text, Python purchase path, and v2.30 pp. 8, 12, 19 | Once per combat during play, suspend combat to reveal one physical Potion or Relic for purchase or discard. Old Coin is replaced. Combat resumes with purchase effects, Gold and potion inventory carried forward. |
