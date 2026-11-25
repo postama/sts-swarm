@@ -232,8 +232,10 @@ defmodule Spire.Power do
     if restriction, do: PowerRestriction.validate!(restriction)
 
     Enum.each(hit_bonuses, fn bonus ->
+      bindings = hit_bindings("owner", if(bonus.binding == :target, do: "target"))
+
       bonus
-      |> HitBonus.bind_targets(%{self: "owner"})
+      |> HitBonus.bind_targets(bindings)
       |> HitBonus.bind_context(%{power_stacks: 1})
     end)
 
@@ -527,20 +529,27 @@ defmodule Spire.Power do
   end
 
   @doc "Captures all live owner-bound passive bonuses without changing state or consulting content IDs."
-  def hit_bonus(state, owner, kind \\ :ordinary) when kind in [:ordinary, :shiv_token] do
+  def hit_bonus(state, owner, kind \\ :ordinary, target \\ nil)
+      when kind in [:ordinary, :shiv_token] do
+    binding = if is_nil(target), do: :owner, else: :target
+    targets = hit_bindings(owner, target)
+
     Spire.PowerChange.sources(state, owner)
     |> Enum.filter(fn {_key, entry} -> entry.stacks > 0 end)
     |> Enum.reduce(0, fn {_key, entry}, sum ->
       entry.definition.hit_bonuses
-      |> Enum.filter(&(&1.applies_to in [:all_hits, kind]))
+      |> Enum.filter(&(&1.binding == binding and &1.applies_to in [:all_hits, kind]))
       |> Enum.reduce(sum, fn bonus, current ->
         bound =
           bonus
-          |> HitBonus.bind_targets(%{self: owner})
+          |> HitBonus.bind_targets(targets)
           |> HitBonus.bind_context(%{power_stacks: entry.stacks})
 
         current + HitBonus.evaluate(bound, state)
       end)
     end)
   end
+
+  defp hit_bindings(owner, nil), do: %{self: owner}
+  defp hit_bindings(owner, target), do: %{self: owner, target: target}
 end

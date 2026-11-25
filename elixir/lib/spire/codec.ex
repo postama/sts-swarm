@@ -2383,11 +2383,13 @@ defmodule Spire.Codec do
   defp restriction!(_), do: raise(ArgumentError, "invalid Power restriction")
 
   defp hit_bonus!(node) do
-    keys!(node, ["op", "applies_to", "condition", "amount"])
+    node = Map.put_new(node, "binding", "owner")
+    keys!(node, ["op", "applies_to", "condition", "amount", "binding"])
     _ = enum!(node["op"], [:hit_bonus])
 
     HitBonus.new(condition!(node["condition"]), quantity!(node["amount"]),
-      applies_to: enum!(node["applies_to"], [:all_hits, :shiv_token])
+      applies_to: enum!(node["applies_to"], [:all_hits, :shiv_token]),
+      binding: enum!(node["binding"], [:owner, :target])
     )
   end
 

@@ -416,6 +416,28 @@ defmodule Spire.EnemyPowersTest do
     assert [{"BGBeatOfDeathPower", %{stacks: 3}}] = PowerChange.sources(next, "boss")
   end
 
+  test "Curiosity reads the attacked player's Powers for every hit" do
+    state =
+      State.new(%{
+        "e" => Actor.new(:enemy, 10, 10),
+        "p1" => Actor.new(:player, 20, 20, vulnerable: 1),
+        "p2" => Actor.new(:player, 20, 20)
+      })
+      |> State.put_zones("p1", Spire.Zones.new(powers: ["a", "b"]))
+      |> State.put_zones("p2", Spire.Zones.new(powers: ["c"]))
+
+    power = Spire.Content.BoardGame.Powers.Curiosity.definition()
+    {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "e", power, count(1)))
+    state = state |> Codec.encode_state() |> Codec.decode_state()
+    one = Quantity.literal(:damage, 1)
+    {next, trace} = Program.run(state, Program.hits("e", ["p1", "p2"], [one, one]))
+
+    assert for(%{op: :hit, target: target, amount: amount} <- trace, do: {target, amount}) ==
+             [{"p1", 6}, {"p2", 2}, {"p1", 6}, {"p2", 2}]
+
+    assert State.actor!(next, "e").strength == 0
+  end
+
   defp countdown_outcome(power, rounds) do
     owner = Target.relative(:self)
     hit = Program.hits(owner, [Target.relative(:target)], [Quantity.literal(:damage, 1)])
