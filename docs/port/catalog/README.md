@@ -536,3 +536,13 @@ and imported text.
 | Runic Pyramid | Python and imported text | Once per combat, grants an end-of-turn choice to Retain any number of held copies. |
 | Self-Forming Clay | Python, imported text, and previously checked wording in known gameplay gaps | Grants three Block once per combat after any qualifying HP loss in that combat. |
 | Ice Cream | Python and imported text | Preserves leftover Energy at turn reset, up to the six-Energy track limit. |
+| Cracked Core | Imported start-of-combat wording and v2.30 pp. 12, 16 | Channels one Lightning in the first start-of-turn ability window. Python channels before the first draw. |
+| Frozen Core | Imported end-of-turn text conflicts with Python's two-Block Metallicize | Uses the imported one-Block value provisionally. Printed magnitude across editions remains unresolved. |
+| Du-Vu Doll | Python and imported text | A Curse draw grants temporary Strength, using the shared drawn-card trait and expiry. |
+| Mutagenic Strength | Python and imported text | Grants one temporary Strength at combat start. |
+| Meat on the Bone | Python, imported text, and v2.30 combat-end timing | Heals to four if below four when resolved. The combat-end abilities share a window, so other healing can change whether this effect applies. |
+| The Abacus | Imported adjustment and official v2.30 p. 18 Event FAQ | Once per room, increase the tentative face by one, wrapping six to one. Combat path implemented. |
+| Toolbox | Imported adjustment and official v2.30 p. 18 Event FAQ | Once per room, decrease the tentative face by one, wrapping one to six. Combat path implemented. |
+| Gambling Chip | Printed illustration in official v2.30 p. 19 and imported text | Rerolls once per room before lock. Preview stops before the random result. Combat path implemented. |
+| Strike Dummy | Python and imported text | Adds one damage to starter Strikes using the shared trait. |
+| White Beast Statue | Python, imported text, and v2.30 p. 8 | Offers a physical potion on victory. Use or discard an owned potion during an open reward window as applicable. |

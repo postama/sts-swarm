@@ -41,7 +41,17 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.NinjaScroll,
     Relics.RunicPyramid,
     Relics.SelfFormingClay,
-    Relics.IceCream
+    Relics.IceCream,
+    Relics.CrackedCore,
+    Relics.FrozenCore,
+    Relics.DuVuDoll,
+    Relics.MutagenicStrength,
+    Relics.MeatOnTheBone,
+    Relics.TheAbacus,
+    Relics.Toolbox,
+    Relics.GamblingChip,
+    Relics.StrikeDummy,
+    Relics.WhiteBeast
   ]
 
   def all do

@@ -344,6 +344,98 @@ defmodule Spire.CombatItemReplayTest do
     assert State.actor!(combat.state, "p").energy == 5
   end
 
+  test "Cracked Core and Mutagenic Strength share the first combat timing window" do
+    combat = item_combat([], relics: ["BGCrackedCore", "BGMutagenicStrength"], draw: ["a"])
+    player = Actor.new(:player, 4, 12, orb_board: :defect)
+
+    combat =
+      Combat.new(State.put_actor(combat.state, "p", player), combat.catalog, "p", ["e"], %{
+        "e" => Program.sequence([])
+      })
+
+    {combat, _} = Combat.start(combat)
+    assert State.zones!(combat.state, "p").hand == ["a"]
+    assert State.actor!(combat.state, "p").orbs == []
+    assert length(Combat.legal_actions(combat)) == 2
+
+    combat =
+      Enum.reduce(Combat.legal_actions(combat), combat, fn action, state ->
+        Combat.step(state, action) |> elem(0)
+      end)
+
+    assert State.actor!(combat.state, "p").orbs == [:lightning]
+    assert State.actor!(combat.state, "p").strength == 1
+  end
+
+  test "Du-Vu Doll filters drawn Curses and removes only its temporary Strength" do
+    combat = item_combat([], relics: ["BGDu-Vu Doll"])
+    curse = Card.new("curse", Quantity.literal(:energy, 0), :curse, Program.sequence([]))
+    draw = Spire.Event.new(:card_drawn, "p", Quantity.literal(:count, 1), "curse-copy")
+    assert Spire.Reactions.record(combat.state, draw).reactions.pending == []
+    state = Spire.Reactions.record(combat.state, Spire.Event.with_card_definition(draw, curse))
+    [{:reaction, id}] = Combat.legal_actions(%{combat | state: state})
+    {combat, _} = Combat.step(%{combat | state: state}, {:reaction, id})
+    assert State.actor!(combat.state, "p").strength == 1
+    {combat, _} = Combat.step(combat, :end_turn)
+    [{:reaction, id}] = Combat.legal_actions(combat)
+    {combat, _} = Combat.step(combat, {:reaction, id})
+    assert State.actor!(combat.state, "p").strength == 0
+  end
+
+  test "White Beast Statue reveals its reward and Meat on the Bone heals in the victory window" do
+    combat =
+      item_combat(["BGFire Potion"], relics: ["BGWhite Beast Statue", "BGMeat on the Bone"])
+
+    state =
+      combat.state
+      |> State.put_actor("p", Actor.new(:player, 2, 12))
+      |> State.put_actor("e", Actor.new(:enemy, 4, 12))
+      |> PotionInventory.put_deck([Potions.fetch!("BGBloodPotion")])
+
+    {combat, _} = Combat.step(%{combat | state: state}, {:use_potion, 0})
+    {combat, _} = Combat.step(combat, {:choose_enemy, "e"})
+    assert combat.phase == :combat_end
+    actions = Combat.legal_actions(combat)
+    assert length(actions) == 2
+
+    combat =
+      Enum.reduce(actions, combat, fn action, state ->
+        Combat.step(state, action) |> elem(0)
+      end)
+
+    assert combat.phase == :won
+    assert State.actor!(combat.state, "p").hp == 4
+    {combat, _} = Combat.step(combat, {:claim_potion_offer, 0})
+    assert Enum.map(PotionInventory.get(combat.state, "p").items, & &1.key) == ["BGBloodPotion"]
+  end
+
+  test "each die-control relic can affect the common roll only within its own budget" do
+    controls = [{"BGTheAbacus", 1}, {"BGToolbox", -1}, {"BGGambling Chip", :reroll}]
+
+    for {key, delta} <- controls do
+      combat = item_combat([], relics: [key])
+      fresh = Combat.new(combat.state, combat.catalog, "p", ["e"], %{"e" => Program.sequence([])})
+      {combat, _} = Combat.start(fresh)
+      id = Spire.PowerChange.item_key(:relic, key)
+      action = {:die_control, id, nil}
+      assert action in Combat.legal_actions(combat)
+
+      case delta do
+        :reroll ->
+          assert Combat.preview(combat, action).status == :requires_chance
+          {combat, _} = Combat.step(combat, action)
+          refute action in Combat.legal_actions(combat)
+
+        delta ->
+          face = Integer.mod(combat.state.die.face - 1 + delta, 6) + 1
+          {combat, _} = Combat.step(combat, action)
+          {combat, _} = Combat.step(combat, :lock_die)
+          assert combat.state.die.face == face
+          assert combat.state.die_control_uses[id] == 1
+      end
+    end
+  end
+
   defp relic_action(key), do: {:use_relic, Spire.PowerChange.item_key(:relic, key)}
 
   defp item_combat(keys, options \\ []) do
