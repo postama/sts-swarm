@@ -103,6 +103,8 @@ defmodule Spire.MonsterCatalogTest do
          "BGTheCollector",
          "BGReptomancer",
          "BGSnakeDagger",
+         "BGExploder",
+         "BGTransient",
          "BGBronzeOrb_"
        ]) do
       assert State.actor!(combat.state, "p").hp == Map.get(expected, "rules_hp", expected["hp"])
