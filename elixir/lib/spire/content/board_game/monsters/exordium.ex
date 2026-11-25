@@ -219,6 +219,19 @@ defmodule Spire.Content.BoardGame.Monsters.Exordium do
         )
       ),
       EnemyDefinition.new(
+        "BGLagavulin",
+        22,
+        EnemyPattern.new(
+          script: [
+            move([]),
+            move([hit([4], :party)]),
+            move([hit([4], :party)]),
+            move([weak(2, :party), strength(1)])
+          ],
+          loop_start: 1
+        )
+      ),
+      EnemyDefinition.new(
         "BGLagavulin_a1",
         22,
         EnemyPattern.new(

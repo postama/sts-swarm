@@ -5,6 +5,7 @@ defmodule Spire.Content.BoardGame.Monsters do
     Beyond,
     City,
     Exordium,
+    RecoveryBosses,
     SlimeBoss,
     Summoners,
     Timed,
@@ -18,7 +19,8 @@ defmodule Spire.Content.BoardGame.Monsters do
         Beyond.definitions() ++
         Triggered.definitions() ++
         Summoners.definitions() ++
-        Timed.definitions() ++ Awakened.definitions() ++ SlimeBoss.definitions()
+        Timed.definitions() ++
+        Awakened.definitions() ++ SlimeBoss.definitions() ++ RecoveryBosses.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
