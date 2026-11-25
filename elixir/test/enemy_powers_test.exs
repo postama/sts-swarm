@@ -378,5 +378,42 @@ defmodule Spire.EnemyPowersTest do
     assert State.actor!(next, "p").block == 5
   end
 
+  test "Explosive defeats its owner after the third action has resolved" do
+    power = Spire.Content.BoardGame.Powers.Explosive.definition()
+    {state, trace} = countdown_outcome(power, 3)
+    assert State.actor!(state, "p").hp == 7
+    assert State.actor!(state, "e").hp == 0
+
+    assert Enum.map(Enum.filter(trace, &(&1.op in [:hit, :defeat_if_hp_at_most])), & &1.op) ==
+             [:hit, :hit, :hit, :defeat_if_hp_at_most]
+  end
+
+  defp countdown_outcome(power, rounds) do
+    owner = Target.relative(:self)
+    hit = Program.hits(owner, [Target.relative(:target)], [Quantity.literal(:damage, 1)])
+
+    pattern =
+      Spire.EnemyPattern.new(
+        script: [Spire.EnemyMove.new(hit)],
+        setup: PowerChange.new(:apply_power, owner, power, count(rounds))
+      )
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 5, 5)})
+      |> State.put_zones("p", Spire.Zones.new())
+
+    initial = Spire.Combat.new(state, Spire.Catalog.new([], %{}), "p", ["e"], %{"e" => pattern})
+    {started, _} = Spire.Combat.start(initial)
+
+    {finished, trace} =
+      Enum.reduce(1..rounds, {started, []}, fn _, {current, trace} ->
+        {next, effects} = Spire.Combat.step(current, :end_turn)
+        {next, trace ++ effects}
+      end)
+
+    assert finished.phase == :won
+    {finished.state, trace}
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end
