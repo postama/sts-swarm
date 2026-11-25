@@ -1,6 +1,6 @@
 defmodule Spire.CardSupply do
   @moduledoc "Moves existing matching physical supply cards to a player's printed destination."
-  alias Spire.{Card, CardMove, Catalog, Quantity, State, Target}
+  alias Spire.{Card, CardAbilities, CardMove, Catalog, Quantity, State, Target}
   @enforce_keys [:owner, :template, :count]
   defstruct [:owner, :template, :count, destination: :draw_top]
   @type t :: %__MODULE__{}
@@ -81,6 +81,8 @@ defmodule Spire.CardSupply do
 
         {current, trace ++ [movement]}
       end)
+
+    next = if selected == [], do: next, else: CardAbilities.sync(next, catalog, rule.owner)
 
     {next,
      %{

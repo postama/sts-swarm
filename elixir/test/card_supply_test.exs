@@ -130,4 +130,33 @@ defmodule Spire.CardSupplyTest do
       assert Codec.decode_state(Codec.encode_state(done)) == done
     end
   end
+
+  test "a Daze acquired during an enemy action exhausts without a player card play" do
+    daze = Dazed.base()
+    catalog = Catalog.new([daze], %{"copy" => daze.key})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)})
+      |> State.put_zones("p", Zones.new(supply: ["copy"]))
+
+    count = Quantity.literal(:count, 1)
+
+    pattern =
+      Spire.EnemyPattern.new(
+        script: [
+          Spire.EnemyMove.new(CardSupply.new("p", daze, count)),
+          Spire.EnemyMove.new(Program.sequence([]))
+        ]
+      )
+
+    combat = Spire.Combat.new(state, catalog, "p", ["e"], %{"e" => pattern}, hand_size: 1)
+    {started, _} = Spire.Combat.start(combat)
+    {drawn, _} = Spire.Combat.step(started, :end_turn)
+    assert State.zones!(drawn.state, "p").hand == ["copy"]
+    {waiting, _} = Spire.Combat.step(drawn, :end_turn)
+    [reaction] = Spire.Combat.legal_actions(waiting)
+    assert {:reaction, _} = reaction
+    {exhausted, _} = Spire.Combat.step(waiting, reaction)
+    assert State.zones!(exhausted.state, "p") == Zones.new(supply: ["copy"])
+  end
 end
