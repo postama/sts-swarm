@@ -456,6 +456,21 @@ defmodule Spire.EnemyPowersTest do
     assert State.actor!(next, "e").strength == 3
   end
 
+  test "Champ Anger heals forty HP per player and leaves its token cleanup to the Fury action" do
+    state =
+      State.new(%{
+        "e" => Actor.new(:enemy, 3, 100, strength: 1, weak: 2),
+        "p1" => Actor.new(:player, 10, 10),
+        "p2" => Actor.new(:player, 10, 10)
+      })
+
+    power = Spire.Content.BoardGame.Powers.ChampAnger.definition()
+    {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "e", power, count(1)))
+    {next, _} = Program.run(state, Effect.lose_hp("e", Quantity.literal(:hp, 3)))
+    assert %{hp: 80, strength: 1, weak: 2} = State.actor!(next, "e")
+    assert next.enemy_jumps == %{"e" => 3}
+  end
+
   defp countdown_outcome(power, rounds) do
     owner = Target.relative(:self)
     hit = Program.hits(owner, [Target.relative(:target)], [Quantity.literal(:damage, 1)])
