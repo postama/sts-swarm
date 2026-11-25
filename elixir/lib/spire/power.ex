@@ -37,6 +37,7 @@ defmodule Spire.Power do
     trigger_resolution: :scaled,
     duration: :combat,
     expiry: nil,
+    death_arrival: [],
     restriction: nil
   ]
 
@@ -58,6 +59,7 @@ defmodule Spire.Power do
     trigger_resolution = Keyword.get(options, :trigger_resolution, :scaled)
     duration = Keyword.get(options, :duration, :combat)
     expiry = Keyword.get(options, :expiry)
+    death_arrival = Keyword.get(options, :death_arrival, [])
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
     card_bonuses = Keyword.get(options, :card_bonuses, [])
@@ -179,6 +181,7 @@ defmodule Spire.Power do
                  :trigger_resolution,
                  :duration,
                  :expiry,
+                 :death_arrival,
                  :restriction,
                  :card_rules,
                  :card_bonuses
@@ -209,6 +212,17 @@ defmodule Spire.Power do
       _ = Program.mechanics(expiry)
       _ = Program.bind_targets(expiry, %{self: "owner"})
     end
+
+    unless is_list(death_arrival) and
+             Enum.all?(
+               death_arrival,
+               &match?(%Spire.Summon{owner: {:binding, :self}, limit: nil}, &1)
+             ),
+           do:
+             raise(
+               ArgumentError,
+               "a death arrival requires unbounded summons owned by the defeated enemy"
+             )
 
     unless is_list(card_rules) and Enum.all?(card_rules, &is_struct(&1, CardPlayRule)),
       do: raise(ArgumentError, "Power card rules must be typed")
@@ -258,6 +272,7 @@ defmodule Spire.Power do
       trigger_resolution: trigger_resolution,
       duration: duration,
       expiry: expiry,
+      death_arrival: death_arrival,
       restriction: restriction
     }
   end
@@ -310,6 +325,11 @@ defmodule Spire.Power do
     |> put_if(:skip_end_turn_discard, power.skip_end_turn_discard, power.skip_end_turn_discard)
     |> put_if(:hp_floor, power.hp_floor, power.hp_floor && Quantity.mechanics(power.hp_floor))
     |> put_if(:expiry, power.expiry, power.expiry && Program.mechanics(power.expiry))
+    |> put_if(
+      :death_arrival,
+      power.death_arrival != [],
+      Enum.map(power.death_arrival, &Program.mechanics/1)
+    )
     |> put_if(
       :incoming_hit_cap,
       power.incoming_hit_cap,

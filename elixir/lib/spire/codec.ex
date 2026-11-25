@@ -640,6 +640,8 @@ defmodule Spire.Codec do
           end),
         summon_pools: state.summon_pools,
         next_summon: state.next_summon,
+        death_arrivals:
+          Map.new(state.death_arrivals, fn {id, rules} -> {id, worker_data(rules)} end),
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
         reactions: reaction_data(state.reactions),
@@ -697,6 +699,7 @@ defmodule Spire.Codec do
       |> Map.put_new("summons", %{})
       |> Map.put_new("summon_pools", %{})
       |> Map.put_new("next_summon", 1)
+      |> Map.put_new("death_arrivals", %{})
 
     keys!(data, [
       "actors",
@@ -717,6 +720,7 @@ defmodule Spire.Codec do
       "summons",
       "summon_pools",
       "next_summon",
+      "death_arrivals",
       "rng",
       "zones",
       "reactions",
@@ -924,6 +928,8 @@ defmodule Spire.Codec do
           end),
         summon_pools: data["summon_pools"],
         next_summon: data["next_summon"],
+        death_arrivals:
+          Map.new(data["death_arrivals"], fn {id, rules} -> {id, Enum.map(rules, &rule!/1)} end),
         poison: data["poison"],
         die: die,
         die_controls: controls,
@@ -992,6 +998,7 @@ defmodule Spire.Codec do
     |> Spire.CardCopy.validate_state!()
     |> Spire.EnemyIntent.validate_state!()
     |> Spire.Summon.validate_state!()
+    |> Spire.EnemyArrival.validate_state!()
     |> PowerChange.validate_state!()
     |> Poison.validate_state!()
     |> Stance.validate_state!()
@@ -2192,6 +2199,7 @@ defmodule Spire.Codec do
       |> Map.put_new("block_after_damage", :null)
       |> Map.put_new("hp_floor", :null)
       |> Map.put_new("expiry", :null)
+      |> Map.put_new("death_arrival", [])
       |> Map.put_new("turn_bonuses", [])
       |> Map.put_new("blocked_gains", [])
 
@@ -2219,6 +2227,7 @@ defmodule Spire.Codec do
       "trigger_resolution",
       "duration",
       "expiry",
+      "death_arrival",
       "restriction"
     ])
 
@@ -2283,6 +2292,7 @@ defmodule Spire.Codec do
           :enemy_action
         ]),
       expiry: if(node["expiry"] == :null, do: nil, else: rule!(node["expiry"])),
+      death_arrival: Enum.map(node["death_arrival"], &rule!/1),
       restriction: restriction!(node["restriction"])
     )
   end

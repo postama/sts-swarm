@@ -8,6 +8,7 @@ defmodule Spire.Resolver do
         do: Draw.resolve(state, effect, options),
         else: apply_effect(state, effect)
 
+    state = Spire.EnemyArrival.reserve(state, consequence)
     {Reactions.record_all(state, Event.from_consequence(consequence)), consequence}
   end
 
@@ -19,7 +20,7 @@ defmodule Spire.Resolver do
     {results, next} =
       Enum.map_reduce(effects, state, fn effect, current ->
         {after_effect, result} = apply_effect(current, effect)
-        {result, after_effect}
+        {result, Spire.EnemyArrival.reserve(after_effect, result)}
       end)
 
     events = Enum.flat_map(results, &Event.from_consequence/1)

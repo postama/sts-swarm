@@ -124,6 +124,7 @@ defmodule Spire.Combat do
 
     _ = Spire.EnemyLayout.validate!(combat.state.enemy_layout, combat.state.actors)
     _ = Summon.validate_state!(combat.state)
+    _ = Spire.EnemyArrival.validate_state!(combat.state)
     _ = Spire.Stance.validate_state!(combat.state)
     _ = Shivs.validate_state!(combat.state)
     _ = Orbs.validate_state!(combat.state)
@@ -651,6 +652,27 @@ defmodule Spire.Combat do
           else: Program.preview_transition(state, setup, combat: true, catalog: combat.catalog)
 
       continue(%{combat | phase: :start_turn}, result, trace ++ [%{op: :combat_setup}], mode)
+    end
+  end
+
+  defp advance(%{phase: :start_turn, state: %{death_arrivals: arrivals}} = combat, trace, mode)
+       when map_size(arrivals) > 0 do
+    owner = Enum.find(combat.enemy_order, &Map.has_key?(arrivals, &1))
+    rule = Program.sequence(Map.fetch!(arrivals, owner))
+
+    result =
+      if mode == :execute,
+        do: Program.run(combat.state, rule, combat: true, catalog: combat.catalog),
+        else:
+          Program.preview_transition(combat.state, rule, combat: true, catalog: combat.catalog)
+
+    case result do
+      {state, effects} ->
+        state = %{state | death_arrivals: Map.delete(state.death_arrivals, owner)}
+        continue(combat, {state, effects}, trace, mode)
+
+      chance ->
+        continue(combat, chance, trace, mode)
     end
   end
 

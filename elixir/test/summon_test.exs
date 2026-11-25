@@ -112,5 +112,44 @@ defmodule Spire.SummonTest do
     assert EnemyPattern.advance(pattern, track, dead, %{self: "e"}).forced_index == 0
   end
 
+  test "a death arrival keeps combat open until the scheduled next round" do
+    owner = Target.relative(:self)
+    player = Target.relative(:target)
+    hit = Program.hits(owner, [player], [Quantity.literal(:damage, 2)])
+    roster = [EnemyDefinition.new("a", 6, hit), EnemyDefinition.new("b", 7, hit)]
+    arrival = Summon.new(owner, roster, count(1), pool: "death")
+    power = Spire.Power.new("reserve successor", [], death_arrival: [arrival])
+    setup = Spire.PowerChange.new(:apply_power, owner, power, count(1))
+    pattern = EnemyPattern.new(script: [EnemyMove.new(hit)], setup: setup)
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 20, 20), "e" => Actor.new(:enemy, 3, 3)}, 4)
+      |> State.put_zones("p", Zones.new())
+
+    initial = Combat.new(state, Catalog.new([], %{}), "p", ["e"], %{"e" => pattern})
+    {started, _} = Combat.start(initial)
+
+    {dead, _} =
+      Program.run(started.state, Effect.damage("e", Quantity.literal(:damage, 4)), combat: true)
+
+    assert State.outcome(dead) == :ongoing
+    assert dead.summons == %{}
+    assert dead.powers == %{}
+    assert State.observe(dead).death_arrivals == ["e"]
+    waiting = %{started | state: dead}
+    waiting = waiting |> Codec.encode_combat() |> Codec.decode_combat()
+
+    assert %{status: :requires_chance, observation: %{state: %{summons: %{}}}} =
+             Combat.preview(waiting, :end_turn)
+
+    {arrived, _} = Combat.step(waiting, :end_turn)
+    assert arrived.turn == 2
+    assert arrived.state.death_arrivals == %{}
+    assert State.actor!(arrived.state, "p").hp == 20
+    assert Spire.EnemyIntent.hit_count(arrived.state, "@summon/1") == 1
+    {next, _} = Combat.step(arrived, :end_turn)
+    assert State.actor!(next.state, "p").hp == 18
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end

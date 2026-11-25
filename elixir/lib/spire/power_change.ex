@@ -68,8 +68,10 @@ defmodule Spire.PowerChange do
   def resolve(%State{} = state, %__MODULE__{} = change) do
     actor = State.actor!(state, change.owner)
 
-    if change.power.duration == :enemy_action and actor.role != :enemy,
-      do: raise(ArgumentError, "enemy-action countdowns require an enemy owner")
+    if actor.role != :enemy and
+         (change.power.duration == :enemy_action or change.power.death_arrival != []),
+       do:
+         raise(ArgumentError, "enemy-action countdowns and death arrivals require an enemy owner")
 
     powers = Map.get(state.powers, change.owner, %{})
     current = Map.get(powers, change.power.key)
@@ -357,6 +359,7 @@ defmodule Spire.PowerChange do
             trigger_resolution: entry.definition.trigger_resolution,
             duration: entry.definition.duration,
             expiry: entry.definition.expiry,
+            death_arrival: entry.definition.death_arrival,
             restriction: entry.definition.restriction
           )
 

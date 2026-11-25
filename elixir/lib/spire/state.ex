@@ -10,6 +10,7 @@ defmodule Spire.State do
     summons: %{},
     summon_pools: %{},
     next_summon: 1,
+    death_arrivals: %{},
     card_instances: %{},
     card_copies: %{},
     card_play_snapshots: %{},
@@ -84,11 +85,17 @@ defmodule Spire.State do
 
   def zones!(%__MODULE__{zones: zones}, id), do: Map.fetch!(zones, id)
 
-  def outcome(%__MODULE__{actors: actors}) do
+  def outcome(%__MODULE__{actors: actors, death_arrivals: arrivals}) do
     cond do
-      Enum.any?(actors, fn {_id, actor} -> actor.role == :player and actor.hp == 0 end) -> :lost
-      not Enum.any?(actors, fn {_id, actor} -> actor.role == :enemy and actor.hp > 0 end) -> :won
-      true -> :ongoing
+      Enum.any?(actors, fn {_id, actor} -> actor.role == :player and actor.hp == 0 end) ->
+        :lost
+
+      map_size(arrivals) == 0 and
+          not Enum.any?(actors, fn {_id, actor} -> actor.role == :enemy and actor.hp > 0 end) ->
+        :won
+
+      true ->
+        :ongoing
     end
   end
 
@@ -105,6 +112,7 @@ defmodule Spire.State do
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
       enemy_layout: EnemyLayout.observe(state),
       summons: Map.new(state.summons, fn {id, summon} -> {id, %{owner: summon.owner}} end),
+      death_arrivals: Enum.sort(Map.keys(state.death_arrivals)),
       card_copies: state.card_copies,
       card_history: Spire.CardHistory.observe(state),
       card_attachments: Spire.CardAttachment.observe(state),
