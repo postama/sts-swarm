@@ -3,7 +3,8 @@ defmodule Spire.EnemyIntent do
   alias Spire.{Condition, Program, Quantity, State}
 
   @doc "Binds row and party targets to the one player in solo combat."
-  def bindings(enemy, player), do: %{self: enemy, target: player, all_players: player}
+  def bindings(enemy, player),
+    do: %{self: enemy, target: player, all_players: player, row_player: player}
 
   def selected(combat) do
     for {id, track} <- combat.enemy_tracks, not is_nil(track.selection), into: %{} do

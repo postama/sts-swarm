@@ -148,6 +148,8 @@ def summon_fixtures(keys, *, seed=42, rounds=5):
         return {
             "hp": state.player_hp,
             "enemy_hp": state.enemy_hp,
+            "gold": state.player_gold,
+            "escaped": state.enemy_escaped,
             "summons": len([m for m in state.enemy_members if m.summoner_index == 0]),
             "living_summons": len([m for m in state.enemy_members if m.summoner_index == 0 and m.hp > 0]),
             "terminal": state.terminal,
@@ -157,7 +159,7 @@ def summon_fixtures(keys, *, seed=42, rounds=5):
     for key in sorted(keys):
         enemy = ENEMIES[key]
         state = new_game(deck=(), enemy=enemy, hand_size=1, seed=seed,
-                         player_hp=1000, player_max_hp=1000)
+                         player_hp=1000, player_max_hp=1000, player_gold=5)
         frames = [visible(state)]
         for _ in range(rounds):
             if state.terminal:

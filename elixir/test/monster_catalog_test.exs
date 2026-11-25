@@ -26,7 +26,7 @@ defmodule Spire.MonsterCatalogTest do
       key = unquote(key)
       enemy = Monsters.fetch!(key)
       encounter = Encounter.new(key, [{enemy, 0}])
-      {state, catalog} = initial(unquote(seed), 1000)
+      {state, catalog} = initial(unquote(seed), 1000, 5)
       initial = Encounter.combat(encounter, state, catalog, "p", hand_size: 1)
       {started, _} = initial |> Codec.encode_combat() |> Codec.decode_combat() |> Combat.start()
       started = finish_end_turn(started)
@@ -91,7 +91,10 @@ defmodule Spire.MonsterCatalogTest do
   defp check_summons(combat, expected, key) do
     assert map_size(combat.state.summons) == expected["summons"]
     assert Spire.Summon.living_count(combat.state, "@enemy/0") == expected["living_summons"]
-    assert State.actor!(combat.state, "@enemy/0").hp == expected["enemy_hp"]
+    assert "@enemy/0" in combat.state.escaped == expected["escaped"]
+    enemy_hp = if expected["escaped"], do: 0, else: expected["enemy_hp"]
+    assert State.actor!(combat.state, "@enemy/0").hp == enemy_hp
+    assert State.actor!(combat.state, "p").gold == expected["gold"]
     assert combat.phase in [:won, :lost] == expected["terminal"]
 
     for {id, summon} <- combat.state.summons do
@@ -105,13 +108,15 @@ defmodule Spire.MonsterCatalogTest do
          "BGSnakeDagger",
          "BGExploder",
          "BGTransient",
-         "BGBronzeOrb_"
+         "BGBronzeOrb_",
+         "BGLooter",
+         "BGMugger"
        ]) do
       assert State.actor!(combat.state, "p").hp == Map.get(expected, "rules_hp", expected["hp"])
     end
   end
 
-  defp initial(seed, hp \\ 100) do
+  defp initial(seed, hp \\ 100, gold \\ 0) do
     cards = [Dazed.base(), Burn.base(), Slimed.base(), VoidCard.base()]
 
     copies =
@@ -120,7 +125,7 @@ defmodule Spire.MonsterCatalogTest do
       end
 
     state =
-      State.new(%{"p" => Actor.new(:player, hp, hp)}, seed)
+      State.new(%{"p" => Actor.new(:player, hp, hp, gold: gold)}, seed)
       |> State.put_zones("p", Zones.new(supply: Enum.sort(Map.keys(copies))))
 
     {state, Catalog.new(cards, copies)}
