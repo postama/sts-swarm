@@ -29,7 +29,9 @@ defmodule Spire.CardHistory do
     unless snapshot.owner == rule.owner and not snapshot.entered,
       do: raise(ArgumentError, "card body already entered or owner mismatch")
 
-    state = record(state, rule.owner, rule.card, snapshot.card, snapshot.x_energy)
+    state =
+      record(state, rule.owner, rule.card, snapshot.card, snapshot.x_energy, snapshot.fixed_zero)
+
     put_in(state.card_play_snapshots[rule.card].entered, true)
   end
 
@@ -67,10 +69,10 @@ defmodule Spire.CardHistory do
     end
   end
 
-  def start(state, owner, copy, %Card{} = card, x_energy \\ 0) do
+  def start(state, owner, copy, %Card{} = card, x_energy \\ 0, fixed_zero \\ false) do
     unless State.actor!(state, owner).role == :player and
              not Map.has_key?(state.card_play_snapshots, copy) and is_integer(x_energy) and
-             x_energy >= 0,
+             x_energy >= 0 and is_boolean(fixed_zero),
            do: raise(ArgumentError, "card play already active or invalid owner")
 
     %{
@@ -80,6 +82,7 @@ defmodule Spire.CardHistory do
             owner: owner,
             card: card,
             x_energy: x_energy,
+            fixed_zero: fixed_zero,
             entered: false
           })
     }
@@ -99,13 +102,13 @@ defmodule Spire.CardHistory do
   end
 
   @doc "Records a played definition, including future nonphysical history sources."
-  def record(state, owner, source, %Card{} = card, x_energy \\ 0) do
+  def record(state, owner, source, %Card{} = card, x_energy \\ 0, fixed_zero \\ false) do
     unless State.actor!(state, owner).role == :player and (is_nil(source) or is_binary(source)),
       do: raise(ArgumentError, "invalid history source")
 
     _ = Catalog.validate_card!(card)
 
-    unless is_integer(x_energy) and x_energy >= 0,
+    unless is_integer(x_energy) and x_energy >= 0 and is_boolean(fixed_zero),
       do: raise(ArgumentError, "history X must be nonnegative Energy")
 
     entry = %{
@@ -113,7 +116,8 @@ defmodule Spire.CardHistory do
       owner: owner,
       source: source,
       card: card,
-      x_energy: x_energy
+      x_energy: x_energy,
+      fixed_zero: fixed_zero
     }
 
     %{
@@ -130,6 +134,7 @@ defmodule Spire.CardHistory do
           id: entry.id,
           owner: entry.owner,
           source: entry.source,
+          fixed_zero: entry.fixed_zero,
           x_energy: Quantity.mechanics(Quantity.literal(:energy, entry.x_energy)),
           card: Card.mechanics(entry.card)
         }
@@ -142,8 +147,9 @@ defmodule Spire.CardHistory do
 
     for {copy, snapshot} <- state.card_play_snapshots do
       unless is_binary(copy) and is_map(snapshot) and
-               Enum.sort(Map.keys(snapshot)) == [:card, :entered, :owner, :x_energy] and
-               is_boolean(snapshot.entered) and is_integer(snapshot.x_energy) and
+               Enum.sort(Map.keys(snapshot)) == [:card, :entered, :fixed_zero, :owner, :x_energy] and
+               is_boolean(snapshot.entered) and is_boolean(snapshot.fixed_zero) and
+               is_integer(snapshot.x_energy) and
                snapshot.x_energy >= 0 and
                State.actor!(state, snapshot.owner).role == :player and
                Enum.any?(
@@ -158,8 +164,16 @@ defmodule Spire.CardHistory do
     ids =
       Enum.map(state.card_history, fn entry ->
         unless is_map(entry) and
-                 Enum.sort(Map.keys(entry)) == [:card, :id, :owner, :source, :x_energy] and
-                 is_integer(entry.x_energy) and entry.x_energy >= 0 and
+                 Enum.sort(Map.keys(entry)) == [
+                   :card,
+                   :fixed_zero,
+                   :id,
+                   :owner,
+                   :source,
+                   :x_energy
+                 ] and
+                 is_boolean(entry.fixed_zero) and is_integer(entry.x_energy) and
+                 entry.x_energy >= 0 and
                  is_integer(entry.id) and entry.id > 0 and entry.id < state.next_card_history and
                  State.actor!(state, entry.owner).role == :player and
                  (is_nil(entry.source) or is_binary(entry.source)),

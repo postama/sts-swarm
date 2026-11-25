@@ -599,10 +599,16 @@ defmodule Spire.Program do
     amounts = Enum.map(amounts, &Quantity.bind_play(&1, context))
 
     case Map.get(context, :card_bonus_context) do
-      %{owner: ^source, traits: %{kind: :attack} = traits} when kind == :ordinary ->
+      %{owner: ^source, traits: %{kind: :attack} = traits} = bonus when kind == :ordinary ->
         if Map.get(context, :defer_card_context, false),
           do: amounts,
-          else: Enum.map(amounts, &Quantity.add(&1, Quantity.card_bonus(source, traits, :damage)))
+          else:
+            Enum.map(amounts, fn amount ->
+              Quantity.add(
+                amount,
+                Quantity.card_bonus(source, traits, :damage, Map.get(bonus, :fixed_zero, false))
+              )
+            end)
 
       _ ->
         amounts

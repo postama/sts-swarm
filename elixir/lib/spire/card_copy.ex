@@ -259,13 +259,24 @@ defmodule Spire.CardCopy do
         CardPlay.begin(state, catalog, rule.owner, copy, :playing, target, nil, %{
           x_energy: x,
           retained_last_turn: retained,
-          manual_play: 0
+          manual_play: 0,
+          fixed_zero: original_cost_was_zero?(state, rule, card)
         })
 
       {state, Program.sequence([body, finish(rule.owner, copy, card.kind)]),
        budgets ++ [%{op: :copy_started, copy: copy, source: rule.source}]}
     else
       skip(original_state, rule, :hand_requirement)
+    end
+  end
+
+  defp original_cost_was_zero?(state, %{history: history}, _card) when not is_nil(history),
+    do: CardHistory.fetch!(state, history).fixed_zero
+
+  defp original_cost_was_zero?(state, rule, card) do
+    case Map.fetch(state.card_play_snapshots, rule.source) do
+      {:ok, entry} -> entry.fixed_zero
+      :error -> match?(%Quantity{unit: :energy, expression: {:literal, 0}}, card.cost)
     end
   end
 

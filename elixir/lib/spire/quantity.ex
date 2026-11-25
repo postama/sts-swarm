@@ -135,9 +135,14 @@ defmodule Spire.Quantity do
 
   def power(:stacks), do: %__MODULE__{unit: :count, expression: {:power, :stacks}}
 
-  def card_bonus(owner, traits, unit) when unit in [:damage, :block] do
+  def card_bonus(owner, traits, unit, fixed_zero \\ false)
+      when unit in [:damage, :block] and is_boolean(fixed_zero) do
     unless Target.valid?(owner), do: raise(ArgumentError, "invalid card-bonus owner")
-    %__MODULE__{unit: unit, expression: {:card_bonus, owner, CardFilter.validate_traits!(traits)}}
+
+    %__MODULE__{
+      unit: unit,
+      expression: {:card_bonus, owner, CardFilter.validate_traits!(traits), fixed_zero}
+    }
   end
 
   @doc "The typed value captured by the nearest enclosing Program.snapshot/2."
@@ -154,7 +159,8 @@ defmodule Spire.Quantity do
       ) do
     if Map.get(context, :defer_card_context, false),
       do: resource(owner, :card_block_bonus),
-      else: card_bonus(owner, traits, :block)
+      else:
+        card_bonus(owner, traits, :block, Map.get(context.card_bonus_context, :fixed_zero, false))
   end
 
   def bind_play(%__MODULE__{expression: {:selection_count}} = quantity, context) do
@@ -235,7 +241,7 @@ defmodule Spire.Quantity do
     do: quantity
 
   def bind(%__MODULE__{expression: {:card_count, _, _, _}} = quantity, _amount), do: quantity
-  def bind(%__MODULE__{expression: {:card_bonus, _, _}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:card_bonus, _, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:turn_stat, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:combat_stat, _, _}} = quantity, _amount), do: quantity
@@ -249,8 +255,11 @@ defmodule Spire.Quantity do
   def bind_targets(%__MODULE__{expression: {:card_count, owner, zone, filter}}, bindings),
     do: card_count(Target.bind(owner, bindings), zone, filter)
 
-  def bind_targets(%__MODULE__{expression: {:card_bonus, owner, traits}, unit: unit}, bindings),
-    do: card_bonus(Target.bind(owner, bindings), traits, unit)
+  def bind_targets(
+        %__MODULE__{expression: {:card_bonus, owner, traits, fixed_zero}, unit: unit},
+        bindings
+      ),
+      do: card_bonus(Target.bind(owner, bindings), traits, unit, fixed_zero)
 
   def bind_targets(%__MODULE__{expression: {:intended_hits, id}}, bindings),
     do: intended_hits(Target.bind(id, bindings))
@@ -380,8 +389,11 @@ defmodule Spire.Quantity do
   def evaluate(%__MODULE__{expression: {:resource, id, :card_block_bonus}}, state),
     do: Spire.Power.card_block_bonus(state, id)
 
-  def evaluate(%__MODULE__{expression: {:card_bonus, owner, traits}, unit: unit}, state),
-    do: Spire.Power.card_bonus(state, owner, traits, unit)
+  def evaluate(
+        %__MODULE__{expression: {:card_bonus, owner, traits, fixed_zero}, unit: unit},
+        state
+      ),
+      do: Spire.Power.card_bonus(state, owner, traits, unit, fixed_zero)
 
   def evaluate(%__MODULE__{expression: {:resource, id, :shivs}}, state),
     do: Spire.Shivs.count(state, id)
@@ -445,8 +457,13 @@ defmodule Spire.Quantity do
         {:resource, id, resource} ->
           %{op: :resource, actor: Target.mechanics(id), resource: resource}
 
-        {:card_bonus, owner, traits} ->
-          %{op: :card_bonus, owner: Target.mechanics(owner), traits: traits}
+        {:card_bonus, owner, traits, fixed_zero} ->
+          %{
+            op: :card_bonus,
+            owner: Target.mechanics(owner),
+            traits: traits,
+            fixed_zero: fixed_zero
+          }
 
         {:turn_stat, id, field} ->
           %{op: :turn_stat, actor: Target.mechanics(id), field: field}

@@ -461,6 +461,7 @@ defmodule Spire.Codec do
              %{
                owner: entry.owner,
                entered: entry.entered,
+               fixed_zero: entry.fixed_zero,
                card: card_data(entry.card),
                x_energy: Quantity.mechanics(Quantity.literal(:energy, entry.x_energy))
              }}
@@ -693,7 +694,8 @@ defmodule Spire.Codec do
           end),
         card_play_snapshots:
           Map.new(data["card_play_snapshots"], fn {copy, entry} ->
-            keys!(entry, ["owner", "card", "x_energy", "entered"])
+            entry = Map.put_new(entry, "fixed_zero", false)
+            keys!(entry, ["owner", "card", "x_energy", "entered", "fixed_zero"])
             %Quantity{unit: :energy, expression: {:literal, x}} = quantity!(entry["x_energy"])
 
             {copy,
@@ -701,12 +703,14 @@ defmodule Spire.Codec do
                owner: entry["owner"],
                card: card!(entry["card"]),
                x_energy: x,
-               entered: entry["entered"]
+               entered: entry["entered"],
+               fixed_zero: entry["fixed_zero"]
              }}
           end),
         card_history:
           Enum.map(data["card_history"], fn entry ->
-            keys!(entry, ["id", "owner", "source", "card", "x_energy"])
+            entry = Map.put_new(entry, "fixed_zero", false)
+            keys!(entry, ["id", "owner", "source", "card", "x_energy", "fixed_zero"])
             %Quantity{unit: :energy, expression: {:literal, x}} = quantity!(entry["x_energy"])
 
             %{
@@ -714,6 +718,7 @@ defmodule Spire.Codec do
               owner: entry["owner"],
               source: nullable(entry["source"]),
               x_energy: x,
+              fixed_zero: entry["fixed_zero"],
               card: card!(entry["card"])
             }
           end),
@@ -1688,7 +1693,8 @@ defmodule Spire.Codec do
   end
 
   defp quantity!(%{"op" => "card_bonus"} = node) do
-    keys!(node, ["op", "unit", "owner", "traits"])
+    node = Map.put_new(node, "fixed_zero", false)
+    keys!(node, ["op", "unit", "owner", "traits", "fixed_zero"])
     traits = node["traits"]
     fields = [:kind, :tags] ++ Spire.CardFilter.flags()
     keys!(traits, Enum.map(fields, &Atom.to_string/1))
@@ -1700,7 +1706,12 @@ defmodule Spire.Codec do
         flag -> {flag, traits[Atom.to_string(flag)]}
       end)
 
-    Quantity.card_bonus(target!(node["owner"]), traits, enum!(node["unit"], [:damage, :block]))
+    Quantity.card_bonus(
+      target!(node["owner"]),
+      traits,
+      enum!(node["unit"], [:damage, :block]),
+      node["fixed_zero"]
+    )
   end
 
   defp quantity!(%{"op" => "turn_stat"} = node) do
@@ -1820,8 +1831,12 @@ defmodule Spire.Codec do
         if(node["card_block_bonus"] == :null, do: nil, else: quantity!(node["card_block_bonus"])),
       card_bonuses:
         Enum.map(node["card_bonuses"], fn bonus ->
-          keys!(bonus, ["filter", "amount"])
-          Spire.CardBonus.new(card_filter!(bonus["filter"]), quantity!(bonus["amount"]))
+          bonus = Map.put_new(bonus, "cost_requirement", "any")
+          keys!(bonus, ["filter", "amount", "cost_requirement"])
+
+          Spire.CardBonus.new(card_filter!(bonus["filter"]), quantity!(bonus["amount"]),
+            cost_requirement: enum!(bonus["cost_requirement"], [:any, :fixed_zero])
+          )
         end),
       active: if(node["active"] == :null, do: nil, else: trigger!(node["active"])),
       hp_loss_cap:

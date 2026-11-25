@@ -97,13 +97,16 @@ defmodule Spire.CardPlay do
       |> CardCost.bind_targets(bindings)
       |> CardCost.bind_play(context)
       |> CardCost.effective(state, player, card, action.copy)
-      |> CardCost.payment(action.x_energy)
+
+    fixed_zero = is_struct(cost, Quantity) and Quantity.evaluate(cost, state) == 0
+    cost = CardCost.payment(cost, action.x_energy)
 
     {state, payment} = CardCost.pay(state, player, cost)
 
     {state, body, budgets} =
       begin(state, catalog, player, action.copy, :hand, action.target, nil, %{
         x_energy: action.x_energy || 0,
+        fixed_zero: fixed_zero,
         manual_play: 1
       })
 
@@ -123,7 +126,11 @@ defmodule Spire.CardPlay do
       Map.merge(play_context(state, owner, copy), Map.delete(context_overrides, :forced_copies))
 
     context =
-      Map.put(context, :card_bonus_context, %{owner: owner, traits: Spire.CardFilter.traits(card)})
+      Map.put(context, :card_bonus_context, %{
+        owner: owner,
+        traits: Spire.CardFilter.traits(card),
+        fixed_zero: context.fixed_zero
+      })
 
     {state, budgets} = PowerChange.consume_card_play(state, owner, card)
 
@@ -163,7 +170,9 @@ defmodule Spire.CardPlay do
         else: zones
 
     state = State.put_zones(state, owner, %{zones | playing: zones.playing ++ [copy]})
-    state = Spire.CardHistory.start(state, owner, copy, card, context.x_energy)
+
+    state =
+      Spire.CardHistory.start(state, owner, copy, card, context.x_energy, context.fixed_zero)
 
     body =
       if copies > 0 do
@@ -274,6 +283,7 @@ defmodule Spire.CardPlay do
     do: %{
       retained_last_turn: if(copy in State.zones!(state, player).retained, do: 1, else: 0),
       x_energy: 0,
+      fixed_zero: false,
       manual_play: 0
     }
 end

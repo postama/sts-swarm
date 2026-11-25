@@ -167,7 +167,8 @@ defmodule Spire.Autoplay do
 
         {state, body, budgets} =
           CardPlay.begin(state, catalog, rule.owner, rule.card, rule.from, target, rule.body, %{
-            forced_copies: rule.copies
+            forced_copies: rule.copies,
+            fixed_zero: not is_struct(card.cost, Spire.CardCost)
           })
 
         force =

@@ -372,13 +372,14 @@ defmodule Spire.Power do
   end
 
   @doc "Live card-specific bonuses; typed Block totals also include unfiltered card Block bonuses."
-  def card_bonus(state, owner, traits, unit) do
+  def card_bonus(state, owner, traits, unit, fixed_zero \\ false) do
     base = if unit == :block, do: card_block_bonus(state, owner), else: 0
 
     Spire.PowerChange.sources(state, owner)
     |> Enum.reduce(base, fn {_key, entry}, total ->
       Enum.reduce(entry.definition.card_bonuses, total, fn bonus, subtotal ->
         if entry.stacks > 0 and bonus.amount.unit == unit and
+             (bonus.cost_requirement == :any or fixed_zero) and
              Spire.CardFilter.evaluate(bonus.filter, traits) do
           amount = bind_amount(bonus.amount, owner, entry.stacks)
 

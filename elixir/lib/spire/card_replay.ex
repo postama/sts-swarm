@@ -109,7 +109,11 @@ defmodule Spire.CardReplay do
             x_energy: rule.x_energy,
             retained_last_turn: rule.retained_last_turn,
             manual_play: rule.manual_play,
-            card_bonus_context: %{owner: rule.owner, traits: CardFilter.traits(card)}
+            card_bonus_context: %{
+              owner: rule.owner,
+              traits: CardFilter.traits(card),
+              fixed_zero: state.card_play_snapshots[rule.card].fixed_zero
+            }
           }
 
           CardPlay.bind_body(rule.body, rule.owner, target, rule.card, context)

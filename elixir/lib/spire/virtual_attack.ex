@@ -63,19 +63,38 @@ defmodule Spire.VirtualAttack do
 
   def start(state, rule) do
     state =
-      if rule.history, do: CardHistory.record(state, rule.owner, nil, rule.history), else: state
+      if rule.history,
+        do:
+          CardHistory.record(state, rule.owner, nil, rule.history, 0, fixed_zero?(rule.history)),
+        else: state
 
     {state, expand(rule)}
   end
 
   def expand(rule) do
+    context = %{retained_last_turn: 0}
+
+    context =
+      if rule.history do
+        Map.put(context, :card_bonus_context, %{
+          owner: rule.owner,
+          traits: Spire.CardFilter.traits(rule.history),
+          fixed_zero: fixed_zero?(rule.history)
+        })
+      else
+        context
+      end
+
     body =
       rule.body
       |> Program.bind_targets(%{self: rule.owner})
-      |> Program.bind_context(%{retained_last_turn: 0})
+      |> Program.bind_context(context)
 
     Program.sequence([body, finish(rule.owner)])
   end
+
+  defp fixed_zero?(card),
+    do: match?(%Quantity{unit: :energy, expression: {:literal, 0}}, card.cost)
 
   def complete(state, rule) do
     state =
