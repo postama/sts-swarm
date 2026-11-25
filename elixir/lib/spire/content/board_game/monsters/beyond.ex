@@ -2,22 +2,10 @@ defmodule Spire.Content.BoardGame.Monsters.Beyond do
   @moduledoc false
   alias Spire.{EnemyDefinition, EnemyPattern}
   import Spire.Content.BoardGame.Monsters.Actions
-  alias Spire.Content.BoardGame.Cards.{Dazed, Slimed, VoidCard}
+  alias Spire.Content.BoardGame.Cards.{Dazed, Slimed}
 
   def definitions do
     [
-      EnemyDefinition.new(
-        "BGAwakenedOne2",
-        50,
-        EnemyPattern.new(
-          script: [
-            move([hit([7], :party)]),
-            move([hit([4], :party), status(VoidCard.base(), 2, :discard, :party)]),
-            move([hit([3, 3], :party), strength(1)])
-          ],
-          loop_start: 0
-        )
-      ),
       EnemyDefinition.new(
         "BGDeca",
         50,
