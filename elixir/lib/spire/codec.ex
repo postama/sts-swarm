@@ -2808,7 +2808,7 @@ defmodule Spire.Codec do
 
   defp target!(%{"binding" => name} = reference) do
     keys!(reference, ["binding"])
-    Target.relative(enum!(name, [:self, :target, :chosen_enemy, :chosen_player]))
+    Target.relative(enum!(name, [:self, :target, :chosen_enemy, :chosen_player, :all_players]))
   end
 
   defp keys!(map, keys) when is_map(map) do

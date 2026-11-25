@@ -14,6 +14,7 @@ defmodule Spire.Combat do
     EnemyPattern,
     EnemyTrack,
     EnemyMove,
+    EnemyIntent,
     Event,
     Orbs,
     PotionInventory,
@@ -105,7 +106,7 @@ defmodule Spire.Combat do
         )
       )
 
-    combat |> Spire.EnemyIntent.sync() |> validate!()
+    combat |> EnemyIntent.sync() |> validate!()
   end
 
   def validate!(%__MODULE__{} = combat) do
@@ -114,9 +115,9 @@ defmodule Spire.Combat do
     _ = Spire.CardAttachment.validate_state!(combat.state)
     _ = Spire.HpLossGuard.validate_state!(combat.state)
     _ = Spire.CardCopy.validate_state!(combat.state)
-    _ = Spire.EnemyIntent.validate_state!(combat.state)
+    _ = EnemyIntent.validate_state!(combat.state)
 
-    unless combat.state.enemy_intents == Spire.EnemyIntent.selected(combat),
+    unless combat.state.enemy_intents == EnemyIntent.selected(combat),
       do: raise(ArgumentError, "selected enemy intents disagree with combat tracks")
 
     _ = Spire.EnemyLayout.validate!(combat.state.enemy_layout, combat.state.actors)
@@ -190,11 +191,11 @@ defmodule Spire.Combat do
       _ = EnemyPattern.validate_track!(pattern, Map.fetch!(combat.enemy_tracks, id))
 
       Enum.each(pattern.script ++ pattern.die_moves, fn move ->
-        _ = Program.bind_targets(move.body, %{self: id, target: combat.player})
-        _ = Program.bind_targets(move.intent, %{self: id, target: combat.player})
+        _ = Program.bind_targets(move.body, EnemyIntent.bindings(id, combat.player))
+        _ = Program.bind_targets(move.intent, EnemyIntent.bindings(id, combat.player))
 
         Enum.each(move.branches, fn {condition, _index} ->
-          _ = Condition.bind_targets(condition, %{self: id, target: combat.player})
+          _ = Condition.bind_targets(condition, EnemyIntent.bindings(id, combat.player))
         end)
       end)
     end)
@@ -523,7 +524,7 @@ defmodule Spire.Combat do
   defp act(combat, :lock_die, _mode), do: {%{combat | phase: :die_lock}, []}
 
   defp settle(combat, trace, mode) do
-    combat = Spire.EnemyIntent.sync(combat)
+    combat = EnemyIntent.sync(combat)
 
     outcome = State.outcome(combat.state)
 
@@ -632,7 +633,10 @@ defmodule Spire.Combat do
 
       setup =
         Enum.map(combat.enemy_order, fn id ->
-          Program.bind_targets(combat.enemy_rules[id].setup, %{self: id, target: combat.player})
+          Program.bind_targets(
+            combat.enemy_rules[id].setup,
+            EnemyIntent.bindings(id, combat.player)
+          )
         end)
         |> Program.sequence()
 
@@ -759,7 +763,7 @@ defmodule Spire.Combat do
     else
       rule =
         EnemyPattern.move(combat.enemy_rules[id], combat.enemy_tracks[id]).intent
-        |> Program.bind_targets(%{self: id, target: combat.player})
+        |> Program.bind_targets(EnemyIntent.bindings(id, combat.player))
 
       result =
         if mode == :execute,
@@ -853,7 +857,7 @@ defmodule Spire.Combat do
             combat.enemy_rules[combat.acting_enemy],
             combat.enemy_tracks[combat.acting_enemy]
           ).body,
-          %{self: combat.acting_enemy, target: combat.player}
+          EnemyIntent.bindings(combat.acting_enemy, combat.player)
         )
 
       result =
@@ -870,10 +874,12 @@ defmodule Spire.Combat do
     id = combat.acting_enemy
 
     track =
-      EnemyPattern.advance(combat.enemy_rules[id], combat.enemy_tracks[id], combat.state, %{
-        self: id,
-        target: combat.player
-      })
+      EnemyPattern.advance(
+        combat.enemy_rules[id],
+        combat.enemy_tracks[id],
+        combat.state,
+        EnemyIntent.bindings(id, combat.player)
+      )
 
     combat = %{combat | enemy_tracks: Map.put(combat.enemy_tracks, id, track)}
 

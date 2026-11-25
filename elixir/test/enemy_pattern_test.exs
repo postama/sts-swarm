@@ -297,6 +297,24 @@ defmodule Spire.EnemyPatternTest do
     assert next.state.actors["ordinary"].block == 1
   end
 
+  test "party targeting stays explicit in the definition and resolves to the solo player" do
+    party = Target.relative(:all_players)
+    hit = Program.hits(Target.relative(:self), [party], [Quantity.literal(:damage, 2)])
+    pattern = EnemyPattern.fixed(hit)
+    assert Codec.decode_enemy_pattern(Codec.encode_enemy_pattern(pattern)) == pattern
+    assert Program.mechanics(hit).targets == [%{binding: :all_players}]
+
+    state =
+      State.new(%{"solo" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 5, 5)})
+      |> State.put_zones("solo", Zones.new())
+
+    combat = Combat.new(state, Catalog.new([], %{}), "solo", ["e"], %{"e" => pattern})
+    {combat, _} = Combat.start(combat)
+    assert Spire.EnemyIntent.hit_count(combat.state, "e") == 1
+    {next, _} = Combat.step(combat, :end_turn)
+    assert next.state.actors["solo"].hp == 8
+  end
+
   test "invalid face coverage, loops, transitions and serialized positions fail explicitly" do
     assert_raise ArgumentError, fn ->
       EnemyPattern.new(die_moves: [EnemyMove.new(hit(), faces: [1])])

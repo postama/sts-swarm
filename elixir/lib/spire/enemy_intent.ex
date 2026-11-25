@@ -2,10 +2,13 @@ defmodule Spire.EnemyIntent do
   @moduledoc "Public selected move bodies, shared by intent queries and combat execution."
   alias Spire.{Condition, Program, Quantity, State}
 
+  @doc "Binds row and party targets to the one player in solo combat."
+  def bindings(enemy, player), do: %{self: enemy, target: player, all_players: player}
+
   def selected(combat) do
     for {id, track} <- combat.enemy_tracks, not is_nil(track.selection), into: %{} do
       move = Spire.EnemyPattern.move(combat.enemy_rules[id], track)
-      {id, Program.bind_targets(move.body, %{self: id, target: combat.player})}
+      {id, Program.bind_targets(move.body, bindings(id, combat.player))}
     end
   end
 
