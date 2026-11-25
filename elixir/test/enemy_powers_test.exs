@@ -356,5 +356,27 @@ defmodule Spire.EnemyPowersTest do
     assert State.actor!(lost, "e").hp == 3
   end
 
+  test "Shift grants Block for actual owner HP loss, including direct HP loss" do
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "e" => Actor.new(:enemy, 10, 10, block: 1),
+        "other" => Actor.new(:enemy, 10, 10)
+      })
+
+    power = Spire.Content.BoardGame.Powers.Shifting.definition()
+    {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "e", power, count(1)))
+    {state, _} = Program.run(state, Effect.damage("other", Quantity.literal(:damage, 1)))
+    assert Reactions.available(state) == []
+    {state, _} = Program.run(state, Effect.damage("e", Quantity.literal(:damage, 3)))
+    [reaction] = Reactions.available(state)
+    {state, _} = Reactions.resolve(state, reaction)
+    assert State.actor!(state, "p").block == 2
+    {state, _} = Program.run(state, Effect.lose_hp("e", Quantity.literal(:hp, 3)))
+    [reaction] = Reactions.available(state)
+    {next, _} = Reactions.resolve(state, reaction)
+    assert State.actor!(next, "p").block == 5
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end
