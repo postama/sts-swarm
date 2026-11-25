@@ -66,7 +66,11 @@ defmodule Spire.PowerChange do
   end
 
   def resolve(%State{} = state, %__MODULE__{} = change) do
-    _ = State.actor!(state, change.owner)
+    actor = State.actor!(state, change.owner)
+
+    if change.power.duration == :enemy_action and actor.role != :enemy,
+      do: raise(ArgumentError, "enemy-action countdowns require an enemy owner")
+
     powers = Map.get(state.powers, change.owner, %{})
     current = Map.get(powers, change.power.key)
 
@@ -282,6 +286,26 @@ defmodule Spire.PowerChange do
   def expire_after_attack(state, owner),
     do: expire_matching(state, owner, :attack_end, :attack_end_expiry)
 
+  @doc "Consumes one use of each enemy-action countdown and builds the completed expiry bodies."
+  def tick_enemy_action(state, owner) do
+    for {_, entry} <- sources(state, owner),
+        entry.definition.duration == :enemy_action,
+        reduce: {state, [], []} do
+      {current, trace, bodies} ->
+        power = entry.definition
+
+        {next, result} =
+          resolve(current, new(:remove_power, owner, power, Quantity.literal(:count, 1)))
+
+        bodies =
+          if entry.stacks == 1 and power.expiry,
+            do: [Spire.Program.bind_targets(power.expiry, %{self: owner}) | bodies],
+            else: bodies
+
+        {next, trace ++ [Map.put(result, :reason, :enemy_action_countdown)], bodies}
+    end
+  end
+
   defp expire_matching(state, owner, duration, reason) do
     state.powers
     |> Map.get(owner, %{})
@@ -332,6 +356,7 @@ defmodule Spire.PowerChange do
             stacking: entry.definition.stacking,
             trigger_resolution: entry.definition.trigger_resolution,
             duration: entry.definition.duration,
+            expiry: entry.definition.expiry,
             restriction: entry.definition.restriction
           )
 

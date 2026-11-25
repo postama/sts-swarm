@@ -66,6 +66,7 @@ defmodule Spire.Combat do
     :enemy_next,
     :enemy_body,
     :enemy_after,
+    :enemy_expiry,
     :combat_end,
     :won,
     :lost
@@ -168,7 +169,8 @@ defmodule Spire.Combat do
              (combat.phase != :setup or
                 (combat.turn == 0 and combat.state.reactions.pending == [])) and
              (combat.phase in [:setup, :start_turn, :combat_end, :won, :lost] or combat.turn > 0) and
-             (combat.phase not in [:enemy_body, :enemy_after] or not is_nil(combat.acting_enemy)) and
+             (combat.phase not in [:enemy_body, :enemy_after, :enemy_expiry] or
+                not is_nil(combat.acting_enemy)) and
              (combat.phase != :combat_end or State.outcome(combat.state) == :won) and
              (combat.phase not in [:won, :lost] or
                 (State.outcome(combat.state) == combat.phase and
@@ -211,7 +213,8 @@ defmodule Spire.Combat do
         :enemy_reset,
         :enemy_next,
         :enemy_body,
-        :enemy_after
+        :enemy_after,
+        :enemy_expiry
       ]
 
     unless not selected_phase or
@@ -894,7 +897,21 @@ defmodule Spire.Combat do
           ),
         else: combat.state
 
-    settle(%{combat | state: state, phase: :enemy_next}, trace, mode)
+    settle(%{combat | state: state, phase: :enemy_expiry}, trace, mode)
+  end
+
+  defp advance(%{phase: :enemy_expiry} = combat, trace, mode) do
+    {state, effects, bodies} =
+      Spire.PowerChange.tick_enemy_action(combat.state, combat.acting_enemy)
+
+    rule = Program.sequence(Enum.reverse(bodies))
+
+    result =
+      if mode == :execute,
+        do: Program.run(state, rule, combat: true, catalog: combat.catalog),
+        else: Program.preview_transition(state, rule, combat: true, catalog: combat.catalog)
+
+    continue(%{combat | phase: :enemy_next}, result, trace ++ effects, mode)
   end
 
   defp select_tracks(combat, state),

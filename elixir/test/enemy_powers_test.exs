@@ -294,5 +294,37 @@ defmodule Spire.EnemyPowersTest do
     assert State.actor!(state, "boss").hp == 90
   end
 
+  test "enemy action countdowns expire only after the owner's completed action" do
+    owner = Target.relative(:self)
+    strength = Effect.gain_strength(owner, Quantity.literal(:strength, 2))
+    power = Spire.Power.new("countdown", [], duration: :enemy_action, expiry: strength)
+    setup = PowerChange.new(:apply_power, owner, power, count(2))
+    idle = Program.sequence([])
+    pattern = Spire.EnemyPattern.new(script: [Spire.EnemyMove.new(idle)], setup: setup)
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "e" => Actor.new(:enemy, 5, 5),
+        "other" => Actor.new(:enemy, 5, 5)
+      })
+      |> State.put_zones("p", Spire.Zones.new())
+
+    combat =
+      Spire.Combat.new(state, Spire.Catalog.new([], %{}), "p", ["e", "other"], %{
+        "e" => pattern,
+        "other" => idle
+      })
+
+    {combat, _} = Spire.Combat.start(combat)
+    {next, _} = Spire.Combat.step(combat, :end_turn)
+    assert [{"countdown", %{stacks: 1}}] = PowerChange.sources(next.state, "e")
+    assert State.actor!(next.state, "e").strength == 0
+    next = next |> Codec.encode_combat() |> Codec.decode_combat()
+    {next, _} = Spire.Combat.step(next, :end_turn)
+    assert PowerChange.sources(next.state, "e") == []
+    assert State.actor!(next.state, "e").strength == 2
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end

@@ -2191,6 +2191,7 @@ defmodule Spire.Codec do
       |> Map.put_new("incoming_hit_bonus", :null)
       |> Map.put_new("block_after_damage", :null)
       |> Map.put_new("hp_floor", :null)
+      |> Map.put_new("expiry", :null)
       |> Map.put_new("turn_bonuses", [])
       |> Map.put_new("blocked_gains", [])
 
@@ -2217,6 +2218,7 @@ defmodule Spire.Codec do
       "stacking",
       "trigger_resolution",
       "duration",
+      "expiry",
       "restriction"
     ])
 
@@ -2272,7 +2274,15 @@ defmodule Spire.Codec do
       stacking: enum!(node["stacking"], [:add, :replace]),
       trigger_resolution: enum!(node["trigger_resolution"], [:scaled, :per_stack]),
       duration:
-        enum!(node["duration"], [:combat, :end_turn, :next_turn, :after_reset, :attack_end]),
+        enum!(node["duration"], [
+          :combat,
+          :end_turn,
+          :next_turn,
+          :after_reset,
+          :attack_end,
+          :enemy_action
+        ]),
+      expiry: if(node["expiry"] == :null, do: nil, else: rule!(node["expiry"])),
       restriction: restriction!(node["restriction"])
     )
   end

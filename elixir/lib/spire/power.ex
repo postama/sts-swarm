@@ -36,12 +36,13 @@ defmodule Spire.Power do
     stacking: :add,
     trigger_resolution: :scaled,
     duration: :combat,
+    expiry: nil,
     restriction: nil
   ]
 
   @type t :: %__MODULE__{
           stacking: :add | :replace,
-          duration: :combat | :end_turn | :next_turn | :after_reset | :attack_end,
+          duration: :combat | :end_turn | :next_turn | :after_reset | :attack_end | :enemy_action,
           restriction: nil | PowerRestriction.t()
         }
 
@@ -56,6 +57,7 @@ defmodule Spire.Power do
     stacking = Keyword.get(options, :stacking, :add)
     trigger_resolution = Keyword.get(options, :trigger_resolution, :scaled)
     duration = Keyword.get(options, :duration, :combat)
+    expiry = Keyword.get(options, :expiry)
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
     card_bonuses = Keyword.get(options, :card_bonuses, [])
@@ -176,6 +178,7 @@ defmodule Spire.Power do
                  :stacking,
                  :trigger_resolution,
                  :duration,
+                 :expiry,
                  :restriction,
                  :card_rules,
                  :card_bonuses
@@ -188,9 +191,24 @@ defmodule Spire.Power do
       do: raise(ArgumentError, "Power hit bonuses must be typed modifier definitions")
 
     unless stacking in [:add, :replace] and trigger_resolution in [:scaled, :per_stack] and
-             duration in [:combat, :end_turn, :next_turn, :after_reset, :attack_end] and
+             duration in [
+               :combat,
+               :end_turn,
+               :next_turn,
+               :after_reset,
+               :attack_end,
+               :enemy_action
+             ] and
              (is_nil(restriction) or is_struct(restriction, PowerRestriction)),
            do: raise(ArgumentError, "invalid Power policies")
+
+    if expiry do
+      unless duration == :enemy_action,
+        do: raise(ArgumentError, "expiry body requires an enemy-action countdown")
+
+      _ = Program.mechanics(expiry)
+      _ = Program.bind_targets(expiry, %{self: "owner"})
+    end
 
     unless is_list(card_rules) and Enum.all?(card_rules, &is_struct(&1, CardPlayRule)),
       do: raise(ArgumentError, "Power card rules must be typed")
@@ -239,6 +257,7 @@ defmodule Spire.Power do
       stacking: stacking,
       trigger_resolution: trigger_resolution,
       duration: duration,
+      expiry: expiry,
       restriction: restriction
     }
   end
@@ -290,6 +309,7 @@ defmodule Spire.Power do
     }
     |> put_if(:skip_end_turn_discard, power.skip_end_turn_discard, power.skip_end_turn_discard)
     |> put_if(:hp_floor, power.hp_floor, power.hp_floor && Quantity.mechanics(power.hp_floor))
+    |> put_if(:expiry, power.expiry, power.expiry && Program.mechanics(power.expiry))
     |> put_if(
       :incoming_hit_cap,
       power.incoming_hit_cap,
