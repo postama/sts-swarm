@@ -164,6 +164,24 @@ defmodule Spire.Resolver do
      add_hp_loss_response(consequence, prevention)}
   end
 
+  defp apply_effect(state, %Effect{op: :gain_gold, amount: %Quantity{unit: :gold}} = effect) do
+    before = State.actor!(state, effect.target)
+    unless before.role == :player, do: raise(ArgumentError, "only players can gain Gold")
+    requested = Quantity.evaluate(effect.amount, state)
+    gained = if Spire.Power.blocks_gain?(state, effect.target, :gold), do: 0, else: requested
+    after_actor = %{before | gold: before.gold + gained}
+
+    {State.put_actor(state, effect.target, after_actor),
+     %{
+       op: :gain_gold,
+       target: effect.target,
+       amount: requested,
+       gold_gained: gained,
+       before: Map.from_struct(before),
+       after: Map.from_struct(after_actor)
+     }}
+  end
+
   defp apply_effect(%State{} = state, %Effect{op: :heal, amount: %Quantity{unit: :hp}} = effect) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)

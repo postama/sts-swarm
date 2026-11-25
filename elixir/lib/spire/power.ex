@@ -25,6 +25,8 @@ defmodule Spire.Power do
     active: nil,
     hp_loss_cap: nil,
     reset_retention: [],
+    turn_bonuses: [],
+    blocked_gains: [],
     skip_end_turn_discard: false,
     lethal_revival: nil,
     stacking: :add,
@@ -35,7 +37,7 @@ defmodule Spire.Power do
 
   @type t :: %__MODULE__{
           stacking: :add | :replace,
-          duration: :combat | :end_turn | :next_turn,
+          duration: :combat | :end_turn | :next_turn | :after_reset,
           restriction: nil | PowerRestriction.t()
         }
 
@@ -78,6 +80,19 @@ defmodule Spire.Power do
     end
 
     reset_retention = Keyword.get(options, :reset_retention, [])
+    turn_bonuses = Keyword.get(options, :turn_bonuses, [])
+    blocked_gains = Keyword.get(options, :blocked_gains, [])
+
+    unless is_list(turn_bonuses) and
+             Enum.all?(
+               turn_bonuses,
+               &match?(%Quantity{unit: unit} when unit in [:energy, :count], &1)
+             ) and
+             is_list(blocked_gains) and Enum.uniq(blocked_gains) == blocked_gains and
+             Enum.all?(blocked_gains, &(&1 in [:gold, :potions])),
+           do: raise(ArgumentError, "invalid turn bonus or reward restriction")
+
+    Enum.each(turn_bonuses, &bind_amount(&1, "owner", 1))
     skip_end_turn_discard = Keyword.get(options, :skip_end_turn_discard, false)
     lethal_revival = Keyword.get(options, :lethal_revival)
 
@@ -121,6 +136,8 @@ defmodule Spire.Power do
                  :active,
                  :hp_loss_cap,
                  :reset_retention,
+                 :turn_bonuses,
+                 :blocked_gains,
                  :skip_end_turn_discard,
                  :lethal_revival,
                  :stacking,
@@ -138,7 +155,7 @@ defmodule Spire.Power do
       do: raise(ArgumentError, "Power hit bonuses must be typed modifier definitions")
 
     unless stacking in [:add, :replace] and trigger_resolution in [:scaled, :per_stack] and
-             duration in [:combat, :end_turn, :next_turn] and
+             duration in [:combat, :end_turn, :next_turn, :after_reset] and
              (is_nil(restriction) or is_struct(restriction, PowerRestriction)),
            do: raise(ArgumentError, "invalid Power policies")
 
@@ -176,6 +193,8 @@ defmodule Spire.Power do
       active: active,
       hp_loss_cap: hp_loss_cap,
       reset_retention: Enum.map(reset_retention, &canonical_retention/1),
+      turn_bonuses: turn_bonuses,
+      blocked_gains: Enum.sort(blocked_gains),
       skip_end_turn_discard: skip_end_turn_discard,
       lethal_revival: lethal_revival,
       card_rules: card_rules,
@@ -205,6 +224,8 @@ defmodule Spire.Power do
       active: if(power.active, do: Trigger.mechanics(power.active), else: nil),
       hp_loss_cap:
         if(power.hp_loss_cap, do: Spire.HpLossCap.mechanics(power.hp_loss_cap), else: nil),
+      turn_bonuses: Enum.map(power.turn_bonuses, &Quantity.mechanics/1),
+      blocked_gains: power.blocked_gains,
       reset_retention:
         Enum.map(power.reset_retention, fn resource ->
           %{
@@ -305,6 +326,21 @@ defmodule Spire.Power do
           entry.definition.reset_retention,
           &(retention_resource(&1) == resource)
         )
+    end)
+  end
+
+  def turn_bonus(state, owner, unit) when unit in [:energy, :count] do
+    for {_key, entry} <- Spire.PowerChange.sources(state, owner),
+        entry.stacks > 0,
+        %Quantity{unit: ^unit} = bonus <- entry.definition.turn_bonuses,
+        reduce: 0 do
+      total -> total + Quantity.evaluate(bind_amount(bonus, owner, entry.stacks), state)
+    end
+  end
+
+  def blocks_gain?(state, owner, resource) when resource in [:gold, :potions] do
+    Enum.any?(Spire.PowerChange.sources(state, owner), fn {_key, entry} ->
+      entry.stacks > 0 and resource in entry.definition.blocked_gains
     end)
   end
 

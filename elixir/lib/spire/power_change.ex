@@ -262,11 +262,17 @@ defmodule Spire.PowerChange do
 
   def active_id(owner, key), do: prefix(owner, key) <> "active"
 
-  def expire_before_turn_start(state, owner) do
+  def expire_before_turn_start(state, owner),
+    do: expire_at_reset(state, owner, :next_turn, :next_turn_expiry)
+
+  def expire_after_turn_reset(state, owner),
+    do: expire_at_reset(state, owner, :after_reset, :after_reset_expiry)
+
+  defp expire_at_reset(state, owner, duration, reason) do
     state.powers
     |> Map.get(owner, %{})
     |> Enum.sort()
-    |> Enum.filter(fn {_, entry} -> entry.definition.duration == :next_turn end)
+    |> Enum.filter(fn {_, entry} -> entry.definition.duration == duration end)
     |> Enum.reduce({state, []}, fn {_, entry}, {current, trace} ->
       {next, result} =
         resolve(
@@ -274,7 +280,7 @@ defmodule Spire.PowerChange do
           new(:remove_power, owner, entry.definition, Quantity.literal(:count, entry.stacks))
         )
 
-      {next, trace ++ [Map.put(result, :reason, :next_turn_expiry)]}
+      {next, trace ++ [Map.put(result, :reason, reason)]}
     end)
   end
 
@@ -301,6 +307,8 @@ defmodule Spire.PowerChange do
             active: entry.definition.active,
             hp_loss_cap: entry.definition.hp_loss_cap,
             reset_retention: entry.definition.reset_retention,
+            turn_bonuses: entry.definition.turn_bonuses,
+            blocked_gains: entry.definition.blocked_gains,
             skip_end_turn_discard: entry.definition.skip_end_turn_discard,
             lethal_revival: entry.definition.lethal_revival,
             stacking: entry.definition.stacking,

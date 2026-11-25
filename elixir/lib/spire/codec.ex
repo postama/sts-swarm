@@ -87,6 +87,7 @@ defmodule Spire.Codec do
     :lose_hp,
     :heal,
     :gain_energy,
+    :gain_gold,
     :lose_energy,
     :spend_energy,
     :draw
@@ -1774,6 +1775,8 @@ defmodule Spire.Codec do
       |> Map.put_new("trigger_resolution", "scaled")
       |> Map.put_new("skip_end_turn_discard", false)
       |> Map.put_new("lethal_revival", :null)
+      |> Map.put_new("turn_bonuses", [])
+      |> Map.put_new("blocked_gains", [])
 
     keys!(node, [
       "key",
@@ -1786,6 +1789,8 @@ defmodule Spire.Codec do
       "active",
       "hp_loss_cap",
       "reset_retention",
+      "turn_bonuses",
+      "blocked_gains",
       "skip_end_turn_discard",
       "lethal_revival",
       "card_rules",
@@ -1822,12 +1827,14 @@ defmodule Spire.Codec do
       hp_loss_cap:
         if(node["hp_loss_cap"] == :null, do: nil, else: hp_loss_cap!(node["hp_loss_cap"])),
       reset_retention: Enum.map(node["reset_retention"], &reset_retention!/1),
+      turn_bonuses: Enum.map(node["turn_bonuses"], &quantity!/1),
+      blocked_gains: Enum.map(node["blocked_gains"], &enum!(&1, [:gold, :potions])),
       skip_end_turn_discard: node["skip_end_turn_discard"],
       lethal_revival: if(node["lethal_revival"] != :null, do: quantity!(node["lethal_revival"])),
       card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),
       stacking: enum!(node["stacking"], [:add, :replace]),
       trigger_resolution: enum!(node["trigger_resolution"], [:scaled, :per_stack]),
-      duration: enum!(node["duration"], [:combat, :end_turn, :next_turn]),
+      duration: enum!(node["duration"], [:combat, :end_turn, :next_turn, :after_reset]),
       restriction: restriction!(node["restriction"])
     )
   end

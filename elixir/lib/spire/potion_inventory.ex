@@ -30,9 +30,11 @@ defmodule Spire.PotionInventory do
   def gain(state, owner, %Potion{} = potion) do
     inventory = get(state, owner)
 
-    if length(inventory.items) < inventory.limit,
-      do: {:ok, put(state, owner, %{inventory | items: inventory.items ++ [potion]})},
-      else: {:full, state}
+    cond do
+      Spire.Power.blocks_gain?(state, owner, :potions) -> {:blocked, state}
+      length(inventory.items) >= inventory.limit -> {:full, state}
+      true -> {:ok, put(state, owner, %{inventory | items: inventory.items ++ [potion]})}
+    end
   end
 
   def discard(state, owner, index) when is_integer(index) and index >= 0 do
@@ -51,7 +53,9 @@ defmodule Spire.PotionInventory do
     unless State.actor!(state, owner).role == :player,
       do: raise(ArgumentError, "only players can receive potion offers")
 
-    min(count, length(state.potion_deck || []))
+    if Spire.Power.blocks_gain?(state, owner, :potions),
+      do: 0,
+      else: min(count, length(state.potion_deck || []))
   end
 
   def offer(state, _owner, 0), do: {state, %{op: :potions_offered, count: 0}}
@@ -70,11 +74,16 @@ defmodule Spire.PotionInventory do
 
     declines = Enum.map(Enum.with_index(offers), fn {_, index} -> {:skip_potion_offer, index} end)
 
-    if length(inventory.items) < inventory.limit do
-      Enum.map(declines, fn {_, index} -> {:claim_potion_offer, index} end) ++ declines
-    else
-      Enum.map(Enum.with_index(inventory.items), fn {_, index} -> {:discard_potion, index} end) ++
+    cond do
+      Spire.Power.blocks_gain?(state, owner, :potions) ->
         declines
+
+      length(inventory.items) < inventory.limit ->
+        Enum.map(declines, fn {_, index} -> {:claim_potion_offer, index} end) ++ declines
+
+      true ->
+        Enum.map(Enum.with_index(inventory.items), fn {_, index} -> {:discard_potion, index} end) ++
+          declines
     end
   end
 

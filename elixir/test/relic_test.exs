@@ -48,5 +48,38 @@ defmodule Spire.RelicTest do
     refute action in Combat.legal_actions(next_turn)
   end
 
+  test "passive bonuses and gain restrictions work through shared actions and codecs" do
+    owner = Target.relative(:self)
+
+    bonus =
+      Power.new("bonus", [],
+        turn_bonuses: [q(:energy, 1), q(:count, 1)],
+        blocked_gains: [:gold, :potions]
+      )
+
+    relic = Relic.new("modifier", bonus)
+
+    state =
+      %{"p" => Actor.new(:player, 7, 10, gold: 3), "e" => Actor.new(:enemy, 10, 10)}
+      |> State.new()
+      |> State.put_zones("p", Zones.new())
+      |> Relic.install("p", relic)
+
+    potion = Spire.Potion.new("candidate", body: Effect.gain_energy(owner, q(:energy, 1)))
+    state = Spire.PotionInventory.put_deck(state, [potion])
+    assert {:blocked, ^state} = Spire.PotionInventory.gain(state, "p", potion)
+    assert Spire.PotionInventory.offerable_count(state, "p", 1) == 0
+
+    {state, gold} = Spire.Resolver.resolve(state, Effect.gain_gold("p", q(:gold, 5)))
+    assert gold.gold_gained == 0
+    assert State.actor!(state, "p").gold == 3
+    assert Power.turn_bonus(state, "p", :count) == 1
+    assert Codec.decode_state(Codec.encode_state(state)) == state
+
+    combat = Combat.new(state, Catalog.new([], %{}), "p", ["e"], %{"e" => Program.sequence([])})
+    {combat, _} = Combat.start(combat)
+    assert State.actor!(combat.state, "p").energy == 4
+  end
+
   defp q(unit, amount), do: Quantity.literal(unit, amount)
 end

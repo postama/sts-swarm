@@ -39,6 +39,9 @@ defmodule Spire.Effect do
       when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :heal, target: target, amount: amount}
 
+  def gain_gold(target, %Quantity{unit: :gold} = amount) when is_target(target),
+    do: %__MODULE__{op: :gain_gold, target: target, amount: amount}
+
   def gain_energy(target, %Quantity{unit: :energy} = amount)
       when is_target(target),
       do: %__MODULE__{op: :gain_energy, target: target, amount: amount}

@@ -632,9 +632,11 @@ defmodule Spire.Combat do
 
     block = Spire.Power.retained_on_reset(state, combat.player, :block)
     carryover = Spire.Power.retained_on_reset(state, combat.player, :energy)
-    energy = min(6, carryover + combat.energy_per_turn)
+    bonus = Spire.Power.turn_bonus(state, combat.player, :energy)
+    energy = min(6, carryover + combat.energy_per_turn + bonus)
     next_actor = %{actor | energy: energy, block: block, hp_lost_this_turn: 0}
     state = State.put_actor(%{state | die: %Die{}}, combat.player, next_actor)
+    {state, after_reset} = Spire.PowerChange.expire_after_turn_reset(state, combat.player)
     zones = State.zones!(state, combat.player)
     state = State.put_zones(state, combat.player, %{zones | draw_blocked: false})
 
@@ -654,13 +656,14 @@ defmodule Spire.Combat do
       )
 
     combat = %{combat | state: state, enemy_tracks: tracks, turn: combat.turn + 1, phase: :draw}
-    settle(combat, trace ++ expiry ++ [reset], mode)
+    settle(combat, trace ++ expiry ++ [reset] ++ after_reset, mode)
   end
 
   defp advance(%{phase: :draw} = combat, trace, mode) do
     state = combat.state
     combat = %{combat | phase: :roll}
-    draw = Effect.draw(combat.player, Quantity.literal(:count, combat.hand_size))
+    draw_count = combat.hand_size + Spire.Power.turn_bonus(state, combat.player, :count)
+    draw = Effect.draw(combat.player, Quantity.literal(:count, draw_count))
 
     result =
       if mode == :preview,
