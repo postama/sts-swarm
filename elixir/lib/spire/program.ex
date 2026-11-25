@@ -33,6 +33,7 @@ defmodule Spire.Program do
     Draw,
     DrawBranch,
     DrawAndPlay,
+    DieAbilityCopy,
     DefeatBonus,
     DrawControl,
     Deferred,
@@ -341,6 +342,9 @@ defmodule Spire.Program do
   def bind_targets(%PotionReward{} = rule, bindings),
     do: PotionReward.bind_targets(rule, bindings)
 
+  def bind_targets(%DieAbilityCopy{} = rule, bindings),
+    do: DieAbilityCopy.bind_targets(rule, bindings)
+
   def bind_targets(%DrawAndPlay{} = rule, bindings), do: DrawAndPlay.bind_targets(rule, bindings)
 
   def bind_targets(%DrawBranch{} = rule, bindings), do: DrawBranch.bind_targets(rule, bindings)
@@ -419,6 +423,8 @@ defmodule Spire.Program do
   def bind(%DefeatBonus{} = rule, amount), do: DefeatBonus.bind(rule, amount)
 
   def bind(%PotionReward{} = rule, amount), do: PotionReward.bind(rule, amount)
+
+  def bind(%DieAbilityCopy{} = rule, amount), do: DieAbilityCopy.bind(rule, amount)
 
   def bind(%DrawAndPlay{} = rule, amount), do: DrawAndPlay.bind(rule, amount)
 
@@ -503,6 +509,8 @@ defmodule Spire.Program do
   def bind_play(%DefeatBonus{} = rule, context), do: DefeatBonus.bind_context(rule, context)
 
   def bind_play(%PotionReward{} = rule, context), do: PotionReward.bind_context(rule, context)
+
+  def bind_play(%DieAbilityCopy{} = rule, context), do: DieAbilityCopy.bind_context(rule, context)
 
   def bind_play(%DrawAndPlay{} = rule, context), do: DrawAndPlay.bind_context(rule, context)
 
@@ -611,6 +619,8 @@ defmodule Spire.Program do
   def mechanics(%DefeatBonus{} = rule), do: DefeatBonus.mechanics(rule)
 
   def mechanics(%PotionReward{} = rule), do: PotionReward.mechanics(rule)
+
+  def mechanics(%DieAbilityCopy{} = rule), do: DieAbilityCopy.mechanics(rule)
 
   def mechanics(%DrawAndPlay{} = rule), do: DrawAndPlay.mechanics(rule)
 
@@ -761,6 +771,9 @@ defmodule Spire.Program do
       {next, result} -> {next, [result | trace]}
     end
   end
+
+  defp execute_rule(state, %DieAbilityCopy{} = rule, trace, mode),
+    do: execute(state, DieAbilityCopy.expand(state, rule), trace, mode)
 
   defp execute_rule(state, %DrawAndPlay{} = rule, trace, mode) do
     case DrawAndPlay.expand(state, rule, mode) do
@@ -1171,6 +1184,7 @@ defmodule Spire.Program do
   defp rule!(%DefeatBonus{}), do: :ok
   defp rule!(%DrawBranch{}), do: :ok
   defp rule!(%DrawAndPlay{}), do: :ok
+  defp rule!(%DieAbilityCopy{}), do: :ok
   defp rule!(%PotionReward{}), do: :ok
   defp rule!(%TimedPower{}), do: :ok
   defp rule!(%VirtualAttack{}), do: :ok

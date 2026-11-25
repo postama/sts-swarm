@@ -35,6 +35,7 @@ defmodule Spire.Codec do
     DrawControl,
     DrawAndPlay,
     DieControl,
+    DieAbilityCopy,
     Effect,
     HitBonus,
     Event,
@@ -999,6 +1000,21 @@ defmodule Spire.Codec do
       do: raise(ArgumentError, "invalid potion reward source")
 
     PotionReward.new(target!(node["owner"]), quantity!(node["count"]))
+  end
+
+  defp rule!(%{"op" => "copy_die_relic_ability"} = node) do
+    keys!(node, ["op", "owner", "faces", "fallback", "scope"])
+
+    unless node["scope"] == "owned_noncopier_die_abilities",
+      do: raise(ArgumentError, "invalid die ability copy scope")
+
+    faces =
+      Enum.map(node["faces"], fn amount ->
+        %Quantity{unit: :die_face, expression: {:literal, face}} = quantity!(amount)
+        face
+      end)
+
+    DieAbilityCopy.new(target!(node["owner"]), faces, rule!(node["fallback"]))
   end
 
   defp rule!(%{"op" => "draw_and_play"} = node) do

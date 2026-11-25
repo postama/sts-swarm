@@ -44,6 +44,10 @@ defmodule Spire.PowerChange do
   def item_key(kind, instance) when kind in [:relic, :potion] and is_binary(instance),
     do: "@" <> Atom.to_string(kind) <> "/" <> Base.url_encode64(instance, padding: false)
 
+  def source_kind("@relic/" <> _), do: :relic
+  def source_kind("@potion/" <> _), do: :potion
+  def source_kind(_), do: :power
+
   @doc "Consumes a lethal revival only after all earlier HP-loss rules have allowed lethal loss."
   def revive(state, owner) do
     case Enum.find(sources(state, owner), fn {_key, entry} ->
