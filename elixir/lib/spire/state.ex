@@ -7,6 +7,9 @@ defmodule Spire.State do
     :rng,
     enemy_layout: %EnemyLayout{},
     enemy_intents: %{},
+    summons: %{},
+    summon_pools: %{},
+    next_summon: 1,
     card_instances: %{},
     card_copies: %{},
     card_play_snapshots: %{},
@@ -101,6 +104,7 @@ defmodule Spire.State do
     %{
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
       enemy_layout: EnemyLayout.observe(state),
+      summons: Map.new(state.summons, fn {id, summon} -> {id, %{owner: summon.owner}} end),
       card_copies: state.card_copies,
       card_history: Spire.CardHistory.observe(state),
       card_attachments: Spire.CardAttachment.observe(state),

@@ -25,6 +25,7 @@ defmodule Spire.Combat do
     Resolver,
     RNG,
     State,
+    Summon,
     Shivs,
     Zones
   }
@@ -121,6 +122,7 @@ defmodule Spire.Combat do
       do: raise(ArgumentError, "selected enemy intents disagree with combat tracks")
 
     _ = Spire.EnemyLayout.validate!(combat.state.enemy_layout, combat.state.actors)
+    _ = Summon.validate_state!(combat.state)
     _ = Spire.Stance.validate_state!(combat.state)
     _ = Shivs.validate_state!(combat.state)
     _ = Orbs.validate_state!(combat.state)
@@ -165,7 +167,7 @@ defmodule Spire.Combat do
                 combat.state.reactions.pending != [] or not is_nil(combat.state.pending_choice)) and
              (combat.phase != :setup or
                 (combat.turn == 0 and combat.state.reactions.pending == [])) and
-             (combat.phase in [:setup, :combat_end, :won, :lost] or combat.turn > 0) and
+             (combat.phase in [:setup, :start_turn, :combat_end, :won, :lost] or combat.turn > 0) and
              (combat.phase not in [:enemy_body, :enemy_after] or not is_nil(combat.acting_enemy)) and
              (combat.phase != :combat_end or State.outcome(combat.state) == :won) and
              (combat.phase not in [:won, :lost] or
@@ -524,7 +526,7 @@ defmodule Spire.Combat do
   defp act(combat, :lock_die, _mode), do: {%{combat | phase: :die_lock}, []}
 
   defp settle(combat, trace, mode) do
-    combat = EnemyIntent.sync(combat)
+    combat = sync_summons(combat)
 
     outcome = State.outcome(combat.state)
 
@@ -970,11 +972,51 @@ defmodule Spire.Combat do
   defp wrap(combat, {state, trace}), do: {%{combat | state: state}, trace}
 
   defp wrap(combat, {:chance, state, trace, effect}),
-    do: {:chance, %{combat | state: state}, trace, effect}
+    do: {:chance, sync_summons(%{combat | state: state}), trace, effect}
 
   defp continue(combat, {state, results}, trace, mode),
     do: settle(%{combat | state: state}, trace ++ results, mode)
 
   defp continue(combat, {:chance, state, results, effect}, trace, _mode),
-    do: {:chance, %{combat | state: state}, trace ++ results, effect}
+    do: {:chance, sync_summons(%{combat | state: state}), trace ++ results, effect}
+
+  defp sync_summons(combat) do
+    combat.state.summons
+    |> Enum.reject(fn {id, _} -> Map.has_key?(combat.enemy_rules, id) end)
+    |> Enum.sort_by(fn {_, entry} -> entry.index end)
+    |> Enum.reduce(combat, fn {id, entry}, current ->
+      pattern = entry.definition.pattern
+      track = %EnemyTrack{}
+
+      track =
+        if current.state.die.face,
+          do: EnemyPattern.select(pattern, track, current.state.die.face),
+          else: track
+
+      {before, [owner | after_owner]} =
+        Enum.split_while(current.enemy_order, &(&1 != entry.owner))
+
+      order =
+        case entry.placement do
+          :left ->
+            before ++ [id, owner | after_owner]
+
+          :right ->
+            {right_summons, rest} =
+              Enum.split_while(after_owner, fn other ->
+                match?(%{owner: ^owner, placement: :right}, current.state.summons[other])
+              end)
+
+            before ++ [owner] ++ right_summons ++ [id | rest]
+        end
+
+      %{
+        current
+        | enemy_order: order,
+          enemy_rules: Map.put(current.enemy_rules, id, pattern),
+          enemy_tracks: Map.put(current.enemy_tracks, id, track)
+      }
+    end)
+    |> EnemyIntent.sync()
+  end
 end

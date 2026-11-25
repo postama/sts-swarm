@@ -634,6 +634,12 @@ defmodule Spire.Codec do
         poison: state.poison,
         enemy_layout: EnemyLayout.observe(state),
         enemy_intents: Map.new(state.enemy_intents, fn {id, rule} -> {id, worker_data(rule)} end),
+        summons:
+          Map.new(state.summons, fn {id, entry} ->
+            {id, Map.update!(entry, :definition, &enemy_definition_data/1)}
+          end),
+        summon_pools: state.summon_pools,
+        next_summon: state.next_summon,
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
         reactions: reaction_data(state.reactions),
@@ -688,6 +694,9 @@ defmodule Spire.Codec do
       |> Map.put_new("potion_deck", :null)
       |> Map.put_new("potion_offers", %{})
       |> Map.put_new("run_item_request", :null)
+      |> Map.put_new("summons", %{})
+      |> Map.put_new("summon_pools", %{})
+      |> Map.put_new("next_summon", 1)
 
     keys!(data, [
       "actors",
@@ -705,6 +714,9 @@ defmodule Spire.Codec do
       "poison",
       "enemy_layout",
       "enemy_intents",
+      "summons",
+      "summon_pools",
+      "next_summon",
       "rng",
       "zones",
       "reactions",
@@ -897,6 +909,21 @@ defmodule Spire.Codec do
              end)}
           end),
         enemy_intents: Map.new(data["enemy_intents"], fn {id, rule} -> {id, rule!(rule)} end),
+        summons:
+          Map.new(data["summons"], fn {id, entry} ->
+            keys!(entry, ["definition", "owner", "group", "placement", "index"])
+
+            {id,
+             %{
+               definition: enemy_definition!(entry["definition"]),
+               owner: entry["owner"],
+               group: nullable(entry["group"]),
+               placement: enum!(entry["placement"], [:left, :right]),
+               index: entry["index"]
+             }}
+          end),
+        summon_pools: data["summon_pools"],
+        next_summon: data["next_summon"],
         poison: data["poison"],
         die: die,
         die_controls: controls,
@@ -964,6 +991,7 @@ defmodule Spire.Codec do
     |> HpLossGuard.validate_state!()
     |> Spire.CardCopy.validate_state!()
     |> Spire.EnemyIntent.validate_state!()
+    |> Spire.Summon.validate_state!()
     |> PowerChange.validate_state!()
     |> Poison.validate_state!()
     |> Stance.validate_state!()
@@ -1577,6 +1605,48 @@ defmodule Spire.Codec do
       card!(node["template"]),
       quantity!(node["count"]),
       enum!(node["destination"], [:draw_top, :discard])
+    )
+  end
+
+  defp rule!(%{"op" => "summon_enemy"} = node) do
+    keys!(node, [
+      "op",
+      "owner",
+      "roster",
+      "count",
+      "limit",
+      "placement",
+      "selection",
+      "group",
+      "pool"
+    ])
+
+    pool = nullable(node["pool"])
+    expected_selection = if pool, do: "draw_without_replacement", else: "ordered"
+
+    unless node["selection"] == expected_selection,
+      do: raise(ArgumentError, "invalid summon selection")
+
+    limit =
+      case node["limit"] do
+        :null ->
+          nil
+
+        quantity ->
+          case quantity!(quantity) do
+            %Quantity{unit: :count, expression: {:literal, amount}} -> amount
+            _ -> raise ArgumentError, "invalid summon limit"
+          end
+      end
+
+    Spire.Summon.new(
+      target!(node["owner"]),
+      Enum.map(node["roster"], &enemy_definition!/1),
+      quantity!(node["count"]),
+      limit: limit,
+      group: nullable(node["group"]),
+      pool: pool,
+      placement: enum!(node["placement"], [:left, :right])
     )
   end
 
@@ -2405,6 +2475,14 @@ defmodule Spire.Codec do
 
   defp worker_data(%Program{} = rule), do: Program.mechanics(rule)
 
+  defp worker_data(%Spire.Summon{} = rule) do
+    Map.merge(Spire.Summon.mechanics(rule), %{
+      roster: Enum.map(rule.roster, &enemy_definition_data/1),
+      group: rule.group,
+      pool: rule.pool
+    })
+  end
+
   defp worker_data(%module{} = value) do
     node = module.mechanics(value)
 
@@ -2423,6 +2501,14 @@ defmodule Spire.Codec do
   defp worker_data(value), do: value
 
   defp card_data(card), do: worker_data(card)
+
+  defp enemy_definition_data(definition),
+    do: %{key: definition.key, hp: definition.hp, pattern: worker_data(definition.pattern)}
+
+  defp enemy_definition!(node) do
+    keys!(node, ["key", "hp", "pattern"])
+    Spire.EnemyDefinition.new(node["key"], node["hp"], enemy_pattern!(node["pattern"]))
+  end
 
   defp reaction_data(reactions) do
     Reactions.observe(reactions)
