@@ -113,6 +113,33 @@ def monster_fixtures(keys, *, seeds=(0, 1, 42), rounds=4):
     return {"schema_version": 1, "cases": cases}
 
 
+def encounter_fixtures():
+    """Snapshot the slots and rewards of every frozen base and generated lineup."""
+    from spire_rl.game.content.board_game.boss_encounters import BOSS_FACTORIES
+    from spire_rl.game.content.board_game.encounters import ASCENSION_FACTORIES, ENCOUNTERS
+
+    def snapshot(encounter):
+        pools = encounter.variant_pools or (None,) * len(encounter.enemies)
+        reward = encounter.reward
+        return {
+            "slots": [[enemy.key, row, pool.key if pool else None]
+                      for enemy, row, pool in zip(encounter.enemies, encounter.rows, pools)],
+            "reward": {field: getattr(reward, field)
+                       for field in ("key", "gold", "potion", "relic", "upgrade")},
+        }
+
+    factories = BOSS_FACTORIES | ASCENSION_FACTORIES
+    return {
+        "schema_version": 1,
+        "base": {key: snapshot(encounter) for key, encounter in sorted(ENCOUNTERS.items())},
+        "generated": [[key, level, snapshot(factory(level))]
+                      for key, factory in sorted(factories.items()) for level in range(21)],
+        "pools": {pool.key: [enemy.key for enemy in pool.variants]
+                  for _, encounter in sorted(ENCOUNTERS.items())
+                  for pool in encounter.variant_pools if pool},
+    }
+
+
 def intent_fixtures(card_definitions=None, *, enemy_blocks=(0,), modifiers=((0, 0, 0, 0),)):
     """Selected declared hits, optional actual defensive card plays; no enemy catalog."""
     from itertools import product
@@ -165,8 +192,11 @@ if __name__ == "__main__":
     parser.add_argument("--intents", action="store_true")
     parser.add_argument("--card", choices=("dark_shackles", "flame_barrier"))
     parser.add_argument("--monsters", nargs="+", help="Frozen Python enemy keys to replay")
+    parser.add_argument("--encounters", action="store_true")
     args = parser.parse_args()
-    if args.monsters:
+    if args.encounters:
+        data, name = encounter_fixtures(), "encounter_catalog"
+    elif args.monsters:
         data, name = monster_fixtures(args.monsters), "monster_catalog"
     elif args.card:
         module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{args.card}")
