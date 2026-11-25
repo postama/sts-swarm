@@ -53,7 +53,8 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.StrikeDummy,
     Relics.WhiteBeast,
     Relics.LoadedDie,
-    Relics.DollysMirror
+    Relics.DollysMirror,
+    Relics.NilrysCodex
   ]
 
   def all do

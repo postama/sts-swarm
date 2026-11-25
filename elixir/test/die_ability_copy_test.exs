@@ -69,6 +69,14 @@ defmodule Spire.DieAbilityCopyTest do
     assert state.die.face == 1
   end
 
+  test "Nilry's Codex excludes other faces and retains the owner's printed draw" do
+    state = ready(["BGNilry's Codex", "BGSundial", "BGHappy Flower"], 4)
+    [copy, flower] = Spire.Reactions.available(state)
+    {state, _} = Spire.Reactions.resolve(state, copy)
+    assert Choices.available(state) == [0, 1]
+    assert flower in Spire.Reactions.available(%{state | pending_choice: nil})
+  end
+
   defp ready(keys, face) do
     state =
       State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)})
