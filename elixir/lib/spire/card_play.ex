@@ -242,6 +242,7 @@ defmodule Spire.CardPlay do
         raise(ArgumentError, "played card has no physical location")
 
     state = record_completion(state, player, copy, card.kind, events)
+    state = if destination == :supply, do: CardAbilities.retire(state, player, copy), else: state
     {state, %{op: :card_cleanup, card: copy, destination: destination, movement: movement}}
   end
 

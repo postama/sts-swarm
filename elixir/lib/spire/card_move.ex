@@ -1,6 +1,6 @@
 defmodule Spire.CardMove do
   @moduledoc "Shared physical-card movement, retention cleanup, and movement-derived events."
-  alias Spire.{CardRef, Catalog, Event, Quantity, Reactions, State, Target, Zones}
+  alias Spire.{CardAbilities, CardRef, Catalog, Event, Quantity, Reactions, State, Target, Zones}
   @zones [:hand, :draw, :discard, :exhaust, :playing, :powers, :scry, :supply, :attached]
   @reasons [:effect, :manual_discard, :end_turn, :ethereal, :cleanup, :scry, :expiry]
   @enforce_keys [:owner, :card, :from, :to, :reason]
@@ -58,7 +58,8 @@ defmodule Spire.CardMove do
         do: events ++ [Event.new(:discard_action, move.owner, Quantity.literal(:count, 1))],
         else: events
 
-    {Reactions.record_window(state, events), result}
+    state = state |> Reactions.record_window(events) |> retire_returned_copy(result)
+    {state, result}
   end
 
   @doc "Moves a homogeneous public batch or draw-pile Exhaust before recording one event window."
@@ -93,8 +94,16 @@ defmodule Spire.CardMove do
         do: events ++ [Event.new(:discard_action, first.owner, Quantity.literal(:count, 1))],
         else: events
 
-    {Reactions.record_window(state, events), trace}
+    state =
+      Enum.reduce(trace, Reactions.record_window(state, events), &retire_returned_copy(&2, &1))
+
+    {state, trace}
   end
+
+  defp retire_returned_copy(state, %{destination: :supply, owner: owner, card: copy}),
+    do: CardAbilities.retire(state, owner, copy)
+
+  defp retire_returned_copy(state, _result), do: state
 
   @doc "Authoritative transition without dispatch, so cleanup can join one larger event window."
   def transition(%State{} = state, %__MODULE__{} = move, options \\ []) do

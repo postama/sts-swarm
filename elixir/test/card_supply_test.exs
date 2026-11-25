@@ -158,5 +158,6 @@ defmodule Spire.CardSupplyTest do
     assert {:reaction, _} = reaction
     {exhausted, _} = Spire.Combat.step(waiting, reaction)
     assert State.zones!(exhausted.state, "p") == Zones.new(supply: ["copy"])
+    assert Codec.decode_combat(Codec.encode_combat(exhausted)) == exhausted
   end
 end

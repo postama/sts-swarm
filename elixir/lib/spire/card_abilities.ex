@@ -31,6 +31,18 @@ defmodule Spire.CardAbilities do
     %{state | reactions: %{state.reactions | triggers: triggers}}
   end
 
+  @doc "Removes abilities of a copy that returned to supply; queued reactions keep their bodies."
+  def retire(%State{} = state, owner, copy) do
+    prefix = copy_prefix(owner, copy)
+
+    triggers =
+      Map.reject(state.reactions.triggers, fn {id, _trigger} ->
+        String.starts_with?(id, prefix)
+      end)
+
+    %{state | reactions: %{state.reactions | triggers: triggers}}
+  end
+
   defp abilities(card) do
     owner = Target.relative(:self)
     copy = CardRef.relative(:source)
@@ -65,7 +77,8 @@ defmodule Spire.CardAbilities do
 
   defp prefix(owner), do: "@intrinsic/" <> Base.url_encode64(owner, padding: false) <> "/"
 
-  defp id(owner, copy, index),
-    do:
-      prefix(owner) <> Base.url_encode64(copy, padding: false) <> "/" <> Integer.to_string(index)
+  defp copy_prefix(owner, copy),
+    do: prefix(owner) <> Base.url_encode64(copy, padding: false) <> "/"
+
+  defp id(owner, copy, index), do: copy_prefix(owner, copy) <> Integer.to_string(index)
 end
