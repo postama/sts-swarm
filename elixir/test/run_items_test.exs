@@ -273,5 +273,30 @@ defmodule Spire.RunItemsTest do
     assert RunItems.step(run, {:jump_room, "campfire"}).room_jump == "campfire"
   end
 
+  test "Calling Bell gains the Curse only after its three separate relic offers" do
+    catalog = Spire.Content.BoardGame.Relics
+
+    decks = %{
+      relic: Enum.map(["BGAnchor", "BGLantern", "BGGoldenEye"], &catalog.fetch!/1),
+      curse: [Card.new("curse", q(:energy, 0), :curse, Program.sequence([]))]
+    }
+
+    run = RunItems.equip(run(decks: decks), catalog.fetch!("BGCalling Bell"))
+
+    run =
+      Enum.reduce(1..3, run, fn _, run ->
+        assert length(run.deck) == 2
+        RunItems.step(run, {:claim_run_reward, 0})
+      end)
+
+    assert Enum.map(RunItems.owned_relics(run), & &1.key) == [
+             "BGAnchor",
+             "BGLantern",
+             "BGGoldenEye"
+           ]
+
+    assert Catalog.card!(run.catalog, run.state, List.last(run.deck)).kind == :curse
+  end
+
   defp q(unit, count), do: Quantity.literal(unit, count)
 end
