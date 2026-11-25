@@ -72,24 +72,31 @@ defmodule Spire.Resolver do
     before = State.actor!(state, effect.target)
     unless before.role == :enemy, do: raise(ArgumentError, "threshold defeat targets enemies")
     threshold = Quantity.evaluate(effect.amount, state)
-    defeated = before.hp > 0 and before.hp <= threshold
-    after_actor = if defeated, do: %{before | hp: 0}, else: before
+    lethal = before.hp > 0 and before.hp <= threshold
+
+    {state, after_actor, recovery} =
+      if lethal,
+        do: Spire.EnemyRecovery.attempt(state, effect.target, %{before | hp: 0}),
+        else: {state, before, nil}
+
     {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
     cleared = Spire.Poison.cleared_tokens(state, effect.target, after_actor, cleared)
 
+    result = %{
+      op: :defeat_if_hp_at_most,
+      target: effect.target,
+      threshold: threshold,
+      defeated: lethal and after_actor.hp == 0,
+      hp_removed: if(lethal, do: before.hp, else: 0),
+      hp_lost: 0,
+      block_consumed: 0,
+      tokens_cleared: cleared,
+      before: Map.from_struct(before),
+      after: Map.from_struct(after_actor)
+    }
+
     {State.put_actor(state, effect.target, after_actor),
-     %{
-       op: :defeat_if_hp_at_most,
-       target: effect.target,
-       threshold: threshold,
-       defeated: defeated,
-       hp_removed: before.hp - after_actor.hp,
-       hp_lost: 0,
-       block_consumed: 0,
-       tokens_cleared: cleared,
-       before: Map.from_struct(before),
-       after: Map.from_struct(after_actor)
-     }}
+     add_hp_loss_response(result, recovery && {:recovered, recovery})}
   end
 
   defp apply_effect(
@@ -367,6 +374,10 @@ defmodule Spire.Resolver do
             {next, %{after_actor | hp: revival.restored_hp}, lost, {:revived, revival}}
         end
 
+      before.role == :enemy and lost > 0 and after_actor.hp == 0 ->
+        {next, actor, recovery} = Spire.EnemyRecovery.attempt(state, target, after_actor)
+        {next, actor, lost, recovery && {:recovered, recovery}}
+
       true ->
         prevention = if floor > 0 and allowed < min(amount, before.hp), do: %{hp_floor: floor}
         {state, after_actor, lost, prevention}
@@ -377,6 +388,9 @@ defmodule Spire.Resolver do
 
   defp add_hp_loss_response(consequence, {:revived, revival}),
     do: Map.put(consequence, :lethal_revival, revival)
+
+  defp add_hp_loss_response(consequence, {:recovered, recovery}),
+    do: Map.put(consequence, :enemy_recovery, recovery)
 
   defp add_hp_loss_response(consequence, prevention),
     do: Map.put(consequence, :hp_loss_prevention, prevention)

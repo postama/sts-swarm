@@ -38,6 +38,7 @@ defmodule Spire.Power do
     duration: :combat,
     expiry: nil,
     death_arrival: [],
+    enemy_recovery: nil,
     restriction: nil
   ]
 
@@ -60,6 +61,7 @@ defmodule Spire.Power do
     duration = Keyword.get(options, :duration, :combat)
     expiry = Keyword.get(options, :expiry)
     death_arrival = Keyword.get(options, :death_arrival, [])
+    enemy_recovery = Keyword.get(options, :enemy_recovery)
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
     card_bonuses = Keyword.get(options, :card_bonuses, [])
@@ -182,6 +184,7 @@ defmodule Spire.Power do
                  :duration,
                  :expiry,
                  :death_arrival,
+                 :enemy_recovery,
                  :restriction,
                  :card_rules,
                  :card_bonuses
@@ -223,6 +226,10 @@ defmodule Spire.Power do
                ArgumentError,
                "a death arrival requires unbounded summons owned by the defeated enemy"
              )
+
+    if not is_nil(enemy_recovery) and
+         (not is_struct(enemy_recovery, Spire.EnemyRecovery) or death_arrival != []),
+       do: raise(ArgumentError, "enemy recovery must be a typed alternative to a death arrival")
 
     unless is_list(card_rules) and Enum.all?(card_rules, &is_struct(&1, CardPlayRule)),
       do: raise(ArgumentError, "Power card rules must be typed")
@@ -275,6 +282,7 @@ defmodule Spire.Power do
       duration: duration,
       expiry: expiry,
       death_arrival: death_arrival,
+      enemy_recovery: enemy_recovery,
       restriction: restriction
     }
   end
@@ -326,6 +334,11 @@ defmodule Spire.Power do
     }
     |> put_if(:skip_end_turn_discard, power.skip_end_turn_discard, power.skip_end_turn_discard)
     |> put_if(:hp_floor, power.hp_floor, power.hp_floor && Quantity.mechanics(power.hp_floor))
+    |> put_if(
+      :enemy_recovery,
+      power.enemy_recovery,
+      power.enemy_recovery && Spire.EnemyRecovery.mechanics(power.enemy_recovery)
+    )
     |> put_if(:expiry, power.expiry, power.expiry && Program.mechanics(power.expiry))
     |> put_if(
       :death_arrival,

@@ -125,6 +125,7 @@ defmodule Spire.Combat do
     _ = Spire.EnemyLayout.validate!(combat.state.enemy_layout, combat.state.actors)
     _ = Summon.validate_state!(combat.state)
     _ = Spire.EnemyArrival.validate_state!(combat.state)
+    _ = Spire.EnemyRecovery.validate_state!(combat.state)
     _ = Spire.Stance.validate_state!(combat.state)
     _ = Shivs.validate_state!(combat.state)
     _ = Orbs.validate_state!(combat.state)
@@ -1056,6 +1057,25 @@ defmodule Spire.Combat do
           enemy_tracks: Map.put(current.enemy_tracks, id, track)
       }
     end)
+    |> sync_intent_jumps()
     |> EnemyIntent.sync()
+  end
+
+  defp sync_intent_jumps(combat) do
+    tracks =
+      Enum.reduce(combat.state.enemy_jumps, combat.enemy_tracks, fn {owner, index}, tracks ->
+        pattern = Map.fetch!(combat.enemy_rules, owner)
+        track = %{Map.fetch!(tracks, owner) | forced_index: index}
+        _ = EnemyPattern.validate_track!(pattern, track)
+
+        track =
+          if combat.state.die.face,
+            do: EnemyPattern.select(pattern, track, combat.state.die.face),
+            else: track
+
+        Map.put(tracks, owner, track)
+      end)
+
+    %{combat | state: %{combat.state | enemy_jumps: %{}}, enemy_tracks: tracks}
   end
 end

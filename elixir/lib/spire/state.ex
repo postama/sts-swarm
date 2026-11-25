@@ -11,6 +11,7 @@ defmodule Spire.State do
     summon_pools: %{},
     next_summon: 1,
     death_arrivals: %{},
+    enemy_jumps: %{},
     card_instances: %{},
     card_copies: %{},
     card_play_snapshots: %{},
