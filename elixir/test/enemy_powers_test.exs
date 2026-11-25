@@ -439,6 +439,23 @@ defmodule Spire.EnemyPowersTest do
     assert State.actor!(next, "e").strength == 0
   end
 
+  test "a party-wide maximum reads live Powers rather than summing both players" do
+    state =
+      State.new(%{
+        "e" => Actor.new(:enemy, 10, 10),
+        "p1" => Actor.new(:player, 20, 20),
+        "p2" => Actor.new(:player, 20, 20)
+      })
+      |> State.put_zones("p1", Spire.Zones.new(powers: ["a", "b"]))
+      |> State.put_zones("p2", Spire.Zones.new(powers: ["c", "d", "e"]))
+
+    amount = Quantity.as(:strength, Quantity.shared(:max_player_powers))
+    effect = Effect.gain_strength("e", amount)
+    effect = effect |> Codec.encode_rule() |> Codec.decode_rule()
+    {next, _} = Program.run(state, effect)
+    assert State.actor!(next, "e").strength == 3
+  end
+
   defp countdown_outcome(power, rounds) do
     owner = Target.relative(:self)
     hit = Program.hits(owner, [Target.relative(:target)], [Quantity.literal(:damage, 1)])

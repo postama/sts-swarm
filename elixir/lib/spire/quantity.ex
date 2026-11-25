@@ -115,6 +115,9 @@ defmodule Spire.Quantity do
 
   def shared(:player_count), do: %__MODULE__{unit: :count, expression: {:shared, :player_count}}
 
+  def shared(:max_player_powers),
+    do: %__MODULE__{unit: :count, expression: {:shared, :max_player_powers}}
+
   def shared(:die_face), do: %__MODULE__{unit: :die_face, expression: {:shared, :die_face}}
 
   def shared(:attacking_enemy_count),
@@ -383,6 +386,12 @@ defmodule Spire.Quantity do
 
   def evaluate(%__MODULE__{expression: {:shared, :player_count}}, %State{actors: actors}),
     do: Enum.count(actors, fn {_, actor} -> actor.role == :player end)
+
+  def evaluate(%__MODULE__{expression: {:shared, :max_player_powers}}, state) do
+    for {id, actor} <- state.actors, actor.role == :player, reduce: 0 do
+      most -> max(most, length(Map.get(state.zones, id, %Spire.Zones{}).powers))
+    end
+  end
 
   def evaluate(%__MODULE__{expression: {:shared, :living_enemy_count}}, %State{actors: actors}),
     do: Enum.count(actors, fn {_id, actor} -> actor.role == :enemy and actor.hp > 0 end)

@@ -2077,7 +2077,8 @@ defmodule Spire.Codec do
           :die_face,
           :living_enemy_count,
           :attacking_enemy_count,
-          :player_count
+          :player_count,
+          :max_player_powers
         ])
       )
 
