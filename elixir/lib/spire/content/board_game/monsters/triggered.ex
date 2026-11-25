@@ -2,16 +2,92 @@ defmodule Spire.Content.BoardGame.Monsters.Triggered do
   @moduledoc false
   alias Spire.{EnemyDefinition, EnemyPattern, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Cards.Dazed
-  alias Spire.Content.BoardGame.Powers.{Enraged, Flight, OrbWalker, Ritual, SporeCloud}
+
+  alias Spire.Content.BoardGame.Powers.{
+    Angry,
+    CurlUp,
+    Enraged,
+    Flight,
+    OrbWalker,
+    PainfulStabs,
+    Ritual,
+    Slow,
+    SporeCloud
+  }
+
   import Spire.Content.BoardGame.Monsters.Actions
 
   def definitions do
-    [cultist()] ++ nob_variants() ++ byrd_variants() ++ fungi_variants() ++ orb_walkers()
+    [cultist(), angry_gremlin()] ++
+      nob_variants() ++
+      byrd_variants() ++
+      fungi_variants() ++
+      orb_walkers() ++
+      lice() ++ books() ++ giant_heads()
   end
 
   defp cultist do
     pattern = EnemyPattern.new(script: [move([hit([1])])], setup: power(Ritual.definition()))
     EnemyDefinition.new("BGCultist", 9, pattern)
+  end
+
+  defp angry_gremlin do
+    pattern = EnemyPattern.new(script: [move([hit([1])])], setup: power(Angry.definition()))
+    EnemyDefinition.new("BGGremlinAngry", 4, pattern)
+  end
+
+  defp lice do
+    actions = %{?1 => [hit([1])], ?2 => [hit([2])], ?W => [weak(1)], ?S => [strength(1)]}
+
+    for {key, hp, pattern} <- [
+          {"BGGreenLouse_1W2", 3, "1W2"},
+          {"BGGreenLouse_21W", 3, "21W"},
+          {"BGTestLouse_1W2", 3, "1W2"},
+          {"BGTestLouse_21W", 3, "21W"},
+          {"BGRedLouse_S21", 3, "S21"},
+          {"BGRedLouse_hard_S22", 4, "S22"},
+          {"BGRedLouse_21S", 3, "21S"}
+        ] do
+      EnemyDefinition.new(
+        key,
+        hp,
+        EnemyPattern.new(
+          die_moves: die_moves(pattern, actions),
+          setup: power(CurlUp.definition())
+        )
+      )
+    end
+  end
+
+  defp books do
+    double = move([hit([1, 1], :party), strength(1)])
+
+    for {suffix, hp, damage} <- [{"", 30, 3}, {"_a1", 35, 3}, {"_a12", 36, 4}] do
+      single = move([hit([damage]), strength(1)])
+      moves = if suffix == "", do: [double, single], else: [single, double]
+
+      EnemyDefinition.new(
+        "BGBookOfStabbing" <> suffix,
+        hp,
+        EnemyPattern.new(script: moves, loop_start: 0, setup: power(PainfulStabs.definition()))
+      )
+    end
+  end
+
+  defp giant_heads do
+    for {suffix, hp, opening, slam} <- [
+          {"", 80, [], 7},
+          {"_a1", 85, [hit([5], :party)], 8},
+          {"_a12", 90, [hit([6], :party)], 9}
+        ] do
+      moves = [move([]), move(opening), move([]), move([hit([slam], :party), strength(1)])]
+
+      EnemyDefinition.new(
+        "BGGiantHead" <> suffix,
+        hp,
+        EnemyPattern.new(script: moves, loop_start: 3, setup: power(Slow.definition()))
+      )
+    end
   end
 
   defp nob_variants do
