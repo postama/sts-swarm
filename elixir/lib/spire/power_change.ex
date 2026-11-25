@@ -32,7 +32,7 @@ defmodule Spire.PowerChange do
   @doc "Projects one combat item instance into the shared ability path without playing a Power card."
   def install_item(state, owner, kind, instance, %Power{} = abilities)
       when kind in [:relic, :potion] and is_binary(instance) do
-    key = "@" <> Atom.to_string(kind) <> "/" <> Base.url_encode64(instance, padding: false)
+    key = item_key(kind, instance)
     power = %{abilities | key: key}
 
     if Enum.any?(sources(state, owner), fn {id, _entry} -> id == key end),
@@ -40,6 +40,9 @@ defmodule Spire.PowerChange do
 
     resolve(state, new(:apply_power, owner, power, Quantity.literal(:count, 1)))
   end
+
+  def item_key(kind, instance) when kind in [:relic, :potion] and is_binary(instance),
+    do: "@" <> Atom.to_string(kind) <> "/" <> Base.url_encode64(instance, padding: false)
 
   @doc "Consumes a lethal revival only after all earlier HP-loss rules have allowed lethal loss."
   def revive(state, owner) do

@@ -94,9 +94,12 @@ defmodule Spire.Power do
            do: raise(ArgumentError, "lethal revival requires a positive HP amount")
 
     unless is_nil(active) or
-             (is_struct(active, Trigger) and active.event == :turn_end and
-                is_integer(active.max_per_turn) and active.max_per_turn > 0),
-           do: raise(ArgumentError, "active Power must have a bounded end-turn ability")
+             (is_struct(active, Trigger) and
+                ((active.event == :turn_end and not is_nil(active.max_per_turn)) or
+                   (active.event == :activate_item and
+                      (not is_nil(active.max_per_turn) or not is_nil(active.max_per_combat))))),
+           do:
+             raise(ArgumentError, "active abilities must have a supported event and usage limit")
 
     unless is_nil(card_block_bonus) or
              (is_struct(card_block_bonus, Quantity) and card_block_bonus.unit == :block),

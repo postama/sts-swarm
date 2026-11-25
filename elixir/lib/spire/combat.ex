@@ -20,6 +20,7 @@ defmodule Spire.Combat do
     Program,
     Quantity,
     Reactions,
+    Relic,
     Resolver,
     RNG,
     State,
@@ -70,6 +71,8 @@ defmodule Spire.Combat do
   def phases, do: @phases
 
   def new(%State{} = state, %Catalog{} = catalog, player, enemy_order, enemy_rules, options \\ []) do
+    {relics, options} = Keyword.pop(options, :relics, [])
+    state = Enum.reduce(relics, state, &Relic.install(&2, player, &1))
     state = Spire.CombatStats.put_round(state, player, Keyword.get(options, :turn, 0))
     state = CardAbilities.sync(state, catalog, player)
     enemy_rules = Map.new(enemy_rules, fn {id, rule} -> {id, EnemyPattern.coerce(rule)} end)
@@ -244,6 +247,10 @@ defmodule Spire.Combat do
       combat.phase == :play ->
         PotionInventory.available(combat.state, combat.player) ++
           Enum.map(
+            Spire.ActivePower.available(combat.state, combat.player, :activate_item),
+            &{:use_relic, &1}
+          ) ++
+          Enum.map(
             Spire.ActivePower.available(combat.state, combat.player),
             &{:activate_power, &1}
           ) ++
@@ -363,16 +370,20 @@ defmodule Spire.Combat do
     wrap(combat, result)
   end
 
-  defp act(combat, {:activate_power, key}, mode) do
+  defp act(combat, {tag, key}, mode) when tag in [:activate_power, :use_relic] do
+    timing = if tag == :use_relic, do: :activate_item, else: :turn_end
+
     result =
       if mode == :execute,
         do:
           Spire.ActivePower.activate(combat.state, combat.player, key,
+            timing: timing,
             combat: true,
             catalog: combat.catalog
           ),
         else:
           Spire.ActivePower.preview_transition(combat.state, combat.player, key,
+            timing: timing,
             combat: true,
             catalog: combat.catalog
           )

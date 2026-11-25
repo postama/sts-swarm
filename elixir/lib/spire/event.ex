@@ -36,7 +36,8 @@ defmodule Spire.Event do
     :combat_end,
     :enemy_turn_start,
     :enemy_turn_end,
-    :die_locked
+    :die_locked,
+    :activate_item
   ]
   @enforce_keys [:type, :actor, :amount]
   defstruct [:type, :actor, :amount, :card, :target, :card_traits]

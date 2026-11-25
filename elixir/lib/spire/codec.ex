@@ -307,6 +307,9 @@ defmodule Spire.Codec do
   def encode_combat_action({:use_shiv, target}) when is_binary(target),
     do: encode("combat_action", %{op: :use_shiv, target: target})
 
+  def encode_combat_action({:use_relic, key}) when is_binary(key),
+    do: encode("combat_action", %{op: :use_relic, key: key})
+
   def encode_combat_action({:activate_power, key}) when is_binary(key),
     do: encode("combat_action", %{op: :activate_power, key: key})
 
@@ -333,6 +336,11 @@ defmodule Spire.Codec do
     node = envelope!(json, "combat_action")
 
     case node["op"] do
+      "use_relic" ->
+        keys!(node, ["op", "key"])
+        unless is_binary(node["key"]), do: raise(ArgumentError, "invalid relic activation key")
+        {:use_relic, node["key"]}
+
       "activate_power" ->
         keys!(node, ["op", "key"])
         unless is_binary(node["key"]), do: raise(ArgumentError, "invalid Power activation key")

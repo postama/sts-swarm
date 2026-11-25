@@ -1,0 +1,52 @@
+defmodule Spire.RelicTest do
+  use ExUnit.Case, async: true
+
+  alias Spire.{Actor, Catalog, Codec, Combat, Effect, Power, PowerChange, Program}
+  alias Spire.{Quantity, Relic, State, Target, Trigger, Zones}
+
+  test "equipped relics share trigger windows, usage budgets and serialized action previews" do
+    owner = Target.relative(:self)
+    starter = Trigger.new(:combat_start, Effect.gain_block(owner, q(:block, 2)), actor: owner)
+    manual = Relic.active(Effect.gain_energy(owner, q(:energy, 1)), max_per_combat: 2)
+    relic = Relic.new("sample", Power.new("sample", [starter], active: manual))
+
+    state =
+      %{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)}
+      |> State.new()
+      |> State.put_zones("p", Zones.new())
+
+    combat =
+      Combat.new(state, Catalog.new([], %{}), "p", ["e"], %{"e" => Program.sequence([])},
+        relics: [relic]
+      )
+
+    {combat, _} = Combat.start(combat)
+    [{:reaction, id}] = Combat.legal_actions(combat)
+    {combat, _} = Combat.step(combat, {:reaction, id})
+    assert State.actor!(combat.state, "p").block == 2
+    assert State.zones!(combat.state, "p").powers == []
+
+    source = PowerChange.item_key(:relic, "sample")
+    action = {:use_relic, source}
+    refute {:activate_power, source} in Combat.legal_actions(combat)
+    assert action in Combat.legal_actions(combat)
+    assert Codec.decode_combat_action(Codec.encode_combat_action(action)) == action
+
+    preview = Combat.preview(combat, action)
+    {combat, trace} = Combat.step(combat, action)
+    assert preview.trace == trace
+    assert preview.observation == Combat.observe(combat)
+    assert Codec.decode_combat(Codec.encode_combat(combat)) == combat
+    assert State.actor!(combat.state, "p").energy == 4
+
+    {combat, _} = Combat.step(combat, :end_turn)
+    assert action in Combat.legal_actions(combat)
+    {combat, _} = Combat.step(combat, action)
+    refute action in Combat.legal_actions(combat)
+
+    {next_turn, _} = Combat.step(combat, :end_turn)
+    refute action in Combat.legal_actions(next_turn)
+  end
+
+  defp q(unit, amount), do: Quantity.literal(unit, amount)
+end
