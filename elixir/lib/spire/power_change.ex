@@ -231,10 +231,20 @@ defmodule Spire.PowerChange do
         else:
           Power.ability_entries(power, stacks)
           |> Enum.reduce(triggers, fn {slot, trigger, captured_stacks}, acc ->
-            Map.put(acc, prefix <> slot, Power.bind(trigger, owner, captured_stacks))
+            Map.put(acc, prefix <> slot, bind_trigger(state, trigger, owner, captured_stacks))
           end)
 
     %{state | powers: owners, reactions: %{state.reactions | triggers: triggers}}
+  end
+
+  defp bind_trigger(state, trigger, owner, stacks) do
+    bindings =
+      case for({id, actor} <- state.actors, actor.role == :player, do: id) do
+        [player] -> %{target: player, all_players: player}
+        _ -> %{}
+      end
+
+    Power.bind(trigger, owner, stacks, bindings)
   end
 
   def expiring_after_end_turn?(state, owner),
@@ -336,7 +346,7 @@ defmodule Spire.PowerChange do
           {slot, trigger, captured_stacks} <-
             Power.ability_entries(entry.definition, entry.stacks),
           into: %{},
-          do: {prefix(owner, key) <> slot, Power.bind(trigger, owner, captured_stacks)}
+          do: {prefix(owner, key) <> slot, bind_trigger(state, trigger, owner, captured_stacks)}
 
     actual =
       state.reactions.triggers

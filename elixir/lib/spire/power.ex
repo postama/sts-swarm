@@ -187,7 +187,7 @@ defmodule Spire.Power do
         unless trigger.actor in [nil, Target.relative(:self)],
           do: raise(ArgumentError, "Power event actor must be its owner or unfiltered")
 
-        _ = bind(trigger, "owner", 1)
+        _ = bind(trigger, "owner", 1, %{target: "player", all_players: "player"})
 
       _ ->
         raise ArgumentError, "expected an owner-scoped Power trigger"
@@ -217,8 +217,8 @@ defmodule Spire.Power do
     }
   end
 
-  def bind(trigger, owner, stacks) do
-    trigger = Trigger.bind_targets(trigger, %{self: owner})
+  def bind(trigger, owner, stacks, bindings \\ %{}) do
+    trigger = Trigger.bind_targets(trigger, Map.put(bindings, :self, owner))
     context = %{power_stacks: stacks}
 
     %{

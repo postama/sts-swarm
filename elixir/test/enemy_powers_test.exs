@@ -1,7 +1,7 @@
 defmodule Spire.EnemyPowersTest do
   use ExUnit.Case, async: true
   alias Spire.{Actor, Codec, Effect, Event, PowerChange, Program, Quantity, Reactions, State}
-  alias Spire.Content.BoardGame.Powers.{Enraged, Flight, OrbWalker}
+  alias Spire.Content.BoardGame.Powers.{Enraged, Flight, OrbWalker, SporeCloud}
 
   test "Enraged reacts to the player who played a Skill and deals blockable non-hit damage" do
     state =
@@ -69,6 +69,36 @@ defmodule Spire.EnemyPowersTest do
     assert %{hp: 9, block: 0, vulnerable: 0} = State.actor!(next, "e")
     {next, _} = Program.run(next, Effect.damage("e", damage))
     assert State.actor!(next, "e").hp == 6
+  end
+
+  test "Spore Cloud affects the solo player after its owner's defeat only during ongoing combat" do
+    for remaining <- [0, 1] do
+      state =
+        State.new(%{
+          "p" => Actor.new(:player, 10, 10),
+          "cloud" => Actor.new(:enemy, 1, 1),
+          "other" => Actor.new(:enemy, remaining, 1)
+        })
+
+      {state, _} =
+        PowerChange.resolve(
+          state,
+          PowerChange.new(:apply_power, "cloud", SporeCloud.definition(), count(1))
+        )
+
+      state = state |> Codec.encode_state() |> Codec.decode_state()
+      {state, _} = Program.run(state, Effect.damage("cloud", Quantity.literal(:damage, 1)))
+
+      case Reactions.available(state) do
+        [] ->
+          assert remaining == 0
+
+        [reaction] ->
+          assert remaining == 1
+          {next, _} = Reactions.resolve(state, reaction)
+          assert State.actor!(next, "p").vulnerable == 1
+      end
+    end
   end
 
   defp count(n), do: Quantity.literal(:count, n)
