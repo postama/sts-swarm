@@ -72,6 +72,8 @@ defmodule Spire.Combat do
 
   def new(%State{} = state, %Catalog{} = catalog, player, enemy_order, enemy_rules, options \\ []) do
     {relics, options} = Keyword.pop(options, :relics, [])
+    {potion_deck, options} = Keyword.pop(options, :potion_deck)
+    state = if potion_deck, do: PotionInventory.put_deck(state, potion_deck), else: state
     state = Enum.reduce(relics, state, &Relic.install(&2, player, &1))
     state = Spire.CombatStats.put_round(state, player, Keyword.get(options, :turn, 0))
     state = CardAbilities.sync(state, catalog, player)
@@ -244,6 +246,10 @@ defmodule Spire.Combat do
       combat.state.reaction_continuations != [] ->
         []
 
+      combat.phase == :play and PotionInventory.offers(combat.state, combat.player) != [] ->
+        PotionInventory.reward_actions(combat.state, combat.player) ++
+          PotionInventory.available(combat.state, combat.player)
+
       combat.phase == :play ->
         PotionInventory.available(combat.state, combat.player) ++
           Enum.map(
@@ -358,6 +364,12 @@ defmodule Spire.Combat do
         else: CardPlay.preview_transition(combat.state, combat.catalog, combat.player, action)
 
     wrap(combat, result)
+  end
+
+  defp act(combat, {tag, _index} = action, _mode)
+       when tag in [:discard_potion, :skip_potion_offer, :claim_potion_offer] do
+    {state, trace} = PotionInventory.resolve_reward(combat.state, combat.player, action)
+    {%{combat | state: state}, [trace]}
   end
 
   defp act(combat, {:use_potion, index}, mode) do

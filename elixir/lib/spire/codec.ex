@@ -49,6 +49,7 @@ defmodule Spire.Codec do
     PowerChange,
     Potion,
     PotionInventory,
+    PotionReward,
     PendingChoice,
     Quantity,
     ReactionState,
@@ -288,6 +289,11 @@ defmodule Spire.Codec do
   def encode_combat_action({:reaction, id}) when is_integer(id) and id >= 0,
     do: encode("combat_action", %{op: :reaction, id: id})
 
+  def encode_combat_action({op, index})
+      when op in [:discard_potion, :skip_potion_offer, :claim_potion_offer] and
+             is_integer(index) and index >= 0,
+      do: encode("combat_action", %{op: op, index: index})
+
   def encode_combat_action({:use_potion, index}) when is_integer(index) and index >= 0,
     do: encode("combat_action", %{op: :use_potion, index: index})
 
@@ -358,6 +364,12 @@ defmodule Spire.Codec do
           do: raise(ArgumentError, "invalid die-control action")
 
         {:die_control, node["id"], nullable(node["choice"])}
+
+      op when op in ["discard_potion", "skip_potion_offer", "claim_potion_offer"] ->
+        keys!(node, ["op", "index"])
+
+        {enum!(op, [:discard_potion, :skip_potion_offer, :claim_potion_offer]),
+         nonnegative!(node["index"])}
 
       "use_potion" ->
         keys!(node, ["op", "index"])
@@ -480,6 +492,11 @@ defmodule Spire.Codec do
         die_controls:
           Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
         die_control_uses: state.die_control_uses,
+        potion_deck: if(state.potion_deck, do: Enum.map(state.potion_deck, &worker_data/1)),
+        potion_offers:
+          Map.new(state.potion_offers, fn {owner, offers} ->
+            {owner, Enum.map(offers, &worker_data/1)}
+          end),
         potions:
           Map.new(state.potions, fn {owner, inventory} ->
             {owner, %{limit: inventory.limit, items: Enum.map(inventory.items, &worker_data/1)}}
@@ -518,6 +535,8 @@ defmodule Spire.Codec do
       |> envelope!("state")
       |> Map.put_new("hp_loss_guards", %{})
       |> Map.put_new("potions", %{})
+      |> Map.put_new("potion_deck", :null)
+      |> Map.put_new("potion_offers", %{})
 
     keys!(data, [
       "actors",
@@ -543,6 +562,8 @@ defmodule Spire.Codec do
       "die_control_uses",
       "powers",
       "potions",
+      "potion_deck",
+      "potion_offers",
       "pending_choice",
       "reaction_continuations",
       "turn_stats",
@@ -793,6 +814,7 @@ defmodule Spire.Codec do
     |> Orbs.validate_state!()
     |> Choices.validate_state!()
     |> decode_potion_inventories(data["potions"])
+    |> decode_potion_rewards(data["potion_deck"], data["potion_offers"])
   end
 
   defp decode_potion_inventories(state, inventories) do
@@ -801,6 +823,23 @@ defmodule Spire.Codec do
       items = Enum.map(inventory["items"], &potion!/1)
       PotionInventory.put(current, owner, PotionInventory.new(items, inventory["limit"]))
     end)
+  end
+
+  defp decode_potion_rewards(state, deck, offers) do
+    state =
+      if deck == :null,
+        do: state,
+        else: PotionInventory.put_deck(state, Enum.map(deck, &potion!/1))
+
+    offers =
+      Map.new(offers, fn {owner, items} ->
+        unless State.actor!(state, owner).role == :player and is_list(items) and items != [],
+          do: raise(ArgumentError, "invalid potion offer")
+
+        {owner, Enum.map(items, &potion!/1)}
+      end)
+
+    %{state | potion_offers: offers}
   end
 
   defp potion!(node) do
@@ -950,6 +989,15 @@ defmodule Spire.Codec do
       rule!(node["bonus"]),
       condition!(node["eligibility"])
     )
+  end
+
+  defp rule!(%{"op" => "offer_potions"} = node) do
+    keys!(node, ["op", "owner", "count", "from"])
+
+    unless node["from"] == "hidden_potion_deck",
+      do: raise(ArgumentError, "invalid potion reward source")
+
+    PotionReward.new(target!(node["owner"]), quantity!(node["count"]))
   end
 
   defp rule!(%{"op" => "draw_and_play"} = node) do

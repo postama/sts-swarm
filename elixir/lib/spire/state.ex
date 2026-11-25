@@ -26,6 +26,8 @@ defmodule Spire.State do
     die_control_uses: %{},
     powers: %{},
     potions: %{},
+    potion_deck: nil,
+    potion_offers: %{},
     pending_choice: nil,
     reaction_continuations: [],
     turn_stats: %{},
@@ -137,6 +139,11 @@ defmodule Spire.State do
            end)}
         end),
       potions: Spire.PotionInventory.observe(state),
+      potion_deck_count: length(state.potion_deck || []),
+      potion_offers:
+        Map.new(state.potion_offers, fn {owner, offers} ->
+          {owner, Enum.map(offers, &Spire.Potion.mechanics/1)}
+        end),
       pending_choice: Spire.Choices.observe(state.pending_choice),
       reaction_continuations:
         Enum.map(state.reaction_continuations, &Spire.Program.mechanics(&1.body)),

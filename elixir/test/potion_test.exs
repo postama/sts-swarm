@@ -69,5 +69,35 @@ defmodule Spire.PotionTest do
     assert State.outcome(state) == :lost
   end
 
+  test "physical offers preserve hidden order and recycle used, skipped, and discarded copies" do
+    owner = Target.relative(:self)
+    offer = Potion.new("offer", body: Spire.PotionReward.new(owner, q(:count, 2)))
+    first = Potion.new("first", body: Effect.gain_energy(owner, q(:energy, 1)))
+    second = Potion.new("second", body: Effect.gain_block(owner, q(:block, 2)))
+    base = combat([first, offer], limit: 2)
+    state = PotionInventory.put_deck(base.state, [first, second])
+    base = %{base | state: state}
+    action = {:use_potion, 1}
+
+    preview = Combat.preview(base, action)
+    assert preview.status == :requires_chance
+    assert preview.observation.state.potion_offers == %{}
+    assert preview.observation.state.potion_deck_count == 3
+
+    {combat, _} = Combat.step(base, action)
+    assert PotionInventory.offers(combat.state, "p") == [first, second]
+    assert Codec.decode_combat(Codec.encode_combat(combat)) == combat
+    {combat, _} = Combat.step(combat, {:claim_potion_offer, 1})
+    actions = Combat.legal_actions(combat)
+    refute {:claim_potion_offer, 0} in actions
+    assert {:discard_potion, 0} in actions
+
+    {combat, _} = Combat.step(combat, {:discard_potion, 0})
+    {combat, _} = Combat.step(combat, {:skip_potion_offer, 0})
+    assert combat.state.potion_deck == [offer, first, first]
+    assert PotionInventory.get(combat.state, "p").items == [second]
+    assert PotionInventory.offers(combat.state, "p") == []
+  end
+
   defp q(unit, amount), do: Quantity.literal(unit, amount)
 end

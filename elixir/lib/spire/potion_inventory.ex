@@ -10,6 +10,13 @@ defmodule Spire.PotionInventory do
     %__MODULE__{items: items, limit: limit}
   end
 
+  def put_deck(state, deck) when is_list(deck) do
+    unless Enum.all?(deck, &is_struct(&1, Potion)),
+      do: raise(ArgumentError, "invalid potion deck")
+
+    %{state | potion_deck: deck}
+  end
+
   def get(state, owner), do: Map.get(state.potions, owner, %__MODULE__{})
 
   def put(state, owner, %__MODULE__{} = inventory) do
@@ -31,7 +38,73 @@ defmodule Spire.PotionInventory do
   def discard(state, owner, index) when is_integer(index) and index >= 0 do
     inventory = get(state, owner)
     potion = Enum.fetch!(inventory.items, index)
-    {put(state, owner, %{inventory | items: List.delete_at(inventory.items, index)}), potion}
+    state = put(state, owner, %{inventory | items: List.delete_at(inventory.items, index)})
+    {recycle(state, potion), potion}
+  end
+
+  defp recycle(%{potion_deck: nil} = state, _potion), do: state
+  defp recycle(state, potion), do: %{state | potion_deck: state.potion_deck ++ [potion]}
+
+  def offers(state, owner), do: Map.get(state.potion_offers, owner, [])
+
+  def offerable_count(state, owner, count) do
+    unless State.actor!(state, owner).role == :player,
+      do: raise(ArgumentError, "only players can receive potion offers")
+
+    min(count, length(state.potion_deck || []))
+  end
+
+  def offer(state, _owner, 0), do: {state, %{op: :potions_offered, count: 0}}
+
+  def offer(state, owner, count) do
+    {drawn, remaining} = Enum.split(state.potion_deck, count)
+    offers = Map.put(state.potion_offers, owner, offers(state, owner) ++ drawn)
+
+    {%{state | potion_deck: remaining, potion_offers: offers},
+     %{op: :potions_offered, owner: owner, count: length(drawn)}}
+  end
+
+  def reward_actions(state, owner) do
+    inventory = get(state, owner)
+    offers = offers(state, owner)
+
+    declines = Enum.map(Enum.with_index(offers), fn {_, index} -> {:skip_potion_offer, index} end)
+
+    if length(inventory.items) < inventory.limit do
+      Enum.map(declines, fn {_, index} -> {:claim_potion_offer, index} end) ++ declines
+    else
+      Enum.map(Enum.with_index(inventory.items), fn {_, index} -> {:discard_potion, index} end) ++
+        declines
+    end
+  end
+
+  def resolve_reward(state, owner, {:discard_potion, index}) do
+    {state, potion} = discard(state, owner, index)
+    {state, %{op: :potion_discarded, owner: owner, potion: potion.key}}
+  end
+
+  def resolve_reward(state, owner, {decision, index})
+      when decision in [:claim_potion_offer, :skip_potion_offer] do
+    offers = offers(state, owner)
+    potion = Enum.fetch!(offers, index)
+    remaining = List.delete_at(offers, index)
+
+    offers =
+      if remaining == [],
+        do: Map.delete(state.potion_offers, owner),
+        else: Map.put(state.potion_offers, owner, remaining)
+
+    state = %{state | potion_offers: offers}
+
+    state =
+      if decision == :claim_potion_offer do
+        {:ok, next} = gain(state, owner, potion)
+        next
+      else
+        recycle(state, potion)
+      end
+
+    {state, %{op: decision, owner: owner, potion: potion.key}}
   end
 
   def available(state, owner) do
