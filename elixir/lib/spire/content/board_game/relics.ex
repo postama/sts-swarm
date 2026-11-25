@@ -71,7 +71,17 @@ defmodule Spire.Content.BoardGame.Relics do
     Relics.Sozu,
     Relics.DiscardedHallwayEvent,
     Relics.DiscardedMerchantEvent,
-    Relics.DiscardedOldCoin
+    Relics.DiscardedOldCoin,
+    Relics.Astrolabe,
+    Relics.EmptyCage,
+    Relics.Enchiridion,
+    Relics.Orrery,
+    Relics.PandorasBox,
+    Relics.OldCoin,
+    Relics.PeacePipe,
+    Relics.RegalPillow,
+    Relics.SsserpentHead,
+    Relics.Omamori
   ]
 
   def all do

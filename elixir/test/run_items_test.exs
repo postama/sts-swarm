@@ -99,5 +99,73 @@ defmodule Spire.RunItemsTest do
     end
   end
 
+  test "campfire, Event and equip relics route through the corresponding run events" do
+    catalog = Spire.Content.BoardGame.Relics
+
+    run =
+      run()
+      |> RunItems.equip(catalog.fetch!("BGRegal Pillow"))
+      |> RunItems.equip(catalog.fetch!("BGPeace Pipe"))
+      |> RunItems.equip(catalog.fetch!("BGSsserpentHead"))
+      |> RunItems.rest(q(:hp, 3))
+
+    assert State.actor!(run.state, "p").hp == 9
+    assert {:choose_run_cards, []} in RunItems.legal_actions(run)
+    run = RunItems.step(run, {:choose_run_cards, ["a"]})
+    run = RunItems.dispatch(run, :event_entered)
+    run = RunItems.equip(run, catalog.fetch!("BGOld Coin"))
+    assert State.actor!(run.state, "p").gold == 12
+    refute Enum.any?(RunItems.owned_relics(run), &(&1.key == "BGOld Coin"))
+    assert run.deck == ["b"]
+  end
+
+  test "Omamori leaves the physical Curse deck untouched by Cursed Key" do
+    catalog = Spire.Content.BoardGame.Relics
+    base = run()
+
+    result =
+      base
+      |> RunItems.equip(catalog.fetch!("BGOmamori"))
+      |> RunItems.equip(catalog.fetch!("BGCursed Key"))
+
+    assert result.deck == base.deck
+    assert result.decks.curse == base.decks.curse
+  end
+
+  test "immediate deck changes honor bottled copies and pick cardinality" do
+    catalog = Spire.Content.BoardGame.Relics
+    base = run(bottled: ["a"])
+
+    cage = RunItems.equip(base, catalog.fetch!("BGEmpty Cage"))
+    assert RunItems.legal_actions(cage) == [{:choose_run_cards, []}, {:choose_run_cards, ["b"]}]
+    assert RunItems.step(cage, {:choose_run_cards, ["b"]}).deck == ["a"]
+
+    astrolabe = RunItems.equip(base, catalog.fetch!("BGAstrolabe"))
+    assert RunItems.legal_actions(astrolabe) == [{:choose_run_cards, ["a", "b"]}]
+
+    pandora = RunItems.equip(base, catalog.fetch!("BGPandora's Box"))
+    assert RunItems.legal_actions(pandora) == [{:choose_run_cards, ["b"]}]
+    transformed = RunItems.step(pandora, {:choose_run_cards, ["b"]})
+    assert ["a", replacement] = transformed.deck
+    refute replacement == "b"
+  end
+
+  test "Enchiridion requires a claim while Orrery can skip each physical offer" do
+    catalog = Spire.Content.BoardGame.Relics
+    rare = RunItems.equip(run(), catalog.fetch!("BGEnchiridion"))
+    assert RunItems.legal_actions(rare) == [{:claim_run_reward, 0}]
+
+    normal = RunItems.equip(run(), catalog.fetch!("BGOrrery"))
+
+    result =
+      Enum.reduce(1..4, normal, fn _index, state ->
+        assert :skip_run_reward in RunItems.legal_actions(state)
+        RunItems.step(state, :skip_run_reward)
+      end)
+
+    assert RunItems.legal_actions(result) == []
+    assert result.deck == normal.deck
+  end
+
   defp q(unit, count), do: Quantity.literal(unit, count)
 end

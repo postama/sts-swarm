@@ -566,3 +566,13 @@ and imported text.
 | Discarded Hallway Event | Frozen Python inventory marker | Represents a historical display marker with no effect or equipment slot. |
 | Discarded Merchant Event | Frozen Python inventory marker | Represents a historical display marker with no effect or equipment slot. |
 | Discarded Old Coin | Frozen Python inventory marker | Represents the historical Merchant discard. The physical rule redraws and grants no marker. |
+| Astrolabe | Imported text and known gameplay gaps | Immediately upgrades three eligible master-deck copies and is consumed. |
+| Empty Cage | Imported text and known gameplay gaps | Immediately removes up to two purgeable, unbottled copies and is consumed. |
+| Enchiridion | Imported text and known gameplay gaps | Reveals five cards from the supplied rare deck and requires one claim if available. Its interaction with mixed-character Prismatic Shard decks remains unresolved. |
+| Orrery | Imported four-pack text and prior Python correction | Reveals four normal packs sequentially and is consumed. Each pack can be skipped. |
+| Pandora's Box | Imported text and known gameplay gaps | Transforms up to the available three eligible non-Curse, unbottled copies using physical rewards, then is consumed. |
+| Old Coin | Imported text and known gameplay gaps | Grants ten Gold and is consumed when equipped. Can be flagged for replacement when revealed for purchase. |
+| Peace Pipe | Imported text and known gameplay gaps | Adds an optional removal decision after a Rest. |
+| Regal Pillow | Python and imported text | Adds three HP of healing after a Rest, subject to the shared maximum. |
+| Ssserpent Head | Python and imported text | Grants two Gold when the run scheduler opens an eligible Event room. |
+| Omamori | Python and imported text | Prevents Curse acquisition through shared run gain rules. |
