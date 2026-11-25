@@ -320,6 +320,7 @@ defmodule Spire.PowerChange do
             card_rules: entry.definition.card_rules,
             active: entry.definition.active,
             hp_loss_cap: entry.definition.hp_loss_cap,
+            hp_floor: entry.definition.hp_floor,
             incoming_hit_cap: entry.definition.incoming_hit_cap,
             incoming_hit_bonus: entry.definition.incoming_hit_bonus,
             block_after_damage: entry.definition.block_after_damage,

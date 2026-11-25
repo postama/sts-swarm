@@ -2190,6 +2190,7 @@ defmodule Spire.Codec do
       |> Map.put_new("incoming_hit_cap", :null)
       |> Map.put_new("incoming_hit_bonus", :null)
       |> Map.put_new("block_after_damage", :null)
+      |> Map.put_new("hp_floor", :null)
       |> Map.put_new("turn_bonuses", [])
       |> Map.put_new("blocked_gains", [])
 
@@ -2203,6 +2204,7 @@ defmodule Spire.Codec do
       "card_bonuses",
       "active",
       "hp_loss_cap",
+      "hp_floor",
       "incoming_hit_cap",
       "incoming_hit_bonus",
       "block_after_damage",
@@ -2248,6 +2250,7 @@ defmodule Spire.Codec do
       active: if(node["active"] == :null, do: nil, else: trigger!(node["active"])),
       hp_loss_cap:
         if(node["hp_loss_cap"] == :null, do: nil, else: hp_loss_cap!(node["hp_loss_cap"])),
+      hp_floor: if(node["hp_floor"] == :null, do: nil, else: quantity!(node["hp_floor"])),
       incoming_hit_cap:
         if(node["incoming_hit_cap"] == :null, do: nil, else: quantity!(node["incoming_hit_cap"])),
       incoming_hit_bonus:
@@ -2262,7 +2265,7 @@ defmodule Spire.Codec do
         ),
       reset_retention: Enum.map(node["reset_retention"], &reset_retention!/1),
       turn_bonuses: Enum.map(node["turn_bonuses"], &quantity!/1),
-      blocked_gains: Enum.map(node["blocked_gains"], &enum!(&1, [:gold, :potions])),
+      blocked_gains: Enum.map(node["blocked_gains"], &enum!(&1, [:gold, :potions, :weak])),
       skip_end_turn_discard: node["skip_end_turn_discard"],
       lethal_revival: if(node["lethal_revival"] != :null, do: quantity!(node["lethal_revival"])),
       card_rules: Enum.map(node["card_rules"], &card_play_rule!/1),

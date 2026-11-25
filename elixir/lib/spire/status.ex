@@ -22,7 +22,12 @@ defmodule Spire.Status do
     amount = Quantity.evaluate(effect.amount, state)
     old = Map.fetch!(before, resource)
     ignored = before.hp == 0 and direction > 0
-    value = if ignored, do: old, else: min(cap, max(0, old + direction * amount))
+
+    blocked =
+      resource == :weak and direction > 0 and
+        Spire.Power.blocks_gain?(state, effect.target, :weak)
+
+    value = if ignored or blocked, do: old, else: min(cap, max(0, old + direction * amount))
     after_actor = Map.put(before, resource, value)
 
     {State.put_actor(state, effect.target, after_actor),

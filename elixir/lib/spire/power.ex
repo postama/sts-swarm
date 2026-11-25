@@ -24,6 +24,7 @@ defmodule Spire.Power do
     card_block_bonus: nil,
     active: nil,
     hp_loss_cap: nil,
+    hp_floor: nil,
     incoming_hit_cap: nil,
     incoming_hit_bonus: nil,
     block_after_damage: nil,
@@ -71,6 +72,7 @@ defmodule Spire.Power do
     card_block_bonus = Keyword.get(options, :card_block_bonus)
     active = Keyword.get(options, :active)
     hp_loss_cap = Keyword.get(options, :hp_loss_cap)
+    hp_floor = Keyword.get(options, :hp_floor)
     incoming_hit_cap = Keyword.get(options, :incoming_hit_cap)
     incoming_hit_bonus = Keyword.get(options, :incoming_hit_bonus)
     block_after_damage = Keyword.get(options, :block_after_damage)
@@ -83,6 +85,13 @@ defmodule Spire.Power do
       hp_loss_cap.limit
       |> Quantity.bind_targets(%{self: "owner"})
       |> Quantity.bind_context(%{power_stacks: 1})
+    end
+
+    if hp_floor do
+      unless match?(%Quantity{unit: :hp}, hp_floor),
+        do: raise(ArgumentError, "HP floor requires an HP quantity")
+
+      _ = bind_amount(hp_floor, "owner", 1)
     end
 
     for amount <- [incoming_hit_cap, incoming_hit_bonus], not is_nil(amount) do
@@ -109,7 +118,7 @@ defmodule Spire.Power do
                &match?(%Quantity{unit: unit} when unit in [:energy, :count], &1)
              ) and
              is_list(blocked_gains) and Enum.uniq(blocked_gains) == blocked_gains and
-             Enum.all?(blocked_gains, &(&1 in [:gold, :potions])),
+             Enum.all?(blocked_gains, &(&1 in [:gold, :potions, :weak])),
            do: raise(ArgumentError, "invalid turn bonus or reward restriction")
 
     Enum.each(turn_bonuses, &bind_amount(&1, "owner", 1))
@@ -155,6 +164,7 @@ defmodule Spire.Power do
                  :card_block_bonus,
                  :active,
                  :hp_loss_cap,
+                 :hp_floor,
                  :incoming_hit_cap,
                  :incoming_hit_bonus,
                  :block_after_damage,
@@ -215,6 +225,7 @@ defmodule Spire.Power do
       card_block_bonus: card_block_bonus,
       active: active,
       hp_loss_cap: hp_loss_cap,
+      hp_floor: hp_floor,
       incoming_hit_cap: incoming_hit_cap,
       incoming_hit_bonus: incoming_hit_bonus,
       block_after_damage: block_after_damage,
@@ -278,6 +289,7 @@ defmodule Spire.Power do
         )
     }
     |> put_if(:skip_end_turn_discard, power.skip_end_turn_discard, power.skip_end_turn_discard)
+    |> put_if(:hp_floor, power.hp_floor, power.hp_floor && Quantity.mechanics(power.hp_floor))
     |> put_if(
       :incoming_hit_cap,
       power.incoming_hit_cap,
@@ -410,10 +422,21 @@ defmodule Spire.Power do
     end
   end
 
-  def blocks_gain?(state, owner, resource) when resource in [:gold, :potions] do
+  def blocks_gain?(state, owner, resource) when resource in [:gold, :potions, :weak] do
     Enum.any?(Spire.PowerChange.sources(state, owner), fn {_key, entry} ->
       entry.stacks > 0 and resource in entry.definition.blocked_gains
     end)
+  end
+
+  @doc "The strongest active HP floor across this actor's Powers."
+  def hp_floor(state, owner) do
+    for {_, entry} <- Spire.PowerChange.sources(state, owner),
+        entry.stacks > 0,
+        quantity = entry.definition.hp_floor,
+        quantity,
+        reduce: 0 do
+      floor -> max(floor, Quantity.evaluate(bind_amount(quantity, owner, entry.stacks), state))
+    end
   end
 
   def skips_end_turn_discard?(state, owner) do

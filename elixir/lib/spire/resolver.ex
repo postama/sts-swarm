@@ -346,7 +346,9 @@ defmodule Spire.Resolver do
   defp block_after_damage(state, damage), do: {state, damage}
 
   defp lose_hp(state, target, before, amount) do
-    {after_actor, lost} = Actor.lose_hp(before, amount)
+    floor = Spire.Power.hp_floor(state, target)
+    allowed = min(amount, max(0, before.hp - floor))
+    {after_actor, lost} = Actor.lose_hp(before, allowed)
     {state, prevention} = HpLossGuard.prevent(state, target, lost)
 
     cond do
@@ -363,7 +365,8 @@ defmodule Spire.Resolver do
         end
 
       true ->
-        {state, after_actor, lost, nil}
+        prevention = if floor > 0 and allowed < min(amount, before.hp), do: %{hp_floor: floor}
+        {state, after_actor, lost, prevention}
     end
   end
 

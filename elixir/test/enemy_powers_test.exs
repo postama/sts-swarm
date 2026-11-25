@@ -265,5 +265,34 @@ defmodule Spire.EnemyPowersTest do
     refute PowerChange.sources(state, "e") == []
   end
 
+  test "Invincible prevents Weak and limits cumulative damage and HP loss to a party-size floor" do
+    state =
+      State.new(%{
+        "p1" => Actor.new(:player, 10, 10),
+        "p2" => Actor.new(:player, 10, 10),
+        "boss" => Actor.new(:enemy, 130, 160, block: 1)
+      })
+
+    power = Spire.Content.BoardGame.Powers.InvincibleEnemy.definition(60)
+
+    {state, _} =
+      PowerChange.resolve(state, PowerChange.new(:apply_power, "boss", power, count(1)))
+
+    state = state |> Codec.encode_state() |> Codec.decode_state()
+
+    {state, _} = Program.run(state, Effect.apply_weak("boss", Quantity.literal(:weak, 2)))
+    assert State.actor!(state, "boss").weak == 0
+    {state, [damage]} = Program.run(state, Effect.damage("boss", Quantity.literal(:damage, 20)))
+    assert %{hp_lost: 10, block_consumed: 1, hp_loss_prevention: %{hp_floor: 120}} = damage
+    {state, _} = Program.run(state, Effect.lose_hp("boss", Quantity.literal(:hp, 30)))
+    assert State.actor!(state, "boss").hp == 120
+
+    {state, _} =
+      PowerChange.resolve(state, PowerChange.new(:remove_power, "boss", power, count(1)))
+
+    {state, _} = Program.run(state, Effect.lose_hp("boss", Quantity.literal(:hp, 30)))
+    assert State.actor!(state, "boss").hp == 90
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end
