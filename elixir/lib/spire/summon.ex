@@ -12,7 +12,8 @@ defmodule Spire.Summon do
     :pool,
     placement: :right,
     hidden_roster: false,
-    inherit_boss: false
+    inherit_boss: false,
+    on_arrival: nil
   ]
 
   @type t :: %__MODULE__{}
@@ -20,6 +21,7 @@ defmodule Spire.Summon do
   def new(owner, roster, %Quantity{unit: :count} = count, options \\ [])
       when is_list(roster) and roster != [] do
     rule = struct!(__MODULE__, Keyword.merge(options, owner: owner, roster: roster, count: count))
+    if rule.on_arrival, do: Program.mechanics(rule.on_arrival)
 
     unless Target.valid?(owner) and Enum.all?(roster, &is_struct(&1, EnemyDefinition)) and
              (is_nil(rule.limit) or (is_integer(rule.limit) and rule.limit > 0)) and
@@ -48,6 +50,7 @@ defmodule Spire.Summon do
         if(rule.hidden_roster, do: [], else: Enum.map(rule.roster, &EnemyDefinition.mechanics/1)),
       hidden_roster: rule.hidden_roster,
       inherit_boss: rule.inherit_boss,
+      on_arrival: if(rule.on_arrival, do: Program.mechanics(rule.on_arrival)),
       count: Quantity.mechanics(rule.count),
       limit: if(rule.limit, do: Quantity.mechanics(Quantity.literal(:count, rule.limit))),
       placement: rule.placement,
@@ -121,8 +124,9 @@ defmodule Spire.Summon do
       end)
 
     setup =
-      Enum.map(spawned, fn {id, rule} ->
-        Program.bind_targets(rule, EnemyIntent.bindings(id, player))
+      Enum.map(spawned, fn {id, start} ->
+        body = if rule.on_arrival, do: Program.sequence([start, rule.on_arrival]), else: start
+        Program.bind_targets(body, EnemyIntent.bindings(id, player))
       end)
 
     {state, Program.sequence(setup),

@@ -19,7 +19,8 @@ defmodule Spire.SummonTest do
         )
       )
 
-    rule = Summon.new(self, [spawned], count(1), limit: 1, placement: :left)
+    extra = Effect.gain_strength(self, Quantity.literal(:strength, 2))
+    rule = Summon.new(self, [spawned], count(1), limit: 1, placement: :left, on_arrival: extra)
     assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
 
     state =
@@ -36,14 +37,15 @@ defmodule Spire.SummonTest do
     assert after_summon.enemy_order == ["@summon/1", "e"]
     assert after_summon.state.enemy_layout.rows["@summon/1"] == 2
     assert Spire.EnemyIntent.hit_count(after_summon.state, "@summon/1") == 1
-    assert %{hp: 5, strength: 1} = State.actor!(after_summon.state, "@summon/1")
+    assert %{hp: 5, strength: 3} = State.actor!(after_summon.state, "@summon/1")
+    assert State.actor!(after_summon.state, "e").strength == 0
     assert State.actor!(after_summon.state, "p").hp == 20
     assert after_summon.enemy_tracks["@summon/1"].turns_taken == 0
 
     restored = after_summon |> Codec.encode_combat() |> Codec.decode_combat()
     assert restored == after_summon
     {next, _} = Combat.step(restored, :end_turn)
-    assert State.actor!(next.state, "p").hp == 17
+    assert State.actor!(next.state, "p").hp == 15
     assert next.enemy_tracks["@summon/1"].turns_taken == 1
     assert next.enemy_order == after_summon.enemy_order
   end

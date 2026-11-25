@@ -1616,7 +1616,11 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "summon_enemy"} = node) do
-    node = node |> Map.put_new("hidden_roster", false) |> Map.put_new("inherit_boss", false)
+    node =
+      node
+      |> Map.put_new("hidden_roster", false)
+      |> Map.put_new("inherit_boss", false)
+      |> Map.put_new("on_arrival", :null)
 
     keys!(node, [
       "op",
@@ -1629,7 +1633,8 @@ defmodule Spire.Codec do
       "group",
       "pool",
       "hidden_roster",
-      "inherit_boss"
+      "inherit_boss",
+      "on_arrival"
     ])
 
     pool = nullable(node["pool"])
@@ -1659,6 +1664,7 @@ defmodule Spire.Codec do
       pool: pool,
       hidden_roster: node["hidden_roster"],
       inherit_boss: node["inherit_boss"],
+      on_arrival: if(node["on_arrival"] == :null, do: nil, else: rule!(node["on_arrival"])),
       placement: enum!(node["placement"], [:left, :right])
     )
   end
@@ -2515,7 +2521,8 @@ defmodule Spire.Codec do
     Map.merge(Spire.Summon.mechanics(rule), %{
       roster: Enum.map(rule.roster, &enemy_definition_data/1),
       group: rule.group,
-      pool: rule.pool
+      pool: rule.pool,
+      on_arrival: if(rule.on_arrival, do: worker_data(rule.on_arrival))
     })
   end
 
