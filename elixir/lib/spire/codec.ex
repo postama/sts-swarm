@@ -1616,6 +1616,8 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "summon_enemy"} = node) do
+    node = node |> Map.put_new("hidden_roster", false) |> Map.put_new("inherit_boss", false)
+
     keys!(node, [
       "op",
       "owner",
@@ -1625,7 +1627,9 @@ defmodule Spire.Codec do
       "placement",
       "selection",
       "group",
-      "pool"
+      "pool",
+      "hidden_roster",
+      "inherit_boss"
     ])
 
     pool = nullable(node["pool"])
@@ -1653,6 +1657,8 @@ defmodule Spire.Codec do
       limit: limit,
       group: nullable(node["group"]),
       pool: pool,
+      hidden_roster: node["hidden_roster"],
+      inherit_boss: node["inherit_boss"],
       placement: enum!(node["placement"], [:left, :right])
     )
   end

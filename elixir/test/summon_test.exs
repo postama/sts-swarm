@@ -151,5 +151,23 @@ defmodule Spire.SummonTest do
     assert State.actor!(next.state, "p").hp == 18
   end
 
+  test "a face-down successor stays hidden before reveal and takes the existing Boss position" do
+    state =
+      State.new(%{"p" => Actor.new(:player, 20, 20), "former" => Actor.new(:enemy, 0, 10)})
+      |> Spire.EnemyLayout.put_boss("former")
+
+    hidden = EnemyDefinition.new("secret", 15, Program.sequence([]))
+    summon = Summon.new("former", [hidden], count(1), hidden_roster: true, inherit_boss: true)
+    assert Codec.decode_rule(Codec.encode_rule(summon)) == summon
+
+    assert %{status: :requires_chance, blocked_effect: %{roster: []}} =
+             Program.preview(state, summon)
+
+    {next, _} = Program.run(state, summon)
+    assert State.actor!(next, "@summon/1").hp == 15
+    assert next.enemy_layout.boss == "@summon/1"
+    assert Spire.EnemyLayout.members(next, 4) == ["@summon/1"]
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end

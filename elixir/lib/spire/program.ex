@@ -934,7 +934,7 @@ defmodule Spire.Program do
     count = Summon.pending_count(state, rule)
 
     cond do
-      mode.preview and count > 0 and not is_nil(rule.pool) and length(rule.roster) > 1 ->
+      mode.preview and Summon.uncertain?(rule, count) ->
         {:chance, state, trace, Summon.mechanics(rule)}
 
       true ->

@@ -3,7 +3,17 @@ defmodule Spire.Summon do
   alias Spire.{EnemyDefinition, EnemyIntent, EnemyPool, Program, Quantity, State, Target}
 
   @enforce_keys [:owner, :roster, :count]
-  defstruct [:owner, :roster, :count, :limit, :group, :pool, placement: :right]
+  defstruct [
+    :owner,
+    :roster,
+    :count,
+    :limit,
+    :group,
+    :pool,
+    placement: :right,
+    hidden_roster: false,
+    inherit_boss: false
+  ]
 
   @type t :: %__MODULE__{}
 
@@ -14,7 +24,8 @@ defmodule Spire.Summon do
     unless Target.valid?(owner) and Enum.all?(roster, &is_struct(&1, EnemyDefinition)) and
              (is_nil(rule.limit) or (is_integer(rule.limit) and rule.limit > 0)) and
              (is_nil(rule.group) or is_binary(rule.group)) and
-             (is_nil(rule.pool) or is_binary(rule.pool)) and rule.placement in [:left, :right] do
+             (is_nil(rule.pool) or is_binary(rule.pool)) and rule.placement in [:left, :right] and
+             is_boolean(rule.hidden_roster) and is_boolean(rule.inherit_boss) do
       raise ArgumentError, "invalid enemy summon rule"
     end
 
@@ -33,7 +44,10 @@ defmodule Spire.Summon do
     %{
       op: :summon_enemy,
       owner: Target.mechanics(rule.owner),
-      roster: Enum.map(rule.roster, &EnemyDefinition.mechanics/1),
+      roster:
+        if(rule.hidden_roster, do: [], else: Enum.map(rule.roster, &EnemyDefinition.mechanics/1)),
+      hidden_roster: rule.hidden_roster,
+      inherit_boss: rule.inherit_boss,
       count: Quantity.mechanics(rule.count),
       limit: if(rule.limit, do: Quantity.mechanics(Quantity.literal(:count, rule.limit))),
       placement: rule.placement,
@@ -54,6 +68,9 @@ defmodule Spire.Summon do
     end
   end
 
+  def uncertain?(rule, count),
+    do: count > 0 and (rule.hidden_roster or (not is_nil(rule.pool) and length(rule.roster) > 1))
+
   def living_count(state, owner, group \\ nil) do
     Enum.count(state.summons, fn {id, summon} ->
       summon.owner == owner and (is_nil(group) or summon.group == group) and
@@ -66,6 +83,9 @@ defmodule Spire.Summon do
       do: raise(ArgumentError, "summoner must be an enemy")
 
     player = Enum.find_value(state.actors, fn {id, actor} -> if actor.role == :player, do: id end)
+
+    if rule.inherit_boss and count > 1,
+      do: raise(ArgumentError, "only one replacement can inherit the Boss position")
 
     {spawned, state} =
       Enum.map_reduce(Enum.take(Stream.cycle(rule.roster), count), state, fn fallback, current ->
@@ -82,13 +102,16 @@ defmodule Spire.Summon do
         }
 
         row = Map.fetch!(current.enemy_layout.rows, rule.owner)
+        boss = current.enemy_layout.boss
+        boss = if rule.inherit_boss and boss == rule.owner, do: id, else: boss
 
         next = %{
           current
           | actors: Map.put(current.actors, id, EnemyDefinition.actor(enemy)),
             enemy_layout: %{
               current.enemy_layout
-              | rows: Map.put(current.enemy_layout.rows, id, row)
+              | rows: Map.put(current.enemy_layout.rows, id, row),
+                boss: boss
             },
             summons: Map.put(current.summons, id, entry),
             next_summon: index + 1
