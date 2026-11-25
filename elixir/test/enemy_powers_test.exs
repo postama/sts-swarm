@@ -326,5 +326,35 @@ defmodule Spire.EnemyPowersTest do
     assert State.actor!(next.state, "e").strength == 2
   end
 
+  test "enemy Intangible prevents damage and direct HP loss during its marked action" do
+    power = Spire.Content.BoardGame.Powers.IntangibleEnemy.definition()
+    self = Target.relative(:self)
+    idle = Program.sequence([])
+    mark = PowerChange.new(:apply_power, self, power, count(1))
+
+    pattern =
+      Spire.EnemyPattern.new(
+        script: [
+          Spire.EnemyMove.new(idle, intent: mark),
+          Spire.EnemyMove.new(idle)
+        ]
+      )
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 5, 8)})
+      |> State.put_zones("p", Spire.Zones.new())
+
+    combat = Spire.Combat.new(state, Spire.Catalog.new([], %{}), "p", ["e"], %{"e" => pattern})
+    {started, _} = Spire.Combat.start(combat)
+    lose = Effect.lose_hp("e", Quantity.literal(:hp, 2))
+    {held, _} = Program.run(started.state, lose)
+    assert State.actor!(held, "e").hp == 5
+    {held, _} = Program.run(held, Effect.damage("e", Quantity.literal(:damage, 3)))
+    assert State.actor!(held, "e").hp == 5
+    {next, _} = Spire.Combat.step(%{started | state: held}, :end_turn)
+    {lost, _} = Program.run(next.state, lose)
+    assert State.actor!(lost, "e").hp == 3
+  end
+
   defp count(n), do: Quantity.literal(:count, n)
 end

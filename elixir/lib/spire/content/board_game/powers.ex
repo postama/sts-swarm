@@ -106,6 +106,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.Angry
   alias Spire.Content.BoardGame.Powers.CurlUp
   alias Spire.Content.BoardGame.Powers.InvincibleEnemy
+  alias Spire.Content.BoardGame.Powers.IntangibleEnemy
 
   def definitions,
     do: [
@@ -119,6 +120,7 @@ defmodule Spire.Content.BoardGame.Powers do
       Angry.definition(),
       CurlUp.definition(),
       InvincibleEnemy.definition(),
+      IntangibleEnemy.definition(),
       Amplify.definition(),
       OrbEvoke.definition(),
       OrbEndOfTurn.definition(),
