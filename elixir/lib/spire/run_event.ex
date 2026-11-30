@@ -404,29 +404,12 @@ defmodule Spire.RunEvent do
   end
 
   defp resolve(event, %{op: op}, _, items, rng)
-       when op in [
-              :pay_relic,
-              :take_hidden_relic,
-              :take_revealed_relic,
-              :trade_relic,
-              :discard_relic
-            ] do
-    {key, rng} =
+       when op in [:pay_relic, :take_hidden_relic, :take_revealed_relic, :trade_relic] do
+    key =
       case op do
-        :take_hidden_relic ->
-          {event.hidden_relic, rng}
-
-        :take_revealed_relic ->
-          {event.revealed_relic, rng}
-
-        :discard_relic ->
-          {keys, rng} =
-            RNG.shuffle(rng, Enum.filter(items.order, &RunItems.payable_relic?(items, &1)))
-
-          {List.first(keys), rng}
-
-        _ ->
-          {elem(event.payment, 1), rng}
+        :take_hidden_relic -> event.hidden_relic
+        :take_revealed_relic -> event.revealed_relic
+        _ -> elem(event.payment, 1)
       end
 
     if key do

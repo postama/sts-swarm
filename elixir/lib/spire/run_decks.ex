@@ -361,4 +361,22 @@ defmodule Spire.RunDecks do
     {normal, rng} = RNG.shuffle(rng, Map.get(decks, :normal, []))
     {Map.put(decks, :normal, normal), rng}
   end
+
+  def add_foreign(decks, character, rng) do
+    Enum.reduce(Map.keys(@common) |> Enum.sort(), {decks, rng}, fn
+      ^character, acc ->
+        acc
+
+      other, {decks, rng} ->
+        {normal, rare} = Spire.RunItems.foreign_decks(other)
+
+        if Map.has_key?(decks, normal) and Map.has_key?(decks, rare) do
+          {decks, rng}
+        else
+          {seed, rng} = RNG.next53(rng)
+          {foreign, _potions} = deal(other, seed)
+          {decks |> Map.put_new(normal, foreign.normal) |> Map.put_new(rare, foreign.rare), rng}
+        end
+    end)
+  end
 end

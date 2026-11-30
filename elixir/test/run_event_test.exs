@@ -2,7 +2,7 @@ defmodule Spire.RunEventTest do
   use ExUnit.Case, async: true
 
   alias Spire.{Actor, Catalog, Run, RunItems, RunMap, State}
-  alias Spire.Content.BoardGame.{Cards, Events}
+  alias Spire.Content.BoardGame.{Cards, Events, Relics}
   alias Spire.RunMap.Room
 
   defp run(events, options \\ []) do
@@ -81,5 +81,55 @@ defmodule Spire.RunEventTest do
     entered = ["BGPurificationShrine"] |> run(bottled: ["c"]) |> Run.step({:enter_room, "event"})
     run = Run.step(entered, {:event, "cleanse"})
     assert run.items.deck == ["a", "b", "c"]
+  end
+
+  test "Golden Idol grants its relic before dealing normal damage" do
+    relic = Relics.fetch!("BGRegal Pillow")
+
+    entered =
+      ["BGGolden Idol"] |> run(decks: %{relic: [relic]}) |> Run.step({:enter_room, "event"})
+
+    entered = put_in(entered.items.state.actors["p"].block, 1)
+    chosen = Run.step(entered, {:event, "take"})
+    assert State.actor!(chosen.items.state, "p").hp == 12
+    assert chosen.items.pending.cards == [relic]
+
+    resolved = Run.step(chosen, {:item, {:claim_run_reward, 0}})
+    assert RunItems.owned_relics(resolved.items) == [relic]
+    assert State.actor!(resolved.items.state, "p").hp == 12
+    assert State.actor!(resolved.items.state, "p").block == 0
+  end
+
+  test "Face Trader offers the newly acquired relic as a possible payment" do
+    relic = Relics.fetch!("BGRegal Pillow")
+
+    run =
+      ["BGFaceTrader"]
+      |> run(decks: %{relic: [relic]})
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "trade"})
+      |> Run.step({:item, {:claim_run_reward, 0}})
+
+    assert {:event, "give", {:relic, relic.key}} in Run.legal_actions(run)
+    resolved = Run.step(run, {:event, "give", {:relic, relic.key}})
+    assert RunItems.owned_relics(resolved.items) == []
+    assert Run.observe(resolved).event == nil
+  end
+
+  test "Note for Yourself uses the other character's physical ticket and rare" do
+    rare = Cards.fetch!("BGAdrenaline")
+    decks = %{normal_silent: [:golden_ticket], rare_silent: [rare]}
+
+    run =
+      ["BGANoteForYourself"]
+      |> run(character: :ironclad, decks: decks)
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "continue"})
+
+    refute {:event, "ironclad"} in Run.legal_actions(run)
+    run = run |> Run.step({:event, "silent"}) |> Run.step({:item, {:claim_run_reward, 0}})
+    assert run.items.decks.normal_silent == [:golden_ticket]
+    assert run.items.decks.rare_silent == []
+    assert Catalog.card!(run.items.catalog, run.items.state, List.last(run.items.deck)) == rare
   end
 end

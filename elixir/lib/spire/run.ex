@@ -66,7 +66,12 @@ defmodule Spire.Run do
         do: Map.put(maps, :ending, RunMap.ending(run.ascension)),
         else: Map.delete(maps, :ending)
 
-    %{run | maps: maps}
+    {decks, rng} =
+      if run.character,
+        do: RunDecks.add_foreign(items.decks, run.character, run.rng),
+        else: {items.decks, run.rng}
+
+    %{run | maps: maps, rng: rng, items: %{items | decks: decks}}
     |> prepare_map()
     |> apply_ascension_start()
     |> deal_encounters()

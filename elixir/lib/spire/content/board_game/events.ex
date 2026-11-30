@@ -1,7 +1,7 @@
 defmodule Spire.Content.BoardGame.Events do
   @moduledoc "Physical solo Event pools by Act, including Ascension and colorless variants."
   alias Spire.RNG
-  alias __MODULE__.Services
+  alias __MODULE__.{Rewards, Services}
 
   @base %{
     exordium: [
@@ -67,7 +67,7 @@ defmodule Spire.Content.BoardGame.Events do
     beyond: ["BGHallwayEncounter", "BGMerchantEncounter"]
   }
 
-  def all, do: Map.new(Services.definitions(), &{&1.key, &1})
+  def all, do: Map.new(Services.definitions() ++ Rewards.definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
 
   def pool(region, ascension, colorless_unlocked) do
