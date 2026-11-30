@@ -25,9 +25,26 @@ defmodule Spire.EnemyPowersTest do
     Ritual,
     SharpHide,
     Slow,
+    SpikerThorns,
     SporeCloud,
     VulnerableWatch
   }
+
+  test "Spiker Thorns scale with their owner's stacks and cap at five" do
+    state =
+      State.new(%{
+        "e" => Actor.new(:enemy, 10, 10),
+        "other" => Actor.new(:enemy, 10, 10),
+        "p" => Actor.new(:player, 10, 10)
+      })
+
+    power = SpikerThorns.definition()
+    {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "e", power, count(3)))
+    assert Spire.Power.attack_retaliation(state, "e") == 3
+    assert Spire.Power.attack_retaliation(state, "other") == 0
+    {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "e", power, count(4)))
+    assert Spire.Power.attack_retaliation(state, "e") == 5
+  end
 
   test "Reactive queues a reroll for an unblocked Attack hit while the owner survives" do
     state =
