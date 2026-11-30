@@ -22,7 +22,9 @@ defmodule Spire.Run do
     :event,
     :event_encounter,
     :opening,
+    :quick_start,
     :character,
+    neow_complete: false,
     floor: 0,
     event_decks: %{},
     colorless_unlocked: false,
@@ -125,6 +127,7 @@ defmodule Spire.Run do
       shop: if(run.shop, do: Merchant.observe(run.shop, run.ascension)),
       event: if(run.event, do: RunEvent.observe(run.event, run.items, run.character)),
       opening: if(run.opening, do: RunEvent.observe(run.opening, run.items, run.character)),
+      quick_start: run.quick_start,
       legal_actions: legal_actions(run)
     }
   end
@@ -196,7 +199,15 @@ defmodule Spire.Run do
 
   defp room_actions(%{phase: :event_combat}), do: [:begin_combat]
 
-  defp room_actions(%{phase: :entry} = run), do: [{:enter_room, map(run).start}]
+  defp room_actions(%{phase: :entry} = run) do
+    quick =
+      for target <- [:city, :beyond, :ending],
+          run.neow_complete and run.region == :exordium,
+          Map.has_key?(run.maps, target),
+          do: {:quick_start, target}
+
+    [{:enter_room, map(run).start} | quick]
+  end
 
   defp room_actions(%{phase: :encounter} = run) do
     if encounter_keys(run) == [], do: [], else: [:begin_combat]
@@ -277,9 +288,26 @@ defmodule Spire.Run do
   defp apply_action(run, {:event, key}), do: choose_event(run, key, nil)
   defp apply_action(run, {:event, key, payment}), do: choose_event(run, key, payment)
 
+  defp apply_action(run, {:quick_start, target}) do
+    opening = RunEvent.script("quick_start", Spire.QuickStart.rules(target))
+    %{run | opening: opening, quick_start: target, phase: :quick_start}
+  end
+
   defp apply_action(run, {:shop, action}) do
     {shop, items} = Merchant.step(run.shop, run.items, action, run.ascension)
-    %{run | shop: shop, items: items, phase: if(shop, do: :room, else: :travel)}
+    updated = %{run | shop: shop, items: items}
+
+    cond do
+      shop ->
+        updated
+
+      run.quick_start ->
+        keys = if run.quick_start == :ending, do: Enum.sort(@act_keys), else: run.act_keys
+        enter_region(%{updated | quick_start: nil, act_keys: keys}, run.quick_start)
+
+      true ->
+        %{updated | phase: :travel}
+    end
   end
 
   defp apply_action(run, {:item, action}) do
@@ -319,34 +347,7 @@ defmodule Spire.Run do
   defp apply_action(run, :finish_room), do: %{recycle_event(run) | phase: :travel}
   defp apply_action(run, :end_run), do: %{run | phase: :won}
 
-  defp apply_action(run, :advance_region) do
-    region = next_region(run.region)
-    items = run.items
-    actor = State.actor!(items.state, items.owner)
-    hp = if run.ascension >= 6, do: min(actor.hp + 4, actor.max_hp), else: actor.max_hp
-    state = State.put_actor(items.state, items.owner, %{actor | hp: hp})
-
-    {decks, rng} =
-      if region in [:city, :beyond],
-        do: RunDecks.shuffle_normal(items.decks, run.rng),
-        else: {items.decks, run.rng}
-
-    %{
-      run
-      | items: %{items | state: state, decks: decks, room_targets: []},
-        rng: rng,
-        phase: :entry,
-        region: region,
-        position: nil,
-        floor: 0,
-        maps_revealed: [],
-        bosses_defeated: 0,
-        enemy_pools: %{}
-    }
-    |> prepare_map()
-    |> deal_encounters()
-    |> deal_events()
-  end
+  defp apply_action(run, :advance_region), do: enter_region(run, next_region(run.region))
 
   defp apply_action(run, :rest),
     do: %{run | phase: :travel, items: RunItems.rest(run.items, Quantity.literal(:hp, 3))}
@@ -423,6 +424,34 @@ defmodule Spire.Run do
     end
   end
 
+  defp enter_region(run, region) do
+    items = run.items
+    actor = State.actor!(items.state, items.owner)
+    hp = if run.ascension >= 6, do: min(actor.hp + 4, actor.max_hp), else: actor.max_hp
+    state = State.put_actor(items.state, items.owner, %{actor | hp: hp})
+
+    {decks, rng} =
+      if region in [:city, :beyond],
+        do: RunDecks.shuffle_normal(items.decks, run.rng),
+        else: {items.decks, run.rng}
+
+    %{
+      run
+      | items: %{items | state: state, decks: decks, room_targets: []},
+        rng: rng,
+        phase: :entry,
+        region: region,
+        position: nil,
+        floor: 0,
+        maps_revealed: [],
+        bosses_defeated: 0,
+        enemy_pools: %{}
+    }
+    |> prepare_map()
+    |> deal_encounters()
+    |> deal_events()
+  end
+
   defp boss_defeated(run) do
     count = run.bosses_defeated + 1
 
@@ -477,8 +506,22 @@ defmodule Spire.Run do
 
   defp settle_opening(%{phase: :opening_choice} = run) do
     case RunEvent.advance(run.opening, run.items, run.rng) do
-      {:waiting, event, items, rng} -> %{run | opening: event, items: items, rng: rng}
-      {:done, _event, items, rng} -> %{run | opening: nil, items: items, rng: rng, phase: :entry}
+      {:waiting, event, items, rng} ->
+        %{run | opening: event, items: items, rng: rng}
+
+      {:done, _event, items, rng} ->
+        %{run | opening: nil, items: items, rng: rng, phase: :entry, neow_complete: true}
+    end
+  end
+
+  defp settle_opening(%{phase: :quick_start} = run) do
+    case RunEvent.advance(run.opening, run.items, run.rng) do
+      {:waiting, event, items, rng} ->
+        %{run | opening: event, items: items, rng: rng}
+
+      {:done, _event, items, rng} ->
+        {shop, items} = Merchant.open(items)
+        %{run | opening: nil, items: items, rng: rng, phase: :quick_shop, shop: shop}
     end
   end
 

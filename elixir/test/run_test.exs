@@ -187,4 +187,50 @@ defmodule Spire.RunTest do
     assert selected == Run.step(run, {:item, :skip_run_reward})
     assert Enum.all?([1, 2, 3], &({:neow, Integer.to_string(&1)} in Run.legal_actions(selected)))
   end
+
+  test "Quick Start resolves each reward before the next and ends at the destination Merchant" do
+    map = RunMap.new([room("first", 0, :combat)], [], "first")
+
+    run =
+      Run.board_game(items(), %{exordium: map, city: map}, :ironclad, seed: 17)
+      |> Run.step({:item, :skip_run_reward})
+      |> Run.step({:neow, "1"})
+      |> finish_opening()
+
+    {shop, actions} =
+      run
+      |> Run.step({:quick_start, :city})
+      |> finish_quick_start([])
+
+    assert Enum.count(actions, &(&1 == {:item, :lock_event_die})) == 1
+    assert Enum.take(actions, 4) == List.duplicate({:item, :skip_run_reward}, 4)
+    assert shop.shop
+    assert shop.region == :exordium
+    assert shop.position == nil
+
+    arrived =
+      shop
+      |> Run.step({:shop, :close_shop})
+      |> Run.step({:shop, :return_shop_stock})
+
+    assert Run.observe(arrived).region == :city
+    assert {:enter_room, "first"} in Run.legal_actions(arrived)
+  end
+
+  defp finish_opening(%{phase: :entry} = run), do: run
+  defp finish_opening(run), do: run |> choose_opening_action() |> finish_opening()
+
+  defp finish_quick_start(%{phase: :quick_shop} = run, actions), do: {run, Enum.reverse(actions)}
+
+  defp finish_quick_start(run, actions) do
+    action = opening_action(run)
+    finish_quick_start(Run.step(run, action), [action | actions])
+  end
+
+  defp choose_opening_action(run), do: Run.step(run, opening_action(run))
+
+  defp opening_action(run) do
+    actions = Run.legal_actions(run)
+    Enum.find(actions, &(&1 == {:item, :skip_run_reward})) || hd(actions)
+  end
 end

@@ -32,6 +32,11 @@ defmodule Spire.RunEvent do
     revealed_cards: []
   ]
 
+  def script(key, effects) do
+    option = Definition.option("resolve", effects)
+    %__MODULE__{definition: Definition.new(key, [option]), option: option, effects: effects}
+  end
+
   def reveal(definition, items, rng, skip_option \\ nil) do
     {cards, rng} =
       if definition.reveal_cards > 0, do: RNG.shuffle(rng, items.deck), else: {[], rng}
@@ -274,6 +279,16 @@ defmodule Spire.RunEvent do
   defp resolve(event, %{op: :roll}, threshold, items, rng),
     do: {%{event | roll: threshold}, RunItems.roll_event_die(items), rng}
 
+  defp resolve(event, %{op: :quick_roll}, _, items, rng) do
+    rule = Definition.rule(:quick_face, 0)
+    {%{event | effects: [rule | event.effects]}, RunItems.roll_event_die(items), rng}
+  end
+
+  defp resolve(event, %{op: :quick_face}, _, items, rng),
+    do:
+      {%{event | effects: Spire.QuickStart.face(items.state.die.face) ++ event.effects}, items,
+       rng}
+
   defp resolve(event, %{op: :gain_potions, amount: amount}, _, items, rng),
     do: {event, RunItems.resolve_effects(items, [PotionReward.new(items.owner, amount)]), rng}
 
@@ -338,10 +353,22 @@ defmodule Spire.RunEvent do
   end
 
   defp resolve(event, %{op: op, amount: amount}, _, items, rng)
-       when op in [:gain_curses, :normal_packs, :relic_offer, :gain_relic] do
+       when op in [:gain_curses, :normal_packs, :relic_offer, :gain_relic, :boss_offer] do
     kind = if op == :gain_relic, do: :relic_offer, else: op
     effect = RunItemEffect.new(kind, amount, minimum: if(op == :gain_relic, do: 1, else: 0))
     {event, RunItems.resolve_effects(items, [effect]), rng}
+  end
+
+  defp resolve(event, %{op: op, amount: amount}, _, items, rng)
+       when op in [:optional_transform, :optional_remove, :optional_upgrade] do
+    operation =
+      %{
+        optional_transform: :transform_cards,
+        optional_remove: :remove_cards,
+        optional_upgrade: :upgrade_cards
+      }[op]
+
+    {event, RunItems.resolve_effects(items, [RunItemEffect.new(operation, amount)]), rng}
   end
 
   defp resolve(event, %{op: :random_upgrade}, count, items, rng) do
