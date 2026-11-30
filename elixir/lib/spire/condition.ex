@@ -1,6 +1,6 @@
 defmodule Spire.Condition do
   @moduledoc "Typed predicates over resource expressions; preserved in model input."
-  alias Spire.{CardRef, Quantity, State, Target}
+  alias Spire.{CardRef, EnemySelection, Quantity, State, Target}
   @comparisons [:eq, :lt, :lte, :gt, :gte]
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
@@ -8,6 +8,9 @@ defmodule Spire.Condition do
 
   @doc "Whether the public shared die has a face, including a tentative roll."
   def die_rolled, do: %__MODULE__{op: :die_rolled, arguments: []}
+
+  def defeated_ally(%EnemySelection{scope: :ally_in_row} = selection),
+    do: %__MODULE__{op: :defeated_ally, arguments: [selection]}
 
   def history_match(owner, %Quantity{unit: :energy} = cost, current_card \\ nil) do
     unless Target.valid?(owner) and (is_nil(current_card) or CardRef.valid?(current_card)),
@@ -60,6 +63,7 @@ defmodule Spire.Condition do
   def bind(%__MODULE__{op: :card_retention_granted} = condition, _amount), do: condition
   def bind(%__MODULE__{op: :card_in} = condition, _amount), do: condition
   def bind(%__MODULE__{op: :stance_is} = condition, _amount), do: condition
+  def bind(%__MODULE__{op: :defeated_ally} = condition, _amount), do: condition
 
   def bind(%__MODULE__{op: :history_match, arguments: [owner, cost, card]}, amount),
     do: history_match(owner, Quantity.bind(cost, amount), card)
@@ -79,6 +83,9 @@ defmodule Spire.Condition do
 
   def bind_targets(%__MODULE__{op: :stance_is, arguments: [owner, stance]}, bindings),
     do: stance_is(Target.bind(owner, bindings), stance)
+
+  def bind_targets(%__MODULE__{op: :defeated_ally, arguments: [selection]}, bindings),
+    do: defeated_ally(EnemySelection.bind_targets(selection, bindings))
 
   def bind_targets(%__MODULE__{op: :history_match, arguments: [owner, cost, card]}, bindings),
     do:
@@ -105,6 +112,7 @@ defmodule Spire.Condition do
 
   def bind_play(%__MODULE__{op: :card_in} = condition, _context), do: condition
   def bind_play(%__MODULE__{op: :stance_is} = condition, _context), do: condition
+  def bind_play(%__MODULE__{op: :defeated_ally} = condition, _context), do: condition
 
   def bind_play(%__MODULE__{op: :history_match, arguments: [owner, cost, card]}, context),
     do: history_match(owner, Quantity.bind_play(cost, context), card)
@@ -183,6 +191,9 @@ defmodule Spire.Condition do
   def evaluate(%__MODULE__{op: :stance_is, arguments: [owner, stance]}, state),
     do: State.stance!(state, owner) == stance
 
+  def evaluate(%__MODULE__{op: :defeated_ally, arguments: [selection]}, state),
+    do: EnemySelection.defeated_ally?(state, selection)
+
   def evaluate(%__MODULE__{op: :any, arguments: conditions}, state),
     do: Enum.any?(conditions, &evaluate(&1, state))
 
@@ -230,6 +241,9 @@ defmodule Spire.Condition do
 
   def mechanics(%__MODULE__{op: :stance_is, arguments: [owner, stance]}),
     do: %{op: :stance_is, owner: Target.mechanics(owner), stance: stance}
+
+  def mechanics(%__MODULE__{op: :defeated_ally, arguments: [selection]}),
+    do: %{op: :defeated_ally, selection: EnemySelection.mechanics(selection)}
 
   def mechanics(%__MODULE__{op: op, arguments: arguments}) do
     arguments =

@@ -755,9 +755,11 @@ defmodule Spire.Codec do
           |> Map.put_new("orb_slots", 0)
           |> Map.put_new("orbs", [])
           |> Map.put_new("orb_board", :null)
+          |> Map.put_new("enemy_traits", [])
 
         keys!(fields, [
           "role",
+          "enemy_traits",
           "miracles",
           "orb_board",
           "orb_slots",
@@ -776,6 +778,7 @@ defmodule Spire.Codec do
 
         actor =
           Actor.new(enum!(fields["role"], [:player, :enemy]), fields["hp"], fields["max_hp"],
+            enemy_traits: Enum.map(fields["enemy_traits"], &enum!(&1, Actor.enemy_traits())),
             block: fields["block"],
             hp_lost_this_turn: fields["hp_lost_this_turn"],
             hp_loss_cap_remaining: nullable(fields["hp_loss_cap_remaining"]),
@@ -2494,6 +2497,11 @@ defmodule Spire.Codec do
     Condition.card_retention_granted(target!(node["owner"]), card_ref!(node["card"]))
   end
 
+  defp condition!(%{"op" => "defeated_ally"} = node) do
+    keys!(node, ["op", "selection"])
+    Condition.defeated_ally(enemy_selection!(node["selection"]))
+  end
+
   defp condition!(%{"op" => "card_in"} = node) do
     keys!(node, ["op", "owner", "card", "zone"])
 
@@ -2618,11 +2626,21 @@ defmodule Spire.Codec do
   defp card_data(card), do: worker_data(card)
 
   defp enemy_definition_data(definition),
-    do: %{key: definition.key, hp: definition.hp, pattern: worker_data(definition.pattern)}
+    do: %{
+      key: definition.key,
+      hp: definition.hp,
+      pattern: worker_data(definition.pattern),
+      traits: definition.traits
+    }
 
   defp enemy_definition!(node) do
-    keys!(node, ["key", "hp", "pattern"])
-    Spire.EnemyDefinition.new(node["key"], node["hp"], enemy_pattern!(node["pattern"]))
+    node = Map.put_new(node, "traits", [])
+    keys!(node, ["key", "hp", "pattern", "traits"])
+    traits = Enum.map(node["traits"], &enum!(&1, Actor.enemy_traits()))
+
+    Spire.EnemyDefinition.new(node["key"], node["hp"], enemy_pattern!(node["pattern"]),
+      traits: traits
+    )
   end
 
   defp reaction_data(reactions) do
@@ -3026,6 +3044,15 @@ defmodule Spire.Codec do
   defp enemy_selection!(%{"scope" => "summoner"} = node) do
     keys!(node, ["scope", "anchor"])
     EnemySelection.summoner(target!(node["anchor"]))
+  end
+
+  defp enemy_selection!(%{"scope" => "ally_in_row"} = node) do
+    keys!(node, ["scope", "anchor", "trait"])
+
+    EnemySelection.ally_in_row(
+      target!(node["anchor"]),
+      enum!(node["trait"], Actor.enemy_traits())
+    )
   end
 
   defp enemy_selection!(_), do: raise(ArgumentError, "invalid enemy set selector")

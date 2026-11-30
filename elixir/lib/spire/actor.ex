@@ -5,6 +5,7 @@ defmodule Spire.Actor do
     :role,
     :hp,
     :max_hp,
+    enemy_traits: [],
     block: 0,
     energy: 0,
     gold: 0,
@@ -23,6 +24,7 @@ defmodule Spire.Actor do
           role: :player | :enemy,
           hp: non_neg_integer(),
           max_hp: pos_integer(),
+          enemy_traits: [:guarded_ally],
           block: non_neg_integer(),
           energy: non_neg_integer(),
           gold: non_neg_integer(),
@@ -36,6 +38,8 @@ defmodule Spire.Actor do
           hp_loss_cap_remaining: non_neg_integer() | nil,
           vulnerable: non_neg_integer()
         }
+
+  def enemy_traits, do: [:guarded_ally]
 
   def new(role, hp, max_hp, options \\ []) do
     slots =
@@ -94,6 +98,10 @@ defmodule Spire.Actor do
 
   def validate!(%__MODULE__{} = actor) do
     unless actor.role in [:player, :enemy] and is_integer(actor.max_hp) and actor.max_hp > 0 and
+             is_list(actor.enemy_traits) and
+             actor.enemy_traits == Enum.sort(Enum.uniq(actor.enemy_traits)) and
+             Enum.all?(actor.enemy_traits, &(&1 in enemy_traits())) and
+             (actor.role == :enemy or actor.enemy_traits == []) and
              is_integer(actor.hp) and actor.hp >= 0 and actor.hp <= actor.max_hp and
              is_integer(actor.block) and actor.block >= 0 and
              (actor.role != :player or actor.block <= 20) and

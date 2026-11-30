@@ -17,6 +17,44 @@ defmodule Spire.EnemyIntentQueryTest do
     Zones
   }
 
+  test "a tagged ally condition and effect distinguish a same-row defeat, escape and other row" do
+    ally = Actor.new(:enemy, 8, 8, enemy_traits: [:guarded_ally])
+
+    state =
+      State.new(%{
+        "guard" => Actor.new(:enemy, 10, 10),
+        "p" => Actor.new(:player, 10, 10),
+        "in_row" => ally,
+        "other_row" => %{ally | hp: 0},
+        "other" => Actor.new(:enemy, 8, 8)
+      })
+      |> Spire.EnemyLayout.put_row("other_row", 1)
+
+    scope = EnemySelection.ally_in_row("guard", :guarded_ally)
+    defeated = Condition.defeated_ally(scope)
+
+    rule =
+      Program.conditional(
+        defeated,
+        Effect.gain_strength("guard", Quantity.literal(:strength, 1)),
+        Effect.gain_block(scope, Quantity.literal(:block, 3))
+      )
+
+    rule = rule |> Codec.encode_rule() |> Codec.decode_rule()
+    state = state |> Codec.encode_state() |> Codec.decode_state()
+    {next, _} = Program.run(state, rule)
+    assert State.actor!(next, "in_row").block == 3
+    assert State.actor!(next, "other").block == 0
+
+    {escaped, _} = Program.run(state, Spire.EnemyEscape.new("in_row", "p"))
+    refute Condition.evaluate(defeated, escaped)
+
+    {dead, _} = Program.run(state, Effect.lose_hp("in_row", Quantity.literal(:hp, 8)))
+    assert Condition.evaluate(defeated, dead)
+    {enraged, _} = Program.run(dead, rule)
+    assert State.actor!(enraged, "guard").strength == 1
+  end
+
   test "support actions select other living attackers without counting their own Power grants as hits" do
     state =
       State.new(%{
