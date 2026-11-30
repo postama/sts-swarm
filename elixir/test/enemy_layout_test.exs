@@ -97,7 +97,6 @@ defmodule Spire.EnemyLayoutTest do
       Effect,
       EnemyMove,
       EnemyPattern,
-      Power,
       PowerChange,
       Reactions,
       Target,
@@ -107,7 +106,7 @@ defmodule Spire.EnemyLayoutTest do
     count = Quantity.literal(:count, 1)
     energy = Quantity.literal(:energy, 1)
     target = Target.relative(:row_player)
-    choose = Power.new("facing", [], facing_role: :choose_player_row)
+    choose = Spire.Content.BoardGame.Powers.Surrounded.definition()
     different = Spire.Content.BoardGame.Powers.DifferentRows.definition()
 
     rules = %{
