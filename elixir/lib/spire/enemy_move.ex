@@ -5,6 +5,7 @@ defmodule Spire.EnemyMove do
   defstruct [
     :body,
     :next_index,
+    :facing,
     faces: [],
     intent: %Program{op: :sequence, arguments: []},
     branches: [],
@@ -17,6 +18,7 @@ defmodule Spire.EnemyMove do
     move = struct!(__MODULE__, Keyword.put(options, :body, body))
     _ = Program.mechanics(body)
     _ = Program.mechanics(move.intent)
+    if move.facing, do: Program.mechanics(move.facing)
 
     unless is_list(move.faces) and Enum.all?(move.faces, &(is_integer(&1) and &1 in 1..6)) and
              length(move.faces) == length(Enum.uniq(move.faces)) and is_boolean(move.acts_last) and
@@ -35,6 +37,7 @@ defmodule Spire.EnemyMove do
       body: Program.mechanics(move.body),
       faces: move.faces,
       intent: Program.mechanics(move.intent),
+      facing: if(move.facing, do: Program.mechanics(move.facing)),
       next_index: move.next_index,
       acts_last: move.acts_last,
       branches:

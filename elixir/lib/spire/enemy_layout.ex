@@ -1,7 +1,12 @@
 defmodule Spire.EnemyLayout do
   @moduledoc "Public enemy row membership and the shared Boss. Row zero is the top row."
-  defstruct rows: %{}, boss: nil
-  @type t :: %__MODULE__{rows: %{String.t() => non_neg_integer()}, boss: String.t() | nil}
+  defstruct rows: %{}, boss: nil, player_rows: %{}
+
+  @type t :: %__MODULE__{
+          rows: %{String.t() => non_neg_integer()},
+          boss: String.t() | nil,
+          player_rows: %{String.t() => non_neg_integer()}
+        }
 
   def new(actors) do
     rows = for {id, actor} <- actors, actor.role == :enemy, into: %{}, do: {id, 0}
@@ -13,6 +18,10 @@ defmodule Spire.EnemyLayout do
 
     unless is_map(layout.rows) and Enum.sort(Map.keys(layout.rows)) == Enum.sort(enemies) and
              Enum.all?(layout.rows, fn {_id, row} -> is_integer(row) and row >= 0 end) and
+             is_map(layout.player_rows) and
+             Enum.all?(layout.player_rows, fn {id, row} ->
+               match?(%{role: :player}, actors[id]) and is_integer(row) and row >= 0
+             end) and
              (is_nil(layout.boss) or layout.boss in enemies),
            do:
              raise(
@@ -26,6 +35,28 @@ defmodule Spire.EnemyLayout do
   def row!(state, enemy) do
     layout = validate!(state.enemy_layout, state.actors)
     Map.fetch!(layout.rows, enemy)
+  end
+
+  def put_player_row(state, player, row) do
+    layout =
+      validate!(
+        %{state.enemy_layout | player_rows: Map.put(state.enemy_layout.player_rows, player, row)},
+        state.actors
+      )
+
+    %{state | enemy_layout: layout}
+  end
+
+  def validate_distinct_rows!(state) do
+    rows =
+      for {id, row} <- state.enemy_layout.rows,
+          Spire.Power.facing_role?(state, id, :distinct_enemy_rows),
+          do: row
+
+    unless Enum.uniq(rows) == rows,
+      do: raise(ArgumentError, "enemies marked for different rows cannot share a row")
+
+    state
   end
 
   def put_row(state, enemy, row) do
@@ -69,6 +100,6 @@ defmodule Spire.EnemyLayout do
 
   def observe(state) do
     layout = validate!(state.enemy_layout, state.actors)
-    %{rows: layout.rows, boss: layout.boss}
+    %{rows: layout.rows, boss: layout.boss, player_rows: layout.player_rows}
   end
 end

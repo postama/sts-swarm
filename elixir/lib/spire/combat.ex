@@ -15,6 +15,7 @@ defmodule Spire.Combat do
     EnemyTrack,
     EnemyMove,
     EnemyIntent,
+    EnemyLayout,
     Event,
     Orbs,
     PotionInventory,
@@ -60,6 +61,8 @@ defmodule Spire.Combat do
     :die_lock,
     :intent_effects,
     :start_window,
+    :facing,
+    :choose_facing,
     :play,
     :discard,
     :enemy_reset,
@@ -202,6 +205,9 @@ defmodule Spire.Combat do
         _ = Program.bind_targets(move.body, EnemyIntent.bindings(id, combat.player))
         _ = Program.bind_targets(move.intent, EnemyIntent.bindings(id, combat.player))
 
+        if move.facing,
+          do: Program.bind_targets(move.facing, EnemyIntent.bindings(id, combat.player))
+
         Enum.each(move.branches, fn {condition, _index} ->
           _ = Condition.bind_targets(condition, EnemyIntent.bindings(id, combat.player))
         end)
@@ -212,6 +218,8 @@ defmodule Spire.Combat do
       combat.phase in [
         :intent_effects,
         :start_window,
+        :facing,
+        :choose_facing,
         :play,
         :discard,
         :enemy_reset,
@@ -263,6 +271,9 @@ defmodule Spire.Combat do
 
       combat.state.reaction_continuations != [] ->
         []
+
+      combat.phase == :choose_facing ->
+        Enum.map(facing_rows(combat), &{:face_row, &1})
 
       combat.phase == :play and PotionInventory.offers(combat.state, combat.player) != [] ->
         PotionInventory.reward_actions(combat.state, combat.player) ++
@@ -322,9 +333,14 @@ defmodule Spire.Combat do
         result = %{observation: observe(next), trace: trace}
 
         cond do
-          next.state.pending_choice -> Map.put(result, :status, :requires_choice)
-          next.state.run_item_request -> Map.put(result, :status, :requires_run_choice)
-          true -> result
+          next.state.pending_choice || next.phase == :choose_facing ->
+            Map.put(result, :status, :requires_choice)
+
+          next.state.run_item_request ->
+            Map.put(result, :status, :requires_run_choice)
+
+          true ->
+            result
         end
 
       {:chance, next, trace, effect} ->
@@ -435,6 +451,25 @@ defmodule Spire.Combat do
         else: Reactions.preview_transition(combat.state, id, options)
 
     track_end_turn(combat, id, result)
+  end
+
+  defp act(combat, {:face_row, row}, mode) do
+    state = EnemyLayout.put_player_row(combat.state, combat.player, row)
+
+    rules =
+      for {id, move} <- facing_moves(combat),
+          state.enemy_layout.rows[id] == row,
+          state.actors[id].hp > 0,
+          do: Program.bind_targets(move.facing, EnemyIntent.bindings(id, combat.player))
+
+    rule = Program.sequence(rules)
+
+    result =
+      if mode == :execute,
+        do: Program.run(state, rule, combat: true, catalog: combat.catalog),
+        else: Program.preview_transition(state, rule, combat: true, catalog: combat.catalog)
+
+    wrap(%{combat | phase: :play}, result)
   end
 
   defp act(combat, :use_miracle, mode) do
@@ -557,6 +592,9 @@ defmodule Spire.Combat do
         {combat, trace}
 
       combat.phase == :play ->
+        {combat, trace}
+
+      combat.phase == :choose_facing ->
         {combat, trace}
 
       combat.phase == :die_modify ->
@@ -687,7 +725,7 @@ defmodule Spire.Combat do
   end
 
   defp advance(%{phase: :start_turn} = combat, trace, mode) do
-    state = Reactions.reset_turn(combat.state)
+    state = combat.state |> EnemyLayout.validate_distinct_rows!() |> Reactions.reset_turn()
     {state, expiry} = Spire.PowerChange.expire_before_turn_start(state, combat.player)
     actor = State.actor!(state, combat.player)
 
@@ -745,7 +783,23 @@ defmodule Spire.Combat do
           else: []
 
     state = Reactions.record_window(combat.state, events)
-    settle(%{combat | state: state, phase: :play}, trace, mode)
+
+    phase =
+      if Spire.Power.facing_role?(state, combat.player, :choose_player_row),
+        do: :facing,
+        else: :play
+
+    settle(%{combat | state: state, phase: phase}, trace, mode)
+  end
+
+  defp advance(%{phase: :facing} = combat, trace, mode) do
+    phase =
+      if Spire.Power.facing_role?(combat.state, combat.player, :choose_player_row) and
+           facing_rows(combat) != [],
+         do: :choose_facing,
+         else: :play
+
+    settle(%{combat | phase: phase}, trace, mode)
   end
 
   defp advance(%{phase: :roll} = combat, trace, mode) do
@@ -951,6 +1005,21 @@ defmodule Spire.Combat do
       Map.new(combat.enemy_rules, fn {id, pattern} ->
         {id, EnemyPattern.select(pattern, combat.enemy_tracks[id], state.die.face)}
       end)
+
+  defp facing_rows(combat) do
+    combat
+    |> facing_moves()
+    |> Enum.map(fn {id, _} -> combat.state.enemy_layout.rows[id] end)
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
+
+  defp facing_moves(combat) do
+    for id <- combat.enemy_order,
+        move = EnemyPattern.move(combat.enemy_rules[id], combat.enemy_tracks[id]),
+        move.facing,
+        do: {id, move}
+  end
 
   defp discardable(combat) do
     if Spire.Power.skips_end_turn_discard?(combat.state, combat.player),

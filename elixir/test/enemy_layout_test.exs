@@ -52,7 +52,8 @@ defmodule Spire.EnemyLayoutTest do
 
     assert State.observe(initial).enemy_layout == %{
              rows: %{"a" => 0, "b" => 0, "c" => 1, "boss" => 2},
-             boss: "boss"
+             boss: "boss",
+             player_rows: %{}
            }
 
     refute Map.has_key?(State.observe(initial), :rng)
@@ -90,6 +91,89 @@ defmodule Spire.EnemyLayoutTest do
     assert_raise ArgumentError, fn -> Combat.validate!(%{combat | state: bad}) end
   end
 
+  test "Facing waits for start abilities and exposes only legal rows before normal play" do
+    alias Spire.{
+      DrawControl,
+      Effect,
+      EnemyMove,
+      EnemyPattern,
+      Power,
+      PowerChange,
+      Reactions,
+      Target,
+      Trigger
+    }
+
+    count = Quantity.literal(:count, 1)
+    energy = Quantity.literal(:energy, 1)
+    target = Target.relative(:row_player)
+    choose = Power.new("facing", [], facing_role: :choose_player_row)
+    different = Power.new("placement", [], facing_role: :distinct_enemy_rows)
+
+    rules = %{
+      "a" =>
+        EnemyPattern.new(
+          setup:
+            Program.sequence([
+              PowerChange.new(:apply_power, "p", choose, count),
+              PowerChange.new(:apply_power, "a", different, count)
+            ]),
+          script: [
+            EnemyMove.new(Program.sequence([]), facing: Effect.lose_energy(target, energy))
+          ]
+        ),
+      "c" =>
+        EnemyPattern.new(
+          setup: PowerChange.new(:apply_power, "c", different, count),
+          script: [EnemyMove.new(Program.sequence([]), facing: DrawControl.new(target, true))]
+        )
+    }
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "a" => Actor.new(:enemy, 5, 5),
+        "c" => Actor.new(:enemy, 5, 5)
+      })
+      |> State.put_zones("p", Zones.new())
+      |> Reactions.register("energy", Trigger.new(:turn_start, Effect.gain_energy("p", energy)))
+
+    catalog = Catalog.new([], %{})
+
+    assert_raise ArgumentError, ~r/cannot share a row/, fn ->
+      Combat.new(state, catalog, "p", ["a", "c"], rules) |> Combat.start()
+    end
+
+    {start, _} =
+      state
+      |> EnemyLayout.put_row("c", 1)
+      |> Combat.new(catalog, "p", ["a", "c"], rules)
+      |> Combat.start()
+
+    assert [{:reaction, _} = reaction] = Combat.legal_actions(start)
+    preview = Combat.preview(start, reaction)
+    assert preview.status == :requires_choice
+    assert preview.observation.legal_actions == [{:face_row, 0}, {:face_row, 1}]
+
+    {choosing, _} = Combat.step(start, reaction)
+    assert State.actor!(choosing.state, "p").energy == 4
+    assert Codec.decode_combat(Codec.encode_combat(choosing)) == choosing
+
+    assert Codec.decode_combat_action(Codec.encode_combat_action({:face_row, 1})) ==
+             {:face_row, 1}
+
+    {left, _} = Combat.step(choosing, {:face_row, 0})
+    assert left.state.enemy_layout.player_rows == %{"p" => 0}
+    assert State.actor!(left.state, "p").energy == 3
+    refute State.zones!(left.state, "p").draw_blocked
+    assert Combat.legal_actions(left) == [:end_turn]
+
+    {right, _} = Combat.step(choosing, {:face_row, 1})
+    assert right.state.enemy_layout.player_rows == %{"p" => 1}
+    assert State.actor!(right.state, "p").energy == 4
+    assert State.zones!(right.state, "p").draw_blocked
+  end
+
   test "independent row and Boss assignments preserve resources, RNG and the original simulation" do
     initial = state()
     encoded = Codec.encode_state(initial)
@@ -125,7 +209,7 @@ defmodule Spire.EnemyLayoutTest do
 
   test "defaults place all enemies in row zero; only enemies can own rows or be the Boss" do
     initial = State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 5, 5)})
-    assert EnemyLayout.observe(initial) == %{rows: %{"e" => 0}, boss: nil}
+    assert EnemyLayout.observe(initial) == %{rows: %{"e" => 0}, boss: nil, player_rows: %{}}
     assert EnemyLayout.members(initial, 0) == ["e"]
 
     for row <- [-1, 0.0, true, nil, "0"] do
@@ -138,6 +222,6 @@ defmodule Spire.EnemyLayoutTest do
     assert_raise ArgumentError, fn -> EnemyLayout.put_boss(initial, "p") end
     assert_raise ArgumentError, fn -> EnemyLayout.put_boss(initial, "missing") end
     players_only = State.new(%{"p" => Actor.new(:player, 10, 10)})
-    assert EnemyLayout.observe(players_only) == %{rows: %{}, boss: nil}
+    assert EnemyLayout.observe(players_only) == %{rows: %{}, boss: nil, player_rows: %{}}
   end
 end

@@ -49,7 +49,7 @@ defmodule Spire.Encounter do
       end)
 
     boss = if is_nil(encounter.boss), do: nil, else: Enum.fetch!(ids, encounter.boss)
-    layout = EnemyLayout.validate!(%EnemyLayout{rows: rows, boss: boss}, actors)
+    layout = EnemyLayout.validate!(%{state.enemy_layout | rows: rows, boss: boss}, actors)
 
     Combat.new(
       %{state | actors: actors, enemy_layout: layout},

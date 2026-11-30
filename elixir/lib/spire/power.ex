@@ -43,6 +43,7 @@ defmodule Spire.Power do
     regrowth: nil,
     escape_gold_cost: nil,
     attack_retaliation: nil,
+    facing_role: nil,
     restriction: nil
   ]
 
@@ -69,6 +70,7 @@ defmodule Spire.Power do
     regrowth = Keyword.get(options, :regrowth)
     escape_gold_cost = Keyword.get(options, :escape_gold_cost)
     attack_retaliation = Keyword.get(options, :attack_retaliation)
+    facing_role = Keyword.get(options, :facing_role)
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
     card_bonuses = Keyword.get(options, :card_bonuses, [])
@@ -195,6 +197,7 @@ defmodule Spire.Power do
                  :regrowth,
                  :escape_gold_cost,
                  :attack_retaliation,
+                 :facing_role,
                  :restriction,
                  :card_rules,
                  :card_bonuses
@@ -215,7 +218,8 @@ defmodule Spire.Power do
                :attack_end,
                :enemy_action
              ] and
-             (is_nil(restriction) or is_struct(restriction, PowerRestriction)),
+             (is_nil(restriction) or is_struct(restriction, PowerRestriction)) and
+             facing_role in [nil, :distinct_enemy_rows, :choose_player_row],
            do: raise(ArgumentError, "invalid Power policies")
 
     if expiry do
@@ -313,6 +317,7 @@ defmodule Spire.Power do
       regrowth: regrowth,
       escape_gold_cost: escape_gold_cost,
       attack_retaliation: attack_retaliation,
+      facing_role: facing_role,
       restriction: restriction
     }
   end
@@ -384,6 +389,7 @@ defmodule Spire.Power do
       power.attack_retaliation,
       power.attack_retaliation && AttackRetaliation.mechanics(power.attack_retaliation)
     )
+    |> put_if(:facing_role, power.facing_role, power.facing_role)
     |> put_if(:expiry, power.expiry, power.expiry && Program.mechanics(power.expiry))
     |> put_if(
       :death_arrival,
@@ -557,6 +563,12 @@ defmodule Spire.Power do
       total ->
         total + Quantity.evaluate(bind_amount(retaliation.damage, owner, entry.stacks), state)
     end
+  end
+
+  def facing_role?(state, owner, role) do
+    Enum.any?(Spire.PowerChange.sources(state, owner), fn {_, entry} ->
+      entry.stacks > 0 and entry.definition.facing_role == role
+    end)
   end
 
   def skips_end_turn_discard?(state, owner) do

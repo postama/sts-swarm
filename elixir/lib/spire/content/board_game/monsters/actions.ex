@@ -4,10 +4,14 @@ defmodule Spire.Content.BoardGame.Monsters.Actions do
 
   def move(effects, options \\ []) do
     {intent, options} = Keyword.pop(options, :intent, [])
+    {facing, options} = Keyword.pop(options, :facing)
 
     EnemyMove.new(
       Program.sequence(effects),
-      Keyword.put(options, :intent, Program.sequence(intent))
+      Keyword.merge(options,
+        intent: Program.sequence(intent),
+        facing: facing && Program.sequence(facing)
+      )
     )
   end
 

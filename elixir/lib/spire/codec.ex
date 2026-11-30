@@ -433,6 +433,9 @@ defmodule Spire.Codec do
   def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn})
   def encode_combat_action(:lock_die), do: encode("combat_action", %{op: :lock_die})
 
+  def encode_combat_action({:face_row, row}) when is_integer(row) and row >= 0,
+    do: encode("combat_action", %{op: :face_row, row: row})
+
   def encode_combat_action({:die_control, id, choice}) when is_binary(id),
     do: encode("combat_action", %{op: :die_control, id: id, choice: choice})
 
@@ -506,6 +509,10 @@ defmodule Spire.Codec do
       "lock_die" ->
         keys!(node, ["op"])
         :lock_die
+
+      "face_row" ->
+        keys!(node, ["op", "row"])
+        {:face_row, nonnegative!(node["row"])}
 
       "die_control" ->
         keys!(node, ["op", "id", "choice"])
@@ -827,14 +834,18 @@ defmodule Spire.Codec do
 
     state = Shivs.validate_state!(%{state | shivs: data["shivs"]})
 
-    layout = data["enemy_layout"]
-    keys!(layout, ["rows", "boss"])
+    layout = Map.put_new(data["enemy_layout"], "player_rows", %{})
+    keys!(layout, ["rows", "boss", "player_rows"])
 
     state = %{
       state
       | enemy_layout:
           EnemyLayout.validate!(
-            %EnemyLayout{rows: layout["rows"], boss: nullable(layout["boss"])},
+            %EnemyLayout{
+              rows: layout["rows"],
+              boss: nullable(layout["boss"]),
+              player_rows: layout["player_rows"]
+            },
             actors
           )
     }
@@ -2266,6 +2277,7 @@ defmodule Spire.Codec do
       |> Map.put_new("regrowth", :null)
       |> Map.put_new("escape_gold_cost", :null)
       |> Map.put_new("attack_retaliation", :null)
+      |> Map.put_new("facing_role", :null)
       |> Map.put_new("turn_bonuses", [])
       |> Map.put_new("blocked_gains", [])
 
@@ -2298,6 +2310,7 @@ defmodule Spire.Codec do
       "regrowth",
       "escape_gold_cost",
       "attack_retaliation",
+      "facing_role",
       "restriction"
     ])
 
@@ -2368,6 +2381,10 @@ defmodule Spire.Codec do
       escape_gold_cost:
         if(node["escape_gold_cost"] == :null, do: nil, else: quantity!(node["escape_gold_cost"])),
       attack_retaliation: attack_retaliation!(node["attack_retaliation"]),
+      facing_role:
+        if(node["facing_role"] != :null,
+          do: enum!(node["facing_role"], [:distinct_enemy_rows, :choose_player_row])
+        ),
       restriction: restriction!(node["restriction"])
     )
   end
@@ -2800,7 +2817,8 @@ defmodule Spire.Codec do
   end
 
   defp enemy_move!(node) do
-    keys!(node, ["body", "intent", "faces", "next_index", "branches", "acts_last"])
+    node = Map.put_new(node, "facing", :null)
+    keys!(node, ["body", "intent", "faces", "next_index", "branches", "acts_last", "facing"])
 
     branches =
       Enum.map(node["branches"], fn branch ->
@@ -2810,6 +2828,7 @@ defmodule Spire.Codec do
 
     EnemyMove.new(rule!(node["body"]),
       intent: rule!(node["intent"]),
+      facing: if(node["facing"] != :null, do: rule!(node["facing"])),
       faces: node["faces"],
       next_index: nullable(node["next_index"]),
       branches: branches,
