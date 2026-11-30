@@ -20,12 +20,17 @@ defmodule Spire.MonsterCatalogTest do
                 |> :json.decode()
                 |> Map.fetch!("cases")
 
+  @frozen_monsters Path.join(__DIR__, "../../docs/port/python_inventory.json")
+                   |> File.read!()
+                   |> :json.decode()
+                   |> get_in(["catalog", "monsters"])
+
   test "the native registry and named replays cover the same unique keys" do
     names = Enum.map(@cases ++ @summon_cases, & &1["key"])
     names = names ++ Enum.flat_map(@facing_cases, & &1["enemies"])
 
-    assert Monsters.definitions() |> Enum.map(& &1.key) |> Enum.sort() ==
-             names |> Enum.uniq() |> Enum.sort()
+    assert @frozen_monsters == Enum.sort(Enum.uniq(names))
+    assert @frozen_monsters == Monsters.definitions() |> Enum.map(& &1.key) |> Enum.sort()
   end
 
   for {key, cases} <- Enum.group_by(@facing_cases, & &1["key"]) do

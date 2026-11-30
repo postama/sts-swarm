@@ -123,8 +123,21 @@ def monster_fixtures(keys, *, seeds=(0, 1, 42), rounds=4):
 
 def encounter_fixtures():
     """Snapshot the slots and rewards of every frozen base and generated lineup."""
+    from dataclasses import fields, is_dataclass
     from spire_rl.game.content.board_game.boss_encounters import BOSS_FACTORIES
     from spire_rl.game.content.board_game.encounters import ASCENSION_FACTORIES, ENCOUNTERS
+    from spire_rl.game.content.board_game.enemies import ENEMIES
+    from spire_rl.game.definitions import PowerDefinition
+
+    def powers(value):
+        if isinstance(value, PowerDefinition):
+            yield value.key
+        if is_dataclass(value):
+            for field in fields(value):
+                yield from powers(getattr(value, field.name))
+        elif isinstance(value, (tuple, list)):
+            for entry in value:
+                yield from powers(entry)
 
     def snapshot(encounter):
         pools = encounter.variant_pools or (None,) * len(encounter.enemies)
@@ -139,6 +152,7 @@ def encounter_fixtures():
     factories = BOSS_FACTORIES | ASCENSION_FACTORIES
     return {
         "schema_version": 1,
+        "enemy_powers": sorted({key for enemy in ENEMIES.values() for key in powers(enemy)}),
         "base": {key: snapshot(encounter) for key, encounter in sorted(ENCOUNTERS.items())},
         "generated": [[key, level, snapshot(factory(level))]
                       for key, factory in sorted(factories.items()) for level in range(21)],
