@@ -132,4 +132,38 @@ defmodule Spire.RunEventTest do
     assert run.items.decks.rare_silent == []
     assert Catalog.card!(run.items.catalog, run.items.state, List.last(run.items.deck)) == rare
   end
+
+  test "an Event encounter consumes its physical deck and carries its own reward" do
+    decks = %{exordium: %{elite: ["BoardGame:Gremlin Nob"], combat: ["BGCultist"]}}
+
+    run =
+      ["BGColosseum"]
+      |> run(encounter_decks: decks)
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "continue"})
+      |> Run.step({:event, "main_event"})
+
+    refute inspect(Run.observe(run)) =~ "BGGremlinNob"
+    assert Run.legal_actions(run) == [:begin_combat]
+    run = Run.step(run, :begin_combat)
+    assert run.encounter_decks.exordium.elite == []
+    assert run.encounter_decks.exordium.combat == ["BGCultist"]
+    assert run.combat.encounter_reward.key == "Colosseum Main Event"
+    assert run.combat.encounter_reward.relic
+  end
+
+  test "Merchant Encounter opens the same physical Merchant visit" do
+    card = Cards.fetch!("BGAnger")
+
+    run =
+      ["BGMerchantEncounter"]
+      |> run(decks: %{normal: [card]})
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "browse"})
+
+    assert {:shop, {:buy_shop_item, 0}} in Run.legal_actions(run)
+    purchased = Run.step(run, {:shop, {:buy_shop_item, 0}})
+    assert State.actor!(purchased.items.state, "p").gold == 6
+    assert purchased.items.decks.normal == []
+  end
 end
