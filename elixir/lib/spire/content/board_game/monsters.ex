@@ -8,6 +8,7 @@ defmodule Spire.Content.BoardGame.Monsters do
     Exordium,
     Guardian,
     RecoveryBosses,
+    ShelledParasite,
     SlimeBoss,
     Snecko,
     Summoners,
@@ -26,7 +27,10 @@ defmodule Spire.Content.BoardGame.Monsters do
         Awakened.definitions() ++
         SlimeBoss.definitions() ++
         RecoveryBosses.definitions() ++
-        CohortsAndThieves.definitions() ++ Snecko.definitions() ++ Guardian.definitions()
+        CohortsAndThieves.definitions() ++
+        Snecko.definitions() ++
+        Guardian.definitions() ++
+        ShelledParasite.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

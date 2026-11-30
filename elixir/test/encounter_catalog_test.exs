@@ -68,6 +68,27 @@ defmodule Spire.EncounterCatalogTest do
     assert Encounters.fetch!("BoardGame:Awakened One", 10).boss == 2
   end
 
+  test "Shelled Parasite's turn two watcher resolves before the attacking Fungi Beast" do
+    {encounter, _, _} =
+      Encounters.prepare("BoardGame:A7 Shelled Parasite and Fungi Beast", 7, %{}, RNG.new(0))
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 30, 30)}, 0) |> State.put_zones("p", Zones.new())
+
+    {combat, _} =
+      encounter |> Encounter.combat(state, Catalog.new([], %{}), "p") |> Combat.start()
+
+    {second, _} = Combat.step(combat, :end_turn)
+    assert second.state.die.face == 3
+    assert State.actor!(second.state, "p").hp == 25
+
+    {waiting, _} = Combat.step(second, :end_turn)
+    assert [{:reaction, reaction}] = Combat.legal_actions(waiting)
+    waiting = waiting |> Spire.Codec.encode_combat() |> Spire.Codec.decode_combat()
+    {third, _} = Combat.step(waiting, {:reaction, reaction})
+    assert %{hp: 19, vulnerable: 0} = State.actor!(third.state, "p")
+  end
+
   defp projection(lineup) do
     %{
       "slots" => Enum.map(lineup.slots, fn {key, row, pool} -> [key, row, pool || :null] end),
