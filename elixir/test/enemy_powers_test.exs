@@ -23,7 +23,7 @@ defmodule Spire.EnemyPowersTest do
         "e" => Actor.new(:enemy, 15, 15, block: 2, vulnerable: 1)
       })
 
-    cap = Spire.Power.new("quiet", [], outgoing_damage_cap: Quantity.literal(:damage, 0))
+    cap = Spire.Content.BoardGame.Powers.ZeroDamage.definition()
     {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "p1", cap, count(1)))
     state = state |> Codec.encode_state() |> Codec.decode_state()
     damage = Quantity.literal(:damage, 3)
@@ -40,6 +40,10 @@ defmodule Spire.EnemyPowersTest do
     {state, _} = Program.run(state, Effect.damage_from("e", "p1", damage))
     assert State.actor!(state, "e").hp == 12
     assert State.actor!(state, "p1").hp == 12
+
+    {state, _} = PowerChange.expire_after_end_turn(state, "p1")
+    {state, _} = Program.run(state, skill_damage)
+    assert State.actor!(state, "e").hp == 9
   end
 
   alias Spire.Content.BoardGame.Powers.{

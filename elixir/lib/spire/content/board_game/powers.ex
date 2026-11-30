@@ -124,6 +124,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.SpikerThorns
   alias Spire.Content.BoardGame.Powers.DifferentRows
   alias Spire.Content.BoardGame.Powers.Surrounded
+  alias Spire.Content.BoardGame.Powers.ZeroDamage
   alias Spire.Content.BoardGame.Monsters.{Awakened, SlimeBoss}
 
   def definitions,
@@ -156,6 +157,7 @@ defmodule Spire.Content.BoardGame.Powers do
       SpikerThorns.definition(),
       DifferentRows.definition(),
       Surrounded.definition(),
+      ZeroDamage.definition(),
       Awakened.rebirth(Awakened.second_phase(false)),
       SlimeBoss.split_power(),
       Amplify.definition(),
