@@ -1,0 +1,232 @@
+defmodule Spire.Run do
+  @moduledoc """
+  Solo run scheduler. The struct is private simulation data. Use observe/1 for
+  player-visible state and step/2 for checked transitions.
+  """
+
+  alias Spire.{Combat, PotionInventory, RNG, RunEncounterDeck, RunItems, RunMap, State}
+  alias Spire.Content.BoardGame.Encounters
+
+  @regions [:exordium, :city, :beyond, :ending]
+
+  @enforce_keys [:items, :maps, :rng]
+  defstruct [
+    :items,
+    :maps,
+    :rng,
+    :position,
+    :combat,
+    region: :exordium,
+    maps_revealed: [],
+    phase: :entry,
+    uncertain_future: false,
+    ascension: 0,
+    encounter_decks: %{},
+    enemy_pools: %{}
+  ]
+
+  def new(%RunItems{} = items, maps, options \\ []) when is_map(maps) do
+    run = %__MODULE__{
+      items: items,
+      maps: maps,
+      rng: RNG.new(Keyword.get(options, :seed, 0)),
+      ascension: Keyword.get(options, :ascension, 0),
+      uncertain_future: Keyword.get(options, :uncertain_future, false),
+      encounter_decks: Keyword.get(options, :encounter_decks, %{})
+    }
+
+    unless run.ascension in 0..20 and is_boolean(run.uncertain_future) and
+             Enum.all?(maps, fn {region, map} ->
+               region in @regions and is_struct(map, RunMap)
+             end) and Map.has_key?(maps, :exordium) do
+      raise ArgumentError, "invalid run options or maps"
+    end
+
+    deal_encounters(run)
+  end
+
+  def observe(%__MODULE__{} = run) do
+    %{
+      region: run.region,
+      ascension: run.ascension,
+      position: run.position,
+      room: current_room(run),
+      map: RunMap.observe(map(run), run.maps_revealed, run.uncertain_future),
+      phase: run.phase,
+      items: RunItems.observe(run.items),
+      combat: if(run.combat, do: Combat.observe(run.combat)),
+      legal_actions: legal_actions(run)
+    }
+  end
+
+  def legal_actions(%{phase: :lost}), do: []
+  def legal_actions(%{phase: :won}), do: []
+
+  def legal_actions(%{phase: :combat, combat: combat, items: items}) do
+    cond do
+      items.combat_item ->
+        Enum.map(RunItems.combat_item_actions(items, combat), &{:combat_item, &1}) ++
+          if(
+            RunItems.settled?(items) and is_nil(combat.state.pending_choice) and
+              combat.state.reactions.pending == [],
+            do: [:resume_combat_item],
+            else: []
+          )
+
+      combat.state.run_item_request ->
+        [:open_combat_item]
+
+      combat.phase in [:won, :lost] and PotionInventory.offers(combat.state, items.owner) == [] ->
+        [:finish_combat | Enum.map(Combat.legal_actions(combat), &{:combat, &1})]
+
+      true ->
+        Enum.map(Combat.legal_actions(combat), &{:combat, &1})
+    end
+  end
+
+  def legal_actions(%{items: items} = run) do
+    item_actions = Enum.map(RunItems.legal_actions(items), &{:item, &1})
+    if RunItems.settled?(items), do: room_actions(run) ++ item_actions, else: item_actions
+  end
+
+  def step(%__MODULE__{} = run, action) do
+    unless action in legal_actions(run), do: raise(ArgumentError, "illegal run action")
+    updated = apply_action(run, action)
+
+    if updated.phase != :combat and State.actor!(updated.items.state, updated.items.owner).hp == 0,
+      do: %{updated | phase: :lost},
+      else: updated
+  end
+
+  defp room_actions(%{phase: :entry} = run), do: [{:enter_room, map(run).start}]
+
+  defp room_actions(%{phase: :encounter} = run) do
+    if encounter_keys(run) == [], do: [], else: [:begin_combat]
+  end
+
+  defp room_actions(%{phase: :room}), do: [:finish_room]
+
+  defp room_actions(%{phase: :travel} = run) do
+    paths = RunMap.exits(map(run), run.position)
+    moves = Enum.map(paths, &{:enter_room, &1})
+    row = RunMap.room!(map(run), run.position).row + 1
+
+    overrides =
+      for key <- run.items.order,
+          paths != [],
+          RunItems.can_ignore_path?(run.items, key),
+          target <- RunMap.above(map(run), run.position),
+          target not in paths,
+          RunMap.room!(map(run), target).row == row,
+          do: {:ignore_path, key, target}
+
+    moves ++ overrides
+  end
+
+  defp room_actions(%{phase: :boss_defeated}), do: [:end_run]
+
+  defp apply_action(run, {:item, action}) do
+    items = RunItems.step(run.items, action)
+
+    case items.room_jump do
+      nil -> %{run | items: items}
+      target -> enter_room(%{run | items: %{items | room_jump: nil}}, target)
+    end
+  end
+
+  defp apply_action(run, {:enter_room, room}), do: enter_room(run, room)
+
+  defp apply_action(run, {:ignore_path, key, room}) do
+    enter_room(%{run | items: RunItems.spend_path_charge(run.items, key)}, room)
+  end
+
+  defp apply_action(run, :finish_room), do: %{run | phase: :travel}
+  defp apply_action(run, :end_run), do: %{run | phase: :won}
+
+  defp apply_action(run, :begin_combat) do
+    kind = current_room(run)
+    [key | remaining] = encounter_keys(run)
+    {encounter, pools, rng} = Encounters.prepare(key, run.ascension, run.enemy_pools, run.rng)
+    {seed, rng} = RNG.next53(rng)
+    {items, combat} = RunItems.begin_encounter(run.items, encounter, seed: seed)
+    {combat, _trace} = Combat.start(combat)
+
+    %{
+      run
+      | items: items,
+        rng: rng,
+        phase: :combat,
+        combat: combat,
+        encounter_decks: put_in(run.encounter_decks, [run.region, kind], remaining),
+        enemy_pools: pools
+    }
+  end
+
+  defp apply_action(run, {:combat, action}) do
+    {combat, _trace} = Combat.step(run.combat, action)
+    %{run | combat: combat}
+  end
+
+  defp apply_action(run, :open_combat_item) do
+    %{run | items: RunItems.open_combat_item(run.items, run.combat)}
+  end
+
+  defp apply_action(run, {:combat_item, action}) do
+    {items, combat, _trace} = RunItems.step_combat_item(run.items, run.combat, action)
+    %{run | items: items, combat: combat}
+  end
+
+  defp apply_action(run, :resume_combat_item) do
+    {items, combat} = RunItems.resume_combat_item(run.items, run.combat)
+    %{run | items: items, combat: combat}
+  end
+
+  defp apply_action(run, :finish_combat) do
+    items = RunItems.finish_combat(run.items, run.combat)
+
+    phase =
+      case {run.combat.phase, current_room(run)} do
+        {:lost, _} -> :lost
+        {:won, :boss} -> :boss_defeated
+        {:won, _} -> :travel
+      end
+
+    %{run | items: items, phase: phase, combat: nil}
+  end
+
+  defp enter_room(run, position) do
+    room = RunMap.room!(map(run), position)
+    items = RunItems.room_targets(run.items, RunMap.above(map(run), position))
+
+    {phase, items} =
+      case room.kind do
+        kind when kind in [:combat, :elite, :boss] -> {:encounter, items}
+        :event -> {:room, RunItems.enter_event(items, ending_region: run.region == :ending)}
+        _ -> {:room, items}
+      end
+
+    %{
+      run
+      | items: items,
+        position: position,
+        phase: phase,
+        maps_revealed: Enum.uniq([position | run.maps_revealed])
+    }
+  end
+
+  defp deal_encounters(run) do
+    if Map.has_key?(run.encounter_decks, run.region) do
+      run
+    else
+      {decks, rng} = RunEncounterDeck.deal(run.region, run.ascension, run.rng)
+      %{run | rng: rng, encounter_decks: Map.put(run.encounter_decks, run.region, decks)}
+    end
+  end
+
+  defp encounter_keys(run),
+    do: get_in(run.encounter_decks, [run.region, current_room(run)]) || []
+
+  defp map(run), do: Map.fetch!(run.maps, run.region)
+  defp current_room(%{position: nil}), do: nil
+  defp current_room(run), do: RunMap.room!(map(run), run.position).kind
+end

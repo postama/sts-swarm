@@ -422,6 +422,15 @@ defmodule Spire.RunItems do
     run |> resolve(action) |> advance()
   end
 
+  @doc "Whether all mandatory item decisions have been resolved."
+  def settled?(run) do
+    is_nil(run.pending) and run.queue == [] and run.encounter_gold == 0 and
+      run.encounter_items == [] and PotionInventory.offers(run.state, run.owner) == []
+  end
+
+  @doc "Queue a room or run reward after any already scheduled effects."
+  def resolve_effects(run, effects), do: advance(%{run | queue: run.queue ++ effects})
+
   def obtain_card(run, %Card{} = card, options \\ []) do
     ready!(run)
 
@@ -470,12 +479,9 @@ defmodule Spire.RunItems do
   defp hooks(relic, event),
     do: for(hook <- relic.run_hooks, hook.event == event, effect <- hook.effects, do: effect)
 
-  defp ready!(%{pending: nil, queue: [], encounter_gold: 0, encounter_items: []} = run) do
-    unless PotionInventory.offers(run.state, run.owner) == [],
-      do: raise(ArgumentError, "resolve pending potion rewards first")
+  defp ready!(run) do
+    unless settled?(run), do: raise(ArgumentError, "resolve pending item decisions first")
   end
-
-  defp ready!(_run), do: raise(ArgumentError, "resolve pending item decisions first")
 
   defp advance(%{pending: pending} = run) when not is_nil(pending), do: run
   defp advance(%{queue: []} = run), do: run
