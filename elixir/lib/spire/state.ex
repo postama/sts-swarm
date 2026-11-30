@@ -17,6 +17,7 @@ defmodule Spire.State do
     card_instances: %{},
     card_copies: %{},
     card_play_snapshots: %{},
+    play_stack: [],
     card_history: [],
     card_attachments: %{},
     hp_loss_guards: %{},
@@ -120,6 +121,7 @@ defmodule Spire.State do
       regrowing: state |> Spire.EnemyRegrowth.eligible() |> Enum.map(&elem(&1, 0)) |> Enum.sort(),
       card_copies: state.card_copies,
       card_history: Spire.CardHistory.observe(state),
+      play_stack: state.play_stack,
       card_attachments: Spire.CardAttachment.observe(state),
       hp_loss_guards: state.hp_loss_guards,
       enemy_intents:

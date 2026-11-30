@@ -620,6 +620,7 @@ defmodule Spire.Codec do
             |> Map.update!(:card, &card_data/1)
             |> Map.update!(:x_energy, &Quantity.mechanics(Quantity.literal(:energy, &1)))
           end),
+        play_stack: state.play_stack,
         next_card_history: state.next_card_history,
         card_attachments:
           Map.new(state.card_attachments, fn {card, entry} ->
@@ -708,6 +709,7 @@ defmodule Spire.Codec do
       |> Map.put_new("enemy_jumps", %{})
       |> Map.put_new("regrowing", %{})
       |> Map.put_new("escaped", [])
+      |> Map.put_new("play_stack", [])
 
     keys!(data, [
       "actors",
@@ -716,6 +718,7 @@ defmodule Spire.Codec do
       "card_copies",
       "card_play_snapshots",
       "card_history",
+      "play_stack",
       "next_card_history",
       "card_attachments",
       "next_card_attachment",
@@ -902,6 +905,16 @@ defmodule Spire.Codec do
             }
           end),
         next_card_history: data["next_card_history"],
+        play_stack:
+          Enum.map(data["play_stack"], fn entry ->
+            keys!(entry, ["owner", "copy", "kind"])
+
+            %{
+              owner: entry["owner"],
+              copy: nullable(entry["copy"]),
+              kind: enum!(entry["kind"], CardFilter.kinds())
+            }
+          end),
         card_attachments:
           Map.new(data["card_attachments"], fn {card, entry} ->
             keys!(entry, ["id", "owner", "target", "phase", "power", "damage"])
@@ -1010,6 +1023,7 @@ defmodule Spire.Codec do
     })
     |> Catalog.validate_instances!()
     |> Spire.CardHistory.validate_state!()
+    |> Spire.AttackPlay.validate_state!()
     |> Spire.CardAttachment.validate_state!()
     |> HpLossGuard.validate_state!()
     |> Spire.CardCopy.validate_state!()

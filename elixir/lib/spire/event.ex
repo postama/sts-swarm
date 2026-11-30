@@ -15,6 +15,7 @@ defmodule Spire.Event do
     :hit_received,
     :hit_hp_lost,
     :hit_hp_damage_dealt,
+    :attack_hit_hp_lost,
     :attack_hp_damage_dealt,
     :healed,
     :energy_gained,
@@ -64,7 +65,13 @@ defmodule Spire.Event do
   def new(type, actor, %Quantity{expression: {:literal, _}} = amount, card \\ nil, target \\ nil)
       when type in @types and is_binary(actor) and (is_binary(card) or is_nil(card)) and
              (is_nil(target) or
-                (type in [:hit_dealt, :hit_hp_lost, :hit_hp_damage_dealt, :attack_hp_damage_dealt] and
+                (type in [
+                   :hit_dealt,
+                   :hit_hp_lost,
+                   :hit_hp_damage_dealt,
+                   :attack_hit_hp_lost,
+                   :attack_hp_damage_dealt
+                 ] and
                    is_binary(target))),
       do: build(type, actor, amount, card, target)
 
@@ -76,6 +83,7 @@ defmodule Spire.Event do
              :damage_hp_lost,
              :hit_hp_lost,
              :hit_hp_damage_dealt,
+             :attack_hit_hp_lost,
              :attack_hp_damage_dealt,
              :healed
            ],
@@ -113,6 +121,11 @@ defmodule Spire.Event do
       hits
     end
   end
+
+  def from_attack_hit(source, %{target: target, hp_lost: lost}) when lost > 0,
+    do: [new(:attack_hit_hp_lost, target, Quantity.literal(:hp, lost), nil, source)]
+
+  def from_attack_hit(_source, _result), do: []
 
   def from_consequence(%{op: :damage} = result) do
     block_events =

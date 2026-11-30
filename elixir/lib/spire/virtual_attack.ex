@@ -68,7 +68,7 @@ defmodule Spire.VirtualAttack do
           CardHistory.record(state, rule.owner, nil, rule.history, 0, fixed_zero?(rule.history)),
         else: state
 
-    {state, expand(rule)}
+    {Spire.AttackPlay.enter(state, rule.owner, nil, :attack), expand(rule)}
   end
 
   def expand(rule) do
@@ -98,7 +98,9 @@ defmodule Spire.VirtualAttack do
 
   def complete(state, rule) do
     state =
-      Reactions.record(state, Event.new(:attack_played, rule.owner, Quantity.literal(:count, 1)))
+      state
+      |> Spire.AttackPlay.leave(rule.owner, nil)
+      |> Reactions.record(Event.new(:attack_played, rule.owner, Quantity.literal(:count, 1)))
 
     {state, %{op: :virtual_attack_finished, owner: rule.owner}}
   end

@@ -32,7 +32,8 @@ defmodule Spire.CardHistory do
     state =
       record(state, rule.owner, rule.card, snapshot.card, snapshot.x_energy, snapshot.fixed_zero)
 
-    put_in(state.card_play_snapshots[rule.card].entered, true)
+    state = put_in(state.card_play_snapshots[rule.card].entered, true)
+    Spire.AttackPlay.enter(state, rule.owner, rule.card, snapshot.card.kind)
   end
 
   def fetch!(state, id),
@@ -93,8 +94,9 @@ defmodule Spire.CardHistory do
       {nil, _} ->
         state
 
-      {%{owner: ^owner}, rest} ->
-        %{state | card_play_snapshots: rest}
+      {%{owner: ^owner, entered: entered}, rest} ->
+        state = %{state | card_play_snapshots: rest}
+        if entered, do: Spire.AttackPlay.leave(state, owner, copy), else: state
 
       _ ->
         raise ArgumentError, "card history owner mismatch"

@@ -1,6 +1,6 @@
 defmodule Spire.Hits do
   @moduledoc "One hit group: shared attack modifiers and once-per-action status consumption."
-  alias Spire.{Effect, Event, Quantity, Reactions, Resolver, State}
+  alias Spire.{AttackPlay, Effect, Event, Quantity, Reactions, Resolver, State}
 
   @doc false
   def capture_modifiers(state, source, kind \\ :ordinary) do
@@ -27,6 +27,7 @@ defmodule Spire.Hits do
         else: targets
 
     attacker = State.actor!(state, source)
+    attack = AttackPlay.active?(state, source)
     kind = Keyword.get(options, :kind, :ordinary)
 
     modifiers =
@@ -98,7 +99,10 @@ defmodule Spire.Hits do
             state =
               Reactions.record_window(
                 state,
-                Enum.flat_map(results, &Event.from_hit(source, &1))
+                Enum.flat_map(results, fn result ->
+                  ordinary = Event.from_hit(source, result)
+                  if attack, do: ordinary ++ Event.from_attack_hit(source, result), else: ordinary
+                end)
               )
 
             results =
