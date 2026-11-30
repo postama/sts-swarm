@@ -1,8 +1,9 @@
 defmodule Spire.Content.BoardGame.Monsters.Beyond do
   @moduledoc false
-  alias Spire.{EnemyDefinition, EnemyPattern}
+  alias Spire.{EnemyDefinition, EnemyPattern, PowerChange, Quantity, Target}
   import Spire.Content.BoardGame.Monsters.Actions
   alias Spire.Content.BoardGame.Cards.{Dazed, Slimed}
+  alias Spire.Content.BoardGame.Powers.SpikerThorns
 
   def definitions do
     [
@@ -96,6 +97,23 @@ defmodule Spire.Content.BoardGame.Monsters.Beyond do
           ]
         )
       )
-    ]
+    ] ++ spikers()
+  end
+
+  defp spikers do
+    thorns =
+      PowerChange.new(
+        :apply_power,
+        Target.relative(:self),
+        SpikerThorns.definition(),
+        Quantity.literal(:count, 1)
+      )
+
+    actions = %{?2 => [hit([2])], ?T => [thorns]}
+
+    for pattern <- ["2T", "T2"] do
+      rules = EnemyPattern.new(setup: thorns, die_moves: die_moves(pattern, actions))
+      EnemyDefinition.new("BGSpiker_" <> pattern, 10, rules)
+    end
   end
 end

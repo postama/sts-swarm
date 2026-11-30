@@ -2,7 +2,7 @@ defmodule Spire.MonsterCatalogTest do
   use ExUnit.Case, async: true
 
   alias Spire.{Action, Actor, Catalog, Codec, Combat, Encounter, EnemyIntent, State, Zones}
-  alias Spire.Content.BoardGame.Cards.{Bludgeon, Burn, Dazed, Slimed, VoidCard}
+  alias Spire.Content.BoardGame.Cards.{Bludgeon, Burn, Dazed, Slimed, StrikeRed, VoidCard}
   alias Spire.Content.BoardGame.Monsters
 
   @cases Path.join(__DIR__, "fixtures/monster_catalog.json")
@@ -102,8 +102,32 @@ defmodule Spire.MonsterCatalogTest do
     assert State.actor!(defeated.state, "@enemy/1").hp == 0
     assert EnemyIntent.hit_count(defeated.state, "@enemy/0") == 1
     defeated = defeated |> Codec.encode_combat() |> Codec.decode_combat() |> finish_end_turn()
+
     assert State.actor!(defeated.state, "@enemy/0").strength ==
              State.actor!(second.state, "@enemy/0").strength + 1
+  end
+
+  test "Spiker starts with one Thorns and grows it on its T faces" do
+    strike = StrikeRed.base()
+    catalog = Catalog.new([strike], %{"strike" => strike.key})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 20, 20)}, 42)
+      |> State.put_zones("p", Zones.new(draw: ["strike"]))
+
+    encounter = Encounter.new("spiker", [{Monsters.fetch!("BGSpiker_2T"), 0}])
+
+    {combat, _} =
+      encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+    assert combat.state.die.face in 4..6
+    assert Spire.Power.attack_retaliation(combat.state, "@enemy/0") == 1
+
+    {waiting, _} = Combat.step(combat, {:play, Action.play_card("strike", "@enemy/0")})
+    after_thorns = finish_end_turn(waiting)
+    assert State.actor!(after_thorns.state, "p").hp == 19
+    after_growth = end_round(after_thorns)
+    assert Spire.Power.attack_retaliation(after_growth.state, "@enemy/0") == 2
   end
 
   defp end_round(combat) do
