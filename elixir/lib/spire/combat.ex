@@ -11,6 +11,7 @@ defmodule Spire.Combat do
     Die,
     DieControl,
     Effect,
+    EncounterReward,
     EnemyPattern,
     EnemyTrack,
     EnemyMove,
@@ -39,6 +40,8 @@ defmodule Spire.Combat do
     :enemy_order,
     :enemy_rules,
     :acting_enemy,
+    :encounter_reward,
+    :run_encounter,
     phase: :setup,
     turn: 0,
     hand_size: 5,
@@ -116,6 +119,12 @@ defmodule Spire.Combat do
 
   def validate!(%__MODULE__{} = combat) do
     _ = Catalog.validate_instances!(combat.state, combat.catalog)
+    if combat.encounter_reward, do: EncounterReward.validate!(combat.encounter_reward)
+
+    unless is_nil(combat.run_encounter) or
+             (is_integer(combat.run_encounter) and combat.run_encounter > 0),
+           do: raise(ArgumentError, "invalid run encounter sequence")
+
     _ = Spire.CardHistory.validate_state!(combat.state)
     _ = Spire.CardAttachment.validate_state!(combat.state)
     _ = Spire.HpLossGuard.validate_state!(combat.state)
@@ -369,6 +378,8 @@ defmodule Spire.Combat do
       phase: combat.phase,
       turn: combat.turn,
       player: combat.player,
+      encounter_reward:
+        if(combat.encounter_reward, do: EncounterReward.mechanics(combat.encounter_reward)),
       enemy_order: combat.enemy_order,
       cards:
         Map.new(visible, fn copy ->

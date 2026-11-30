@@ -6,6 +6,8 @@ defmodule Spire.RunItems do
     Catalog,
     Combat,
     Effect,
+    Encounter,
+    EncounterReward,
     Potion,
     PotionInventory,
     PotionReward,
@@ -35,6 +37,10 @@ defmodule Spire.RunItems do
     :pending,
     :room_jump,
     :combat_item,
+    :active_encounter,
+    encounter_sequence: 0,
+    encounter_gold: 0,
+    encounter_items: [],
     bottled: [],
     relics: %{},
     order: [],
@@ -59,11 +65,50 @@ defmodule Spire.RunItems do
     unless Enum.all?(run.bottled, &(&1 in deck)),
       do: raise(ArgumentError, "invalid bottled cards")
 
+    unless is_integer(run.encounter_sequence) and run.encounter_sequence >= 0 and
+             (is_nil(run.active_encounter) or
+                (run.active_encounter == run.encounter_sequence and run.encounter_sequence > 0)),
+           do: raise(ArgumentError, "invalid active run encounter")
+
+    unless is_integer(run.encounter_gold) and run.encounter_gold >= 0 and
+             is_list(run.encounter_items) and
+             run.encounter_items ==
+               Enum.filter(EncounterReward.item_kinds(), &(&1 in run.encounter_items)),
+           do: raise(ArgumentError, "invalid pending encounter rewards")
+
     run
   end
 
   def begin_combat(run, enemies, order, enemy_rules, options \\ []) do
+    ready_for_combat!(run)
+    {state, options} = combat_state(run, enemies, options)
+    Combat.new(state, run.catalog, run.owner, order, enemy_rules, options)
+  end
+
+  @doc "Starts a prepared named encounter and returns the run and combat to finish together."
+  def begin_encounter(run, %Encounter{} = encounter, options \\ []) do
+    ready_for_combat!(run)
+    {state, options} = combat_state(run, %{}, options)
+    ordinal = run.encounter_sequence + 1
+
+    combat =
+      Encounter.combat(
+        encounter,
+        state,
+        run.catalog,
+        run.owner,
+        Keyword.put(options, :run_encounter, ordinal)
+      )
+
+    {%{run | active_encounter: ordinal, encounter_sequence: ordinal}, combat}
+  end
+
+  defp ready_for_combat!(run) do
     ready!(run)
+    if run.active_encounter, do: raise(ArgumentError, "finish the active run encounter first")
+  end
+
+  defp combat_state(run, enemies, options) do
     {seed, options} = Keyword.pop(options, :seed, 0)
     {supply, options} = Keyword.pop(options, :supply, [])
     player = State.actor!(run.state, run.owner)
@@ -79,14 +124,7 @@ defmodule Spire.RunItems do
     state = copy_player_resources(state, run.state, run.owner)
     state = State.put_zones(state, run.owner, Zones.new(draw: run.deck, supply: supply))
 
-    Combat.new(
-      state,
-      run.catalog,
-      run.owner,
-      order,
-      enemy_rules,
-      Keyword.put(options, :relics, owned_relics(run))
-    )
+    {state, Keyword.put(options, :relics, owned_relics(run))}
   end
 
   def finish_combat(run, %Combat{phase: outcome} = combat) when outcome in [:won, :lost] do
@@ -95,7 +133,21 @@ defmodule Spire.RunItems do
     unless combat.player == run.owner and PotionInventory.offers(combat.state, run.owner) == [],
       do: raise(ArgumentError, "resolve combat potion offers first")
 
-    %{run | state: copy_player_resources(run.state, combat.state, run.owner)}
+    unless run.active_encounter == combat.run_encounter,
+      do: raise(ArgumentError, "combat does not match the active run encounter")
+
+    if combat.encounter_reward && is_nil(combat.run_encounter),
+      do: raise(ArgumentError, "start rewarded encounters through begin_encounter")
+
+    state = copy_player_resources(run.state, combat.state, run.owner)
+    run = %{run | state: state, active_encounter: nil}
+
+    if outcome == :won and combat.encounter_reward do
+      reward = combat.encounter_reward
+      %{run | encounter_gold: reward.gold, encounter_items: EncounterReward.items(reward)}
+    else
+      run
+    end
   end
 
   def open_combat_item(
@@ -300,12 +352,33 @@ defmodule Spire.RunItems do
       deck: Enum.map(run.deck, &{&1, Card.mechanics(Catalog.card!(run.catalog, run.state, &1))}),
       bottled: run.bottled,
       deck_counts: Map.new(run.decks, fn {kind, deck} -> {kind, length(deck)} end),
+      encounter_rewards: %{
+        gold: Quantity.mechanics(Quantity.literal(:gold, run.encounter_gold)),
+        unrevealed: run.encounter_items
+      },
       pending: observe_offer(run.pending),
       legal_actions: legal_actions(run)
     }
   end
 
-  def legal_actions(%{pending: nil} = run) do
+  def legal_actions(run) do
+    gold = if run.encounter_gold > 0, do: [:claim_gold, :skip_encounter_gold], else: []
+
+    items =
+      if is_nil(run.pending) and run.queue == [] and
+           PotionInventory.offers(run.state, run.owner) == [] do
+        Enum.flat_map(
+          run.encounter_items,
+          &[{:reveal_encounter_reward, &1}, {:skip_encounter_reward, &1}]
+        )
+      else
+        []
+      end
+
+    gold ++ items ++ ordinary_actions(run)
+  end
+
+  defp ordinary_actions(%{pending: nil} = run) do
     potions = PotionInventory.available(run.state, run.owner, :outside_combat)
 
     if PotionInventory.offers(run.state, run.owner) == [],
@@ -313,27 +386,29 @@ defmodule Spire.RunItems do
       else: PotionInventory.reward_actions(run.state, run.owner) ++ potions
   end
 
-  def legal_actions(%{pending: %{kind: :cards, candidates: cards, minimum: low, maximum: high}}),
-    do: Enum.flat_map(low..high, &selections(cards, &1)) |> Enum.map(&{:choose_run_cards, &1})
+  defp ordinary_actions(%{
+         pending: %{kind: :cards, candidates: cards, minimum: low, maximum: high}
+       }),
+       do: Enum.flat_map(low..high, &selections(cards, &1)) |> Enum.map(&{:choose_run_cards, &1})
 
-  def legal_actions(%{pending: %{kind: kind, cards: cards, minimum: minimum}})
-      when kind in [:normal, :rare, :relic] do
+  defp ordinary_actions(%{pending: %{kind: kind, cards: cards, minimum: minimum}})
+       when kind in [:normal, :rare, :relic] do
     actions = cards |> Enum.with_index() |> Enum.map(fn {_, i} -> {:claim_run_reward, i} end)
     if minimum == 0, do: actions ++ [:skip_run_reward], else: actions
   end
 
-  def legal_actions(%{pending: %{kind: :gold}}), do: [:claim_gold, :skip_run_reward]
+  defp ordinary_actions(%{pending: %{kind: :gold}}), do: [:claim_gold, :skip_run_reward]
 
-  def legal_actions(%{pending: %{kind: :rooms, targets: rooms}}),
+  defp ordinary_actions(%{pending: %{kind: :rooms, targets: rooms}}),
     do: Enum.map(rooms, &{:jump_room, &1})
 
-  def legal_actions(%{pending: %{kind: :event_die}} = run),
+  defp ordinary_actions(%{pending: %{kind: :event_die}} = run),
     do: DieControl.choices(run.state) ++ [:lock_event_die]
 
-  def legal_actions(%{pending: %{kind: :purchase_deck, decks: decks}}),
+  defp ordinary_actions(%{pending: %{kind: :purchase_deck, decks: decks}}),
     do: Enum.map(decks, &{:select_item_deck, &1})
 
-  def legal_actions(%{pending: %{kind: :purchase, item: item}} = run) do
+  defp ordinary_actions(%{pending: %{kind: :purchase, item: item}} = run) do
     gold = State.actor!(run.state, run.owner).gold
     owned = is_struct(item, Relic) and Map.has_key?(run.relics, item.key)
 
@@ -395,7 +470,7 @@ defmodule Spire.RunItems do
   defp hooks(relic, event),
     do: for(hook <- relic.run_hooks, hook.event == event, effect <- hook.effects, do: effect)
 
-  defp ready!(%{pending: nil, queue: []} = run) do
+  defp ready!(%{pending: nil, queue: [], encounter_gold: 0, encounter_items: []} = run) do
     unless PotionInventory.offers(run.state, run.owner) == [],
       do: raise(ArgumentError, "resolve pending potion rewards first")
   end
@@ -689,6 +764,21 @@ defmodule Spire.RunItems do
 
   defp resolve(%{pending: %{kind: :gold, amount: amount}} = run, :claim_gold),
     do: apply_rule(%{run | pending: nil}, Effect.gain_gold(run.owner, amount))
+
+  defp resolve(run, :claim_gold) do
+    amount = Quantity.literal(:gold, run.encounter_gold)
+    apply_rule(%{run | encounter_gold: 0}, Effect.gain_gold(run.owner, amount))
+  end
+
+  defp resolve(run, :skip_encounter_gold), do: %{run | encounter_gold: 0}
+
+  defp resolve(run, {:reveal_encounter_reward, kind}) do
+    run = resolve(run, {:skip_encounter_reward, kind})
+    apply_rule(run, EncounterReward.reveal_rule(kind, run.owner))
+  end
+
+  defp resolve(run, {:skip_encounter_reward, kind}),
+    do: %{run | encounter_items: List.delete(run.encounter_items, kind)}
 
   defp resolve(%{pending: %{kind: :gold}} = run, :skip_run_reward), do: %{run | pending: nil}
 

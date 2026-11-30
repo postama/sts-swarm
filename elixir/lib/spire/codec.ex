@@ -199,12 +199,21 @@ defmodule Spire.Codec do
       queue: Enum.map(run.queue, &worker_data/1),
       room_targets: run.room_targets,
       room_jump: run.room_jump,
+      active_encounter: run.active_encounter,
+      encounter_sequence: run.encounter_sequence,
+      encounter_gold: run.encounter_gold,
+      encounter_items: run.encounter_items,
       combat_item: if(run.combat_item, do: worker_data(run.combat_item))
     })
   end
 
   def decode_run_items(json) do
-    node = envelope!(json, "run_items")
+    node =
+      envelope!(json, "run_items")
+      |> Map.put_new("active_encounter", :null)
+      |> Map.put_new("encounter_sequence", 0)
+      |> Map.put_new("encounter_gold", 0)
+      |> Map.put_new("encounter_items", [])
 
     keys!(node, [
       "state",
@@ -219,6 +228,10 @@ defmodule Spire.Codec do
       "queue",
       "room_targets",
       "room_jump",
+      "active_encounter",
+      "encounter_sequence",
+      "encounter_gold",
+      "encounter_items",
       "combat_item"
     ])
 
@@ -252,16 +265,35 @@ defmodule Spire.Codec do
       queue: Enum.map(node["queue"], &run_rule!/1),
       room_targets: node["room_targets"],
       room_jump: nullable(node["room_jump"]),
+      active_encounter: nullable(node["active_encounter"]),
+      encounter_sequence: nonnegative!(node["encounter_sequence"]),
+      encounter_gold: nonnegative!(node["encounter_gold"]),
+      encounter_items:
+        Enum.map(node["encounter_items"], &enum!(&1, Spire.EncounterReward.item_kinds())),
       combat_item: if(node["combat_item"] != :null, do: rule!(node["combat_item"]))
     )
   end
 
   def encode_run_item_action(op)
-      when op in [:skip_run_reward, :claim_gold, :buy_item, :skip_item_purchase, :lock_event_die],
+      when op in [
+             :skip_run_reward,
+             :claim_gold,
+             :skip_encounter_gold,
+             :buy_item,
+             :skip_item_purchase,
+             :lock_event_die
+           ],
       do: encode("run_item_action", %{op: op})
 
   def encode_run_item_action({op, value})
-      when op in [:jump_room, :claim_run_reward, :choose_run_cards, :select_item_deck],
+      when op in [
+             :jump_room,
+             :claim_run_reward,
+             :choose_run_cards,
+             :select_item_deck,
+             :reveal_encounter_reward,
+             :skip_encounter_reward
+           ],
       do: encode("run_item_action", %{op: op, value: value})
 
   def encode_run_item_action(action),
@@ -276,13 +308,21 @@ defmodule Spire.Codec do
       when op in [
              "skip_run_reward",
              "claim_gold",
+             "skip_encounter_gold",
              "buy_item",
              "skip_item_purchase",
              "lock_event_die"
            ] ->
         keys!(node, ["op"])
 
-        enum!(op, [:skip_run_reward, :claim_gold, :buy_item, :skip_item_purchase, :lock_event_die])
+        enum!(op, [
+          :skip_run_reward,
+          :claim_gold,
+          :skip_encounter_gold,
+          :buy_item,
+          :skip_item_purchase,
+          :lock_event_die
+        ])
 
       "jump_room" ->
         keys!(node, ["op", "value"])
@@ -305,6 +345,12 @@ defmodule Spire.Codec do
       "select_item_deck" ->
         keys!(node, ["op", "value"])
         {:select_item_deck, enum!(node["value"], [:potion, :relic])}
+
+      op when op in ["reveal_encounter_reward", "skip_encounter_reward"] ->
+        keys!(node, ["op", "value"])
+
+        {enum!(op, [:reveal_encounter_reward, :skip_encounter_reward]),
+         enum!(node["value"], Spire.EncounterReward.item_kinds())}
 
       "shared" ->
         keys!(node, ["op", "action"])
@@ -363,6 +409,9 @@ defmodule Spire.Codec do
         state: :json.decode(encode_state(combat.state)),
         catalog: :json.decode(encode_catalog(combat.catalog)),
         player: combat.player,
+        encounter_reward:
+          if(combat.encounter_reward, do: Map.from_struct(combat.encounter_reward)),
+        run_encounter: combat.run_encounter,
         enemy_order: combat.enemy_order,
         enemy_rules:
           Map.new(combat.enemy_rules, fn {id, pattern} ->
@@ -385,12 +434,17 @@ defmodule Spire.Codec do
   end
 
   def decode_combat(json) do
-    node = envelope!(json, "combat")
+    node =
+      envelope!(json, "combat")
+      |> Map.put_new("encounter_reward", :null)
+      |> Map.put_new("run_encounter", :null)
 
     keys!(node, [
       "state",
       "catalog",
       "player",
+      "encounter_reward",
+      "run_encounter",
       "enemy_order",
       "enemy_rules",
       "enemy_tracks",
@@ -417,6 +471,8 @@ defmodule Spire.Codec do
 
     Combat.new(state, catalog, node["player"], node["enemy_order"], rules,
       phase: enum!(node["phase"], Combat.phases()),
+      encounter_reward: encounter_reward!(node["encounter_reward"]),
+      run_encounter: nullable(node["run_encounter"]),
       turn: node["turn"],
       hand_size: node["hand_size"],
       energy_per_turn: node["energy_per_turn"],
@@ -428,6 +484,20 @@ defmodule Spire.Codec do
       ethereal_reactions: node["ethereal_reactions"],
       wrath_end_pending: node["wrath_end_pending"]
     )
+  end
+
+  defp encounter_reward!(:null), do: nil
+
+  defp encounter_reward!(node) do
+    keys!(node, ["key", "gold", "potion", "relic", "upgrade"])
+
+    Spire.EncounterReward.validate!(%Spire.EncounterReward{
+      key: node["key"],
+      gold: node["gold"],
+      potion: node["potion"],
+      relic: node["relic"],
+      upgrade: node["upgrade"]
+    })
   end
 
   def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn})

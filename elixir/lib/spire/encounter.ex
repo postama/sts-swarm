@@ -1,9 +1,9 @@
 defmodule Spire.Encounter do
   @moduledoc "Immutable solo encounter placement and construction through the standard combat entry point."
-  alias Spire.{Actor, Catalog, Combat, EnemyDefinition, EnemyLayout, State}
+  alias Spire.{Actor, Catalog, Combat, EncounterReward, EnemyDefinition, EnemyLayout, State}
 
   @enforce_keys [:key, :members]
-  defstruct [:key, :members, :boss]
+  defstruct [:key, :members, :boss, :reward, ascension: 0]
   @type t :: %__MODULE__{}
 
   def new(key, members, options \\ [])
@@ -13,11 +13,13 @@ defmodule Spire.Encounter do
     unless Enum.all?(members, fn
              {%EnemyDefinition{}, row} when is_integer(row) and row >= 0 -> true
              _ -> false
-           end) and
+           end) and encounter.ascension in 0..20 and
              (is_nil(encounter.boss) or
                 (is_integer(encounter.boss) and encounter.boss in 0..(length(members) - 1))) do
       raise ArgumentError, "invalid encounter placement"
     end
+
+    if encounter.reward, do: EncounterReward.validate!(encounter.reward)
 
     encounter
   end
@@ -50,6 +52,7 @@ defmodule Spire.Encounter do
 
     boss = if is_nil(encounter.boss), do: nil, else: Enum.fetch!(ids, encounter.boss)
     layout = EnemyLayout.validate!(%{state.enemy_layout | rows: rows, boss: boss}, actors)
+    reward = EncounterReward.for_combat(encounter.reward, encounter.boss, encounter.ascension)
 
     Combat.new(
       %{state | actors: actors, enemy_layout: layout},
@@ -57,7 +60,7 @@ defmodule Spire.Encounter do
       player,
       ids,
       rules,
-      options
+      Keyword.put(options, :encounter_reward, reward)
     )
   end
 end

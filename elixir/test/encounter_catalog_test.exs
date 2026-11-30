@@ -1,6 +1,25 @@
 defmodule Spire.EncounterCatalogTest do
   use ExUnit.Case, async: true
-  alias Spire.{Actor, Catalog, Codec, Combat, Encounter, EnemyLayout, RNG, State, Zones}
+
+  alias Spire.{
+    Action,
+    Actor,
+    Card,
+    Catalog,
+    Codec,
+    Combat,
+    Effect,
+    Encounter,
+    EnemyLayout,
+    PotionInventory,
+    Quantity,
+    RNG,
+    RunItems,
+    State,
+    Target,
+    Zones
+  }
+
   alias Spire.Content.BoardGame.Encounters
   alias Spire.Content.BoardGame.Cards.{Burn, Dazed, Slimed, VoidCard}
 
@@ -122,6 +141,106 @@ defmodule Spire.EncounterCatalogTest do
     waiting = waiting |> Spire.Codec.encode_combat() |> Spire.Codec.decode_combat()
     {third, _} = Combat.step(waiting, {:reaction, reaction})
     assert %{hp: 19, vulnerable: 0} = State.actor!(third.state, "p")
+  end
+
+  test "winning Lagavulin offers its printed Gold and relic with independent claim decisions" do
+    relic = Spire.Content.BoardGame.Relics.BloodVial.definition()
+
+    card =
+      Card.new(
+        "defeat",
+        Quantity.literal(:energy, 0),
+        :skill,
+        Effect.defeat_if_hp_at_most(Target.relative(:target), Quantity.literal(:hp, 100)),
+        target: :enemy
+      )
+
+    catalog = Catalog.new([card], %{"defeat" => card.key})
+    state = State.new(%{"p" => Actor.new(:player, 30, 30, gold: 4)}, 42)
+    run = RunItems.new(state, "p", catalog, ["defeat"], decks: %{relic: [relic]})
+    {encounter, _, _} = Encounters.prepare("BoardGame:Lagavulin", 0, %{}, RNG.new(42))
+    {run, combat} = RunItems.begin_encounter(run, encounter, hand_size: 1)
+
+    run = run |> Codec.encode_run_items() |> Codec.decode_run_items()
+    {started, _} = combat |> Codec.encode_combat() |> Codec.decode_combat() |> Combat.start()
+    {won, _} = Combat.step(started, {:play, Action.play_card("defeat", "@enemy/0")})
+    assert won.phase == :won
+    rewards = RunItems.finish_combat(run, won)
+
+    assert RunItems.legal_actions(rewards) == [
+             :claim_gold,
+             :skip_encounter_gold,
+             {:reveal_encounter_reward, :relic},
+             {:skip_encounter_reward, :relic}
+           ]
+
+    skipped =
+      rewards
+      |> RunItems.step({:skip_encounter_reward, :relic})
+      |> RunItems.step(:skip_encounter_gold)
+
+    assert skipped.decks.relic == [relic]
+    assert State.actor!(skipped.state, "p").gold == 4
+
+    choices =
+      rewards
+      |> Codec.encode_run_items()
+      |> Codec.decode_run_items()
+      |> RunItems.step({:reveal_encounter_reward, :relic})
+
+    assert choices.pending.cards == [relic]
+    assert :claim_gold in RunItems.legal_actions(choices)
+    result = choices |> RunItems.step(:claim_gold) |> RunItems.step({:claim_run_reward, 0})
+    assert State.actor!(result.state, "p").gold == 6
+    assert Map.has_key?(result.relics, relic.key)
+    assert result.decks.relic == []
+
+    assert_raise ArgumentError, ~r/active run encounter/, fn ->
+      RunItems.finish_combat(result, won)
+    end
+
+    for action <- [
+          {:reveal_encounter_reward, :relic},
+          {:skip_encounter_reward, :relic},
+          :skip_encounter_gold
+        ] do
+      assert Codec.decode_run_item_action(Codec.encode_run_item_action(action)) == action
+    end
+  end
+
+  test "an escaped Looter still grants the encounter's printed potion reward" do
+    potion = Spire.Content.BoardGame.Potions.FirePotion.definition()
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 30, 30, gold: 5)}, 42)
+      |> PotionInventory.put_deck([potion])
+
+    run = RunItems.new(state, "p", Catalog.new([], %{}), [])
+    {encounter, _, _} = Encounters.prepare("BoardGame:Looter", 0, %{}, RNG.new(42))
+    {run, combat} = RunItems.begin_encounter(run, encounter)
+    {combat, _} = Combat.start(combat)
+
+    won =
+      Enum.reduce(1..3, combat, fn _, current ->
+        {next, _} = Combat.step(current, :end_turn)
+        next
+      end)
+
+    assert won.phase == :won
+    assert won.state.escaped == ["@enemy/0"]
+    rewards = RunItems.finish_combat(run, won)
+    assert State.actor!(rewards.state, "p").gold == 3
+    assert rewards.state.potion_deck == [potion]
+    revealed = RunItems.step(rewards, {:reveal_encounter_reward, :potion})
+    assert revealed.state.potion_deck == []
+    assert PotionInventory.offers(revealed.state, "p") == [potion]
+  end
+
+  test "A10 Boss combat carries the source's reduced Gold without changing the base lineup" do
+    {initial, catalog} = supplied_player()
+    {encounter, _, _} = Encounters.prepare("BoardGame:TheGuardian", 10, %{}, RNG.new(42))
+    assert encounter.reward.gold == 3
+    assert Encounter.combat(encounter, initial, catalog, "p").encounter_reward.gold == 2
   end
 
   defp projection(lineup) do

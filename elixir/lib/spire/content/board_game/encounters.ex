@@ -223,7 +223,7 @@ defmodule Spire.Content.BoardGame.Encounters do
         [key: reward_key || key, gold: gold] ++ Enum.map(flags, &{&1, true})
       )
 
-    %EncounterLineup{key: key, slots: slots, reward: reward, boss: boss}
+    %EncounterLineup{key: key, slots: slots, reward: reward, boss: boss, ascension: ascension}
   end
 
   def pools, do: Map.new(@pools, fn {key, variants} -> {key, EnemyPool.new(key, variants)} end)
