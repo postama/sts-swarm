@@ -119,6 +119,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.Confusion
   alias Spire.Content.BoardGame.Powers.SharpHide
   alias Spire.Content.BoardGame.Powers.ModeShift
+  alias Spire.Content.BoardGame.Powers.VulnerableWatch
   alias Spire.Content.BoardGame.Monsters.{Awakened, SlimeBoss}
 
   def definitions,
@@ -146,6 +147,7 @@ defmodule Spire.Content.BoardGame.Powers do
       Confusion.definition(),
       SharpHide.definition(),
       ModeShift.definition(),
+      VulnerableWatch.definition(),
       Awakened.rebirth(Awakened.second_phase(false)),
       SlimeBoss.split_power(),
       Amplify.definition(),
