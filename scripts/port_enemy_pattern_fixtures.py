@@ -184,6 +184,42 @@ def summon_fixtures(keys, *, seed=42, rounds=5):
     return {"schema_version": 1, "cases": cases}
 
 
+def facing_fixtures(keys, *, row_paths=((0, 0, 0, 0), (1, 1, 1, 1), (1, 0, 1, 0)), seed=42):
+    """Replay named lineups with a Facing choice, keeping the rows from their roster."""
+    from spire_rl.game import ChooseCardOption, legal_actions
+    from spire_rl.game.content.board_game.encounters import ENCOUNTERS
+    from spire_rl.game.content.board_game.powers.zero_damage import POWER as ZERO_DAMAGE
+
+    def visible(state):
+        return {
+            "hp": state.player_hp,
+            "energy": state.energy,
+            "draw_blocked": state.no_draw,
+            "damage_blocked": state.power_stacks.get(ZERO_DAMAGE.key, 0) > 0,
+            "hand": sorted(state.hand),
+            "discard": sorted(state.discard_pile),
+            "draw_count": len(state.draw_pile),
+            "enemies": [[member.hp, member.block, member.strength] for member in state.enemy_members],
+        }
+
+    cases = []
+    for key, rows in product(keys, row_paths):
+        encounter = ENCOUNTERS[key]
+        state = new_game(deck=(), enemies=encounter.enemies, enemy_rows=encounter.rows,
+                         hand_size=1, seed=seed, player_hp=100, player_max_hp=100)
+        turns = []
+        for row in rows:
+            choices = {encounter.rows[state.pending_card_options[action.option_index].effects[0].amount]: action
+                       for action in legal_actions(state) if isinstance(action, ChooseCardOption)}
+            before = visible(state)
+            state = step(state, choices[row])
+            turns.append({"choices": sorted(choices), "row": row, "before": before, "after": visible(state)})
+            state = step(state, EndTurn())
+        cases.append({"key": key, "enemies": [enemy.key for enemy in encounter.enemies],
+                      "seed": seed, "turns": turns})
+    return {"schema_version": 1, "cases": cases}
+
+
 def intent_fixtures(card_definitions=None, *, enemy_blocks=(0,), modifiers=((0, 0, 0, 0),)):
     """Selected declared hits, optional actual defensive card plays; no enemy catalog."""
     from itertools import product
@@ -238,9 +274,12 @@ if __name__ == "__main__":
     parser.add_argument("--monsters", nargs="+", help="Frozen Python enemy keys to replay")
     parser.add_argument("--encounters", action="store_true")
     parser.add_argument("--summons", nargs="+", help="Frozen enemy keys for summon combat checkpoints")
+    parser.add_argument("--facing", nargs="+", help="Frozen encounter keys that offer a Facing choice")
     args = parser.parse_args()
     if args.encounters:
         data, name = encounter_fixtures(), "encounter_catalog"
+    elif args.facing:
+        data, name = facing_fixtures(args.facing), "monster_facing"
     elif args.summons:
         data, name = summon_fixtures(args.summons), "monster_summons"
     elif args.monsters:

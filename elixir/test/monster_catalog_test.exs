@@ -3,7 +3,7 @@ defmodule Spire.MonsterCatalogTest do
 
   alias Spire.{Action, Actor, Catalog, Codec, Combat, Encounter, EnemyIntent, State, Zones}
   alias Spire.Content.BoardGame.Cards.{Bludgeon, Burn, Dazed, Slimed, StrikeRed, VoidCard}
-  alias Spire.Content.BoardGame.Monsters
+  alias Spire.Content.BoardGame.{Encounters, Monsters}
 
   @cases Path.join(__DIR__, "fixtures/monster_catalog.json")
          |> File.read!()
@@ -15,9 +15,39 @@ defmodule Spire.MonsterCatalogTest do
                 |> :json.decode()
                 |> Map.fetch!("cases")
 
+  @facing_cases Path.join(__DIR__, "fixtures/monster_facing.json")
+                |> File.read!()
+                |> :json.decode()
+                |> Map.fetch!("cases")
+
   test "the native registry and named replays cover the same unique keys" do
+    names = Enum.map(@cases ++ @summon_cases, & &1["key"])
+    names = names ++ Enum.flat_map(@facing_cases, & &1["enemies"])
+
     assert Monsters.definitions() |> Enum.map(& &1.key) |> Enum.sort() ==
-             (@cases ++ @summon_cases) |> Enum.map(& &1["key"]) |> Enum.uniq() |> Enum.sort()
+             names |> Enum.uniq() |> Enum.sort()
+  end
+
+  for {key, cases} <- Enum.group_by(@facing_cases, & &1["key"]) do
+    test "#{key} matches the source Facing choices and enemy actions" do
+      for %{"seed" => seed, "turns" => turns} <- unquote(Macro.escape(cases)) do
+        {state, catalog} = initial(seed)
+        {encounter, _, _} = Encounters.prepare(unquote(key), 0, %{}, Spire.RNG.new(seed))
+
+        {combat, _} =
+          encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+        Enum.reduce(turns, combat, fn turn, current ->
+          assert Combat.legal_actions(current) == Enum.map(turn["choices"], &{:face_row, &1})
+          assert facing_frame(current) == turn["before"]
+          restored = current |> Codec.encode_combat() |> Codec.decode_combat()
+          {faced, _} = Combat.step(restored, {:face_row, turn["row"]})
+          assert faced.state.enemy_layout.player_rows["p"] == turn["row"]
+          assert facing_frame(faced) == turn["after"]
+          end_round(faced)
+        end)
+      end
+    end
   end
 
   test "Snecko sets the first-card price from the locked intent even after a pass" do
@@ -270,6 +300,30 @@ defmodule Spire.MonsterCatalogTest do
       "draw_count" => length(zones.draw),
       "discard" => def_keys.(zones.discard),
       "end_turn" => :end_turn in Combat.legal_actions(combat)
+    }
+  end
+
+  defp facing_frame(combat) do
+    player = State.actor!(combat.state, "p")
+    zones = State.zones!(combat.state, "p")
+
+    keys = fn copies ->
+      copies |> Enum.map(&Catalog.card!(combat.catalog, combat.state, &1).key) |> Enum.sort()
+    end
+
+    %{
+      "hp" => player.hp,
+      "energy" => player.energy,
+      "draw_blocked" => zones.draw_blocked,
+      "damage_blocked" => Spire.Power.limit_outgoing_damage(combat.state, "p", 1) == 0,
+      "hand" => keys.(zones.hand),
+      "discard" => keys.(zones.discard),
+      "draw_count" => length(zones.draw),
+      "enemies" =>
+        Enum.map(combat.enemy_order, fn id ->
+          actor = State.actor!(combat.state, id)
+          [actor.hp, actor.block, actor.strength]
+        end)
     }
   end
 end
