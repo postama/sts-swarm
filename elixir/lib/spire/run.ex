@@ -9,6 +9,7 @@ defmodule Spire.Run do
   alias Spire.{Catalog, Quantity, RunDecks, RunRewards}
 
   @regions [:exordium, :city, :beyond, :ending]
+  @act_keys [:ruby, :sapphire, :emerald]
 
   @enforce_keys [:items, :maps, :rng]
   defstruct [
@@ -23,6 +24,8 @@ defmodule Spire.Run do
     uncertain_future: false,
     ascension: 0,
     bosses_defeated: 0,
+    act_keys: [],
+    act_four_unlocked: false,
     rewards: %RunRewards{},
     encounter_decks: %{},
     enemy_pools: %{}
@@ -35,17 +38,25 @@ defmodule Spire.Run do
       rng: RNG.new(Keyword.get(options, :seed, 0)),
       ascension: Keyword.get(options, :ascension, 0),
       uncertain_future: Keyword.get(options, :uncertain_future, false),
-      encounter_decks: Keyword.get(options, :encounter_decks, %{})
+      encounter_decks: Keyword.get(options, :encounter_decks, %{}),
+      act_four_unlocked: Keyword.get(options, :act_four_unlocked, false),
+      act_keys: Enum.sort(Keyword.get(options, :act_keys, []))
     }
 
     unless run.ascension in 0..20 and is_boolean(run.uncertain_future) and
+             is_boolean(run.act_four_unlocked) and run.act_keys -- @act_keys == [] and
              Enum.all?(maps, fn {region, map} ->
                region in @regions and is_struct(map, RunMap)
              end) and Map.has_key?(maps, :exordium) do
       raise ArgumentError, "invalid run options or maps"
     end
 
-    run |> apply_ascension_start() |> deal_encounters()
+    maps =
+      if run.act_four_unlocked,
+        do: Map.put(maps, :ending, RunMap.ending(run.ascension)),
+        else: Map.delete(maps, :ending)
+
+    %{run | maps: maps} |> prepare_map() |> apply_ascension_start() |> deal_encounters()
   end
 
   def observe(%__MODULE__{} = run) do
@@ -53,6 +64,8 @@ defmodule Spire.Run do
       region: run.region,
       ascension: run.ascension,
       bosses_defeated: run.bosses_defeated,
+      act_keys: run.act_keys,
+      act_four_unlocked: run.act_four_unlocked,
       position: run.position,
       room: current_room(run),
       map: RunMap.observe(map(run), run.maps_revealed, run.uncertain_future),
@@ -97,7 +110,7 @@ defmodule Spire.Run do
         item_actions
 
       not RunRewards.empty?(run.rewards) ->
-        RunRewards.legal_actions(run.rewards, items) ++ item_actions
+        sapphire_actions(run) ++ RunRewards.legal_actions(run.rewards, items) ++ item_actions
 
       true ->
         room_actions(run) ++ item_actions
@@ -143,15 +156,19 @@ defmodule Spire.Run do
   defp room_actions(%{phase: :boss_defeated} = run) do
     region = next_region(run.region)
 
+    may_enter =
+      region in [:city, :beyond] or
+        (region == :ending and run.act_four_unlocked and @act_keys -- run.act_keys == [])
+
     advance =
-      if region in [:city, :beyond] and Map.has_key?(run.maps, region),
+      if may_enter and Map.has_key?(run.maps, region),
         do: [:advance_region],
         else: []
 
     [:end_run | advance]
   end
 
-  defp campfire_actions(%{items: items}) do
+  defp campfire_actions(%{items: items} = run) do
     rest = if RunItems.policy?(items, :block_rest), do: [], else: [:rest]
 
     smith =
@@ -163,10 +180,26 @@ defmodule Spire.Run do
             do: {:smith, copy}
       end
 
-    case rest ++ smith do
+    recall = if run.act_four_unlocked and :ruby not in run.act_keys, do: [:recall], else: []
+
+    case rest ++ smith ++ recall do
       [] -> [:finish_room]
       actions -> actions
     end
+  end
+
+  defp sapphire_actions(run) do
+    if run.act_four_unlocked and current_room(run) in [:elite, :treasure] and
+         :sapphire not in run.act_keys and RunRewards.available?(run.rewards, :relic),
+       do: [:claim_sapphire],
+       else: []
+  end
+
+  defp apply_action(run, :recall), do: gain_key(%{run | phase: :travel}, :ruby)
+
+  defp apply_action(run, :claim_sapphire) do
+    {rewards, items} = RunRewards.step(run.rewards, run.items, {:skip_reward, :relic})
+    gain_key(%{run | items: items, rewards: rewards}, :sapphire)
   end
 
   defp apply_action(run, {:item, action}) do
@@ -215,7 +248,7 @@ defmodule Spire.Run do
         do: RunDecks.shuffle_normal(items.decks, run.rng),
         else: {items.decks, run.rng}
 
-    deal_encounters(%{
+    %{
       run
       | items: %{items | state: state, decks: decks, room_targets: []},
         rng: rng,
@@ -225,7 +258,9 @@ defmodule Spire.Run do
         maps_revealed: [],
         bosses_defeated: 0,
         enemy_pools: %{}
-    })
+    }
+    |> prepare_map()
+    |> deal_encounters()
   end
 
   defp apply_action(run, :rest),
@@ -240,7 +275,11 @@ defmodule Spire.Run do
     remaining = if kind == :boss, do: Enum.reject(remaining, &(&1 == key)), else: remaining
     {encounter, pools, rng} = Encounters.prepare(key, run.ascension, run.enemy_pools, run.rng)
     {seed, rng} = RNG.next53(rng)
-    {items, combat} = RunItems.begin_encounter(run.items, encounter, seed: seed)
+    temporary = if burning_elite?(run), do: List.duplicate(Cards.fetch!("BGBurn"), 2), else: []
+
+    {items, combat} =
+      RunItems.begin_encounter(run.items, encounter, seed: seed, temporary_cards: temporary)
+
     {combat, _trace} = Combat.start(combat)
 
     %{
@@ -282,6 +321,7 @@ defmodule Spire.Run do
       kind = current_room(run)
       {items, rewards} = RunRewards.encounter(items, kind, run.region)
       next = %{run | items: items, rewards: rewards, combat: nil, phase: :travel}
+      next = if burning_elite?(run), do: gain_key(next, :emerald), else: next
       if kind == :boss, do: boss_defeated(next), else: next
     end
   end
@@ -316,6 +356,16 @@ defmodule Spire.Run do
         rewards: RunRewards.new(if room.kind == :treasure, do: [relic: 1], else: []),
         maps_revealed: Enum.uniq([position | run.maps_revealed])
     }
+  end
+
+  defp gain_key(run, key), do: %{run | act_keys: Enum.sort(Enum.uniq([key | run.act_keys]))}
+
+  defp burning_elite?(run), do: RunMap.room!(map(run), run.position).burning
+
+  defp prepare_map(run) do
+    if not run.act_four_unlocked or :emerald in run.act_keys,
+      do: %{run | maps: Map.update!(run.maps, run.region, &RunMap.clear_burning_elites/1)},
+      else: run
   end
 
   defp deal_encounters(run) do

@@ -23,6 +23,9 @@ defmodule Spire.RunRewards do
 
   def empty?(rewards), do: map_size(rewards.hidden) == 0 and map_size(rewards.revealed) == 0
 
+  def available?(rewards, kind),
+    do: Map.has_key?(rewards.hidden, kind) or Map.has_key?(rewards.revealed, kind)
+
   def legal_actions(rewards, items) do
     in_hand =
       rewards.revealed

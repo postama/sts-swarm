@@ -106,4 +106,69 @@ defmodule Spire.RunTest do
       assert run.items.decks.rare == [:fixture]
     end
   end
+
+  test "Recall and Sapphire each replace their room's ordinary benefit" do
+    relic = Spire.Content.BoardGame.Relics.fetch!("BGRegal Pillow")
+
+    map =
+      RunMap.new(
+        [room("first", 0, :campfire), room("second", 1, :treasure)],
+        [{"first", "second"}],
+        "first"
+      )
+
+    run =
+      Run.new(%{items() | decks: %{relic: [relic]}}, %{exordium: map}, act_four_unlocked: true)
+      |> Run.step({:enter_room, "first"})
+      |> Run.step(:recall)
+      |> Run.step({:enter_room, "second"})
+      |> Run.step({:reveal_reward, :relic})
+      |> Run.step(:claim_sapphire)
+
+    assert Run.observe(run).act_keys == [:ruby, :sapphire]
+    assert run.items.decks.relic == [relic]
+    assert RunItems.owned_relics(run.items) == []
+    refute :claim_sapphire in Run.legal_actions(run)
+  end
+
+  test "Burning Elite shuffles two temporary Burns before drawing the opening hand" do
+    run =
+      [room("first", 0, :elite, burning: true)]
+      |> run([],
+        act_four_unlocked: true,
+        encounter_decks: %{exordium: %{elite: ["BoardGame:Gremlin Nob"]}}
+      )
+      |> Run.step({:enter_room, "first"})
+      |> Run.step(:begin_combat)
+
+    hand = State.zones!(run.combat.state, "p").hand
+
+    assert Enum.count(
+             hand,
+             &(Catalog.card!(run.combat.catalog, run.combat.state, &1).key == "BGBurn")
+           ) == 2
+
+    assert run.items.deck == ["a"]
+  end
+
+  test "the fixed Act IV route requires all three keys after Act III" do
+    map = RunMap.new([room("first", 0, :boss)], [], "first")
+
+    run =
+      Run.new(items(), %{exordium: map, beyond: map},
+        act_four_unlocked: true,
+        act_keys: [:ruby, :sapphire]
+      )
+
+    run = %{run | region: :beyond, phase: :boss_defeated}
+    refute :advance_region in Run.legal_actions(run)
+
+    run =
+      %{run | act_keys: [:emerald, :ruby, :sapphire]}
+      |> Run.step(:advance_region)
+      |> Run.step({:enter_room, "act4_rest"})
+
+    assert Run.observe(run).region == :ending
+    assert Run.observe(run).room == :campfire
+  end
 end

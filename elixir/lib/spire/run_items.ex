@@ -111,6 +111,7 @@ defmodule Spire.RunItems do
   defp combat_state(run, enemies, options) do
     {seed, options} = Keyword.pop(options, :seed, 0)
     {supply, options} = Keyword.pop(options, :supply, [])
+    {temporary, options} = Keyword.pop(options, :temporary_cards, [])
     player = State.actor!(run.state, run.owner)
 
     state = State.new(Map.put(enemies, run.owner, player), seed)
@@ -122,7 +123,15 @@ defmodule Spire.RunItems do
     }
 
     state = copy_player_resources(state, run.state, run.owner)
-    state = State.put_zones(state, run.owner, Zones.new(draw: run.deck, supply: supply))
+
+    {temporary, state} =
+      Enum.map_reduce(temporary, state, fn card, state ->
+        {state, copy} = Catalog.instantiate(state, run.catalog, card)
+        {copy, state}
+      end)
+
+    state =
+      State.put_zones(state, run.owner, Zones.new(draw: run.deck ++ temporary, supply: supply))
 
     {state, Keyword.put(options, :relics, owned_relics(run))}
   end

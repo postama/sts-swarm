@@ -68,6 +68,11 @@ defmodule Spire.RunMap do
     new(rooms, Enum.zip(keys, tl(keys)), hd(keys))
   end
 
+  def clear_burning_elites(map) do
+    rooms = Map.new(map.rooms, fn {key, room} -> {key, %{room | burning: false}} end)
+    %{map | rooms: rooms}
+  end
+
   defp valid_room?(%Room{key: key, row: row, kind: kind, token: token, burning: burning}) do
     is_binary(key) and key != "" and is_integer(row) and row >= 0 and kind in @kinds and
       is_boolean(token) and is_boolean(burning) and (not burning or kind == :elite)
