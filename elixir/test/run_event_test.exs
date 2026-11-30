@@ -166,4 +166,47 @@ defmodule Spire.RunEventTest do
     assert State.actor!(purchased.items.state, "p").gold == 6
     assert purchased.items.decks.normal == []
   end
+
+  test "die outcomes stay unavailable until the shared die is locked" do
+    run =
+      ["BGWheel of Change"]
+      |> run()
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "spin"})
+
+    assert Run.legal_actions(run) == [{:item, :lock_event_die}]
+    face = Run.observe(run).items.state.die.face
+    locked = Run.step(run, {:item, :lock_event_die})
+    assert {:event, "take_#{face}"} in Run.legal_actions(locked)
+
+    for other <- 1..6, other != face do
+      refute {:event, "take_#{other}"} in Run.legal_actions(locked)
+    end
+  end
+
+  test "all 41 registered Events can reveal and begin resolving their initial options" do
+    assert map_size(Events.all()) == 41
+
+    for {region, base, harder} <- [{:exordium, 12, 18}, {:city, 14, 19}, {:beyond, 11, 13}] do
+      assert length(Events.pool(region, 0, false)) == base
+      assert length(Events.pool(region, 3, false)) == harder
+      for key <- Events.pool(region, 3, true), do: assert(Events.fetch!(key).key == key)
+    end
+
+    assert "BGSensoryStone" in Events.pool(:beyond, 0, true)
+
+    relics = Enum.map(["BGAnchor", "BGRegal Pillow", "BGLantern"], &Relics.fetch!/1)
+    card = Cards.fetch!("BGAnger")
+    rare = Cards.fetch!("BGFeed")
+    curse = Cards.fetch!("BGInjury")
+    decks = %{normal: List.duplicate(card, 6), rare: [rare], curse: [curse, curse], relic: relics}
+
+    for {key, _definition} <- Enum.sort(Events.all()) do
+      run = [key] |> run(decks: decks, character: :ironclad) |> Run.step({:enter_room, "event"})
+      assert Run.observe(run).event.key == key
+      actions = Enum.filter(Run.legal_actions(run), &(is_tuple(&1) and elem(&1, 0) == :event))
+      assert actions != []
+      for action <- actions, do: assert(Run.step(run, action) == Run.step(run, action))
+    end
+  end
 end

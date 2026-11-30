@@ -1,7 +1,7 @@
 defmodule Spire.Content.BoardGame.Events do
   @moduledoc "Physical solo Event pools by Act, including Ascension and colorless variants."
   alias Spire.RNG
-  alias __MODULE__.{Encounters, Rewards, Services}
+  alias __MODULE__.{Die, Encounters, Rewards, Services}
 
   @base %{
     exordium: [
@@ -70,7 +70,8 @@ defmodule Spire.Content.BoardGame.Events do
   def all,
     do:
       Map.new(
-        Services.definitions() ++ Rewards.definitions() ++ Encounters.definitions(),
+        Services.definitions() ++
+          Rewards.definitions() ++ Encounters.definitions() ++ Die.definitions(),
         &{&1.key, &1}
       )
 
@@ -80,8 +81,7 @@ defmodule Spire.Content.BoardGame.Events do
     base = Map.get(@base, region, [])
     harder = if ascension >= 3, do: Map.get(@ascension, region, []), else: []
     unlocked = if region == :beyond and colorless_unlocked, do: ["BGSensoryStone"], else: []
-    catalog = all()
-    Enum.filter(base ++ harder ++ unlocked, &Map.has_key?(catalog, &1))
+    base ++ harder ++ unlocked
   end
 
   def deal(region, ascension, colorless_unlocked, rng) do
