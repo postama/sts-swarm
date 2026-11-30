@@ -70,6 +70,42 @@ defmodule Spire.MonsterCatalogTest do
     assert Spire.PowerChange.sources(attack_one.state, "@enemy/0") == []
   end
 
+  test "Centurion protects the Mystic and immediately switches its Block intent on ally defeat" do
+    bludgeon = Bludgeon.upgraded()
+    catalog = Catalog.new([bludgeon], %{"one" => bludgeon.key, "two" => bludgeon.key})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 30, 30)}, 42)
+      |> State.put_zones("p", Zones.new(draw: ["one", "two"]))
+
+    encounter =
+      Encounter.new("pair", [
+        {Monsters.fetch!("BGCenturion_B3"), 0},
+        {Monsters.fetch!("BGHealer_H2S"), 0}
+      ])
+
+    {first, _} =
+      encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+    [copy] = State.zones!(first.state, "p").hand
+    {first, _} = Combat.step(first, {:play, Action.play_card(copy, "@enemy/1")})
+    second = end_round(first)
+    assert second.state.die.face in 1..3
+    assert EnemyIntent.hit_count(second.state, "@enemy/0") == 0
+
+    continued = end_round(second)
+    assert State.actor!(continued.state, "@enemy/1").block == 3
+    assert State.actor!(continued.state, "@enemy/0").block == 0
+
+    [copy] = State.zones!(second.state, "p").hand
+    {defeated, _} = Combat.step(second, {:play, Action.play_card(copy, "@enemy/1")})
+    assert State.actor!(defeated.state, "@enemy/1").hp == 0
+    assert EnemyIntent.hit_count(defeated.state, "@enemy/0") == 1
+    defeated = defeated |> Codec.encode_combat() |> Codec.decode_combat() |> finish_end_turn()
+    assert State.actor!(defeated.state, "@enemy/0").strength ==
+             State.actor!(second.state, "@enemy/0").strength + 1
+  end
+
   defp end_round(combat) do
     {next, _} = Combat.step(combat, :end_turn)
     finish_end_turn(next)

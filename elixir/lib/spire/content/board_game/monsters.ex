@@ -3,6 +3,7 @@ defmodule Spire.Content.BoardGame.Monsters do
   alias Spire.Content.BoardGame.Monsters.{
     Awakened,
     Beyond,
+    Centurion,
     City,
     CohortsAndThieves,
     Exordium,
@@ -30,7 +31,7 @@ defmodule Spire.Content.BoardGame.Monsters do
         CohortsAndThieves.definitions() ++
         Snecko.definitions() ++
         Guardian.definitions() ++
-        ShelledParasite.definitions()
+        ShelledParasite.definitions() ++ Centurion.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

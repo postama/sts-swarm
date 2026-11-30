@@ -42,7 +42,8 @@ defmodule Spire.Content.BoardGame.Monsters.City do
             move([hit([2]), weak(1)], faces: [3, 4]),
             move([strength(1, :all_enemies)], faces: [5, 6], acts_last: true)
           ]
-        )
+        ),
+        traits: [:guarded_ally]
       ),
       EnemyDefinition.new(
         "BGHealer_2SH",
@@ -53,7 +54,8 @@ defmodule Spire.Content.BoardGame.Monsters.City do
             move([strength(1, :all_enemies)], faces: [3, 4], acts_last: true),
             move([heal(3, :all_enemies)], faces: [5, 6])
           ]
-        )
+        ),
+        traits: [:guarded_ally]
       ),
       EnemyDefinition.new(
         "BGSlaverBoss",
