@@ -11,7 +11,7 @@ defmodule Spire.DrawCallback do
   end
 
   def validate!(%Effect{op: op, target: target})
-      when op not in [:draw, :roll_die] do
+      when op not in [:draw, :roll_die, :reroll_enemy_die] do
     unless target == Target.relative(:self),
       do: raise(ArgumentError, "immediate draw effects must target their owner")
   end

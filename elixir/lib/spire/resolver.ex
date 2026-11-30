@@ -17,8 +17,11 @@ defmodule Spire.Resolver do
 
   @doc false
   def resolve_batch(%State{} = state, effects) when is_list(effects) do
-    unless Enum.all?(effects, &(is_struct(&1, Effect) and &1.op not in [:draw, :roll_die])),
-      do: raise(ArgumentError, "resource batches cannot contain draw or random effects")
+    unless Enum.all?(
+             effects,
+             &(is_struct(&1, Effect) and &1.op not in [:draw, :roll_die, :reroll_enemy_die])
+           ),
+           do: raise(ArgumentError, "resource batches cannot contain draw or random effects")
 
     {results, next} =
       Enum.map_reduce(effects, state, fn effect, current ->
@@ -308,7 +311,26 @@ defmodule Spire.Resolver do
     {%{state | die: die, rng: rng}, %{op: :roll_die, target: effect.target, face: die.face}}
   end
 
-  def chance(%Effect{op: :roll_die} = effect),
+  defp apply_effect(state, %Effect{op: :reroll_enemy_die} = effect) do
+    _ = State.actor!(state, effect.target)
+
+    unless state.die.locked,
+      do: raise(ArgumentError, "enemy die reroll requires a locked round die")
+
+    {rolled, rng} = Die.roll(state.rng)
+    die = %{state.die | face: rolled.face}
+
+    result = %{
+      op: :reroll_enemy_die,
+      target: effect.target,
+      previous_face: state.die.face,
+      face: die.face
+    }
+
+    {%{state | die: die, rng: rng}, result}
+  end
+
+  def chance(%Effect{op: op} = effect) when op in [:roll_die, :reroll_enemy_die],
     do: Map.put(Effect.mechanics(effect), :outcomes, Die.outcomes())
 
   def chance(%Effect{} = effect), do: Effect.mechanics(effect)
@@ -316,6 +338,15 @@ defmodule Spire.Resolver do
   def uncertain?(state, %Effect{op: :roll_die} = effect) do
     _ = State.actor!(state, effect.target)
     if state.die.locked, do: raise(ArgumentError, "the round die is locked")
+    true
+  end
+
+  def uncertain?(state, %Effect{op: :reroll_enemy_die} = effect) do
+    _ = State.actor!(state, effect.target)
+
+    unless state.die.locked,
+      do: raise(ArgumentError, "enemy die reroll requires a locked round die")
+
     true
   end
 

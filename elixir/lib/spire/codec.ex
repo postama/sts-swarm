@@ -80,6 +80,7 @@ defmodule Spire.Codec do
     :spend_miracles,
     :apply_poison,
     :roll_die,
+    :reroll_enemy_die,
     :gain_strength,
     :lose_strength,
     :apply_weak,
@@ -2027,15 +2028,22 @@ defmodule Spire.Codec do
   defp rule!(%{} = node) do
     selection = is_map(node["target"]) and Map.has_key?(node["target"], "scope")
 
-    keys!(
-      node,
-      ["op", "target", "amount"] ++
-        if(selection and node["op"] == "apply_poison", do: ["scarce_allocation"], else: [])
-    )
+    extra =
+      cond do
+        node["op"] == "reroll_enemy_die" -> ["scope", "retriggers_lock"]
+        selection and node["op"] == "apply_poison" -> ["scarce_allocation"]
+        true -> []
+      end
+
+    keys!(node, ["op", "target", "amount"] ++ extra)
 
     if selection and node["op"] == "apply_poison" and
          node["scarce_allocation"] != "random_target_order",
        do: raise(ArgumentError, "invalid scarce Poison allocation")
+
+    if node["op"] == "reroll_enemy_die" and
+         (node["scope"] != "enemy_intents" or node["retriggers_lock"] != false),
+       do: raise(ArgumentError, "invalid enemy die reroll policy")
 
     op = enum!(node["op"], @effects)
 

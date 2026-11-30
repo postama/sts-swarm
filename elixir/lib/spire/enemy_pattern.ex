@@ -72,12 +72,25 @@ defmodule Spire.EnemyPattern do
           %{kind: :script, index: index}
 
         true ->
-          index = Enum.find_index(pattern.die_moves, &(face in &1.faces))
-          if is_nil(index), do: raise(ArgumentError, "die-selected intent needs an observed face")
-          %{kind: :die, index: index}
+          die_selection!(pattern, face)
       end
 
     validate_track!(pattern, %{track | selection: selection})
+  end
+
+  def reselect_die(pattern, %EnemyTrack{selection: %{kind: :die}} = track, face)
+      when face in 1..6 do
+    if face in move(pattern, track).faces,
+      do: track,
+      else: %{track | selection: die_selection!(pattern, face)}
+  end
+
+  def reselect_die(_pattern, track, _face), do: track
+
+  defp die_selection!(pattern, face) do
+    index = Enum.find_index(pattern.die_moves, &(face in &1.faces))
+    if is_nil(index), do: raise(ArgumentError, "die-selected intent needs an observed face")
+    %{kind: :die, index: index}
   end
 
   def move(%__MODULE__{} = pattern, %EnemyTrack{selection: %{kind: kind, index: index}}),

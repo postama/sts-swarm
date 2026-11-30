@@ -74,9 +74,16 @@ defmodule Spire.Effect do
       amount: Quantity.mechanics(effect.amount)
     }
 
-    if effect.op == :apply_poison and is_struct(effect.target, EnemySelection),
-      do: Map.put(node, :scarce_allocation, :random_target_order),
-      else: node
+    cond do
+      effect.op == :reroll_enemy_die ->
+        Map.merge(node, %{scope: :enemy_intents, retriggers_lock: false})
+
+      effect.op == :apply_poison and is_struct(effect.target, EnemySelection) ->
+        Map.put(node, :scarce_allocation, :random_target_order)
+
+      true ->
+        node
+    end
   end
 
   def roll_die(
@@ -85,6 +92,14 @@ defmodule Spire.Effect do
       ) do
     unless Target.valid?(target), do: raise(ArgumentError, "invalid die owner")
     %__MODULE__{op: :roll_die, target: target, amount: sides}
+  end
+
+  def reroll_enemy_die(
+        target,
+        %Quantity{unit: :count, expression: {:literal, 6}} = sides \\ Quantity.literal(:count, 6)
+      ) do
+    unless Target.valid?(target), do: raise(ArgumentError, "invalid reroll owner")
+    %__MODULE__{op: :reroll_enemy_die, target: target, amount: sides}
   end
 
   def gain_strength(target, %Quantity{unit: :strength} = amount),

@@ -1067,8 +1067,20 @@ defmodule Spire.Combat do
       }
     end)
     |> sync_intent_jumps()
+    |> sync_die_intents()
     |> EnemyIntent.sync()
   end
+
+  defp sync_die_intents(%{state: %{die: %{locked: true, face: face}}} = combat) do
+    tracks =
+      Map.new(combat.enemy_tracks, fn {owner, track} ->
+        {owner, EnemyPattern.reselect_die(combat.enemy_rules[owner], track, face)}
+      end)
+
+    %{combat | enemy_tracks: tracks}
+  end
+
+  defp sync_die_intents(combat), do: combat
 
   defp sync_intent_jumps(combat) do
     tracks =

@@ -3,12 +3,17 @@ defmodule Spire.DieTest do
 
   alias Spire.{
     Actor,
+    Action,
+    Card,
     Catalog,
     Codec,
     Combat,
     Condition,
     Die,
     Effect,
+    EnemyIntent,
+    EnemyMove,
+    EnemyPattern,
     Program,
     Quantity,
     Reactions,
@@ -19,6 +24,61 @@ defmodule Spire.DieTest do
   }
 
   @fixtures __DIR__ |> Path.join("fixtures/die.json") |> File.read!() |> :json.decode()
+
+  test "enemy die rerolls update all die actions and do not open another lock window" do
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 20, 20),
+        "first" => Actor.new(:enemy, 20, 20),
+        "second" => Actor.new(:enemy, 20, 20),
+        "fixed" => Actor.new(:enemy, 20, 20)
+      })
+      |> State.put_zones("p", Zones.new(draw: ["test-card"]))
+      |> Reactions.register(
+        "on_lock",
+        Trigger.new(:die_locked, Effect.gain_block("p", Quantity.literal(:block, 1)))
+      )
+
+    card =
+      Card.new("reroll", Quantity.literal(:energy, 0), :skill, Effect.reroll_enemy_die("first"))
+
+    catalog = Catalog.new([card], %{"test-card" => card.key})
+
+    rules =
+      for id <- ["first", "second"], into: %{} do
+        moves =
+          for face <- 1..6 do
+            body = Program.hits(id, ["p"], List.duplicate(Quantity.literal(:damage, 1), face))
+            EnemyMove.new(body, faces: [face])
+          end
+
+        {id, EnemyPattern.new(die_moves: moves)}
+      end
+
+    rules = Map.put(rules, "fixed", Program.hits("fixed", ["p"], [Quantity.literal(:damage, 1)]))
+
+    {pending, _} =
+      Combat.new(state, catalog, "p", ["first", "second", "fixed"], rules) |> Combat.start()
+
+    [reaction] = Combat.legal_actions(pending)
+    {combat, _} = Combat.step(pending, reaction)
+    action = {:play, Action.play_card("test-card")}
+    preview = Combat.preview(combat, action)
+    assert preview.status == :requires_chance
+    assert preview.blocked_effect.outcomes == Die.outcomes()
+    assert preview.observation.state.die.face == combat.state.die.face
+
+    {next, trace} = Combat.step(combat, action)
+    refute next.state.die.face == combat.state.die.face
+    assert next.state.die.initial == combat.state.die.initial
+    assert next.state.die.locked
+    assert next.state.reactions.pending == []
+    assert [%{face: rolled}] = Enum.filter(trace, &(&1.op == :reroll_enemy_die))
+    assert EnemyIntent.hit_count(next.state, "first") == rolled
+    assert EnemyIntent.hit_count(next.state, "second") == rolled
+    assert EnemyIntent.hit_count(next.state, "fixed") == 1
+    assert Codec.decode_combat(Codec.encode_combat(next)) == next
+  end
 
   test "shared rolls match Python faces and exact RNG advancement" do
     for example <- @fixtures["cases"] do
