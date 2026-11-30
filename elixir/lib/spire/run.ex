@@ -5,8 +5,8 @@ defmodule Spire.Run do
   """
 
   alias Spire.{Combat, PotionInventory, RNG, RunEncounterDeck, RunItems, RunMap, State}
-  alias Spire.Content.BoardGame.{Cards, Encounters, Events}
-  alias Spire.{Catalog, Merchant, Quantity, RunDecks, RunEvent, RunRewards}
+  alias Spire.Content.BoardGame.{Cards, Encounters, Events, Relics}
+  alias Spire.{Catalog, Effect, Merchant, Neow, Quantity, RunDecks, RunEvent, RunRewards}
 
   @regions [:exordium, :city, :beyond, :ending]
   @act_keys [:ruby, :sapphire, :emerald]
@@ -21,6 +21,7 @@ defmodule Spire.Run do
     :shop,
     :event,
     :event_encounter,
+    :opening,
     :character,
     floor: 0,
     event_decks: %{},
@@ -37,6 +38,32 @@ defmodule Spire.Run do
     encounter_decks: %{},
     enemy_pools: %{}
   ]
+
+  @doc "Starts a seeded solo board-game run from a prepared starter deck and character."
+  def board_game(%RunItems{} = items, maps, character, options \\ []) do
+    seed = Keyword.get(options, :seed, 0)
+    inventory = PotionInventory.get(items.state, items.owner)
+
+    deal_options =
+      options
+      |> Keyword.put(:owned_relics, RunItems.owned_relics(items))
+      |> Keyword.put(:owned_potions, inventory.items)
+
+    {decks, potions} = RunDecks.deal(character, seed, deal_options)
+    state = PotionInventory.put_deck(items.state, items.state.potion_deck || potions)
+    items = %{items | state: state, decks: Map.merge(decks, items.decks)}
+    die = Relics.fetch!("BoardGame:BGTheDieRelic")
+    items = if Map.has_key?(items.relics, die.key), do: items, else: RunItems.equip(items, die)
+
+    items =
+      RunItems.resolve_effects(items, [Effect.gain_gold(items.owner, Quantity.literal(:gold, 1))])
+
+    new(
+      items,
+      maps,
+      options |> Keyword.put(:character, character) |> Keyword.put_new(:neow, true)
+    )
+  end
 
   def new(%RunItems{} = items, maps, options \\ []) when is_map(maps) do
     run = %__MODULE__{
@@ -76,6 +103,7 @@ defmodule Spire.Run do
     |> apply_ascension_start()
     |> deal_encounters()
     |> deal_events()
+    |> start_opening(Keyword.get(options, :neow, false))
   end
 
   def observe(%__MODULE__{} = run) do
@@ -96,6 +124,7 @@ defmodule Spire.Run do
       combat: if(run.combat, do: Combat.observe(run.combat)),
       shop: if(run.shop, do: Merchant.observe(run.shop, run.ascension)),
       event: if(run.event, do: RunEvent.observe(run.event, run.items, run.character)),
+      opening: if(run.opening, do: RunEvent.observe(run.opening, run.items, run.character)),
       legal_actions: legal_actions(run)
     }
   end
@@ -146,11 +175,16 @@ defmodule Spire.Run do
 
   def step(%__MODULE__{} = run, action) do
     unless action in legal_actions(run), do: raise(ArgumentError, "illegal run action")
-    updated = run |> apply_action(action) |> settle_event()
+    updated = run |> apply_action(action) |> settle_event() |> settle_opening()
 
     if updated.phase != :combat and State.actor!(updated.items.state, updated.items.owner).hp == 0,
       do: %{updated | phase: :lost},
       else: updated
+  end
+
+  defp room_actions(%{phase: :opening_choice} = run) do
+    for {:event, key} <- RunEvent.actions(run.opening, run.items, run.character),
+        do: {:neow, key}
   end
 
   defp room_actions(%{phase: :event} = run) do
@@ -237,6 +271,8 @@ defmodule Spire.Run do
     {rewards, items} = RunRewards.step(run.rewards, run.items, {:skip_reward, :relic})
     gain_key(%{run | items: items, rewards: rewards}, :sapphire)
   end
+
+  defp apply_action(run, {:neow, key}), do: %{run | opening: RunEvent.choose(run.opening, key)}
 
   defp apply_action(run, {:event, key}), do: choose_event(run, key, nil)
   defp apply_action(run, {:event, key, payment}), do: choose_event(run, key, payment)
@@ -422,6 +458,31 @@ defmodule Spire.Run do
         maps_revealed: Enum.uniq([position | run.maps_revealed])
     }
   end
+
+  defp start_opening(run, false), do: run
+
+  defp start_opening(run, true) do
+    items = RunItems.open_card_offer(run.items, :normal, 3)
+    settle_opening(%{run | phase: :opening_start, items: items})
+  end
+
+  defp settle_opening(%{phase: :opening_start} = run) do
+    if RunItems.settled?(run.items) do
+      {event, rng} = Neow.draw(run.items, run.rng, run.colorless_unlocked)
+      %{run | opening: event, rng: rng, phase: :opening_choice}
+    else
+      run
+    end
+  end
+
+  defp settle_opening(%{phase: :opening_choice} = run) do
+    case RunEvent.advance(run.opening, run.items, run.rng) do
+      {:waiting, event, items, rng} -> %{run | opening: event, items: items, rng: rng}
+      {:done, _event, items, rng} -> %{run | opening: nil, items: items, rng: rng, phase: :entry}
+    end
+  end
+
+  defp settle_opening(run), do: run
 
   defp choose_event(run, key, payment) do
     if run.event.skip_option == key do

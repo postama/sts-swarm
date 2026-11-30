@@ -317,8 +317,9 @@ defmodule Spire.RunEvent do
     end
   end
 
-  defp resolve(event, %{op: op}, count, items, rng) when op in [:gain_normal, :gain_rare] do
-    kind = if op == :gain_normal, do: :normal, else: :rare
+  defp resolve(event, %{op: op}, count, items, rng)
+       when op in [:gain_normal, :gain_rare, :gain_colorless] do
+    kind = %{gain_normal: :normal, gain_rare: :rare, gain_colorless: :colorless}[op]
     {event, RunItems.gain_rewards(items, kind, count), rng}
   end
 
