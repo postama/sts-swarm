@@ -451,6 +451,33 @@ defmodule Spire.RunItems do
     add_card(run, card)
   end
 
+  def removable?(run, copy) do
+    copy in run.deck and copy not in run.bottled and
+      Catalog.card!(run.catalog, run.state, copy).purgeable
+  end
+
+  def remove_card(run, copy) do
+    ready!(run)
+    unless removable?(run, copy), do: raise(ArgumentError, "card cannot be removed")
+    remove(run, copy)
+  end
+
+  def reveal_reward_cards(run, kind, size) when kind in [:normal, :rare, :colorless],
+    do: take_pack(run, kind, size)
+
+  def return_reward_cards(run, cards) do
+    decks =
+      Enum.reduce(cards, run.decks, fn {source, card}, decks ->
+        Map.update!(decks, source, &(&1 ++ [card]))
+      end)
+
+    %{run | decks: decks}
+  end
+
+  def redraw_for_purchase?(%Relic{} = relic) do
+    Enum.any?(hooks(relic, :passive), &match?(%RunItemEffect{op: :redraw_for_purchase}, &1))
+  end
+
   defp acquire_relic(run, relic) do
     cond do
       relic.inventory_marker ->
@@ -814,7 +841,7 @@ defmodule Spire.RunItems do
   defp reveal_relic_purchase(run, count) do
     {[relic], run} = take(run, :relic, 1)
 
-    if Enum.any?(hooks(relic, :passive), &match?(%RunItemEffect{op: :redraw_for_purchase}, &1)) do
+    if redraw_for_purchase?(relic) do
       run = %{run | decks: Map.update!(run.decks, :relic, &(&1 ++ [relic]))}
       reveal_relic_purchase(run, count - 1)
     else
@@ -827,12 +854,7 @@ defmodule Spire.RunItems do
     copies = Enum.zip(offer.sources, offer.cards)
     skipped = if is_nil(index), do: copies, else: List.delete_at(copies, index)
 
-    decks =
-      Enum.reduce(skipped, run.decks, fn {source, card}, decks ->
-        Map.update!(decks, source, &(&1 ++ [card]))
-      end)
-
-    run = %{run | decks: decks, pending: nil}
+    run = return_reward_cards(%{run | pending: nil}, skipped)
 
     run =
       if offer.packs > 1 do

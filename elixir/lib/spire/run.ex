@@ -6,7 +6,7 @@ defmodule Spire.Run do
 
   alias Spire.{Combat, PotionInventory, RNG, RunEncounterDeck, RunItems, RunMap, State}
   alias Spire.Content.BoardGame.{Cards, Encounters}
-  alias Spire.{Catalog, Quantity, RunDecks, RunRewards}
+  alias Spire.{Catalog, Merchant, Quantity, RunDecks, RunRewards}
 
   @regions [:exordium, :city, :beyond, :ending]
   @act_keys [:ruby, :sapphire, :emerald]
@@ -18,6 +18,7 @@ defmodule Spire.Run do
     :rng,
     :position,
     :combat,
+    :shop,
     region: :exordium,
     maps_revealed: [],
     phase: :entry,
@@ -73,6 +74,7 @@ defmodule Spire.Run do
       items: RunItems.observe(run.items),
       rewards: RunRewards.observe(run.rewards),
       combat: if(run.combat, do: Combat.observe(run.combat)),
+      shop: if(run.shop, do: Merchant.observe(run.shop, run.ascension)),
       legal_actions: legal_actions(run)
     }
   end
@@ -111,6 +113,10 @@ defmodule Spire.Run do
 
       not RunRewards.empty?(run.rewards) ->
         sapphire_actions(run) ++ RunRewards.legal_actions(run.rewards, items) ++ item_actions
+
+      run.shop ->
+        Enum.map(Merchant.legal_actions(run.shop, items, run.ascension), &{:shop, &1}) ++
+          item_actions
 
       true ->
         room_actions(run) ++ item_actions
@@ -200,6 +206,11 @@ defmodule Spire.Run do
   defp apply_action(run, :claim_sapphire) do
     {rewards, items} = RunRewards.step(run.rewards, run.items, {:skip_reward, :relic})
     gain_key(%{run | items: items, rewards: rewards}, :sapphire)
+  end
+
+  defp apply_action(run, {:shop, action}) do
+    {shop, items} = Merchant.step(run.shop, run.items, action, run.ascension)
+    %{run | shop: shop, items: items, phase: if(shop, do: :room, else: :travel)}
   end
 
   defp apply_action(run, {:item, action}) do
@@ -341,6 +352,8 @@ defmodule Spire.Run do
     room = RunMap.room!(map(run), position)
     items = RunItems.room_targets(run.items, RunMap.above(map(run), position))
 
+    {shop, items} = if room.kind == :shop, do: Merchant.open(items), else: {nil, items}
+
     {phase, items} =
       case room.kind do
         kind when kind in [:combat, :elite, :boss] -> {:encounter, items}
@@ -351,6 +364,7 @@ defmodule Spire.Run do
     %{
       run
       | items: items,
+        shop: shop,
         position: position,
         phase: phase,
         rewards: RunRewards.new(if room.kind == :treasure, do: [relic: 1], else: []),
