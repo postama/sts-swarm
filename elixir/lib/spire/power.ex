@@ -27,6 +27,7 @@ defmodule Spire.Power do
     hp_loss_cap: nil,
     hp_floor: nil,
     incoming_hit_cap: nil,
+    outgoing_damage_cap: nil,
     incoming_hit_bonus: nil,
     block_after_damage: nil,
     reset_retention: [],
@@ -89,6 +90,7 @@ defmodule Spire.Power do
     hp_loss_cap = Keyword.get(options, :hp_loss_cap)
     hp_floor = Keyword.get(options, :hp_floor)
     incoming_hit_cap = Keyword.get(options, :incoming_hit_cap)
+    outgoing_damage_cap = Keyword.get(options, :outgoing_damage_cap)
     incoming_hit_bonus = Keyword.get(options, :incoming_hit_bonus)
     block_after_damage = Keyword.get(options, :block_after_damage)
 
@@ -109,9 +111,10 @@ defmodule Spire.Power do
       _ = bind_amount(hp_floor, "owner", 1)
     end
 
-    for amount <- [incoming_hit_cap, incoming_hit_bonus], not is_nil(amount) do
+    for amount <- [incoming_hit_cap, incoming_hit_bonus, outgoing_damage_cap],
+        not is_nil(amount) do
       unless match?(%Quantity{unit: :damage}, amount),
-        do: raise(ArgumentError, "incoming hit modifier requires a damage quantity")
+        do: raise(ArgumentError, "damage modifiers require a damage quantity")
 
       _ = bind_amount(amount, "owner", 1)
     end
@@ -181,6 +184,7 @@ defmodule Spire.Power do
                  :hp_loss_cap,
                  :hp_floor,
                  :incoming_hit_cap,
+                 :outgoing_damage_cap,
                  :incoming_hit_bonus,
                  :block_after_damage,
                  :reset_retention,
@@ -282,7 +286,12 @@ defmodule Spire.Power do
         unless trigger.actor in [nil, Target.relative(:self)],
           do: raise(ArgumentError, "Power event actor must be its owner or unfiltered")
 
-        _ = bind(trigger, "owner", 1, %{row_player: "player", all_players: "player"})
+        _ =
+          bind(trigger, "owner", 1, %{
+            row_player: "player",
+            all_players: "player",
+            source_player: "player"
+          })
 
       _ ->
         raise ArgumentError, "expected an owner-scoped Power trigger"
@@ -299,6 +308,7 @@ defmodule Spire.Power do
       hp_loss_cap: hp_loss_cap,
       hp_floor: hp_floor,
       incoming_hit_cap: incoming_hit_cap,
+      outgoing_damage_cap: outgoing_damage_cap,
       incoming_hit_bonus: incoming_hit_bonus,
       block_after_damage: block_after_damage,
       reset_retention: Enum.map(reset_retention, &canonical_retention/1),
@@ -402,6 +412,11 @@ defmodule Spire.Power do
       power.incoming_hit_cap && Quantity.mechanics(power.incoming_hit_cap)
     )
     |> put_if(
+      :outgoing_damage_cap,
+      power.outgoing_damage_cap,
+      power.outgoing_damage_cap && Quantity.mechanics(power.outgoing_damage_cap)
+    )
+    |> put_if(
       :incoming_hit_bonus,
       power.incoming_hit_bonus,
       power.incoming_hit_bonus && Quantity.mechanics(power.incoming_hit_bonus)
@@ -429,6 +444,19 @@ defmodule Spire.Power do
         cap,
         reduce: amount do
       damage -> min(damage, Quantity.evaluate(bind_amount(cap, target, entry.stacks), state))
+    end
+  end
+
+  @doc "Limits damage dealt by the identified source after damage modifiers and before Block."
+  def limit_outgoing_damage(state, source, amount) do
+    _ = Spire.State.actor!(state, source)
+
+    for {_key, entry} <- Spire.PowerChange.sources(state, source),
+        entry.stacks > 0,
+        cap = entry.definition.outgoing_damage_cap,
+        cap,
+        reduce: amount do
+      damage -> min(damage, Quantity.evaluate(bind_amount(cap, source, entry.stacks), state))
     end
   end
 

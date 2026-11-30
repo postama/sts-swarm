@@ -4,7 +4,14 @@ defmodule Spire.Content.BoardGame.Powers.CorpseExplosion do
 
   def definition do
     own = Target.relative(:self)
-    damage = Effect.damage(EnemySelection.row(own), Quantity.as(:damage, Quantity.power(:stacks)))
+    source = Target.relative(:source_player)
+
+    damage =
+      Effect.damage_from(
+        source,
+        EnemySelection.row(own),
+        Quantity.as(:damage, Quantity.power(:stacks))
+      )
 
     other =
       Condition.compare(:gt, Quantity.shared(:living_enemy_count), Quantity.literal(:count, 0))

@@ -13,7 +13,7 @@ defmodule Spire.Content.BoardGame.Powers.Sadistic do
       )
 
     Power.new("BGSadisticPower", [
-      Trigger.new(:debuff_applied, Effect.damage(recipient, amount),
+      Trigger.new(:debuff_applied, Effect.damage_from(Target.relative(:self), recipient, amount),
         actor_role: :enemy,
         condition: living,
         resolution_condition: living

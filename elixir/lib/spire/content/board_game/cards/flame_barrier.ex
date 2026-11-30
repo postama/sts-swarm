@@ -15,7 +15,7 @@ defmodule Spire.Content.BoardGame.Cards.FlameBarrier do
           EnemySelection.all(),
           Program.repeat(
             Quantity.intended_hits(chosen),
-            Effect.damage(chosen, Quantity.literal(:damage, 1))
+            Effect.damage_from(Target.relative(:self), chosen, Quantity.literal(:damage, 1))
           )
         )
       ])

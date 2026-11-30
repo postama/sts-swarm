@@ -86,7 +86,7 @@ defmodule Spire.Hits do
                   |> modified(weak, Map.fetch!(vulnerability, target))
                   |> then(&Spire.Power.limit_hit(state, target, &1))
 
-                Effect.damage(target, Quantity.literal(:damage, damage))
+                Effect.damage_from(source, target, Quantity.literal(:damage, damage))
               end)
 
             {state, results} =

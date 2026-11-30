@@ -14,7 +14,8 @@ defmodule Spire.Content.BoardGame.Powers.Juggernaut do
         ChooseEnemy.new(
           own,
           :enemy,
-          Effect.damage(
+          Effect.damage_from(
+            own,
             Target.relative(:chosen_enemy),
             Quantity.as(:damage, Quantity.power(:stacks))
           )

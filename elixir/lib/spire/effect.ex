@@ -3,17 +3,22 @@ defmodule Spire.Effect do
   alias Spire.{EnemySelection, Poison, Quantity, Resolver, RNG, Target}
   import Spire.Target, only: [is_target: 1]
   @enforce_keys [:op, :target, :amount]
-  defstruct [:op, :target, :amount]
+  defstruct [:op, :target, :amount, :source]
 
   @type t :: %__MODULE__{
           op: atom(),
           target: Target.t() | EnemySelection.t(),
-          amount: Quantity.t()
+          amount: Quantity.t(),
+          source: Target.t() | nil
         }
 
   def damage(target, %Quantity{unit: :damage} = amount)
       when is_target(target) or is_struct(target, EnemySelection),
       do: %__MODULE__{op: :damage, target: target, amount: amount}
+
+  def damage_from(source, target, %Quantity{unit: :damage} = amount)
+      when is_target(source),
+      do: %{damage(target, amount) | source: source}
 
   def gain_block(target, %Quantity{unit: :block} = amount)
       when is_target(target) or is_struct(target, EnemySelection),
@@ -75,6 +80,9 @@ defmodule Spire.Effect do
     }
 
     cond do
+      effect.source ->
+        Map.put(node, :source, Target.mechanics(effect.source))
+
       effect.op == :reroll_enemy_die ->
         Map.merge(node, %{scope: :enemy_intents, retriggers_lock: false})
 
@@ -133,6 +141,7 @@ defmodule Spire.Effect do
     do: %{
       effect
       | target: bind_target(effect.target, bindings),
+        source: if(effect.source, do: Target.bind(effect.source, bindings)),
         amount: Quantity.bind_targets(effect.amount, bindings)
     }
 
@@ -183,7 +192,7 @@ defmodule Spire.Effect do
         {targets, state, []}
       end
 
-    effects = Enum.map(targets, &apply(__MODULE__, rule.op, [&1, amount]))
+    effects = Enum.map(targets, &%{rule | target: &1, amount: amount})
     {next, results} = Resolver.resolve_batch(state, effects)
     {next, prefix ++ results}
   end

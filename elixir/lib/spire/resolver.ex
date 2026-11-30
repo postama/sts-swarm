@@ -47,6 +47,12 @@ defmodule Spire.Resolver do
        ) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
+
+    amount =
+      if effect.source,
+        do: Spire.Power.limit_outgoing_damage(state, effect.source, amount),
+        else: amount
+
     blocked = min(before.block, amount)
 
     {state, after_actor, hp_lost, prevention} =
@@ -68,6 +74,9 @@ defmodule Spire.Resolver do
       before: Map.from_struct(before),
       after: Map.from_struct(after_actor)
     }
+
+    consequence =
+      if effect.source, do: Map.put(consequence, :source, effect.source), else: consequence
 
     {state, consequence} = block_after_damage(state, consequence)
     {state, add_hp_loss_response(consequence, prevention)}

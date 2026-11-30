@@ -4,7 +4,7 @@ defmodule Spire.Content.BoardGame.Potions.ExplosivePotion do
 
   def definition do
     row = EnemySelection.row(Target.relative(:chosen_enemy))
-    damage = Effect.damage(row, Quantity.literal(:damage, 2))
+    damage = Effect.damage_from(Target.relative(:self), row, Quantity.literal(:damage, 2))
 
     Potion.new("BGExplosive Potion",
       body: ChooseEnemy.new(Target.relative(:self), :enemy_row, damage)

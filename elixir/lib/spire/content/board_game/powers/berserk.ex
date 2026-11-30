@@ -11,7 +11,8 @@ defmodule Spire.Content.BoardGame.Powers.Berserk do
         ChooseEnemy.new(
           own,
           :enemy_row,
-          Effect.damage(
+          Effect.damage_from(
+            own,
             EnemySelection.row(Target.relative(:chosen_enemy)),
             Quantity.as(:damage, Quantity.power(:stacks))
           )

@@ -6,7 +6,10 @@ defmodule Spire.Content.BoardGame.Relics.CharonsAshes do
   def definition do
     owner = Target.relative(:self)
     exhaust = CardMove.new(owner, CardRef.relative(:chosen), :hand, :exhaust)
-    damage = Effect.damage(Target.relative(:chosen_enemy), Quantity.literal(:damage, 2))
+
+    damage =
+      Effect.damage_from(owner, Target.relative(:chosen_enemy), Quantity.literal(:damage, 2))
+
     damage = ChooseEnemy.new(owner, :enemy, damage)
     paid = Condition.compare(:eq, Quantity.selection_count(), Quantity.literal(:count, 1))
     after_payment = Program.conditional(paid, damage)

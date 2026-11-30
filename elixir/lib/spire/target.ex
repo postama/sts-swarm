@@ -1,11 +1,25 @@
 defmodule Spire.Target do
   @moduledoc "Typed actor references: concrete instance IDs or definition-relative bindings."
-  @bindings [:self, :target, :chosen_enemy, :chosen_player, :all_players, :row_player]
+  @bindings [
+    :self,
+    :target,
+    :chosen_enemy,
+    :chosen_player,
+    :all_players,
+    :row_player,
+    :source_player
+  ]
   @events [:actor, :target]
   @type t ::
           String.t()
           | {:binding,
-             :self | :target | :chosen_enemy | :chosen_player | :all_players | :row_player}
+             :self
+             | :target
+             | :chosen_enemy
+             | :chosen_player
+             | :all_players
+             | :row_player
+             | :source_player}
           | {:event, :actor | :target}
 
   defguard is_target(value)
@@ -17,6 +31,7 @@ defmodule Spire.Target do
                     {:binding, :chosen_player},
                     {:binding, :all_players},
                     {:binding, :row_player},
+                    {:binding, :source_player},
                     {:event, :actor},
                     {:event, :target}
                   ]

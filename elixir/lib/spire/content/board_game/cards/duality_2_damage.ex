@@ -10,7 +10,11 @@ defmodule Spire.Content.BoardGame.Cards.Duality2Damage do
       ChooseEnemy.new(
         Target.relative(:self),
         :enemy,
-        Effect.damage(Target.relative(:chosen_enemy), Quantity.literal(:damage, 2))
+        Effect.damage_from(
+          Target.relative(:self),
+          Target.relative(:chosen_enemy),
+          Quantity.literal(:damage, 2)
+        )
       ),
       rarity: :special,
       playable: false

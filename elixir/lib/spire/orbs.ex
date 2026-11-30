@@ -253,7 +253,7 @@ defmodule Spire.Orbs do
 
     if type == :frost,
       do: Effect.mechanics(Effect.gain_block(owner, amount)),
-      else: Effect.mechanics(Effect.damage(Target.relative(:chosen_enemy), amount))
+      else: Effect.mechanics(Effect.damage_from(owner, Target.relative(:chosen_enemy), amount))
   end
 
   defp available?(state, type), do: remaining(state, type) > 0
@@ -321,13 +321,13 @@ defmodule Spire.Orbs do
         Program.sequence([])
 
       [target] ->
-        Effect.damage(target, amount)
+        Effect.damage_from(owner, target, amount)
 
       _ ->
         ChooseEnemy.new(
           owner,
           if(row, do: :enemy_row, else: :enemy),
-          Effect.damage(selection, amount)
+          Effect.damage_from(owner, selection, amount)
         )
     end
   end

@@ -15,6 +15,33 @@ defmodule Spire.EnemyPowersTest do
     Trigger
   }
 
+  test "outgoing damage caps apply to hits and sourced effects without touching direct HP loss" do
+    state =
+      State.new(%{
+        "p1" => Actor.new(:player, 15, 15, strength: 2),
+        "p2" => Actor.new(:player, 15, 15),
+        "e" => Actor.new(:enemy, 15, 15, block: 2, vulnerable: 1)
+      })
+
+    cap = Spire.Power.new("quiet", [], outgoing_damage_cap: Quantity.literal(:damage, 0))
+    {state, _} = PowerChange.resolve(state, PowerChange.new(:apply_power, "p1", cap, count(1)))
+    state = state |> Codec.encode_state() |> Codec.decode_state()
+    damage = Quantity.literal(:damage, 3)
+    skill_damage = Effect.damage_from("p1", Spire.EnemySelection.all(), damage)
+    assert Codec.decode_rule(Codec.encode_rule(skill_damage)) == skill_damage
+
+    {state, _} = Program.run(state, skill_damage)
+    {state, trace} = Program.run(state, Program.hits("p1", ["e"], [damage, damage]))
+    assert for(%{op: :hit, amount: amount} <- trace, do: amount) == [0, 0]
+    assert %{hp: 15, block: 2} = State.actor!(state, "e")
+
+    {state, _} = Program.run(state, Effect.damage_from("p2", "e", damage))
+    {state, _} = Program.run(state, Effect.lose_hp("e", Quantity.literal(:hp, 2)))
+    {state, _} = Program.run(state, Effect.damage_from("e", "p1", damage))
+    assert State.actor!(state, "e").hp == 12
+    assert State.actor!(state, "p1").hp == 12
+  end
+
   alias Spire.Content.BoardGame.Powers.{
     Enraged,
     Flight,

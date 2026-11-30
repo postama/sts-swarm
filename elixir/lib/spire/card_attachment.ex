@@ -226,7 +226,7 @@ defmodule Spire.CardAttachment do
 
   defp installed(card, entry) do
     [trigger] = entry.power.triggers
-    trigger = Power.bind(trigger, entry.target, entry.damage)
+    trigger = Power.bind(trigger, entry.target, entry.damage, %{source_player: entry.owner})
     body = Program.sequence([trigger.body, release(entry.owner, card)])
     {"@attachment/" <> Integer.to_string(entry.id), %{trigger | body: body, max_per_combat: 1}}
   end

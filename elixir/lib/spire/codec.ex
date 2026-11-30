@@ -2058,6 +2058,7 @@ defmodule Spire.Codec do
     extra =
       cond do
         node["op"] == "reroll_enemy_die" -> ["scope", "retriggers_lock"]
+        node["op"] == "damage" and Map.has_key?(node, "source") -> ["source"]
         selection and node["op"] == "apply_poison" -> ["scarce_allocation"]
         true -> []
       end
@@ -2074,10 +2075,12 @@ defmodule Spire.Codec do
 
     op = enum!(node["op"], @effects)
 
-    apply(Effect, op, [
-      if(selection, do: enemy_selection!(node["target"]), else: target!(node["target"])),
-      quantity!(node["amount"])
-    ])
+    target = if(selection, do: enemy_selection!(node["target"]), else: target!(node["target"]))
+    amount = quantity!(node["amount"])
+
+    if "source" in extra,
+      do: Effect.damage_from(target!(node["source"]), target, amount),
+      else: apply(Effect, op, [target, amount])
   rescue
     FunctionClauseError -> raise ArgumentError, "invalid effect target or amount"
   end
@@ -2278,6 +2281,7 @@ defmodule Spire.Codec do
       |> Map.put_new("escape_gold_cost", :null)
       |> Map.put_new("attack_retaliation", :null)
       |> Map.put_new("facing_role", :null)
+      |> Map.put_new("outgoing_damage_cap", :null)
       |> Map.put_new("turn_bonuses", [])
       |> Map.put_new("blocked_gains", [])
 
@@ -2293,6 +2297,7 @@ defmodule Spire.Codec do
       "hp_loss_cap",
       "hp_floor",
       "incoming_hit_cap",
+      "outgoing_damage_cap",
       "incoming_hit_bonus",
       "block_after_damage",
       "reset_retention",
@@ -2347,6 +2352,11 @@ defmodule Spire.Codec do
       hp_floor: if(node["hp_floor"] == :null, do: nil, else: quantity!(node["hp_floor"])),
       incoming_hit_cap:
         if(node["incoming_hit_cap"] == :null, do: nil, else: quantity!(node["incoming_hit_cap"])),
+      outgoing_damage_cap:
+        if(node["outgoing_damage_cap"] == :null,
+          do: nil,
+          else: quantity!(node["outgoing_damage_cap"])
+        ),
       incoming_hit_bonus:
         if(node["incoming_hit_bonus"] == :null,
           do: nil,
@@ -3129,7 +3139,15 @@ defmodule Spire.Codec do
     keys!(reference, ["binding"])
 
     Target.relative(
-      enum!(name, [:self, :target, :chosen_enemy, :chosen_player, :all_players, :row_player])
+      enum!(name, [
+        :self,
+        :target,
+        :chosen_enemy,
+        :chosen_player,
+        :all_players,
+        :row_player,
+        :source_player
+      ])
     )
   end
 

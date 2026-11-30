@@ -6,7 +6,13 @@ defmodule Spire.Content.BoardGame.Powers.TheBomb do
   def definitions, do: [definition(), upgraded()]
 
   defp definition(key, damage) do
-    body = Effect.damage(EnemySelection.all(), Quantity.literal(:damage, damage))
+    body =
+      Effect.damage_from(
+        Target.relative(:self),
+        EnemySelection.all(),
+        Quantity.literal(:damage, damage)
+      )
+
     Power.new(key, [Trigger.new(:turn_end, body, actor: Target.relative(:self))])
   end
 end
