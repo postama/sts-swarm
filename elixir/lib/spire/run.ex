@@ -6,7 +6,7 @@ defmodule Spire.Run do
 
   alias Spire.{Combat, PotionInventory, RNG, RunEncounterDeck, RunItems, RunMap, State}
   alias Spire.Content.BoardGame.{Cards, Encounters}
-  alias Spire.{Catalog, Quantity, RunDecks}
+  alias Spire.{Catalog, Quantity, RunDecks, RunRewards}
 
   @regions [:exordium, :city, :beyond, :ending]
 
@@ -23,6 +23,7 @@ defmodule Spire.Run do
     uncertain_future: false,
     ascension: 0,
     bosses_defeated: 0,
+    rewards: %RunRewards{},
     encounter_decks: %{},
     enemy_pools: %{}
   ]
@@ -57,6 +58,7 @@ defmodule Spire.Run do
       map: RunMap.observe(map(run), run.maps_revealed, run.uncertain_future),
       phase: run.phase,
       items: RunItems.observe(run.items),
+      rewards: RunRewards.observe(run.rewards),
       combat: if(run.combat, do: Combat.observe(run.combat)),
       legal_actions: legal_actions(run)
     }
@@ -89,7 +91,17 @@ defmodule Spire.Run do
 
   def legal_actions(%{items: items} = run) do
     item_actions = Enum.map(RunItems.legal_actions(items), &{:item, &1})
-    if RunItems.settled?(items), do: room_actions(run) ++ item_actions, else: item_actions
+
+    cond do
+      not RunItems.settled?(items) ->
+        item_actions
+
+      not RunRewards.empty?(run.rewards) ->
+        RunRewards.legal_actions(run.rewards, items) ++ item_actions
+
+      true ->
+        room_actions(run) ++ item_actions
+    end
   end
 
   def step(%__MODULE__{} = run, action) do
@@ -164,6 +176,22 @@ defmodule Spire.Run do
       nil -> %{run | items: items}
       target -> enter_room(%{run | items: %{items | room_jump: nil}}, target)
     end
+  end
+
+  defp apply_action(run, {verb, _kind} = action)
+       when verb in [:reveal_reward, :claim_reward, :skip_reward] do
+    {rewards, items} = RunRewards.step(run.rewards, run.items, action)
+    %{run | rewards: rewards, items: items}
+  end
+
+  defp apply_action(run, {:claim_reward, _, _} = action) do
+    {rewards, items} = RunRewards.step(run.rewards, run.items, action)
+    %{run | rewards: rewards, items: items}
+  end
+
+  defp apply_action(run, {:discard_for_reward, index}) do
+    {state, _} = PotionInventory.discard(run.items.state, run.items.owner, index)
+    put_in(run.items.state, state)
   end
 
   defp apply_action(run, {:enter_room, room}), do: enter_room(run, room)
@@ -247,12 +275,14 @@ defmodule Spire.Run do
 
   defp apply_action(run, :finish_combat) do
     items = RunItems.finish_combat(run.items, run.combat)
-    next = %{run | items: items, combat: nil}
 
-    case {run.combat.phase, current_room(run)} do
-      {:lost, _} -> %{next | phase: :lost}
-      {:won, :boss} -> boss_defeated(next)
-      {:won, _} -> %{next | phase: :travel}
+    if run.combat.phase == :lost do
+      %{run | items: items, combat: nil, phase: :lost}
+    else
+      kind = current_room(run)
+      {items, rewards} = RunRewards.encounter(items, kind, run.region)
+      next = %{run | items: items, rewards: rewards, combat: nil, phase: :travel}
+      if kind == :boss, do: boss_defeated(next), else: next
     end
   end
 
@@ -283,6 +313,7 @@ defmodule Spire.Run do
       | items: items,
         position: position,
         phase: phase,
+        rewards: RunRewards.new(if room.kind == :treasure, do: [relic: 1], else: []),
         maps_revealed: Enum.uniq([position | run.maps_revealed])
     }
   end

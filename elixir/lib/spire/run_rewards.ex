@@ -1,0 +1,157 @@
+defmodule Spire.RunRewards do
+  @moduledoc "Room rewards can be revealed independently before any choices are finalized."
+
+  alias Spire.{Effect, PotionInventory, Power, Quantity, RunItemEffect, RunItems}
+
+  defstruct hidden: %{}, revealed: %{}
+
+  def encounter(items, room, region) do
+    gold = if items.encounter_gold > 0, do: [{:gold, items.encounter_gold}], else: []
+    printed = Enum.map(items.encounter_items, &{&1, 1})
+
+    extra =
+      case {room, region} do
+        {:boss, region} when region in [:exordium, :city] -> [boss: 1, rare: 3]
+        {room, _} when room in [:combat, :elite] -> [normal: 1]
+        _ -> []
+      end
+
+    {%{items | encounter_gold: 0, encounter_items: []}, new(gold ++ printed ++ extra)}
+  end
+
+  def new(rewards), do: %__MODULE__{hidden: Map.new(rewards)}
+
+  def empty?(rewards), do: map_size(rewards.hidden) == 0 and map_size(rewards.revealed) == 0
+
+  def legal_actions(rewards, items) do
+    in_hand =
+      rewards.revealed
+      |> Enum.sort()
+      |> Enum.flat_map(fn {kind, offer} -> revealed_actions(kind, offer, items) end)
+
+    unseen =
+      rewards.hidden
+      |> Enum.sort()
+      |> Enum.flat_map(fn
+        {:gold, _} -> [{:claim_reward, :gold}, {:skip_reward, :gold}]
+        {kind, _} -> [{:reveal_reward, kind}, {:skip_reward, kind}]
+      end)
+
+    unseen ++ in_hand
+  end
+
+  def observe(rewards) do
+    %{
+      unrevealed: Enum.sort(Map.keys(rewards.hidden)),
+      gold: Quantity.mechanics(Quantity.literal(:gold, Map.get(rewards.hidden, :gold, 0))),
+      revealed:
+        Map.new(rewards.revealed, fn
+          {:potion, potion} -> {:potion, Spire.Potion.mechanics(potion)}
+          {kind, offer} -> {kind, RunItems.observe_offer(offer)}
+        end)
+    }
+  end
+
+  def step(rewards, items, {:reveal_reward, kind}) do
+    {amount, hidden} = Map.pop!(rewards.hidden, kind)
+    rewards = %{rewards | hidden: hidden}
+
+    case reveal(items, kind, amount) do
+      {items, nil} -> {rewards, items}
+      {items, offer} -> {%{rewards | revealed: Map.put(rewards.revealed, kind, offer)}, items}
+    end
+  end
+
+  def step(rewards, items, {:claim_reward, :gold}) do
+    {amount, hidden} = Map.pop!(rewards.hidden, :gold)
+    effect = Effect.gain_gold(items.owner, Quantity.literal(:gold, amount))
+    {%{rewards | hidden: hidden}, RunItems.resolve_effects(items, [effect])}
+  end
+
+  def step(rewards, items, {:claim_reward, kind, action}),
+    do: settle(rewards, items, kind, action)
+
+  def step(rewards, items, {:skip_reward, kind}) do
+    if Map.has_key?(rewards.revealed, kind),
+      do: settle(rewards, items, kind, :skip_run_reward),
+      else: {%{rewards | hidden: Map.delete(rewards.hidden, kind)}, items}
+  end
+
+  defp reveal(items, :potion, _amount) do
+    {potion, state} = PotionInventory.reveal_for_purchase(items.state)
+    {%{items | state: state}, potion}
+  end
+
+  defp reveal(items, kind, amount) do
+    op =
+      case kind do
+        :normal -> :normal_packs
+        :rare -> :rare_offer
+        :relic -> :relic_offer
+        :boss -> :boss_offer
+        :upgrade -> :upgrade_cards
+      end
+
+    run =
+      RunItems.resolve_effects(items, [RunItemEffect.new(op, Quantity.literal(:count, amount))])
+
+    {%{run | pending: nil}, run.pending}
+  end
+
+  defp revealed_actions(:potion, _offer, items) do
+    inventory = PotionInventory.get(items.state, items.owner)
+
+    available =
+      length(inventory.items) < inventory.limit and
+        not Power.blocks_gain?(items.state, items.owner, :potions)
+
+    claim = if available, do: [{:claim_reward, :potion, :take}], else: []
+
+    discards =
+      if length(inventory.items) >= inventory.limit and
+           not Power.blocks_gain?(items.state, items.owner, :potions) do
+        for {_, index} <- Enum.with_index(inventory.items), do: {:discard_for_reward, index}
+      else
+        []
+      end
+
+    claim ++ discards ++ [{:skip_reward, :potion}]
+  end
+
+  defp revealed_actions(kind, offer, items) do
+    %{items | pending: offer}
+    |> RunItems.legal_actions()
+    |> Enum.map(fn
+      :skip_run_reward -> {:skip_reward, kind}
+      {:choose_run_cards, []} -> {:skip_reward, kind}
+      action -> {:claim_reward, kind, action}
+    end)
+  end
+
+  defp settle(rewards, items, :potion, action) do
+    {potion, revealed} = Map.pop!(rewards.revealed, :potion)
+
+    state =
+      case action do
+        :take ->
+          {:ok, state} = PotionInventory.gain(items.state, items.owner, potion)
+          state
+
+        :skip_run_reward ->
+          PotionInventory.return_to_deck(items.state, potion)
+      end
+
+    {%{rewards | revealed: revealed}, %{items | state: state}}
+  end
+
+  defp settle(rewards, items, kind, action) do
+    {offer, revealed} = Map.pop!(rewards.revealed, kind)
+
+    action =
+      if kind == :upgrade and action == :skip_run_reward,
+        do: {:choose_run_cards, []},
+        else: action
+
+    {%{rewards | revealed: revealed}, RunItems.step(%{items | pending: offer}, action)}
+  end
+end

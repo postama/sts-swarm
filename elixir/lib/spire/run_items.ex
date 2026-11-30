@@ -852,9 +852,9 @@ defmodule Spire.RunItems do
   defp selections([first | rest], count),
     do: Enum.map(selections(rest, count - 1), &[first | &1]) ++ selections(rest, count)
 
-  defp observe_offer(nil), do: nil
+  def observe_offer(nil), do: nil
 
-  defp observe_offer(%{cards: cards} = offer) do
+  def observe_offer(%{cards: cards} = offer) do
     %{
       offer
       | cards:
@@ -865,11 +865,11 @@ defmodule Spire.RunItems do
     }
   end
 
-  defp observe_offer(%{kind: :purchase, item: %module{} = item}),
+  def observe_offer(%{kind: :purchase, item: %module{} = item}),
     do: %{kind: :purchase, item: module.mechanics(item)}
 
-  defp observe_offer(%{kind: :gold, amount: amount}),
+  def observe_offer(%{kind: :gold, amount: amount}),
     do: %{kind: :gold, amount: Quantity.mechanics(amount)}
 
-  defp observe_offer(offer), do: offer
+  def observe_offer(offer), do: offer
 end
