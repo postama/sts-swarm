@@ -108,7 +108,7 @@ defmodule Spire.EnemyLayoutTest do
     energy = Quantity.literal(:energy, 1)
     target = Target.relative(:row_player)
     choose = Power.new("facing", [], facing_role: :choose_player_row)
-    different = Power.new("placement", [], facing_role: :distinct_enemy_rows)
+    different = Spire.Content.BoardGame.Powers.DifferentRows.definition()
 
     rules = %{
       "a" =>

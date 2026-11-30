@@ -122,6 +122,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.VulnerableWatch
   alias Spire.Content.BoardGame.Powers.Reactive
   alias Spire.Content.BoardGame.Powers.SpikerThorns
+  alias Spire.Content.BoardGame.Powers.DifferentRows
   alias Spire.Content.BoardGame.Monsters.{Awakened, SlimeBoss}
 
   def definitions,
@@ -152,6 +153,7 @@ defmodule Spire.Content.BoardGame.Powers do
       VulnerableWatch.definition(),
       Reactive.definition(),
       SpikerThorns.definition(),
+      DifferentRows.definition(),
       Awakened.rebirth(Awakened.second_phase(false)),
       SlimeBoss.split_power(),
       Amplify.definition(),
