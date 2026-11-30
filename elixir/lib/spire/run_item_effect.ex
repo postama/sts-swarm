@@ -3,7 +3,15 @@ defmodule Spire.RunItemEffect do
   alias Spire.{CardFilter, Quantity}
 
   @card_ops [:remove_cards, :upgrade_cards, :transform_cards, :upgrade_first]
-  @reward_ops [:normal_packs, :rare_offer, :relic_offer, :gain_curses, :gold_offer]
+  @reward_ops [
+    :normal_packs,
+    :rare_offer,
+    :relic_offer,
+    :colorless_offer,
+    :boss_offer,
+    :gain_curses,
+    :gold_offer
+  ]
   @policies [:block_rest, :block_smith, :block_curses, :redraw_for_purchase, :ignore_paths]
   @ops @card_ops ++
          @reward_ops ++ @policies ++ [:set_max_hp, :jump_rooms, :upgrade_obtained, :courier]

@@ -240,7 +240,7 @@ defmodule Spire.Codec do
 
     decks =
       Map.new(node["decks"], fn {kind, cards} ->
-        kind = enum!(kind, [:normal, :rare, :relic, :curse])
+        kind = enum!(kind, [:normal, :rare, :relic, :curse, :colorless, :boss])
         {kind, Enum.map(cards, &run_reward!(&1, kind))}
       end)
 
@@ -1248,8 +1248,8 @@ defmodule Spire.Codec do
   defp run_reward_data(:golden_ticket), do: :golden_ticket
 
   defp run_reward!("golden_ticket", :normal), do: :golden_ticket
-  defp run_reward!(node, :relic), do: relic!(node)
-  defp run_reward!(node, kind) when kind in [:normal, :rare, :curse], do: card!(node)
+  defp run_reward!(node, kind) when kind in [:relic, :boss], do: relic!(node)
+  defp run_reward!(node, kind) when kind in [:normal, :rare, :curse, :colorless], do: card!(node)
 
   defp run_offer_data(nil), do: nil
 
@@ -1269,10 +1269,11 @@ defmodule Spire.Codec do
 
   defp run_offer!(:null), do: nil
 
-  defp run_offer!(%{"kind" => kind} = node) when kind in ["normal", "rare", "relic"] do
+  defp run_offer!(%{"kind" => kind} = node)
+       when kind in ["normal", "rare", "relic", "colorless", "boss"] do
     keys!(node, ["kind", "cards", "sources", "packs", "size", "minimum"])
-    kind = enum!(kind, [:normal, :rare, :relic])
-    sources = Enum.map(node["sources"], &enum!(&1, [:normal, :rare, :relic]))
+    kind = enum!(kind, [:normal, :rare, :relic, :colorless, :boss])
+    sources = Enum.map(node["sources"], &enum!(&1, [:normal, :rare, :relic, :colorless, :boss]))
     cards = Enum.map(node["cards"], &run_reward!(&1, kind))
 
     unless length(sources) == length(cards),

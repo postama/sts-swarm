@@ -392,7 +392,7 @@ defmodule Spire.RunItems do
        do: Enum.flat_map(low..high, &selections(cards, &1)) |> Enum.map(&{:choose_run_cards, &1})
 
   defp ordinary_actions(%{pending: %{kind: kind, cards: cards, minimum: minimum}})
-       when kind in [:normal, :rare, :relic] do
+       when kind in [:normal, :rare, :relic, :colorless, :boss] do
     actions = cards |> Enum.with_index() |> Enum.map(fn {_, i} -> {:claim_run_reward, i} end)
     if minimum == 0, do: actions ++ [:skip_run_reward], else: actions
   end
@@ -559,6 +559,12 @@ defmodule Spire.RunItems do
 
   defp apply_rule(run, %RunItemEffect{op: :relic_offer} = rule),
     do: offer_pack(run, :relic, Quantity.evaluate(rule.amount, run.state), 1, rule.minimum)
+
+  defp apply_rule(run, %RunItemEffect{op: :colorless_offer} = rule),
+    do: offer_pack(run, :colorless, 1, Quantity.evaluate(rule.amount, run.state), rule.minimum)
+
+  defp apply_rule(run, %RunItemEffect{op: :boss_offer} = rule),
+    do: offer_pack(run, :boss, Quantity.evaluate(rule.amount, run.state), 3, rule.minimum)
 
   defp apply_rule(run, %RunItemEffect{op: :gold_offer, amount: amount}),
     do: %{run | pending: %{kind: :gold, amount: amount}}
@@ -825,6 +831,7 @@ defmodule Spire.RunItems do
           case offer.kind do
             :normal -> RunItemEffect.new(:normal_packs, Quantity.literal(:count, offer.packs - 1))
             :relic -> RunItemEffect.new(:relic_offer, Quantity.literal(:count, offer.packs - 1))
+            :boss -> RunItemEffect.new(:boss_offer, Quantity.literal(:count, offer.packs - 1))
           end
 
         %{run | queue: [rule | run.queue]}
