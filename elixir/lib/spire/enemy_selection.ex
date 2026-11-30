@@ -1,6 +1,6 @@
 defmodule Spire.EnemySelection do
   @moduledoc "A structured set of living enemies, optionally defined relative to an anchor."
-  alias Spire.{EnemyLayout, Target}
+  alias Spire.{EnemyIntent, EnemyLayout, Target}
   @enforce_keys [:scope]
   defstruct [:scope, :anchor]
   @type t :: %__MODULE__{}
@@ -9,6 +9,7 @@ defmodule Spire.EnemySelection do
 
   def row(anchor), do: anchored(:enemy_row, anchor)
   def other(anchor), do: anchored(:other_enemies, anchor)
+  def other_attacking(anchor), do: anchored(:other_attacking_enemies, anchor)
   def summoner(anchor), do: anchored(:summoner, anchor)
 
   defp anchored(scope, anchor) do
@@ -24,7 +25,7 @@ defmodule Spire.EnemySelection do
   def mechanics(%__MODULE__{scope: :all_enemies, anchor: nil}), do: %{scope: :all_enemies}
 
   def mechanics(%__MODULE__{scope: scope, anchor: anchor})
-      when scope in [:enemy_row, :other_enemies, :summoner],
+      when scope in [:enemy_row, :other_enemies, :other_attacking_enemies, :summoner],
       do: %{scope: scope, anchor: Target.mechanics(anchor)}
 
   def resolve(state, %__MODULE__{scope: :all_enemies, anchor: nil}) do
@@ -39,6 +40,9 @@ defmodule Spire.EnemySelection do
 
   def resolve(state, %__MODULE__{scope: :other_enemies, anchor: anchor}),
     do: List.delete(resolve(state, all()), anchor)
+
+  def resolve(state, %__MODULE__{scope: :other_attacking_enemies, anchor: anchor}),
+    do: Enum.filter(resolve(state, other(anchor)), &(EnemyIntent.hit_count(state, &1) > 0))
 
   def resolve(state, %__MODULE__{scope: :summoner, anchor: anchor}) do
     case Map.get(state.summons, anchor) do

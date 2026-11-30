@@ -8,12 +8,50 @@ defmodule Spire.EnemyIntentQueryTest do
     Combat,
     Condition,
     Effect,
+    EnemyIntent,
+    EnemySelection,
     Program,
     Quantity,
     State,
     Target,
     Zones
   }
+
+  test "support actions select other living attackers without counting their own Power grants as hits" do
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "a" => Actor.new(:enemy, 10, 10),
+        "b" => Actor.new(:enemy, 10, 10),
+        "idle" => Actor.new(:enemy, 10, 10),
+        "dead" => Actor.new(:enemy, 0, 10)
+      })
+
+    grant =
+      Spire.PowerChange.new(
+        :apply_power,
+        Target.relative(:chosen_enemy),
+        Spire.Power.new("watch", []),
+        Quantity.literal(:count, 1)
+      )
+
+    support = fn owner -> Program.each_enemy(EnemySelection.other_attacking(owner), grant) end
+    attack = fn owner -> Program.hits(owner, ["p"], [Quantity.literal(:damage, 2)]) end
+
+    state = %{
+      state
+      | enemy_intents: %{
+          "a" => Program.sequence([attack.("a"), support.("a")]),
+          "b" => Program.sequence([attack.("b"), support.("b")]),
+          "idle" => Program.sequence([])
+        }
+    }
+
+    state = state |> Codec.encode_state() |> Codec.decode_state()
+    assert EnemyIntent.attacking_count(state) == 2
+    {done, _} = Program.run(state, support.("a"))
+    assert Map.keys(done.powers) == ["b"]
+  end
 
   test "actual Python declarations count attackers once, all hit icons and zero-damage hits" do
     assert Spire.IntentFixture.verify("enemy_intent_queries") == 48

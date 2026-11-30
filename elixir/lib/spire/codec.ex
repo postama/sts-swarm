@@ -2572,6 +2572,9 @@ defmodule Spire.Codec do
       no: worker_data(no)
     }
 
+  defp worker_data(%Program{op: :each_enemy, arguments: [_selection, body]} = rule),
+    do: Map.put(Program.mechanics(rule), :body, worker_data(body))
+
   defp worker_data(%Program{op: op, arguments: [quantity, body]} = rule)
        when op in [:snapshot, :repeat],
        do:
@@ -3013,6 +3016,11 @@ defmodule Spire.Codec do
   defp enemy_selection!(%{"scope" => "other_enemies"} = node) do
     keys!(node, ["scope", "anchor"])
     EnemySelection.other(target!(node["anchor"]))
+  end
+
+  defp enemy_selection!(%{"scope" => "other_attacking_enemies"} = node) do
+    keys!(node, ["scope", "anchor"])
+    EnemySelection.other_attacking(target!(node["anchor"]))
   end
 
   defp enemy_selection!(%{"scope" => "summoner"} = node) do

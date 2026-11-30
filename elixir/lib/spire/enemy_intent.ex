@@ -1,6 +1,6 @@
 defmodule Spire.EnemyIntent do
   @moduledoc "Public selected move bodies, shared by intent queries and combat execution."
-  alias Spire.{Condition, Program, Quantity, State}
+  alias Spire.{Condition, EnemySelection, Program, Quantity, State}
 
   @doc "Binds row and party targets to the one player in solo combat."
   def bindings(enemy, player),
@@ -62,6 +62,19 @@ defmodule Spire.EnemyIntent do
   defp count(%Program{op: :repeat, arguments: [repeats, body]}, state, enemy),
     do: Quantity.evaluate(repeats, state) * count(body, state, enemy)
 
+  # A support action can select attackers without itself contributing to their hit counts.
+  defp count(%Program{op: :each_enemy, arguments: [selection, body]}, state, enemy) do
+    if includes_hits?(body) do
+      state
+      |> EnemySelection.resolve(selection)
+      |> Enum.sum_by(fn selected ->
+        body |> Program.bind_targets(%{chosen_enemy: selected}) |> count(state, enemy)
+      end)
+    else
+      0
+    end
+  end
+
   defp count(%Program{op: :conditional, arguments: [condition, yes, no]}, state, enemy),
     do: count(if(Condition.evaluate(condition, state), do: yes, else: no), state, enemy)
 
@@ -84,4 +97,8 @@ defmodule Spire.EnemyIntent do
 
   defp count(_rule, _state, _enemy),
     do: raise(ArgumentError, "intent hit query does not support this move composition")
+
+  defp includes_hits?(%Program{op: :hits}), do: true
+  defp includes_hits?(%Program{arguments: arguments}), do: Enum.any?(arguments, &includes_hits?/1)
+  defp includes_hits?(_), do: false
 end
