@@ -907,12 +907,14 @@ defmodule Spire.Codec do
         next_card_history: data["next_card_history"],
         play_stack:
           Enum.map(data["play_stack"], fn entry ->
-            keys!(entry, ["owner", "copy", "kind"])
+            entry = Map.put_new(entry, "retaliations", %{})
+            keys!(entry, ["owner", "copy", "kind", "retaliations"])
 
             %{
               owner: entry["owner"],
               copy: nullable(entry["copy"]),
-              kind: enum!(entry["kind"], CardFilter.kinds())
+              kind: enum!(entry["kind"], CardFilter.kinds()),
+              retaliations: entry["retaliations"]
             }
           end),
         card_attachments:
@@ -2263,6 +2265,7 @@ defmodule Spire.Codec do
       |> Map.put_new("enemy_recovery", :null)
       |> Map.put_new("regrowth", :null)
       |> Map.put_new("escape_gold_cost", :null)
+      |> Map.put_new("attack_retaliation", :null)
       |> Map.put_new("turn_bonuses", [])
       |> Map.put_new("blocked_gains", [])
 
@@ -2294,6 +2297,7 @@ defmodule Spire.Codec do
       "enemy_recovery",
       "regrowth",
       "escape_gold_cost",
+      "attack_retaliation",
       "restriction"
     ])
 
@@ -2363,8 +2367,21 @@ defmodule Spire.Codec do
       regrowth: regrowth!(node["regrowth"]),
       escape_gold_cost:
         if(node["escape_gold_cost"] == :null, do: nil, else: quantity!(node["escape_gold_cost"])),
+      attack_retaliation: attack_retaliation!(node["attack_retaliation"]),
       restriction: restriction!(node["restriction"])
     )
+  end
+
+  defp attack_retaliation!(:null), do: nil
+
+  defp attack_retaliation!(node) do
+    keys!(node, ["damage", "timing", "scope", "requires_ongoing_combat"])
+
+    unless node["timing"] == "attack_played" and node["scope"] == "targeted_once" and
+             node["requires_ongoing_combat"] == true,
+           do: raise(ArgumentError, "invalid Attack retaliation policy")
+
+    Spire.AttackRetaliation.new(quantity!(node["damage"]))
   end
 
   defp regrowth!(:null), do: nil

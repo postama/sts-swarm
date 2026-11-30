@@ -28,6 +28,7 @@ defmodule Spire.Hits do
 
     attacker = State.actor!(state, source)
     attack = AttackPlay.active?(state, source)
+    state = AttackPlay.target(state, source, targets)
     kind = Keyword.get(options, :kind, :ordinary)
 
     modifiers =

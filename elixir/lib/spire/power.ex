@@ -1,6 +1,7 @@
 defmodule Spire.Power do
   @moduledoc "Immutable stacked triggered abilities; identity groups applications, never dispatches rules."
   alias Spire.{
+    AttackRetaliation,
     CardPlayRule,
     Condition,
     HitBonus,
@@ -41,6 +42,7 @@ defmodule Spire.Power do
     enemy_recovery: nil,
     regrowth: nil,
     escape_gold_cost: nil,
+    attack_retaliation: nil,
     restriction: nil
   ]
 
@@ -66,6 +68,7 @@ defmodule Spire.Power do
     enemy_recovery = Keyword.get(options, :enemy_recovery)
     regrowth = Keyword.get(options, :regrowth)
     escape_gold_cost = Keyword.get(options, :escape_gold_cost)
+    attack_retaliation = Keyword.get(options, :attack_retaliation)
     restriction = Keyword.get(options, :restriction)
     card_rules = Keyword.get(options, :card_rules, [])
     card_bonuses = Keyword.get(options, :card_bonuses, [])
@@ -191,6 +194,7 @@ defmodule Spire.Power do
                  :enemy_recovery,
                  :regrowth,
                  :escape_gold_cost,
+                 :attack_retaliation,
                  :restriction,
                  :card_rules,
                  :card_bonuses
@@ -247,6 +251,13 @@ defmodule Spire.Power do
       _ = bind_amount(escape_gold_cost, "owner", 1)
     end
 
+    if attack_retaliation do
+      unless match?(%AttackRetaliation{damage: %Quantity{unit: :damage}}, attack_retaliation),
+        do: raise(ArgumentError, "Attack retaliation requires a damage quantity")
+
+      _ = bind_amount(attack_retaliation.damage, "owner", 1)
+    end
+
     unless is_list(card_rules) and Enum.all?(card_rules, &is_struct(&1, CardPlayRule)),
       do: raise(ArgumentError, "Power card rules must be typed")
 
@@ -301,6 +312,7 @@ defmodule Spire.Power do
       enemy_recovery: enemy_recovery,
       regrowth: regrowth,
       escape_gold_cost: escape_gold_cost,
+      attack_retaliation: attack_retaliation,
       restriction: restriction
     }
   end
@@ -366,6 +378,11 @@ defmodule Spire.Power do
       :escape_gold_cost,
       power.escape_gold_cost,
       power.escape_gold_cost && Quantity.mechanics(power.escape_gold_cost)
+    )
+    |> put_if(
+      :attack_retaliation,
+      power.attack_retaliation,
+      power.attack_retaliation && AttackRetaliation.mechanics(power.attack_retaliation)
     )
     |> put_if(:expiry, power.expiry, power.expiry && Program.mechanics(power.expiry))
     |> put_if(
@@ -529,6 +546,16 @@ defmodule Spire.Power do
         quantity,
         reduce: 0 do
       gold -> gold + Quantity.evaluate(bind_amount(quantity, owner, entry.stacks), state)
+    end
+  end
+
+  def attack_retaliation(state, owner) do
+    for {_, entry} <- Spire.PowerChange.sources(state, owner),
+        retaliation = entry.definition.attack_retaliation,
+        entry.stacks > 0,
+        reduce: 0 do
+      total ->
+        total + Quantity.evaluate(bind_amount(retaliation.damage, owner, entry.stacks), state)
     end
   end
 
