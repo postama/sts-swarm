@@ -6,6 +6,7 @@ defmodule Spire.Run do
 
   alias Spire.{Combat, PotionInventory, RNG, RunEncounterDeck, RunItems, RunMap, State}
   alias Spire.Content.BoardGame.Encounters
+  alias Spire.{Catalog, Quantity}
 
   @regions [:exordium, :city, :beyond, :ending]
 
@@ -104,7 +105,9 @@ defmodule Spire.Run do
     if encounter_keys(run) == [], do: [], else: [:begin_combat]
   end
 
-  defp room_actions(%{phase: :room}), do: [:finish_room]
+  defp room_actions(%{phase: :room} = run) do
+    if current_room(run) == :campfire, do: campfire_actions(run), else: [:finish_room]
+  end
 
   defp room_actions(%{phase: :travel} = run) do
     paths = RunMap.exits(map(run), run.position)
@@ -125,6 +128,24 @@ defmodule Spire.Run do
 
   defp room_actions(%{phase: :boss_defeated}), do: [:end_run]
 
+  defp campfire_actions(%{items: items}) do
+    rest = if RunItems.policy?(items, :block_rest), do: [], else: [:rest]
+
+    smith =
+      if RunItems.policy?(items, :block_smith) do
+        []
+      else
+        for copy <- items.deck,
+            Catalog.card!(items.catalog, items.state, copy).upgrade,
+            do: {:smith, copy}
+      end
+
+    case rest ++ smith do
+      [] -> [:finish_room]
+      actions -> actions
+    end
+  end
+
   defp apply_action(run, {:item, action}) do
     items = RunItems.step(run.items, action)
 
@@ -142,6 +163,12 @@ defmodule Spire.Run do
 
   defp apply_action(run, :finish_room), do: %{run | phase: :travel}
   defp apply_action(run, :end_run), do: %{run | phase: :won}
+
+  defp apply_action(run, :rest),
+    do: %{run | phase: :travel, items: RunItems.rest(run.items, Quantity.literal(:hp, 3))}
+
+  defp apply_action(run, {:smith, copy}),
+    do: %{run | phase: :travel, items: RunItems.smith(run.items, copy)}
 
   defp apply_action(run, :begin_combat) do
     kind = current_room(run)

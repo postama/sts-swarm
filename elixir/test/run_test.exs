@@ -7,7 +7,7 @@ defmodule Spire.RunTest do
 
   defp items do
     strike = Cards.fetch!("BGStrike_R")
-    catalog = Catalog.new([strike], %{"a" => strike.key})
+    catalog = Catalog.new([strike, strike.upgrade], %{"a" => strike.key})
     state = State.new(%{"p" => Actor.new(:player, 12, 12)})
     RunItems.new(state, "p", catalog, ["a"])
   end
@@ -38,7 +38,7 @@ defmodule Spire.RunTest do
     assert first.encounter_decks != second.encounter_decks
     assert Run.observe(first) == Run.observe(second)
 
-    arrive = fn run -> run |> Run.step({:enter_room, "start"}) |> Run.step(:finish_room) end
+    arrive = fn run -> run |> Run.step({:enter_room, "start"}) |> Run.step(:rest) end
     first = arrive.(first)
     second = arrive.(second)
     assert Run.observe(first) == Run.observe(second)
@@ -63,5 +63,23 @@ defmodule Spire.RunTest do
     assert Run.observe(first).combat.enemy_order == ["@enemy/0"]
     assert first.encounter_decks.exordium.combat == ["BGNotRevealed"]
     refute inspect(Run.observe(first)) =~ "BGNotRevealed"
+  end
+
+  test "a campfire spends one action on a specific physical card or three HP" do
+    run =
+      [room("start", 0, :campfire), room("next", 1, :boss)]
+      |> run([{"start", "next"}], [])
+      |> Run.step({:enter_room, "start"})
+
+    injured = put_in(run.items.state.actors["p"].hp, 5)
+    assert Run.legal_actions(injured) == [:rest, {:smith, "a"}]
+    healed = Run.step(injured, :rest)
+    assert State.actor!(healed.items.state, "p").hp == 8
+    assert Run.legal_actions(healed) == [{:enter_room, "next"}]
+    assert_raise ArgumentError, fn -> Run.step(healed, {:smith, "a"}) end
+
+    upgraded = Run.step(injured, {:smith, "a"})
+    assert Catalog.card!(upgraded.items.catalog, "a").key == "BGStrike_R+"
+    assert State.actor!(upgraded.items.state, "p").hp == 5
   end
 end
