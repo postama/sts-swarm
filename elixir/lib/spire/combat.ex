@@ -217,6 +217,9 @@ defmodule Spire.Combat do
         if move.facing,
           do: Program.bind_targets(move.facing, EnemyIntent.bindings(id, combat.player))
 
+        if move.sleep_until,
+          do: Condition.bind_targets(move.sleep_until, EnemyIntent.bindings(id, combat.player))
+
         Enum.each(move.branches, fn {condition, _index} ->
           _ = Condition.bind_targets(condition, EnemyIntent.bindings(id, combat.player))
         end)
@@ -394,17 +397,19 @@ defmodule Spire.Combat do
       ethereal_reactions: combat.ethereal_reactions,
       wrath_end_pending: combat.wrath_end_pending,
       enemy_intents:
-        Map.new(combat.enemy_tracks, fn {id, track} ->
-          {id,
-           if(is_nil(track.selection),
-             do: nil,
-             else: EnemyMove.mechanics(EnemyPattern.move(combat.enemy_rules[id], track))
-           )}
-        end),
+        Map.new(combat.enemy_tracks, fn {id, track} -> {id, observed_move(combat, id, track)} end),
       remaining_enemies: combat.remaining_enemies,
       acting_enemy: combat.acting_enemy,
       legal_actions: legal_actions(combat)
     }
+  end
+
+  defp observed_move(_combat, _id, %{selection: nil}), do: nil
+
+  defp observed_move(combat, id, track) do
+    move = EnemyPattern.move(combat.enemy_rules[id], track)
+    status = EnemyMove.idle_status(move, combat.state, EnemyIntent.bindings(id, combat.player))
+    Map.put(EnemyMove.mechanics(move), :idle_status, status)
   end
 
   defp act(combat, {:play, %Action{} = action}, mode) do
@@ -953,14 +958,16 @@ defmodule Spire.Combat do
     if State.actor!(combat.state, combat.acting_enemy).hp == 0 do
       settle(%{combat | phase: :enemy_next}, trace, mode)
     else
-      rule =
-        Program.bind_targets(
-          EnemyPattern.move(
-            combat.enemy_rules[combat.acting_enemy],
-            combat.enemy_tracks[combat.acting_enemy]
-          ).body,
-          EnemyIntent.bindings(combat.acting_enemy, combat.player)
-        )
+      id = combat.acting_enemy
+      move = EnemyPattern.move(combat.enemy_rules[id], combat.enemy_tracks[id])
+      bindings = EnemyIntent.bindings(id, combat.player)
+      rule = Program.bind_targets(move.body, bindings)
+
+      trace =
+        case EnemyMove.idle_status(move, combat.state, bindings) do
+          nil -> trace
+          status -> trace ++ [%{op: :enemy_idle, owner: id, status: status}]
+        end
 
       result =
         if mode == :execute,

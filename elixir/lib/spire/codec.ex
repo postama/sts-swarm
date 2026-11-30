@@ -2897,8 +2897,18 @@ defmodule Spire.Codec do
   end
 
   defp enemy_move!(node) do
-    node = Map.put_new(node, "facing", :null)
-    keys!(node, ["body", "intent", "faces", "next_index", "branches", "acts_last", "facing"])
+    node = node |> Map.put_new("facing", :null) |> Map.put_new("sleep_until", :null)
+
+    keys!(node, [
+      "body",
+      "intent",
+      "faces",
+      "next_index",
+      "branches",
+      "acts_last",
+      "facing",
+      "sleep_until"
+    ])
 
     branches =
       Enum.map(node["branches"], fn branch ->
@@ -2909,6 +2919,7 @@ defmodule Spire.Codec do
     EnemyMove.new(rule!(node["body"]),
       intent: rule!(node["intent"]),
       facing: if(node["facing"] != :null, do: rule!(node["facing"])),
+      sleep_until: if(node["sleep_until"] != :null, do: condition!(node["sleep_until"])),
       faces: node["faces"],
       next_index: nullable(node["next_index"]),
       branches: branches,
