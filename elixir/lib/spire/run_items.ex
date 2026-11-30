@@ -29,6 +29,12 @@ defmodule Spire.RunItems do
   }
 
   @enforce_keys [:state, :owner, :catalog, :deck]
+  @foreign_decks %{
+    ironclad: {:normal_ironclad, :rare_ironclad},
+    silent: {:normal_silent, :rare_silent},
+    defect: {:normal_defect, :rare_defect},
+    watcher: {:normal_watcher, :rare_watcher}
+  }
   defstruct [
     :state,
     :owner,
@@ -305,12 +311,16 @@ defmodule Spire.RunItems do
     advance(%{run | queue: rules})
   end
 
+  def payable_relic?(run, key) do
+    case Map.get(run.relics, key) do
+      %{relic: relic, charges: charges} -> relic.payment and (is_nil(charges) or charges > 0)
+      nil -> false
+    end
+  end
+
   def pay_relic(run, key) do
     ready!(run)
-    %{relic: relic, charges: charges} = Map.fetch!(run.relics, key)
-
-    unless relic.payment and (is_nil(charges) or charges > 0),
-      do: raise(ArgumentError, "relic cannot be used as payment")
+    unless payable_relic?(run, key), do: raise(ArgumentError, "relic cannot be used as payment")
 
     forget(run, key)
   end
@@ -465,6 +475,45 @@ defmodule Spire.RunItems do
   def reveal_reward_cards(run, kind, size) when kind in [:normal, :rare, :colorless],
     do: take_pack(run, kind, size)
 
+  def foreign_decks(character), do: Map.fetch!(@foreign_decks, character)
+  def foreign_deck_kinds, do: @foreign_decks |> Map.values() |> Enum.flat_map(&Tuple.to_list/1)
+
+  def open_card_offer(run, kind, amount, character \\ nil)
+
+  def open_card_offer(run, kind, amount, nil) when kind in [:normal, :rare, :colorless],
+    do: offer_pack(run, kind, 1, amount, 0)
+
+  def open_card_offer(run, kind, amount, character) when kind in [:normal, :rare] do
+    {normal, rare} = foreign_decks(character)
+    source = if kind == :normal, do: normal, else: rare
+    take_offer(run, kind, 1, amount, 0, source, rare)
+  end
+
+  def gain_rewards(run, :normal, count) do
+    {cards, run} = take_pack(run, :normal, count)
+    Enum.reduce(cards, run, fn {_source, card}, items -> add_card(items, card) end)
+  end
+
+  def gain_rewards(run, :rare, count) do
+    {cards, run} = take(run, :rare, count)
+    Enum.reduce(cards, run, &add_card(&2, &1))
+  end
+
+  def gain_rewards(run, :boss, count), do: offer_pack(run, :boss, count, 1, 1)
+
+  def gain_rewards(run, :colorless, count) do
+    {cards, run} = take(run, :colorless, count)
+    Enum.reduce(cards, run, &add_card(&2, &1))
+  end
+
+  def transformable?(run, copy) do
+    removable?(run, copy) and Catalog.card!(run.catalog, run.state, copy).kind != :curse
+  end
+
+  def upgrade_random(run, copies) do
+    Enum.reduce(copies, run, &upgrade(&2, &1))
+  end
+
   def return_reward_cards(run, cards) do
     decks =
       Enum.reduce(cards, run.decks, fn {source, card}, decks ->
@@ -563,6 +612,7 @@ defmodule Spire.RunItems do
        when op in [:remove_cards, :upgrade_cards, :transform_cards, :upgrade_first] do
     candidates = Enum.filter(run.deck, &eligible?(run, &1, rule))
     maximum = min(length(candidates), Quantity.evaluate(rule.amount, run.state))
+    maximum = if op == :transform_cards, do: min(maximum, transform_capacity(run)), else: maximum
 
     cond do
       maximum == 0 ->
@@ -705,7 +755,11 @@ defmodule Spire.RunItems do
   defp offer_pack(run, _kind, 0, _size, _minimum), do: run
 
   defp offer_pack(run, kind, packs, size, minimum) do
-    {revealed, run} = take_pack(run, kind, size)
+    take_offer(run, kind, packs, size, minimum, kind, :rare)
+  end
+
+  defp take_offer(run, kind, packs, size, minimum, source, rare) do
+    {revealed, run} = take_pack(run, source, size, rare)
 
     if revealed == [] do
       run
@@ -726,21 +780,28 @@ defmodule Spire.RunItems do
     end
   end
 
-  defp take_pack(run, kind, size) do
+  defp take_pack(run, kind, size, rare \\ :rare) do
     {cards, run} = take(run, kind, size)
 
     {groups, run} =
       Enum.map_reduce(cards, run, fn
-        :golden_ticket, run when kind == :normal ->
-          {rare, run} = take(run, :rare, 1)
-          decks = Map.update!(run.decks, :normal, &(&1 ++ [:golden_ticket]))
-          {Enum.map(rare, &{:rare, &1}), %{run | decks: decks}}
+        :golden_ticket, run ->
+          {cards, run} = take(run, rare, 1)
+          decks = Map.update!(run.decks, kind, &(&1 ++ [:golden_ticket]))
+          {Enum.map(cards, &{rare, &1}), %{run | decks: decks}}
 
         card, run ->
           {[{kind, card}], run}
       end)
 
     {List.flatten(groups), run}
+  end
+
+  def transform_capacity(run) do
+    {tickets, ordinary} =
+      Enum.split_with(Map.get(run.decks, :normal, []), &(&1 == :golden_ticket))
+
+    length(ordinary) + min(length(tickets), length(Map.get(run.decks, :rare, [])))
   end
 
   defp resolve(run, {:die_control, id, choice}) do

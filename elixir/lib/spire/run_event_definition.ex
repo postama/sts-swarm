@@ -1,0 +1,98 @@
+defmodule Spire.RunEventDefinition do
+  @moduledoc "Immutable staged Event options and typed run effects."
+
+  alias Spire.{EncounterReward, Quantity}
+
+  defmodule Option do
+    @moduledoc false
+    @enforce_keys [:key, :effects]
+    defstruct [
+      :key,
+      :effects,
+      :next_stage,
+      :required_relic,
+      :required_potion,
+      :die_success,
+      :revealed_card_slot,
+      :encounter,
+      :combat_reward,
+      :excluded_character,
+      stage: "intro",
+      min_gold: 0,
+      min_transforms: 0,
+      min_upgrades: 0,
+      min_cards: 0,
+      min_relics: 0,
+      min_potions: 0,
+      die_faces: [],
+      no_removable_revealed: false,
+      opens_shop: false
+    ]
+  end
+
+  defmodule Rule do
+    @moduledoc false
+    @enforce_keys [:op, :amount]
+    defstruct [
+      :op,
+      :amount,
+      :card_tag,
+      :card_rarity,
+      :die_success,
+      :relic,
+      :character,
+      rarities: []
+    ]
+  end
+
+  @enforce_keys [:key, :options]
+  defstruct [
+    :key,
+    :options,
+    :first_skip_option,
+    reveal_cards: 0,
+    select_relic: nil,
+    first_floor_skip: false
+  ]
+
+  def new(key, options, settings \\ []) do
+    struct!(__MODULE__, [key: key, options: options] ++ settings)
+  end
+
+  def option(key, effects, settings \\ []) do
+    struct!(Option, [key: key, effects: effects] ++ settings)
+  end
+
+  def rule(op, amount, settings \\ []) do
+    unit =
+      case op do
+        :damage -> :damage
+        op when op in [:heal, :heal_full, :lose_hp, :gain_max_hp, :lose_max_hp] -> :hp
+        op when op in [:gain_gold, :lose_gold, :lose_all_gold, :trade_relic] -> :gold
+        :roll -> :die_face
+        _ -> :count
+      end
+
+    struct!(Rule, [op: op, amount: Quantity.literal(unit, amount)] ++ settings)
+  end
+
+  def observe_option(option) do
+    %{
+      key: option.key,
+      stage: option.stage,
+      next_stage: option.next_stage,
+      effects: Enum.map(option.effects, &observe_rule/1),
+      min_gold: Quantity.mechanics(Quantity.literal(:gold, option.min_gold)),
+      encounter: not is_nil(option.encounter),
+      combat_reward:
+        if(option.combat_reward, do: EncounterReward.mechanics(option.combat_reward)),
+      opens_shop: option.opens_shop
+    }
+  end
+
+  def observe_rule(rule) do
+    rule
+    |> Map.from_struct()
+    |> Map.update!(:amount, &Quantity.mechanics/1)
+  end
+end

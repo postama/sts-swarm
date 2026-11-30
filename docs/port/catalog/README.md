@@ -704,3 +704,22 @@ target choices when clearing space for the new potion.
 | Enemy roster and Power registration | Frozen inventory and the Power definitions referenced recursively by the frozen Python enemies | Native registration matches all 141 monster keys. The frozen enemy definitions reference 31 distinct Powers, all registered. Individual tests exercise the Powers and rule corrections recorded above. |
 | Printed encounter rewards | Official v2.30 pp. 8 and 13 reward visibility, choice and skip; frozen Python reward records and Boss Ascension adjustment | Prepared encounters carry rewards into combat and hand them to the run once on victory. Gold may be claimed after viewing an item, and an unrevealed item may be skipped without drawing it. Tested with Lagavulin, escaped Looter and worker exchange. The A10 one-Gold reduction follows Python pending printed-card verification. General Act, key, and Boss reward-deck scheduling still belongs to the wider run port. |
 | Lagavulin sleeping and stunned intent | Official v2.30 p. 13 illustrates the opening sleep action, and the imported bestiary lists its fixed position. Python distinguishes waking on first HP loss. | The shared move represents sleeping until a typed condition interrupts it, then exposes the same idle action as stunned. Tests cover a fully blocked Attack, actual HP loss, preview, worker exchange and the next attack turn. |
+
+## Solo run and Events
+
+The run uses the [base-game reprint rulebook v2.30](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
+and its printed FAQ. The Python run modules and imported English Event records
+provide catalog and branch evidence where the rulebook does not reproduce the
+individual card. This is the inventoried solo scope.
+
+| Subsystem or Events | Source and port behavior |
+| --- | --- |
+| Map and encounter decks | Rulebook pp. 4, 9–10 and 20, plus Python `run_map.py` and `encounter_deck.py` for named encounter composition. The scheduler accepts supplied Acts I–III map layouts as Python does. Only the active map is observed. Face-down tokens have no kind or burning marker until entered. |
+| Campfire | Rulebook pp. 9 and 22. Rest heals 3 HP and uses the existing Rest hooks. Smith upgrades one physical copy. Recall spends the room action for Ruby. |
+| Ascension and region change | Rulebook pp. 4, 20 and 22, Python `ascension_start.py` and `ascension_boss.py`. Normal card rewards reshuffle on Acts II and III. Act III requires a distinct second boss at Ascension 13. |
+| Physical reward decks | Rulebook pp. 4, 8 and 20 for separate supplies, ticket substitutions and cycling unclaimed copies. Python normal, rare, curse and colorless modules supply identities and multiplicities. |
+| Combat and treasure rewards | Rulebook pp. 8–9 and 13, plus encounter reward catalog. Multiple reveals may remain visible before committing a choice. |
+| Keys and Act IV | Rulebook pp. 20 and 22. Sapphire replaces an elite or treasure relic, correcting the Python Merchant option. A revealed skipped relic returns to the bottom under the general discard rule. Burning Elite supplies both Burns before the opening hand. The below-11 route's third space follows the Python Event placeholder pending direct verification of the standard Heart map face. |
+| Merchant | Rulebook pp. 9 and 20 and existing item price definitions. Old Coin removal and replacement follows the Python shop convention, with an item-text check pending. |
+| Purification Shrine | The Purifier example printed on p. 9 confirms the remove-one and cleanse options. The Python leave option is retained for the inventoried branch. Bottled and nonpurgeable copies remain protected. |
+| Augmenter, Back to Basics, Beggar, Bonfire Elementals, The Cleric, Designer, Falling, Golden Wing, Living Wall, Transmogrifier, Upgrade Shrine | Python Event definitions and imported Event records. Shared staged choices, HP costs, physical card restrictions and deck operations. Individual printed card checks are pending. |

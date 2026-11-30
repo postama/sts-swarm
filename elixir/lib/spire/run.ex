@@ -5,8 +5,8 @@ defmodule Spire.Run do
   """
 
   alias Spire.{Combat, PotionInventory, RNG, RunEncounterDeck, RunItems, RunMap, State}
-  alias Spire.Content.BoardGame.{Cards, Encounters}
-  alias Spire.{Catalog, Merchant, Quantity, RunDecks, RunRewards}
+  alias Spire.Content.BoardGame.{Cards, Encounters, Events}
+  alias Spire.{Catalog, Merchant, Quantity, RunDecks, RunEvent, RunRewards}
 
   @regions [:exordium, :city, :beyond, :ending]
   @act_keys [:ruby, :sapphire, :emerald]
@@ -19,6 +19,12 @@ defmodule Spire.Run do
     :position,
     :combat,
     :shop,
+    :event,
+    :event_encounter,
+    :character,
+    floor: 0,
+    event_decks: %{},
+    colorless_unlocked: false,
     region: :exordium,
     maps_revealed: [],
     phase: :entry,
@@ -36,6 +42,9 @@ defmodule Spire.Run do
     run = %__MODULE__{
       items: items,
       maps: maps,
+      character: Keyword.get(options, :character),
+      event_decks: Keyword.get(options, :event_decks, %{}),
+      colorless_unlocked: Keyword.get(options, :colorless_unlocked, false),
       rng: RNG.new(Keyword.get(options, :seed, 0)),
       ascension: Keyword.get(options, :ascension, 0),
       uncertain_future: Keyword.get(options, :uncertain_future, false),
@@ -57,12 +66,18 @@ defmodule Spire.Run do
         do: Map.put(maps, :ending, RunMap.ending(run.ascension)),
         else: Map.delete(maps, :ending)
 
-    %{run | maps: maps} |> prepare_map() |> apply_ascension_start() |> deal_encounters()
+    %{run | maps: maps}
+    |> prepare_map()
+    |> apply_ascension_start()
+    |> deal_encounters()
+    |> deal_events()
   end
 
   def observe(%__MODULE__{} = run) do
     %{
       region: run.region,
+      character: run.character,
+      floor: run.floor,
       ascension: run.ascension,
       bosses_defeated: run.bosses_defeated,
       act_keys: run.act_keys,
@@ -75,6 +90,7 @@ defmodule Spire.Run do
       rewards: RunRewards.observe(run.rewards),
       combat: if(run.combat, do: Combat.observe(run.combat)),
       shop: if(run.shop, do: Merchant.observe(run.shop, run.ascension)),
+      event: if(run.event, do: RunEvent.observe(run.event, run.items, run.character)),
       legal_actions: legal_actions(run)
     }
   end
@@ -125,12 +141,21 @@ defmodule Spire.Run do
 
   def step(%__MODULE__{} = run, action) do
     unless action in legal_actions(run), do: raise(ArgumentError, "illegal run action")
-    updated = apply_action(run, action)
+    updated = run |> apply_action(action) |> settle_event()
 
     if updated.phase != :combat and State.actor!(updated.items.state, updated.items.owner).hp == 0,
       do: %{updated | phase: :lost},
       else: updated
   end
+
+  defp room_actions(%{phase: :event} = run) do
+    case RunEvent.actions(run.event, run.items, run.character) do
+      [] -> [:finish_room]
+      actions -> actions
+    end
+  end
+
+  defp room_actions(%{phase: :event_combat}), do: [:begin_combat]
 
   defp room_actions(%{phase: :entry} = run), do: [{:enter_room, map(run).start}]
 
@@ -208,6 +233,9 @@ defmodule Spire.Run do
     gain_key(%{run | items: items, rewards: rewards}, :sapphire)
   end
 
+  defp apply_action(run, {:event, key}), do: choose_event(run, key, nil)
+  defp apply_action(run, {:event, key, payment}), do: choose_event(run, key, payment)
+
   defp apply_action(run, {:shop, action}) do
     {shop, items} = Merchant.step(run.shop, run.items, action, run.ascension)
     %{run | shop: shop, items: items, phase: if(shop, do: :room, else: :travel)}
@@ -217,8 +245,11 @@ defmodule Spire.Run do
     items = RunItems.step(run.items, action)
 
     case items.room_jump do
-      nil -> %{run | items: items}
-      target -> enter_room(%{run | items: %{items | room_jump: nil}}, target)
+      nil ->
+        %{run | items: items}
+
+      target ->
+        run |> Map.put(:items, %{items | room_jump: nil}) |> recycle_event() |> enter_room(target)
     end
   end
 
@@ -244,7 +275,7 @@ defmodule Spire.Run do
     enter_room(%{run | items: RunItems.spend_path_charge(run.items, key)}, room)
   end
 
-  defp apply_action(run, :finish_room), do: %{run | phase: :travel}
+  defp apply_action(run, :finish_room), do: %{recycle_event(run) | phase: :travel}
   defp apply_action(run, :end_run), do: %{run | phase: :won}
 
   defp apply_action(run, :advance_region) do
@@ -266,12 +297,14 @@ defmodule Spire.Run do
         phase: :entry,
         region: region,
         position: nil,
+        floor: 0,
         maps_revealed: [],
         bosses_defeated: 0,
         enemy_pools: %{}
     }
     |> prepare_map()
     |> deal_encounters()
+    |> deal_events()
   end
 
   defp apply_action(run, :rest),
@@ -281,10 +314,14 @@ defmodule Spire.Run do
     do: %{run | phase: :travel, items: RunItems.smith(run.items, copy)}
 
   defp apply_action(run, :begin_combat) do
-    kind = current_room(run)
-    [key | remaining] = encounter_keys(run)
-    remaining = if kind == :boss, do: Enum.reject(remaining, &(&1 == key)), else: remaining
+    {key, run} = draw_encounter(run)
     {encounter, pools, rng} = Encounters.prepare(key, run.ascension, run.enemy_pools, run.rng)
+
+    encounter =
+      if run.event_encounter,
+        do: %{encounter | reward: run.event_encounter.combat_reward},
+        else: encounter
+
     {seed, rng} = RNG.next53(rng)
     temporary = if burning_elite?(run), do: List.duplicate(Cards.fetch!("BGBurn"), 2), else: []
 
@@ -299,7 +336,6 @@ defmodule Spire.Run do
         rng: rng,
         phase: :combat,
         combat: combat,
-        encounter_decks: put_in(run.encounter_decks, [run.region, kind], remaining),
         enemy_pools: pools
     }
   end
@@ -331,7 +367,16 @@ defmodule Spire.Run do
     else
       kind = current_room(run)
       {items, rewards} = RunRewards.encounter(items, kind, run.region)
-      next = %{run | items: items, rewards: rewards, combat: nil, phase: :travel}
+
+      next = %{
+        run
+        | items: items,
+          rewards: rewards,
+          combat: nil,
+          event_encounter: nil,
+          phase: :travel
+      }
+
       next = if burning_elite?(run), do: gain_key(next, :emerald), else: next
       if kind == :boss, do: boss_defeated(next), else: next
     end
@@ -357,7 +402,7 @@ defmodule Spire.Run do
     {phase, items} =
       case room.kind do
         kind when kind in [:combat, :elite, :boss] -> {:encounter, items}
-        :event -> {:room, RunItems.enter_event(items, ending_region: run.region == :ending)}
+        :event when run.region != :ending -> {:event_entry, RunItems.enter_event(items)}
         _ -> {:room, items}
       end
 
@@ -366,10 +411,97 @@ defmodule Spire.Run do
       | items: items,
         shop: shop,
         position: position,
+        floor: run.floor + 1,
         phase: phase,
         rewards: RunRewards.new(if room.kind == :treasure, do: [relic: 1], else: []),
         maps_revealed: Enum.uniq([position | run.maps_revealed])
     }
+  end
+
+  defp choose_event(run, key, payment) do
+    if run.event.skip_option == key do
+      event = run.event.definition.key
+      run |> recycle_event() |> draw_event([event])
+    else
+      %{run | event: RunEvent.choose(run.event, key, payment)}
+    end
+  end
+
+  defp settle_event(%{phase: :event_entry} = run) do
+    if RunItems.settled?(run.items), do: draw_event(run, []), else: run
+  end
+
+  defp settle_event(%{phase: :event} = run) do
+    case RunEvent.advance(run.event, run.items, run.rng) do
+      {:waiting, event, items, rng} ->
+        %{run | event: event, items: items, rng: rng}
+
+      {:done, %{option: option} = event, items, rng} ->
+        run = recycle_event(%{run | items: items, rng: rng, event: event})
+        finish_event(run, option)
+    end
+  end
+
+  defp settle_event(run), do: run
+
+  defp finish_event(run, %{opens_shop: true}) do
+    {shop, items} = Merchant.open(run.items)
+    %{run | shop: shop, items: items, phase: :room}
+  end
+
+  defp finish_event(run, %{encounter: nil}), do: %{run | phase: :travel}
+  defp finish_event(run, option), do: %{run | event_encounter: option, phase: :event_combat}
+
+  defp draw_event(run, skipped) do
+    keys = Map.fetch!(run.event_decks, run.region)
+
+    case Enum.split_while(keys, &(&1 in skipped)) do
+      {_, []} ->
+        %{run | event: nil, phase: :room}
+
+      {before, [key | rest]} ->
+        definition = Events.fetch!(key)
+        run = put_in(run.event_decks[run.region], before ++ rest)
+        skip = definition.first_floor_skip and run.region == :exordium and run.floor == 2
+
+        if skip and is_nil(definition.first_skip_option) do
+          run = update_in(run.event_decks[run.region], &(&1 ++ [key]))
+          draw_event(run, [key | skipped])
+        else
+          option = if skip, do: definition.first_skip_option
+          {event, rng} = RunEvent.reveal(definition, run.items, run.rng, option)
+          %{run | event: event, phase: :event, rng: rng}
+        end
+    end
+  end
+
+  defp recycle_event(%{event: nil} = run), do: run
+
+  defp recycle_event(run) do
+    key = run.event.definition.key
+    run = update_in(run.event_decks[run.region], &(&1 ++ [key]))
+    %{run | event: nil}
+  end
+
+  defp deal_events(run) do
+    if Map.has_key?(run.event_decks, run.region) do
+      run
+    else
+      {cards, rng} = Events.deal(run.region, run.ascension, run.colorless_unlocked, run.rng)
+      %{run | rng: rng, event_decks: Map.put(run.event_decks, run.region, cards)}
+    end
+  end
+
+  defp draw_encounter(%{event_encounter: %{encounter: keys}} = run) when is_list(keys) do
+    {value, rng} = RNG.random(run.rng)
+    {Enum.fetch!(keys, trunc(value * length(keys))), %{run | rng: rng}}
+  end
+
+  defp draw_encounter(run) do
+    kind = if run.event_encounter, do: run.event_encounter.encounter, else: current_room(run)
+    [key | remaining] = get_in(run.encounter_decks, [run.region, kind])
+    remaining = if kind == :boss, do: Enum.reject(remaining, &(&1 == key)), else: remaining
+    {key, put_in(run.encounter_decks[run.region][kind], remaining)}
   end
 
   defp gain_key(run, key), do: %{run | act_keys: Enum.sort(Enum.uniq([key | run.act_keys]))}

@@ -12,6 +12,7 @@ defmodule Spire.CardFilter do
     :contains_strike
   ]
   @kinds [:attack, :skill, :power, :status, :curse]
+  @rarities [:basic, :common, :uncommon, :rare, :special, :curse]
   @tags [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv]
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
@@ -27,6 +28,7 @@ defmodule Spire.CardFilter do
 
   def flags, do: @flags
   def kinds, do: @kinds
+  def rarities, do: @rarities
   def tags, do: @tags
   def traits(card), do: Map.take(Map.from_struct(card), [:kind, :tags] ++ @flags)
 
@@ -47,6 +49,7 @@ defmodule Spire.CardFilter do
     do: %__MODULE__{op: :flag, arguments: [name, value]}
 
   def kind(kind) when kind in @kinds, do: %__MODULE__{op: :kind, arguments: [kind]}
+  def rarity(rarity) when rarity in @rarities, do: %__MODULE__{op: :rarity, arguments: [rarity]}
   def all(filters), do: group(:all, filters)
   def any(filters), do: group(:any, filters)
   def negate(%__MODULE__{} = filter), do: %__MODULE__{op: :not, arguments: [filter]}
@@ -62,6 +65,10 @@ defmodule Spire.CardFilter do
     do: Map.fetch!(card, name) == value
 
   def evaluate(%__MODULE__{op: :kind, arguments: [kind]}, card), do: card.kind == kind
+
+  def evaluate(%__MODULE__{op: :rarity, arguments: [rarity]}, card),
+    do: Map.get(card, :rarity) == rarity
+
   def evaluate(%__MODULE__{op: :tag, arguments: [tag]}, card), do: tag in card.tags
 
   def evaluate(%__MODULE__{op: :all, arguments: filters}, card),
@@ -76,6 +83,7 @@ defmodule Spire.CardFilter do
     do: %{op: :flag, flag: name, value: value}
 
   def mechanics(%__MODULE__{op: :kind, arguments: [kind]}), do: %{op: :kind, kind: kind}
+  def mechanics(%__MODULE__{op: :rarity, arguments: [rarity]}), do: %{op: :rarity, rarity: rarity}
   def mechanics(%__MODULE__{op: :tag, arguments: [tag]}), do: %{op: :tag, tag: tag}
 
   def mechanics(%__MODULE__{op: op, arguments: filters}),

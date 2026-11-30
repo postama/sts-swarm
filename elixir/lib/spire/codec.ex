@@ -240,7 +240,12 @@ defmodule Spire.Codec do
 
     decks =
       Map.new(node["decks"], fn {kind, cards} ->
-        kind = enum!(kind, [:normal, :rare, :relic, :curse, :colorless, :boss])
+        kind =
+          enum!(
+            kind,
+            [:normal, :rare, :relic, :curse, :colorless, :boss] ++ RunItems.foreign_deck_kinds()
+          )
+
         {kind, Enum.map(cards, &run_reward!(&1, kind))}
       end)
 
@@ -1247,9 +1252,9 @@ defmodule Spire.Codec do
   defp run_reward_data(%Card{} = card), do: card_data(card)
   defp run_reward_data(:golden_ticket), do: :golden_ticket
 
-  defp run_reward!("golden_ticket", :normal), do: :golden_ticket
+  defp run_reward!("golden_ticket", _kind), do: :golden_ticket
   defp run_reward!(node, kind) when kind in [:relic, :boss], do: relic!(node)
-  defp run_reward!(node, kind) when kind in [:normal, :rare, :curse, :colorless], do: card!(node)
+  defp run_reward!(node, _kind), do: card!(node)
 
   defp run_offer_data(nil), do: nil
 
@@ -1273,7 +1278,13 @@ defmodule Spire.Codec do
        when kind in ["normal", "rare", "relic", "colorless", "boss"] do
     keys!(node, ["kind", "cards", "sources", "packs", "size", "minimum"])
     kind = enum!(kind, [:normal, :rare, :relic, :colorless, :boss])
-    sources = Enum.map(node["sources"], &enum!(&1, [:normal, :rare, :relic, :colorless, :boss]))
+
+    sources =
+      Enum.map(
+        node["sources"],
+        &enum!(&1, [:normal, :rare, :relic, :colorless, :boss] ++ RunItems.foreign_deck_kinds())
+      )
+
     cards = Enum.map(node["cards"], &run_reward!(&1, kind))
 
     unless length(sources) == length(cards),
@@ -3140,6 +3151,11 @@ defmodule Spire.Codec do
   defp card_filter!(%{"op" => "kind"} = node) do
     keys!(node, ["op", "kind"])
     CardFilter.kind(enum!(node["kind"], CardFilter.kinds()))
+  end
+
+  defp card_filter!(%{"op" => "rarity"} = node) do
+    keys!(node, ["op", "rarity"])
+    CardFilter.rarity(enum!(node["rarity"], CardFilter.rarities()))
   end
 
   defp card_filter!(%{"op" => "tag"} = node) do
