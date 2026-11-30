@@ -14,7 +14,8 @@ defmodule Spire.Content.BoardGame.Monsters do
     Snecko,
     Summoners,
     Timed,
-    Triggered
+    Triggered,
+    WrithingMass
   }
 
   def definitions,
@@ -31,7 +32,7 @@ defmodule Spire.Content.BoardGame.Monsters do
         CohortsAndThieves.definitions() ++
         Snecko.definitions() ++
         Guardian.definitions() ++
-        ShelledParasite.definitions() ++ Centurion.definitions()
+        ShelledParasite.definitions() ++ Centurion.definitions() ++ WrithingMass.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

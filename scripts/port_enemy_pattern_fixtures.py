@@ -109,6 +109,14 @@ def monster_fixtures(keys, *, seeds=(0, 1, 42), rounds=4):
             # opening Vulnerable. Python consumes it after only the first bite.
             case["rules_hp"] = [frame["hp"] - (2 if round_index >= 2 else 0)
                                 for round_index, frame in enumerate(frames)]
+        if key == "BGWrithingMass":
+            # Rulebook v2.30 p. 14: Vulnerable doubles both hits of face 3.
+            extra = 0
+            case["rules_hp"] = [frames[0]["hp"]]
+            for before, after in zip(frames, frames[1:]):
+                if before["vulnerable"] and before["face"] == 3:
+                    extra += 3
+                case["rules_hp"].append(after["hp"] - extra)
         cases.append(case)
     return {"schema_version": 1, "cases": cases}
 
