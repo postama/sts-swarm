@@ -5,8 +5,8 @@ defmodule Spire.Run do
   """
 
   alias Spire.{Combat, PotionInventory, RNG, RunEncounterDeck, RunItems, RunMap, State}
-  alias Spire.Content.BoardGame.Encounters
-  alias Spire.{Catalog, Quantity}
+  alias Spire.Content.BoardGame.{Cards, Encounters}
+  alias Spire.{Catalog, Quantity, RunDecks}
 
   @regions [:exordium, :city, :beyond, :ending]
 
@@ -22,6 +22,7 @@ defmodule Spire.Run do
     phase: :entry,
     uncertain_future: false,
     ascension: 0,
+    bosses_defeated: 0,
     encounter_decks: %{},
     enemy_pools: %{}
   ]
@@ -43,13 +44,14 @@ defmodule Spire.Run do
       raise ArgumentError, "invalid run options or maps"
     end
 
-    deal_encounters(run)
+    run |> apply_ascension_start() |> deal_encounters()
   end
 
   def observe(%__MODULE__{} = run) do
     %{
       region: run.region,
       ascension: run.ascension,
+      bosses_defeated: run.bosses_defeated,
       position: run.position,
       room: current_room(run),
       map: RunMap.observe(map(run), run.maps_revealed, run.uncertain_future),
@@ -126,7 +128,16 @@ defmodule Spire.Run do
     moves ++ overrides
   end
 
-  defp room_actions(%{phase: :boss_defeated}), do: [:end_run]
+  defp room_actions(%{phase: :boss_defeated} = run) do
+    region = next_region(run.region)
+
+    advance =
+      if region in [:city, :beyond] and Map.has_key?(run.maps, region),
+        do: [:advance_region],
+        else: []
+
+    [:end_run | advance]
+  end
 
   defp campfire_actions(%{items: items}) do
     rest = if RunItems.policy?(items, :block_rest), do: [], else: [:rest]
@@ -164,6 +175,31 @@ defmodule Spire.Run do
   defp apply_action(run, :finish_room), do: %{run | phase: :travel}
   defp apply_action(run, :end_run), do: %{run | phase: :won}
 
+  defp apply_action(run, :advance_region) do
+    region = next_region(run.region)
+    items = run.items
+    actor = State.actor!(items.state, items.owner)
+    hp = if run.ascension >= 6, do: min(actor.hp + 4, actor.max_hp), else: actor.max_hp
+    state = State.put_actor(items.state, items.owner, %{actor | hp: hp})
+
+    {decks, rng} =
+      if region in [:city, :beyond],
+        do: RunDecks.shuffle_normal(items.decks, run.rng),
+        else: {items.decks, run.rng}
+
+    deal_encounters(%{
+      run
+      | items: %{items | state: state, decks: decks, room_targets: []},
+        rng: rng,
+        phase: :entry,
+        region: region,
+        position: nil,
+        maps_revealed: [],
+        bosses_defeated: 0,
+        enemy_pools: %{}
+    })
+  end
+
   defp apply_action(run, :rest),
     do: %{run | phase: :travel, items: RunItems.rest(run.items, Quantity.literal(:hp, 3))}
 
@@ -173,6 +209,7 @@ defmodule Spire.Run do
   defp apply_action(run, :begin_combat) do
     kind = current_room(run)
     [key | remaining] = encounter_keys(run)
+    remaining = if kind == :boss, do: Enum.reject(remaining, &(&1 == key)), else: remaining
     {encounter, pools, rng} = Encounters.prepare(key, run.ascension, run.enemy_pools, run.rng)
     {seed, rng} = RNG.next53(rng)
     {items, combat} = RunItems.begin_encounter(run.items, encounter, seed: seed)
@@ -210,15 +247,24 @@ defmodule Spire.Run do
 
   defp apply_action(run, :finish_combat) do
     items = RunItems.finish_combat(run.items, run.combat)
+    next = %{run | items: items, combat: nil}
+
+    case {run.combat.phase, current_room(run)} do
+      {:lost, _} -> %{next | phase: :lost}
+      {:won, :boss} -> boss_defeated(next)
+      {:won, _} -> %{next | phase: :travel}
+    end
+  end
+
+  defp boss_defeated(run) do
+    count = run.bosses_defeated + 1
 
     phase =
-      case {run.combat.phase, current_room(run)} do
-        {:lost, _} -> :lost
-        {:won, :boss} -> :boss_defeated
-        {:won, _} -> :travel
-      end
+      if run.region == :beyond and run.ascension >= 13 and count == 1,
+        do: :encounter,
+        else: :boss_defeated
 
-    %{run | items: items, phase: phase, combat: nil}
+    %{run | bosses_defeated: count, phase: phase}
   end
 
   defp enter_room(run, position) do
@@ -249,6 +295,37 @@ defmodule Spire.Run do
       %{run | rng: rng, encounter_decks: Map.put(run.encounter_decks, run.region, decks)}
     end
   end
+
+  defp apply_ascension_start(run) do
+    items = run.items
+    owner = items.owner
+    actor = State.actor!(items.state, owner)
+    max_hp = actor.max_hp - if(run.ascension >= 2, do: 1, else: 0)
+    hp = max_hp - if(run.ascension >= 9, do: 1, else: 0)
+    if hp < 1, do: raise(ArgumentError, "starting HP must be positive")
+
+    inventory = PotionInventory.get(items.state, owner)
+
+    state =
+      items.state
+      |> State.put_actor(owner, %{actor | max_hp: max_hp, hp: hp})
+      |> PotionInventory.put(owner, PotionInventory.for_ascension(inventory.items, run.ascension))
+
+    {state, deck} =
+      if run.ascension >= 5 do
+        {state, copy} = Catalog.instantiate(state, items.catalog, Cards.fetch!("BGAscendersBane"))
+        {state, [copy | items.deck]}
+      else
+        {state, items.deck}
+      end
+
+    %{run | items: %{items | state: state, deck: deck}}
+  end
+
+  defp next_region(:exordium), do: :city
+  defp next_region(:city), do: :beyond
+  defp next_region(:beyond), do: :ending
+  defp next_region(:ending), do: nil
 
   defp encounter_keys(run),
     do: get_in(run.encounter_decks, [run.region, current_room(run)]) || []

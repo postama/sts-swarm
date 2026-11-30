@@ -82,4 +82,28 @@ defmodule Spire.RunTest do
     assert Catalog.card!(upgraded.items.catalog, "a").key == "BGStrike_R+"
     assert State.actor!(upgraded.items.state, "p").hp == 5
   end
+
+  test "Ascension starts with its HP, Curse and potion limit modifiers" do
+    run = run([room("first", 0, :combat)], [], ascension: 9)
+    assert %{hp: 10, max_hp: 11} = State.actor!(run.items.state, "p")
+    assert %{limit: 2} = Spire.PotionInventory.get(run.items.state, "p")
+    assert [bane, "a"] = run.items.deck
+    assert Catalog.card!(run.items.catalog, run.items.state, bane).key == "BGAscendersBane"
+  end
+
+  test "Act transitions heal by the Ascension rule and preserve the rare deck" do
+    map = RunMap.new([room("first", 0, :boss)], [], "first")
+    strike = Cards.fetch!("BGStrike_R")
+
+    for {level, expected} <- [{0, 12}, {6, 7}] do
+      items = %{items() | decks: %{normal: [strike], rare: [:fixture]}}
+      run = Run.new(items, %{exordium: map, city: map}, ascension: level)
+      run = put_in(run.items.state.actors["p"].hp, 3)
+      run = Run.step(%{run | phase: :boss_defeated}, :advance_region)
+      assert Run.observe(run).region == :city
+      assert Run.observe(run).position == nil
+      assert State.actor!(run.items.state, "p").hp == expected
+      assert run.items.decks.rare == [:fixture]
+    end
+  end
 end
