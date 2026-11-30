@@ -1,6 +1,6 @@
 defmodule Spire.Content.BoardGame.Monsters.Exordium do
   @moduledoc false
-  alias Spire.{EnemyDefinition, EnemyPattern}
+  alias Spire.{Condition, EnemyDefinition, EnemyPattern, Quantity, Target}
   import Spire.Content.BoardGame.Monsters.Actions
   alias Spire.Program
   alias Spire.Content.BoardGame.Cards.{Burn, Dazed, Slimed}
@@ -223,7 +223,7 @@ defmodule Spire.Content.BoardGame.Monsters.Exordium do
         22,
         EnemyPattern.new(
           script: [
-            move([]),
+            move([], sleep_until: woke_up()),
             move([hit([4], :party)]),
             move([hit([4], :party)]),
             move([weak(2, :party), strength(1)])
@@ -397,5 +397,10 @@ defmodule Spire.Content.BoardGame.Monsters.Exordium do
         )
       )
     ]
+  end
+
+  defp woke_up do
+    damage = Quantity.combat_stat(Target.relative(:self), :hp_lost)
+    Condition.compare(:gt, damage, Quantity.literal(:hp, 0))
   end
 end

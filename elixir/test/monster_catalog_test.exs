@@ -165,6 +165,43 @@ defmodule Spire.MonsterCatalogTest do
     assert Spire.Power.attack_retaliation(after_growth.state, "@enemy/0") == 2
   end
 
+  test "Lagavulin stays asleep through Block and shows stunned after opening HP loss" do
+    strike = StrikeRed.base()
+    catalog = Catalog.new([strike], %{"strike" => strike.key})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 20, 20)}, 42)
+      |> State.put_zones("p", Zones.new(draw: ["strike"]))
+
+    encounter = Encounter.new("lagavulin", [{Monsters.fetch!("BGLagavulin"), 0}])
+
+    {combat, _} =
+      encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+    id = "@enemy/0"
+    act = {:play, Action.play_card("strike", id)}
+    assert Combat.observe(combat).enemy_intents[id].idle_status == :sleeping
+
+    blocked = %{
+      combat
+      | state: State.put_actor(combat.state, id, %{State.actor!(combat.state, id) | block: 1})
+    }
+
+    {still_asleep, _} = Combat.step(blocked, act)
+    assert Combat.observe(still_asleep).enemy_intents[id].idle_status == :sleeping
+
+    assert Combat.preview(combat, act).observation.enemy_intents[id].idle_status == :stunned
+    {stunned, _} = Combat.step(combat, act)
+    stunned = stunned |> Codec.encode_combat() |> Codec.decode_combat()
+    assert Combat.observe(stunned).enemy_intents[id].idle_status == :stunned
+
+    {next, trace} = Combat.step(stunned, :end_turn)
+    assert %{op: :enemy_idle, owner: id, status: :stunned} in trace
+    assert State.actor!(next.state, "p").hp == 20
+    assert EnemyIntent.hit_count(next.state, id) == 1
+    assert Combat.observe(next).enemy_intents[id].idle_status == nil
+  end
+
   defp end_round(combat) do
     {next, _} = Combat.step(combat, :end_turn)
     finish_end_turn(next)
