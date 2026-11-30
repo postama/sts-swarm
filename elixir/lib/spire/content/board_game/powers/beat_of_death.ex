@@ -16,6 +16,8 @@ defmodule Spire.Content.BoardGame.Powers.BeatOfDeath do
           condition: alive,
           resolution_condition: alive
         )
-      ], max_stacks: cap)
+      ],
+      max_stacks: cap
+    )
   end
 end

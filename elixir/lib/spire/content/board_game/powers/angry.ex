@@ -15,6 +15,8 @@ defmodule Spire.Content.BoardGame.Powers.Angry do
           condition: alive,
           resolution_condition: alive
         )
-      ], max_stacks: 1)
+      ],
+      max_stacks: 1
+    )
   end
 end

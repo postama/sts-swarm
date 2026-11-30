@@ -9,6 +9,8 @@ defmodule Spire.Content.BoardGame.Powers.Shifting do
 
     Power.new(
       "BGShiftingPower",
-      [Trigger.new(:hp_lost, Effect.gain_block(player, block), actor: owner)], max_stacks: 1)
+      [Trigger.new(:hp_lost, Effect.gain_block(player, block), actor: owner)],
+      max_stacks: 1
+    )
   end
 end
