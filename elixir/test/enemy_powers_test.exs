@@ -21,12 +21,43 @@ defmodule Spire.EnemyPowersTest do
     ModeShift,
     OrbWalker,
     PainfulStabs,
+    Reactive,
     Ritual,
     SharpHide,
     Slow,
     SporeCloud,
     VulnerableWatch
   }
+
+  test "Reactive queues a reroll for an unblocked Attack hit while the owner survives" do
+    state =
+      State.new(%{"e" => Actor.new(:enemy, 4, 4, block: 1), "p" => Actor.new(:player, 10, 10)})
+
+    {state, _} = Spire.Resolver.resolve(state, Effect.roll_die("p"))
+    state = %{state | die: Spire.Die.lock(state.die)}
+
+    {state, _} =
+      PowerChange.resolve(
+        state,
+        PowerChange.new(:apply_power, "e", Reactive.definition(), count(1))
+      )
+
+    hit = fn amount ->
+      Spire.VirtualAttack.new("p", Program.hits("p", ["e"], [Quantity.literal(:damage, amount)]))
+    end
+
+    {blocked, _} = Program.run(state, hit.(1))
+    assert Reactions.available(blocked) == []
+
+    {damaged, _} = Program.run(blocked, hit.(2))
+    [reaction] = Reactions.available(damaged)
+    assert Reactions.preview(damaged, reaction).blocked_effect.op == :reroll_enemy_die
+    {rerolled, _} = Reactions.resolve(damaged, reaction)
+    assert rerolled.rng != damaged.rng
+
+    {defeated, _} = Program.run(blocked, hit.(4))
+    assert Reactions.available(defeated) == []
+  end
 
   test "the Vulnerable watcher resolves only for an attacking owner before its action" do
     state =
