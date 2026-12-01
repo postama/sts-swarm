@@ -75,6 +75,8 @@ defmodule Spire.Run do
 
     {decks, potions} = RunDecks.deal(character, seed, deal_options)
     state = PotionInventory.put_deck(items.state, items.state.potion_deck || potions)
+    {event_seed, _} = RNG.next53(RNG.new(seed))
+    state = %{state | rng: RNG.new(Keyword.get(options, :event_seed, event_seed))}
     items = %{items | state: state, decks: Map.merge(decks, items.decks)}
     items = if character == :defect, do: set_defect_board(items), else: items
 
@@ -871,7 +873,18 @@ defmodule Spire.Run do
         else
           option = if skip, do: definition.first_skip_option
           {event, rng} = RunEvent.reveal(definition, run.items, run.rng, option)
-          %{run | event: %{event | modifiers: run.daily}, phase: :event, rng: rng}
+
+          available =
+            for kind <- [:combat, :elite],
+                get_in(run.encounter_decks, [run.region, kind]) not in [nil, []],
+                do: kind
+
+          %{
+            run
+            | event: %{event | modifiers: run.daily, available_encounters: available},
+              phase: :event,
+              rng: rng
+          }
         end
     end
   end

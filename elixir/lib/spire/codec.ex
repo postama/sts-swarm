@@ -731,6 +731,7 @@ defmodule Spire.Codec do
   defp run_event!(nil), do: nil
 
   defp run_event!(node) do
+    node = Map.put_new(node, "available_encounters", ["combat", "elite"])
     fields = run_fields!(node, RunEvent)
     definition = run_fields!(fields.definition, RunEventDefinition)
 
@@ -749,6 +750,8 @@ defmodule Spire.Codec do
         payment_rarity: run_optional_enum!(fields.payment_rarity, CardFilter.rarities()),
         pending_curse: if(fields.pending_curse, do: card!(fields.pending_curse)),
         reward_sources: run_optional_enum!(fields.reward_sources, [:normal, :rare]),
+        available_encounters:
+          Enum.map(fields.available_encounters, &enum!(&1, [:combat, :elite])),
         effects: Enum.map(fields.effects, &run_event_rule!/1),
         modifiers: Enum.map(fields.modifiers, &enum!(&1, Spire.Daily.modifiers()))
     })

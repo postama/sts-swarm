@@ -28,6 +28,7 @@ defmodule Spire.RunEvent do
     :skip_option,
     :pending_curse,
     :reward_sources,
+    available_encounters: [:combat, :elite],
     modifiers: [],
     stage: "intro",
     effects: [],
@@ -146,6 +147,8 @@ defmodule Spire.RunEvent do
         is_nil(option.required_potion) or
           Enum.any?(inventory.items, &(&1.key == option.required_potion)),
         is_nil(option.excluded_character) or option.excluded_character != character,
+        option.encounter not in [:combat, :elite] or
+          option.encounter in event.available_encounters,
         is_nil(option.die_success) or option.die_success == success?(event, items),
         option.die_faces == [] or die.face in option.die_faces,
         is_nil(option.revealed_card_slot) or
@@ -183,10 +186,11 @@ defmodule Spire.RunEvent do
             amount
 
         :transform_cards ->
-          min(
-            Enum.count(removals, &RunItems.transformable?(items, &1)),
-            RunItems.transform_capacity(items)
-          ) >= amount
+          count = min(Enum.count(removals, &RunItems.transformable?(items, &1)), amount)
+          count <= RunItems.transform_capacity(items)
+
+        :gain_normal ->
+          amount <= RunItems.transform_capacity(items)
 
         _ ->
           true

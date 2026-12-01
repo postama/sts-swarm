@@ -190,6 +190,17 @@ defmodule Spire.RunEventTest do
     assert run.combat.encounter_reward.relic
   end
 
+  test "an Event encounter excludes unavailable physical decks from legal options" do
+    run =
+      ["BGColosseum"]
+      |> run(encounter_decks: %{exordium: %{elite: [], combat: ["BGCultist"]}})
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "continue"})
+
+    assert Run.legal_actions(run) == [{:event, "warm_up"}]
+    assert Enum.map(Run.observe(run).event.options, & &1.key) == ["warm_up"]
+  end
+
   test "Merchant Encounter opens the same physical Merchant visit" do
     card = Cards.fetch!("BGAnger")
 
