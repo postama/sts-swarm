@@ -31,14 +31,15 @@ defmodule Spire.Merchant do
     {%__MODULE__{stock: stock}, items}
   end
 
-  def observe(shop, ascension) do
+  def observe(shop, ascension, items \\ nil) do
     %{
       closing: shop.closing,
       removal_price:
         if(not shop.removed and not shop.closing, do: gold(removal_price(ascension))),
       stock:
         Enum.map(shop.stock, fn %{source: source, item: %module{} = item, price: price} ->
-          %{source: source, item: module.mechanics(item), price: gold(price)}
+          preview = if module == Card, do: RunItems.preview_card(item, items), else: item
+          %{source: source, item: module.mechanics(preview), price: gold(price)}
         end)
     }
   end

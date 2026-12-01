@@ -1,7 +1,7 @@
 defmodule Spire.RunRewards do
   @moduledoc "Room rewards can be revealed independently before any choices are finalized."
 
-  alias Spire.{Effect, PotionInventory, Power, Quantity, RunItemEffect, RunItems}
+  alias Spire.{Catalog, Effect, PotionInventory, Power, Quantity, RunItemEffect, RunItems}
 
   defstruct hidden: %{}, revealed: %{}, bonus_potions: []
 
@@ -67,7 +67,7 @@ defmodule Spire.RunRewards do
     end
   end
 
-  def observe(rewards) do
+  def observe(rewards, items \\ nil) do
     %{
       unrevealed: Enum.sort(Map.keys(rewards.hidden)),
       bonus_potions: Enum.map(rewards.bonus_potions, &Spire.Potion.mechanics/1),
@@ -75,7 +75,7 @@ defmodule Spire.RunRewards do
       revealed:
         Map.new(rewards.revealed, fn
           {:potion, potion} -> {:potion, Spire.Potion.mechanics(potion)}
-          {kind, offer} -> {kind, RunItems.observe_offer(offer)}
+          {kind, offer} -> {kind, RunItems.observe_offer(available_offer(offer, items), items)}
         end)
     }
   end
@@ -158,7 +158,7 @@ defmodule Spire.RunRewards do
   end
 
   defp revealed_actions(kind, offer, items) do
-    %{items | pending: offer}
+    %{items | pending: available_offer(offer, items)}
     |> RunItems.legal_actions()
     |> Enum.map(fn
       :skip_run_reward -> {:skip_reward, kind}
@@ -205,6 +205,7 @@ defmodule Spire.RunRewards do
 
   defp settle(rewards, items, kind, action) do
     {offer, revealed} = Map.pop!(rewards.revealed, kind)
+    offer = available_offer(offer, items)
 
     action =
       if kind in [:upgrade, :transform] and action == :skip_run_reward,
@@ -213,6 +214,23 @@ defmodule Spire.RunRewards do
 
     {%{rewards | revealed: revealed}, RunItems.step(%{items | pending: offer}, action)}
   end
+
+  defp available_offer(%{kind: :cards, op: op} = offer, items) when not is_nil(items) do
+    candidates =
+      case op do
+        :transform_cards ->
+          if RunItems.transform_capacity(items) > 0,
+            do: Enum.filter(items.deck, &RunItems.transformable?(items, &1)),
+            else: []
+
+        :upgrade_cards ->
+          Enum.filter(items.deck, &Catalog.card!(items.catalog, items.state, &1).upgrade)
+      end
+
+    %{offer | candidates: candidates, maximum: min(offer.maximum, length(candidates))}
+  end
+
+  defp available_offer(offer, _items), do: offer
 
   defp settle_potion(items, potion, :take) do
     {:ok, state} = PotionInventory.gain(items.state, items.owner, potion)

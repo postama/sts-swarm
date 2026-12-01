@@ -395,7 +395,7 @@ defmodule Spire.RunItems do
         gold: Quantity.mechanics(Quantity.literal(:gold, run.encounter_gold)),
         unrevealed: run.encounter_items
       },
-      pending: observe_offer(run.pending),
+      pending: observe_offer(run.pending, run),
       legal_actions: legal_actions(run)
     }
   end
@@ -484,6 +484,14 @@ defmodule Spire.RunItems do
   def removable?(run, copy) do
     copy in run.deck and copy not in run.bottled and
       Catalog.card!(run.catalog, run.state, copy).purgeable
+  end
+
+  def preview_card(%Card{} = card, run, upgraded \\ false) do
+    from_relic = not is_nil(run) and not is_nil(acquisition_upgrader(run, card))
+
+    if card.upgrade && (upgraded or from_relic),
+      do: Card.upgraded(card),
+      else: card
   end
 
   def remove_card(run, copy) do
@@ -765,21 +773,23 @@ defmodule Spire.RunItems do
   defp upgrade_reward(run, %Card{upgrade: nil} = card), do: {run, card}
 
   defp upgrade_reward(run, card) do
-    key =
-      Enum.find(run.order, fn key ->
-        entry = run.relics[key]
-
-        is_integer(entry.charges) and entry.charges > 0 and
-          Enum.any?(hooks(entry.relic, :passive), fn
-            %RunItemEffect{op: :upgrade_obtained, filter: filter} ->
-              CardFilter.evaluate(filter, card)
-
-            _ ->
-              false
-          end)
-      end)
-
+    key = acquisition_upgrader(run, card)
     if key, do: {spend_charge(run, key), Card.upgraded(card)}, else: {run, card}
+  end
+
+  defp acquisition_upgrader(run, card) do
+    Enum.find(run.order, fn key ->
+      entry = run.relics[key]
+
+      is_integer(entry.charges) and entry.charges > 0 and
+        Enum.any?(hooks(entry.relic, :passive), fn
+          %RunItemEffect{op: :upgrade_obtained, filter: filter} ->
+            CardFilter.evaluate(filter, card)
+
+          _ ->
+            false
+        end)
+    end)
   end
 
   defp spend_charge(run, key) do
@@ -1045,20 +1055,17 @@ defmodule Spire.RunItems do
   defp selections([first | rest], count),
     do: Enum.map(selections(rest, count - 1), &[first | &1]) ++ selections(rest, count)
 
-  def observe_offer(nil), do: nil
+  def observe_offer(offer, run \\ nil)
 
-  def observe_offer(%{cards: cards} = offer) do
+  def observe_offer(nil, _run), do: nil
+
+  def observe_offer(%{cards: cards} = offer, run) do
     %{
       offer
       | cards:
           Enum.map(cards, fn
             %Card{} = card ->
-              preview =
-                if Map.get(offer, :upgraded, false) and card.upgrade,
-                  do: Card.upgraded(card),
-                  else: card
-
-              Card.mechanics(preview)
+              card |> preview_card(run, Map.get(offer, :upgraded, false)) |> Card.mechanics()
 
             %Relic{} = relic ->
               Relic.mechanics(relic)
@@ -1066,11 +1073,11 @@ defmodule Spire.RunItems do
     }
   end
 
-  def observe_offer(%{kind: :purchase, item: %module{} = item}),
+  def observe_offer(%{kind: :purchase, item: %module{} = item}, _run),
     do: %{kind: :purchase, item: module.mechanics(item)}
 
-  def observe_offer(%{kind: :gold, amount: amount}),
+  def observe_offer(%{kind: :gold, amount: amount}, _run),
     do: %{kind: :gold, amount: Quantity.mechanics(amount)}
 
-  def observe_offer(offer), do: offer
+  def observe_offer(offer, _run), do: offer
 end

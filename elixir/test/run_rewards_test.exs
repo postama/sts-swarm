@@ -64,4 +64,45 @@ defmodule Spire.RunRewardsTest do
     assert [copy] = items.deck
     assert Catalog.card!(items.catalog, items.state, copy) == card.upgrade
   end
+
+  test "reward choice candidates stay valid after another upgrade resolves" do
+    card = Cards.fetch!("BGAnger")
+    state = State.new(%{"p" => Actor.new(:player, 12, 12)})
+    catalog = Catalog.new([card, card.upgrade], %{"a" => card.key})
+    items = RunItems.new(state, "p", catalog, ["a"])
+    rewards = RunRewards.new(upgrade: 1)
+
+    {rewards, items} = RunRewards.step(rewards, items, {:reveal_reward, :upgrade})
+
+    assert {:claim_reward, :upgrade, {:choose_run_cards, ["a"]}} in RunRewards.legal_actions(
+             rewards,
+             items
+           )
+
+    upgraded = RunItems.smith(items, "a")
+    assert RunRewards.legal_actions(rewards, upgraded) == [{:skip_reward, :upgrade}]
+  end
+
+  test "a charged Egg previews the same card the reward grants without spending a charge" do
+    card = Cards.fetch!("BGAnger")
+    egg = Relics.fetch!("BGMolten Egg 2")
+    state = State.new(%{"p" => Actor.new(:player, 12, 12)})
+    items = RunItems.new(state, "p", Catalog.new([], %{}), [], decks: %{normal: [card]})
+    items = RunItems.equip(items, egg)
+
+    {rewards, items} =
+      RunRewards.step(RunRewards.new(normal: 1), items, {:reveal_reward, :normal})
+
+    assert RunRewards.observe(rewards, items).revealed.normal.cards == [
+             Spire.Card.mechanics(card.upgrade)
+           ]
+
+    charge = items.relics[egg.key].charges
+
+    {_, acquired} =
+      RunRewards.step(rewards, items, {:claim_reward, :normal, {:claim_run_reward, 0}})
+
+    assert items.relics[egg.key].charges == charge
+    assert acquired.relics[egg.key].charges == charge - 1
+  end
 end
