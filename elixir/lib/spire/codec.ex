@@ -190,7 +190,12 @@ defmodule Spire.Codec do
       bottled: run.bottled,
       relics:
         Map.new(run.relics, fn {key, entry} ->
-          {key, %{relic: relic_data(entry.relic), charges: entry.charges}}
+          {key,
+           %{
+             relic: relic_data(entry.relic),
+             charges: entry.charges,
+             source: Map.get(entry, :source)
+           }}
         end),
       order: run.order,
       decks:
@@ -251,11 +256,19 @@ defmodule Spire.Codec do
 
     relics =
       Map.new(node["relics"], fn {key, entry} ->
-        keys!(entry, ["relic", "charges"])
+        entry = Map.put_new(entry, "source", :null)
+        keys!(entry, ["relic", "charges", "source"])
         relic = relic!(entry["relic"])
         unless relic.key == key, do: raise(ArgumentError, "invalid owned relic key")
         charges = if entry["charges"] != :null, do: nonnegative!(entry["charges"])
-        {key, %{relic: relic, charges: charges}}
+        owned = %{relic: relic, charges: charges}
+
+        owned =
+          if entry["source"] == :null,
+            do: owned,
+            else: Map.put(owned, :source, enum!(entry["source"], [:relic, :boss]))
+
+        {key, owned}
       end)
 
     unless Enum.sort(node["order"]) == Enum.sort(Map.keys(relics)),

@@ -265,9 +265,9 @@ defmodule Spire.RunItems do
     }
   end
 
-  def equip(run, %Relic{} = relic) do
+  def equip(run, %Relic{} = relic, source \\ nil) when source in [nil, :relic, :boss] do
     ready!(run)
-    run |> acquire_relic(relic) |> advance()
+    run |> acquire_relic(relic, source) |> advance()
   end
 
   def rest(run, %Quantity{unit: :hp} = recovery) do
@@ -312,6 +312,10 @@ defmodule Spire.RunItems do
     advance(%{run | queue: rules})
   end
 
+  def active_relics(run) do
+    Enum.filter(run.order, fn key -> hooks(run.relics[key].relic, :manual) != [] end)
+  end
+
   def payable_relic?(run, key) do
     case Map.get(run.relics, key) do
       %{relic: relic, charges: charges} -> relic.payment and (is_nil(charges) or charges > 0)
@@ -323,7 +327,13 @@ defmodule Spire.RunItems do
     ready!(run)
     unless payable_relic?(run, key), do: raise(ArgumentError, "relic cannot be used as payment")
 
-    forget(run, key)
+    entry = run.relics[key]
+    source = Map.get(entry, :source)
+    run = forget(run, key)
+
+    if source && Map.has_key?(run.decks, source),
+      do: return_reward_cards(run, [{source, entry.relic}]),
+      else: run
   end
 
   def can_ignore_path?(run, key) do
@@ -570,7 +580,7 @@ defmodule Spire.RunItems do
     Enum.any?(hooks(relic, :passive), &match?(%RunItemEffect{op: :redraw_for_purchase}, &1))
   end
 
-  defp acquire_relic(run, relic) do
+  defp acquire_relic(run, relic, source) do
     cond do
       relic.inventory_marker ->
         run
@@ -588,6 +598,7 @@ defmodule Spire.RunItems do
         else
           state = Relic.install(run.state, run.owner, relic)
           entry = %{relic: relic, charges: charges}
+          entry = if source, do: Map.put(entry, :source, source), else: entry
 
           %{
             run
@@ -780,7 +791,23 @@ defmodule Spire.RunItems do
     end
   end
 
-  defp remove(run, copy), do: %{run | deck: List.delete(run.deck, copy)}
+  defp remove(run, copy) do
+    card = Catalog.card!(run.catalog, run.state, copy)
+    run = %{run | deck: List.delete(run.deck, copy)}
+
+    if card.on_master_deck_remove do
+      bindings = %{self: run.owner, target: run.owner}
+
+      {state, _} =
+        Program.run(run.state, Program.bind_targets(card.on_master_deck_remove, bindings),
+          catalog: run.catalog
+        )
+
+      %{run | state: state}
+    else
+      run
+    end
+  end
 
   defp transform(run, copy) do
     if transform_capacity(run) == 0 do
@@ -894,7 +921,7 @@ defmodule Spire.RunItems do
         end
 
       %Relic{} = relic ->
-        acquire_relic(run, relic)
+        acquire_relic(run, relic, :relic)
     end
   end
 
@@ -981,7 +1008,7 @@ defmodule Spire.RunItems do
       end
 
     case selected do
-      %Relic{} = relic -> acquire_relic(run, relic)
+      %Relic{} = relic -> acquire_relic(run, relic, Enum.fetch!(offer.sources, index))
       %Card{} = card -> add_card(run, card)
       nil -> run
     end

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Parasite do
-  @moduledoc "Parasite; removal penalty is definition data, with Run execution outside this port."
+  @moduledoc "Parasite and its physical master-deck removal penalty."
   alias Spire.{Card, Effect, Program, Quantity, Target}
 
   def base do

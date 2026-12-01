@@ -730,3 +730,8 @@ individual card. This is the inventoried solo scope.
 | Quick Start | Rulebook p. 22 and Python `neow.py` for the solo sequence. Each row uses physical rewards, then a shared Merchant visit and direct entry to the chosen act. The standard Transform eligibility from p. 8 applies, including its exclusion of Curses. Act IV Quick Start remains gated by the unlock; the destination carries the Python three-key convention. |
 | Daily Climb | Rulebook p. 21 and Python `daily_modifiers.py` and `neow.py`. The two tables support seeded rolls and explicit custom selections. Prismatic Shard requires three distinct declared physical sources before revealing any cards, and tickets use their source character's rare deck. Terminal and Insanity run at combat end. Deadly Events waits for its Event's purchases, fight and rewards to finish. |
 | Specialized and Sealed Deck | Python-specific custom modifiers in `neow.py`. Specialized alone previews five copies and grants five when paired with Sealed Deck. Sealed dispatches a 30-card unique offer with ten single-copy picks, using deterministic sampling from the physical eligible supply in Elixir. The Python test fixture instead injects a sequence of rarity outcomes. Exact offer order is unverified. |
+
+A native master-deck removal runs the removed definition's effect, including the
+Parasite HP loss. Owned relics from a physical supply retain their source for
+discarding and may use their manually activated abilities where the current
+Event permits it.

@@ -52,6 +52,7 @@ defmodule Spire.RunEventDefinition do
     :first_skip_option,
     reveal_cards: 0,
     select_relic: nil,
+    locks_relic_activation: false,
     first_floor_skip: false
   ]
 

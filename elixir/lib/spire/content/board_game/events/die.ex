@@ -41,7 +41,10 @@ defmodule Spire.Content.BoardGame.Events.Die do
           ),
           option("brew_gold", [rule(:gain_gold, 2)], stage: "brew"),
           option("brew_relic", [rule(:gain_relic, 1)], stage: "brew")
-        ], first_floor_skip: true, first_skip_option: "leave_initial"),
+        ],
+        first_floor_skip: true,
+        first_skip_option: "leave_initial"
+      ),
       new("BGWheel of Change", [
         option("spin", [rule(:roll, 6)], next_stage: "result"),
         option("take_1", [rule(:gain_gold, 4)], stage: "result", die_faces: [1]),
@@ -94,37 +97,39 @@ defmodule Spire.Content.BoardGame.Events.Die do
         option("brew_gold", [rule(:gain_gold, 2)], stage: "brew"),
         option("brew_relic", [rule(:gain_relic, 1)], stage: "brew")
       ]),
-      new("BGTheJoust", [
-        option("watch", [], next_stage: "wager"),
-        option(
-          "wager_gold",
-          [rule(:lose_gold, 2), rule(:roll, 4), rule(:gain_gold, 6, die_success: true)],
-          min_gold: 2,
-          stage: "wager",
-          next_stage: "result"
-        ),
-        option(
-          "wager_relic",
-          [rule(:pay_relic, 1), rule(:roll, 4), rule(:gain_gold, 6, die_success: true)],
-          min_relics: 1,
-          stage: "wager",
-          next_stage: "result"
-        ),
-        option(
-          "wager_potion",
-          [rule(:pay_potion, 1), rule(:roll, 4), rule(:gain_gold, 6, die_success: true)],
-          min_potions: 1,
-          stage: "wager",
-          next_stage: "result"
-        ),
-        option("leave", [], stage: "wager"),
-        option("accept", [], stage: "result"),
-        option("use_gamblers_brew", [rule(:pay_potion, 1), rule(:gain_gold, 6)],
-          stage: "result",
-          die_success: false,
-          required_potion: "BGGamblersBrew"
-        )
-      ]),
+      new(
+        "BGTheJoust",
+        [
+          option("watch", [], next_stage: "wager"),
+          option(
+            "wager_gold",
+            [rule(:lose_gold, 2), rule(:roll, 4), rule(:gain_gold, 6, die_success: true)],
+            min_gold: 2,
+            stage: "wager",
+            next_stage: "result"
+          ),
+          option(
+            "wager_relic",
+            [rule(:pay_relic, 1), rule(:roll, 4), rule(:gain_gold, 6, die_success: true)],
+            min_relics: 1,
+            stage: "wager",
+            next_stage: "result"
+          ),
+          option(
+            "wager_potion",
+            [rule(:pay_potion, 1), rule(:roll, 4), rule(:gain_gold, 6, die_success: true)],
+            min_potions: 1,
+            stage: "wager",
+            next_stage: "result"
+          ),
+          option("leave", [], stage: "wager"),
+          option("accept", [], stage: "result"),
+          option("use_gamblers_brew", [rule(:pay_potion, 1), rule(:gain_gold, 6)],
+            stage: "result",
+            die_success: false,
+            required_potion: "BGGamblersBrew"
+          )
+        ], locks_relic_activation: true),
       new("BGTheMausoleum", [
         option("rummage", [rule(:gain_relic, 1)], next_stage: "roll"),
         option("leave", []),

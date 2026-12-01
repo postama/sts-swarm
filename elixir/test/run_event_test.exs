@@ -83,6 +83,14 @@ defmodule Spire.RunEventTest do
     assert run.items.deck == ["a", "b", "c"]
   end
 
+  test "a deck service applies Parasite's removal effect to persistent health" do
+    entered = ["BGPurificationShrine"] |> run() |> Run.step({:enter_room, "event"})
+    items = RunItems.obtain_card(entered.items, Cards.fetch!("BGParasite"))
+    resolved = Run.step(%{entered | items: items}, {:event, "cleanse"})
+    assert State.actor!(resolved.items.state, "p").hp == 10
+    assert resolved.items.deck == ["a", "b"]
+  end
+
   test "Golden Idol grants its relic before dealing normal damage" do
     relic = Relics.fetch!("BGRegal Pillow")
 
@@ -113,6 +121,7 @@ defmodule Spire.RunEventTest do
     assert {:event, "give", {:relic, relic.key}} in Run.legal_actions(run)
     resolved = Run.step(run, {:event, "give", {:relic, relic.key}})
     assert RunItems.owned_relics(resolved.items) == []
+    assert resolved.items.decks.relic == [relic]
     assert Run.observe(resolved).event == nil
   end
 

@@ -177,7 +177,7 @@ defmodule Spire.Run do
   end
 
   def legal_actions(%{items: items} = run) do
-    item_actions = Enum.map(RunItems.legal_actions(items), &{:item, &1})
+    item_actions = Enum.map(RunItems.legal_actions(items), &{:item, &1}) ++ manual_actions(run)
 
     cond do
       not RunItems.settled?(items) ->
@@ -198,6 +198,14 @@ defmodule Spire.Run do
       true ->
         room_actions(run) ++ item_actions
     end
+  end
+
+  defp manual_actions(run) do
+    locked = not is_nil(run.event) and run.event.definition.locks_relic_activation
+
+    if RunItems.settled?(run.items) and not locked,
+      do: Enum.map(RunItems.active_relics(run.items), &{:activate_relic, &1}),
+      else: []
   end
 
   def step(%__MODULE__{} = run, action) do
@@ -319,6 +327,9 @@ defmodule Spire.Run do
   end
 
   defp apply_action(run, :finish_daily_preview), do: %{run | specialized: [], phase: :entry}
+
+  defp apply_action(run, {:activate_relic, key}),
+    do: %{run | items: RunItems.activate(run.items, key)}
 
   defp apply_action(run, {:draft_card, index}) do
     {draft, items} = Daily.pick(run.draft, run.items, index)

@@ -104,7 +104,7 @@ defmodule Spire.Merchant do
   end
 
   defp acquire(items, %Card{} = card), do: RunItems.obtain_card(items, card)
-  defp acquire(items, %Relic{} = relic), do: RunItems.equip(items, relic)
+  defp acquire(items, %Relic{} = relic), do: RunItems.equip(items, relic, :relic)
 
   defp acquire(items, %Potion{} = potion) do
     {:ok, state} = PotionInventory.gain(items.state, items.owner, potion)
