@@ -140,6 +140,37 @@ defmodule Spire.RunProgressionTest do
     assert run == Codec.decode_run(Codec.encode_run(run))
   end
 
+  test "combat resets the player board before the next Event" do
+    encounter_decks = %{exordium: %{combat: ["BGCultist"]}}
+    event_decks = %{exordium: ["BGWorldOfGoop"]}
+    maps = %{exordium: map([{:combat, false}, {:event, false}])}
+
+    run =
+      Run.new(combat_ready_items(), maps,
+        encounter_decks: encounter_decks,
+        event_decks: event_decks
+      )
+
+    run = put_in(run.items.state.actors["p"].block, 5)
+
+    run =
+      run
+      |> Run.step({:enter_room, "0"})
+      |> Run.step(:begin_combat)
+      |> win_combat(60)
+
+    assert Run.observe(run).items.state.actors["p"].block == 0
+
+    run =
+      run
+      |> Run.step({:skip_reward, :normal})
+      |> Run.step({:skip_reward, :gold})
+      |> Run.step({:enter_room, "1"})
+      |> Run.step({:event, "gather_gold"})
+
+    assert %{block: 0, hp: 498, gold: 3} = Run.observe(run).items.state.actors["p"]
+  end
+
   defp combat_ready_items do
     area = Effect.damage(EnemySelection.all(), Quantity.literal(:damage, 500))
     card = Card.new("fixture_area", Quantity.literal(:energy, 0), :skill, area)

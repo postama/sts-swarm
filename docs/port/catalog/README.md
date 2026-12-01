@@ -738,7 +738,10 @@ Event permits it.
 
 Encounter and Elite cards return to their supply after a win under rulebook
 p. 13. The first-encounter supply is separate and its drawn card is set aside
-under pp. 4 and 9. Later Elite card offers carry the inventoried upgraded-card
+under pp. 4 and 9. Combat cleanup clears Block and the other combat resources
+on the player board before the next room (p. 13). The run represents Energy as
+zero between fights and initializes it when combat starts. Later Elite card
+offers carry the inventoried upgraded-card
 flag through selection. The selected copy is upgraded while the unselected
 physical copies return unchanged.
 

@@ -165,6 +165,22 @@ defmodule Spire.RunItems do
       do: raise(ArgumentError, "start rewarded encounters through begin_encounter")
 
     state = copy_player_resources(run.state, combat.state, run.owner)
+    actor = State.actor!(state, run.owner)
+
+    actor = %{
+      actor
+      | block: 0,
+        energy: 0,
+        strength: 0,
+        weak: 0,
+        vulnerable: 0,
+        miracles: 0,
+        orbs: [],
+        hp_lost_this_turn: 0,
+        hp_loss_cap_remaining: nil
+    }
+
+    state = state |> State.put_actor(run.owner, actor) |> State.put_stance(run.owner, :neutral)
     run = %{run | state: state, active_encounter: nil}
 
     if outcome == :won and combat.encounter_reward do
