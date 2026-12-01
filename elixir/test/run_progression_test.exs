@@ -77,6 +77,43 @@ defmodule Spire.RunProgressionTest do
     assert transformed.items.deck != run.items.deck
   end
 
+  test "lethal Terminal losses prevent rewards, keys and boss progression" do
+    potion_deck = Spire.Content.BoardGame.Potions.shuffled_deck(9)
+    [offered | rest] = potion_deck
+    beast = Spire.Content.BoardGame.Relics.fetch!("BGWhite Beast Statue")
+    items = RunItems.equip(combat_ready_items(), beast)
+    items = put_in(items.state.potion_deck, potion_deck)
+
+    for {room, encounter} <- [elite: "BoardGame:Gremlin Nob", boss: "BoardGame:Hexaghost"] do
+      run =
+        Run.new(items, %{exordium: map([{room, room == :elite}])},
+          act_four_unlocked: true,
+          daily: [:terminal, :insanity],
+          encounter_decks: %{exordium: %{room => [encounter]}}
+        )
+
+      run = put_in(run.items.state.actors["p"].hp, 1)
+
+      run =
+        run
+        |> Run.step({:enter_room, "0"})
+        |> Run.step(:begin_combat)
+        |> win_combat(60)
+
+      seen = Run.observe(run)
+      assert seen.phase == :lost
+      assert seen.items.state.actors["p"].hp == 0
+      assert seen.legal_actions == []
+      assert seen.act_keys == []
+      assert seen.bosses_defeated == 0
+      assert seen.rewards.unrevealed == []
+      assert seen.rewards.bonus_potions == []
+      assert run.items.state.potion_deck == rest ++ [offered]
+      refute run.daily_transform
+      assert run == Codec.decode_run(Codec.encode_run(run))
+    end
+  end
+
   test "White Beast's potion remains available while inspecting printed combat rewards" do
     items =
       RunItems.equip(

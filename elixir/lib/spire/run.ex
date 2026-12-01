@@ -666,26 +666,36 @@ defmodule Spire.Run do
     items = RunItems.finish_combat(run.items, run.combat, carry_potion_offers: true)
 
     if run.combat.phase == :lost do
-      %{run | items: items, combat: nil, active_encounter: nil, phase: :lost}
+      conclude_lost_combat(%{run | items: items}, [])
     else
       kind = current_room(run)
       {items, rewards} = RunRewards.encounter(items, kind, run.region, run.daily)
       items = if :terminal in run.daily, do: lose_run_hp(items, 1), else: items
-      run = return_encounter(run)
+      run = return_encounter(%{run | items: items})
 
-      next = %{
-        run
-        | items: items,
-          rewards: rewards,
-          combat: nil,
-          event_encounter: nil,
-          daily_transform: :insanity in run.daily,
-          phase: :travel
-      }
-
-      next = if burning_elite?(run), do: gain_key(next, :emerald), else: next
-      if kind == :boss, do: boss_defeated(next), else: next
+      if State.actor!(items.state, items.owner).hp == 0,
+        do: conclude_lost_combat(run, rewards.bonus_potions),
+        else: conclude_won_combat(run, kind, rewards)
     end
+  end
+
+  defp conclude_lost_combat(run, bonus_potions) do
+    items = RunRewards.discard_encounter(run.items, bonus_potions)
+    %{run | items: items, combat: nil, active_encounter: nil, event_encounter: nil, phase: :lost}
+  end
+
+  defp conclude_won_combat(run, kind, rewards) do
+    next = %{
+      run
+      | rewards: rewards,
+        combat: nil,
+        event_encounter: nil,
+        daily_transform: :insanity in run.daily,
+        phase: :travel
+    }
+
+    next = if burning_elite?(run), do: gain_key(next, :emerald), else: next
+    if kind == :boss, do: boss_defeated(next), else: next
   end
 
   defp enter_region(run, region) do

@@ -765,7 +765,9 @@ the same physical supply convention pending a separate printed-face check.
 
 End-of-combat potion abilities transfer their revealed potions to the ordinary
 reward window, where printed rewards can be inspected before the player decides
-what to take (rulebook p. 8). A native Ascension 13 progression test reaches
+what to take (rulebook p. 8). Lethal Terminal damage at combat end ends the
+run before keys, rewards, boss credit, or Insanity can resolve (pp. 2 and 21).
+A native Ascension 13 progression test reaches
 the Heart from Act I, collects all three keys, completes two different Act III
 boss fights, and resolves the Act IV Merchant and Elite.
 

@@ -16,10 +16,23 @@ defmodule Spire.RunRewards do
         _ -> []
       end
 
+    {items, bonus} = take_encounter(items)
+    {items, %{new(gold ++ printed ++ extra) | bonus_potions: bonus}}
+  end
+
+  def discard_encounter(items, bonus_potions) do
+    {items, potions} = take_encounter(items)
+
+    state =
+      Enum.reduce(bonus_potions ++ potions, items.state, &PotionInventory.return_to_deck(&2, &1))
+
+    %{items | state: state}
+  end
+
+  defp take_encounter(items) do
     bonus = PotionInventory.offers(items.state, items.owner)
     state = %{items.state | potion_offers: Map.delete(items.state.potion_offers, items.owner)}
-    items = %{items | state: state, encounter_gold: 0, encounter_items: []}
-    {items, %{new(gold ++ printed ++ extra) | bonus_potions: bonus}}
+    {%{items | state: state, encounter_gold: 0, encounter_items: []}, bonus}
   end
 
   defp card_reward(room, region, modifiers) do
