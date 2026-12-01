@@ -12,9 +12,10 @@ from spire_rl.game.run import (
     new_run,
 )
 from spire_rl.game.definitions import RoomKind
+from spire_rl.game.rng import RNG
 
 
-def event_case(event, deck, steps, *, gold=0, hp=12, curses=(), block=0):
+def event_case(event, deck, steps, *, gold=0, hp=12, curses=(), block=0, event_seed=0):
     """Record resources, allowed printed options, and each settled transition."""
     initial = {
         "event": event,
@@ -23,6 +24,7 @@ def event_case(event, deck, steps, *, gold=0, hp=12, curses=(), block=0):
         "hp": hp,
         "block": block,
         "curses": list(curses),
+        "event_seed": event_seed,
     }
     state = new_run(
         deck,
@@ -33,6 +35,7 @@ def event_case(event, deck, steps, *, gold=0, hp=12, curses=(), block=0):
         gold=gold,
         curse_deck=curses,
         event_deck=(event,),
+        event_seed=event_seed,
     )
     state = enter_room(state, RoomKind.EVENT)
     replay = []
@@ -51,6 +54,7 @@ def event_case(event, deck, steps, *, gold=0, hp=12, curses=(), block=0):
                     "block": state.player_block,
                     "deck": list(state.deck),
                     "curse_count": len(state.curse_deck),
+                    "die_face": state.event_die_face,
                     "event_open": state.active_event is not None,
                 },
             }
@@ -66,6 +70,14 @@ def card_choice(key, indices, operation):
     return (key, {f"{operation}_card_indices": indices}, [
         ["event", key], ["deck_choice", [f"c{i}" for i in indices]]
     ])
+
+
+def roll(key):
+    return (key, {}, [["event", key], ["lock_die"]])
+
+
+def seed_for_face(face):
+    return next(seed for seed in range(100) if int(RNG(seed).random() * 6) + 1 == face)
 
 
 def fixture():
@@ -92,6 +104,31 @@ def fixture():
                    [("full_service", {"remove_card_indices": (0,), "upgrade_card_indices": (0,)},
                      [["event_card", "full_service", "c0"], ["deck_choice", ["c1"]]])], gold=5),
     ]
+    cases.extend(
+        event_case(
+            "BGWheel of Change",
+            (strike, defend),
+            [roll("spin"), result],
+            hp=7,
+            event_seed=seed_for_face(face),
+        )
+        for face, result in [
+            (1, option("take_1")),
+            (3, option("take_3")),
+            (5, card_choice("take_5", (0,), "remove")),
+            (6, option("take_6")),
+        ]
+    )
+    cases.extend(
+        event_case(
+            "BGTheJoust",
+            (strike,),
+            [option("watch"), roll("wager_gold"), option("accept")],
+            gold=3,
+            event_seed=seed_for_face(face),
+        )
+        for face in (2, 5)
+    )
     return {
         "schema_version": 1,
         "classification": "python_parity",

@@ -5,6 +5,11 @@ defmodule Spire.RunEventTest do
   alias Spire.Content.BoardGame.{Cards, Events, Relics}
   alias Spire.RunMap.Room
 
+  @inventory __DIR__
+             |> Path.join("../../docs/port/python_inventory.json")
+             |> File.read!()
+             |> :json.decode()
+
   defp run(events, options \\ []) do
     strike = Cards.fetch!("BGStrike_R")
     rare = Cards.fetch!("BGFeed")
@@ -219,6 +224,7 @@ defmodule Spire.RunEventTest do
 
   test "all 41 registered Events can reveal and begin resolving their initial options" do
     assert map_size(Events.all()) == 41
+    assert Enum.sort(Map.keys(Events.all())) == @inventory["catalog"]["events"]
 
     for {region, base, harder} <- [{:exordium, 12, 18}, {:city, 14, 19}, {:beyond, 11, 13}] do
       assert length(Events.pool(region, 0, false)) == base

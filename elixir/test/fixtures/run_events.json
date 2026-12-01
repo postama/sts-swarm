@@ -10,6 +10,7 @@
           "BGDefend_R"
         ],
         "event": "BGThe Cleric",
+        "event_seed": 0,
         "gold": 2,
         "hp": 7
       },
@@ -28,6 +29,7 @@
               "BGStrike_R",
               "BGDefend_R"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 1,
             "hp": 10
@@ -49,6 +51,7 @@
           "BGDefend_R"
         ],
         "event": "BGThe Cleric",
+        "event_seed": 0,
         "gold": 5,
         "hp": 12
       },
@@ -72,6 +75,7 @@
             "deck": [
               "BGStrike_R"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 2,
             "hp": 12
@@ -94,6 +98,7 @@
           "BGDefend_R"
         ],
         "event": "BGLiving Wall",
+        "event_seed": 0,
         "gold": 0,
         "hp": 12
       },
@@ -118,6 +123,7 @@
               "BGStrike_R+",
               "BGDefend_R"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 0,
             "hp": 12
@@ -139,6 +145,7 @@
           "BGDefend_R"
         ],
         "event": "BGBack to Basics",
+        "event_seed": 0,
         "gold": 0,
         "hp": 12
       },
@@ -158,6 +165,7 @@
               "BGStrike_R",
               "BGDefend_R+"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 0,
             "hp": 12
@@ -179,6 +187,7 @@
           "BGInjury"
         ],
         "event": "BGPurificationShrine",
+        "event_seed": 0,
         "gold": 0,
         "hp": 12
       },
@@ -196,6 +205,7 @@
             "deck": [
               "BGStrike_R"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 0,
             "hp": 10
@@ -217,6 +227,7 @@
           "BGDefend_R"
         ],
         "event": "BGGolden Wing",
+        "event_seed": 0,
         "gold": 0,
         "hp": 12
       },
@@ -240,6 +251,7 @@
             "deck": [
               "BGDefend_R"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 0,
             "hp": 11
@@ -262,6 +274,7 @@
           "BGStrike_R"
         ],
         "event": "BGGolden Shrine",
+        "event_seed": 0,
         "gold": 0,
         "hp": 12
       },
@@ -280,6 +293,7 @@
               "BGStrike_R",
               "BGInjury"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 7,
             "hp": 12
@@ -300,6 +314,7 @@
           "BGDefend_R"
         ],
         "event": "BGDrug Dealer",
+        "event_seed": 0,
         "gold": 0,
         "hp": 12
       },
@@ -318,6 +333,7 @@
               "BGStrike_R",
               "BGDefend_R"
             ],
+            "die_face": null,
             "event_open": true,
             "gold": 0,
             "hp": 11
@@ -347,6 +363,7 @@
               "BGStrike_R",
               "BGDefend_R+"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 0,
             "hp": 11
@@ -366,6 +383,7 @@
           "BGFeed"
         ],
         "event": "BGBonfire Elementals",
+        "event_seed": 0,
         "gold": 0,
         "hp": 6
       },
@@ -384,6 +402,7 @@
             "deck": [
               "BGStrike_R"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 0,
             "hp": 12
@@ -403,6 +422,7 @@
           "BGDefend_R"
         ],
         "event": "BGDesigner",
+        "event_seed": 0,
         "gold": 5,
         "hp": 12
       },
@@ -427,6 +447,7 @@
             "deck": [
               "BGDefend_R+"
             ],
+            "die_face": null,
             "event_open": false,
             "gold": 0,
             "hp": 12
@@ -436,6 +457,441 @@
             "cleanup",
             "full_service",
             "punched"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGWheel of Change",
+        "event_seed": 3,
+        "gold": 0,
+        "hp": 7
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "spin"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "die_face": 1,
+            "event_open": true,
+            "gold": 0,
+            "hp": 7
+          },
+          "legal_event_options": [
+            "spin"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "take_1"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "die_face": 1,
+            "event_open": false,
+            "gold": 4,
+            "hp": 7
+          },
+          "legal_event_options": [
+            "take_1"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGWheel of Change",
+        "event_seed": 4,
+        "gold": 0,
+        "hp": 7
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "spin"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "die_face": 3,
+            "event_open": true,
+            "gold": 0,
+            "hp": 7
+          },
+          "legal_event_options": [
+            "spin"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "take_3"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "die_face": 3,
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "take_3"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGWheel of Change",
+        "event_seed": 6,
+        "gold": 0,
+        "hp": 7
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "spin"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "die_face": 5,
+            "event_open": true,
+            "gold": 0,
+            "hp": 7
+          },
+          "legal_event_options": [
+            "spin"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "take_5"
+            ],
+            [
+              "deck_choice",
+              [
+                "c0"
+              ]
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGDefend_R"
+            ],
+            "die_face": 5,
+            "event_open": false,
+            "gold": 0,
+            "hp": 7
+          },
+          "legal_event_options": [
+            "take_5"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGWheel of Change",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 7
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "spin"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "die_face": 6,
+            "event_open": true,
+            "gold": 0,
+            "hp": 7
+          },
+          "legal_event_options": [
+            "spin"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "take_6"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "die_face": 6,
+            "event_open": false,
+            "gold": 0,
+            "hp": 5
+          },
+          "legal_event_options": [
+            "take_6"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGTheJoust",
+        "event_seed": 11,
+        "gold": 3,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "watch"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": true,
+            "gold": 3,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "watch"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "wager_gold"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": 2,
+            "event_open": true,
+            "gold": 1,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "leave",
+            "wager_gold"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "accept"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": 2,
+            "event_open": false,
+            "gold": 1,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "accept"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGTheJoust",
+        "event_seed": 6,
+        "gold": 3,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "watch"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": true,
+            "gold": 3,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "watch"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "wager_gold"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": 5,
+            "event_open": true,
+            "gold": 7,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "leave",
+            "wager_gold"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "accept"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": 5,
+            "event_open": false,
+            "gold": 7,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "accept"
           ]
         }
       ]

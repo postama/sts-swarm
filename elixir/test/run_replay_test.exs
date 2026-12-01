@@ -43,12 +43,19 @@ defmodule Spire.RunReplayTest do
   end
 
   defp fixture_run(input) do
-    definitions = Cards.definitions()
+    definitions =
+      (input["deck"] ++ input["curses"])
+      |> Enum.flat_map(fn key ->
+        card = Cards.fetch!(key)
+        if card.upgrade, do: [card, card.upgrade], else: [card]
+      end)
+      |> Enum.uniq_by(& &1.key)
+
     copies = input["deck"] |> Enum.with_index() |> Map.new(fn {key, i} -> {"c#{i}", key} end)
     deck = Enum.map(0..(length(input["deck"]) - 1), &"c#{&1}")
     catalog = Catalog.new(definitions, copies)
     actor = Actor.new(:player, input["hp"], 12, gold: input["gold"], block: input["block"])
-    state = State.new(%{"p" => actor})
+    state = State.new(%{"p" => actor}, input["event_seed"])
 
     items =
       RunItems.new(state, "p", catalog, deck,
@@ -63,6 +70,7 @@ defmodule Spire.RunReplayTest do
   defp action!(["event", key]), do: {:event, key}
   defp action!(["event_card", key, copy]), do: {:event, key, {:card, copy}}
   defp action!(["deck_choice", copies]), do: {:item, {:choose_run_cards, copies}}
+  defp action!(["lock_die"]), do: {:item, :lock_event_die}
 
   defp snapshot(run, expected_deck) do
     seen = Run.observe(run)
@@ -78,6 +86,7 @@ defmodule Spire.RunReplayTest do
       "deck" =>
         Enum.map(run.items.deck, &Catalog.card!(run.items.catalog, run.items.state, &1).key),
       "curse_count" => seen.items.deck_counts.curse,
+      "die_face" => seen.items.state.die.face || :null,
       "event_open" => not is_nil(seen.event)
     }
   end
