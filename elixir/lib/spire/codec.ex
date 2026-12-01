@@ -55,6 +55,12 @@ defmodule Spire.Codec do
     RunItemHandoff,
     RunItemHook,
     RunItems,
+    Run,
+    RunMap,
+    RunRewards,
+    RunEvent,
+    RunEventDefinition,
+    Merchant,
     Relic,
     PendingChoice,
     Quantity,
@@ -290,6 +296,509 @@ defmodule Spire.Codec do
         Enum.map(node["encounter_items"], &enum!(&1, Spire.EncounterReward.item_kinds())),
       combat_item: if(node["combat_item"] != :null, do: rule!(node["combat_item"]))
     )
+  end
+
+  @run_regions [:exordium, :city, :beyond, :ending]
+  @run_characters [:ironclad, :silent, :defect, :watcher]
+  @run_kinds [:combat, :elite, :event, :campfire, :treasure, :shop, :boss]
+  @run_rewards [
+    :gold,
+    :normal,
+    :upgraded_normal,
+    :rare,
+    :boss,
+    :relic,
+    :potion,
+    :transform,
+    :upgrade
+  ]
+  @run_phases [
+    :entry,
+    :encounter,
+    :room,
+    :travel,
+    :boss_defeated,
+    :combat,
+    :lost,
+    :won,
+    :event_entry,
+    :event,
+    :event_combat,
+    :opening_start,
+    :opening_choice,
+    :quick_start,
+    :quick_shop,
+    :daily_opening,
+    :daily_preview,
+    :daily_draft
+  ]
+  @run_event_ops [
+    :apply_drawn_curse,
+    :boss_offer,
+    :colorless_packs,
+    :damage,
+    :draw_curse,
+    :equip,
+    :gain_boss,
+    :gain_colorless,
+    :gain_curses,
+    :gain_gold,
+    :gain_max_hp,
+    :gain_normal,
+    :gain_potions,
+    :gain_rare,
+    :gain_relic,
+    :heal,
+    :heal_full,
+    :lose_all_gold,
+    :lose_gold,
+    :lose_hp,
+    :lose_max_hp,
+    :normal_offer,
+    :normal_packs,
+    :optional_remove,
+    :optional_transform,
+    :optional_upgrade,
+    :pay_potion,
+    :pay_relic,
+    :quick_face,
+    :quick_roll,
+    :random_upgrade,
+    :rare_offer,
+    :relic_offer,
+    :remove_cards,
+    :remove_curses,
+    :remove_revealed,
+    :remove_tag,
+    :roll,
+    :second_curse,
+    :take_hidden_relic,
+    :take_revealed_relic,
+    :trade_relic,
+    :transform_cards,
+    :upgrade_cards,
+    :upgrade_first
+  ]
+  @run_simple_actions [
+    :advance_region,
+    :begin_combat,
+    :claim_sapphire,
+    :daily_transform,
+    :end_run,
+    :finish_combat,
+    :finish_daily_preview,
+    :finish_room,
+    :open_combat_item,
+    :recall,
+    :rest,
+    :resume_combat_item
+  ]
+  @shop_simple_actions [:close_shop, :return_shop_stock]
+  @shop_index_actions [:buy_shop_item, :discard_shop_potion, :return_shop_item]
+  @run_index_actions [:draft_card, :discard_for_reward]
+  @run_string_actions [:activate_relic, :enter_room, :neow, :smith]
+
+  @doc "Trusted worker checkpoint for a full run, including private decks and RNG."
+  def encode_run(%Run{} = run) do
+    run
+    |> Map.from_struct()
+    |> Map.merge(%{
+      items: :json.decode(encode_run_items(run.items)),
+      maps: Map.new(run.maps, fn {region, map} -> {region, run_map_data(map)} end),
+      combat: if(run.combat, do: :json.decode(encode_combat(run.combat))),
+      rng: run.rng.state,
+      active_encounter: if(run.active_encounter, do: Tuple.to_list(run.active_encounter)),
+      rewards: run_rewards_data(run.rewards),
+      shop: run_shop_data(run.shop),
+      draft: run_draft_data(run.draft),
+      specialized: Enum.map(run.specialized, &card_data/1),
+      event: run_event_data(run.event),
+      opening: run_event_data(run.opening),
+      event_encounter: run_event_option_data(run.event_encounter)
+    })
+    |> then(&encode("run", &1))
+  end
+
+  def decode_run(json) do
+    values = run_fields!(envelope!(json, "run"), Run)
+
+    maps =
+      Map.new(values.maps, fn {region, map} -> {enum!(region, @run_regions), run_map!(map)} end)
+
+    region = enum!(values.region, @run_regions)
+    phase = enum!(values.phase, @run_phases)
+    rng = nonnegative!(values.rng)
+    ascension = nonnegative!(values.ascension)
+    map = Map.fetch!(maps, region)
+
+    unless rng < 2 ** 64 and ascension <= 20 and
+             (is_nil(values.position) or Map.has_key?(map.rooms, values.position)) and
+             Enum.all?(values.maps_revealed, &Map.has_key?(map.rooms, &1)) and
+             phase == :combat == not is_nil(values.combat) do
+      raise ArgumentError, "invalid run checkpoint"
+    end
+
+    struct!(
+      Run,
+      Map.merge(values, %{
+        items: decode_run_items(nested_json(values.items)),
+        maps: maps,
+        region: region,
+        phase: phase,
+        rng: Spire.RNG.new(rng),
+        character: run_optional_enum!(values.character, @run_characters),
+        quick_start: run_optional_enum!(values.quick_start, [:city, :beyond, :ending]),
+        daily: Enum.map(values.daily, &enum!(&1, Spire.Daily.modifiers())),
+        act_keys: Enum.map(values.act_keys, &enum!(&1, [:ruby, :sapphire, :emerald])),
+        event_decks:
+          Map.new(values.event_decks, fn {region, keys} ->
+            {enum!(region, @run_regions), run_strings!(keys)}
+          end),
+        encounter_decks: run_encounter_decks!(values.encounter_decks),
+        active_encounter: run_active_encounter!(values.active_encounter),
+        combat: if(values.combat, do: decode_combat(nested_json(values.combat))),
+        rewards: run_rewards!(values.rewards),
+        shop: run_shop!(values.shop),
+        draft: run_draft!(values.draft),
+        specialized: Enum.map(values.specialized, &card!/1),
+        event: run_event!(values.event),
+        opening: run_event!(values.opening),
+        event_encounter: run_event_option!(values.event_encounter)
+      })
+    )
+  end
+
+  def encode_run_action(action), do: encode("run_action", run_action_data(action))
+  def decode_run_action(json), do: json |> envelope!("run_action") |> run_action!()
+
+  defp run_action_data({op, action}) when op in [:item, :combat_item, :combat] do
+    encoded =
+      if op == :combat, do: encode_combat_action(action), else: encode_run_item_action(action)
+
+    %{op: op, action: :json.decode(encoded)}
+  end
+
+  defp run_action_data({:claim_reward, kind, action}) do
+    action = if action == :take, do: nil, else: :json.decode(encode_run_item_action(action))
+    %{op: :claim_reward, kind: kind, action: action}
+  end
+
+  defp run_action_data({:event, key, {kind, value}}),
+    do: %{op: :event, value: key, payment: [kind, value]}
+
+  defp run_action_data({:ignore_path, key, room}),
+    do: %{op: :ignore_path, value: [key, room]}
+
+  defp run_action_data({:reveal_reward, kind, sources}),
+    do: %{op: :reveal_reward, kind: kind, sources: sources}
+
+  defp run_action_data({:shop, action}) when is_atom(action), do: %{op: :shop, action: [action]}
+  defp run_action_data({:shop, {action, value}}), do: %{op: :shop, action: [action, value]}
+
+  defp run_action_data({op, value}), do: %{op: op, value: value}
+  defp run_action_data(op) when op in @run_simple_actions, do: %{op: op}
+
+  defp run_action!(%{"op" => op} = node) do
+    case op do
+      op when op in ["item", "combat", "combat_item"] ->
+        keys!(node, ["op", "action"])
+        kind = enum!(op, [:item, :combat, :combat_item])
+        json = nested_json(node["action"])
+
+        {kind,
+         if(kind == :combat, do: decode_combat_action(json), else: decode_run_item_action(json))}
+
+      "shop" ->
+        keys!(node, ["op", "action"])
+        {:shop, run_shop_action!(node["action"])}
+
+      "claim_reward" when is_map_key(node, "kind") ->
+        keys!(node, ["op", "kind", "action"])
+
+        value =
+          if node["action"] == :null,
+            do: :take,
+            else: decode_run_item_action(nested_json(node["action"]))
+
+        {:claim_reward, enum!(node["kind"], @run_rewards), value}
+
+      "event" when is_map_key(node, "payment") ->
+        keys!(node, ["op", "value", "payment"])
+        {:event, run_string!(node["value"]), run_payment!(node["payment"])}
+
+      "reveal_reward" when is_map_key(node, "sources") ->
+        keys!(node, ["op", "kind", "sources"])
+
+        {:reveal_reward, enum!(node["kind"], [:normal, :upgraded_normal, :rare]),
+         run_reward_sources!(node["sources"])}
+
+      op when is_map_key(node, "value") ->
+        keys!(node, ["op", "value"])
+        run_parameter_action!(op, node["value"])
+
+      op ->
+        keys!(node, ["op"])
+        enum!(op, @run_simple_actions)
+    end
+  end
+
+  defp run_parameter_action!("event", key), do: {:event, run_string!(key)}
+
+  defp run_parameter_action!("ignore_path", [key, room]),
+    do: {:ignore_path, run_string!(key), run_string!(room)}
+
+  defp run_parameter_action!("quick_start", region),
+    do: {:quick_start, enum!(region, [:city, :beyond, :ending])}
+
+  defp run_parameter_action!("event_reward_sources", "skip"), do: {:event_reward_sources, :skip}
+
+  defp run_parameter_action!("event_reward_sources", sources),
+    do: {:event_reward_sources, run_reward_sources!(sources)}
+
+  defp run_parameter_action!(op, value)
+       when op in ["reveal_reward", "skip_reward", "claim_reward"],
+       do: {enum!(op, [:reveal_reward, :skip_reward, :claim_reward]), enum!(value, @run_rewards)}
+
+  defp run_parameter_action!(op, value) when op in ["draft_card", "discard_for_reward"],
+    do: {enum!(op, @run_index_actions), nonnegative!(value)}
+
+  defp run_parameter_action!(op, value), do: {enum!(op, @run_string_actions), run_string!(value)}
+
+  defp run_shop_action!([op]), do: enum!(op, @shop_simple_actions)
+  defp run_shop_action!(["shop_remove", copy]), do: {:shop_remove, run_string!(copy)}
+  defp run_shop_action!([op, index]), do: {enum!(op, @shop_index_actions), nonnegative!(index)}
+
+  defp run_reward_sources!(sources) when length(sources) == 3 do
+    unless Enum.uniq(sources) == sources, do: raise(ArgumentError, "duplicate reward source")
+    Enum.map(sources, &enum!(&1, @run_characters ++ [:colorless]))
+  end
+
+  defp run_fields!(node, module) do
+    fields = module |> struct() |> Map.from_struct() |> Map.keys()
+    keys!(node, Enum.map(fields, &Atom.to_string/1))
+    Map.new(fields, &{&1, nullable(Map.fetch!(node, Atom.to_string(&1)))})
+  end
+
+  defp nested_json(node), do: IO.iodata_to_binary(canonical(node))
+
+  defp run_string!(value) when is_binary(value) and value != "", do: value
+  defp run_string!(_), do: raise(ArgumentError, "invalid run identifier")
+  defp run_strings!(values) when is_list(values), do: Enum.map(values, &run_string!/1)
+  defp run_optional_enum!(nil, _allowed), do: nil
+  defp run_optional_enum!(value, allowed), do: enum!(value, allowed)
+
+  defp run_map_data(map) do
+    rooms = for key <- Enum.sort(Map.keys(map.rooms)), do: Map.from_struct(map.rooms[key])
+    %{rooms: rooms, start: map.start, paths: Enum.map(map.paths, &Tuple.to_list/1)}
+  end
+
+  defp run_map!(node) do
+    keys!(node, ["rooms", "start", "paths"])
+
+    rooms =
+      Enum.map(node["rooms"], fn room ->
+        fields = run_fields!(room, RunMap.Room)
+        struct!(RunMap.Room, %{fields | kind: enum!(fields.kind, @run_kinds)})
+      end)
+
+    paths = Enum.map(node["paths"], fn [from, to] -> {run_string!(from), run_string!(to)} end)
+    RunMap.new(rooms, paths, run_string!(node["start"]))
+  end
+
+  defp run_active_encounter!(nil), do: nil
+  defp run_active_encounter!([kind, key]), do: {enum!(kind, [:combat, :elite]), run_string!(key)}
+
+  defp run_encounter_decks!(decks) do
+    Map.new(decks, fn {region, deck} ->
+      {enum!(region, @run_regions),
+       Map.new(deck, fn {kind, keys} ->
+         {enum!(kind, [:first, :combat, :elite, :boss]), run_strings!(keys)}
+       end)}
+    end)
+  end
+
+  defp run_rewards_data(rewards) do
+    %{
+      hidden: rewards.hidden,
+      revealed:
+        Map.new(rewards.revealed, fn
+          {:potion, potion} -> {:potion, worker_data(potion)}
+          {kind, offer} -> {kind, run_offer_data(offer)}
+        end)
+    }
+  end
+
+  defp run_rewards!(node) do
+    keys!(node, ["hidden", "revealed"])
+
+    %RunRewards{
+      hidden:
+        Map.new(node["hidden"], fn {kind, amount} ->
+          {enum!(kind, @run_rewards), nonnegative!(amount)}
+        end),
+      revealed:
+        Map.new(node["revealed"], fn
+          {"potion", potion} -> {:potion, potion!(potion)}
+          {kind, offer} -> {enum!(kind, @run_rewards), run_offer!(offer)}
+        end)
+    }
+  end
+
+  defp run_shop_data(nil), do: nil
+
+  defp run_shop_data(shop) do
+    %{
+      closing: shop.closing,
+      removed: shop.removed,
+      stock:
+        Enum.map(shop.stock, fn offer ->
+          item =
+            if is_struct(offer.item, Potion),
+              do: worker_data(offer.item),
+              else: run_reward_data(offer.item)
+
+          %{offer | item: item}
+        end)
+    }
+  end
+
+  defp run_shop!(nil), do: nil
+
+  defp run_shop!(node) do
+    keys!(node, ["closing", "removed", "stock"])
+
+    stock =
+      Enum.map(node["stock"], fn offer ->
+        keys!(offer, ["source", "item", "price"])
+        source = enum!(offer["source"], [:normal, :rare, :colorless, :relic, :potion])
+
+        item =
+          if source == :potion,
+            do: potion!(offer["item"]),
+            else: run_reward!(offer["item"], source)
+
+        %{source: source, item: item, price: nonnegative!(offer["price"])}
+      end)
+
+    %Merchant{closing: node["closing"], removed: node["removed"], stock: stock}
+  end
+
+  defp run_draft_data(nil), do: nil
+
+  defp run_draft_data(draft),
+    do: %{
+      remaining: draft.remaining,
+      stock: Enum.map(draft.stock, fn {source, card} -> [source, card_data(card)] end)
+    }
+
+  defp run_draft!(nil), do: nil
+
+  defp run_draft!(node) do
+    keys!(node, ["remaining", "stock"])
+
+    %{
+      remaining: nonnegative!(node["remaining"]),
+      stock:
+        Enum.map(node["stock"], fn [source, card] ->
+          {enum!(source, [:normal, :rare]), card!(card)}
+        end)
+    }
+  end
+
+  defp run_event_data(nil), do: nil
+
+  defp run_event_data(event) do
+    definition =
+      event.definition
+      |> Map.from_struct()
+      |> Map.update!(:options, &Enum.map(&1, fn option -> run_event_option_data(option) end))
+
+    event
+    |> Map.from_struct()
+    |> Map.merge(%{
+      definition: definition,
+      option: run_event_option_data(event.option),
+      payment: if(event.payment, do: Tuple.to_list(event.payment)),
+      pending_curse: if(event.pending_curse, do: card_data(event.pending_curse)),
+      effects: Enum.map(event.effects, &run_event_rule_data/1)
+    })
+  end
+
+  defp run_event!(nil), do: nil
+
+  defp run_event!(node) do
+    fields = run_fields!(node, RunEvent)
+    definition = run_fields!(fields.definition, RunEventDefinition)
+
+    definition =
+      struct!(RunEventDefinition, %{
+        definition
+        | options: Enum.map(definition.options, &run_event_option!/1),
+          select_relic: run_optional_enum!(definition.select_relic, [:hidden, :visible])
+      })
+
+    struct!(RunEvent, %{
+      fields
+      | definition: definition,
+        option: run_event_option!(fields.option),
+        payment: run_payment!(fields.payment),
+        payment_rarity: run_optional_enum!(fields.payment_rarity, CardFilter.rarities()),
+        pending_curse: if(fields.pending_curse, do: card!(fields.pending_curse)),
+        reward_sources: run_optional_enum!(fields.reward_sources, [:normal, :rare]),
+        effects: Enum.map(fields.effects, &run_event_rule!/1),
+        modifiers: Enum.map(fields.modifiers, &enum!(&1, Spire.Daily.modifiers()))
+    })
+  end
+
+  defp run_payment!(nil), do: nil
+  defp run_payment!(["potion", index]), do: {:potion, nonnegative!(index)}
+  defp run_payment!([tag, key]), do: {enum!(tag, [:card, :relic]), run_string!(key)}
+
+  defp run_event_option_data(nil), do: nil
+
+  defp run_event_option_data(option) do
+    option
+    |> Map.from_struct()
+    |> Map.merge(%{
+      combat_reward: if(option.combat_reward, do: Map.from_struct(option.combat_reward)),
+      effects: Enum.map(option.effects, &run_event_rule_data/1)
+    })
+  end
+
+  defp run_event_option!(nil), do: nil
+
+  defp run_event_option!(node) do
+    fields = run_fields!(node, RunEventDefinition.Option)
+
+    encounter =
+      if is_list(fields.encounter),
+        do: run_strings!(fields.encounter),
+        else: run_optional_enum!(fields.encounter, [:combat, :elite])
+
+    struct!(RunEventDefinition.Option, %{
+      fields
+      | encounter: encounter,
+        combat_reward: if(fields.combat_reward, do: encounter_reward!(fields.combat_reward)),
+        excluded_character: run_optional_enum!(fields.excluded_character, @run_characters),
+        effects: Enum.map(fields.effects, &run_event_rule!/1)
+    })
+  end
+
+  defp run_event_rule_data(rule),
+    do: Map.from_struct(rule) |> Map.update!(:amount, &Quantity.mechanics/1)
+
+  defp run_event_rule!(node) do
+    fields = run_fields!(node, RunEventDefinition.Rule)
+
+    struct!(RunEventDefinition.Rule, %{
+      fields
+      | amount: quantity!(fields.amount),
+        op: enum!(fields.op, @run_event_ops),
+        card_tag: run_optional_enum!(fields.card_tag, CardFilter.tags()),
+        card_rarity: run_optional_enum!(fields.card_rarity, CardFilter.rarities()),
+        character: run_optional_enum!(fields.character, @run_characters),
+        rarities: Enum.map(fields.rarities, &enum!(&1, CardFilter.rarities()))
+    })
   end
 
   def encode_run_item_action(op)
@@ -1289,7 +1798,8 @@ defmodule Spire.Codec do
 
   defp run_offer!(%{"kind" => kind} = node)
        when kind in ["normal", "rare", "relic", "colorless", "boss"] do
-    keys!(node, ["kind", "cards", "sources", "packs", "size", "minimum"])
+    upgraded = Map.get(node, "upgraded")
+    keys!(Map.delete(node, "upgraded"), ["kind", "cards", "sources", "packs", "size", "minimum"])
     kind = enum!(kind, [:normal, :rare, :relic, :colorless, :boss])
 
     sources =
@@ -1303,7 +1813,7 @@ defmodule Spire.Codec do
     unless length(sources) == length(cards),
       do: raise(ArgumentError, "invalid physical reward sources")
 
-    %{
+    offer = %{
       kind: kind,
       cards: cards,
       sources: sources,
@@ -1311,6 +1821,8 @@ defmodule Spire.Codec do
       size: nonnegative!(node["size"]),
       minimum: nonnegative!(node["minimum"])
     }
+
+    if upgraded, do: Map.put(offer, :upgraded, true), else: offer
   end
 
   defp run_offer!(%{"kind" => "cards"} = node) do

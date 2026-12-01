@@ -25,7 +25,9 @@ defmodule Spire.Content.BoardGame.Events.Encounters do
             encounter: :combat,
             combat_reward: %EncounterReward{key: "Hallway Encounter", gold: 0, relic: false}
           )
-        ], first_floor_skip: true),
+        ],
+        first_floor_skip: true
+      ),
       new("BGMerchantEncounter", [option("browse", [], opens_shop: true)],
         first_floor_skip: true
       ),

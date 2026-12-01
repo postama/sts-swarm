@@ -63,7 +63,9 @@ defmodule Spire.Content.BoardGame.Events.Services do
           option("lose_second", [rule(:remove_revealed, 1)], revealed_card_slot: 1),
           option("lose_first", [rule(:remove_revealed, 1)], revealed_card_slot: 0),
           option("leave", [], no_removable_revealed: true)
-        ], reveal_cards: 3),
+        ],
+        reveal_cards: 3
+      ),
       new("BGGolden Wing", [
         option("purge", [rule(:damage, 2), rule(:remove_cards, 1)]),
         option("gold", [rule(:gain_gold, 2)])

@@ -36,3 +36,15 @@ See `../ELIXIR_PORT_GOAL.md` and `../docs/port/README.md` for scope, evidence,
 replay requirements and the outstanding checklist. The frozen Python scope
 remains the completion target; passing core tests does not establish port
 completion or learned understanding.
+
+`Spire.Run.board_game/4` wires a prepared solo starter deck and its character
+to seeded physical rewards and Neow. Supply the Acts I–III route graphs as
+`Spire.RunMap` values. The scheduler supplies the Act IV route when unlocked.
+Use `Spire.Run.legal_actions/1` and `Spire.Run.step/2` for progression and
+`Spire.Run.observe/1` for public model input. Use `Spire.Run.new/3` with
+explicit ordered decks or map tokens for controlled tests.
+
+`Spire.Codec.encode_run/1` and `decode_run/1` exchange complete trusted run
+checkpoints at the current development schema. Run actions have separate
+`encode_run_action/1` and `decode_run_action/1` functions. Checkpoints preserve
+the hidden map, deck order, and RNG for deterministic continuation.
