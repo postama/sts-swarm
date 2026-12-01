@@ -1,6 +1,8 @@
 defmodule Spire.Content.BoardGame.Events.Die do
   @moduledoc false
-  import Spire.RunEventDefinition, only: [new: 2, new: 3, option: 2, option: 3, rule: 2, rule: 3]
+  import Spire.RunEventDefinition,
+    only: [lock_relic_activation: 1, new: 2, new: 3, option: 2, option: 3, rule: 2, rule: 3]
+
   alias Spire.EncounterReward
 
   def definitions do
@@ -129,7 +131,9 @@ defmodule Spire.Content.BoardGame.Events.Die do
             die_success: false,
             required_potion: "BGGamblersBrew"
           )
-        ], locks_relic_activation: true),
+        ]
+      )
+      |> lock_relic_activation(),
       new("BGTheMausoleum", [
         option("rummage", [rule(:gain_relic, 1)], next_stage: "roll"),
         option("leave", []),

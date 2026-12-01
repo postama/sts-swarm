@@ -120,6 +120,27 @@ defmodule Spire.RunEventTest do
     assert resolved.items.deck == ["a", "b"]
   end
 
+  test "first Exordium replacements preserve the room and require Dead Adventurer's leave" do
+    run = run(["BGMerchantEncounter", "BGDeadAdventurer", "BGGolden Shrine"])
+    start = %Room{key: "camp", kind: :campfire, row: 0}
+    event = %Room{key: "event", kind: :event, row: 1}
+    map = RunMap.new([start, event], [{"camp", "event"}], "camp")
+
+    run =
+      %{run | maps: %{exordium: map}}
+      |> Run.step({:enter_room, "camp"})
+      |> Run.step(:rest)
+      |> Run.step({:enter_room, "event"})
+
+    assert Run.observe(run).floor == 2
+    assert Run.observe(run).event.key == "BGDeadAdventurer"
+    assert Run.legal_actions(run) == [{:event, "leave_initial"}]
+    replacement = Run.step(run, {:event, "leave_initial"})
+    assert Run.observe(replacement).position == "event"
+    assert Run.observe(replacement).floor == 2
+    assert Run.observe(replacement).event.key == "BGGolden Shrine"
+  end
+
   test "Golden Idol grants its relic before dealing normal damage" do
     relic = Relics.fetch!("BGRegal Pillow")
 
@@ -135,6 +156,45 @@ defmodule Spire.RunEventTest do
     assert RunItems.owned_relics(resolved.items) == [relic]
     assert State.actor!(resolved.items.state, "p").hp == 12
     assert State.actor!(resolved.items.state, "p").block == 0
+  end
+
+  test "Big Fish shows the reserved Curse and gives it after the relic is equipped" do
+    curse = Cards.fetch!("BGInjury")
+    relic = Relics.fetch!("BGRegal Pillow")
+
+    entered =
+      ["BGBig Fish"]
+      |> run(decks: %{curse: [curse], relic: [relic]})
+      |> Run.step({:enter_room, "event"})
+
+    chosen = Run.step(entered, {:event, "box"})
+    assert Run.observe(chosen).event.drawn_curse == Spire.Card.mechanics(curse)
+    assert chosen.items.decks.curse == []
+    assert chosen.items.deck == entered.items.deck
+    resolved = Run.step(chosen, {:item, {:claim_run_reward, 0}})
+
+    assert Catalog.card!(
+             resolved.items.catalog,
+             resolved.items.state,
+             List.last(resolved.items.deck)
+           ) == curse
+
+    prevented = %{entered | items: RunItems.equip(entered.items, Relics.fetch!("BGOmamori"))}
+    chosen = Run.step(prevented, {:event, "box"})
+    assert Run.observe(chosen).event.drawn_curse == nil
+    assert chosen.items.decks.curse == [curse]
+  end
+
+  test "Big Fish prioritizes an unupgraded Strike for its tagged removal" do
+    entered = ["BGBig Fish"] |> run() |> Run.step({:enter_room, "event"})
+
+    items =
+      entered.items |> RunItems.smith("a") |> RunItems.obtain_card(Cards.fetch!("BGStrike_R"))
+
+    basic = List.last(items.deck)
+    resolved = Run.step(%{entered | items: items}, {:event, "remove_strike"})
+    assert "a" in resolved.items.deck
+    refute basic in resolved.items.deck
   end
 
   test "Face Trader offers the newly acquired relic as a possible payment" do

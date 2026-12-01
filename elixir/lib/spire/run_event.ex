@@ -1,6 +1,7 @@
 defmodule Spire.RunEvent do
   @moduledoc "Resumes ordered Event effects after item, card and die decisions."
   alias Spire.{
+    Card,
     CardFilter,
     Catalog,
     Effect,
@@ -64,6 +65,7 @@ defmodule Spire.RunEvent do
       stage: event.stage,
       revealed_relic: event.revealed_relic,
       revealed_cards: event.revealed_cards,
+      drawn_curse: if(event.pending_curse, do: Card.mechanics(event.pending_curse)),
       reward_sources: event.reward_sources,
       options:
         if(is_nil(event.option),
@@ -321,14 +323,13 @@ defmodule Spire.RunEvent do
   end
 
   defp resolve(event, %{op: :draw_curse}, _, items, rng) do
-    {cards, deck} = Enum.split(Map.get(items.decks, :curse, []), 1)
+    case {RunItems.policy?(items, :block_curses), Map.get(items.decks, :curse, [])} do
+      {false, [card | rest]} ->
+        {%{event | pending_curse: card}, put_in(items.decks[:curse], rest), rng}
 
-    items =
-      if RunItems.policy?(items, :block_curses),
-        do: items,
-        else: put_in(items.decks[:curse], deck)
-
-    {%{event | pending_curse: List.first(cards)}, items, rng}
+      _ ->
+        {event, items, rng}
+    end
   end
 
   defp resolve(event, %{op: :apply_drawn_curse}, _, items, rng) do
@@ -453,11 +454,13 @@ defmodule Spire.RunEvent do
     filter = if filters != [], do: CardFilter.all(filters)
 
     if op == :remove_tag do
-      copy =
-        Enum.find(
+      candidates =
+        Enum.filter(
           items.deck,
           &(RunItems.removable?(items, &1) and CardFilter.evaluate(filter, card(items, &1)))
         )
+
+      copy = Enum.find(candidates, &card(items, &1).upgrade) || List.first(candidates)
 
       {event, if(copy, do: RunItems.remove_card(items, copy), else: items), rng}
     else

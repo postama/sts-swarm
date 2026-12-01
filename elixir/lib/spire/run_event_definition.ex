@@ -60,6 +60,9 @@ defmodule Spire.RunEventDefinition do
     struct!(__MODULE__, [key: key, options: options] ++ settings)
   end
 
+  def lock_relic_activation(%__MODULE__{} = definition),
+    do: %{definition | locks_relic_activation: true}
+
   def option(key, effects, settings \\ []) do
     struct!(Option, [key: key, effects: effects] ++ settings)
   end
