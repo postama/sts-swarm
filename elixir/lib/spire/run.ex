@@ -118,7 +118,8 @@ defmodule Spire.Run do
       maps: maps,
       character: Keyword.get(options, :character),
       event_decks: Keyword.get(options, :event_decks, %{}),
-      colorless_unlocked: Keyword.get(options, :colorless_unlocked, false),
+      colorless_unlocked:
+        Keyword.get(options, :colorless_unlocked, Map.get(items.decks, :colorless, []) != []),
       rng: RNG.new(Keyword.get(options, :seed, 0)),
       ascension: Keyword.get(options, :ascension, 0),
       uncertain_future: Keyword.get(options, :uncertain_future, false),
@@ -708,7 +709,7 @@ defmodule Spire.Run do
     room = RunMap.room!(map(run), position)
     items = RunItems.room_targets(run.items, RunMap.above(map(run), position))
 
-    {shop, items} = if room.kind == :shop, do: Merchant.open(items), else: {nil, items}
+    {shop, items} = if room.kind == :shop, do: open_merchant(run, items), else: {nil, items}
 
     {phase, items} =
       case room.kind do
@@ -800,7 +801,7 @@ defmodule Spire.Run do
         %{run | opening: event, items: items, rng: rng}
 
       {:done, _event, items, rng} ->
-        {shop, items} = Merchant.open(items)
+        {shop, items} = open_merchant(run, items)
         %{run | opening: nil, items: items, rng: rng, phase: :quick_shop, shop: shop}
     end
   end
@@ -852,12 +853,14 @@ defmodule Spire.Run do
       RunItems.resolve_effects(items, [Effect.lose_hp(items.owner, Quantity.literal(:hp, amount))])
 
   defp finish_event(run, %{opens_shop: true}) do
-    {shop, items} = Merchant.open(run.items)
+    {shop, items} = open_merchant(run, run.items)
     %{run | shop: shop, items: items, phase: :room}
   end
 
   defp finish_event(run, %{encounter: nil}), do: %{run | phase: :travel}
   defp finish_event(run, option), do: %{run | event_encounter: option, phase: :event_combat}
+
+  defp open_merchant(run, items), do: Merchant.open(items, colorless: run.colorless_unlocked)
 
   defp draw_event(run, skipped) do
     keys = Map.fetch!(run.event_decks, run.region)

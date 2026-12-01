@@ -60,6 +60,14 @@ defmodule Spire.DailyTest do
     assert State.actor!(resolved.items.state, "p").hp == 10
   end
 
+  test "a Daily colorless starting reward does not unlock that stock at the Merchant" do
+    locked = run([:all_star], [:shop]) |> Run.step({:enter_room, "0"})
+    unlocked = run([:all_star], [:shop], colorless_unlocked: true) |> Run.step({:enter_room, "0"})
+    refute Enum.any?(Run.observe(locked).shop.stock, &(&1.source == :colorless))
+    assert Enum.count(Run.observe(unlocked).shop.stock, &(&1.source == :colorless)) == 3
+    assert locked.items.decks.colorless |> length() == 17
+  end
+
   test "Prismatic chooses distinct physical origins before combat or Event reveals" do
     run = run([:prismatic_shard], [:event], event_decks: %{exordium: ["BGCursed Tome"]})
     assert Map.has_key?(run.items.relics, "BGPrismaticShard")

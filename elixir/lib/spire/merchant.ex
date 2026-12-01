@@ -4,9 +4,14 @@ defmodule Spire.Merchant do
 
   defstruct stock: [], closing: false, removed: false
 
-  def open(items) do
+  def open(items, options \\ []) do
     {normal, items} = RunItems.reveal_reward_cards(items, :normal, 3)
-    {colorless, items} = RunItems.reveal_reward_cards(items, :colorless, 3)
+
+    {colorless, items} =
+      if Keyword.get(options, :colorless, true),
+        do: RunItems.reveal_reward_cards(items, :colorless, 3),
+        else: {[], items}
+
     {relics, relic_deck} = draw_relics(Map.get(items.decks, :relic, []), items.relics, [], 3)
     {potions, potion_deck} = Enum.split(items.state.potion_deck || [], 3)
     items = %{items | decks: Map.put(items.decks, :relic, relic_deck)}
