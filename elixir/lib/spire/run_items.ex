@@ -119,6 +119,7 @@ defmodule Spire.RunItems do
     {seed, options} = Keyword.pop(options, :seed, 0)
     {supply, options} = Keyword.pop(options, :supply, [])
     {temporary, options} = Keyword.pop(options, :temporary_cards, [])
+    {supply_cards, options} = Keyword.pop(options, :supply_cards, [])
     player = State.actor!(run.state, run.owner)
 
     state = State.new(Map.put(enemies, run.owner, player), seed)
@@ -131,16 +132,19 @@ defmodule Spire.RunItems do
 
     state = copy_player_resources(state, run.state, run.owner)
 
-    {temporary, state} =
-      Enum.map_reduce(temporary, state, fn card, state ->
-        {state, copy} = Catalog.instantiate(state, run.catalog, card)
-        {copy, state}
-      end)
-
-    state =
-      State.put_zones(state, run.owner, Zones.new(draw: run.deck ++ temporary, supply: supply))
+    {temporary, state} = instantiate_cards(state, run.catalog, temporary)
+    {supplied, state} = instantiate_cards(state, run.catalog, supply_cards)
+    zones = Zones.new(draw: run.deck ++ temporary, supply: supply ++ supplied)
+    state = State.put_zones(state, run.owner, zones)
 
     {state, Keyword.put(options, :relics, owned_relics(run))}
+  end
+
+  defp instantiate_cards(state, catalog, cards) do
+    Enum.map_reduce(cards, state, fn card, state ->
+      {state, copy} = Catalog.instantiate(state, catalog, card)
+      {copy, state}
+    end)
   end
 
   def finish_combat(run, %Combat{phase: outcome} = combat) when outcome in [:won, :lost] do
@@ -787,7 +791,10 @@ defmodule Spire.RunItems do
       card = Card.upgraded(run.state.card_instances[copy])
       put_in(run.state.card_instances[copy], card)
     else
-      %{run | catalog: Catalog.upgrade_copy(run.catalog, copy)}
+      upgrade = run.catalog |> Catalog.card!(copy) |> Card.upgraded()
+      definitions = Map.put_new(run.catalog.definitions, upgrade.key, upgrade)
+      catalog = Catalog.upgrade_copy(%{run.catalog | definitions: definitions}, copy)
+      %{run | catalog: catalog}
     end
   end
 

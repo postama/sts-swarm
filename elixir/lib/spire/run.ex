@@ -4,12 +4,28 @@ defmodule Spire.Run do
   player-visible state and step/2 for checked transitions.
   """
 
-  alias Spire.{Combat, PotionInventory, RNG, RunEncounterDeck, RunItems, RunMap, State}
+  alias Spire.{
+    CardSupply,
+    Combat,
+    PotionInventory,
+    RNG,
+    RunEncounterDeck,
+    RunItems,
+    RunMap,
+    State
+  }
+
   alias Spire.Content.BoardGame.{Cards, Encounters, Events, Relics}
   alias Spire.{Catalog, Daily, Effect, Merchant, Neow, Quantity, RunDecks, RunEvent, RunRewards}
 
   @regions [:exordium, :city, :beyond, :ending]
   @act_keys [:ruby, :sapphire, :emerald]
+  @starter_relics %{
+    ironclad: "BoardGame:BurningBlood",
+    silent: "BGRing of the Snake",
+    defect: "BGCrackedCore",
+    watcher: "BoardGame:BGMiracles"
+  }
 
   @enforce_keys [:items, :maps, :rng]
   defstruct [
@@ -60,8 +76,18 @@ defmodule Spire.Run do
     {decks, potions} = RunDecks.deal(character, seed, deal_options)
     state = PotionInventory.put_deck(items.state, items.state.potion_deck || potions)
     items = %{items | state: state, decks: Map.merge(decks, items.decks)}
-    die = Relics.fetch!("BoardGame:BGTheDieRelic")
-    items = if Map.has_key?(items.relics, die.key), do: items, else: RunItems.equip(items, die)
+    items = if character == :defect, do: set_defect_board(items), else: items
+
+    items =
+      Enum.reduce(
+        [Map.fetch!(@starter_relics, character), "BoardGame:BGTheDieRelic"],
+        items,
+        fn key, items ->
+          if Map.has_key?(items.relics, key),
+            do: items,
+            else: RunItems.equip(items, Relics.fetch!(key))
+        end
+      )
 
     items =
       RunItems.resolve_effects(items, [Effect.gain_gold(items.owner, Quantity.literal(:gold, 1))])
@@ -71,6 +97,16 @@ defmodule Spire.Run do
       maps,
       options |> Keyword.put(:character, character) |> Keyword.put_new(:neow, true)
     )
+  end
+
+  defp set_defect_board(items) do
+    actor = State.actor!(items.state, items.owner)
+
+    %{
+      items
+      | state:
+          State.put_actor(items.state, items.owner, %{actor | orb_board: :defect, orb_slots: 3})
+    }
   end
 
   def new(%RunItems{} = items, maps, options \\ []) when is_map(maps) do
@@ -550,10 +586,17 @@ defmodule Spire.Run do
         else: encounter
 
     {seed, rng} = RNG.next53(rng)
-    temporary = if burning_elite?(run), do: List.duplicate(Cards.fetch!("BGBurn"), 2), else: []
+    burn = CardSupply.shared_status(Cards.Burn.base())
+    count = if burning_elite?(run), do: 2, else: 0
+    temporary = List.duplicate(burn, count)
+    supply = List.duplicate(Cards.Dazed.base(), 10) ++ List.duplicate(burn, 36 - count)
 
     {items, combat} =
-      RunItems.begin_encounter(run.items, encounter, seed: seed, temporary_cards: temporary)
+      RunItems.begin_encounter(run.items, encounter,
+        seed: seed,
+        temporary_cards: temporary,
+        supply_cards: supply
+      )
 
     {combat, _trace} = Combat.start(combat)
 

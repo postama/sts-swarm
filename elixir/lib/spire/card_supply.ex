@@ -25,6 +25,11 @@ defmodule Spire.CardSupply do
   def bind(rule, amount), do: %{rule | count: Quantity.bind(rule.count, amount)}
   def bind_context(rule, context), do: %{rule | count: Quantity.bind_context(rule.count, context)}
 
+  @doc "Marks a physical Status copy whose current face is assigned when gained."
+  def shared_status(%Card{kind: :status, ethereal: false} = card) do
+    %{card | tags: Enum.sort(Enum.uniq([:shared_status_supply | card.tags]))}
+  end
+
   def mechanics(rule),
     do: %{
       op: :gain_card_from_supply,
@@ -33,7 +38,8 @@ defmodule Spire.CardSupply do
       count: Quantity.mechanics(rule.count),
       source: :shared_physical_supply,
       destination: rule.destination,
-      matching: :immutable_mechanics,
+      matching:
+        if(shared_face?(rule.template), do: :status_face_or_mechanics, else: :immutable_mechanics),
       insufficient_supply: :take_available
     }
 
@@ -44,13 +50,19 @@ defmodule Spire.CardSupply do
     amount = Quantity.evaluate(rule.count, state, catalog)
     unless is_integer(amount) and amount >= 0, do: raise(ArgumentError, "invalid supply count")
     template = Card.mechanics(rule.template)
+    shared_face = shared_face?(rule.template)
 
     available =
       for {owner, zones} <- state.zones,
           State.actor!(state, owner).role == :player,
           copy <- zones.supply,
-          Card.mechanics(Catalog.card!(catalog, state, copy)) == template,
-          do: {owner, copy}
+          card = Catalog.card!(catalog, state, copy),
+          shared <- [
+            shared_face and Map.has_key?(state.card_instances, copy) and
+              :shared_status_supply in card.tags
+          ],
+          shared or Card.mechanics(card) == template,
+          do: {owner, copy, shared}
 
     available = Enum.sort(available)
 
@@ -61,7 +73,12 @@ defmodule Spire.CardSupply do
     destination = if rule.destination == :draw_top, do: :draw, else: :discard
 
     {next, movements} =
-      Enum.reduce(selected, {state, []}, fn {holder, copy}, {current, trace} ->
+      Enum.reduce(selected, {state, []}, fn {holder, copy, shared}, {current, trace} ->
+        current =
+          if shared,
+            do: put_in(current.card_instances[copy], shared_status(rule.template)),
+            else: current
+
         current =
           if holder == rule.owner do
             current
@@ -96,4 +113,7 @@ defmodule Spire.CardSupply do
        movements: movements
      }}
   end
+
+  defp shared_face?(card),
+    do: card.kind == :status and not card.ethereal and :board_game_status in card.tags
 end

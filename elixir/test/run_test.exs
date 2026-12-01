@@ -176,6 +176,19 @@ defmodule Spire.RunTest do
            ) == 2
 
     assert run.items.deck == ["a"]
+
+    state = run.combat.state
+    supply = State.zones!(state, "p").supply
+    assert length(supply) == 44
+
+    gain =
+      Spire.CardSupply.new("p", Cards.Slimed.base(), Spire.Quantity.literal(:count, 1), :discard)
+
+    {state, trace} = Spire.CardSupply.resolve(state, gain, run.combat.catalog)
+    assert [copy] = trace.copies
+    assert copy in supply
+    assert Catalog.card!(run.combat.catalog, state, copy).key == "BGSlimed"
+    assert length(State.zones!(state, "p").supply) == 43
   end
 
   test "the fixed Act IV route requires all three keys after Act III" do

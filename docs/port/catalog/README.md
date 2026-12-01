@@ -748,3 +748,9 @@ changes. Elixir resumes each decision from its version-1 worker checkpoint and
 compares public card mechanics independently from the private replay state.
 `Run.preview/2` computes verified public consequences for supported immediate
 transitions and stops before hidden rooms, reward reveals and encounter setup.
+
+The solo combat handoff installs the selected character's starting ability and
+provides the printed 10 Dazes and 36 Status cards (rulebook pp. 3–4, 6 and 24).
+Burning Elite draws its two starting Burns from those 36. The shared Status
+supply assigns a face when a copy is gained. The imported Void variant uses
+the same physical supply convention pending a separate printed-face check.

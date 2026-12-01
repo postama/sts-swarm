@@ -13,7 +13,14 @@ defmodule Spire.CardFilter do
   ]
   @kinds [:attack, :skill, :power, :status, :curse]
   @rarities [:basic, :common, :uncommon, :rare, :special, :curse]
-  @tags [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv]
+  @tags [
+    :starter_strike,
+    :claw_2,
+    :starter_defend,
+    :board_game_status,
+    :shared_status_supply,
+    :shiv
+  ]
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
   @doc "Trait eligibility for an effect that repeats an Attack or Skill; not play permission."

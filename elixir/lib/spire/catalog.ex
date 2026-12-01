@@ -104,11 +104,10 @@ defmodule Spire.Catalog do
 
   def upgrade_copy(%__MODULE__{} = catalog, copy) do
     upgraded = catalog |> card!(copy) |> Card.upgraded()
-    definitions = Map.put_new(catalog.definitions, upgraded.key, upgraded)
 
-    unless Map.fetch!(definitions, upgraded.key) == upgraded,
-      do: raise(ArgumentError, "registered upgrade differs from its definition")
+    unless Map.get(catalog.definitions, upgraded.key) == upgraded,
+      do: raise(ArgumentError, "upgrade definition is not registered")
 
-    %{catalog | definitions: definitions, copies: Map.put(catalog.copies, copy, upgraded.key)}
+    %{catalog | copies: Map.put(catalog.copies, copy, upgraded.key)}
   end
 end

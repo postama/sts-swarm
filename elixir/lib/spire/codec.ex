@@ -2256,17 +2256,23 @@ defmodule Spire.Codec do
       "insufficient_supply"
     ])
 
+    rule =
+      Spire.CardSupply.new(
+        target!(node["owner"]),
+        card!(node["template"]),
+        quantity!(node["count"]),
+        enum!(node["destination"], [:draw_top, :discard])
+      )
+
+    # Older development checkpoints described all supply matching structurally.
+    matching = rule |> Spire.CardSupply.mechanics() |> Map.fetch!(:matching) |> Atom.to_string()
+
     unless node["source"] == "shared_physical_supply" and
-             node["matching"] == "immutable_mechanics" and
+             node["matching"] in ["immutable_mechanics", matching] and
              node["insufficient_supply"] == "take_available",
            do: raise(ArgumentError, "invalid physical supply policy")
 
-    Spire.CardSupply.new(
-      target!(node["owner"]),
-      card!(node["template"]),
-      quantity!(node["count"]),
-      enum!(node["destination"], [:draw_top, :discard])
-    )
+    rule
   end
 
   defp rule!(%{"op" => "enemy_escape"} = node) do
