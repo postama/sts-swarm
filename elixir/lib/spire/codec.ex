@@ -616,7 +616,9 @@ defmodule Spire.Codec do
   end
 
   defp run_active_encounter!(nil), do: nil
-  defp run_active_encounter!([kind, key]), do: {enum!(kind, [:combat, :elite]), run_string!(key)}
+
+  defp run_active_encounter!([kind, key]),
+    do: {enum!(kind, [:combat, :elite, :boss]), run_string!(key)}
 
   defp run_encounter_decks!(decks) do
     Map.new(decks, fn {region, deck} ->

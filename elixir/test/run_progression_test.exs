@@ -56,6 +56,54 @@ defmodule Spire.RunProgressionTest do
     end
   end
 
+  test "the assigned Boss card is public without exposing other Boss draws" do
+    maps = %{
+      exordium: map([{:campfire, false}, {:boss, false}]),
+      city: map([{:boss, false}])
+    }
+
+    assigned = "BoardGame:Hexaghost"
+
+    encounter_decks = %{
+      exordium: %{boss: [assigned, "BoardGame:TheGuardian"]},
+      city: %{boss: ["BoardGame:Collector"]}
+    }
+
+    run =
+      Run.new(combat_ready_items(), maps,
+        ascension: 10,
+        uncertain_future: true,
+        encounter_decks: encounter_decks
+      )
+
+    other =
+      put_in(run.encounter_decks, %{
+        exordium: %{boss: [assigned, "BoardGame:SlimeBoss"]},
+        city: %{boss: ["BoardGame:Champ"]}
+      })
+
+    assert Run.observe(other) == Run.observe(run)
+
+    assert %{key: ^assigned, members: [%{boss: true, definition: definition}]} =
+             Run.observe(run).boss
+
+    assert definition ==
+             "BGHexaghost_a10"
+             |> Spire.Content.BoardGame.Monsters.fetch!()
+             |> Spire.EnemyDefinition.mechanics()
+
+    run =
+      run
+      |> Run.step({:enter_room, "0"})
+      |> Run.step(:rest)
+      |> Run.step({:enter_room, "1"})
+      |> Run.step(:begin_combat)
+
+    assert Run.observe(run).boss.key == assigned
+    assert Codec.decode_run(Codec.encode_run(run)) == run
+    assert Run.observe(win_combat(run, 60)).boss == nil
+  end
+
   test "Terminal and Insanity change a won combat before moving on" do
     run =
       Run.board_game(combat_ready_items(), %{exordium: map([{:combat, false}])}, :ironclad,
@@ -222,9 +270,14 @@ defmodule Spire.RunProgressionTest do
     action = select_action(Run.legal_actions(run))
 
     bosses =
-      if action == :finish_combat and Run.observe(run).room == :boss,
-        do: [run.combat.encounter_reward.key | bosses],
-        else: bosses
+      if action == :finish_combat and Run.observe(run).room == :boss do
+        assert Run.observe(run).boss.reward ==
+                 Spire.EncounterReward.mechanics(run.combat.encounter_reward)
+
+        [run.combat.encounter_reward.key | bosses]
+      else
+        bosses
+      end
 
     play_to_end(Run.step(run, action), bosses, budget - 1)
   end

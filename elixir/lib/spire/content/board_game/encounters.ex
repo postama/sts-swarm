@@ -1,6 +1,6 @@
 defmodule Spire.Content.BoardGame.Encounters do
   @moduledoc "Named board-game encounter lineups and threshold-based Ascension overrides."
-  alias Spire.{EncounterLineup, EncounterReward, EnemyPool}
+  alias Spire.{EncounterLineup, EncounterReward, EnemyDefinition, EnemyPool}
   alias Spire.Content.BoardGame.Monsters
 
   @exordium [
@@ -227,6 +227,25 @@ defmodule Spire.Content.BoardGame.Encounters do
   end
 
   def pools, do: Map.new(@pools, fn {key, variants} -> {key, EnemyPool.new(key, variants)} end)
+
+  def observe_boss(key, ascension) do
+    lineup = fetch!(key, ascension)
+    monsters = Monsters.all()
+    reward = EncounterReward.for_combat(lineup.reward, lineup.boss, ascension)
+
+    %{
+      key: key,
+      reward: EncounterReward.mechanics(reward),
+      members:
+        for {{monster, row, nil}, index} <- Enum.with_index(lineup.slots) do
+          %{
+            row: row,
+            boss: index == lineup.boss,
+            definition: monsters |> Map.fetch!(monster) |> EnemyDefinition.mechanics()
+          }
+        end
+    }
+  end
 
   def prepare(key, ascension, remaining, rng) do
     key

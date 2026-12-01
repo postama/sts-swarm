@@ -714,7 +714,7 @@ individual card. This is the inventoried solo scope.
 
 | Subsystem or Events | Source and port behavior |
 | --- | --- |
-| Map and encounter decks | Rulebook pp. 4, 9–10 and 20, plus Python `run_map.py` and `encounter_deck.py` for named encounter composition. The scheduler accepts supplied Acts I–III map layouts as Python does. Only the active map is observed. Face-down tokens have no kind or burning marker until entered. |
+| Map and encounter decks | Rulebook pp. 4, 9–10 and 20, plus Python `run_map.py` and `encounter_deck.py` for named encounter composition. The scheduler accepts supplied Acts I–III map layouts as Python does. Only the active map is observed. Face-down tokens have no kind or burning marker until entered. The [designer's Boss visibility ruling](https://boardgamegeek.com/thread/3442775/boss-hidden) allows inspection of the Boss already assigned to the board. The remaining Boss deck, future Acts and the second Ascension 13 Boss stay private until assigned. |
 | Campfire | Rulebook pp. 9 and 22. Rest heals 3 HP and uses the existing Rest hooks. Smith upgrades one physical copy. Recall spends the room action for Ruby. |
 | Ascension and region change | Rulebook pp. 4, 20 and 22, Python `ascension_start.py` and `ascension_boss.py`. Normal card rewards reshuffle on Acts II and III. Act III requires a distinct second boss at Ascension 13. |
 | Physical reward decks | Rulebook pp. 4, 8 and 20 for separate supplies, ticket substitutions and cycling unclaimed copies. Python normal, rare, curse and colorless modules supply identities and multiplicities. |
@@ -784,7 +784,9 @@ boss fights, and resolves the Act IV Merchant and Elite.
   includes a third quantity, and Woman in Blue includes a third purchase and
   two exit labels. Their frozen Python implementations omit those branches.
   Printed cards or an official ruling are needed to establish which options
-  apply and their prices or HP costs.
+  apply and their prices or HP costs. The designer ruling cited above allows
+  players to look at the assigned Boss during ordinary play. The imported
+  Knowing Skull option needs its printed wording checked in that context.
 - The imported Golden Wing, Scrap Ooze and World of Goop wording refers to HP
   loss. Python uses normal damage, which can consume Block. The port retains
   that reference behavior for these choices pending printed wording. The

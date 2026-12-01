@@ -167,6 +167,8 @@ defmodule Spire.Run do
   end
 
   def observe(%__MODULE__{} = run) do
+    visible_map = RunMap.observe(map(run), run.maps_revealed, run.uncertain_future)
+
     %{
       region: run.region,
       character: run.character,
@@ -178,7 +180,8 @@ defmodule Spire.Run do
       act_four_unlocked: run.act_four_unlocked,
       position: run.position,
       room: current_room(run),
-      map: RunMap.observe(map(run), run.maps_revealed, run.uncertain_future),
+      map: visible_map,
+      boss: observe_boss(run, visible_map),
       phase: run.phase,
       items: RunItems.observe(run.items),
       rewards: RunRewards.observe(run.rewards, run.items),
@@ -191,6 +194,23 @@ defmodule Spire.Run do
       specialized: Enum.map(run.specialized, &Spire.Card.mechanics/1),
       legal_actions: legal_actions(run)
     }
+  end
+
+  defp observe_boss(%{active_encounter: {:boss, key}, ascension: level}, _visible_map),
+    do: Encounters.observe_boss(key, level)
+
+  defp observe_boss(%{phase: phase}, _visible_map)
+       when phase in [:boss_defeated, :lost, :won],
+       do: nil
+
+  defp observe_boss(run, %{rooms: rooms}) do
+    with false <- run.phase == :combat and current_room(run) == :boss,
+         true <- Enum.any?(rooms, &(&1.kind == :boss)),
+         [key | _] <- get_in(run.encounter_decks, [run.region, :boss]) do
+      Encounters.observe_boss(key, run.ascension)
+    else
+      _ -> nil
+    end
   end
 
   def legal_actions(%{phase: :lost}), do: []
@@ -971,11 +991,12 @@ defmodule Spire.Run do
     [key | remaining] = get_in(run.encounter_decks, [run.region, kind])
     remaining = if kind == :boss, do: Enum.reject(remaining, &(&1 == key)), else: remaining
     run = put_in(run.encounter_decks[run.region][kind], remaining)
-    active = if kind in [:combat, :elite], do: {kind, key}
+    active = if kind in [:combat, :elite, :boss], do: {kind, key}
     {key, %{run | active_encounter: active}}
   end
 
   defp return_encounter(%{active_encounter: nil} = run), do: run
+  defp return_encounter(%{active_encounter: {:boss, _}} = run), do: %{run | active_encounter: nil}
 
   defp return_encounter(%{active_encounter: {kind, key}} = run) do
     run = update_in(run.encounter_decks[run.region][kind], &(&1 ++ [key]))
