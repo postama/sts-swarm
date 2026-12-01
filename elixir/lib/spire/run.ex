@@ -309,6 +309,28 @@ defmodule Spire.Run do
   defp preview_boundary(_run, {:reveal_reward, _kind}), do: :reward_reveal
   defp preview_boundary(_run, {:reveal_reward, _kind, _sources}), do: :reward_reveal
 
+  defp preview_boundary(run, {:shop, {:buy_shop_item, index}}) do
+    if Enum.at(run.shop.stock, index).source == :relic, do: :relic_acquisition
+  end
+
+  defp preview_boundary(run, {:shop, {:shop_remove, copy}}) do
+    card = Catalog.card!(run.items.catalog, run.items.state, copy)
+    if card.on_master_deck_remove, do: :card_removal_effect
+  end
+
+  defp preview_boundary(_run, {:shop, {:discard_shop_potion, _}}), do: nil
+
+  defp preview_boundary(run, {:shop, action}) do
+    closes_visit =
+      case action do
+        :close_shop -> run.shop.stock == []
+        :return_shop_stock -> true
+        {:return_shop_item, _} -> length(run.shop.stock) == 1
+      end
+
+    if run.quick_start && closes_visit, do: :act_setup
+  end
+
   defp preview_boundary(run, :rest) do
     if Enum.any?(RunItems.owned_relics(run.items), fn relic ->
          Enum.any?(relic.run_hooks, fn hook ->

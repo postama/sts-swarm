@@ -746,8 +746,12 @@ physical copies return unchanged.
 Event cases. It tracks legal options, persistent resources, physical deck
 changes, and six coupled die outcomes. Elixir resumes each decision from its version-1 worker checkpoint and
 compares public card mechanics independently from the private replay state.
-`Run.preview/2` computes verified public consequences for supported immediate
-transitions and stops before hidden rooms, reward reveals and encounter setup.
+`Run.preview/2` computes public consequences for supported immediate
+transitions, including visible Merchant card and potion purchases and removal
+of cards without a removal effect. It stops before hidden rooms, reward
+reveals, encounter setup, and the next Act setup at the end of a Quick Start
+Merchant visit. Relic purchases resolve through gameplay because acquisition
+may reveal hidden information.
 
 The solo combat handoff installs the selected character's starting ability and
 provides the printed 10 Dazes and 36 Status cards (rulebook pp. 3–4, 6 and 24).

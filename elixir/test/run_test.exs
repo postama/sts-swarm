@@ -110,6 +110,34 @@ defmodule Spire.RunTest do
     assert State.actor!(upgraded.items.state, "p").hp == 5
   end
 
+  test "Merchant previews resolve visible transactions without exposing the remaining decks" do
+    normal = Enum.map(["BGAnger", "BGCleave", "BGPommel Strike"], &Cards.fetch!/1)
+    relics = [Spire.Content.BoardGame.Relics.fetch!("BGRegal Pillow")]
+    shop = RunMap.new([room("shop", 0, :shop)], [], "shop")
+
+    enter = fn tail ->
+      items = items()
+      items = put_in(items.state.actors["p"].gold, 10)
+      items = %{items | decks: %{normal: normal ++ tail, relic: relics}}
+      items |> Run.new(%{exordium: shop}) |> Run.step({:enter_room, "shop"})
+    end
+
+    tail = Enum.map(["BGShrug It Off", "BGHeadbutt"], &Cards.fetch!/1)
+    run = enter.(tail)
+    other = enter.(Enum.reverse(tail))
+    assert Run.observe(run) == Run.observe(other)
+
+    for action <- [{:buy_shop_item, 0}, {:shop_remove, "a"}] do
+      preview = Run.preview(run, {:shop, action})
+      assert preview == Run.preview(other, {:shop, action})
+      assert preview.observation == Run.observe(Run.step(run, {:shop, action}))
+      assert [%{op: :resource_change, resource: :gold}] = preview.trace
+    end
+
+    assert Run.preview(run, {:shop, {:buy_shop_item, 3}}).blocked_effect ==
+             %{op: :relic_acquisition}
+  end
+
   test "Ascension starts with its HP, Curse and potion limit modifiers" do
     run = run([room("first", 0, :combat)], [], ascension: 9)
     assert %{hp: 10, max_hp: 11} = State.actor!(run.items.state, "p")
@@ -248,9 +276,13 @@ defmodule Spire.RunTest do
     assert shop.region == :exordium
     assert shop.position == nil
 
+    closing = Run.step(shop, {:shop, :close_shop})
+
+    assert Run.preview(closing, {:shop, :return_shop_stock}).blocked_effect ==
+             %{op: :act_setup}
+
     arrived =
-      shop
-      |> Run.step({:shop, :close_shop})
+      closing
       |> Run.step({:shop, :return_shop_stock})
 
     assert Run.observe(arrived).region == :city
