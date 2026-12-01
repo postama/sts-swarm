@@ -98,7 +98,7 @@ behavioral coverage remain distinct from this metadata check.
 - [ ] Card zones, draws, shuffle, discard, Exhaust, and retention.
 - [ ] Triggers, deferred resolution, powers, statuses, orbs and stances.
 - [ ] Combat phases, legal actions, choices, copies, enemies and encounters.
-- [ ] Run progression, physical decks, rewards, shops, events and modifiers.
+- [x] Native solo run progression, physical decks, rewards, Merchant, the 41 inventoried Events and starting modifiers. [Evidence and open rules](catalog/README.md#solo-run-and-events).
 - [ ] Every inventoried catalog entry and generated variant.
 - [ ] Visible observations, model mechanics, and action consequences.
 - [ ] Full replay parity, documented corrections, and worker reproducibility.

@@ -760,3 +760,30 @@ reward window, where printed rewards can be inspected before the player decides
 what to take (rulebook p. 8). A native Ascension 13 progression test reaches
 the Heart from Act I, collects all three keys, completes two different Act III
 boss fights, and resolves the Act IV Merchant and Elite.
+
+### Open run rules
+
+- The imported Knowing Skull options include boss information, Sensory Stone
+  includes a third quantity, and Woman in Blue includes a third purchase and
+  two exit labels. Their frozen Python implementations omit those branches.
+  Printed cards or an official ruling are needed to establish which options
+  apply and their prices or HP costs.
+- The imported Golden Wing, Scrap Ooze and World of Goop wording refers to HP
+  loss. Python uses normal damage, which can consume Block. The port retains
+  that reference behavior for these choices pending printed wording. The
+  Golden Idol trace separately follows its recorded printed damage rule.
+- The rulebook confirms the Neow 14/20-card counts and the red-then-blue
+  ordering. The Python blessing pool and one-card opening still need a
+  face-by-face printed check. The pool excludes six colorless-coded cards
+  when locked, based on the Python options and the official component counts.
+- The frozen Colosseum reference calls out an unresolved incidental potion
+  reward. The port uses its explicit reward. The Library's Rest-relic
+  interactions also remain open in the frozen gameplay gaps.
+- Event membership uses the frozen act registrations and official deck counts.
+  The inferred single Ascension Hallway in Act III and the precise Curse
+  sequence on Gremlin Wheel still need card evidence. Native worker replays
+  and the 16 coupled Python cases do not establish individual printed parity.
+
+Verify from `elixir` using `mix test` and `mix format --check-formatted`. From
+the repository root use `python -m scripts.port_run_fixtures --check` to check
+the frozen run replay against its Python source.

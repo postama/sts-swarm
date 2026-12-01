@@ -2,8 +2,8 @@
 
 Run `mix test` and `mix format --check-formatted` here with Elixir 1.18+ and
 OTP 27+ (the installed toolchain is Elixir 1.20 / OTP 29). No third-party
-dependencies are needed. The project is not yet a playable simulator and no
-model training runs here.
+dependencies are needed. The simulator runs solo campaigns with a supplied
+Acts I–III map. Model training remains outside this implementation.
 
 The current core includes immutable resources and card zones, Python-compatible
 RNG, typed quantities, atomic resource effects, ordered composition, conditions,
@@ -18,7 +18,7 @@ changes and rerolls; Retain keeps per-copy memory and snapshots it for play.
 Scry exposes inspected cards through the same known-prefix representation;
 explicit before-draw abilities finish before normal draw and the shared roll.
 Ethereal, temporary per-copy Retain and selected ongoing Power rules have
-focused ports. Advanced Powers and complete catalog/run coverage remain pending.
+focused ports. The catalog notes track source checks and unresolved rules.
 
 Individually converted content begins in `Spire.Content.BoardGame.Cards`.
 Definitions and explicit upgrades are maintained in individual modules. Source
@@ -40,8 +40,9 @@ completion or learned understanding.
 `Spire.Run.board_game/4` wires a prepared solo starter deck and its character
 to seeded physical rewards and Neow. Supply the Acts I–III route graphs as
 `Spire.RunMap` values. The scheduler supplies the Act IV route when unlocked.
-Use `Spire.Run.legal_actions/1` and `Spire.Run.step/2` for progression and
-`Spire.Run.observe/1` for public model input. Use `Spire.Run.new/3` with
+Use `Spire.Run.legal_actions/1` and `Spire.Run.step/2` for progression,
+`Spire.Run.observe/1` for public model input, and `Spire.Run.preview/2` for
+public consequences and unresolved reveal boundaries. Use `Spire.Run.new/3` with
 explicit ordered decks or map tokens for controlled tests.
 
 `Spire.Codec.encode_run/1` and `decode_run/1` exchange complete trusted run
