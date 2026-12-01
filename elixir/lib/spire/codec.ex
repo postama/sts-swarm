@@ -420,7 +420,15 @@ defmodule Spire.Codec do
   end
 
   def decode_run(json) do
-    values = run_fields!(envelope!(json, "run"), Run)
+    node = envelope!(json, "run")
+
+    node =
+      Map.put_new(node, "daily_outcomes", %{
+        "specialized_card" => :null,
+        "sealed_rarities" => :null
+      })
+
+    values = run_fields!(node, Run)
 
     maps =
       Map.new(values.maps, fn {region, map} -> {enum!(region, @run_regions), run_map!(map)} end)
@@ -449,6 +457,7 @@ defmodule Spire.Codec do
         character: run_optional_enum!(values.character, @run_characters),
         quick_start: run_optional_enum!(values.quick_start, [:city, :beyond, :ending]),
         daily: Enum.map(values.daily, &enum!(&1, Spire.Daily.modifiers())),
+        daily_outcomes: run_daily_outcomes!(values.daily_outcomes),
         act_keys: Enum.map(values.act_keys, &enum!(&1, [:ruby, :sapphire, :emerald])),
         event_decks:
           Map.new(values.event_decks, fn {region, keys} ->
@@ -692,21 +701,34 @@ defmodule Spire.Codec do
   defp run_draft_data(draft),
     do: %{
       remaining: draft.remaining,
+      held: draft.held,
       stock: Enum.map(draft.stock, fn {source, card} -> [source, card_data(card)] end)
     }
 
   defp run_draft!(nil), do: nil
 
   defp run_draft!(node) do
-    keys!(node, ["remaining", "stock"])
+    node = Map.put_new(node, "held", true)
+    keys!(node, ["remaining", "stock", "held"])
 
     %{
       remaining: nonnegative!(node["remaining"]),
+      held: node["held"],
       stock:
         Enum.map(node["stock"], fn [source, card] ->
           {enum!(source, [:normal, :rare]), card!(card)}
         end)
     }
+  end
+
+  defp run_daily_outcomes!(node) do
+    keys!(node, ["specialized_card", "sealed_rarities"])
+
+    rarities =
+      if node["sealed_rarities"] != :null,
+        do: Enum.map(node["sealed_rarities"], &enum!(&1, [:common, :uncommon, :rare]))
+
+    %{specialized_card: nullable(node["specialized_card"]), sealed_rarities: rarities}
   end
 
   defp run_event_data(nil), do: nil

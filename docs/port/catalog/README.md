@@ -729,7 +729,7 @@ individual card. This is the inventoried solo scope.
 | Neow | Rulebook pp. 3–4 and 20 and Python `neow.py`. Solo setup grants the Loaded Die and coin. Resolve the initial reward and then one three-option blessing. Excluding the six Python blessings with colorless choices reproduces the official 14/20 counts. The exact printed card faces and red opener still need direct comparison. |
 | Quick Start | Rulebook p. 22 and Python `neow.py` for the solo sequence. Each row uses physical rewards, then a shared Merchant visit and direct entry to the chosen act. The standard Transform eligibility from p. 8 applies, including its exclusion of Curses. Act IV Quick Start remains gated by the unlock; the destination carries the Python three-key convention. |
 | Daily Climb | Rulebook p. 21 and Python `daily_modifiers.py` and `neow.py`. The two tables support seeded rolls and explicit custom selections. Prismatic Shard requires three distinct declared physical sources before revealing any cards, and tickets use their source character's rare deck. Terminal and Insanity run at combat end. Deadly Events waits for its Event's purchases, fight and rewards to finish. |
-| Specialized and Sealed Deck | Python-specific custom modifiers in `neow.py`. Specialized alone previews five copies and grants five when paired with Sealed Deck. Sealed dispatches a 30-card unique offer with ten single-copy picks, using deterministic sampling from the physical eligible supply in Elixir. The Python test fixture instead injects a sequence of rarity outcomes. Exact offer order is unverified. |
+| Specialized and Sealed Deck | Python-specific custom modifiers in `neow.py`. Specialized alone previews five copies and grants five when paired with Sealed Deck. Sealed dispatches a 30-card unique offer with ten single-copy picks, using deterministic sampling from the physical eligible supply in Elixir. Explicit recorded rarity outcomes replay the Python draw-and-rotate path and preserve its grant behavior. Seeded native drafts sample directly from the eligible physical supply. |
 
 A native master-deck removal runs the removed definition's effect, including the
 Parasite HP loss. Owned relics from a physical supply retain their source for
@@ -743,8 +743,8 @@ flag through selection. The selected copy is upgraded while the unselected
 physical copies return unchanged.
 
 `scripts.port_run_fixtures` generates a shared fixture for 16 deterministic
-Event cases, including six coupled die outcomes, and their legal options, persistent resources, and physical deck
-changes. Elixir resumes each decision from its version-1 worker checkpoint and
+Event cases. It tracks legal options, persistent resources, physical deck
+changes, and six coupled die outcomes. Elixir resumes each decision from its version-1 worker checkpoint and
 compares public card mechanics independently from the private replay state.
 `Run.preview/2` computes verified public consequences for supported immediate
 transitions and stops before hidden rooms, reward reveals and encounter setup.

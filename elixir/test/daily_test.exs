@@ -106,4 +106,29 @@ defmodule Spire.DailyTest do
     assert Run.observe(finished).draft == nil
     assert {:enter_room, "0"} in Run.legal_actions(finished)
   end
+
+  test "fixtures can couple Specialized and Sealed Deck chance outcomes" do
+    options = [
+      specialized_card_key: "BGCleave",
+      sealed_rarity_rolls: List.duplicate(:common, 100)
+    ]
+
+    run = run([:specialized, :sealed_deck], [:campfire], options)
+
+    without_specialized =
+      run([:sealed_deck], [:campfire], sealed_rarity_rolls: options[:sealed_rarity_rolls])
+
+    assert run.draft == without_specialized.draft
+    assert run.items.decks == without_specialized.items.decks
+    assert run.draft.held == false
+    assert run.daily_outcomes == %{specialized_card: nil, sealed_rarities: nil}
+
+    obtained =
+      run.items.deck
+      |> Enum.drop(1)
+      |> Enum.map(&Catalog.card!(run.items.catalog, run.items.state, &1).key)
+
+    assert obtained == List.duplicate("BGCleave", 5)
+    assert Spire.Codec.decode_run(Spire.Codec.encode_run(run)) == run
+  end
 end

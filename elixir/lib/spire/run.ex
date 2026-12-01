@@ -46,6 +46,7 @@ defmodule Spire.Run do
     daily: [],
     daily_transform: false,
     daily_event: false,
+    daily_outcomes: %{specialized_card: nil, sealed_rarities: nil},
     specialized: [],
     floor: 0,
     event_decks: %{},
@@ -154,6 +155,7 @@ defmodule Spire.Run do
         rng: rng,
         items: items,
         daily: modifiers,
+        daily_outcomes: Daily.outcomes!(modifiers, options),
         uncertain_future: run.uncertain_future or :uncertain_future in modifiers
     }
     |> prepare_map()
@@ -769,7 +771,8 @@ defmodule Spire.Run do
         %{run | opening: event, items: items, rng: rng}
 
       {:done, _event, items, rng} ->
-        {items, specialized, draft, rng} = Daily.start_variants(items, run.daily, rng)
+        {items, specialized, draft, rng} =
+          Daily.start_variants(items, run.daily, rng, run.daily_outcomes)
 
         phase =
           cond do
@@ -785,7 +788,8 @@ defmodule Spire.Run do
             rng: rng,
             phase: phase,
             draft: draft,
-            specialized: specialized
+            specialized: specialized,
+            daily_outcomes: %{specialized_card: nil, sealed_rarities: nil}
         }
     end
   end
