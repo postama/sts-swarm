@@ -9,7 +9,7 @@ defmodule Spire.RunReplayTest do
 
   for {scenario, index} <- Enum.with_index(@cases["scenarios"]) do
     @scenario scenario
-    test "settled Event decisions match Python reference #{index + 1}" do
+    test "settled Event decisions match the recorded expectations #{index + 1}" do
       run = @scenario["initial"] |> fixture_run() |> Run.step({:enter_room, "event"})
 
       Enum.reduce(@scenario["replay"], run, fn frame, run ->
@@ -25,7 +25,7 @@ defmodule Spire.RunReplayTest do
           |> Enum.uniq()
           |> Enum.sort()
 
-        assert options == frame["legal_event_options"]
+        assert options == (frame["printed_legal_event_options"] || frame["legal_event_options"])
 
         run =
           Enum.reduce(frame["actions"], run, fn action, run ->

@@ -83,14 +83,17 @@ def seed_for_face(face):
 def fixture():
     strike = "BGStrike_R"
     defend = "BGDefend_R"
+    purifier = event_case("BGPurificationShrine", (strike, "BGParasite", "BGInjury"),
+                          [option("cleanse")])
+    # Rulebook v2.30, p. 9 shows the full Purifier face.
+    purifier["replay"][0]["printed_legal_event_options"] = ["cleanse", "pray"]
     cases = [
         event_case("BGThe Cleric", (strike, defend), [option("heal")], gold=2, hp=7),
         event_case("BGThe Cleric", (strike, defend),
                    [card_choice("remove", (1,), "remove")], gold=5),
         event_case("BGLiving Wall", (strike, defend), [card_choice("grow", (0,), "upgrade")]),
         event_case("BGBack to Basics", (strike, strike, defend), [option("upgrade_starters")]),
-        event_case("BGPurificationShrine", (strike, "BGParasite", "BGInjury"),
-                   [option("cleanse")]),
+        purifier,
         event_case("BGGolden Wing", (strike, defend),
                    [card_choice("purge", (0,), "remove")], block=1),
         event_case("BGGolden Shrine", (strike,), [option("desecrate")],
@@ -131,7 +134,7 @@ def fixture():
     )
     return {
         "schema_version": 1,
-        "classification": "python_parity",
+        "classification": "python_parity_with_explicit_printed_rule_corrections",
         "source": "spire_rl/game/run.py and the registered Python Event definitions",
         "scenarios": cases,
     }

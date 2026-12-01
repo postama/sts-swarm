@@ -1,5 +1,5 @@
 {
-  "classification": "python_parity",
+  "classification": "python_parity_with_explicit_printed_rule_corrections",
   "scenarios": [
     {
       "initial": {
@@ -213,6 +213,10 @@
           "legal_event_options": [
             "cleanse",
             "leave",
+            "pray"
+          ],
+          "printed_legal_event_options": [
+            "cleanse",
             "pray"
           ]
         }

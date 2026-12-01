@@ -77,8 +77,7 @@ defmodule Spire.Content.BoardGame.Events.Services do
       ]),
       new("BGPurificationShrine", [
         option("pray", [rule(:remove_cards, 1)]),
-        option("cleanse", [rule(:remove_curses, 0)]),
-        option("leave", [])
+        option("cleanse", [rule(:remove_curses, 0)])
       ]),
       new("BGTransmorgrifier", [
         option("transform_one", [], next_stage: "choose_one"),
