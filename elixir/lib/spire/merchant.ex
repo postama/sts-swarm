@@ -12,7 +12,7 @@ defmodule Spire.Merchant do
         do: RunItems.reveal_reward_cards(items, :colorless, 3),
         else: {[], items}
 
-    {relics, relic_deck} = draw_relics(Map.get(items.decks, :relic, []), items.relics, [], 3)
+    {relics, relic_deck} = draw_relics(Map.get(items.decks, :relic, []), items.relics, [], [], 3)
     {potions, potion_deck} = Enum.split(items.state.potion_deck || [], 3)
     items = %{items | decks: Map.put(items.decks, :relic, relic_deck)}
     items = put_in(items.state.potion_deck, if(items.state.potion_deck, do: potion_deck))
@@ -140,17 +140,23 @@ defmodule Spire.Merchant do
   defp close_if_empty(%{stock: []}, items), do: {nil, items}
   defp close_if_empty(shop, items), do: {shop, items}
 
-  defp draw_relics(deck, _owned, found, 0), do: {Enum.reverse(found), deck}
-  defp draw_relics([], _owned, found, _needed), do: {Enum.reverse(found), []}
+  defp draw_relics(deck, _unavailable, found, skipped, 0),
+    do: {Enum.reverse(found), deck ++ Enum.reverse(skipped)}
 
-  defp draw_relics([relic | deck], owned, found, needed) do
-    if Map.has_key?(owned, relic.key) or RunItems.redraw_for_purchase?(relic) do
-      draw_relics(deck, owned, found, needed)
+  defp draw_relics([], _unavailable, found, skipped, _needed),
+    do: {Enum.reverse(found), Enum.reverse(skipped)}
+
+  defp draw_relics([relic | deck], unavailable, found, skipped, needed) do
+    if Map.has_key?(unavailable, relic.key) or RunItems.redraw_for_purchase?(relic) do
+      draw_relics(deck, unavailable, found, [relic | skipped], needed)
     else
-      {stock, remaining} =
-        draw_relics(deck, Map.put(owned, relic.key, true), [relic | found], needed - 1)
-
-      {stock, remaining}
+      draw_relics(
+        deck,
+        Map.put(unavailable, relic.key, true),
+        [relic | found],
+        skipped,
+        needed - 1
+      )
     end
   end
 end

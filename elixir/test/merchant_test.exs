@@ -31,7 +31,37 @@ defmodule Spire.MerchantTest do
     {shop, items} = Merchant.step(shop, items, :close_shop, 8)
     {nil, items} = Merchant.step(shop, items, :return_shop_stock, 8)
     assert items.decks.normal == [:golden_ticket, card]
-    assert items.decks.relic == [pillow]
+    assert items.decks.relic == [old_coin, pillow]
+  end
+
+  test "unavailable and redraw relics stay in the physical deck after restocking" do
+    coin = Relics.fetch!("BGOld Coin")
+    anchor = Relics.fetch!("BGAnchor")
+    pillow = Relics.fetch!("BGRegal Pillow")
+    vial = Relics.fetch!("BGBlood Vial")
+    stone = Relics.fetch!("BGOddly Smooth Stone")
+    tail = Relics.fetch!("BGAkabeko")
+    state = State.new(%{"p" => Actor.new(:player, 12, 12, gold: 12)})
+
+    items =
+      RunItems.new(state, "p", Catalog.new([], %{}), [],
+        decks: %{relic: [anchor, coin, pillow, pillow, vial, stone, tail]}
+      )
+      |> RunItems.equip(anchor)
+
+    {shop, items} = Merchant.open(items)
+    assert Enum.map(shop.stock, & &1.item) == [pillow, vial, stone]
+    assert items.decks.relic == [tail, anchor, coin, pillow]
+    assert hd(shop.stock).price == 5
+
+    {shop, items} = Merchant.step(shop, items, {:buy_shop_item, 0}, 0)
+    {shop, items} = Merchant.step(shop, items, :close_shop, 0)
+    {nil, items} = Merchant.step(shop, items, :return_shop_stock, 0)
+    assert items.decks.relic == [tail, anchor, coin, pillow, vial, stone]
+
+    {shop, items} = Merchant.open(%{items | decks: %{relic: [anchor, coin, pillow]}})
+    assert shop.stock == []
+    assert items.decks.relic == [anchor, coin, pillow]
   end
 
   test "seeded physical decks all provide purchasable stock as legal typed offers" do
