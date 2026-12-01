@@ -293,7 +293,7 @@ defmodule Spire.RunEventTest do
     end
   end
 
-  test "all 41 registered Events can reveal and begin resolving their initial options" do
+  test "all 41 inventoried Events can resolve their initial options through to a room transition" do
     assert map_size(Events.all()) == 41
     assert Enum.sort(Map.keys(Events.all())) == @inventory["catalog"]["events"]
 
@@ -316,7 +316,39 @@ defmodule Spire.RunEventTest do
       assert Run.observe(run).event.key == key
       actions = Enum.filter(Run.legal_actions(run), &(is_tuple(&1) and elem(&1, 0) == :event))
       assert actions != []
-      for action <- actions, do: assert(Run.step(run, action) == Run.step(run, action))
+
+      for action <- actions do
+        next = Run.step(run, action)
+        assert next == Run.step(run, action)
+        assert finish_event(next, 30).phase in [:travel, :event_combat, :room, :lost]
+      end
     end
   end
+
+  test "N'loth's selected relic stays hidden until the payment" do
+    keys = ["BGAnchor", "BGRegal Pillow"]
+    run = run(["BGNloth"])
+    items = Enum.reduce(keys, run.items, &RunItems.equip(&2, Relics.fetch!(&1)))
+
+    [first, second] =
+      1..12
+      |> Enum.map(fn seed ->
+        Run.step(%{run | items: items, rng: Spire.RNG.new(seed)}, {:enter_room, "event"})
+      end)
+      |> Enum.uniq_by(& &1.event.hidden_relic)
+
+    refute first.event.hidden_relic == second.event.hidden_relic
+    assert Run.observe(first) == Run.observe(second)
+
+    first = Run.step(first, {:event, "give_relic"})
+    second = Run.step(second, {:event, "give_relic"})
+    refute Run.observe(first).items.relics == Run.observe(second).items.relics
+  end
+
+  defp finish_event(%{phase: :event} = run, budget) when budget > 0 do
+    [action | _] = Run.legal_actions(run)
+    finish_event(Run.step(run, action), budget - 1)
+  end
+
+  defp finish_event(run, _budget), do: run
 end
