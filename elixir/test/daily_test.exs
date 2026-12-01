@@ -84,7 +84,7 @@ defmodule Spire.DailyTest do
     {_, reward} = RunRewards.encounter(items, :combat, :city, [:vintage])
     assert RunRewards.observe(reward).unrevealed == [:relic]
     {_, reward} = RunRewards.encounter(items, :elite, :city, [:vintage])
-    assert RunRewards.observe(reward).unrevealed == [:normal]
+    assert RunRewards.observe(reward).unrevealed == [:upgraded_normal]
   end
 
   test "Specialized previews five identical cards, and Sealed Deck drafts ten of thirty" do

@@ -1008,9 +1008,16 @@ defmodule Spire.RunItems do
       end
 
     case selected do
-      %Relic{} = relic -> acquire_relic(run, relic, Enum.fetch!(offer.sources, index))
-      %Card{} = card -> add_card(run, card)
-      nil -> run
+      %Relic{} = relic ->
+        acquire_relic(run, relic, Enum.fetch!(offer.sources, index))
+
+      %Card{} = card ->
+        if Map.get(offer, :upgraded, false) and card.upgrade,
+          do: add_card(run, Card.upgraded(card)),
+          else: add_card(run, card)
+
+      nil ->
+        run
     end
   end
 
@@ -1027,8 +1034,16 @@ defmodule Spire.RunItems do
       offer
       | cards:
           Enum.map(cards, fn
-            %Card{} = card -> Card.mechanics(card)
-            %Relic{} = relic -> Relic.mechanics(relic)
+            %Card{} = card ->
+              preview =
+                if Map.get(offer, :upgraded, false) and card.upgrade,
+                  do: Card.upgraded(card),
+                  else: card
+
+              Card.mechanics(preview)
+
+            %Relic{} = relic ->
+              Relic.mechanics(relic)
           end)
     }
   end

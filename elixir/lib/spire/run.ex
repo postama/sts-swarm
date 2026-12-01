@@ -18,6 +18,7 @@ defmodule Spire.Run do
     :rng,
     :position,
     :combat,
+    :active_encounter,
     :shop,
     :event,
     :event_encounter,
@@ -482,11 +483,12 @@ defmodule Spire.Run do
     items = RunItems.finish_combat(run.items, run.combat)
 
     if run.combat.phase == :lost do
-      %{run | items: items, combat: nil, phase: :lost}
+      %{run | items: items, combat: nil, active_encounter: nil, phase: :lost}
     else
       kind = current_room(run)
       items = if :terminal in run.daily, do: lose_run_hp(items, 1), else: items
       {items, rewards} = RunRewards.encounter(items, kind, run.region, run.daily)
+      run = return_encounter(run)
 
       next = %{
         run
@@ -741,10 +743,19 @@ defmodule Spire.Run do
   end
 
   defp draw_encounter(run) do
-    kind = if run.event_encounter, do: run.event_encounter.encounter, else: current_room(run)
+    kind = encounter_kind(run)
     [key | remaining] = get_in(run.encounter_decks, [run.region, kind])
     remaining = if kind == :boss, do: Enum.reject(remaining, &(&1 == key)), else: remaining
-    {key, put_in(run.encounter_decks[run.region][kind], remaining)}
+    run = put_in(run.encounter_decks[run.region][kind], remaining)
+    active = if kind in [:combat, :elite], do: {kind, key}
+    {key, %{run | active_encounter: active}}
+  end
+
+  defp return_encounter(%{active_encounter: nil} = run), do: run
+
+  defp return_encounter(%{active_encounter: {kind, key}} = run) do
+    run = update_in(run.encounter_decks[run.region][kind], &(&1 ++ [key]))
+    %{run | active_encounter: nil}
   end
 
   defp gain_key(run, key), do: %{run | act_keys: Enum.sort(Enum.uniq([key | run.act_keys]))}
@@ -798,7 +809,18 @@ defmodule Spire.Run do
   defp next_region(:ending), do: nil
 
   defp encounter_keys(run),
-    do: get_in(run.encounter_decks, [run.region, current_room(run)]) || []
+    do: get_in(run.encounter_decks, [run.region, encounter_kind(run)]) || []
+
+  defp encounter_kind(%{event_encounter: %{encounter: kind}}), do: kind
+
+  defp encounter_kind(run) do
+    kind = current_room(run)
+
+    if kind == :combat and run.region == :exordium and run.floor == 1 and
+         get_in(run.encounter_decks, [:exordium, :first]) not in [nil, []],
+       do: :first,
+       else: kind
+  end
 
   defp map(run), do: Map.fetch!(run.maps, run.region)
   defp current_room(%{position: nil}), do: nil

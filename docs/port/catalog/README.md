@@ -735,3 +735,9 @@ A native master-deck removal runs the removed definition's effect, including the
 Parasite HP loss. Owned relics from a physical supply retain their source for
 discarding and may use their manually activated abilities where the current
 Event permits it.
+
+Encounter and Elite cards return to their supply after a win under rulebook
+p. 13. The first-encounter supply is separate and its drawn card is set aside
+under pp. 4 and 9. Later Elite card offers carry the inventoried upgraded-card
+flag through selection. The selected copy is upgraded while the unselected
+physical copies return unchanged.

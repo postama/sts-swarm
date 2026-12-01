@@ -78,7 +78,7 @@ defmodule Spire.RunEncounterDeck do
     {combat, rng} = RNG.shuffle(rng, pool.strong ++ extra)
     {elite, rng} = RNG.shuffle(rng, pool.elite)
     {boss, rng} = RNG.shuffle(rng, pool.boss)
-    {%{combat: Enum.take(first, 1) ++ combat, elite: elite, boss: boss}, rng}
+    {%{first: first, combat: combat, elite: elite, boss: boss}, rng}
   end
 
   defp pool(:exordium), do: @exordium

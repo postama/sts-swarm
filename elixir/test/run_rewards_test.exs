@@ -47,4 +47,21 @@ defmodule Spire.RunRewardsTest do
     assert [copy] = items.deck
     assert Catalog.card!(items.catalog, items.state, copy) == rare
   end
+
+  test "later elite rewards show and grant an upgrade without changing the unclaimed copy" do
+    card = Cards.fetch!("BGAnger")
+    state = State.new(%{"p" => Actor.new(:player, 12, 12)})
+    items = RunItems.new(state, "p", Catalog.new([], %{}), [], decks: %{normal: [card, card]})
+
+    {items, rewards} = RunRewards.encounter(items, :elite, :city)
+    {rewards, items} = RunRewards.step(rewards, items, {:reveal_reward, :upgraded_normal})
+
+    {rewards, items} =
+      RunRewards.step(rewards, items, {:claim_reward, :upgraded_normal, {:claim_run_reward, 1}})
+
+    assert RunRewards.empty?(rewards)
+    assert items.decks.normal == [card]
+    assert [copy] = items.deck
+    assert Catalog.card!(items.catalog, items.state, copy) == card.upgrade
+  end
 end

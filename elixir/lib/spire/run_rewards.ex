@@ -12,17 +12,18 @@ defmodule Spire.RunRewards do
     extra =
       case {room, region} do
         {:boss, region} when region in [:exordium, :city] -> [boss: 1, rare: 3]
-        {room, _} when room in [:combat, :elite] -> card_reward(room, modifiers)
+        {room, _} when room in [:combat, :elite] -> card_reward(room, region, modifiers)
         _ -> []
       end
 
     {%{items | encounter_gold: 0, encounter_items: []}, new(gold ++ printed ++ extra)}
   end
 
-  defp card_reward(room, modifiers) do
+  defp card_reward(room, region, modifiers) do
     cond do
       :transformed in modifiers -> [transform: 1]
       :vintage in modifiers and room == :combat -> [relic: 1]
+      room == :elite and region != :exordium -> [upgraded_normal: 1]
       true -> [normal: 1]
     end
   end
@@ -52,8 +53,9 @@ defmodule Spire.RunRewards do
   end
 
   defp reveals(kind, items, modifiers, character) do
-    if kind in [:normal, :rare] and :prismatic_shard in modifiers do
-      Enum.map(RunItems.mixed_sources(items, kind, character), &{:reveal_reward, kind, &1})
+    if kind in [:normal, :upgraded_normal, :rare] and :prismatic_shard in modifiers do
+      source_kind = if kind == :upgraded_normal, do: :normal, else: kind
+      Enum.map(RunItems.mixed_sources(items, source_kind, character), &{:reveal_reward, kind, &1})
     else
       [{:reveal_reward, kind}]
     end
@@ -79,7 +81,8 @@ defmodule Spire.RunRewards do
   end
 
   def step(rewards, items, {:reveal_reward, kind, character, sources}) do
-    items = RunItems.open_mixed_offer(items, kind, character, sources)
+    source_kind = if kind == :upgraded_normal, do: :normal, else: kind
+    items = RunItems.open_mixed_offer(items, source_kind, character, sources)
     rewards = %{rewards | hidden: Map.delete(rewards.hidden, kind)}
     put_reveal(rewards, kind, {%{items | pending: nil}, items.pending})
   end
@@ -101,6 +104,13 @@ defmodule Spire.RunRewards do
 
   defp put_reveal(rewards, _kind, {items, nil}), do: {rewards, items}
 
+  defp put_reveal(rewards, :upgraded_normal, {items, offer}),
+    do:
+      {%{
+         rewards
+         | revealed: Map.put(rewards.revealed, :upgraded_normal, Map.put(offer, :upgraded, true))
+       }, items}
+
   defp put_reveal(rewards, kind, {items, offer}),
     do: {%{rewards | revealed: Map.put(rewards.revealed, kind, offer)}, items}
 
@@ -113,6 +123,7 @@ defmodule Spire.RunRewards do
     op =
       case kind do
         :normal -> :normal_packs
+        :upgraded_normal -> :normal_packs
         :rare -> :rare_offer
         :relic -> :relic_offer
         :boss -> :boss_offer

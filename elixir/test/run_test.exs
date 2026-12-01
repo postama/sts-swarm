@@ -65,6 +65,26 @@ defmodule Spire.RunTest do
     refute inspect(Run.observe(first)) =~ "BGNotRevealed"
   end
 
+  test "finished regular encounters cycle while the first encounter deck stays separate" do
+    decks = %{exordium: %{first: ["BGCultist"], combat: ["BoardGame:Cultist and Louse"]}}
+    rooms = [room("first", 0, :combat), room("next", 1, :combat)]
+    run = run(rooms, [{"first", "next"}], encounter_decks: decks)
+    run = run |> Run.step({:enter_room, "first"}) |> Run.step(:begin_combat)
+    assert run.encounter_decks.exordium.first == []
+    assert run.encounter_decks.exordium.combat == decks.exordium.combat
+
+    run = Run.step(%{run | combat: %{run.combat | phase: :won}}, :finish_combat)
+    assert run.encounter_decks.exordium.first == []
+
+    run =
+      Enum.reduce([:normal, :gold], run, fn kind, run -> Run.step(run, {:skip_reward, kind}) end)
+
+    run = run |> Run.step({:enter_room, "next"}) |> Run.step(:begin_combat)
+    assert run.encounter_decks.exordium.combat == []
+    run = Run.step(%{run | combat: %{run.combat | phase: :won}}, :finish_combat)
+    assert run.encounter_decks.exordium.combat == decks.exordium.combat
+  end
+
   test "a campfire spends one action on a specific physical card or three HP" do
     run =
       [room("start", 0, :campfire), room("next", 1, :boss)]
