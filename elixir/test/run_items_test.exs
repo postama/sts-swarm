@@ -1,7 +1,7 @@
 defmodule Spire.RunItemsTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Actor, Card, CardFilter, Catalog, Effect, Power, Program, Quantity, Relic}
+  alias Spire.{Actor, Card, CardFilter, Catalog, Codec, Effect, Power, Program, Quantity, Relic}
   alias Spire.{RunItemEffect, RunItemHook, RunItems, State, Target}
 
   defp run(options \\ []) do
@@ -43,11 +43,16 @@ defmodule Spire.RunItemsTest do
         run_hooks: [RunItemHook.new(:passive, [rule])]
       )
 
-    run = RunItems.equip(run(), relic)
+    run =
+      run(decks: %{relic: [relic]})
+      |> RunItems.resolve_effects([RunItemEffect.new(:relic_offer, q(:count, 1))])
+      |> RunItems.step({:claim_run_reward, 0})
+
     card = Catalog.card!(run.catalog, "a")
     run = RunItems.obtain_card(run, card)
     assert Catalog.card!(run.catalog, run.state, List.last(run.deck)).key == "skill+"
     assert RunItems.owned_relics(run) == []
+    assert run.decks.relic == [relic]
     run = RunItems.obtain_card(run, card)
     assert Catalog.card!(run.catalog, run.state, List.last(run.deck)).key == "skill"
   end
@@ -239,13 +244,17 @@ defmodule Spire.RunItemsTest do
 
       other = Card.new("other", q(:energy, 1), kind, Program.sequence([]), upgrade: upgraded)
       cards = Catalog.new([starter, other, upgraded], %{"a" => "starter", "b" => "other"})
-      run = RunItems.new(state, "p", cards, ["a", "b"]) |> RunItems.equip(catalog.fetch!(key))
+      relic = catalog.fetch!(key)
+      run = RunItems.new(state, "p", cards, ["a", "b"], decks: %{relic: []})
+      run = RunItems.equip(run, relic, :relic)
       run = RunItems.activate(run, key)
       assert Catalog.card!(run.catalog, "a").key == "upgraded"
       assert RunItems.legal_actions(run) == [{:choose_run_cards, ["b"]}]
+      assert run.decks.relic == []
       run = RunItems.step(run, {:choose_run_cards, ["b"]})
       assert Catalog.card!(run.catalog, "b").key == "upgraded"
       refute Map.has_key?(run.relics, key)
+      assert run.decks.relic == [relic]
     end
   end
 
@@ -274,18 +283,27 @@ defmodule Spire.RunItemsTest do
 
   test "Calling Bell gains the Curse only after its three separate relic offers" do
     catalog = Spire.Content.BoardGame.Relics
+    bell = catalog.fetch!("BGCalling Bell")
+    house = catalog.fetch!("BGTiny House")
 
     decks = %{
+      boss: [bell, house],
       relic: Enum.map(["BGAnchor", "BGLantern", "BGGoldenEye"], &catalog.fetch!/1),
       curse: [Card.new("curse", q(:energy, 0), :curse, Program.sequence([]))]
     }
 
-    run = RunItems.equip(run(decks: decks), catalog.fetch!("BGCalling Bell"))
+    run =
+      run(decks: decks)
+      |> RunItems.resolve_effects([RunItemEffect.new(:boss_offer, q(:count, 1))])
+      |> RunItems.step({:claim_run_reward, 0})
 
     run =
       Enum.reduce(1..3, run, fn _, run ->
         assert length(run.deck) == 2
-        RunItems.step(run, {:claim_run_reward, 0})
+        assert run.decks.boss == [house]
+        checkpoint = Codec.decode_run_items(Codec.encode_run_items(run))
+        assert checkpoint == run
+        RunItems.step(checkpoint, {:claim_run_reward, 0})
       end)
 
     assert Enum.map(RunItems.owned_relics(run), & &1.key) == [
@@ -295,6 +313,7 @@ defmodule Spire.RunItemsTest do
            ]
 
     assert Catalog.card!(run.catalog, run.state, List.last(run.deck)).kind == :curse
+    assert run.decks.boss == [house, bell]
   end
 
   test "Tiny House resolves all four reward decisions without retaining the relic" do

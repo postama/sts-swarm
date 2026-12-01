@@ -734,7 +734,10 @@ individual card. This is the inventoried solo scope.
 A native master-deck removal runs the removed definition's effect, including the
 Parasite HP loss. Owned relics from a physical supply retain their source for
 discarding and may use their manually activated abilities where the current
-Event permits it.
+Event permits it. Under rulebook p. 8, a discarded relic goes to the bottom of
+its source deck. Equip and manual effects finish before the relic returns.
+This includes the separate Calling Bell reward decisions and their final Curse
+gain. The frozen Python inventory removes spent copies from their supplies.
 
 Encounter and Elite cards return to their supply after a win under rulebook
 p. 13. The first-encounter supply is separate and its drawn card is set aside

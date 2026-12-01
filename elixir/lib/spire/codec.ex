@@ -207,7 +207,7 @@ defmodule Spire.Codec do
       decks:
         Map.new(run.decks, fn {kind, cards} -> {kind, Enum.map(cards, &run_reward_data/1)} end),
       pending: run_offer_data(run.pending),
-      queue: Enum.map(run.queue, &worker_data/1),
+      queue: Enum.map(run.queue, &run_queue_data/1),
       room_targets: run.room_targets,
       room_jump: run.room_jump,
       active_encounter: run.active_encounter,
@@ -286,7 +286,7 @@ defmodule Spire.Codec do
       order: node["order"],
       decks: decks,
       pending: run_offer!(node["pending"]),
-      queue: Enum.map(node["queue"], &run_rule!/1),
+      queue: Enum.map(node["queue"], &run_queue_rule!/1),
       room_targets: node["room_targets"],
       room_jump: nullable(node["room_jump"]),
       active_encounter: nullable(node["active_encounter"]),
@@ -1798,6 +1798,18 @@ defmodule Spire.Codec do
 
   defp run_rule!(%{"minimum" => _} = node), do: run_item_effect!(node)
   defp run_rule!(node), do: rule!(node)
+
+  defp run_queue_data({:discard_relic, source, relic}),
+    do: %{op: :discard_relic, source: source, relic: relic_data(relic)}
+
+  defp run_queue_data(rule), do: worker_data(rule)
+
+  defp run_queue_rule!(%{"op" => "discard_relic"} = node) do
+    keys!(node, ["op", "source", "relic"])
+    {:discard_relic, enum!(node["source"], [:relic, :boss]), relic!(node["relic"])}
+  end
+
+  defp run_queue_rule!(node), do: run_rule!(node)
 
   defp run_reward_data(%Relic{} = relic), do: relic_data(relic)
   defp run_reward_data(%Card{} = card), do: card_data(card)

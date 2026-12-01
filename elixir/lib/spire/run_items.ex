@@ -330,11 +330,16 @@ defmodule Spire.RunItems do
 
   def activate(run, key) do
     ready!(run)
-    %{relic: relic} = Map.fetch!(run.relics, key)
+    %{relic: relic} = entry = Map.fetch!(run.relics, key)
     rules = hooks(relic, :manual)
     if rules == [], do: raise(ArgumentError, "relic has no manual run action")
-    run = if relic.consume_on == :manual, do: forget(run, key), else: run
-    advance(%{run | queue: rules})
+
+    if relic.consume_on == :manual do
+      run = forget(run, key)
+      advance(%{run | queue: rules ++ discard_rules(Map.get(entry, :source), relic)})
+    else
+      advance(%{run | queue: rules})
+    end
   end
 
   def active_relics(run) do
@@ -352,13 +357,7 @@ defmodule Spire.RunItems do
     ready!(run)
     unless payable_relic?(run, key), do: raise(ArgumentError, "relic cannot be used as payment")
 
-    entry = run.relics[key]
-    source = Map.get(entry, :source)
-    run = forget(run, key)
-
-    if source && Map.has_key?(run.decks, source),
-      do: return_reward_cards(run, [{source, entry.relic}]),
-      else: run
+    discard_owned(run, key)
   end
 
   def can_ignore_path?(run, key) do
@@ -623,12 +622,11 @@ defmodule Spire.RunItems do
 
       true ->
         rules = hooks(relic, :equip) ++ hooks(relic, :after_relic_offers)
-        charges = if relic.charges, do: Quantity.evaluate(relic.charges, run.state)
-        run = %{run | queue: rules ++ run.queue}
 
         if relic.consume_on == :equip do
-          run
+          %{run | queue: rules ++ discard_rules(source, relic) ++ run.queue}
         else
+          charges = if relic.charges, do: Quantity.evaluate(relic.charges, run.state)
           state = Relic.install(run.state, run.owner, relic)
           entry = %{relic: relic, charges: charges}
           entry = if source, do: Map.put(entry, :source, source), else: entry
@@ -636,12 +634,27 @@ defmodule Spire.RunItems do
           %{
             run
             | state: state,
+              queue: rules ++ run.queue,
               relics: Map.put(run.relics, relic.key, entry),
               order: run.order ++ [relic.key]
           }
         end
     end
   end
+
+  defp discard_rules(nil, _relic), do: []
+  defp discard_rules(source, relic), do: [{:discard_relic, source, relic}]
+
+  defp discard_owned(run, key) do
+    entry = Map.fetch!(run.relics, key)
+    run = forget(run, key)
+    discard_relic(run, Map.get(entry, :source), entry.relic)
+  end
+
+  defp discard_relic(run, nil, _relic), do: run
+
+  defp discard_relic(run, source, relic),
+    do: %{run | decks: Map.update(run.decks, source, [relic], &(&1 ++ [relic]))}
 
   defp forget(run, key) do
     state = Relic.uninstall(run.state, run.owner, key)
@@ -666,6 +679,8 @@ defmodule Spire.RunItems do
       run
     end
   end
+
+  defp apply_rule(run, {:discard_relic, source, relic}), do: discard_relic(run, source, relic)
 
   defp apply_rule(run, %module{} = effect) when module in [Effect, PotionReward] do
     bindings = %{self: run.owner, target: run.owner}
@@ -813,7 +828,7 @@ defmodule Spire.RunItems do
     remaining = entry.charges - 1
 
     if remaining == 0 and entry.relic.consume_on == :depletion,
-      do: forget(run, key),
+      do: discard_owned(run, key),
       else: put_in(run.relics[key].charges, remaining)
   end
 
