@@ -56,14 +56,12 @@ defmodule Spire.RunMap do
   end
 
   def ending(ascension) when ascension in 0..20 do
-    guardians = if ascension >= 11, do: :elite, else: :event
+    route = [{"act4_rest", :campfire}, {"act4_shop", :shop}]
+    guardians = if ascension >= 11, do: [{"act4_guardians", :elite}], else: []
+    route = route ++ guardians ++ [{"act4_heart", :boss}]
 
-    rooms = [
-      %Room{key: "act4_rest", row: 0, kind: :campfire},
-      %Room{key: "act4_shop", row: 1, kind: :shop},
-      %Room{key: "act4_guardians", row: 2, kind: guardians},
-      %Room{key: "act4_heart", row: 3, kind: :boss}
-    ]
+    rooms =
+      Enum.with_index(route, fn {key, kind}, row -> %Room{key: key, row: row, kind: kind} end)
 
     keys = Enum.map(rooms, & &1.key)
     new(rooms, Enum.zip(keys, tl(keys)), hd(keys))

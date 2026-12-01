@@ -66,9 +66,9 @@ defmodule Spire.RunEncounterDeck do
     boss: ["BoardGame:Awakened One", "BoardGame:Time Eater", "BoardGame:Donu and Deca"]
   }
 
-  def deal(:ending, _ascension, rng) do
-    guardians = ["BoardGame:Shield and Spear"]
-    {%{combat: guardians, elite: guardians, boss: ["BoardGame:The Heart"]}, rng}
+  def deal(:ending, ascension, rng) do
+    guardians = if ascension >= 11, do: ["BoardGame:Shield and Spear"], else: []
+    {%{combat: [], elite: guardians, boss: ["BoardGame:The Heart"]}, rng}
   end
 
   def deal(region, ascension, rng) do

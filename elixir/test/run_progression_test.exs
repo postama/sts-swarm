@@ -17,34 +17,43 @@ defmodule Spire.RunProgressionTest do
 
   alias Spire.RunMap.Room
 
-  test "a native Ascension 13 run collects the keys and wins through the Heart" do
-    maps = %{
-      exordium: map([{:campfire, false}, {:treasure, false}, {:elite, true}, {:boss, false}]),
-      city: map([{:boss, false}]),
-      beyond: map([{:boss, false}])
-    }
+  for ascension <- [0, 13] do
+    @level ascension
+    test "a native Ascension #{ascension} run collects the keys and wins through the Heart" do
+      maps = %{
+        exordium: map([{:campfire, false}, {:treasure, false}, {:elite, true}, {:boss, false}]),
+        city: map([{:boss, false}]),
+        beyond: map([{:boss, false}])
+      }
 
-    encounter_decks = %{
-      exordium: %{elite: ["BoardGame:Gremlin Nob"], boss: ["BoardGame:Hexaghost"]},
-      city: %{boss: ["BoardGame:Champ"]},
-      beyond: %{boss: ["BoardGame:Time Eater", "BoardGame:Donu and Deca"]}
-    }
+      encounter_decks = %{
+        exordium: %{elite: ["BoardGame:Gremlin Nob"], boss: ["BoardGame:Hexaghost"]},
+        city: %{boss: ["BoardGame:Champ"]},
+        beyond: %{boss: ["BoardGame:Time Eater", "BoardGame:Donu and Deca"]}
+      }
 
-    run =
-      Run.board_game(combat_ready_items(), maps, :ironclad,
-        act_four_unlocked: true,
-        ascension: 13,
-        neow: false,
-        encounter_decks: encounter_decks
-      )
+      run =
+        Run.board_game(combat_ready_items(), maps, :ironclad,
+          act_four_unlocked: true,
+          ascension: @level,
+          neow: false,
+          encounter_decks: encounter_decks
+        )
 
-    expected_bosses = ["Hexaghost", "Champ", "Time Eater", "Donu and Deca", "The Heart"]
-    {finished, bosses} = play_to_end(run, [], 300)
-    assert Enum.reverse(bosses) == expected_bosses
-    assert Run.observe(finished).phase == :won
-    assert Run.observe(finished).region == :ending
-    assert Run.observe(finished).act_keys == [:emerald, :ruby, :sapphire]
-    assert finished == Codec.decode_run(Codec.encode_run(finished))
+      second = if @level >= 13, do: ["Donu and Deca"], else: []
+      expected_bosses = ["Hexaghost", "Champ", "Time Eater"] ++ second ++ ["The Heart"]
+      {finished, bosses} = play_to_end(run, [], 300)
+      assert Enum.reverse(bosses) == expected_bosses
+      assert Run.observe(finished).phase == :won
+      assert Run.observe(finished).region == :ending
+      assert Run.observe(finished).act_keys == [:emerald, :ruby, :sapphire]
+      guardians = if @level >= 11, do: ["act4_guardians"], else: []
+
+      assert Enum.reverse(finished.maps_revealed) ==
+               ["act4_rest", "act4_shop"] ++ guardians ++ ["act4_heart"]
+
+      assert finished == Codec.decode_run(Codec.encode_run(finished))
+    end
   end
 
   test "Terminal and Insanity change a won combat before moving on" do

@@ -33,8 +33,12 @@ defmodule Spire.RunMapTest do
     ordinary = RunMap.ending(10)
     harder = RunMap.ending(11)
     assert RunMap.exits(ordinary, ordinary.start) == ["act4_shop"]
-    assert RunMap.room!(ordinary, "act4_guardians").kind == :event
+    assert RunMap.exits(ordinary, "act4_shop") == ["act4_heart"]
+    assert RunMap.room!(ordinary, "act4_heart").row == 2
+    refute Map.has_key?(ordinary.rooms, "act4_guardians")
+    assert RunMap.exits(harder, "act4_shop") == ["act4_guardians"]
     assert RunMap.room!(harder, "act4_guardians").kind == :elite
+    assert RunMap.exits(harder, "act4_guardians") == ["act4_heart"]
   end
 
   test "the Burning Elite replaces one token space and stays face down under Uncertain Future" do
