@@ -6,7 +6,7 @@ defmodule Spire.Run do
 
   alias Spire.{Combat, PotionInventory, RNG, RunEncounterDeck, RunItems, RunMap, State}
   alias Spire.Content.BoardGame.{Cards, Encounters, Events, Relics}
-  alias Spire.{Catalog, Effect, Merchant, Neow, Quantity, RunDecks, RunEvent, RunRewards}
+  alias Spire.{Catalog, Daily, Effect, Merchant, Neow, Quantity, RunDecks, RunEvent, RunRewards}
 
   @regions [:exordium, :city, :beyond, :ending]
   @act_keys [:ruby, :sapphire, :emerald]
@@ -23,8 +23,13 @@ defmodule Spire.Run do
     :event_encounter,
     :opening,
     :quick_start,
+    :draft,
     :character,
     neow_complete: false,
+    daily: [],
+    daily_transform: false,
+    daily_event: false,
+    specialized: [],
     floor: 0,
     event_decks: %{},
     colorless_unlocked: false,
@@ -100,18 +105,30 @@ defmodule Spire.Run do
         do: RunDecks.add_foreign(items.decks, run.character, run.rng),
         else: {items.decks, run.rng}
 
-    %{run | maps: maps, rng: rng, items: %{items | decks: decks}}
+    daily = Keyword.get(options, :daily)
+    {modifiers, rng} = if daily, do: Daily.select(daily, rng), else: {[], rng}
+    items = %{items | decks: decks}
+
+    %{
+      run
+      | maps: maps,
+        rng: rng,
+        items: items,
+        daily: modifiers,
+        uncertain_future: run.uncertain_future or :uncertain_future in modifiers
+    }
     |> prepare_map()
     |> apply_ascension_start()
     |> deal_encounters()
     |> deal_events()
-    |> start_opening(Keyword.get(options, :neow, false))
+    |> start_opening(if(daily, do: :daily, else: Keyword.get(options, :neow, false)))
   end
 
   def observe(%__MODULE__{} = run) do
     %{
       region: run.region,
       character: run.character,
+      daily: run.daily,
       floor: run.floor,
       ascension: run.ascension,
       bosses_defeated: run.bosses_defeated,
@@ -128,6 +145,8 @@ defmodule Spire.Run do
       event: if(run.event, do: RunEvent.observe(run.event, run.items, run.character)),
       opening: if(run.opening, do: RunEvent.observe(run.opening, run.items, run.character)),
       quick_start: run.quick_start,
+      draft: Daily.observe_draft(run.draft),
+      specialized: Enum.map(run.specialized, &Spire.Card.mechanics/1),
       legal_actions: legal_actions(run)
     }
   end
@@ -165,7 +184,12 @@ defmodule Spire.Run do
         item_actions
 
       not RunRewards.empty?(run.rewards) ->
-        sapphire_actions(run) ++ RunRewards.legal_actions(run.rewards, items) ++ item_actions
+        daily_actions(run) ++
+          sapphire_actions(run) ++
+          RunRewards.legal_actions(run.rewards, items, run.daily, run.character) ++ item_actions
+
+      run.daily_transform ->
+        daily_actions(run) ++ item_actions
 
       run.shop ->
         Enum.map(Merchant.legal_actions(run.shop, items, run.ascension), &{:shop, &1}) ++
@@ -178,7 +202,9 @@ defmodule Spire.Run do
 
   def step(%__MODULE__{} = run, action) do
     unless action in legal_actions(run), do: raise(ArgumentError, "illegal run action")
-    updated = run |> apply_action(action) |> settle_event() |> settle_opening()
+
+    updated =
+      run |> apply_action(action) |> settle_event() |> settle_daily_event() |> settle_opening()
 
     if updated.phase != :combat and State.actor!(updated.items.state, updated.items.owner).hp == 0,
       do: %{updated | phase: :lost},
@@ -198,6 +224,11 @@ defmodule Spire.Run do
   end
 
   defp room_actions(%{phase: :event_combat}), do: [:begin_combat]
+
+  defp room_actions(%{phase: :daily_draft, draft: draft}),
+    do: Enum.with_index(draft.stock, fn _, index -> {:draft_card, index} end)
+
+  defp room_actions(%{phase: :daily_preview}), do: [:finish_daily_preview]
 
   defp room_actions(%{phase: :entry} = run) do
     quick =
@@ -250,7 +281,10 @@ defmodule Spire.Run do
   end
 
   defp campfire_actions(%{items: items} = run) do
-    rest = if RunItems.policy?(items, :block_rest), do: [], else: [:rest]
+    rest =
+      if RunItems.policy?(items, :block_rest) or :night_terrors in run.daily,
+        do: [],
+        else: [:rest]
 
     smith =
       if RunItems.policy?(items, :block_smith) do
@@ -269,11 +303,26 @@ defmodule Spire.Run do
     end
   end
 
+  defp daily_actions(%{daily_transform: true}), do: [:daily_transform]
+  defp daily_actions(_run), do: []
+
   defp sapphire_actions(run) do
     if run.act_four_unlocked and current_room(run) in [:elite, :treasure] and
          :sapphire not in run.act_keys and RunRewards.available?(run.rewards, :relic),
        do: [:claim_sapphire],
        else: []
+  end
+
+  defp apply_action(run, :daily_transform) do
+    {items, rng} = RunItems.random_transform(run.items, run.rng)
+    %{run | items: items, rng: rng, daily_transform: false}
+  end
+
+  defp apply_action(run, :finish_daily_preview), do: %{run | specialized: [], phase: :entry}
+
+  defp apply_action(run, {:draft_card, index}) do
+    {draft, items} = Daily.pick(run.draft, run.items, index)
+    %{run | items: items, draft: draft, phase: if(draft, do: :daily_draft, else: :entry)}
   end
 
   defp apply_action(run, :recall), do: gain_key(%{run | phase: :travel}, :ruby)
@@ -287,6 +336,11 @@ defmodule Spire.Run do
 
   defp apply_action(run, {:event, key}), do: choose_event(run, key, nil)
   defp apply_action(run, {:event, key, payment}), do: choose_event(run, key, payment)
+
+  defp apply_action(run, {:event_reward_sources, sources}) do
+    {event, items} = RunEvent.choose_sources(run.event, run.items, run.character, sources)
+    %{run | event: event, items: items}
+  end
 
   defp apply_action(run, {:quick_start, target}) do
     opening = RunEvent.script("quick_start", Spire.QuickStart.rules(target))
@@ -318,7 +372,12 @@ defmodule Spire.Run do
         %{run | items: items}
 
       target ->
-        run |> Map.put(:items, %{items | room_jump: nil}) |> recycle_event() |> enter_room(target)
+        run = run |> Map.put(:items, %{items | room_jump: nil}) |> recycle_event()
+        run = apply_daily_event_damage(run)
+
+        if State.actor!(run.items.state, run.items.owner).hp > 0,
+          do: enter_room(run, target),
+          else: run
     end
   end
 
@@ -330,6 +389,13 @@ defmodule Spire.Run do
 
   defp apply_action(run, {:claim_reward, _, _} = action) do
     {rewards, items} = RunRewards.step(run.rewards, run.items, action)
+    %{run | rewards: rewards, items: items}
+  end
+
+  defp apply_action(run, {:reveal_reward, kind, sources}) do
+    {rewards, items} =
+      RunRewards.step(run.rewards, run.items, {:reveal_reward, kind, run.character, sources})
+
     %{run | rewards: rewards, items: items}
   end
 
@@ -408,7 +474,8 @@ defmodule Spire.Run do
       %{run | items: items, combat: nil, phase: :lost}
     else
       kind = current_room(run)
-      {items, rewards} = RunRewards.encounter(items, kind, run.region)
+      items = if :terminal in run.daily, do: lose_run_hp(items, 1), else: items
+      {items, rewards} = RunRewards.encounter(items, kind, run.region, run.daily)
 
       next = %{
         run
@@ -416,6 +483,7 @@ defmodule Spire.Run do
           rewards: rewards,
           combat: nil,
           event_encounter: nil,
+          daily_transform: :insanity in run.daily,
           phase: :travel
       }
 
@@ -488,6 +556,16 @@ defmodule Spire.Run do
     }
   end
 
+  defp start_opening(run, :daily) do
+    {items, rng} =
+      if Enum.any?(run.daily, &(&1 in [:all_star, :prismatic_shard])),
+        do: RunDecks.ensure_colorless(run.items, run.rng),
+        else: {run.items, run.rng}
+
+    opening = RunEvent.script("daily", Daily.starting_rules(run.daily))
+    settle_opening(%{run | items: items, rng: rng, opening: opening, phase: :daily_opening})
+  end
+
   defp start_opening(run, false), do: run
 
   defp start_opening(run, true) do
@@ -511,6 +589,33 @@ defmodule Spire.Run do
 
       {:done, _event, items, rng} ->
         %{run | opening: nil, items: items, rng: rng, phase: :entry, neow_complete: true}
+    end
+  end
+
+  defp settle_opening(%{phase: :daily_opening} = run) do
+    case RunEvent.advance(run.opening, run.items, run.rng) do
+      {:waiting, event, items, rng} ->
+        %{run | opening: event, items: items, rng: rng}
+
+      {:done, _event, items, rng} ->
+        {items, specialized, draft, rng} = Daily.start_variants(items, run.daily, rng)
+
+        phase =
+          cond do
+            draft -> :daily_draft
+            specialized != [] -> :daily_preview
+            true -> :entry
+          end
+
+        %{
+          run
+          | opening: nil,
+            items: items,
+            rng: rng,
+            phase: phase,
+            draft: draft,
+            specialized: specialized
+        }
     end
   end
 
@@ -547,11 +652,29 @@ defmodule Spire.Run do
 
       {:done, %{option: option} = event, items, rng} ->
         run = recycle_event(%{run | items: items, rng: rng, event: event})
-        finish_event(run, option)
+        finish_event(%{run | daily_event: :deadly_events in run.daily}, option)
     end
   end
 
   defp settle_event(run), do: run
+
+  defp settle_daily_event(run) do
+    if run.daily_event and run.phase == :travel and is_nil(run.shop) and
+         RunItems.settled?(run.items) and RunRewards.empty?(run.rewards) and
+         not run.daily_transform,
+       do: apply_daily_event_damage(run),
+       else: run
+  end
+
+  defp apply_daily_event_damage(run) do
+    if :deadly_events in run.daily,
+      do: %{run | items: lose_run_hp(run.items, 2), daily_event: false},
+      else: run
+  end
+
+  defp lose_run_hp(items, amount),
+    do:
+      RunItems.resolve_effects(items, [Effect.lose_hp(items.owner, Quantity.literal(:hp, amount))])
 
   defp finish_event(run, %{opens_shop: true}) do
     {shop, items} = Merchant.open(run.items)
@@ -579,7 +702,7 @@ defmodule Spire.Run do
         else
           option = if skip, do: definition.first_skip_option
           {event, rng} = RunEvent.reveal(definition, run.items, run.rng, option)
-          %{run | event: event, phase: :event, rng: rng}
+          %{run | event: %{event | modifiers: run.daily}, phase: :event, rng: rng}
         end
     end
   end

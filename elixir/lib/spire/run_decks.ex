@@ -362,6 +362,16 @@ defmodule Spire.RunDecks do
     {Map.put(decks, :normal, normal), rng}
   end
 
+  def ensure_colorless(items, rng) do
+    if Map.get(items.decks, :colorless, []) == [] do
+      {keys, rng} = RNG.shuffle(rng, @colorless)
+      cards = Cards.all()
+      {put_in(items.decks[:colorless], Enum.map(keys, &Map.fetch!(cards, &1))), rng}
+    else
+      {items, rng}
+    end
+  end
+
   def add_foreign(decks, character, rng) do
     Enum.reduce(Map.keys(@common) |> Enum.sort(), {decks, rng}, fn
       ^character, acc ->

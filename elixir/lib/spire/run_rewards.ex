@@ -5,18 +5,26 @@ defmodule Spire.RunRewards do
 
   defstruct hidden: %{}, revealed: %{}
 
-  def encounter(items, room, region) do
+  def encounter(items, room, region, modifiers \\ []) do
     gold = if items.encounter_gold > 0, do: [{:gold, items.encounter_gold}], else: []
     printed = Enum.map(items.encounter_items, &{&1, 1})
 
     extra =
       case {room, region} do
         {:boss, region} when region in [:exordium, :city] -> [boss: 1, rare: 3]
-        {room, _} when room in [:combat, :elite] -> [normal: 1]
+        {room, _} when room in [:combat, :elite] -> card_reward(room, modifiers)
         _ -> []
       end
 
     {%{items | encounter_gold: 0, encounter_items: []}, new(gold ++ printed ++ extra)}
+  end
+
+  defp card_reward(room, modifiers) do
+    cond do
+      :transformed in modifiers -> [transform: 1]
+      :vintage in modifiers and room == :combat -> [relic: 1]
+      true -> [normal: 1]
+    end
   end
 
   def new(rewards), do: %__MODULE__{hidden: Map.new(rewards)}
@@ -26,7 +34,7 @@ defmodule Spire.RunRewards do
   def available?(rewards, kind),
     do: Map.has_key?(rewards.hidden, kind) or Map.has_key?(rewards.revealed, kind)
 
-  def legal_actions(rewards, items) do
+  def legal_actions(rewards, items, modifiers \\ [], character \\ nil) do
     in_hand =
       rewards.revealed
       |> Enum.sort()
@@ -37,10 +45,18 @@ defmodule Spire.RunRewards do
       |> Enum.sort()
       |> Enum.flat_map(fn
         {:gold, _} -> [{:claim_reward, :gold}, {:skip_reward, :gold}]
-        {kind, _} -> [{:reveal_reward, kind}, {:skip_reward, kind}]
+        {kind, _} -> reveals(kind, items, modifiers, character) ++ [{:skip_reward, kind}]
       end)
 
     unseen ++ in_hand
+  end
+
+  defp reveals(kind, items, modifiers, character) do
+    if kind in [:normal, :rare] and :prismatic_shard in modifiers do
+      Enum.map(RunItems.mixed_sources(items, kind, character), &{:reveal_reward, kind, &1})
+    else
+      [{:reveal_reward, kind}]
+    end
   end
 
   def observe(rewards) do
@@ -59,10 +75,13 @@ defmodule Spire.RunRewards do
     {amount, hidden} = Map.pop!(rewards.hidden, kind)
     rewards = %{rewards | hidden: hidden}
 
-    case reveal(items, kind, amount) do
-      {items, nil} -> {rewards, items}
-      {items, offer} -> {%{rewards | revealed: Map.put(rewards.revealed, kind, offer)}, items}
-    end
+    put_reveal(rewards, kind, reveal(items, kind, amount))
+  end
+
+  def step(rewards, items, {:reveal_reward, kind, character, sources}) do
+    items = RunItems.open_mixed_offer(items, kind, character, sources)
+    rewards = %{rewards | hidden: Map.delete(rewards.hidden, kind)}
+    put_reveal(rewards, kind, {%{items | pending: nil}, items.pending})
   end
 
   def step(rewards, items, {:claim_reward, :gold}) do
@@ -80,6 +99,11 @@ defmodule Spire.RunRewards do
       else: {%{rewards | hidden: Map.delete(rewards.hidden, kind)}, items}
   end
 
+  defp put_reveal(rewards, _kind, {items, nil}), do: {rewards, items}
+
+  defp put_reveal(rewards, kind, {items, offer}),
+    do: {%{rewards | revealed: Map.put(rewards.revealed, kind, offer)}, items}
+
   defp reveal(items, :potion, _amount) do
     {potion, state} = PotionInventory.reveal_for_purchase(items.state)
     {%{items | state: state}, potion}
@@ -93,6 +117,7 @@ defmodule Spire.RunRewards do
         :relic -> :relic_offer
         :boss -> :boss_offer
         :upgrade -> :upgrade_cards
+        :transform -> :transform_cards
       end
 
     run =
@@ -151,7 +176,7 @@ defmodule Spire.RunRewards do
     {offer, revealed} = Map.pop!(rewards.revealed, kind)
 
     action =
-      if kind == :upgrade and action == :skip_run_reward,
+      if kind in [:upgrade, :transform] and action == :skip_run_reward,
         do: {:choose_run_cards, []},
         else: action
 

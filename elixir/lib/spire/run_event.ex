@@ -27,6 +27,8 @@ defmodule Spire.RunEvent do
     :payment_rarity,
     :skip_option,
     :pending_curse,
+    :reward_sources,
+    modifiers: [],
     stage: "intro",
     effects: [],
     revealed_cards: []
@@ -61,12 +63,18 @@ defmodule Spire.RunEvent do
       stage: event.stage,
       revealed_relic: event.revealed_relic,
       revealed_cards: event.revealed_cards,
+      reward_sources: event.reward_sources,
       options:
         if(is_nil(event.option),
           do: Enum.map(options(event, items, character), &Definition.observe_option/1),
           else: []
         )
     }
+  end
+
+  def actions(%{reward_sources: kind}, items, character) when kind in [:normal, :rare] do
+    selections = RunItems.mixed_sources(items, kind, character)
+    Enum.map(selections, &{:event_reward_sources, &1}) ++ [{:event_reward_sources, :skip}]
   end
 
   def actions(event, items, character) do
@@ -89,9 +97,16 @@ defmodule Spire.RunEvent do
     %{event | option: option, effects: option.effects, payment: payment, payment_rarity: nil}
   end
 
+  def choose_sources(event, items, _character, :skip), do: {%{event | reward_sources: nil}, items}
+
+  def choose_sources(event, items, character, sources) do
+    items = RunItems.open_mixed_offer(items, event.reward_sources, character, sources)
+    {%{event | reward_sources: nil}, items}
+  end
+
   def advance(event, items, rng) do
     cond do
-      not RunItems.settled?(items) ->
+      not RunItems.settled?(items) or not is_nil(event.reward_sources) ->
         {:waiting, event, items, rng}
 
       is_nil(event.option) ->
@@ -332,6 +347,9 @@ defmodule Spire.RunEvent do
     end
   end
 
+  defp resolve(event, %{op: :gain_boss}, count, items, rng),
+    do: {event, RunItems.gain_rewards(items, :boss, count), rng}
+
   defp resolve(event, %{op: op}, count, items, rng)
        when op in [:gain_normal, :gain_rare, :gain_colorless] do
     kind = %{gain_normal: :normal, gain_rare: :rare, gain_colorless: :colorless}[op]
@@ -341,7 +359,28 @@ defmodule Spire.RunEvent do
   defp resolve(event, %{op: op, character: character}, size, items, rng)
        when op in [:normal_offer, :rare_offer] do
     kind = if op == :normal_offer, do: :normal, else: :rare
-    {event, RunItems.open_card_offer(items, kind, size, character), rng}
+
+    if kind == :rare and :prismatic_shard in event.modifiers,
+      do: {%{event | reward_sources: :rare}, items, rng},
+      else: {event, RunItems.open_card_offer(items, kind, size, character), rng}
+  end
+
+  defp resolve(event, %{op: :normal_packs} = rule, packs, items, rng) do
+    cond do
+      :transformed in event.modifiers ->
+        effects =
+          List.duplicate(RunItemEffect.new(:transform_cards, Quantity.literal(:count, 1)), packs)
+
+        {event, RunItems.resolve_effects(items, effects), rng}
+
+      :prismatic_shard in event.modifiers and packs > 0 ->
+        next = if packs > 1, do: [Definition.rule(:normal_packs, packs - 1)], else: []
+        {%{event | reward_sources: :normal, effects: next ++ event.effects}, items, rng}
+
+      true ->
+        {event, RunItems.resolve_effects(items, [RunItemEffect.new(:normal_packs, rule.amount)]),
+         rng}
+    end
   end
 
   defp resolve(event, %{op: :colorless_packs}, packs, items, rng) do
@@ -353,7 +392,7 @@ defmodule Spire.RunEvent do
   end
 
   defp resolve(event, %{op: op, amount: amount}, _, items, rng)
-       when op in [:gain_curses, :normal_packs, :relic_offer, :gain_relic, :boss_offer] do
+       when op in [:gain_curses, :relic_offer, :gain_relic, :boss_offer] do
     kind = if op == :gain_relic, do: :relic_offer, else: op
     effect = RunItemEffect.new(kind, amount, minimum: if(op == :gain_relic, do: 1, else: 0))
     {event, RunItems.resolve_effects(items, [effect]), rng}

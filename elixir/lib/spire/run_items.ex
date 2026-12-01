@@ -22,6 +22,7 @@ defmodule Spire.RunItems do
     Quantity,
     Relic,
     Resolver,
+    RNG,
     RunItemEffect,
     RunItemHandoff,
     State,
@@ -478,6 +479,36 @@ defmodule Spire.RunItems do
   def foreign_decks(character), do: Map.fetch!(@foreign_decks, character)
   def foreign_deck_kinds, do: @foreign_decks |> Map.values() |> Enum.flat_map(&Tuple.to_list/1)
 
+  def mixed_sources(run, kind, character) when kind in [:normal, :rare] do
+    characters = Map.keys(@foreign_decks) |> Enum.sort()
+    sources = if kind == :normal, do: characters ++ [:colorless], else: characters
+
+    sources
+    |> Enum.filter(fn source ->
+      {deck, _} = mixed_deck(kind, character, source)
+      Map.get(run.decks, deck, []) != []
+    end)
+    |> selections(3)
+  end
+
+  def open_mixed_offer(run, kind, character, sources) do
+    {groups, run} =
+      Enum.map_reduce(sources, run, fn source, run ->
+        {deck, rare} = mixed_deck(kind, character, source)
+        take_pack(run, deck, 1, rare)
+      end)
+
+    freeze_pack(run, kind, 1, 3, 0, List.flatten(groups))
+  end
+
+  defp mixed_deck(_kind, _character, :colorless), do: {:colorless, :rare}
+  defp mixed_deck(kind, character, character), do: {kind, :rare}
+
+  defp mixed_deck(kind, _character, source) do
+    {normal, rare} = foreign_decks(source)
+    {if(kind == :normal, do: normal, else: rare), rare}
+  end
+
   def open_card_offer(run, kind, amount, character \\ nil)
 
   def open_card_offer(run, kind, amount, nil) when kind in [:normal, :rare, :colorless],
@@ -508,6 +539,18 @@ defmodule Spire.RunItems do
 
   def transformable?(run, copy) do
     removable?(run, copy) and Catalog.card!(run.catalog, run.state, copy).kind != :curse
+  end
+
+  def random_transform(run, rng) do
+    candidates = Enum.filter(run.deck, &transformable?(run, &1))
+
+    if candidates == [] or transform_capacity(run) == 0 do
+      {run, rng}
+    else
+      {value, rng} = RNG.random(rng)
+      copy = Enum.fetch!(candidates, trunc(value * length(candidates)))
+      {transform(run, copy), rng}
+    end
   end
 
   def upgrade_random(run, copies) do
@@ -740,10 +783,13 @@ defmodule Spire.RunItems do
   defp remove(run, copy), do: %{run | deck: List.delete(run.deck, copy)}
 
   defp transform(run, copy) do
-    case take_pack(run, :normal, 1) do
-      {[], run} -> run
-      {[{:normal, card}], run} -> run |> remove(copy) |> add_card(card)
-      {[{:rare, card}], run} -> run |> remove(copy) |> add_card(card)
+    if transform_capacity(run) == 0 do
+      run
+    else
+      case take_pack(run, :normal, 1) do
+        {[], run} -> transform(run, copy)
+        {[{_source, card}], run} -> run |> remove(copy) |> add_card(card)
+      end
     end
   end
 
@@ -760,7 +806,10 @@ defmodule Spire.RunItems do
 
   defp take_offer(run, kind, packs, size, minimum, source, rare) do
     {revealed, run} = take_pack(run, source, size, rare)
+    freeze_pack(run, kind, packs, size, minimum, revealed)
+  end
 
+  defp freeze_pack(run, kind, packs, size, minimum, revealed) do
     if revealed == [] do
       run
     else
