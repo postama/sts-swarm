@@ -1,5 +1,5 @@
 {
-  "classification": "python_parity_with_explicit_printed_rule_corrections",
+  "classification": "python_reference_with_explicit_rule_expectations",
   "scenarios": [
     {
       "initial": {
@@ -473,6 +473,690 @@
           "BGStrike_R",
           "BGDefend_R"
         ],
+        "event": "BGBig Fish",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 11
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "banana"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "banana",
+            "box",
+            "donut",
+            "remove_strike"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGBig Fish",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "donut"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R+",
+              "BGDefend_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "banana",
+            "box",
+            "donut",
+            "remove_strike"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGBeggar",
+        "event_seed": 0,
+        "gold": 2,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "pay_and_purge"
+            ],
+            [
+              "deck_choice",
+              [
+                "c1"
+              ]
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "leave",
+            "pay_and_purge"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGUpgrade Shrine",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "pray"
+            ],
+            [
+              "deck_choice",
+              [
+                "c1"
+              ]
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R+"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "pray",
+            "sacrifice"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGGolden Shrine",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "pray"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 2,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "desecrate",
+            "pray"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 2,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGAccursed Blacksmith",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "forge"
+            ],
+            [
+              "deck_choice",
+              [
+                "c1"
+              ]
+            ]
+          ],
+          "after": {
+            "block": 2,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R+"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 0,
+            "hp": 10
+          },
+          "legal_event_options": [
+            "forge",
+            "rummage"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 2,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGKnowing Skull",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "ask"
+            ]
+          ],
+          "after": {
+            "block": 2,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": true,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "ask"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "first_gold"
+            ]
+          ],
+          "after": {
+            "block": 2,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": true,
+            "gold": 3,
+            "hp": 11
+          },
+          "legal_event_options": [
+            "first_card",
+            "first_gold",
+            "first_potion"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "after_gold_leave"
+            ]
+          ],
+          "after": {
+            "block": 2,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 3,
+            "hp": 11
+          },
+          "legal_event_options": [
+            "after_gold_card",
+            "after_gold_leave",
+            "after_gold_potion"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGThe Library",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 5
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "sleep"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 0,
+            "hp": 8
+          },
+          "legal_event_options": [
+            "read",
+            "sleep"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 2,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGTheMoaiHead",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 4
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "heal"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "heal"
+          ],
+          "rule_after_overrides": {
+            "block": 2,
+            "hp": 10
+          }
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 2,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGForgottenAltar",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "shed_blood"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "shed_blood",
+            "smash"
+          ],
+          "rule_after_overrides": {
+            "block": 2,
+            "hp": 10
+          }
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGTombRedMask",
+        "event_seed": 0,
+        "gold": 2,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "leave"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 2,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "leave",
+            "pay"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 2,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGThe Woman in Blue",
+        "event_seed": 0,
+        "gold": 1,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "leave"
+            ]
+          ],
+          "after": {
+            "block": 2,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 1,
+            "hp": 11
+          },
+          "legal_event_options": [
+            "leave"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 1,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGWorldOfGoop",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "gather_gold"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 3,
+            "hp": 11
+          },
+          "legal_event_options": [
+            "gain_relic",
+            "gather_gold",
+            "leave"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [
+          "BGWrithe",
+          "BGInjury"
+        ],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGWindingHalls",
+        "event_seed": 0,
+        "gold": 0,
+        "hp": 6
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "writhe"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 1,
+            "deck": [
+              "BGStrike_R",
+              "BGWrithe"
+            ],
+            "die_face": null,
+            "event_open": false,
+            "gold": 0,
+            "hp": 9
+          },
+          "legal_event_options": [
+            "hp",
+            "writhe"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 1,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGScrap Ooze",
+        "event_seed": 4,
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "reach"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": 3,
+            "event_open": true,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "leave_initial",
+            "reach"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "take_gold"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": 3,
+            "event_open": false,
+            "gold": 2,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "take_gold"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
         "event": "BGWheel of Change",
         "event_seed": 3,
         "gold": 0,
@@ -591,6 +1275,75 @@
           },
           "legal_event_options": [
             "take_3"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [
+          "BGParasite",
+          "BGInjury"
+        ],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGWheel of Change",
+        "event_seed": 1,
+        "gold": 0,
+        "hp": 7
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "spin"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 2,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "die_face": 4,
+            "event_open": true,
+            "gold": 0,
+            "hp": 7
+          },
+          "legal_event_options": [
+            "spin"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "take_4"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 1,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R",
+              "BGInjury"
+            ],
+            "die_face": 4,
+            "event_open": false,
+            "gold": 0,
+            "hp": 7
+          },
+          "legal_event_options": [
+            "take_4"
           ]
         }
       ]

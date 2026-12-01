@@ -16,7 +16,7 @@ from spire_rl.game.rng import RNG
 
 
 def event_case(event, deck, steps, *, gold=0, hp=12, curses=(), block=0, event_seed=0):
-    """Record resources, allowed printed options, and each settled transition."""
+    """Record resources, reference options, and each settled transition."""
     initial = {
         "event": event,
         "deck": list(deck),
@@ -87,6 +87,12 @@ def fixture():
                           [option("cleanse")])
     # Rulebook v2.30, p. 9 shows the full Purifier face.
     purifier["replay"][0]["printed_legal_event_options"] = ["cleanse", "pray"]
+    moai = event_case("BGTheMoaiHead", (strike,), [option("heal")], hp=4, block=2)
+    altar = event_case("BGForgottenAltar", (strike,), [option("shed_blood")], block=2)
+    # These imported choices both explicitly say to lose 2 HP. Preserve
+    # Python's normal-damage output and replay the direct HP loss expectation.
+    for case in (moai, altar):
+        case["replay"][0]["rule_after_overrides"] = {"hp": 10, "block": 2}
     cases = [
         event_case("BGThe Cleric", (strike, defend), [option("heal")], gold=2, hp=7),
         event_case("BGThe Cleric", (strike, defend),
@@ -106,6 +112,28 @@ def fixture():
         event_case("BGDesigner", (strike, defend),
                    [("full_service", {"remove_card_indices": (0,), "upgrade_card_indices": (0,)},
                      [["event_card", "full_service", "c0"], ["deck_choice", ["c1"]]])], gold=5),
+        event_case("BGBig Fish", (strike, defend), [option("banana")], hp=11),
+        event_case("BGBig Fish", (strike, defend), [option("donut")]),
+        event_case("BGBeggar", (strike, defend),
+                   [card_choice("pay_and_purge", (1,), "remove")], gold=2),
+        event_case("BGUpgrade Shrine", (strike, defend),
+                   [card_choice("pray", (1,), "upgrade")]),
+        event_case("BGGolden Shrine", (strike,), [option("pray")]),
+        event_case("BGAccursed Blacksmith", (strike, defend),
+                   [card_choice("forge", (1,), "upgrade")], block=2),
+        event_case("BGKnowing Skull", (strike,),
+                   [option("ask"), option("first_gold"), option("after_gold_leave")],
+                   block=2),
+        event_case("BGThe Library", (strike,), [option("sleep")], hp=5),
+        moai,
+        altar,
+        event_case("BGTombRedMask", (strike,), [option("leave")], gold=2),
+        event_case("BGThe Woman in Blue", (strike,), [option("leave")], gold=1, block=2),
+        event_case("BGWorldOfGoop", (strike,), [option("gather_gold")], block=1),
+        event_case("BGWindingHalls", (strike,), [option("writhe")], hp=6,
+                   curses=("BGWrithe", "BGInjury")),
+        event_case("BGScrap Ooze", (strike,), [roll("reach"), option("take_gold")],
+                   block=1, event_seed=seed_for_face(3)),
     ]
     cases.extend(
         event_case(
@@ -113,11 +141,13 @@ def fixture():
             (strike, defend),
             [roll("spin"), result],
             hp=7,
+            curses=("BGParasite", "BGInjury") if face == 4 else (),
             event_seed=seed_for_face(face),
         )
         for face, result in [
             (1, option("take_1")),
             (3, option("take_3")),
+            (4, option("take_4")),
             (5, card_choice("take_5", (0,), "remove")),
             (6, option("take_6")),
         ]
@@ -134,7 +164,7 @@ def fixture():
     )
     return {
         "schema_version": 1,
-        "classification": "python_parity_with_explicit_printed_rule_corrections",
+        "classification": "python_reference_with_explicit_rule_expectations",
         "source": "spire_rl/game/run.py and the registered Python Event definitions",
         "scenarios": cases,
     }

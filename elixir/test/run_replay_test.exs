@@ -36,7 +36,8 @@ defmodule Spire.RunReplayTest do
             Run.step(run, action)
           end)
 
-        assert snapshot(run, frame["after"]["deck"]) == frame["after"]
+        expected = Map.merge(frame["after"], frame["rule_after_overrides"] || %{})
+        assert snapshot(run, expected["deck"]) == expected
         run
       end)
     end

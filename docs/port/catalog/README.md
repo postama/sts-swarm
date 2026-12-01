@@ -742,10 +742,14 @@ under pp. 4 and 9. Later Elite card offers carry the inventoried upgraded-card
 flag through selection. The selected copy is upgraded while the unselected
 physical copies return unchanged.
 
-`scripts.port_run_fixtures` generates a shared fixture for 16 deterministic
+`scripts.port_run_fixtures` generates a shared fixture for 32 deterministic
 Event cases. It tracks legal options, persistent resources, physical deck
-changes, and six coupled die outcomes. Elixir resumes each decision from its version-1 worker checkpoint and
-compares public card mechanics independently from the private replay state.
+changes, and eight coupled die outcomes. Elixir resumes each decision from its
+version-1 worker checkpoint and compares public card mechanics independently
+from the private replay state. Moai Head and Forgotten Altar retain the Python
+damage output in the fixture and assert direct HP loss in Elixir, based on the
+imported option wording and the rulebook distinction between damage and HP
+loss. Their printed faces remain unchecked.
 `Run.preview/2` computes public consequences for supported immediate
 transitions, including visible Merchant card and potion purchases and removal
 of cards without a removal effect. It stops before hidden rooms, reward
@@ -786,7 +790,7 @@ boss fights, and resolves the Act IV Merchant and Elite.
 - Event membership uses the frozen act registrations and official deck counts.
   The inferred single Ascension Hallway in Act III and the precise Curse
   sequence on Gremlin Wheel still need card evidence. Native worker replays
-  and the 16 coupled Python cases do not establish individual printed parity.
+  and the Python replay cases do not establish individual printed parity.
 
 Verify from `elixir` using `mix test` and `mix format --check-formatted`. From
 the repository root use `python -m scripts.port_run_fixtures --check` to check
