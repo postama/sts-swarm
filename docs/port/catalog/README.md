@@ -755,10 +755,11 @@ imported option wording and the rulebook distinction between damage and HP
 loss. Their printed faces remain unchecked.
 `Run.preview/2` computes public consequences for supported immediate
 transitions, including visible Merchant card and potion purchases and removal
-of cards without a removal effect. It stops before hidden rooms, reward
-reveals, encounter setup, and the next Act setup at the end of a Quick Start
-Merchant visit. Relic purchases resolve through gameplay because acquisition
-may reveal hidden information.
+of cards without a removal effect, plus visible combat rewards for cards,
+upgrades, and potions. It stops before hidden rooms, reward reveals, encounter
+setup, and the next Act setup at the end of a Quick Start Merchant visit.
+Relic acquisition and transforms can reveal hidden information and resolve
+through gameplay.
 
 The solo combat handoff installs the selected character's starting ability and
 provides the printed 10 Dazes and 36 Status cards (rulebook pp. 3–4, 6 and 24).

@@ -302,6 +302,22 @@ defmodule Spire.Run do
   defp preview_boundary(_run, {:smith, _copy}), do: nil
   defp preview_boundary(_run, {:discard_for_reward, _index}), do: nil
   defp preview_boundary(_run, {:claim_reward, :gold}), do: nil
+  defp preview_boundary(_run, {:claim_reward, :potion, :take}), do: nil
+  defp preview_boundary(_run, {:claim_reward, :upgrade, {:choose_run_cards, _}}), do: nil
+
+  defp preview_boundary(_run, {:claim_reward, kind, {:claim_run_reward, _}})
+       when kind in [:normal, :upgraded_normal, :rare],
+       do: nil
+
+  defp preview_boundary(_run, {action, _})
+       when action in [:claim_bonus_potion, :skip_bonus_potion],
+       do: nil
+
+  defp preview_boundary(_run, {:claim_reward, :transform, _}), do: :random_transform
+
+  defp preview_boundary(_run, {:claim_reward, kind, _}) when kind in [:relic, :boss],
+    do: :relic_acquisition
+
   defp preview_boundary(_run, {:skip_reward, _kind}), do: nil
   defp preview_boundary(_run, :begin_combat), do: :encounter_setup
   defp preview_boundary(_run, :advance_region), do: :act_setup

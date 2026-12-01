@@ -135,9 +135,36 @@ defmodule Spire.RunProgressionTest do
 
     run = Run.step(run, {:reveal_reward, :potion})
     assert Run.observe(run).rewards.revealed.potion
-    assert {:claim_bonus_potion, 0} in Run.legal_actions(run)
-    assert {:claim_reward, :potion, :take} in Run.legal_actions(run)
+
+    for action <- [{:claim_bonus_potion, 0}, {:claim_reward, :potion, :take}] do
+      assert Run.preview(run, action).observation == Run.observe(Run.step(run, action))
+    end
+
     assert run == Codec.decode_run(Codec.encode_run(run))
+  end
+
+  test "a revealed card reward previews its acquired copy independently of hidden deck order" do
+    maps = %{exordium: map([{:combat, false}])}
+    encounter_decks = %{exordium: %{combat: ["BGCultist"]}}
+
+    run =
+      Run.board_game(combat_ready_items(), maps, :ironclad,
+        neow: false,
+        encounter_decks: encounter_decks
+      )
+      |> Run.step({:enter_room, "0"})
+      |> Run.step(:begin_combat)
+      |> win_combat(60)
+      |> Run.step({:reveal_reward, :normal})
+
+    other = update_in(run.items.decks.normal, &Enum.reverse/1)
+    assert Run.observe(other) == Run.observe(run)
+
+    action = {:claim_reward, :normal, {:claim_run_reward, 0}}
+    preview = Run.preview(run, action)
+    assert preview == Run.preview(other, action)
+    assert preview.observation == Run.observe(Run.step(run, action))
+    assert length(preview.observation.items.deck) == length(run.items.deck) + 1
   end
 
   test "combat resets the player board before the next Event" do
