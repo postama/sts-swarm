@@ -3,7 +3,7 @@ defmodule Spire.RunRewards do
 
   alias Spire.{Effect, PotionInventory, Power, Quantity, RunItemEffect, RunItems}
 
-  defstruct hidden: %{}, revealed: %{}
+  defstruct hidden: %{}, revealed: %{}, bonus_potions: []
 
   def encounter(items, room, region, modifiers \\ []) do
     gold = if items.encounter_gold > 0, do: [{:gold, items.encounter_gold}], else: []
@@ -16,7 +16,10 @@ defmodule Spire.RunRewards do
         _ -> []
       end
 
-    {%{items | encounter_gold: 0, encounter_items: []}, new(gold ++ printed ++ extra)}
+    bonus = PotionInventory.offers(items.state, items.owner)
+    state = %{items.state | potion_offers: Map.delete(items.state.potion_offers, items.owner)}
+    items = %{items | state: state, encounter_gold: 0, encounter_items: []}
+    {items, %{new(gold ++ printed ++ extra) | bonus_potions: bonus}}
   end
 
   defp card_reward(room, region, modifiers) do
@@ -30,7 +33,10 @@ defmodule Spire.RunRewards do
 
   def new(rewards), do: %__MODULE__{hidden: Map.new(rewards)}
 
-  def empty?(rewards), do: map_size(rewards.hidden) == 0 and map_size(rewards.revealed) == 0
+  def empty?(rewards),
+    do:
+      map_size(rewards.hidden) == 0 and map_size(rewards.revealed) == 0 and
+        rewards.bonus_potions == []
 
   def available?(rewards, kind),
     do: Map.has_key?(rewards.hidden, kind) or Map.has_key?(rewards.revealed, kind)
@@ -49,7 +55,7 @@ defmodule Spire.RunRewards do
         {kind, _} -> reveals(kind, items, modifiers, character) ++ [{:skip_reward, kind}]
       end)
 
-    unseen ++ in_hand
+    Enum.uniq(unseen ++ in_hand ++ bonus_potion_actions(rewards.bonus_potions, items))
   end
 
   defp reveals(kind, items, modifiers, character) do
@@ -64,6 +70,7 @@ defmodule Spire.RunRewards do
   def observe(rewards) do
     %{
       unrevealed: Enum.sort(Map.keys(rewards.hidden)),
+      bonus_potions: Enum.map(rewards.bonus_potions, &Spire.Potion.mechanics/1),
       gold: Quantity.mechanics(Quantity.literal(:gold, Map.get(rewards.hidden, :gold, 0))),
       revealed:
         Map.new(rewards.revealed, fn
@@ -102,6 +109,13 @@ defmodule Spire.RunRewards do
       else: {%{rewards | hidden: Map.delete(rewards.hidden, kind)}, items}
   end
 
+  def step(rewards, items, {action, index})
+      when action in [:claim_bonus_potion, :skip_bonus_potion] do
+    {potion, bonus} = List.pop_at(rewards.bonus_potions, index)
+    choice = if action == :claim_bonus_potion, do: :take, else: :skip_run_reward
+    {%{rewards | bonus_potions: bonus}, settle_potion(items, potion, choice)}
+  end
+
   defp put_reveal(rewards, _kind, {items, nil}), do: {rewards, items}
 
   defp put_reveal(rewards, :upgraded_normal, {items, offer}),
@@ -138,23 +152,9 @@ defmodule Spire.RunRewards do
   end
 
   defp revealed_actions(:potion, _offer, items) do
-    inventory = PotionInventory.get(items.state, items.owner)
-
-    available =
-      length(inventory.items) < inventory.limit and
-        not Power.blocks_gain?(items.state, items.owner, :potions)
-
-    claim = if available, do: [{:claim_reward, :potion, :take}], else: []
-
-    discards =
-      if length(inventory.items) >= inventory.limit and
-           not Power.blocks_gain?(items.state, items.owner, :potions) do
-        for {_, index} <- Enum.with_index(inventory.items), do: {:discard_for_reward, index}
-      else
-        []
-      end
-
-    claim ++ discards ++ [{:skip_reward, :potion}]
+    status = potion_status(items)
+    claim = if status == :available, do: [{:claim_reward, :potion, :take}], else: []
+    claim ++ potion_discards(items, status) ++ [{:skip_reward, :potion}]
   end
 
   defp revealed_actions(kind, offer, items) do
@@ -167,20 +167,40 @@ defmodule Spire.RunRewards do
     end)
   end
 
+  defp bonus_potion_actions([], _items), do: []
+
+  defp bonus_potion_actions(potions, items) do
+    status = potion_status(items)
+    skips = Enum.with_index(potions, fn _, index -> {:skip_bonus_potion, index} end)
+
+    claims =
+      if status == :available,
+        do: Enum.with_index(potions, fn _, index -> {:claim_bonus_potion, index} end),
+        else: []
+
+    claims ++ potion_discards(items, status) ++ skips
+  end
+
+  defp potion_status(items) do
+    inventory = PotionInventory.get(items.state, items.owner)
+
+    cond do
+      Power.blocks_gain?(items.state, items.owner, :potions) -> :blocked
+      length(inventory.items) < inventory.limit -> :available
+      true -> :full
+    end
+  end
+
+  defp potion_discards(items, :full) do
+    inventory = PotionInventory.get(items.state, items.owner)
+    Enum.with_index(inventory.items, fn _, index -> {:discard_for_reward, index} end)
+  end
+
+  defp potion_discards(_items, _status), do: []
+
   defp settle(rewards, items, :potion, action) do
     {potion, revealed} = Map.pop!(rewards.revealed, :potion)
-
-    state =
-      case action do
-        :take ->
-          {:ok, state} = PotionInventory.gain(items.state, items.owner, potion)
-          state
-
-        :skip_run_reward ->
-          PotionInventory.return_to_deck(items.state, potion)
-      end
-
-    {%{rewards | revealed: revealed}, %{items | state: state}}
+    {%{rewards | revealed: revealed}, settle_potion(items, potion, action)}
   end
 
   defp settle(rewards, items, kind, action) do
@@ -193,4 +213,12 @@ defmodule Spire.RunRewards do
 
     {%{rewards | revealed: revealed}, RunItems.step(%{items | pending: offer}, action)}
   end
+
+  defp settle_potion(items, potion, :take) do
+    {:ok, state} = PotionInventory.gain(items.state, items.owner, potion)
+    %{items | state: state}
+  end
+
+  defp settle_potion(items, potion, :skip_run_reward),
+    do: %{items | state: PotionInventory.return_to_deck(items.state, potion)}
 end

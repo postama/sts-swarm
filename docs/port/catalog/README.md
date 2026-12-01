@@ -754,3 +754,9 @@ provides the printed 10 Dazes and 36 Status cards (rulebook pp. 3–4, 6 and 24)
 Burning Elite draws its two starting Burns from those 36. The shared Status
 supply assigns a face when a copy is gained. The imported Void variant uses
 the same physical supply convention pending a separate printed-face check.
+
+End-of-combat potion abilities transfer their revealed potions to the ordinary
+reward window, where printed rewards can be inspected before the player decides
+what to take (rulebook p. 8). A native Ascension 13 progression test reaches
+the Heart from Act I, collects all three keys, completes two different Act III
+boss fights, and resolves the Act IV Merchant and Elite.

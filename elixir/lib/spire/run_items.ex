@@ -147,11 +147,16 @@ defmodule Spire.RunItems do
     end)
   end
 
-  def finish_combat(run, %Combat{phase: outcome} = combat) when outcome in [:won, :lost] do
+  def finish_combat(run, combat, options \\ [])
+
+  def finish_combat(run, %Combat{phase: outcome} = combat, options)
+      when outcome in [:won, :lost] do
     ready!(run)
 
-    unless combat.player == run.owner and PotionInventory.offers(combat.state, run.owner) == [],
-      do: raise(ArgumentError, "resolve combat potion offers first")
+    unless combat.player == run.owner and
+             (Keyword.get(options, :carry_potion_offers, false) or
+                PotionInventory.offers(combat.state, run.owner) == []),
+           do: raise(ArgumentError, "resolve combat potion offers first")
 
     unless run.active_encounter == combat.run_encounter,
       do: raise(ArgumentError, "combat does not match the active run encounter")

@@ -1,0 +1,143 @@
+defmodule Spire.RunProgressionTest do
+  use ExUnit.Case, async: true
+
+  alias Spire.{
+    Actor,
+    Card,
+    Catalog,
+    Codec,
+    Effect,
+    EnemySelection,
+    Quantity,
+    Run,
+    RunItems,
+    RunMap,
+    State
+  }
+
+  alias Spire.RunMap.Room
+
+  test "a native Ascension 13 run collects the keys and wins through the Heart" do
+    maps = %{
+      exordium: map([{:campfire, false}, {:treasure, false}, {:elite, true}, {:boss, false}]),
+      city: map([{:boss, false}]),
+      beyond: map([{:boss, false}])
+    }
+
+    encounter_decks = %{
+      exordium: %{elite: ["BoardGame:Gremlin Nob"], boss: ["BoardGame:Hexaghost"]},
+      city: %{boss: ["BoardGame:Champ"]},
+      beyond: %{boss: ["BoardGame:Time Eater", "BoardGame:Donu and Deca"]}
+    }
+
+    run =
+      Run.board_game(combat_ready_items(), maps, :ironclad,
+        act_four_unlocked: true,
+        ascension: 13,
+        neow: false,
+        encounter_decks: encounter_decks
+      )
+
+    expected_bosses = ["Hexaghost", "Champ", "Time Eater", "Donu and Deca", "The Heart"]
+    {finished, bosses} = play_to_end(run, [], 300)
+    assert Enum.reverse(bosses) == expected_bosses
+    assert Run.observe(finished).phase == :won
+    assert Run.observe(finished).region == :ending
+    assert Run.observe(finished).act_keys == [:emerald, :ruby, :sapphire]
+    assert finished == Codec.decode_run(Codec.encode_run(finished))
+  end
+
+  test "Terminal and Insanity change a won combat before moving on" do
+    run =
+      Run.board_game(combat_ready_items(), %{exordium: map([{:combat, false}])}, :ironclad,
+        daily: [:terminal, :insanity],
+        encounter_decks: %{exordium: %{combat: ["BGCultist"]}}
+      )
+      |> Run.step({:enter_room, "0"})
+      |> Run.step(:begin_combat)
+      |> win_combat(60)
+
+    actor = State.actor!(run.items.state, run.items.owner)
+    assert actor.hp == actor.max_hp - 1
+    assert :daily_transform in Run.legal_actions(run)
+
+    transformed = Run.step(run, :daily_transform)
+    assert transformed == Run.step(run, :daily_transform)
+    refute :daily_transform in Run.legal_actions(transformed)
+    assert length(transformed.items.deck) == length(run.items.deck)
+    assert transformed.items.deck != run.items.deck
+  end
+
+  test "White Beast's potion remains available while inspecting printed combat rewards" do
+    items =
+      RunItems.equip(
+        combat_ready_items(),
+        Spire.Content.BoardGame.Relics.fetch!("BGWhite Beast Statue")
+      )
+
+    run =
+      Run.board_game(items, %{exordium: map([{:combat, false}])}, :ironclad,
+        neow: false,
+        encounter_decks: %{exordium: %{combat: ["BoardGame:Jaw Worm (Easy)"]}}
+      )
+      |> Run.step({:enter_room, "0"})
+      |> Run.step(:begin_combat)
+      |> win_combat(60)
+
+    assert [_potion] = Run.observe(run).rewards.bonus_potions
+    assert :potion in Run.observe(run).rewards.unrevealed
+
+    run = Run.step(run, {:reveal_reward, :potion})
+    assert Run.observe(run).rewards.revealed.potion
+    assert {:claim_bonus_potion, 0} in Run.legal_actions(run)
+    assert {:claim_reward, :potion, :take} in Run.legal_actions(run)
+    assert run == Codec.decode_run(Codec.encode_run(run))
+  end
+
+  defp combat_ready_items do
+    area = Effect.damage(EnemySelection.all(), Quantity.literal(:damage, 500))
+    card = Card.new("fixture_area", Quantity.literal(:energy, 0), :skill, area)
+    ids = Enum.map(1..12, &"c#{&1}")
+    catalog = Catalog.new([card], Map.new(ids, &{&1, card.key}))
+    RunItems.new(State.new(%{"p" => Actor.new(:player, 500, 500)}), "p", catalog, ids)
+  end
+
+  defp map(kinds) do
+    rooms =
+      Enum.with_index(kinds, fn {kind, burning}, row ->
+        %Room{key: Integer.to_string(row), row: row, kind: kind, burning: burning, token: burning}
+      end)
+
+    keys = Enum.map(rooms, & &1.key)
+    RunMap.new(rooms, Enum.zip(keys, tl(keys)), hd(keys))
+  end
+
+  defp play_to_end(%{phase: :won} = run, bosses, _budget), do: {run, bosses}
+
+  defp play_to_end(run, bosses, budget) when budget > 0 do
+    action = select_action(Run.legal_actions(run))
+
+    bosses =
+      if action == :finish_combat and Run.observe(run).room == :boss,
+        do: [run.combat.encounter_reward.key | bosses],
+        else: bosses
+
+    play_to_end(Run.step(run, action), bosses, budget - 1)
+  end
+
+  defp play_to_end(run, bosses, 0),
+    do: flunk("run exceeded fixture budget: #{inspect({run.phase, bosses})}")
+
+  defp win_combat(%{phase: :combat} = run, budget) when budget > 0,
+    do: win_combat(Run.step(run, select_action(Run.legal_actions(run))), budget - 1)
+
+  defp win_combat(run, _budget), do: run
+
+  defp select_action(actions) do
+    Enum.find(actions, &(&1 in [:recall, :claim_sapphire, :advance_region])) ||
+      Enum.find(actions, &match?({:combat, {:play, _}}, &1)) ||
+      Enum.find(actions, &match?({:skip_reward, _}, &1)) ||
+      Enum.find(actions, &(&1 in [{:shop, :close_shop}, {:shop, :return_shop_stock}])) ||
+      hd(actions)
+  end
+end

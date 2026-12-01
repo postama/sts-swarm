@@ -205,7 +205,7 @@ defmodule Spire.Run do
       combat.state.run_item_request ->
         [:open_combat_item]
 
-      combat.phase in [:won, :lost] and PotionInventory.offers(combat.state, items.owner) == [] ->
+      combat.phase in [:won, :lost] ->
         [:finish_combat | Enum.map(Combat.legal_actions(combat), &{:combat, &1})]
 
       true ->
@@ -559,6 +559,12 @@ defmodule Spire.Run do
     put_in(run.items.state, state)
   end
 
+  defp apply_action(run, {op, _index} = action)
+       when op in [:claim_bonus_potion, :skip_bonus_potion] do
+    {rewards, items} = RunRewards.step(run.rewards, run.items, action)
+    %{run | rewards: rewards, items: items}
+  end
+
   defp apply_action(run, {:enter_room, room}), do: enter_room(run, room)
 
   defp apply_action(run, {:ignore_path, key, room}) do
@@ -630,14 +636,14 @@ defmodule Spire.Run do
   end
 
   defp apply_action(run, :finish_combat) do
-    items = RunItems.finish_combat(run.items, run.combat)
+    items = RunItems.finish_combat(run.items, run.combat, carry_potion_offers: true)
 
     if run.combat.phase == :lost do
       %{run | items: items, combat: nil, active_encounter: nil, phase: :lost}
     else
       kind = current_room(run)
-      items = if :terminal in run.daily, do: lose_run_hp(items, 1), else: items
       {items, rewards} = RunRewards.encounter(items, kind, run.region, run.daily)
+      items = if :terminal in run.daily, do: lose_run_hp(items, 1), else: items
       run = return_encounter(run)
 
       next = %{

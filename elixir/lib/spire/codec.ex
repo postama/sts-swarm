@@ -395,7 +395,7 @@ defmodule Spire.Codec do
   ]
   @shop_simple_actions [:close_shop, :return_shop_stock]
   @shop_index_actions [:buy_shop_item, :discard_shop_potion, :return_shop_item]
-  @run_index_actions [:draft_card, :discard_for_reward]
+  @run_index_actions [:draft_card, :discard_for_reward, :claim_bonus_potion, :skip_bonus_potion]
   @run_string_actions [:activate_relic, :enter_room, :neow, :smith]
 
   @doc "Trusted worker checkpoint for a full run, including private decks and RNG."
@@ -559,8 +559,9 @@ defmodule Spire.Codec do
        when op in ["reveal_reward", "skip_reward", "claim_reward"],
        do: {enum!(op, [:reveal_reward, :skip_reward, :claim_reward]), enum!(value, @run_rewards)}
 
-  defp run_parameter_action!(op, value) when op in ["draft_card", "discard_for_reward"],
-    do: {enum!(op, @run_index_actions), nonnegative!(value)}
+  defp run_parameter_action!(op, value)
+       when op in ["draft_card", "discard_for_reward", "claim_bonus_potion", "skip_bonus_potion"],
+       do: {enum!(op, @run_index_actions), nonnegative!(value)}
 
   defp run_parameter_action!(op, value), do: {enum!(op, @run_string_actions), run_string!(value)}
 
@@ -620,6 +621,7 @@ defmodule Spire.Codec do
   defp run_rewards_data(rewards) do
     %{
       hidden: rewards.hidden,
+      bonus_potions: Enum.map(rewards.bonus_potions, &worker_data/1),
       revealed:
         Map.new(rewards.revealed, fn
           {:potion, potion} -> {:potion, worker_data(potion)}
@@ -629,9 +631,11 @@ defmodule Spire.Codec do
   end
 
   defp run_rewards!(node) do
-    keys!(node, ["hidden", "revealed"])
+    node = Map.put_new(node, "bonus_potions", [])
+    keys!(node, ["hidden", "revealed", "bonus_potions"])
 
     %RunRewards{
+      bonus_potions: Enum.map(node["bonus_potions"], &potion!/1),
       hidden:
         Map.new(node["hidden"], fn {kind, amount} ->
           {enum!(kind, @run_rewards), nonnegative!(amount)}
