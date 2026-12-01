@@ -817,13 +817,18 @@ defmodule Spire.RunItems do
   end
 
   defp transform(run, copy) do
-    if transform_capacity(run) == 0 do
-      run
-    else
-      case take_pack(run, :normal, 1) do
-        {[], run} -> transform(run, copy)
-        {[{_source, card}], run} -> run |> remove(copy) |> add_card(card)
-      end
+    case take_transform_card(run, length(Map.get(run.decks, :normal, []))) do
+      {nil, run} -> run
+      {card, run} -> run |> remove(copy) |> add_card(card)
+    end
+  end
+
+  defp take_transform_card(run, 0), do: {nil, run}
+
+  defp take_transform_card(run, remaining) do
+    case take_pack(run, :normal, 1) do
+      {[], run} -> take_transform_card(run, remaining - 1)
+      {[{_source, card}], run} -> {card, run}
     end
   end
 
@@ -880,11 +885,12 @@ defmodule Spire.RunItems do
     {List.flatten(groups), run}
   end
 
+  @doc "Public upper bound for a Transform offer. Ticket positions and identities stay private."
   def transform_capacity(run) do
-    {tickets, ordinary} =
-      Enum.split_with(Map.get(run.decks, :normal, []), &(&1 == :golden_ticket))
-
-    length(ordinary) + min(length(tickets), length(Map.get(run.decks, :rare, [])))
+    case length(Map.get(run.decks, :normal, [])) do
+      0 -> 0
+      count -> count + length(Map.get(run.decks, :rare, []))
+    end
   end
 
   defp resolve(run, {:die_control, id, choice}) do

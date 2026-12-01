@@ -48,6 +48,30 @@ defmodule Spire.RunEventTest do
     assert Run.observe(a).event == nil
   end
 
+  test "Transform menus cannot infer hidden ticket or reward identities from equal deck counts" do
+    card = Cards.fetch!("BGAnger")
+
+    first =
+      ["BGLiving Wall"]
+      |> run(decks: %{normal: [card], rare: []})
+      |> Run.step({:enter_room, "event"})
+
+    second =
+      ["BGLiving Wall"]
+      |> run(decks: %{normal: [:golden_ticket], rare: []})
+      |> Run.step({:enter_room, "event"})
+
+    assert Run.observe(first) == Run.observe(second)
+    assert {:event, "change"} in Run.legal_actions(first)
+
+    first = Run.step(first, {:event, "change"})
+    second = Run.step(second, {:event, "change"})
+    assert Run.observe(first) == Run.observe(second)
+    resolved = Run.step(second, {:item, {:choose_run_cards, ["a"]}})
+    assert resolved.items.deck == second.items.deck
+    assert resolved.items.decks.normal == [:golden_ticket]
+  end
+
   test "Falling reveals physical copies and respects bottled eligibility" do
     entered =
       ["BGFalling"]
