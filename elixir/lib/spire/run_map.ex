@@ -1,5 +1,6 @@
 defmodule Spire.RunMap do
   @moduledoc "Immutable room topology and public projection for a single Act."
+  alias Spire.RNG
 
   defmodule Room do
     @moduledoc "A room and the token placed on its printed space."
@@ -71,6 +72,19 @@ defmodule Spire.RunMap do
   def clear_burning_elites(map) do
     rooms = Map.new(map.rooms, fn {key, room} -> {key, %{room | burning: false}} end)
     %{map | rooms: rooms}
+  end
+
+  def mark_burning_elite(map, rng) do
+    rooms = Map.values(map.rooms)
+    candidates = rooms |> Enum.filter(&(&1.kind == :elite and &1.token)) |> Enum.sort_by(& &1.key)
+
+    if candidates == [] or Enum.any?(rooms, & &1.burning) do
+      {map, rng}
+    else
+      {value, rng} = RNG.random(rng)
+      room = Enum.fetch!(candidates, trunc(value * length(candidates)))
+      {%{map | rooms: Map.put(map.rooms, room.key, %{room | burning: true})}, rng}
+    end
   end
 
   defp valid_room?(%Room{key: key, row: row, kind: kind, token: token, burning: burning}) do

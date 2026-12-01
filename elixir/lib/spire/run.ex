@@ -919,9 +919,12 @@ defmodule Spire.Run do
   defp burning_elite?(run), do: RunMap.room!(map(run), run.position).burning
 
   defp prepare_map(run) do
-    if not run.act_four_unlocked or :emerald in run.act_keys,
-      do: %{run | maps: Map.update!(run.maps, run.region, &RunMap.clear_burning_elites/1)},
-      else: run
+    {map, rng} =
+      if run.act_four_unlocked and :emerald not in run.act_keys,
+        do: RunMap.mark_burning_elite(map(run), run.rng),
+        else: {RunMap.clear_burning_elites(map(run)), run.rng}
+
+    %{run | maps: Map.put(run.maps, run.region, map), rng: rng}
   end
 
   defp deal_encounters(run) do

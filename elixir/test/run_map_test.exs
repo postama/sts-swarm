@@ -36,4 +36,21 @@ defmodule Spire.RunMapTest do
     assert RunMap.room!(ordinary, "act4_guardians").kind == :event
     assert RunMap.room!(harder, "act4_guardians").kind == :elite
   end
+
+  test "the Burning Elite replaces one token space and stays face down under Uncertain Future" do
+    start = %Room{key: "first", row: 0, kind: :combat}
+
+    rooms = [
+      %Room{key: "left", row: 1, kind: :elite, token: true},
+      %Room{key: "right", row: 1, kind: :elite, token: true}
+    ]
+
+    map = RunMap.new([start | rooms], [{"first", "left"}, {"first", "right"}], "first")
+    rng = Spire.RNG.new(3)
+    {dealt, next_rng} = RunMap.mark_burning_elite(map, rng)
+    assert {dealt, next_rng} == RunMap.mark_burning_elite(map, rng)
+    assert Enum.count(dealt.rooms, fn {_, room} -> room.burning end) == 1
+    assert RunMap.observe(dealt, ["first"], true) == RunMap.observe(map, ["first"], true)
+    assert RunMap.clear_burning_elites(dealt) == map
+  end
 end
