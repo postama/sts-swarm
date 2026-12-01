@@ -1,0 +1,446 @@
+{
+  "classification": "python_parity",
+  "scenarios": [
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGThe Cleric",
+        "gold": 2,
+        "hp": 7
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "heal"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "event_open": false,
+            "gold": 1,
+            "hp": 10
+          },
+          "legal_event_options": [
+            "heal",
+            "leave",
+            "upgrade"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGThe Cleric",
+        "gold": 5,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "remove"
+            ],
+            [
+              "deck_choice",
+              [
+                "c1"
+              ]
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "event_open": false,
+            "gold": 2,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "heal",
+            "leave",
+            "remove",
+            "upgrade"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGLiving Wall",
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "grow"
+            ],
+            [
+              "deck_choice",
+              [
+                "c0"
+              ]
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R+",
+              "BGDefend_R"
+            ],
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "forget",
+            "grow"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGBack to Basics",
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "upgrade_starters"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R+",
+              "BGStrike_R",
+              "BGDefend_R+"
+            ],
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "remove",
+            "upgrade_starters"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGParasite",
+          "BGInjury"
+        ],
+        "event": "BGPurificationShrine",
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "cleanse"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "event_open": false,
+            "gold": 0,
+            "hp": 10
+          },
+          "legal_event_options": [
+            "cleanse",
+            "leave",
+            "pray"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 1,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGGolden Wing",
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "purge"
+            ],
+            [
+              "deck_choice",
+              [
+                "c0"
+              ]
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGDefend_R"
+            ],
+            "event_open": false,
+            "gold": 0,
+            "hp": 11
+          },
+          "legal_event_options": [
+            "gold",
+            "purge"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [
+          "BGInjury",
+          "BGWrithe"
+        ],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGGolden Shrine",
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "desecrate"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 1,
+            "deck": [
+              "BGStrike_R",
+              "BGInjury"
+            ],
+            "event_open": false,
+            "gold": 7,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "desecrate",
+            "pray"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGDrug Dealer",
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "drink_vial"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
+            ],
+            "event_open": true,
+            "gold": 0,
+            "hp": 11
+          },
+          "legal_event_options": [
+            "drink_vial",
+            "leave"
+          ]
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "choose_upgrade"
+            ],
+            [
+              "deck_choice",
+              [
+                "c1"
+              ]
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R+"
+            ],
+            "event_open": false,
+            "gold": 0,
+            "hp": 11
+          },
+          "legal_event_options": [
+            "choose_upgrade"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGFeed"
+        ],
+        "event": "BGBonfire Elementals",
+        "gold": 0,
+        "hp": 6
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event_card",
+              "offer_card",
+              "c1"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "offer_card"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 0,
+        "curses": [],
+        "deck": [
+          "BGStrike_R",
+          "BGDefend_R"
+        ],
+        "event": "BGDesigner",
+        "gold": 5,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event_card",
+              "full_service",
+              "c0"
+            ],
+            [
+              "deck_choice",
+              [
+                "c1"
+              ]
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGDefend_R+"
+            ],
+            "event_open": false,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "adjustments",
+            "cleanup",
+            "full_service",
+            "punched"
+          ]
+        }
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "source": "spire_rl/game/run.py and the registered Python Event definitions"
+}

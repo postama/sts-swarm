@@ -741,3 +741,10 @@ p. 13. The first-encounter supply is separate and its drawn card is set aside
 under pp. 4 and 9. Later Elite card offers carry the inventoried upgraded-card
 flag through selection. The selected copy is upgraded while the unselected
 physical copies return unchanged.
+
+`scripts.port_run_fixtures` generates a shared fixture for ten deterministic
+Event cases and their legal options, persistent resources, and physical deck
+changes. Elixir resumes each decision from its version-1 worker checkpoint and
+compares public card mechanics independently from the private replay state.
+`Run.preview/2` computes verified public consequences for supported immediate
+transitions and stops before hidden rooms, reward reveals and encounter setup.

@@ -220,6 +220,113 @@ defmodule Spire.Run do
       else: updated
   end
 
+  @doc "Resolved consequences for visible actions, or a boundary before concealed state is read."
+  def preview(%__MODULE__{} = run, action) do
+    unless action in legal_actions(run), do: raise(ArgumentError, "illegal run action")
+
+    case action do
+      {:combat, action} ->
+        run.combat |> Combat.preview(action) |> Map.put(:scope, :combat)
+
+      _ ->
+        case preview_boundary(run, action) do
+          nil ->
+            next = step(run, action)
+
+            %{
+              scope: :run,
+              observation: observe(next),
+              trace: resource_changes(run.items, next.items)
+            }
+
+          boundary ->
+            %{
+              scope: :run,
+              status: :requires_resolution,
+              observation: observe(run),
+              trace: [],
+              blocked_effect: %{op: boundary}
+            }
+        end
+    end
+  end
+
+  defp preview_boundary(run, {:enter_room, room}), do: room_preview_boundary(run, room)
+  defp preview_boundary(run, {:ignore_path, _relic, room}), do: room_preview_boundary(run, room)
+
+  defp preview_boundary(_run, action)
+       when action in [:recall, :finish_room, :end_run, :claim_sapphire],
+       do: nil
+
+  defp preview_boundary(_run, {:smith, _copy}), do: nil
+  defp preview_boundary(_run, {:discard_for_reward, _index}), do: nil
+  defp preview_boundary(_run, {:claim_reward, :gold}), do: nil
+  defp preview_boundary(_run, {:skip_reward, _kind}), do: nil
+  defp preview_boundary(_run, :begin_combat), do: :encounter_setup
+  defp preview_boundary(_run, :advance_region), do: :act_setup
+  defp preview_boundary(_run, :daily_transform), do: :random_transform
+  defp preview_boundary(_run, {:reveal_reward, _kind}), do: :reward_reveal
+  defp preview_boundary(_run, {:reveal_reward, _kind, _sources}), do: :reward_reveal
+
+  defp preview_boundary(run, :rest) do
+    if Enum.any?(RunItems.owned_relics(run.items), fn relic ->
+         Enum.any?(relic.run_hooks, fn hook ->
+           hook.event == :rest and
+             Enum.any?(hook.effects, &(Map.get(&1, :op) not in [:heal, :remove_cards]))
+         end)
+       end),
+       do: :rest_hook
+  end
+
+  defp preview_boundary(run, {:event, key}) do
+    option =
+      Enum.find(run.event.definition.options, &(&1.key == key and &1.stage == run.event.stage))
+
+    immediate = [
+      :heal,
+      :heal_full,
+      :lose_hp,
+      :damage,
+      :gain_gold,
+      :lose_gold,
+      :lose_all_gold,
+      :upgrade_cards,
+      :upgrade_first
+    ]
+
+    if run.event.skip_option == key or option.opens_shop or
+         Enum.any?(option.effects, &(&1.op not in immediate)),
+       do: :event_resolution
+  end
+
+  defp preview_boundary(_run, _action), do: :run_resolution
+
+  defp room_preview_boundary(run, key) do
+    visible = RunMap.observe(map(run), run.maps_revealed, run.uncertain_future)
+
+    case Enum.find(visible.rooms, &(&1.key == key)).kind do
+      nil -> :room_reveal
+      :shop -> :merchant_stock
+      :event -> :event_reveal
+      _ -> nil
+    end
+  end
+
+  defp resource_changes(before, after_items) do
+    a = State.actor!(before.state, before.owner)
+    b = State.actor!(after_items.state, after_items.owner)
+
+    for {resource, unit} <- [hp: :hp, max_hp: :hp, block: :block, gold: :gold],
+        Map.fetch!(a, resource) != Map.fetch!(b, resource) do
+      %{
+        op: :resource_change,
+        resource: resource,
+        before: Quantity.mechanics(Quantity.literal(unit, Map.fetch!(a, resource))),
+        after: Quantity.mechanics(Quantity.literal(unit, Map.fetch!(b, resource)))
+      }
+    end
+  end
+
   defp room_actions(%{phase: :opening_choice} = run) do
     for {:event, key} <- RunEvent.actions(run.opening, run.items, run.character),
         do: {:neow, key}

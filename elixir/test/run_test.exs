@@ -43,6 +43,10 @@ defmodule Spire.RunTest do
     second = arrive.(second)
     assert Run.observe(first) == Run.observe(second)
 
+    preview = Run.preview(first, {:enter_room, "middle"})
+    assert preview == Run.preview(second, {:enter_room, "middle"})
+    assert preview.blocked_effect == %{op: :room_reveal}
+
     assert Run.observe(Run.step(first, {:enter_room, "middle"})).room == :elite
     assert Run.observe(Run.step(second, {:enter_room, "middle"})).room == :event
   end
@@ -94,6 +98,9 @@ defmodule Spire.RunTest do
     injured = put_in(run.items.state.actors["p"].hp, 5)
     assert Run.legal_actions(injured) == [:rest, {:smith, "a"}]
     healed = Run.step(injured, :rest)
+    preview = Run.preview(injured, :rest)
+    assert preview.observation == Run.observe(healed)
+    assert [%{op: :resource_change, resource: :hp}] = preview.trace
     assert State.actor!(healed.items.state, "p").hp == 8
     assert Run.legal_actions(healed) == [{:enter_room, "next"}]
     assert_raise ArgumentError, fn -> Run.step(healed, {:smith, "a"}) end
