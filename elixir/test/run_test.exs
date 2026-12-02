@@ -295,37 +295,43 @@ defmodule Spire.RunTest do
     assert protected.items.deck == run.items.deck
   end
 
-  test "Quick Start resolves each reward before the next and ends at the destination Merchant" do
-    map = RunMap.new([room("first", 0, :combat)], [], "first")
+  for {region, rolls, packs} <- [{:city, 1, 4}, {:beyond, 3, 4}, {:ending, 5, 5}] do
+    @region region
+    @rolls rolls
+    @packs packs
+    test "Quick Start resolves each #{region} die reward and ends at the destination Merchant" do
+      map = RunMap.new([room("first", 0, :combat)], [], "first")
 
-    run =
-      Run.board_game(items(), %{exordium: map, city: map}, :ironclad, seed: 17)
-      |> Run.step({:item, :skip_run_reward})
-      |> Run.step({:neow, "1"})
-      |> finish_opening()
+      run =
+        Run.board_game(items(), %{exordium: map, city: map, beyond: map}, :ironclad,
+          seed: 17,
+          act_four_unlocked: true
+        )
+        |> Run.step({:item, :skip_run_reward})
+        |> Run.step({:neow, "1"})
+        |> finish_opening()
 
-    {shop, actions} =
-      run
-      |> Run.step({:quick_start, :city})
-      |> finish_quick_start([])
+      {shop, actions} =
+        run
+        |> Run.step({:quick_start, @region})
+        |> finish_quick_start([])
 
-    assert Enum.count(actions, &(&1 == {:item, :lock_event_die})) == 1
-    assert Enum.take(actions, 4) == List.duplicate({:item, :skip_run_reward}, 4)
-    assert shop.shop
-    assert shop.region == :exordium
-    assert shop.position == nil
+      assert Enum.count(actions, &(&1 == {:item, :lock_event_die})) == @rolls
+      assert Enum.take(actions, @packs) == List.duplicate({:item, :skip_run_reward}, @packs)
+      assert shop.shop
+      assert shop.region == :exordium
+      assert shop.position == nil
 
-    closing = Run.step(shop, {:shop, :close_shop})
+      closing = Run.step(shop, {:shop, :close_shop})
 
-    assert Run.preview(closing, {:shop, :return_shop_stock}).blocked_effect ==
-             %{op: :act_setup}
+      assert Run.preview(closing, {:shop, :return_shop_stock}).blocked_effect ==
+               %{op: :act_setup}
 
-    arrived =
-      closing
-      |> Run.step({:shop, :return_shop_stock})
-
-    assert Run.observe(arrived).region == :city
-    assert {:enter_room, "first"} in Run.legal_actions(arrived)
+      arrived = Run.step(closing, {:shop, :return_shop_stock})
+      assert Run.observe(arrived).region == @region
+      entry = if @region == :ending, do: "act4_rest", else: "first"
+      assert {:enter_room, entry} in Run.legal_actions(arrived)
+    end
   end
 
   defp finish_opening(%{phase: :entry} = run), do: run

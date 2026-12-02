@@ -317,7 +317,8 @@ defmodule Spire.RunItems do
 
   def roll_event_die(run) do
     ready!(run)
-    {state, _} = Resolver.resolve(run.state, Effect.roll_die(run.owner))
+    state = %{run.state | die: %Die{}}
+    {state, _} = Resolver.resolve(state, Effect.roll_die(run.owner))
     state = PotionInventory.register_die_controls(state, run.owner)
     %{run | state: state, pending: %{kind: :event_die}}
   end
