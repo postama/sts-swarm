@@ -8,7 +8,7 @@ defmodule Spire.Content.BoardGame.Events.Rewards do
       new("BGBig Fish", [
         option("banana", [rule(:heal, 2)]),
         option("donut", [rule(:upgrade_first, 1, card_tag: :starter_strike)]),
-        option("box", [rule(:draw_curse, 1), rule(:gain_relic, 1), rule(:apply_drawn_curse, 1)]),
+        option("box", [rule(:relic_offer, 1), rule(:gain_curses, 1)]),
         option("remove_strike", [rule(:remove_tag, 1, card_tag: :starter_strike)])
       ]),
       new("BGCursed Tome", [

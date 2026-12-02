@@ -158,7 +158,7 @@ defmodule Spire.RunEventTest do
     assert State.actor!(resolved.items.state, "p").block == 0
   end
 
-  test "Big Fish shows the reserved Curse and gives it after the relic is equipped" do
+  test "Big Fish keeps the Curse hidden until the optional relic resolves" do
     curse = Cards.fetch!("BGInjury")
     relic = Relics.fetch!("BGRegal Pillow")
 
@@ -168,21 +168,40 @@ defmodule Spire.RunEventTest do
       |> Run.step({:enter_room, "event"})
 
     chosen = Run.step(entered, {:event, "box"})
-    assert Run.observe(chosen).event.drawn_curse == Spire.Card.mechanics(curse)
-    assert chosen.items.decks.curse == []
-    assert chosen.items.deck == entered.items.deck
-    resolved = Run.step(chosen, {:item, {:claim_run_reward, 0}})
-
-    assert Catalog.card!(
-             resolved.items.catalog,
-             resolved.items.state,
-             List.last(resolved.items.deck)
-           ) == curse
-
-    prevented = %{entered | items: RunItems.equip(entered.items, Relics.fetch!("BGOmamori"))}
-    chosen = Run.step(prevented, {:event, "box"})
+    other = put_in(entered.items.decks[:curse], [Cards.fetch!("BGParasite")])
+    assert Run.observe(chosen) == Run.observe(Run.step(other, {:event, "box"}))
     assert Run.observe(chosen).event.drawn_curse == nil
     assert chosen.items.decks.curse == [curse]
+    assert chosen.items.deck == entered.items.deck
+
+    for {action, owned, remaining} <- [
+          {{:claim_run_reward, 0}, [relic], []},
+          {:skip_run_reward, [], [relic]}
+        ] do
+      resolved = Run.step(chosen, {:item, action})
+      assert RunItems.owned_relics(resolved.items) == owned
+      assert resolved.items.decks.relic == remaining
+      assert resolved.items.decks.curse == []
+
+      assert Catalog.card!(
+               resolved.items.catalog,
+               resolved.items.state,
+               List.last(resolved.items.deck)
+             ) ==
+               curse
+    end
+
+    omamori = Relics.fetch!("BGOmamori")
+
+    protected =
+      entered
+      |> put_in([Access.key(:items), Access.key(:decks), :relic], [omamori])
+      |> Run.step({:event, "box"})
+      |> Run.step({:item, {:claim_run_reward, 0}})
+
+    assert RunItems.owned_relics(protected.items) == [omamori]
+    assert protected.items.decks.curse == [curse]
+    assert protected.items.deck == entered.items.deck
   end
 
   test "Big Fish prioritizes an unupgraded Strike for its tagged removal" do
