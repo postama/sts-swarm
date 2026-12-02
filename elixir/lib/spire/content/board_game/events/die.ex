@@ -52,7 +52,7 @@ defmodule Spire.Content.BoardGame.Events.Die do
         option("take_1", [rule(:gain_gold, 4)], stage: "result", die_faces: [1]),
         option("take_2", [rule(:relic_offer, 1)], stage: "result", die_faces: [2]),
         option("take_3", [rule(:heal_full, 0)], stage: "result", die_faces: [3]),
-        option("take_4", [rule(:second_curse, 1)], stage: "result", die_faces: [4]),
+        option("take_4", [rule(:gain_curses, 1)], stage: "result", die_faces: [4]),
         option("take_5", [rule(:remove_cards, 1)], stage: "result", die_faces: [5]),
         option("take_6", [rule(:lose_hp, 2)], stage: "result", die_faces: [6]),
         option("use_gamblers_brew", [rule(:pay_potion, 1)],
@@ -63,7 +63,7 @@ defmodule Spire.Content.BoardGame.Events.Die do
         option("brew_1", [rule(:gain_gold, 4)], stage: "brew"),
         option("brew_2", [rule(:relic_offer, 1)], stage: "brew"),
         option("brew_3", [rule(:heal_full, 0)], stage: "brew"),
-        option("brew_4", [rule(:second_curse, 1)], stage: "brew"),
+        option("brew_4", [rule(:gain_curses, 1)], stage: "brew"),
         option("brew_5", [rule(:remove_cards, 1)], stage: "brew"),
         option("brew_6", [rule(:lose_hp, 2)], stage: "brew")
       ]),

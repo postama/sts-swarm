@@ -1344,7 +1344,14 @@
           },
           "legal_event_options": [
             "take_4"
-          ]
+          ],
+          "rule_after_overrides": {
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R",
+              "BGParasite"
+            ]
+          }
         }
       ]
     },

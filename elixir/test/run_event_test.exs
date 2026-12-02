@@ -335,6 +335,22 @@ defmodule Spire.RunEventTest do
     end
   end
 
+  test "the Wheel Curse prize uses the last physical copy when only one remains" do
+    curse = Cards.fetch!("BGParasite")
+    run = run(["BGWheel of Change"], decks: %{curse: [curse]})
+
+    run =
+      put_in(run.items.state.rng, Spire.RNG.new(1))
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "spin"})
+      |> Run.step({:item, :lock_event_die})
+      |> Run.step({:event, "take_4"})
+
+    assert run.items.decks.curse == []
+    assert Catalog.card!(run.items.catalog, run.items.state, List.last(run.items.deck)) == curse
+    assert Run.observe(run).event == nil
+  end
+
   test "all 41 inventoried Events can resolve their initial options through to a room transition" do
     assert map_size(Events.all()) == 41
     assert Enum.sort(Map.keys(Events.all())) == @inventory["catalog"]["events"]

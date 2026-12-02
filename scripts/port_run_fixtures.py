@@ -135,8 +135,14 @@ def fixture():
         event_case("BGScrap Ooze", (strike,), [roll("reach"), option("take_gold")],
                    block=1, event_seed=seed_for_face(3)),
     ]
-    cases.extend(
-        event_case(
+    for face, result in [
+        (1, option("take_1")),
+        (3, option("take_3")),
+        (4, option("take_4")),
+        (5, card_choice("take_5", (0,), "remove")),
+        (6, option("take_6")),
+    ]:
+        wheel = event_case(
             "BGWheel of Change",
             (strike, defend),
             [roll("spin"), result],
@@ -144,14 +150,13 @@ def fixture():
             curses=("BGParasite", "BGInjury") if face == 4 else (),
             event_seed=seed_for_face(face),
         )
-        for face, result in [
-            (1, option("take_1")),
-            (3, option("take_3")),
-            (4, option("take_4")),
-            (5, card_choice("take_5", (0,), "remove")),
-            (6, option("take_6")),
-        ]
-    )
+        if face == 4:
+            # The printed prize gains one Curse. Rulebook p. 7 takes the top
+            # card, while the frozen Python implementation takes the second.
+            wheel["replay"][-1]["rule_after_overrides"] = {
+                "deck": [strike, defend, "BGParasite"],
+            }
+        cases.append(wheel)
     cases.extend(
         event_case(
             "BGTheJoust",
