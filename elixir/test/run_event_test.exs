@@ -381,6 +381,26 @@ defmodule Spire.RunEventTest do
     assert Run.observe(defeated).phase == :lost
   end
 
+  test "Knowing Skull resolves the reward before the HP loss" do
+    entered =
+      ["BGKnowing Skull"]
+      |> run()
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "ask"})
+
+    dying = put_in(entered.items.state.actors["p"].hp, 1)
+    defeated = Run.step(dying, {:event, "first_gold"})
+    assert State.actor!(defeated.items.state, "p").gold == 11
+    assert Run.observe(defeated).phase == :lost
+
+    offered = Run.step(entered, {:event, "first_card"})
+    assert State.actor!(offered.items.state, "p").hp == 12
+    assert offered.items.pending.kind == :normal
+    resolved = Run.step(offered, {:item, :skip_run_reward})
+    assert State.actor!(resolved.items.state, "p").hp == 11
+    assert {:event, "after_card_leave"} in Run.legal_actions(resolved)
+  end
+
   test "Merchant Encounter opens the same physical Merchant visit" do
     card = Cards.fetch!("BGAnger")
 

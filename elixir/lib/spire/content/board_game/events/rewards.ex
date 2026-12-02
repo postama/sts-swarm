@@ -46,36 +46,36 @@ defmodule Spire.Content.BoardGame.Events.Rewards do
       ]),
       new("BGKnowing Skull", [
         option("ask", [], next_stage: "first"),
-        option("first_potion", [rule(:lose_hp, 1), rule(:gain_potions, 1)],
+        option("first_potion", [rule(:gain_potions, 1), rule(:lose_hp, 1)],
           stage: "first",
           next_stage: "after_potion"
         ),
-        option("first_gold", [rule(:lose_hp, 1), rule(:gain_gold, 3)],
+        option("first_gold", [rule(:gain_gold, 3), rule(:lose_hp, 1)],
           stage: "first",
           next_stage: "after_gold"
         ),
-        option("first_card", [rule(:lose_hp, 1), rule(:normal_offer, 3)],
+        option("first_card", [rule(:normal_packs, 1), rule(:lose_hp, 1)],
           stage: "first",
           next_stage: "after_card"
         ),
-        option("after_potion_gold", [rule(:lose_hp, 1), rule(:gain_gold, 3)],
+        option("after_potion_gold", [rule(:gain_gold, 3), rule(:lose_hp, 1)],
           stage: "after_potion"
         ),
-        option("after_potion_card", [rule(:lose_hp, 1), rule(:normal_offer, 3)],
+        option("after_potion_card", [rule(:normal_packs, 1), rule(:lose_hp, 1)],
           stage: "after_potion"
         ),
         option("after_potion_leave", [], stage: "after_potion"),
-        option("after_gold_potion", [rule(:lose_hp, 1), rule(:gain_potions, 1)],
+        option("after_gold_potion", [rule(:gain_potions, 1), rule(:lose_hp, 1)],
           stage: "after_gold"
         ),
-        option("after_gold_card", [rule(:lose_hp, 1), rule(:normal_offer, 3)],
+        option("after_gold_card", [rule(:normal_packs, 1), rule(:lose_hp, 1)],
           stage: "after_gold"
         ),
         option("after_gold_leave", [], stage: "after_gold"),
-        option("after_card_potion", [rule(:lose_hp, 1), rule(:gain_potions, 1)],
+        option("after_card_potion", [rule(:gain_potions, 1), rule(:lose_hp, 1)],
           stage: "after_card"
         ),
-        option("after_card_gold", [rule(:lose_hp, 1), rule(:gain_gold, 3)], stage: "after_card"),
+        option("after_card_gold", [rule(:gain_gold, 3), rule(:lose_hp, 1)], stage: "after_card"),
         option("after_card_leave", [], stage: "after_card")
       ]),
       new(
