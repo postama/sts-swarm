@@ -87,12 +87,30 @@ defmodule Spire.RunEventDefinition do
       next_stage: option.next_stage,
       effects: Enum.map(option.effects, &observe_rule/1),
       min_gold: Quantity.mechanics(Quantity.literal(:gold, option.min_gold)),
+      requirements: %{
+        cards: count(option.min_cards),
+        upgrades: count(option.min_upgrades),
+        transforms: count(option.min_transforms),
+        relics: count(option.min_relics),
+        potions: count(option.min_potions),
+        die_faces:
+          Enum.map(option.die_faces, &Quantity.mechanics(Quantity.literal(:die_face, &1))),
+        die_success: option.die_success,
+        revealed_card_slot: option.revealed_card_slot,
+        no_removable_revealed: option.no_removable_revealed
+      },
       encounter: not is_nil(option.encounter),
+      encounter_kind: encounter_kind(option.encounter),
       combat_reward:
         if(option.combat_reward, do: EncounterReward.mechanics(option.combat_reward)),
       opens_shop: option.opens_shop
     }
   end
+
+  defp count(value), do: Quantity.mechanics(Quantity.literal(:count, value))
+
+  defp encounter_kind(encounters) when is_list(encounters), do: :boss
+  defp encounter_kind(kind), do: kind
 
   def observe_rule(rule) do
     rule

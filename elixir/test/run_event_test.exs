@@ -290,6 +290,48 @@ defmodule Spire.RunEventTest do
     assert Catalog.card!(run.items.catalog, run.items.state, List.last(run.items.deck)) == rare
   end
 
+  test "the Library reveals five physical cards and returns them when Read is declined" do
+    cards = Enum.map(["BGAnger", "BGCleave", "BGHeadbutt", "BGTrue Grit"], &Cards.fetch!/1)
+    rare = Cards.fetch!("BGFeed")
+
+    read =
+      ["BGThe Library"]
+      |> run(decks: %{normal: [:golden_ticket | cards], rare: [rare]})
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "read"})
+
+    assert read.items.pending.cards == [rare | cards]
+    assert read.items.decks.normal == [:golden_ticket]
+    assert read.items.decks.rare == []
+
+    declined = Run.step(read, {:item, :skip_run_reward})
+    assert declined.items.deck == read.items.deck
+    assert declined.items.decks.normal == [:golden_ticket | cards]
+    assert declined.items.decks.rare == [rare]
+  end
+
+  test "the Library's Sleep uses ordinary healing even with Campfire policies and hooks" do
+    entered =
+      ["BGThe Library"]
+      |> run(daily: [:night_terrors])
+      |> Run.step({:enter_room, "event"})
+
+    items =
+      Enum.reduce(["BGRegal Pillow", "BGPeace Pipe", "BGCoffee Dripper"], entered.items, fn key,
+                                                                                            items ->
+        RunItems.equip(items, Relics.fetch!(key))
+      end)
+
+    entered = %{entered | items: items}
+    injured = put_in(entered.items.state.actors["p"].hp, 4)
+    action = {:event, "sleep"}
+    rested = Run.step(injured, action)
+    assert Run.observe(rested).items.state.actors["p"].hp == 7
+    assert rested.items.deck == injured.items.deck
+    assert Run.observe(rested).event == nil
+    assert Run.preview(injured, action).observation == Run.observe(rested)
+  end
+
   test "an Event encounter consumes its physical deck and carries its own reward" do
     decks = %{exordium: %{elite: ["BoardGame:Gremlin Nob"], combat: ["BGCultist"]}}
 
@@ -298,8 +340,15 @@ defmodule Spire.RunEventTest do
       |> run(encounter_decks: decks)
       |> Run.step({:enter_room, "event"})
       |> Run.step({:event, "continue"})
-      |> Run.step({:event, "main_event"})
 
+    assert Enum.map(Run.observe(run).event.options, &{&1.key, &1.encounter_kind}) == [
+             {"warm_up", :combat},
+             {"main_event", :elite}
+           ]
+
+    other = put_in(run.encounter_decks[:exordium][:elite], ["BoardGame:Lagavulin"])
+    assert Run.observe(run) == Run.observe(other)
+    run = Run.step(run, {:event, "main_event"})
     refute inspect(Run.observe(run)) =~ "BGGremlinNob"
     assert Run.legal_actions(run) == [:begin_combat]
     run = Run.step(run, :begin_combat)
@@ -346,6 +395,11 @@ defmodule Spire.RunEventTest do
     face = Run.observe(run).items.state.die.face
     locked = Run.step(run, {:item, :lock_event_die})
     assert {:event, "take_#{face}"} in Run.legal_actions(locked)
+    assert [option] = Run.observe(locked).event.options
+
+    assert option.requirements.die_faces == [
+             Spire.Quantity.mechanics(Spire.Quantity.literal(:die_face, face))
+           ]
 
     for other <- 1..6, other != face do
       refute {:event, "take_#{other}"} in Run.legal_actions(locked)

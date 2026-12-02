@@ -726,7 +726,8 @@ individual card. This is the inventoried solo scope.
 | Upgrade Shrine | The [photographed card](https://www.meeplemountain.com/reviews/slay-the-spire-the-board-game/) corroborates the Python rewards. Pray upgrades one chosen card. Sacrifice loses 2 HP and upgrades two random cards. |
 | Big Fish | The [photographed card](https://www.meeplemountain.com/reviews/slay-the-spire-the-board-game/) and imported text corroborate the four options, including the relic followed by a Curse. Rulebook pp. 7–8 allow skipping the relic. The Curse is gained after equipment effects resolve, so acquired Omamori prevents it. Python exposes the Curse and requires a relic claim first. |
 | Golden Idol and World of Goop | Imported text and frozen Python establish the relic options and their ordered penalties. Rulebook pp. 7–8 permit declining the relic. Golden Idol still deals its recorded damage and World of Goop still grants its Curse. Fresh individual printed checks are pending. |
-| Cursed Tome, Face Trader, Forgotten Altar, Golden Shrine, Knowing Skull, N'loth, Note for Yourself, Secret Portal, Sensory Stone, The Library, The Moai Head, Tomb of Lord Red Mask, We Meet Again, Winding Halls, Woman in Blue | Python and imported Event options. Face Trader acquires before choosing a payment. Note for Yourself removes the chosen card from its source deck, including a foreign rare drawn via Golden Ticket. The imported Altar and Moai options explicitly say to lose HP. Fresh individual printed checks are pending. |
+| Cursed Tome, Face Trader, Forgotten Altar, Golden Shrine, Knowing Skull, N'loth, Note for Yourself, Secret Portal, Sensory Stone, The Moai Head, Tomb of Lord Red Mask, We Meet Again, Winding Halls, Woman in Blue | Python and imported Event options. Face Trader acquires before choosing a payment. Note for Yourself removes the chosen card from its source deck, including a foreign rare drawn via Golden Ticket. The imported Altar and Moai options explicitly say to lose HP. Fresh individual printed checks are pending. |
+| The Library | Imported Read text and rulebook p. 8 support a five-card physical offer with an optional claim. The imported base Sleep option says to heal and the Python implementation heals 3 HP. Elixir tests the same result with Night Terrors, Coffee Dripper, Regal Pillow, and Peace Pipe in play, pending a printed-face check of the Sleep and Rest interaction. |
 | Colosseum, Hallway Encounter, Merchant Encounter, Mind Bloom | Python and imported Event records. Encounter and Merchant options use the same physical decks as ordinary rooms. Event fights use the option's reward and do not advance the act. First Exordium replacement stays in the same room. Fresh printed checks are pending. |
 | Gremlin Wheel | The Curse prize on the [photographed card](https://gomagcdn.ro/domains2/lexshop.ro/files/product/large/slay-the-spire-the-board-game-868862.webp) and in the imported text grants one Curse. Rulebook p. 7 takes that card from the top of the deck. The frozen Python fixture records the second-card behavior and the Elixir replay asserts the rule-based result. |
 | Accursed Blacksmith, Dead Adventurer, Laboratory, Scrap Ooze, The Joust, The Mausoleum | Imported options and Python's die-result branches, with rulebook p. 19 for timing. The shared die controls replace embedded relic-specific menu branches. Tests cover the lock boundary and resolve every registered Event through a room transition. Individual printed checks and full branch-by-branch Python replay parity remain pending. |
@@ -760,6 +761,8 @@ from the private replay state. Moai Head and Forgotten Altar retain the Python
 damage output in the fixture and assert direct HP loss in Elixir, based on the
 imported option wording and the rulebook distinction between damage and HP
 loss. Their printed faces remain unchecked.
+Event observations describe encounter kind, required die faces, and deck or
+inventory thresholds without including the encounter that will be drawn.
 `Run.preview/2` computes public consequences for supported immediate
 transitions, including visible Merchant card and potion purchases and removal
 of cards without a removal effect, plus visible combat rewards for cards,
@@ -804,8 +807,10 @@ boss fights, and resolves the Act IV Merchant and Elite.
   face-by-face printed check. The pool excludes six colorless-coded cards
   when locked, based on the Python options and the official component counts.
 - The frozen Colosseum reference calls out an unresolved incidental potion
-  reward. The port uses its explicit reward. The Library's Rest-relic
-  interactions also remain open in the frozen gameplay gaps.
+  reward. The port uses its explicit reward. The Library's imported
+  localization includes a separate Peace Pipe UI fragment in addition to the
+  base Sleep option. Printed wording or an official ruling is still needed to
+  establish whether any Rest relics interact with Sleep.
 - Event membership uses the frozen act registrations and official deck counts.
   The inferred single Ascension Hallway in Act III still needs card evidence.
   Native worker replays and the Python replay cases do not establish individual
