@@ -446,10 +446,14 @@ defmodule Spire.RunItems do
        }),
        do: Enum.flat_map(low..high, &selections(cards, &1)) |> Enum.map(&{:choose_run_cards, &1})
 
-  defp ordinary_actions(%{pending: %{kind: kind, cards: cards, minimum: minimum}})
+  defp ordinary_actions(%{pending: %{kind: kind, cards: cards, minimum: minimum}} = run)
        when kind in [:normal, :rare, :relic, :colorless, :boss] do
-    actions = cards |> Enum.with_index() |> Enum.map(fn {_, i} -> {:claim_run_reward, i} end)
-    if minimum == 0, do: actions ++ [:skip_run_reward], else: actions
+    actions =
+      for {item, index} <- Enum.with_index(cards),
+          reward_claimable?(run, item),
+          do: {:claim_run_reward, index}
+
+    if minimum == 0 or actions == [], do: actions ++ [:skip_run_reward], else: actions
   end
 
   defp ordinary_actions(%{pending: %{kind: :gold}}), do: [:claim_gold, :skip_run_reward]
@@ -465,12 +469,15 @@ defmodule Spire.RunItems do
 
   defp ordinary_actions(%{pending: %{kind: :purchase, item: item}} = run) do
     gold = State.actor!(run.state, run.owner).gold
-    owned = is_struct(item, Relic) and Map.has_key?(run.relics, item.key)
 
-    if (item.price && Quantity.evaluate(item.price, run.state) <= gold) and not owned,
-      do: [:buy_item, :skip_item_purchase],
-      else: [:skip_item_purchase]
+    if item.price && Quantity.evaluate(item.price, run.state) <= gold &&
+         reward_claimable?(run, item),
+       do: [:buy_item, :skip_item_purchase],
+       else: [:skip_item_purchase]
   end
+
+  def reward_claimable?(run, %Relic{key: key}), do: not Map.has_key?(run.relics, key)
+  def reward_claimable?(_run, _item), do: true
 
   def step(run, action) do
     unless action in legal_actions(run), do: raise(ArgumentError, "illegal item reward action")

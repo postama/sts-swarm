@@ -53,6 +53,8 @@ defmodule Spire.MerchantTest do
     assert Enum.map(shop.stock, & &1.item) == [pillow, vial, stone]
     assert items.decks.relic == [tail, anchor, coin, pillow]
     assert hd(shop.stock).price == 5
+    assert {:buy_shop_item, 0} in Merchant.legal_actions(shop, items, 0)
+    refute {:buy_shop_item, 0} in Merchant.legal_actions(shop, RunItems.equip(items, pillow), 0)
 
     {shop, items} = Merchant.step(shop, items, {:buy_shop_item, 0}, 0)
     {shop, items} = Merchant.step(shop, items, :close_shop, 0)

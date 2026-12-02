@@ -83,6 +83,32 @@ defmodule Spire.RunRewardsTest do
     assert RunRewards.legal_actions(rewards, upgraded) == [{:skip_reward, :upgrade}]
   end
 
+  test "a revealed relic that is already owned can still be returned to its physical deck" do
+    pillow = Relics.fetch!("BGRegal Pillow")
+    state = State.new(%{"p" => Actor.new(:player, 12, 12)})
+    items = RunItems.new(state, "p", Catalog.new([], %{}), [], decks: %{relic: [pillow]})
+    rewards = RunRewards.new(relic: 1)
+    {rewards, items} = RunRewards.step(rewards, items, {:reveal_reward, :relic})
+
+    assert {:claim_reward, :relic, {:claim_run_reward, 0}} in RunRewards.legal_actions(
+             rewards,
+             items
+           )
+
+    items = RunItems.equip(items, pillow)
+    assert RunRewards.legal_actions(rewards, items) == [{:skip_reward, :relic}]
+
+    {rewards, items} = RunRewards.step(rewards, items, {:skip_reward, :relic})
+    assert RunRewards.empty?(rewards)
+    assert items.decks.relic == [pillow]
+    assert RunItems.owned_relics(items) == [pillow]
+
+    effect = Spire.RunItemEffect.new(:relic_offer, Spire.Quantity.literal(:count, 1), minimum: 1)
+    pending = RunItems.resolve_effects(items, [effect])
+    assert RunItems.legal_actions(pending) == [:skip_run_reward]
+    assert RunItems.step(pending, :skip_run_reward) == items
+  end
+
   test "a charged Egg previews the same card the reward grants without spending a charge" do
     card = Cards.fetch!("BGAnger")
     egg = Relics.fetch!("BGMolten Egg 2")

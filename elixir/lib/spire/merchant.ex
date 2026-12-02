@@ -61,6 +61,7 @@ defmodule Spire.Merchant do
     buys =
       for {offer, index} <- Enum.with_index(shop.stock),
           offer.price <= gold,
+          RunItems.reward_claimable?(items, offer.item),
           offer.source != :potion or
             (potions_allowed and length(inventory.items) < inventory.limit),
           do: {:buy_shop_item, index}
