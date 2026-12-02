@@ -162,7 +162,7 @@ defmodule Spire.Content.BoardGame.Events.Rewards do
         option("leave", [rule(:lose_hp, 1)])
       ]),
       new("BGWorldOfGoop", [
-        option("gather_gold", [rule(:damage, 2), rule(:gain_gold, 3)]),
+        option("gather_gold", [rule(:gain_gold, 3), rule(:lose_hp, 2)]),
         option("gain_relic", [rule(:relic_offer, 1), rule(:gain_curses, 1)]),
         option("leave", [rule(:lose_gold, 1)])
       ])

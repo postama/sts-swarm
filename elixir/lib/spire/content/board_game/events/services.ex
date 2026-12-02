@@ -67,7 +67,7 @@ defmodule Spire.Content.BoardGame.Events.Services do
         reveal_cards: 3
       ),
       new("BGGolden Wing", [
-        option("purge", [rule(:damage, 2), rule(:remove_cards, 1)]),
+        option("purge", [rule(:remove_cards, 1), rule(:lose_hp, 2)]),
         option("gold", [rule(:gain_gold, 2)])
       ]),
       new("BGLiving Wall", [

@@ -752,9 +752,9 @@ offers carry the inventoried upgraded-card
 flag through selection. The selected copy is upgraded while the unselected
 physical copies return unchanged.
 
-`scripts.port_run_fixtures` generates a shared fixture for 32 deterministic
+`scripts.port_run_fixtures` generates a shared fixture for 33 deterministic
 Event cases. It tracks legal options, persistent resources, physical deck
-changes, and eight coupled die outcomes. Elixir resumes each decision from its
+changes, and ten coupled die outcomes. Elixir resumes each decision from its
 version-1 worker checkpoint and compares public card mechanics independently
 from the private replay state. Moai Head and Forgotten Altar retain the Python
 damage output in the fixture and assert direct HP loss in Elixir, based on the
@@ -791,10 +791,14 @@ boss fights, and resolves the Act IV Merchant and Elite.
   apply and their prices or HP costs. The designer ruling cited above allows
   players to look at the assigned Boss during ordinary play. The imported
   Knowing Skull option needs its printed wording checked in that context.
-- The imported Golden Wing, Scrap Ooze and World of Goop wording refers to HP
-  loss. Python uses normal damage, which can consume Block. The port retains
-  that reference behavior for these choices pending printed wording. The
-  Golden Idol trace separately follows its recorded printed damage rule.
+- The imported Wing Statue (Golden Wing), Scrap Ooze and World of Goop text
+  specifies HP loss. Elixir follows that wording and applies the rulebook
+  distinction between damage and HP loss (pp. 18 and 24). Wing Statue removes
+  the card before the HP loss and World of Goop grants gold before the HP loss,
+  in the order listed in the imported options. Replay fixtures retain the
+  Python damage output and assert the corresponding HP loss expectations.
+  The physical faces and numerical amounts remain unchecked. Golden Idol
+  follows its recorded damage rule.
 - The rulebook confirms the Neow 14/20-card counts and the red-then-blue
   ordering. The Python blessing pool and one-card opening still need a
   face-by-face printed check. The pool excludes six colorless-coded cards

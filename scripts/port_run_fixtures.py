@@ -134,7 +134,23 @@ def fixture():
                    curses=("BGWrithe", "BGInjury")),
         event_case("BGScrap Ooze", (strike,), [roll("reach"), option("take_gold")],
                    block=1, event_seed=seed_for_face(3)),
+        event_case("BGScrap Ooze", (strike,),
+                   [roll("reach"), roll("reach_again"), option("take_gold")],
+                   block=1, event_seed=57),
     ]
+    # Imported option text uses HP loss for these choices. The generated
+    # reference still records Python's Block-consuming damage at each step.
+    for case in cases:
+        event = case["initial"]["event"]
+        if event in ("BGGolden Wing", "BGWorldOfGoop"):
+            case["replay"][0]["rule_after_overrides"] = {"hp": 10, "block": 1}
+        elif event == "BGScrap Ooze":
+            hp = case["initial"]["hp"]
+            for frame in case["replay"]:
+                if frame["actions"][0][1] in ("reach", "reach_again"):
+                    hp -= 1
+                frame["rule_after_overrides"] = {"hp": hp, "block": 1}
+
     for face, result in [
         (1, option("take_1")),
         (3, option("take_3")),

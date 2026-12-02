@@ -81,9 +81,9 @@ defmodule Spire.Content.BoardGame.Events.Die do
         )
       ]),
       new("BGScrap Ooze", [
-        option("reach", [rule(:damage, 1), rule(:roll, 6)], next_stage: "result"),
+        option("reach", [rule(:lose_hp, 1), rule(:roll, 6)], next_stage: "result"),
         option("leave_initial", []),
-        option("reach_again", [rule(:damage, 1), rule(:roll, 6)],
+        option("reach_again", [rule(:lose_hp, 1), rule(:roll, 6)],
           stage: "result",
           next_stage: "result",
           die_faces: [1, 2]

@@ -263,7 +263,11 @@
           "legal_event_options": [
             "gold",
             "purge"
-          ]
+          ],
+          "rule_after_overrides": {
+            "block": 1,
+            "hp": 10
+          }
         }
       ]
     },
@@ -1040,7 +1044,11 @@
             "gain_relic",
             "gather_gold",
             "leave"
-          ]
+          ],
+          "rule_after_overrides": {
+            "block": 1,
+            "hp": 10
+          }
         }
       ]
     },
@@ -1123,7 +1131,11 @@
           "legal_event_options": [
             "leave_initial",
             "reach"
-          ]
+          ],
+          "rule_after_overrides": {
+            "block": 1,
+            "hp": 11
+          }
         },
         {
           "actions": [
@@ -1145,7 +1157,112 @@
           },
           "legal_event_options": [
             "take_gold"
-          ]
+          ],
+          "rule_after_overrides": {
+            "block": 1,
+            "hp": 11
+          }
+        }
+      ]
+    },
+    {
+      "initial": {
+        "block": 1,
+        "curses": [],
+        "deck": [
+          "BGStrike_R"
+        ],
+        "event": "BGScrap Ooze",
+        "event_seed": 57,
+        "gold": 0,
+        "hp": 12
+      },
+      "replay": [
+        {
+          "actions": [
+            [
+              "event",
+              "reach"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": 2,
+            "event_open": true,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "leave_initial",
+            "reach"
+          ],
+          "rule_after_overrides": {
+            "block": 1,
+            "hp": 11
+          }
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "reach_again"
+            ],
+            [
+              "lock_die"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": 3,
+            "event_open": true,
+            "gold": 0,
+            "hp": 11
+          },
+          "legal_event_options": [
+            "leave",
+            "reach_again"
+          ],
+          "rule_after_overrides": {
+            "block": 1,
+            "hp": 10
+          }
+        },
+        {
+          "actions": [
+            [
+              "event",
+              "take_gold"
+            ]
+          ],
+          "after": {
+            "block": 0,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R"
+            ],
+            "die_face": 3,
+            "event_open": false,
+            "gold": 2,
+            "hp": 11
+          },
+          "legal_event_options": [
+            "take_gold"
+          ],
+          "rule_after_overrides": {
+            "block": 1,
+            "hp": 10
+          }
         }
       ]
     },

@@ -181,6 +181,23 @@ defmodule Spire.RunEventTest do
     assert Run.observe(run).event == nil
   end
 
+  test "Wing Statue removal and World of Goop gold precede their HP loss" do
+    wing = ["BGGolden Wing"] |> run() |> Run.step({:enter_room, "event"})
+    wing = put_in(wing.items.state.actors["p"].hp, 2)
+    removal = Run.step(wing, {:event, "purge"})
+    assert State.actor!(removal.items.state, "p").hp == 2
+
+    defeated = Run.step(removal, {:item, {:choose_run_cards, ["a"]}})
+    assert defeated.items.deck == ["b", "c"]
+    assert Run.observe(defeated).phase == :lost
+
+    goop = ["BGWorldOfGoop"] |> run() |> Run.step({:enter_room, "event"})
+    goop = put_in(goop.items.state.actors["p"], Actor.new(:player, 2, 12, gold: 8, block: 5))
+    defeated = Run.step(goop, {:event, "gather_gold"})
+    assert %{hp: 0, gold: 11, block: 5} = State.actor!(defeated.items.state, "p")
+    assert Run.observe(defeated).phase == :lost
+  end
+
   test "Big Fish keeps the Curse hidden until the optional relic resolves" do
     curse = Cards.fetch!("BGInjury")
     relic = Relics.fetch!("BGRegal Pillow")
