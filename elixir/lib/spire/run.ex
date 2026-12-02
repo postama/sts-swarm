@@ -650,9 +650,10 @@ defmodule Spire.Run do
     {encounter, pools, rng} = Encounters.prepare(key, run.ascension, run.enemy_pools, run.rng)
 
     encounter =
-      if run.event_encounter,
-        do: %{encounter | reward: run.event_encounter.combat_reward},
-        else: encounter
+      case run.event_encounter do
+        %{combat_reward: reward} when not is_nil(reward) -> %{encounter | reward: reward}
+        _ -> encounter
+      end
 
     {seed, rng} = RNG.next53(rng)
     burn = CardSupply.shared_status(Cards.Burn.base())

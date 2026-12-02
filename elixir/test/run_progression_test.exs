@@ -277,6 +277,30 @@ defmodule Spire.RunProgressionTest do
     assert Codec.decode_run(Codec.encode_run(resolved)) == resolved
   end
 
+  test "Colosseum Warm Up offers a potion only if the selected encounter grants one" do
+    maps = %{exordium: map([{:event, false}, {:campfire, false}])}
+
+    for {encounter, expected} <- [
+          {"BGCultist", [:gold]},
+          {"BoardGame:Jaw Worm (Easy)", [:gold, :potion]}
+        ] do
+      run =
+        Run.board_game(combat_ready_items(), maps, :ironclad,
+          neow: false,
+          encounter_decks: %{exordium: %{combat: [encounter]}},
+          event_decks: %{exordium: ["BGColosseum"]}
+        )
+        |> Run.step({:enter_room, "0"})
+        |> Run.step({:event, "continue"})
+        |> Run.step({:event, "warm_up"})
+        |> Run.step(:begin_combat)
+        |> win_combat(60)
+
+      assert Run.observe(run).rewards.unrevealed == expected
+      assert run.encounter_decks.exordium.combat == [encounter]
+    end
+  end
+
   defp combat_ready_items do
     area = Effect.damage(EnemySelection.all(), Quantity.literal(:damage, 500))
     card = Card.new("fixture_area", Quantity.literal(:energy, 0), :skill, area)

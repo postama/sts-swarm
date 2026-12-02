@@ -9,13 +9,11 @@ defmodule Spire.Content.BoardGame.Events.Encounters do
         option("continue", [], next_stage: "fight"),
         option("warm_up", [],
           stage: "fight",
-          encounter: :combat,
-          combat_reward: %EncounterReward{key: "Colosseum Warm Up", gold: 0, relic: false}
+          encounter: :combat
         ),
         option("main_event", [],
           stage: "fight",
-          encounter: :elite,
-          combat_reward: %EncounterReward{key: "Colosseum Main Event", gold: 0, relic: true}
+          encounter: :elite
         )
       ]),
       new(

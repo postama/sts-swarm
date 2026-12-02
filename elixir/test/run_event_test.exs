@@ -332,7 +332,7 @@ defmodule Spire.RunEventTest do
     assert Run.preview(injured, action).observation == Run.observe(rested)
   end
 
-  test "an Event encounter consumes its physical deck and carries its own reward" do
+  test "a Colosseum fight consumes its physical deck and keeps the selected encounter reward" do
     decks = %{exordium: %{elite: ["BoardGame:Gremlin Nob"], combat: ["BGCultist"]}}
 
     run =
@@ -354,7 +354,8 @@ defmodule Spire.RunEventTest do
     run = Run.step(run, :begin_combat)
     assert run.encounter_decks.exordium.elite == []
     assert run.encounter_decks.exordium.combat == ["BGCultist"]
-    assert run.combat.encounter_reward.key == "Colosseum Main Event"
+    assert run.combat.encounter_reward.key == "BoardGame:Gremlin Nob"
+    assert run.combat.encounter_reward.gold == 2
     assert run.combat.encounter_reward.relic
   end
 
