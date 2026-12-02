@@ -156,6 +156,29 @@ defmodule Spire.RunEventTest do
     assert RunItems.owned_relics(resolved.items) == [relic]
     assert State.actor!(resolved.items.state, "p").hp == 12
     assert State.actor!(resolved.items.state, "p").block == 0
+
+    skipped = Run.step(chosen, {:item, :skip_run_reward})
+    assert RunItems.owned_relics(skipped.items) == []
+    assert skipped.items.decks.relic == [relic]
+    assert State.actor!(skipped.items.state, "p").block == 0
+  end
+
+  test "World of Goop still grants the Curse if its relic is declined" do
+    relic = Relics.fetch!("BGRegal Pillow")
+    curse = Cards.fetch!("BGParasite")
+
+    run =
+      ["BGWorldOfGoop"]
+      |> run(decks: %{relic: [relic], curse: [curse]})
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "gain_relic"})
+      |> Run.step({:item, :skip_run_reward})
+
+    assert run.items.decks.relic == [relic]
+    assert run.items.decks.curse == []
+    copy = List.last(run.items.deck)
+    assert Catalog.card!(run.items.catalog, run.items.state, copy) == curse
+    assert Run.observe(run).event == nil
   end
 
   test "Big Fish keeps the Curse hidden until the optional relic resolves" do

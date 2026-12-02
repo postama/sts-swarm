@@ -37,7 +37,7 @@ defmodule Spire.Content.BoardGame.Events.Rewards do
       )
       |> lock_relic_activation(),
       new("BGGolden Idol", [
-        option("take", [rule(:gain_relic, 1), rule(:damage, 1)]),
+        option("take", [rule(:relic_offer, 1), rule(:damage, 1)]),
         option("leave", [])
       ]),
       new("BGGolden Shrine", [
@@ -163,7 +163,7 @@ defmodule Spire.Content.BoardGame.Events.Rewards do
       ]),
       new("BGWorldOfGoop", [
         option("gather_gold", [rule(:damage, 2), rule(:gain_gold, 3)]),
-        option("gain_relic", [rule(:gain_relic, 1), rule(:gain_curses, 1)]),
+        option("gain_relic", [rule(:relic_offer, 1), rule(:gain_curses, 1)]),
         option("leave", [rule(:lose_gold, 1)])
       ])
     ]
