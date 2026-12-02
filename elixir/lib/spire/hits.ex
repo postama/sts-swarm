@@ -2,6 +2,22 @@ defmodule Spire.Hits do
   @moduledoc "One hit group: shared attack modifiers and once-per-action status consumption."
   alias Spire.{AttackPlay, Effect, Event, Quantity, Reactions, Resolver, State}
 
+  @weak_penalty 1
+  @vulnerability_multiplier 2
+
+  @doc "Public attack arithmetic for a hit group."
+  def rules do
+    %{
+      additive_bonuses_before_status: true,
+      weak_penalty: Quantity.mechanics(Quantity.literal(:damage, @weak_penalty)),
+      vulnerable_multiplier:
+        Quantity.mechanics(Quantity.literal(:count, @vulnerability_multiplier)),
+      together: :cancel,
+      token_consumption: :once_per_hit_group,
+      zero_hit_declaration_consumes_tokens: true
+    }
+  end
+
   @doc false
   def capture_modifiers(state, source, kind \\ :ordinary) do
     attacker = State.actor!(state, source)
@@ -94,7 +110,7 @@ defmodule Spire.Hits do
                 Resolver.resolve_batch(state, effects)
               else
                 {next, result} = Resolver.resolve(state, hd(effects))
-                {next, [result]}
+                {next, [Map.put(result, :reason, :hit_group)]}
               end
 
             state =
@@ -162,8 +178,8 @@ defmodule Spire.Hits do
   end
 
   defp modified(damage, true, true), do: damage
-  defp modified(damage, true, false), do: max(0, damage - 1)
-  defp modified(damage, false, true), do: damage * 2
+  defp modified(damage, true, false), do: max(0, damage - @weak_penalty)
+  defp modified(damage, false, true), do: damage * @vulnerability_multiplier
   defp modified(damage, false, false), do: damage
 
   @doc false
@@ -176,7 +192,7 @@ defmodule Spire.Hits do
           {next, result} =
             Resolver.resolve(state, Effect.remove_weak(source, Quantity.literal(:weak, 1)))
 
-          {next, [result]}
+          {next, [Map.put(result, :reason, :hit_group)]}
         else
           {state, []}
         end
@@ -189,7 +205,7 @@ defmodule Spire.Hits do
               Effect.remove_vulnerable(target, Quantity.literal(:vulnerable, 1))
             )
 
-          {next, trace ++ [result]}
+          {next, trace ++ [Map.put(result, :reason, :hit_group)]}
         else
           {state, trace}
         end

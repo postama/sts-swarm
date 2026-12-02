@@ -3,9 +3,11 @@ defmodule Spire.Poison do
   alias Spire.{Effect, Quantity, Resolver, State, Trigger}
   defstruct []
   @type t :: %__MODULE__{}
+  @capacity 30
+  def capacity, do: @capacity
   @trigger "@poison/proc"
   def proc, do: %__MODULE__{}
-  def remaining(state), do: 30 - Enum.sum(Map.values(state.poison))
+  def remaining(state), do: @capacity - Enum.sum(Map.values(state.poison))
 
   def count(state, target) do
     unless State.actor!(state, target).role == :enemy,
@@ -17,7 +19,7 @@ defmodule Spire.Poison do
   def rules,
     do: %{
       resource: :poison,
-      capacity: Quantity.mechanics(Quantity.literal(:poison, 30)),
+      capacity: Quantity.mechanics(Quantity.literal(:poison, @capacity)),
       scope: :all_enemies,
       scarce_area_allocation: :random_target_order,
       end_turn: mechanics(proc())
@@ -84,8 +86,8 @@ defmodule Spire.Poison do
     unless is_map(state.poison) and
              Enum.all?(state.poison, fn {id, n} ->
                match?(%{role: :enemy, hp: hp} when hp > 0, Map.get(state.actors, id)) and
-                 is_integer(n) and n in 1..30
-             end) and Enum.sum(Map.values(state.poison)) <= 30,
+                 is_integer(n) and n in 1..@capacity
+             end) and Enum.sum(Map.values(state.poison)) <= @capacity,
            do: raise(ArgumentError, "invalid shared Poison pool")
 
     expected = if map_size(state.poison) > 0, do: trigger(), else: nil

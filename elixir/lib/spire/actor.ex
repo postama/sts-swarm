@@ -1,5 +1,9 @@
 defmodule Spire.Actor do
   @moduledoc "Resource-bearing combat participant; identity belongs to State, not mechanics."
+  @player_block_cap 20
+  @energy_cap 6
+  @miracle_cap 5
+
   @enforce_keys [:role, :hp, :max_hp]
   defstruct [
     :role,
@@ -38,6 +42,21 @@ defmodule Spire.Actor do
           hp_loss_cap_remaining: non_neg_integer() | nil,
           vulnerable: non_neg_integer()
         }
+
+  def player_block_cap, do: @player_block_cap
+  def energy_cap, do: @energy_cap
+  def miracle_cap, do: @miracle_cap
+
+  @doc "Static ceilings in the same units as the corresponding live resources."
+  def resource_caps(actor) do
+    Map.merge(Spire.Status.caps(), %{
+      hp: actor.max_hp,
+      block: if(actor.role == :player, do: @player_block_cap),
+      energy: @energy_cap,
+      miracles: if(actor.role == :player, do: @miracle_cap),
+      orbs: if(actor.role == :player, do: actor.orb_slots)
+    })
+  end
 
   def enemy_traits, do: [:guarded_ally]
 
@@ -104,14 +123,14 @@ defmodule Spire.Actor do
              (actor.role == :enemy or actor.enemy_traits == []) and
              is_integer(actor.hp) and actor.hp >= 0 and actor.hp <= actor.max_hp and
              is_integer(actor.block) and actor.block >= 0 and
-             (actor.role != :player or actor.block <= 20) and
-             is_integer(actor.energy) and actor.energy in 0..6 and
+             (actor.role != :player or actor.block <= @player_block_cap) and
+             is_integer(actor.energy) and actor.energy in 0..@energy_cap and
              is_integer(actor.gold) and actor.gold >= 0 and
              (actor.role == :player or actor.gold == 0) and
-             is_integer(actor.strength) and actor.strength in 0..8 and
-             is_integer(actor.weak) and actor.weak in 0..3 and
-             is_integer(actor.vulnerable) and actor.vulnerable in 0..3 and
-             is_integer(actor.miracles) and actor.miracles in 0..5 and
+             is_integer(actor.strength) and actor.strength in 0..Spire.Status.cap(:strength) and
+             is_integer(actor.weak) and actor.weak in 0..Spire.Status.cap(:weak) and
+             is_integer(actor.vulnerable) and actor.vulnerable in 0..Spire.Status.cap(:vulnerable) and
+             is_integer(actor.miracles) and actor.miracles in 0..@miracle_cap and
              actor.orb_board in [nil, :defect, :prismatic] and
              is_integer(actor.orb_slots) and actor.orb_slots >= 0 and
              is_list(actor.orbs) and length(actor.orbs) <= actor.orb_slots and

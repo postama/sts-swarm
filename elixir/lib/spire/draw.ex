@@ -12,60 +12,60 @@ defmodule Spire.Draw do
   end
 
   def preview_transition(state, effect, options \\ []) do
-    if uncertain?(state, effect) do
-      count = Quantity.evaluate(effect.amount, state)
-      known = length(State.zones!(state, effect.target).known_top)
+    case transition(state, effect, options, :preview) do
+      {:chance, next, result, remaining} ->
+        prefix = if result.drawn == 0, do: [], else: [%{result | amount: result.drawn}]
+        blocked = Effect.mechanics(%{effect | amount: Quantity.literal(:count, remaining)})
+        {:chance, next, prefix, blocked}
 
-      if known == 0 do
-        {:chance, state, [], Effect.mechanics(effect)}
-      else
-        {next, result} =
-          resolve(state, %{effect | amount: Quantity.literal(:count, known)}, options)
-
-        remaining = %{effect | amount: Quantity.literal(:count, count - known)}
-
-        if State.outcome(state) == :ongoing and State.outcome(next) != :ongoing,
-          do: {next, [%{result | amount: count}]},
-          else: {:chance, next, [result], Effect.mechanics(remaining)}
-      end
-    else
-      {next, result} = resolve(state, effect, options)
-      {next, [result]}
+      {next, result} ->
+        {next, [result]}
     end
   end
 
-  def resolve(state, effect, options \\ []) do
+  def resolve(state, effect, options \\ []), do: transition(state, effect, options, :execute)
+
+  defp transition(state, effect, options, mode) do
     count = Quantity.evaluate(effect.amount, state)
+    available = if State.zones!(state, effect.target).draw_blocked, do: 0, else: count
+    context = %{catalog: Keyword.get(options, :catalog), mode: mode}
 
-    {state, cards, reshuffles, callbacks} =
-      if State.zones!(state, effect.target).draw_blocked,
-        do: {state, [], 0, []},
-        else: draw(state, effect.target, count, [], 0, [], Keyword.get(options, :catalog))
+    case draw(state, effect.target, available, [], 0, [], context) do
+      {:chance, next, cards, reshuffles, callbacks, remaining} ->
+        {:chance, next, result(effect.target, count, cards, reshuffles, callbacks), remaining}
 
-    result =
-      %{
-        op: :draw,
-        target: effect.target,
-        amount: count,
-        cards: cards,
-        drawn: length(cards),
-        reshuffles: reshuffles
-      }
-
-    {state, if(callbacks == [], do: result, else: Map.put(result, :callbacks, callbacks))}
+      {next, cards, reshuffles, callbacks} ->
+        {next, result(effect.target, count, cards, reshuffles, callbacks)}
+    end
   end
 
-  defp draw(state, _id, 0, cards, reshuffles, callbacks, _catalog),
+  defp result(target, count, cards, reshuffles, callbacks) do
+    result = %{
+      op: :draw,
+      target: target,
+      amount: count,
+      cards: cards,
+      drawn: length(cards),
+      reshuffles: reshuffles
+    }
+
+    if callbacks == [], do: result, else: Map.put(result, :callbacks, callbacks)
+  end
+
+  defp draw(state, _id, 0, cards, reshuffles, callbacks, _context),
     do: {state, Enum.reverse(cards), reshuffles, Enum.reverse(callbacks)}
 
-  defp draw(state, id, count, cards, reshuffles, callbacks, catalog) do
+  defp draw(state, id, count, cards, reshuffles, callbacks, context) do
     zones = State.zones!(state, id)
 
-    case {zones.draw, zones.discard} do
-      {[], []} ->
+    case {zones, context.mode} do
+      {%{draw: [], discard: []}, _} ->
         {state, Enum.reverse(cards), reshuffles, Enum.reverse(callbacks)}
 
-      {[], discard} ->
+      {%{known_top: []}, :preview} ->
+        {:chance, state, Enum.reverse(cards), reshuffles, Enum.reverse(callbacks), count}
+
+      {%{draw: [], discard: discard}, :execute} ->
         {pile, rng} = RNG.shuffle(state.rng, discard)
 
         state =
@@ -80,9 +80,9 @@ defmodule Spire.Draw do
         state =
           Reactions.record(state, Event.new(:draw_pile_shuffled, id, Quantity.literal(:count, 1)))
 
-        draw(state, id, count, cards, reshuffles + 1, callbacks, catalog)
+        draw(state, id, count, cards, reshuffles + 1, callbacks, context)
 
-      {_draw, _discard} ->
+      {_, _} ->
         {card, pile} = List.pop_at(zones.draw, -1)
 
         state =
@@ -95,7 +95,7 @@ defmodule Spire.Draw do
           })
 
         ongoing = State.outcome(state) == :ongoing
-        {state, effects} = Spire.DrawCallback.resolve(state, id, card, catalog)
+        {state, effects} = Spire.DrawCallback.resolve(state, id, card, context.catalog)
 
         callbacks =
           if effects == [], do: callbacks, else: [%{card: card, effects: effects} | callbacks]
@@ -103,15 +103,16 @@ defmodule Spire.Draw do
         event = Event.new(:card_drawn, id, Quantity.literal(:count, 1), card)
 
         event =
-          if catalog,
-            do: Event.with_card_definition(event, Spire.Catalog.card!(catalog, state, card)),
+          if context.catalog,
+            do:
+              Event.with_card_definition(event, Spire.Catalog.card!(context.catalog, state, card)),
             else: event
 
         state = Reactions.record(state, event)
 
         if ongoing and State.outcome(state) != :ongoing,
           do: {state, Enum.reverse([card | cards]), reshuffles, Enum.reverse(callbacks)},
-          else: draw(state, id, count - 1, [card | cards], reshuffles, callbacks, catalog)
+          else: draw(state, id, count - 1, [card | cards], reshuffles, callbacks, context)
     end
   end
 end

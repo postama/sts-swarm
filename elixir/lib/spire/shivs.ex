@@ -12,6 +12,9 @@ defmodule Spire.Shivs do
     VirtualAttack
   }
 
+  @capacity 5
+  def capacity, do: @capacity
+
   @enforce_keys [:op, :owner]
   defstruct [
     :op,
@@ -74,7 +77,7 @@ defmodule Spire.Shivs do
       op: op,
       owner: Target.mechanics(rule.owner),
       count: Quantity.mechanics(rule.count),
-      capacity: Quantity.mechanics(Quantity.literal(:count, 5)),
+      capacity: Quantity.mechanics(Quantity.literal(:count, @capacity)),
       overflow: :attack_or_skip
     }
 
@@ -108,7 +111,7 @@ defmodule Spire.Shivs do
     Map.fetch!(state.shivs, owner)
   end
 
-  def put(state, owner, count) when is_integer(count) and count in 0..5 do
+  def put(state, owner, count) when is_integer(count) and count in 0..@capacity do
     _ = count(state, owner)
     %{state | shivs: Map.put(state.shivs, owner, count)}
   end
@@ -117,7 +120,7 @@ defmodule Spire.Shivs do
     players = for {id, actor} <- state.actors, actor.role == :player, do: id
 
     unless is_map(state.shivs) and Enum.sort(Map.keys(state.shivs)) == Enum.sort(players) and
-             Enum.all?(state.shivs, fn {_, n} -> is_integer(n) and n in 0..5 end),
+             Enum.all?(state.shivs, fn {_, n} -> is_integer(n) and n in 0..@capacity end),
            do: raise(ArgumentError, "Shiv pools must cover players with counts from zero to five")
 
     state
@@ -131,8 +134,8 @@ defmodule Spire.Shivs do
   def expand(state, %{op: :gain_shivs} = rule, _catalog) do
     before = count(state, rule.owner)
     amount = Quantity.evaluate(rule.count, state)
-    after_count = min(5, before + amount)
-    excess = max(0, before + amount - 5)
+    after_count = min(@capacity, before + amount)
+    excess = max(0, before + amount - @capacity)
     next = put(state, rule.owner, after_count)
     body = if excess > 0, do: overflow(rule.owner, excess), else: Program.sequence([])
 
@@ -148,7 +151,7 @@ defmodule Spire.Shivs do
   end
 
   def expand(%State{pending_choice: nil} = state, %{op: :shiv_overflow} = rule, catalog) do
-    unless count(state, rule.owner) == 5,
+    unless count(state, rule.owner) == @capacity,
       do: raise(ArgumentError, "Shiv overflow requires full storage")
 
     candidates = targets(state, rule.owner)
