@@ -256,6 +256,45 @@ defmodule Spire.RunTest do
     assert Enum.all?([1, 2, 3], &({:neow, Integer.to_string(&1)} in Run.legal_actions(selected)))
   end
 
+  test "Neow resolves the selected blessing before drawing its Curse" do
+    map = RunMap.new([room("first", 0, :combat)], [], "first")
+    curse = Cards.fetch!("BGInjury")
+    pillow = Spire.Content.BoardGame.Relics.fetch!("BGRegal Pillow")
+    omamori = Spire.Content.BoardGame.Relics.fetch!("BGOmamori")
+    item_decks = %{normal: [Cards.fetch!("BGAnger")], relic: [pillow], curse: [curse]}
+
+    run =
+      Run.new(%{items() | decks: item_decks}, %{exordium: map},
+        neow: true,
+        seed: 11,
+        encounter_decks: %{exordium: %{}},
+        event_decks: %{exordium: []}
+      )
+      |> Run.step({:item, :skip_run_reward})
+
+    action = {:neow, "3"}
+    offered = Run.step(run, action)
+    with_other_curse = put_in(run.items.decks[:curse], [Cards.fetch!("BGParasite")])
+    assert Run.observe(offered) == Run.observe(Run.step(with_other_curse, action))
+    assert offered.items.decks.curse == [curse]
+    assert Run.observe(offered).opening.drawn_curse == nil
+
+    chosen = Run.step(offered, {:item, {:claim_run_reward, 0}})
+    assert chosen.items.decks.curse == []
+    assert RunItems.owned_relics(chosen.items) == [pillow]
+    copy = List.last(chosen.items.deck)
+    assert Catalog.card!(chosen.items.catalog, chosen.items.state, copy) == curse
+
+    protected =
+      put_in(run.items.decks[:relic], [omamori])
+      |> Run.step(action)
+      |> Run.step({:item, {:claim_run_reward, 0}})
+
+    assert RunItems.owned_relics(protected.items) == [omamori]
+    assert protected.items.decks.curse == [curse]
+    assert protected.items.deck == run.items.deck
+  end
+
   test "Quick Start resolves each reward before the next and ends at the destination Merchant" do
     map = RunMap.new([room("first", 0, :combat)], [], "first")
 

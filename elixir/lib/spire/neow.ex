@@ -54,7 +54,7 @@ defmodule Spire.Neow do
   defp cost(?D), do: {[rule(:lose_hp, 2)], []}
   defp cost(?3), do: {[rule(:lose_hp, 3)], []}
   defp cost(?G), do: {[rule(:lose_gold, 3)], []}
-  defp cost(?C), do: {[rule(:draw_curse, 1)], [rule(:apply_drawn_curse, 1)]}
+  defp cost(?C), do: {[], [rule(:gain_curses, 1)]}
 
   defp reward(?4), do: [rule(:gain_gold, 4)]
   defp reward(?8), do: [rule(:gain_gold, 8)]
