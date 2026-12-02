@@ -799,7 +799,7 @@ defmodule Spire.Codec do
   defp run_event_option!(nil), do: nil
 
   defp run_event_option!(node) do
-    fields = run_fields!(node, RunEventDefinition.Option)
+    fields = run_fields!(Map.put_new(node, "encounter_room", false), RunEventDefinition.Option)
 
     encounter =
       if is_list(fields.encounter),

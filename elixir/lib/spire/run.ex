@@ -705,7 +705,7 @@ defmodule Spire.Run do
     if run.combat.phase == :lost do
       conclude_lost_combat(%{run | items: items}, [])
     else
-      kind = current_room(run)
+      kind = combat_reward_room(run)
       {items, rewards} = RunRewards.encounter(items, kind, run.region, run.daily)
       items = if :terminal in run.daily, do: lose_run_hp(items, 1), else: items
       run = return_encounter(%{run | items: items})
@@ -720,6 +720,9 @@ defmodule Spire.Run do
     items = RunRewards.discard_encounter(run.items, bonus_potions)
     %{run | items: items, combat: nil, active_encounter: nil, event_encounter: nil, phase: :lost}
   end
+
+  defp combat_reward_room(%{event_encounter: %{encounter_room: true, encounter: kind}}), do: kind
+  defp combat_reward_room(run), do: current_room(run)
 
   defp conclude_won_combat(run, kind, rewards) do
     next = %{
@@ -940,7 +943,7 @@ defmodule Spire.Run do
       {before, [key | rest]} ->
         definition = Events.fetch!(key)
         run = put_in(run.event_decks[run.region], before ++ rest)
-        skip = definition.first_floor_skip and run.region == :exordium and run.floor == 2
+        skip = skip_first_event?(run, definition)
 
         if skip and is_nil(definition.first_skip_option) do
           run = update_in(run.event_decks[run.region], &(&1 ++ [key]))
@@ -963,6 +966,18 @@ defmodule Spire.Run do
         end
     end
   end
+
+  defp skip_first_event?(%{region: :exordium} = run, %{first_floor_skip: true} = definition) do
+    if definition.first_skip_option do
+      run.floor == 2
+    else
+      not Enum.any?(run.maps_revealed, fn key ->
+        key != run.position and RunMap.room!(map(run), key).kind == :event
+      end)
+    end
+  end
+
+  defp skip_first_event?(_run, _definition), do: false
 
   defp recycle_event(run) do
     key = run.event.definition.key

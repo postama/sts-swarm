@@ -301,6 +301,32 @@ defmodule Spire.RunProgressionTest do
     end
   end
 
+  test "Hallway Encounter uses the encounter room's printed and card rewards" do
+    maps = %{exordium: map([{:event, false}, {:event, false}])}
+    fight = "BoardGame:Jaw Worm (Easy)"
+
+    prepared =
+      Run.board_game(combat_ready_items(), maps, :ironclad,
+        neow: false,
+        encounter_decks: %{exordium: %{combat: [fight]}},
+        event_decks: %{exordium: ["BGGolden Shrine", "BGHallwayEncounter"]}
+      )
+      |> Run.step({:enter_room, "0"})
+      |> Run.step({:event, "pray"})
+      |> Run.step({:enter_room, "1"})
+
+    assert [%{encounter_kind: :combat, encounter_room: true}] =
+             Run.observe(prepared).event.options
+
+    encounter = Run.step(prepared, {:event, "fight"})
+    checkpoint = Codec.decode_run(Codec.encode_run(encounter))
+    assert checkpoint == encounter
+
+    finished = checkpoint |> Run.step(:begin_combat) |> win_combat(60)
+    assert Run.observe(finished).rewards.unrevealed == [:gold, :normal, :potion]
+    assert finished.encounter_decks.exordium.combat == [fight]
+  end
+
   defp combat_ready_items do
     area = Effect.damage(EnemySelection.all(), Quantity.literal(:damage, 500))
     card = Card.new("fixture_area", Quantity.literal(:energy, 0), :skill, area)

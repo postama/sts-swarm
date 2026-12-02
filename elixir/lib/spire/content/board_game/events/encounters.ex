@@ -19,10 +19,7 @@ defmodule Spire.Content.BoardGame.Events.Encounters do
       new(
         "BGHallwayEncounter",
         [
-          option("fight", [],
-            encounter: :combat,
-            combat_reward: %EncounterReward{key: "Hallway Encounter", gold: 0, relic: false}
-          )
+          option("fight", [], encounter: :combat, encounter_room: true)
         ],
         first_floor_skip: true
       ),

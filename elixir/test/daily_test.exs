@@ -106,18 +106,20 @@ defmodule Spire.DailyTest do
 
   test "Deadly Events waits until an Event Merchant returns its stock" do
     shop =
-      run([:deadly_events], [:event, :campfire],
-        event_decks: %{exordium: ["BGMerchantEncounter"]}
+      run([:deadly_events], [:event, :event, :campfire],
+        event_decks: %{exordium: ["BGGolden Shrine", "BGMerchantEncounter"]}
       )
       |> Run.step({:enter_room, "0"})
+      |> Run.step({:event, "pray"})
+      |> Run.step({:enter_room, "1"})
       |> Run.step({:event, "browse"})
       |> Run.step({:shop, :close_shop})
 
-    assert State.actor!(shop.items.state, "p").hp == 12
+    assert State.actor!(shop.items.state, "p").hp == 10
     assert %{closing: true} = Run.observe(shop).shop
 
     finished = Run.step(shop, {:shop, :return_shop_stock})
-    assert State.actor!(finished.items.state, "p").hp == 10
+    assert State.actor!(finished.items.state, "p").hp == 8
     assert Run.observe(finished).shop == nil
     assert Run.preview(shop, {:shop, :return_shop_stock}).observation == Run.observe(finished)
   end

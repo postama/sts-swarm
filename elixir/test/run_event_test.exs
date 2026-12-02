@@ -141,6 +141,28 @@ defmodule Spire.RunEventTest do
     assert Run.observe(replacement).event.key == "BGGolden Shrine"
   end
 
+  test "room-changing cards redraw in the first Event even when it comes after floor two" do
+    rooms = [
+      %Room{key: "first", kind: :campfire, row: 0},
+      %Room{key: "second", kind: :campfire, row: 1},
+      %Room{key: "event", kind: :event, row: 2}
+    ]
+
+    map = RunMap.new(rooms, [{"first", "second"}, {"second", "event"}], "first")
+    run = run(["BGHallwayEncounter", "BGMerchantEncounter", "BGGolden Shrine"])
+
+    arrived =
+      put_in(run.maps[:exordium], map)
+      |> Run.step({:enter_room, "first"})
+      |> Run.step(:rest)
+      |> Run.step({:enter_room, "second"})
+      |> Run.step(:rest)
+      |> Run.step({:enter_room, "event"})
+
+    assert Run.observe(arrived).floor == 3
+    assert Run.observe(arrived).event.key == "BGGolden Shrine"
+  end
+
   test "Golden Idol grants its relic before dealing normal damage" do
     relic = Relics.fetch!("BGRegal Pillow")
 
@@ -406,14 +428,15 @@ defmodule Spire.RunEventTest do
     card = Cards.fetch!("BGAnger")
 
     run =
-      ["BGMerchantEncounter"]
+      ["BGGolden Shrine", "BGMerchantEncounter"]
       |> run(decks: %{normal: [card]})
+      |> pass_first_event()
       |> Run.step({:enter_room, "event"})
       |> Run.step({:event, "browse"})
 
     assert {:shop, {:buy_shop_item, 0}} in Run.legal_actions(run)
     purchased = Run.step(run, {:shop, {:buy_shop_item, 0}})
-    assert State.actor!(purchased.items.state, "p").gold == 6
+    assert State.actor!(purchased.items.state, "p").gold == 8
     assert purchased.items.decks.normal == []
   end
 
@@ -473,8 +496,15 @@ defmodule Spire.RunEventTest do
     curse = Cards.fetch!("BGInjury")
     decks = %{normal: List.duplicate(card, 6), rare: [rare], curse: [curse, curse], relic: relics}
 
-    for {key, _definition} <- Enum.sort(Events.all()) do
-      run = [key] |> run(decks: decks, character: :ironclad) |> Run.step({:enter_room, "event"})
+    for {key, definition} <- Enum.sort(Events.all()) do
+      run =
+        if definition.first_floor_skip and is_nil(definition.first_skip_option) do
+          run(["BGGolden Shrine", key], decks: decks, character: :ironclad) |> pass_first_event()
+        else
+          run([key], decks: decks, character: :ironclad)
+        end
+
+      run = Run.step(run, {:enter_room, "event"})
       assert Run.observe(run).event.key == key
       actions = Enum.filter(Run.legal_actions(run), &(is_tuple(&1) and elem(&1, 0) == :event))
       assert actions != []
@@ -485,6 +515,16 @@ defmodule Spire.RunEventTest do
         assert finish_event(next, 30).phase in [:travel, :event_combat, :room, :lost]
       end
     end
+  end
+
+  defp pass_first_event(run) do
+    first = %Room{key: "first", kind: :event, row: 0}
+    event = %Room{key: "event", kind: :event, row: 1}
+    map = RunMap.new([first, event], [{"first", "event"}], "first")
+
+    put_in(run.maps[:exordium], map)
+    |> Run.step({:enter_room, "first"})
+    |> Run.step({:event, "pray"})
   end
 
   test "N'loth's selected relic stays hidden until the payment" do

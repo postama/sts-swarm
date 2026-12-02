@@ -26,6 +26,7 @@ defmodule Spire.RunEventDefinition do
       min_potions: 0,
       die_faces: [],
       no_removable_revealed: false,
+      encounter_room: false,
       opens_shop: false
     ]
   end
@@ -101,6 +102,7 @@ defmodule Spire.RunEventDefinition do
       },
       encounter: not is_nil(option.encounter),
       encounter_kind: encounter_kind(option.encounter),
+      encounter_room: option.encounter_room,
       combat_reward:
         if(option.combat_reward, do: EncounterReward.mechanics(option.combat_reward)),
       opens_shop: option.opens_shop
