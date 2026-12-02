@@ -246,6 +246,37 @@ defmodule Spire.RunProgressionTest do
     assert %{block: 0, hp: 498, gold: 3} = Run.observe(run).items.state.actors["p"]
   end
 
+  test "Event combat pays its own reward and settles Deadly Events after the reward choice" do
+    maps = %{exordium: map([{:event, false}, {:boss, false}])}
+    encounter_decks = %{exordium: %{boss: ["BoardGame:Hexaghost"]}}
+
+    run =
+      Run.board_game(combat_ready_items(), maps, :ironclad,
+        daily: [:deadly_events],
+        encounter_decks: encounter_decks,
+        event_decks: %{exordium: ["BGMindBloom"]}
+      )
+
+    victory =
+      run
+      |> Run.step({:enter_room, "0"})
+      |> Run.step({:event, "war"})
+      |> Run.step(:begin_combat)
+      |> win_combat(60)
+
+    assert Run.observe(victory).rewards.unrevealed == [:relic]
+    assert State.actor!(victory.items.state, "p").hp == 500
+    assert Run.observe(victory).bosses_defeated == 0
+    assert victory.encounter_decks == run.encounter_decks
+    assert Run.observe(victory).boss == Run.observe(run).boss
+    refute {:enter_room, "1"} in Run.legal_actions(victory)
+
+    resolved = Run.step(victory, {:skip_reward, :relic})
+    assert State.actor!(resolved.items.state, "p").hp == 498
+    assert {:enter_room, "1"} in Run.legal_actions(resolved)
+    assert Codec.decode_run(Codec.encode_run(resolved)) == resolved
+  end
+
   defp combat_ready_items do
     area = Effect.damage(EnemySelection.all(), Quantity.literal(:damage, 500))
     card = Card.new("fixture_area", Quantity.literal(:energy, 0), :skill, area)

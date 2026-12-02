@@ -369,6 +369,18 @@ defmodule Spire.RunEventTest do
     assert Enum.map(Run.observe(run).event.options, & &1.key) == ["warm_up"]
   end
 
+  test "Mind Bloom upgrades both chosen cards before applying its HP loss" do
+    entered = ["BGMindBloom"] |> run() |> Run.step({:enter_room, "event"})
+    injured = put_in(entered.items.state.actors["p"].hp, 3)
+    chosen = Run.step(injured, {:event, "awake"})
+    assert State.actor!(chosen.items.state, "p").hp == 3
+
+    defeated = Run.step(chosen, {:item, {:choose_run_cards, ["a", "b"]}})
+    assert Catalog.card!(defeated.items.catalog, defeated.items.state, "a").key == "BGStrike_R+"
+    assert Catalog.card!(defeated.items.catalog, defeated.items.state, "b").key == "BGFeed+"
+    assert Run.observe(defeated).phase == :lost
+  end
+
   test "Merchant Encounter opens the same physical Merchant visit" do
     card = Cards.fetch!("BGAnger")
 
