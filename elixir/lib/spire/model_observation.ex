@@ -3,7 +3,8 @@ defmodule Spire.ModelObservation do
   Public, structured model input. References are for joining entities or acting on a frame.
   Collections marked unordered have no positions. A bag retains duplicate mechanics.
   """
-  alias Spire.{Actor, Combat, Poison, Run, Shivs, State}
+  alias Spire.{Actor, Combat, Poison, Relic, Run, RunEvent, Shivs, State}
+  alias Spire.Content.BoardGame.Relics
 
   def observe(%State{} = state), do: state |> State.observe() |> project_state()
 
@@ -11,7 +12,7 @@ defmodule Spire.ModelObservation do
     combat |> Combat.observe() |> project_combat()
   end
 
-  def observe(%Run{} = run), do: run |> Run.observe() |> project_run()
+  def observe(%Run{} = run), do: project_run(run)
 
   @doc "Translates a model action reference from the current frame to an engine action."
   def engine_action(%Combat{} = combat, {:reaction, slot}) when is_integer(slot) and slot >= 0 do
@@ -36,26 +37,160 @@ defmodule Spire.ModelObservation do
   def engine_action(%Run{combat: combat}, {:combat, action}),
     do: {:combat, engine_action(combat, action)}
 
+  def engine_action(%Run{} = run, {kind, slot})
+      when kind in [:event, :neow] and is_integer(slot) and slot >= 0,
+      do: {kind, event_option_key(run, kind, slot)}
+
+  def engine_action(%Run{} = run, {:event, slot, payment}) when is_integer(slot) and slot >= 0 do
+    payment =
+      case payment do
+        {:relic, relic_slot} -> {:relic, Enum.fetch!(run.items.order, relic_slot)}
+        other -> other
+      end
+
+    {:event, event_option_key(run, :event, slot), payment}
+  end
+
+  def engine_action(%Run{} = run, {:activate_relic, slot}) when is_integer(slot) and slot >= 0,
+    do: {:activate_relic, Enum.fetch!(run.items.order, slot)}
+
+  def engine_action(%Run{} = run, {:ignore_path, slot, room}) when is_integer(slot) and slot >= 0,
+    do: {:ignore_path, Enum.fetch!(run.items.order, slot), room}
+
+  def engine_action(%Run{} = run, {:item, {:die_control, slot, value}})
+      when is_integer(slot) and slot >= 0 do
+    {id, _} = run.items.state |> State.observe() |> die_control_entries() |> Enum.fetch!(slot)
+    {:item, {:die_control, id, value}}
+  end
+
   def engine_action(_state, action), do: action
 
+  defp event_option_key(run, kind, slot) do
+    event = if kind == :event, do: run.event, else: run.opening
+
+    event
+    |> RunEvent.observe(run.items, run.character)
+    |> Map.fetch!(:options)
+    |> Enum.fetch!(slot)
+    |> Map.fetch!(:key)
+  end
+
   @doc false
-  def project_run(observation) do
+  def project_run(%Run{} = run) do
+    observation = Run.observe(run)
     combat = observation.combat
     slots = if combat, do: action_slots(combat, activation_entries(combat)), else: %{}
+
+    slots =
+      Map.merge(slots, %{
+        event: option_slots(observation.event),
+        neow: option_slots(observation.opening),
+        relics: index_slots(run.items.order),
+        item_die_controls: observation.items.state |> die_control_entries() |> entry_slots()
+      })
 
     observation
     |> Map.update!(:items, fn items ->
       items
       |> Map.update!(:state, &project_state/1)
       |> Map.update!(:deck, &unordered/1)
-      |> Map.update!(:legal_actions, &unordered/1)
+      |> Map.update!(:bottled, &project_bottled(&1, run.items.relics))
+      # Run hooks dispatch in acquisition order. The same indices identify action sources.
+      |> Map.update!(:relics, &ordered/1)
+      |> Map.update!(:encounter_rewards, fn rewards ->
+        wrap(rewards, [:unrevealed], &unordered/1)
+      end)
+      |> Map.update!(:pending, &project_offer/1)
+      |> Map.update!(:legal_actions, fn actions ->
+        unordered(Enum.map(actions, &item_action_ref(&1, slots)))
+      end)
     end)
     |> Map.update!(:combat, &if(&1, do: project_combat(&1)))
-    |> Map.update!(:map, &wrap(&1, [:rooms, :paths], fn entries -> unordered(entries) end))
-    |> Map.update!(:daily, &unordered/1)
-    |> Map.update!(:act_keys, &unordered/1)
+    |> Map.update!(:map, fn map -> wrap(map, [:rooms, :paths], &unordered/1) end)
+    |> Map.update!(:boss, &project_boss/1)
+    |> Map.update!(:event, &project_event(&1, run.items.relics))
+    |> Map.update!(:opening, &project_event(&1, run.items.relics))
+    |> Map.update!(:shop, fn shop -> if shop, do: wrap(shop, [:stock], &ordered/1) end)
+    |> Map.update!(:draft, fn draft -> if draft, do: wrap(draft, [:cards], &ordered/1) end)
+    |> Map.update!(:rewards, &project_rewards/1)
+    |> wrap([:daily, :act_keys], &unordered/1)
+    |> Map.update!(:specialized, &bag/1)
     |> Map.update!(:legal_actions, &actions(&1, slots))
     |> mechanics()
+  end
+
+  defp project_bottled(associations, relics) when is_map(associations) do
+    associations
+    |> Enum.map(fn {key, copy} -> %{relic: relic_mechanics(key, relics), copy: copy} end)
+    |> bag()
+  end
+
+  defp project_bottled(copies, _relics), do: unordered(copies)
+
+  defp project_boss(nil), do: nil
+  defp project_boss(boss), do: boss |> Map.delete(:key) |> wrap([:members], &ordered/1)
+
+  defp project_rewards(rewards) do
+    rewards
+    |> Map.update!(:unrevealed, &unordered/1)
+    |> Map.update!(:bonus_potions, &ordered/1)
+    |> Map.update!(:revealed, &map_values(&1, fn offer -> project_offer(offer) end))
+  end
+
+  defp project_offer(%{cards: _, sources: _} = offer),
+    do: wrap(offer, [:cards, :sources], &ordered/1)
+
+  defp project_offer(%{candidates: _} = offer), do: wrap(offer, [:candidates], &unordered/1)
+  defp project_offer(%{targets: _} = offer), do: wrap(offer, [:targets], &unordered/1)
+  defp project_offer(%{decks: _} = offer), do: wrap(offer, [:decks], &unordered/1)
+  defp project_offer(offer), do: offer
+
+  defp option_slots(nil), do: %{}
+  defp option_slots(event), do: event.options |> Enum.map(& &1.key) |> index_slots()
+
+  defp project_event(nil, _relics), do: nil
+
+  defp project_event(event, relics) do
+    stages = [event.stage | Enum.map(event.options, & &1.next_stage)]
+    stage_slots = stages |> Enum.reject(&is_nil/1) |> Enum.uniq() |> index_slots()
+
+    event
+    |> Map.delete(:key)
+    |> Map.put(:stage, Map.get(stage_slots, event.stage))
+    |> Map.update!(:revealed_relic, &relic_mechanics(&1, relics))
+    |> Map.update!(:revealed_cards, &ordered/1)
+    |> Map.update!(:options, fn options ->
+      unordered(
+        Map.new(Enum.with_index(options), fn {option, slot} ->
+          {slot, project_event_option(option, stage_slots, relics)}
+        end)
+      )
+    end)
+  end
+
+  defp project_event_option(option, stage_slots, relics) do
+    effects =
+      Enum.map(option.effects, fn rule ->
+        rule
+        |> Map.update!(:relic, &relic_mechanics(&1, relics))
+        |> Map.update!(:rarities, &unordered/1)
+      end)
+
+    option
+    |> Map.delete(:key)
+    |> Map.update!(:stage, &Map.fetch!(stage_slots, &1))
+    |> Map.update!(:next_stage, &Map.get(stage_slots, &1))
+    |> update_in([:requirements, :die_faces], &unordered/1)
+    |> Map.put(:effects, ordered(effects))
+  end
+
+  defp relic_mechanics(nil, _relics), do: nil
+
+  defp relic_mechanics(key, relics) do
+    case Map.fetch(relics, key) do
+      {:ok, %{relic: relic}} -> Relic.mechanics(relic)
+      :error -> if relic = Relics.all()[key], do: Relic.mechanics(relic)
+    end
   end
 
   @doc false
@@ -153,6 +288,10 @@ defmodule Spire.ModelObservation do
     |> Map.update!(:pending_choice, &project_choice/1)
     |> Map.update!(:play_stack, &ordered/1)
     |> Map.update!(:reaction_continuations, &ordered/1)
+    |> Map.update!(:potions, fn inventories ->
+      map_values(inventories, fn inventory -> wrap(inventory, [:items], &ordered/1) end)
+    end)
+    |> Map.update!(:potion_offers, &map_values(&1, fn offers -> ordered(offers) end))
     |> Map.update!(:escaped, &unordered/1)
     |> Map.update!(:regrowing, &unordered/1)
     |> Map.update!(:death_arrivals, &unordered/1)
@@ -287,7 +426,9 @@ defmodule Spire.ModelObservation do
   end
 
   defp entry_slots(entries),
-    do: entries |> Enum.map(&elem(&1, 0)) |> Enum.with_index() |> Map.new()
+    do: entries |> Enum.map(&elem(&1, 0)) |> index_slots()
+
+  defp index_slots(keys), do: keys |> Enum.with_index() |> Map.new()
 
   defp action_slots(observation, activations) do
     %{
@@ -308,7 +449,33 @@ defmodule Spire.ModelObservation do
     do: {:die_control, Map.fetch!(slots.die_controls, id), value}
 
   defp action_ref({:combat, action}, slots), do: {:combat, action_ref(action, slots)}
+
+  defp action_ref({kind, key}, slots) when kind in [:event, :neow],
+    do: {kind, Map.fetch!(slots[kind], key)}
+
+  defp action_ref({:event, key, payment}, slots) do
+    payment =
+      case payment do
+        {:relic, key} -> {:relic, Map.fetch!(slots.relics, key)}
+        other -> other
+      end
+
+    {:event, Map.fetch!(slots.event, key), payment}
+  end
+
+  defp action_ref({:activate_relic, key}, slots),
+    do: {:activate_relic, Map.fetch!(slots.relics, key)}
+
+  defp action_ref({:ignore_path, key, room}, slots),
+    do: {:ignore_path, Map.fetch!(slots.relics, key), room}
+
+  defp action_ref({:item, action}, slots), do: {:item, item_action_ref(action, slots)}
   defp action_ref(action, _slots), do: action
+
+  defp item_action_ref({:die_control, id, value}, slots),
+    do: {:die_control, Map.fetch!(slots.item_die_controls, id), value}
+
+  defp item_action_ref(action, _slots), do: action
 
   @doc "Normalize rule parameters for models while keeping worker schemas independent."
   def mechanics(%{ordering: :unordered, items: %MapSet{} = entries} = collection),
@@ -389,6 +556,11 @@ defmodule Spire.ModelObservation do
 
   def mechanics(%{op: :sequence, effects: effects} = rule) when is_list(effects),
     do: map_values(%{rule | effects: ordered(effects)}, &mechanics/1)
+
+  def mechanics(%{run_hooks: hooks} = relic) when is_list(hooks) do
+    hooks = Enum.map(hooks, fn hook -> wrap(hook, [:effects], &ordered/1) end)
+    map_values(%{relic | run_hooks: ordered(hooks)}, &mechanics/1)
+  end
 
   def mechanics(%{script: script, die_moves: die_moves} = rule) when is_list(script),
     do: map_values(%{rule | script: ordered(script), die_moves: ordered(die_moves)}, &mechanics/1)
