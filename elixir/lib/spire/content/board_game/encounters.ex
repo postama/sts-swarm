@@ -150,6 +150,26 @@ defmodule Spire.Content.BoardGame.Encounters do
       {12, [{2, "BGSentry_2D_a12"}]},
       {1, [{2, "BGSentry_2D_a1"}]}
     ],
+    "BoardGame:Gremlin Nob" => [{12, [{0, "BGGremlinNob_a12"}]}, {1, [{0, "BGGremlinNob_a1"}]}],
+    "BoardGame:Lagavulin" => [{12, [{0, "BGLagavulin_a12"}]}, {1, [{0, "BGLagavulin_a1"}]}],
+    "BoardGame:Book of Stabbing" => [
+      {12, [{0, "BGBookOfStabbing_a12"}]},
+      {1, [{0, "BGBookOfStabbing_a1"}]}
+    ],
+    "BoardGame:Gremlin Leader" => [
+      {12, [{0, "BGGremlinLeader_a12"}]},
+      {1, [{0, "BGGremlinLeader_a1"}]}
+    ],
+    "BoardGame:Giant Head" => [{12, [{0, "BGGiantHead_a12"}]}, {1, [{0, "BGGiantHead_a1"}]}],
+    "BoardGame:Nemesis" => [{12, [{0, "BGNemesis_a12"}]}, {1, [{0, "BGNemesis_a1"}]}],
+    "BoardGame:Reptomancer" => [{12, [{0, "BGReptomancer_a12"}]}, {1, [{0, "BGReptomancer_a1"}]}],
+    "BoardGame:Large Slime" => [{7, [{0, "BGAcidSlime_L_a7"}]}],
+    "BoardGame:Maw" => [{7, [{0, "BGMaw_a7"}]}],
+    "BoardGame:Taskmaster" => [
+      {12, [{1, "BGSlaverBoss_a12"}]},
+      {2, [{1, "BGSlaverBoss_a2"}]},
+      {1, [{1, "BGSlaverBoss_a1"}]}
+    ],
     "BoardGame:Automaton" => [
       {10, [{0, "BGBronzeAutomaton_a10"}]}
     ],

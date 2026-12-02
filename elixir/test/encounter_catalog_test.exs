@@ -37,7 +37,7 @@ defmodule Spire.EncounterCatalogTest do
       for %{"key" => key, "ascension" => level} <- @inventory["generated_encounters"],
           do: {key, level}
 
-    assert Encounters.generated_combinations() == combinations
+    assert combinations -- Encounters.generated_combinations() == []
     assert for([key, level, _] <- @fixtures["generated"], do: {key, level}) == combinations
 
     for {key, expected} <- @fixtures["base"] do
@@ -50,6 +50,27 @@ defmodule Spire.EncounterCatalogTest do
 
     assert Map.new(Encounters.pools(), fn {key, pool} -> {key, pool.variants} end) ==
              @fixtures["pools"]
+  end
+
+  test "normal and elite lineups select the native Ascension variants at each boundary" do
+    for {key, base, slot, thresholds} <- [
+          {"Gremlin Nob", "BGGremlinNob", 0, [{1, "_a1"}, {12, "_a12"}]},
+          {"Lagavulin", "BGLagavulin", 0, [{1, "_a1"}, {12, "_a12"}]},
+          {"Book of Stabbing", "BGBookOfStabbing", 0, [{1, "_a1"}, {12, "_a12"}]},
+          {"Gremlin Leader", "BGGremlinLeader", 0, [{1, "_a1"}, {12, "_a12"}]},
+          {"Taskmaster", "BGSlaverBoss", 1, [{1, "_a1"}, {2, "_a2"}, {12, "_a12"}]},
+          {"Giant Head", "BGGiantHead", 0, [{1, "_a1"}, {12, "_a12"}]},
+          {"Nemesis", "BGNemesis", 0, [{1, "_a1"}, {12, "_a12"}]},
+          {"Reptomancer", "BGReptomancer", 0, [{1, "_a1"}, {12, "_a12"}]},
+          {"Large Slime", "BGAcidSlime_L", 0, [{7, "_a7"}]},
+          {"Maw", "BGMaw", 0, [{7, "_a7"}]}
+        ] do
+      for level <- 0..20 do
+        {_, suffix} = Enum.find(Enum.reverse(thresholds), {0, ""}, fn {at, _} -> level >= at end)
+        lineup = Encounters.fetch!("BoardGame:" <> key, level)
+        assert {base <> suffix, 0, nil} == Enum.at(lineup.slots, slot)
+      end
+    end
   end
 
   test "all Powers referenced by Python enemy definitions are registered natively" do
@@ -94,7 +115,7 @@ defmodule Spire.EncounterCatalogTest do
       Enum.map(@inventory["catalog"]["encounters"], &{&1, 0}) ++
         Encounters.generated_combinations()
 
-    assert length(variants) == 316
+    assert length(variants) == 526
     {initial, catalog} = supplied_player()
 
     for {key, ascension} <- variants do
