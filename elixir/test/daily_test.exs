@@ -60,6 +60,68 @@ defmodule Spire.DailyTest do
     assert State.actor!(resolved.items.state, "p").hp == 10
   end
 
+  test "Deadly Events charges once when a revealed Event has no available option" do
+    event =
+      run([:deadly_events], [:event, :campfire],
+        event_decks: %{exordium: ["BGColosseum"]},
+        encounter_decks: %{exordium: %{combat: [], elite: []}}
+      )
+      |> Run.step({:enter_room, "0"})
+      |> Run.step({:event, "continue"})
+
+    assert :finish_room in Run.legal_actions(event)
+    finished = Run.step(event, :finish_room)
+    assert State.actor!(finished.items.state, "p").hp == 10
+    assert finished.event_decks.exordium == ["BGColosseum"]
+    assert Run.preview(event, :finish_room).observation == Run.observe(finished)
+
+    entered = Run.step(finished, {:enter_room, "1"})
+    assert State.actor!(entered.items.state, "p").hp == 10
+  end
+
+  test "Deadly Events resolves a Secret Portal before revealing its destination" do
+    portal =
+      run([:deadly_events, :uncertain_future], [:event, :campfire, :shop],
+        event_decks: %{exordium: ["BGSecretPortal"]}
+      )
+      |> Run.step({:enter_room, "0"})
+      |> Run.step({:event, "take_portal"})
+
+    action = {:item, {:jump_room, "2"}}
+    assert action in Run.legal_actions(portal)
+    refute {:item, {:jump_room, "0"}} in Run.legal_actions(portal)
+    assert List.last(Run.observe(portal).map.rooms).kind == nil
+    assert Run.preview(portal, action).status == :requires_resolution
+
+    arrived = Run.step(portal, action)
+    assert Run.observe(arrived).room == :shop
+    assert State.actor!(arrived.items.state, "p").hp == 10
+
+    dying = put_in(portal.items.state.actors["p"].hp, 2)
+    lost = Run.step(dying, action)
+    assert Run.observe(lost).phase == :lost
+    assert List.last(Run.observe(lost).map.rooms).kind == nil
+    assert lost.items.decks == portal.items.decks
+  end
+
+  test "Deadly Events waits until an Event Merchant returns its stock" do
+    shop =
+      run([:deadly_events], [:event, :campfire],
+        event_decks: %{exordium: ["BGMerchantEncounter"]}
+      )
+      |> Run.step({:enter_room, "0"})
+      |> Run.step({:event, "browse"})
+      |> Run.step({:shop, :close_shop})
+
+    assert State.actor!(shop.items.state, "p").hp == 12
+    assert %{closing: true} = Run.observe(shop).shop
+
+    finished = Run.step(shop, {:shop, :return_shop_stock})
+    assert State.actor!(finished.items.state, "p").hp == 10
+    assert Run.observe(finished).shop == nil
+    assert Run.preview(shop, {:shop, :return_shop_stock}).observation == Run.observe(finished)
+  end
+
   test "a Daily colorless starting reward does not unlock that stock at the Merchant" do
     locked = run([:all_star], [:shop]) |> Run.step({:enter_room, "0"})
     unlocked = run([:all_star], [:shop], colorless_unlocked: true) |> Run.step({:enter_room, "0"})

@@ -590,12 +590,12 @@ defmodule Spire.Run do
         %{run | items: items}
 
       target ->
-        run = run |> Map.put(:items, %{items | room_jump: nil}) |> recycle_event()
+        run = run |> Map.put(:items, %{items | room_jump: nil}) |> complete_event()
         run = apply_daily_event_damage(run)
 
         if State.actor!(run.items.state, run.items.owner).hp > 0,
           do: enter_room(run, target),
-          else: run
+          else: %{run | phase: :lost}
     end
   end
 
@@ -634,7 +634,7 @@ defmodule Spire.Run do
     enter_room(%{run | items: RunItems.spend_path_charge(run.items, key)}, room)
   end
 
-  defp apply_action(run, :finish_room), do: %{recycle_event(run) | phase: :travel}
+  defp apply_action(run, :finish_room), do: %{complete_event(run) | phase: :travel}
   defp apply_action(run, :end_run), do: %{run | phase: :won}
 
   defp apply_action(run, :advance_region), do: enter_region(run, next_region(run.region))
@@ -895,8 +895,8 @@ defmodule Spire.Run do
         %{run | event: event, items: items, rng: rng}
 
       {:done, %{option: option} = event, items, rng} ->
-        run = recycle_event(%{run | items: items, rng: rng, event: event})
-        finish_event(%{run | daily_event: :deadly_events in run.daily}, option)
+        run = complete_event(%{run | items: items, rng: rng, event: event})
+        finish_event(run, option)
     end
   end
 
@@ -910,11 +910,10 @@ defmodule Spire.Run do
        else: run
   end
 
-  defp apply_daily_event_damage(run) do
-    if :deadly_events in run.daily,
-      do: %{run | items: lose_run_hp(run.items, 2), daily_event: false},
-      else: run
-  end
+  defp apply_daily_event_damage(%{daily_event: true} = run),
+    do: %{run | items: lose_run_hp(run.items, 2), daily_event: false}
+
+  defp apply_daily_event_damage(run), do: run
 
   defp lose_run_hp(items, amount),
     do:
@@ -964,13 +963,16 @@ defmodule Spire.Run do
     end
   end
 
-  defp recycle_event(%{event: nil} = run), do: run
-
   defp recycle_event(run) do
     key = run.event.definition.key
     run = update_in(run.event_decks[run.region], &(&1 ++ [key]))
     %{run | event: nil}
   end
+
+  defp complete_event(%{event: nil} = run), do: run
+
+  defp complete_event(run),
+    do: %{recycle_event(run) | daily_event: :deadly_events in run.daily}
 
   defp deal_events(run) do
     if Map.has_key?(run.event_decks, run.region) do
