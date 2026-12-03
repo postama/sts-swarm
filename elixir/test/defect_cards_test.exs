@@ -234,7 +234,7 @@ defmodule Spire.DefectCardsTest do
           {"BGForceField", [powers: 1], 20, 3, 1, 0},
           {"BGForceField+", [powers: 4], 20, 4, 3, 0},
           {"BGMeteorStrike", [powers: 2], 10, 0, 0, 0},
-          {"BGMeteorStrike+", [powers: 3], 5, 0, 1, 0},
+          {"BGMeteorStrike+", [powers: 3], 8, 0, 1, 0},
           {"BGStreamline", [powers: 1], 17, 0, 2, 0},
           {"BGStreamline+", [powers: 2], 16, 0, 3, 0}
         ] do
@@ -407,7 +407,7 @@ defmodule Spire.DefectCardsTest do
           {"BGScrape", 18, 0, ["discard-free"], ["discard-paid", "play"]},
           {"BGScrape+", 17, 0, ["discard-free"], ["discard-paid", "play"]},
           {"BGClaw", 18, 0, [], ["discard-paid", "discard-free", "play"]},
-          {"BGClaw+", 17, 0, [], ["discard-paid", "discard-free", "play"]},
+          {"BGClaw+", 16, 0, [], ["discard-paid", "discard-free", "play"]},
           {"BGSteamBarrier", 20, 2, [], ["discard-paid", "discard-free", "play"]},
           {"BGSteamBarrier+", 20, 3, [], ["discard-paid", "discard-free", "play"]}
         ] do

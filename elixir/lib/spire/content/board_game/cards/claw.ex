@@ -34,7 +34,7 @@ defmodule Spire.Content.BoardGame.Cards.Claw do
           Target.relative(:self),
           Quantity.literal(:energy, 0),
           Program.hits(Target.relative(:self), [Target.relative(:target)], [
-            Quantity.literal(:damage, 3)
+            Quantity.literal(:damage, 4)
           ]),
           Program.hits(Target.relative(:self), [Target.relative(:target)], [
             Quantity.literal(:damage, 1)

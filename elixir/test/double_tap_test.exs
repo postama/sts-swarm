@@ -80,7 +80,7 @@ defmodule Spire.DoubleTapTest do
 
     for card <- Cards.DoubleTap.definitions() do
       assert Cards.fetch!(card.key) == card
-      refute card.replayable
+      assert card.replayable == (card.key == "BGDouble Tap+")
       assert card.copyable
     end
   end

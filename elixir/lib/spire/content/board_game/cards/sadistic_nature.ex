@@ -9,7 +9,7 @@ defmodule Spire.Content.BoardGame.Cards.SadisticNature do
   defp definition(key, stacks, options) do
     Card.new(
       key,
-      Quantity.literal(:energy, 1),
+      Quantity.literal(:energy, 0),
       :power,
       PowerChange.new(
         :apply_power,

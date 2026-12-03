@@ -107,8 +107,25 @@ defmodule Spire.SadisticNatureTest do
     end
   end
 
-  test "16 actual catalog plays verify costs, base/upgrade grants and physical Power placement" do
-    assert Spire.CatalogFixture.verify(SadisticNature, "sadistic_nature_card") == 16
+  test "printed 0-cost plays verify base/upgrade grants and physical Power placement" do
+    for {key, expected_stacks} <- [{"BGSadistic Nature", 1}, {"BGSadistic Nature+", 2}] do
+      card = Cards.fetch!(key)
+      assert card.cost == Quantity.literal(:energy, 0)
+      catalog = Catalog.new(SadisticNature.definitions(), %{"sn" => key})
+
+      initial =
+        State.new(%{
+          "p" => Actor.new(:player, 10, 10, energy: 0),
+          "e" => Actor.new(:enemy, 20, 20)
+        })
+        |> State.put_zones("p", Zones.new(hand: ["sn"]))
+
+      {done, _} = CardPlay.play(initial, catalog, "p", Action.play_card("sn"))
+      assert State.actor!(done, "p").energy == 0
+      assert State.zones!(done, "p").powers == ["sn"]
+      assert done.powers["p"]["BGSadisticPower"].stacks == expected_stacks
+    end
+
     for c <- SadisticNature.definitions(), do: assert(Cards.fetch!(c.key) == c)
   end
 

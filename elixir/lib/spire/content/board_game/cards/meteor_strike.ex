@@ -32,7 +32,7 @@ defmodule Spire.Content.BoardGame.Cards.MeteorStrike do
         ),
         :attack,
         Program.hits(Target.relative(:self), [Target.relative(:target)], [
-          Quantity.literal(:damage, 15)
+          Quantity.literal(:damage, 12)
         ]),
         printed_cost: Quantity.literal(:energy, 5),
         target: :enemy,

@@ -2,7 +2,7 @@ defmodule Spire.Content.BoardGame.Cards.DoubleTap do
   @moduledoc "Double Tap and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.DoubleAttack
-  def base, do: definition("BGDouble Tap", 1, upgrade: upgraded())
+  def base, do: definition("BGDouble Tap", 1, upgrade: upgraded(), replayable: false)
   def upgraded, do: definition("BGDouble Tap+", 0, [])
   def definitions, do: [base(), upgraded()]
 
@@ -20,7 +20,7 @@ defmodule Spire.Content.BoardGame.Cards.DoubleTap do
       Quantity.literal(:energy, cost),
       :skill,
       body,
-      options ++ [character: :ironclad, rarity: :rare, replayable: false]
+      options ++ [character: :ironclad, rarity: :rare]
     )
   end
 end
