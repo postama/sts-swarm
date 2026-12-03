@@ -15,7 +15,7 @@ defmodule Spire.Encounter do
     unless Enum.all?(members, fn
              {%EnemyDefinition{}, row} when is_integer(row) and row >= 0 -> true
              _ -> false
-           end) and encounter.ascension in 0..20 and
+           end) and encounter.ascension in 0..13 and
              is_list(encounter.bosses) and Enum.uniq(encounter.bosses) == encounter.bosses and
              Enum.all?(encounter.bosses, &(is_integer(&1) and &1 in 0..(length(members) - 1))) do
       raise ArgumentError, "invalid encounter placement"

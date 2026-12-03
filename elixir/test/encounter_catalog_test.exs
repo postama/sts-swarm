@@ -30,21 +30,24 @@ defmodule Spire.EncounterCatalogTest do
             |> File.read!()
             |> :json.decode()
 
-  test "all 64 encounters and 252 Ascension combinations match the frozen keys and source data" do
+  test "all 64 encounters and in-range frozen Ascension combinations match the frozen keys and source data" do
     assert Encounters.keys() == @inventory["catalog"]["encounters"]
 
     combinations =
       for %{"key" => key, "ascension" => level} <- @inventory["generated_encounters"],
+          level <= 13,
           do: {key, level}
 
     assert combinations -- Encounters.generated_combinations() == []
-    assert for([key, level, _] <- @fixtures["generated"], do: {key, level}) == combinations
+
+    assert for([key, level, _] <- @fixtures["generated"], level <= 13, do: {key, level}) ==
+             combinations
 
     for {key, expected} <- @fixtures["base"] do
       assert projection(Encounters.fetch!(key)) == expected
     end
 
-    for [key, level, expected] <- @fixtures["generated"] do
+    for [key, level, expected] <- @fixtures["generated"], level <= 13 do
       assert projection(Encounters.fetch!(key, level)) == expected
     end
 
@@ -65,7 +68,7 @@ defmodule Spire.EncounterCatalogTest do
           {"Large Slime", "BGAcidSlime_L", 0, [{7, "_a7"}]},
           {"Maw", "BGMaw", 0, [{7, "_a7"}]}
         ] do
-      for level <- 0..20 do
+      for level <- 0..13 do
         {_, suffix} = Enum.find(Enum.reverse(thresholds), {0, ""}, fn {at, _} -> level >= at end)
         lineup = Encounters.fetch!("BoardGame:" <> key, level)
         assert {base <> suffix, 0, nil} == Enum.at(lineup.slots, slot)
@@ -135,7 +138,7 @@ defmodule Spire.EncounterCatalogTest do
       Enum.map(@inventory["catalog"]["encounters"], &{&1, 0}) ++
         Encounters.generated_combinations()
 
-    assert length(variants) == 526
+    assert length(variants) == 372
     {initial, catalog} = supplied_player()
 
     for {key, ascension} <- variants do

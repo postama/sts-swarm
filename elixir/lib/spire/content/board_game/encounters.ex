@@ -221,12 +221,12 @@ defmodule Spire.Content.BoardGame.Encounters do
   def keys, do: Map.keys(@base) |> Enum.sort()
 
   def generated_combinations do
-    for key <- Enum.sort(Map.keys(@thresholds)), level <- 0..20, do: {key, level}
+    for key <- Enum.sort(Map.keys(@thresholds)), level <- 0..13, do: {key, level}
   end
 
   def fetch!(key, ascension \\ 0)
 
-  def fetch!(key, ascension) when is_integer(ascension) and ascension in 0..20 do
+  def fetch!(key, ascension) when is_integer(ascension) and ascension in 0..13 do
     {slots, {reward_key, gold, flags}, boss} = Map.fetch!(@base, key)
     thresholds = Map.get(@thresholds, key, [])
     {_level, changes} = Enum.find(thresholds, {0, []}, fn {level, _} -> level <= ascension end)
@@ -242,7 +242,13 @@ defmodule Spire.Content.BoardGame.Encounters do
         [key: reward_key || key, gold: gold] ++ Enum.map(flags, &{&1, true})
       )
 
-    %EncounterLineup{key: key, slots: slots, reward: reward, bosses: List.wrap(boss), ascension: ascension}
+    %EncounterLineup{
+      key: key,
+      slots: slots,
+      reward: reward,
+      bosses: List.wrap(boss),
+      ascension: ascension
+    }
   end
 
   def pools, do: Map.new(@pools, fn {key, variants} -> {key, EnemyPool.new(key, variants)} end)

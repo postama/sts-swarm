@@ -128,7 +128,7 @@ defmodule Spire.Run do
       act_keys: Enum.sort(Keyword.get(options, :act_keys, []))
     }
 
-    unless run.ascension in 0..20 and is_boolean(run.uncertain_future) and
+    unless run.ascension in 0..13 and is_boolean(run.uncertain_future) and
              is_boolean(run.act_four_unlocked) and run.act_keys -- @act_keys == [] and
              Enum.all?(maps, fn {region, map} ->
                region in @regions and is_struct(map, RunMap)

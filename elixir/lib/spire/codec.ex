@@ -439,7 +439,7 @@ defmodule Spire.Codec do
     ascension = nonnegative!(values.ascension)
     map = Map.fetch!(maps, region)
 
-    unless rng < 2 ** 64 and ascension <= 20 and
+    unless rng < 2 ** 64 and ascension <= 13 and
              (is_nil(values.position) or Map.has_key?(map.rooms, values.position)) and
              Enum.all?(values.maps_revealed, &Map.has_key?(map.rooms, &1)) and
              phase == :combat == not is_nil(values.combat) do

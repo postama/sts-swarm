@@ -55,7 +55,7 @@ defmodule Spire.RunMap do
     %{start: map.start, rooms: rooms, paths: map.paths}
   end
 
-  def ending(ascension) when ascension in 0..20 do
+  def ending(ascension) when ascension in 0..13 do
     route = [{"act4_rest", :campfire}, {"act4_shop", :shop}]
     guardians = if ascension >= 11, do: [{"act4_guardians", :elite}], else: []
     route = route ++ guardians ++ [{"act4_heart", :boss}]
