@@ -29,21 +29,34 @@ defmodule SpireML.StrategicModelTest do
     assert win > 0 and win < 1
   end
 
-  test "advantage increases the selected logit only when the return beats the baseline" do
-    predictions = Nx.tensor([[0.0, 0.0, -1.0e9, 0.5, 0.5]])
+  test "constant advantages leave a finite loss with no policy gradient at uniform logits" do
+    labels = Nx.tensor([[1, 0, 0.5, 0.25, 0.0], [0, 1, 0.5, 0.25, 0.0]])
+    predictions = Nx.tensor([[0.0, 0.0, 0.5, 0.5], [0.0, 0.0, 0.5, 0.5]])
 
-    for {target, sign} <- [{1.0, -1}, {0.0, 1}] do
-      labels = Nx.tensor([[1, 0, 0, 0.5, target, target]])
+    assert_in_delta Nx.to_number(Model.loss(labels, predictions)),
+                    (0.25 ** 2 + 0.5 ** 2) / 2 - 0.01 * :math.log(2),
+                    1.0e-6
 
-      assert [[selected, other, masked, progress, win]] =
-               Nx.to_list(gradient(labels, predictions))
+    assert [[0.0, 0.0, 0.125, 0.25], [0.0, 0.0, 0.125, 0.25]] ==
+             Nx.to_list(gradient(labels, predictions))
+  end
 
-      assert masked == 0.0
-      assert selected * sign > 0
-      assert other * sign < 0
-      assert progress * sign > 0
-      assert win * sign > 0
-    end
+  test "relative advantage favors the higher return even when both returns miss the baseline" do
+    labels = Nx.tensor([[1, 0, 0, 0.5, 0.2, 0.0], [0, 1, 0, 0.5, 0.3, 0.0]])
+    predictions = Nx.tensor([[0.0, 0.0, -1.0e9, 0.5, 0.5], [0.0, 0.0, -1.0e9, 0.5, 0.5]])
+
+    assert [
+             [lower_selected, lower_other, lower_masked, lower_progress, lower_win],
+             [higher_other, higher_selected, higher_masked, higher_progress, higher_win]
+           ] =
+             Nx.to_list(gradient(labels, predictions))
+
+    assert lower_selected > 0 and lower_other < 0
+    assert higher_selected < 0 and higher_other > 0
+    assert lower_masked == 0.0 and higher_masked == 0.0
+    assert_in_delta lower_progress, 0.15, 1.0e-6
+    assert_in_delta higher_progress, 0.10, 1.0e-6
+    assert lower_win == 0.25 and higher_win == 0.25
   end
 
   defn(gradient(labels, predictions), do: grad(predictions, &Model.loss(labels, &1)))

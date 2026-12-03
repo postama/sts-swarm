@@ -31,7 +31,7 @@ defmodule SpireML.Strategic.Model do
   end
 
   @doc """
-  Signed advantage policy gradient, squared value error, and a small entropy bonus.
+  Batch-standardized advantage policy gradient, squared value error, and a small entropy bonus.
 
   The stopped, capped importance ratio corrects for sampling from earlier
   policies in replay. Progress supplies most of the utility, with extra credit
@@ -49,7 +49,10 @@ defmodule SpireML.Strategic.Model do
     chosen = Nx.sum(selection * log_policy, axes: [1])
     ratio = stop_grad(Nx.min(2.0, Nx.exp(chosen) / Nx.max(behavior, 1.0e-8)))
     difference = targets - values
-    advantage = stop_grad(Nx.sum(difference * Nx.tensor([0.75, 0.25]), axes: [1]))
+    raw = Nx.sum(difference * Nx.tensor([0.75, 0.25]), axes: [1])
+    centered = raw - Nx.mean(raw)
+    scale = Nx.sqrt(Nx.mean(Nx.pow(centered, 2)) + 1.0e-8)
+    advantage = stop_grad(centered / Nx.max(scale, 1.0e-4))
     entropy = -Nx.sum(Nx.exp(log_policy) * log_policy, axes: [1])
 
     Nx.mean(-ratio * advantage * chosen - 0.01 * entropy) + Nx.mean(Nx.pow(difference, 2))
