@@ -23,10 +23,14 @@ Commit frequently in small, atomic, verified commits: one logical change per
 commit (for example, a spec update, a single module/feature with its tests, or
 a focused bug fix) rather than accumulating large multi-step changes
 uncommitted. Routine commits for the requested work are already authorized.
-Stage and commit them directly without asking for confirmation. Run the
-relevant verification checks (`mix test` and
+Run `git add` and `git commit` as separate commands so each uses its saved
+command approval. Run the relevant verification checks (`mix test` and
 `mix format --check-formatted` from `elixir/` for simulator changes, and from
 `ml/` for ML pipeline changes) before committing.
+
+From `ml/`, invoke the tactical experiment with `mix spire.tactical` and
+any required arguments. The task defaults to the accelerated Mix environment,
+so the plain `mix` command can use its saved approval.
 
 For catalog work, verify behavior against its source, add focused behavioral
 coverage, and follow the established workflow of separate commits for each

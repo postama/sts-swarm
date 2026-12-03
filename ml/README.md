@@ -95,15 +95,17 @@ See [Phase 0 results](experiments/phase0-results.md) for the recorded experiment
 Run the seeded EXLA CPU experiment from this directory.
 
 ```sh
-MIX_ENV=accelerated mix spire.tactical
+mix spire.tactical --manifest experiments/tactical.v2.json
 ```
 
-The task accepts `--manifest` and `--root`, which default to
-`experiments/tactical.v1.json` and `artifacts/`. The manifest pins independent
-training and evaluation seed ranges, the search budget, and the optimizer
-settings. The first round trains from uniform-prior search with random
-rollouts. Subsequent rounds generate new trajectories with the preceding
-checkpoint's policy and value and continue its Adam state. Trajectories
+The task uses the accelerated Mix environment by default. It accepts
+`--manifest` and `--root`, which default to `experiments/tactical.v1.json`
+and `artifacts/`. The manifest pins independent training and evaluation seed
+ranges, the search budget, and the optimizer settings. The first round trains
+from uniform-prior search with random rollouts. Subsequent rounds use the
+preceding checkpoint's policy and value and continue its Adam state. The v2
+manifest adds a replay window, drafted-deck elite encounters, and parallel
+combat workers that batch their leaf predictions. Trajectories
 contain public frames, root visit fractions, and terminal win and HP-fraction
 labels. Truncated combats are counted and excluded from training.
 Checkpoints and evaluation results are SHA-256-addressed ETF artifacts.
