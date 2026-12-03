@@ -16,6 +16,55 @@ defmodule Spire.CardEconomyTest do
     Zones
   }
 
+  test "Snecko's next-card price takes precedence over all four free-play sources" do
+    alias Spire.{Action, CardPlay, PowerChange}
+    alias Spire.Content.BoardGame.{Cards, Powers}
+
+    for {source, next_card} <- [
+          {Cards.Madness.base(), Cards.DefendRed.base()},
+          {Cards.Swivel.base(), Cards.Bludgeon.base()},
+          {Cards.Corruption.base(), Cards.DefendRed.base()},
+          {Cards.BulletTime.base(), Cards.DefendRed.base()}
+        ] do
+      catalog = Catalog.new([source, next_card], %{"free" => source.key, "next" => next_card.key})
+
+      state =
+        State.new(%{
+          "p" => Actor.new(:player, 10, 10, energy: 6),
+          "e" => Actor.new(:enemy, 20, 20)
+        })
+        |> State.put_zones("p", Zones.new(hand: ["free", "next"]))
+
+      {state, _} = CardPlay.play(state, catalog, "p", Action.play_card("free"))
+      assert CardEconomy.current_cost(state, "p", "next", catalog) == 0
+
+      confusion =
+        PowerChange.new(
+          :apply_power,
+          "p",
+          Powers.Confusion.definition(),
+          Quantity.literal(:count, 2)
+        )
+
+      {state, _} = PowerChange.resolve(state, confusion)
+      assert CardEconomy.current_cost(state, "p", "next", catalog) == 2
+
+      target = if next_card.target == :enemy, do: "e"
+      play = Action.play_card("next", target)
+      player = State.actor!(state, "p")
+
+      refute play in CardPlay.legal_actions(
+               State.put_actor(state, "p", %{player | energy: 1}),
+               catalog,
+               "p"
+             )
+
+      {done, _} = CardPlay.play(state, catalog, "p", play)
+      assert State.actor!(done, "p").energy == player.energy - 2
+      refute Map.has_key?(Map.get(done.powers, "p", %{}), "BGConfusion")
+    end
+  end
+
   test "discard recovery uses current fixed costs and excludes X-cost cards" do
     blank = Program.sequence([])
     free = Card.new("free", Quantity.literal(:energy, 0), :skill, blank)

@@ -47,10 +47,10 @@ defmodule Spire.CardCost do
     replacement = Spire.CardPlayRule.cost(state, owner, card)
 
     cond do
+      is_integer(replacement) and is_struct(cost, __MODULE__) -> %{cost | forced: replacement}
+      is_integer(replacement) -> Quantity.literal(:energy, replacement)
       replacement == :free or copy in State.zones!(state, owner).free_grants -> waive(cost)
-      replacement == :unchanged -> discounted(cost, state, owner, copy)
-      is_struct(cost, __MODULE__) -> %{cost | forced: replacement}
-      true -> Quantity.literal(:energy, replacement)
+      true -> discounted(cost, state, owner, copy)
     end
   end
 

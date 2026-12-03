@@ -61,17 +61,19 @@ defmodule Spire.CardPlayRule do
   def cost(state, owner, card) do
     rules = matching(state, owner, card)
 
-    if Enum.any?(rules, fn {_, _, rule} -> rule.cost == :free end) do
-      :free
-    else
+    replacements =
       for {_, entry, %{cost: %Quantity{} = cost}} <- rules do
         cost
         |> Quantity.bind_targets(%{self: owner})
         |> Quantity.bind_context(%{power_stacks: entry.stacks})
         |> Quantity.evaluate(state)
       end
-      |> Enum.max(fn -> :unchanged end)
-    end
+
+    Enum.max(replacements, fn ->
+      if Enum.any?(rules, fn {_, _, rule} -> rule.cost == :free end),
+        do: :free,
+        else: :unchanged
+    end)
   end
 
   def destination(state, owner, card) do
