@@ -21,7 +21,7 @@ strings; update this file instead.
 
 | Category | Entries | Verified | Partial | Pending | Discrepancy | N/A |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Ironclad cards (base + upgrade faces) | 63 cards | 2 | 0 | 120 | 0 | 4 |
+| Ironclad cards (base + upgrade faces) | 63 cards | 121 | 0 | 0 | 1 | 4 |
 | Silent cards (base + upgrade faces) | 64 cards | 0 | 0 | 128 | 0 | 0 |
 | Defect cards (base + upgrade faces) | 62 cards | 0 | 0 | 124 | 0 | 0 |
 | Watcher cards (base + upgrade faces) | 64 cards | 0 | 0 | 128 | 0 | 0 |
@@ -40,6 +40,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-02 | Ironclad cards (61 cards / 122 faces) | compendium card images (`rustywolf.github.io/sts/`) | Visual workflow audit: 121 faces verified, 1 minor discrepancy (`BGDouble Tap+` omits non-replayable restriction), `BGUppercut+` resolved (2 Vuln, 1 Weak), 3 solo-mode `to any player` notes (`BGDefend_R+`, `BGSpot Weakness`, `BGTrue Grit`). |
 | 2026-12-02 | Initial baseline | Registered Elixir catalog + `docs/catalog.md` | Seeded complete catalog inventory (299 base / 277 upgrade cards, 89 relics, 21 potions, 140 monsters, 64 encounters, 41 events, 20 Neow blessings, 98 powers), carrying over existing rulebook v2.30 inspections (`Heavy Blade`, `Twin Strike`, `Dark Embrace` FAQ) and open-ruling flags. |
 
 ---
@@ -48,69 +49,69 @@ Record each verification session here (newest first).
 
 | Key | Base | Upgrade | Source | Notes |
 | --- | --- | --- | --- | --- |
-| `BGAnger` | pending | pending | — |  |
-| `BGBarricade` | pending | pending | — |  |
-| `BGBash` | pending | pending | — |  |
-| `BGBattle Trance` | pending | pending | — |  |
-| `BGBerserk` | pending | pending | — |  |
-| `BGBlood for Blood` | pending | pending | — |  |
-| `BGBludgeon` | pending | pending | — |  |
-| `BGBody Slam` | pending | pending | — |  |
-| `BGBurning Pact` | pending | pending | — |  |
-| `BGCarnage` | pending | pending | — |  |
-| `BGClash` | pending | pending | — |  |
-| `BGCleave` | pending | pending | — |  |
-| `BGClothesline` | pending | pending | — |  |
-| `BGCombust` | pending | pending | — |  |
-| `BGCorruption` | pending | pending | — |  |
-| `BGDark Embrace` | pending | pending | — |  |
-| `BGDefend_R` | pending | pending | — |  |
-| `BGDemon Form` | pending | pending | — |  |
-| `BGDisarm` | pending | pending | — |  |
-| `BGDouble Tap` | pending | pending | — | Open ruling: upgrade non-replayable restriction needs printed check |
-| `BGEntrench` | pending | pending | — |  |
-| `BGEvolve` | pending | pending | — |  |
-| `BGExhume` | pending | pending | — |  |
-| `BGFeed` | pending | pending | — |  |
-| `BGFeel No Pain` | pending | pending | — |  |
-| `BGFiend Fire` | pending | pending | — |  |
-| `BGFire Breathing` | pending | pending | — |  |
-| `BGFlame Barrier` | pending | pending | — |  |
-| `BGFlex` | pending | pending | — |  |
-| `BGGhostly Armor` | pending | pending | — |  |
-| `BGHavoc` | pending | pending | — |  |
-| `BGHeadbutt` | pending | pending | — |  |
-| `BGHeavy Blade` | verified | pending | rulebook v2.30 p.7 | Base card inspected in rulebook; upgrade pending |
-| `BGImmolate` | pending | pending | — |  |
-| `BGImpervious` | pending | pending | — |  |
-| `BGInflame` | pending | pending | — |  |
-| `BGIron Wave` | pending | pending | — |  |
+| `BGAnger` | verified | verified | compendium card images |  |
+| `BGBarricade` | verified | verified | compendium card images |  |
+| `BGBash` | verified | verified | compendium card images |  |
+| `BGBattle Trance` | verified | verified | compendium card images |  |
+| `BGBerserk` | verified | verified | compendium card images |  |
+| `BGBlood for Blood` | verified | verified | compendium card images |  |
+| `BGBludgeon` | verified | verified | compendium card images |  |
+| `BGBody Slam` | verified | verified | compendium card images |  |
+| `BGBurning Pact` | verified | verified | compendium card images |  |
+| `BGCarnage` | verified | verified | compendium card images |  |
+| `BGClash` | verified | verified | compendium card images |  |
+| `BGCleave` | verified | verified | compendium card images |  |
+| `BGClothesline` | verified | verified | compendium card images |  |
+| `BGCombust` | verified | verified | compendium card images |  |
+| `BGCorruption` | verified | verified | compendium card images |  |
+| `BGDark Embrace` | verified | verified | compendium card images |  |
+| `BGDefend_R` | verified | verified | compendium card images | Solo note: card says 'to any player'; simulator currently targets `:self` |
+| `BGDemon Form` | verified | verified | compendium card images |  |
+| `BGDisarm` | verified | verified | compendium card images |  |
+| `BGDouble Tap` | verified | discrepancy | compendium card images | Minor: upgrade card omits non-replayable restriction; simulator sets `replayable: false` |
+| `BGEntrench` | verified | verified | compendium card images |  |
+| `BGEvolve` | verified | verified | compendium card images |  |
+| `BGExhume` | verified | verified | compendium card images |  |
+| `BGFeed` | verified | verified | compendium card images |  |
+| `BGFeel No Pain` | verified | verified | compendium card images |  |
+| `BGFiend Fire` | verified | verified | compendium card images |  |
+| `BGFire Breathing` | verified | verified | compendium card images |  |
+| `BGFlame Barrier` | verified | verified | compendium card images |  |
+| `BGFlex` | verified | verified | compendium card images |  |
+| `BGGhostly Armor` | verified | verified | compendium card images |  |
+| `BGHavoc` | verified | verified | compendium card images |  |
+| `BGHeadbutt` | verified | verified | compendium card images |  |
+| `BGHeavy Blade` | verified | verified | rulebook v2.30 p.7 + compendium card images | Base and upgrade verified |
+| `BGImmolate` | verified | verified | compendium card images |  |
+| `BGImpervious` | verified | verified | compendium card images |  |
+| `BGInflame` | verified | verified | compendium card images |  |
+| `BGIron Wave` | verified | verified | compendium card images |  |
 | `BGIronWaveShield` | n/a | n/a | — | Internal choice option; verify under `BGIron Wave` / Shield & Spear |
 | `BGIronWaveSpear` | n/a | n/a | — | Internal choice option; verify under `BGIron Wave` / Shield & Spear |
-| `BGJuggernaut` | pending | pending | — |  |
-| `BGLimit Break` | pending | pending | — |  |
-| `BGMetallicize` | pending | pending | — |  |
-| `BGOffering` | pending | pending | — |  |
-| `BGPerfected Strike` | pending | pending | — |  |
-| `BGPommel Strike` | pending | pending | — |  |
-| `BGPower Through` | pending | pending | — |  |
-| `BGRage` | pending | pending | — |  |
-| `BGRampage` | pending | pending | — |  |
-| `BGRupture` | pending | pending | — |  |
-| `BGSecond Wind` | pending | pending | — |  |
-| `BGSeeing Red` | pending | pending | — |  |
-| `BGSentinel` | pending | pending | — |  |
-| `BGSever Soul` | pending | pending | — |  |
-| `BGShockwave` | pending | pending | — |  |
-| `BGShrug It Off` | pending | pending | — |  |
-| `BGSpot Weakness` | pending | pending | — |  |
-| `BGStrike_R` | pending | pending | — |  |
-| `BGTrue Grit` | pending | pending | — |  |
-| `BGTwin Strike` | verified | pending | rulebook v2.30 p.14 | Base card and example inspected in rulebook; upgrade pending |
-| `BGUppercut` | pending | pending | — | Open ruling: upgrade Weak amount needs printed verification |
-| `BGWarcry` | pending | pending | — |  |
-| `BGWhirlwind` | pending | pending | — |  |
-| `BGWild Strike` | pending | pending | — |  |
+| `BGJuggernaut` | verified | verified | compendium card images |  |
+| `BGLimit Break` | verified | verified | compendium card images |  |
+| `BGMetallicize` | verified | verified | compendium card images |  |
+| `BGOffering` | verified | verified | compendium card images |  |
+| `BGPerfected Strike` | verified | verified | compendium card images |  |
+| `BGPommel Strike` | verified | verified | compendium card images |  |
+| `BGPower Through` | verified | verified | compendium card images |  |
+| `BGRage` | verified | verified | compendium card images |  |
+| `BGRampage` | verified | verified | compendium card images |  |
+| `BGRupture` | verified | verified | compendium card images |  |
+| `BGSecond Wind` | verified | verified | compendium card images |  |
+| `BGSeeing Red` | verified | verified | compendium card images |  |
+| `BGSentinel` | verified | verified | compendium card images |  |
+| `BGSever Soul` | verified | verified | compendium card images |  |
+| `BGShockwave` | verified | verified | compendium card images |  |
+| `BGShrug It Off` | verified | verified | compendium card images |  |
+| `BGSpot Weakness` | verified | verified | compendium card images | Solo note: card says 'to any player'; simulator currently targets `:self` |
+| `BGStrike_R` | verified | verified | compendium card images |  |
+| `BGTrue Grit` | verified | verified | compendium card images | Solo note: card says 'to any player'; simulator currently targets `:self` |
+| `BGTwin Strike` | verified | verified | rulebook v2.30 p.14 + compendium card images | Base and upgrade verified |
+| `BGUppercut` | verified | verified | compendium card images | Upgrade confirmed: 2 Energy, 3 Hit, 2 Vulnerable, 1 Weak |
+| `BGWarcry` | verified | verified | compendium card images |  |
+| `BGWhirlwind` | verified | verified | compendium card images |  |
+| `BGWild Strike` | verified | verified | compendium card images |  |
 
 ## Silent cards (64)
 
