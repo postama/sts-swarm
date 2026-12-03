@@ -131,10 +131,15 @@ mechanics encoder:
   player's deck, relics, HP, gold, map graph, and upcoming boss to guide card
   rewards, upgrades, shops, rest sites, events, and pathing.
 
-Build and validate the Tactical (combat) model first so combat play is strong
-enough to evaluate decks reliably before training the Strategic (run) model.
-Support variable-sized collections of cards, relics, enemies, and other
-entities; preserve meaningful order (such as effect order and known draw
+Build and validate an initial Tactical (combat) baseline first so combat play
+is strong enough to evaluate decks reliably. Once Strategic (run) training
+begins, co-train the Tactical and Strategic models together in closed-loop
+full-run self-play: the Strategic model drafts cards, upgrades, relics, and
+routes that produce evolving decks, the Tactical model continues training on
+combats from those evolving decks (avoiding distribution shift from fixed
+decks), and the Strategic model learns from the resulting combat and run
+outcomes. Support variable-sized collections of cards, relics, enemies, and
+other entities; preserve meaningful order (such as effect order and known draw
 prefixes) without imposing arbitrary order on collections that are sets.
 Optional auxiliary targets (such as survival probability or HP loss) may be
 added alongside gameplay rewards where helpful.
