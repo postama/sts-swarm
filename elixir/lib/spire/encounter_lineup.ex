@@ -3,7 +3,7 @@ defmodule Spire.EncounterLineup do
   alias Spire.{Encounter, EnemyPool, RNG}
 
   @enforce_keys [:key, :slots, :reward]
-  defstruct [:key, :slots, :boss, :reward, ascension: 0]
+  defstruct [:key, :slots, :reward, bosses: [], ascension: 0]
 
   @doc "Resolve monster references and physical variant draws before creating combat."
   def prepare(%__MODULE__{} = lineup, monsters, pools, remaining, %RNG{} = rng) do
@@ -24,7 +24,7 @@ defmodule Spire.EncounterLineup do
 
     encounter =
       Encounter.new(lineup.key, members,
-        boss: lineup.boss,
+        bosses: lineup.bosses,
         reward: lineup.reward,
         ascension: lineup.ascension
       )

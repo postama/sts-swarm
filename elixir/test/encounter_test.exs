@@ -31,7 +31,7 @@ defmodule Spire.EncounterTest do
     initial = Encounter.combat(encounter, state, Catalog.new([], %{}), "p")
     assert initial.enemy_order == ["@enemy/0", "@enemy/1"]
     assert initial.state.enemy_layout.rows == %{"@enemy/0" => 1, "@enemy/1" => 0}
-    assert initial.state.enemy_layout.boss == "@enemy/1"
+    assert initial.state.enemy_layout.bosses == ["@enemy/1"]
     assert map_size(state.actors) == 1
 
     {started, _} = initial |> Codec.encode_combat() |> Codec.decode_combat() |> Combat.start()

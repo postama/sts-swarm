@@ -36,7 +36,7 @@ defmodule Spire.EnemyLayoutTest do
     assert EnemyLayout.members(defeated, 1) == ["c"]
     assert EnemyLayout.members(defeated, 2) == []
     assert EnemyLayout.observe(defeated).rows == EnemyLayout.observe(initial).rows
-    assert EnemyLayout.observe(defeated).boss == "boss"
+    assert EnemyLayout.observe(defeated).bosses == ["boss"]
 
     no_boss = EnemyLayout.put_boss(initial, nil)
     assert EnemyLayout.members(no_boss, 0) == ["a", "b"]
@@ -52,7 +52,7 @@ defmodule Spire.EnemyLayoutTest do
 
     assert State.observe(initial).enemy_layout == %{
              rows: %{"a" => 0, "b" => 0, "c" => 1, "boss" => 2},
-             boss: "boss",
+             bosses: ["boss"],
              player_rows: %{}
            }
 
@@ -86,7 +86,7 @@ defmodule Spire.EnemyLayoutTest do
       Combat.new(initial, catalog, "p", enemies, Map.new(enemies, &{&1, Program.sequence([])}))
 
     assert Codec.decode_combat(Codec.encode_combat(combat)) == combat
-    bad = %{initial | enemy_layout: %EnemyLayout{rows: %{}, boss: nil}}
+    bad = %{initial | enemy_layout: %EnemyLayout{rows: %{}, bosses: []}}
     assert_raise ArgumentError, fn -> Codec.encode_state(bad) end
     assert_raise ArgumentError, fn -> Combat.validate!(%{combat | state: bad}) end
   end
@@ -187,10 +187,10 @@ defmodule Spire.EnemyLayoutTest do
       end
 
     [first, second, third] = Task.await_many(tasks)
-    assert first.enemy_layout.boss == "a"
-    assert second.enemy_layout.boss == "c"
+    assert first.enemy_layout.bosses == ["a"]
+    assert second.enemy_layout.bosses == ["c"]
     assert EnemyLayout.row!(third, "a") == 7
-    assert third.enemy_layout.boss == nil
+    assert third.enemy_layout.bosses == []
 
     for changed <- [first, second, third] do
       assert changed.actors == initial.actors
@@ -200,7 +200,7 @@ defmodule Spire.EnemyLayoutTest do
 
     assert Codec.encode_state(initial) == encoded
     assert EnemyLayout.row!(initial, "a") == 0
-    assert initial.enemy_layout.boss == "boss"
+    assert initial.enemy_layout.bosses == ["boss"]
     reversed = %{initial | actors: Map.new(Enum.reverse(Map.to_list(initial.actors)))}
     assert EnemyLayout.members(reversed, 0) == EnemyLayout.members(initial, 0)
     assert Codec.encode_state(reversed) == encoded
@@ -208,7 +208,7 @@ defmodule Spire.EnemyLayoutTest do
 
   test "defaults place all enemies in row zero; only enemies can own rows or be the Boss" do
     initial = State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 5, 5)})
-    assert EnemyLayout.observe(initial) == %{rows: %{"e" => 0}, boss: nil, player_rows: %{}}
+    assert EnemyLayout.observe(initial) == %{rows: %{"e" => 0}, bosses: [], player_rows: %{}}
     assert EnemyLayout.members(initial, 0) == ["e"]
 
     for row <- [-1, 0.0, true, nil, "0"] do
@@ -221,6 +221,6 @@ defmodule Spire.EnemyLayoutTest do
     assert_raise ArgumentError, fn -> EnemyLayout.put_boss(initial, "p") end
     assert_raise ArgumentError, fn -> EnemyLayout.put_boss(initial, "missing") end
     players_only = State.new(%{"p" => Actor.new(:player, 10, 10)})
-    assert EnemyLayout.observe(players_only) == %{rows: %{}, boss: nil, player_rows: %{}}
+    assert EnemyLayout.observe(players_only) == %{rows: %{}, bosses: [], player_rows: %{}}
   end
 end

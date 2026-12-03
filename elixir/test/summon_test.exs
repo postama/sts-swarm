@@ -167,7 +167,7 @@ defmodule Spire.SummonTest do
 
     {next, _} = Program.run(state, summon)
     assert State.actor!(next, "@summon/1").hp == 15
-    assert next.enemy_layout.boss == "@summon/1"
+    assert next.enemy_layout.bosses == ["@summon/1"]
     assert Spire.EnemyLayout.members(next, 4) == ["@summon/1"]
   end
 

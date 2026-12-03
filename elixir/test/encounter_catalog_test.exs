@@ -73,6 +73,26 @@ defmodule Spire.EncounterCatalogTest do
     end
   end
 
+  test "Deca and Donu count as bosses across rows and Deca attacks before Donu's Strength buff" do
+    {state, catalog} = supplied_player()
+    {encounter, _, _} = Encounters.prepare("BoardGame:Donu and Deca", 0, %{}, RNG.new(42))
+
+    {ready, _} =
+      encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+    assert EnemyLayout.members(ready.state, 1) == ["@enemy/0", "@enemy/1"]
+
+    assert Enum.map(Encounters.observe_boss("BoardGame:Donu and Deca", 0).members, & &1.boss) == [
+             true,
+             true
+           ]
+
+    ready = Codec.decode_combat(Codec.encode_combat(ready))
+    {next, trace} = Combat.step(ready, :end_turn)
+    assert for(%{op: :hit, source: "@enemy/0", amount: amount} <- trace, do: amount) == [3, 3]
+    assert State.actor!(next.state, "@enemy/0").strength == 1
+  end
+
   test "all Powers referenced by Python enemy definitions are registered natively" do
     native = Spire.Content.BoardGame.Powers.all()
     assert length(@fixtures["enemy_powers"]) == 31
@@ -122,7 +142,7 @@ defmodule Spire.EncounterCatalogTest do
       lineup = Encounters.fetch!(key, ascension)
       {encounter, _, _} = Encounters.prepare(key, ascension, %{}, RNG.new(42))
       first = Encounter.combat(encounter, initial, catalog, "p", hand_size: 1)
-      assert first.state.enemy_layout.boss == if(lineup.boss, do: "@enemy/#{lineup.boss}")
+      assert first.state.enemy_layout.bosses == Enum.map(lineup.bosses, &"@enemy/#{&1}")
       assert Codec.decode_combat(Codec.encode_combat(first)) == first
 
       {started, _} = Combat.start(first)
@@ -139,8 +159,8 @@ defmodule Spire.EncounterCatalogTest do
   end
 
   test "the Awakened One occupies the Boss slot after its two Cultists" do
-    assert Encounters.fetch!("BoardGame:Awakened One", 0).boss == 2
-    assert Encounters.fetch!("BoardGame:Awakened One", 10).boss == 2
+    assert Encounters.fetch!("BoardGame:Awakened One", 0).bosses == [2]
+    assert Encounters.fetch!("BoardGame:Awakened One", 10).bosses == [2]
   end
 
   test "Shelled Parasite's turn two watcher resolves before the attacking Fungi Beast" do

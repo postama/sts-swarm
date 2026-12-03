@@ -138,7 +138,7 @@ defmodule Spire.Content.BoardGame.Encounters do
      {"Awakened One", 0, []}, 2},
     {"BoardGame:Time Eater", [{"BGTimeEater", 0, nil}], {"Time Eater", 0, []}, 0},
     {"BoardGame:Donu and Deca", [{"BGDeca", 0, nil}, {"BGDonu", 0, nil}],
-     {"Donu and Deca", 0, []}, 0}
+     {"Donu and Deca", 0, []}, [0, 1]}
   ]
   @ending [
     {"BoardGame:Shield and Spear", [{"BGSpireSpear", 0, nil}, {"BGSpireShield", 1, nil}],
@@ -243,7 +243,7 @@ defmodule Spire.Content.BoardGame.Encounters do
         [key: reward_key || key, gold: gold] ++ Enum.map(flags, &{&1, true})
       )
 
-    %EncounterLineup{key: key, slots: slots, reward: reward, boss: boss, ascension: ascension}
+    %EncounterLineup{key: key, slots: slots, reward: reward, bosses: List.wrap(boss), ascension: ascension}
   end
 
   def pools, do: Map.new(@pools, fn {key, variants} -> {key, EnemyPool.new(key, variants)} end)
@@ -251,7 +251,7 @@ defmodule Spire.Content.BoardGame.Encounters do
   def observe_boss(key, ascension) do
     lineup = fetch!(key, ascension)
     monsters = Monsters.all()
-    reward = EncounterReward.for_combat(lineup.reward, lineup.boss, ascension)
+    reward = EncounterReward.for_combat(lineup.reward, lineup.bosses, ascension)
 
     %{
       key: key,
@@ -260,7 +260,7 @@ defmodule Spire.Content.BoardGame.Encounters do
         for {{monster, row, nil}, index} <- Enum.with_index(lineup.slots) do
           %{
             row: row,
-            boss: index == lineup.boss,
+            boss: index in lineup.bosses,
             definition: monsters |> Map.fetch!(monster) |> EnemyDefinition.mechanics()
           }
         end

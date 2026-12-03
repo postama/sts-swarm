@@ -254,6 +254,7 @@ defmodule Spire.ModelObservation do
       :actors,
       &map_values(&1, fn actor -> Map.update!(actor, :orbs, fn orbs -> bag(orbs) end) end)
     )
+    |> Map.update!(:enemy_layout, fn layout -> wrap(layout, [:bosses], &unordered/1) end)
     |> Map.update!(:zones, &map_values(&1, fn zones -> project_zones(zones, end_protected) end))
     |> Map.update!(:card_copies, fn copies ->
       copies

@@ -3,19 +3,21 @@ defmodule Spire.Encounter do
   alias Spire.{Actor, Catalog, Combat, EncounterReward, EnemyDefinition, EnemyLayout, State}
 
   @enforce_keys [:key, :members]
-  defstruct [:key, :members, :boss, :reward, ascension: 0]
+  defstruct [:key, :members, :reward, bosses: [], ascension: 0]
   @type t :: %__MODULE__{}
 
   def new(key, members, options \\ [])
       when is_binary(key) and key != "" and is_list(members) and members != [] do
+    {boss, options} = Keyword.pop(options, :boss)
+    options = Keyword.put_new(options, :bosses, List.wrap(boss))
     encounter = struct!(__MODULE__, Keyword.merge(options, key: key, members: members))
 
     unless Enum.all?(members, fn
              {%EnemyDefinition{}, row} when is_integer(row) and row >= 0 -> true
              _ -> false
            end) and encounter.ascension in 0..20 and
-             (is_nil(encounter.boss) or
-                (is_integer(encounter.boss) and encounter.boss in 0..(length(members) - 1))) do
+             is_list(encounter.bosses) and Enum.uniq(encounter.bosses) == encounter.bosses and
+             Enum.all?(encounter.bosses, &(is_integer(&1) and &1 in 0..(length(members) - 1))) do
       raise ArgumentError, "invalid encounter placement"
     end
 
@@ -50,9 +52,9 @@ defmodule Spire.Encounter do
           Map.put(rows, id, row)}}
       end)
 
-    boss = if is_nil(encounter.boss), do: nil, else: Enum.fetch!(ids, encounter.boss)
-    layout = EnemyLayout.validate!(%{state.enemy_layout | rows: rows, boss: boss}, actors)
-    reward = EncounterReward.for_combat(encounter.reward, encounter.boss, encounter.ascension)
+    bosses = Enum.map(encounter.bosses, &Enum.fetch!(ids, &1)) |> Enum.sort()
+    layout = EnemyLayout.validate!(%{state.enemy_layout | rows: rows, bosses: bosses}, actors)
+    reward = EncounterReward.for_combat(encounter.reward, bosses, encounter.ascension)
 
     Combat.new(
       %{state | actors: actors, enemy_layout: layout},

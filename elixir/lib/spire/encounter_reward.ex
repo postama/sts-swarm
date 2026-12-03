@@ -14,13 +14,13 @@ defmodule Spire.EncounterReward do
     reward
   end
 
-  def for_combat(nil, _boss, _ascension), do: nil
+  def for_combat(nil, _bosses, _ascension), do: nil
 
-  def for_combat(%__MODULE__{} = reward, boss, ascension)
-      when not is_nil(boss) and ascension >= 10,
+  def for_combat(%__MODULE__{} = reward, bosses, ascension)
+      when bosses != [] and ascension >= 10,
       do: %{reward | gold: max(0, reward.gold - 1)}
 
-  def for_combat(%__MODULE__{} = reward, _boss, _ascension), do: reward
+  def for_combat(%__MODULE__{} = reward, _bosses, _ascension), do: reward
 
   def item_kinds, do: [:potion, :relic, :upgrade]
   def items(reward), do: Enum.filter(item_kinds(), &Map.fetch!(reward, &1))

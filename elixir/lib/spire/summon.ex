@@ -105,8 +105,12 @@ defmodule Spire.Summon do
         }
 
         row = Map.fetch!(current.enemy_layout.rows, rule.owner)
-        boss = current.enemy_layout.boss
-        boss = if rule.inherit_boss and boss == rule.owner, do: id, else: boss
+        bosses = current.enemy_layout.bosses
+
+        bosses =
+          if rule.inherit_boss and rule.owner in bosses,
+            do: Enum.sort([id | List.delete(bosses, rule.owner)]),
+            else: bosses
 
         next = %{
           current
@@ -114,7 +118,7 @@ defmodule Spire.Summon do
             enemy_layout: %{
               current.enemy_layout
               | rows: Map.put(current.enemy_layout.rows, id, row),
-                boss: boss
+                bosses: bosses
             },
             summons: Map.put(current.summons, id, entry),
             next_summon: index + 1

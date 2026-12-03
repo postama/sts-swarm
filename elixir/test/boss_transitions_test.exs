@@ -137,7 +137,7 @@ defmodule Spire.BossTransitionsTest do
     {arrived, _} = Combat.step(waiting, :end_turn)
 
     assert arrived.turn == 2
-    assert arrived.state.enemy_layout.boss == "@summon/1"
+    assert arrived.state.enemy_layout.bosses == ["@summon/1"]
     assert EnemyLayout.members(arrived.state, 1) == ["@summon/1"]
     assert %{hp: 50, strength: 2} = State.actor!(arrived.state, "@summon/1")
     assert State.actor!(arrived.state, "p").hp == 30

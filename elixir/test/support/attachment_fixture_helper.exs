@@ -93,7 +93,7 @@ defmodule Spire.AttachmentFixture do
         initial
         | enemy_layout: %EnemyLayout{
             rows: rows,
-            boss: if(ex["boss"] == :null, do: nil, else: "e#{ex["boss"]}")
+            bosses: if(ex["boss"] == :null, do: [], else: ["e#{ex["boss"]}"])
           }
       }
 

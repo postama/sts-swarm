@@ -1,10 +1,10 @@
 defmodule Spire.EnemyLayout do
-  @moduledoc "Public enemy row membership and the shared Boss. Row zero is the top row."
-  defstruct rows: %{}, boss: nil, player_rows: %{}
+  @moduledoc "Public enemy row membership and shared Bosses. Row zero is the top row."
+  defstruct rows: %{}, bosses: [], player_rows: %{}
 
   @type t :: %__MODULE__{
           rows: %{String.t() => non_neg_integer()},
-          boss: String.t() | nil,
+          bosses: [String.t()],
           player_rows: %{String.t() => non_neg_integer()}
         }
 
@@ -22,11 +22,12 @@ defmodule Spire.EnemyLayout do
              Enum.all?(layout.player_rows, fn {id, row} ->
                match?(%{role: :player}, actors[id]) and is_integer(row) and row >= 0
              end) and
-             (is_nil(layout.boss) or layout.boss in enemies),
+             is_list(layout.bosses) and layout.bosses == Enum.sort(Enum.uniq(layout.bosses)) and
+             Enum.all?(layout.bosses, &(&1 in enemies)),
            do:
              raise(
                ArgumentError,
-               "enemy layout must cover exactly enemies with nonnegative rows and an optional enemy Boss"
+               "enemy layout must cover exactly enemies with nonnegative rows and enemy Bosses"
              )
 
     layout
@@ -72,18 +73,20 @@ defmodule Spire.EnemyLayout do
   end
 
   def put_boss(state, enemy) do
-    layout = validate!(%{state.enemy_layout | boss: enemy}, state.actors)
+    layout = validate!(%{state.enemy_layout | bosses: List.wrap(enemy)}, state.actors)
     %{state | enemy_layout: layout}
   end
 
-  @doc "Derives action order from rows and left-to-right placement, with delayed moves and then the Boss."
+  @doc "Derives action order from rows and left-to-right placement, with delayed moves and then the Bosses."
   def action_order(%__MODULE__{} = layout, placement, acts_last?) do
     Enum.sort_by(placement, fn id ->
-      {id == layout.boss, acts_last?.(id), Map.fetch!(layout.rows, id)}
+      if id in layout.bosses,
+        do: {true, false, 0},
+        else: {false, acts_last?.(id), Map.fetch!(layout.rows, id)}
     end)
   end
 
-  @doc "Living enemies affected by a row effect, including a living Boss once regardless of its assigned row."
+  @doc "Living enemies affected by a row effect, including all living Bosses."
   def members(state, row) do
     unless is_integer(row) and row >= 0,
       do: raise(ArgumentError, "row must be a nonnegative integer")
@@ -92,7 +95,7 @@ defmodule Spire.EnemyLayout do
 
     layout.rows
     |> Enum.filter(fn {id, assigned} ->
-      state.actors[id].hp > 0 and (assigned == row or id == layout.boss)
+      state.actors[id].hp > 0 and (assigned == row or id in layout.bosses)
     end)
     |> Enum.map(&elem(&1, 0))
     |> Enum.sort()
@@ -100,6 +103,6 @@ defmodule Spire.EnemyLayout do
 
   def observe(state) do
     layout = validate!(state.enemy_layout, state.actors)
-    %{rows: layout.rows, boss: layout.boss, player_rows: layout.player_rows}
+    %{rows: layout.rows, bosses: layout.bosses, player_rows: layout.player_rows}
   end
 end

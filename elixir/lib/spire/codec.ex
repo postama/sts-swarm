@@ -1463,7 +1463,16 @@ defmodule Spire.Codec do
     state = Shivs.validate_state!(%{state | shivs: data["shivs"]})
 
     layout = Map.put_new(data["enemy_layout"], "player_rows", %{})
-    keys!(layout, ["rows", "boss", "player_rows"])
+
+    layout =
+      if Map.has_key?(layout, "boss") and not Map.has_key?(layout, "bosses") do
+        {boss, rest} = Map.pop(layout, "boss")
+        Map.put(rest, "bosses", List.wrap(nullable(boss)))
+      else
+        layout
+      end
+
+    keys!(layout, ["rows", "bosses", "player_rows"])
 
     state = %{
       state
@@ -1471,7 +1480,7 @@ defmodule Spire.Codec do
           EnemyLayout.validate!(
             %EnemyLayout{
               rows: layout["rows"],
-              boss: nullable(layout["boss"]),
+              bosses: layout["bosses"],
               player_rows: layout["player_rows"]
             },
             actors
