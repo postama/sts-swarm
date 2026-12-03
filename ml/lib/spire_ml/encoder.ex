@@ -497,6 +497,16 @@ defmodule SpireML.Encoder do
         if ref in copies, do: %{card | joins: [1.0, 0.0]}, else: card
       end)
 
+    potion_entities =
+      [
+        {:potion, get_in(state.potions, [player, :items, :items])},
+        {:potion_offer, get_in(state.potion_offers, [player, :items])}
+      ]
+      |> Enum.flat_map(fn {kind, items} -> ordered_entities(items || [], kind, :context) end)
+      |> Enum.map(fn {key, entity} ->
+        %{entity | joins: [flag(key == tactical_potion(reference)), 0.0]}
+      end)
+
     context = %{
       phase: observation.phase,
       turn: observation.turn,
@@ -523,7 +533,9 @@ defmodule SpireML.Encoder do
       end
 
     context = entity(:context, nil, nil, 1, %{}, context, actor_roles)
-    entities = Enum.sort([context | actor_entities ++ card_entities ++ power_entities])
+
+    entities =
+      Enum.sort([context | actor_entities ++ card_entities ++ power_entities ++ potion_entities])
 
     {%{
        entities: entities,
@@ -534,6 +546,14 @@ defmodule SpireML.Encoder do
        ]
      }, shared}
   end
+
+  defp tactical_potion({kind, slot}) when kind in [:use_potion, :discard_potion],
+    do: {:potion, slot}
+
+  defp tactical_potion({kind, slot}) when kind in [:claim_potion_offer, :skip_potion_offer],
+    do: {:potion_offer, slot}
+
+  defp tactical_potion(_), do: nil
 
   defp action_kind(action) when is_atom(action), do: action
   defp action_kind(action), do: elem(action, 0)

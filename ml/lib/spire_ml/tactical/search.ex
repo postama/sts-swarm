@@ -13,7 +13,7 @@ defmodule SpireML.Tactical.Search do
 
   def run(combat, deck, rng, guide, options) do
     root = Position.observe(combat)
-    belief = Belief.prepare(combat, root.observation, deck)
+    belief = Belief.prepare(combat, root.observation, deck, options)
     budget = Keyword.fetch!(options, :simulations)
     depth = Keyword.fetch!(options, :depth)
     exploration = Keyword.get(options, :exploration, 1.4)

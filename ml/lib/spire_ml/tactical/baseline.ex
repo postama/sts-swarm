@@ -9,9 +9,9 @@ defmodule SpireML.Tactical.Baseline do
     {Enum.at(actions, trunc(value * length(actions))), rng}
   end
 
-  def greedy(combat, rng) do
-    %{actions: actions, previews: previews} = frame = Position.frame(combat)
+  def greedy(combat, rng), do: {greedy_action(Position.frame(combat)), rng}
 
+  def greedy_action(%{actions: actions, previews: previews} = frame) do
     incoming =
       Enum.zip(actions, previews)
       |> Enum.find_value(0, fn
@@ -22,7 +22,7 @@ defmodule SpireML.Tactical.Baseline do
     {action, _score} =
       Enum.zip(actions, scores(frame, incoming, 1.25)) |> Enum.max_by(&elem(&1, 1))
 
-    {action, rng}
+    action
   end
 
   def scores(frame, incoming, block_weight) do

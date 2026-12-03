@@ -61,6 +61,36 @@ defmodule SpireML.TacticalSearchTest do
     end
   end
 
+  test "run search samples concealed potions from a public pool independently of the live deck" do
+    [test_case | _] = Benchmark.cases(:act_one, 8..8)
+    [owned, a, b, c | _] = pool = Spire.Content.BoardGame.Potions.shuffled_deck(0)
+    inventory = Spire.PotionInventory.new([owned])
+    combat = test_case.combat
+    state = Spire.PotionInventory.put(combat.state, combat.player, inventory)
+    first = %{combat | state: %{state | potion_deck: [a, b]}}
+    second = %{combat | state: %{state | potion_deck: [c, a]}}
+    observation = Position.observe(first).observation
+
+    assert Position.observe(second).observation == observation
+
+    assert_raise ArgumentError, ~r/concealed potions/, fn ->
+      Belief.prepare(first, observation, test_case.deck)
+    end
+
+    options = [potion_pool: pool]
+    belief = Belief.prepare(first, observation, test_case.deck, options)
+    assert belief == Belief.prepare(second, observation, test_case.deck, options)
+    {sampled, _} = Belief.sample(first, belief, RNG.new(51))
+    assert length(sampled.state.potion_deck) == 2
+    assert elem(belief.potions, 0) == List.delete(pool, owned)
+    assert Position.observe(sampled).observation == observation
+
+    search = options ++ [simulations: 2, depth: 3]
+
+    assert Search.run(first, test_case.deck, test_case.rng, :uniform, search) ==
+             Search.run(second, test_case.deck, test_case.rng, :uniform, search)
+  end
+
   test "uniform search discovers a lethal sequence that spends all energy on attacks" do
     test_case = Benchmark.cases(:lethal, 1..1) |> Enum.find(&(&1.variant == 1))
 
