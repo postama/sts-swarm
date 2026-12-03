@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "scenario": {
+    "mode": "run",
+    "character": "ironclad",
+    "cards": ["BGStrike_R", "BGStrike_R", "BGStrike_R", "BGStrike_R", "BGStrike_R", "BGDefend_R", "BGDefend_R", "BGDefend_R", "BGDefend_R", "BGBash"],
+    "copies": 1,
+    "maps": "board_game"
+  },
+  "training_seeds": [
+    [1, 16],
+    [31, 46],
+    [61, 76]
+  ],
+  "evaluation_seeds": [101, 108],
+  "decision_limit": 2000,
+  "combat_limit": 150,
+  "workers": 2,
+  "replay_rounds": 3,
+  "training_search": {
+    "simulations": 4,
+    "depth": 12,
+    "root_preview_weight": 0.75,
+    "prove_lethal": true,
+    "rollout_weight": 0.3
+  },
+  "evaluation_search": {
+    "simulations": 4,
+    "depth": 12,
+    "root_preview_weight": 0.75,
+    "prove_lethal": true,
+    "rollout_weight": 0.3
+  },
+  "models": {
+    "strategic": {
+      "compiler": "exla",
+      "seed": 41,
+      "width": 12,
+      "heads": 2,
+      "batch_size": 32,
+      "epochs": 4,
+      "learning_rate": 0.003
+    },
+    "tactical": {
+      "compiler": "exla",
+      "seed": 43,
+      "width": 12,
+      "heads": 2,
+      "batch_size": 32,
+      "epochs": 4,
+      "learning_rate": 0.003
+    }
+  }
+}
