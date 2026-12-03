@@ -42,8 +42,8 @@ defmodule SpireML.TacticalBenchmarkTest do
     cases = Enum.flat_map(Benchmark.suites(), &Benchmark.cases(&1, 1..2))
 
     for policy <- [&Baseline.random/2, &Baseline.greedy/2] do
-      result = Benchmark.evaluate(cases, policy, 100)
-      assert result == Benchmark.evaluate(cases, policy, 100)
+      result = Benchmark.evaluate(cases, fn _ -> policy end, 100)
+      assert result == Benchmark.evaluate(cases, fn _ -> policy end, 100)
       assert result.lethal.cases == 4
       assert result.tradeoff.cases == 4
       assert result.act_one.cases == 8

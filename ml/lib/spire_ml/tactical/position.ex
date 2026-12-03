@@ -2,13 +2,13 @@ defmodule SpireML.Tactical.Position do
   @moduledoc "Public decision frames and combat outcome labels."
   alias Spire.{Combat, Consequence, ModelObservation, State}
 
-  def terminal?(combat), do: combat.phase in [:combat_end, :won, :lost]
+  def terminal?(combat), do: combat.phase in [:won, :lost]
 
   def outcome(combat) do
     player = State.actor!(combat.state, combat.player)
 
     %{
-      won: combat.phase in [:combat_end, :won],
+      won: combat.phase == :won,
       hp: player.hp,
       hp_fraction: player.hp / player.max_hp
     }

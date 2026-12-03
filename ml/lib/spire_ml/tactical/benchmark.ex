@@ -26,12 +26,20 @@ defmodule SpireML.Tactical.Benchmark do
         prepared = Scenario.prepare(act_one_recipe(encounter)),
         seed <- seeds do
       {combat, rng} = Scenario.build(prepared, seed)
-      %{suite: :act_one, variant: encounter, seed: seed, combat: combat, rng: rng}
+
+      %{
+        suite: :act_one,
+        variant: encounter,
+        seed: seed,
+        combat: combat,
+        rng: rng,
+        deck: deck(combat)
+      }
     end
   end
 
   def evaluate(cases, policy, limit) do
-    rows = Enum.map(cases, &play(&1, policy, limit))
+    rows = Enum.map(cases, &play(&1, policy.(&1), limit))
 
     rows
     |> Enum.group_by(& &1.suite)
@@ -148,10 +156,13 @@ defmodule SpireML.Tactical.Benchmark do
       seed: seed,
       combat: combat,
       rng: rng,
+      deck: deck(combat),
       max_loss: 0,
       min_damage: min_damage
     }
   end
+
+  defp deck(combat), do: combat.catalog.copies |> Map.keys() |> Enum.sort()
 
   defp enemy_hp(combat) do
     Enum.sum(for id <- combat.enemy_order, do: State.actor!(combat.state, id).hp)
