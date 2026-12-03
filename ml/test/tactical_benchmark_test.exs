@@ -1,0 +1,52 @@
+defmodule SpireML.TacticalBenchmarkTest do
+  use ExUnit.Case, async: true
+
+  alias SpireML.Tactical.{Baseline, Benchmark, Position}
+
+  test "each tactical objective is attainable and passing the turn misses it" do
+    for suite <- [:lethal, :tradeoff], test_case <- Benchmark.cases(suite, 1..2) do
+      fail = Benchmark.play(test_case, fn _, rng -> {:end_turn, rng} end, 1)
+      refute fail.success
+
+      solution =
+        case {suite, test_case.variant} do
+          {:lethal, 0} -> ["BGStrike_R", "BGStrike_R", "BGStrike_R"]
+          {:lethal, 1} -> ["BGBash", "BGStrike_R"]
+          {:tradeoff, 0} -> ["BGStrike_R+", "BGDefend_R+"]
+          {:tradeoff, 1} -> ["BGStrike_R+", "BGStrike_R"]
+        end
+
+      policy = fn combat, remaining ->
+        case remaining do
+          [card | tail] ->
+            action =
+              Enum.find(Position.observe(combat).actions, fn
+                {:play, action} -> combat.catalog.copies[action.copy] == card
+                _ -> false
+              end)
+
+            assert action
+            {action, tail}
+
+          [] ->
+            actions = Position.observe(combat).actions
+            {Enum.find(actions, hd(actions), &(&1 == :end_turn)), []}
+        end
+      end
+
+      assert Benchmark.play(%{test_case | rng: solution}, policy, 8).success
+    end
+  end
+
+  test "baseline evaluation is paired and deterministic on all three suites" do
+    cases = Enum.flat_map(Benchmark.suites(), &Benchmark.cases(&1, 1..2))
+
+    for policy <- [&Baseline.random/2, &Baseline.greedy/2] do
+      result = Benchmark.evaluate(cases, policy, 100)
+      assert result == Benchmark.evaluate(cases, policy, 100)
+      assert result.lethal.cases == 4
+      assert result.tradeoff.cases == 4
+      assert result.act_one.cases == 8
+    end
+  end
+end
