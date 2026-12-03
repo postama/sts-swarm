@@ -1,12 +1,18 @@
 defmodule Spire.Content.BoardGame.Powers.Mayhem do
-  @moduledoc "Once-per-turn sequential draw/play."
-  alias Spire.{Autoplay, Power, Program, Quantity, Target, Trigger}
+  @moduledoc "Start-of-turn sequential draw and free play."
+  alias Spire.{Autoplay, Condition, Power, Program, Quantity, Target, Trigger}
 
   def definition do
     own = Target.relative(:self)
+
+    living =
+      Condition.compare(:gt, Quantity.shared(:living_enemy_count), Quantity.literal(:count, 0))
+
     one = Program.sequence([Autoplay.draw_one(own), Program.reaction_checkpoint()])
     body = Program.repeat(Quantity.power(:stacks), one)
-    ability = Trigger.new(:turn_end, body, actor: own, max_per_turn: 1)
-    Power.new("BGMayhemPower", [], active: ability)
+
+    Power.new("BGMayhemPower", [
+      Trigger.new(:turn_start, body, actor: own, condition: living, resolution_condition: living)
+    ])
   end
 end

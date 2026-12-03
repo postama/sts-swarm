@@ -3,12 +3,12 @@ defmodule Spire.MayhemTest do
 
   alias Spire.{
     Action,
-    ActivePower,
     Actor,
     Catalog,
     Codec,
     Combat,
     Die,
+    Event,
     PowerChange,
     Program,
     Quantity,
@@ -20,10 +20,12 @@ defmodule Spire.MayhemTest do
 
   alias Spire.Content.BoardGame.{Cards, Powers}
 
-  test "actual card plays and 576 source activations verify costs, stacked sequential plays and one use" do
+  test "actual card plays verify costs, registration, and start-of-turn Power trigger" do
     assert Spire.CatalogFixture.verify(Cards.Mayhem, "mayhem_card") == 16
-    assert Spire.QueuedPlayFixture.verify("mayhem_power", nil, Powers.Mayhem.definition()) == 576
     assert Powers.fetch!("BGMayhemPower") == Powers.Mayhem.definition()
+    assert [trigger] = Powers.Mayhem.definition().triggers
+    assert trigger.event == :turn_start
+    assert Powers.Mayhem.definition().active == nil
     for card <- Cards.Mayhem.definitions(), do: assert(Cards.fetch!(card.key) == card)
   end
 
@@ -64,22 +66,24 @@ defmodule Spire.MayhemTest do
     {state, catalog}
   end
 
-  test "Combat preview stops before an unknown Mayhem draw" do
+  test "Combat preview stops before an unknown start-of-turn Mayhem draw" do
     {state, catalog} = build(1, ["first"])
     state = State.put_zones(state, "p", Zones.new(draw: ["first"]))
+    queued = Reactions.record(state, Event.new(:turn_start, "p", Quantity.literal(:count, 1)))
+    [id] = Reactions.available(queued)
 
     combat =
-      Combat.new(state, catalog, "p", ["e"], %{"e" => Program.sequence([])},
+      Combat.new(queued, catalog, "p", ["e"], %{"e" => Program.sequence([])},
         phase: :play,
-        turn: 1
+        turn: 2
       )
 
-    assert Combat.preview(combat, {:activate_power, "BGMayhemPower"}).status == :requires_chance
+    assert Combat.preview(combat, {:reaction, id}).status == :requires_chance
     assert State.actor!(combat.state, "e").hp == 100
     assert combat.state.rng == state.rng
   end
 
-  test "card-triggered reactions finish between stacked draws and serialize the remaining activation" do
+  test "card-triggered reactions finish between stacked start-of-turn draws and serialize continuation" do
     {state, catalog} = build(2, ["second", "first"])
 
     {state, _} =
@@ -93,12 +97,13 @@ defmodule Spire.MayhemTest do
         )
       )
 
-    {waiting, _} = ActivePower.activate(state, "p", "BGMayhemPower", catalog: catalog)
+    queued = Reactions.record(state, Event.new(:turn_start, "p", Quantity.literal(:count, 1)))
+    [mayhem_id] = Reactions.available(queued)
+    {waiting, _} = Reactions.resolve(queued, mayhem_id, catalog: catalog)
     assert State.actor!(waiting, "e").hp == 99
     assert State.zones!(waiting, "p").draw == ["second"]
     assert State.zones!(waiting, "p").discard == ["first"]
     assert waiting.reaction_continuations != []
-    assert ActivePower.remaining(waiting, "p", "BGMayhemPower") == 0
     [id] = Reactions.available(waiting)
 
     {next, _} =
@@ -114,12 +119,31 @@ defmodule Spire.MayhemTest do
 
     assert Spire.Poison.count(done, "e") == 2
     assert done.reaction_continuations == []
-    assert ActivePower.available(done, "p") == []
     assert TurnStats.get(done, "p").cards_played == 2
   end
 
-  test "physical copies stack, unused end-turn activation shares the manual budget, and a new turn renews it" do
-    {state, catalog} = build(0, ["second", "first"], ["base", "up"])
+  test "physical copies stack and trigger at the start of the next turn rather than the turn played" do
+    catalog =
+      Catalog.new(Cards.definitions(), %{
+        "open" => "BGDefend_R",
+        "first" => "BGStrike_R",
+        "second" => "BGStrike_R",
+        "base" => "BGMayhem",
+        "up" => "BGMayhem+"
+      })
+
+    draw = ["second", "first", "open"]
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10, energy: 6),
+        "e" => Actor.new(:enemy, 100, 100)
+      })
+      |> State.put_zones(
+        "p",
+        Zones.new(hand: ["base", "up"], draw: draw, known_top: Enum.reverse(draw))
+      )
+      |> Map.put(:die, %Die{initial: 3, face: 3, locked: true})
 
     combat =
       Combat.new(state, catalog, "p", ["e"], %{"e" => Program.sequence([])},
@@ -132,19 +156,15 @@ defmodule Spire.MayhemTest do
     {combat, _} = Combat.step(combat, {:play, Action.play_card("up")})
     assert combat.state.powers["p"]["BGMayhemPower"].stacks == 2
     assert State.zones!(combat.state, "p").powers == ["base", "up"]
+
+    # Ending turn 1 does NOT trigger Mayhem on turn 1; it advances to turn 2 and queues :turn_start
     {waiting, _} = Combat.step(combat, :end_turn)
+    assert waiting.turn == 2
+    assert State.actor!(waiting.state, "e").hp == 100
     [{:reaction, id}] = Combat.legal_actions(waiting)
     {ready, _} = Combat.step(Codec.decode_combat(Codec.encode_combat(waiting)), {:reaction, id})
     assert ready.turn == 2
     assert State.actor!(ready.state, "e").hp == 98
-    assert ActivePower.remaining(ready.state, "p", "BGMayhemPower") == 1
-    {used, _} = Combat.step(ready, {:activate_power, "BGMayhemPower"})
-    assert ActivePower.remaining(used.state, "p", "BGMayhemPower") == 0
-    {ending, _} = Combat.step(used, :end_turn)
-    assert ending.state.reactions.pending == []
-    [{:discard, _} = discard] = Combat.legal_actions(ending)
-    {ended, _} = Combat.step(ending, discard)
-    assert ended.turn == 3
-    assert ended.state.reactions.pending == []
+    assert State.zones!(ready.state, "p").discard == ["first", "second"]
   end
 end
