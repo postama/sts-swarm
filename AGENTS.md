@@ -22,7 +22,9 @@ appropriate places.
 Commit frequently in small, atomic, verified commits: one logical change per
 commit (for example, a spec update, a single module/feature with its tests, or
 a focused bug fix) rather than accumulating large multi-step changes
-uncommitted. Run the relevant verification checks (`mix test` and
+uncommitted. Routine commits for the requested work are already authorized.
+Stage and commit them directly without asking for confirmation. Run the
+relevant verification checks (`mix test` and
 `mix format --check-formatted` from `elixir/` for simulator changes, and from
 `ml/` for ML pipeline changes) before committing.
 
