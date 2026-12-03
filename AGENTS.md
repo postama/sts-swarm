@@ -28,20 +28,23 @@ command approval. Run the relevant verification checks (`mix test` and
 `mix format --check-formatted` from `elixir/` for simulator changes, and from
 `ml/` for ML pipeline changes) before committing.
 
+For shell commands in the Codex sandbox, set `MIX_OS_CONCURRENCY_LOCK=0` on
+every Mix invocation from the first attempt in both `elixir/` and `ml/`.
+For example, run `MIX_OS_CONCURRENCY_LOCK=0 mix test` or
+`MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted`. Mix can build and
+run this project inside the sandbox without its local TCP build lock.
+Serialize Mix commands that can write to the same build directory. Treat
+`failed to subscribe to Mix events using TCP` as informational when the
+command succeeds. Keep routine Mix commands in the sandbox and do not
+request escalation for Mix's local TCP lock or event subscription.
+
 Run `mix format` as a standalone command from the relevant Mix project.
-When formatting specific files, pass their paths as literal arguments so
-the command can use the saved `mix format` approval. Shell globs and brace
-expansion can trigger a separate approval prompt.
+When formatting specific files, pass their paths as literal arguments.
 
-From `ml/`, invoke the tactical experiment with `mix spire.tactical` and
-any required arguments. The task defaults to the accelerated Mix environment,
-so the plain `mix` command can use its saved approval.
-
-From `ml/`, run the strategic baseline in a sandbox that blocks local TCP
-with `MIX_OS_CONCURRENCY_LOCK=0 mix spire.strategic`. This disables Mix's
-build lock, so use the command when no other Mix process is building in
-the same directory. A TCP warning about subscribing to Mix events can
-still appear while the experiment runs.
+From `ml/`, run the tactical and strategic experiments with
+`MIX_OS_CONCURRENCY_LOCK=0 mix spire.tactical` and
+`MIX_OS_CONCURRENCY_LOCK=0 mix spire.strategic`, respectively, with any
+required arguments. Both tasks default to the accelerated Mix environment.
 
 For catalog work, verify behavior against its source, add focused behavioral
 coverage, and follow the established workflow of separate commits for each
