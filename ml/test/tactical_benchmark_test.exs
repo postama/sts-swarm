@@ -64,4 +64,18 @@ defmodule SpireML.TacticalBenchmarkTest do
     assert result.act_one.cases == 7
     assert result.act_one.truncated == 0
   end
+
+  test "pass previews follow the visible discard sequence through Block and selected intent" do
+    [attack, idle] = Benchmark.cases(:tradeoff, 1..1)
+    assert Position.pass_loss(attack.combat) == 1
+    assert Position.pass_loss(idle.combat) == 0
+
+    defend =
+      Enum.find(Position.observe(attack.combat).actions, fn
+        {:play, action} -> attack.combat.catalog.copies[action.copy] == "BGDefend_R+"
+        _ -> false
+      end)
+
+    assert attack.combat |> Position.step(defend) |> Position.pass_loss() == 0
+  end
 end
