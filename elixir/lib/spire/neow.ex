@@ -43,19 +43,18 @@ defmodule Spire.Neow do
       |> String.split()
       |> Enum.with_index(1)
       |> Enum.map(fn {<<cost, reward>>, index} ->
-        {before, after_reward} = cost(cost)
         settings = if cost == ?G, do: [min_gold: 3], else: []
-        option(Integer.to_string(index), before ++ reward(reward) ++ after_reward, settings)
+        option(Integer.to_string(index), reward(reward) ++ cost(cost), settings)
       end)
 
     new("neow", options)
   end
 
-  defp cost(?-), do: {[], []}
-  defp cost(?D), do: {[rule(:lose_hp, 2)], []}
-  defp cost(?3), do: {[rule(:lose_hp, 3)], []}
-  defp cost(?G), do: {[rule(:lose_gold, 3)], []}
-  defp cost(?C), do: {[], [rule(:gain_curses, 1)]}
+  defp cost(?-), do: []
+  defp cost(?D), do: [rule(:lose_hp, 2)]
+  defp cost(?3), do: [rule(:lose_hp, 3)]
+  defp cost(?G), do: [rule(:lose_gold, 3)]
+  defp cost(?C), do: [rule(:gain_curses, 1)]
 
   defp reward(?4), do: [rule(:gain_gold, 4)]
   defp reward(?8), do: [rule(:gain_gold, 8)]
@@ -77,5 +76,5 @@ defmodule Spire.Neow do
   defp reward(?U), do: [rule(:random_upgrade, 2)]
   defp reward(?)), do: [rule(:colorless_packs, 2)]
   defp reward(?+), do: [rule(:gain_colorless, 2)]
-  defp reward(?W), do: [rule(:normal_packs, 1), rule(:gain_gold, 5)]
+  defp reward(?W), do: [rule(:gain_gold, 5), rule(:normal_packs, 1)]
 end

@@ -780,7 +780,7 @@ individual card. This is the inventoried solo scope.
 | Mind Bloom | Python and imported Event records. Elixir upgrades two cards before losing 3 HP for Awake, matching the [Japanese card transcription](https://sakon6172.com/slay-the-spire-the-boardgame-event-list/). An end-to-end War test covers the relic reward and the separately scheduled Act Boss. The Japanese transcription also lists a normal card reward for its combat branch. That differs from the imported English War wording and needs a comparison with the English card face. |
 | Gremlin Wheel | The Curse prize on the [photographed card](https://gomagcdn.ro/domains2/lexshop.ro/files/product/large/slay-the-spire-the-board-game-868862.webp) and in the imported text grants one Curse. Rulebook p. 7 takes that card from the top of the deck. The frozen Python fixture records the second-card behavior and the Elixir replay asserts the rule-based result. |
 | Accursed Blacksmith, Dead Adventurer, Laboratory, Scrap Ooze, The Joust, The Mausoleum | Imported options and Python's die-result branches, with rulebook p. 19 for timing. The shared die controls replace embedded relic-specific menu branches. Dead Adventurer retains the frozen floor-two replacement and its initial Leave choice pending confirmation of its printed wording. Tests cover the lock boundary and resolve every registered Event through a room transition. Individual printed checks and full branch-by-branch Python replay parity remain pending. |
-| Neow | Rulebook pp. 3–4 and 20, physical retail Neow deck photo (all 20 faces), and Python `neow.py` / `run.py`. Solo setup grants the Loaded Die and 2 Gold. All 20 physical cards share the red opener `Gain [3 Gold] [Card Reward]` (solo starts with 2 + 3 = 5 Gold total), match all 20 blue-option triplets, and carry the unlock padlock on exactly the 6 colorless-option cards (14/20 split). Reveal the three blue options before resolving the red reward, then choose one blue option (`min_gold: 3` for Gold-cost options). **Open fix:** `Run.start_opening/2` currently omits the `+3 Gold` from the red opener; `Neow.definition/1` also runs HP/Gold costs before rewards whereas printed Option 3 lists reward before cost (Curse already follows the reward so Omamori applies). |
+| Neow | Rulebook pp. 3–4 and 20, physical retail Neow deck photo (all 20 faces), and Python `neow.py` / `run.py`. Solo setup grants the Loaded Die and 2 Gold. All 20 physical cards share the red opener `Gain [3 Gold] [Card Reward]` (solo starts with 2 + 3 = 5 Gold total), match all 20 blue-option triplets, and carry the unlock padlock on exactly the 6 colorless-option cards (14/20 split). Reveal the three blue options, then grant 3 Gold and resolve the card reward before choosing a blue option. Gold-cost options require at least 3 Gold to choose. Option 3 resolves rewards before HP loss, Gold loss, or a Curse, so a newly acquired Omamori can block the Curse. |
 
 Quick Start, Daily Climb, and Custom Runs are outside the Elixir simulator scope.
 
@@ -850,10 +850,6 @@ boss fights, and resolves the Act IV Merchant and Elite.
   remain unchecked. Golden Idol follows its recorded damage rule. The Japanese
   Ancient Temple transcription instead lists direct HP loss, so the edition
   wording needs comparison.
-- All 20 physical Neow faces, the 6 colorless-unlock padlocks (14/20 split),
-  and the shared red opener (`Gain [3 Gold] [Card Reward]`) are now verified
-  against retail cards; `Run.start_opening/2` still needs the `+3 Gold` red
-  opener fix (plus optional reward-before-cost alignment in `Neow.definition/1`).
 - The Colosseum has no confirmed source for an incidental potion beyond the
   enemy card's printed rewards. The Library's imported localization includes
   a separate Peace Pipe UI fragment in addition to the

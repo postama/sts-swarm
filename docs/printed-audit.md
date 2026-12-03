@@ -41,7 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
-| 2026-12-03 | Neow blessings (20 cards) | physical retail deck photo | All 20/20 blue-option triplets and 6/6 colorless-unlock padlocks match `Spire.Neow`. **Discrepancy caught in `Spire.Run.start_opening/2`:** every printed card's red opener says `Gain [3 Gold] [Card Reward]`, but `start_opening/2` omits the `+3 Gold` (leaving solo runs at 2 Gold instead of 5 and locking out all 6 `Lose 3 Gold` Neow options). Minor ordering note: printed Option 3 lists reward before HP/Gold loss. Handoff drafted. |
+| 2026-12-03 | Neow blessings (20 cards) | physical retail deck photo | All 20 blue-option triplets and all 6 colorless-unlock padlocks match `Spire.Neow`. The fix grants the printed 3 Gold before the opening card reward and restores the printed Option 3 effect order. Resolve the fix commit SHA with `git rev-parse ':/^Fix Neow blessing opener and effect order'`. |
 | 2026-12-03 | Runtime effects & enemy abilities (`Powers` registry, 98 entries) | verified parent cards/items (compendium card images + rulebook v2.30) | Split `Powers` registry audit into 66 player-card/item runtime effects (all flipped to `verified` via their verified parent cards/relics/potions) and 32 enemy abilities/markers (still `pending`, annotated with parent enemies for the upcoming Monster audit). |
 | 2026-12-03 | Final relic fixes (`BGAkabeko`, `BGRed Skull`, `BGCalipers`) | compendium card images | Resolved all 3 remaining relic discrepancies with backward-compatible v1 codec support (`0fc578a6`, `064e3987`, Calipers commit). 0 discrepancies remain across all 382 audited compendium items (655 faces). |
 | 2026-12-03 | Discrepancy fixes (cards & relics) | compendium card images | Fixed `BGClaw+`, `BGMeteorStrike+`, `BGSadistic Nature`/`+`, `BGDouble Tap+` (`fb257007`), `BGLegSweep`, `BGPerseverance` (`5de5db37`), `BGMayhemPower` (`30519fbb`), and `BGRed Skull` price, `BGNinjaScroll` payment, `BGRing of the Serpent` trigger (`9632156e`). Only 3 minor v1-checkpoint-preserving relic differences remain (`BGAkabeko`, `BGCalipers`, `BGRed Skull` trigger). |
@@ -757,7 +757,7 @@ Record each verification session here (newest first).
 
 ## Neow blessings (20)
 
-All 20 printed faces share the red opener `Gain [3 Gold] [Card Reward]. Then choose an option below...` (open fix in `Spire.Run.start_opening/2` for the missing `+3 Gold`).
+All 20 printed faces share the red opener `Gain [3 Gold] [Card Reward]. Then choose an option below...`. The simulator grants the Gold before opening the card offer.
 
 | Blessing | Status | Source | Notes |
 | --- | --- | --- | --- |

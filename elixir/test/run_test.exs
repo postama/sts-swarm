@@ -1,8 +1,8 @@
 defmodule Spire.RunTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Actor, Catalog, Run, RunItems, RunMap, State}
-  alias Spire.Content.BoardGame.Cards
+  alias Spire.{Actor, Catalog, Neow, Run, RunEventDefinition, RunItems, RunMap, State}
+  alias Spire.Content.BoardGame.{Cards, Relics}
   alias Spire.RunMap.Room
 
   defp items do
@@ -299,10 +299,10 @@ defmodule Spire.RunTest do
   test "solo setup resolves the first card choice and exposes only one Neow offer" do
     map = RunMap.new([room("first", 0, :combat)], [], "first")
     run = Run.board_game(items(), %{exordium: map}, :ironclad, seed: 17)
-    assert State.actor!(run.items.state, "p").gold == 2
+    assert State.actor!(run.items.state, "p").gold == 5
     assert Map.has_key?(run.items.relics, "BoardGame:BGTheDieRelic")
-    assert length(Spire.Neow.pool(false)) == 14
-    assert length(Spire.Neow.pool(true)) == 20
+    assert length(Neow.pool(false)) == 14
+    assert length(Neow.pool(true)) == 20
     assert length(Run.observe(run).opening.options) == 3
     refute Enum.any?(Run.legal_actions(run), &match?({:neow, _}, &1))
     refute {:enter_room, "first"} in Run.legal_actions(run)
@@ -313,27 +313,46 @@ defmodule Spire.RunTest do
     assert Enum.all?([1, 2], &({:neow, Integer.to_string(&1)} in Run.legal_actions(selected)))
   end
 
-  test "Neow shows a Gold payment option before it becomes affordable" do
-    opening = %Spire.RunEvent{definition: Spire.Neow.definition("-5 -P G%")}
+  test "Neow's opening Gold makes the relic blessing affordable in a solo run" do
     map = RunMap.new([room("first", 0, :combat)], [], "first")
-    run = Run.board_game(items(), %{exordium: map}, :ironclad, seed: 17)
+    relic = Relics.fetch!("BGRegal Pillow")
+    items = %{items() | decks: %{relic: [relic]}}
+    run = Run.board_game(items, %{exordium: map}, :ironclad, seed: 1, neow: true)
+    action = {:neow, "3"}
 
-    run = %{run | opening: opening}
-    assert length(Run.observe(run).opening.options) == 3
+    assert State.actor!(run.items.state, "p").gold == 5
     after_red = Run.step(run, {:item, :skip_run_reward})
-    refute {:neow, "3"} in Run.legal_actions(after_red)
+    assert action in Run.legal_actions(after_red)
 
-    enough_gold = put_in(after_red.items.state.actors["p"].gold, 3)
-    assert {:neow, "3"} in Run.legal_actions(enough_gold)
-    paid = Run.step(enough_gold, {:neow, "3"})
-    assert State.actor!(paid.items.state, "p").gold == 0
+    short_gold = put_in(after_red.items.state.actors["p"].gold, 2)
+    assert Enum.any?(Run.observe(short_gold).opening.options, &(&1.key == "3"))
+    refute action in Run.legal_actions(short_gold)
+
+    offered = Run.step(after_red, action)
+    assert State.actor!(offered.items.state, "p").gold == 5
+
+    paid = Run.step(offered, {:item, {:claim_run_reward, 0}})
+    assert relic in RunItems.owned_relics(paid.items)
+    assert State.actor!(paid.items.state, "p").gold == 2
+  end
+
+  test "Neow Option 3 effects use printed order and amounts" do
+    for {card, effects} <- [
+          {"-= -r D!", [rare_offer: 3, lose_hp: 2]},
+          {"-r -t 3T", [transform_cards: 2, lose_hp: 3]},
+          {"-P -c G%", [gain_relic: 1, lose_gold: 3]},
+          {"-r -P CW", [gain_gold: 5, normal_packs: 1, gain_curses: 1]}
+        ] do
+      option = List.last(Neow.definition(card).options)
+      assert option.effects == Enum.map(effects, fn {op, n} -> RunEventDefinition.rule(op, n) end)
+    end
   end
 
   test "Neow resolves the selected blessing before drawing its Curse" do
     map = RunMap.new([room("first", 0, :combat)], [], "first")
     curse = Cards.fetch!("BGInjury")
-    pillow = Spire.Content.BoardGame.Relics.fetch!("BGRegal Pillow")
-    omamori = Spire.Content.BoardGame.Relics.fetch!("BGOmamori")
+    pillow = Relics.fetch!("BGRegal Pillow")
+    omamori = Relics.fetch!("BGOmamori")
     item_decks = %{normal: [Cards.fetch!("BGAnger")], relic: [pillow], curse: [curse]}
 
     run =

@@ -715,7 +715,12 @@ defmodule Spire.Run do
 
   defp start_opening(run, true) do
     {opening, rng} = Neow.draw(run.items, run.rng, run.colorless_unlocked)
-    items = RunItems.open_card_offer(run.items, :normal, 3)
+
+    items =
+      run.items
+      |> RunItems.resolve_effects([Effect.gain_gold(run.items.owner, Quantity.literal(:gold, 3))])
+      |> RunItems.open_card_offer(:normal, 3)
+
     settle_opening(%{run | phase: :opening_start, items: items, opening: opening, rng: rng})
   end
 
