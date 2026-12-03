@@ -39,18 +39,12 @@ defmodule Spire.RunMap do
     |> Enum.map(& &1.key)
   end
 
-  def observe(map, visited, hide_tokens?) do
+  def observe(map) do
     rooms =
       map.rooms
       |> Map.values()
       |> Enum.sort_by(&{&1.row, &1.key})
-      |> Enum.map(fn room ->
-        public = Map.take(room, [:key, :row, :kind, :burning, :token_back])
-
-        if hide_tokens? and room.token and room.key not in visited,
-          do: %{public | kind: nil, burning: nil},
-          else: public
-      end)
+      |> Enum.map(&Map.take(&1, [:key, :row, :kind, :burning, :token_back]))
 
     %{start: map.start, rooms: rooms, paths: map.paths}
   end

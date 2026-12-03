@@ -55,8 +55,8 @@ seven light slots. Fixed spaces use the room kinds `"combat"`, `"elite"`,
 `"event"`, `"campfire"`, `"treasure"`, `"shop"`, and `"boss"`. Each route starts
 at a fixed encounter in row 0, advances one row per edge, and leads to a single
 boss. Alternatively, `"acts"` takes one explicit map with fixed room kinds per
-Act. Both recipe forms accept `"uncertain_future"` and `"act_four_unlocked"`
-as optional booleans.
+Act. Both recipe forms accept the optional boolean `"act_four_unlocked"`.
+All dealt room tokens are visible at Act setup.
 
 A training example contains the pre-action `Spire.ModelObservation`, the
 selected legal reference from that frame, and a separate label vector derived

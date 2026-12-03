@@ -72,7 +72,6 @@ defmodule Spire.RunProgressionTest do
     run =
       Run.new(combat_ready_items(), maps,
         ascension: 10,
-        uncertain_future: true,
         encounter_decks: encounter_decks
       )
 

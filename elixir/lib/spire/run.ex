@@ -46,7 +46,6 @@ defmodule Spire.Run do
     region: :exordium,
     maps_revealed: [],
     phase: :entry,
-    uncertain_future: false,
     ascension: 0,
     bosses_defeated: 0,
     act_keys: [],
@@ -114,14 +113,13 @@ defmodule Spire.Run do
         Keyword.get(options, :colorless_unlocked, Map.get(items.decks, :colorless, []) != []),
       rng: RNG.new(Keyword.get(options, :seed, 0)),
       ascension: Keyword.get(options, :ascension, 0),
-      uncertain_future: Keyword.get(options, :uncertain_future, false),
       encounter_decks: Keyword.get(options, :encounter_decks, %{}),
       act_four_unlocked: Keyword.get(options, :act_four_unlocked, false),
       act_keys: Enum.sort(Keyword.get(options, :act_keys, []))
     }
 
-    unless run.ascension in 0..13 and is_boolean(run.uncertain_future) and
-             is_boolean(run.act_four_unlocked) and run.act_keys -- @act_keys == [] and
+    unless run.ascension in 0..13 and is_boolean(run.act_four_unlocked) and
+             run.act_keys -- @act_keys == [] and
              Enum.all?(maps, fn {region, map} ->
                region in @regions and is_struct(map, RunMap)
              end) and Map.has_key?(maps, :exordium) do
@@ -147,7 +145,7 @@ defmodule Spire.Run do
   end
 
   def observe(%__MODULE__{} = run) do
-    visible_map = RunMap.observe(map(run), run.maps_revealed, run.uncertain_future)
+    visible_map = RunMap.observe(map(run))
 
     %{
       region: run.region,
@@ -373,10 +371,7 @@ defmodule Spire.Run do
   end
 
   defp room_preview_boundary(run, key) do
-    visible = RunMap.observe(map(run), run.maps_revealed, run.uncertain_future)
-
-    case Enum.find(visible.rooms, &(&1.key == key)).kind do
-      nil -> :room_reveal
+    case RunMap.room!(map(run), key).kind do
       :shop -> :merchant_stock
       :event -> :event_reveal
       _ -> nil

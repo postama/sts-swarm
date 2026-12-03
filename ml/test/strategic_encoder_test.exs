@@ -61,7 +61,7 @@ defmodule SpireML.StrategicEncoderTest do
     refute first_join.tokens == second_join.tokens
   end
 
-  test "travel joins visible topology and ignores concealed room tokens and RNG" do
+  test "travel joins visible rooms and ignores private RNG" do
     run = setup_run()
     observation = ModelObservation.observe(run)
     [left, right] = Enum.sort(for {"start", _} = path <- observation.map.paths.items, do: path)
@@ -81,9 +81,11 @@ defmodule SpireML.StrategicEncoderTest do
     assert Enum.count(second.entities, &(&1.joins == [1.0, 1.0])) == 1
     refute first == second
 
-    rooms = Map.update!(layout.rooms, "right", &%{&1 | kind: :elite, burning: true})
-    changed = %{run | maps: %{run.maps | exordium: %{layout | rooms: rooms}}, rng: RNG.new(999)}
-    assert [first, second] == encode(changed, actions)
+    assert [first, second] == encode(%{run | rng: RNG.new(999)}, actions)
+
+    rooms = Map.update!(layout.rooms, "right", &%{&1 | kind: :shop})
+    changed = %{run | maps: %{run.maps | exordium: %{layout | rooms: rooms}}}
+    refute [first, second] == encode(changed, actions)
   end
 
   defp encode(run, actions) do
@@ -105,8 +107,7 @@ defmodule SpireML.StrategicEncoderTest do
       "paths" => [["start", "left"], ["start", "right"], ["left", "boss"], ["right", "boss"]]
     }
 
-    recipe =
-      Map.merge(@starter, %{"acts" => Map.new(@regions, &{&1, act}), "uncertain_future" => true})
+    recipe = Map.put(@starter, "acts", Map.new(@regions, &{&1, act}))
 
     {run, _} = Scenario.build(recipe, 42)
     room = %{run.maps.exordium.rooms["right"] | token: true, token_back: :light}

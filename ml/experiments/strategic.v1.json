@@ -5,7 +5,6 @@
     "character": "ironclad",
     "cards": ["BGStrike_R", "BGStrike_R", "BGStrike_R", "BGStrike_R", "BGStrike_R", "BGDefend_R", "BGDefend_R", "BGDefend_R", "BGDefend_R", "BGBash"],
     "copies": 1,
-    "uncertain_future": true,
     "map_layouts": {
       "exordium": [
         {

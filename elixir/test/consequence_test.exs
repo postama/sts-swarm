@@ -487,7 +487,7 @@ defmodule Spire.ConsequenceTest do
     assert Enum.sort(translated) == Enum.sort(Combat.legal_actions(combat))
   end
 
-  test "run previews describe deterministic rest and hide the kind of an unknown room" do
+  test "run previews describe deterministic rest and the resolution boundary of visible rooms" do
     card = Card.new("test", q(:energy, 0), :skill, Program.sequence([]))
 
     items =
@@ -509,23 +509,24 @@ defmodule Spire.ConsequenceTest do
           "rest"
         )
 
-      run = Run.new(items, %{exordium: map}, uncertain_future: true)
+      run = Run.new(items, %{exordium: map})
       run = put_in(run.items.state.actors["p"].hp, 5)
       Run.step(run, {:enter_room, "rest"})
     end
 
-    left = make.(:event)
-    right = make.(:shop)
-    assert ModelObservation.observe(left) == ModelObservation.observe(right)
-    assert Consequence.preview(left, :rest).actors["p"].delta.hp == 3
-    left = Run.step(left, :rest)
-    right = Run.step(right, :rest)
-    action = {:enter_room, "future"}
-    assert Consequence.preview(left, action) == Consequence.preview(right, action)
+    for {kind, boundary} <- [event: :event_reveal, shop: :merchant_stock] do
+      run = make.(kind)
 
-    assert Consequence.preview(left, action).boundary == %{
-             kind: :requires_resolution,
-             op: :room_reveal
-           }
+      assert [%{key: "future", kind: ^kind}] =
+               Enum.filter(ModelObservation.observe(run).map.rooms.items, &(&1.key == "future"))
+
+      assert Consequence.preview(run, :rest).actors["p"].delta.hp == 3
+      run = Run.step(run, :rest)
+
+      assert Consequence.preview(run, {:enter_room, "future"}).boundary == %{
+               kind: :requires_resolution,
+               op: boundary
+             }
+    end
   end
 end

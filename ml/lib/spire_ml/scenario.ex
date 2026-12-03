@@ -142,7 +142,6 @@ defmodule SpireML.Scenario do
     run =
       Run.board_game(items, maps, character,
         seed: seed,
-        uncertain_future: Map.get(recipe, "uncertain_future", false),
         act_four_unlocked: Map.get(recipe, "act_four_unlocked", false)
       )
 

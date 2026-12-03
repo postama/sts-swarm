@@ -19,7 +19,6 @@ defmodule SpireML.ScenarioTest do
     recipe =
       Map.merge(@recipe, %{
         "map_layouts" => layouts,
-        "uncertain_future" => true,
         "act_four_unlocked" => true
       })
 
@@ -44,11 +43,10 @@ defmodule SpireML.ScenarioTest do
       assert observation.boss
 
       for room <- observation.map.rooms.items do
-        if room.token_back do
-          assert is_nil(room.kind) and is_nil(room.burning)
-        else
-          assert room.kind == RunMap.room!(map, room.key).kind
-        end
+        placed = RunMap.room!(map, room.key)
+        assert room.kind == placed.kind
+        assert room.burning == placed.burning
+        assert room.token_back == placed.token_back
       end
     end
   end
@@ -61,7 +59,7 @@ defmodule SpireML.ScenarioTest do
     {run, _} = Scenario.build(Map.put(@recipe, "acts", acts), 42)
 
     for map <- Map.values(run.maps) do
-      assert Enum.map(RunMap.observe(map, [], true).rooms, &Atom.to_string(&1.kind)) == kinds
+      assert Enum.map(RunMap.observe(map).rooms, &Atom.to_string(&1.kind)) == kinds
       assert map.paths == Enum.map(paths, &List.to_tuple/1)
     end
   end

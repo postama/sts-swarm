@@ -911,8 +911,7 @@
         "revealed": {}
       },
       "rng": 17026080507310378593,
-      "shop": null,
-      "uncertain_future": false
+      "shop": null
     },
     "schema_version": 1
   },

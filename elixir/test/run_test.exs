@@ -21,22 +21,18 @@ defmodule Spire.RunTest do
     Run.new(items(), %{exordium: RunMap.new(rooms, paths, start)}, options)
   end
 
-  test "run observations and actions cannot distinguish face-down contents or hidden deck order" do
+  test "run observations show unvisited tokens and conceal encounter deck order" do
     start = room("start", 0, :campfire)
-    face_down = room("middle", 1, :elite, token: true)
+    token = room("middle", 1, :elite, token: true)
     paths = [{"start", "middle"}]
 
-    first = run([start, face_down], paths, uncertain_future: true, seed: 13)
-
-    second =
-      run([start, %{face_down | kind: :event, burning: false}], paths,
-        uncertain_future: true,
-        seed: 91
-      )
+    first = run([start, token], paths, seed: 13)
+    second = run([start, token], paths, seed: 91)
 
     assert first.rng != second.rng
     assert first.encounter_decks != second.encounter_decks
     assert Run.observe(first) == Run.observe(second)
+    assert [_, %{key: "middle", kind: :elite}] = Run.observe(first).map.rooms
 
     arrive = fn run -> run |> Run.step({:enter_room, "start"}) |> Run.step(:rest) end
     first = arrive.(first)
@@ -45,10 +41,8 @@ defmodule Spire.RunTest do
 
     preview = Run.preview(first, {:enter_room, "middle"})
     assert preview == Run.preview(second, {:enter_room, "middle"})
-    assert preview.blocked_effect == %{op: :room_reveal}
 
     assert Run.observe(Run.step(first, {:enter_room, "middle"})).room == :elite
-    assert Run.observe(Run.step(second, {:enter_room, "middle"})).room == :event
   end
 
   test "ascension preserves supplied starting damage and applies its HP penalties" do

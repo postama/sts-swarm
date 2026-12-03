@@ -48,7 +48,7 @@ defmodule Spire.BoardGameMapsTest do
     end
   end
 
-  test "Burning Elite replaces exactly one dark encounter and follows token visibility" do
+  test "Burning Elite replaces exactly one dark encounter and is visible before entry" do
     maps = Maps.generate(19, layouts())
     original = maps.exordium
     {marked, _} = RunMap.mark_burning_elite(original, RNG.new(19))
@@ -57,20 +57,15 @@ defmodule Spire.BoardGameMapsTest do
     assert %{kind: :combat} = RunMap.room!(original, burning.key)
     assert RunMap.clear_burning_elites(marked) == original
 
-    assert observed_room(marked, [], true, burning.key) == %{
+    assert observed_room(marked, burning.key) == %{
              key: burning.key,
              row: burning.row,
-             kind: nil,
-             burning: nil,
+             kind: :elite,
+             burning: true,
              token_back: :dark
            }
 
-    assert %{kind: :elite, burning: true} = observed_room(marked, [], false, burning.key)
-
-    assert %{kind: :elite, burning: true} =
-             observed_room(marked, [burning.key], true, burning.key)
-
-    assert %{kind: :combat} = observed_room(marked, [], true, original.start)
+    assert %{kind: :combat} = observed_room(marked, original.start)
 
     strike = Cards.fetch!("BGStrike_R")
     catalog = Catalog.new([strike, strike.upgrade], %{"strike" => strike.key})
@@ -82,8 +77,7 @@ defmodule Spire.BoardGameMapsTest do
       Run.board_game(items, maps, :ironclad,
         seed: 19,
         neow: false,
-        act_four_unlocked: true,
-        uncertain_future: true
+        act_four_unlocked: true
       )
 
     assert [burning] = Enum.filter(Map.values(run.maps.exordium.rooms), & &1.burning)
@@ -91,7 +85,7 @@ defmodule Spire.BoardGameMapsTest do
     assert Codec.decode_run(Codec.encode_run(run)) == run
 
     assert Enum.find(ModelObservation.observe(run).map.rooms.items, &(&1.key == burning.key)) ==
-             observed_room(run.maps.exordium, [], true, burning.key)
+             observed_room(run.maps.exordium, burning.key)
   end
 
   defp pool(map, back) do
@@ -101,8 +95,8 @@ defmodule Spire.BoardGameMapsTest do
     |> Enum.frequencies_by(& &1.kind)
   end
 
-  defp observed_room(map, visited, hidden?, key) do
-    Enum.find(RunMap.observe(map, visited, hidden?).rooms, &(&1.key == key))
+  defp observed_room(map, key) do
+    Enum.find(RunMap.observe(map).rooms, &(&1.key == key))
   end
 
   defp layouts do

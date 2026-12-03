@@ -51,7 +51,8 @@ execution order where applicable. Identity maps use string keys.
 - The current writer uses `enemy_layout.bosses`, a list of Boss actors.
   Readers migrate the prior singular `boss` value into that list. Run readers
   accept inert legacy fields in standard solo checkpoints and reject
-  checkpoints from retired run modes. Older rooms may omit `token_back`.
+  checkpoints from retired run modes, including runs saved with concealed
+  map tokens enabled. Older rooms may omit `token_back`.
 - Selected-hit continuations can carry accumulated per-target HP damage.
   Replay an earlier mid-Attack checkpoint from before the Attack if its
   already-dealt HP damage is needed.

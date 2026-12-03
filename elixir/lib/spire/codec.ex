@@ -414,7 +414,8 @@ defmodule Spire.Codec do
         {"daily_outcomes", %{"specialized_card" => :null, "sealed_rarities" => :null}},
         {"quick_start", :null},
         {"draft", :null},
-        {"specialized", []}
+        {"specialized", []},
+        {"uncertain_future", false}
       ])
       |> Map.delete("neow_complete")
 
@@ -448,7 +449,6 @@ defmodule Spire.Codec do
         phase: phase,
         floor: nonnegative!(values.floor),
         bosses_defeated: nonnegative!(values.bosses_defeated),
-        uncertain_future: run_boolean!(values.uncertain_future),
         act_four_unlocked: run_boolean!(values.act_four_unlocked),
         colorless_unlocked: run_boolean!(values.colorless_unlocked),
         enemy_pools: run_enemy_pools!(values.enemy_pools),

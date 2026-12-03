@@ -36,12 +36,11 @@ defmodule Spire.RunCodecTest do
     decoded
   end
 
-  test "trusted run checkpoints resume a hidden map, an Event die, combat, and Merchant closing" do
+  test "trusted run checkpoints resume an Event die, combat, and Merchant closing" do
     run =
       run([:event, :combat, :shop],
         seed: 7,
         neow: false,
-        uncertain_future: true,
         event_decks: %{exordium: ["BGWheel of Change", "BGLab"]},
         encounter_decks: %{exordium: %{combat: ["BGCultist", "BoardGame:Slime Trio"]}}
       )
@@ -71,6 +70,22 @@ defmodule Spire.RunCodecTest do
       |> Run.step({:shop, :close_shop})
 
     checkpoint(shop)
+  end
+
+  test "legacy standard checkpoints still load and concealed-map checkpoints are rejected" do
+    run = run([:combat], seed: 8)
+    encoded = Codec.encode_run(run)
+    document = :json.decode(encoded)
+    refute Map.has_key?(document["payload"], "uncertain_future")
+
+    legacy = put_in(document, ["payload", "uncertain_future"], false)
+    assert legacy |> :json.encode() |> IO.iodata_to_binary() |> Codec.decode_run() == run
+
+    legacy = put_in(legacy, ["payload", "uncertain_future"], true)
+
+    assert_raise ArgumentError, "checkpoint uses a retired run mode", fn ->
+      legacy |> :json.encode() |> IO.iodata_to_binary() |> Codec.decode_run()
+    end
   end
 
   test "run checkpoints resume both stages of the Neow opening" do

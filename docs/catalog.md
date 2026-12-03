@@ -28,10 +28,10 @@ verification status and the verification session log are tracked in
   Merchant, Campfire and Boss spaces, plus eight dark and seven light slots.
   [Official rulebook](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf#page=4)
 - The base game has two Act I layouts on one double-sided board, with Acts II
-  and III on the second board. The setup illustration covers one face and the
-  imported mod assets contain no full board references. The other Act I face
-  and the Act II and III paths and space markings remain unaudited here. Seeded
-  setup takes supplied layouts, so every room and path comes from explicit input.
+  and III on the second board. The project handoff reports verifying all four
+  faces against physical retail boards. Each handoff layout lists eight dark
+  and seven light slots. Seeded setup takes supplied layouts, so every room
+  and path comes from explicit input.
   [Retail board photographs](https://www.meeplemountain.com/reviews/slay-the-spire-the-board-game/)
 - Rulebook p. 4 calls for shuffling the tokens face down, dealing each back to
   matching slots, then revealing the faces. The implementation uses eight dark
@@ -43,13 +43,12 @@ verification status and the verification session log are tracked in
   [Retail component count](https://boardgamegeek.com/image/8229378/slay-the-spire-the-board-game),
   [face and back counts](https://3dgo.app/models/makerworld/1918423),
   [replacement face counts](https://www.customeeple.com/product/slay-the-spire-compatible-tokens-107tk/)
-- Uncertain Future (p. 21) leaves tokens face down until landing on them, so
-  the observation exposes their backs and hides their faces. When Act IV is
-  unlocked (p. 22), the Burning Elite replaces one dark Encounter token until
-  the Emerald Key is earned. Dealing every dark token and then choosing one
-  uniformly from the dealt dark Encounters gives the same distribution as
-  shuffling with the replacement already in the pool.
-  [Official rulebook](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf#page=21)
+- Players can see every map token's placement and face from Act setup. When
+  Act IV is unlocked (p. 22), the Burning Elite replaces one dark Encounter
+  token until the Emerald Key is earned. Dealing every dark token and then
+  choosing one uniformly from the dealt dark Encounters gives the same
+  distribution as shuffling with the replacement already in the pool.
+  [Official rulebook](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf#page=22)
 
 ## Catalog entries
 
