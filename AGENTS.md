@@ -28,6 +28,11 @@ command approval. Run the relevant verification checks (`mix test` and
 `mix format --check-formatted` from `elixir/` for simulator changes, and from
 `ml/` for ML pipeline changes) before committing.
 
+Run `mix format` as a standalone command from the relevant Mix project.
+When formatting specific files, pass their paths as literal arguments so
+the command can use the saved `mix format` approval. Shell globs and brace
+expansion can trigger a separate approval prompt.
+
 From `ml/`, invoke the tactical experiment with `mix spire.tactical` and
 any required arguments. The task defaults to the accelerated Mix environment,
 so the plain `mix` command can use its saved approval.
