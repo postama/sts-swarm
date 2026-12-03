@@ -10,7 +10,8 @@ defmodule Spire.TurnStats do
     :cards_exhausted,
     :cards_drawn,
     :hits_dealt,
-    :stance_changes
+    :stance_changes,
+    :leftover_block
   ]
   @events %{
     card_played: :cards_played,
@@ -33,9 +34,16 @@ defmodule Spire.TurnStats do
             cards_exhausted: 0,
             cards_drawn: 0,
             hits_dealt: 0,
-            stance_changes: 0
+            stance_changes: 0,
+            leftover_block: 0
 
   def fields, do: @fields
+
+  @doc "Records leftover Block cleared at the start of the actor's turn."
+  def put_leftover_block(state, actor, amount) when is_integer(amount) and amount >= 0 do
+    stats = %{get(state, actor) | leftover_block: amount}
+    %{state | turn_stats: Map.put(state.turn_stats, actor, stats)}
+  end
 
   def new(options \\ []) do
     stats = struct!(__MODULE__, options)

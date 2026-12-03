@@ -140,14 +140,20 @@ defmodule Spire.RelicTest do
         hand_size: 1
       )
 
-    {combat, _} = Combat.step(combat, {:use_relic, PowerChange.item_key(:relic, "BGCalipers")})
+    use_calipers = {:use_relic, PowerChange.item_key(:relic, "BGCalipers")}
+    refute use_calipers in Combat.legal_actions(combat)
     {combat, _} = Combat.step(combat, :end_turn)
-    assert State.actor!(combat.state, "p").block == 3
+    assert State.actor!(combat.state, "p").block == 0
+    assert Spire.TurnStats.get(combat.state, "p").leftover_block == 3
     assert State.zones!(combat.state, "p").hand == ~w(c)
     [{:reaction, id}] = Combat.legal_actions(combat)
     {combat, _} = Combat.step(combat, {:reaction, id})
     assert State.zones!(combat.state, "p").hand == ~w(c b)
-    refute Map.has_key?(combat.state.powers["p"], "preserve_block_at_next_reset")
+    assert use_calipers in Combat.legal_actions(combat)
+    assert Codec.decode_combat(Codec.encode_combat(combat)) == combat
+    {combat, _} = Combat.step(combat, use_calipers)
+    assert State.actor!(combat.state, "p").block == 3
+    refute use_calipers in Combat.legal_actions(combat)
   end
 
   test "Prismatic Shard opens its own board while keeping the Defect board" do

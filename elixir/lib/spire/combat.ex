@@ -807,6 +807,13 @@ defmodule Spire.Combat do
     energy = min(6, carryover + combat.energy_per_turn + bonus)
     next_actor = %{actor | energy: energy, block: block, hp_lost_this_turn: 0}
     state = State.put_actor(%{state | die: %Die{}}, combat.player, next_actor)
+    leftover_block = max(0, actor.block - block)
+
+    state =
+      if leftover_block > 0,
+        do: Spire.TurnStats.put_leftover_block(state, combat.player, leftover_block),
+        else: state
+
     {state, after_reset} = Spire.PowerChange.expire_after_turn_reset(state, combat.player)
     zones = State.zones!(state, combat.player)
     state = State.put_zones(state, combat.player, %{zones | draw_blocked: false})
