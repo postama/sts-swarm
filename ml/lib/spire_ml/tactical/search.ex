@@ -8,8 +8,8 @@ defmodule SpireML.Tactical.Search do
   sampled state or RNG as their key.
   """
 
-  alias Spire.RNG
-  alias SpireML.Tactical.{Baseline, Belief, Position}
+  alias Spire.{Combat, RNG, State}
+  alias SpireML.Tactical.{Belief, Position}
 
   def run(combat, deck, rng, guide, options) do
     root = Position.observe(combat)
@@ -25,8 +25,9 @@ defmodule SpireML.Tactical.Search do
           "search requires a decision and positive simulation and depth limits"
         )
 
-    {priors, _} = evaluate(combat, root, guide, rng, 0)
-    tree = %{root.observation => node(root.actions, priors)}
+    {seed, rng} = RNG.next53(rng)
+    {priors, value} = evaluate(combat, root, guide, RNG.new(seed), 0)
+    tree = %{root.observation => node(root.actions, priors, value, RNG.new(seed))}
 
     {tree, rng} =
       Enum.reduce(1..budget, {tree, rng}, fn _, {tree, rng} ->
@@ -36,31 +37,36 @@ defmodule SpireML.Tactical.Search do
         {tree, rng}
       end)
 
-    visits =
-      for {action, edge} <- Map.fetch!(tree, root.observation).edges,
-          do: {action, edge.visits}
+    edges = Map.fetch!(tree, root.observation).edges
+    {best, _} = Enum.max_by(edges, fn {_, edge} -> {edge.visits, edge.total} end)
+    visits_by_action = Map.new(edges, fn {action, edge} -> {action, edge.visits} end)
+    visits = Enum.map(root.actions, &{&1, Map.fetch!(visits_by_action, &1)})
 
-    {best, _} = Enum.max_by(visits, &elem(&1, 1))
     {%{action: best, visits: visits, policy: Enum.map(visits, fn {_, n} -> n / budget end)}, rng}
   end
+
+  defp visit(%{phase: phase} = combat, tree, _guide, _rng, _depth, _exploration)
+       when phase in [:won, :lost],
+       do: {tree, outcome_value(combat)}
 
   defp visit(combat, tree, guide, rng, depth, exploration) do
     frame = Position.observe(combat)
 
     cond do
-      Position.terminal?(combat) or frame.actions == [] ->
-        {tree, outcome_value(combat)}
+      frame.actions == [] ->
+        {tree, estimate(combat)}
 
       depth == 0 ->
         {_, value} = evaluate(combat, frame, guide, rng, depth)
         {tree, value}
 
       current = Map.get(tree, frame.observation) ->
-        parent_mean = current.total / max(current.visits, 1)
+        first_play_value =
+          if current.visits == 0, do: current.initial, else: current.total / current.visits
 
         {action, edge} =
           Enum.max_by(current.edges, fn {_action, edge} ->
-            mean = if edge.visits == 0, do: parent_mean, else: edge.total / edge.visits
+            mean = if edge.visits == 0, do: first_play_value, else: edge.total / edge.visits
 
             mean +
               exploration * edge.prior * :math.sqrt(current.visits + 1) / (edge.visits + 1)
@@ -77,17 +83,20 @@ defmodule SpireML.Tactical.Search do
 
       true ->
         {priors, value} = evaluate(combat, frame, guide, rng, depth)
-        {Map.put(tree, frame.observation, node(frame.actions, priors)), value}
+        {Map.put(tree, frame.observation, node(frame.actions, priors, value, rng)), value}
     end
   end
 
-  defp node(actions, priors) do
+  defp node(actions, priors, value, rng) do
+    uniform = 0.1 / length(actions)
+
     edges =
       Enum.zip_with(actions, priors, fn action, prior ->
-        {action, %{prior: prior, visits: 0, total: 0.0}}
+        {action, %{prior: 0.9 * prior + uniform, visits: 0, total: 0.0}}
       end)
 
-    %{edges: edges, visits: 0, total: 0.0}
+    {edges, _} = RNG.shuffle(rng, edges)
+    %{edges: edges, visits: 0, total: 0.0, initial: utility(value)}
   end
 
   defp evaluate(combat, frame, :uniform, rng, depth) do
@@ -100,15 +109,35 @@ defmodule SpireML.Tactical.Search do
     {policy, value}
   end
 
-  defp random_rollout(combat, _, 0), do: outcome_value(combat)
+  defp random_rollout(%{phase: phase} = combat, _rng, _remaining) when phase in [:won, :lost],
+    do: outcome_value(combat)
+
+  defp random_rollout(combat, _, 0), do: estimate(combat)
 
   defp random_rollout(combat, rng, remaining) do
-    if Position.terminal?(combat) or Position.observe(combat).actions == [] do
-      outcome_value(combat)
-    else
-      {action, rng} = Baseline.random(combat, rng)
-      random_rollout(Position.step(combat, action), rng, remaining - 1)
+    case Combat.legal_actions(combat) do
+      [] ->
+        estimate(combat)
+
+      actions ->
+        {draw, rng} = RNG.random(rng)
+        action = Enum.at(Enum.sort(actions), trunc(draw * length(actions)))
+        {next, _trace} = Combat.step(combat, action)
+        random_rollout(next, rng, remaining - 1)
     end
+  end
+
+  defp estimate(combat) do
+    %{hp_fraction: hp} = Position.outcome(combat)
+
+    {enemy_hp, enemy_max_hp} =
+      Enum.reduce(combat.enemy_order, {0, 0}, fn id, {current, maximum} ->
+        enemy = State.actor!(combat.state, id)
+        {current + enemy.hp, maximum + enemy.max_hp}
+      end)
+
+    progress = 1.0 - enemy_hp / max(enemy_max_hp, 1)
+    [0.5 * (progress + hp), hp * (0.35 + 0.65 * progress)]
   end
 
   defp outcome_value(combat) do
