@@ -111,10 +111,8 @@ defmodule Spire.ModelObservation do
     |> Map.update!(:event, &project_event(&1, run.items.relics))
     |> Map.update!(:opening, &project_event(&1, run.items.relics))
     |> Map.update!(:shop, fn shop -> if shop, do: wrap(shop, [:stock], &ordered/1) end)
-    |> Map.update!(:draft, fn draft -> if draft, do: wrap(draft, [:cards], &ordered/1) end)
     |> Map.update!(:rewards, &project_rewards/1)
-    |> wrap([:daily, :act_keys], &unordered/1)
-    |> Map.update!(:specialized, &bag/1)
+    |> wrap([:act_keys], &unordered/1)
     |> Map.update!(:legal_actions, &actions(&1, slots))
     |> mechanics()
   end

@@ -225,6 +225,7 @@ defmodule Spire.Codec do
       |> Map.put_new("encounter_sequence", 0)
       |> Map.put_new("encounter_gold", 0)
       |> Map.put_new("encounter_items", [])
+      |> drop_retired_fields!([{"reward_modifiers", []}, {"reward_character", :null}])
 
     keys!(node, [
       "state",
@@ -309,7 +310,6 @@ defmodule Spire.Codec do
     :boss,
     :relic,
     :potion,
-    :transform,
     :upgrade
   ]
   @run_phases [
@@ -325,12 +325,7 @@ defmodule Spire.Codec do
     :event,
     :event_combat,
     :opening_start,
-    :opening_choice,
-    :quick_start,
-    :quick_shop,
-    :daily_opening,
-    :daily_preview,
-    :daily_draft
+    :opening_choice
   ]
   @run_event_ops [
     :apply_drawn_curse,
@@ -339,7 +334,6 @@ defmodule Spire.Codec do
     :damage,
     :draw_curse,
     :equip,
-    :gain_boss,
     :gain_colorless,
     :gain_curses,
     :gain_gold,
@@ -356,13 +350,8 @@ defmodule Spire.Codec do
     :lose_max_hp,
     :normal_offer,
     :normal_packs,
-    :optional_remove,
-    :optional_transform,
-    :optional_upgrade,
     :pay_potion,
     :pay_relic,
-    :quick_face,
-    :quick_roll,
     :random_upgrade,
     :rare_offer,
     :relic_offer,
@@ -383,10 +372,8 @@ defmodule Spire.Codec do
     :advance_region,
     :begin_combat,
     :claim_sapphire,
-    :daily_transform,
     :end_run,
     :finish_combat,
-    :finish_daily_preview,
     :finish_room,
     :open_combat_item,
     :recall,
@@ -395,7 +382,7 @@ defmodule Spire.Codec do
   ]
   @shop_simple_actions [:close_shop, :return_shop_stock]
   @shop_index_actions [:buy_shop_item, :discard_shop_potion, :return_shop_item]
-  @run_index_actions [:draft_card, :discard_for_reward, :claim_bonus_potion, :skip_bonus_potion]
+  @run_index_actions [:discard_for_reward, :claim_bonus_potion, :skip_bonus_potion]
   @run_string_actions [:activate_relic, :enter_room, :neow, :smith]
 
   @doc "Trusted worker checkpoint for a full run, including private decks and RNG."
@@ -410,8 +397,6 @@ defmodule Spire.Codec do
       active_encounter: if(run.active_encounter, do: Tuple.to_list(run.active_encounter)),
       rewards: run_rewards_data(run.rewards),
       shop: run_shop_data(run.shop),
-      draft: run_draft_data(run.draft),
-      specialized: Enum.map(run.specialized, &card_data/1),
       event: run_event_data(run.event),
       opening: run_event_data(run.opening),
       event_encounter: run_event_option_data(run.event_encounter)
@@ -420,13 +405,18 @@ defmodule Spire.Codec do
   end
 
   def decode_run(json) do
-    node = envelope!(json, "run")
-
     node =
-      Map.put_new(node, "daily_outcomes", %{
-        "specialized_card" => :null,
-        "sealed_rarities" => :null
-      })
+      envelope!(json, "run")
+      |> drop_retired_fields!([
+        {"daily", []},
+        {"daily_event", false},
+        {"daily_transform", false},
+        {"daily_outcomes", %{"specialized_card" => :null, "sealed_rarities" => :null}},
+        {"quick_start", :null},
+        {"draft", :null},
+        {"specialized", []}
+      ])
+      |> Map.delete("neow_complete")
 
     values = run_fields!(node, Run)
 
@@ -446,6 +436,8 @@ defmodule Spire.Codec do
       raise ArgumentError, "invalid run checkpoint"
     end
 
+    character = run_optional_enum!(values.character, @run_characters)
+
     struct!(
       Run,
       Map.merge(values, %{
@@ -454,10 +446,7 @@ defmodule Spire.Codec do
         region: region,
         phase: phase,
         rng: Spire.RNG.new(rng),
-        character: run_optional_enum!(values.character, @run_characters),
-        quick_start: run_optional_enum!(values.quick_start, [:city, :beyond, :ending]),
-        daily: Enum.map(values.daily, &enum!(&1, Spire.Daily.modifiers())),
-        daily_outcomes: run_daily_outcomes!(values.daily_outcomes),
+        character: character,
         act_keys: Enum.map(values.act_keys, &enum!(&1, [:ruby, :sapphire, :emerald])),
         event_decks:
           Map.new(values.event_decks, fn {region, keys} ->
@@ -468,8 +457,6 @@ defmodule Spire.Codec do
         combat: if(values.combat, do: decode_combat(nested_json(values.combat))),
         rewards: run_rewards!(values.rewards),
         shop: run_shop!(values.shop),
-        draft: run_draft!(values.draft),
-        specialized: Enum.map(values.specialized, &card!/1),
         event: run_event!(values.event),
         opening: run_event!(values.opening),
         event_encounter: run_event_option!(values.event_encounter)
@@ -498,13 +485,14 @@ defmodule Spire.Codec do
   defp run_action_data({:ignore_path, key, room}),
     do: %{op: :ignore_path, value: [key, room]}
 
-  defp run_action_data({:reveal_reward, kind, sources}),
-    do: %{op: :reveal_reward, kind: kind, sources: sources}
-
   defp run_action_data({:shop, action}) when is_atom(action), do: %{op: :shop, action: [action]}
   defp run_action_data({:shop, {action, value}}), do: %{op: :shop, action: [action, value]}
 
-  defp run_action_data({op, value}), do: %{op: op, value: value}
+  defp run_action_data({op, value})
+       when op in @run_index_actions or op in @run_string_actions or
+              op in [:reveal_reward, :skip_reward, :claim_reward],
+       do: %{op: op, value: value}
+
   defp run_action_data(op) when op in @run_simple_actions, do: %{op: op}
 
   defp run_action!(%{"op" => op} = node) do
@@ -535,12 +523,6 @@ defmodule Spire.Codec do
         keys!(node, ["op", "value", "payment"])
         {:event, run_string!(node["value"]), run_payment!(node["payment"])}
 
-      "reveal_reward" when is_map_key(node, "sources") ->
-        keys!(node, ["op", "kind", "sources"])
-
-        {:reveal_reward, enum!(node["kind"], [:normal, :upgraded_normal, :rare]),
-         run_reward_sources!(node["sources"])}
-
       op when is_map_key(node, "value") ->
         keys!(node, ["op", "value"])
         run_parameter_action!(op, node["value"])
@@ -556,20 +538,12 @@ defmodule Spire.Codec do
   defp run_parameter_action!("ignore_path", [key, room]),
     do: {:ignore_path, run_string!(key), run_string!(room)}
 
-  defp run_parameter_action!("quick_start", region),
-    do: {:quick_start, enum!(region, [:city, :beyond, :ending])}
-
-  defp run_parameter_action!("event_reward_sources", "skip"), do: {:event_reward_sources, :skip}
-
-  defp run_parameter_action!("event_reward_sources", sources),
-    do: {:event_reward_sources, run_reward_sources!(sources)}
-
   defp run_parameter_action!(op, value)
        when op in ["reveal_reward", "skip_reward", "claim_reward"],
        do: {enum!(op, [:reveal_reward, :skip_reward, :claim_reward]), enum!(value, @run_rewards)}
 
   defp run_parameter_action!(op, value)
-       when op in ["draft_card", "discard_for_reward", "claim_bonus_potion", "skip_bonus_potion"],
+       when op in ["discard_for_reward", "claim_bonus_potion", "skip_bonus_potion"],
        do: {enum!(op, @run_index_actions), nonnegative!(value)}
 
   defp run_parameter_action!(op, value), do: {enum!(op, @run_string_actions), run_string!(value)}
@@ -578,9 +552,13 @@ defmodule Spire.Codec do
   defp run_shop_action!(["shop_remove", copy]), do: {:shop_remove, run_string!(copy)}
   defp run_shop_action!([op, index]), do: {enum!(op, @shop_index_actions), nonnegative!(index)}
 
-  defp run_reward_sources!(sources) when length(sources) == 3 do
-    unless Enum.uniq(sources) == sources, do: raise(ArgumentError, "duplicate reward source")
-    Enum.map(sources, &enum!(&1, @run_characters ++ [:colorless]))
+  defp drop_retired_fields!(node, defaults) do
+    Enum.reduce(defaults, node, fn {key, default}, current ->
+      unless Map.get(current, key, default) == default,
+        do: raise(ArgumentError, "checkpoint uses a retired run mode")
+
+      Map.delete(current, key)
+    end)
   end
 
   defp run_fields!(node, module) do
@@ -703,41 +681,6 @@ defmodule Spire.Codec do
     %Merchant{closing: node["closing"], removed: node["removed"], stock: stock}
   end
 
-  defp run_draft_data(nil), do: nil
-
-  defp run_draft_data(draft),
-    do: %{
-      remaining: draft.remaining,
-      held: draft.held,
-      stock: Enum.map(draft.stock, fn {source, card} -> [source, card_data(card)] end)
-    }
-
-  defp run_draft!(nil), do: nil
-
-  defp run_draft!(node) do
-    node = Map.put_new(node, "held", true)
-    keys!(node, ["remaining", "stock", "held"])
-
-    %{
-      remaining: nonnegative!(node["remaining"]),
-      held: node["held"],
-      stock:
-        Enum.map(node["stock"], fn [source, card] ->
-          {enum!(source, [:normal, :rare]), card!(card)}
-        end)
-    }
-  end
-
-  defp run_daily_outcomes!(node) do
-    keys!(node, ["specialized_card", "sealed_rarities"])
-
-    rarities =
-      if node["sealed_rarities"] != :null,
-        do: Enum.map(node["sealed_rarities"], &enum!(&1, [:common, :uncommon, :rare]))
-
-    %{specialized_card: nullable(node["specialized_card"]), sealed_rarities: rarities}
-  end
-
   defp run_event_data(nil), do: nil
 
   defp run_event_data(event) do
@@ -761,7 +704,12 @@ defmodule Spire.Codec do
 
   defp run_event!(node) do
     node = Map.put_new(node, "available_encounters", ["combat", "elite"])
-    fields = run_fields!(node, RunEvent)
+
+    fields =
+      node
+      |> drop_retired_fields!([{"modifiers", []}, {"reward_sources", :null}])
+      |> run_fields!(RunEvent)
+
     definition = run_fields!(fields.definition, RunEventDefinition)
 
     definition =
@@ -778,11 +726,9 @@ defmodule Spire.Codec do
         payment: run_payment!(fields.payment),
         payment_rarity: run_optional_enum!(fields.payment_rarity, CardFilter.rarities()),
         pending_curse: if(fields.pending_curse, do: card!(fields.pending_curse)),
-        reward_sources: run_optional_enum!(fields.reward_sources, [:normal, :rare]),
         available_encounters:
           Enum.map(fields.available_encounters, &enum!(&1, [:combat, :elite])),
-        effects: Enum.map(fields.effects, &run_event_rule!/1),
-        modifiers: Enum.map(fields.modifiers, &enum!(&1, Spire.Daily.modifiers()))
+        effects: Enum.map(fields.effects, &run_event_rule!/1)
     })
   end
 

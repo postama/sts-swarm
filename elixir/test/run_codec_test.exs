@@ -73,16 +73,12 @@ defmodule Spire.RunCodecTest do
     checkpoint(shop)
   end
 
-  test "run checkpoints resume a prepared or partially drafted opening" do
+  test "run checkpoints resume both stages of the Neow opening" do
     run = run([:combat], seed: 8)
     assert run.phase == :opening_start
     run = checkpoint(run)
     neow = Run.step(run, {:item, :skip_run_reward})
     assert neow.phase == :opening_choice
     checkpoint(neow)
-
-    draft = run([:combat], seed: 8, daily: [:sealed_deck])
-    assert draft.phase == :daily_draft
-    draft |> Run.step({:draft_card, 4}) |> checkpoint()
   end
 end

@@ -104,64 +104,6 @@ defmodule Spire.RunProgressionTest do
     assert Run.observe(win_combat(run, 60)).boss == nil
   end
 
-  test "Terminal and Insanity change a won combat before moving on" do
-    run =
-      Run.board_game(combat_ready_items(), %{exordium: map([{:combat, false}])}, :ironclad,
-        daily: [:terminal, :insanity],
-        encounter_decks: %{exordium: %{combat: ["BGCultist"]}}
-      )
-      |> Run.step({:enter_room, "0"})
-      |> Run.step(:begin_combat)
-      |> win_combat(60)
-
-    actor = State.actor!(run.items.state, run.items.owner)
-    assert actor.hp == actor.max_hp - 1
-    assert :daily_transform in Run.legal_actions(run)
-
-    transformed = Run.step(run, :daily_transform)
-    assert transformed == Run.step(run, :daily_transform)
-    refute :daily_transform in Run.legal_actions(transformed)
-    assert length(transformed.items.deck) == length(run.items.deck)
-    assert transformed.items.deck != run.items.deck
-  end
-
-  test "lethal Terminal losses prevent rewards, keys and boss progression" do
-    potion_deck = Spire.Content.BoardGame.Potions.shuffled_deck(9)
-    [offered | rest] = potion_deck
-    beast = Spire.Content.BoardGame.Relics.fetch!("BGWhite Beast Statue")
-    items = RunItems.equip(combat_ready_items(), beast)
-    items = put_in(items.state.potion_deck, potion_deck)
-
-    for {room, encounter} <- [elite: "BoardGame:Gremlin Nob", boss: "BoardGame:Hexaghost"] do
-      run =
-        Run.new(items, %{exordium: map([{room, room == :elite}])},
-          act_four_unlocked: true,
-          daily: [:terminal, :insanity],
-          encounter_decks: %{exordium: %{room => [encounter]}}
-        )
-
-      run = put_in(run.items.state.actors["p"].hp, 1)
-
-      run =
-        run
-        |> Run.step({:enter_room, "0"})
-        |> Run.step(:begin_combat)
-        |> win_combat(60)
-
-      seen = Run.observe(run)
-      assert seen.phase == :lost
-      assert seen.items.state.actors["p"].hp == 0
-      assert seen.legal_actions == []
-      assert seen.act_keys == []
-      assert seen.bosses_defeated == 0
-      assert seen.rewards.unrevealed == []
-      assert seen.rewards.bonus_potions == []
-      assert run.items.state.potion_deck == rest ++ [offered]
-      refute run.daily_transform
-      assert run == Codec.decode_run(Codec.encode_run(run))
-    end
-  end
-
   test "regular Summon pools return to the deck between combats in the same Act" do
     key = "BoardGame:Easy Small Slimes"
     maps = %{exordium: map([{:combat, false}, {:combat, false}])}
@@ -265,13 +207,13 @@ defmodule Spire.RunProgressionTest do
     assert %{block: 0, hp: 498, gold: 3} = Run.observe(run).items.state.actors["p"]
   end
 
-  test "Event combat pays its own reward and settles Deadly Events after the reward choice" do
+  test "Event combat pays its own reward independently of the Act boss" do
     maps = %{exordium: map([{:event, false}, {:boss, false}])}
     encounter_decks = %{exordium: %{boss: ["BoardGame:Hexaghost"]}}
 
     run =
       Run.board_game(combat_ready_items(), maps, :ironclad,
-        daily: [:deadly_events],
+        neow: false,
         encounter_decks: encounter_decks,
         event_decks: %{exordium: ["BGMindBloom"]}
       )
@@ -291,7 +233,7 @@ defmodule Spire.RunProgressionTest do
     refute {:enter_room, "1"} in Run.legal_actions(victory)
 
     resolved = Run.step(victory, {:skip_reward, :relic})
-    assert State.actor!(resolved.items.state, "p").hp == 498
+    assert State.actor!(resolved.items.state, "p").hp == 500
     assert {:enter_room, "1"} in Run.legal_actions(resolved)
     assert Codec.decode_run(Codec.encode_run(resolved)) == resolved
   end

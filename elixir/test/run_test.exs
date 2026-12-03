@@ -23,7 +23,7 @@ defmodule Spire.RunTest do
 
   test "run observations and actions cannot distinguish face-down contents or hidden deck order" do
     start = room("start", 0, :campfire)
-    face_down = room("middle", 1, :elite, token: true, burning: true)
+    face_down = room("middle", 1, :elite, token: true)
     paths = [{"start", "middle"}]
 
     first = run([start, face_down], paths, uncertain_future: true, seed: 13)
@@ -310,61 +310,5 @@ defmodule Spire.RunTest do
     assert RunItems.owned_relics(protected.items) == [omamori]
     assert protected.items.decks.curse == [curse]
     assert protected.items.deck == run.items.deck
-  end
-
-  for {region, rolls, packs} <- [{:city, 1, 4}, {:beyond, 3, 4}, {:ending, 5, 5}] do
-    @region region
-    @rolls rolls
-    @packs packs
-    test "Quick Start resolves each #{region} die reward and ends at the destination Merchant" do
-      map = RunMap.new([room("first", 0, :combat)], [], "first")
-
-      run =
-        Run.board_game(items(), %{exordium: map, city: map, beyond: map}, :ironclad,
-          seed: 17,
-          act_four_unlocked: true
-        )
-        |> Run.step({:item, :skip_run_reward})
-        |> Run.step({:neow, "1"})
-        |> finish_opening()
-
-      {shop, actions} =
-        run
-        |> Run.step({:quick_start, @region})
-        |> finish_quick_start([])
-
-      assert Enum.count(actions, &(&1 == {:item, :lock_event_die})) == @rolls
-      assert Enum.take(actions, @packs) == List.duplicate({:item, :skip_run_reward}, @packs)
-      assert shop.shop
-      assert shop.region == :exordium
-      assert shop.position == nil
-
-      closing = Run.step(shop, {:shop, :close_shop})
-
-      assert Run.preview(closing, {:shop, :return_shop_stock}).blocked_effect ==
-               %{op: :act_setup}
-
-      arrived = Run.step(closing, {:shop, :return_shop_stock})
-      assert Run.observe(arrived).region == @region
-      entry = if @region == :ending, do: "act4_rest", else: "first"
-      assert {:enter_room, entry} in Run.legal_actions(arrived)
-    end
-  end
-
-  defp finish_opening(%{phase: :entry} = run), do: run
-  defp finish_opening(run), do: run |> choose_opening_action() |> finish_opening()
-
-  defp finish_quick_start(%{phase: :quick_shop} = run, actions), do: {run, Enum.reverse(actions)}
-
-  defp finish_quick_start(run, actions) do
-    action = opening_action(run)
-    finish_quick_start(Run.step(run, action), [action | actions])
-  end
-
-  defp choose_opening_action(run), do: Run.step(run, opening_action(run))
-
-  defp opening_action(run) do
-    actions = Run.legal_actions(run)
-    Enum.find(actions, &(&1 == {:item, :skip_run_reward})) || hd(actions)
   end
 end

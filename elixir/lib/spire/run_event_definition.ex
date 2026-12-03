@@ -74,7 +74,7 @@ defmodule Spire.RunEventDefinition do
         :damage -> :damage
         op when op in [:heal, :heal_full, :lose_hp, :gain_max_hp, :lose_max_hp] -> :hp
         op when op in [:gain_gold, :lose_gold, :lose_all_gold, :trade_relic] -> :gold
-        op when op in [:roll, :quick_roll] -> :die_face
+        :roll -> :die_face
         _ -> :count
       end
 
