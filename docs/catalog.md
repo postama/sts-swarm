@@ -19,6 +19,40 @@ limits, and cleanup. This checks shared rules; per-entity printed-face
 verification status and the verification session log are tracked in
 [docs/printed-audit.md](printed-audit.md).
 
+## Act I–III map setup
+
+- Rulebook v2.30 pp. 3–5 and 9 list two map boards, show one Act I face, and
+  specify a random Act I map, followed by board and token setup for each later
+  Act. The boot starts at the bottom Encounter and follows printed paths upward
+  to the Boss. The setup illustration shows fixed Encounter, Event, Treasure,
+  Merchant, Campfire and Boss spaces, plus eight dark and seven light slots.
+  [Official rulebook](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf#page=4)
+- The base game has two Act I layouts on one double-sided board, with Acts II
+  and III on the second board. The setup illustration covers one face and the
+  imported mod assets contain no full board references. The other Act I face
+  and the Act II and III paths and space markings remain unaudited here. Seeded
+  setup takes supplied layouts, so every room and path comes from explicit input.
+  [Retail board photographs](https://www.meeplemountain.com/reviews/slay-the-spire-the-board-game/)
+- Rulebook p. 4 calls for shuffling the tokens face down, dealing each back to
+  matching slots, then revealing the faces. The implementation uses eight dark
+  tokens (three Encounters, three Elites, two Events) and seven light tokens
+  (one Encounter, one Event, three Campfires, two Merchants). The rulebook does
+  not tabulate the face-by-back inventory. These counts are corroborated by a
+  retail component count and two replacement sets, with direct verification of
+  the full face-by-back breakdown against publisher components still pending.
+  [Retail component count](https://boardgamegeek.com/image/8229378/slay-the-spire-the-board-game),
+  [face and back counts](https://3dgo.app/models/makerworld/1918423),
+  [replacement face counts](https://www.customeeple.com/product/slay-the-spire-compatible-tokens-107tk/)
+- Uncertain Future (p. 21) leaves tokens face down until landing on them, so
+  the observation exposes their backs and hides their faces. When Act IV is
+  unlocked (p. 22), the Burning Elite replaces one dark Encounter token until
+  the Emerald Key is earned. Dealing every dark token and then choosing one
+  uniformly from the dealt dark Encounters gives the same distribution as
+  shuffling with the replacement already in the pool.
+  [Official rulebook](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf#page=21)
+
+## Catalog entries
+
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
 | Corpse Explosion | Python two-Energy Skill, two Poison and physical attachment; imported row damage/discard text; official v2.30 p.18 once-only FAQ; user clarified one physical combat-wide attachment | Three Poison and ten row damage instead of six; same cost | 128 named source scenarios plus real Burst, Poison defeat, Omniscience and Sadistic Nature between copied/original plays; discard timing corrected to the deferred ability window; marked-Boss row scope remains raised for clarification; fresh printed numbers pending; see physical attachments |
