@@ -139,6 +139,9 @@ defmodule Spire.RelicTest do
     {combat, _} = Combat.step(combat, {:use_relic, PowerChange.item_key(:relic, "BGCalipers")})
     {combat, _} = Combat.step(combat, :end_turn)
     assert State.actor!(combat.state, "p").block == 3
+    assert State.zones!(combat.state, "p").hand == ~w(c)
+    [{:reaction, id}] = Combat.legal_actions(combat)
+    {combat, _} = Combat.step(combat, {:reaction, id})
     assert State.zones!(combat.state, "p").hand == ~w(c b)
     refute Map.has_key?(combat.state.powers["p"], "preserve_block_at_next_reset")
   end
