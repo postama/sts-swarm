@@ -76,9 +76,10 @@ defmodule Spire.Codec do
     Zones
   }
 
-  # One fixed development version for all document kinds. Do not bump per mechanic.
-  @development_schema_version 1
-  def schema_version, do: @development_schema_version
+  # Worker/replay version 1 is frozen. Incompatible changes need a new version
+  # and an explicit compatibility policy (docs/port/serialization.md).
+  @schema_version 1
+  def schema_version, do: @schema_version
 
   @effects [
     :defeat_if_hp_at_most,
@@ -188,7 +189,7 @@ defmodule Spire.Codec do
 
   @doc "Trusted run item snapshot, including hidden reward decks and resumable decisions."
   def encode_run_items(%RunItems{} = run) do
-    encode("run_items", %{
+    data = %{
       state: :json.decode(encode_state(run.state)),
       catalog: :json.decode(encode_catalog(run.catalog)),
       owner: run.owner,
@@ -215,7 +216,9 @@ defmodule Spire.Codec do
       encounter_gold: run.encounter_gold,
       encounter_items: run.encounter_items,
       combat_item: if(run.combat_item, do: worker_data(run.combat_item))
-    })
+    }
+
+    encode("run_items", data)
   end
 
   def decode_run_items(json) do
@@ -328,11 +331,9 @@ defmodule Spire.Codec do
     :opening_choice
   ]
   @run_event_ops [
-    :apply_drawn_curse,
     :boss_offer,
     :colorless_packs,
     :damage,
-    :draw_curse,
     :equip,
     :gain_colorless,
     :gain_curses,
@@ -360,7 +361,6 @@ defmodule Spire.Codec do
     :remove_revealed,
     :remove_tag,
     :roll,
-    :second_curse,
     :take_hidden_relic,
     :take_revealed_relic,
     :trade_relic,
@@ -437,14 +437,21 @@ defmodule Spire.Codec do
     end
 
     character = run_optional_enum!(values.character, @run_characters)
+    items = values.items |> nested_json() |> decode_run_items()
 
     struct!(
       Run,
       Map.merge(values, %{
-        items: decode_run_items(nested_json(values.items)),
+        items: items,
         maps: maps,
         region: region,
         phase: phase,
+        floor: nonnegative!(values.floor),
+        bosses_defeated: nonnegative!(values.bosses_defeated),
+        uncertain_future: run_boolean!(values.uncertain_future),
+        act_four_unlocked: run_boolean!(values.act_four_unlocked),
+        colorless_unlocked: run_boolean!(values.colorless_unlocked),
+        enemy_pools: run_enemy_pools!(values.enemy_pools),
         rng: Spire.RNG.new(rng),
         character: character,
         act_keys: Enum.map(values.act_keys, &enum!(&1, [:ruby, :sapphire, :emerald])),
@@ -572,6 +579,15 @@ defmodule Spire.Codec do
   defp run_string!(value) when is_binary(value) and value != "", do: value
   defp run_string!(_), do: raise(ArgumentError, "invalid run identifier")
   defp run_strings!(values) when is_list(values), do: Enum.map(values, &run_string!/1)
+  defp run_strings!(_values), do: raise(ArgumentError, "invalid run string list")
+
+  defp run_boolean!(value) when is_boolean(value), do: value
+  defp run_boolean!(_value), do: raise(ArgumentError, "invalid run boolean")
+
+  defp run_enemy_pools!(pools) when is_map(pools),
+    do: Map.new(pools, fn {key, members} -> {run_string!(key), run_strings!(members)} end)
+
+  defp run_enemy_pools!(_pools), do: raise(ArgumentError, "invalid run enemy pools")
   defp run_optional_enum!(nil, _allowed), do: nil
   defp run_optional_enum!(value, allowed), do: enum!(value, allowed)
 
@@ -695,7 +711,6 @@ defmodule Spire.Codec do
       definition: definition,
       option: run_event_option_data(event.option),
       payment: if(event.payment, do: Tuple.to_list(event.payment)),
-      pending_curse: if(event.pending_curse, do: card_data(event.pending_curse)),
       effects: Enum.map(event.effects, &run_event_rule_data/1)
     })
   end
@@ -707,6 +722,7 @@ defmodule Spire.Codec do
 
     fields =
       node
+      |> Map.delete("pending_curse")
       |> drop_retired_fields!([{"modifiers", []}, {"reward_sources", :null}])
       |> run_fields!(RunEvent)
 
@@ -725,7 +741,6 @@ defmodule Spire.Codec do
         option: run_event_option!(fields.option),
         payment: run_payment!(fields.payment),
         payment_rarity: run_optional_enum!(fields.payment_rarity, CardFilter.rarities()),
-        pending_curse: if(fields.pending_curse, do: card!(fields.pending_curse)),
         available_encounters:
           Enum.map(fields.available_encounters, &enum!(&1, [:combat, :elite])),
         effects: Enum.map(fields.effects, &run_event_rule!/1)
@@ -766,8 +781,15 @@ defmodule Spire.Codec do
     })
   end
 
-  defp run_event_rule_data(rule),
-    do: Map.from_struct(rule) |> Map.update!(:amount, &Quantity.mechanics/1)
+  defp run_event_rule_data(rule) do
+    rule
+    |> Map.from_struct()
+    |> Map.update!(:amount, &Quantity.mechanics/1)
+    |> Map.update!(:relic, fn
+      %Relic{} = relic -> relic_data(relic)
+      key -> key
+    end)
+  end
 
   defp run_event_rule!(node) do
     fields = run_fields!(node, RunEventDefinition.Rule)
@@ -776,6 +798,7 @@ defmodule Spire.Codec do
       fields
       | amount: quantity!(fields.amount),
         op: enum!(fields.op, @run_event_ops),
+        relic: if(is_map(fields.relic), do: relic!(fields.relic), else: fields.relic),
         card_tag: run_optional_enum!(fields.card_tag, CardFilter.tags()),
         card_rarity: run_optional_enum!(fields.card_rarity, CardFilter.rarities()),
         character: run_optional_enum!(fields.character, @run_characters),
@@ -1276,6 +1299,19 @@ defmodule Spire.Codec do
              end)}
           end)
       }
+      |> put_enemy_die_intents(state.enemy_die_intents)
+    )
+  end
+
+  defp put_enemy_die_intents(data, intents) when map_size(intents) == 0, do: data
+
+  defp put_enemy_die_intents(data, intents) do
+    Map.put(
+      data,
+      :enemy_die_intents,
+      Map.new(intents, fn {id, groups} ->
+        {id, Enum.map(groups, &Map.update!(&1, :body, fn rule -> worker_data(rule) end))}
+      end)
     )
   end
 
@@ -1288,6 +1324,7 @@ defmodule Spire.Codec do
       |> Map.put_new("potion_deck", :null)
       |> Map.put_new("potion_offers", %{})
       |> Map.put_new("run_item_request", :null)
+      |> Map.put_new("enemy_die_intents", %{})
       |> Map.put_new("summons", %{})
       |> Map.put_new("summon_pools", %{})
       |> Map.put_new("next_summon", 1)
@@ -1314,6 +1351,7 @@ defmodule Spire.Codec do
       "poison",
       "enemy_layout",
       "enemy_intents",
+      "enemy_die_intents",
       "summons",
       "summon_pools",
       "next_summon",
@@ -1541,6 +1579,14 @@ defmodule Spire.Codec do
              end)}
           end),
         enemy_intents: Map.new(data["enemy_intents"], fn {id, rule} -> {id, rule!(rule)} end),
+        enemy_die_intents:
+          Map.new(data["enemy_die_intents"], fn {id, groups} ->
+            {id,
+             Enum.map(groups, fn group ->
+               keys!(group, ["faces", "body"])
+               %{faces: group["faces"], body: rule!(group["body"])}
+             end)}
+          end),
         summons:
           Map.new(data["summons"], fn {id, entry} ->
             keys!(entry, ["definition", "owner", "group", "placement", "index"])
@@ -1657,8 +1703,9 @@ defmodule Spire.Codec do
   defp decode_run_item_request(state, node) do
     %RunItemHandoff{owner: owner} = request = rule!(node)
 
-    unless State.actor!(state, owner).role == :player,
-      do: raise(ArgumentError, "invalid run item owner")
+    unless State.actor!(state, owner).role == :player and
+             request.suspended_frames <= length(state.reaction_continuations),
+           do: raise(ArgumentError, "invalid run item request")
 
     %{state | run_item_request: request}
   end
@@ -1870,7 +1917,7 @@ defmodule Spire.Codec do
   end
 
   defp encode(kind, payload) do
-    %{schema_version: @development_schema_version, kind: kind, payload: payload}
+    %{schema_version: @schema_version, kind: kind, payload: payload}
     |> data()
     |> canonical()
     |> IO.iodata_to_binary()
@@ -1880,7 +1927,7 @@ defmodule Spire.Codec do
     document = :json.decode(json)
     keys!(document, ["schema_version", "kind", "payload"])
 
-    unless document["schema_version"] === @development_schema_version and document["kind"] == kind,
+    unless document["schema_version"] === @schema_version and document["kind"] == kind,
       do: raise(ArgumentError, "unsupported schema version or document kind")
 
     document["payload"]
@@ -1957,6 +2004,7 @@ defmodule Spire.Codec do
 
   defp rule!(%{"op" => op} = node)
        when op in ["selected_hits", "selected_hit", "finish_selected_hits"] do
+    {totals, node} = Map.pop(node, "damage_totals", %{})
     keys!(node, ["op", "source", "target", "amounts", "modifiers", "vulnerability", "cleanup"])
 
     unless node["cleanup"] == "once_per_attack",
@@ -1990,7 +2038,13 @@ defmodule Spire.Codec do
       if(node["target"] == :null, do: nil, else: target!(node["target"])),
       Enum.map(node["amounts"], &quantity!/1),
       modifiers,
-      node["vulnerability"]
+      node["vulnerability"],
+      Map.new(totals, fn {target, hp} ->
+        case quantity!(hp) do
+          %Quantity{unit: :hp, expression: {:literal, amount}} -> {target, amount}
+          _ -> raise ArgumentError, "invalid selected-hit HP damage"
+        end
+      end)
     )
   end
 
@@ -2008,8 +2062,14 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "run_item_handoff"} = node) do
+    {frames, node} = Map.pop(node, "suspended_frames", 0)
     keys!(node, ["op", "owner", "effect"])
-    RunItemHandoff.new(target!(node["owner"]), run_item_effect!(node["effect"]))
+
+    unless is_integer(frames) and frames >= 0,
+      do: raise(ArgumentError, "invalid handoff frame count")
+
+    rule = RunItemHandoff.new(target!(node["owner"]), run_item_effect!(node["effect"]))
+    %{rule | suspended_frames: frames}
   end
 
   defp rule!(%{"op" => "offer_potions"} = node) do
@@ -3068,7 +3128,9 @@ defmodule Spire.Codec do
     expected =
       cap |> Spire.HpLossCap.mechanics() |> canonical() |> IO.iodata_to_binary() |> :json.decode()
 
-    unless node == expected, do: raise(ArgumentError, "invalid HP-loss cap rules")
+    unless node == expected or node == %{expected | "reapplication" => "preserve_remaining"},
+      do: raise(ArgumentError, "invalid HP-loss cap rules")
+
     cap
   end
 
@@ -3288,22 +3350,49 @@ defmodule Spire.Codec do
     })
   end
 
+  defp worker_data(%RunItemHandoff{suspended_frames: 0} = rule),
+    do: RunItemHandoff.mechanics(rule)
+
+  defp worker_data(%RunItemHandoff{} = rule),
+    do: Map.put(RunItemHandoff.mechanics(rule), :suspended_frames, rule.suspended_frames)
+
   defp worker_data(%module{} = value) do
     node = module.mechanics(value)
 
-    node =
-      Enum.reduce(Map.from_struct(value), node, fn {key, child}, acc ->
-        if Map.has_key?(acc, key) and
-             (is_struct(child) or (is_list(child) and Enum.all?(child, &is_struct/1))),
-           do: Map.put(acc, key, worker_data(child)),
-           else: acc
-      end)
+    node = worker_fields(Map.from_struct(value), node)
 
     if module in [Card, Power, Potion], do: Map.put(node, :key, value.key), else: node
   end
 
   defp worker_data(values) when is_list(values), do: Enum.map(values, &worker_data/1)
   defp worker_data(value), do: value
+
+  # Use an explicit worker_data clause when mechanics renames or restructures a field
+  # that contains definitions. For matching fields, descend through maps and sequences.
+  defp worker_fields(source, projected) do
+    Map.new(projected, fn {key, child} ->
+      {key, worker_child(Map.get(source, key), child)}
+    end)
+  end
+
+  defp worker_child(%module{} = child, projected) when is_map(projected) do
+    if function_exported?(module, :mechanics, 1) and module.mechanics(child) == projected,
+      do: worker_data(child),
+      else: projected
+  end
+
+  defp worker_child(source, projected) when is_map(source) and is_map(projected),
+    do: worker_fields(source, projected)
+
+  defp worker_child(source, projected)
+       when is_list(source) and is_list(projected) and length(source) == length(projected),
+       do: Enum.zip_with(source, projected, &worker_child/2)
+
+  defp worker_child(source, projected) when is_tuple(source) and is_tuple(projected) do
+    source |> Tuple.to_list() |> worker_child(Tuple.to_list(projected)) |> List.to_tuple()
+  end
+
+  defp worker_child(_source, projected), do: projected
 
   defp card_data(card), do: worker_data(card)
 

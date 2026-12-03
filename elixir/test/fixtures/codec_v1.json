@@ -1,0 +1,1287 @@
+{
+  "action": {
+    "kind": "action",
+    "payload": {
+      "copy": "copy",
+      "op": "play_card",
+      "target": null,
+      "x_energy": null
+    },
+    "schema_version": 1
+  },
+  "card": {
+    "kind": "card",
+    "payload": {
+      "body": {
+        "effects": [],
+        "op": "sequence"
+      },
+      "character": null,
+      "contains_strike": false,
+      "copyable": true,
+      "copyable_by_history": false,
+      "cost": {
+        "op": "literal",
+        "unit": "energy",
+        "value": 0
+      },
+      "destination": "discard",
+      "ethereal": false,
+      "exhaust_destination": "exhaust",
+      "intrinsic": [],
+      "key": "probe",
+      "kind": "skill",
+      "on_draw": null,
+      "on_master_deck_remove": null,
+      "on_scry_discard": null,
+      "play_condition": {
+        "arguments": [],
+        "op": "all"
+      },
+      "playable": true,
+      "printed_cost": {
+        "op": "literal",
+        "unit": "energy",
+        "value": 0
+      },
+      "purgeable": true,
+      "rarity": null,
+      "recoverable_from_exhaust": true,
+      "replayable": true,
+      "retain": false,
+      "tags": [],
+      "target": "none",
+      "unplayable_destination": "discard",
+      "upgrade": null
+    },
+    "schema_version": 1
+  },
+  "catalog": {
+    "kind": "catalog",
+    "payload": {
+      "copies": {
+        "copy": "probe"
+      },
+      "definitions": {
+        "probe": {
+          "body": {
+            "effects": [],
+            "op": "sequence"
+          },
+          "character": null,
+          "contains_strike": false,
+          "copyable": true,
+          "copyable_by_history": false,
+          "cost": {
+            "op": "literal",
+            "unit": "energy",
+            "value": 0
+          },
+          "destination": "discard",
+          "ethereal": false,
+          "exhaust_destination": "exhaust",
+          "intrinsic": [],
+          "key": "probe",
+          "kind": "skill",
+          "on_draw": null,
+          "on_master_deck_remove": null,
+          "on_scry_discard": null,
+          "play_condition": {
+            "arguments": [],
+            "op": "all"
+          },
+          "playable": true,
+          "printed_cost": {
+            "op": "literal",
+            "unit": "energy",
+            "value": 0
+          },
+          "purgeable": true,
+          "rarity": null,
+          "recoverable_from_exhaust": true,
+          "replayable": true,
+          "retain": false,
+          "tags": [],
+          "target": "none",
+          "unplayable_destination": "discard",
+          "upgrade": null
+        }
+      }
+    },
+    "schema_version": 1
+  },
+  "combat": {
+    "kind": "combat",
+    "payload": {
+      "acting_enemy": null,
+      "catalog": {
+        "kind": "catalog",
+        "payload": {
+          "copies": {
+            "copy": "probe"
+          },
+          "definitions": {
+            "probe": {
+              "body": {
+                "effects": [],
+                "op": "sequence"
+              },
+              "character": null,
+              "contains_strike": false,
+              "copyable": true,
+              "copyable_by_history": false,
+              "cost": {
+                "op": "literal",
+                "unit": "energy",
+                "value": 0
+              },
+              "destination": "discard",
+              "ethereal": false,
+              "exhaust_destination": "exhaust",
+              "intrinsic": [],
+              "key": "probe",
+              "kind": "skill",
+              "on_draw": null,
+              "on_master_deck_remove": null,
+              "on_scry_discard": null,
+              "play_condition": {
+                "arguments": [],
+                "op": "all"
+              },
+              "playable": true,
+              "printed_cost": {
+                "op": "literal",
+                "unit": "energy",
+                "value": 0
+              },
+              "purgeable": true,
+              "rarity": null,
+              "recoverable_from_exhaust": true,
+              "replayable": true,
+              "retain": false,
+              "tags": [],
+              "target": "none",
+              "unplayable_destination": "discard",
+              "upgrade": null
+            }
+          }
+        },
+        "schema_version": 1
+      },
+      "encounter_reward": null,
+      "end_protected": [],
+      "enemy_order": [
+        "enemy"
+      ],
+      "enemy_rules": {
+        "enemy": {
+          "die_moves": [],
+          "loop_start": 0,
+          "script": [
+            {
+              "acts_last": false,
+              "body": {
+                "effects": [],
+                "op": "sequence"
+              },
+              "branches": [],
+              "faces": [],
+              "facing": null,
+              "intent": {
+                "effects": [],
+                "op": "sequence"
+              },
+              "next_index": null,
+              "sleep_until": null
+            }
+          ],
+          "setup": {
+            "effects": [],
+            "op": "sequence"
+          }
+        }
+      },
+      "enemy_tracks": {
+        "enemy": {
+          "forced_index": null,
+          "selection": null,
+          "turns_taken": 0
+        }
+      },
+      "energy_per_turn": 3,
+      "ethereal_reactions": [],
+      "hand_size": 5,
+      "pending_intents": [],
+      "phase": "setup",
+      "player": "player",
+      "remaining_enemies": [],
+      "run_encounter": null,
+      "state": {
+        "kind": "state",
+        "payload": {
+          "actors": {
+            "enemy": {
+              "block": 0,
+              "enemy_traits": [],
+              "energy": 0,
+              "gold": 0,
+              "hp": 10,
+              "hp_loss_cap_remaining": null,
+              "hp_lost_this_turn": 0,
+              "max_hp": 10,
+              "miracles": 0,
+              "orb_board": null,
+              "orb_slots": 0,
+              "orbs": [],
+              "role": "enemy",
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "player": {
+              "block": 0,
+              "enemy_traits": [],
+              "energy": 0,
+              "gold": 0,
+              "hp": 5,
+              "hp_loss_cap_remaining": null,
+              "hp_lost_this_turn": 0,
+              "max_hp": 10,
+              "miracles": 0,
+              "orb_board": null,
+              "orb_slots": 0,
+              "orbs": [],
+              "role": "player",
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            }
+          },
+          "card_attachments": {},
+          "card_copies": {},
+          "card_history": [],
+          "card_instances": {},
+          "card_play_snapshots": {},
+          "combat_stats": {
+            "player": {
+              "hp_lost": 0,
+              "rounds_started": 0
+            }
+          },
+          "death_arrivals": {},
+          "die": {
+            "face": null,
+            "initial": null,
+            "locked": false,
+            "pending": null
+          },
+          "die_control_uses": {},
+          "die_controls": {},
+          "enemy_intents": {},
+          "enemy_jumps": {},
+          "enemy_layout": {
+            "bosses": [],
+            "player_rows": {},
+            "rows": {
+              "enemy": 0
+            }
+          },
+          "escaped": [],
+          "hp_loss_guards": {},
+          "next_card_attachment": 1,
+          "next_card_history": 1,
+          "next_card_instance": 1,
+          "next_summon": 1,
+          "pending_choice": null,
+          "play_stack": [],
+          "poison": {},
+          "potion_deck": null,
+          "potion_offers": {},
+          "potions": {},
+          "powers": {},
+          "reaction_continuations": [],
+          "reactions": {
+            "combat_uses": {},
+            "next_batch": 0,
+            "next_id": 0,
+            "next_schedule": 0,
+            "one_shots": [],
+            "pending": [],
+            "triggers": {},
+            "turn_uses": {}
+          },
+          "regrowing": {},
+          "rng": 18446744073709551615,
+          "run_item_request": null,
+          "shivs": {
+            "player": 0
+          },
+          "stances": {
+            "player": "neutral"
+          },
+          "summon_pools": {},
+          "summons": {},
+          "turn_stats": {},
+          "zones": {
+            "player": {
+              "attached": [],
+              "cost_discounts": {},
+              "discard": [],
+              "draw": [],
+              "draw_blocked": false,
+              "exhaust": [],
+              "free_grants": [],
+              "hand": [
+                "copy"
+              ],
+              "known_draw": [],
+              "known_top": [],
+              "playing": [],
+              "powers": [],
+              "retain_grants": [],
+              "retained": [],
+              "scry": [],
+              "supply": []
+            }
+          }
+        },
+        "schema_version": 1
+      },
+      "turn": 0,
+      "wrath_end_pending": false
+    },
+    "schema_version": 1
+  },
+  "combat_action": {
+    "kind": "combat_action",
+    "payload": {
+      "action": {
+        "kind": "action",
+        "payload": {
+          "copy": "copy",
+          "op": "play_card",
+          "target": null,
+          "x_energy": null
+        },
+        "schema_version": 1
+      },
+      "op": "play"
+    },
+    "schema_version": 1
+  },
+  "die_control": {
+    "kind": "die_control",
+    "payload": {
+      "condition": {
+        "arguments": [],
+        "op": "all"
+      },
+      "delta": 0,
+      "max_uses": 1,
+      "mode": "select"
+    },
+    "schema_version": 1
+  },
+  "enemy_pattern": {
+    "kind": "enemy_pattern",
+    "payload": {
+      "die_moves": [],
+      "loop_start": 0,
+      "script": [
+        {
+          "acts_last": false,
+          "body": {
+            "effects": [],
+            "op": "sequence"
+          },
+          "branches": [],
+          "faces": [],
+          "facing": null,
+          "intent": {
+            "effects": [],
+            "op": "sequence"
+          },
+          "next_index": null,
+          "sleep_until": null
+        }
+      ],
+      "setup": {
+        "effects": [],
+        "op": "sequence"
+      }
+    },
+    "schema_version": 1
+  },
+  "potion": {
+    "kind": "potion",
+    "payload": {
+      "body": {
+        "body": {
+          "amount": {
+            "op": "literal",
+            "unit": "damage",
+            "value": 4
+          },
+          "op": "damage",
+          "source": {
+            "binding": "self"
+          },
+          "target": {
+            "binding": "chosen_enemy"
+          }
+        },
+        "exclude": [],
+        "if_none": {
+          "effects": [],
+          "op": "sequence"
+        },
+        "op": "choose_enemy",
+        "optional": false,
+        "owner": {
+          "binding": "self"
+        },
+        "scope": "enemy"
+      },
+      "die_control": null,
+      "key": "BGFire Potion",
+      "lethal_revival": null,
+      "outside_combat": false,
+      "price": {
+        "op": "literal",
+        "unit": "gold",
+        "value": 2
+      }
+    },
+    "schema_version": 1
+  },
+  "relic": {
+    "kind": "relic",
+    "payload": {
+      "abilities": {
+        "active": null,
+        "blocked_gains": [],
+        "card_block_bonus": null,
+        "card_bonuses": [],
+        "card_rules": [],
+        "duration": "combat",
+        "hit_bonuses": [],
+        "hp_loss_cap": null,
+        "key": "BGAnchor",
+        "max_stacks": null,
+        "orb_modifiers": [],
+        "reset_retention": [],
+        "restriction": null,
+        "stacking": "add",
+        "trigger_resolution": "scaled",
+        "triggers": [
+          {
+            "actor": {
+              "binding": "self"
+            },
+            "actor_role": null,
+            "body": {
+              "amount": {
+                "op": "literal",
+                "unit": "block",
+                "value": 2
+              },
+              "op": "gain_block",
+              "target": {
+                "binding": "self"
+              }
+            },
+            "card": null,
+            "card_filter": null,
+            "condition": {
+              "arguments": [],
+              "op": "all"
+            },
+            "event": "combat_start",
+            "max_per_combat": null,
+            "max_per_turn": null,
+            "resolution_condition": {
+              "arguments": [],
+              "op": "all"
+            }
+          }
+        ],
+        "turn_bonuses": []
+      },
+      "charges": null,
+      "consume_on": null,
+      "die_control": null,
+      "inventory_marker": false,
+      "key": "BGAnchor",
+      "orb_board": null,
+      "payment": true,
+      "price": {
+        "op": "literal",
+        "unit": "gold",
+        "value": 6
+      },
+      "run_hooks": [],
+      "stored_resource": null
+    },
+    "schema_version": 1
+  },
+  "rule": {
+    "kind": "rule",
+    "payload": {
+      "effects": [
+        {
+          "amount": {
+            "op": "literal",
+            "unit": "energy",
+            "value": 1
+          },
+          "op": "spend_energy",
+          "target": "player"
+        },
+        {
+          "condition": {
+            "arguments": [
+              {
+                "arguments": [
+                  {
+                    "actor": "player",
+                    "op": "resource",
+                    "resource": "hp",
+                    "unit": "hp"
+                  },
+                  {
+                    "op": "literal",
+                    "unit": "hp",
+                    "value": 10
+                  }
+                ],
+                "op": "lt"
+              },
+              {
+                "arguments": [
+                  {
+                    "arguments": [],
+                    "op": "any"
+                  }
+                ],
+                "op": "not"
+              }
+            ],
+            "op": "all"
+          },
+          "no": {
+            "effects": [],
+            "op": "sequence"
+          },
+          "op": "conditional",
+          "yes": {
+            "body": {
+              "amount": {
+                "factor": 2,
+                "input": {
+                  "op": "literal",
+                  "unit": "block",
+                  "value": 1
+                },
+                "op": "scale",
+                "unit": "block"
+              },
+              "op": "gain_block",
+              "target": "player"
+            },
+            "count": {
+              "op": "literal",
+              "unit": "count",
+              "value": 2
+            },
+            "op": "repeat"
+          }
+        },
+        {
+          "amount": {
+            "op": "literal",
+            "unit": "count",
+            "value": 2
+          },
+          "op": "draw",
+          "target": "player"
+        }
+      ],
+      "op": "sequence"
+    },
+    "schema_version": 1
+  },
+  "run": {
+    "kind": "run",
+    "payload": {
+      "act_four_unlocked": false,
+      "act_keys": [],
+      "active_encounter": null,
+      "ascension": 0,
+      "bosses_defeated": 0,
+      "character": null,
+      "colorless_unlocked": false,
+      "combat": null,
+      "encounter_decks": {
+        "exordium": {
+          "boss": [
+            "BoardGame:TheGuardian",
+            "BoardGame:SlimeBoss",
+            "BoardGame:Hexaghost"
+          ],
+          "combat": [
+            "BoardGame:Cultist and SpikeSlime",
+            "BoardGame:Fungi Beasts",
+            "BoardGame:3 Louse (Hard)",
+            "BoardGame:Red Slaver",
+            "BoardGame:Angry Gremlin Team",
+            "BoardGame:Large Slime",
+            "BoardGame:Blue Slaver",
+            "BoardGame:Sneaky Gremlin Team",
+            "BoardGame:Jaw Worm (Medium)",
+            "BoardGame:Slime Trio",
+            "BoardGame:Cultist and Louse",
+            "BoardGame:Looter"
+          ],
+          "elite": [
+            "BoardGame:Gremlin Nob",
+            "BoardGame:Lagavulin",
+            "BoardGame:3 Sentries"
+          ],
+          "first": [
+            "BGCultist",
+            "BoardGame:Easy Small Slimes",
+            "BoardGame:Jaw Worm (Easy)",
+            "BoardGame:2 Louse"
+          ]
+        }
+      },
+      "enemy_pools": {},
+      "event": null,
+      "event_decks": {
+        "exordium": [
+          "BGBonfire Elementals",
+          "BGGolden Wing",
+          "BGLiving Wall",
+          "BGThe Library",
+          "BGThe Cleric",
+          "BGLab",
+          "BGBig Fish",
+          "BGUpgrade Shrine",
+          "BGTransmorgrifier",
+          "BGWheel of Change",
+          "BGAccursed Blacksmith",
+          "BGGolden Idol"
+        ]
+      },
+      "event_encounter": null,
+      "floor": 0,
+      "items": {
+        "kind": "run_items",
+        "payload": {
+          "active_encounter": null,
+          "bottled": [],
+          "catalog": {
+            "kind": "catalog",
+            "payload": {
+              "copies": {
+                "copy": "probe"
+              },
+              "definitions": {
+                "probe": {
+                  "body": {
+                    "effects": [],
+                    "op": "sequence"
+                  },
+                  "character": null,
+                  "contains_strike": false,
+                  "copyable": true,
+                  "copyable_by_history": false,
+                  "cost": {
+                    "op": "literal",
+                    "unit": "energy",
+                    "value": 0
+                  },
+                  "destination": "discard",
+                  "ethereal": false,
+                  "exhaust_destination": "exhaust",
+                  "intrinsic": [],
+                  "key": "probe",
+                  "kind": "skill",
+                  "on_draw": null,
+                  "on_master_deck_remove": null,
+                  "on_scry_discard": null,
+                  "play_condition": {
+                    "arguments": [],
+                    "op": "all"
+                  },
+                  "playable": true,
+                  "printed_cost": {
+                    "op": "literal",
+                    "unit": "energy",
+                    "value": 0
+                  },
+                  "purgeable": true,
+                  "rarity": null,
+                  "recoverable_from_exhaust": true,
+                  "replayable": true,
+                  "retain": false,
+                  "tags": [],
+                  "target": "none",
+                  "unplayable_destination": "discard",
+                  "upgrade": null
+                }
+              }
+            },
+            "schema_version": 1
+          },
+          "combat_item": null,
+          "deck": [
+            "copy"
+          ],
+          "decks": {},
+          "encounter_gold": 0,
+          "encounter_items": [],
+          "encounter_sequence": 0,
+          "order": [],
+          "owner": "player",
+          "pending": null,
+          "queue": [],
+          "relics": {},
+          "room_jump": null,
+          "room_targets": [],
+          "state": {
+            "kind": "state",
+            "payload": {
+              "actors": {
+                "enemy": {
+                  "block": 0,
+                  "enemy_traits": [],
+                  "energy": 0,
+                  "gold": 0,
+                  "hp": 10,
+                  "hp_loss_cap_remaining": null,
+                  "hp_lost_this_turn": 0,
+                  "max_hp": 10,
+                  "miracles": 0,
+                  "orb_board": null,
+                  "orb_slots": 0,
+                  "orbs": [],
+                  "role": "enemy",
+                  "strength": 0,
+                  "vulnerable": 0,
+                  "weak": 0
+                },
+                "player": {
+                  "block": 0,
+                  "enemy_traits": [],
+                  "energy": 0,
+                  "gold": 0,
+                  "hp": 5,
+                  "hp_loss_cap_remaining": null,
+                  "hp_lost_this_turn": 0,
+                  "max_hp": 10,
+                  "miracles": 0,
+                  "orb_board": null,
+                  "orb_slots": 0,
+                  "orbs": [],
+                  "role": "player",
+                  "strength": 0,
+                  "vulnerable": 0,
+                  "weak": 0
+                }
+              },
+              "card_attachments": {},
+              "card_copies": {},
+              "card_history": [],
+              "card_instances": {},
+              "card_play_snapshots": {},
+              "combat_stats": {},
+              "death_arrivals": {},
+              "die": {
+                "face": null,
+                "initial": null,
+                "locked": false,
+                "pending": null
+              },
+              "die_control_uses": {},
+              "die_controls": {},
+              "enemy_intents": {},
+              "enemy_jumps": {},
+              "enemy_layout": {
+                "bosses": [],
+                "player_rows": {},
+                "rows": {
+                  "enemy": 0
+                }
+              },
+              "escaped": [],
+              "hp_loss_guards": {},
+              "next_card_attachment": 1,
+              "next_card_history": 1,
+              "next_card_instance": 1,
+              "next_summon": 1,
+              "pending_choice": null,
+              "play_stack": [],
+              "poison": {},
+              "potion_deck": null,
+              "potion_offers": {},
+              "potions": {
+                "player": {
+                  "items": [],
+                  "limit": 3
+                }
+              },
+              "powers": {},
+              "reaction_continuations": [],
+              "reactions": {
+                "combat_uses": {},
+                "next_batch": 0,
+                "next_id": 0,
+                "next_schedule": 0,
+                "one_shots": [],
+                "pending": [],
+                "triggers": {},
+                "turn_uses": {}
+              },
+              "regrowing": {},
+              "rng": 18446744073709551615,
+              "run_item_request": null,
+              "shivs": {
+                "player": 0
+              },
+              "stances": {
+                "player": "neutral"
+              },
+              "summon_pools": {},
+              "summons": {},
+              "turn_stats": {},
+              "zones": {
+                "player": {
+                  "attached": [],
+                  "cost_discounts": {},
+                  "discard": [],
+                  "draw": [],
+                  "draw_blocked": false,
+                  "exhaust": [],
+                  "free_grants": [],
+                  "hand": [
+                    "copy"
+                  ],
+                  "known_draw": [],
+                  "known_top": [],
+                  "playing": [],
+                  "powers": [],
+                  "retain_grants": [],
+                  "retained": [],
+                  "scry": [],
+                  "supply": []
+                }
+              }
+            },
+            "schema_version": 1
+          }
+        },
+        "schema_version": 1
+      },
+      "maps": {
+        "exordium": {
+          "paths": [],
+          "rooms": [
+            {
+              "burning": false,
+              "key": "rest",
+              "kind": "campfire",
+              "row": 0,
+              "token": false,
+              "token_back": null
+            }
+          ],
+          "start": "rest"
+        }
+      },
+      "maps_revealed": [],
+      "opening": null,
+      "phase": "entry",
+      "position": null,
+      "region": "exordium",
+      "rewards": {
+        "bonus_potions": [],
+        "hidden": {},
+        "revealed": {}
+      },
+      "rng": 17026080507310378593,
+      "shop": null,
+      "uncertain_future": false
+    },
+    "schema_version": 1
+  },
+  "run_action": {
+    "kind": "run_action",
+    "payload": {
+      "op": "enter_room",
+      "value": "rest"
+    },
+    "schema_version": 1
+  },
+  "run_item_action": {
+    "kind": "run_item_action",
+    "payload": {
+      "op": "lock_event_die"
+    },
+    "schema_version": 1
+  },
+  "run_items": {
+    "kind": "run_items",
+    "payload": {
+      "active_encounter": null,
+      "bottled": [],
+      "catalog": {
+        "kind": "catalog",
+        "payload": {
+          "copies": {
+            "copy": "probe"
+          },
+          "definitions": {
+            "probe": {
+              "body": {
+                "effects": [],
+                "op": "sequence"
+              },
+              "character": null,
+              "contains_strike": false,
+              "copyable": true,
+              "copyable_by_history": false,
+              "cost": {
+                "op": "literal",
+                "unit": "energy",
+                "value": 0
+              },
+              "destination": "discard",
+              "ethereal": false,
+              "exhaust_destination": "exhaust",
+              "intrinsic": [],
+              "key": "probe",
+              "kind": "skill",
+              "on_draw": null,
+              "on_master_deck_remove": null,
+              "on_scry_discard": null,
+              "play_condition": {
+                "arguments": [],
+                "op": "all"
+              },
+              "playable": true,
+              "printed_cost": {
+                "op": "literal",
+                "unit": "energy",
+                "value": 0
+              },
+              "purgeable": true,
+              "rarity": null,
+              "recoverable_from_exhaust": true,
+              "replayable": true,
+              "retain": false,
+              "tags": [],
+              "target": "none",
+              "unplayable_destination": "discard",
+              "upgrade": null
+            }
+          }
+        },
+        "schema_version": 1
+      },
+      "combat_item": null,
+      "deck": [
+        "copy"
+      ],
+      "decks": {},
+      "encounter_gold": 0,
+      "encounter_items": [],
+      "encounter_sequence": 0,
+      "order": [],
+      "owner": "player",
+      "pending": null,
+      "queue": [],
+      "relics": {},
+      "room_jump": null,
+      "room_targets": [],
+      "state": {
+        "kind": "state",
+        "payload": {
+          "actors": {
+            "enemy": {
+              "block": 0,
+              "enemy_traits": [],
+              "energy": 0,
+              "gold": 0,
+              "hp": 10,
+              "hp_loss_cap_remaining": null,
+              "hp_lost_this_turn": 0,
+              "max_hp": 10,
+              "miracles": 0,
+              "orb_board": null,
+              "orb_slots": 0,
+              "orbs": [],
+              "role": "enemy",
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "player": {
+              "block": 0,
+              "enemy_traits": [],
+              "energy": 0,
+              "gold": 0,
+              "hp": 5,
+              "hp_loss_cap_remaining": null,
+              "hp_lost_this_turn": 0,
+              "max_hp": 10,
+              "miracles": 0,
+              "orb_board": null,
+              "orb_slots": 0,
+              "orbs": [],
+              "role": "player",
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            }
+          },
+          "card_attachments": {},
+          "card_copies": {},
+          "card_history": [],
+          "card_instances": {},
+          "card_play_snapshots": {},
+          "combat_stats": {},
+          "death_arrivals": {},
+          "die": {
+            "face": null,
+            "initial": null,
+            "locked": false,
+            "pending": null
+          },
+          "die_control_uses": {},
+          "die_controls": {},
+          "enemy_intents": {},
+          "enemy_jumps": {},
+          "enemy_layout": {
+            "bosses": [],
+            "player_rows": {},
+            "rows": {
+              "enemy": 0
+            }
+          },
+          "escaped": [],
+          "hp_loss_guards": {},
+          "next_card_attachment": 1,
+          "next_card_history": 1,
+          "next_card_instance": 1,
+          "next_summon": 1,
+          "pending_choice": null,
+          "play_stack": [],
+          "poison": {},
+          "potion_deck": null,
+          "potion_offers": {},
+          "potions": {},
+          "powers": {},
+          "reaction_continuations": [],
+          "reactions": {
+            "combat_uses": {},
+            "next_batch": 0,
+            "next_id": 0,
+            "next_schedule": 0,
+            "one_shots": [],
+            "pending": [],
+            "triggers": {},
+            "turn_uses": {}
+          },
+          "regrowing": {},
+          "rng": 18446744073709551615,
+          "run_item_request": null,
+          "shivs": {
+            "player": 0
+          },
+          "stances": {
+            "player": "neutral"
+          },
+          "summon_pools": {},
+          "summons": {},
+          "turn_stats": {},
+          "zones": {
+            "player": {
+              "attached": [],
+              "cost_discounts": {},
+              "discard": [],
+              "draw": [],
+              "draw_blocked": false,
+              "exhaust": [],
+              "free_grants": [],
+              "hand": [
+                "copy"
+              ],
+              "known_draw": [],
+              "known_top": [],
+              "playing": [],
+              "powers": [],
+              "retain_grants": [],
+              "retained": [],
+              "scry": [],
+              "supply": []
+            }
+          }
+        },
+        "schema_version": 1
+      }
+    },
+    "schema_version": 1
+  },
+  "state": {
+    "kind": "state",
+    "payload": {
+      "actors": {
+        "enemy": {
+          "block": 0,
+          "enemy_traits": [],
+          "energy": 0,
+          "gold": 0,
+          "hp": 10,
+          "hp_loss_cap_remaining": null,
+          "hp_lost_this_turn": 0,
+          "max_hp": 10,
+          "miracles": 0,
+          "orb_board": null,
+          "orb_slots": 0,
+          "orbs": [],
+          "role": "enemy",
+          "strength": 0,
+          "vulnerable": 0,
+          "weak": 0
+        },
+        "player": {
+          "block": 0,
+          "enemy_traits": [],
+          "energy": 0,
+          "gold": 0,
+          "hp": 5,
+          "hp_loss_cap_remaining": null,
+          "hp_lost_this_turn": 0,
+          "max_hp": 10,
+          "miracles": 0,
+          "orb_board": null,
+          "orb_slots": 0,
+          "orbs": [],
+          "role": "player",
+          "strength": 0,
+          "vulnerable": 0,
+          "weak": 0
+        }
+      },
+      "card_attachments": {},
+      "card_copies": {},
+      "card_history": [],
+      "card_instances": {},
+      "card_play_snapshots": {},
+      "combat_stats": {},
+      "death_arrivals": {},
+      "die": {
+        "face": null,
+        "initial": null,
+        "locked": false,
+        "pending": null
+      },
+      "die_control_uses": {},
+      "die_controls": {},
+      "enemy_intents": {},
+      "enemy_jumps": {},
+      "enemy_layout": {
+        "bosses": [],
+        "player_rows": {},
+        "rows": {
+          "enemy": 0
+        }
+      },
+      "escaped": [],
+      "hp_loss_guards": {},
+      "next_card_attachment": 1,
+      "next_card_history": 1,
+      "next_card_instance": 1,
+      "next_summon": 1,
+      "pending_choice": null,
+      "play_stack": [],
+      "poison": {},
+      "potion_deck": null,
+      "potion_offers": {},
+      "potions": {},
+      "powers": {},
+      "reaction_continuations": [],
+      "reactions": {
+        "combat_uses": {},
+        "next_batch": 0,
+        "next_id": 0,
+        "next_schedule": 0,
+        "one_shots": [],
+        "pending": [],
+        "triggers": {},
+        "turn_uses": {}
+      },
+      "regrowing": {},
+      "rng": 18446744073709551615,
+      "run_item_request": null,
+      "shivs": {
+        "player": 0
+      },
+      "stances": {
+        "player": "neutral"
+      },
+      "summon_pools": {},
+      "summons": {},
+      "turn_stats": {},
+      "zones": {
+        "player": {
+          "attached": [],
+          "cost_discounts": {},
+          "discard": [],
+          "draw": [],
+          "draw_blocked": false,
+          "exhaust": [],
+          "free_grants": [],
+          "hand": [
+            "copy"
+          ],
+          "known_draw": [],
+          "known_top": [],
+          "playing": [],
+          "powers": [],
+          "retain_grants": [],
+          "retained": [],
+          "scry": [],
+          "supply": []
+        }
+      }
+    },
+    "schema_version": 1
+  },
+  "trigger": {
+    "kind": "trigger",
+    "payload": {
+      "actor": "player",
+      "actor_role": null,
+      "body": {
+        "effects": [],
+        "op": "sequence"
+      },
+      "card": null,
+      "card_filter": null,
+      "condition": {
+        "arguments": [],
+        "op": "all"
+      },
+      "event": "card_played",
+      "max_per_combat": null,
+      "max_per_turn": null,
+      "resolution_condition": {
+        "arguments": [],
+        "op": "all"
+      }
+    },
+    "schema_version": 1
+  }
+}

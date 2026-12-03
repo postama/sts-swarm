@@ -14,8 +14,8 @@ Use official written Slay the Spire: The Board Game rules, errata, and
 applicable official clarifications as the source of truth. Identify the edition
 and supported player counts and variants when establishing the port inventory.
 Use the Python implementation (together with
-[known gameplay gaps](spire_rl/game/content/board_game/known_gameplay_gaps.json)
-and imported card text in `spire_rl/assets/board_game_mod`) as the starting
+[known gameplay gaps](docs/port/known_gameplay_gaps.json)
+and imported card text in `assets/board_game_mod`) as the starting
 reference, not an authority. Do not consult Java board-game mod source files
 during the port; if Python is incomplete or ambiguous and official written
 rules, errata, and imported card text do not resolve the question, record and
@@ -29,12 +29,12 @@ Historically, the Python catalog derived from LuaViper's
 `6001b5c26cca103085d9cf36eb44b5f405c52cb9`. Imported English localization JSON
 supplied names and descriptions; individual Java implementations supplied
 initial details such as timing, targeting, and upgrades. See the
-[catalog provenance](spire_rl/game/content/board_game/README.md).
+[catalog provenance](docs/port/provenance/README.md).
 
 Printed board-game cards and the rulebook resolved selected discrepancies,
 but the repository does not document a card-by-card verification against the
 printed set. For example, the
-[known gameplay gaps](spire_rl/game/content/board_game/known_gameplay_gaps.json)
+[known gameplay gaps](docs/port/known_gameplay_gaps.json)
 record that Fire Breathing uses the printed eligible draws and chosen-row
 targeting instead of the mod's video-game power behavior.
 

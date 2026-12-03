@@ -1,7 +1,7 @@
-# Remaining non-Defect port audit
+# Historical non-Defect closeout audit
 
-**The goal is incomplete.** This audit preserves the frozen inventory and the user-approved scope exclusion;
-it does not redefine completion as registry membership or passing tests.
+This records the earlier non-Defect milestone. See the [current scope
+audit](README.md) for the full simulator and its remaining verification gaps.
 
 ## Inventory and verification
 
@@ -60,7 +60,7 @@ Image reacts to discards and is not an example of a card-play trigger.
 
 ## Other preserved limitations
 
-The [Python gameplay-gap record](../../spire_rl/game/content/board_game/known_gameplay_gaps.json)
+The [Python gameplay-gap record](known_gameplay_gaps.json)
 and catalog table distinguish existing unsupported behavior from newly ported
 mechanics. Examples still qualified in the notes include Bullet Time's returned
 card memory, some remaining multiplayer targets/Foreign Influence's other-player

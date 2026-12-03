@@ -13,6 +13,11 @@ defmodule Spire.CardCost do
   def bind_play(%__MODULE__{} = cost, _context), do: cost
   def bind_play(%Quantity{} = cost, context), do: Quantity.bind_play(cost, context)
 
+  def bind_counts(%__MODULE__{} = cost, _state, _catalog), do: cost
+
+  def bind_counts(%Quantity{} = cost, state, catalog),
+    do: Quantity.bind_counts(cost, state, catalog)
+
   def mechanics(%__MODULE__{minimum: minimum, waived: waived}),
     do: %{
       op: :x_cost,
@@ -98,25 +103,32 @@ defmodule Spire.CardCost do
   def payment(%__MODULE__{}, chosen), do: Quantity.literal(:energy, chosen)
   def payment(%Quantity{} = cost, nil), do: cost
 
+  def play_context(state, owner, copy) do
+    %{
+      retained_last_turn: if(copy in State.zones!(state, owner).retained, do: 1, else: 0),
+      x_energy: 0,
+      fixed_zero: false,
+      manual_play: 0
+    }
+  end
+
   # Python maps its X sentinel to 10 - (-1) for ordering, without negative Energy.
-  def sort_key(%__MODULE__{}, _state), do: {1, 11}
-  def sort_key(%Quantity{} = cost, state), do: {1, Quantity.evaluate(cost, state)}
+  defp sort_key(%__MODULE__{waived: true}, _state, _catalog), do: 0
+  defp sort_key(%__MODULE__{forced: cost}, _state, _catalog) when is_integer(cost), do: cost
+  defp sort_key(%__MODULE__{}, _state, _catalog), do: 11
+  defp sort_key(%Quantity{} = cost, state, catalog), do: Quantity.evaluate(cost, state, catalog)
 
   def order_copies(copies, state, catalog, owner) do
-    zones = State.zones!(state, owner)
-
     Enum.sort_by(
       copies,
       fn copy ->
-        Catalog.card!(catalog, state, copy).cost
-        |> bind_targets(%{self: owner, source_card: copy})
-        |> bind_play(%{
-          retained_last_turn: if(copy in zones.retained, do: 1, else: 0),
-          x_energy: 0,
-          manual_play: 0
-        })
-        |> discounted(state, owner, copy)
-        |> sort_key(state)
+        card = Catalog.card!(catalog, state, copy)
+
+        card.cost
+        |> bind_targets(%{self: owner, target: owner, source_card: copy})
+        |> bind_play(play_context(state, owner, copy))
+        |> effective(state, owner, card, copy)
+        |> sort_key(state, catalog)
       end,
       :desc
     )

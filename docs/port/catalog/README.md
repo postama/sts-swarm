@@ -1,5 +1,8 @@
 # Elixir catalog evidence
 
+For the full registry reconciliation and current verification commands, see the
+[port audit](../README.md). Earlier phase notes below retain their original scope.
+
 Registry membership records converted definitions, not complete rule verification.
 Upgrades are explicit definitions and registered separately from their base.
 Record routine provenance directly in this table without creating standalone
@@ -476,7 +479,7 @@ to the bottom, per p. 8. The run item interface supports applicable outside-comb
 | Weak Potion | Imported icons and Python definition | Applies two Weak to a chosen enemy, using the shared token cap. |
 | Attack Potion | Imported text, Python definition, and v2.30 p. 19 | Grants one extra play of the next eligible Attack this turn. |
 | Skill Potion | Imported text, Python definition, and explicit v2.30 FAQ | Grants one extra play of the next eligible Skill this turn. Repeated drinks reserve one charge per qualifying card. |
-| Fairy in a Bottle | Imported text, Python definition, and known gameplay gaps | Consumes one potion on lethal damage or direct HP loss and restores HP to two. |
+| Fairy in a Bottle | Imported text, Python definition, and known gameplay gaps | Consumes one potion on lethal damage or direct HP loss and restores HP to two, including Event costs. The imported wording applies whenever the player would die. Python run-layer HP loss bypassed the potion. |
 | Ghost in a Jar | Imported text, Python definition, and known gameplay gaps | Shares the total HP-loss cap, including prior loss this round. Protection survives the enemy phase and expires at the next turn start. |
 | Elixir | Imported text and Python definition | Selects up to three held copies, then Exhausts the selection together. |
 | Explosive Potion | Imported row target and prior printed correction in the known gameplay gaps | Two non-Attack damage to one chosen row using the shared row rule. |
@@ -613,8 +616,7 @@ Regenerate the parameterized Python evidence with
 Open evidence questions include Frozen Core’s one- versus two-Block value,
 whether Mark of Pain imposes a cap or sets maximum HP, whether Ectoplasm
 can be offered after Act I, and how to order or restrict copied copier
-abilities. The Cunning Potion interaction with Conclusion and Enchiridion’s
-five-card mixed-character offer remain unresolved. The Egg hooks treat
+abilities. The Cunning Potion interaction with Conclusion remains unresolved. The Egg hooks treat
 upgraded rewards as already upgraded, per v2.30 p. 8. When a late-Act Elite
 grants a normal reward, whether the Egg may upgrade it for free remains
 unchecked in the printed rules. Below-cap Entropic Brew offers can be
@@ -830,6 +832,25 @@ boss fights, and resolves the Act IV Merchant and Elite.
   Native worker replays and the Python replay cases do not establish individual
   printed parity.
 
-Verify from `elixir` using `mix test` and `mix format --check-formatted`. From
-the repository root use `python -m scripts.port_run_fixtures --check` to check
-the frozen run replay against its Python source.
+The first Exordium Event room is the redraw condition for Hallway Encounter,
+Merchant Encounter, and Dead Adventurer, even on a later floor. Dead
+Adventurer’s imported localization explicitly refers to the first Event room.
+The Japanese card transcription uses the same wording for the other two.
+The frozen Python version checks floor two.
+[Japanese event card transcription](https://sakon6172.com/slay-the-spire-the-boardgame-event-list/).
+
+Dead Adventurer’s follow-on fight shares the same room, so die-control relics
+committed during Search stay spent for the fight under rulebook p. 19.
+
+The imported Mind Bloom option lists two upgrades before losing 3 HP. Elixir
+uses this order even at lethal HP. The published Japanese card transcription
+uses the same order. The English wording comes from the imported localization.
+
+Rulebook p. 22 places the Sapphire Key on Elite and Treasure relic rewards.
+
+The three discarded-event and Old Coin marker definitions remain available for
+historical codec and catalog lookups. They are absent from playable supplies.
+
+Verify from `elixir` using `mix test` and `mix format --check-formatted`.
+The [historical Python verification](../README.md#historical-python-verification)
+documents how to check the frozen run replays against the reference.

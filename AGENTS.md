@@ -22,4 +22,5 @@ appropriate places.
 For catalog work, verify behavior against its source, add focused behavioral
 coverage, and follow the established workflow of separate commits for each
 shared behavior or catalog entity. Report what was verified and any remaining
-limitations. Use `uv run pytest -q` for the test suite when code changes warrant it.
+limitations. Run `mix test` and `mix format --check-formatted` from `elixir/`
+for simulator changes.

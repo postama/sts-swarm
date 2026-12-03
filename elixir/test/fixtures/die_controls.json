@@ -7611,5 +7611,127 @@
         }
       ]
     }
+  ],
+  "coupled_rerolls": [
+    {
+      "python_case": 3,
+      "native_seed": 134,
+      "faces": [
+        6,
+        3
+      ],
+      "native_rng_after_initial": 11400714819323198619,
+      "native_rng_after_reroll": 4354685564936845488
+    },
+    {
+      "python_case": 9,
+      "native_seed": 154,
+      "faces": [
+        4,
+        5
+      ],
+      "native_rng_after_initial": 11400714819323198639,
+      "native_rng_after_reroll": 4354685564936845508
+    },
+    {
+      "python_case": 15,
+      "native_seed": 154,
+      "faces": [
+        4,
+        5
+      ],
+      "native_rng_after_initial": 11400714819323198639,
+      "native_rng_after_reroll": 4354685564936845508
+    },
+    {
+      "python_case": 21,
+      "native_seed": 106,
+      "faces": [
+        1,
+        5
+      ],
+      "native_rng_after_initial": 11400714819323198591,
+      "native_rng_after_reroll": 4354685564936845460
+    },
+    {
+      "python_case": 27,
+      "native_seed": 130,
+      "faces": [
+        3,
+        6
+      ],
+      "native_rng_after_initial": 11400714819323198615,
+      "native_rng_after_reroll": 4354685564936845484
+    },
+    {
+      "python_case": 33,
+      "native_seed": 112,
+      "faces": [
+        3,
+        5
+      ],
+      "native_rng_after_initial": 11400714819323198597,
+      "native_rng_after_reroll": 4354685564936845466
+    },
+    {
+      "python_case": 39,
+      "native_seed": 141,
+      "faces": [
+        5,
+        3
+      ],
+      "native_rng_after_initial": 11400714819323198626,
+      "native_rng_after_reroll": 4354685564936845495
+    },
+    {
+      "python_case": 45,
+      "native_seed": 176,
+      "faces": [
+        3,
+        1
+      ],
+      "native_rng_after_initial": 11400714819323198661,
+      "native_rng_after_reroll": 4354685564936845530
+    },
+    {
+      "python_case": 51,
+      "native_seed": 129,
+      "faces": [
+        4,
+        4
+      ],
+      "native_rng_after_initial": 11400714819323198614,
+      "native_rng_after_reroll": 4354685564936845483
+    },
+    {
+      "python_case": 57,
+      "native_seed": 108,
+      "faces": [
+        5,
+        5
+      ],
+      "native_rng_after_initial": 11400714819323198593,
+      "native_rng_after_reroll": 4354685564936845462
+    },
+    {
+      "python_case": 63,
+      "native_seed": 106,
+      "faces": [
+        1,
+        5
+      ],
+      "native_rng_after_initial": 11400714819323198591,
+      "native_rng_after_reroll": 4354685564936845460
+    },
+    {
+      "python_case": 69,
+      "native_seed": 115,
+      "faces": [
+        2,
+        2
+      ],
+      "native_rng_after_initial": 11400714819323198600,
+      "native_rng_after_reroll": 4354685564936845469
+    }
   ]
 }

@@ -2,13 +2,13 @@ defmodule Spire.SelectedHits do
   @moduledoc "A single Attack with separately chosen hit recipients and one final status cleanup."
   alias Spire.{ChooseEnemy, Hits, Program, Quantity, State, Target}
   @enforce_keys [:op, :source, :target, :amounts, :modifiers, :vulnerability]
-  defstruct [:op, :source, :target, :amounts, :modifiers, :vulnerability]
+  defstruct [:op, :source, :target, :amounts, :modifiers, :vulnerability, damage_totals: %{}]
   @type t :: %__MODULE__{}
 
   def new(source, target, amounts), do: restore(:selected_hits, source, target, amounts, nil, %{})
 
   @doc false
-  def restore(op, source, target, amounts, modifiers, vulnerability) do
+  def restore(op, source, target, amounts, modifiers, vulnerability, damage_totals \\ %{}) do
     valid_modifiers =
       is_map(modifiers) and
         Enum.sort(Map.keys(modifiers)) ==
@@ -25,6 +25,10 @@ defmodule Spire.SelectedHits do
                    amounts != [] and Enum.all?(amounts, &match?(%Quantity{unit: :damage}, &1)))) and
              ((op == :selected_hits and modifiers == nil and vulnerability == %{}) or
                 (op != :selected_hits and valid_modifiers)) and
+             is_map(damage_totals) and
+             Enum.all?(damage_totals, fn {id, value} ->
+               is_map_key(vulnerability, id) and is_integer(value) and value > 0
+             end) and
              is_map(vulnerability) and
              Enum.all?(vulnerability, fn {id, value} -> is_binary(id) and is_boolean(value) end),
            do: raise(ArgumentError, "invalid selected-hit group")
@@ -35,7 +39,8 @@ defmodule Spire.SelectedHits do
       target: target,
       amounts: amounts,
       modifiers: modifiers,
-      vulnerability: vulnerability
+      vulnerability: vulnerability,
+      damage_totals: damage_totals
     }
   end
 
@@ -60,25 +65,39 @@ defmodule Spire.SelectedHits do
     do: %{rule | amounts: Enum.map(rule.amounts, &Quantity.bind_context(&1, context))}
 
   def mechanics(rule),
-    do: %{
-      op: rule.op,
-      source: Target.mechanics(rule.source),
-      target: if(rule.target, do: Target.mechanics(rule.target), else: nil),
-      amounts: Enum.map(rule.amounts, &Quantity.mechanics/1),
-      modifiers:
-        if(rule.modifiers,
-          do: %{
-            strength: Quantity.mechanics(Quantity.literal(:strength, rule.modifiers.strength)),
-            weak: rule.modifiers.weak,
-            stance_bonus:
-              Quantity.mechanics(Quantity.literal(:damage, rule.modifiers.stance_bonus)),
-            power_bonus: Quantity.mechanics(Quantity.literal(:damage, rule.modifiers.power_bonus))
-          },
-          else: nil
-        ),
-      vulnerability: rule.vulnerability,
-      cleanup: :once_per_attack
-    }
+    do:
+      %{
+        op: rule.op,
+        source: Target.mechanics(rule.source),
+        target: if(rule.target, do: Target.mechanics(rule.target), else: nil),
+        amounts: Enum.map(rule.amounts, &Quantity.mechanics/1),
+        modifiers:
+          if(rule.modifiers,
+            do: %{
+              strength: Quantity.mechanics(Quantity.literal(:strength, rule.modifiers.strength)),
+              weak: rule.modifiers.weak,
+              stance_bonus:
+                Quantity.mechanics(Quantity.literal(:damage, rule.modifiers.stance_bonus)),
+              power_bonus:
+                Quantity.mechanics(Quantity.literal(:damage, rule.modifiers.power_bonus))
+            },
+            else: nil
+          ),
+        vulnerability: rule.vulnerability,
+        cleanup: :once_per_attack
+      }
+      |> then(fn visible ->
+        if map_size(rule.damage_totals) == 0,
+          do: visible,
+          else:
+            Map.put(
+              visible,
+              :damage_totals,
+              Map.new(rule.damage_totals, fn {target, hp} ->
+                {target, Quantity.mechanics(Quantity.literal(:hp, hp))}
+              end)
+            )
+      end)
 
   def start(state, rule, catalog) do
     unless State.actor!(state, rule.source).role == :player,
@@ -120,7 +139,10 @@ defmodule Spire.SelectedHits do
         )
       )
 
-    finish = restore(:finish_selected_hits, rule.source, nil, [], rule.modifiers, vulnerability)
+    totals = Hits.damage_totals(trace, rule.damage_totals)
+
+    finish =
+      restore(:finish_selected_hits, rule.source, nil, [], rule.modifiers, vulnerability, totals)
 
     next =
       if rest == [] or State.outcome(state) != :ongoing do
@@ -133,7 +155,8 @@ defmodule Spire.SelectedHits do
             Target.relative(:chosen_enemy),
             rest,
             rule.modifiers,
-            vulnerability
+            vulnerability,
+            totals
           )
 
         ChooseEnemy.new(rule.source, :enemy, step, if_none: finish)
@@ -142,8 +165,8 @@ defmodule Spire.SelectedHits do
     {state, trace, next}
   end
 
-  def finish(state, rule),
-    do:
+  def finish(state, rule) do
+    {state, trace} =
       Hits.cleanup(
         state,
         rule.source,
@@ -151,4 +174,7 @@ defmodule Spire.SelectedHits do
         rule.vulnerability,
         MapSet.new(Map.keys(rule.vulnerability))
       )
+
+    {Hits.record_attack_damage(state, rule.source, rule.damage_totals), trace}
+  end
 end

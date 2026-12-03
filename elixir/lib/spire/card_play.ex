@@ -24,19 +24,21 @@ defmodule Spire.CardPlay do
 
     if not is_nil(state.pending_choice) or state.reactions.pending != [] or
          state.reaction_continuations != [] or
-         State.outcome(state) != :ongoing or Power.card_play_blocked?(state, player) do
+         State.outcome(state) != :ongoing do
       []
     else
       for copy <- State.zones!(state, player).hand,
           card = Catalog.card!(catalog, state, copy),
           card.playable,
+          not Power.card_play_blocked?(state, player, card),
           target <- targets(state, card.target),
           bindings = bindings(player, target, copy),
           cost =
             card.cost
             |> CardCost.bind_targets(bindings)
             |> CardCost.bind_play(play_context(state, player, copy))
-            |> CardCost.effective(state, player, card, copy),
+            |> CardCost.effective(state, player, card, copy)
+            |> CardCost.bind_counts(state, catalog),
           {x_energy, _payment} <- CardCost.choices(cost, state, player),
           Card.play_condition_met?(card, state, catalog, player, copy, %{
             x_energy: x_energy || 0,
@@ -97,6 +99,7 @@ defmodule Spire.CardPlay do
       |> CardCost.bind_targets(bindings)
       |> CardCost.bind_play(context)
       |> CardCost.effective(state, player, card, action.copy)
+      |> CardCost.bind_counts(state, catalog)
 
     fixed_zero = is_struct(cost, Quantity) and Quantity.evaluate(cost, state) == 0
     cost = CardCost.payment(cost, action.x_energy)
@@ -280,11 +283,5 @@ defmodule Spire.CardPlay do
   defp bindings(player, nil, copy), do: %{self: player, source_card: copy}
   defp bindings(player, target, copy), do: %{self: player, target: target, source_card: copy}
 
-  defp play_context(state, player, copy),
-    do: %{
-      retained_last_turn: if(copy in State.zones!(state, player).retained, do: 1, else: 0),
-      x_energy: 0,
-      fixed_zero: false,
-      manual_play: 0
-    }
+  defp play_context(state, player, copy), do: CardCost.play_context(state, player, copy)
 end

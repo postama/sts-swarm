@@ -61,7 +61,8 @@ defmodule Spire.DieControl do
         marker = %{op: :die_control_used, control: id, mode: :reroll}
 
         if mode == :preview do
-          {:chance, state, [marker], Resolver.chance(Effect.roll_die(owner))}
+          die = %{state.die | pending: nil, face: state.die.initial}
+          {:chance, %{state | die: die}, [marker], Resolver.chance(Effect.roll_die(owner))}
         else
           {state, roll} = Resolver.resolve(state, Effect.roll_die(owner))
           {state, [marker, roll]}

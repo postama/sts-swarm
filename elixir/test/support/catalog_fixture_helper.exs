@@ -91,11 +91,11 @@ defmodule Spire.CatalogFixture do
               Map.get(after_case, "elixir_power_stacks", after_case["power_stacks"])
           )
 
-      if Map.has_key?(after_case, "python_barricade"),
-        do:
-          assert(
-            Spire.Power.retains_on_reset?(next, "p", :block) == after_case["python_barricade"]
-          )
+      if Map.has_key?(after_case, "python_barricade") do
+        with_block = put_in(next.actors["p"].block, 1)
+        retains = Spire.Power.retained_on_reset(with_block, "p", :block) == 1
+        assert retains == after_case["python_barricade"]
+      end
 
       player = State.actor!(next, "p")
 

@@ -70,6 +70,24 @@ defmodule Spire.EtherealTest do
     end
   end
 
+  test "a Retain card drawn by an Ethereal Exhaust reaction earns Retain credit" do
+    draw =
+      Trigger.new(
+        :card_exhausted,
+        Effect.draw(Target.relative(:self), Quantity.literal(:count, 1))
+      )
+
+    combat =
+      build(
+        [card("ethereal", ethereal: true, intrinsic: [draw]), card("retained", retain: true)],
+        Zones.new(hand: ["ethereal"], draw: ["retained"])
+      )
+
+    {queued, _} = Combat.step(combat, :end_turn)
+    done = drain_end(queued)
+    assert State.zones!(done.state, "p").retained == ["retained"]
+  end
+
   defp card(key, options \\ []) do
     Card.new(key, Quantity.literal(:energy, 0), :skill, Program.sequence([]), options)
   end

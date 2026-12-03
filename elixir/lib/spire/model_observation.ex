@@ -16,8 +16,8 @@ defmodule Spire.ModelObservation do
 
   @doc "Translates a model action reference from the current frame to an engine action."
   def engine_action(%Combat{} = combat, {:reaction, slot}) when is_integer(slot) and slot >= 0 do
-    slot_id = combat.state.reactions.pending |> Enum.sort_by(& &1.id) |> Enum.fetch!(slot)
-    {:reaction, slot_id.id}
+    id = combat.state |> State.observe() |> reaction_ids() |> Enum.fetch!(slot)
+    {:reaction, id}
   end
 
   def engine_action(%Combat{} = combat, {kind, slot})
@@ -34,8 +34,30 @@ defmodule Spire.ModelObservation do
     {:die_control, id, value}
   end
 
+  def engine_action(%Combat{} = combat, {:choose_cards, copies}) do
+    {:choose_cards, selection_order(combat.state.pending_choice.candidates, copies)}
+  end
+
+  def engine_action(%Run{} = run, {:item, {:choose_run_cards, copies}}) do
+    {:item, {:choose_run_cards, selection_order(run.items.pending.candidates, copies)}}
+  end
+
+  def engine_action(%Run{} = run, {:claim_reward, :upgrade, {:choose_run_cards, copies}}) do
+    {:claim_reward, :upgrade,
+     {:choose_run_cards, selection_order(run.items.pending.candidates, copies)}}
+  end
+
   def engine_action(%Run{combat: combat}, {:combat, action}),
     do: {:combat, engine_action(combat, action)}
+
+  def engine_action(%Run{combat: combat} = run, {:combat_item, action}) do
+    translated =
+      if combat_item_action?(combat.state, action),
+        do: engine_action(combat, action),
+        else: elem(engine_action(run, {:item, action}), 1)
+
+    {:combat_item, translated}
+  end
 
   def engine_action(%Run{} = run, {kind, slot})
       when kind in [:event, :neow] and is_integer(slot) and slot >= 0,
@@ -65,6 +87,11 @@ defmodule Spire.ModelObservation do
 
   def engine_action(_state, action), do: action
 
+  defp selection_order(candidates, copies) do
+    indices = index_slots(candidates)
+    Enum.sort_by(copies, &Map.get(indices, &1, length(candidates)))
+  end
+
   defp event_option_key(run, kind, slot) do
     event = if kind == :event, do: run.event, else: run.opening
 
@@ -86,6 +113,7 @@ defmodule Spire.ModelObservation do
         event: option_slots(observation.event),
         neow: option_slots(observation.opening),
         relics: index_slots(run.items.order),
+        combat_state: combat && combat.state,
         item_die_controls: observation.items.state |> die_control_entries() |> entry_slots()
       })
 
@@ -135,13 +163,14 @@ defmodule Spire.ModelObservation do
     |> Map.update!(:revealed, &map_values(&1, fn offer -> project_offer(offer) end))
   end
 
-  defp project_offer(%{cards: _, sources: _} = offer),
-    do: wrap(offer, [:cards, :sources], &ordered/1)
+  defp project_offer(nil), do: nil
 
-  defp project_offer(%{candidates: _} = offer), do: wrap(offer, [:candidates], &unordered/1)
-  defp project_offer(%{targets: _} = offer), do: wrap(offer, [:targets], &unordered/1)
-  defp project_offer(%{decks: _} = offer), do: wrap(offer, [:decks], &unordered/1)
-  defp project_offer(offer), do: offer
+  defp project_offer(offer) do
+    offer
+    |> wrap_present([:minimum, :maximum, :packs, :size], &literal(:count, &1))
+    |> wrap_present([:cards, :sources], &ordered/1)
+    |> wrap_present([:candidates, :targets, :decks], &unordered/1)
+  end
 
   defp option_slots(nil), do: %{}
   defp option_slots(event), do: event.options |> Enum.map(& &1.key) |> index_slots()
@@ -183,11 +212,15 @@ defmodule Spire.ModelObservation do
   end
 
   defp relic_mechanics(nil, _relics), do: nil
+  defp relic_mechanics(%Relic{} = relic, _relics), do: Relic.mechanics(relic)
 
   defp relic_mechanics(key, relics) do
     case Map.fetch(relics, key) do
-      {:ok, %{relic: relic}} -> Relic.mechanics(relic)
-      :error -> if relic = Relics.all()[key], do: Relic.mechanics(relic)
+      {:ok, %{relic: relic}} ->
+        Relic.mechanics(relic)
+
+      :error ->
+        if relic = Relics.all()[key], do: Relic.mechanics(relic), else: %{op: :unresolved_relic}
     end
   end
 
@@ -250,7 +283,11 @@ defmodule Spire.ModelObservation do
     })
     |> Map.update!(
       :actors,
-      &map_values(&1, fn actor -> Map.update!(actor, :orbs, fn orbs -> bag(orbs) end) end)
+      fn actors ->
+        map_values(actors, fn actor ->
+          actor |> wrap([:orbs], &bag/1) |> wrap([:enemy_traits], &unordered/1)
+        end)
+      end
     )
     |> Map.update!(:enemy_layout, fn layout -> wrap(layout, [:bosses], &unordered/1) end)
     |> Map.update!(:zones, &map_values(&1, fn zones -> project_zones(zones, end_protected) end))
@@ -283,7 +320,14 @@ defmodule Spire.ModelObservation do
     )
     |> put_in([:die, :pending], Map.get(die_slots, observation.die.pending))
     |> Map.delete(:die_control_uses)
-    |> Map.update!(:reactions, &project_reactions/1)
+    |> Map.update!(:reactions, &project_reactions(&1, observation.card_history))
+    |> Map.update!(:hp_loss_guards, fn guards ->
+      map_values(guards, fn entries ->
+        entries
+        |> Enum.map(&Map.update!(&1, :remaining, fn amount -> literal(:count, amount) end))
+        |> ordered()
+      end)
+    end)
     |> Map.update!(:pending_choice, &project_choice/1)
     |> Map.update!(:play_stack, &ordered/1)
     |> Map.update!(:reaction_continuations, &ordered/1)
@@ -357,8 +401,8 @@ defmodule Spire.ModelObservation do
     |> wrap([:known_top, :playing, :scry], &ordered/1)
   end
 
-  defp project_reactions(reactions) do
-    slots = reaction_slots(reactions.pending)
+  defp project_reactions(reactions, history) do
+    slots = index_slots(reaction_ids(%{reactions: reactions, card_history: history}))
 
     triggers =
       for {id, rule} <- reactions.triggers do
@@ -394,18 +438,25 @@ defmodule Spire.ModelObservation do
     |> Map.update!(:maximum, &literal(:count, &1))
     |> Map.update!(:continuation, &ordered/1)
     |> Map.update!(:candidates, fn candidates ->
-      if choice.spec.op in [:scry, :choose_option] or
-           (choice.spec.op == :choose_cards and choice.spec.zone == :draw),
-         do: ordered(candidates),
-         else: unordered(candidates)
+      if choice.spec.op in [:scry, :choose_option],
+        do: ordered(candidates),
+        else: unordered(candidates)
     end)
   end
 
   defp remaining(nil, _uses, _id), do: nil
   defp remaining(limit, uses, id), do: literal(:count, max(0, limit - Map.get(uses, id, 0)))
 
-  defp reaction_slots(pending),
-    do: pending |> Enum.map(& &1.id) |> Enum.sort() |> Enum.with_index() |> Map.new()
+  defp reaction_ids(state) do
+    state.reactions.pending
+    |> Enum.sort_by(fn reaction ->
+      visible =
+        reaction |> Map.take([:body, :condition]) |> mechanics_with_history(state.card_history)
+
+      {reaction.batch, visible, reaction.id}
+    end)
+    |> Enum.map(& &1.id)
+  end
 
   defp activation_entries(observation) do
     # Engine keys break ties only between sources with identical visible mechanics.
@@ -431,7 +482,7 @@ defmodule Spire.ModelObservation do
 
   defp action_slots(observation, activations) do
     %{
-      reactions: reaction_slots(observation.state.reactions.pending),
+      reactions: index_slots(reaction_ids(observation.state)),
       activations: entry_slots(activations),
       die_controls: observation.state |> die_control_entries() |> entry_slots()
     }
@@ -448,6 +499,15 @@ defmodule Spire.ModelObservation do
     do: {:die_control, Map.fetch!(slots.die_controls, id), value}
 
   defp action_ref({:combat, action}, slots), do: {:combat, action_ref(action, slots)}
+
+  defp action_ref({:combat_item, action}, slots) do
+    reference =
+      if combat_item_action?(slots.combat_state, action),
+        do: action_ref(action, slots),
+        else: item_action_ref(action, slots)
+
+    {:combat_item, reference}
+  end
 
   defp action_ref({kind, key}, slots) when kind in [:event, :neow],
     do: {kind, Map.fetch!(slots[kind], key)}
@@ -469,10 +529,35 @@ defmodule Spire.ModelObservation do
     do: {:ignore_path, Map.fetch!(slots.relics, key), room}
 
   defp action_ref({:item, action}, slots), do: {:item, item_action_ref(action, slots)}
+  defp action_ref({:choose_cards, copies}, _slots), do: {:choose_cards, Enum.sort(copies)}
+
+  defp action_ref({:claim_reward, :upgrade, {:choose_run_cards, copies}}, slots),
+    do: {:claim_reward, :upgrade, item_action_ref({:choose_run_cards, copies}, slots)}
+
   defp action_ref(action, _slots), do: action
+
+  defp combat_item_action?(_state, {kind, _})
+       when kind in [
+              :reaction,
+              :choose_cards,
+              :choose_scry_discards,
+              :choose_option,
+              :choose_enemy,
+              :choose_player,
+              :choose_shiv_overflow
+            ],
+       do: true
+
+  defp combat_item_action?(state, {:die_control, _, _}),
+    do: state.pending_choice != nil or state.reactions.pending != []
+
+  defp combat_item_action?(_state, _action), do: false
 
   defp item_action_ref({:die_control, id, value}, slots),
     do: {:die_control, Map.fetch!(slots.item_die_controls, id), value}
+
+  defp item_action_ref({:choose_run_cards, copies}, _slots),
+    do: {:choose_run_cards, Enum.sort(copies)}
 
   defp item_action_ref(action, _slots), do: action
 
@@ -564,6 +649,29 @@ defmodule Spire.ModelObservation do
   def mechanics(%{script: script, die_moves: die_moves} = rule) when is_list(script),
     do: map_values(%{rule | script: ordered(script), die_moves: ordered(die_moves)}, &mechanics/1)
 
+  def mechanics(%{blocked_gains: gains} = rule) when is_list(gains) do
+    rule
+    |> wrap_present([:blocked_gains], &unordered/1)
+    |> wrap_present(
+      [:triggers, :turn_bonuses, :reset_retention, :card_bonuses, :hit_bonuses, :orb_modifiers],
+      &bag/1
+    )
+    |> wrap_present([:card_rules, :death_arrival], &ordered/1)
+    |> map_values(&mechanics/1)
+  end
+
+  def mechanics(%{starting_hp: _, pattern: _, traits: traits} = rule) when is_list(traits),
+    do: rule |> Map.put(:traits, unordered(traits)) |> map_values(&mechanics/1)
+
+  def mechanics(%{op: :summon_enemy, roster: roster, selection: selection} = rule)
+      when is_list(roster) do
+    roster = if selection == :ordered, do: ordered(roster), else: bag(roster)
+    rule |> Map.put(:roster, roster) |> map_values(&mechanics/1)
+  end
+
+  def mechanics(%{heal: _, next_index: _, clear: statuses} = rule) when is_list(statuses),
+    do: rule |> Map.put(:clear, unordered(statuses)) |> map_values(&mechanics/1)
+
   def mechanics(%_{} = value), do: value
   def mechanics(value) when is_map(value), do: map_values(value, &mechanics/1)
   def mechanics(value) when is_list(value), do: Enum.map(value, &mechanics/1)
@@ -578,6 +686,9 @@ defmodule Spire.ModelObservation do
   defp literal(_unit, value), do: value
 
   defp wrap(map, keys, transform), do: Enum.reduce(keys, map, &Map.update!(&2, &1, transform))
+
+  defp wrap_present(map, keys, transform),
+    do: wrap(map, Enum.filter(keys, &Map.has_key?(map, &1)), transform)
 
   defp map_values(map, transform),
     do: Map.new(map, fn {key, value} -> {key, transform.(value)} end)

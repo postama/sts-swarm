@@ -30,7 +30,7 @@ defmodule Spire.Potion do
 
       _ ->
         raise ArgumentError,
-              "a potion needs an activation program a lethal-loss response, or a die selection"
+              "a potion needs an activation program, a lethal-loss response, or a die selection"
     end
   end
 

@@ -94,15 +94,15 @@ Elixir is required for the deployed simulator and the model training pipeline,
 including supervised mechanics experiments and reinforcement learning through
 self-play. Complete and verify the simulator port before starting any model
 training.
-Use the existing Python simulator as a reference for implemented behavior.
-Verify parity with deterministic replays that cover legal actions, state
+The frozen Python simulator and replay fixtures provide the baseline for the
+Elixir port. Verify parity with deterministic replays that cover legal actions, state
 transitions, and player-visible observations. Document intentional rule
 corrections and carry forward known gameplay gaps so parity remains distinct
 from catalog completeness.
 
 Preserve the interface between the simulator and the model so they can evolve
-independently. The existing PyTorch encoder is a reference for the Elixir
-implementation. The choice of Elixir machine learning libraries and how the
+independently. The historical PyTorch encoder is available in Git at the frozen Python
+revision for reference. The choice of Elixir machine learning libraries and how the
 trained model is served remain open decisions.
 
 ## Model direction

@@ -1,15 +1,27 @@
-"""Generate the run port's shared deterministic Python Event replay cases."""
+"""Generate deterministic Python Event and mapped-run replays."""
 
 import argparse
 import json
 from pathlib import Path
 
+from spire_rl.game import (
+    CardDefinition, CardKind, Effect, EffectType, MapRoom, PlayCard, RunMap, Target,
+    legal_actions, step,
+)
 from spire_rl.game.content.board_game.cards import CARDS
+from spire_rl.game.content.board_game.encounters import ENCOUNTERS
 from spire_rl.game.run import (
     available_event_options,
+    begin_combat,
+    claim_gold_reward,
+    claim_normal_card_choice,
     choose_event_option,
     enter_room,
+    finish_combat,
+    move_to_map_room,
     new_run,
+    open_normal_card_pack,
+    rest_at_campfire,
 )
 from spire_rl.game.definitions import RoomKind
 from spire_rl.game.rng import RNG
@@ -191,17 +203,98 @@ def fixture():
     }
 
 
+
+def mapped_run_fixture():
+    """Follow an actual Python combat through rewards, map travel, and Rest."""
+    strike = CardDefinition(
+        "replay-strike", 1, (Effect(EffectType.DEAL_DAMAGE, 100, Target.ENEMY),),
+        card_kind=CardKind.ATTACK,
+    )
+    deck = ("BGAnger", "BGCleave", "BGDefend_R")
+    route = RunMap(
+        (MapRoom("fight", 0, RoomKind.COMBAT), MapRoom("rest", 1, RoomKind.CAMPFIRE)),
+        (("fight", "rest"),), "fight",
+    )
+    state = new_run(
+        (strike.key,), {**CARDS, strike.key: strike}, player_hp=5, player_max_hp=10,
+        gold=3, normal_reward_deck=deck, run_map=route,
+    )
+    frames = []
+
+    def record(action, next_run, *, combat=None, legal=None):
+        """Capture reference facts visible at the settled decision."""
+        pending = []
+        if next_run.pending_gold_rewards:
+            pending.append("gold")
+        if next_run.pending_normal_card_packs and not next_run.pending_normal_card_options:
+            pending.append("normal")
+        snapshot = {
+            "position": next_run.map_position,
+            "hp": next_run.player_hp,
+            "gold": next_run.gold,
+            "master_deck": list(next_run.deck),
+            "unrevealed": pending,
+            "offer": list(next_run.pending_normal_card_options),
+        }
+        if combat is not None:
+            snapshot["combat"] = {
+                "hp": combat.player_hp, "enemy_hp": combat.enemy_hp, "energy": combat.energy,
+                "hand": list(combat.hand), "winner": combat.winner,
+            }
+        frames.append({"action": action, "after": snapshot, "legal": legal})
+
+    state = enter_room(state, RoomKind.COMBAT)
+    record(["enter", "fight"], state, legal=[["begin_combat"]])
+    enemy = ENCOUNTERS["BGCultist"]
+    combat = begin_combat(state, enemy, seed=82)
+    actions = legal_actions(combat)
+    play = next(action for action in actions if isinstance(action, PlayCard))
+    assert len(actions) == 2
+    record(["begin_combat"], state, combat=combat, legal=[["play"], ["end_turn"]])
+    combat = step(combat, play)
+    record(["play"], state, combat=combat, legal=[["finish_combat"]])
+    state = finish_combat(state, combat)
+    assert state.pending_normal_card_packs == 1 and state.pending_gold_rewards == (1,)
+    record(["finish_combat"], state, legal=[
+        ["claim_gold"], ["skip", "gold"], ["reveal_normal"], ["skip", "normal"]
+    ])
+    state = claim_gold_reward(state)
+    record(["claim_gold"], state, legal=[["reveal_normal"], ["skip", "normal"]])
+    state = open_normal_card_pack(state)
+    record(["reveal_normal"], state, legal=[
+        *[["claim_normal", i] for i, _ in enumerate(state.pending_normal_card_options)],
+        ["skip", "normal"]
+    ])
+    state = claim_normal_card_choice(state, 0)
+    record(["claim_normal", 0], state, legal=[["enter", "rest"]])
+    state = move_to_map_room(state, "rest")
+    # Python exposes each campfire operation through its own function. The one
+    # upgradeable reward is also exposed as a native Smith decision here.
+    record(["enter", "rest"], state, legal=[["rest"], ["smith", state.deck[1]]])
+    state = rest_at_campfire(state)
+    record(["rest"], state, legal=[])
+    return {
+        "schema_version": 1, "encounter": "BGCultist", "normal_deck": list(deck),
+        "source": "Python run and combat steps",
+        "coupling": "Supply the same encounter and ordered physical reward deck. The card "
+                    "kills the scripted enemy before its turn, so the native shared die is immaterial.",
+        "frames": frames,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify the checked-in replay")
     args = parser.parse_args()
-    path = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/run_events.json"
-    rendered = json.dumps(fixture(), indent=2, sort_keys=True) + "\n"
-    if args.check:
-        if path.read_text() != rendered:
-            raise SystemExit("run Event replay fixture is out of date")
-    else:
-        path.write_text(rendered)
+    directory = Path(__file__).resolve().parents[1] / "elixir/test/fixtures"
+    for filename, data in (("run_events.json", fixture()), ("run_route.json", mapped_run_fixture())):
+        path = directory / filename
+        rendered = json.dumps(data, indent=2, sort_keys=True) + "\n"
+        if args.check:
+            if not path.exists() or path.read_text() != rendered:
+                raise SystemExit(f"{filename} is out of date")
+        else:
+            path.write_text(rendered)
 
 
 if __name__ == "__main__":

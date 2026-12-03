@@ -149,7 +149,9 @@ defmodule Spire.RunEventTest do
     ]
 
     map = RunMap.new(rooms, [{"first", "second"}, {"second", "event"}], "first")
-    run = run(["BGHallwayEncounter", "BGMerchantEncounter", "BGGolden Shrine"])
+
+    run =
+      run(["BGHallwayEncounter", "BGMerchantEncounter", "BGDeadAdventurer", "BGGolden Shrine"])
 
     arrived =
       put_in(run.maps[:exordium], map)
@@ -160,7 +162,70 @@ defmodule Spire.RunEventTest do
       |> Run.step({:enter_room, "event"})
 
     assert Run.observe(arrived).floor == 3
-    assert Run.observe(arrived).event.key == "BGGolden Shrine"
+    assert Run.legal_actions(arrived) == [{:event, "leave_initial"}]
+
+    assert Run.observe(Run.step(arrived, {:event, "leave_initial"})).event.key ==
+             "BGGolden Shrine"
+  end
+
+  test "Mind Bloom upgrades before an otherwise lethal HP loss" do
+    entered = ["BGMindBloom"] |> run() |> Run.step({:enter_room, "event"})
+    entered = put_in(entered.items.state.actors["p"].hp, 3)
+    choosing = Run.step(entered, {:event, "awake"})
+
+    assert choosing.phase == :event
+    assert State.actor!(choosing.items.state, "p").hp == 3
+    action = {:item, {:choose_run_cards, ["a", "b"]}}
+    assert action in Run.legal_actions(choosing)
+
+    lost = Run.step(choosing, action)
+    assert lost.phase == :lost
+    assert State.actor!(lost.items.state, "p").hp == 0
+
+    assert Catalog.card!(lost.items.catalog, lost.items.state, "a") ==
+             Cards.fetch!("BGStrike_R").upgrade
+
+    assert Catalog.card!(lost.items.catalog, lost.items.state, "b") ==
+             Cards.fetch!("BGFeed").upgrade
+  end
+
+  test "Dead Adventurer's Elite fight carries a spent once-per-room die relic" do
+    initial =
+      ["BGGolden Shrine", "BGDeadAdventurer"]
+      |> run(encounter_decks: %{exordium: %{elite: ["BoardGame:Gremlin Nob"]}})
+      |> pass_first_event()
+
+    toolbox = Relics.fetch!("BGToolbox")
+    abacus = Relics.fetch!("BGTheAbacus")
+    initial = update_in(initial.items, &(&1 |> RunItems.equip(toolbox) |> RunItems.equip(abacus)))
+    event = Run.step(initial, {:enter_room, "event"})
+    assert event.event.definition.key == "BGDeadAdventurer"
+
+    {rolled, relic} =
+      Enum.find_value(0..30, fn seed ->
+        candidate =
+          Run.step(put_in(event.items.state.rng, Spire.RNG.new(seed)), {:event, "search"})
+
+        case candidate.items.state.die.face do
+          1 -> {candidate, abacus}
+          2 -> {candidate, toolbox}
+          3 -> {candidate, toolbox}
+          _ -> nil
+        end
+      end)
+
+    id = Spire.PowerChange.item_key(:relic, relic.key)
+
+    other =
+      Spire.PowerChange.item_key(:relic, if(relic == toolbox, do: abacus.key, else: toolbox.key))
+
+    modified = Run.step(rolled, {:item, {:die_control, id, nil}})
+    locked = Run.step(modified, {:item, :lock_event_die})
+
+    combat = locked |> Run.step({:event, "fight"}) |> Run.step(:begin_combat)
+    assert combat.combat.state.die_control_uses == %{id => 1}
+    refute {:combat, {:die_control, id, nil}} in Run.legal_actions(combat)
+    assert {:combat, {:die_control, other, nil}} in Run.legal_actions(combat)
   end
 
   test "Golden Idol grants its relic before dealing normal damage" do
@@ -232,7 +297,6 @@ defmodule Spire.RunEventTest do
     chosen = Run.step(entered, {:event, "box"})
     other = put_in(entered.items.decks[:curse], [Cards.fetch!("BGParasite")])
     assert Run.observe(chosen) == Run.observe(Run.step(other, {:event, "box"}))
-    assert Run.observe(chosen).event.drawn_curse == nil
     assert chosen.items.decks.curse == [curse]
     assert chosen.items.deck == entered.items.deck
 

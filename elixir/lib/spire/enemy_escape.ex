@@ -1,6 +1,16 @@
 defmodule Spire.EnemyEscape do
   @moduledoc "Removes an enemy from combat without an HP-loss or defeat event."
-  alias Spire.{Actor, Effect, Power, PowerChange, Quantity, Resolver, State, Target}
+  alias Spire.{
+    Actor,
+    CardAttachment,
+    Effect,
+    Power,
+    PowerChange,
+    Quantity,
+    Resolver,
+    State,
+    Target
+  }
 
   @enforce_keys [:owner, :row_player]
   defstruct [:owner, :row_player]
@@ -49,7 +59,10 @@ defmodule Spire.EnemyEscape do
     state = State.put_actor(state, rule.owner, after_actor)
     state = PowerChange.retire_owner(state, rule.owner)
     state = %{state | escaped: Enum.sort([rule.owner | state.escaped])}
-    {state, trace ++ [%{op: :enemy_escape, owner: rule.owner, hp_at_escape: before.hp}]}
+    {state, released} = CardAttachment.release_target(state, rule.owner)
+
+    {state,
+     trace ++ [%{op: :enemy_escape, owner: rule.owner, hp_at_escape: before.hp}] ++ released}
   end
 
   def validate_state!(state) do

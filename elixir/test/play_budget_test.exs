@@ -272,9 +272,25 @@ defmodule Spire.PlayBudgetTest do
     {spent, [result]} = PowerChange.consume_card_play(state, "p", idle())
     assert result.amount == 2
     assert remaining(spent) == 1
-    assert Power.card_play_blocked?(spent, "p")
+    assert Power.card_play_blocked?(spent, "p", idle())
     {expired, _} = PowerChange.expire_after_end_turn(spent, "p")
     assert expired.powers == %{}
+  end
+
+  test "an exempt tagged card remains playable when a budget reaches zero" do
+    regular = idle()
+    exempt = %{regular | key: "exempt", tags: [:shiv]}
+
+    catalog =
+      Catalog.new([regular, exempt], %{"a" => regular.key, "b" => exempt.key, "c" => regular.key})
+
+    {state, _} = Program.run(state(Zones.new(hand: ["a", "b", "c"])), change(budget(), 1))
+    {spent, _} = CardPlay.play(state, catalog, "p", Action.play_card("a"))
+    assert remaining(spent) == 0
+    assert CardPlay.legal_actions(spent, catalog, "p") == [Action.play_card("b")]
+    {played, _} = CardPlay.play(spent, catalog, "p", Action.play_card("b"))
+    assert remaining(played) == 0
+    assert State.actor!(played, "p").block == 2
   end
 
   test "typed budget rules and zero-state validation survive exchange without turning zero into absence" do

@@ -207,7 +207,12 @@ defmodule Spire.Run do
         [:open_combat_item]
 
       combat.phase in [:won, :lost] ->
-        [:finish_combat | Enum.map(Combat.legal_actions(combat), &{:combat, &1})]
+        actions = Enum.map(Combat.legal_actions(combat), &{:combat, &1})
+
+        if combat.state.pending_choice || combat.state.reactions.pending != [] ||
+             combat.state.reaction_continuations != [],
+           do: actions,
+           else: [:finish_combat | actions]
 
       true ->
         Enum.map(Combat.legal_actions(combat), &{:combat, &1})
@@ -297,9 +302,9 @@ defmodule Spire.Run do
   defp preview_boundary(_run, {:claim_reward, :potion, :take}), do: nil
   defp preview_boundary(_run, {:claim_reward, :upgrade, {:choose_run_cards, _}}), do: nil
 
-  defp preview_boundary(_run, {:claim_reward, kind, {:claim_run_reward, _}})
+  defp preview_boundary(run, {:claim_reward, kind, {:claim_run_reward, _}})
        when kind in [:normal, :upgraded_normal, :rare],
-       do: nil
+       do: reward_close_boundary(run, kind)
 
   defp preview_boundary(_run, {action, _})
        when action in [:claim_bonus_potion, :skip_bonus_potion],
@@ -308,7 +313,7 @@ defmodule Spire.Run do
   defp preview_boundary(_run, {:claim_reward, kind, _}) when kind in [:relic, :boss],
     do: :relic_acquisition
 
-  defp preview_boundary(_run, {:skip_reward, _kind}), do: nil
+  defp preview_boundary(run, {:skip_reward, kind}), do: reward_close_boundary(run, kind)
   defp preview_boundary(_run, :begin_combat), do: :encounter_setup
   defp preview_boundary(_run, :advance_region), do: :act_setup
   defp preview_boundary(_run, {:reveal_reward, _kind}), do: :reward_reveal
@@ -358,6 +363,14 @@ defmodule Spire.Run do
   end
 
   defp preview_boundary(_run, _action), do: :run_resolution
+
+  defp reward_close_boundary(run, kind) do
+    case run.rewards.revealed[kind] do
+      %{packs: packs} when packs > 1 -> :reward_reveal
+      %{} when run.items.queue != [] -> :reward_reveal
+      _ -> nil
+    end
+  end
 
   defp room_preview_boundary(run, key) do
     visible = RunMap.observe(map(run), run.maps_revealed, run.uncertain_future)
@@ -568,7 +581,8 @@ defmodule Spire.Run do
       RunItems.begin_encounter(run.items, encounter,
         seed: seed,
         temporary_cards: temporary,
-        supply_cards: supply
+        supply_cards: supply,
+        carry_event_die_uses: not is_nil(run.event_encounter)
       )
 
     {combat, _trace} = Combat.start(combat)
@@ -805,14 +819,10 @@ defmodule Spire.Run do
     end
   end
 
-  defp skip_first_event?(%{region: :exordium} = run, %{first_floor_skip: true} = definition) do
-    if definition.first_skip_option do
-      run.floor == 2
-    else
-      not Enum.any?(run.maps_revealed, fn key ->
-        key != run.position and RunMap.room!(map(run), key).kind == :event
-      end)
-    end
+  defp skip_first_event?(%{region: :exordium} = run, %{first_floor_skip: true}) do
+    not Enum.any?(run.maps_revealed, fn key ->
+      key != run.position and RunMap.room!(map(run), key).kind == :event
+    end)
   end
 
   defp skip_first_event?(_run, _definition), do: false
@@ -885,7 +895,7 @@ defmodule Spire.Run do
     owner = items.owner
     actor = State.actor!(items.state, owner)
     max_hp = actor.max_hp - if(run.ascension >= 2, do: 1, else: 0)
-    hp = max_hp - if(run.ascension >= 9, do: 1, else: 0)
+    hp = min(actor.hp, max_hp) - if(run.ascension >= 9, do: 1, else: 0)
     if hp < 1, do: raise(ArgumentError, "starting HP must be positive")
 
     inventory = PotionInventory.get(items.state, owner)

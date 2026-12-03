@@ -24,6 +24,56 @@ defmodule Spire.ModelObservationRunTest do
   alias Spire.Content.BoardGame.{Cards, Encounters, Potions, Relics}
   alias Spire.RunMap.Room
 
+  test "combat item handoff joins simultaneous reactions by mechanics after renaming" do
+    build = fn first_key, second_key ->
+      run = build_run("stable")
+      relic = Relics.fetch!("BGTheCourier")
+      items = RunItems.equip(run.items, relic)
+      enemies = %{"enemy" => Actor.new(:enemy, 10, 10)}
+
+      combat =
+        RunItems.begin_combat(items, enemies, ["enemy"], %{"enemy" => Spire.Program.sequence([])})
+
+      {combat, _} = Spire.Combat.start(combat)
+
+      {combat, _} =
+        Spire.Combat.step(combat, {:use_relic, Spire.PowerChange.item_key(:relic, relic.key)})
+
+      run = Run.step(%{run | items: items, combat: combat, phase: :combat}, :open_combat_item)
+
+      state =
+        Enum.reduce([{first_key, 1}, {second_key, 2}], run.combat.state, fn {key, block}, state ->
+          body = Effect.gain_block("player", Quantity.literal(:block, block))
+          trigger = Spire.Trigger.new(:attack_played, body, actor: "player")
+          Spire.Reactions.register(state, key, trigger)
+        end)
+        |> Spire.Reactions.record(
+          Spire.Event.new(:attack_played, "player", Quantity.literal(:count, 1))
+        )
+
+      put_in(run.combat.state, state)
+    end
+
+    first = build.("a", "z")
+    renamed = build.("z", "a")
+    model = ModelObservation.observe(first)
+    assert model == ModelObservation.observe(renamed)
+
+    assert model.legal_actions.items ==
+             MapSet.new([{:combat_item, {:reaction, 0}}, {:combat_item, {:reaction, 1}}])
+
+    for reference <- model.legal_actions.items do
+      assert ModelObservation.engine_action(first, reference) in Run.legal_actions(first)
+      assert ModelObservation.engine_action(renamed, reference) in Run.legal_actions(renamed)
+
+      assert ModelObservation.engine_action(first, reference) !=
+               ModelObservation.engine_action(renamed, reference)
+
+      assert State.actor!(model_step(first, reference).combat.state, "player").block ==
+               State.actor!(model_step(renamed, reference).combat.state, "player").block
+    end
+  end
+
   test "Event and Neow choices join to mechanics and translate back after renaming" do
     {original, event_key, option_keys, relic_key, stage_keys} = event_run("original")
     {renamed, _, _, renamed_relic_key, _} = event_run("renamed")
@@ -201,6 +251,88 @@ defmodule Spire.ModelObservationRunTest do
     assert {:die_control, 0, 1} in model.items.legal_actions.items
     assert_key_free(model, [potion.key, "@potion-die/0"])
     assert_round_trips(run)
+  end
+
+  test "physical deck permutations preserve multi-card offers and model action references" do
+    run = build_run("starter")
+    card = Catalog.card!(run.items.catalog, "deck-copy")
+    items = RunItems.obtain_card(%{run.items | bottled: []}, card)
+    effect = Spire.RunItemEffect.new(:remove_cards, Quantity.literal(:count, 2), minimum: 2)
+
+    build = fn deck ->
+      %{run | items: RunItems.resolve_effects(%{items | deck: deck}, [effect])}
+    end
+
+    first = build.(items.deck)
+    second = build.(Enum.reverse(items.deck))
+    model = ModelObservation.observe(first)
+    assert model == ModelObservation.observe(second)
+    [action] = MapSet.to_list(model.items.legal_actions.items)
+    assert action == {:choose_run_cards, Enum.sort(items.deck)}
+    assert_round_trips(first)
+    assert_round_trips(second)
+  end
+
+  test "an unowned custom equip rule projects its mechanics and survives worker exchange" do
+    build = fn key ->
+      run = build_run("stable")
+      relic = Relic.new(key, Power.new(key, [], blocked_gains: [:potions]))
+      rule = RunEventDefinition.rule(:equip, 1, relic: relic)
+      definition = RunEventDefinition.new("event", [RunEventDefinition.option("equip", [rule])])
+      {event, rng} = RunEvent.reveal(definition, run.items, run.rng)
+      %{run | event: event, rng: rng, phase: :event}
+    end
+
+    first = build.("custom")
+    renamed = build.("renamed")
+    assert ModelObservation.observe(first) == ModelObservation.observe(renamed)
+
+    assert %{effects: %{items: [%{relic: %{abilities: %{blocked_gains: %{items: gains}}}}]}} =
+             ModelObservation.observe(first).event.options.items[0]
+
+    assert gains == MapSet.new([:potions])
+
+    first = Spire.Codec.decode_run(Spire.Codec.encode_run(first))
+    assert Run.step(first, {:event, "equip"}).items.order == ["custom"]
+  end
+
+  test "run action previews do not reveal hidden Event, Merchant, or reward supplies" do
+    run = build_run("stable")
+    normal = run.items.decks.normal
+    alternate = Enum.map(normal, fn _ -> Cards.fetch!("BGFlex") end)
+
+    first =
+      run
+      |> put_in([Access.key(:event_decks), :exordium], ["BGThe Cleric"])
+      |> Run.step({:enter_room, "event-room"})
+
+    second = put_in(first.items.decks.normal, alternate)
+
+    compare = fn first, second, action ->
+      assert ModelObservation.observe(first) == ModelObservation.observe(second)
+      assert Run.preview(first, action) == Run.preview(second, action)
+      assert Spire.Consequence.preview(first, action) == Spire.Consequence.preview(second, action)
+    end
+
+    compare.(first, second, {:event, "heal"})
+
+    {shop, items} = Spire.Merchant.open(run.items)
+    shop_run = %{run | items: items, shop: shop, phase: :room, position: "shop-room"}
+    shop_run = put_in(shop_run.items.decks.normal, normal)
+    shop_relic = shop.stock |> Enum.find_index(&(&1.source == :relic))
+
+    compare.(
+      shop_run,
+      put_in(shop_run.items.decks.normal, alternate),
+      {:shop, {:buy_shop_item, shop_relic}}
+    )
+
+    rewards = RunRewards.new(normal: 1)
+    reward_run = %{run | rewards: rewards, phase: :room, position: "shop-room"}
+    reward_run = Run.step(reward_run, {:reveal_reward, :normal})
+    first = put_in(reward_run.items.decks.normal, normal)
+    second = put_in(reward_run.items.decks.normal, alternate)
+    compare.(first, second, {:claim_reward, :normal, {:claim_run_reward, 0}})
   end
 
   defp event_run(prefix) do

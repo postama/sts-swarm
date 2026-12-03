@@ -2,7 +2,7 @@ defmodule Spire.RunItemHandoff do
   @moduledoc "Suspends combat for an item decision resolved against the run inventory."
   alias Spire.{RunItemEffect, Target}
   @enforce_keys [:owner, :effect]
-  defstruct [:owner, :effect]
+  defstruct [:owner, :effect, suspended_frames: 0]
 
   def new(owner, %RunItemEffect{op: :courier} = effect) do
     unless Target.valid?(owner), do: raise(ArgumentError, "invalid run item owner")

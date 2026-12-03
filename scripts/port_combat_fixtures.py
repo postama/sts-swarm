@@ -1,9 +1,11 @@
 """Fixed-intent multi-turn replays for the implemented combat core."""
+import argparse
 import json
 from pathlib import Path
 
 from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType, EndTurn,
                            EnemyDefinition, PlayCard, Target, legal_actions, new_game, step)
+from spire_rl.game.content import LUCKY_SHIELD
 from spire_rl.game.definitions import EnemyMove
 
 DECK = ("hit", "block", "draw", "idle", "locked", "heal")
@@ -31,6 +33,30 @@ def snapshot(state):
             "exhaust": list(state.exhaust_pile), "powers": list(state.active_powers),
             "rng_state": state.rng.state, "die_face": state.enemy_roll,
             "die_locked": state.die_roll_locked, "winner": state.winner, "legal": actions(state)}
+
+
+def prototype_fixtures():
+    cases = []
+    for lucky in (False, True):
+        for seed in (0, 1, 4, 8, 10, 11):
+            state = new_game(seed=seed, relics=(LUCKY_SHIELD,) if lucky else ())
+
+            def public():
+                return {"hp": state.player_hp, "enemy_hp": state.enemy_hp,
+                        "energy": state.energy, "block": state.block,
+                        "hand": list(state.hand),
+                        "plays": [state.hand[action.hand_index] for action in legal_actions(state)
+                                  if isinstance(action, PlayCard)]}
+
+            initial = public()
+            steps = []
+            while play := next((action for action in legal_actions(state)
+                                if isinstance(action, PlayCard)), None):
+                card = state.hand[play.hand_index]
+                state = step(state, play)
+                steps.append({"play": card, "after": public()})
+            cases.append({"seed": seed, "lucky_shield": lucky, "initial": initial, "steps": steps})
+    return cases
 
 
 def fixtures():
@@ -62,13 +88,43 @@ def fixtures():
                 if state.terminal:
                     break
             cases.append({"seed": seed, "hp": hp, "deck": DECK, "initial": initial, "steps": steps})
+    # At this trusted checkpoint the selected Block card crosses the printed cap.
+    # Keep the raw Python result alongside the expected rule-corrected value.
+    seed = 0
+    while True:
+        state = new_game(deck=DECK, cards=CARDS, hand_size=3, player_hp=10,
+                         player_max_hp=10, enemy=enemy, seed=seed)
+        if "block" in state.hand:
+            break
+        seed += 1
+    state.block = 19
+    initial = snapshot(state)
+    play = next(action for action in legal_actions(state)
+                if isinstance(action, PlayCard) and state.hand[action.hand_index] == "block")
+    state = step(state, play)
+    corrected = {"action": {"op": "play", "copy": "block", "target": None},
+                 "after": snapshot(state), "rule_after_overrides": {"block": 20},
+                 "rule": "Rulebook v2.30 p.24, player Block is capped at 20"}
+    state = step(state, EndTurn())
+    cases.append({"seed": seed, "hp": 10, "deck": DECK, "initial_block": 19,
+                  "initial": initial, "steps": [corrected,
+                                                {"action": {"op": "end_turn"}, "after": snapshot(state)}]})
     return {"schema_version": 1, "classification": "python_parity_with_explicit_roll_coupling",
-            "coupling": "Identical enemy actions on all six faces make Python consume the official shared roll", "cases": cases}
+            "coupling": "Identical enemy actions on all six faces make Python consume the official shared roll",
+            "cases": cases, "prototype": prototype_fixtures()}
 
 
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/combat.json"
-    destination.write_text(json.dumps(fixtures(), indent=2) + "\n")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify the checked-in replay")
+    args = parser.parse_args()
+    rendered = json.dumps(fixtures(), indent=2) + "\n"
+    if args.check:
+        if destination.read_text() != rendered:
+            raise SystemExit("combat replay fixture is out of date")
+    else:
+        destination.write_text(rendered)
 
 
 def reset_fixtures(*, blocks=(0, 1, 5, 19, 20)):

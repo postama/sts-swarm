@@ -3410,6 +3410,784 @@
           }
         }
       ]
+    },
+    {
+      "seed": 9,
+      "hp": 10,
+      "deck": [
+        "hit",
+        "block",
+        "draw",
+        "idle",
+        "locked",
+        "heal"
+      ],
+      "initial_block": 19,
+      "initial": {
+        "turn": 1,
+        "hp": 10,
+        "block": 19,
+        "energy": 3,
+        "enemy_hp": 12,
+        "enemy_block": 0,
+        "hand": [
+          "locked",
+          "idle",
+          "block"
+        ],
+        "draw": [
+          "heal",
+          "hit",
+          "draw"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 13064056694810536071,
+        "die_face": 1,
+        "die_locked": true,
+        "winner": null,
+        "legal": [
+          {
+            "op": "play",
+            "copy": "idle",
+            "target": null
+          },
+          {
+            "op": "play",
+            "copy": "block",
+            "target": null
+          },
+          {
+            "op": "end_turn"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "action": {
+            "op": "play",
+            "copy": "block",
+            "target": null
+          },
+          "after": {
+            "turn": 1,
+            "hp": 10,
+            "block": 21,
+            "energy": 2,
+            "enemy_hp": 12,
+            "enemy_block": 0,
+            "hand": [
+              "locked",
+              "idle"
+            ],
+            "draw": [
+              "heal",
+              "hit",
+              "draw"
+            ],
+            "discard": [
+              "block"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 13064056694810536071,
+            "die_face": 1,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "idle",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          },
+          "rule_after_overrides": {
+            "block": 20
+          },
+          "rule": "Rulebook v2.30 p.24, player Block is capped at 20"
+        },
+        {
+          "action": {
+            "op": "end_turn"
+          },
+          "after": {
+            "turn": 2,
+            "hp": 10,
+            "block": 0,
+            "energy": 3,
+            "enemy_hp": 12,
+            "enemy_block": 0,
+            "hand": [
+              "draw",
+              "hit",
+              "heal"
+            ],
+            "draw": [],
+            "discard": [
+              "block",
+              "locked",
+              "idle"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 6018027440424182940,
+            "die_face": 4,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "hit",
+                "target": "enemy"
+              },
+              {
+                "op": "play",
+                "copy": "heal",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "prototype": [
+    {
+      "seed": 0,
+      "lucky_shield": false,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 0,
+        "hand": [
+          "heavy_strike",
+          "strike",
+          "strike"
+        ],
+        "plays": [
+          "heavy_strike",
+          "strike",
+          "strike"
+        ]
+      },
+      "steps": [
+        {
+          "play": "heavy_strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 16,
+            "energy": 1,
+            "block": 0,
+            "hand": [
+              "strike",
+              "strike"
+            ],
+            "plays": [
+              "strike",
+              "strike"
+            ]
+          }
+        },
+        {
+          "play": "strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 10,
+            "energy": 0,
+            "block": 0,
+            "hand": [
+              "strike"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "lucky_shield": false,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 0,
+        "hand": [
+          "defend",
+          "heavy_strike",
+          "defend"
+        ],
+        "plays": [
+          "defend",
+          "heavy_strike",
+          "defend"
+        ]
+      },
+      "steps": [
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 2,
+            "block": 5,
+            "hand": [
+              "heavy_strike",
+              "defend"
+            ],
+            "plays": [
+              "heavy_strike",
+              "defend"
+            ]
+          }
+        },
+        {
+          "play": "heavy_strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 16,
+            "energy": 0,
+            "block": 5,
+            "hand": [
+              "defend"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "lucky_shield": false,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 0,
+        "hand": [
+          "defend",
+          "defend",
+          "heavy_strike"
+        ],
+        "plays": [
+          "defend",
+          "defend",
+          "heavy_strike"
+        ]
+      },
+      "steps": [
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 2,
+            "block": 5,
+            "hand": [
+              "defend",
+              "heavy_strike"
+            ],
+            "plays": [
+              "defend",
+              "heavy_strike"
+            ]
+          }
+        },
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 1,
+            "block": 10,
+            "hand": [
+              "heavy_strike"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "lucky_shield": false,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 0,
+        "hand": [
+          "defend",
+          "defend",
+          "heavy_strike"
+        ],
+        "plays": [
+          "defend",
+          "defend",
+          "heavy_strike"
+        ]
+      },
+      "steps": [
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 2,
+            "block": 5,
+            "hand": [
+              "defend",
+              "heavy_strike"
+            ],
+            "plays": [
+              "defend",
+              "heavy_strike"
+            ]
+          }
+        },
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 1,
+            "block": 10,
+            "hand": [
+              "heavy_strike"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "lucky_shield": false,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 0,
+        "hand": [
+          "strike",
+          "defend",
+          "heavy_strike"
+        ],
+        "plays": [
+          "strike",
+          "defend",
+          "heavy_strike"
+        ]
+      },
+      "steps": [
+        {
+          "play": "strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 24,
+            "energy": 2,
+            "block": 0,
+            "hand": [
+              "defend",
+              "heavy_strike"
+            ],
+            "plays": [
+              "defend",
+              "heavy_strike"
+            ]
+          }
+        },
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 24,
+            "energy": 1,
+            "block": 5,
+            "hand": [
+              "heavy_strike"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "lucky_shield": false,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 0,
+        "hand": [
+          "strike",
+          "heavy_strike",
+          "defend"
+        ],
+        "plays": [
+          "strike",
+          "heavy_strike",
+          "defend"
+        ]
+      },
+      "steps": [
+        {
+          "play": "strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 24,
+            "energy": 2,
+            "block": 0,
+            "hand": [
+              "heavy_strike",
+              "defend"
+            ],
+            "plays": [
+              "heavy_strike",
+              "defend"
+            ]
+          }
+        },
+        {
+          "play": "heavy_strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 10,
+            "energy": 0,
+            "block": 0,
+            "hand": [
+              "defend"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 0,
+      "lucky_shield": true,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 3,
+        "hand": [
+          "heavy_strike",
+          "strike",
+          "strike"
+        ],
+        "plays": [
+          "heavy_strike",
+          "strike",
+          "strike"
+        ]
+      },
+      "steps": [
+        {
+          "play": "heavy_strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 16,
+            "energy": 1,
+            "block": 3,
+            "hand": [
+              "strike",
+              "strike"
+            ],
+            "plays": [
+              "strike",
+              "strike"
+            ]
+          }
+        },
+        {
+          "play": "strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 10,
+            "energy": 0,
+            "block": 3,
+            "hand": [
+              "strike"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "lucky_shield": true,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 0,
+        "hand": [
+          "defend",
+          "heavy_strike",
+          "defend"
+        ],
+        "plays": [
+          "defend",
+          "heavy_strike",
+          "defend"
+        ]
+      },
+      "steps": [
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 2,
+            "block": 5,
+            "hand": [
+              "heavy_strike",
+              "defend"
+            ],
+            "plays": [
+              "heavy_strike",
+              "defend"
+            ]
+          }
+        },
+        {
+          "play": "heavy_strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 16,
+            "energy": 0,
+            "block": 5,
+            "hand": [
+              "defend"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "lucky_shield": true,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 0,
+        "hand": [
+          "defend",
+          "defend",
+          "heavy_strike"
+        ],
+        "plays": [
+          "defend",
+          "defend",
+          "heavy_strike"
+        ]
+      },
+      "steps": [
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 2,
+            "block": 5,
+            "hand": [
+              "defend",
+              "heavy_strike"
+            ],
+            "plays": [
+              "defend",
+              "heavy_strike"
+            ]
+          }
+        },
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 1,
+            "block": 10,
+            "hand": [
+              "heavy_strike"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "lucky_shield": true,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 3,
+        "hand": [
+          "defend",
+          "defend",
+          "heavy_strike"
+        ],
+        "plays": [
+          "defend",
+          "defend",
+          "heavy_strike"
+        ]
+      },
+      "steps": [
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 2,
+            "block": 8,
+            "hand": [
+              "defend",
+              "heavy_strike"
+            ],
+            "plays": [
+              "defend",
+              "heavy_strike"
+            ]
+          }
+        },
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 30,
+            "energy": 1,
+            "block": 13,
+            "hand": [
+              "heavy_strike"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "lucky_shield": true,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 0,
+        "hand": [
+          "strike",
+          "defend",
+          "heavy_strike"
+        ],
+        "plays": [
+          "strike",
+          "defend",
+          "heavy_strike"
+        ]
+      },
+      "steps": [
+        {
+          "play": "strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 24,
+            "energy": 2,
+            "block": 0,
+            "hand": [
+              "defend",
+              "heavy_strike"
+            ],
+            "plays": [
+              "defend",
+              "heavy_strike"
+            ]
+          }
+        },
+        {
+          "play": "defend",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 24,
+            "energy": 1,
+            "block": 5,
+            "hand": [
+              "heavy_strike"
+            ],
+            "plays": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "lucky_shield": true,
+      "initial": {
+        "hp": 30,
+        "enemy_hp": 30,
+        "energy": 3,
+        "block": 3,
+        "hand": [
+          "strike",
+          "heavy_strike",
+          "defend"
+        ],
+        "plays": [
+          "strike",
+          "heavy_strike",
+          "defend"
+        ]
+      },
+      "steps": [
+        {
+          "play": "strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 24,
+            "energy": 2,
+            "block": 3,
+            "hand": [
+              "heavy_strike",
+              "defend"
+            ],
+            "plays": [
+              "heavy_strike",
+              "defend"
+            ]
+          }
+        },
+        {
+          "play": "heavy_strike",
+          "after": {
+            "hp": 30,
+            "enemy_hp": 10,
+            "energy": 0,
+            "block": 3,
+            "hand": [
+              "defend"
+            ],
+            "plays": []
+          }
+        }
+      ]
     }
   ]
 }

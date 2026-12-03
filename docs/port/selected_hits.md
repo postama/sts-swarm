@@ -13,9 +13,10 @@ target's first hit. Each hit uses the shared `Hits` resolver without intermediat
 status cleanup. The final continuation removes one Weak token from the attacker
 and one Vulnerable token from every affected target, using the same cleanup
 path as ordinary grouped hits. This cleanup still runs after a lethal hit.
-Amounts and modifier snapshots retain their units in the model-facing rule;
-worker exchange preserves the remaining hits and captured target relationships.
-No development schema versions change.
+After cleanup the group emits one Attack HP-damage event per damaged target
+with that target’s total HP lost. The model-facing continuation uses typed
+quantities for those totals. Worker exchange preserves them alongside the
+remaining hits and captured target relationships.
 
 Official rulebook v2.30 pp.14/24 establishes the shared multi-hit modifiers and
 once-per-Attack/per-target cleanup. Ragnarok's imported card text explicitly

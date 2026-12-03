@@ -278,21 +278,8 @@ defmodule Spire.PowerChange do
       end)
 
   @doc "Expires owner-bound Powers after end-turn abilities, before discard and enemy actions."
-  def expire_after_end_turn(state, owner) do
-    state.powers
-    |> Map.get(owner, %{})
-    |> Enum.sort()
-    |> Enum.filter(fn {_key, entry} -> entry.definition.duration == :end_turn end)
-    |> Enum.reduce({state, []}, fn {_key, entry}, {state, trace} ->
-      {next, result} =
-        resolve(
-          state,
-          new(:remove_power, owner, entry.definition, Quantity.literal(:count, entry.stacks))
-        )
-
-      {next, trace ++ [Map.put(result, :reason, :end_turn_expiry)]}
-    end)
-  end
+  def expire_after_end_turn(state, owner),
+    do: expire_matching(state, owner, :end_turn, :end_turn_expiry)
 
   def active_id(owner, key), do: prefix(owner, key) <> "active"
 
@@ -365,6 +352,9 @@ defmodule Spire.PowerChange do
             hp_loss_cap: entry.definition.hp_loss_cap,
             hp_floor: entry.definition.hp_floor,
             incoming_hit_cap: entry.definition.incoming_hit_cap,
+            outgoing_damage_cap: entry.definition.outgoing_damage_cap,
+            attack_retaliation: entry.definition.attack_retaliation,
+            facing_role: entry.definition.facing_role,
             incoming_hit_bonus: entry.definition.incoming_hit_bonus,
             block_after_damage: entry.definition.block_after_damage,
             reset_retention: entry.definition.reset_retention,

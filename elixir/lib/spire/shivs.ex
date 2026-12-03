@@ -223,7 +223,7 @@ defmodule Spire.Shivs do
   def virtual_attacks(owner, %Quantity{unit: :count} = count) do
     target = Target.relative(:chosen_enemy)
     damage = Quantity.literal(:damage, 1)
-    history = surrogate("BGShivSurrogate", damage)
+    history = surrogate("@shiv-token", damage)
     attack = VirtualAttack.new(owner, Program.hits(owner, [target], [damage]), history)
     choose = Spire.ChooseEnemy.new(owner, :enemy, attack)
     Program.repeat(count, Program.sequence([choose, Program.reaction_checkpoint()]))

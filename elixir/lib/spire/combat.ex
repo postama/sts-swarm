@@ -262,12 +262,8 @@ defmodule Spire.Combat do
       not is_nil(combat.state.run_item_request) ->
         []
 
-      combat.phase == :won and PotionInventory.offers(combat.state, combat.player) != [] ->
-        PotionInventory.reward_actions(combat.state, combat.player) ++
-          PotionInventory.available(combat.state, combat.player, :outside_combat)
-
-      combat.phase in [:won, :lost, :setup] or
-          (combat.phase != :combat_end and State.outcome(combat.state) != :ongoing) ->
+      combat.phase in [:lost, :setup] or
+          (combat.phase not in [:combat_end, :won] and State.outcome(combat.state) != :ongoing) ->
         []
 
       not is_nil(combat.state.pending_choice) ->
@@ -284,6 +280,13 @@ defmodule Spire.Combat do
 
       combat.state.reaction_continuations != [] ->
         []
+
+      combat.phase == :won ->
+        actions = PotionInventory.available(combat.state, combat.player, :outside_combat)
+
+        if PotionInventory.offers(combat.state, combat.player) == [],
+          do: actions,
+          else: PotionInventory.reward_actions(combat.state, combat.player) ++ actions
 
       combat.phase == :choose_facing ->
         Enum.map(facing_rows(combat), &{:face_row, &1})
@@ -460,7 +463,7 @@ defmodule Spire.Combat do
   end
 
   defp act(combat, {:reaction, id}, mode) do
-    options = [combat: combat.phase != :combat_end, catalog: combat.catalog]
+    options = [combat: combat.phase not in [:combat_end, :won], catalog: combat.catalog]
 
     result =
       if mode == :execute,
@@ -476,7 +479,6 @@ defmodule Spire.Combat do
     rules =
       for {id, move} <- facing_moves(combat),
           state.enemy_layout.rows[id] == row,
-          state.actors[id].hp > 0,
           do: Program.bind_targets(move.facing, EnemyIntent.bindings(id, combat.player))
 
     rule = Program.sequence(rules)
@@ -526,7 +528,7 @@ defmodule Spire.Combat do
               :choose_scry_discards,
               :choose_shiv_overflow
             ] do
-    options = [combat: combat.phase != :combat_end, catalog: combat.catalog]
+    options = [combat: combat.phase not in [:combat_end, :won], catalog: combat.catalog]
 
     result =
       if mode == :execute,
@@ -577,8 +579,8 @@ defmodule Spire.Combat do
       {state, trace} ->
         {%{combat | state: state, enemy_tracks: select_tracks(combat, state)}, trace}
 
-      boundary ->
-        wrap(combat, boundary)
+      {:chance, state, _, _} = boundary ->
+        wrap(%{combat | enemy_tracks: select_tracks(combat, state)}, boundary)
     end
   end
 
@@ -590,17 +592,18 @@ defmodule Spire.Combat do
     outcome = State.outcome(combat.state)
 
     cond do
-      combat.phase == :won ->
+      combat.state.run_item_request ->
         {combat, trace}
+
+      outcome == :lost ->
+        finish_terminal(combat, :lost, trace)
 
       outcome == :won and combat.phase not in [:combat_end, :won] ->
         begin_combat_end(combat, trace, mode)
 
-      outcome == :lost or
-          (combat.phase == :combat_end and is_nil(combat.state.pending_choice) and
-             combat.state.reactions.pending == [] and combat.state.reaction_continuations == []) ->
-        state = combat.state |> Shivs.clear() |> Orbs.finish(combat.player)
-        {%{combat | phase: outcome, state: state}, trace}
+      combat.phase == :combat_end and is_nil(combat.state.pending_choice) and
+        combat.state.reactions.pending == [] and combat.state.reaction_continuations == [] ->
+        finish_terminal(combat, :won, trace)
 
       not is_nil(combat.state.pending_choice) ->
         {combat, trace}
@@ -608,7 +611,10 @@ defmodule Spire.Combat do
       combat.state.reactions.pending != [] and combat.phase not in [:die_modify, :die_lock] ->
         {combat, trace}
 
-      combat.phase == :play ->
+      combat.phase == :won and combat.state.reaction_continuations != [] ->
+        advance(%{combat | phase: :combat_end}, trace, mode)
+
+      combat.phase in [:play, :won] ->
         {combat, trace}
 
       combat.phase == :choose_facing ->
@@ -631,6 +637,32 @@ defmodule Spire.Combat do
       true ->
         advance(combat, trace, mode)
     end
+  end
+
+  defp finish_terminal(combat, outcome, trace) do
+    state = combat.state |> Shivs.clear() |> Orbs.finish(combat.player)
+
+    state = %{
+      state
+      | reactions: %{state.reactions | pending: []},
+        pending_choice: nil,
+        reaction_continuations: []
+    }
+
+    {%{
+       combat
+       | phase: outcome,
+         state: state,
+         end_protected: [],
+         ethereal_reactions: [],
+         wrath_end_pending: false
+     }, trace}
+  end
+
+  @doc false
+  def resume_run_item(%__MODULE__{state: %{run_item_request: nil}} = combat) do
+    result = Program.resume_after_reactions(combat.state, catalog: combat.catalog)
+    continue(combat, result, [], :execute)
   end
 
   defp begin_combat_end(combat, trace, mode) do
@@ -689,6 +721,16 @@ defmodule Spire.Combat do
 
       continue(combat, result, trace, mode)
     end
+  end
+
+  defp advance(%{phase: :combat_end} = combat, trace, mode) do
+    result =
+      Program.resume_after_reactions(combat.state,
+        catalog: combat.catalog,
+        preview: mode != :execute
+      )
+
+    continue(combat, result, trace, mode)
   end
 
   defp advance(%{phase: :setup} = combat, trace, mode) do
@@ -855,10 +897,7 @@ defmodule Spire.Combat do
     {state, potion_trace} = PotionInventory.commit_die_control(state, combat.player)
     state = %{state | die: Die.lock(state.die)}
 
-    tracks =
-      Map.new(combat.enemy_rules, fn {id, pattern} ->
-        {id, EnemyPattern.select(pattern, combat.enemy_tracks[id], state.die.face)}
-      end)
+    tracks = select_tracks(combat, state)
 
     settle(
       %{
@@ -899,7 +938,12 @@ defmodule Spire.Combat do
   defp advance(%{phase: :discard} = combat, trace, mode) do
     zones = State.zones!(combat.state, combat.player)
 
-    retained = Enum.sort(zones.hand -- (combat.end_protected ++ ordinary_discards(combat)))
+    protected_only =
+      Enum.reject(combat.end_protected, fn copy ->
+        Catalog.card!(combat.catalog, combat.state, copy).retain or copy in zones.retain_grants
+      end)
+
+    retained = Enum.sort(zones.hand -- (protected_only ++ ordinary_discards(combat)))
 
     state =
       State.put_zones(combat.state, combat.player, %{
@@ -923,13 +967,15 @@ defmodule Spire.Combat do
   defp advance(%{phase: :enemy_reset} = combat, trace, mode) do
     {state, reset_trace} =
       Enum.reduce(combat.enemy_order, {combat.state, []}, fn id, {state, results} ->
+        {state, before_reset} = Spire.PowerChange.expire_before_turn_start(state, id)
         remaining = Spire.Power.retained_on_reset(state, id, :block)
         amount = State.actor!(state, id).block - remaining
 
         {state, result} =
           Resolver.resolve(state, Effect.lose_block(id, Quantity.literal(:block, amount)))
 
-        {state, results ++ [result]}
+        {state, after_reset} = Spire.PowerChange.expire_after_turn_reset(state, id)
+        {state, results ++ before_reset ++ [result] ++ after_reset}
       end)
 
     settle(
@@ -1019,8 +1065,8 @@ defmodule Spire.Combat do
   end
 
   defp advance(%{phase: :enemy_expiry} = combat, trace, mode) do
-    {state, effects, bodies} =
-      Spire.PowerChange.tick_enemy_action(combat.state, combat.acting_enemy)
+    {state, expiry} = Spire.PowerChange.expire_after_end_turn(combat.state, combat.acting_enemy)
+    {state, effects, bodies} = Spire.PowerChange.tick_enemy_action(state, combat.acting_enemy)
 
     rule = Program.sequence(Enum.reverse(bodies))
 
@@ -1029,7 +1075,7 @@ defmodule Spire.Combat do
         do: Program.run(state, rule, combat: true, catalog: combat.catalog),
         else: Program.preview_transition(state, rule, combat: true, catalog: combat.catalog)
 
-    continue(%{combat | phase: :enemy_next}, result, trace ++ effects, mode)
+    continue(%{combat | phase: :enemy_next}, result, trace ++ expiry ++ effects, mode)
   end
 
   defp select_tracks(combat, state),
@@ -1059,6 +1105,7 @@ defmodule Spire.Combat do
 
   defp facing_moves(combat) do
     for id <- combat.enemy_order,
+        State.actor!(combat.state, id).hp > 0,
         move = EnemyPattern.move(combat.enemy_rules[id], combat.enemy_tracks[id]),
         move.facing,
         do: {id, move}

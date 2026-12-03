@@ -4,12 +4,13 @@ defmodule Spire.Miracles do
 
   def rules do
     %{
-      capacity: Quantity.mechanics(Quantity.literal(:count, 5)),
+      capacity: Quantity.mechanics(Quantity.literal(:count, Spire.Actor.miracle_cap())),
       use: %{
         tokens_spent: Quantity.mechanics(Quantity.literal(:count, 1)),
         energy_gained: Quantity.mechanics(Quantity.literal(:energy, 1))
       },
-      ordinary_energy_cap: Quantity.mechanics(Quantity.literal(:energy, 6)),
+      ordinary_energy_cap:
+        Quantity.mechanics(Quantity.literal(:energy, Spire.Actor.energy_cap())),
       direct_card_payment: :energy_first_then_miracles,
       token_lifetime: :combat
     }

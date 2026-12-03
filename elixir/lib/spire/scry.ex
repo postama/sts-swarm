@@ -46,8 +46,10 @@ defmodule Spire.Scry do
       |> Enum.reverse()
       |> Enum.take(Quantity.evaluate(rule.count, state))
 
-  def uncertain?(state, rule),
-    do: length(candidates(state, rule)) > length(State.zones!(state, rule.owner).known_top)
+  def uncertain?(state, rule) do
+    zones = State.zones!(state, rule.owner)
+    min(length(zones.draw), Quantity.evaluate(rule.count, state)) > length(zones.known_top)
+  end
 
   def suspend(%State{pending_choice: nil} = state, rule, catalog) do
     cards = candidates(state, rule)

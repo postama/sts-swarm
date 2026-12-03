@@ -51,6 +51,40 @@ defmodule Spire.RunTest do
     assert Run.observe(Run.step(second, {:enter_room, "middle"})).room == :event
   end
 
+  test "ascension preserves supplied starting damage and applies its HP penalties" do
+    injured = put_in(items().state.actors["p"].hp, 6)
+    map = RunMap.new([room("rest", 0, :campfire)], [], "rest")
+
+    for {ascension, hp, maximum} <- [{0, 6, 12}, {2, 6, 11}, {9, 5, 11}] do
+      run = Run.new(injured, %{exordium: map}, ascension: ascension)
+      assert %{hp: ^hp, max_hp: ^maximum} = State.actor!(run.items.state, "p")
+    end
+  end
+
+  test "Blood Potion can heal after victory with or without a pending potion reward" do
+    potion = Spire.Content.BoardGame.Potions.fetch!("BGBloodPotion")
+
+    run =
+      [room("start", 0, :combat)]
+      |> run([], encounter_decks: %{exordium: %{first: ["BGCultist"]}})
+      |> Run.step({:enter_room, "start"})
+      |> Run.step(:begin_combat)
+
+    state =
+      run.combat.state
+      |> put_in([Access.key(:actors), "p", Access.key(:hp)], 1)
+      |> put_in([Access.key(:actors), "@enemy/0", Access.key(:hp)], 0)
+      |> Spire.PotionInventory.put("p", Spire.PotionInventory.new([potion]))
+
+    for offers <- [[], [potion]] do
+      combat = %{run.combat | phase: :won, state: %{state | potion_offers: %{"p" => offers}}}
+      branch = %{run | combat: combat}
+      assert {:combat, {:use_potion, 0}} in Run.legal_actions(branch)
+      after_combat = branch |> Run.step({:combat, {:use_potion, 0}}) |> Run.step(:finish_combat)
+      assert State.actor!(after_combat.items.state, "p").hp > 0
+    end
+  end
+
   test "scheduler draws only the current encounter and starts it reproducibly" do
     run =
       [room("start", 0, :combat)]
@@ -108,6 +142,34 @@ defmodule Spire.RunTest do
     upgraded = Run.step(injured, {:smith, "a"})
     assert Catalog.card!(upgraded.items.catalog, "a").key == "BGStrike_R+"
     assert State.actor!(upgraded.items.state, "p").hp == 5
+  end
+
+  test "claiming or skipping a visible reward stops preview before the next pack" do
+    run = run([room("start", 0, :campfire)], [], [])
+    cards = Enum.map(["BGAnger", "BGCleave", "BGPommel Strike", "BGBash"], &Cards.fetch!/1)
+    run = %{run | rewards: Spire.RunRewards.new(normal: 2)}
+    run = put_in(run.items.decks[:normal], cards)
+    revealed = Run.step(run, {:reveal_reward, :normal})
+
+    for action <- [{:claim_reward, :normal, {:claim_run_reward, 0}}, {:skip_reward, :normal}] do
+      preview = Run.preview(revealed, action)
+      assert preview.observation == Run.observe(revealed)
+      assert preview.blocked_effect == %{op: :reward_reveal}
+      assert Run.step(revealed, action).items.pending.packs == 1
+    end
+  end
+
+  test "Fairy in a Bottle saves the player from lethal Event HP loss" do
+    potion = Spire.Content.BoardGame.Potions.fetch!("BGFairyPotion")
+    base = run([room("start", 0, :campfire)], [], [])
+    state = put_in(base.items.state.actors["p"].hp, 1).items.state
+    state = Spire.PotionInventory.put(state, "p", Spire.PotionInventory.new([potion]))
+    items = %{base.items | state: state}
+
+    script = Spire.RunEvent.script("fatal-event", [Spire.RunEventDefinition.rule(:lose_hp, 2)])
+    assert {:done, _, survived, _} = Spire.RunEvent.advance(script, items, base.rng)
+    assert State.actor!(survived.state, "p").hp == 2
+    assert Spire.PotionInventory.get(survived.state, "p").items == []
   end
 
   test "Merchant previews resolve visible transactions without exposing the remaining decks" do
@@ -294,7 +356,6 @@ defmodule Spire.RunTest do
     with_other_curse = put_in(run.items.decks[:curse], [Cards.fetch!("BGParasite")])
     assert Run.observe(offered) == Run.observe(Run.step(with_other_curse, action))
     assert offered.items.decks.curse == [curse]
-    assert Run.observe(offered).opening.drawn_curse == nil
 
     chosen = Run.step(offered, {:item, {:claim_run_reward, 0}})
     assert chosen.items.decks.curse == []

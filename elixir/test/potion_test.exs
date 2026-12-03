@@ -114,7 +114,45 @@ defmodule Spire.PotionTest do
     assert State.actor!(won.state, "p").hp == 5
     {won, _} = Combat.step(won, {:claim_potion_offer, 0})
     assert won.phase == :won
-    assert Combat.legal_actions(won) == []
+    assert Combat.legal_actions(won) == [{:use_potion, 1}]
+  end
+
+  test "outside-combat potion choices and reactions resolve after victory" do
+    select =
+      Spire.ChooseOption.new("p", [
+        Effect.heal("p", q(:hp, 1)),
+        Effect.gain_gold("p", q(:gold, 1))
+      ])
+
+    potion = Potion.new("choice", body: select, outside_combat: true)
+    base = combat([potion, potion])
+    trigger = Spire.Trigger.new(:healed, Effect.gain_gold("p", q(:gold, 3)), actor: "p")
+    state = Spire.Reactions.register(base.state, "heal-reaction", trigger)
+    won = %{base | state: put_in(state.actors["e"].hp, 0), phase: :won}
+
+    {choosing, _} = Combat.step(won, {:use_potion, 0})
+    assert {:choose_option, 0} in Combat.legal_actions(choosing)
+    refute {:use_potion, 0} in Combat.legal_actions(choosing)
+
+    {reacting, _} = Combat.step(choosing, {:choose_option, 0})
+    assert [action = {:reaction, _}] = Combat.legal_actions(reacting)
+    {done, _} = Combat.step(reacting, action)
+    assert done.phase == :won
+    assert State.actor!(done.state, "p").hp == 4
+    assert State.actor!(done.state, "p").gold == 3
+    assert Combat.legal_actions(done) == [{:use_potion, 0}]
+  end
+
+  test "competing HP-loss caps use the tightest remaining budget" do
+    initial = combat([]).state
+    {state, _} = Resolver.resolve(initial, Effect.lose_hp("p", q(:hp, 1)))
+    state = Spire.HpLossCap.apply(state, "p", Spire.HpLossCap.new(q(:hp, 5)), 1)
+    assert State.actor!(state, "p").hp_loss_cap_remaining == 4
+    state = Spire.HpLossCap.apply(state, "p", Spire.HpLossCap.new(q(:hp, 2)), 1)
+    assert State.actor!(state, "p").hp_loss_cap_remaining == 1
+    state = Spire.HpLossCap.apply(state, "p", Spire.HpLossCap.new(q(:hp, 8)), 1)
+    {done, _} = Resolver.resolve(state, Effect.lose_hp("p", q(:hp, 7)))
+    assert State.actor!(done, "p").hp == 1
   end
 
   defp q(unit, amount), do: Quantity.literal(unit, amount)

@@ -180,6 +180,12 @@ defmodule Spire.CombatTest do
   test "fixed-intent multi-turn replays match Python choices, resources, piles and RNG" do
     for example <- @fixtures["cases"] do
       {combat, _} = Combat.start(build(example["seed"], example["hp"]))
+
+      combat =
+        if block = example["initial_block"],
+          do: put_in(combat.state.actors["player"].block, block),
+          else: combat
+
       assert_snapshot(combat, example["initial"])
 
       Enum.reduce(example["steps"], combat, fn step, combat ->
@@ -187,16 +193,68 @@ defmodule Spire.CombatTest do
         assert action == Codec.decode_combat_action(Codec.encode_combat_action(action))
         preview = Combat.preview(combat, action)
         {next, trace} = Combat.step(combat, action)
+        worker = Codec.decode_combat(Codec.encode_combat(combat))
+        assert Combat.step(worker, action) == {next, trace}
 
         if Map.get(preview, :status) != :requires_chance,
           do: assert(preview == %{observation: Combat.observe(next), trace: trace})
 
         next = finish_discards(next)
-        assert_snapshot(next, step["after"])
+        assert_snapshot(next, Map.merge(step["after"], step["rule_after_overrides"] || %{}))
         next
       end)
     end
   end
+
+  test "the starter prototype and optional Lucky Shield reproduce Python's opening decision sequence" do
+    for example <- @fixtures["prototype"] do
+      combat =
+        Spire.Content.Prototype.combat(example["seed"], lucky_shield: example["lucky_shield"])
+
+      {combat, _} = Combat.start(combat)
+
+      combat =
+        case Combat.legal_actions(combat) do
+          [{:reaction, id}] ->
+            {next, _} = Combat.step(combat, {:reaction, id})
+            next
+
+          _ ->
+            combat
+        end
+
+      assert prototype_snapshot(combat) == example["initial"]
+
+      Enum.reduce(example["steps"], combat, fn frame, combat ->
+        action =
+          Enum.find(Combat.legal_actions(combat), fn
+            {:play, card} -> card_key(combat, card.copy) == frame["play"]
+            _ -> false
+          end)
+
+        restored = Codec.decode_combat(Codec.encode_combat(combat))
+        {next, _} = Combat.step(restored, action)
+        assert prototype_snapshot(next) == frame["after"]
+        next
+      end)
+    end
+  end
+
+  defp prototype_snapshot(combat) do
+    seen = Combat.observe(combat)
+    player = seen.state.actors["player"]
+
+    %{
+      "hp" => player.hp,
+      "enemy_hp" => seen.state.actors["enemy"].hp,
+      "energy" => player.energy,
+      "block" => player.block,
+      "hand" => Enum.map(seen.state.zones["player"].hand, &card_key(combat, &1)),
+      "plays" => for({:play, card} <- seen.legal_actions, do: card_key(combat, card.copy))
+    }
+  end
+
+  defp card_key(combat, copy), do: Catalog.card!(combat.catalog, combat.state, copy).key
 
   test "start abilities occur after draws and simultaneous combat/start abilities are choices" do
     combat = build()

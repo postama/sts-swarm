@@ -194,7 +194,7 @@ defmodule Spire.CardCopy do
         not card.playable ->
           :unplayable
 
-        Power.card_play_blocked?(state, rule.owner) ->
+        Power.card_play_blocked?(state, rule.owner, card) ->
           :card_play_blocked
 
         true ->

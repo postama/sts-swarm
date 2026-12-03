@@ -124,7 +124,7 @@ defmodule Spire.Summon do
             next_summon: index + 1
         }
 
-        {{id, enemy.pattern.setup}, next}
+        {{id, enemy.pattern.setup}, EnemyIntent.insert_summon(next, id, enemy.pattern, player)}
       end)
 
     setup =

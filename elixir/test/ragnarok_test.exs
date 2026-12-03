@@ -81,6 +81,49 @@ defmodule Spire.RagnarokTest do
     assert TurnStats.get(done, "p").hits_dealt == 5
   end
 
+  test "selected Attack hits emit one aggregate HP-damage reaction per damaged target" do
+    catalog = Catalog.new(Cards.Ragnarok.definitions(), %{"c" => "BGRagnarok"})
+
+    trigger =
+      Spire.Trigger.new(
+        :attack_hp_damage_dealt,
+        Spire.Effect.gain_block("p", Quantity.as(:block, Quantity.event_amount(:hp))),
+        actor: "p"
+      )
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10, energy: 3),
+        "a" => Actor.new(:enemy, 100, 100, block: 1),
+        "b" => Actor.new(:enemy, 100, 100)
+      })
+      |> State.put_zones("p", Zones.new(hand: ["c"]))
+      |> Reactions.register("damage", trigger)
+
+    {waiting, _} = CardPlay.play(state, catalog, "p", Action.play_card("c", "a"))
+
+    done =
+      Enum.reduce(["b", "a", "b", "a"], waiting, fn target, current ->
+        assert current.reactions.pending == []
+        checkpoint = Codec.decode_state(Codec.encode_state(current))
+        {next, _} = Choices.resolve(checkpoint, target, combat: true)
+        next
+      end)
+
+    assert State.actor!(done, "a").hp < 100
+    assert State.actor!(done, "b").hp < 100
+    assert [%{batch: batch}, %{batch: batch}] = done.reactions.pending
+
+    resolved =
+      Enum.reduce(Reactions.available(done), done, fn id, state ->
+        {next, _} = Reactions.resolve(state, id)
+        next
+      end)
+
+    assert State.actor!(resolved, "p").block ==
+             200 - State.actor!(done, "a").hp - State.actor!(done, "b").hp
+  end
+
   test "full combat can exchange an upgraded partial Attack and removes defeated targets from later choices" do
     catalog = Catalog.new(Cards.Ragnarok.definitions(), %{"c" => "BGRagnarok+"})
 

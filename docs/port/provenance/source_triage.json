@@ -1,0 +1,81 @@
+{
+  "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
+  "diagnostic_encounters": {
+    "BoardGame:TestEnemy": "BoardGame.java registers the base video game's JawWorm solely under this test key; the key is absent from dungeon encounter pools."
+  },
+  "partial": {
+    "neow/BGNeowEvent.java": {
+      "evidence": "spire_rl/game/run.py",
+      "remaining": "The opening card, 20 blessing cards, quick-start sequence, no-modifier daily entry, Heirloom's board-game Boss relic gain (the pinned mod instead draws a non-boss relic), Allstar's board-game five-colorless-card gain (the pinned mod only displays them), Specialized's five-copy confirmation display, Sealed Deck's 30-unique-card offer with ten-card choice, and Specialized's five-copy acquisition when paired with Sealed Deck are modeled. Base-game rarity-roll and Specialized random-card distributions, Specialized combined with Draft, Draft's reward, other nonstandard modes, and source-specific screens remain unimplemented. Draft, Sealed Deck, and Specialized are video-game modifier branches in this source file; they are absent from the printed board-game Daily Climb list in rulebook v2.30, page 21."
+    },
+    "neow/BGNeowQuickStart.java": {
+      "evidence": "spire_rl/game/run.py",
+      "remaining": "The single-character quick-start sequence reaches Acts II/III/IV with typed Act IV keys. The source's multi-character selection and one-subcharacter handoff, exact Java RNG streams, and screen transitions remain unmodeled."
+    }
+  },
+  "support": {
+    "neow/BGNeowRoom.java": "Video-game NeowRoom and transition-screen patches; opens BGNeowEvent and changes a multi-character skip preference, but defines no board-game map room or boss",
+    "events/FakeMonsterRoomEvent.java": "Presentation-only transition event; it changes the map icon and dialog timing but has no player choice or gameplay reward",
+    "events/LockRelicsEvent.java": "Interface and UI patch for disabling relic clicks while an event locks them",
+    "cards/AbstractBGAttackCardChoice.java": "Base class for card-choice options",
+    "cards/AbstractBGCard.java": "Base class for board-game cards",
+    "cards/AbstractDefaultCard.java": "Template base class",
+    "cards/AbstractDynamicCard.java": "Dynamic-card base class",
+    "cards/BGColorless/BGXCostChoice.java": "Choice-screen wrapper for X-cost cards",
+    "cards/CardDisappearsOnExhaust.java": "Marker interface for card behavior",
+    "cards/CardDoesNotDiscardWhenPlayed.java": "Marker interface for attached cards",
+    "cards/CardTemplate.java": "Example card template",
+    "cards/NotARealCard.java": "Internal non-card helper",
+    "relics/AbstractBGRelic.java": "Base class for board-game relics",
+    "relics/BottledPlaceholderRelic.java": "Template relic, not registered by the mod",
+    "relics/DefaultClickableRelic.java": "Example clickable relic, not registered by the mod",
+    "relics/DieControlledRelic.java": "Interface for die-controlled relics",
+    "relics/PlaceholderRelic2.java": "Example relic with commented-out registration",
+    "potions/AbstractBGPotion.java": "Base class for board-game potions",
+    "potions/PlaceholderPotion.java": "Example potion template",
+    "monsters/AbstractBGMonster.java": "Base class for board-game monsters",
+    "monsters/BGDamageIcons.java": "Interface for monster icon metadata",
+    "monsters/DieControlledMoves.java": "Interface for die-controlled moves",
+    "monsters/MixedAttacks.java": "Monster-move helper interface",
+    "monsters/bgcity/BGGremlinPlaceholder.java": "Zero-HP encounter placeholder with no turn behavior",
+    "powers/AbstractBGPower.java": "Base class for board-game powers",
+    "powers/AfterCompletelyResolveCardPower.java": "Power callback interface",
+    "powers/BGSplitPower.java": "Display-only Split marker; lethal split behavior is implemented in BGSlimeBoss",
+    "powers/ManualStartTurnPhasePower.java": "Start-turn callback interface",
+    "powers/NilrysCodexCompatible.java": "Compatibility marker interface",
+    "orbs/DefaultOrb.java": "Unreferenced example orb template"
+  },
+  "disabled": {
+    "cards/BGStatus/BGDesync.java": "Entire class is commented out",
+    "events/BGSetupPortal.java": "Entire class and its BGNeowRoom construction site are commented out in the pinned source",
+    "relics/BGEternalFeather.java": "Entire class is commented out",
+    "relics/BGUpgrade1Card.java": "Entire class is commented out",
+    "powers/BGFooPower.java": "Entire class is commented out",
+    "powers/BGDoubleTapPower_DEPRECATED.java": "Deprecated power has no construction site in the pinned source; active Double Tap uses BGDouble Attack",
+    "powers/BGInstantReboundPower.java": "Only construction sites in Anger and Tantrum are commented out; both cards implement rebound directly",
+    "powers/CommonPower.java": "Only constructed by UncommonPowerAction, which has no construction site in the pinned source",
+    "powers/RarePower.java": "Entire class is commented out"
+  },
+  "shared": {
+    "neow/BGNeowBossChest.java": "spire_rl/game/run.py",
+    "neow/BGNeowReward.java": "spire_rl/game/neow.py",
+    "cards/BGColorless/BGDistilledChaosChoice.java": "spire_rl/game/engine.py",
+    "cards/BGColorless/BGShivsDiscardExtraShiv.java": "spire_rl/game/engine.py",
+    "cards/BGColorless/BGShivsUseExtraShiv.java": "spire_rl/game/engine.py",
+    "cards/BGColorless/BGTheCourierPotion.java": "spire_rl/game/engine.py",
+    "cards/BGColorless/BGTheCourierRelic.java": "spire_rl/game/engine.py",
+    "cards/BGColorless/BGTheCourierConfirmPurchase.java": "spire_rl/game/engine.py",
+    "cards/BGColorless/BGTheCourierDiscardPurchase.java": "spire_rl/game/engine.py",
+    "cards/BGGoldenTicket.java": "spire_rl/game/normal_reward_deck.py",
+    "cards/BGGoldenTicket_B.java": "spire_rl/game/normal_reward_deck.py",
+    "cards/BGGoldenTicket_G.java": "spire_rl/game/normal_reward_deck.py",
+    "cards/BGGoldenTicket_R.java": "spire_rl/game/normal_reward_deck.py",
+    "cards/BGGoldenTicket_W.java": "spire_rl/game/normal_reward_deck.py",
+    "powers/BGTheDiePower.java": "spire_rl/game/state.py",
+    "powers/BGVulnerableProccedPower.java": "spire_rl/game/engine.py",
+    "powers/StrengthCap.java": "spire_rl/game/engine.py",
+    "monsters/MonsterGroupRewardsList.java": "spire_rl/game/content/board_game/encounter_rewards.py",
+    "powers/WeakVulnCancel.java": "spire_rl/game/engine.py",
+    "potions/PotionHelperPatch.java": "spire_rl/game/potion_deck.py"
+  }
+}

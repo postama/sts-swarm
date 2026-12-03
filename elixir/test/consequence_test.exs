@@ -183,7 +183,7 @@ defmodule Spire.ConsequenceTest do
     assert feature.boundary.allocation == %{
              pool_remaining: 1,
              amount_per_target: 1,
-             targets: MapSet.new(["e", "other"])
+             targets: %{ordering: :unordered, items: MapSet.new(["e", "other"])}
            }
 
     assert feature.actors["e"].poison_delta == 0

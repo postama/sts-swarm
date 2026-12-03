@@ -131,7 +131,7 @@ defmodule Spire.Resolver do
     block =
       cond do
         ignored -> before.block
-        before.role == :player -> min(20, before.block + amount)
+        before.role == :player -> min(Actor.player_block_cap(), before.block + amount)
         true -> before.block + amount
       end
 
@@ -251,7 +251,7 @@ defmodule Spire.Resolver do
 
     count =
       case op do
-        :gain_miracles -> min(5, before.miracles + amount)
+        :gain_miracles -> min(Actor.miracle_cap(), before.miracles + amount)
         :spend_miracles when amount <= before.miracles -> before.miracles - amount
         :spend_miracles -> raise ArgumentError, "insufficient Miracles"
       end
@@ -276,7 +276,7 @@ defmodule Spire.Resolver do
 
     energy =
       case op do
-        :gain_energy -> min(6, before.energy + amount)
+        :gain_energy -> min(Actor.energy_cap(), before.energy + amount)
         :lose_energy -> max(0, before.energy - amount)
         :spend_energy when before.energy >= amount -> before.energy - amount
         :spend_energy -> raise ArgumentError, "insufficient Energy for payment"
@@ -294,12 +294,6 @@ defmodule Spire.Resolver do
        after: Map.from_struct(after_actor)
      }}
   end
-
-  defp apply_effect(
-         %State{} = state,
-         %Effect{op: :draw, amount: %Quantity{unit: :count}} = effect
-       ),
-       do: Draw.resolve(state, effect)
 
   defp apply_effect(%State{} = state, %Effect{op: op} = effect)
        when op in [
@@ -338,7 +332,7 @@ defmodule Spire.Resolver do
       face: die.face
     }
 
-    {%{state | die: die, rng: rng}, result}
+    {Spire.EnemyIntent.reselect_die(%{state | die: die, rng: rng}), result}
   end
 
   def chance(%Effect{op: op} = effect) when op in [:roll_die, :reroll_enemy_die],

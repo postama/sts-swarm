@@ -1,7 +1,6 @@
 defmodule Spire.RunEvent do
   @moduledoc "Resumes ordered Event effects after item, card and die decisions."
   alias Spire.{
-    Card,
     CardFilter,
     Catalog,
     Effect,
@@ -27,7 +26,6 @@ defmodule Spire.RunEvent do
     :payment,
     :payment_rarity,
     :skip_option,
-    :pending_curse,
     available_encounters: [:combat, :elite],
     stage: "intro",
     effects: [],
@@ -63,7 +61,6 @@ defmodule Spire.RunEvent do
       stage: event.stage,
       revealed_relic: event.revealed_relic,
       revealed_cards: event.revealed_cards,
-      drawn_curse: if(event.pending_curse, do: Card.mechanics(event.pending_curse)),
       options:
         if(is_nil(event.option),
           do: Enum.map(visible_options(event, items, character), &Definition.observe_option/1),
@@ -293,6 +290,9 @@ defmodule Spire.RunEvent do
   defp resolve(event, %{op: :gain_potions, amount: amount}, _, items, rng),
     do: {event, RunItems.resolve_effects(items, [PotionReward.new(items.owner, amount)]), rng}
 
+  defp resolve(event, %{op: :equip, relic: %Spire.Relic{} = relic}, _, items, rng),
+    do: {event, RunItems.equip(items, relic), rng}
+
   defp resolve(event, %{op: :equip, relic: key}, _, items, rng) do
     items =
       if Map.has_key?(items.relics, key),
@@ -300,36 +300,6 @@ defmodule Spire.RunEvent do
         else: RunItems.equip(items, Relics.fetch!(key))
 
     {event, items, rng}
-  end
-
-  defp resolve(event, %{op: :draw_curse}, _, items, rng) do
-    case {RunItems.policy?(items, :block_curses), Map.get(items.decks, :curse, [])} do
-      {false, [card | rest]} ->
-        {%{event | pending_curse: card}, put_in(items.decks[:curse], rest), rng}
-
-      _ ->
-        {event, items, rng}
-    end
-  end
-
-  defp resolve(event, %{op: :apply_drawn_curse}, _, items, rng) do
-    items =
-      if event.pending_curse, do: RunItems.obtain_card(items, event.pending_curse), else: items
-
-    {%{event | pending_curse: nil}, items, rng}
-  end
-
-  defp resolve(event, %{op: :second_curse}, _, items, rng) do
-    deck = Map.get(items.decks, :curse, [])
-
-    case {deck, RunItems.policy?(items, :block_curses)} do
-      {[first, second | rest], false} ->
-        items = put_in(items.decks[:curse], rest ++ [first])
-        {event, RunItems.obtain_card(items, second), rng}
-
-      _ ->
-        {event, items, rng}
-    end
   end
 
   defp resolve(event, %{op: op}, count, items, rng)

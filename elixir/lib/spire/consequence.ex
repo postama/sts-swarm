@@ -89,7 +89,7 @@ defmodule Spire.Consequence do
       actors: actor_changes(before.items.state, next.items.state),
       carried_deck_size_delta: length(next.items.deck) - length(before.items.deck),
       relic_count_delta: length(next.items.relics) - length(before.items.relics),
-      keys_gained: MapSet.new(next.act_keys -- before.act_keys)
+      keys_gained: unordered(next.act_keys -- before.act_keys)
     }
   end
 
@@ -218,6 +218,8 @@ defmodule Spire.Consequence do
     end)
   end
 
+  defp unordered(items), do: %{ordering: :unordered, items: MapSet.new(items)}
+
   defp boundary(%{status: :requires_chance, blocked_effect: effect}, state, _actions) do
     draw = if effect.op == :draw, do: effect, else: Map.get(effect, :pending_draw)
     remaining = draw_remaining(draw, state)
@@ -231,7 +233,7 @@ defmodule Spire.Consequence do
         Map.put(boundary, :allocation, %{
           pool_remaining: pool,
           amount_per_target: amount,
-          targets: MapSet.new(targets)
+          targets: unordered(targets)
         })
 
       _ ->

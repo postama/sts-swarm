@@ -50,6 +50,25 @@ defmodule Spire.SummonTest do
     assert next.enemy_order == after_summon.enemy_order
   end
 
+  test "a follow-up in the same program sees a summoned enemy's selected attack" do
+    self = Target.relative(:self)
+    player = Target.relative(:target)
+    attack = Program.hits(self, [player], [Quantity.literal(:damage, 1)])
+    roster = [EnemyDefinition.new("minion", 4, attack)]
+    state = State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)})
+    state = %{state | die: %Spire.Die{initial: 1, face: 1, locked: true}}
+
+    rule =
+      Program.sequence([
+        Summon.new("e", roster, count(1)),
+        Effect.gain_block("p", Quantity.as(:block, Quantity.intended_hits("@summon/1")))
+      ])
+
+    {summoned, _} = Program.run(state, rule)
+    assert State.actor!(summoned, "p").block == 1
+    assert Codec.decode_state(Codec.encode_state(summoned)) == summoned
+  end
+
   test "random summon previews stop before the draw and workers restore the variant pool" do
     state =
       State.new(%{"p" => Actor.new(:player, 20, 20), "e" => Actor.new(:enemy, 15, 15)}, 42)

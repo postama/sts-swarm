@@ -453,7 +453,7 @@ defmodule Spire.Choices do
           state
       ) do
     unless match?(%Quantity{unit: :count, expression: {:literal, n}} when n > 0, spec.count) and
-             Shivs.count(state, spec.owner) == 5 and
+             Shivs.count(state, spec.owner) == Shivs.capacity() and
              choice.candidates == Shivs.targets(state, spec.owner) and
              choice.candidates != [] and choice.minimum == 0 and choice.maximum == 1 and
              is_boolean(choice.ethereal),

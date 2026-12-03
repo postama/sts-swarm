@@ -1,0 +1,1078 @@
+{
+  "catalog": {
+    "cards": {
+      "exact_keys": 576,
+      "frozen": 578,
+      "native_only": [],
+      "represented_elsewhere": {
+        "BGShieldSpear_Shield": "row-specific Facing decision",
+        "BGShieldSpear_Spear": "row-specific Facing decision"
+      },
+      "retired": {},
+      "unclassified": []
+    },
+    "encounters": {
+      "exact_keys": 64,
+      "frozen": 64,
+      "native_only": [],
+      "represented_elsewhere": {},
+      "retired": {},
+      "unclassified": []
+    },
+    "events": {
+      "exact_keys": 41,
+      "frozen": 41,
+      "native_only": [],
+      "represented_elsewhere": {},
+      "retired": {},
+      "unclassified": []
+    },
+    "monsters": {
+      "exact_keys": 140,
+      "frozen": 141,
+      "native_only": [],
+      "represented_elsewhere": {},
+      "retired": {
+        "BGSlaverBoss_a2": "Ascension 2 lowers max HP and keeps the A1 Elite lineup"
+      },
+      "unclassified": []
+    },
+    "orbs": {
+      "exact_keys": 3,
+      "frozen": 3,
+      "native_only": [],
+      "represented_elsewhere": {},
+      "retired": {},
+      "unclassified": []
+    },
+    "potions": {
+      "exact_keys": 21,
+      "frozen": 21,
+      "native_only": [],
+      "represented_elsewhere": {},
+      "retired": {},
+      "unclassified": []
+    },
+    "powers": {
+      "exact_keys": 76,
+      "frozen": 88,
+      "native_only": [
+        "Angry",
+        "BGLoopPower+",
+        "BGStormPower+",
+        "Barricade",
+        "ClawDamage",
+        "Demon Form",
+        "Evolve",
+        "Fading",
+        "Feel No Pain",
+        "Fire Breathing",
+        "Heatsink",
+        "Heatsink+",
+        "MachineLearning",
+        "MentalFortressPower",
+        "Metallicize",
+        "NirvanaPower",
+        "RetainCard",
+        "Ritual",
+        "Sharp Hide",
+        "Split",
+        "ToolsOfTheTrade",
+        "Unawakened"
+      ],
+      "represented_elsewhere": {
+        "BGAkabeko": [
+          "relics/akabeko.ex",
+          "Active relic ability",
+          "relic_test.exs"
+        ],
+        "BGMetallicize2Power": [
+          "relics/frozen_core.ex",
+          "Provisional one-Block Frozen Core trigger",
+          "combat_item_replay_test.exs"
+        ],
+        "BGOneTurnRetain Cards": [
+          "relics/runic_pyramid.ex",
+          "End-turn Retain selection",
+          "combat_item_replay_test.exs"
+        ],
+        "BGPoison": [
+          "poison.ex",
+          "Shared bounded Poison resource",
+          "poison_test.exs"
+        ],
+        "BGPoisonProccerPower": [
+          "poison.ex",
+          "Single selectable Poison timing window",
+          "poison_test.exs"
+        ],
+        "BGTrigger2DieAbilityPower": [
+          "relics/nilrys_codex.ex",
+          "Explicit pre-play die-copy choice",
+          "die_ability_copy_test.exs"
+        ],
+        "BGTriggerAnyDieAbilityPower": [
+          "relics/loaded_die.ex; relics/dollys_mirror.ex",
+          "Explicit pre-play die-copy choice",
+          "die_ability_copy_test.exs"
+        ],
+        "BGTriggerCharonsAshesPower": [
+          "relics/charons_ashes.ex",
+          "Optional start-window Exhaust and non-Attack damage",
+          "die_ability_copy_test.exs"
+        ],
+        "BGUncappedStrengthPower": [
+          "powers/curiosity.ex; monsters/awakened.ex",
+          "Source-qualified live hit bonus and separate capped Strength",
+          "monster_catalog_test.exs"
+        ],
+        "BGVulnerable": [
+          "status.ex",
+          "Typed Vulnerable token",
+          "status_test.exs"
+        ],
+        "BGWeakened": [
+          "status.ex",
+          "Typed Weak token",
+          "status_test.exs"
+        ],
+        "BoardGame:BGBufferPower": [
+          "hp_loss_guard.ex; cards/buffer.ex",
+          "Finite guard on the physical Buffer copy",
+          "hp_loss_guard_test.exs"
+        ]
+      },
+      "retired": {},
+      "unclassified": []
+    },
+    "relics": {
+      "exact_keys": 89,
+      "frozen": 89,
+      "native_only": [],
+      "represented_elsewhere": {},
+      "retired": {},
+      "unclassified": []
+    }
+  },
+  "generated_encounters": {
+    "exact_key_level_pairs": 168,
+    "frozen": 252,
+    "missing": [],
+    "native_only": [
+      [
+        "BoardGame:Book of Stabbing",
+        0
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        1
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        2
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        3
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        4
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        5
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        6
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        7
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        8
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        9
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        10
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        11
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        12
+      ],
+      [
+        "BoardGame:Book of Stabbing",
+        13
+      ],
+      [
+        "BoardGame:Giant Head",
+        0
+      ],
+      [
+        "BoardGame:Giant Head",
+        1
+      ],
+      [
+        "BoardGame:Giant Head",
+        2
+      ],
+      [
+        "BoardGame:Giant Head",
+        3
+      ],
+      [
+        "BoardGame:Giant Head",
+        4
+      ],
+      [
+        "BoardGame:Giant Head",
+        5
+      ],
+      [
+        "BoardGame:Giant Head",
+        6
+      ],
+      [
+        "BoardGame:Giant Head",
+        7
+      ],
+      [
+        "BoardGame:Giant Head",
+        8
+      ],
+      [
+        "BoardGame:Giant Head",
+        9
+      ],
+      [
+        "BoardGame:Giant Head",
+        10
+      ],
+      [
+        "BoardGame:Giant Head",
+        11
+      ],
+      [
+        "BoardGame:Giant Head",
+        12
+      ],
+      [
+        "BoardGame:Giant Head",
+        13
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        0
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        1
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        2
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        3
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        4
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        5
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        6
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        7
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        8
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        9
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        10
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        11
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        12
+      ],
+      [
+        "BoardGame:Gremlin Leader",
+        13
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        0
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        1
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        2
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        3
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        4
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        5
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        6
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        7
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        8
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        9
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        10
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        11
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        12
+      ],
+      [
+        "BoardGame:Gremlin Nob",
+        13
+      ],
+      [
+        "BoardGame:Lagavulin",
+        0
+      ],
+      [
+        "BoardGame:Lagavulin",
+        1
+      ],
+      [
+        "BoardGame:Lagavulin",
+        2
+      ],
+      [
+        "BoardGame:Lagavulin",
+        3
+      ],
+      [
+        "BoardGame:Lagavulin",
+        4
+      ],
+      [
+        "BoardGame:Lagavulin",
+        5
+      ],
+      [
+        "BoardGame:Lagavulin",
+        6
+      ],
+      [
+        "BoardGame:Lagavulin",
+        7
+      ],
+      [
+        "BoardGame:Lagavulin",
+        8
+      ],
+      [
+        "BoardGame:Lagavulin",
+        9
+      ],
+      [
+        "BoardGame:Lagavulin",
+        10
+      ],
+      [
+        "BoardGame:Lagavulin",
+        11
+      ],
+      [
+        "BoardGame:Lagavulin",
+        12
+      ],
+      [
+        "BoardGame:Lagavulin",
+        13
+      ],
+      [
+        "BoardGame:Large Slime",
+        0
+      ],
+      [
+        "BoardGame:Large Slime",
+        1
+      ],
+      [
+        "BoardGame:Large Slime",
+        2
+      ],
+      [
+        "BoardGame:Large Slime",
+        3
+      ],
+      [
+        "BoardGame:Large Slime",
+        4
+      ],
+      [
+        "BoardGame:Large Slime",
+        5
+      ],
+      [
+        "BoardGame:Large Slime",
+        6
+      ],
+      [
+        "BoardGame:Large Slime",
+        7
+      ],
+      [
+        "BoardGame:Large Slime",
+        8
+      ],
+      [
+        "BoardGame:Large Slime",
+        9
+      ],
+      [
+        "BoardGame:Large Slime",
+        10
+      ],
+      [
+        "BoardGame:Large Slime",
+        11
+      ],
+      [
+        "BoardGame:Large Slime",
+        12
+      ],
+      [
+        "BoardGame:Large Slime",
+        13
+      ],
+      [
+        "BoardGame:Maw",
+        0
+      ],
+      [
+        "BoardGame:Maw",
+        1
+      ],
+      [
+        "BoardGame:Maw",
+        2
+      ],
+      [
+        "BoardGame:Maw",
+        3
+      ],
+      [
+        "BoardGame:Maw",
+        4
+      ],
+      [
+        "BoardGame:Maw",
+        5
+      ],
+      [
+        "BoardGame:Maw",
+        6
+      ],
+      [
+        "BoardGame:Maw",
+        7
+      ],
+      [
+        "BoardGame:Maw",
+        8
+      ],
+      [
+        "BoardGame:Maw",
+        9
+      ],
+      [
+        "BoardGame:Maw",
+        10
+      ],
+      [
+        "BoardGame:Maw",
+        11
+      ],
+      [
+        "BoardGame:Maw",
+        12
+      ],
+      [
+        "BoardGame:Maw",
+        13
+      ],
+      [
+        "BoardGame:Nemesis",
+        0
+      ],
+      [
+        "BoardGame:Nemesis",
+        1
+      ],
+      [
+        "BoardGame:Nemesis",
+        2
+      ],
+      [
+        "BoardGame:Nemesis",
+        3
+      ],
+      [
+        "BoardGame:Nemesis",
+        4
+      ],
+      [
+        "BoardGame:Nemesis",
+        5
+      ],
+      [
+        "BoardGame:Nemesis",
+        6
+      ],
+      [
+        "BoardGame:Nemesis",
+        7
+      ],
+      [
+        "BoardGame:Nemesis",
+        8
+      ],
+      [
+        "BoardGame:Nemesis",
+        9
+      ],
+      [
+        "BoardGame:Nemesis",
+        10
+      ],
+      [
+        "BoardGame:Nemesis",
+        11
+      ],
+      [
+        "BoardGame:Nemesis",
+        12
+      ],
+      [
+        "BoardGame:Nemesis",
+        13
+      ],
+      [
+        "BoardGame:Reptomancer",
+        0
+      ],
+      [
+        "BoardGame:Reptomancer",
+        1
+      ],
+      [
+        "BoardGame:Reptomancer",
+        2
+      ],
+      [
+        "BoardGame:Reptomancer",
+        3
+      ],
+      [
+        "BoardGame:Reptomancer",
+        4
+      ],
+      [
+        "BoardGame:Reptomancer",
+        5
+      ],
+      [
+        "BoardGame:Reptomancer",
+        6
+      ],
+      [
+        "BoardGame:Reptomancer",
+        7
+      ],
+      [
+        "BoardGame:Reptomancer",
+        8
+      ],
+      [
+        "BoardGame:Reptomancer",
+        9
+      ],
+      [
+        "BoardGame:Reptomancer",
+        10
+      ],
+      [
+        "BoardGame:Reptomancer",
+        11
+      ],
+      [
+        "BoardGame:Reptomancer",
+        12
+      ],
+      [
+        "BoardGame:Reptomancer",
+        13
+      ],
+      [
+        "BoardGame:Taskmaster",
+        0
+      ],
+      [
+        "BoardGame:Taskmaster",
+        1
+      ],
+      [
+        "BoardGame:Taskmaster",
+        2
+      ],
+      [
+        "BoardGame:Taskmaster",
+        3
+      ],
+      [
+        "BoardGame:Taskmaster",
+        4
+      ],
+      [
+        "BoardGame:Taskmaster",
+        5
+      ],
+      [
+        "BoardGame:Taskmaster",
+        6
+      ],
+      [
+        "BoardGame:Taskmaster",
+        7
+      ],
+      [
+        "BoardGame:Taskmaster",
+        8
+      ],
+      [
+        "BoardGame:Taskmaster",
+        9
+      ],
+      [
+        "BoardGame:Taskmaster",
+        10
+      ],
+      [
+        "BoardGame:Taskmaster",
+        11
+      ],
+      [
+        "BoardGame:Taskmaster",
+        12
+      ],
+      [
+        "BoardGame:Taskmaster",
+        13
+      ]
+    ],
+    "retired": [
+      [
+        "BoardGame:3 Sentries",
+        14
+      ],
+      [
+        "BoardGame:3 Sentries",
+        15
+      ],
+      [
+        "BoardGame:3 Sentries",
+        16
+      ],
+      [
+        "BoardGame:3 Sentries",
+        17
+      ],
+      [
+        "BoardGame:3 Sentries",
+        18
+      ],
+      [
+        "BoardGame:3 Sentries",
+        19
+      ],
+      [
+        "BoardGame:3 Sentries",
+        20
+      ],
+      [
+        "BoardGame:Automaton",
+        14
+      ],
+      [
+        "BoardGame:Automaton",
+        15
+      ],
+      [
+        "BoardGame:Automaton",
+        16
+      ],
+      [
+        "BoardGame:Automaton",
+        17
+      ],
+      [
+        "BoardGame:Automaton",
+        18
+      ],
+      [
+        "BoardGame:Automaton",
+        19
+      ],
+      [
+        "BoardGame:Automaton",
+        20
+      ],
+      [
+        "BoardGame:Awakened One",
+        14
+      ],
+      [
+        "BoardGame:Awakened One",
+        15
+      ],
+      [
+        "BoardGame:Awakened One",
+        16
+      ],
+      [
+        "BoardGame:Awakened One",
+        17
+      ],
+      [
+        "BoardGame:Awakened One",
+        18
+      ],
+      [
+        "BoardGame:Awakened One",
+        19
+      ],
+      [
+        "BoardGame:Awakened One",
+        20
+      ],
+      [
+        "BoardGame:Champ",
+        14
+      ],
+      [
+        "BoardGame:Champ",
+        15
+      ],
+      [
+        "BoardGame:Champ",
+        16
+      ],
+      [
+        "BoardGame:Champ",
+        17
+      ],
+      [
+        "BoardGame:Champ",
+        18
+      ],
+      [
+        "BoardGame:Champ",
+        19
+      ],
+      [
+        "BoardGame:Champ",
+        20
+      ],
+      [
+        "BoardGame:Collector",
+        14
+      ],
+      [
+        "BoardGame:Collector",
+        15
+      ],
+      [
+        "BoardGame:Collector",
+        16
+      ],
+      [
+        "BoardGame:Collector",
+        17
+      ],
+      [
+        "BoardGame:Collector",
+        18
+      ],
+      [
+        "BoardGame:Collector",
+        19
+      ],
+      [
+        "BoardGame:Collector",
+        20
+      ],
+      [
+        "BoardGame:Donu and Deca",
+        14
+      ],
+      [
+        "BoardGame:Donu and Deca",
+        15
+      ],
+      [
+        "BoardGame:Donu and Deca",
+        16
+      ],
+      [
+        "BoardGame:Donu and Deca",
+        17
+      ],
+      [
+        "BoardGame:Donu and Deca",
+        18
+      ],
+      [
+        "BoardGame:Donu and Deca",
+        19
+      ],
+      [
+        "BoardGame:Donu and Deca",
+        20
+      ],
+      [
+        "BoardGame:Hexaghost",
+        14
+      ],
+      [
+        "BoardGame:Hexaghost",
+        15
+      ],
+      [
+        "BoardGame:Hexaghost",
+        16
+      ],
+      [
+        "BoardGame:Hexaghost",
+        17
+      ],
+      [
+        "BoardGame:Hexaghost",
+        18
+      ],
+      [
+        "BoardGame:Hexaghost",
+        19
+      ],
+      [
+        "BoardGame:Hexaghost",
+        20
+      ],
+      [
+        "BoardGame:SlimeBoss",
+        14
+      ],
+      [
+        "BoardGame:SlimeBoss",
+        15
+      ],
+      [
+        "BoardGame:SlimeBoss",
+        16
+      ],
+      [
+        "BoardGame:SlimeBoss",
+        17
+      ],
+      [
+        "BoardGame:SlimeBoss",
+        18
+      ],
+      [
+        "BoardGame:SlimeBoss",
+        19
+      ],
+      [
+        "BoardGame:SlimeBoss",
+        20
+      ],
+      [
+        "BoardGame:SnakePlant",
+        14
+      ],
+      [
+        "BoardGame:SnakePlant",
+        15
+      ],
+      [
+        "BoardGame:SnakePlant",
+        16
+      ],
+      [
+        "BoardGame:SnakePlant",
+        17
+      ],
+      [
+        "BoardGame:SnakePlant",
+        18
+      ],
+      [
+        "BoardGame:SnakePlant",
+        19
+      ],
+      [
+        "BoardGame:SnakePlant",
+        20
+      ],
+      [
+        "BoardGame:The Heart",
+        14
+      ],
+      [
+        "BoardGame:The Heart",
+        15
+      ],
+      [
+        "BoardGame:The Heart",
+        16
+      ],
+      [
+        "BoardGame:The Heart",
+        17
+      ],
+      [
+        "BoardGame:The Heart",
+        18
+      ],
+      [
+        "BoardGame:The Heart",
+        19
+      ],
+      [
+        "BoardGame:The Heart",
+        20
+      ],
+      [
+        "BoardGame:TheGuardian",
+        14
+      ],
+      [
+        "BoardGame:TheGuardian",
+        15
+      ],
+      [
+        "BoardGame:TheGuardian",
+        16
+      ],
+      [
+        "BoardGame:TheGuardian",
+        17
+      ],
+      [
+        "BoardGame:TheGuardian",
+        18
+      ],
+      [
+        "BoardGame:TheGuardian",
+        19
+      ],
+      [
+        "BoardGame:TheGuardian",
+        20
+      ],
+      [
+        "BoardGame:Time Eater",
+        14
+      ],
+      [
+        "BoardGame:Time Eater",
+        15
+      ],
+      [
+        "BoardGame:Time Eater",
+        16
+      ],
+      [
+        "BoardGame:Time Eater",
+        17
+      ],
+      [
+        "BoardGame:Time Eater",
+        18
+      ],
+      [
+        "BoardGame:Time Eater",
+        19
+      ],
+      [
+        "BoardGame:Time Eater",
+        20
+      ]
+    ]
+  },
+  "preserved_gap_records": 142,
+  "schema_version": 1,
+  "source_file_families": {
+    "board_game_definitions": 683,
+    "board_game_encounter_sources": 2,
+    "combat_and_primitives": 5,
+    "model_reference": 1,
+    "prototype_content": 3,
+    "provenance_and_known_gaps": 5,
+    "python_api_only": 3,
+    "python_reference_tests": 1128,
+    "run_and_decks": 23
+  },
+  "source_files": 1853,
+  "top_level_classes": 115,
+  "top_level_functions": 4151
+}

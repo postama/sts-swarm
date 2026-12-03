@@ -115,7 +115,7 @@ defmodule Spire.Autoplay do
       not card.playable ->
         :unplayable
 
-      Power.card_play_blocked?(state, rule.owner) ->
+      Power.card_play_blocked?(state, rule.owner, card) ->
         :card_play_blocked
 
       true ->
@@ -192,12 +192,7 @@ defmodule Spire.Autoplay do
     cost =
       card.cost
       |> CardCost.bind_targets(%{self: rule.owner, target: target, source_card: rule.card})
-      |> CardCost.bind_play(%{
-        retained_last_turn:
-          if(rule.card in State.zones!(state, rule.owner).retained, do: 1, else: 0),
-        x_energy: 0,
-        manual_play: 0
-      })
+      |> CardCost.bind_play(CardCost.play_context(state, rule.owner, rule.card))
       |> CardCost.effective(state, rule.owner, card, rule.card)
 
     is_struct(cost, Quantity) and Quantity.evaluate(cost, state, catalog) == 0

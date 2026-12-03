@@ -162,6 +162,18 @@ defmodule Spire.OrbsTest do
     assert State.actor!(done, "b").hp == 6
   end
 
+  test "removing an Orb leaves one queued passive for each remaining same-type Orb" do
+    initial = state([:frost, :frost])
+    event = Spire.Event.new(:turn_end, "p", Quantity.literal(:count, 1))
+    queued = initial |> Orbs.queue_passives("p") |> Spire.Reactions.record(event)
+    assert length(Spire.Reactions.available(queued)) == 2
+    remove = Orbs.new(:remove_orb, "p", :frost, Quantity.literal(:count, 1))
+    {state, _} = Program.run(queued, remove)
+    assert [id] = Spire.Reactions.available(state)
+    {state, _} = Spire.Reactions.resolve(state, id)
+    assert State.actor!(state, "p").block == 1
+  end
+
   test "recursion re-Channels after its damage target and a repeated passive keeps the Orb" do
     initial = state([:dark, :frost])
     {selection, _} = Program.run(initial, Orbs.recurse("p"))

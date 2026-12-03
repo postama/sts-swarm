@@ -53,8 +53,7 @@ defmodule Spire.Orbs do
   end
 
   def clear(state, owner) do
-    actor = owner!(state, owner)
-    State.put_actor(state, owner, %{actor | orbs: []})
+    replace_held(state, owner, owner!(state, owner), [])
   end
 
   def recurse(owner), do: new(:recurse_orb, owner, nil, Quantity.literal(:count, 1))
@@ -201,7 +200,7 @@ defmodule Spire.Orbs do
   def resolve(state, %{op: :remove_orb, owner: owner, type: type}, _catalog) do
     actor = owner!(state, owner)
     unless type in actor.orbs, do: raise(ArgumentError, "chosen Orb is absent")
-    next = State.put_actor(state, owner, %{actor | orbs: List.delete(actor.orbs, type)})
+    next = replace_held(state, owner, actor, List.delete(actor.orbs, type))
     {next, [%{op: :remove_orb, owner: owner, orb: type}], Program.sequence([])}
   end
 
@@ -210,7 +209,31 @@ defmodule Spire.Orbs do
   end
 
   def resolve(state, %{op: :orb_passive, owner: owner, type: type}, _catalog) do
-    {state, [%{op: :orb_passive, owner: owner, orb: type}], effect(state, owner, type, :passive)}
+    if type in owner!(state, owner).orbs,
+      do:
+        {state, [%{op: :orb_passive, owner: owner, orb: type}],
+         effect(state, owner, type, :passive)},
+      else: {state, [], Program.sequence([])}
+  end
+
+  # Pending passives represent individual held Orbs, even when types repeat.
+  defp replace_held(state, owner, actor, orbs) do
+    {pending, _remaining} =
+      Enum.flat_map_reduce(state.reactions.pending, Enum.frequencies(orbs), fn
+        %{body: %__MODULE__{op: :orb_passive, owner: ^owner, type: type}} = reaction, remaining ->
+          case Map.get(remaining, type, 0) do
+            0 -> {[], remaining}
+            count -> {[reaction], Map.put(remaining, type, count - 1)}
+          end
+
+        reaction, remaining ->
+          {[reaction], remaining}
+      end)
+
+    State.put_actor(%{state | reactions: %{state.reactions | pending: pending}}, owner, %{
+      actor
+      | orbs: orbs
+    })
   end
 
   def supply, do: @supply
@@ -268,7 +291,7 @@ defmodule Spire.Orbs do
   defp select(state, owner, body), do: select_types(owner, owner!(state, owner).orbs, body)
 
   defp select_types(owner, types, body) do
-    case Enum.uniq(types) do
+    case types |> Enum.uniq() |> Enum.sort() do
       [] -> Program.sequence([])
       [type] -> body.(type)
       types -> ChooseOption.new(owner, Enum.map(types, body))

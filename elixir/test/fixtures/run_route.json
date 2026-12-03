@@ -1,0 +1,256 @@
+{
+  "coupling": "Supply the same encounter and ordered physical reward deck. The card kills the scripted enemy before its turn, so the native shared die is immaterial.",
+  "encounter": "BGCultist",
+  "frames": [
+    {
+      "action": [
+        "enter",
+        "fight"
+      ],
+      "after": {
+        "gold": 3,
+        "hp": 5,
+        "master_deck": [
+          "replay-strike"
+        ],
+        "offer": [],
+        "position": "fight",
+        "unrevealed": []
+      },
+      "legal": [
+        [
+          "begin_combat"
+        ]
+      ]
+    },
+    {
+      "action": [
+        "begin_combat"
+      ],
+      "after": {
+        "combat": {
+          "enemy_hp": 9,
+          "energy": 3,
+          "hand": [
+            "replay-strike"
+          ],
+          "hp": 5,
+          "winner": null
+        },
+        "gold": 3,
+        "hp": 5,
+        "master_deck": [
+          "replay-strike"
+        ],
+        "offer": [],
+        "position": "fight",
+        "unrevealed": []
+      },
+      "legal": [
+        [
+          "play"
+        ],
+        [
+          "end_turn"
+        ]
+      ]
+    },
+    {
+      "action": [
+        "play"
+      ],
+      "after": {
+        "combat": {
+          "enemy_hp": 0,
+          "energy": 2,
+          "hand": [],
+          "hp": 5,
+          "winner": "player"
+        },
+        "gold": 3,
+        "hp": 5,
+        "master_deck": [
+          "replay-strike"
+        ],
+        "offer": [],
+        "position": "fight",
+        "unrevealed": []
+      },
+      "legal": [
+        [
+          "finish_combat"
+        ]
+      ]
+    },
+    {
+      "action": [
+        "finish_combat"
+      ],
+      "after": {
+        "gold": 3,
+        "hp": 5,
+        "master_deck": [
+          "replay-strike"
+        ],
+        "offer": [],
+        "position": "fight",
+        "unrevealed": [
+          "gold",
+          "normal"
+        ]
+      },
+      "legal": [
+        [
+          "claim_gold"
+        ],
+        [
+          "skip",
+          "gold"
+        ],
+        [
+          "reveal_normal"
+        ],
+        [
+          "skip",
+          "normal"
+        ]
+      ]
+    },
+    {
+      "action": [
+        "claim_gold"
+      ],
+      "after": {
+        "gold": 4,
+        "hp": 5,
+        "master_deck": [
+          "replay-strike"
+        ],
+        "offer": [],
+        "position": "fight",
+        "unrevealed": [
+          "normal"
+        ]
+      },
+      "legal": [
+        [
+          "reveal_normal"
+        ],
+        [
+          "skip",
+          "normal"
+        ]
+      ]
+    },
+    {
+      "action": [
+        "reveal_normal"
+      ],
+      "after": {
+        "gold": 4,
+        "hp": 5,
+        "master_deck": [
+          "replay-strike"
+        ],
+        "offer": [
+          "BGAnger",
+          "BGCleave",
+          "BGDefend_R"
+        ],
+        "position": "fight",
+        "unrevealed": []
+      },
+      "legal": [
+        [
+          "claim_normal",
+          0
+        ],
+        [
+          "claim_normal",
+          1
+        ],
+        [
+          "claim_normal",
+          2
+        ],
+        [
+          "skip",
+          "normal"
+        ]
+      ]
+    },
+    {
+      "action": [
+        "claim_normal",
+        0
+      ],
+      "after": {
+        "gold": 4,
+        "hp": 5,
+        "master_deck": [
+          "replay-strike",
+          "BGAnger"
+        ],
+        "offer": [],
+        "position": "fight",
+        "unrevealed": []
+      },
+      "legal": [
+        [
+          "enter",
+          "rest"
+        ]
+      ]
+    },
+    {
+      "action": [
+        "enter",
+        "rest"
+      ],
+      "after": {
+        "gold": 4,
+        "hp": 5,
+        "master_deck": [
+          "replay-strike",
+          "BGAnger"
+        ],
+        "offer": [],
+        "position": "rest",
+        "unrevealed": []
+      },
+      "legal": [
+        [
+          "rest"
+        ],
+        [
+          "smith",
+          "BGAnger"
+        ]
+      ]
+    },
+    {
+      "action": [
+        "rest"
+      ],
+      "after": {
+        "gold": 4,
+        "hp": 8,
+        "master_deck": [
+          "replay-strike",
+          "BGAnger"
+        ],
+        "offer": [],
+        "position": "rest",
+        "unrevealed": []
+      },
+      "legal": []
+    }
+  ],
+  "normal_deck": [
+    "BGAnger",
+    "BGCleave",
+    "BGDefend_R"
+  ],
+  "schema_version": 1,
+  "source": "Python run and combat steps"
+}

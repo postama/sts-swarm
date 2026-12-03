@@ -125,12 +125,18 @@ defmodule Spire.RunRewards do
     {%{items | state: state}, potion}
   end
 
+  defp reveal(items, kind, amount) when kind in [:normal, :upgraded_normal, :rare] do
+    run =
+      if kind == :rare,
+        do: RunItems.open_card_offer(items, :rare, amount),
+        else: RunItems.open_card_packs(items, amount)
+
+    {%{run | pending: nil}, run.pending}
+  end
+
   defp reveal(items, kind, amount) do
     op =
       case kind do
-        :normal -> :normal_packs
-        :upgraded_normal -> :normal_packs
-        :rare -> :rare_offer
         :relic -> :relic_offer
         :boss -> :boss_offer
         :upgrade -> :upgrade_cards

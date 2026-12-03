@@ -155,6 +155,86 @@ defmodule Spire.EnemyIntentQueryTest do
     assert_raise KeyError, fn -> Quantity.evaluate(Quantity.intended_hits("e"), state) end
   end
 
+  test "the facing menu only includes rows with living foes" do
+    move =
+      Spire.EnemyMove.new(Program.sequence([]),
+        facing: Effect.gain_block("p", Quantity.literal(:block, 1))
+      )
+
+    pattern = Spire.EnemyPattern.new(script: [move])
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "shield" => Actor.new(:enemy, 0, 10),
+        "spear" => Actor.new(:enemy, 10, 10)
+      })
+      |> State.put_zones("p", Zones.new())
+      |> Spire.EnemyLayout.put_row("shield", 1)
+      |> Spire.EnemyLayout.put_row("spear", 2)
+
+    state = %{state | die: %Spire.Die{initial: 1, face: 1, locked: true}}
+
+    combat =
+      Combat.new(
+        state,
+        Catalog.new([], %{}),
+        "p",
+        ["shield", "spear"],
+        %{"shield" => pattern, "spear" => pattern},
+        phase: :choose_facing,
+        turn: 1
+      )
+
+    assert Combat.legal_actions(combat) == [{:face_row, 2}]
+    assert_raise ArgumentError, fn -> Combat.step(combat, {:face_row, 1}) end
+    {facing, _} = Combat.step(combat, {:face_row, 2})
+    assert State.actor!(facing.state, "p").block == 1
+  end
+
+  test "a reroll refreshes selected hit quantities within the same program after a worker round-trip" do
+    own = Target.relative(:self)
+    target = Target.relative(:target)
+    hit = Program.hits(own, [target], [Quantity.literal(:damage, 0)])
+    rolled = elem(Spire.Die.roll(Spire.RNG.new(0)), 0).face
+    starting = if rolled == 1, do: 2, else: 1
+
+    pattern =
+      Spire.EnemyPattern.new(
+        die_moves: [
+          Spire.EnemyMove.new(hit, faces: [starting]),
+          Spire.EnemyMove.new(Program.repeat(Quantity.literal(:count, 3), hit),
+            faces: Enum.to_list(1..6) -- [starting]
+          )
+        ]
+      )
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)})
+      |> State.put_zones("p", Zones.new())
+
+    state = %{state | die: %Spire.Die{initial: starting, face: starting, locked: true}}
+
+    combat =
+      Combat.new(state, Catalog.new([], %{}), "p", ["e"], %{"e" => pattern},
+        phase: :play,
+        turn: 1
+      )
+
+    state = Codec.decode_state(Codec.encode_state(combat.state))
+    assert EnemyIntent.hit_count(state, "e") == 1
+
+    body =
+      Program.sequence([
+        Effect.reroll_enemy_die("p"),
+        Effect.gain_block("p", Quantity.as(:block, Quantity.intended_hits("e")))
+      ])
+
+    {updated, _} = Program.run(state, body, combat: true)
+    assert EnemyIntent.hit_count(updated, "e") == 3
+    assert State.actor!(updated, "p").block == 3
+  end
+
   test "changing the observed die updates the query before lock and hides the next unknown roll" do
     own = Target.relative(:self)
     target = Target.relative(:target)

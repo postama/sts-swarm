@@ -43,6 +43,22 @@ defmodule Spire.CorpseExplosionTest do
   defp choose(state, selection),
     do: Choices.resolve(Codec.decode_state(Codec.encode_state(state)), selection, combat: true)
 
+  test "an escaping target releases the attachment with no explosion or defeat reaction" do
+    {state, catalog} = build(["corpse", "up"])
+    {state, _} = CardPlay.play(state, catalog, "p", Action.play_card("corpse", "e"))
+    {escaped, trace} = Spire.EnemyEscape.resolve(state, Spire.EnemyEscape.new("e", "p"))
+
+    assert State.outcome(escaped) == :ongoing
+    assert State.actor!(escaped, "other").hp == 20
+    assert escaped.reactions.pending == []
+    assert escaped.card_attachments == %{}
+    assert State.zones!(escaped, "p").discard == ["corpse"]
+    assert Enum.any?(trace, &match?(%{op: :attachment_released}, &1))
+
+    {attached, _} = CardPlay.play(escaped, catalog, "p", Action.play_card("up", "other"))
+    assert attached.card_attachments["up"].target == "other"
+  end
+
   test "128 actual named source scenarios verify Poison, costs, row damage, discard and definition registration" do
     assert Spire.AttachmentFixture.verify("corpse_explosion", Cards.CorpseExplosion) == 128
 

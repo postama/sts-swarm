@@ -209,6 +209,32 @@ defmodule Spire.RunItemsTest do
     assert :end_turn in Spire.Combat.legal_actions(combat)
   end
 
+  test "a handoff suspends the rest of a program until the purchased item resolves" do
+    run = run(decks: %{relic: [Relic.new("sale", Power.new("sale", []), price: q(:gold, 1))]})
+    run = put_in(run.state.actors["p"].gold, 1)
+    enemies = %{"e" => Actor.new(:enemy, 10, 10)}
+    combat = RunItems.begin_combat(run, enemies, ["e"], %{"e" => Program.sequence([])})
+    {combat, _} = Spire.Combat.start(combat)
+    handoff = Spire.RunItemHandoff.new("p", RunItemEffect.new(:courier))
+    body = Program.sequence([handoff, Effect.gain_block("p", q(:block, 3))])
+    {state, _} = Program.run(combat.state, body, combat: true, catalog: combat.catalog)
+    waiting = %{combat | state: state}
+    assert State.actor!(state, "p").block == 0
+    assert Spire.Combat.legal_actions(waiting) == []
+    assert Codec.decode_combat(Codec.encode_combat(waiting)) == waiting
+
+    items =
+      run
+      |> RunItems.open_combat_item(waiting)
+      |> RunItems.step({:select_item_deck, :relic})
+      |> RunItems.step(:buy_item)
+
+    {_, resumed} = RunItems.resume_combat_item(items, waiting)
+    assert State.actor!(resumed.state, "p").block == 3
+    assert resumed.state.reaction_continuations == []
+    assert :end_turn in Spire.Combat.legal_actions(resumed)
+  end
+
   test "Eggs upgrade only matching acquisitions and discard after three charges" do
     catalog = Spire.Content.BoardGame.Relics
     base = run()

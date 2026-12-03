@@ -239,7 +239,13 @@ defmodule Spire.Program do
 
   defp finalize_execution({:reactions, state, trace, rest}, mode) do
     frame = %{body: sequence(rest), catalog: mode.catalog, combat: mode.combat}
-    next = %{state | reaction_continuations: [frame | state.reaction_continuations]}
+    frames = [frame | state.reaction_continuations]
+
+    request =
+      if state.run_item_request,
+        do: %{state.run_item_request | suspended_frames: length(frames)}
+
+    next = %{state | reaction_continuations: frames, run_item_request: request}
     {next, Enum.reverse(trace)}
   end
 
@@ -249,7 +255,12 @@ defmodule Spire.Program do
     do: {:chance, state, Enum.reverse(trace), effect}
 
   @doc "Resumes explicit reaction checkpoints after choices and queued abilities settle."
-  def resume_after_reactions(state, options \\ []) do
+  def resume_after_reactions(state, options \\ [])
+
+  def resume_after_reactions(%State{run_item_request: %RunItemHandoff{}} = state, _options),
+    do: {state, []}
+
+  def resume_after_reactions(state, options) do
     case state.reaction_continuations do
       [] ->
         {state, []}
@@ -803,7 +814,7 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %RunItemHandoff{} = rule, trace, _mode) do
     {next, result} = RunItemHandoff.suspend(state, rule)
-    {next, [result | trace]}
+    {:reactions, next, [result | trace], []}
   end
 
   defp execute_rule(state, %PotionReward{} = rule, trace, mode) do

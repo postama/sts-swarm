@@ -16,6 +16,31 @@ defmodule Spire.CardEconomyTest do
     Zones
   }
 
+  test "cost queries bind the physical source and play context before evaluating against the catalog" do
+    blank = Program.sequence([])
+    source_in_hand = Spire.Condition.card_in("p", CardRef.relative(:source), :hand)
+    amount = Quantity.card_count("p", :hand, Spire.CardFilter.kind(:skill))
+    retained = Quantity.played_card(:retained_last_turn)
+
+    cost =
+      Quantity.conditional(
+        source_in_hand,
+        Quantity.as(:energy, Quantity.add(amount, retained)),
+        Quantity.literal(:energy, 0)
+      )
+
+    variable = Card.new("variable", cost, :skill, blank)
+    paid = Card.new("paid", Quantity.literal(:energy, 3), :skill, blank)
+    catalog = Catalog.new([variable, paid], %{"a" => variable.key, "b" => paid.key})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10)})
+      |> State.put_zones("p", Zones.new(hand: ["a", "b"], retained: ["a"], free_grants: ["b"]))
+
+    assert CardEconomy.current_cost(state, "p", "a", catalog) == 3
+    assert CardCost.order_copies(["b", "a"], state, catalog, "p") == ["a", "b"]
+  end
+
   test "Snecko's next-card price takes precedence over all four free-play sources" do
     alias Spire.{Action, CardPlay, PowerChange}
     alias Spire.Content.BoardGame.{Cards, Powers}

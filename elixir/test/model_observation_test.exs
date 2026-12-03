@@ -82,6 +82,94 @@ defmodule Spire.ModelObservationTest do
            end)
   end
 
+  test "multi-card actions are stable under hand permutation and round-trip to the engine" do
+    cards =
+      for key <- ["a", "b", "c"],
+          do: Card.new(key, Quantity.literal(:energy, 0), :skill, Program.sequence([]))
+
+    catalog = Catalog.new(cards, Map.new(cards, &{&1.key, &1.key}))
+    state = State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)})
+    one = Quantity.literal(:count, 1)
+    two = Quantity.literal(:count, 2)
+    choice = Spire.ChooseCards.new("p", :hand, one, two, Program.sequence([]))
+
+    build = fn hand ->
+      state = State.put_zones(state, "p", Zones.new(hand: hand))
+      state = %{state | die: %Die{face: 1, initial: 1, locked: true}}
+
+      combat =
+        Combat.new(state, catalog, "p", ["e"], %{"e" => Program.sequence([])},
+          phase: :play,
+          turn: 1
+        )
+
+      {state, _} = Program.run(combat.state, choice, catalog: catalog, combat: true)
+      %{combat | state: state}
+    end
+
+    first = build.(["a", "b", "c"])
+    reversed = build.(["c", "b", "a"])
+    assert ModelObservation.observe(first) == ModelObservation.observe(reversed)
+    reference = {:choose_cards, ["a", "c"]}
+    assert reference in ModelObservation.observe(first).legal_actions.items
+    assert ModelObservation.engine_action(first, reference) == {:choose_cards, ["a", "c"]}
+    assert ModelObservation.engine_action(reversed, reference) == {:choose_cards, ["c", "a"]}
+    assert ModelObservation.engine_action(reversed, reference) in Combat.legal_actions(reversed)
+  end
+
+  test "hidden draws, potion decks, and summon rosters do not change model input or previews" do
+    zero = Quantity.literal(:energy, 0)
+    one = Quantity.literal(:count, 1)
+    idle = Program.sequence([])
+    hidden_attack = Card.new("attack", zero, :attack, idle)
+    hidden_skill = Card.new("skill", zero, :skill, idle)
+    first_potion = Potion.new("first", body: Effect.heal("p", Quantity.literal(:hp, 1)))
+    other_potion = Potion.new("other", body: Effect.heal("p", Quantity.literal(:hp, 2)))
+    action = {:play, Action.play_card("probe")}
+
+    for rule <- [
+          Spire.PotionReward.new("p", one),
+          Spire.DrawBranch.new("p", Spire.CardFilter.kind(:attack), idle),
+          Spire.DrawAndPlay.new("p", one),
+          :summon
+        ] do
+      build = fn draw, potion_deck, minion_hp ->
+        summon =
+          Spire.Summon.new("e", [EnemyDefinition.new("hidden", minion_hp, idle)], one,
+            hidden_roster: true,
+            pool: "hidden-pool"
+          )
+
+        {body, sources} =
+          if rule == :summon, do: {summon, %{"hidden-pool" => ["0"]}}, else: {rule, %{}}
+
+        card = Card.new("probe", zero, :skill, body)
+
+        catalog =
+          Catalog.new([card, hidden_attack, hidden_skill], %{
+            "probe" => "probe",
+            "a" => "attack",
+            "b" => "skill"
+          })
+
+        state =
+          State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)})
+          |> State.put_zones("p", Zones.new(hand: ["probe"], draw: draw))
+          |> PotionInventory.put_deck(potion_deck)
+
+        state = %{state | die: %Die{face: 1, initial: 1, locked: true}, summon_pools: sources}
+        Combat.new(state, catalog, "p", ["e"], %{"e" => idle}, phase: :play, turn: 1)
+      end
+
+      first = build.(["a", "b"], [first_potion, other_potion], 4)
+      second = build.(["b", "a"], [other_potion, first_potion], 7)
+      assert ModelObservation.observe(first) == ModelObservation.observe(second)
+      preview = Spire.Consequence.preview(first, action)
+      assert preview.status == :requires_chance
+      assert preview == Spire.Consequence.preview(second, action)
+    end
+  end
+
   defp definitions(prefix) do
     owner = Target.relative(:self)
     one = Quantity.literal(:count, 1)

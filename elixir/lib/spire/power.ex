@@ -537,16 +537,6 @@ defmodule Spire.Power do
     end
   end
 
-  def retains_on_reset?(state, owner, resource) when resource in [:block, :energy] do
-    Enum.any?(Spire.PowerChange.sources(state, owner), fn {_key, entry} ->
-      entry.stacks > 0 and
-        Enum.any?(
-          entry.definition.reset_retention,
-          &(retention_resource(&1) == resource)
-        )
-    end)
-  end
-
   def turn_bonus(state, owner, unit) when unit in [:energy, :count] do
     for {_key, entry} <- Spire.PowerChange.sources(state, owner),
         entry.stacks > 0,
@@ -605,9 +595,12 @@ defmodule Spire.Power do
     end)
   end
 
-  def card_play_blocked?(state, owner) do
+  def card_play_blocked?(state, owner, card) do
     Enum.any?(Spire.PowerChange.sources(state, owner), fn {_key, entry} ->
-      PowerRestriction.blocked?(entry.definition.restriction, entry.stacks)
+      restriction = entry.definition.restriction
+
+      PowerRestriction.blocked?(restriction, entry.stacks) and
+        not PowerRestriction.exempt?(restriction, card)
     end)
   end
 

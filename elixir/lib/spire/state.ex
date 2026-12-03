@@ -1,5 +1,5 @@
 defmodule Spire.State do
-  @moduledoc "Immutable core state. Full combat phase and card-zone state is not yet ported."
+  @moduledoc "Immutable core combat state with explicit resources, card zones, and reaction windows."
   alias Spire.{Actor, Die, DieControl, EnemyLayout, RNG, Zones, ReactionState, Reactions}
   @enforce_keys [:actors, :rng]
   defstruct [
@@ -7,6 +7,7 @@ defmodule Spire.State do
     :rng,
     enemy_layout: %EnemyLayout{},
     enemy_intents: %{},
+    enemy_die_intents: %{},
     summons: %{},
     summon_pools: %{},
     next_summon: 1,
@@ -110,7 +111,7 @@ defmodule Spire.State do
     Spire.HpLossGuard.prune(state, id, zones)
   end
 
-  @doc "Visible resource projection; never returns RNG. More observation fields follow their ports."
+  @doc "Public state for simulator diagnostics. Use ModelObservation for structured model input."
   def observe(%__MODULE__{actors: actors, zones: zones, die: die} = state) do
     %{
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),

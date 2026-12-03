@@ -100,6 +100,39 @@ defmodule Spire.ResetRetentionTest do
              Quantity.mechanics(Quantity.resource(Spire.Target.relative(:self), :block))
   end
 
+  test "enemy powers expire at their own reset and action boundaries" do
+    idle = Program.sequence([])
+
+    initial =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10, block: 5)})
+      |> State.put_zones("p", Zones.new())
+
+    powers =
+      for duration <- [:next_turn, :after_reset, :end_turn] do
+        power =
+          Power.new(Atom.to_string(duration), [],
+            duration: duration,
+            reset_retention: if(duration == :after_reset, do: [:block], else: [])
+          )
+
+        PowerChange.new(:apply_power, "e", power, Quantity.literal(:count, 1))
+      end
+
+    {state, _} = Program.run(initial, Program.sequence(powers))
+    combat = Combat.new(state, Catalog.new([], %{}), "p", ["e"], %{"e" => idle}, hand_size: 1)
+    {started, _} = Combat.start(combat)
+    {next, trace} = Combat.step(started, :end_turn)
+    assert next.state.powers == %{}
+    assert State.actor!(next.state, "e").block == 5
+
+    reasons =
+      for %{reason: reason} <- trace,
+          reason in [:next_turn_expiry, :after_reset_expiry, :end_turn_expiry],
+          do: reason
+
+    assert reasons == [:next_turn_expiry, :after_reset_expiry, :end_turn_expiry]
+  end
+
   test "combat items share full Energy and partial Block retention through exchange" do
     own = Spire.Target.relative(:self)
     partial = Quantity.subtract(Quantity.resource(own, :block), Quantity.literal(:block, 3))

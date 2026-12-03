@@ -153,23 +153,26 @@ defmodule Spire.Hits do
 
     state =
       if Keyword.get(options, :cleanup, true),
-        do: record_attack_damage(state, source, trace),
+        do: record_attack_damage(state, source, damage_totals(trace)),
         else: state
 
     {state, trace ++ cleanup}
   end
 
-  defp record_attack_damage(state, source, trace) do
-    events =
-      for %{op: :hit, target: target, hp_lost: lost} <- trace, lost > 0, reduce: %{} do
-        totals -> Map.update(totals, target, lost, &(&1 + lost))
-      end
+  @doc false
+  def damage_totals(trace, totals \\ %{}) do
+    for %{op: :hit, target: target, hp_lost: lost} <- trace, lost > 0, reduce: totals do
+      totals -> Map.update(totals, target, lost, &(&1 + lost))
+    end
+  end
 
-    if map_size(events) == 0 do
+  @doc false
+  def record_attack_damage(state, source, totals) do
+    if map_size(totals) == 0 do
       state
     else
       events =
-        Enum.map(Enum.sort(events), fn {target, total} ->
+        Enum.map(Enum.sort(totals), fn {target, total} ->
           Event.new(:attack_hp_damage_dealt, source, Quantity.literal(:hp, total), nil, target)
         end)
 

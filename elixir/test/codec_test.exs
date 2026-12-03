@@ -52,6 +52,121 @@ defmodule Spire.CodecTest do
     assert Enum.all?(Task.await_many(tasks), &(&1 == expected))
   end
 
+  test "populated combat state retains attachments, guards, history, summons, regrowth and continuations" do
+    alias Spire.{
+      Action,
+      Card,
+      CardAttachment,
+      CardPlay,
+      CardRef,
+      Catalog,
+      EnemyDefinition,
+      EnemyRegrowth,
+      HpLossGuard,
+      Power,
+      PowerChange,
+      Reactions,
+      Summon,
+      Trigger
+    }
+
+    one = Quantity.literal(:count, 1)
+    zero = Quantity.literal(:energy, 0)
+    idle = Program.sequence([])
+
+    attachment =
+      CardAttachment.new(
+        "p",
+        CardRef.relative(:source),
+        "e",
+        Spire.AttachmentFixture.power(),
+        Quantity.literal(:damage, 2)
+      )
+
+    guard = HpLossGuard.new("p", CardRef.relative(:source), one)
+
+    cards = [
+      Card.new("attached", zero, :skill, attachment),
+      Card.new("guard", zero, :power, guard)
+    ]
+
+    catalog = Catalog.new(cards, %{"a" => "attached", "g" => "guard"})
+
+    state =
+      State.new(%{
+        "p" => Actor.new(:player, 10, 10),
+        "e" => Actor.new(:enemy, 10, 10),
+        "regrow" => Actor.new(:enemy, 4, 4)
+      })
+      |> State.put_zones("p", Zones.new(hand: ["a", "g"]))
+
+    {state, _} = CardPlay.play(state, catalog, "p", Action.play_card("a"))
+    {state, _} = CardPlay.play(state, catalog, "p", Action.play_card("g"))
+
+    regrowth =
+      Power.new("regrowth", [], regrowth: EnemyRegrowth.new("group", Quantity.literal(:hp, 2)))
+
+    summon = Summon.new("e", [EnemyDefinition.new("minion", 3, idle)], one)
+
+    body =
+      Program.sequence([
+        summon,
+        PowerChange.new(:apply_power, "regrow", regrowth, one),
+        Effect.damage("regrow", Quantity.literal(:damage, 4))
+      ])
+
+    {state, _} = Program.run(state, body)
+
+    state =
+      Reactions.register(state, "test reaction", Trigger.new(:block_gained, idle, actor: "p"))
+
+    continuation =
+      Program.sequence([
+        Effect.gain_block("p", Quantity.literal(:block, 1)),
+        Program.reaction_checkpoint(),
+        Effect.heal("p", Quantity.literal(:hp, 1))
+      ])
+
+    {waiting, _} = Program.run(state, continuation, catalog: catalog)
+
+    assert waiting.card_attachments["a"].target == "e"
+    assert [%{card: "g", remaining: 1}] = waiting.hp_loss_guards["p"]
+    assert length(waiting.card_history) == 2
+    assert map_size(waiting.summons) == 1
+    assert waiting.regrowing == %{"regrow" => regrowth}
+    assert [frame] = waiting.reaction_continuations
+    assert frame.catalog == catalog
+    encoded = Codec.encode_state(waiting)
+    assert Codec.decode_state(encoded) == waiting
+    assert Codec.encode_state(Codec.decode_state(encoded)) == encoded
+  end
+
+  test "run checkpoints retain populated Event and Merchant decisions" do
+    alias Spire.{Catalog, Run, RunItems, RunMap}
+    alias Spire.Content.BoardGame.{Cards, Relics}
+    alias Spire.RunMap.Room
+
+    card = Cards.fetch!("BGStrike_R")
+    catalog = Catalog.new([card], %{"a" => card.key})
+    state = State.new(%{"p" => Actor.new(:player, 10, 10, gold: 12)})
+
+    items =
+      RunItems.new(state, "p", catalog, ["a"],
+        decks: %{normal: [Cards.fetch!("BGAnger")], relic: [Relics.fetch!("BGRegal Pillow")]}
+      )
+
+    rooms = [%Room{key: "event", row: 0, kind: :event}, %Room{key: "shop", row: 1, kind: :shop}]
+    maps = %{exordium: RunMap.new(rooms, [{"event", "shop"}], "event")}
+    initial = Run.new(items, maps, event_decks: %{exordium: ["BGThe Cleric"]})
+    event = Run.step(initial, {:enter_room, "event"})
+    assert event.event.definition.key == "BGThe Cleric"
+    assert Codec.decode_run(Codec.encode_run(event)) == event
+
+    shop = event |> Run.step({:event, "heal"}) |> Run.step({:enter_room, "shop"})
+    assert shop.shop.stock != []
+    assert Codec.decode_run(Codec.encode_run(shop)) == shop
+  end
+
   test "schemas reject unknown operations, fields and unit mismatches without creating atoms" do
     encoded = rule() |> Codec.encode_rule() |> :json.decode()
     bad = put_in(encoded, ["payload", "op"], "execute_arbitrary_code")
@@ -83,7 +198,7 @@ defmodule Spire.CodecTest do
     end
   end
 
-  test "all document kinds share development schema one and reject other versions strictly" do
+  test "all document kinds share frozen schema one and reject other versions strictly" do
     empty = Program.sequence([])
     card = Spire.Card.new("probe", Quantity.literal(:energy, 0), :skill, empty)
     catalog = Spire.Catalog.new([card], %{"copy" => card.key})
@@ -97,6 +212,10 @@ defmodule Spire.CodecTest do
 
     combat = Spire.Combat.new(actor_state, catalog, "player", ["enemy"], %{"enemy" => empty})
     action = Spire.Action.play_card("copy")
+
+    items = Spire.RunItems.new(actor_state, "player", catalog, ["copy"])
+    room = %Spire.RunMap.Room{key: "rest", row: 0, kind: :campfire}
+    run = Spire.Run.new(items, %{exordium: Spire.RunMap.new([room], [], "rest")})
 
     records = [
       {"rule", rule(), &Codec.encode_rule/1, &Codec.decode_rule/1},
@@ -112,10 +231,28 @@ defmodule Spire.CodecTest do
       {"combat", combat, &Codec.encode_combat/1, &Codec.decode_combat/1},
       {"combat_action", {:play, action}, &Codec.encode_combat_action/1,
        &Codec.decode_combat_action/1},
-      {"state", actor_state, &Codec.encode_state/1, &Codec.decode_state/1}
+      {"state", actor_state, &Codec.encode_state/1, &Codec.decode_state/1},
+      {"potion", Spire.Content.BoardGame.Potions.fetch!("BGFire Potion"), &Codec.encode_potion/1,
+       &Codec.decode_potion/1},
+      {"relic", Spire.Content.BoardGame.Relics.fetch!("BGAnchor"), &Codec.encode_relic/1,
+       &Codec.decode_relic/1},
+      {"run_items", items, &Codec.encode_run_items/1, &Codec.decode_run_items/1},
+      {"run_item_action", :lock_event_die, &Codec.encode_run_item_action/1,
+       &Codec.decode_run_item_action/1},
+      {"run", run, &Codec.encode_run/1, &Codec.decode_run/1},
+      {"run_action", {:enter_room, "rest"}, &Codec.encode_run_action/1,
+       &Codec.decode_run_action/1}
     ]
 
     assert Codec.schema_version() == 1
+
+    golden =
+      Map.new(records, fn {kind, value, encode, _decode} ->
+        {kind, :json.decode(encode.(value))}
+      end)
+
+    expected = __DIR__ |> Path.join("fixtures/codec_v1.json") |> File.read!() |> :json.decode()
+    assert golden == expected
 
     for {kind, value, encode, decode} <- records do
       encoded = encode.(value)
@@ -132,7 +269,7 @@ defmodule Spire.CodecTest do
     end
   end
 
-  test "nested combat and action envelopes use and validate the same development schema" do
+  test "nested combat and action envelopes use and validate the same frozen schema" do
     empty = Program.sequence([])
     card = Spire.Card.new("probe", Quantity.literal(:energy, 0), :skill, empty)
     catalog = Spire.Catalog.new([card], %{"copy" => card.key})

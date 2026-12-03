@@ -123,7 +123,10 @@ defmodule Spire.CardEconomy do
   end
 
   defp playable_cost(state, owner, copy, card, catalog) do
-    cost = CardCost.bind_targets(card.cost, %{self: owner, target: owner})
+    cost =
+      card.cost
+      |> CardCost.bind_targets(%{self: owner, target: owner, source_card: copy})
+      |> CardCost.bind_play(CardCost.play_context(state, owner, copy))
 
     cost =
       if copy in State.zones!(state, owner).discard,

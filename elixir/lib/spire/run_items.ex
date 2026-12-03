@@ -120,6 +120,7 @@ defmodule Spire.RunItems do
     {supply, options} = Keyword.pop(options, :supply, [])
     {temporary, options} = Keyword.pop(options, :temporary_cards, [])
     {supply_cards, options} = Keyword.pop(options, :supply_cards, [])
+    {carry_event_die_uses, options} = Keyword.pop(options, :carry_event_die_uses, false)
     player = State.actor!(run.state, run.owner)
 
     state = State.new(Map.put(enemies, run.owner, player), seed)
@@ -131,6 +132,18 @@ defmodule Spire.RunItems do
     }
 
     state = copy_player_resources(state, run.state, run.owner)
+
+    state =
+      if carry_event_die_uses do
+        ids =
+          for %Relic{die_control: control, key: key} <- owned_relics(run),
+              control,
+              do: PowerChange.item_key(:relic, key)
+
+        %{state | die_control_uses: Map.take(run.state.die_control_uses, ids)}
+      else
+        state
+      end
 
     {temporary, state} = instantiate_cards(state, run.catalog, temporary)
     {supplied, state} = instantiate_cards(state, run.catalog, supply_cards)
@@ -211,7 +224,7 @@ defmodule Spire.RunItems do
 
   @doc "Lets a paused combat resolve current card choices and owned potion uses inside a purchase."
   def combat_item_actions(run, %Combat{} = combat) do
-    combat = unsuspended_item_combat(run, combat)
+    {combat, _frames} = unsuspended_item_combat(run, combat)
     run_actions = legal_actions(run)
 
     cond do
@@ -232,7 +245,7 @@ defmodule Spire.RunItems do
     unless action in combat_item_actions(run, blocked_combat),
       do: raise(ArgumentError, "illegal action during combat item purchase")
 
-    combat = unsuspended_item_combat(run, blocked_combat)
+    {combat, frames} = unsuspended_item_combat(run, blocked_combat)
     request = run.combat_item
 
     if combat.state.pending_choice || combat.state.reactions.pending != [] ||
@@ -240,7 +253,14 @@ defmodule Spire.RunItems do
             action in Combat.legal_actions(combat)) do
       {combat, trace} = Combat.step(combat, action)
       run = %{run | state: copy_player_resources(run.state, combat.state, run.owner)}
-      {run, %{combat | state: %{combat.state | run_item_request: request}}, trace}
+
+      state = %{
+        combat.state
+        | run_item_request: request,
+          reaction_continuations: combat.state.reaction_continuations ++ frames
+      }
+
+      {run, %{combat | state: state}, trace}
     else
       {step(run, action), blocked_combat, []}
     end
@@ -251,7 +271,11 @@ defmodule Spire.RunItems do
       do: raise(ArgumentError, "combat item request has not been opened")
 
     state = copy_player_resources(combat.state, run.state, run.owner)
-    %{combat | state: %{state | run_item_request: nil}}
+    active = length(state.reaction_continuations) - run.combat_item.suspended_frames
+    {current, suspended} = Enum.split(state.reaction_continuations, active)
+
+    {%{combat | state: %{state | run_item_request: nil, reaction_continuations: current}},
+     suspended}
   end
 
   def resume_combat_item(
@@ -274,7 +298,8 @@ defmodule Spire.RunItems do
           else: Relic.install(state, run.owner, relic)
       end)
 
-    {%{run | combat_item: nil}, %{combat | state: %{state | run_item_request: nil}}}
+    {combat, _trace} = Combat.resume_run_item(%{combat | state: %{state | run_item_request: nil}})
+    {%{run | combat_item: nil}, combat}
   end
 
   defp copy_player_resources(destination, source, owner) do
@@ -529,6 +554,9 @@ defmodule Spire.RunItems do
   def foreign_decks(character), do: Map.fetch!(@foreign_decks, character)
   def foreign_deck_kinds, do: @foreign_deck_kinds
 
+  def open_card_packs(run, packs) when packs > 0, do: offer_pack(run, :normal, packs, 3, 0)
+  def open_card_packs(run, 0), do: run
+
   def open_card_offer(run, kind, amount, character \\ nil)
 
   def open_card_offer(run, kind, amount, nil) when kind in [:normal, :rare, :colorless],
@@ -705,11 +733,12 @@ defmodule Spire.RunItems do
 
   defp apply_rule(run, %RunItemEffect{op: :normal_packs} = rule) do
     packs = Quantity.evaluate(rule.amount, run.state)
-    if packs == 0, do: run, else: offer_pack(run, :normal, packs, 3, rule.minimum)
+    if packs > 0, do: offer_pack(run, :normal, packs, 3, rule.minimum), else: run
   end
 
-  defp apply_rule(run, %RunItemEffect{op: :rare_offer} = rule),
-    do: offer_pack(run, :rare, 1, Quantity.evaluate(rule.amount, run.state), rule.minimum)
+  defp apply_rule(run, %RunItemEffect{op: :rare_offer} = rule) do
+    offer_pack(run, :rare, 1, Quantity.evaluate(rule.amount, run.state), rule.minimum)
+  end
 
   defp apply_rule(run, %RunItemEffect{op: :relic_offer} = rule),
     do: offer_pack(run, :relic, Quantity.evaluate(rule.amount, run.state), 1, rule.minimum)
@@ -1018,19 +1047,7 @@ defmodule Spire.RunItems do
 
     run = return_reward_cards(%{run | pending: nil}, skipped)
 
-    run =
-      if offer.packs > 1 do
-        rule =
-          case offer.kind do
-            :normal -> RunItemEffect.new(:normal_packs, Quantity.literal(:count, offer.packs - 1))
-            :relic -> RunItemEffect.new(:relic_offer, Quantity.literal(:count, offer.packs - 1))
-            :boss -> RunItemEffect.new(:boss_offer, Quantity.literal(:count, offer.packs - 1))
-          end
-
-        %{run | queue: [rule | run.queue]}
-      else
-        run
-      end
+    run = continue_card_packs(run, offer.kind, offer.packs)
 
     case selected do
       %Relic{} = relic ->
@@ -1090,6 +1107,14 @@ defmodule Spire.RunItems do
 
   defp selections([first | rest], count),
     do: Enum.map(selections(rest, count - 1), &[first | &1]) ++ selections(rest, count)
+
+  defp continue_card_packs(run, kind, packs) when packs > 1 do
+    op = %{normal: :normal_packs, relic: :relic_offer, boss: :boss_offer}[kind]
+    rule = RunItemEffect.new(op, Quantity.literal(:count, packs - 1))
+    %{run | queue: [rule | run.queue]}
+  end
+
+  defp continue_card_packs(run, _kind, _packs), do: run
 
   def observe_offer(offer, run \\ nil)
 

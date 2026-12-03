@@ -90,7 +90,7 @@ defmodule Spire.BarricadeTest do
       {next, trace} = CardPlay.play(funded, catalog, "p", Action.play_card("c"))
       assert State.actor!(next, "p").block == 5
       assert State.actor!(next, "p").energy == 0
-      assert Power.retains_on_reset?(next, "p", :block)
+      assert Power.retained_on_reset(next, "p", :block) > 0
 
       assert CardPlay.preview(funded, catalog, "p", Action.play_card("c")) == %{
                observation: State.observe(next),

@@ -117,6 +117,49 @@ defmodule Spire.DieControlTest do
     end
   end
 
+  test "reroll preview cancels a tentative adjustment without revealing a new face" do
+    {combat, _} = Combat.start(build(["up", "reroll"], 42))
+    {adjusted, _} = Combat.step(combat, {:die_control, "up", nil})
+    assert adjusted.state.die.pending == "up"
+
+    assert {:chance, state, _, _} =
+             DieControl.use(adjusted.state, "player", "reroll", nil, :preview)
+
+    assert state.die.pending == nil
+    assert state.die.face == adjusted.state.die.initial
+    assert state.rng == adjusted.state.rng
+    assert state.die_control_uses == %{"reroll" => 1}
+    assert DieControl.validate_state!(state) == state
+  end
+
+  test "different starting streams replay the same explicit pair of die outcomes" do
+    for example <- @fixtures["coupled_rerolls"] do
+      reference = Enum.at(@fixtures["cases"], example["python_case"])
+      assert example["native_seed"] != reference["seed"]
+      {combat, _} = Combat.start(build(["reroll"], example["native_seed"]))
+      initial = reference["initial"]
+      assert combat.state.rng.state != initial["rng_state"]
+
+      assert_snapshot(combat, %{initial | "rng_state" => example["native_rng_after_initial"]}, [
+        "reroll"
+      ])
+
+      [reroll, lock] = reference["steps"]
+      worker = Codec.decode_combat(Codec.encode_combat(combat))
+      action = {:die_control, "reroll", nil}
+      assert Spire.Consequence.preview(worker, action).status == :requires_chance
+      {rerolled, _} = Combat.step(worker, action)
+      assert [combat.state.die.face, rerolled.state.die.face] == example["faces"]
+      rng_state = example["native_rng_after_reroll"]
+      assert_snapshot(rerolled, %{reroll["after"] | "rng_state" => rng_state}, ["reroll"])
+
+      worker = Codec.decode_combat(Codec.encode_combat(rerolled))
+      {finished, _} = Combat.step(worker, :lock_die)
+      assert_snapshot(finished, %{lock["after"] | "rng_state" => rng_state}, ["reroll"])
+      assert Combat.observe(finished).state.die.locked
+    end
+  end
+
   test "tentative controls are reversible and only the committed provider spends a use" do
     {combat, _} = Combat.start(build(["up", "down"], 0))
     assert combat.state.die.face == 6

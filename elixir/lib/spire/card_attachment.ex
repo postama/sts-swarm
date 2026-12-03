@@ -203,6 +203,19 @@ defmodule Spire.CardAttachment do
     end
   end
 
+  def release_target(state, target) do
+    state.card_attachments
+    |> Enum.sort()
+    |> Enum.flat_map(fn {card, entry} ->
+      if entry.target == target and entry.phase != :released, do: [{entry.owner, card}], else: []
+    end)
+    |> Enum.map_reduce(state, fn {owner, card}, state ->
+      {state, trace} = release_entry(state, owner, card)
+      {trace, state}
+    end)
+    |> then(fn {trace, state} -> {state, trace} end)
+  end
+
   def flush_terminal(state) do
     if State.outcome(state) == :won do
       Enum.reduce(state.card_attachments, state, fn {card, entry}, state ->
