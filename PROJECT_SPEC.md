@@ -4,7 +4,8 @@
 
 Build a research and learning project for an agent that plays **Slay the Spire:
 The Board Game** through simulation, search, and self-play. The long-term scope
-includes the complete game catalog, combat, and decisions across a run.
+includes the complete standard game catalog, combat, and decisions across a
+run. Quick Start, Daily Climb, and Custom Runs are outside the simulator scope.
 
 The central experiment is whether an agent can transfer its understanding of
 shared mechanics to unfamiliar cards, relics, enemies, and combinations. A

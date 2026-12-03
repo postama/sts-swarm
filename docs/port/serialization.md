@@ -42,3 +42,8 @@ Existing behavioral tests continue to execute worker round trips through pending
 choices, chance boundaries and reactions, including independent deterministic
 tasks. These tests establish exchange/engine behavior, not learned transfer or
 a hardened untrusted network service.
+
+Rulebook v2.30 audit checkpoints use `enemy_layout.bosses`, a list of Boss actor
+IDs. The reader migrates a prior singular `boss` to a list. It accepts the inert
+fields in older standard solo run checkpoints and rejects checkpoints from
+retired run modes. Older rooms may omit `token_back`.

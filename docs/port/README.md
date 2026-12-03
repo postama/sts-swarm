@@ -15,11 +15,10 @@ detect drift. Do not regenerate the baseline to hide missing work. Track port
 evidence separately in this directory. Existing catalog gaps stay visible in
 `spire_rl/game/content/board_game/known_gameplay_gaps.json`.
 
-The first supported player scope is Python's single player with multiple enemies
-and row targeting. Existing multiplayer approximations remain gaps, not claims
-of multiplayer support. Preserve implemented Ascension, Daily and Quick Start
-variants in the inventory; classify mod-only branches separately from printed
-board-game rules rather than deleting them or presenting them as official.
+The simulator supports standard solo campaigns at Ascension 0–13, including
+multi-enemy combat and row targeting. Quick Start, Daily Climb, and Custom Runs
+are out of scope. The frozen inventory preserves records of those modes and
+earlier Ascension variants, including the retired A2 Taskmaster.
 
 Rule baseline: official reprint rulebook v2.30, with later applicable official
 errata/clarifications taking precedence when identified. Catalog card editions
