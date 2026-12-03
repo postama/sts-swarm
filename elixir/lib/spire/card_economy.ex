@@ -125,7 +125,12 @@ defmodule Spire.CardEconomy do
   defp playable_cost(state, owner, copy, card, catalog) do
     cost = CardCost.bind_targets(card.cost, %{self: owner, target: owner})
 
-    case CardCost.effective(cost, state, owner, card, copy) do
+    cost =
+      if copy in State.zones!(state, owner).discard,
+        do: cost,
+        else: CardCost.effective(cost, state, owner, card, copy)
+
+    case cost do
       %CardCost{} -> :x
       %Quantity{} = amount -> Quantity.evaluate(amount, state, catalog)
     end

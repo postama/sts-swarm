@@ -65,6 +65,31 @@ defmodule Spire.CardEconomyTest do
     end
   end
 
+  test "discard queries ignore Corruption and Swivel but still use Streamline's own cost" do
+    alias Spire.PowerChange
+    alias Spire.Content.BoardGame.{Cards, Powers}
+
+    cards = [Cards.DefendRed.base(), Cards.StrikeRed.base(), Cards.Streamline.base()]
+    catalog = Catalog.new(cards, Map.new(cards, &{&1.key, &1.key}))
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 20, 20)})
+      |> State.put_zones("p", Zones.new(discard: Enum.map(cards, & &1.key)))
+
+    rules =
+      for power <- [Powers.Corruption, Powers.FreeAttack] do
+        PowerChange.new(:apply_power, "p", power.definition(), Quantity.literal(:count, 1))
+      end
+
+    {state, _} = Program.run(state, Program.sequence(rules))
+    for card <- cards, do: assert(CardEconomy.current_cost(state, "p", card.key, catalog) > 0)
+    # Streamline reduces its own cost by the number of physical Powers in play.
+    state =
+      State.put_zones(state, "p", %{State.zones!(state, "p") | powers: ["power-a", "power-b"]})
+
+    assert CardEconomy.current_cost(state, "p", Cards.Streamline.base().key, catalog) == 0
+  end
+
   test "discard recovery uses current fixed costs and excludes X-cost cards" do
     blank = Program.sequence([])
     free = Card.new("free", Quantity.literal(:energy, 0), :skill, blank)
