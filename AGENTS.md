@@ -19,8 +19,14 @@ revises a durable design decision, and distinguish decisions from open
 experiments. Keep implementation details, progress counts, and task logs in more
 appropriate places.
 
+Commit frequently in small, atomic, verified commits: one logical change per
+commit (for example, a spec update, a single module/feature with its tests, or
+a focused bug fix) rather than accumulating large multi-step changes
+uncommitted. Run the relevant verification checks (`mix test` and
+`mix format --check-formatted` from `elixir/` for simulator changes, and from
+`ml/` for ML pipeline changes) before committing.
+
 For catalog work, verify behavior against its source, add focused behavioral
 coverage, and follow the established workflow of separate commits for each
 shared behavior or catalog entity. Report what was verified and any remaining
-limitations. Run `mix test` and `mix format --check-formatted` from `elixir/`
-for simulator changes.
+limitations.
