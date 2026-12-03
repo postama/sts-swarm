@@ -40,16 +40,18 @@ def fixtures():
         state.retained_hand_indices = {0, 1} if prior else set()
         initial = snapshot(state)
         with patch("spire_rl.game.engine._finish_end_turn_enemy_phase"):
+            if ethereal:
+                state.forced_retain_hand_indices.clear()
             cleanup(state)
             first = snapshot(state)
             cleanup(state)
             second = snapshot(state)
         cases.append({"ethereal": ethereal, "inherent": inherent, "prior": prior,
                       "initial": initial, "first": first, "second": second})
-    return {"schema_version": 1, "classification": "python_checkpoint_parity",
+    return {"schema_version": 1, "classification": "python_checkpoint_with_ethereal_correction",
             "reference": "engine._resolve_end_turn_events; enemy phase paused at each cleanup",
             "scope": "32 cases, two physical copies sharing a definition, two cleanup boundaries; "
-                     "temporary Retain versus Ethereal precedence is Python-derived, not printed-verified",
+                     "Ethereal is applied despite temporary Retain per rulebook p.24",
             "cases": cases}
 
 

@@ -52,9 +52,7 @@ defmodule Spire.CardAbilities do
         [
           Trigger.new(:card_turn_end, CardMove.new(owner, copy, :hand, :exhaust, :ethereal),
             actor: owner,
-            card: copy,
-            condition: Condition.negate(Condition.card_retention_granted(owner, copy)),
-            resolution_condition: Condition.negate(Condition.card_retention_granted(owner, copy))
+            card: copy
           )
         ]
       else

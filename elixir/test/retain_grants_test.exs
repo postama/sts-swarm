@@ -198,7 +198,7 @@ defmodule Spire.RetainGrantsTest do
     end
   end
 
-  test "a grant resolved after Ethereal queues suppresses that exhaust, preserving printed end-turn text" do
+  test "a Retain grant leaves queued Ethereal active" do
     c =
       card("shared",
         ethereal: true,
@@ -227,11 +227,11 @@ defmodule Spire.RetainGrantsTest do
     preview = Combat.preview(granted, {:reaction, ethereal.id})
     {saved, trace} = Combat.step(granted, {:reaction, ethereal.id})
     assert preview == %{observation: Combat.observe(saved), trace: trace}
-    assert Enum.any?(trace, &match?(%{op: :reaction_skipped}, &1))
+    assert Enum.any?(trace, &match?(%{op: :move_card, to: :exhaust}, &1))
     done = cleanup(saved)
-    assert State.actor!(done.state, "p").block == 2
-    assert State.zones!(done.state, "p").hand == ["a"]
-    assert State.zones!(done.state, "p").retained == ["a"]
+    assert State.zones!(done.state, "p").exhaust == ["a"]
+    assert State.zones!(done.state, "p").hand == []
+    assert State.zones!(done.state, "p").retained == []
     assert State.zones!(done.state, "p").retain_grants == []
   end
 

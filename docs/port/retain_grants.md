@@ -13,11 +13,8 @@ when that copy leaves hand, and expires when end-turn discard completes, before
 enemy actions. Actually retained copies receive last-turn memory at that
 boundary. A grant alone does not set that memory. Identical copies can differ.
 
-Generated Ethereal abilities check for the grant at queue and resolution time.
-An existing grant prevents the Ethereal ability from queuing; a grant resolved
-later in the same end-turn window suppresses an already-queued exhaust. Other
-printed end-turn abilities remain eligible. Inherent Retain alone still does
-not override Ethereal.
+Ethereal still Exhausts a card with temporary Retain during end-turn abilities.
+That movement clears the grant before ordinary discard.
 
 ## Sources and verification
 
@@ -26,11 +23,8 @@ retention on leaving hand. Imported Meditate text requests recovering a
 discarded copy and retaining it; the pinned Java `BGMeditate` delegates that
 recovery to the external `MeditateAction`, whose implementation has not been
 inspected. Python `MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN` marks the recovered hand
-index; `_finish_end_turn` retains marked copies ahead of its Ethereal branch
-and clears the grants after discard. **Temporary Retain's priority over
-Ethereal is Python-derived, not verified against printed or official sources.**
-The additional same-window late-grant guard is the compositional extension of
-that priority to Elixir's existing selectable end-turn order.
+index and gives it priority over Ethereal. The native simulator follows the
+p. 24 Ethereal keyword, which Exhausts the card while it is in hand.
 
 `scripts.port_retain_grants_fixtures` captures 32 Python checkpoints with two
 physical copies sharing one definition. Cases vary grants, inherent Retain,

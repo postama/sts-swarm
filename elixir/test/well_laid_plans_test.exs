@@ -88,7 +88,7 @@ defmodule Spire.WellLaidPlansTest do
     assert State.zones!(again.state, "p").powers == ["power-a", "power-b"]
   end
 
-  test "a chosen Ethereal copy survives once, then Exhausts if retention is declined next round" do
+  test "a chosen Ethereal copy still Exhausts during the same end turn" do
     catalog =
       Catalog.new(Cards.definitions(), %{
         "power" => "BGWellLaidPlans",
@@ -112,11 +112,8 @@ defmodule Spire.WellLaidPlansTest do
 
     {combat, _} = Combat.step(combat, {:play, Action.play_card("power")})
     ready = choose_retained(combat, ["ghost"])
-    assert State.zones!(ready.state, "p").hand == ["ghost"]
-    assert State.zones!(ready.state, "p").exhaust == []
-    done = choose_retained(ready, [])
-    assert done.phase == :play
-    assert State.zones!(done.state, "p").hand == []
-    assert State.zones!(done.state, "p").exhaust == ["ghost"]
+    assert ready.phase == :play
+    assert State.zones!(ready.state, "p").hand == []
+    assert State.zones!(ready.state, "p").exhaust == ["ghost"]
   end
 end

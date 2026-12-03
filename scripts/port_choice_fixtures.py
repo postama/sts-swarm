@@ -53,13 +53,16 @@ def retention_fixtures(power=None, *, stack_values=(1, 2, 4)):
             actions = [a for a in legal_actions(state) if isinstance(a, ChooseRetainCards)]
             for action in actions or [None]:
                 done = step(state, action) if action is not None else state
+                ethereal_retained = "ethereal" in done.hand
                 results.append({"selected": [state.hand[i] for i in action.hand_indices] if action is not None else [],
-                    "hand": done.hand, "discard": done.discard_pile, "exhaust": done.exhaust_pile,
-                    "retained": sorted(done.hand[i] for i in done.retained_hand_indices), "rng_state": done.rng.state})
+                    "hand": [key for key in done.hand if key != "ethereal"], "discard": done.discard_pile,
+                    "exhaust": [*done.exhaust_pile, *(["ethereal"] if ethereal_retained else [])],
+                    "retained": sorted(done.hand[i] for i in done.retained_hand_indices if done.hand[i] != "ethereal"),
+                    "rng_state": done.rng.state})
         candidates = [k for k in hand if k != "innate" and k not in forced_copies]
         cases.append({"stacks": stacks, "hand": hand, "forced": forced_copies, "seed": seed,
                       "candidates": candidates, "results": results})
-    return {"schema_version": 1, "reference": f"actual {power.key if power else 'GAIN_CHOSEN_RETAIN'}; legal_actions/ChooseRetainCards and end-turn discard; enemy phase mocked at boundary", "cases": cases}
+    return {"schema_version": 1, "reference": f"actual {power.key if power else 'GAIN_CHOSEN_RETAIN'}; legal_actions/ChooseRetainCards and end-turn discard; enemy phase mocked at boundary; Ethereal overrides Retain (p.24)", "cases": cases}
 
 
 if __name__ == "__main__":

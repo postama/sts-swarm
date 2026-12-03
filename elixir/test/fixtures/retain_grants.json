@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "classification": "python_checkpoint_parity",
+  "classification": "python_checkpoint_with_ethereal_correction",
   "reference": "engine._resolve_end_turn_events; enemy phase paused at each cleanup",
-  "scope": "32 cases, two physical copies sharing a definition, two cleanup boundaries; temporary Retain versus Ethereal precedence is Python-derived, not printed-verified",
+  "scope": "32 cases, two physical copies sharing a definition, two cleanup boundaries; Ethereal is applied despite temporary Retain per rulebook p.24",
   "cases": [
     {
       "ethereal": false,
@@ -969,18 +969,17 @@
       },
       "first": {
         "hand": [
-          "a",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
         "exhaust": [
+          "a",
           "b"
         ],
         "hp": 8,
         "retained": [
-          "a",
           "permanent"
         ],
         "retain_grants": []
@@ -993,10 +992,10 @@
           "normal"
         ],
         "exhaust": [
-          "b",
-          "a"
+          "a",
+          "b"
         ],
-        "hp": 7,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1024,18 +1023,17 @@
       },
       "first": {
         "hand": [
-          "b",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
         "exhaust": [
-          "a"
+          "a",
+          "b"
         ],
         "hp": 8,
         "retained": [
-          "b",
           "permanent"
         ],
         "retain_grants": []
@@ -1051,7 +1049,7 @@
           "a",
           "b"
         ],
-        "hp": 7,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1080,18 +1078,17 @@
       },
       "first": {
         "hand": [
-          "a",
-          "b",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
-        "exhaust": [],
+        "exhaust": [
+          "a",
+          "b"
+        ],
         "hp": 8,
         "retained": [
-          "a",
-          "b",
           "permanent"
         ],
         "retain_grants": []
@@ -1107,7 +1104,7 @@
           "a",
           "b"
         ],
-        "hp": 6,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1193,18 +1190,17 @@
       },
       "first": {
         "hand": [
-          "a",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
         "exhaust": [
+          "a",
           "b"
         ],
         "hp": 8,
         "retained": [
-          "a",
           "permanent"
         ],
         "retain_grants": []
@@ -1217,10 +1213,10 @@
           "normal"
         ],
         "exhaust": [
-          "b",
-          "a"
+          "a",
+          "b"
         ],
-        "hp": 7,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1251,18 +1247,17 @@
       },
       "first": {
         "hand": [
-          "b",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
         "exhaust": [
-          "a"
+          "a",
+          "b"
         ],
         "hp": 8,
         "retained": [
-          "b",
           "permanent"
         ],
         "retain_grants": []
@@ -1278,7 +1273,7 @@
           "a",
           "b"
         ],
-        "hp": 7,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1310,18 +1305,17 @@
       },
       "first": {
         "hand": [
-          "a",
-          "b",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
-        "exhaust": [],
+        "exhaust": [
+          "a",
+          "b"
+        ],
         "hp": 8,
         "retained": [
-          "a",
-          "b",
           "permanent"
         ],
         "retain_grants": []
@@ -1337,7 +1331,7 @@
           "a",
           "b"
         ],
-        "hp": 6,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1417,18 +1411,17 @@
       },
       "first": {
         "hand": [
-          "a",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
         "exhaust": [
+          "a",
           "b"
         ],
         "hp": 8,
         "retained": [
-          "a",
           "permanent"
         ],
         "retain_grants": []
@@ -1441,10 +1434,10 @@
           "normal"
         ],
         "exhaust": [
-          "b",
-          "a"
+          "a",
+          "b"
         ],
-        "hp": 7,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1472,18 +1465,17 @@
       },
       "first": {
         "hand": [
-          "b",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
         "exhaust": [
-          "a"
+          "a",
+          "b"
         ],
         "hp": 8,
         "retained": [
-          "b",
           "permanent"
         ],
         "retain_grants": []
@@ -1499,7 +1491,7 @@
           "a",
           "b"
         ],
-        "hp": 7,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1528,18 +1520,17 @@
       },
       "first": {
         "hand": [
-          "a",
-          "b",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
-        "exhaust": [],
+        "exhaust": [
+          "a",
+          "b"
+        ],
         "hp": 8,
         "retained": [
-          "a",
-          "b",
           "permanent"
         ],
         "retain_grants": []
@@ -1555,7 +1546,7 @@
           "a",
           "b"
         ],
-        "hp": 6,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1641,18 +1632,17 @@
       },
       "first": {
         "hand": [
-          "a",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
         "exhaust": [
+          "a",
           "b"
         ],
         "hp": 8,
         "retained": [
-          "a",
           "permanent"
         ],
         "retain_grants": []
@@ -1665,10 +1655,10 @@
           "normal"
         ],
         "exhaust": [
-          "b",
-          "a"
+          "a",
+          "b"
         ],
-        "hp": 7,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1699,18 +1689,17 @@
       },
       "first": {
         "hand": [
-          "b",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
         "exhaust": [
-          "a"
+          "a",
+          "b"
         ],
         "hp": 8,
         "retained": [
-          "b",
           "permanent"
         ],
         "retain_grants": []
@@ -1726,7 +1715,7 @@
           "a",
           "b"
         ],
-        "hp": 7,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
@@ -1758,18 +1747,17 @@
       },
       "first": {
         "hand": [
-          "a",
-          "b",
           "permanent"
         ],
         "discard": [
           "normal"
         ],
-        "exhaust": [],
+        "exhaust": [
+          "a",
+          "b"
+        ],
         "hp": 8,
         "retained": [
-          "a",
-          "b",
           "permanent"
         ],
         "retain_grants": []
@@ -1785,7 +1773,7 @@
           "a",
           "b"
         ],
-        "hp": 6,
+        "hp": 8,
         "retained": [
           "permanent"
         ],
