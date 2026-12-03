@@ -1,7 +1,19 @@
 defmodule SpireML.Tactical.Benchmark do
   @moduledoc "Seeded tactical turn problems and paired Act I solo combat evaluation."
 
-  alias Spire.{Actor, Catalog, Combat, Die, Program, Quantity, RNG, State, Zones}
+  alias Spire.{
+    Actor,
+    Catalog,
+    Combat,
+    Die,
+    Program,
+    Quantity,
+    RNG,
+    RunEncounterDeck,
+    State,
+    Zones
+  }
+
   alias Spire.Content.BoardGame.Cards
   alias SpireML.Scenario
   alias SpireML.Tactical.Position
@@ -15,6 +27,12 @@ defmodule SpireML.Tactical.Benchmark do
   ]
   @hard_encounters ["BoardGame:Gremlin Nob", "BoardGame:Lagavulin", "BoardGame:3 Sentries"]
   @drafted Enum.drop(@starter, 1) ++ ["BGIron Wave", "BGUppercut+", "BGShrug It Off"]
+  @draft_picks [
+    ironclad: ["BGIron Wave", "BGUppercut+", "BGShrug It Off"],
+    silent: ["BGBladeDance", "BGDeadlyPoison", "BGAcrobatics"],
+    defect: ["BGColdSnap", "BGBallLightning", "BGCoolheaded"],
+    watcher: ["BGThirdEye", "BGProtect", "BGEmptyFist"]
+  ]
   @suites [:lethal, :tradeoff, :act_one]
 
   def suites, do: @suites
@@ -26,26 +44,47 @@ defmodule SpireML.Tactical.Benchmark do
   end
 
   def cases(:act_one, seeds, encounters) do
-    for {encounter, cards} <- act_one_encounters(encounters),
-        prepared = Scenario.prepare(act_one_recipe(encounter, cards)),
+    for {character, recipe} <- act_one_recipes(encounters),
+        prepared = Scenario.prepare(recipe),
         seed <- seeds do
       {combat, rng} = Scenario.build(prepared, seed)
 
-      %{
+      test_case = %{
         suite: :act_one,
-        variant: encounter,
+        variant: recipe["encounter"],
         seed: seed,
         combat: combat,
         rng: rng,
         deck: deck(combat)
       }
+
+      if character, do: Map.put(test_case, :character, character), else: test_case
     end
   end
 
-  defp act_one_encounters(:original), do: Enum.map(@encounters, &{&1, @starter})
+  defp act_one_recipes(:original), do: Enum.map(@encounters, &{nil, act_one_recipe(&1, @starter)})
 
-  defp act_one_encounters(:expanded),
-    do: act_one_encounters(:original) ++ Enum.map(@hard_encounters, &{&1, @drafted})
+  defp act_one_recipes(:expanded),
+    do:
+      act_one_recipes(:original) ++
+        Enum.map(@hard_encounters, &{nil, act_one_recipe(&1, @drafted)})
+
+  defp act_one_recipes(:multi_character) do
+    {pools, _rng} = RunEncounterDeck.deal(:exordium, 0, RNG.new(0))
+    first = Enum.sort(pools.first)
+    elites = Enum.sort(pools.elite)
+
+    Enum.flat_map(@draft_picks, fn {character, picks} ->
+      starter = Scenario.combat_starter(Atom.to_string(character))
+      drafted = Map.update!(starter, "cards", &(tl(&1) ++ picks))
+
+      for {encounters, loadout} <- [{first, starter}, {elites, drafted}],
+          encounter <- encounters do
+        {character,
+         Map.merge(loadout, %{"encounter" => encounter, "mode" => "combat", "start" => "setup"})}
+      end
+    end)
+  end
 
   def evaluate(cases, policy, limit, workers \\ 1) do
     rows =
@@ -68,8 +107,30 @@ defmodule SpireML.Tactical.Benchmark do
         |> Enum.group_by(& &1.variant)
         |> Map.new(fn {variant, subset} -> {variant, summarize(subset)} end)
 
-      {suite, Map.put(summarize(group), :variants, variants)}
+      {suite, Map.put(summarize_suite(group), :variants, variants)}
     end)
+  end
+
+  defp summarize_suite([%{character: _} | _] = group) do
+    characters =
+      group
+      |> Enum.group_by(& &1.character)
+      |> Map.new(fn {character, rows} ->
+        {character, summarize_act_one(rows)}
+      end)
+
+    Map.put(summarize_act_one(group), :characters, characters)
+  end
+
+  defp summarize_suite(group), do: summarize(group)
+
+  defp summarize_act_one(group) do
+    summary = summarize(group)
+
+    Map.merge(summary, %{
+      win_rate: summary.wins / summary.cases,
+      mean_hp_fraction: Enum.sum(Enum.map(group, & &1.hp_fraction)) / summary.cases
+    })
   end
 
   defp summarize(group) do
@@ -100,7 +161,9 @@ defmodule SpireML.Tactical.Benchmark do
           _ -> outcome.won
         end
 
-    Map.merge(outcome, %{
+    outcome
+    |> Map.merge(Map.take(test_case, [:character]))
+    |> Map.merge(%{
       suite: suite,
       variant: test_case.variant,
       seed: test_case.seed,

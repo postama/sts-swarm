@@ -70,7 +70,11 @@ defmodule SpireML.Tactical.Experiment do
     rounds =
       Enum.reduce(spec["training_seeds"], [], fn seeds, previous ->
         round = length(previous) + 1
-        training_cases = cases(seeds, encounters)
+
+        training_suites =
+          if encounters == :multi_character, do: [:act_one], else: Benchmark.suites()
+
+        training_cases = cases(seeds, encounters, training_suites)
 
         {episodes, counts} =
           case previous do
@@ -275,6 +279,7 @@ defmodule SpireML.Tactical.Experiment do
 
   defp encounter_set("original"), do: :original
   defp encounter_set("expanded"), do: :expanded
+  defp encounter_set("multi_character"), do: :multi_character
 
   defp search_options(config) do
     [

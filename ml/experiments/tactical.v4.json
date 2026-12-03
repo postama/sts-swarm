@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "training_seeds": [[1, 3], [31, 33], [61, 63]],
+  "evaluation_seeds": [101, 104],
+  "encounters": "multi_character",
+  "decision_limit": 120,
+  "workers": 4,
+  "replay_rounds": 3,
+  "search": {
+    "simulations": 8,
+    "depth": 32,
+    "exploration": 1.4,
+    "greedy_after_turn": 3,
+    "rollout_weight": 0.3,
+    "root_preview_weight": 0.75,
+    "prove_lethal": true
+  },
+  "model": {
+    "compiler": "exla",
+    "seed": 41,
+    "width": 16,
+    "heads": 2,
+    "batch_size": 32,
+    "epochs": 3,
+    "learning_rate": 0.003
+  }
+}

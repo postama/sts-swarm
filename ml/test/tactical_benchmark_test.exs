@@ -66,6 +66,62 @@ defmodule SpireML.TacticalBenchmarkTest do
     assert result.act_one.truncated == 0
   end
 
+  test "multi-character Act I pairs the four physical starters and three drafted elites" do
+    cases = Benchmark.cases(:act_one, 101..104, :multi_character)
+    assert length(cases) == 112
+
+    starters = [
+      "BoardGame:Easy Small Slimes",
+      "BoardGame:Jaw Worm (Easy)",
+      "BGCultist",
+      "BoardGame:2 Louse"
+    ]
+
+    elites = ["BoardGame:Gremlin Nob", "BoardGame:Lagavulin", "BoardGame:3 Sentries"]
+
+    loadouts = [
+      ironclad: {10, 10, "BGUppercut+"},
+      silent: {9, 12, "BGBladeDance"},
+      defect: {9, 10, "BGColdSnap"},
+      watcher: {9, 10, "BGProtect"}
+    ]
+
+    for {character, {max_hp, starter_size, drafted_card}} <- loadouts do
+      own = Enum.filter(cases, &(&1.character == character))
+      assert Enum.frequencies_by(own, & &1.variant) == Map.new(starters ++ elites, &{&1, 4})
+      assert Enum.frequencies_by(own, & &1.seed) == Map.new(101..104, &{&1, 7})
+
+      for %{combat: combat, variant: encounter} <- own do
+        assert State.actor!(combat.state, combat.player).max_hp == max_hp
+        cards = Map.values(combat.catalog.copies)
+
+        if encounter in elites do
+          assert length(cards) == starter_size + 2
+          assert drafted_card in cards
+        else
+          assert length(cards) == starter_size
+          refute drafted_card in cards
+        end
+      end
+    end
+
+    result = Benchmark.evaluate(cases, fn _ -> &Baseline.greedy/2 end, 120, 4).act_one
+
+    for {character, {max_hp, _, _}} <- loadouts do
+      summary = result.characters[character]
+      assert summary.cases == 28
+      assert summary.win_rate == summary.wins / 28
+      assert_in_delta summary.mean_hp_fraction, summary.mean_hp / max_hp, 1.0e-10
+    end
+
+    assert result.wins == Enum.sum(for {_, summary} <- result.characters, do: summary.wins)
+
+    assert_in_delta result.mean_hp_fraction,
+                    Enum.sum(for {_, summary} <- result.characters, do: summary.mean_hp_fraction) /
+                      4,
+                    1.0e-10
+  end
+
   test "public enemy-turn deltas reflect Block, passing, and idle intent" do
     [%{combat: attack}, %{combat: idle}] = Benchmark.cases(:tradeoff, 1..1)
     attack_previews = previews(attack)
