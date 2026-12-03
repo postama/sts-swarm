@@ -46,10 +46,23 @@ defmodule SpireML.Tactical.Model do
   end
 
   def prediction(predict, parameters, schema, frame) do
-    logits_and_value = predict.(parameters, inputs([prepare(frame)], schema))
-    [logits_and_value] = Nx.to_list(logits_and_value)
+    [result] = predictions(predict, parameters, schema, [frame], 1)
+    result
+  end
+
+  def predictions(predict, parameters, schema, frames, capacity) do
+    prepared = Enum.map(frames, &prepare/1)
+    padded = prepared ++ List.duplicate([], capacity - length(prepared))
+    rows = predict.(parameters, inputs(padded, schema)) |> Nx.to_list()
+
+    Enum.zip_with(frames, rows, fn frame, row ->
+      decode(row, length(frame.actions))
+    end)
+  end
+
+  defp decode(logits_and_value, action_count) do
     {logits, [win, hp]} = Enum.split(logits_and_value, -2)
-    logits = Enum.take(logits, length(frame.actions))
+    logits = Enum.take(logits, action_count)
     max_logit = Enum.max(logits)
     weights = Enum.map(logits, &:math.exp(&1 - max_logit))
     sum = Enum.sum(weights)
@@ -78,6 +91,7 @@ defmodule SpireML.Tactical.Model do
     Nx.mean(-Nx.sum(policy * log_policy, axes: [1])) + Nx.mean(Nx.pow(target_values - values, 2))
   end
 
-  defp action_capacity(count) when count <= 8, do: 8
+  defp action_capacity(count) when count <= 2, do: 2
+  defp action_capacity(count) when count <= 4, do: 4
   defp action_capacity(count), do: div(count + 7, 8) * 8
 end

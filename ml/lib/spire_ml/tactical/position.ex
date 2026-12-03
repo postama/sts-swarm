@@ -19,9 +19,9 @@ defmodule SpireML.Tactical.Position do
     %{observation: observation, actions: Enum.sort(observation.legal_actions.items)}
   end
 
-  def frame(combat) do
-    frame = observe(combat)
+  def frame(combat), do: frame(combat, observe(combat))
 
+  def frame(combat, frame) do
     previews =
       Enum.map(frame.actions, fn reference ->
         Consequence.preview(combat, ModelObservation.engine_action(combat, reference))

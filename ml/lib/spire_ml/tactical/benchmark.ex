@@ -38,8 +38,18 @@ defmodule SpireML.Tactical.Benchmark do
     end
   end
 
-  def evaluate(cases, policy, limit) do
-    rows = Enum.map(cases, &play(&1, policy.(&1), limit))
+  def evaluate(cases, policy, limit, workers \\ 1) do
+    rows =
+      if workers == 1 do
+        Enum.map(cases, &play(&1, policy.(&1), limit))
+      else
+        cases
+        |> Task.async_stream(&play(&1, policy.(&1), limit),
+          max_concurrency: workers,
+          timeout: :infinity
+        )
+        |> Enum.map(fn {:ok, row} -> row end)
+      end
 
     rows
     |> Enum.group_by(& &1.suite)

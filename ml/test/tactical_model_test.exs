@@ -32,6 +32,20 @@ defmodule SpireML.TacticalModelTest do
     assert_in_delta Enum.sum(policy), 1.0, 1.0e-6
     assert win > 0 and win < 1
     assert hp > 0 and hp < 1
+
+    other = hd(Benchmark.cases(:tradeoff, 1..1))
+    other_frame = Position.frame(other.combat)
+    batched = Model.predictions(predict, updated.model_state, schema, [frame, other_frame], 4)
+
+    for {item, %{policy: batch_policy, value: batch_value}} <-
+          Enum.zip([frame, other_frame], batched) do
+      single = Model.prediction(predict, updated.model_state, schema, item)
+
+      for {expected, actual} <-
+            Enum.zip(single.policy ++ single.value, batch_policy ++ batch_value) do
+        assert_in_delta expected, actual, 1.0e-6
+      end
+    end
   end
 
   test "changing the private RNG and hidden order leaves preview inputs unchanged" do

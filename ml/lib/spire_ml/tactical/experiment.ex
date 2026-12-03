@@ -3,7 +3,7 @@ defmodule SpireML.Tactical.Experiment do
 
   alias Spire.RNG
   alias SpireML.{Artifact, Manifest}
-  alias SpireML.Tactical.{Baseline, Benchmark, Model, Position, Search, Trajectory}
+  alias SpireML.Tactical.{Baseline, Benchmark, Inference, Model, Position, Search, Trajectory}
 
   def run(spec, root) do
     validate!(spec)
@@ -11,6 +11,7 @@ defmodule SpireML.Tactical.Experiment do
     compiler = compiler_options(model["compiler"])
     search = search_options(spec["search"])
     limit = spec["decision_limit"]
+    workers = Map.get(spec, "workers", 1)
     test_cases = cases(spec["evaluation_seeds"])
 
     provenance = Map.put(Manifest.provenance(), :tactical_source, source_id())
@@ -20,13 +21,17 @@ defmodule SpireML.Tactical.Experiment do
       Enum.reduce(spec["training_seeds"], [], fn seeds, previous ->
         round = length(previous) + 1
 
-        guide =
+        {episodes, counts} =
           case previous do
-            [] -> :uniform
-            [trained | _] -> guide(trained.predict, trained.state.model_state, trained.schema)
+            [] ->
+              collect(cases(seeds), :uniform, search, limit, workers)
+
+            [trained | _] ->
+              Inference.with_guide(inference_model(trained, trained.state), workers, fn guide ->
+                collect(cases(seeds), guide, search, limit, workers)
+              end)
           end
 
-        {episodes, counts} = collect(cases(seeds), guide, search, limit)
         rows = Enum.flat_map(episodes, & &1)
 
         IO.puts(
@@ -89,24 +94,28 @@ defmodule SpireML.Tactical.Experiment do
 
     final = hd(rounds)
     first = List.last(rounds)
-    before = guide(first.predict, first.initial.model_state, first.schema)
-    after_training = guide(final.predict, final.state.model_state, final.schema)
 
-    policies = [
-      random: fn _ -> &Baseline.random/2 end,
-      greedy: fn _ -> &Baseline.greedy/2 end,
-      unguided_mcts: search_policy(:uniform, search),
-      initialized_policy: direct_policy(before),
-      trained_policy: direct_policy(after_training),
-      initialized_mcts: search_policy(before, search),
-      trained_mcts: search_policy(after_training, search)
-    ]
+    metrics = %{
+      random: evaluate(:random, test_cases, fn _ -> &Baseline.random/2 end, limit, workers),
+      greedy: evaluate(:greedy, test_cases, fn _ -> &Baseline.greedy/2 end, limit, workers),
+      unguided_mcts:
+        evaluate(:unguided_mcts, test_cases, search_policy(:uniform, search), limit, workers)
+    }
 
     metrics =
-      Map.new(policies, fn {name, policy} ->
-        {elapsed, metrics} = :timer.tc(fn -> Benchmark.evaluate(test_cases, policy, limit) end)
-        IO.puts("#{name} evaluated in #{Float.round(elapsed / 1_000_000, 2)} s")
-        {name, metrics}
+      [
+        {first, first.initial, :initialized_policy, :initialized_mcts},
+        {final, final.state, :trained_policy, :trained_mcts}
+      ]
+      |> Enum.reduce(metrics, fn {round, checkpoint, policy_name, search_name}, metrics ->
+        Inference.with_guide(inference_model(round, checkpoint), workers, fn guide ->
+          Map.merge(metrics, %{
+            policy_name =>
+              evaluate(policy_name, test_cases, direct_policy(guide), limit, workers),
+            search_name =>
+              evaluate(search_name, test_cases, search_policy(guide, search), limit, workers)
+          })
+        end)
       end)
 
     rounds =
@@ -118,10 +127,15 @@ defmodule SpireML.Tactical.Experiment do
     Map.put(result, :id, Artifact.write(root, :tactical_evaluation, result))
   end
 
-  defp collect(cases, guide, search, limit) do
-    Enum.reduce(cases, {[], %{completed: 0, wins: 0, truncated: 0}}, fn test_case,
-                                                                        {rows, counts} ->
-      case Trajectory.collect(test_case, guide, search, limit) do
+  defp collect(cases, guide, search, limit, workers) do
+    cases
+    |> Task.async_stream(&Trajectory.collect(&1, guide, search, limit),
+      max_concurrency: workers,
+      timeout: :infinity
+    )
+    |> Enum.reduce({[], %{completed: 0, wins: 0, truncated: 0}}, fn {:ok, episode},
+                                                                    {rows, counts} ->
+      case episode do
         {:ok, episode, outcome} ->
           counts = Map.update!(counts, :completed, &(&1 + 1))
           counts = Map.update!(counts, :wins, &(&1 + if(outcome.won, do: 1, else: 0)))
@@ -131,6 +145,14 @@ defmodule SpireML.Tactical.Experiment do
           {rows, Map.update!(counts, :truncated, &(&1 + 1))}
       end
     end)
+  end
+
+  defp evaluate(name, test_cases, policy, limit, workers) do
+    {elapsed, metrics} =
+      :timer.tc(fn -> Benchmark.evaluate(test_cases, policy, limit, workers) end)
+
+    IO.puts("#{name} evaluated in #{Float.round(elapsed / 1_000_000, 2)} s")
+    metrics
   end
 
   defp fit(network, examples, schema, config, compiler, start, round) do
@@ -165,14 +187,21 @@ defmodule SpireML.Tactical.Experiment do
     {initial, state, losses}
   end
 
-  defp guide(predict, parameters, schema), do: &Model.prediction(predict, parameters, schema, &1)
+  defp inference_model(round, checkpoint),
+    do: {round.predict, checkpoint.model_state, round.schema}
 
   defp direct_policy(guide) do
     fn _ ->
       fn combat, rng ->
         frame = Position.frame(combat)
-        {action, _} = frame.actions |> Enum.zip(guide.(frame).policy) |> Enum.max_by(&elem(&1, 1))
-        {action, rng}
+        scores = guide.(frame).policy
+        best = Enum.max(scores)
+        ties = for {action, score} <- Enum.zip(frame.actions, scores), score == best, do: action
+
+        case ties do
+          [action] -> {action, rng}
+          _ -> rng |> RNG.shuffle(ties) |> then(fn {[action | _], rng} -> {action, rng} end)
+        end
       end
     end
   end

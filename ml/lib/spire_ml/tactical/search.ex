@@ -104,8 +104,8 @@ defmodule SpireML.Tactical.Search do
     {priors, random_rollout(combat, rng, depth)}
   end
 
-  defp evaluate(combat, _frame, guide, _rng, _depth) do
-    %{policy: policy, value: value} = guide.(Position.frame(combat))
+  defp evaluate(combat, frame, guide, _rng, _depth) do
+    %{policy: policy, value: value} = guide.(Position.frame(combat, frame))
     {policy, value}
   end
 
