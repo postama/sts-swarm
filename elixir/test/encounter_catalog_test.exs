@@ -58,7 +58,7 @@ defmodule Spire.EncounterCatalogTest do
           {"Lagavulin", "BGLagavulin", 0, [{1, "_a1"}, {12, "_a12"}]},
           {"Book of Stabbing", "BGBookOfStabbing", 0, [{1, "_a1"}, {12, "_a12"}]},
           {"Gremlin Leader", "BGGremlinLeader", 0, [{1, "_a1"}, {12, "_a12"}]},
-          {"Taskmaster", "BGSlaverBoss", 1, [{1, "_a1"}, {2, "_a2"}, {12, "_a12"}]},
+          {"Taskmaster", "BGSlaverBoss", 1, [{1, "_a1"}, {12, "_a12"}]},
           {"Giant Head", "BGGiantHead", 0, [{1, "_a1"}, {12, "_a12"}]},
           {"Nemesis", "BGNemesis", 0, [{1, "_a1"}, {12, "_a12"}]},
           {"Reptomancer", "BGReptomancer", 0, [{1, "_a1"}, {12, "_a12"}]},

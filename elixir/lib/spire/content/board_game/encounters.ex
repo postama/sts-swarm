@@ -167,7 +167,6 @@ defmodule Spire.Content.BoardGame.Encounters do
     "BoardGame:Maw" => [{7, [{0, "BGMaw_a7"}]}],
     "BoardGame:Taskmaster" => [
       {12, [{1, "BGSlaverBoss_a12"}]},
-      {2, [{1, "BGSlaverBoss_a2"}]},
       {1, [{1, "BGSlaverBoss_a1"}]}
     ],
     "BoardGame:Automaton" => [

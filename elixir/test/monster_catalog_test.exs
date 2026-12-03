@@ -5,10 +5,13 @@ defmodule Spire.MonsterCatalogTest do
   alias Spire.Content.BoardGame.Cards.{Bludgeon, Burn, Dazed, Slimed, StrikeRed, VoidCard}
   alias Spire.Content.BoardGame.{Encounters, Monsters}
 
+  @retired_monster "BGSlaverBoss_a2"
+
   @cases Path.join(__DIR__, "fixtures/monster_catalog.json")
          |> File.read!()
          |> :json.decode()
          |> Map.fetch!("cases")
+         |> Enum.reject(&(&1["key"] == @retired_monster))
 
   @summon_cases Path.join(__DIR__, "fixtures/monster_summons.json")
                 |> File.read!()
@@ -24,6 +27,7 @@ defmodule Spire.MonsterCatalogTest do
                    |> File.read!()
                    |> :json.decode()
                    |> get_in(["catalog", "monsters"])
+                   |> List.delete(@retired_monster)
 
   test "the native registry and named replays cover the same unique keys" do
     names = Enum.map(@cases ++ @summon_cases, & &1["key"])

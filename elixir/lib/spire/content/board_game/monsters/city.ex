@@ -73,16 +73,6 @@ defmodule Spire.Content.BoardGame.Monsters.City do
         )
       ),
       EnemyDefinition.new(
-        "BGSlaverBoss_a2",
-        15,
-        EnemyPattern.new(
-          script: [
-            move([hit([1], :party)]),
-            move([status(Dazed.base(), 2, :draw_top, :party), strength(1)])
-          ]
-        )
-      ),
-      EnemyDefinition.new(
         "BGSlaverBoss_a12",
         16,
         EnemyPattern.new(
