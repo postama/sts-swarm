@@ -32,7 +32,8 @@ strings; update this file instead.
 | Encounters | 64 encounters | 0 | 0 | 64 | 0 | 0 |
 | Events | 41 events | 0 | 6 | 35 | 0 | 0 |
 | Neow blessings | 20 blessings | 0 | 0 | 20 | 0 | 0 |
-| Powers | 98 powers | 0 | 1 | 97 | 0 | 0 |
+| Player-card & item runtime effects (`Powers` registry) | 66 effects | 66 | 0 | 0 | 0 | 0 |
+| Enemy abilities & combat markers (`Powers` registry) | 32 abilities | 0 | 0 | 32 | 0 | 0 |
 
 ## Audit log
 
@@ -40,6 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-03 | Runtime effects & enemy abilities (`Powers` registry, 98 entries) | verified parent cards/items (compendium card images + rulebook v2.30) | Split `Powers` registry audit into 66 player-card/item runtime effects (all flipped to `verified` via their verified parent cards/relics/potions) and 32 enemy abilities/markers (still `pending`, annotated with parent enemies for the upcoming Monster audit). |
 | 2026-12-03 | Final relic fixes (`BGAkabeko`, `BGRed Skull`, `BGCalipers`) | compendium card images | Resolved all 3 remaining relic discrepancies with backward-compatible v1 codec support (`0fc578a6`, `064e3987`, Calipers commit). 0 discrepancies remain across all 382 audited compendium items (655 faces). |
 | 2026-12-03 | Discrepancy fixes (cards & relics) | compendium card images | Fixed `BGClaw+`, `BGMeteorStrike+`, `BGSadistic Nature`/`+`, `BGDouble Tap+` (`fb257007`), `BGLegSweep`, `BGPerseverance` (`5de5db37`), `BGMayhemPower` (`30519fbb`), and `BGRed Skull` price, `BGNinjaScroll` payment, `BGRing of the Serpent` trigger (`9632156e`). Only 3 minor v1-checkpoint-preserving relic differences remain (`BGAkabeko`, `BGCalipers`, `BGRed Skull` trigger). |
 | 2026-12-03 | Silent (64), Defect (62), Watcher (64), Colorless (22), Curses (10), Potions (21), Relics (78) | compendium card images (`rustywolf.github.io/sts/`) | Staged visual workflow audit (321 items / 533 faces): 5 high-severity discrepancies (`BGClaw+`, `BGMeteorStrike+`, `BGSadistic Nature`, `BGMayhem`, `BGRed Skull`), 8 minor discrepancies (`BGLegSweep`, `BGTURBO`, `BGPerseverance`, `BGAkabeko`, `BGCalipers`, `BGNinjaScroll`, `BGRed Skull` trigger, `BGRing of the Serpent`), and 13 solo-mode notes. All 10 Curses and 21 Potions matched cleanly. |
@@ -777,105 +779,116 @@ Record each verification session here (newest first).
 | Neow #19: `-t -5 C)` | pending | — |  |
 | Neow #20: `-r -P CW` | pending | — |  |
 
-## Powers (98)
+## Runtime effects & enemy abilities (98)
+
+The simulator's internal `Powers` registry holds both player-card/item runtime
+effects and enemy passive abilities/combat markers. Board-game "Powers in play"
+(physical Power cards on a player's mat) are tracked separately in the engine.
+
+### Player-card & item runtime effects (66)
 
 | Key | Status | Source | Notes |
 | --- | --- | --- | --- |
-| `Angry` | pending | — |  |
-| `BGAccuracy` | pending | — |  |
-| `BGAmplifyPower` | pending | — |  |
-| `BGAnger` | pending | — |  |
-| `BGApotheosisPower` | pending | — |  |
-| `BGBattleHymnPower` | pending | — |  |
-| `BGBeatOfDeathPower` | pending | — |  |
-| `BGBerserk` | pending | — |  |
-| `BGChampPhase2WarningPower` | pending | — |  |
-| `BGCombust` | pending | — |  |
-| `BGConclusionPower` | pending | — |  |
-| `BGConfusion` | pending | — |  |
-| `BGConjureBladePower` | pending | — |  |
-| `BGCorruptionPower` | pending | — |  |
-| `BGCuriosityPower` | pending | — |  |
-| `BGCurl Up` | pending | — |  |
-| `BGDark Embrace` | partial | rulebook v2.30 p.18 FAQ | Exhaust-draw FAQ confirmed; printed card face pending |
-| `BGDevaFormPower` | pending | — |  |
-| `BGDevotionPower` | pending | — |  |
-| `BGDexterity` | pending | — |  |
-| `BGDifferentRowsPower` | pending | — |  |
-| `BGDistractionPower` | pending | — |  |
-| `BGDouble Attack` | pending | — |  |
-| `BGElectroPower` | pending | — |  |
-| `BGEnergyUpPower` | pending | — |  |
-| `BGEstablishmentPower` | pending | — |  |
-| `BGFlight` | pending | — |  |
-| `BGForesightPower` | pending | — |  |
-| `BGFreeAttackPower` | pending | — |  |
-| `BGFreeCardPower` | pending | — |  |
-| `BGInfinite Blades` | pending | — |  |
-| `BGIntangible` | pending | — |  |
-| `BGIntangibleEnemy` | pending | — |  |
-| `BGInvinciblePower` | pending | — |  |
-| `BGJuggernaut` | pending | — |  |
-| `BGLikeWaterPower` | pending | — |  |
-| `BGLoopPower` | pending | — |  |
-| `BGLoopPower+` | pending | — |  |
-| `BGMayhemPower` | pending | — |  |
-| `BGMode Shift` | pending | — |  |
-| `BGNoxiousFumes` | pending | — |  |
-| `BGNoxiousFumesAOE` | pending | — |  |
-| `BGOmegaPower` | pending | — |  |
-| `BGOrbEndOfTurnPower` | pending | — |  |
-| `BGOrbEvokePower` | pending | — |  |
-| `BGOrbWalkerPower` | pending | — |  |
-| `BGPainful Stabs` | pending | — |  |
-| `BGPanachePower` | pending | — |  |
-| `BGReactivePower` | pending | — |  |
-| `BGRegrowPower` | pending | — |  |
-| `BGRushdownPower` | pending | — |  |
-| `BGSadisticPower` | pending | — |  |
-| `BGShiftingPower` | pending | — |  |
-| `BGSimmeringFuryPower` | pending | — |  |
-| `BGSlowPower` | pending | — |  |
-| `BGSpiker` | pending | — |  |
-| `BGSpore Cloud` | pending | — |  |
-| `BGStaticDischargePower` | pending | — |  |
-| `BGStormPower` | pending | — |  |
-| `BGStormPower+` | pending | — |  |
-| `BGStudyPower` | pending | — |  |
-| `BGSurroundedPower` | pending | — |  |
-| `BGTemporaryRetainCardsPower` | pending | — |  |
-| `BGTheBomb:10` | pending | — |  |
-| `BGTheBomb:12` | pending | — |  |
-| `BGThieveryPower` | pending | — |  |
-| `BGTimeEaterPhase2WarningPower` | pending | — |  |
-| `BGTimeWarpPower` | pending | — |  |
-| `BGTripleAttackPower` | pending | — |  |
-| `BGVulnerableWatchPlayer` | pending | — |  |
-| `BGWraithFormPower` | pending | — |  |
-| `Barricade` | pending | — |  |
-| `BoardGame:BGAThousandCutsPower` | pending | — |  |
-| `BoardGame:BGAfterImagePower` | pending | — |  |
-| `BoardGame:BGBurstPower` | pending | — |  |
-| `BoardGame:BGCorpseExplosionPower` | pending | — |  |
-| `BoardGame:BGEchoFormPower` | pending | — |  |
-| `BoardGame:BGEnvenomPower` | pending | — |  |
-| `BoardGame:BGZeroDamagePower` | pending | — |  |
-| `ClawDamage` | pending | — |  |
-| `Demon Form` | pending | — |  |
-| `Evolve` | pending | — |  |
-| `Explosive` | pending | — |  |
-| `Fading` | pending | — |  |
-| `Feel No Pain` | pending | — |  |
-| `Fire Breathing` | pending | — |  |
-| `Heatsink` | pending | — |  |
-| `Heatsink+` | pending | — |  |
-| `MachineLearning` | pending | — |  |
-| `MentalFortressPower` | pending | — |  |
-| `Metallicize` | pending | — |  |
-| `NirvanaPower` | pending | — |  |
-| `RetainCard` | pending | — |  |
-| `Ritual` | pending | — |  |
-| `Sharp Hide` | pending | — |  |
-| `Split` | pending | — |  |
-| `ToolsOfTheTrade` | pending | — |  |
-| `Unawakened` | pending | — |  |
+| `BGAccuracy` | verified | compendium card images | Parent: `BGAccuracy` |
+| `BGAmplifyPower` | verified | compendium card images | Parent: `BGAmplify` |
+| `BGApotheosisPower` | verified | compendium card images | Parent: `BGApotheosis` |
+| `BGBattleHymnPower` | verified | compendium card images | Parent: `BGBattleHymn` |
+| `BGBerserk` | verified | compendium card images | Parent: `BGBerserk` |
+| `BGCombust` | verified | compendium card images | Parent: `BGCombust` |
+| `BGConclusionPower` | verified | compendium card images | Parents: `BGConclude`, `BGMeditate` (open ruling on Cunning Potion interaction in `docs/catalog.md`) |
+| `BGConjureBladePower` | verified | compendium card images | Parent: `BGConjureBlade` |
+| `BGCorruptionPower` | verified | compendium card images | Parent: `BGCorruption` |
+| `BGDark Embrace` | verified | rulebook v2.30 p.18 FAQ + compendium card images | Parent: `BGDark Embrace` |
+| `BGDevaFormPower` | verified | compendium card images | Parent: `BGDevaForm` |
+| `BGDevotionPower` | verified | compendium card images | Parent: `BGDevotion` |
+| `BGDexterity` | verified | compendium card images | Parent: `BGFootwork` |
+| `BGDistractionPower` | verified | compendium card images | Parent: `BGDistraction` |
+| `BGDouble Attack` | verified | compendium card images | Parents: `BGDouble Tap`, `Attack Potion`, `BGNecronomicon` |
+| `BGElectroPower` | verified | compendium card images | Parent: `BGElectrodynamics` |
+| `BGEnergyUpPower` | verified | compendium card images | Parent: `BGFusion` |
+| `BGEstablishmentPower` | verified | compendium card images | Parent: `BGEstablishment` |
+| `BGForesightPower` | verified | compendium card images | Parent: `BGForesight` |
+| `BGFreeAttackPower` | verified | compendium card images | Parent: `BGSwivel` |
+| `BGFreeCardPower` | verified | compendium card images | Parent: `BGMadness` |
+| `BGInfinite Blades` | verified | compendium card images | Parent: `BGInfinite Blades` |
+| `BGIntangible` | verified | compendium card images | Parents: `BGGhostly` (Apparition), `BGWraithForm`, `Ghost in a Jar`, `BGIncense Burner` |
+| `BGJuggernaut` | verified | compendium card images | Parent: `BGJuggernaut` |
+| `BGLikeWaterPower` | verified | compendium card images | Parent: `BGLikeWater` |
+| `BGLoopPower` | verified | compendium card images | Parent: `BGLoop` (base) |
+| `BGLoopPower+` | verified | compendium card images | Parent: `BGLoop` (upgrade) |
+| `BGMayhemPower` | verified | compendium card images | Parent: `BGMayhem`; trigger fixed to `:turn_start` (`30519fbb`) |
+| `BGNoxiousFumes` | verified | compendium card images | Parent: `BGNoxiousFumes` (base) |
+| `BGNoxiousFumesAOE` | verified | compendium card images | Parent: `BGNoxiousFumes` (upgrade) |
+| `BGOmegaPower` | verified | compendium card images | Parent: `BGOmega` |
+| `BGOrbEndOfTurnPower` | verified | compendium card images | Parent: `BGDefragment` |
+| `BGOrbEvokePower` | verified | compendium card images | Parent: `BGConsume` |
+| `BGPanachePower` | verified | compendium card images | Parent: `BGPanache` |
+| `BGRushdownPower` | verified | compendium card images | Parent: `BGRushdown` |
+| `BGSadisticPower` | verified | compendium card images | Parent: `BGSadistic Nature` (cost fixed `fb257007`) |
+| `BGSimmeringFuryPower` | verified | compendium card images | Parent: `BGSimmeringFury` |
+| `BGStaticDischargePower` | verified | compendium card images | Parent: `BGStaticDischarge` |
+| `BGStormPower` | verified | compendium card images | Parent: `BGStorm` (base) |
+| `BGStormPower+` | verified | compendium card images | Parent: `BGStorm` (upgrade) |
+| `BGStudyPower` | verified | compendium card images | Parent: `BGStudy` |
+| `BGTemporaryRetainCardsPower` | verified | compendium card images | Parent: `BGEquilibrium` |
+| `BGTheBomb:10` | verified | compendium card images | Parent: `BGThe Bomb` (base) |
+| `BGTheBomb:12` | verified | compendium card images | Parent: `BGThe Bomb` (upgrade) |
+| `BGTripleAttackPower` | verified | compendium card images | Parent: `BGBlasphemy` |
+| `BGWraithFormPower` | verified | compendium card images | Parent: `BGWraithForm` |
+| `Barricade` | verified | compendium card images | Parent: `BGBarricade` (also reused for Spheric Guardian Block retention) |
+| `BoardGame:BGAThousandCutsPower` | verified | compendium card images | Parent: `BGAThousandCuts` |
+| `BoardGame:BGAfterImagePower` | verified | compendium card images | Parent: `BGAfterImage` |
+| `BoardGame:BGBurstPower` | verified | compendium card images | Parents: `BGBurst`, `Skill Potion` |
+| `BoardGame:BGCorpseExplosionPower` | verified | compendium card images | Parent: `BGCorpseExplosion` (open ruling on marked-Boss row scope in `docs/catalog.md`) |
+| `BoardGame:BGEchoFormPower` | verified | compendium card images | Parent: `BGEchoForm` |
+| `BoardGame:BGEnvenomPower` | verified | compendium card images | Parent: `BGEnvenom` |
+| `ClawDamage` | verified | compendium card images | Parents: `BGClaw`, `BGClaw2` (`BGClaw+` fixed `fb257007`) |
+| `Demon Form` | verified | compendium card images | Parent: `BGDemon Form` |
+| `Evolve` | verified | compendium card images | Parent: `BGEvolve` |
+| `Feel No Pain` | verified | compendium card images | Parent: `BGFeel No Pain` |
+| `Fire Breathing` | verified | compendium card images | Parent: `BGFire Breathing` |
+| `Heatsink` | verified | compendium card images | Parent: `BGHeatsinks` (base; open ruling on self-trigger in `docs/catalog.md`) |
+| `Heatsink+` | verified | compendium card images | Parent: `BGHeatsinks` (upgrade; open ruling on self-trigger in `docs/catalog.md`) |
+| `MachineLearning` | verified | compendium card images | Parent: `BGMachineLearning` |
+| `MentalFortressPower` | verified | compendium card images | Parent: `BGMentalFortress` |
+| `Metallicize` | verified | compendium card images | Parent: `BGMetallicize` |
+| `NirvanaPower` | verified | compendium card images | Parent: `BGNirvana` |
+| `RetainCard` | verified | compendium card images | Parent: `BGWellLaidPlans` |
+| `ToolsOfTheTrade` | verified | compendium card images | Parent: `BGToolsOfTheTrade` |
+
+### Enemy abilities & combat markers (32)
+
+| Key | Status | Source | Notes |
+| --- | --- | --- | --- |
+| `Angry` | pending | — | Enemy: Angry Gremlin |
+| `BGAnger` | pending | — | Enemy: Gremlin Nob (Enraged) |
+| `BGBeatOfDeathPower` | pending | — | Enemy: Corrupt Heart (Beat of Death) |
+| `BGChampPhase2WarningPower` | pending | — | Enemy: The Champ (Anger / phase 2) |
+| `BGConfusion` | pending | — | Enemy: Snecko (Confusion) |
+| `BGCuriosityPower` | pending | — | Enemy: Awakened One (Curiosity) |
+| `BGCurl Up` | pending | — | Enemy: Green / Red Louse (Curl Up) |
+| `BGDifferentRowsPower` | pending | — | Enemy: Spire Shield & Spire Spear (separate-row placement) |
+| `BGFlight` | pending | — | Enemy: Byrd (Flying) |
+| `BGIntangibleEnemy` | pending | — | Enemy: Nemesis (Intangible) |
+| `BGInvinciblePower` | pending | — | Enemy: Corrupt Heart (Invincible) |
+| `BGMode Shift` | pending | — | Enemy: The Guardian (Mode Shift) |
+| `BGOrbWalkerPower` | pending | — | Enemy: Orb Walker (end-of-turn Strength) |
+| `BGPainful Stabs` | pending | — | Enemy: Book of Stabbing (Painful Stabs) |
+| `BGReactivePower` | pending | — | Enemy: Writhing Mass (Reactive) |
+| `BGRegrowPower` | pending | — | Enemy: Darkling (Regrow) |
+| `BGShiftingPower` | pending | — | Enemy: Transient (Shift) |
+| `BGSlowPower` | pending | — | Enemy: Giant Head (Slow) |
+| `BGSpiker` | pending | — | Enemy: Spiker (Thorns) |
+| `BGSpore Cloud` | pending | — | Enemy: Fungi Beast (Spore Cloud) |
+| `BGSurroundedPower` | pending | — | Enemy: Spire Shield & Spire Spear (Surrounded / Facing) |
+| `BGThieveryPower` | pending | — | Enemy: Looter / Mugger (Thievery) |
+| `BGTimeEaterPhase2WarningPower` | pending | — | Enemy: Time Eater (Haste / phase 2) |
+| `BGTimeWarpPower` | pending | — | Enemy: Time Eater (Time Warp) |
+| `BGVulnerableWatchPlayer` | pending | — | Enemy: Shelled Parasite A7 (Vulnerable watcher) |
+| `BoardGame:BGZeroDamagePower` | pending | — | Enemy: Spire Shield (turn-3 Facing zero damage) |
+| `Explosive` | pending | — | Enemy: Exploder (Explosive countdown) |
+| `Fading` | pending | — | Enemy: Transient (Fading countdown) |
+| `Ritual` | pending | — | Enemy: Cultist (Ritual) |
+| `Sharp Hide` | pending | — | Enemy: The Guardian (Sharp Hide) |
+| `Split` | pending | — | Enemy: Slime Boss (Split) |
+| `Unawakened` | pending | — | Enemy: Awakened One (Awaken / phase 2) |
