@@ -22,7 +22,18 @@ defmodule SpireML.StrategicRunnerTest do
     assert Enum.any?(result.combats, &(&1.deck_size > length(run.items.deck)))
     assert hd(result.strategic).frame.observation.phase == :opening_start
     assert Enum.all?(result.combats, &(&1.outcome.won and &1.decisions != []))
-    assert Enum.all?(result.strategic, &(&1.value == [1.0, 1.0]))
+    assert %{floors: 0, boss_clears: 0, value: [1.0, 1.0]} = hd(result.strategic)
+
+    act_openers = Enum.uniq_by(result.strategic, & &1.frame.observation.region)
+    assert [first, second, third] = Enum.map(act_openers, &hd(&1.value))
+    assert first > second and second > third
+
+    for decision <- result.strategic do
+      assert decision.value == [
+               (6 - decision.floors + 2 * (3 - decision.boss_clears)) / 12,
+               1.0
+             ]
+    end
 
     assert result.strategic |> Enum.map(& &1.frame.observation.region) |> Enum.uniq() ==
              [:exordium, :city, :beyond]
@@ -36,6 +47,16 @@ defmodule SpireML.StrategicRunnerTest do
                length(row.policy) == length(row.frame.actions) and Enum.sum(row.policy) == 1.0
              end)
            end)
+  end
+
+  test "a decision followed by death on the final attempted floor has zero remaining progress" do
+    {run, rng} = campaign("BGInjury")
+    result = Runner.play(run, rng, :heuristic, :uniform, search(), 400)
+
+    assert result.status == :lost
+    assert [%{floor: 1, outcome: %{won: false}}] = result.combats
+    assert result.floors == 0
+    assert %{floors: 0, boss_clears: 0, value: [+0.0, +0.0]} = List.last(result.strategic)
   end
 
   test "retains completed combats at a run limit without labeling an unfinished run a loss" do
@@ -63,22 +84,7 @@ defmodule SpireML.StrategicRunnerTest do
     do: Keyword.put(@search, :potion_pool, Spire.Content.BoardGame.Potions.shuffled_deck(0))
 
   defp fast_campaign do
-    act = %{
-      "start" => "start",
-      "rooms" => [["start", 0, "combat"], ["boss", 1, "boss"]],
-      "paths" => [["start", "boss"]]
-    }
-
-    {run, rng} =
-      Scenario.build(
-        %{
-          "mode" => "run",
-          "cards" => ["BGStrike_R"],
-          "copies" => 8,
-          "acts" => Map.new(@acts, &{&1, act})
-        },
-        42
-      )
+    {run, rng} = campaign("BGStrike_R")
 
     hit =
       Program.hits(Target.relative(:self), EnemySelection.all(), [Quantity.literal(:damage, 99)])
@@ -86,5 +92,23 @@ defmodule SpireML.StrategicRunnerTest do
     card = Card.new("test_area_attack", Quantity.literal(:energy, 0), :attack, hit)
     catalog = Catalog.new([card], Map.new(run.items.deck, &{&1, card.key}))
     {put_in(run.items.catalog, catalog), rng}
+  end
+
+  defp campaign(card) do
+    act = %{
+      "start" => "start",
+      "rooms" => [["start", 0, "combat"], ["boss", 1, "boss"]],
+      "paths" => [["start", "boss"]]
+    }
+
+    Scenario.build(
+      %{
+        "mode" => "run",
+        "cards" => [card],
+        "copies" => 8,
+        "acts" => Map.new(@acts, &{&1, act})
+      },
+      42
+    )
   end
 end

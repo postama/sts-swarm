@@ -56,10 +56,15 @@ defmodule SpireML.Strategic.Runner do
   end
 
   def value(floors, boss_clears, won, course_floors) do
-    progress =
-      (floors + @boss_credit * boss_clears) / (course_floors + @boss_credit * length(@acts))
+    win = if(won, do: 1.0, else: 0.0)
+    [if(won, do: 1.0, else: progress(floors, boss_clears, course_floors)), win]
+  end
 
-    [if(won, do: 1.0, else: min(progress, 1.0)), if(won, do: 1.0, else: 0.0)]
+  defp progress(floors, boss_clears, course_floors) do
+    min(
+      (floors + @boss_credit * boss_clears) / (course_floors + @boss_credit * length(@acts)),
+      1.0
+    )
   end
 
   defp play(%{phase: phase}, campaign, _settings, _left, course_floors)
@@ -96,9 +101,19 @@ defmodule SpireML.Strategic.Runner do
         action = ModelObservation.engine_action(run, Enum.fetch!(frame.actions, selected))
 
         decisions =
-          if settings.collect,
-            do: [%{frame: frame, selected: selected, behavior: behavior} | campaign.decisions],
-            else: campaign.decisions
+          if settings.collect do
+            decision = %{
+              frame: frame,
+              selected: selected,
+              behavior: behavior,
+              floors: MapSet.size(campaign.cleared),
+              boss_clears: count_cleared_bosses(campaign)
+            }
+
+            [decision | campaign.decisions]
+          else
+            campaign.decisions
+          end
 
         advance(
           run,
@@ -279,7 +294,20 @@ defmodule SpireML.Strategic.Runner do
     complete = phase in [:won, :lost]
     won = phase == :won and Enum.all?(@acts, &(&1 in campaign.bosses))
     floors = MapSet.size(campaign.cleared)
-    value = value(floors, MapSet.size(campaign.bosses), won, course_floors)
+    bosses = count_cleared_bosses(campaign)
+    [_, win] = value = value(floors, bosses, won, course_floors)
+
+    strategic =
+      if complete do
+        for decision <- Enum.reverse(campaign.decisions) do
+          remaining =
+            progress(floors - decision.floors, bosses - decision.boss_clears, course_floors)
+
+          Map.put(decision, :value, [remaining, win])
+        end
+      else
+        []
+      end
 
     %{
       status: phase,
@@ -287,14 +315,12 @@ defmodule SpireML.Strategic.Runner do
       floors: floors,
       boss_clears: Map.new(@acts, &{&1, &1 in campaign.bosses}),
       value: value,
-      strategic:
-        if(complete,
-          do: Enum.map(Enum.reverse(campaign.decisions), &Map.put(&1, :value, value)),
-          else: []
-        ),
+      strategic: strategic,
       combats: Enum.reverse(campaign.combats),
       preview_fallbacks: campaign.preview_fallbacks,
       handoff_decisions: campaign.handoff_decisions
     }
   end
+
+  defp count_cleared_bosses(campaign), do: MapSet.size(campaign.bosses)
 end
