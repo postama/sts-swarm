@@ -1,6 +1,44 @@
 # Tactical combat experiment
 
-## Final search configuration
+## v3 preview-guided training
+
+The [v3 manifest](tactical.v3.json) trained on preview-guided search targets
+at revision `f9a1c5d5`. Evaluation paired all policies on seeds 101–108.
+Search rows use the indicated simulation budget. Direct policies use zero
+simulations. Mean HP includes losses, and no evaluation case truncated.
+
+| Policy | Sims | Act I wins | Act I mean HP | First-turn lethal | Attack intent | Idle intent |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random legal | 0 | 21/56 | 1.91 | 2/16 | 0/8 | 1/8 |
+| Greedy preview | 0 | 47/56 | 6.32 | 16/16 | 0/8 | 8/8 |
+| Initialized policy | 0 | 42/56 | 5.57 | 16/16 | 0/8 | 8/8 |
+| Trained policy | 0 | 54/56 | 7.91 | 14/16 | 8/8 | 8/8 |
+| Initialized MCTS | 32 | 52/56 | 7.84 | 16/16 | 8/8 | 8/8 |
+| Unguided MCTS | 32 | 54/56 | 8.09 | 16/16 | 8/8 | 8/8 |
+| Trained MCTS | 32 | 53/56 | 7.98 | 16/16 | 8/8 | 8/8 |
+| Rollout MCTS | 4 | 52/56 | 7.77 | 16/16 | 8/8 | 8/8 |
+| Trained MCTS | 4 | 55/56 | 8.21 | 16/16 | 8/8 | 8/8 |
+
+At zero simulations the trained policy improved from v2's **0/8** to
+**8/8** on attack intent, with two damage dealt and zero HP lost per case.
+Four-simulation trained MCTS recovered both missed lethal cases and won
+23/24 drafted elite combats. These comparisons use one trained checkpoint.
+Training plus the 32-simulation evaluation took 509.90 s. Re-evaluation
+with four simulations at the same depth of 32 took 35.85 s.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Experiment | `1bf58f356666a6cee44debcb1be17b73cbcca27ca4fb046c03a4ca035300c998` |
+| Paired evaluation, 32 simulations | `02b0d659fba122e5ae441b4ade7274c716c81b0782c2de21af24690d5593f212` |
+| Paired evaluation, 4 simulations | `d91d0b6fe7dfb1104ddc1bd6750d60ef806684183e639f5ad0f2108c4922c6fd` |
+| Round 1 trajectories | `972ccc77128e0bf2c9b550bc725162add52335b044fcc5cb4af9483083c10095` |
+| Round 1 checkpoint | `bad7e3993b342002236bab4717ba46a9d65c182fa16f4399acbae626cb83d335` |
+| Round 2 trajectories | `4b8517b56c13b5d128e82614bfcc20548c2f11ca16a551d8463de6df9434cd3b` |
+| Round 2 checkpoint | `60724888a2bb51a87639c4e357bcffba90104c649c9319bc9afac5155b4941b4` |
+| Round 3 trajectories | `e91e642fb6fca1b8f578ad60754af03a1e0edb04ce03a497fe4f337c97fa2dae` |
+| Round 3 checkpoint | `7a7a9f1d3bb6d5821f3a31d4ca120badb21764050c856b35800e1c1dadcba669` |
+
+## v2 final search configuration
 
 The final trained MCTS met all three exit criteria on the paired evaluation
 seeds 101–108. It won **52/56 Act I combats** with **7.68 mean HP**, versus
