@@ -76,6 +76,33 @@ defmodule Spire.EncounterCatalogTest do
     end
   end
 
+  test "A7 deals the two City summons and the Beyond summon in their registered lineups" do
+    for {region, key, summon} <- [
+          {:city, "BoardGame:A7 Shelled Parasite and Fungi Beast", "BGFungiBeast_s2!"},
+          {:city, "BoardGame:A7 Spheric Guardian and Sentry A", "BGSentry_D3"},
+          {:beyond, "BoardGame:A7 Repulsor and Friends", "BGSphericGuardian"},
+          {:beyond, "BoardGame:A7 Exploder and Friends", "BGSpiker_2T"}
+        ] do
+      {base, _} = Spire.RunEncounterDeck.deal(region, 6, RNG.new(42))
+      {hard, _} = Spire.RunEncounterDeck.deal(region, 7, RNG.new(42))
+      refute key in base.combat
+      assert key in hard.combat
+
+      lineup = Encounters.fetch!(key, 7)
+      assert Enum.any?(lineup.slots, &match?({^summon, _, _}, &1))
+      {prepared, _, _} = Encounters.prepare(key, 7, %{}, RNG.new(42))
+
+      if key == "BoardGame:A7 Exploder and Friends" do
+        keys = Enum.map(prepared.members, fn {member, _} -> member.key end)
+
+        assert Enum.sort(Enum.filter(keys, &String.starts_with?(&1, "BGSpiker"))) == [
+                 "BGSpiker_2T",
+                 "BGSpiker_T2"
+               ]
+      end
+    end
+  end
+
   test "Deca and Donu count as bosses across rows and Deca attacks before Donu's Strength buff" do
     {state, catalog} = supplied_player()
     {encounter, _, _} = Encounters.prepare("BoardGame:Donu and Deca", 0, %{}, RNG.new(42))
