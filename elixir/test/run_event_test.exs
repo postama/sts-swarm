@@ -168,6 +168,128 @@ defmodule Spire.RunEventTest do
            ]
   end
 
+  test "Woman in Blue sells one or two potions at the printed Gold thresholds" do
+    potions = Enum.map(["BGBloodPotion", "BGGamblersBrew"], &Potions.fetch!/1)
+
+    run = run(["BGThe Woman in Blue"])
+
+    entered =
+      update_in(run.items.state, &PotionInventory.put_deck(&1, potions))
+      |> Run.step({:enter_room, "event"})
+
+    for {gold, options} <- [
+          {0, ["leave"]},
+          {1, ["buy_one", "leave"]},
+          {2, ["buy_one", "buy_two", "leave"]}
+        ] do
+      event = put_in(entered.items.state.actors["p"].gold, gold)
+      assert Run.legal_actions(event) == Enum.map(options, &{:event, &1})
+      assert Enum.map(Run.observe(event).event.options, & &1.key) == options
+    end
+
+    for {price, option} <- [{1, "buy_one"}, {2, "buy_two"}] do
+      purchased =
+        put_in(entered.items.state.actors["p"].gold, price)
+        |> Run.step({:event, option})
+
+      assert %{gold: 0, hp: 12} = Run.observe(purchased).items.state.actors["p"]
+      assert PotionInventory.offers(purchased.items.state, "p") == Enum.take(potions, price)
+
+      claimed =
+        Enum.reduce(1..price, purchased, fn _, run ->
+          Run.step(run, {:item, {:claim_potion_offer, 0}})
+        end)
+
+      assert PotionInventory.get(claimed.items.state, "p").items == Enum.take(potions, price)
+      assert Run.observe(claimed).event == nil
+    end
+  end
+
+  test "Cursed Tome defers the Curse until the rare reward is chosen" do
+    curse = Cards.fetch!("BGParasite")
+    rares = Enum.map(["BGFeed", "BGBarricade", "BGOffering"], &Cards.fetch!/1)
+
+    entered =
+      ["BGCursed Tome"]
+      |> run(decks: %{rare: rares, curse: [curse]})
+      |> Run.step({:enter_room, "event"})
+
+    offered = Run.step(entered, {:event, "curse_and_rare_offer"})
+    observed = Run.observe(offered).items
+    assert %{kind: :rare, cards: cards} = observed.pending
+    assert length(cards) == 3
+    assert observed.deck == Run.observe(entered).items.deck
+    assert observed.deck_counts.curse == 1
+
+    resolved = Run.step(offered, {:item, {:claim_run_reward, 0}})
+    [rare_copy, curse_copy] = resolved.items.deck -- entered.items.deck
+    assert Catalog.card!(resolved.items.catalog, resolved.items.state, rare_copy) == hd(rares)
+    assert Catalog.card!(resolved.items.catalog, resolved.items.state, curse_copy) == curse
+    assert Run.observe(resolved).event == nil
+  end
+
+  test "Cursed Tome grants the random rare before lethal HP loss" do
+    rare = Cards.fetch!("BGBarricade")
+    entered = ["BGCursed Tome"] |> run(decks: %{rare: [rare]}) |> Run.step({:enter_room, "event"})
+    injured = put_in(entered.items.state.actors["p"].hp, 2)
+    defeated = Run.step(injured, {:event, "rare_card"})
+
+    [copy] = defeated.items.deck -- injured.items.deck
+    assert Catalog.card!(defeated.items.catalog, defeated.items.state, copy) == rare
+    assert Run.observe(defeated).phase == :lost
+  end
+
+  test "Cursed Tome waits for the normal reward choice before lethal HP loss" do
+    card = Cards.fetch!("BGAnger")
+
+    entered =
+      ["BGCursed Tome"] |> run(decks: %{normal: [card]}) |> Run.step({:enter_room, "event"})
+
+    injured = put_in(entered.items.state.actors["p"].hp, 1)
+    offered = Run.step(injured, {:event, "normal_pack"})
+
+    assert Run.observe(offered).items.state.actors["p"].hp == 1
+    assert %{kind: :normal, cards: [_]} = Run.observe(offered).items.pending
+
+    defeated = Run.step(offered, {:item, {:claim_run_reward, 0}})
+    [copy] = defeated.items.deck -- injured.items.deck
+    assert Catalog.card!(defeated.items.catalog, defeated.items.state, copy) == card
+    assert Run.observe(defeated).phase == :lost
+  end
+
+  test "Augmenter completes the upgrade or both transforms before lethal HP loss" do
+    replacements = Enum.map(["BGAnger", "BGCleave"], &Cards.fetch!/1)
+
+    entered =
+      ["BGDrug Dealer"]
+      |> run(decks: %{normal: replacements})
+      |> Run.step({:enter_room, "event"})
+
+    for {option, hp, copies} <- [{"drink_vial", 1, ["a"]}, {"test_subject", 2, ["a", "b"]}] do
+      injured = put_in(entered.items.state.actors["p"].hp, hp)
+      choosing = Run.step(injured, {:event, option})
+
+      assert Run.observe(choosing).items.state.actors["p"].hp == hp
+      assert choosing.items.deck == injured.items.deck
+      action = {:item, {:choose_run_cards, copies}}
+      assert action in Run.legal_actions(choosing)
+
+      defeated = Run.step(choosing, action)
+      assert Run.observe(defeated).phase == :lost
+
+      if option == "drink_vial" do
+        assert Catalog.card!(defeated.items.catalog, defeated.items.state, "a") ==
+                 Cards.fetch!("BGStrike_R").upgrade
+      else
+        assert injured.items.deck -- defeated.items.deck == copies
+
+        assert Enum.map(defeated.items.deck -- injured.items.deck, fn copy ->
+                 Catalog.card!(defeated.items.catalog, defeated.items.state, copy)
+               end) == replacements
+      end
+    end
+  end
+
   test "Mind Bloom upgrades before an otherwise lethal HP loss" do
     entered = ["BGMindBloom"] |> run() |> Run.step({:enter_room, "event"})
     entered = put_in(entered.items.state.actors["p"].hp, 3)

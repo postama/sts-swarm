@@ -74,3 +74,5 @@ handoff may include `suspended_frames`, the number of continuation frames held
 until the run item resolves. Both fields default to empty or zero when decoding
 earlier version 1 checkpoints. Older event payloads may include the retired
 `pending_curse` field.
+Encounter rewards include `card_reward: true` when they explicitly grant a
+normal Card Reward. An omitted field defaults to false.

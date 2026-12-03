@@ -30,7 +30,7 @@ strings; update this file instead.
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
 | Monsters | 140 monsters | 0 | 0 | 140 | 0 | 0 |
 | Encounters | 64 encounters | 0 | 0 | 64 | 0 | 0 |
-| Events | 41 events | 37 | 0 | 0 | 4 | 0 |
+| Events | 41 events | 41 | 0 | 0 | 0 | 0 |
 | Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
 | Player-card & item runtime effects (`Powers` registry) | 66 effects | 66 | 0 | 0 | 0 | 0 |
 | Enemy abilities & combat markers (`Powers` registry) | 32 abilities | 0 | 0 | 32 | 0 | 0 |
@@ -41,6 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-03 | Act II–III Event corrections | physical retail deck audit (`a06b08df`) | Resolved all four discrepancies. Tests cover Woman in Blue's 1/2 Gold prices and purchase eligibility, Mind Bloom's `[War]` Relic and normal Card Reward, the order of all three Cursed Tome options, and Augmenter's upgrade and transforms before HP loss. All 41 Events are verified. |
 | 2026-12-03 | Act II & III Events (33 physical cards / 24 remaining unique keys) | physical retail deck photos | Completed physical audit of all 41 Events across Acts I–III. Verified Act II (14 base + 5 A3) and Act III (11 base + 2 A3 including confirmed single `Encounter!` + 1 Colorless unlock `Sensory Stone`) pool membership and copy counts. 20 events verified cleanly (closing all remaining Event open rulings: `Colosseum`, `Forgotten Altar`, `The Moai Head`, Act III A3 Hallway count, and `BGSecretPortalRelic` as Event helper). Caught **4 discrepancies**: `BGThe Woman in Blue` (1/2 Gold vs 2/3 Gold), `BGMindBloom` (`[War]` missing normal Card Reward), `BGCursed Tome` (all 3 options resolve penalty before reward), and `BGDrug Dealer` / Augmenter (loses HP before upgrade/transform). Handoff drafted. |
 | 2026-12-03 | Act I Event corrections | physical retail deck audit (`b10f1381`) | Resolved all six discrepancies. Replay and unit coverage checks both Wheel outcome paths and die adjustments, Dead Adventurer's first `?` redraw and drawn Elite rewards, Ancient Temple's direct HP loss, and the printed effect order for Transmogrifier, Ominous Forge, and Upgrade Shrine. |
 | 2026-12-03 | Act I Events (18 physical cards / 17 unique keys: 12 base + 6 A3) | physical retail deck photos | Verified Act I pool membership and A3 badges (18/18 match, including 2× `Encounter!` and 1× `The Merchant`). Eleven event definitions matched the printed cards. The six discrepancies involved the Wheel's die faces, Dead Adventurer's first `?` and Elite rewards, Ancient Temple's HP loss, and effect order on Transmogrifier, Ominous Forge, and Upgrade Shrine. |
@@ -723,10 +724,10 @@ Record each verification session here (newest first).
 | `BGBig Fish` | verified | physical retail Act I event photo |  |
 | `BGBonfire Elementals` | verified | physical retail Act I & III event photos | Printed as `Bonfire Spirits` |
 | `BGColosseum` | verified | physical retail Act II event photo | `[Warm Up] Fight an Encounter` / `[Main Event] Fight an Elite`; no incidental potion beyond printed enemy rewards |
-| `BGCursed Tome` | discrepancy | physical retail Act II event photo | Medium order bug: all 3 options print reward before penalty (`[Take]` Rare reward then Curse; `[Read]` random rare then Lose 2 HP; `[Skim]` Card Reward then Lose 1 HP) |
+| `BGCursed Tome` | verified | physical retail Act II event photo | `[Take]` resolves the rare reward before the Curse, `[Read]` grants a random rare before losing 2 HP, and `[Skim]` resolves the normal Card Reward before losing 1 HP. |
 | `BGDeadAdventurer` | verified | physical retail Act I event photo | A3 badge confirmed. The first `?` automatically redraws. `[1][2] Fight a [Elite]` uses the drawn Elite's reward definition. |
 | `BGDesigner` | verified | physical retail Act II event photo | Printed as `Designer In-Spire` |
-| `BGDrug Dealer` | discrepancy | physical retail Act II event photo | Printed as `Augmenter`; minor order bug: `[Drink Vial]` and `[Become Test Subject]` print upgrade/transform before HP loss |
+| `BGDrug Dealer` | verified | physical retail Act II event photo | Printed as `Augmenter`. `[Drink Vial]` upgrades one card before losing 1 HP. `[Become Test Subject]` transforms two cards before losing 2 HP. |
 | `BGFaceTrader` | verified | physical retail Act III event photo | Solo note: `[Exchange]` is multiplayer-only; `[Take and Give]` matches |
 | `BGFalling` | verified | physical retail Act III event photo |  |
 | `BGForgottenAltar` | verified | physical retail Act II event photo | A3 badge confirmed; `[Sacrifice] Lose 2 HP.` direct HP loss confirmed |
@@ -738,7 +739,7 @@ Record each verification session here (newest first).
 | `BGLab` | verified | physical retail Act I event photo |  |
 | `BGLiving Wall` | verified | physical retail Act I event photo |  |
 | `BGMerchantEncounter` | verified | physical retail Act I–III event photos | Printed as `The Merchant` (1× A3 per Act); first-`?` redraw only on Act I copy |
-| `BGMindBloom` | discrepancy | physical retail Act III event photo | High-severity bug: `[War]` prints `The fight rewards are [Relic] [Card Reward].` (simulator omits the normal Card Reward) |
+| `BGMindBloom` | verified | physical retail Act III event photo | `[War]` grants a Relic and a normal Card Reward for winning the random Act I Boss fight. |
 | `BGNloth` | verified | physical retail Act II event photo |  |
 | `BGPurificationShrine` | verified | physical retail Act III event photo | Printed as `Purifier` |
 | `BGScrap Ooze` | verified | physical retail Act I event photo | A3 badge confirmed; `Lose 1 HP.` confirmed |
@@ -746,7 +747,7 @@ Record each verification session here (newest first).
 | `BGSensoryStone` | verified | physical retail Act III event photo | Colorless-unlock padlock confirmed |
 | `BGThe Cleric` | verified | physical retail Act I event photo |  |
 | `BGThe Library` | verified | physical retail Act I event photo | `[Sleep] Heal 3 HP.` confirmed (not "Rest"; no Rest-relic interaction) |
-| `BGThe Woman in Blue` | discrepancy | physical retail Act II event photo | High-severity bug: printed `[Buy 1] Pay 1 Gold` / `[Buy 2] Pay 2 Gold` (simulator charges 2 / 3 Gold); `[Leave] WHAM! Lose 1 HP.` confirmed |
+| `BGThe Woman in Blue` | verified | physical retail Act II event photo | `[Buy 1]` costs 1 Gold and `[Buy 2]` costs 2 Gold. `[Leave]` loses 1 HP. |
 | `BGTheJoust` | verified | physical retail Act II event photo |  |
 | `BGTheMausoleum` | verified | physical retail Act II event photo | A3 badge confirmed |
 | `BGTheMoaiHead` | verified | physical retail Act III event photo | `[Offer] Lose [Relic]. Gain gold equal to its cost.` and `[Jump Inside] Heal to full HP. Then lose 2 HP.` confirmed |

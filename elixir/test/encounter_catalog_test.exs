@@ -318,9 +318,10 @@ defmodule Spire.EncounterCatalogTest do
     %{
       "slots" => Enum.map(lineup.slots, fn {key, row, pool} -> [key, row, pool || :null] end),
       "reward" =>
-        Map.new(Map.from_struct(lineup.reward), fn {field, value} ->
-          {Atom.to_string(field), value}
-        end)
+        lineup.reward
+        |> Map.from_struct()
+        |> Map.reject(&(&1 == {:card_reward, false}))
+        |> Map.new(fn {field, value} -> {Atom.to_string(field), value} end)
     }
   end
 

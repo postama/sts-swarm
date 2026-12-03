@@ -29,7 +29,12 @@ defmodule Spire.Content.BoardGame.Events.Encounters do
       new("BGMindBloom", [
         option("war", [],
           encounter: ["BoardGame:TheGuardian", "BoardGame:Hexaghost", "BoardGame:SlimeBoss"],
-          combat_reward: %EncounterReward{key: "Mind Bloom Boss Battle", gold: 0, relic: true}
+          combat_reward: %EncounterReward{
+            key: "Mind Bloom Boss Battle",
+            gold: 0,
+            relic: true,
+            card_reward: true
+          }
         ),
         option("awake", [rule(:upgrade_cards, 2), rule(:lose_hp, 3)], min_upgrades: 2),
         option("rich", [rule(:gain_gold, 5)]),

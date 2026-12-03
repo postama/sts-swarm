@@ -5,14 +5,9 @@ defmodule Spire.Content.BoardGame.Events.Services do
   def definitions do
     [
       new("BGDrug Dealer", [
-        option("drink_vial", [rule(:lose_hp, 1)], min_upgrades: 1, next_stage: "choose_upgrade"),
-        option("test_subject", [rule(:lose_hp, 2)],
-          min_transforms: 2,
-          next_stage: "choose_transform"
-        ),
-        option("leave", []),
-        option("choose_upgrade", [rule(:upgrade_cards, 1)], stage: "choose_upgrade"),
-        option("choose_transform", [rule(:transform_cards, 2)], stage: "choose_transform")
+        option("drink_vial", [rule(:upgrade_cards, 1), rule(:lose_hp, 1)], min_upgrades: 1),
+        option("test_subject", [rule(:transform_cards, 2), rule(:lose_hp, 2)], min_transforms: 2),
+        option("leave", [])
       ]),
       new("BGBack to Basics", [
         option("remove", [rule(:remove_cards, 1)]),

@@ -344,7 +344,7 @@
             "die_face": null,
             "event_open": true,
             "gold": 0,
-            "hp": 11
+            "hp": 12
           },
           "legal_event_options": [
             "drink_vial",
@@ -353,10 +353,6 @@
         },
         {
           "actions": [
-            [
-              "event",
-              "choose_upgrade"
-            ],
             [
               "deck_choice",
               [
@@ -376,9 +372,7 @@
             "gold": 0,
             "hp": 11
           },
-          "legal_event_options": [
-            "choose_upgrade"
-          ]
+          "legal_event_options": []
         }
       ]
     },
@@ -1021,6 +1015,7 @@
             "hp": 11
           },
           "legal_event_options": [
+            "buy_one",
             "leave"
           ]
         }

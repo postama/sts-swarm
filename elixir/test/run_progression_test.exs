@@ -15,6 +15,7 @@ defmodule Spire.RunProgressionTest do
     State
   }
 
+  alias Spire.Content.BoardGame.{Cards, Relics}
   alias Spire.RunMap.Room
 
   for ascension <- [0, 13] do
@@ -206,32 +207,53 @@ defmodule Spire.RunProgressionTest do
     assert %{block: 0, hp: 498, gold: 3} = Run.observe(run).items.state.actors["p"]
   end
 
-  test "Event combat pays its own reward independently of the Act boss" do
+  test "Mind Bloom War grants a normal card reward and a relic independently of the Act boss" do
     maps = %{exordium: map([{:event, false}, {:boss, false}])}
     encounter_decks = %{exordium: %{boss: ["BoardGame:Hexaghost"]}}
+    card = Cards.fetch!("BGAnger")
+    relic = Relics.fetch!("BGAnchor")
+    items = %{combat_ready_items() | decks: %{normal: [card], relic: [relic]}}
 
     run =
-      Run.board_game(combat_ready_items(), maps, :ironclad,
+      Run.board_game(items, maps, :ironclad,
         neow: false,
         encounter_decks: encounter_decks,
         event_decks: %{exordium: ["BGMindBloom"]}
       )
 
-    victory =
-      run
-      |> Run.step({:enter_room, "0"})
-      |> Run.step({:event, "war"})
-      |> Run.step(:begin_combat)
-      |> win_combat(60)
+    entered = Run.step(run, {:enter_room, "0"})
 
-    assert Run.observe(victory).rewards.unrevealed == [:relic]
+    assert %{combat_reward: %{relic: true, card_reward: true}} =
+             Enum.find(Run.observe(entered).event.options, &(&1.key == "war"))
+
+    encounter = Run.step(entered, {:event, "war"})
+    assert Codec.decode_run(Codec.encode_run(encounter)) == encounter
+    combat = Run.step(encounter, :begin_combat)
+    assert Codec.decode_run(Codec.encode_run(combat)) == combat
+
+    victory = win_combat(combat, 60)
+    assert Run.observe(victory).rewards.unrevealed == [:normal, :relic]
     assert State.actor!(victory.items.state, "p").hp == 500
     assert Run.observe(victory).bosses_defeated == 0
     assert victory.encounter_decks == run.encounter_decks
     assert Run.observe(victory).boss == Run.observe(run).boss
     refute {:enter_room, "1"} in Run.legal_actions(victory)
 
-    resolved = Run.step(victory, {:skip_reward, :relic})
+    card_claimed =
+      victory
+      |> Run.step({:reveal_reward, :normal})
+      |> Run.step({:claim_reward, :normal, {:claim_run_reward, 0}})
+
+    [copy] = card_claimed.items.deck -- victory.items.deck
+    assert Catalog.card!(card_claimed.items.catalog, card_claimed.items.state, copy) == card
+    refute {:enter_room, "1"} in Run.legal_actions(card_claimed)
+
+    resolved =
+      card_claimed
+      |> Run.step({:reveal_reward, :relic})
+      |> Run.step({:claim_reward, :relic, {:claim_run_reward, 0}})
+
+    assert relic in RunItems.owned_relics(resolved.items)
     assert State.actor!(resolved.items.state, "p").hp == 500
     assert {:enter_room, "1"} in Run.legal_actions(resolved)
     assert Codec.decode_run(Codec.encode_run(resolved)) == resolved

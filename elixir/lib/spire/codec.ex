@@ -757,7 +757,7 @@ defmodule Spire.Codec do
     option
     |> Map.from_struct()
     |> Map.merge(%{
-      combat_reward: if(option.combat_reward, do: Map.from_struct(option.combat_reward)),
+      combat_reward: encounter_reward_data(option.combat_reward),
       effects: Enum.map(option.effects, &run_event_rule_data/1)
     })
   end
@@ -941,8 +941,7 @@ defmodule Spire.Codec do
         state: :json.decode(encode_state(combat.state)),
         catalog: :json.decode(encode_catalog(combat.catalog)),
         player: combat.player,
-        encounter_reward:
-          if(combat.encounter_reward, do: Map.from_struct(combat.encounter_reward)),
+        encounter_reward: encounter_reward_data(combat.encounter_reward),
         run_encounter: combat.run_encounter,
         enemy_order: combat.enemy_order,
         enemy_rules:
@@ -1018,17 +1017,26 @@ defmodule Spire.Codec do
     )
   end
 
+  defp encounter_reward_data(nil), do: nil
+
+  defp encounter_reward_data(%{card_reward: false} = reward),
+    do: reward |> Map.from_struct() |> Map.delete(:card_reward)
+
+  defp encounter_reward_data(reward), do: Map.from_struct(reward)
+
   defp encounter_reward!(:null), do: nil
 
   defp encounter_reward!(node) do
-    keys!(node, ["key", "gold", "potion", "relic", "upgrade"])
+    node = Map.put_new(node, "card_reward", false)
+    keys!(node, ["key", "gold", "potion", "relic", "upgrade", "card_reward"])
 
     Spire.EncounterReward.validate!(%Spire.EncounterReward{
       key: node["key"],
       gold: node["gold"],
       potion: node["potion"],
       relic: node["relic"],
-      upgrade: node["upgrade"]
+      upgrade: node["upgrade"],
+      card_reward: node["card_reward"]
     })
   end
 

@@ -12,9 +12,9 @@ defmodule Spire.Content.BoardGame.Events.Rewards do
         option("remove_strike", [rule(:remove_tag, 1, card_tag: :starter_strike)])
       ]),
       new("BGCursed Tome", [
-        option("curse_and_rare_offer", [rule(:gain_curses, 1), rule(:rare_offer, 3)]),
-        option("rare_card", [rule(:lose_hp, 2), rule(:gain_rare, 1)]),
-        option("normal_pack", [rule(:lose_hp, 1), rule(:normal_packs, 1)])
+        option("curse_and_rare_offer", [rule(:rare_offer, 3), rule(:gain_curses, 1)]),
+        option("rare_card", [rule(:gain_rare, 1), rule(:lose_hp, 2)]),
+        option("normal_pack", [rule(:normal_packs, 1), rule(:lose_hp, 1)])
       ]),
       new(
         "BGFaceTrader",
@@ -152,8 +152,8 @@ defmodule Spire.Content.BoardGame.Events.Rewards do
         option("hp", [rule(:lose_hp, 2)])
       ]),
       new("BGThe Woman in Blue", [
-        option("buy_one", [rule(:lose_gold, 2), rule(:gain_potions, 1)], min_gold: 2),
-        option("buy_two", [rule(:lose_gold, 3), rule(:gain_potions, 2)], min_gold: 3),
+        option("buy_one", [rule(:lose_gold, 1), rule(:gain_potions, 1)], min_gold: 1),
+        option("buy_two", [rule(:lose_gold, 2), rule(:gain_potions, 2)], min_gold: 2),
         option("leave", [rule(:lose_hp, 1)])
       ]),
       new("BGWorldOfGoop", [
