@@ -701,7 +701,27 @@
             [
               "event",
               "forge"
+            ]
+          ],
+          "after": {
+            "block": 2,
+            "curse_count": 0,
+            "deck": [
+              "BGStrike_R",
+              "BGDefend_R"
             ],
+            "die_face": null,
+            "event_open": true,
+            "gold": 0,
+            "hp": 12
+          },
+          "legal_event_options": [
+            "forge",
+            "rummage"
+          ]
+        },
+        {
+          "actions": [
             [
               "deck_choice",
               [
@@ -721,10 +741,7 @@
             "gold": 0,
             "hp": 10
           },
-          "legal_event_options": [
-            "forge",
-            "rummage"
-          ]
+          "legal_event_options": []
         }
       ]
     },
@@ -1322,8 +1339,8 @@
             ],
             "die_face": 1,
             "event_open": false,
-            "gold": 4,
-            "hp": 7
+            "gold": 0,
+            "hp": 12
           },
           "legal_event_options": [
             "take_1"
@@ -1376,19 +1393,24 @@
             [
               "event",
               "take_3"
+            ],
+            [
+              "deck_choice",
+              [
+                "c0"
+              ]
             ]
           ],
           "after": {
             "block": 0,
             "curse_count": 0,
             "deck": [
-              "BGStrike_R",
               "BGDefend_R"
             ],
             "die_face": 3,
             "event_open": false,
             "gold": 0,
-            "hp": 12
+            "hp": 7
           },
           "legal_event_options": [
             "take_3"
@@ -1408,7 +1430,7 @@
           "BGDefend_R"
         ],
         "event": "BGWheel of Change",
-        "event_seed": 1,
+        "event_seed": 11,
         "gold": 0,
         "hp": 7
       },
@@ -1430,7 +1452,7 @@
               "BGStrike_R",
               "BGDefend_R"
             ],
-            "die_face": 4,
+            "die_face": 2,
             "event_open": true,
             "gold": 0,
             "hp": 7
@@ -1443,7 +1465,7 @@
           "actions": [
             [
               "event",
-              "take_4"
+              "take_2"
             ]
           ],
           "after": {
@@ -1452,23 +1474,16 @@
             "deck": [
               "BGStrike_R",
               "BGDefend_R",
-              "BGInjury"
+              "BGParasite"
             ],
-            "die_face": 4,
+            "die_face": 2,
             "event_open": false,
             "gold": 0,
             "hp": 7
           },
           "legal_event_options": [
-            "take_4"
-          ],
-          "rule_after_overrides": {
-            "deck": [
-              "BGStrike_R",
-              "BGDefend_R",
-              "BGParasite"
-            ]
-          }
+            "take_2"
+          ]
         }
       ]
     },
@@ -1517,23 +1532,18 @@
             [
               "event",
               "take_5"
-            ],
-            [
-              "deck_choice",
-              [
-                "c0"
-              ]
             ]
           ],
           "after": {
             "block": 0,
             "curse_count": 0,
             "deck": [
+              "BGStrike_R",
               "BGDefend_R"
             ],
             "die_face": 5,
             "event_open": false,
-            "gold": 0,
+            "gold": 4,
             "hp": 7
           },
           "legal_event_options": [
@@ -1779,5 +1789,5 @@
     }
   ],
   "schema_version": 1,
-  "source": "spire_rl/game/run.py and the registered Python Event definitions"
+  "source": "spire_rl/game/run.py and the registered Python Event definitions, with physical retail Act I corrections for Wheel of Change and Ominous Forge"
 }

@@ -1,8 +1,8 @@
 defmodule Spire.RunEventTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Actor, Catalog, Codec, Run, RunItems, RunMap, State}
-  alias Spire.Content.BoardGame.{Cards, Events, Relics}
+  alias Spire.{Actor, Catalog, Codec, PotionInventory, RNG, Run, RunItems, RunMap, State}
+  alias Spire.Content.BoardGame.{Cards, Encounters, Events, Potions, Relics}
   alias Spire.RunMap.Room
 
   @inventory __DIR__
@@ -120,7 +120,7 @@ defmodule Spire.RunEventTest do
     assert resolved.items.deck == ["a", "b"]
   end
 
-  test "first Exordium replacements preserve the room and require Dead Adventurer's leave" do
+  test "first Exordium replacements automatically redraw Dead Adventurer in the same room" do
     run = run(["BGMerchantEncounter", "BGDeadAdventurer", "BGGolden Shrine"])
     start = %Room{key: "camp", kind: :campfire, row: 0}
     event = %Room{key: "event", kind: :event, row: 1}
@@ -132,13 +132,10 @@ defmodule Spire.RunEventTest do
       |> Run.step(:rest)
       |> Run.step({:enter_room, "event"})
 
+    assert Run.observe(run).position == "event"
     assert Run.observe(run).floor == 2
-    assert Run.observe(run).event.key == "BGDeadAdventurer"
-    assert Run.legal_actions(run) == [{:event, "leave_initial"}]
-    replacement = Run.step(run, {:event, "leave_initial"})
-    assert Run.observe(replacement).position == "event"
-    assert Run.observe(replacement).floor == 2
-    assert Run.observe(replacement).event.key == "BGGolden Shrine"
+    assert Run.observe(run).event.key == "BGGolden Shrine"
+    assert run.event_decks.exordium == ["BGMerchantEncounter", "BGDeadAdventurer"]
   end
 
   test "room-changing cards redraw in the first Event even when it comes after floor two" do
@@ -162,10 +159,13 @@ defmodule Spire.RunEventTest do
       |> Run.step({:enter_room, "event"})
 
     assert Run.observe(arrived).floor == 3
-    assert Run.legal_actions(arrived) == [{:event, "leave_initial"}]
+    assert Run.observe(arrived).event.key == "BGGolden Shrine"
 
-    assert Run.observe(Run.step(arrived, {:event, "leave_initial"})).event.key ==
-             "BGGolden Shrine"
+    assert arrived.event_decks.exordium == [
+             "BGHallwayEncounter",
+             "BGMerchantEncounter",
+             "BGDeadAdventurer"
+           ]
   end
 
   test "Mind Bloom upgrades before an otherwise lethal HP loss" do
@@ -228,7 +228,41 @@ defmodule Spire.RunEventTest do
     assert {:combat, {:die_control, other, nil}} in Run.legal_actions(combat)
   end
 
-  test "Golden Idol grants its relic before dealing normal damage" do
+  test "Dead Adventurer grants the drawn Elite's rewards after a roll or Gambler's Brew" do
+    elite = "BoardGame:Gremlin Nob"
+    brew = Potions.fetch!("BGGamblersBrew")
+
+    event =
+      ["BGGolden Shrine", "BGDeadAdventurer"]
+      |> run(encounter_decks: %{exordium: %{elite: [elite]}})
+      |> pass_first_event()
+      |> Run.step({:enter_room, "event"})
+
+    event =
+      update_in(event.items.state, fn state ->
+        PotionInventory.put(state, "p", PotionInventory.new([brew]))
+      end)
+
+    for {seed, actions} <- [
+          {3, [{:event, "fight"}]},
+          {11, [{:event, "fight"}]},
+          {0, [{:event, "use_gamblers_brew", {:potion, 0}}, {:event, "brew_fight"}]}
+        ] do
+      locked =
+        put_in(event.items.state.rng, RNG.new(seed))
+        |> Run.step({:event, "search"})
+        |> Run.step({:item, :lock_event_die})
+
+      combat = actions |> Enum.reduce(locked, &Run.step(&2, &1)) |> Run.step(:begin_combat)
+      assert combat.combat.encounter_reward == Encounters.fetch!(elite).reward
+
+      won = put_in(combat.combat.phase, :won)
+      rewards = Run.step(won, :finish_combat)
+      assert rewards.rewards.hidden == %{gold: 2, relic: 1}
+    end
+  end
+
+  test "Ancient Temple offers its relic before losing HP through Block" do
     relic = Relics.fetch!("BGRegal Pillow")
 
     entered =
@@ -241,13 +275,58 @@ defmodule Spire.RunEventTest do
 
     resolved = Run.step(chosen, {:item, {:claim_run_reward, 0}})
     assert RunItems.owned_relics(resolved.items) == [relic]
-    assert State.actor!(resolved.items.state, "p").hp == 12
-    assert State.actor!(resolved.items.state, "p").block == 0
+    assert %{hp: 11, block: 1} = State.actor!(resolved.items.state, "p")
 
     skipped = Run.step(chosen, {:item, :skip_run_reward})
     assert RunItems.owned_relics(skipped.items) == []
     assert skipped.items.decks.relic == [relic]
-    assert State.actor!(skipped.items.state, "p").block == 0
+    assert %{hp: 11, block: 1} = State.actor!(skipped.items.state, "p")
+  end
+
+  test "Transmogrifier's Sacrifice gains the Curse after both chosen transforms" do
+    replacements = Enum.map(["BGAnger", "BGCleave"], &Cards.fetch!/1)
+    curse = Cards.fetch!("BGParasite")
+
+    choosing =
+      ["BGTransmorgrifier"]
+      |> run(decks: %{normal: replacements, curse: [curse]})
+      |> Run.step({:enter_room, "event"})
+      |> Run.step({:event, "transform_two_and_curse"})
+      |> Run.step({:event, "choose_two"})
+
+    assert choosing.items.deck == ["a", "b", "c"]
+    assert choosing.items.decks.curse == [curse]
+
+    resolved = Run.step(choosing, {:item, {:choose_run_cards, ["a", "b"]}})
+    assert resolved.items.decks.curse == []
+    assert resolved.items.decks.normal == []
+    assert ["c" | gained] = resolved.items.deck
+
+    assert Enum.map(gained, &Catalog.card!(resolved.items.catalog, resolved.items.state, &1)) ==
+             replacements ++ [curse]
+
+    assert Run.observe(resolved).event == nil
+  end
+
+  test "Ominous Forge upgrades the chosen card before lethal HP loss" do
+    entered = ["BGAccursed Blacksmith"] |> run() |> Run.step({:enter_room, "event"})
+    entered = put_in(entered.items.state.actors["p"].hp, 2)
+    choosing = Run.step(entered, {:event, "forge"})
+    assert State.actor!(choosing.items.state, "p").hp == 2
+
+    resolved = Run.step(choosing, {:item, {:choose_run_cards, ["a"]}})
+    assert Catalog.card!(resolved.items.catalog, resolved.items.state, "a").key == "BGStrike_R+"
+    assert resolved.phase == :lost
+  end
+
+  test "Upgrade Shrine's Sacrifice upgrades two random cards before lethal HP loss" do
+    entered = ["BGUpgrade Shrine"] |> run() |> Run.step({:enter_room, "event"})
+    entered = put_in(entered.items.state.actors["p"].hp, 2)
+    resolved = Run.step(entered, {:event, "sacrifice"})
+
+    assert Catalog.card!(resolved.items.catalog, resolved.items.state, "a").key == "BGStrike_R+"
+    assert Catalog.card!(resolved.items.catalog, resolved.items.state, "b").key == "BGFeed+"
+    assert resolved.phase == :lost
   end
 
   test "World of Goop still grants the Curse if its relic is declined" do
@@ -559,15 +638,107 @@ defmodule Spire.RunEventTest do
     run = run(["BGWheel of Change"], decks: %{curse: [curse]})
 
     run =
-      put_in(run.items.state.rng, Spire.RNG.new(1))
+      put_in(run.items.state.rng, RNG.new(11))
       |> Run.step({:enter_room, "event"})
       |> Run.step({:event, "spin"})
       |> Run.step({:item, :lock_event_die})
-      |> Run.step({:event, "take_4"})
+      |> Run.step({:event, "take_2"})
 
     assert run.items.decks.curse == []
     assert Catalog.card!(run.items.catalog, run.items.state, List.last(run.items.deck)) == curse
     assert Run.observe(run).event == nil
+  end
+
+  test "Wheel of Change resolves each printed face by roll and by Gambler's Brew" do
+    curse = Cards.fetch!("BGParasite")
+    spare_curse = Cards.fetch!("BGInjury")
+    relic = Relics.fetch!("BGRegal Pillow")
+    brew = Potions.fetch!("BGGamblersBrew")
+
+    event =
+      ["BGWheel of Change"]
+      |> run(decks: %{curse: [curse, spare_curse], relic: [relic]})
+      |> Run.step({:enter_room, "event"})
+
+    event = put_in(event.items.state.actors["p"].hp, 7)
+    event = put_in(event.items.state.actors["p"].block, 2)
+
+    event =
+      update_in(event.items.state, &PotionInventory.put(&1, "p", PotionInventory.new([brew])))
+
+    for {face, seed} <- [{1, 3}, {2, 11}, {3, 4}, {4, 1}, {5, 6}, {6, 0}],
+        method <- [:take, :brew] do
+      roll_seed = if method == :take, do: seed, else: 0
+
+      locked =
+        put_in(event.items.state.rng, RNG.new(roll_seed))
+        |> Run.step({:event, "spin"})
+        |> Run.step({:item, :lock_event_die})
+
+      assert locked.items.state.die.face == if(method == :take, do: face, else: 6)
+
+      choosing =
+        case method do
+          :take -> locked
+          :brew -> Run.step(locked, {:event, "use_gamblers_brew", {:potion, 0}})
+        end
+
+      resolved = Run.step(choosing, {:event, "#{method}_#{face}"})
+
+      case face do
+        1 ->
+          assert State.actor!(resolved.items.state, "p").hp == 12
+
+        2 ->
+          copy = List.last(resolved.items.deck)
+          assert Catalog.card!(resolved.items.catalog, resolved.items.state, copy) == curse
+          assert resolved.items.decks.curse == [spare_curse]
+
+        3 ->
+          removed = Run.step(resolved, {:item, {:choose_run_cards, ["a"]}})
+          assert removed.items.deck == ["b", "c"]
+
+        4 ->
+          claimed = Run.step(resolved, {:item, {:claim_run_reward, 0}})
+          assert RunItems.owned_relics(claimed.items) == [relic]
+
+        5 ->
+          assert State.actor!(resolved.items.state, "p").gold == 12
+
+        6 ->
+          assert %{hp: 5, block: 2} = State.actor!(resolved.items.state, "p")
+      end
+    end
+  end
+
+  test "Wheel of Change uses the adjusted face after Abacus +1 or Toolbox -1" do
+    relic = Relics.fetch!("BGRegal Pillow")
+
+    for {key, seed, before, after_adjustment, pending} <- [
+          {"BGTheAbacus", 4, 3, 4, %{cards: [relic]}},
+          {"BGToolbox", 1, 4, 3, %{op: :remove_cards}}
+        ] do
+      event = run(["BGWheel of Change"], decks: %{relic: [relic]})
+      event = update_in(event.items, &RunItems.equip(&1, Relics.fetch!(key)))
+
+      rolled =
+        put_in(event.items.state.rng, RNG.new(seed))
+        |> Run.step({:enter_room, "event"})
+        |> Run.step({:event, "spin"})
+
+      assert rolled.items.state.die.face == before
+      id = Spire.PowerChange.item_key(:relic, key)
+
+      locked =
+        rolled
+        |> Run.step({:item, {:die_control, id, nil}})
+        |> Run.step({:item, :lock_event_die})
+
+      action = {:event, "take_#{after_adjustment}"}
+      assert locked.items.state.die.face == after_adjustment
+      assert Run.legal_actions(locked) == [action]
+      assert Map.take(Run.step(locked, action).items.pending, Map.keys(pending)) == pending
+    end
   end
 
   test "all 41 inventoried Events can resolve their initial options through to a room transition" do

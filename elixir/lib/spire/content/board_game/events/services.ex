@@ -81,13 +81,15 @@ defmodule Spire.Content.BoardGame.Events.Services do
       ]),
       new("BGTransmorgrifier", [
         option("transform_one", [], next_stage: "choose_one"),
-        option("transform_two_and_curse", [rule(:gain_curses, 1)], next_stage: "choose_two"),
+        option("transform_two_and_curse", [], next_stage: "choose_two"),
         option("choose_one", [rule(:transform_cards, 1)], stage: "choose_one"),
-        option("choose_two", [rule(:transform_cards, 2)], stage: "choose_two")
+        option("choose_two", [rule(:transform_cards, 2), rule(:gain_curses, 1)],
+          stage: "choose_two"
+        )
       ]),
       new("BGUpgrade Shrine", [
         option("pray", [rule(:upgrade_cards, 1)], min_upgrades: 1),
-        option("sacrifice", [rule(:lose_hp, 2), rule(:random_upgrade, 2)])
+        option("sacrifice", [rule(:random_upgrade, 2), rule(:lose_hp, 2)])
       ])
     ]
   end

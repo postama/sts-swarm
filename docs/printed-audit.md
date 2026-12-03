@@ -30,7 +30,7 @@ strings; update this file instead.
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
 | Monsters | 140 monsters | 0 | 0 | 140 | 0 | 0 |
 | Encounters | 64 encounters | 0 | 0 | 64 | 0 | 0 |
-| Events | 41 events | 11 | 3 | 21 | 6 | 0 |
+| Events | 41 events | 17 | 3 | 21 | 0 | 0 |
 | Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
 | Player-card & item runtime effects (`Powers` registry) | 66 effects | 66 | 0 | 0 | 0 | 0 |
 | Enemy abilities & combat markers (`Powers` registry) | 32 abilities | 0 | 0 | 32 | 0 | 0 |
@@ -41,7 +41,8 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
-| 2026-12-03 | Act I Events (18 physical cards / 17 unique keys: 12 base + 6 A3) | physical retail deck photos | Verified Act I pool membership & A3 badges (18/18 match, including 2× `Encounter!` and 1× `The Merchant`). 11 events verified cleanly (closing 5 Tier 2 open rulings: `Wing Statue`, `World of Goop`, `Scrap Ooze` direct HP loss; `The Library` `[Sleep] Heal 3 HP` non-Rest wording; `Ancient Temple` direct HP loss). Caught **6 discrepancies**: `BGWheel of Change` (5/6 die faces scrambled), `BGDeadAdventurer` (missing auto-redraw on first `?` + hardcoded Elite reward missing Card Reward/Potion), `BGGolden Idol` (`:damage` instead of `:lose_hp`), and 3 minor effect-order bugs (`BGTransmorgrifier`, `BGAccursed Blacksmith`, `BGUpgrade Shrine`). Handoff drafted. |
+| 2026-12-03 | Act I Event corrections | physical retail deck audit (`b10f1381`) | Resolved all six discrepancies. Replay and unit coverage checks both Wheel outcome paths and die adjustments, Dead Adventurer's first `?` redraw and drawn Elite rewards, Ancient Temple's direct HP loss, and the printed effect order for Transmogrifier, Ominous Forge, and Upgrade Shrine. |
+| 2026-12-03 | Act I Events (18 physical cards / 17 unique keys: 12 base + 6 A3) | physical retail deck photos | Verified Act I pool membership and A3 badges (18/18 match, including 2× `Encounter!` and 1× `The Merchant`). Eleven event definitions matched the printed cards. The six discrepancies involved the Wheel's die faces, Dead Adventurer's first `?` and Elite rewards, Ancient Temple's HP loss, and effect order on Transmogrifier, Ominous Forge, and Upgrade Shrine. |
 | 2026-12-03 | Neow blessings (20 cards) | physical retail deck photo | All 20 blue-option triplets and all 6 colorless-unlock padlocks match `Spire.Neow`. The fix grants the printed 3 Gold before the opening card reward and restores the printed Option 3 effect order. Resolve the fix commit SHA with `git rev-parse ':/^Fix Neow blessing opener and effect order'`. |
 | 2026-12-03 | Runtime effects & enemy abilities (`Powers` registry, 98 entries) | verified parent cards/items (compendium card images + rulebook v2.30) | Split `Powers` registry audit into 66 player-card/item runtime effects (all flipped to `verified` via their verified parent cards/relics/potions) and 32 enemy abilities/markers (still `pending`, annotated with parent enemies for the upcoming Monster audit). |
 | 2026-12-03 | Final relic fixes (`BGAkabeko`, `BGRed Skull`, `BGCalipers`) | compendium card images | Resolved all 3 remaining relic discrepancies with backward-compatible v1 codec support (`0fc578a6`, `064e3987`, Calipers commit). 0 discrepancies remain across all 382 audited compendium items (655 faces). |
@@ -715,20 +716,20 @@ Record each verification session here (newest first).
 | Key | Status | Source | Notes |
 | --- | --- | --- | --- |
 | `BGANoteForYourself` | pending | — |  |
-| `BGAccursed Blacksmith` | discrepancy | physical retail Act I event photo | Printed as `Ominous Forge`; minor order bug: `[Forge]` says `Upgrade a card. Lose 2 HP.` (simulator loses HP first) |
+| `BGAccursed Blacksmith` | verified | physical retail Act I event photo | Printed as `Ominous Forge`. `[Forge]` upgrades a card before losing 2 HP. |
 | `BGBack to Basics` | pending | — |  |
 | `BGBeggar` | pending | — |  |
 | `BGBig Fish` | verified | physical retail Act I event photo |  |
 | `BGBonfire Elementals` | verified | physical retail Act I event photo | Printed as `Bonfire Spirits` |
 | `BGColosseum` | pending | — | Open ruling: incidental potion beyond printed enemy rewards unconfirmed |
 | `BGCursed Tome` | pending | — |  |
-| `BGDeadAdventurer` | discrepancy | physical retail Act I event photo | A3 badge confirmed; 2 bugs: (1) auto-discard/redraw on first `?` (remove `first_skip_option`), (2) `[1][2] Fight a [Elite]` hardcodes `gold: 2, relic: true` instead of drawn Elite's printed rewards |
+| `BGDeadAdventurer` | verified | physical retail Act I event photo | A3 badge confirmed. The first `?` automatically redraws. `[1][2] Fight a [Elite]` uses the drawn Elite's reward definition. |
 | `BGDesigner` | pending | — |  |
 | `BGDrug Dealer` | pending | — |  |
 | `BGFaceTrader` | pending | — |  |
 | `BGFalling` | pending | — |  |
 | `BGForgottenAltar` | pending | — | HP loss wording follows imported text; English printed face pending |
-| `BGGolden Idol` | discrepancy | physical retail Act I event photo | Printed as `Ancient Temple`; says `Gain [Relic]. Lose 1 HP.` (simulator uses `:damage` instead of `:lose_hp`) |
+| `BGGolden Idol` | verified | physical retail Act I event photo | Printed as `Ancient Temple`. `[Go Inside]` offers the relic before losing 1 HP directly. |
 | `BGGolden Shrine` | pending | — |  |
 | `BGGolden Wing` | verified | physical retail Act I event photo | Printed as `Wing Statue`; `[Pray] Remove a card. Lose 2 HP.` confirmed |
 | `BGHallwayEncounter` | verified | physical retail Act I event photo | Printed as `Encounter!` (2× A3 copies in Act I); `If this is the first ?, discard it and draw again.` confirmed |
@@ -749,10 +750,10 @@ Record each verification session here (newest first).
 | `BGTheMausoleum` | pending | — |  |
 | `BGTheMoaiHead` | pending | — | HP loss wording follows imported text; English printed face pending |
 | `BGTombRedMask` | pending | — |  |
-| `BGTransmorgrifier` | discrepancy | physical retail Act I event photo | Minor order bug: `[Sacrifice]` says `Transform 2 cards. Gain a Curse.` (simulator grants Curse before transforms) |
-| `BGUpgrade Shrine` | discrepancy | physical retail Act I event photo | Minor order bug: `[Sacrifice]` says `Upgrade 2 random cards. Lose 2 HP.` (simulator loses HP first) |
+| `BGTransmorgrifier` | verified | physical retail Act I event photo | `[Sacrifice]` transforms two cards before gaining a Curse. |
+| `BGUpgrade Shrine` | verified | physical retail Act I event photo | `[Sacrifice]` upgrades two random cards before losing 2 HP. |
 | `BGWeMeetAgain` | pending | — |  |
-| `BGWheel of Change` | discrepancy | physical retail Act I event photo | High-severity bug: 5/6 die faces scrambled (printed: `1=Heal full, 2=Curse, 3=Remove, 4=Relic, 5=4 Gold, 6=Lose 2 HP`) |
+| `BGWheel of Change` | verified | physical retail Act I event photo | Faces 1–6 heal to full HP, gain a Curse, remove a card, offer a relic, gain 4 Gold, and lose 2 HP respectively. |
 | `BGWindingHalls` | pending | — |  |
 | `BGWorldOfGoop` | verified | physical retail Act I event photo | A3 badge confirmed; `[Gather Gold] Gain 3 Gold. Lose 2 HP.` confirmed |
 

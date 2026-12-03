@@ -37,7 +37,7 @@ defmodule Spire.Content.BoardGame.Events.Rewards do
       )
       |> lock_relic_activation(),
       new("BGGolden Idol", [
-        option("take", [rule(:relic_offer, 1), rule(:damage, 1)]),
+        option("take", [rule(:relic_offer, 1), rule(:lose_hp, 1)]),
         option("leave", [])
       ]),
       new("BGGolden Shrine", [

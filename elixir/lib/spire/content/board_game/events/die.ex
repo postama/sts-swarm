@@ -3,12 +3,10 @@ defmodule Spire.Content.BoardGame.Events.Die do
   import Spire.RunEventDefinition,
     only: [lock_relic_activation: 1, new: 2, new: 3, option: 2, option: 3, rule: 2, rule: 3]
 
-  alias Spire.EncounterReward
-
   def definitions do
     [
       new("BGAccursed Blacksmith", [
-        option("forge", [rule(:lose_hp, 2), rule(:upgrade_cards, 1)], min_upgrades: 1),
+        option("forge", [rule(:upgrade_cards, 1), rule(:lose_hp, 2)], min_upgrades: 1),
         option("rummage", [rule(:gain_relic, 1)], next_stage: "roll"),
         option("roll", [rule(:roll, 4)], stage: "roll", next_stage: "result"),
         option("claim", [rule(:gain_curses, 1, die_success: false)], stage: "result"),
@@ -26,8 +24,7 @@ defmodule Spire.Content.BoardGame.Events.Die do
           option("fight", [],
             stage: "result",
             die_faces: [1, 2],
-            encounter: :elite,
-            combat_reward: %EncounterReward{key: "Dead Adventurer Elite", gold: 2, relic: true}
+            encounter: :elite
           ),
           option("take_gold", [rule(:gain_gold, 2)], stage: "result", die_faces: [3, 4]),
           option("take_relic", [rule(:gain_relic, 1)], stage: "result", die_faces: [5, 6]),
@@ -36,35 +33,30 @@ defmodule Spire.Content.BoardGame.Events.Die do
             next_stage: "brew",
             required_potion: "BGGamblersBrew"
           ),
-          option("brew_fight", [],
-            stage: "brew",
-            encounter: :elite,
-            combat_reward: %EncounterReward{key: "Dead Adventurer Elite", gold: 2, relic: true}
-          ),
+          option("brew_fight", [], stage: "brew", encounter: :elite),
           option("brew_gold", [rule(:gain_gold, 2)], stage: "brew"),
           option("brew_relic", [rule(:gain_relic, 1)], stage: "brew")
         ],
-        first_floor_skip: true,
-        first_skip_option: "leave_initial"
+        first_floor_skip: true
       ),
       new("BGWheel of Change", [
         option("spin", [rule(:roll, 6)], next_stage: "result"),
-        option("take_1", [rule(:gain_gold, 4)], stage: "result", die_faces: [1]),
-        option("take_2", [rule(:relic_offer, 1)], stage: "result", die_faces: [2]),
-        option("take_3", [rule(:heal_full, 0)], stage: "result", die_faces: [3]),
-        option("take_4", [rule(:gain_curses, 1)], stage: "result", die_faces: [4]),
-        option("take_5", [rule(:remove_cards, 1)], stage: "result", die_faces: [5]),
+        option("take_1", [rule(:heal_full, 0)], stage: "result", die_faces: [1]),
+        option("take_2", [rule(:gain_curses, 1)], stage: "result", die_faces: [2]),
+        option("take_3", [rule(:remove_cards, 1)], stage: "result", die_faces: [3]),
+        option("take_4", [rule(:relic_offer, 1)], stage: "result", die_faces: [4]),
+        option("take_5", [rule(:gain_gold, 4)], stage: "result", die_faces: [5]),
         option("take_6", [rule(:lose_hp, 2)], stage: "result", die_faces: [6]),
         option("use_gamblers_brew", [rule(:pay_potion, 1)],
           stage: "result",
           next_stage: "brew",
           required_potion: "BGGamblersBrew"
         ),
-        option("brew_1", [rule(:gain_gold, 4)], stage: "brew"),
-        option("brew_2", [rule(:relic_offer, 1)], stage: "brew"),
-        option("brew_3", [rule(:heal_full, 0)], stage: "brew"),
-        option("brew_4", [rule(:gain_curses, 1)], stage: "brew"),
-        option("brew_5", [rule(:remove_cards, 1)], stage: "brew"),
+        option("brew_1", [rule(:heal_full, 0)], stage: "brew"),
+        option("brew_2", [rule(:gain_curses, 1)], stage: "brew"),
+        option("brew_3", [rule(:remove_cards, 1)], stage: "brew"),
+        option("brew_4", [rule(:relic_offer, 1)], stage: "brew"),
+        option("brew_5", [rule(:gain_gold, 4)], stage: "brew"),
         option("brew_6", [rule(:lose_hp, 2)], stage: "brew")
       ]),
       new("BGLab", [
