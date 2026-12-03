@@ -104,6 +104,12 @@ defmodule SpireML.Tactical.Search do
     {priors, random_rollout(combat, rng, depth)}
   end
 
+  defp evaluate(combat, frame, {:rollout, guide, weight}, rng, depth) do
+    {priors, prediction} = evaluate(combat, frame, guide, rng, depth)
+    rollout = random_rollout(combat, rng, depth)
+    {priors, Enum.zip_with(prediction, rollout, &((1.0 - weight) * &1 + weight * &2))}
+  end
+
   defp evaluate(combat, frame, guide, _rng, _depth) do
     %{policy: policy, value: value} = guide.(Position.frame(combat, frame))
     {policy, value}

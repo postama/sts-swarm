@@ -27,8 +27,13 @@ defmodule SpireML.Tactical.Trajectory do
 
             actions ->
               {result, rng} = Search.run(combat, deck, rng, guide, search)
-              {draw, rng} = RNG.random(rng)
-              {sample(actions, result.policy, draw), result.policy, rng}
+
+              if combat.turn >= Keyword.get(search, :greedy_after_turn, :infinity) do
+                {result.action, result.policy, rng}
+              else
+                {draw, rng} = RNG.random(rng)
+                {sample(actions, result.policy, draw), result.policy, rng}
+              end
           end
 
         decision = %{frame: frame, policy: policy}

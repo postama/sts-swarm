@@ -10,8 +10,10 @@ defmodule SpireML.Tactical.Experiment do
     model = spec["model"]
     compiler = compiler_options(model["compiler"])
     search = search_options(spec["search"])
+    rollout_weight = Map.get(spec["search"], "rollout_weight", 0.0)
     limit = spec["decision_limit"]
     workers = Map.get(spec, "workers", 1)
+    replay_rounds = Map.get(spec, "replay_rounds", 1)
     encounters = encounter_set(Map.get(spec, "encounters", "original"))
     test_cases = cases(spec["evaluation_seeds"], encounters)
 
@@ -30,7 +32,13 @@ defmodule SpireML.Tactical.Experiment do
 
             [trained | _] ->
               Inference.with_guide(inference_model(trained, trained.state), workers, fn guide ->
-                collect(training_cases, guide, search, limit, workers)
+                collect(
+                  training_cases,
+                  rollout_guide(guide, rollout_weight),
+                  search,
+                  limit,
+                  workers
+                )
               end)
           end
 
@@ -49,11 +57,14 @@ defmodule SpireML.Tactical.Experiment do
             episodes: episodes
           })
 
-        examples =
+        new_examples =
           Enum.map(
             rows,
             &%{prepared: Model.prepare(&1.frame), policy: &1.policy, value: &1.value}
           )
+
+        replay = Enum.take(previous, replay_rounds - 1)
+        examples = new_examples ++ Enum.flat_map(replay, & &1.examples)
 
         schema =
           if previous == [],
@@ -69,6 +80,8 @@ defmodule SpireML.Tactical.Experiment do
           Artifact.write(root, :tactical_checkpoint, %{
             experiment: experiment,
             dataset: data_id,
+            replay_datasets: [data_id | Enum.map(replay, & &1.data)],
+            replay_decisions: length(examples),
             round: round,
             schema: schema,
             initial_parameters: Nx.serialize(initial.model_state),
@@ -88,9 +101,17 @@ defmodule SpireML.Tactical.Experiment do
             checkpoint: checkpoint,
             data: data_id,
             counts: counts,
+            examples: new_examples,
+            replay_decisions: length(examples),
             losses: losses
           }
           | previous
+            |> Enum.with_index(1)
+            |> Enum.map(fn {previous_round, age} ->
+              if age < replay_rounds - 1,
+                do: previous_round,
+                else: Map.delete(previous_round, :examples)
+            end)
         ]
       end)
 
@@ -115,7 +136,13 @@ defmodule SpireML.Tactical.Experiment do
             policy_name =>
               evaluate(policy_name, test_cases, direct_policy(guide), limit, workers),
             search_name =>
-              evaluate(search_name, test_cases, search_policy(guide, search), limit, workers)
+              evaluate(
+                search_name,
+                test_cases,
+                search_policy(rollout_guide(guide, rollout_weight), search),
+                limit,
+                workers
+              )
           })
         end)
       end)
@@ -123,7 +150,7 @@ defmodule SpireML.Tactical.Experiment do
     rounds =
       rounds
       |> Enum.reverse()
-      |> Enum.map(&Map.take(&1, [:checkpoint, :data, :counts, :losses]))
+      |> Enum.map(&Map.take(&1, [:checkpoint, :data, :counts, :replay_decisions, :losses]))
 
     result = %{experiment: experiment, rounds: rounds, metrics: metrics}
     Map.put(result, :id, Artifact.write(root, :tactical_evaluation, result))
@@ -192,6 +219,9 @@ defmodule SpireML.Tactical.Experiment do
   defp inference_model(round, checkpoint),
     do: {round.predict, checkpoint.model_state, round.schema}
 
+  defp rollout_guide(guide, weight) when weight == 0, do: guide
+  defp rollout_guide(guide, weight), do: {:rollout, guide, weight}
+
   defp direct_policy(guide) do
     fn _ ->
       fn combat, rng ->
@@ -233,7 +263,8 @@ defmodule SpireML.Tactical.Experiment do
     [
       simulations: config["simulations"],
       depth: config["depth"],
-      exploration: config["exploration"]
+      exploration: config["exploration"],
+      greedy_after_turn: Map.get(config, "greedy_after_turn", :infinity)
     ]
   end
 
