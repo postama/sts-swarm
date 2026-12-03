@@ -72,19 +72,16 @@ stop before unknown draw outcomes through the existing Draw chance boundary.
 The `:exhaust_unless_power` cleanup policy Exhausts a successfully played
 non-Power; a Power still remains in play. The policy survives target choices
 and nested continuations. Ordinary failed requirements discard the attempted
-copy without recording a successful card play. Card definitions carry a shared
-`unplayable_destination` policy: the default is discard, while Dazed Exhausts
-and returns to supply. This is the specific Daze exception on official v2.30
-p.18 (rendered page checked). It records the ordinary Exhaust event, so Feel
-No Pain can trigger, without fabricating a successful card-play fact.
+copy without recording a successful card play. Dazed discards on a normal
+failed autoplay. Havoc’s explicit Exhaust returns Dazed to supply and can
+trigger Feel No Pain. The p. 18 FAQ shows Slimed as the playable Status that
+Exhausts when played by Havoc, Mayhem, or Distilled Chaos.
 
 The shared `queued_fixtures` generator in `scripts/port_card_play_fixtures.py`
 accepts optional actual parent cards. Its 384 generic cases execute actual
 Python draw/queue, ordering and legal queued-play actions across fixed/X costs,
 Attacks, Skills, Powers, failed requirements, Status/Curse/Dazed, blocked/empty
-draws and reshuffles. Raw Python state is preserved beside the official Daze
-correction: Python discards an unplayable queued Dazed, whereas the FAQ Exhausts
-it. Native coverage also verifies the resulting Feel No Pain reaction,
+draws and reshuffles. Raw Python state is preserved beside the corrected Havoc cleanup. Native coverage also verifies the resulting Feel No Pain reaction,
 mandatory movement guards, previews and worker exchange. Development schema
 versions are unchanged. Regenerate with
 `python -m scripts.port_card_play_fixtures --queued`.

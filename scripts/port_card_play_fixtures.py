@@ -83,7 +83,7 @@ def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True), power_d
             "draw": state.draw_pile, "discard": state.discard_pile, "exhaust": state.exhaust_pile,
             "powers": state.active_powers, "cards_played": state.cards_played_this_turn,
             "attacks_played": state.attacks_played_this_turn, "rng_state": state.rng.state, "supply": []}
-    def finish_queue(state, correct_daze):
+    def finish_queue(state, exhaust_skipped_daze):
         supply = []
         for _ in range(100):
             actions = legal_actions(state)
@@ -95,7 +95,7 @@ def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True), power_d
             elif queued:
                 key = state.autoplay_queue[0]
                 state = step(state, queued[0])
-                if correct_daze and key == DAZED.key and key in state.discard_pile:
+                if exhaust_skipped_daze and key == DAZED.key and key in state.discard_pile:
                     state.discard_pile.remove(key)
                     _exhaust_card(state, key)
                     supply.append(key)
@@ -132,7 +132,7 @@ def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True), power_d
                 _resolve(after, Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF, exhaust_queued_played=exhaust))
         queued = bool(after.pending_autoplay_cards)
         raw_state, _ = finish_queue(after.clone(), False)
-        corrected_state, supply = finish_queue(after.clone(), True)
+        corrected_state, supply = finish_queue(after.clone(), exhaust)
         raw = snapshot(raw_state)
         expected = snapshot(corrected_state)
         expected["supply"] = supply
@@ -144,8 +144,8 @@ def queued_fixtures(parent_cards=None, *, exhaust_options=(False, True), power_d
             "exhaust_after_play": exhaust, "energy": energy, "seed": seed, "parent": parent.key if parent else None,
             "played": played, "queued": queued, "stacks": stacks,
             "activation_available_after": UsePower(power_definition.key) in legal_actions(corrected_state) if power_definition else None, "python_after": raw, "after": expected,
-            "classification": "official_daze_exhaust_correction" if queued and kind == "dazed" else "official_nested_cleanup_order_correction" if expected["discard"] != raw["discard"] else "python_parity"})
-    return {"schema_version": 1, "reference": "actual DRAW_AND_QUEUE_PLAY, ChooseAutoplayOrder and legal PlayQueuedCard; optional actual parent cards; official v2.30 p.18 Daze correction", "cases": cases}
+            "classification": "official_daze_exhaust_correction" if supply else "official_nested_cleanup_order_correction" if expected["discard"] != raw["discard"] else "python_parity"})
+    return {"schema_version": 1, "reference": "actual DRAW_AND_QUEUE_PLAY, ChooseAutoplayOrder and legal PlayQueuedCard; optional actual parent cards; official v2.30 p.18 failed plays discard; explicit Havoc Exhaust still returns Daze to supply", "cases": cases}
 
 
 def search_double_fixtures(parent_cards=None):

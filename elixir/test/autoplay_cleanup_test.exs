@@ -22,11 +22,11 @@ defmodule Spire.AutoplayCleanupTest do
 
   alias Spire.Content.BoardGame.{Cards, Powers}
 
-  test "384 actual queued paths verify free/X payment, failures, Power exception and Daze correction" do
+  test "384 actual queued paths verify free/X payment, failures, Power exception and Daze cleanup" do
     assert Spire.QueuedPlayFixture.verify("queued_plays") == 384
   end
 
-  test "Daze Exhaust is a movement fact, not a successful play, and triggers Feel No Pain" do
+  test "Daze discards on ordinary autoplay and Exhausts with Havoc cleanup" do
     card = Cards.Dazed.base()
     catalog = Catalog.new([card], %{"d" => card.key})
 
@@ -45,7 +45,16 @@ defmodule Spire.AutoplayCleanupTest do
         )
       )
 
-    {done, _} = Program.run(state, Autoplay.draw_one("p"), catalog: catalog)
+    {discarded, _} = Program.run(state, Autoplay.draw_one("p"), catalog: catalog)
+    assert State.zones!(discarded, "p").discard == ["d"]
+    assert Reactions.available(discarded) == []
+
+    {left, _} = Program.run(state, Autoplay.new("p", "d", :draw), catalog: catalog)
+    assert State.zones!(left, "p").draw == ["d"]
+    assert State.zones!(left, "p").playing == []
+
+    havoc = Autoplay.draw_one("p", cleanup: :exhaust_unless_power)
+    {done, _} = Program.run(state, havoc, catalog: catalog)
     assert State.zones!(done, "p").supply == ["d"]
     assert TurnStats.get(done, "p").cards_played == 0
     assert State.actor!(done, "p").block == 0
@@ -53,6 +62,27 @@ defmodule Spire.AutoplayCleanupTest do
     {resolved, _} = Reactions.resolve(done, id)
     assert State.actor!(resolved, "p").block == 1
     assert Codec.decode_card(Codec.encode_card(card)) == card
+  end
+
+  test "Distilled Chaos discards Daze and Exhausts playable Slimed" do
+    alias Spire.Content.BoardGame.Potions.DistilledChaos
+
+    cards = [Cards.Dazed.base(), Cards.Slimed.base()]
+    catalog = Catalog.new(cards, %{"d" => "BGDazed", "s" => "BGSlimed"})
+
+    state =
+      State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 100, 100)})
+      |> State.put_zones("p", Zones.new(draw: ["s", "d"], known_top: ["d", "s"]))
+
+    {choice, _} =
+      Program.run(state, Program.bind_targets(DistilledChaos.definition().body, %{self: "p"}),
+        catalog: catalog
+      )
+
+    {done, _} = Spire.Choices.resolve(choice, 0, catalog: catalog)
+    assert State.zones!(done, "p").discard == ["d"]
+    assert State.zones!(done, "p").supply == ["s"]
+    assert TurnStats.get(done, "p").cards_played == 1
   end
 
   test "Wrist Blade checks the effective fixed cost of autoplayed attacks" do

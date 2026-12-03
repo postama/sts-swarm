@@ -204,7 +204,18 @@ defmodule Spire.Autoplay do
   end
 
   defp skip(state, rule, reason, card) do
-    destination = if reason == :unplayable, do: card.unplayable_destination, else: :discard
+    destination =
+      cond do
+        reason == :unplayable and rule.cleanup != :normal and card.kind != :power and
+            card.exhaust_destination == :supply ->
+          :exhaust
+
+        reason == :unplayable ->
+          card.unplayable_destination
+
+        true ->
+          :discard
+      end
 
     body =
       if rule.on_skip == :discard and rule.from != destination and reason != :combat_finished,
