@@ -71,4 +71,24 @@ defmodule SpireML.TacticalSearchTest do
 
     assert Benchmark.play(test_case, policy, 10).success
   end
+
+  test "an exact within-turn win takes priority over the root Block prior" do
+    for test_case <- Benchmark.cases(:lethal, 1..2) do
+      policy = fn combat, rng ->
+        {result, next_rng} =
+          Search.run(combat, test_case.deck, rng, :uniform,
+            simulations: 1,
+            depth: 2,
+            prove_lethal: true,
+            root_preview_weight: 0.75
+          )
+
+        assert result.proven
+        assert rng == next_rng
+        {result.action, next_rng}
+      end
+
+      assert Benchmark.play(test_case, policy, 10).success
+    end
+  end
 end

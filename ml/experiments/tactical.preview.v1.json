@@ -12,7 +12,8 @@
     "exploration": 1.4,
     "greedy_after_turn": 3,
     "rollout_weight": 0.7,
-    "root_preview_weight": 0.75
+    "root_preview_weight": 0.75,
+    "prove_lethal": true
   },
   "model": {
     "compiler": "exla",

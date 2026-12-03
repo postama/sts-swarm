@@ -309,6 +309,7 @@ defmodule SpireML.Tactical.Experiment do
       depth: config["depth"],
       exploration: config["exploration"],
       root_preview_weight: Map.get(config, "root_preview_weight", 0.0),
+      prove_lethal: Map.get(config, "prove_lethal", false),
       greedy_after_turn: Map.get(config, "greedy_after_turn", :infinity)
     ]
   end

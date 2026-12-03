@@ -9,7 +9,7 @@ defmodule SpireML.Tactical.Search do
   """
 
   alias Spire.{Combat, RNG, State}
-  alias SpireML.Tactical.{Baseline, Belief, Position}
+  alias SpireML.Tactical.{Baseline, Belief, Lethal, Position}
 
   def run(combat, deck, rng, guide, options) do
     root = Position.observe(combat)
@@ -26,8 +26,22 @@ defmodule SpireML.Tactical.Search do
           "search requires a decision and positive simulation and depth limits"
         )
 
+    prove_lethal = Keyword.get(options, :prove_lethal, false)
+    root = if preview_weight > 0 or prove_lethal, do: Position.frame(combat, root), else: root
+
+    case prove_lethal && Lethal.find(combat, root) do
+      action when action in [nil, false] ->
+        simulate(combat, root, belief, rng, guide, budget, depth, exploration, preview_weight)
+
+      action ->
+        visits = Enum.map(root.actions, &{&1, 0})
+        policy = Enum.map(root.actions, &if(&1 == action, do: 1.0, else: 0.0))
+        {%{action: action, visits: visits, policy: policy, proven: true}, rng}
+    end
+  end
+
+  defp simulate(combat, root, belief, rng, guide, budget, depth, exploration, preview_weight) do
     {seed, rng} = RNG.next53(rng)
-    root = if preview_weight > 0, do: Position.frame(combat, root), else: root
     {priors, value} = evaluate(combat, root, guide, RNG.new(seed), 0)
     priors = preview_priors(combat, root, priors, preview_weight)
     tree = %{root.observation => node(root.actions, priors, value, RNG.new(seed))}
@@ -45,8 +59,11 @@ defmodule SpireML.Tactical.Search do
     visits_by_action = Map.new(edges, fn {action, edge} -> {action, edge.visits} end)
     visits = Enum.map(root.actions, &{&1, Map.fetch!(visits_by_action, &1)})
 
-    {%{action: best, visits: visits, policy: Enum.map(visits, fn {_, n} -> n / budget end)}, rng}
+    {result(best, visits, budget), rng}
   end
+
+  defp result(action, visits, budget),
+    do: %{action: action, visits: visits, policy: Enum.map(visits, fn {_, n} -> n / budget end)}
 
   defp preview_priors(_combat, _frame, priors, weight) when weight == 0, do: priors
 
