@@ -1,11 +1,12 @@
 defmodule SpireML.Strategic.Runner do
   @moduledoc "Plays seeded Acts I–III campaigns and records both levels of public decisions."
-  alias Spire.{Consequence, ModelObservation, RNG, Run}
+  alias Spire.{Consequence, ModelObservation, RNG, Run, RunMap}
   alias SpireML.Strategic.Policy
   alias SpireML.Tactical.{Baseline, Belief, Position, Search}
 
   @acts [:exordium, :city, :beyond]
   @boss_credit 2
+  @card_rewards [:normal, :upgraded_normal, :rare, :colorless]
 
   def play(run, rng, strategy, guide, search, limit, options \\ []) do
     {seed, strategic_rng} = RNG.next53(rng)
@@ -22,6 +23,7 @@ defmodule SpireML.Strategic.Runner do
       combats: [],
       cleared: MapSet.new(),
       bosses: MapSet.new(),
+      decision_mix: %{},
       preview_fallbacks: 0,
       handoff_decisions: 0
     }
@@ -129,6 +131,8 @@ defmodule SpireML.Strategic.Runner do
   defp advance(run, action, campaign, settings, left, course_floors) do
     next = Run.step(run, action)
     campaign = credit(campaign, run, next)
+    mix = count_decision(campaign.decision_mix, run, action, next)
+    campaign = %{campaign | decision_mix: mix}
 
     campaign =
       if next.phase == :combat and run.phase != :combat do
@@ -290,6 +294,58 @@ defmodule SpireML.Strategic.Runner do
     %{campaign | cleared: cleared, bosses: bosses}
   end
 
+  defp count_decision(mix, run, action, next) do
+    mix =
+      case decision_kind(action, run.items.pending) do
+        nil -> mix
+        kind -> Map.update(mix, kind, 1, &(&1 + 1))
+      end
+
+    if next.phase == :encounter and next.floor > run.floor and
+         RunMap.room!(next.maps[next.region], next.position).kind == :elite do
+      Map.update(mix, :elites_entered, 1, &(&1 + 1))
+    else
+      mix
+    end
+  end
+
+  defp decision_kind({:claim_reward, kind, {:claim_run_reward, _}}, _)
+       when kind in @card_rewards,
+       do: :card_claims
+
+  defp decision_kind({:skip_reward, kind}, _) when kind in @card_rewards, do: :card_skips
+
+  defp decision_kind({layer, {:claim_run_reward, _}}, %{kind: kind})
+       when layer in [:item, :combat_item] and kind in @card_rewards,
+       do: :card_claims
+
+  defp decision_kind({layer, :skip_run_reward}, %{kind: kind})
+       when layer in [:item, :combat_item] and kind in @card_rewards,
+       do: :card_skips
+
+  defp decision_kind({layer, {:skip_encounter_reward, kind}}, _)
+       when layer in [:item, :combat_item] and kind in @card_rewards,
+       do: :card_skips
+
+  defp decision_kind({:claim_reward, :gold}, _), do: :gold_claims
+  defp decision_kind({:skip_reward, :gold}, _), do: :gold_skips
+
+  defp decision_kind({layer, :claim_gold}, _) when layer in [:item, :combat_item],
+    do: :gold_claims
+
+  defp decision_kind({layer, :skip_encounter_gold}, _) when layer in [:item, :combat_item],
+    do: :gold_skips
+
+  defp decision_kind({layer, :skip_run_reward}, %{kind: :gold})
+       when layer in [:item, :combat_item],
+       do: :gold_skips
+
+  defp decision_kind(:rest, _), do: :rests
+  defp decision_kind({:smith, _}, _), do: :smiths
+  defp decision_kind({:shop, {:buy_shop_item, _}}, _), do: :shop_buys
+  defp decision_kind({:shop, {:shop_remove, _}}, _), do: :shop_removals
+  defp decision_kind(_, _), do: nil
+
   defp finish(campaign, phase, course_floors) do
     complete = phase in [:won, :lost]
     won = phase == :won and Enum.all?(@acts, &(&1 in campaign.bosses))
@@ -299,12 +355,7 @@ defmodule SpireML.Strategic.Runner do
 
     strategic =
       if complete do
-        for decision <- Enum.reverse(campaign.decisions) do
-          remaining =
-            progress(floors - decision.floors, bosses - decision.boss_clears, course_floors)
-
-          Map.put(decision, :value, [remaining, win])
-        end
+        label_decisions(campaign.decisions, floors, bosses, course_floors, win)
       else
         []
       end
@@ -317,9 +368,37 @@ defmodule SpireML.Strategic.Runner do
       value: value,
       strategic: strategic,
       combats: Enum.reverse(campaign.combats),
+      decision_mix: campaign.decision_mix,
       preview_fallbacks: campaign.preview_fallbacks,
       handoff_decisions: campaign.handoff_decisions
     }
+  end
+
+  defp label_decisions(decisions, floors, bosses, course_floors, win) do
+    {rows, _, _, _} =
+      Enum.reduce(decisions, {[], floors, bosses, true}, fn decision, acc ->
+        {rows, next_floors, next_bosses, done} = acc
+
+        row =
+          Map.merge(decision, %{
+            done: done,
+            step_progress:
+              progress(
+                next_floors - decision.floors,
+                next_bosses - decision.boss_clears,
+                course_floors
+              ),
+            step_win: if(done, do: win, else: 0.0),
+            value: [
+              progress(floors - decision.floors, bosses - decision.boss_clears, course_floors),
+              win
+            ]
+          })
+
+        {[row | rows], decision.floors, decision.boss_clears, false}
+      end)
+
+    rows
   end
 
   defp count_cleared_bosses(campaign), do: MapSet.size(campaign.bosses)

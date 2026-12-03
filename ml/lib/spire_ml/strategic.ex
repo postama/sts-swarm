@@ -1,7 +1,7 @@
 defmodule SpireML.Strategic do
   @moduledoc "Closed-loop campaign self-play, replay training, and paired-seed evaluation."
   alias Spire.Content.BoardGame.Potions
-  alias SpireML.{Artifact, Encoder, Manifest, Scenario, Trainer}
+  alias SpireML.{Artifact, Encoder, Manifest, PolicyValue, Scenario, Trainer}
   alias SpireML.Strategic.{Model, Runner}
   alias SpireML.Tactical
   alias SpireML.Tactical.Inference
@@ -141,7 +141,8 @@ defmodule SpireML.Strategic do
     |> Enum.map(fn {:ok, episode} -> episode end)
   end
 
-  defp summarize(episodes) do
+  @doc "Aggregates campaign outcomes and decision counts. Offer rates use settled claims and skips."
+  def summarize(episodes) do
     runs = Enum.map(episodes, & &1.run)
     combats = for run <- runs, combat <- run.combats, do: combat
     wins = Enum.count(combats, & &1.outcome.won)
@@ -159,10 +160,40 @@ defmodule SpireML.Strategic do
       combat_win_rate: if(combats == [], do: nil, else: wins / length(combats)),
       combat_mean_hp: mean(combats, & &1.outcome.hp),
       combat_mean_deck_size: mean(combats, & &1.deck_size),
+      decision_mix: decision_mix(runs),
       preview_fallbacks: Enum.sum(Enum.map(runs, & &1.preview_fallbacks)),
       handoff_decisions: Enum.sum(Enum.map(runs, & &1.handoff_decisions))
     }
   end
+
+  defp decision_mix(runs) do
+    counts =
+      Enum.reduce(runs, %{}, fn run, counts ->
+        Map.merge(counts, Map.get(run, :decision_mix, %{}), fn _, left, right -> left + right end)
+      end)
+
+    card_claims = Map.get(counts, :card_claims, 0)
+    card_offers = card_claims + Map.get(counts, :card_skips, 0)
+    gold_claims = Map.get(counts, :gold_claims, 0)
+    gold_offers = gold_claims + Map.get(counts, :gold_skips, 0)
+
+    %{
+      card_claims: card_claims,
+      card_offers: card_offers,
+      card_take_rate: rate(card_claims, card_offers),
+      gold_claims: gold_claims,
+      gold_offers: gold_offers,
+      gold_claim_rate: rate(gold_claims, gold_offers),
+      rests: Map.get(counts, :rests, 0),
+      smiths: Map.get(counts, :smiths, 0),
+      elites_entered: Map.get(counts, :elites_entered, 0),
+      shop_buys: Map.get(counts, :shop_buys, 0),
+      shop_removals: Map.get(counts, :shop_removals, 0)
+    }
+  end
+
+  defp rate(_, 0), do: nil
+  defp rate(claims, offers), do: claims / offers
 
   defp mean([], _fun), do: nil
   defp mean(items, fun), do: Enum.sum(Enum.map(items, fun)) / length(items)
@@ -203,6 +234,7 @@ defmodule SpireML.Strategic do
       {model, artifact_kind} = model_kind(kind)
       config = Map.fetch!(spec["models"], Atom.to_string(kind))
       compiler = Trainer.compiler_options(config["compiler"])
+      examples = training_targets(kind, previous, examples, config["batch_size"])
 
       schema =
         examples
@@ -243,6 +275,26 @@ defmodule SpireML.Strategic do
       %{checkpoint: checkpoint, schema: schema, state: state, predict: predict}
     end
   end
+
+  defp training_targets(:strategic, previous, examples, batch_size) when not is_nil(previous) do
+    values =
+      examples
+      |> Enum.chunk_every(batch_size)
+      |> Enum.flat_map(fn batch ->
+        PolicyValue.predict_prepared(
+          previous.predict,
+          previous.state.model_state,
+          previous.schema,
+          Enum.map(batch, & &1.prepared),
+          batch_size
+        )
+      end)
+      |> Enum.map(& &1.value)
+
+    Model.gae_targets(examples, values)
+  end
+
+  defp training_targets(_, _, examples, _), do: examples
 
   defp model_kind(:strategic), do: {Model, :strategic_checkpoint}
   defp model_kind(:tactical), do: {Tactical.Model, :tactical_checkpoint}

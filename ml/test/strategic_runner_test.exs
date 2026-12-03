@@ -35,6 +35,24 @@ defmodule SpireML.StrategicRunnerTest do
              ]
     end
 
+    assert [%{done: true, step_win: 1.0} | previous] = Enum.reverse(result.strategic)
+    assert Enum.all?(previous, &match?(%{done: false, step_win: +0.0}, &1))
+
+    for suffix <- Enum.chunk_every(result.strategic, 2, 1) do
+      case suffix do
+        [current, next] ->
+          assert_in_delta current.step_progress, hd(current.value) - hd(next.value), 1.0e-9
+
+        [terminal] ->
+          assert terminal.step_progress == hd(terminal.value)
+      end
+    end
+
+    uncollected = Runner.play(run, rng, :heuristic, :uniform, search(), 400, collect: false)
+    assert uncollected.strategic == []
+    assert uncollected.decision_mix.card_claims > 0
+    assert uncollected.decision_mix.gold_claims > 0
+
     assert result.strategic |> Enum.map(& &1.frame.observation.region) |> Enum.uniq() ==
              [:exordium, :city, :beyond]
 
@@ -56,7 +74,15 @@ defmodule SpireML.StrategicRunnerTest do
     assert result.status == :lost
     assert [%{floor: 1, outcome: %{won: false}}] = result.combats
     assert result.floors == 0
-    assert %{floors: 0, boss_clears: 0, value: [+0.0, +0.0]} = List.last(result.strategic)
+
+    assert %{
+             floors: 0,
+             boss_clears: 0,
+             value: [+0.0, +0.0],
+             done: true,
+             step_progress: +0.0,
+             step_win: +0.0
+           } = List.last(result.strategic)
   end
 
   test "retains completed combats at a run limit without labeling an unfinished run a loss" do

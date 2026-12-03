@@ -163,6 +163,38 @@ defmodule SpireML.StrategicTest do
     end
   end
 
+  test "summarizes card and gold claims per offer and counts other run decisions" do
+    run = %{
+      status: :lost,
+      floors: 2,
+      won: false,
+      boss_clears: %{},
+      combats: [],
+      preview_fallbacks: 0,
+      handoff_decisions: 0
+    }
+
+    first = %{card_claims: 1, gold_claims: 2, rests: 1, elites_entered: 1, shop_buys: 2}
+    second = %{card_claims: 2, card_skips: 3, gold_skips: 2, smiths: 2, shop_removals: 1}
+    episodes = for mix <- [first, second], do: %{run: Map.put(run, :decision_mix, mix)}
+
+    assert Strategic.summarize(episodes).decision_mix == %{
+             card_claims: 3,
+             card_offers: 6,
+             card_take_rate: 0.5,
+             gold_claims: 2,
+             gold_offers: 4,
+             gold_claim_rate: 0.5,
+             rests: 1,
+             smiths: 2,
+             elites_entered: 1,
+             shop_buys: 2,
+             shop_removals: 1
+           }
+
+    assert %{card_take_rate: nil, gold_claim_rate: nil} = Strategic.summarize([]).decision_mix
+  end
+
   defp spec do
     spec = "experiments/strategic.v1.json" |> File.read!() |> :json.decode()
 
