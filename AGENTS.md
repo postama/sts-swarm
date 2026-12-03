@@ -37,6 +37,12 @@ From `ml/`, invoke the tactical experiment with `mix spire.tactical` and
 any required arguments. The task defaults to the accelerated Mix environment,
 so the plain `mix` command can use its saved approval.
 
+From `ml/`, run the strategic baseline in a sandbox that blocks local TCP
+with `MIX_OS_CONCURRENCY_LOCK=0 mix spire.strategic`. This disables Mix's
+build lock, so use the command when no other Mix process is building in
+the same directory. A TCP warning about subscribing to Mix events can
+still appear while the experiment runs.
+
 For catalog work, verify behavior against its source, add focused behavioral
 coverage, and follow the established workflow of separate commits for each
 shared behavior or catalog entity. Report what was verified and any remaining
