@@ -3,7 +3,7 @@ defmodule SpireML.StrategicTest do
   import ExUnit.CaptureIO
   alias Spire.RunMap
   alias Spire.Content.BoardGame.Potions
-  alias SpireML.{Artifact, Encoder, Scenario, Strategic, Trainer}
+  alias SpireML.{Artifact, Scenario, Strategic, Trainer}
   alias SpireML.Strategic.Runner
   alias SpireML.Tactical.Model, as: TacticalModel
 
@@ -110,7 +110,7 @@ defmodule SpireML.StrategicTest do
     uniform = play.(:uniform)
     row = uniform.combats |> hd() |> Map.fetch!(:decisions) |> hd()
     prepared = TacticalModel.prepare(row.frame)
-    schema = Encoder.replay_schema(prepared, nil)
+    schema = TacticalModel.schema([prepared])
     config = spec["models"]["tactical"]
     compiler = Trainer.compiler_options(config["compiler"])
     network = TacticalModel.build(schema, config)
@@ -148,8 +148,7 @@ defmodule SpireML.StrategicTest do
       next = Artifact.read(root, :tactical_checkpoint, first.tactical_checkpoint)
       assert next.previous_checkpoint == initial
       assert next.initial_parameters == parameters
-      assert Map.take(next.schema.vocabulary, Map.keys(schema.vocabulary)) == schema.vocabulary
-      assert map_size(next.schema.vocabulary) > map_size(schema.vocabulary)
+      assert next.schema == schema
 
       {_, %{count: count}} = Nx.deserialize(optimizer)
       {_, %{count: next_count}} = Nx.deserialize(next.optimizer)

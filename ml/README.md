@@ -180,8 +180,9 @@ The first round uses uniform Strategic choices. By default it also uses
 uniform Tactical search priors. With `--tactical-checkpoint`, it guides
 Tactical search from a saved checkpoint in `--root`. Use a manifest with
 compatible Tactical model dimensions. Round 1 continues the checkpoint's
-parameters, vocabulary indices, and Adam state, and the experiment artifact
-records the initial checkpoint ID. Later rounds use both preceding
+parameters, vocabulary indices, and Adam state. Fixed-size vocabularies
+continue to map unseen categories to the reserved unknown index. The experiment
+artifact records the initial checkpoint ID. Later rounds use both preceding
 checkpoints and continue their Adam states over the configured replay window.
 The run records terminal labels for finished campaigns and finished combats.
 A truncated run can still supply combat examples from its completed encounters.

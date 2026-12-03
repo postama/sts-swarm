@@ -53,18 +53,21 @@ defmodule SpireML.Encoder do
     Map.put(schema, :vocabulary_capacity, max(2048, 2 * (map_size(schema.vocabulary) + 2)))
   end
 
-  def replay_schema(prepared, schema) do
+  def replay_schema(prepared, %{vocabulary_capacity: capacity} = schema) do
     first = map_size(schema.vocabulary) + 2
 
     new_entries =
       prepared
       |> token_categories()
       |> Enum.reject(&Map.has_key?(schema.vocabulary, &1))
-      |> Enum.take(schema.vocabulary_capacity - first)
+      |> Enum.take(capacity - first)
       |> Enum.with_index(first)
 
     %{schema | vocabulary: Enum.into(new_entries, schema.vocabulary)}
   end
+
+  # Standalone checkpoints allocate one embedding row per vocabulary index.
+  def replay_schema(_prepared, %{vocabulary: _} = schema), do: schema
 
   defp token_categories(prepared) do
     prepared
