@@ -1,7 +1,7 @@
 defmodule Spire.Neow do
   @moduledoc "Neow's starting reward and one physical three-option blessing."
   alias Spire.{RNG, RunEvent, RunEventDefinition}
-  import RunEventDefinition, only: [new: 2, option: 2, rule: 2]
+  import RunEventDefinition, only: [new: 2, option: 3, rule: 2]
 
   @blessings [
     "-= -t DX",
@@ -44,7 +44,8 @@ defmodule Spire.Neow do
       |> Enum.with_index(1)
       |> Enum.map(fn {<<cost, reward>>, index} ->
         {before, after_reward} = cost(cost)
-        option(Integer.to_string(index), before ++ reward(reward) ++ after_reward)
+        settings = if cost == ?G, do: [min_gold: 3], else: []
+        option(Integer.to_string(index), before ++ reward(reward) ++ after_reward, settings)
       end)
 
     new("neow", options)

@@ -243,17 +243,34 @@ defmodule Spire.RunTest do
   test "solo setup resolves the first card choice and exposes only one Neow offer" do
     map = RunMap.new([room("first", 0, :combat)], [], "first")
     run = Run.board_game(items(), %{exordium: map}, :ironclad, seed: 17)
-    assert State.actor!(run.items.state, "p").gold == 1
+    assert State.actor!(run.items.state, "p").gold == 2
     assert Map.has_key?(run.items.relics, "BoardGame:BGTheDieRelic")
     assert length(Spire.Neow.pool(false)) == 14
     assert length(Spire.Neow.pool(true)) == 20
-    assert Run.observe(run).opening == nil
+    assert length(Run.observe(run).opening.options) == 3
+    refute Enum.any?(Run.legal_actions(run), &match?({:neow, _}, &1))
     refute {:enter_room, "first"} in Run.legal_actions(run)
 
     selected = Run.step(run, {:item, :skip_run_reward})
-    assert length(Run.observe(selected).opening.options) == 3
+    assert Run.observe(selected).opening == Run.observe(run).opening
     assert selected == Run.step(run, {:item, :skip_run_reward})
-    assert Enum.all?([1, 2, 3], &({:neow, Integer.to_string(&1)} in Run.legal_actions(selected)))
+    assert Enum.all?([1, 2], &({:neow, Integer.to_string(&1)} in Run.legal_actions(selected)))
+  end
+
+  test "Neow shows a Gold payment option before it becomes affordable" do
+    opening = %Spire.RunEvent{definition: Spire.Neow.definition("-5 -P G%")}
+    map = RunMap.new([room("first", 0, :combat)], [], "first")
+    run = Run.board_game(items(), %{exordium: map}, :ironclad, seed: 17)
+
+    run = %{run | opening: opening}
+    assert length(Run.observe(run).opening.options) == 3
+    after_red = Run.step(run, {:item, :skip_run_reward})
+    refute {:neow, "3"} in Run.legal_actions(after_red)
+
+    enough_gold = put_in(after_red.items.state.actors["p"].gold, 3)
+    assert {:neow, "3"} in Run.legal_actions(enough_gold)
+    paid = Run.step(enough_gold, {:neow, "3"})
+    assert State.actor!(paid.items.state, "p").gold == 0
   end
 
   test "Neow resolves the selected blessing before drawing its Curse" do

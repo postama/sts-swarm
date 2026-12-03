@@ -93,7 +93,7 @@ defmodule Spire.Run do
       )
 
     items =
-      RunItems.resolve_effects(items, [Effect.gain_gold(items.owner, Quantity.literal(:gold, 1))])
+      RunItems.resolve_effects(items, [Effect.gain_gold(items.owner, Quantity.literal(:gold, 2))])
 
     new(
       items,
@@ -815,14 +815,19 @@ defmodule Spire.Run do
   defp start_opening(run, false), do: run
 
   defp start_opening(run, true) do
+    {opening, rng} = Neow.draw(run.items, run.rng, run.colorless_unlocked)
     items = RunItems.open_card_offer(run.items, :normal, 3)
-    settle_opening(%{run | phase: :opening_start, items: items})
+    settle_opening(%{run | phase: :opening_start, items: items, opening: opening, rng: rng})
   end
 
   defp settle_opening(%{phase: :opening_start} = run) do
     if RunItems.settled?(run.items) do
-      {event, rng} = Neow.draw(run.items, run.rng, run.colorless_unlocked)
-      %{run | opening: event, rng: rng, phase: :opening_choice}
+      {opening, rng} =
+        if run.opening,
+          do: {run.opening, run.rng},
+          else: Neow.draw(run.items, run.rng, run.colorless_unlocked)
+
+      %{run | opening: opening, rng: rng, phase: :opening_choice}
     else
       run
     end

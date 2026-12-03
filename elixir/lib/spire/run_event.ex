@@ -69,11 +69,16 @@ defmodule Spire.RunEvent do
       reward_sources: event.reward_sources,
       options:
         if(is_nil(event.option),
-          do: Enum.map(options(event, items, character), &Definition.observe_option/1),
+          do: Enum.map(visible_options(event, items, character), &Definition.observe_option/1),
           else: []
         )
     }
   end
+
+  defp visible_options(%{definition: %{key: "neow", options: options}}, _items, _character),
+    do: options
+
+  defp visible_options(event, items, character), do: options(event, items, character)
 
   def actions(%{reward_sources: kind}, items, character) when kind in [:normal, :rare] do
     selections = RunItems.mixed_sources(items, kind, character)
