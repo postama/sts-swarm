@@ -102,6 +102,90 @@ were zero across both paired evaluations.
 | v3 PPO-Clip | Final Strategic checkpoint | `8acc2d21b8256ad726dd59c2f500169d57e3f55114ce1d228ad1e9e71a5be0e9` |
 | v3 PPO-Clip | Final Tactical checkpoint | `a3d840ef8583939f45debc9bba4dccf4698321df087fc14229abba67312b2389` |
 
+## Strategic v4
+
+The [v4 manifest](strategic.v4.json) ran at revision `cd2bff54` in 685.05 s.
+It used five rounds of 16 Ironclad campaigns on the bundled boards and four
+Tactical simulations per decision for training and evaluation. Strategic began
+from uniform choices and used only the current round for PPO updates. Tactical
+resumed its initial checkpoint and replayed up to three rounds. All 80 training
+campaigns ended in losses.
+
+| Round | Seeds | Mean floors | Combat wins | Mean combat deck size | Cards claimed / offered | Rests / smiths | Elites entered | Strategic / Tactical decisions collected | Strategic / Tactical replay decisions |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1–16 | 6.875 | 47/63 | 11.92 | 50/66 | 0 / 7 | 12 | 274 / 1,508 | 274 / 1,508 |
+| 2 | 31–46 | 8.125 | 53/69 | 11.83 | 50/71 | 2 / 17 | 11 | 315 / 1,855 | 315 / 3,363 |
+| 3 | 61–76 | 5.250 | 38/54 | 11.19 | 40/57 | 0 / 4 | 11 | 235 / 1,323 | 235 / 4,686 |
+| 4 | 121–136 | 7.875 | 50/66 | 11.94 | 51/70 | 1 / 15 | 13 | 316 / 1,600 | 316 / 4,778 |
+| 5 | 151–166 | 6.313 | 42/58 | 11.62 | 37/63 | 0 / 5 | 7 | 266 / 1,436 | 266 / 4,359 |
+
+The three paired policies shared evaluation seeds 101–108 and the final
+Tactical checkpoint. Mean terminal HP includes combat losses. Heuristic
+seed 102 hit the combat decision limit after clearing 12 floors. All other
+campaigns ended in losses. Preview fallbacks and item handoffs were zero.
+
+| Policy | Mean floors | Act I / II / III boss clears | Combat wins | Mean terminal HP | Mean combat deck size | Cards claimed / offered | Rests / smiths |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | 6.625 | 0 / 0 / 0 | 23/31 | 5.74 | 11.87 | 20/31 | 1 / 5 |
+| Heuristic | 11.125 | 1 / 0 / 0 | 36/43 | 7.44 | 13.63 | 43/45 | 8 / 7 |
+| Trained | 7.625 | 0 / 0 / 0 | 30/38 | 6.63 | 10.29 | 0/38 | 0 / 4 |
+
+| Policy | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | 12 | 12 | 3 | 9 | 4 | 2 | 4 | 7 |
+| Heuristic | 12 | 12 | 4 | 12 | 10 | 12 | 22 | 5 |
+| Trained | 4 | 9 | 4 | 7 | 5 | 10 | 12 | 10 |
+
+### Seed 102 Gambler’s Brew fix
+
+Commit `ee3e7a9c` made Strategic self-play commit known event die faces as part
+of the selection. Rerolls still return control to the policy after revealing
+their result. The v3 Trained seed-102 replay with the fix selected face 6 once
+at the Lab event, finished the event, and cleared eight floors before losing.
+The v4 Trained run on that seed cleared nine floors before losing.
+
+### Dual-checkpoint resume smoke check
+
+The 40.26 s smoke run resumed both final v4 checkpoints on training seeds 1 and
+31, with one Tactical simulation per decision and one epoch per model per
+round. It collected 30 / 136 and 26 / 124 Strategic / Tactical decisions.
+Round 2 used 26 Strategic decisions and 260 Tactical replay decisions. The
+saved checkpoints preserved parameter and vocabulary continuity, and the
+first resumed Adam counters advanced from 184 to 185 for Strategic and from
+3,816 to 3,821 for Tactical. On evaluation seed 101, Random, Heuristic, and
+Trained cleared 10, 12, and 4 floors respectively.
+
+### Strategic v4 artifact IDs
+
+| Run | Artifact | SHA-256 |
+| --- | --- | --- |
+| v4 | Initial Tactical checkpoint | `7a7a9f1d3bb6d5821f3a31d4ca120badb21764050c856b35800e1c1dadcba669` |
+| v4 | Experiment | `25af9e7db23a970470c43ab699f1332235dbec164e9fce3bbd5ebbbb9d71d2fa` |
+| v4 | Paired evaluation | `5e4777be3f95652f6687ed0644fe45f002ddda88ed64ff2202758cd7b76b2945` |
+| v4 | Round 1 trajectories | `af6436714432cb016a949f833b77a0662e4480a1c75aa177f496efd8cfa2b3d5` |
+| v4 | Round 1 Strategic checkpoint | `2f91a3fa604fd2cbdd0fb044b3ca3d828286571056799693035678aca5eac466` |
+| v4 | Round 1 Tactical checkpoint | `27250172bd8aa8aeb722d185ff5355208273eacd2fde3e92d311b64fbc66621d` |
+| v4 | Round 2 trajectories | `c0b2da46a9a9695f6427ee0a7c5205f4cefcec1ccd5a6cb86a686197418233f9` |
+| v4 | Round 2 Strategic checkpoint | `0c0a291e298028983e1a45d499569f07cb9bdec7cc7e5b384eca08d08c741511` |
+| v4 | Round 2 Tactical checkpoint | `c1b3cda9c5ab8de6904cda8fb1aa04fc50b56902202c62b8d221ba831b7923ae` |
+| v4 | Round 3 trajectories | `a57768fa221a9c7a51cb317afefc4fff9d18c833310ecae7b995d34673a4bd98` |
+| v4 | Round 3 Strategic checkpoint | `289ac4ceaa877411c4a11978fe5605be81b8dbab97c052024da243181990d22e` |
+| v4 | Round 3 Tactical checkpoint | `616d3ff4819f5a37664c76d808e8d92602275cab7bfd9639cf3d68470d5fcd3b` |
+| v4 | Round 4 trajectories | `856635b2d7fa7d8642f92068e6411cb3ec5966f7581bc287d1000141893d33b5` |
+| v4 | Round 4 Strategic checkpoint | `f1329288bbb241e0ada464c3d6a675a2a9d6bada984ddc9ce853f18344c3b292` |
+| v4 | Round 4 Tactical checkpoint | `772527a9f940c215c4b1613e7860c7b6906e4393f2d5b10c1f53e2eeeb3f2806` |
+| v4 | Round 5 trajectories | `1d04dacc80cd16d65f91d6f735e90cde4685b37e5b1f06c84ecd2ea9b928047a` |
+| v4 | Round 5 Strategic checkpoint | `b01d4581124c10f5c338c0c720585520b73ba691b0cdace26cc308f86712e4a5` |
+| v4 | Round 5 Tactical checkpoint | `66cc8ac65151c565b051e925dc9e867ffca8d1868cab55dbf28dfff183a1c63b` |
+| Resume smoke | Experiment | `e2ca6bdebe687e5615ca0f9f5462c998d3df2bdd1add4ae2a826968f3adcf645` |
+| Resume smoke | Paired evaluation | `596a326e655a8c341a4829563e7de2effa836b33e4c586c14135665ca173b8e0` |
+| Resume smoke | Round 1 trajectories | `f08835bbd23aeb910fb3803c30a8eb079c670923cc7b2f90baf3722fd4a7f966` |
+| Resume smoke | Round 1 Strategic checkpoint | `572c483bc6487900175ebf4f25e1b6e0baffdbe4434299c4afe9c636c0d4e74a` |
+| Resume smoke | Round 1 Tactical checkpoint | `5166078b8ba734ef5795b02cccc9ed6548d12868ca3291f006c0426f9b25dedb` |
+| Resume smoke | Round 2 trajectories | `617cf32b20e0aa63a7f3bb14fc80e524c2285e51b5630da45c26668e56035e88` |
+| Resume smoke | Round 2 Strategic checkpoint | `55406ba23dfb50ec7b693a4f3986ffb7b16cb3da7524874a9720fbe7e5dd62c8` |
+| Resume smoke | Round 2 Tactical checkpoint | `72b7486e1c1542d58c8324841593e812096db728f0aeeab5ed69ae22d73c387c` |
+
 ## Strategic v1 smoke run
 
 Ran `mix spire.strategic --smoke` in `ml/` on December 3, 2026, at
