@@ -26,7 +26,7 @@ strings; update this file instead.
 | Defect cards (base + upgrade faces) | 62 cards | 124 | 0 | 0 | 0 | 0 |
 | Watcher cards (base + upgrade faces) | 64 cards | 128 | 0 | 0 | 0 | 0 |
 | Colorless, curses, statuses & internal cards | 46 cards | 54 | 0 | 4 | 0 | 34 |
-| Relics | 89 relics | 75 | 0 | 11 | 3 | 0 |
+| Relics | 89 relics | 78 | 0 | 11 | 0 | 0 |
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
 | Monsters | 140 monsters | 0 | 0 | 140 | 0 | 0 |
 | Encounters | 64 encounters | 0 | 0 | 64 | 0 | 0 |
@@ -40,6 +40,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-03 | Final relic fixes (`BGAkabeko`, `BGRed Skull`, `BGCalipers`) | compendium card images | Resolved all 3 remaining relic discrepancies with backward-compatible v1 codec support (`0fc578a6`, `064e3987`, Calipers commit). 0 discrepancies remain across all 382 audited compendium items (655 faces). |
 | 2026-12-03 | Discrepancy fixes (cards & relics) | compendium card images | Fixed `BGClaw+`, `BGMeteorStrike+`, `BGSadistic Nature`/`+`, `BGDouble Tap+` (`fb257007`), `BGLegSweep`, `BGPerseverance` (`5de5db37`), `BGMayhemPower` (`30519fbb`), and `BGRed Skull` price, `BGNinjaScroll` payment, `BGRing of the Serpent` trigger (`9632156e`). Only 3 minor v1-checkpoint-preserving relic differences remain (`BGAkabeko`, `BGCalipers`, `BGRed Skull` trigger). |
 | 2026-12-03 | Silent (64), Defect (62), Watcher (64), Colorless (22), Curses (10), Potions (21), Relics (78) | compendium card images (`rustywolf.github.io/sts/`) | Staged visual workflow audit (321 items / 533 faces): 5 high-severity discrepancies (`BGClaw+`, `BGMeteorStrike+`, `BGSadistic Nature`, `BGMayhem`, `BGRed Skull`), 8 minor discrepancies (`BGLegSweep`, `BGTURBO`, `BGPerseverance`, `BGAkabeko`, `BGCalipers`, `BGNinjaScroll`, `BGRed Skull` trigger, `BGRing of the Serpent`), and 13 solo-mode notes. All 10 Curses and 21 Potions matched cleanly. |
 | 2026-12-02 | Ironclad cards (61 cards / 122 faces) | compendium card images (`rustywolf.github.io/sts/`) | Visual workflow audit: 121 faces verified, 1 minor discrepancy (`BGDouble Tap+` omits non-replayable restriction), `BGUppercut+` resolved (2 Vuln, 1 Weak), 3 solo-mode `to any player` notes (`BGDefend_R+`, `BGSpot Weakness`, `BGTrue Grit`). |
@@ -375,7 +376,7 @@ Record each verification session here (newest first).
 
 | Key | Status | Source | Notes |
 | --- | --- | --- | --- |
-| `BGAkabeko` | discrepancy | compendium card images | Minor: mechanic / resource type (Strength vs HitBonus) — image: Once per combat: Gain 1 Strength (muscle icon) for one Attack. (Shop price: 6 Gold) vs Elixir: Relic.active with max_per_combat: 1 applies "vigor_for_next_attack" (duration: :attack_end) granting HitBonus.new(Condition.all([]), Quantity.literal(:damage, 1)) instead of +1 :strength resource. Shop price in relics.ex is 6 Gold. |
+| `BGAkabeko` | verified | compendium card images | Fixed to temporary `+1 :strength` expiring on `:attack_played` (`0fc578a6`) |
 | `BGAnchor` | verified | compendium card images | |
 | `BGAstrolabe` | verified | compendium card images | |
 | `BGBag of Preparation` | verified | compendium card images | |
@@ -383,7 +384,7 @@ Record each verification session here (newest first).
 | `BGBlack Blood` | verified | compendium card images | |
 | `BGBlood Vial` | verified | compendium card images | |
 | `BGBlue Candle` | verified | compendium card images | |
-| `BGCalipers` | discrepancy | compendium card images | Minor: activation timing — image: Once per combat: Keep your leftover Block from last turn. (Shop price: 6 Gold) vs Elixir: Relic.active with max_per_combat: 1 applies "preserve_block_at_next_reset" (duration: :after_reset, reset_retention: [:block]), which must be activated on the preceding turn before enemy actions and turn_reset rather than reactively at start of next turn. Shop price in relics.ex is 6 Gold. |
+| `BGCalipers` | verified | compendium card images | Fixed to reactive leftover Block restoration via `TurnStats.leftover_block` |
 | `BGCalling Bell` | verified | compendium card images | |
 | `BGCaptainsWheel` | verified | compendium card images | |
 | `BGCentennialPuzzle` | verified | compendium card images | |
@@ -433,7 +434,7 @@ Record each verification session here (newest first).
 | `BGPen Nib` | verified | compendium card images | |
 | `BGPocketwatch` | verified | compendium card images | |
 | `BGPrismaticShard` | pending | — |  |
-| `BGRed Skull` | discrepancy | compendium card images | Price fixed 8 -> 9 Gold (`9632156e`); minor: auto-trigger on shuffle vs activatable once-per-combat (kept to preserve v1 `CombatStats` checkpoint schema) |
+| `BGRed Skull` | verified | compendium card images | Fixed price 8 -> 9 Gold (`9632156e`) and activatable once-per-combat after shuffle (`064e3987`) |
 | `BGRedMask` | verified | compendium card images | |
 | `BGRegal Pillow` | verified | compendium card images | |
 | `BGRing of the Serpent` | verified | compendium card images | Fixed to `:turn_start` draw trigger (`9632156e`) |
