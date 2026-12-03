@@ -13,17 +13,21 @@ defmodule SpireML.Tactical.Benchmark do
     "BoardGame:2 Louse",
     "BoardGame:Jaw Worm (Medium)"
   ]
+  @hard_encounters ["BoardGame:Gremlin Nob", "BoardGame:Lagavulin", "BoardGame:3 Sentries"]
+  @drafted Enum.drop(@starter, 1) ++ ["BGIron Wave", "BGUppercut+", "BGShrug It Off"]
   @suites [:lethal, :tradeoff, :act_one]
 
   def suites, do: @suites
 
-  def cases(suite, seeds) when suite in [:lethal, :tradeoff] do
+  def cases(suite, seeds, encounters \\ :original)
+
+  def cases(suite, seeds, _) when suite in [:lethal, :tradeoff] do
     for seed <- seeds, variant <- [0, 1], do: tactical_case(suite, variant, seed)
   end
 
-  def cases(:act_one, seeds) do
-    for encounter <- @encounters,
-        prepared = Scenario.prepare(act_one_recipe(encounter)),
+  def cases(:act_one, seeds, encounters) do
+    for {encounter, cards} <- act_one_encounters(encounters),
+        prepared = Scenario.prepare(act_one_recipe(encounter, cards)),
         seed <- seeds do
       {combat, rng} = Scenario.build(prepared, seed)
 
@@ -37,6 +41,11 @@ defmodule SpireML.Tactical.Benchmark do
       }
     end
   end
+
+  defp act_one_encounters(:original), do: Enum.map(@encounters, &{&1, @starter})
+
+  defp act_one_encounters(:expanded),
+    do: act_one_encounters(:original) ++ Enum.map(@hard_encounters, &{&1, @drafted})
 
   def evaluate(cases, policy, limit, workers \\ 1) do
     rows =
@@ -116,11 +125,11 @@ defmodule SpireML.Tactical.Benchmark do
     end
   end
 
-  defp act_one_recipe(encounter) do
+  defp act_one_recipe(encounter, cards) do
     %{
       "mode" => "combat",
       "start" => "setup",
-      "cards" => @starter,
+      "cards" => cards,
       "encounter" => encounter,
       "copies" => 1,
       "relics" => ["BoardGame:BurningBlood"]

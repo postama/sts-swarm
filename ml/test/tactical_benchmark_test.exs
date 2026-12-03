@@ -51,4 +51,17 @@ defmodule SpireML.TacticalBenchmarkTest do
       assert result.act_one.cases == 8
     end
   end
+
+  test "expanded Act I includes elites with the drafted deck" do
+    cases = Benchmark.cases(:act_one, 1..1, :expanded)
+    assert length(cases) == 7
+
+    sentries = Enum.find(cases, &(&1.variant == "BoardGame:3 Sentries"))
+    assert length(sentries.combat.enemy_order) == 3
+    assert "BGUppercut+" in Map.values(sentries.combat.catalog.copies)
+
+    result = Benchmark.evaluate(cases, fn _ -> &Baseline.greedy/2 end, 120)
+    assert result.act_one.cases == 7
+    assert result.act_one.truncated == 0
+  end
 end

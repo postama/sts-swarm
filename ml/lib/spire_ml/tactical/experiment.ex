@@ -12,7 +12,8 @@ defmodule SpireML.Tactical.Experiment do
     search = search_options(spec["search"])
     limit = spec["decision_limit"]
     workers = Map.get(spec, "workers", 1)
-    test_cases = cases(spec["evaluation_seeds"])
+    encounters = encounter_set(Map.get(spec, "encounters", "original"))
+    test_cases = cases(spec["evaluation_seeds"], encounters)
 
     provenance = Map.put(Manifest.provenance(), :tactical_source, source_id())
     experiment = Artifact.write(root, :tactical_experiment, %{spec: spec, provenance: provenance})
@@ -20,15 +21,16 @@ defmodule SpireML.Tactical.Experiment do
     rounds =
       Enum.reduce(spec["training_seeds"], [], fn seeds, previous ->
         round = length(previous) + 1
+        training_cases = cases(seeds, encounters)
 
         {episodes, counts} =
           case previous do
             [] ->
-              collect(cases(seeds), :uniform, search, limit, workers)
+              collect(training_cases, :uniform, search, limit, workers)
 
             [trained | _] ->
               Inference.with_guide(inference_model(trained, trained.state), workers, fn guide ->
-                collect(cases(seeds), guide, search, limit, workers)
+                collect(training_cases, guide, search, limit, workers)
               end)
           end
 
@@ -221,8 +223,11 @@ defmodule SpireML.Tactical.Experiment do
     end
   end
 
-  defp cases([first, last]),
-    do: Enum.flat_map(Benchmark.suites(), &Benchmark.cases(&1, first..last))
+  defp cases([first, last], encounters),
+    do: Enum.flat_map(Benchmark.suites(), &Benchmark.cases(&1, first..last, encounters))
+
+  defp encounter_set("original"), do: :original
+  defp encounter_set("expanded"), do: :expanded
 
   defp search_options(config) do
     [
