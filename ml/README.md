@@ -92,7 +92,7 @@ See [Phase 0 results](experiments/phase0-results.md) for the recorded experiment
 
 ## Tactical combat self-play
 
-From this directory, run the seeded EXLA CPU experiment with:
+Run the seeded EXLA CPU experiment from this directory.
 
 ```sh
 MIX_ENV=accelerated mix spire.tactical
@@ -120,4 +120,5 @@ draw membership from that list and visible card zones, preserves the known
 top prefix, and resamples concealed order and gameplay RNG for each
 simulation. Search is scoped to solo combat with accounted-for draws and no
 concealed potion deck. Only public observations and legal consequence
-previews reach the model.
+previews reach the model. See the [tactical results](experiments/tactical-results.md)
+for the recorded comparison.
