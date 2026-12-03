@@ -48,7 +48,7 @@ defmodule Spire.LegSweepTest do
     end
   end
 
-  test "Block facts see the pre-Weak state and their reactions wait until card cleanup" do
+  test "Weak applies before Block facts and their reactions wait until card cleanup" do
     for card <- LegSweep.definitions(), block <- [19, 20], weak <- [0, 2, 3] do
       catalog = Catalog.new(LegSweep.definitions(), %{"copy" => card.key})
 
@@ -94,12 +94,12 @@ defmodule Spire.LegSweepTest do
       assert State.actor!(queued, "b").weak == 0
       assert State.zones!(queued, "p").discard == ["copy"]
 
-      assert Enum.find_index(trace, &(&1.op == :gain_block)) <
-               Enum.find_index(trace, &(&1.op == :apply_weak))
+      assert Enum.find_index(trace, &(&1.op == :apply_weak)) <
+               Enum.find_index(trace, &(&1.op == :gain_block))
 
-      refute Enum.any?(queued.reactions.pending, &(&1.trigger == "late"))
-      early = block == 19 and weak == 0
-      assert Enum.any?(queued.reactions.pending, &(&1.trigger == "early")) == early
+      refute Enum.any?(queued.reactions.pending, &(&1.trigger == "early"))
+      late = block == 19 and weak == 0
+      assert Enum.any?(queued.reactions.pending, &(&1.trigger == "late")) == late
 
       done =
         Enum.reduce(queued.reactions.pending, queued, fn _, current ->
@@ -108,7 +108,7 @@ defmodule Spire.LegSweepTest do
           next
         end)
 
-      assert State.actor!(done, "p").energy == if(early, do: 1, else: 0)
+      assert State.actor!(done, "p").energy == if(late, do: 5, else: 0)
       assert State.actor!(done, "p").block == 20
     end
   end

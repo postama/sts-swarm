@@ -56,7 +56,7 @@ defmodule Spire.PerseveranceTest do
       assert done.rng.state == example["after"]["rng_state"]
       gains = Enum.filter(trace, &(&1.op == :gain_block))
       base = if example["key"] == "BGPerseverance", do: 1, else: 2
-      assert Enum.map(gains, & &1.amount) == [base] ++ if(example["retained"], do: [2], else: [])
+      assert Enum.map(gains, & &1.amount) == [if(example["retained"], do: base + 2, else: base)]
 
       assert CardPlay.preview(initial, catalog, "p", action) == %{
                observation: State.observe(done),

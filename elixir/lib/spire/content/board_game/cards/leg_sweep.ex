@@ -11,8 +11,8 @@ defmodule Spire.Content.BoardGame.Cards.LegSweep do
       Quantity.literal(:energy, 2),
       :skill,
       Program.sequence([
-        Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, block)),
-        Effect.apply_weak(Target.relative(:target), Quantity.literal(:weak, 1))
+        Effect.apply_weak(Target.relative(:target), Quantity.literal(:weak, 1)),
+        Effect.gain_card_block(Target.relative(:self), Quantity.literal(:block, block))
       ]),
       options ++ [target: :enemy, rarity: :uncommon, character: :silent]
     )
