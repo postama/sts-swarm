@@ -35,6 +35,7 @@ defmodule Spire.RunItems do
     defect: {:normal_defect, :rare_defect},
     watcher: {:normal_watcher, :rare_watcher}
   }
+  @foreign_deck_kinds @foreign_decks |> Map.values() |> Enum.flat_map(&Tuple.to_list/1)
   defstruct [
     :state,
     :owner,
@@ -526,7 +527,7 @@ defmodule Spire.RunItems do
     do: take_pack(run, kind, size)
 
   def foreign_decks(character), do: Map.fetch!(@foreign_decks, character)
-  def foreign_deck_kinds, do: @foreign_decks |> Map.values() |> Enum.flat_map(&Tuple.to_list/1)
+  def foreign_deck_kinds, do: @foreign_deck_kinds
 
   def open_card_offer(run, kind, amount, character \\ nil)
 
@@ -1036,14 +1037,53 @@ defmodule Spire.RunItems do
         acquire_relic(run, relic, Enum.fetch!(offer.sources, index))
 
       %Card{} = card ->
-        if Map.get(offer, :upgraded, false) and card.upgrade,
-          do: add_card(run, Card.upgraded(card)),
-          else: add_card(run, card)
+        card =
+          if Map.get(offer, :upgraded, false) and card.upgrade,
+            do: Card.upgraded(card),
+            else: card
+
+        run
+        |> add_card(card)
+        |> grant_foreign_card_board(card, Enum.fetch!(offer.sources, index))
 
       nil ->
         run
     end
   end
+
+  defp grant_foreign_card_board(run, card, source) when source in @foreign_deck_kinds do
+    key = "BGPrismaticShard"
+
+    if not Map.has_key?(run.relics, key) and
+         Enum.any?(
+           [card.body, card.intrinsic, card.on_draw, card.on_scry_discard],
+           &uses_foreign_board?/1
+         ) do
+      acquire_relic(run, Spire.Content.BoardGame.Relics.fetch!(key), nil)
+    else
+      run
+    end
+  end
+
+  defp grant_foreign_card_board(run, _card, _source), do: run
+
+  defp uses_foreign_board?(%Spire.StanceChange{stance: stance}), do: stance != :neutral
+  defp uses_foreign_board?(%Spire.Orbs{}), do: true
+  defp uses_foreign_board?(%Spire.OrbModifier{}), do: true
+
+  defp uses_foreign_board?(%{__struct__: _} = rule),
+    do: rule |> Map.from_struct() |> uses_foreign_board?()
+
+  defp uses_foreign_board?(rule) when is_map(rule),
+    do: rule |> Map.values() |> uses_foreign_board?()
+
+  defp uses_foreign_board?(rules) when is_list(rules),
+    do: Enum.any?(rules, &uses_foreign_board?/1)
+
+  defp uses_foreign_board?(rule) when is_tuple(rule),
+    do: rule |> Tuple.to_list() |> uses_foreign_board?()
+
+  defp uses_foreign_board?(_), do: false
 
   defp selections(_choices, 0), do: [[]]
   defp selections([], _count), do: []

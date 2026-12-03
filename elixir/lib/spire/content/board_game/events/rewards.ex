@@ -100,12 +100,7 @@ defmodule Spire.Content.BoardGame.Events.Rewards do
           stage: "color",
           excluded_character: :silent
         ),
-        option(
-          "defect",
-          [
-            rule(:equip, 1, relic: "BGPrismaticShard"),
-            rule(:normal_offer, 3, character: :defect)
-          ],
+        option("defect", [rule(:normal_offer, 3, character: :defect)],
           stage: "color",
           excluded_character: :defect
         ),

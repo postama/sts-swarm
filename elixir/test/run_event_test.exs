@@ -1,7 +1,7 @@
 defmodule Spire.RunEventTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Actor, Catalog, Run, RunItems, RunMap, State}
+  alias Spire.{Actor, Catalog, Codec, Run, RunItems, RunMap, State}
   alias Spire.Content.BoardGame.{Cards, Events, Relics}
   alias Spire.RunMap.Room
 
@@ -310,6 +310,34 @@ defmodule Spire.RunEventTest do
     assert run.items.decks.normal_silent == [:golden_ticket]
     assert run.items.decks.rare_silent == []
     assert Catalog.card!(run.items.catalog, run.items.state, List.last(run.items.deck)) == rare
+  end
+
+  test "Note for Yourself grants a Shard only for an acquired card that uses the foreign board" do
+    for {character, key, shard?} <- [
+          {:defect, "BGGoForTheEyes", false},
+          {:defect, "BGCoolheaded", true},
+          {:watcher, "BGFearNoEvil", true}
+        ] do
+      {deck, _rare} = RunItems.foreign_decks(character)
+      card = Cards.fetch!(key)
+
+      offer =
+        ["BGANoteForYourself"]
+        |> run(character: :ironclad, decks: %{deck => [card]})
+        |> Run.step({:enter_room, "event"})
+        |> Run.step({:event, "continue"})
+        |> Run.step({:event, Atom.to_string(character)})
+
+      refute Map.has_key?(offer.items.relics, "BGPrismaticShard")
+      skipped = Run.step(offer, {:item, :skip_run_reward})
+      refute Map.has_key?(skipped.items.relics, "BGPrismaticShard")
+
+      claimed =
+        Run.step(Codec.decode_run(Codec.encode_run(offer)), {:item, {:claim_run_reward, 0}})
+
+      assert Map.has_key?(claimed.items.relics, "BGPrismaticShard") == shard?
+      assert claimed.items.decks[deck] == []
+    end
   end
 
   test "the Library reveals five physical cards and returns them when Read is declined" do
