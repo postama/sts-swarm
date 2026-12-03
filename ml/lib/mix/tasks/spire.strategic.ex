@@ -8,7 +8,13 @@ defmodule Mix.Tasks.Spire.Strategic do
 
     {options, []} =
       OptionParser.parse!(args,
-        strict: [manifest: :string, root: :string, smoke: :boolean, tactical_checkpoint: :string]
+        strict: [
+          manifest: :string,
+          root: :string,
+          smoke: :boolean,
+          strategic_checkpoint: :string,
+          tactical_checkpoint: :string
+        ]
       )
 
     spec =
@@ -23,7 +29,7 @@ defmodule Mix.Tasks.Spire.Strategic do
       SpireML.Strategic.run(
         spec,
         Keyword.get(options, :root, "artifacts"),
-        options[:tactical_checkpoint]
+        Keyword.take(options, [:strategic_checkpoint, :tactical_checkpoint])
       )
 
     IO.inspect(result, limit: :infinity, printable_limit: :infinity)

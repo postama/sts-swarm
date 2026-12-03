@@ -154,7 +154,8 @@ From this directory, run the seeded Ironclad experiment with EXLA.
 ```sh
 mix spire.strategic
 mix spire.strategic --smoke
-mix spire.strategic --manifest MANIFEST_PATH --tactical-checkpoint CHECKPOINT_SHA256
+mix spire.strategic --manifest MANIFEST_PATH \
+  --strategic-checkpoint STRATEGIC_SHA256 --tactical-checkpoint TACTICAL_SHA256
 ```
 
 The task defaults to the accelerated Mix environment and accepts
@@ -176,14 +177,24 @@ action, a clipped replay importance ratio, and a small entropy bonus.
 
 Tactical searches each combat with the configured simulation budget, preview
 prior, and same-turn lethal proof. Both agents learn from the same campaigns.
-The first round uses uniform Strategic choices. By default it also uses
-uniform Tactical search priors. With `--tactical-checkpoint`, it guides
-Tactical search from a saved checkpoint in `--root`. Use a manifest with
-compatible Tactical model dimensions. Round 1 continues the checkpoint's
-parameters, vocabulary indices, and Adam state. Fixed-size vocabularies
-continue to map unseen categories to the reserved unknown index. The experiment
-artifact records the initial checkpoint ID. Later rounds use both preceding
-checkpoints and continue their Adam states over the configured replay window.
+Round 1 defaults to uniform Strategic choices and uniform Tactical search
+priors. Pass either or both checkpoint flags to load saved models from
+`--root` with compatible manifest model dimensions. `--strategic-checkpoint`
+samples run decisions from the saved Strategic policy from Round 1.
+`--tactical-checkpoint` guides Tactical search from Round 1. Training continues
+each loaded checkpoint's parameters and Adam state, preserving its embedding
+table size and existing vocabulary indices. Standalone fixed vocabularies
+map unseen categories to the reserved unknown index. The experiment artifact
+records the initial checkpoint IDs and each new checkpoint links to its
+predecessor.
+
+The manifest's `replay_rounds` sets Tactical's replay depth.
+`strategic_replay_rounds` sets Strategic's depth and defaults to
+`replay_rounds` when omitted. Set `strategic_replay_rounds` to 1 to
+train Strategic PPO on the current round's policy samples while retaining
+multiple rounds of Tactical MCTS visit targets. A resumed experiment
+starts its replay window with the newly collected Round 1 trajectories.
+
 The run records terminal labels for finished campaigns and finished combats.
 A truncated run can still supply combat examples from its completed encounters.
 

@@ -4,7 +4,7 @@ defmodule SpireML.StrategicTest do
   alias Spire.RunMap
   alias Spire.Content.BoardGame.Potions
   alias SpireML.{Artifact, Scenario, Strategic, Trainer}
-  alias SpireML.Strategic.Runner
+  alias SpireML.Strategic.{Model, Runner}
   alias SpireML.Tactical.Model, as: TacticalModel
 
   test "strategic.v1.json uses the bundled board game maps" do
@@ -160,6 +160,108 @@ defmodule SpireML.StrategicTest do
   test "rejects overlapping paired evaluation and training seeds" do
     assert_raise ArgumentError, ~r/disjoint/, fn ->
       spec() |> Map.put("evaluation_seeds", [1, 2]) |> Strategic.run("unused")
+    end
+  end
+
+  @tag timeout: 120_000
+  test "resumes Strategic from round one and keeps its replay on-policy alongside Tactical replay" do
+    root =
+      Path.join(System.tmp_dir!(), "strategic-resume-test-#{System.unique_integer([:positive])}")
+
+    on_exit(fn -> File.rm_rf!(root) end)
+    spec = Map.put(spec(), "strategic_replay_rounds", 1)
+    {run, rng} = Scenario.build(spec["scenario"], 1)
+
+    search = [
+      simulations: 1,
+      depth: 2,
+      root_preview_weight: 0.75,
+      prove_lethal: true,
+      potion_pool: Potions.shuffled_deck(0)
+    ]
+
+    play = fn strategy ->
+      Runner.play(run, rng, strategy, :uniform, search, spec["decision_limit"],
+        combat_limit: spec["combat_limit"]
+      )
+    end
+
+    random = play.(:random)
+    row = hd(random.strategic)
+    prepared = Model.prepare(row.frame)
+    schema = Model.schema([prepared])
+    config = spec["models"]["strategic"]
+    compiler = Trainer.compiler_options(config["compiler"])
+    network = Model.build(schema, config)
+
+    {{_, state, _}, _output} =
+      with_io(fn ->
+        Trainer.fit(
+          Model,
+          network,
+          [Map.put(row, :prepared, prepared)],
+          schema,
+          config,
+          compiler,
+          nil,
+          1
+        )
+      end)
+
+    parameters = Nx.serialize(state.model_state)
+    optimizer = Nx.serialize(state.optimizer_state)
+
+    initial =
+      Artifact.write(root, :strategic_checkpoint, %{
+        schema: schema,
+        parameters: parameters,
+        optimizer: optimizer
+      })
+
+    {_, predict} = Axon.build(network, compiler)
+    sampled = play.({:sample, &Model.prediction(predict, state.model_state, schema, &1)})
+    refute sampled.strategic == random.strategic
+
+    capture_io(fn ->
+      assert %{experiment: experiment, rounds: [first, second]} =
+               Strategic.run(spec, root, strategic_checkpoint: initial)
+
+      assert Artifact.read(root, :strategic_experiment, experiment).initial_strategic_checkpoint ==
+               initial
+
+      data = Artifact.read(root, :strategic_trajectories, first.data)
+      assert data.previous == %{strategic: initial, tactical: nil}
+      assert data.episodes == [%{seed: 1, run: sampled}]
+
+      first_checkpoint = Artifact.read(root, :strategic_checkpoint, first.strategic_checkpoint)
+      assert first_checkpoint.previous_checkpoint == initial
+      assert first_checkpoint.initial_parameters == parameters
+      assert first_checkpoint.schema == schema
+      assert first_checkpoint.replay_datasets == [first.data]
+
+      {_, %{count: count}} = Nx.deserialize(optimizer)
+      {_, %{count: next_count}} = Nx.deserialize(first_checkpoint.optimizer)
+      batches = ceil(first_checkpoint.replay_decisions / config["batch_size"])
+      assert Nx.to_number(next_count) == Nx.to_number(count) + batches * config["epochs"]
+
+      strategic = Artifact.read(root, :strategic_checkpoint, second.strategic_checkpoint)
+      tactical = Artifact.read(root, :tactical_checkpoint, second.tactical_checkpoint)
+      assert strategic.previous_checkpoint == first.strategic_checkpoint
+      assert strategic.schema == schema
+      assert strategic.replay_datasets == [second.data]
+      assert tactical.replay_datasets == [second.data, first.data]
+
+      second_data = Artifact.read(root, :strategic_trajectories, second.data)
+      assert [%{run: %{strategic: decisions}}] = second_data.episodes
+      assert strategic.replay_decisions == length(decisions)
+    end)
+  end
+
+  test "rejects invalid Strategic replay depths" do
+    for depth <- [0, -1, 1.5, nil] do
+      assert_raise ArgumentError, ~r/strategic_replay_rounds must be a positive integer/, fn ->
+        spec() |> Map.put("strategic_replay_rounds", depth) |> Strategic.run("unused")
+      end
     end
   end
 

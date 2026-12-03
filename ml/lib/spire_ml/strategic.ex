@@ -6,23 +6,37 @@ defmodule SpireML.Strategic do
   alias SpireML.Tactical
   alias SpireML.Tactical.Inference
 
-  def run(spec, root, initial_tactical_checkpoint \\ nil) do
+  def run(spec, root, checkpoints \\ [])
+
+  def run(spec, root, tactical_checkpoint)
+      when is_binary(tactical_checkpoint) or is_nil(tactical_checkpoint),
+      do: run(spec, root, tactical_checkpoint: tactical_checkpoint)
+
+  def run(spec, root, checkpoints) when is_list(checkpoints) do
     validate!(spec)
     scenario = Scenario.prepare(spec["scenario"])
     provenance = Map.put(Manifest.provenance(), :strategic_source, source_id())
-    initial_tactical = load_tactical_checkpoint(root, initial_tactical_checkpoint, spec)
+
+    initial_strategic =
+      load_checkpoint(root, checkpoints[:strategic_checkpoint], spec, :strategic)
+
+    initial_tactical = load_checkpoint(root, checkpoints[:tactical_checkpoint], spec, :tactical)
 
     experiment =
       Artifact.write(root, :strategic_experiment, %{
         spec: spec,
         provenance: provenance,
-        initial_tactical_checkpoint: initial_tactical_checkpoint
+        initial_strategic_checkpoint: checkpoint_id(initial_strategic),
+        initial_tactical_checkpoint: checkpoint_id(initial_tactical)
       })
 
     pool = Potions.shuffled_deck(0)
     training_search = search_options(spec["training_search"], pool)
     evaluation_search = search_options(spec["evaluation_search"], pool)
-    initial_round = {nil, initial_tactical, []}
+    initial_round = {initial_strategic, initial_tactical, []}
+    strategic_depth = strategic_replay_rounds(spec)
+    tactical_depth = spec["replay_rounds"]
+    replay_depth = max(strategic_depth, tactical_depth)
 
     {rounds, {strategic, tactical, _replay}} =
       spec["training_seeds"]
@@ -67,9 +81,29 @@ defmodule SpireML.Strategic do
           tactical: Enum.map(rounds.tactical, &prepare(&1, Tactical.Model))
         }
 
-        replay = Enum.take([{data_id, new} | replay], spec["replay_rounds"])
-        strategic = fit(:strategic, strategic, replay, spec, root, experiment, round)
-        tactical = fit(:tactical, tactical, replay, spec, root, experiment, round)
+        replay = Enum.take([{data_id, new} | replay], replay_depth)
+
+        strategic =
+          fit(
+            :strategic,
+            strategic,
+            Enum.take(replay, strategic_depth),
+            spec,
+            root,
+            experiment,
+            round
+          )
+
+        tactical =
+          fit(
+            :tactical,
+            tactical,
+            Enum.take(replay, tactical_depth),
+            spec,
+            root,
+            experiment,
+            round
+          )
 
         result = %{
           data: data_id,
@@ -204,13 +238,14 @@ defmodule SpireML.Strategic do
   defp checkpoint_id(nil), do: nil
   defp checkpoint_id(trained), do: trained.checkpoint
 
-  defp load_tactical_checkpoint(_root, nil, _spec), do: nil
+  defp load_checkpoint(_root, nil, _spec, _kind), do: nil
 
-  defp load_tactical_checkpoint(root, id, spec) do
-    checkpoint = Artifact.read(root, :tactical_checkpoint, id)
-    config = spec["models"]["tactical"]
+  defp load_checkpoint(root, id, spec, kind) do
+    {model, artifact_kind} = model_kind(kind)
+    checkpoint = Artifact.read(root, artifact_kind, id)
+    config = Map.fetch!(spec["models"], Atom.to_string(kind))
     compiler = Trainer.compiler_options(config["compiler"])
-    {_, predict} = Axon.build(Tactical.Model.build(checkpoint.schema, config), compiler)
+    {_, predict} = Axon.build(model.build(checkpoint.schema, config), compiler)
 
     state = %{
       model_state: Nx.deserialize(checkpoint.parameters),
@@ -328,6 +363,9 @@ defmodule SpireML.Strategic do
     ]
   end
 
+  defp strategic_replay_rounds(spec),
+    do: Map.get(spec, "strategic_replay_rounds", spec["replay_rounds"])
+
   defp validate!(
          %{
            "version" => 1,
@@ -348,6 +386,11 @@ defmodule SpireML.Strategic do
            ),
            do:
              raise(ArgumentError, "worker, replay and decision limits must be positive integers")
+
+    strategic_depth = strategic_replay_rounds(spec)
+
+    unless is_integer(strategic_depth) and strategic_depth > 0,
+      do: raise(ArgumentError, "strategic_replay_rounds must be a positive integer")
 
     ranges =
       Enum.map([evaluation | training], fn
