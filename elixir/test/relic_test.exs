@@ -104,8 +104,12 @@ defmodule Spire.RelicTest do
       )
 
     {combat, _} = Combat.step(combat, {:use_relic, PowerChange.item_key(:relic, relic.key)})
+    assert State.actor!(combat.state, "p").strength == 1
     {combat, _} = Combat.step(combat, {:play, Spire.Action.play_card("a", "e")})
     assert State.actor!(combat.state, "e").hp == 6
+    [{:reaction, id}] = Combat.legal_actions(combat)
+    {combat, _} = Combat.step(combat, {:reaction, id})
+    assert State.actor!(combat.state, "p").strength == 0
     {combat, _} = Combat.step(combat, {:play, Spire.Action.play_card("b", "e")})
     assert State.actor!(combat.state, "e").hp == 4
   end

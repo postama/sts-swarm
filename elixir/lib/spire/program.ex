@@ -106,14 +106,14 @@ defmodule Spire.Program do
     %__MODULE__{op: :sequence, arguments: rules}
   end
 
-  @doc "Grants Strength now and removes the actual increase at end of turn."
-  def temporary_strength(owner, %Quantity{unit: :strength} = amount) do
+  @doc "Grants Strength now and removes the actual increase on the given lifecycle event."
+  def temporary_strength(owner, %Quantity{unit: :strength} = amount, event \\ :turn_end) do
     strength = Quantity.resource(owner, :strength)
     saved = Quantity.saved(:strength)
     gained = Quantity.subtract(strength, saved)
 
     expiration =
-      Deferred.new(Spire.Trigger.new(:turn_end, Effect.lose_strength(owner, saved), actor: owner))
+      Deferred.new(Spire.Trigger.new(event, Effect.lose_strength(owner, saved), actor: owner))
 
     snapshot(
       strength,
