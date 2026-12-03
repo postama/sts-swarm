@@ -55,6 +55,27 @@ defmodule Spire.AutoplayCleanupTest do
     assert Codec.decode_card(Codec.encode_card(card)) == card
   end
 
+  test "Wrist Blade checks the effective fixed cost of autoplayed attacks" do
+    alias Spire.Relic
+    alias Spire.Content.BoardGame.Relics.WristBlade
+
+    card = Cards.Bludgeon.base()
+    catalog = Catalog.new([card], %{"attack" => card.key})
+
+    for {discount, damage} <- [{0, 7}, {3, 8}] do
+      discounts = if discount > 0, do: %{"attack" => discount}, else: %{}
+
+      state =
+        State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 100, 100)})
+        |> State.put_zones("p", Zones.new(hand: ["attack"], cost_discounts: discounts))
+        |> Relic.install("p", WristBlade.definition())
+
+      {done, _} = Program.run(state, Autoplay.new("p", "attack", :hand), catalog: catalog)
+      assert State.actor!(done, "e").hp == 100 - damage
+      assert State.actor!(done, "p").energy == 0
+    end
+  end
+
   test "a mandatory callback that moves the drawn copy away prevents a second play or movement" do
     callback = CardMove.new(Target.relative(:self), CardRef.relative(:source), :hand, :discard)
 

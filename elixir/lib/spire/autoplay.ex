@@ -2,6 +2,7 @@ defmodule Spire.Autoplay do
   @moduledoc "Free physical-card play from a public zone, with scoped body and normal cleanup."
   alias Spire.{
     Card,
+    CardCost,
     CardRef,
     CardMove,
     CardPlay,
@@ -10,6 +11,7 @@ defmodule Spire.Autoplay do
     FinishCard,
     Power,
     Program,
+    Quantity,
     State,
     Target
   }
@@ -172,7 +174,7 @@ defmodule Spire.Autoplay do
         {state, body, budgets} =
           CardPlay.begin(state, catalog, rule.owner, rule.card, rule.from, target, rule.body, %{
             forced_copies: rule.copies,
-            fixed_zero: not is_struct(card.cost, Spire.CardCost)
+            fixed_zero: fixed_zero?(state, catalog, rule, card, target)
           })
 
         force =
@@ -184,6 +186,21 @@ defmodule Spire.Autoplay do
         {state, Program.sequence([body, cleanup]),
          budgets ++ [%{op: :card_started, card: rule.card, mode: :free}]}
     end
+  end
+
+  defp fixed_zero?(state, catalog, rule, card, target) do
+    cost =
+      card.cost
+      |> CardCost.bind_targets(%{self: rule.owner, target: target, source_card: rule.card})
+      |> CardCost.bind_play(%{
+        retained_last_turn:
+          if(rule.card in State.zones!(state, rule.owner).retained, do: 1, else: 0),
+        x_energy: 0,
+        manual_play: 0
+      })
+      |> CardCost.effective(state, rule.owner, card, rule.card)
+
+    is_struct(cost, Quantity) and Quantity.evaluate(cost, state, catalog) == 0
   end
 
   defp skip(state, rule, reason, card) do
