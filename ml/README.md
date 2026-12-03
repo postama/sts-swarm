@@ -89,3 +89,35 @@ familiar effects. Each evaluation reports sample counts, four per-target
 MAEs, defeat Brier score, and metrics for each training seed.
 
 See [Phase 0 results](experiments/phase0-results.md) for the recorded experiment.
+
+## Tactical combat self-play
+
+From this directory, run the seeded EXLA CPU experiment with:
+
+```sh
+MIX_ENV=accelerated mix spire.tactical
+```
+
+The task accepts `--manifest` and `--root`, which default to
+`experiments/tactical.v1.json` and `artifacts/`. The manifest pins independent
+training and evaluation seed ranges, the search budget, and the optimizer
+settings. The first round trains from uniform-prior search with random
+rollouts. Subsequent rounds generate new trajectories with the preceding
+checkpoint's policy and value and continue its Adam state. Trajectories
+contain public frames, root visit fractions, and terminal win and HP-fraction
+labels. Truncated combats are counted and excluded from training.
+Checkpoints and evaluation results are SHA-256-addressed ETF artifacts.
+
+The held-out suites measure whether the agent finds first-turn lethal,
+meets a damage target while preserving HP through the enemy turn, and wins
+four Act I encounters with an Ironclad starter deck. The Act I report also
+includes mean terminal HP, including losses. The benchmark runs random legal
+play, one-step greedy play, uniform-prior search, and both initialized and
+trained policy/value models with and without search.
+
+Search takes the public list of physical deck copies. It infers the hidden
+draw membership from that list and visible card zones, preserves the known
+top prefix, and resamples concealed order and gameplay RNG for each
+simulation. Search is scoped to solo combat with accounted-for draws and no
+concealed potion deck. Only public observations and legal consequence
+previews reach the model.
