@@ -1,6 +1,6 @@
 defmodule SpireML.TacticalSearchTest do
   use ExUnit.Case, async: true
-  alias Spire.{RNG, State}
+  alias Spire.{Combat, Effect, Program, Quantity, RNG, State}
   alias SpireML.Tactical.{Belief, Benchmark, Position, Search}
 
   test "samples preserve the known prefix and draw membership while varying chance" do
@@ -90,5 +90,33 @@ defmodule SpireML.TacticalSearchTest do
 
       assert Benchmark.play(test_case, policy, 10).success
     end
+  end
+
+  test "the root preview credits only HP loss that Block actually prevents" do
+    [test_case | _] = Benchmark.cases(:tradeoff, 1..1)
+    combat = test_case.combat
+
+    loses_hp =
+      Program.sequence([Effect.lose_hp(combat.player, Quantity.literal(:hp, 1))])
+
+    bypass =
+      Combat.new(
+        combat.state,
+        combat.catalog,
+        combat.player,
+        combat.enemy_order,
+        %{"enemy" => loses_hp},
+        phase: :play,
+        turn: 1
+      )
+
+    opts = [simulations: 1, depth: 2, root_preview_weight: 1.0]
+    {blocked, _} = Search.run(combat, test_case.deck, test_case.rng, :uniform, opts)
+    {unblocked, _} = Search.run(bypass, test_case.deck, test_case.rng, :uniform, opts)
+
+    assert {:play, defend} = blocked.action
+    assert combat.catalog.copies[defend.copy] == "BGDefend_R+"
+    assert {:play, strike} = unblocked.action
+    assert combat.catalog.copies[strike.copy] == "BGStrike_R+"
   end
 end
