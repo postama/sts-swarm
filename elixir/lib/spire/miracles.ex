@@ -1,6 +1,6 @@
 defmodule Spire.Miracles do
-  @moduledoc "Miracle token gains composed from typed resources and explicit overflow policy."
-  alias Spire.{Condition, Effect, Program, Quantity}
+  @moduledoc "Shared rules for Miracle tokens."
+  alias Spire.{Effect, Quantity}
 
   def rules do
     %{
@@ -15,29 +15,5 @@ defmodule Spire.Miracles do
     }
   end
 
-  @doc "Card-source gain: Python converts manual-play surplus to Energy, but not free autoplay surplus."
-  def card_gain(owner, count) do
-    total = Quantity.add(Quantity.resource(owner, :miracles), count)
-
-    with_conversion =
-      Program.snapshot(
-        total,
-        Program.sequence([
-          Effect.gain_miracles(owner, count),
-          Effect.gain_energy(
-            owner,
-            Quantity.as(
-              :energy,
-              Quantity.subtract(Quantity.saved(:count), Quantity.literal(:count, 5))
-            )
-          )
-        ])
-      )
-
-    Program.conditional(
-      Condition.compare(:eq, Quantity.played_card(:manual_play), Quantity.literal(:count, 1)),
-      with_conversion,
-      Effect.gain_miracles(owner, count)
-    )
-  end
+  def card_gain(owner, count), do: Effect.gain_miracles(owner, count)
 end

@@ -57,8 +57,12 @@ def fixtures(card_definitions=None, *, reference="generic two-option probe", mir
                     corrected = state.clone()
                     corrected.cards[card.key] = replace(card, effects=selected.effects)
                     expected = snapshot(step(corrected, action))
+                selected = waiting.pending_card_options[choice.option_index]
+                capped_miracles = any(effect.type == EffectType.GAIN_MIRACLES for effect in selected.effects)
+                if capped_miracles:
+                    expected = {**expected, "energy": waiting.energy}
                 outcomes.append({"option": choice.option_index, "after": expected, "python_after": python,
-                                 "classification": "single_parent_attack_modifier_correction" if expected != python else "official_block_cap_correction" if expected["python_block"] > 20 else "python_catalog_parity"})
+                                 "classification": ("official_miracle_cap_correction" if capped_miracles else "single_parent_attack_modifier_correction") if expected != python else "official_block_cap_correction" if expected["python_block"] > 20 else "python_catalog_parity"})
             plays.append({"target": action.enemy_index if _card_effects_need_enemy_choice(card.effects) else None,
                           "options": [choice.option_index for choice in options], "outcomes": outcomes,
                           "after": snapshot(waiting) if not options else None})

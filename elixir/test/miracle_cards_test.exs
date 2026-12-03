@@ -101,7 +101,7 @@ defmodule Spire.MiracleCardsTest do
 
       action = Action.play_card("w", nil, 11)
       {done, _} = CardPlay.play(initial, catalog, "p", action)
-      assert {State.actor!(done, "p").energy, State.actor!(done, "p").miracles} == {6, 5}
+      assert {State.actor!(done, "p").energy, State.actor!(done, "p").miracles} == {0, 5}
       assert State.zones!(done, "p").exhaust == ["w"]
       assert c.retain == String.ends_with?(c.key, "+")
       assert Codec.decode_card(Codec.encode_card(c)) == c

@@ -27,18 +27,9 @@ legal payment outcomes, and nine explicit-use cases. Tests cover direct gains,
 manual card gains, free autoplay, previews, strict exchange, invalid storage,
 independent input states and turn-reset persistence.
 
-## Unresolved surplus conversion policy
+## Surplus gains
 
-Python `_resolve(GAIN_MIRACLES)` converts surplus to capped Energy for ordinary
-manual card plays but silently drops surplus for autoplay and Powers. The
-imported Watcher card text and inspected rulebook p.17 establish the cap and
-voluntary use, but do not explicitly establish automatic surplus conversion or
-this source-dependent distinction. No Java source was consulted. The port
-preserves Python's distinction as an explicit composition in
-`Miracles.card_gain/2`: a manual-play context condition, a snapshot of the old
-count plus gain, capped token gain, then capped Energy gain for excess.
-Ordinary `Effect.gain_miracles/2` only stores tokens up to the cap. The distinction
-is Python parity with unresolved official provenance, not a verified correction.
-Brilliance's repeated hit count reads the tokens remaining **after** payment;
-Python's separate pre-payment snapshot for other scaling expressions must not
-be substituted for that live count.
+All sources use the same capped token gain. Excess Miracles are ignored under
+the rulebook v2.30 token-supply FAQ on p. 18. The frozen Python implementation
+converted manual-card surplus into Energy. Fixtures record its Energy result
+alongside the expected capped outcome where the behaviors differ.

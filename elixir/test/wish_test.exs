@@ -20,7 +20,7 @@ defmodule Spire.WishTest do
   alias Spire.Content.BoardGame.Cards
   alias Spire.Content.BoardGame.Cards.{Wish, BecomeAlmighty, LiveForever, FameAndFortune}
 
-  test "96 source scenarios compare all alternatives, payments, caps, manual surplus and parent cleanup" do
+  test "96 source scenarios compare all alternatives, payments, caps, capped Miracles and parent cleanup" do
     assert Spire.CardOptionFixture.verify(Wish, "wish") == 96
 
     for module <- [Wish, BecomeAlmighty, LiveForever, FameAndFortune],
@@ -51,7 +51,7 @@ defmodule Spire.WishTest do
     end
   end
 
-  test "free Wish keeps no manual surplus conversion and still Exhausts only the parent" do
+  test "free Wish drops surplus Miracles and still Exhausts only the parent" do
     for c <- Wish.definitions() do
       catalog = Catalog.new(Wish.definitions(), %{"wish" => c.key})
 

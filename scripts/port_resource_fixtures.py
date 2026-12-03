@@ -22,8 +22,10 @@ def fixtures(resource):
         initial.hand, initial.energy, initial.miracles = ["gain"], energy, tokens
         ordinary = initial.clone()
         _resolve(ordinary, Effect(EffectType.GAIN_MIRACLES, amount, Target.SELF))
+        python_card = snapshot(step(initial, PlayCard(0)))
         gains.append({"energy": energy, "tokens": tokens, "amount": amount,
-                      "direct": snapshot(ordinary), "card": snapshot(step(initial, PlayCard(0)))})
+                      "direct": snapshot(ordinary), "python_card": python_card,
+                      "card": {**python_card, "energy": energy}})
     for energy, tokens, cost in itertools.product((0, 1, 3, 6), (0, 1, 3, 5), (0, 1, 3, 7, -1)):
         card = CardDefinition("pay", cost, (Effect(EffectType.GAIN_BLOCK, 0, Target.SELF, x_amount_per_energy=1),) if cost == -1 else ())
         initial = new_game(deck=(), cards={"pay": card}, enemy_hp=40, enemy_attack=0)

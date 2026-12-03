@@ -43,7 +43,7 @@ defmodule Spire.MiraclesTest do
     assert state.rng.state == expected["rng_state"]
   end
 
-  test "48 resource gains distinguish capped tokens from manual-card surplus conversion" do
+  test "48 resource gains cap both direct and card gains without awarding surplus Energy" do
     assert length(@fixtures["gains"]) == 48
 
     for ex <- @fixtures["gains"] do

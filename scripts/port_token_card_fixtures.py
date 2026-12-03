@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from spire_rl.game import CardDefinition, PlayCard, legal_actions, new_game, step
 from spire_rl.game.rng import RNG
+from spire_rl.game.engine import _effective_card_cost
 
 
 def fixtures(name):
@@ -27,6 +28,8 @@ def fixtures(name):
             actions = [a for a in legal_actions(state) if isinstance(a, PlayCard) and a.hand_index == 0]
             for action in actions:
                 result = step(state, action)
+                cost = action.x_energy if action.x_energy is not None else _effective_card_cost(state, card)
+                paid_energy = max(0, energy - cost)
                 example = {"key": card.key, "seed": seed,
                     "before": {"energy": energy, "miracles": tokens, "strength": strength, "weak": weak,
                                "vulnerable": vulnerable, "enemy_block": 3, "enemy_hp": 200, "enemy_max_hp": 200,
@@ -34,11 +37,13 @@ def fixtures(name):
                     "after": {"hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": result.enemy_block,
                               "vulnerable": result.enemy_vulnerable, "enemy_weak": result.enemy_weak,
                               "strength": result.player_strength, "weak": result.player_weak,
-                              "energy": result.energy, "miracles": result.miracles, "block": min(20, result.block),
+                              "energy": paid_energy, "miracles": result.miracles, "block": min(20, result.block),
                               "draw_blocked": result.no_draw, "hand": result.hand, "draw": result.draw_pile,
                               "discard": result.discard_pile, "exhaust": result.exhaust_pile,
                               "powers": result.active_powers, "rng_state": result.rng.state},
-                    "classification": "block_cap_correction" if result.block > 20 else "python_catalog_parity_with_surplus_provenance_pending"}
+                    "python_energy": result.energy,
+                    "classification": ("official_miracle_cap_correction" if paid_energy != result.energy else
+                                       "block_cap_correction" if result.block > 20 else "python_catalog_parity")}
                 if action.x_energy is not None:
                     example["x_energy"] = action.x_energy
                 cases.append(example)
