@@ -1284,28 +1284,9 @@ defmodule Spire.Codec do
                 if(frame.catalog, do: :json.decode(encode_catalog(frame.catalog)), else: nil)
             }
           end),
-        turn_stats:
-          Map.new(state.turn_stats, fn {id, stats} ->
-            encoded =
-              stats
-              |> Map.from_struct()
-              |> then(fn map ->
-                if map.leftover_block == 0, do: Map.delete(map, :leftover_block), else: map
-              end)
-
-            {id, encoded}
-          end),
+        turn_stats: Map.new(state.turn_stats, fn {id, stats} -> {id, Map.from_struct(stats)} end),
         combat_stats:
-          Map.new(state.combat_stats, fn {id, stats} ->
-            encoded =
-              stats
-              |> Map.from_struct()
-              |> then(fn map ->
-                if map.shuffles == 0, do: Map.delete(map, :shuffles), else: map
-              end)
-
-            {id, encoded}
-          end),
+          Map.new(state.combat_stats, fn {id, stats} -> {id, Map.from_struct(stats)} end),
         powers:
           Map.new(state.powers, fn {owner, powers} ->
             {owner,
@@ -1651,29 +1632,21 @@ defmodule Spire.Codec do
         turn_stats:
           Map.new(data["turn_stats"], fn {actor, fields} ->
             _ = State.actor!(state, actor)
-            optional = if Map.has_key?(fields, "leftover_block"), do: ["leftover_block"], else: []
-
-            required =
-              TurnStats.fields()
-              |> Enum.reject(&(&1 == :leftover_block))
-              |> Enum.map(&Atom.to_string/1)
-
-            keys!(fields, required ++ optional)
+            keys!(fields, Enum.map(TurnStats.fields(), &Atom.to_string/1))
 
             {actor,
              TurnStats.new(
-               Enum.map(TurnStats.fields(), &{&1, Map.get(fields, Atom.to_string(&1), 0)})
+               Enum.map(TurnStats.fields(), &{&1, Map.fetch!(fields, Atom.to_string(&1))})
              )}
           end),
         combat_stats:
           Map.new(data["combat_stats"], fn {actor, fields} ->
             _ = State.actor!(state, actor)
-            optional = if Map.has_key?(fields, "shuffles"), do: ["shuffles"], else: []
-            keys!(fields, ["hp_lost", "rounds_started"] ++ optional)
+            keys!(fields, Enum.map(CombatStats.fields(), &Atom.to_string/1))
 
             {actor,
              CombatStats.new(
-               Enum.map(CombatStats.fields(), &{&1, Map.get(fields, Atom.to_string(&1), 0)})
+               Enum.map(CombatStats.fields(), &{&1, Map.fetch!(fields, Atom.to_string(&1))})
              )}
           end),
         powers:
