@@ -7,10 +7,12 @@ The Board Game** through simulation, search, and self-play. The long-term scope
 includes the complete standard game catalog, combat, and decisions across a
 run. Quick Start, Daily Climb, and Custom Runs are outside the simulator scope.
 
-The central experiment is whether an agent can transfer its understanding of
-shared mechanics to unfamiliar cards, relics, enemies, and combinations. A
-successful implementation must support evaluating that transfer, alongside
-playing strength.
+The primary goal is strong strategic play across combat and full runs: turn
+sequencing, draw and discard pile awareness, card and relic synergies, deck
+building, and path selection. Entities are encoded through their structured
+mechanics so the model can read what cards, relics, and enemies do rather than
+memorizing opaque IDs. Generalization across shared mechanics is a useful
+property of that representation, not the central experiment.
 
 This document records durable goals and design decisions. It describes the
 intended system, not a claim that every component exists. Consult the code,
@@ -42,23 +44,26 @@ damage, Block absorbs damage before HP is lost; healing is bounded by maximum
 HP. The model should have access to these relationships rather than depending
 entirely on sparse rewards to discover their arithmetic for every new entity.
 
-The simulator is authoritative for exact transitions. The preferred direction
-is to expose shared resource relationships and relevant consequences of legal
-actions to the decision model. Examples include effective damage, Block
-consumed, HP changes, and immediate defeat or survival. Derive such information
-from the same rules used by the simulator so that model features and execution
-cannot silently disagree.
+The simulator is authoritative for exact transitions and should supply
+deterministic single-step consequences of legal actions directly to the decision
+model. Examples include effective damage, Block consumed, HP changes, and
+immediate defeat or survival. Derive such information from the same rules used
+by the simulator so that model features and execution cannot silently disagree.
+Do not spend neural-network training capacity re-learning deterministic
+single-step rules that the simulator can compute directly; focus learning on
+strategy, multi-turn interactions, hidden information (such as draw and discard
+piles), deck construction, and long-horizon value.
 
 Preserve distinctions that affect decisions: Block can expire, some HP loss
 bypasses Block, effect order matters, and repeated hits can behave differently
 from one large hit. Do not collapse related quantities into a single value that
 erases these differences.
 
-The exact feature set and the balance between computed consequences and learned
-representations remain experimental. A shared vocabulary alone does not prove
-understanding, and adding a genuinely new mechanic may still require training.
-The goal is reusable understanding of existing mechanics, not a guarantee of
-universal transfer without further learning.
+The exact feature set and the balance between simulator-computed previews and
+learned representations remain experimental. Structured mechanic encodings are
+primarily needed for entities and effects that cannot be evaluated by a single
+forward step—such as cards in the draw or discard pile, card rewards, relics,
+and multi-turn synergies.
 
 ## System boundaries
 
@@ -91,14 +96,20 @@ deterministic.
 ## Deployment
 
 Elixir is required for the deployed simulator and the model training pipeline,
-including supervised mechanics experiments and reinforcement learning through
-self-play. Verify simulator behavior with deterministic replays that cover
-legal actions, state transitions, and player-visible observations. Record rule
-corrections and known gameplay gaps in the catalog evidence.
+including policy/value training, MCTS, and reinforcement learning through
+self-play (with optional lightweight auxiliary targets). Verify simulator
+behavior with deterministic replays that cover legal actions, state transitions,
+and player-visible observations. Record rule corrections and known gameplay gaps
+in the catalog evidence.
 
 Preserve the interface between the simulator and the model so they can evolve
-independently. The choice of Elixir machine learning libraries and how the
-trained model is served remain open decisions.
+independently. Keep the `:spire` simulator package zero-dependency, placing
+training and any future distributed runtime in separate packages that depend on
+it. Build local Elixir training first while preserving clean, deterministic
+boundaries for future distributed workers (see
+[docs/decentralized-compute-swarm.md](docs/decentralized-compute-swarm.md)). The
+choice of Elixir machine learning libraries and how the trained model is served
+remain open decisions.
 
 ## Model direction
 
@@ -106,34 +117,47 @@ Use a small shared Transformer or similar attention-based encoder to combine
 an entity's structured mechanics into a learned representation. Preserve
 numerical inputs and relationships alongside that representation where useful.
 
-A later state model should allow entities to interact with current resources,
-statuses, and intentions. Support variable-sized collections of cards, relics,
-enemies, and other entities. Preserve meaningful order, such as effect order,
-and avoid imposing arbitrary order on collections that are sets.
+Separate tactical combat decisions from strategic run-level decisions using
+specialized decision models (or specialized heads) that share the same
+mechanics encoder:
 
-Use legal-action masking for policy predictions. Support a value prediction
-and additional learning targets, such as damage taken or survival probability.
-The intended search direction is policy/value-guided MCTS followed by self-play,
-with explicit handling of chance and hidden information as required by the game.
+- **Tactical (combat) model:** Combines encoded entities (hand, draw and
+  discard piles, relics, enemies, and intents) with current combat resources,
+  statuses, and simulator-computed single-step consequence previews. Uses
+  legal-action masking for combat policy predictions, a combat value prediction
+  (such as win probability and expected HP preserved), and policy/value-guided
+  MCTS with explicit handling of chance and hidden information.
+- **Strategic (run) model:** Reuses the shared mechanics encoder over the
+  player's deck, relics, HP, gold, map graph, and upcoming boss to guide card
+  rewards, upgrades, shops, rest sites, events, and pathing.
+
+Build and validate the Tactical (combat) model first so combat play is strong
+enough to evaluate decks reliably before training the Strategic (run) model.
+Support variable-sized collections of cards, relics, enemies, and other
+entities; preserve meaningful order (such as effect order and known draw
+prefixes) without imposing arbitrary order on collections that are sets.
+Optional auxiliary targets (such as survival probability or HP loss) may be
+added alongside gameplay rewards where helpful.
 
 ## Evaluation and development priorities
 
-Establish simulator correctness and representation quality before investing in
-large-scale reinforcement learning. Build a supervised mechanics experiment
-before policy/value training, MCTS, and self-play. Auxiliary targets can provide
-denser feedback than eventual win or loss.
+Establish simulator correctness and basic encoder/training plumbing before
+investing in large-scale reinforcement learning, then prioritize policy/value
+training, MCTS, and self-play driven by real gameplay outcomes (encounter wins,
+HP preserved, and run progression).
 
-Evaluate generalization using held-out entities, numerical ranges, and mechanic
-combinations. Check that renaming an entity does not change its mechanics-based
-representation. Include interactions involving Block, HP, damage, status
-modifiers, timing, and effect order.
+Keep any supervised or auxiliary targets lightweight and optional—useful for
+sanity checks or denser feedback alongside gameplay rewards, not as a gating
+benchmark to predict deterministic single-step mechanics or prove zero-shot
+transfer. Check that entity representations are driven by structured mechanics
+rather than opaque names or IDs.
 
-Distinguish correctness tests from learning evidence. Tensor shapes, gradients,
-and passing engine tests do not establish that a model understands mechanics.
-When computed outcomes are inputs, evaluating those same outcomes as prediction
-targets is not evidence that the network learned the underlying relationship.
-Use separate experiments and clear baselines to assess arithmetic learning,
-transfer, and decision quality.
+Distinguish correctness tests from playing strength. Tensor shapes, gradients,
+checkpoints, and passing engine tests verify plumbing, not strategic skill.
+Evaluate learned models primarily by decision quality and gameplay performance
+against clear baselines, including concrete tactical benchmarks such as finding
+lethal across multi-card sequences (skipping unnecessary Block when an enemy can
+be eliminated) and balancing damage versus Block when lethal is not available.
 
 Use typed domain structures and automated tests in each implementation. Add
 frameworks or performance infrastructure only to meet a demonstrated need.

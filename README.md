@@ -17,3 +17,4 @@ mix format --check-formatted
 - [Catalog evidence, rule sources, and open rulings](docs/catalog.md)
 - [Offline English localization and artwork](assets/README.md)
 - [Project specification](PROJECT_SPEC.md)
+- [Decentralized compute swarm brief](docs/decentralized-compute-swarm.md)
