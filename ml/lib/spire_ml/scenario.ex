@@ -23,28 +23,57 @@ defmodule SpireML.Scenario do
   @self Target.relative(:self)
   @target Target.relative(:target)
 
-  def prepare(%{"mode" => mode} = recipe) do
-    all_cards = Cards.all()
-    cards = Enum.map(recipe["cards"], &Map.fetch!(all_cards, &1))
+  # The simulator catalog supplies the individual cards and relics. The loadouts
+  # record printed character-board HP and the physical starter card counts.
+  @combat_starters %{
+    "ironclad" => {10, "R", 5, 4, ["BGBash"], "BoardGame:BurningBlood"},
+    "silent" => {9, "G", 5, 5, ["BGNeutralize", "BGSurvivor"], "BGRing of the Snake"},
+    "defect" => {9, "B", 4, 4, ["BGZap", "BGDualcast"], "BGCrackedCore"},
+    "watcher" => {9, "W", 4, 4, ["BGEruption", "BGVigilance"], "BoardGame:BGMiracles"}
+  }
 
-    case mode do
-      "combat" ->
-        all_relics = Relics.all()
-        relics = Enum.map(recipe["relics"], &Map.fetch!(all_relics, &1))
-        lineup = Encounters.fetch!(recipe["encounter"])
+  @doc "Returns the default solo combat recipe fields for a character."
+  def combat_starter(character) do
+    {hp, color, strikes, defends, unique, relic} = Map.fetch!(@combat_starters, character)
 
-        %{
-          recipe: recipe,
-          cards: cards,
-          relics: relics,
-          lineup: lineup,
-          monsters: Monsters.all(),
-          pools: Encounters.pools()
-        }
+    %{
+      "character" => character,
+      "max_hp" => hp,
+      "copies" => 1,
+      "cards" =>
+        List.duplicate("BGStrike_" <> color, strikes) ++
+          List.duplicate("BGDefend_" <> color, defends) ++ unique,
+      "relics" => [relic, "BoardGame:BGTheDieRelic"]
+    }
+  end
 
-      "run" ->
-        %{recipe: recipe, cards: cards}
-    end
+  def prepare(%{"mode" => "combat"} = recipe) do
+    recipe =
+      case recipe do
+        %{"character" => character} -> Map.merge(combat_starter(character), recipe)
+        _ -> recipe
+      end
+
+    if Map.has_key?(recipe, "max_hp") and
+         (not is_integer(recipe["max_hp"]) or recipe["max_hp"] < 1),
+       do: raise(ArgumentError, "combat max_hp must be a positive integer")
+
+    cards = Cards.all()
+    relics = Relics.all()
+
+    %{
+      recipe: recipe,
+      cards: Enum.map(recipe["cards"], &Map.fetch!(cards, &1)),
+      relics: Enum.map(recipe["relics"], &Map.fetch!(relics, &1)),
+      lineup: Encounters.fetch!(recipe["encounter"]),
+      monsters: Monsters.all(),
+      pools: Encounters.pools()
+    }
+  end
+
+  def prepare(%{"mode" => "run"} = recipe) do
+    cards = Cards.all()
+    %{recipe: recipe, cards: Enum.map(recipe["cards"], &Map.fetch!(cards, &1))}
   end
 
   def build(%{"mode" => _} = recipe, seed), do: recipe |> prepare() |> build(seed)
@@ -78,16 +107,21 @@ defmodule SpireML.Scenario do
     {deck, _} = RNG.shuffle(scenario_rng, deck)
     relics = prepared.relics
 
+    max_hp = Map.get(recipe, "max_hp", 12)
+    options = if recipe["character"] == "defect", do: [orb_board: :defect], else: []
+
     player =
       if controlled? do
-        Actor.new(:player, 1 + trunc(hp * 12), 12,
+        stats = [
           energy: 3,
           block: trunc(block * 21),
           strength: trunc(strength * 3),
           weak: trunc(weak * 2)
-        )
+        ]
+
+        Actor.new(:player, 1 + trunc(hp * max_hp), max_hp, stats ++ options)
       else
-        Actor.new(:player, 12, 12)
+        Actor.new(:player, max_hp, max_hp, options)
       end
 
     zones = if controlled?, do: Zones.new(hand: deck), else: Zones.new(draw: deck)

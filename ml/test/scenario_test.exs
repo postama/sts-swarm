@@ -1,11 +1,61 @@
 defmodule SpireML.ScenarioTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{ModelObservation, Run, RunMap}
+  alias Spire.{Combat, ModelObservation, Run, RunMap, State}
   alias SpireML.Scenario
 
   @acts ["exordium", "city", "beyond"]
   @recipe %{"mode" => "run", "cards" => ["BGStrike_R"], "copies" => 1}
+  @combat %{"mode" => "combat", "encounter" => "BGCultist"}
+
+  test "character combat recipes use physical starter decks, player boards, and relics" do
+    for {character, hp, strikes, defends, unique, relic, opening_draw} <- [
+          {"ironclad", 10, {"BGStrike_R", 5}, {"BGDefend_R", 4}, ["BGBash"],
+           "BoardGame:BurningBlood", 5},
+          {"silent", 9, {"BGStrike_G", 5}, {"BGDefend_G", 5}, ["BGNeutralize", "BGSurvivor"],
+           "BGRing of the Snake", 7},
+          {"defect", 9, {"BGStrike_B", 4}, {"BGDefend_B", 4}, ["BGZap", "BGDualcast"],
+           "BGCrackedCore", 5},
+          {"watcher", 9, {"BGStrike_W", 4}, {"BGDefend_W", 4}, ["BGEruption", "BGVigilance"],
+           "BoardGame:BGMiracles", 5}
+        ] do
+      prepared = Scenario.prepare(Map.put(@combat, "character", character))
+      {combat, _} = Scenario.build(prepared, 42)
+      combat = resolve_reactions(combat)
+      actor = State.actor!(combat.state, combat.player)
+
+      assert {actor.hp, actor.max_hp} == {hp, hp}
+
+      assert Enum.frequencies(Map.values(combat.catalog.copies)) ==
+               Map.new([strikes, defends] ++ Enum.map(unique, &{&1, 1}))
+
+      assert Enum.map(prepared.relics, & &1.key) == [relic, "BoardGame:BGTheDieRelic"]
+      assert length(State.zones!(combat.state, combat.player).hand) == opening_draw
+
+      case character do
+        "defect" -> assert {actor.orb_slots, actor.orbs} == {3, [:lightning]}
+        "watcher" -> assert {combat.state.stances[combat.player], actor.miracles} == {:neutral, 1}
+        _ -> :ok
+      end
+    end
+  end
+
+  defp resolve_reactions(combat) do
+    case Enum.find(Combat.legal_actions(combat), &match?({:reaction, _}, &1)) do
+      nil -> combat
+      action -> combat |> Combat.step(action) |> elem(0) |> resolve_reactions()
+    end
+  end
+
+  test "explicit max HP applies to both setup and controlled combat" do
+    recipe = Map.merge(@combat, %{"character" => "defect", "max_hp" => 7})
+    {full, _} = Scenario.build(recipe, 42)
+    {controlled, _} = Scenario.build(Map.put(recipe, "start", "play"), 42)
+
+    assert %{hp: 7, max_hp: 7} = State.actor!(full.state, full.player)
+    assert %{hp: hp, max_hp: 7} = State.actor!(controlled.state, controlled.player)
+    assert hp in 1..7
+  end
 
   test "board_game maps and default run recipes deal the bundled Act I–III layouts" do
     explicit = Scenario.build(Map.put(@recipe, "maps", "board_game"), 42)

@@ -463,8 +463,9 @@ defmodule SpireML.Encoder do
   defp tactical_selection({kind, copies}) when kind in [:choose_cards, :choose_scry_discards],
     do: {copies, nil, nil}
 
-  defp tactical_selection({kind, target}) when kind in [:use_shiv, :choose_enemy, :choose_player],
-    do: {[], target, nil}
+  defp tactical_selection({kind, target})
+       when kind in [:use_shiv, :choose_shiv_overflow, :choose_enemy, :choose_player],
+       do: {[], target, nil}
 
   defp tactical_selection(_), do: {[], nil, nil}
 
@@ -484,6 +485,11 @@ defmodule SpireML.Encoder do
     cards =
       for zone <- @zones,
           {ref, details, position} <- entries(Map.fetch!(zone_view, zone)) do
+        details =
+          if zone == :discard and ref == zone_view[:discard_top],
+            do: %{discard_top: true},
+            else: details
+
         mechanics = %{card: Map.fetch!(observation.cards, ref), zone_details: details}
         {ref, zone, entity(:card, zone, position, 1, %{}, mechanics, actor_roles)}
       end
@@ -496,7 +502,19 @@ defmodule SpireML.Encoder do
         entity(role, nil, nil, count, %{}, mechanics, actor_roles)
       end
 
-    {actor_roles, zone_view, cards, powers}
+    # Held Orbs are already encoded on their actor as an unordered bag.
+    # Keep each type's public supply and effects together in the same entity.
+    orb_rules =
+      if state.actors[player].orb_slots > 0 do
+        for {orb, effects} <- state.orb_rules.effects do
+          mechanics = %{orb: orb, orb_supply: state.orb_rules.supply[orb], orb_effects: effects}
+          entity(:context, nil, nil, 1, %{}, mechanics, actor_roles)
+        end
+      else
+        []
+      end
+
+    {actor_roles, zone_view, cards, powers ++ orb_rules}
   end
 
   defp prepare_pair(observation, reference, copies, target, energy, preview, shared) do
@@ -505,7 +523,7 @@ defmodule SpireML.Encoder do
 
     %{state: state, player: player} = observation
 
-    {actor_roles, zone_view, cards, power_entities} =
+    {actor_roles, zone_view, cards, state_entities} =
       shared = shared || shared_entities(observation, target)
 
     actor_entities =
@@ -596,7 +614,7 @@ defmodule SpireML.Encoder do
     context = entity(:context, nil, nil, 1, %{}, context, actor_roles)
 
     entities =
-      Enum.sort([context | actor_entities ++ card_entities ++ power_entities ++ potion_entities])
+      Enum.sort([context | actor_entities ++ card_entities ++ state_entities ++ potion_entities])
 
     {%{
        entities: entities,
@@ -635,6 +653,7 @@ defmodule SpireML.Encoder do
   defp action_source(observation, {:choose_option, choice}) do
     observation.state.pending_choice.spec.options
     |> case do
+      options when is_list(options) and is_integer(choice) -> Enum.at(options, choice)
       %{items: options} -> Enum.find(options, &(Map.get(&1, :key) == choice))
       options when is_map(options) -> Map.get(options, choice)
       _ -> nil
