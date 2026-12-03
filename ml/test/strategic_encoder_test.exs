@@ -1,7 +1,7 @@
 defmodule SpireML.StrategicEncoderTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Consequence, ModelObservation, RNG}
+  alias Spire.{Consequence, ModelObservation, RNG, Run, RunRewards}
   alias SpireML.{Encoder, Scenario}
 
   @regions ~w(exordium city beyond)
@@ -32,6 +32,33 @@ defmodule SpireML.StrategicEncoderTest do
 
     schema = Encoder.schema_from_prepared([first, second])
     assert Encoder.batch([first, second], schema)["joins"] |> Nx.axis_size(0) == 2
+  end
+
+  test "the selected revealed reward carries its mechanics into the source join" do
+    run = setup_run()
+
+    run = %{
+      run
+      | phase: :travel,
+        position: "start",
+        opening: nil,
+        rewards: RunRewards.new(normal: 1),
+        items: %{run.items | pending: nil}
+    }
+
+    run = Run.step(run, {:reveal_reward, :normal})
+
+    actions = [
+      {:claim_reward, :normal, {:claim_run_reward, 0}},
+      {:claim_reward, :normal, {:claim_run_reward, 1}}
+    ]
+
+    [first, second] = encode(run, actions)
+
+    assert [first_join] = Enum.filter(first.entities, &(&1.joins == [1.0, 0.0]))
+    assert [second_join] = Enum.filter(second.entities, &(&1.joins == [1.0, 0.0]))
+    assert Enum.any?(first_join.tokens, &match?({{:field, :body}, _, _, _}, &1))
+    refute first_join.tokens == second_join.tokens
   end
 
   test "travel joins visible topology and ignores concealed room tokens and RNG" do

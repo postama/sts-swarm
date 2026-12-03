@@ -131,10 +131,7 @@ defmodule SpireML.Encoder do
       {deck, other} = Enum.split_with(entities, &match?(%{deck_copy: true}, &1))
       deck = Enum.map(deck, &Map.delete(&1, :deck_copy))
 
-      deck =
-        Enum.map(Enum.frequencies(deck), fn {card, count} ->
-          %{card | fields: List.replace_at(card.fields, -3, scale(:count, count))}
-        end)
+      deck = collapse_entities(deck)
 
       context =
         observation
@@ -243,8 +240,20 @@ defmodule SpireML.Encoder do
           offer_entities({:reward, kind}, Map.put(offer, :reward_kind, kind))
         end)
 
-    shop = if o.shop, do: ordered_entities(o.shop.stock.items, :shop_stock, :context), else: []
-    shop_terms = if o.shop, do: [%{shop: Map.delete(o.shop, :stock)}], else: []
+    shop =
+      if o.shop do
+        stock =
+          Enum.map(o.shop.stock.items, &Map.update!(&1, :item, fn item -> run_card(item) end))
+
+        ordered_entities(stock, :shop_stock, :context)
+      else
+        []
+      end
+
+    encounter_offers =
+      Enum.map(o.items.encounter_rewards.unrevealed.items, fn kind ->
+        {{:encounter_reward, kind}, run_entity(:context, %{encounter_reward: kind})}
+      end)
 
     campfire =
       if o.room == :campfire do
@@ -257,7 +266,10 @@ defmodule SpireML.Encoder do
         []
       end
 
-    context = %{room_services: shop_terms, encounter_gold: o.items.encounter_rewards.gold}
+    context = %{
+      shop: if(o.shop, do: Map.delete(o.shop, :stock)),
+      encounter_gold: o.items.encounter_rewards.gold
+    }
 
     [
       {:player, player_entity},
@@ -267,6 +279,7 @@ defmodule SpireML.Encoder do
           paths ++
           boss ++
           offers ++
+          encounter_offers ++
           shop ++
           campfire ++
           ordered_entities(o.items.relics.items, :relic, :relic) ++
@@ -286,11 +299,19 @@ defmodule SpireML.Encoder do
     ]
   end
 
-  defp run_card(card) do
+  defp run_card(%{upgrade: _} = card) do
     card
     |> Map.put(:upgrade_mechanics, card.upgrade)
     |> Map.put(:removal_mechanics, card.on_master_deck_remove)
     |> Map.put(:card_rarity, card.rarity)
+  end
+
+  defp run_card(item), do: item
+
+  defp collapse_entities(entities) do
+    Enum.map(Enum.frequencies(entities), fn {entity, count} ->
+      %{entity | fields: List.replace_at(entity.fields, -3, scale(:count, count))}
+    end)
   end
 
   defp run_entity(role, mechanics, index \\ nil),
@@ -306,8 +327,19 @@ defmodule SpireML.Encoder do
 
   defp offer_entities(key, offer) do
     cards = get_in(offer, [:cards, :items]) || []
-    detail = Map.drop(offer, [:cards, :sources, :candidates, :targets])
-    [{key, run_entity(:context, %{offer: detail})} | ordered_entities(cards, key, :context)]
+    detail = Map.drop(offer, [:cards, :candidates, :targets])
+
+    items =
+      Enum.with_index(cards, fn item, index ->
+        mechanics = %{
+          offered_item: run_card(item),
+          reward_kind: offer[:reward_kind] || offer[:kind]
+        }
+
+        {{key, index}, run_entity(:context, mechanics, index)}
+      end)
+
+    [{key, run_entity(:context, %{offer: detail})} | items]
   end
 
   defp event_entities(_kind, nil), do: []
@@ -369,6 +401,10 @@ defmodule SpireML.Encoder do
 
   defp run_selection({:discard_for_reward, i}), do: {:discard_for_reward, {:potion, i}, [], nil}
 
+  defp run_selection({:item, {kind, reward}})
+       when kind in [:reveal_encounter_reward, :skip_encounter_reward],
+       do: {kind, {:encounter_reward, reward}, [], reward}
+
   defp run_selection({kind, action}) when kind in [:item, :combat_item],
     do: offer_selection(action, :pending)
 
@@ -428,7 +464,7 @@ defmodule SpireML.Encoder do
       for zone <- @zones,
           {ref, details, position} <- entries(Map.fetch!(zone_view, zone)) do
         mechanics = %{card: Map.fetch!(observation.cards, ref), zone_details: details}
-        {ref, entity(:card, zone, position, 1, %{}, mechanics, actor_roles)}
+        {ref, zone, entity(:card, zone, position, 1, %{}, mechanics, actor_roles)}
       end
 
     powers =
@@ -492,10 +528,14 @@ defmodule SpireML.Encoder do
         |> Map.put(:joins, [0.0, flag(id == target)])
       end)
 
+    {supply, cards} = Enum.split_with(cards, fn {_, zone, _} -> zone == :supply end)
+
+    select_card = fn {ref, _, card} ->
+      if ref in copies, do: %{card | joins: [1.0, 0.0]}, else: card
+    end
+
     card_entities =
-      Enum.map(cards, fn {ref, card} ->
-        if ref in copies, do: %{card | joins: [1.0, 0.0]}, else: card
-      end)
+      Enum.map(cards, select_card) ++ collapse_entities(Enum.map(supply, select_card))
 
     potion_entities =
       [
