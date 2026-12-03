@@ -701,6 +701,7 @@ defmodule Spire.Run do
 
   defp apply_action(run, :finish_combat) do
     items = RunItems.finish_combat(run.items, run.combat, carry_potion_offers: true)
+    run = %{run | enemy_pools: %{}}
 
     if run.combat.phase == :lost do
       conclude_lost_combat(%{run | items: items}, [])

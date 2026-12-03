@@ -162,6 +162,25 @@ defmodule Spire.RunProgressionTest do
     end
   end
 
+  test "regular Summon pools return to the deck between combats in the same Act" do
+    key = "BoardGame:Easy Small Slimes"
+    maps = %{exordium: map([{:combat, false}, {:combat, false}])}
+
+    initial =
+      Run.new(combat_ready_items(), maps, encounter_decks: %{exordium: %{combat: [key, key]}})
+
+    first = initial |> Run.step({:enter_room, "0"}) |> Run.step(:begin_combat)
+    assert map_size(first.enemy_pools) > 0
+    won = win_combat(first, 60)
+    assert won.enemy_pools == %{}
+
+    next = Enum.reduce(Map.keys(won.rewards.hidden), won, &Run.step(&2, {:skip_reward, &1}))
+    {expected, _, _} = Spire.Content.BoardGame.Encounters.prepare(key, 0, %{}, next.rng)
+    second = next |> Run.step({:enter_room, "1"}) |> Run.step(:begin_combat)
+    {summon, _} = Enum.at(expected.members, 1)
+    assert second.combat.enemy_rules["@enemy/1"] == summon.pattern
+  end
+
   test "White Beast's potion remains available while inspecting printed combat rewards" do
     items =
       RunItems.equip(
