@@ -44,8 +44,19 @@ can reproduce a shard from the pinned dataset spec, split name and seed range.
 The supervised dataset samples up to two legal card plays from controlled
 single-enemy combat frames. These are constructed mechanics probes, with random
 public HP, Block and statuses. They do not estimate the natural frequency of
-game states. The benchmark also starts full combats from setup. The run recipe
-is intended for deterministic worker replay.
+game states. The benchmark also starts full combats from setup. Run recipes
+support deterministic worker replay and full-run rollouts.
+
+A `"mode": "run"` recipe can use `"map_layouts"` to deal seeded maps. Supply a
+nonempty list of layouts for each of `"exordium"`, `"city"`, and `"beyond"`.
+Each layout has `"start"`, `"paths"` as `[from, to]` pairs, and `"rooms"` as
+`[key, row, space]` triples. Use `"dark"` for eight dark slots and `"light"` for
+seven light slots. Fixed spaces use the room kinds `"combat"`, `"elite"`,
+`"event"`, `"campfire"`, `"treasure"`, `"shop"`, and `"boss"`. Each route starts
+at a fixed encounter in row 0, advances one row per edge, and leads to a single
+boss. Alternatively, `"acts"` takes one explicit map with fixed room kinds per
+Act. Both recipe forms accept `"uncertain_future"` and `"act_four_unlocked"`
+as optional booleans.
 
 A training example contains the pre-action `Spire.ModelObservation`, the
 selected legal reference from that frame, and a separate label vector derived

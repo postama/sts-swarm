@@ -1,0 +1,85 @@
+defmodule SpireML.ScenarioTest do
+  use ExUnit.Case, async: true
+
+  alias Spire.{ModelObservation, Run, RunMap}
+  alias SpireML.Scenario
+
+  @acts ["exordium", "city", "beyond"]
+  @recipe %{"mode" => "run", "cards" => ["BGStrike_R"], "copies" => 1}
+
+  test "seeded run recipes deal all three acts and observe the current act after advancement" do
+    layouts =
+      Map.new(@acts, fn act ->
+        variants =
+          if act == "exordium", do: [layout(act), layout("alternate")], else: [layout(act)]
+
+        {act, variants}
+      end)
+
+    recipe =
+      Map.merge(@recipe, %{
+        "map_layouts" => layouts,
+        "uncertain_future" => true,
+        "act_four_unlocked" => true
+      })
+
+    prepared = Scenario.prepare(recipe)
+    {run, rng} = Scenario.build(prepared, 42)
+    assert {run, rng} == Scenario.build(recipe, 42)
+    {other, _} = Scenario.build(prepared, 43)
+    refute run.maps == other.maps
+
+    city = run |> finish_opening() |> advance()
+
+    for current <- [run, city, advance(city)],
+        act = Atom.to_string(current.region) do
+      map = current.maps[current.region]
+      assert Enum.any?(layouts[act], &(&1["start"] == map.start))
+      assert Enum.count(Map.values(map.rooms), & &1.burning) == 1
+
+      observation = ModelObservation.observe(current)
+      assert observation.region == current.region
+      assert observation.map.start == map.start
+      assert observation.map.paths.items == MapSet.new(map.paths)
+      assert observation.boss
+
+      for room <- observation.map.rooms.items do
+        if room.token_back do
+          assert is_nil(room.kind) and is_nil(room.burning)
+        else
+          assert room.kind == RunMap.room!(map, room.key).kind
+        end
+      end
+    end
+  end
+
+  test "explicit maps still accept a fixed route using every room kind" do
+    kinds = ~w(combat elite event campfire treasure shop boss)
+    rooms = Enum.with_index(kinds, fn kind, row -> [kind, row, kind] end)
+    paths = Enum.zip_with(kinds, tl(kinds), &[&1, &2])
+    acts = Map.new(@acts, &{&1, %{"rooms" => rooms, "paths" => paths, "start" => "combat"}})
+    {run, _} = Scenario.build(Map.put(@recipe, "acts", acts), 42)
+
+    for map <- Map.values(run.maps) do
+      assert Enum.map(RunMap.observe(map, [], true).rooms, &Atom.to_string(&1.kind)) == kinds
+      assert map.paths == Enum.map(paths, &List.to_tuple/1)
+    end
+  end
+
+  defp finish_opening(%Run{phase: :entry} = run), do: run
+
+  defp finish_opening(run) do
+    action = hd(Run.legal_actions(run))
+    run |> Run.step(action) |> finish_opening()
+  end
+
+  # Start from the post-boss checkpoint to exercise act entry without simulating the fights.
+  defp advance(run), do: Run.step(%{run | phase: :boss_defeated}, :advance_region)
+
+  defp layout(prefix) do
+    spaces = ["combat"] ++ List.duplicate("dark", 8) ++ List.duplicate("light", 7) ++ ["boss"]
+    rooms = Enum.with_index(spaces, fn space, row -> ["#{prefix}/#{row}", row, space] end)
+    keys = Enum.map(rooms, &hd/1)
+    %{"rooms" => rooms, "paths" => Enum.zip_with(keys, tl(keys), &[&1, &2]), "start" => hd(keys)}
+  end
+end

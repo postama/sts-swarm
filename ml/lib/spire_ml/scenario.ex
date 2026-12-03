@@ -15,10 +15,11 @@ defmodule SpireML.Scenario do
   }
 
   alias Spire.{RNG, Run, RunItems, RunMap, State, Target, Zones}
-  alias Spire.Content.BoardGame.{Cards, Encounters, Monsters, Relics}
+  alias Spire.Content.BoardGame.{Cards, Encounters, Maps, Monsters, Relics}
   alias Spire.RunMap.Room
 
   @player "player"
+  @regions [:exordium, :city, :beyond]
   @self Target.relative(:self)
   @target Target.relative(:target)
 
@@ -128,31 +129,67 @@ defmodule SpireML.Scenario do
     {combat, RNG.new(policy_seed)}
   end
 
-  def build(%{recipe: %{"mode" => "run", "acts" => acts} = recipe, cards: cards}, seed) do
+  def build(%{recipe: %{"mode" => "run"} = recipe, cards: cards}, seed) do
     character = :ironclad
     {seed, rng} = RNG.next53(RNG.new(seed))
-    {policy_seed, _} = RNG.next53(rng)
+    {policy_seed, rng} = RNG.next53(rng)
+    {map_seed, _} = RNG.next53(rng)
     {deck, catalog} = physical_deck(cards, recipe["copies"])
     state = State.new(%{@player => Actor.new(:player, 12, 12)}, seed)
     items = RunItems.new(state, @player, catalog, deck)
+    maps = run_maps(recipe, map_seed)
 
-    maps =
-      for {region, key} <- [exordium: "exordium", city: "city", beyond: "beyond"], into: %{} do
-        %{"rooms" => rooms, "paths" => paths, "start" => start} = Map.fetch!(acts, key)
+    run =
+      Run.board_game(items, maps, character,
+        seed: seed,
+        uncertain_future: Map.get(recipe, "uncertain_future", false),
+        act_four_unlocked: Map.get(recipe, "act_four_unlocked", false)
+      )
 
-        rooms =
-          Enum.map(rooms, fn [key, row, kind] ->
-            %Room{key: key, row: row, kind: room_kind(kind)}
-          end)
-
-        {region, RunMap.new(rooms, Enum.map(paths, &List.to_tuple/1), start)}
-      end
-
-    {Run.board_game(items, maps, character, seed: seed), RNG.new(policy_seed)}
+    {run, RNG.new(policy_seed)}
   end
 
+  defp run_maps(%{"map_layouts" => acts}, seed) do
+    layouts =
+      Map.new(@regions, fn region ->
+        variants =
+          acts
+          |> Map.fetch!(Atom.to_string(region))
+          |> Enum.map(fn %{"rooms" => rooms, "paths" => paths, "start" => start} ->
+            rooms = Enum.map(rooms, fn [key, row, space] -> {key, row, map_space(space)} end)
+            %{rooms: rooms, paths: Enum.map(paths, &List.to_tuple/1), start: start}
+          end)
+
+        {region, variants}
+      end)
+
+    Maps.generate(seed, layouts)
+  end
+
+  defp run_maps(%{"acts" => acts}, _seed) do
+    Map.new(@regions, fn region ->
+      %{"rooms" => rooms, "paths" => paths, "start" => start} =
+        Map.fetch!(acts, Atom.to_string(region))
+
+      rooms =
+        Enum.map(rooms, fn [key, row, kind] ->
+          %Room{key: key, row: row, kind: room_kind(kind)}
+        end)
+
+      {region, RunMap.new(rooms, Enum.map(paths, &List.to_tuple/1), start)}
+    end)
+  end
+
+  defp map_space("dark"), do: :dark
+  defp map_space("light"), do: :light
+  defp map_space(kind), do: room_kind(kind)
+
   defp room_kind("combat"), do: :combat
+  defp room_kind("elite"), do: :elite
+  defp room_kind("event"), do: :event
   defp room_kind("campfire"), do: :campfire
+  defp room_kind("treasure"), do: :treasure
+  defp room_kind("shop"), do: :shop
   defp room_kind("boss"), do: :boss
 
   defp physical_deck(cards, copies) do
