@@ -76,7 +76,8 @@ defmodule Spire.DieControlTest do
     assert combat.enemy_tracks["enemy"].selection.index == expected["index"]
     assert State.actor!(combat.state, "enemy").block == expected["enemy_block"]
     assert combat.state.rng.state == expected["rng_state"]
-    assert available(combat) == expected["available"]
+    # The Python fixtures include same-face selections, which Elixir prunes.
+    assert available(combat) == List.delete(expected["available"], "select/#{expected["face"]}")
 
     for name <- controls do
       uses =
@@ -104,12 +105,21 @@ defmodule Spire.DieControlTest do
           end
 
         assert Codec.decode_combat_action(Codec.encode_combat_action(action)) == action
-        preview = Combat.preview(combat, action)
-        {next, trace} = Combat.step(combat, action)
 
-        if action == {:die_control, "reroll", nil},
-          do: assert(preview.status == :requires_chance),
-          else: assert(preview == %{observation: Combat.observe(next), trace: trace})
+        next =
+          if action == {:die_control, "select", combat.state.die.face} do
+            refute action in Combat.legal_actions(combat)
+            combat
+          else
+            preview = Combat.preview(combat, action)
+            {next, trace} = Combat.step(combat, action)
+
+            if action == {:die_control, "reroll", nil},
+              do: assert(preview.status == :requires_chance),
+              else: assert(preview == %{observation: Combat.observe(next), trace: trace})
+
+            next
+          end
 
         assert_snapshot(next, step["after"], example["controls"])
         next

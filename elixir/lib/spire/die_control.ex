@@ -46,6 +46,7 @@ defmodule Spire.DieControl do
   def choices(state) do
     for id <- available(state),
         choice <- if(state.die_controls[id].mode == :select, do: Enum.to_list(1..6), else: [nil]),
+        choice != state.die.face,
         do: {:die_control, id, choice}
   end
 

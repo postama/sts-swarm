@@ -379,6 +379,24 @@ defmodule Spire.RunItemsTest do
     assert Spire.PotionInventory.get(run.state, "p").items == []
   end
 
+  test "Gambler's Brew cannot reselect the tentative Event die face" do
+    run = run()
+    brew = Spire.Content.BoardGame.Potions.fetch!("BGGamblersBrew")
+    inventory = Spire.PotionInventory.for_ascension([brew], 4)
+    run = put_in(run.state.rng, Spire.RNG.new(1))
+    run = %{run | state: Spire.PotionInventory.put(run.state, "p", inventory)}
+    run = run |> RunItems.enter_event() |> RunItems.roll_event_die()
+    source = "@potion-die/0"
+
+    run = RunItems.step(run, {:die_control, source, 6})
+    assert run.state.die.face == 6
+    assert run.state.die.pending == source
+    actions = RunItems.legal_actions(run)
+    refute {:die_control, source, 6} in actions
+    assert Enum.all?(1..5, &({:die_control, source, &1} in actions))
+    assert :lock_event_die in actions
+  end
+
   test "Golden Tickets return to normal rewards while unpicked rare copies return to their own deck" do
     base = run()
     rare = %{Catalog.card!(base.catalog, "a") | key: "rare"}

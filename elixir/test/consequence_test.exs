@@ -443,10 +443,13 @@ defmodule Spire.ConsequenceTest do
         {slot, PowerChange.item_key(:relic, relic.key)}
       end
 
-    expected =
-      for {:die_control, slot, value} = action <- seen.legal_actions.items,
+    expected_actions = fn observation ->
+      for {:die_control, slot, value} = action <- observation.legal_actions.items,
           into: %{},
           do: {action, {:die_control, Map.fetch!(sources, slot), value}}
+    end
+
+    expected = expected_actions.(seen)
 
     assert_round_trip(combat, seen, expected)
 
@@ -464,7 +467,7 @@ defmodule Spire.ConsequenceTest do
     assert seen == ModelObservation.observe(renamed_tentative)
     assert_no_source_keys(seen, keys)
     assert seen.state.die_controls.items[seen.state.die.pending].delta.value == 1
-    assert_round_trip(tentative, seen, expected)
+    assert_round_trip(tentative, seen, expected_actions.(seen))
   end
 
   defp rename_first([first | rest], key), do: [%{first | key: key} | rest]
