@@ -12,7 +12,7 @@ defmodule SpireML.Tactical.Inference do
     {:ok, server} = GenServer.start_link(__MODULE__, {model, workers})
 
     try do
-      work.(fn frame -> GenServer.call(server, {:predict, frame}, :infinity) end)
+      work.(fn frame -> GenServer.call(server, {:predict, Model.prepare(frame)}, :infinity) end)
     after
       GenServer.stop(server)
     end
@@ -47,10 +47,14 @@ defmodule SpireML.Tactical.Inference do
   def handle_info({:timeout, _, :flush}, state), do: {:noreply, state}
 
   defp predict(state) do
-    {clients, frames} = Enum.unzip(state.requests)
+    {clients, prepared} = Enum.unzip(state.requests)
     {predict, parameters, schema} = state.model
-    results = Model.predictions(predict, parameters, schema, frames, state.capacity)
+    capacity = min(state.capacity, next_bucket(length(prepared), 1))
+    results = Model.predict_prepared(predict, parameters, schema, prepared, capacity)
     Enum.zip_with(clients, results, &GenServer.reply/2)
     %{state | requests: [], timer: nil}
   end
+
+  defp next_bucket(count, bucket) when count <= bucket, do: bucket
+  defp next_bucket(count, bucket), do: next_bucket(count, 2 * bucket)
 end

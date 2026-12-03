@@ -51,12 +51,15 @@ defmodule SpireML.Tactical.Model do
   end
 
   def predictions(predict, parameters, schema, frames, capacity) do
-    prepared = Enum.map(frames, &prepare/1)
+    predict_prepared(predict, parameters, schema, Enum.map(frames, &prepare/1), capacity)
+  end
+
+  def predict_prepared(predict, parameters, schema, prepared, capacity) do
     padded = prepared ++ List.duplicate([], capacity - length(prepared))
     rows = predict.(parameters, inputs(padded, schema)) |> Nx.to_list()
 
-    Enum.zip_with(frames, rows, fn frame, row ->
-      decode(row, length(frame.actions))
+    Enum.zip_with(prepared, rows, fn actions, row ->
+      decode(row, length(actions))
     end)
   end
 
