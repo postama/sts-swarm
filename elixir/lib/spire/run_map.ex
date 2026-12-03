@@ -5,7 +5,7 @@ defmodule Spire.RunMap do
   defmodule Room do
     @moduledoc "A room and the token placed on its printed space."
     @enforce_keys [:key, :row, :kind]
-    defstruct [:key, :row, :kind, token: false, burning: false]
+    defstruct [:key, :row, :kind, :token_back, token: false, burning: false]
   end
 
   @enforce_keys [:rooms, :paths, :start]
@@ -68,26 +68,40 @@ defmodule Spire.RunMap do
   end
 
   def clear_burning_elites(map) do
-    rooms = Map.new(map.rooms, fn {key, room} -> {key, %{room | burning: false}} end)
+    rooms =
+      Map.new(map.rooms, fn
+        {key, %{burning: true, token: true} = room} ->
+          {key, %{room | kind: :combat, burning: false}}
+
+        {key, room} ->
+          {key, %{room | burning: false}}
+      end)
+
     %{map | rooms: rooms}
   end
 
   def mark_burning_elite(map, rng) do
     rooms = Map.values(map.rooms)
-    candidates = rooms |> Enum.filter(&(&1.kind == :elite and &1.token)) |> Enum.sort_by(& &1.key)
+
+    candidates =
+      rooms
+      |> Enum.filter(&(&1.kind == :combat and &1.token and &1.token_back != :light))
+      |> Enum.sort_by(& &1.key)
 
     if candidates == [] or Enum.any?(rooms, & &1.burning) do
       {map, rng}
     else
       {value, rng} = RNG.random(rng)
       room = Enum.fetch!(candidates, trunc(value * length(candidates)))
-      {%{map | rooms: Map.put(map.rooms, room.key, %{room | burning: true})}, rng}
+      {%{map | rooms: Map.put(map.rooms, room.key, %{room | kind: :elite, burning: true})}, rng}
     end
   end
 
-  defp valid_room?(%Room{key: key, row: row, kind: kind, token: token, burning: burning}) do
+  defp valid_room?(%Room{key: key, row: row, kind: kind, token: token, burning: burning} = room) do
     is_binary(key) and key != "" and is_integer(row) and row >= 0 and kind in @kinds and
-      is_boolean(token) and is_boolean(burning) and (not burning or kind == :elite)
+      is_boolean(token) and room.token_back in [nil, :dark, :light] and
+      (token or is_nil(room.token_back)) and is_boolean(burning) and
+      (not burning or kind == :elite)
   end
 
   defp valid_path?({from, to}, index) do

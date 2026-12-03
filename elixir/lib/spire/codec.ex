@@ -607,8 +607,13 @@ defmodule Spire.Codec do
 
     rooms =
       Enum.map(node["rooms"], fn room ->
-        fields = run_fields!(room, RunMap.Room)
-        struct!(RunMap.Room, %{fields | kind: enum!(fields.kind, @run_kinds)})
+        fields = room |> Map.put_new("token_back", :null) |> run_fields!(RunMap.Room)
+
+        struct!(RunMap.Room, %{
+          fields
+          | kind: enum!(fields.kind, @run_kinds),
+            token_back: run_optional_enum!(fields.token_back, [:dark, :light])
+        })
       end)
 
     paths = Enum.map(node["paths"], fn [from, to] -> {run_string!(from), run_string!(to)} end)

@@ -45,15 +45,16 @@ defmodule Spire.RunMapTest do
     start = %Room{key: "first", row: 0, kind: :combat}
 
     rooms = [
-      %Room{key: "left", row: 1, kind: :elite, token: true},
-      %Room{key: "right", row: 1, kind: :elite, token: true}
+      %Room{key: "left", row: 1, kind: :combat, token: true, token_back: :dark},
+      %Room{key: "right", row: 1, kind: :combat, token: true, token_back: :light}
     ]
 
     map = RunMap.new([start | rooms], [{"first", "left"}, {"first", "right"}], "first")
     rng = Spire.RNG.new(3)
     {dealt, next_rng} = RunMap.mark_burning_elite(map, rng)
     assert {dealt, next_rng} == RunMap.mark_burning_elite(map, rng)
-    assert Enum.count(dealt.rooms, fn {_, room} -> room.burning end) == 1
+    assert %{kind: :elite, burning: true} = RunMap.room!(dealt, "left")
+    assert %{kind: :combat, burning: false} = RunMap.room!(dealt, "right")
     assert RunMap.observe(dealt, ["first"], true) == RunMap.observe(map, ["first"], true)
     assert RunMap.clear_burning_elites(dealt) == map
   end
