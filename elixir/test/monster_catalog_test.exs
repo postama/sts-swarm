@@ -23,7 +23,7 @@ defmodule Spire.MonsterCatalogTest do
                 |> :json.decode()
                 |> Map.fetch!("cases")
 
-  @frozen_monsters Path.join(__DIR__, "../../docs/port/python_inventory.json")
+  @frozen_monsters Path.join(__DIR__, "fixtures/catalog_keys.json")
                    |> File.read!()
                    |> :json.decode()
                    |> get_in(["catalog", "monsters"])

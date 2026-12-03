@@ -206,56 +206,6 @@ defmodule Spire.CombatTest do
     end
   end
 
-  test "the starter prototype and optional Lucky Shield reproduce Python's opening decision sequence" do
-    for example <- @fixtures["prototype"] do
-      combat =
-        Spire.Content.Prototype.combat(example["seed"], lucky_shield: example["lucky_shield"])
-
-      {combat, _} = Combat.start(combat)
-
-      combat =
-        case Combat.legal_actions(combat) do
-          [{:reaction, id}] ->
-            {next, _} = Combat.step(combat, {:reaction, id})
-            next
-
-          _ ->
-            combat
-        end
-
-      assert prototype_snapshot(combat) == example["initial"]
-
-      Enum.reduce(example["steps"], combat, fn frame, combat ->
-        action =
-          Enum.find(Combat.legal_actions(combat), fn
-            {:play, card} -> card_key(combat, card.copy) == frame["play"]
-            _ -> false
-          end)
-
-        restored = Codec.decode_combat(Codec.encode_combat(combat))
-        {next, _} = Combat.step(restored, action)
-        assert prototype_snapshot(next) == frame["after"]
-        next
-      end)
-    end
-  end
-
-  defp prototype_snapshot(combat) do
-    seen = Combat.observe(combat)
-    player = seen.state.actors["player"]
-
-    %{
-      "hp" => player.hp,
-      "enemy_hp" => seen.state.actors["enemy"].hp,
-      "energy" => player.energy,
-      "block" => player.block,
-      "hand" => Enum.map(seen.state.zones["player"].hand, &card_key(combat, &1)),
-      "plays" => for({:play, card} <- seen.legal_actions, do: card_key(combat, card.copy))
-    }
-  end
-
-  defp card_key(combat, copy), do: Catalog.card!(combat.catalog, combat.state, copy).key
-
   test "start abilities occur after draws and simultaneous combat/start abilities are choices" do
     combat = build()
 

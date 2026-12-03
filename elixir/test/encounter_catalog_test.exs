@@ -23,7 +23,7 @@ defmodule Spire.EncounterCatalogTest do
   alias Spire.Content.BoardGame.Encounters
   alias Spire.Content.BoardGame.Cards.{Burn, Dazed, Slimed, VoidCard}
 
-  @inventory Path.join(__DIR__, "../../docs/port/python_inventory.json")
+  @inventory Path.join(__DIR__, "fixtures/catalog_keys.json")
              |> File.read!()
              |> :json.decode()
   @fixtures Path.join(__DIR__, "fixtures/encounter_catalog.json")

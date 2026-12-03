@@ -6,7 +6,7 @@ defmodule Spire.RunEventTest do
   alias Spire.RunMap.Room
 
   @inventory __DIR__
-             |> Path.join("../../docs/port/python_inventory.json")
+             |> Path.join("fixtures/catalog_keys.json")
              |> File.read!()
              |> :json.decode()
 

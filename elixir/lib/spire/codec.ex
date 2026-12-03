@@ -77,7 +77,7 @@ defmodule Spire.Codec do
   }
 
   # Worker/replay version 1 is frozen. Incompatible changes need a new version
-  # and an explicit compatibility policy (docs/port/serialization.md).
+  # and an explicit compatibility policy (docs/worker-checkpoints.md).
   @schema_version 1
   def schema_version, do: @schema_version
 

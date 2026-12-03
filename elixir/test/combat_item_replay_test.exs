@@ -215,7 +215,7 @@ defmodule Spire.CombatItemReplayTest do
   test "all frozen item definitions round-trip at the current development schema" do
     frozen =
       __DIR__
-      |> Path.join("../../docs/port/python_inventory.json")
+      |> Path.join("fixtures/catalog_keys.json")
       |> File.read!()
       |> :json.decode()
 
@@ -244,7 +244,7 @@ defmodule Spire.CombatItemReplayTest do
   test "the potion catalog matches the frozen inventory and Entropic Brew reveals two copies" do
     frozen =
       __DIR__
-      |> Path.join("../../docs/port/python_inventory.json")
+      |> Path.join("fixtures/catalog_keys.json")
       |> File.read!()
       |> :json.decode()
 

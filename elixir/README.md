@@ -6,14 +6,12 @@ decks, Merchant, rewards, and Events. `Spire.Run.board_game/4` starts with a
 prepared solo starter deck, the character, and supplied Acts I–III
 `Spire.RunMap` graphs. The scheduler supplies the supported Act IV route when
 unlocked. Use `Spire.Run.new/3` to provide explicit decks, encounter streams
-or room tokens for reproducible tests. The legacy starter prototype is
-available through `Spire.Content.Prototype.combat/2`.
+or room tokens for reproducible tests.
 
-The [port audit](../docs/port/README.md) records catalog counts, rule
-provenance and known gaps. Multiplayer scheduling and a number of
-edition-specific printed interactions remain outside verified coverage.
-Native and Python replays cover deterministic paths with documented rule
-differences and explicit chance coupling.
+The [catalog evidence](../docs/catalog.md) records rule sources, verification
+and open rulings. Multiplayer scheduling and some edition-specific printed
+interactions remain outside verified coverage. ExUnit replays use committed
+fixtures to check legal actions, state transitions, and public observations.
 
 ## Model and worker API
 
@@ -35,7 +33,7 @@ Consequence features stop at unresolved choices or chance and omit private
 simulation data.
 
 `Spire.Codec` encodes complete combat and run checkpoints and their actions
-for trusted workers. The [frozen v1 contract](../docs/port/serialization.md)
+for trusted workers. The [v1 contract](../docs/worker-checkpoints.md)
 covers all 16 document kinds, including nested rule and catalog documents.
 Use `Codec.encode_combat/1` and `Codec.decode_combat/1`, or the corresponding
 run functions. Those checkpoints include private deck order and RNG.
@@ -54,7 +52,3 @@ mix test
 ```sh
 mix format --check-formatted
 ```
-
-The [replay notes](../docs/port/replay.md) list the compared checkpoints and
-rule corrections. The [preserved inventory](../docs/port/python_inventory.json)
-supports the frozen catalog assertions. Model training has not started.

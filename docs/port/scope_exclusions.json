@@ -1,7 +1,0 @@
-{
-  "card_keys": [
-    "BGShieldSpear_Shield",
-    "BGShieldSpear_Spear"
-  ],
-  "reason": "User explicitly excluded these encounter-facing reference options from the current non-Defect card port; handle them with the later Monster/encounter port."
-}

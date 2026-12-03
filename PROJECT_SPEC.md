@@ -88,21 +88,16 @@ hidden draw order, RNG state, or a future random outcome as if the player knew
 it. Represent or sample uncertainty when a consequence is not observable and
 deterministic.
 
-## Deployment and migration
+## Deployment
 
 Elixir is required for the deployed simulator and the model training pipeline,
 including supervised mechanics experiments and reinforcement learning through
-self-play. Complete and verify the simulator port before starting any model
-training.
-The frozen Python simulator and replay fixtures provide the baseline for the
-Elixir port. Verify parity with deterministic replays that cover legal actions, state
-transitions, and player-visible observations. Document intentional rule
-corrections and carry forward known gameplay gaps so parity remains distinct
-from catalog completeness.
+self-play. Verify simulator behavior with deterministic replays that cover
+legal actions, state transitions, and player-visible observations. Record rule
+corrections and known gameplay gaps in the catalog evidence.
 
 Preserve the interface between the simulator and the model so they can evolve
-independently. The historical PyTorch encoder is available in Git at the frozen Python
-revision for reference. The choice of Elixir machine learning libraries and how the
+independently. The choice of Elixir machine learning libraries and how the
 trained model is served remain open decisions.
 
 ## Model direction
@@ -147,8 +142,7 @@ Build useful components incrementally.
 ## Content fidelity and provenance
 
 Official written board-game rules, errata, and applicable official
-clarifications are the source of truth. The Python implementation is a starting
-reference, not an authority. Make differences, source limitations, and
+clarifications are the source of truth. Make differences, source limitations, and
 unresolved ambiguities explicit and raise them for clarification. Record source
 provenance for playable definitions and verify their behavior with focused
 simulation tests.

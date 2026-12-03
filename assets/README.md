@@ -17,10 +17,3 @@ The mod source has only eight files under `images/cards` (mostly shared card
 frames), so this import does not contain individual artwork for every card.
 Catalog counts include internal/helper entries and should not be interpreted
 as counts of playable board-game items.
-
-To reproduce the historical import with the Python tool from the reference
-checkout:
-
-```bash
-python scripts/import_board_game_assets.py /path/to/StSBoardGameMod
-```

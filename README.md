@@ -14,7 +14,6 @@ mix format --check-formatted
 ```
 
 - [Elixir simulator and API](elixir/README.md)
-- [Port coverage, replays, and known gaps](docs/port/README.md)
-- [Catalog evidence and rule sources](docs/port/catalog/README.md)
+- [Catalog evidence, rule sources, and open rulings](docs/catalog.md)
 - [Offline English localization and artwork](assets/README.md)
 - [Project specification](PROJECT_SPEC.md)
