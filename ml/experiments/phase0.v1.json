@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "dataset": {
+    "version": 1,
+    "decisions": 2,
+    "shard_size": 64,
+    "splits": {
+      "train": {
+        "seeds": [
+          0,
+          359
+        ],
+        "recipe": {
+          "mode": "combat",
+          "start": "play",
+          "copies": 1,
+          "encounter": "BoardGame:Jaw Worm (Easy)",
+          "cards": [
+            "BGStrike_R",
+            "BGStrike_R+",
+            "BGDefend_R",
+            "BGBash",
+            "BGAnger",
+            "BGTwin Strike",
+            "BGBody Slam"
+          ],
+          "relics": [
+            "BGStrikeDummy"
+          ],
+          "fixtures": [
+            "hit",
+            "repeat",
+            "block",
+            "heal",
+            "loss",
+            "hit_expose",
+            "expose_hit",
+            "loss_block",
+            "loss_heal"
+          ],
+          "amounts": [
+            1,
+            3
+          ]
+        }
+      },
+      "validation": {
+        "seeds": [
+          10000,
+          10071
+        ],
+        "recipe": {
+          "mode": "combat",
+          "start": "play",
+          "copies": 1,
+          "encounter": "BoardGame:Jaw Worm (Easy)",
+          "cards": [
+            "BGStrike_R",
+            "BGStrike_R+",
+            "BGDefend_R",
+            "BGBash",
+            "BGAnger",
+            "BGTwin Strike",
+            "BGBody Slam"
+          ],
+          "relics": [
+            "BGStrikeDummy"
+          ],
+          "fixtures": [
+            "hit",
+            "repeat",
+            "block",
+            "heal",
+            "loss",
+            "hit_expose",
+            "expose_hit",
+            "loss_block",
+            "loss_heal"
+          ],
+          "amounts": [
+            1,
+            3
+          ]
+        }
+      },
+      "held_out_cards": {
+        "seeds": [
+          20000,
+          20095
+        ],
+        "recipe": {
+          "mode": "combat",
+          "start": "play",
+          "copies": 1,
+          "encounter": "BoardGame:Jaw Worm (Easy)",
+          "cards": [
+            "BGIron Wave",
+            "BGIron Wave+",
+            "BGHeavy Blade",
+            "BGHeavy Blade+"
+          ],
+          "relics": [
+            "BGStrikeDummy"
+          ],
+          "fixtures": [],
+          "amounts": [
+            1,
+            3
+          ]
+        }
+      },
+      "held_out_relic": {
+        "seeds": [
+          30000,
+          30095
+        ],
+        "recipe": {
+          "mode": "combat",
+          "start": "play",
+          "copies": 1,
+          "encounter": "BoardGame:Jaw Worm (Easy)",
+          "cards": [
+            "BGStrike_R",
+            "BGStrike_R+",
+            "BGDefend_R",
+            "BGBash",
+            "BGAnger",
+            "BGTwin Strike",
+            "BGBody Slam"
+          ],
+          "relics": [
+            "BGWristBlade"
+          ],
+          "fixtures": [
+            "hit",
+            "repeat",
+            "block",
+            "heal",
+            "loss",
+            "hit_expose",
+            "expose_hit",
+            "loss_block",
+            "loss_heal"
+          ],
+          "amounts": [
+            1,
+            3
+          ],
+          "probe_card": "BGAnger"
+        }
+      },
+      "held_out_enemy": {
+        "seeds": [
+          40000,
+          40095
+        ],
+        "recipe": {
+          "mode": "combat",
+          "start": "play",
+          "copies": 1,
+          "encounter": "BoardGame:Blue Slaver",
+          "cards": [
+            "BGStrike_R",
+            "BGStrike_R+",
+            "BGDefend_R",
+            "BGBash",
+            "BGAnger",
+            "BGTwin Strike",
+            "BGBody Slam"
+          ],
+          "relics": [
+            "BGStrikeDummy"
+          ],
+          "fixtures": [
+            "hit",
+            "repeat",
+            "block",
+            "heal",
+            "loss",
+            "hit_expose",
+            "expose_hit",
+            "loss_block",
+            "loss_heal"
+          ],
+          "amounts": [
+            1,
+            3
+          ]
+        }
+      },
+      "held_out_numbers": {
+        "seeds": [
+          50000,
+          50095
+        ],
+        "recipe": {
+          "mode": "combat",
+          "start": "play",
+          "copies": 1,
+          "encounter": "BoardGame:Jaw Worm (Easy)",
+          "cards": [],
+          "relics": [
+            "BGStrikeDummy"
+          ],
+          "fixtures": [
+            "hit",
+            "repeat",
+            "block",
+            "heal",
+            "loss",
+            "hit_expose",
+            "expose_hit",
+            "loss_block",
+            "loss_heal"
+          ],
+          "amounts": [
+            6,
+            9
+          ]
+        }
+      },
+      "held_out_combinations": {
+        "seeds": [
+          60000,
+          60095
+        ],
+        "recipe": {
+          "mode": "combat",
+          "start": "play",
+          "copies": 1,
+          "encounter": "BoardGame:Jaw Worm (Easy)",
+          "cards": [],
+          "relics": [
+            "BGStrikeDummy"
+          ],
+          "fixtures": [
+            "expose_repeat",
+            "heal_loss"
+          ],
+          "amounts": [
+            1,
+            3
+          ]
+        }
+      }
+    }
+  },
+  "model": {
+    "version": 1,
+    "width": 32,
+    "heads": 2,
+    "batch_size": 16,
+    "epochs": 5,
+    "seeds": [
+      53,
+      127,
+      991
+    ],
+    "learning_rate": 0.004,
+    "compiler": "exla"
+  },
+  "benchmark": {
+    "recipe": {
+      "mode": "combat",
+      "start": "setup",
+      "copies": 2,
+      "encounter": "BoardGame:Jaw Worm (Easy)",
+      "cards": [
+        "BGStrike_R",
+        "BGStrike_R+",
+        "BGDefend_R",
+        "BGBash",
+        "BGAnger",
+        "BGTwin Strike",
+        "BGBody Slam"
+      ],
+      "relics": [
+        "BGAnchor"
+      ]
+    },
+    "seeds": [
+      70000,
+      70255
+    ],
+    "step_limit": 170,
+    "frame_count": 128,
+    "repetitions": 3,
+    "workers": 4
+  },
+  "run": {
+    "mode": "run",
+    "copies": 1,
+    "cards": [
+      "BGStrike_R",
+      "BGStrike_R",
+      "BGStrike_R",
+      "BGStrike_R",
+      "BGDefend_R",
+      "BGDefend_R",
+      "BGDefend_R",
+      "BGDefend_R",
+      "BGBash"
+    ],
+    "acts": {
+      "exordium": {
+        "rooms": [
+          [
+            "fight",
+            0,
+            "combat"
+          ],
+          [
+            "rest",
+            1,
+            "campfire"
+          ],
+          [
+            "boss",
+            2,
+            "boss"
+          ]
+        ],
+        "paths": [
+          [
+            "fight",
+            "rest"
+          ],
+          [
+            "rest",
+            "boss"
+          ]
+        ],
+        "start": "fight"
+      },
+      "city": {
+        "rooms": [
+          [
+            "fight",
+            0,
+            "combat"
+          ],
+          [
+            "rest",
+            1,
+            "campfire"
+          ],
+          [
+            "boss",
+            2,
+            "boss"
+          ]
+        ],
+        "paths": [
+          [
+            "fight",
+            "rest"
+          ],
+          [
+            "rest",
+            "boss"
+          ]
+        ],
+        "start": "fight"
+      },
+      "beyond": {
+        "rooms": [
+          [
+            "fight",
+            0,
+            "combat"
+          ],
+          [
+            "rest",
+            1,
+            "campfire"
+          ],
+          [
+            "boss",
+            2,
+            "boss"
+          ]
+        ],
+        "paths": [
+          [
+            "fight",
+            "rest"
+          ],
+          [
+            "rest",
+            "boss"
+          ]
+        ],
+        "start": "fight"
+      }
+    }
+  }
+}

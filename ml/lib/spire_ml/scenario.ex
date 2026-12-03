@@ -1,0 +1,209 @@
+defmodule SpireML.Scenario do
+  @moduledoc "Pure scenario construction from a versioned recipe and an explicit seed."
+
+  alias Spire.{
+    Actor,
+    Card,
+    Catalog,
+    Combat,
+    Die,
+    Effect,
+    Encounter,
+    EncounterLineup,
+    Program,
+    Quantity
+  }
+
+  alias Spire.{RNG, Run, RunItems, RunMap, State, Target, Zones}
+  alias Spire.Content.BoardGame.{Cards, Encounters, Monsters, Relics}
+  alias Spire.RunMap.Room
+
+  @player "player"
+  @self Target.relative(:self)
+  @target Target.relative(:target)
+
+  def prepare(%{"mode" => mode} = recipe) do
+    all_cards = Cards.all()
+    cards = Enum.map(recipe["cards"], &Map.fetch!(all_cards, &1))
+
+    case mode do
+      "combat" ->
+        all_relics = Relics.all()
+        relics = Enum.map(recipe["relics"], &Map.fetch!(all_relics, &1))
+        lineup = Encounters.fetch!(recipe["encounter"])
+
+        %{
+          recipe: recipe,
+          cards: cards,
+          relics: relics,
+          lineup: lineup,
+          monsters: Monsters.all(),
+          pools: Encounters.pools()
+        }
+
+      "run" ->
+        %{recipe: recipe, cards: cards}
+    end
+  end
+
+  def build(%{"mode" => _} = recipe, seed), do: recipe |> prepare() |> build(seed)
+
+  def build(%{recipe: %{"mode" => "combat"} = recipe} = prepared, seed) do
+    {scenario_seed, rng} = RNG.next53(RNG.new(seed))
+    {engine_seed, rng} = RNG.next53(rng)
+    {policy_seed, _} = RNG.next53(rng)
+
+    {values, scenario_rng} =
+      Enum.map_reduce(1..9, RNG.new(scenario_seed), fn _, rng -> RNG.random(rng) end)
+
+    [hp, block, strength, weak, enemy_hp, enemy_block, vulnerable, amount, die] = values
+
+    {encounter, _, scenario_rng} =
+      EncounterLineup.prepare(
+        prepared.lineup,
+        prepared.monsters,
+        prepared.pools,
+        %{},
+        scenario_rng
+      )
+
+    controlled? = recipe["start"] == "play"
+
+    enemy_hps =
+      Enum.map(encounter.members, fn {enemy, _row} -> 1 + trunc(enemy_hp * enemy.hp) end)
+
+    cards = prepared.cards ++ fixture_cards(recipe, amount)
+    {deck, catalog} = physical_deck(cards, recipe["copies"])
+    {deck, _} = RNG.shuffle(scenario_rng, deck)
+    relics = prepared.relics
+
+    player =
+      if controlled? do
+        Actor.new(:player, 1 + trunc(hp * 12), 12,
+          energy: 3,
+          block: trunc(block * 21),
+          strength: trunc(strength * 3),
+          weak: trunc(weak * 2)
+        )
+      else
+        Actor.new(:player, 12, 12)
+      end
+
+    zones = if controlled?, do: Zones.new(hand: deck), else: Zones.new(draw: deck)
+    state = State.new(%{@player => player}, engine_seed) |> State.put_zones(@player, zones)
+
+    combat =
+      if controlled? do
+        face = 1 + trunc(die * 6)
+        state = %{state | die: %Die{initial: face, face: face, locked: true}}
+
+        combat =
+          Encounter.combat(encounter, state, catalog, @player,
+            relics: relics,
+            phase: :play,
+            turn: 1
+          )
+
+        state =
+          Enum.zip(combat.enemy_order, enemy_hps)
+          |> Enum.reduce(combat.state, fn {id, hp}, state ->
+            actor = State.actor!(state, id)
+
+            State.put_actor(state, id, %{
+              actor
+              | hp: hp,
+                block: trunc(enemy_block * 6),
+                vulnerable: trunc(vulnerable * 2)
+            })
+          end)
+
+        Combat.validate!(%{combat | state: state})
+      else
+        encounter
+        |> Encounter.combat(state, catalog, @player, relics: relics)
+        |> Combat.start()
+        |> elem(0)
+      end
+
+    {combat, RNG.new(policy_seed)}
+  end
+
+  def build(%{recipe: %{"mode" => "run", "acts" => acts} = recipe, cards: cards}, seed) do
+    character = :ironclad
+    {seed, rng} = RNG.next53(RNG.new(seed))
+    {policy_seed, _} = RNG.next53(rng)
+    {deck, catalog} = physical_deck(cards, recipe["copies"])
+    state = State.new(%{@player => Actor.new(:player, 12, 12)}, seed)
+    items = RunItems.new(state, @player, catalog, deck)
+
+    maps =
+      for {region, key} <- [exordium: "exordium", city: "city", beyond: "beyond"], into: %{} do
+        %{"rooms" => rooms, "paths" => paths, "start" => start} = Map.fetch!(acts, key)
+
+        rooms =
+          Enum.map(rooms, fn [key, row, kind] ->
+            %Room{key: key, row: row, kind: room_kind(kind)}
+          end)
+
+        {region, RunMap.new(rooms, Enum.map(paths, &List.to_tuple/1), start)}
+      end
+
+    {Run.board_game(items, maps, character, seed: seed), RNG.new(policy_seed)}
+  end
+
+  defp room_kind("combat"), do: :combat
+  defp room_kind("campfire"), do: :campfire
+  defp room_kind("boss"), do: :boss
+
+  defp physical_deck(cards, copies) do
+    instances =
+      for {card, index} <- Enum.with_index(cards), copy <- 1..copies do
+        {"card/#{index}/#{copy}", card.key}
+      end
+
+    {Enum.map(instances, &elem(&1, 0)),
+     Catalog.new(Enum.uniq_by(cards, & &1.key), Map.new(instances))}
+  end
+
+  defp fixture_cards(%{"fixtures" => fixtures, "amounts" => [low, high]}, fraction) do
+    amount = low + trunc(fraction * (high - low + 1))
+    Enum.map(fixtures, &fixture_card(&1, amount))
+  end
+
+  defp fixture_cards(_, _), do: []
+
+  defp fixture_card(kind, amount) do
+    hit = Program.hits(@self, [@target], [q(:damage, amount)])
+    repeated = Program.hits(@self, [@target], [q(:damage, amount)], q(:count, 2))
+    block = Effect.gain_card_block(@self, q(:block, amount))
+    heal = Effect.heal(@self, q(:hp, amount))
+    loss = Effect.lose_hp(@self, q(:hp, amount))
+    expose = Effect.apply_vulnerable(@target, q(:vulnerable, 1))
+
+    {body, target} =
+      case kind do
+        "hit" -> {hit, :enemy}
+        "repeat" -> {repeated, :enemy}
+        "block" -> {block, :none}
+        "heal" -> {heal, :none}
+        "loss" -> {loss, :none}
+        "hit_expose" -> {Program.sequence([hit, expose]), :enemy}
+        "expose_hit" -> {Program.sequence([expose, hit]), :enemy}
+        "loss_block" -> {Program.sequence([loss, block]), :none}
+        "expose_repeat" -> {Program.sequence([expose, repeated]), :enemy}
+        "block_loss" -> {Program.sequence([block, loss]), :none}
+        "loss_heal" -> {Program.sequence([loss, heal]), :none}
+        "heal_loss" -> {Program.sequence([heal, loss]), :none}
+      end
+
+    Card.new(
+      "fixture/" <> kind,
+      q(:energy, 1),
+      if(target == :enemy, do: :attack, else: :skill),
+      body,
+      target: target
+    )
+  end
+
+  defp q(unit, amount), do: Quantity.literal(unit, amount)
+end
