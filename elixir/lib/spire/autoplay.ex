@@ -85,25 +85,6 @@ defmodule Spire.Autoplay do
 
   def uncertain?(_state, _rule), do: false
 
-  def expand(state, %{from: :draw} = rule, %Catalog{} = catalog) do
-    unless State.actor!(state, rule.owner).role == :player and
-             rule.card in State.zones!(state, rule.owner).draw,
-           do: raise(ArgumentError, "searched free play requires an owned draw-pile copy")
-
-    if State.outcome(state) == :ongoing do
-      {staged, movement} =
-        CardMove.resolve(state, CardMove.new(rule.owner, rule.card, :draw, :playing),
-          catalog: catalog
-        )
-
-      {next, body, trace} = expand(staged, %{rule | from: :playing}, catalog)
-      {next, body, [movement | trace]}
-    else
-      {state, Program.sequence([]),
-       [%{op: :autoplay_skipped, card: rule.card, reason: :combat_finished}]}
-    end
-  end
-
   def expand(state, rule, %Catalog{} = catalog) do
     card = Catalog.card!(catalog, state, rule.card)
     zones = State.zones!(state, rule.owner)
@@ -112,28 +93,51 @@ defmodule Spire.Autoplay do
              rule.card in Map.fetch!(zones, rule.from),
            do: raise(ArgumentError, "free play requires an owned copy in its stated source zone")
 
-    reason =
-      cond do
-        State.outcome(state) != :ongoing ->
-          :combat_finished
+    case skip_reason(state, rule, card) do
+      nil -> attempt(state, rule, card, catalog)
+      reason -> skip(state, rule, reason, card)
+    end
+  end
 
-        rule.copies > 0 and
-            not Spire.CardFilter.evaluate(Spire.CardFilter.replay_eligible(), card) ->
-          :ineligible
+  def expand(_state, _rule, _catalog),
+    do: raise(ArgumentError, "free card play requires catalog context")
 
-        not card.playable ->
-          :unplayable
+  defp skip_reason(state, rule, card) do
+    cond do
+      State.outcome(state) != :ongoing ->
+        :combat_finished
 
-        Power.card_play_blocked?(state, rule.owner) ->
-          :card_play_blocked
+      rule.copies > 0 and not Spire.CardFilter.evaluate(Spire.CardFilter.replay_eligible(), card) ->
+        :ineligible
 
-        not Card.play_condition_met?(card, state, catalog, rule.owner, rule.card) ->
-          :hand_requirement
+      not card.playable ->
+        :unplayable
 
-        true ->
-          nil
-      end
+      Power.card_play_blocked?(state, rule.owner) ->
+        :card_play_blocked
 
+      true ->
+        nil
+    end
+  end
+
+  defp attempt(state, %{from: :draw} = rule, card, catalog) do
+    # Effects that inspect the draw pile see it after the chosen copy was taken out.
+    {staged, movement} =
+      CardMove.resolve(state, CardMove.new(rule.owner, rule.card, :draw, :playing),
+        catalog: catalog
+      )
+
+    case attempt(staged, %{rule | from: :playing}, card, catalog) do
+      {_, _, [%{op: :autoplay_skipped, reason: reason}]} ->
+        skip(state, rule, reason, card)
+
+      {next, body, trace} ->
+        {next, body, [movement | trace]}
+    end
+  end
+
+  defp attempt(state, rule, card, catalog) do
     enemies =
       state.actors
       |> Enum.filter(fn {_id, actor} -> actor.role == :enemy and actor.hp > 0 end)
@@ -141,8 +145,8 @@ defmodule Spire.Autoplay do
       |> Enum.sort()
 
     cond do
-      reason ->
-        skip(state, rule, reason, card)
+      not Card.play_condition_met?(card, state, catalog, rule.owner, rule.card) ->
+        skip(state, rule, :hand_requirement, card)
 
       card.target == :enemy and is_nil(rule.target) and length(enemies) > 1 ->
         choice =
@@ -181,9 +185,6 @@ defmodule Spire.Autoplay do
          budgets ++ [%{op: :card_started, card: rule.card, mode: :free}]}
     end
   end
-
-  def expand(_state, _rule, _catalog),
-    do: raise(ArgumentError, "free card play requires catalog context")
 
   defp skip(state, rule, reason, card) do
     destination = if reason == :unplayable, do: card.unplayable_destination, else: :discard
