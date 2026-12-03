@@ -1,0 +1,83 @@
+defmodule SpireML.StrategicRunnerTest do
+  use ExUnit.Case, async: true
+  alias Spire.{Card, Catalog, EnemySelection, Program, Quantity, Target}
+  alias SpireML.Scenario
+  alias SpireML.Strategic.Runner
+
+  @acts ~w(exordium city beyond)
+  @search [simulations: 1, depth: 2, prove_lethal: true, root_preview_weight: 0.75]
+
+  test "runs the real campaign through Neow, drafting, combat, and all three bosses" do
+    {run, rng} = fast_campaign()
+    assert Runner.frame(run).observation.phase == :opening_start
+    result = Runner.play(run, rng, :heuristic, :uniform, search(), 400)
+
+    assert result == Runner.play(run, rng, :heuristic, :uniform, search(), 400)
+    assert result.status == :won
+    assert result.won
+    assert result.floors == 6
+    assert result.boss_clears == %{exordium: true, city: true, beyond: true}
+    assert result.value == [1.0, 1.0]
+    assert length(result.combats) == 6
+    assert Enum.any?(result.combats, &(&1.deck_size > length(run.items.deck)))
+    assert hd(result.strategic).frame.observation.phase == :opening_start
+    assert Enum.all?(result.combats, &(&1.outcome.won and &1.decisions != []))
+    assert Enum.all?(result.strategic, &(&1.value == [1.0, 1.0]))
+
+    assert Enum.all?(result.combats, fn combat ->
+             Enum.all?(combat.decisions, fn row ->
+               length(row.policy) == length(row.frame.actions) and Enum.sum(row.policy) == 1.0
+             end)
+           end)
+  end
+
+  test "retains completed combats at a run limit without labeling an unfinished run a loss" do
+    {run, rng} = fast_campaign()
+    limit = 30
+    result = Runner.play(run, rng, :heuristic, :uniform, search(), limit)
+
+    assert result.status == :decision_limit
+    assert result.strategic == []
+    assert result.combats != []
+    assert result.floors > 0
+    assert hd(result.value) > 0.0
+  end
+
+  test "run progress is monotone across floor and boss credits and victory requires all acts" do
+    assert Runner.value(0, 0, false, 30) == [0.0, 0.0]
+    assert [early, +0.0] = Runner.value(1, 0, false, 30)
+    assert [after_boss, +0.0] = Runner.value(1, 1, false, 30)
+    assert [next_act, +0.0] = Runner.value(2, 1, false, 30)
+    assert 0.0 < early and early < after_boss and after_boss < next_act and next_act < 1.0
+    assert [1.0, 1.0] = Runner.value(29, 3, true, 30)
+  end
+
+  defp search,
+    do: Keyword.put(@search, :potion_pool, Spire.Content.BoardGame.Potions.shuffled_deck(0))
+
+  defp fast_campaign do
+    act = %{
+      "start" => "start",
+      "rooms" => [["start", 0, "combat"], ["boss", 1, "boss"]],
+      "paths" => [["start", "boss"]]
+    }
+
+    {run, rng} =
+      Scenario.build(
+        %{
+          "mode" => "run",
+          "cards" => ["BGStrike_R"],
+          "copies" => 8,
+          "acts" => Map.new(@acts, &{&1, act})
+        },
+        42
+      )
+
+    hit =
+      Program.hits(Target.relative(:self), EnemySelection.all(), [Quantity.literal(:damage, 99)])
+
+    card = Card.new("test_area_attack", Quantity.literal(:energy, 0), :attack, hit)
+    catalog = Catalog.new([card], Map.new(run.items.deck, &{&1, card.key}))
+    {put_in(run.items.catalog, catalog), rng}
+  end
+end
