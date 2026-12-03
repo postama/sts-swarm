@@ -115,6 +115,27 @@ defmodule SpireML.StrategicModelTest do
     assert clamped.advantage == 0.75 * 1.25
   end
 
+  test "undiscounted GAE carries floor progress through extra zero-reward menu steps" do
+    menu = step(0.0, 0.0, false)
+    clear = step(0.5, 0.0, true)
+    before_menu = [0.25, 0.0]
+    at_menu = [0.5, 0.0]
+
+    [direct] = Model.gae_targets([clear], [before_menu])
+
+    [through_menu | _] =
+      Model.gae_targets([menu, menu, clear], [before_menu, at_menu, at_menu])
+
+    assert direct.value == through_menu.value
+    assert direct.advantage == through_menu.advantage
+
+    # An unpredicted floor clear still propagates through the λ trace.
+    [through_menu | _] =
+      Model.gae_targets([menu, menu, clear], [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]])
+
+    assert_in_delta hd(through_menu.value), 0.5 * 0.95 ** 2, 1.0e-9
+  end
+
   test "PPO uses the fixed replay advantage instead of the value residual" do
     labels = Nx.tensor([[1, 0, 0.5, 0.9, 0.0, -1, 1], [0, 1, 0.5, 0.1, 0.0, 1, 1]])
     predictions = Nx.tensor([[0.0, 0.0, 0.5, 0.5], [0.0, 0.0, 0.5, 0.5]])

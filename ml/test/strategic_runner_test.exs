@@ -1,11 +1,45 @@
 defmodule SpireML.StrategicRunnerTest do
   use ExUnit.Case, async: true
-  alias Spire.{Card, Catalog, EnemySelection, Program, Quantity, Target}
+  alias Spire.{Card, Catalog, EnemySelection, Program, Quantity, Run, RunRewards, Target}
   alias SpireML.Scenario
   alias SpireML.Strategic.{Model, Runner}
 
   @acts ~w(exordium city beyond)
   @search [simulations: 1, depth: 2, prove_lethal: true, root_preview_weight: 0.75]
+
+  test "room rewards auto-claim gold and reveal in sorted order before offering claim or skip" do
+    run = reward_menu()
+    run = %{run | rewards: RunRewards.new(relic: 1, normal: 1, gold: 2)}
+
+    assert %{actions: [{:claim_reward, :gold}], previews: [_]} = Runner.frame(run)
+    run = Run.step(run, {:claim_reward, :gold})
+    assert %{actions: [{:reveal_reward, :normal}], previews: [_]} = Runner.frame(run)
+    run = Run.step(run, {:reveal_reward, :normal})
+    assert %{actions: [{:reveal_reward, :relic}], previews: [_]} = Runner.frame(run)
+    run = Run.step(run, {:reveal_reward, :relic})
+
+    actions = Runner.frame(run).actions
+
+    for kind <- [:normal, :relic] do
+      assert {:claim_reward, kind, {:claim_run_reward, 0}} in actions
+      assert {:skip_reward, kind} in actions
+    end
+  end
+
+  test "item rewards auto-claim gold and reveal the encounter offer" do
+    run = reward_menu()
+    run = %{run | items: %{run.items | encounter_gold: 2, encounter_items: [:relic, :normal]}}
+
+    assert %{actions: [{:item, :claim_gold}], previews: [_]} = Runner.frame(run)
+    run = Run.step(run, {:item, :claim_gold})
+    reveal = {:item, {:reveal_encounter_reward, :normal}}
+    assert %{actions: [^reveal], previews: [_]} = Runner.frame(run)
+    run = Run.step(run, reveal)
+
+    actions = Runner.frame(run).actions
+    assert {:item, {:claim_run_reward, 0}} in actions
+    assert {:item, :skip_run_reward} in actions
+  end
 
   test "runs the real campaign through Neow, drafting, combat, and all three bosses" do
     {run, rng} = fast_campaign()
@@ -58,6 +92,8 @@ defmodule SpireML.StrategicRunnerTest do
 
     for %{frame: frame} <- result.strategic do
       assert length(Model.prepare(frame)) == length(frame.actions)
+      refute Enum.any?(frame.actions, &match?({:claim_reward, :gold}, &1))
+      refute Enum.any?(frame.actions, &match?({:reveal_reward, _}, &1))
     end
 
     assert Enum.all?(result.combats, fn combat ->
@@ -108,6 +144,11 @@ defmodule SpireML.StrategicRunnerTest do
 
   defp search,
     do: Keyword.put(@search, :potion_pool, Spire.Content.BoardGame.Potions.shuffled_deck(0))
+
+  defp reward_menu do
+    {run, _rng} = campaign("BGStrike_R")
+    %{run | phase: :travel, position: "start", opening: nil, items: %{run.items | pending: nil}}
+  end
 
   defp fast_campaign do
     {run, rng} = campaign("BGStrike_R")

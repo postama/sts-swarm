@@ -46,8 +46,7 @@ defmodule SpireML.Strategic.Runner do
 
   def frame(run) do
     observation = ModelObservation.observe(run)
-    actions = Enum.sort(observation.legal_actions.items)
-    actions = if :advance_region in actions, do: List.delete(actions, :end_run), else: actions
+    actions = decision_actions(Enum.sort(observation.legal_actions.items))
 
     previews =
       Enum.map(actions, fn reference ->
@@ -56,6 +55,22 @@ defmodule SpireML.Strategic.Runner do
 
     %{observation: observation, actions: actions, previews: previews}
   end
+
+  defp decision_actions(actions) do
+    automatic = Enum.find(actions, &free_gold?/1) || Enum.find(actions, &reward_reveal?/1)
+
+    cond do
+      automatic -> [automatic]
+      :advance_region in actions -> List.delete(actions, :end_run)
+      true -> actions
+    end
+  end
+
+  defp free_gold?(action), do: action in [{:claim_reward, :gold}, {:item, :claim_gold}]
+
+  defp reward_reveal?({:reveal_reward, _}), do: true
+  defp reward_reveal?({:item, {:reveal_encounter_reward, _}}), do: true
+  defp reward_reveal?(_), do: false
 
   def value(floors, boss_clears, won, course_floors) do
     win = if(won, do: 1.0, else: 0.0)

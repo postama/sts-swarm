@@ -21,7 +21,7 @@ defmodule SpireML.Strategic.Model do
   end
 
   @doc "Computes fixed PPO advantages and TD(λ) targets in chronological replay order."
-  def gae_targets(examples, values, gamma \\ 0.99, lambda \\ 0.95) do
+  def gae_targets(examples, values, gamma \\ 1.0, lambda \\ 0.95) do
     {rows, _} =
       examples
       |> Enum.zip(values)
