@@ -2,6 +2,9 @@ defmodule SpireML.Tactical.Position do
   @moduledoc "Public decision frames and combat outcome labels."
   alias Spire.{Combat, Consequence, ModelObservation, State}
 
+  @public_choice_depth 2
+  @public_choice_width 8
+
   def terminal?(combat), do: combat.phase in [:won, :lost]
 
   def outcome(combat) do
@@ -41,12 +44,44 @@ defmodule SpireML.Tactical.Position do
             after_loss = if is_number(incoming), do: pass_loss(step(combat, reference))
             put_enemy_turn(preview, incoming, after_loss)
 
+          {_, %{status: :requires_choice}} when is_number(incoming) ->
+            after_loss = public_choice_loss(combat, action, @public_choice_depth)
+            put_enemy_turn(preview, incoming, after_loss)
+
           _ ->
             preview
         end
       end)
 
     Map.put(frame, :previews, previews)
+  end
+
+  defp public_choice_loss(combat, action, depth) do
+    case Combat.preview(combat, action) do
+      %{status: :requires_choice, observation: %{legal_actions: [_ | _] = actions}}
+      when depth > 0 and length(actions) <= @public_choice_width ->
+        {next, _trace} = Combat.step(combat, action)
+
+        # An unknown branch could change the minimum.
+        Enum.reduce_while(actions, nil, fn choice, best ->
+          case public_choice_loss(next, choice, depth - 1) do
+            nil -> {:halt, nil}
+            loss -> {:cont, min(best || loss, loss)}
+          end
+        end)
+
+      %{observation: %{phase: :won}} = result when not is_map_key(result, :status) ->
+        0
+
+      %{observation: %{phase: :play, turn: turn}} = result
+      when depth < @public_choice_depth and turn == combat.turn and
+             not is_map_key(result, :status) ->
+        {next, _trace} = Combat.step(combat, action)
+        pass_loss(next)
+
+      _ ->
+        nil
+    end
   end
 
   defp put_enemy_turn(preview, incoming, after_loss) do

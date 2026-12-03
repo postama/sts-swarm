@@ -1,8 +1,22 @@
 defmodule SpireML.TacticalModelTest do
   use ExUnit.Case, async: true
-  alias Spire.{RNG, State}
+
+  alias Spire.{
+    Actor,
+    Card,
+    Catalog,
+    ChooseOption,
+    Combat,
+    Effect,
+    EnemyLayout,
+    Program,
+    Quantity,
+    RNG,
+    State
+  }
+
   alias SpireML.{Encoder, Scenario}
-  alias SpireML.Tactical.{Benchmark, Model, Position}
+  alias SpireML.Tactical.{Benchmark, Model, Position, Search}
 
   test "scores exactly the legal actions, masks padding, and learns from a terminal target" do
     [test_case | _] = Benchmark.cases(:lethal, 1..1)
@@ -92,6 +106,166 @@ defmodule SpireML.TacticalModelTest do
           assert amount == loss / hp_scale
         end
       end
+    end
+  end
+
+  test "Survivor previews and encodes the HP saved by its public discard choice" do
+    combat = "silent" |> combat(["BGSurvivor", "BGDefend_G"]) |> with_attack_intent()
+    frame = Position.frame(combat)
+    {action, preview} = play_preview(combat, frame, "BGSurvivor")
+
+    assert preview.status == :requires_choice
+    assert preview.enemy_turn == %{incoming_hp_loss: 4, after_hp_loss: 2, prevented_hp_loss: 2}
+
+    prepared = Model.prepare(frame)
+    hp_scale = Model.schema([prepared]).scales.hp
+    encoded = candidate(frame, action)
+
+    for {field, loss} <- preview.enemy_turn do
+      assert [{{:field, ^field}, {:quantity, :hp}, {:scope, :enemy_turn}, [amount | _]}] =
+               tokens(encoded, field)
+
+      assert amount == loss / hp_scale
+    end
+
+    guide = fn frame ->
+      %{
+        policy: Enum.map(frame.actions, &if(&1 == :end_turn, do: 1.0, else: 0.0)),
+        value: [0.5, 0.5]
+      }
+    end
+
+    deck = State.zones!(combat.state, combat.player).hand
+    rng = RNG.new(42)
+    options = [simulations: 1, depth: 1]
+
+    assert {%{action: :end_turn}, _} = Search.run(combat, deck, rng, guide, options)
+
+    assert {%{action: ^action}, _} =
+             Search.run(combat, deck, rng, guide, [root_preview_weight: 1.0] ++ options)
+  end
+
+  test "Cleave takes the minimum enemy-turn HP loss across public row choices" do
+    combat = "ironclad" |> combat(["BGCleave"]) |> with_attack_intent()
+    [enemy] = combat.enemy_order
+    other = "other"
+
+    actors =
+      Map.merge(combat.state.actors, %{
+        enemy => Actor.new(:enemy, 2, 2),
+        other => Actor.new(:enemy, 2, 2)
+      })
+
+    state = %{combat.state | actors: actors, enemy_layout: EnemyLayout.new(actors)}
+    state = EnemyLayout.put_row(state, other, 1)
+
+    rules = Map.put(combat.enemy_rules, other, attack_intent(other, combat.player, 1))
+
+    combat =
+      Combat.new(state, combat.catalog, combat.player, [enemy, other], rules,
+        phase: :play,
+        turn: 1
+      )
+
+    frame = Position.frame(combat)
+    {action, preview} = play_preview(combat, frame, "BGCleave")
+
+    assert preview.status == :requires_choice
+    assert preview.enemy_turn == %{incoming_hp_loss: 5, after_hp_loss: 1, prevented_hp_loss: 4}
+
+    choice = Position.step(combat, action)
+
+    losses =
+      for select <- Position.observe(choice).actions do
+        choice |> Position.step(select) |> Position.pass_loss()
+      end
+
+    assert Enum.sort(losses) == [1, 4]
+
+    same_row = %{combat | state: EnemyLayout.put_row(combat.state, other, 0)}
+    {_, lethal} = play_preview(same_row, Position.frame(same_row), "BGCleave")
+    assert lethal.enemy_turn == %{incoming_hp_loss: 5, after_hp_loss: 0, prevented_hp_loss: 5}
+  end
+
+  test "concealed draws leave HP saved unknown directly and after a public discard" do
+    combat =
+      "silent"
+      |> combat(["BGBackflip", "BGDefend_G", "BGStrike_G"])
+      |> with_attack_intent()
+
+    zones = State.zones!(combat.state, combat.player)
+    draw = Enum.filter(zones.hand, &(combat.catalog.copies[&1] in ["BGDefend_G", "BGStrike_G"]))
+
+    choice =
+      ChooseOption.new(combat.player, [
+        Effect.gain_block(combat.player, Quantity.literal(:block, 4)),
+        Effect.draw(combat.player, Quantity.literal(:count, 1))
+      ])
+
+    card = Card.new("optional_draw", Quantity.literal(:energy, 1), :skill, choice)
+    {state, copy} = Catalog.instantiate(combat.state, combat.catalog, card)
+
+    state =
+      State.put_zones(state, combat.player, %{
+        zones
+        | hand: [copy | zones.hand -- draw],
+          draw: draw
+      })
+
+    combat = %{combat | state: state}
+    frame = Position.frame(combat)
+    {_, backflip} = play_preview(combat, frame, "BGBackflip")
+    {action, optional_draw} = play_preview(combat, frame, "optional_draw")
+
+    assert backflip.status == :requires_chance
+    assert get_in(backflip, [:enemy_turn, :after_hp_loss]) == nil
+    assert get_in(backflip, [:enemy_turn, :prevented_hp_loss]) == nil
+    assert optional_draw.status == :requires_choice
+
+    assert optional_draw.enemy_turn == %{
+             incoming_hp_loss: 4,
+             after_hp_loss: nil,
+             prevented_hp_loss: nil
+           }
+
+    choice = Position.step(combat, action)
+
+    assert Enum.any?(Combat.legal_actions(choice), fn selected ->
+             Combat.preview(choice, selected)[:status] == :requires_chance
+           end)
+
+    changed =
+      State.put_zones(%{state | rng: RNG.new(7)}, combat.player, %{
+        State.zones!(state, combat.player)
+        | draw: Enum.reverse(draw)
+      })
+
+    assert Position.frame(%{combat | state: changed}) == frame
+  end
+
+  test "public choice previews stop at the depth and width limits" do
+    combat = "silent" |> combat(["BGDefend_G"]) |> with_attack_intent()
+    block = Effect.gain_block(combat.player, Quantity.literal(:block, 2))
+    one_choice = ChooseOption.new(combat.player, [block])
+    two_choices = ChooseOption.new(combat.player, [one_choice])
+    three_choices = ChooseOption.new(combat.player, [two_choices])
+    wide_choice = ChooseOption.new(combat.player, List.duplicate(block, 9))
+
+    for {choice, expected} <- [{two_choices, 2}, {three_choices, nil}, {wide_choice, nil}] do
+      card = Card.new("bounded_choice", Quantity.literal(:energy, 1), :skill, choice)
+      {state, copy} = Catalog.instantiate(combat.state, combat.catalog, card)
+      zones = State.zones!(state, combat.player)
+      state = State.put_zones(state, combat.player, %{zones | hand: [copy | zones.hand]})
+      fixture = %{combat | state: state}
+      {_, preview} = play_preview(fixture, Position.frame(fixture), "bounded_choice")
+
+      assert preview.status == :requires_choice
+
+      assert preview.enemy_turn == %{
+               incoming_hp_loss: 4,
+               after_hp_loss: expected,
+               prevented_hp_loss: expected
+             }
     end
   end
 
@@ -248,6 +422,44 @@ defmodule SpireML.TacticalModelTest do
       )
 
     combat
+  end
+
+  defp with_attack_intent(combat) do
+    [enemy] = combat.enemy_order
+    player = State.actor!(combat.state, combat.player)
+    foe = State.actor!(combat.state, enemy)
+
+    state =
+      combat.state
+      |> State.put_actor(combat.player, %{
+        player
+        | hp: player.max_hp,
+          block: 0,
+          weak: 0,
+          strength: 0
+      })
+      |> State.put_actor(enemy, %{foe | hp: 8, max_hp: 8, block: 0, vulnerable: 0})
+
+    attack = attack_intent(enemy, combat.player, 4)
+
+    Combat.new(state, combat.catalog, combat.player, [enemy], %{enemy => attack},
+      phase: :play,
+      turn: 1
+    )
+  end
+
+  defp attack_intent(enemy, player, damage) do
+    Program.sequence([Effect.damage_from(enemy, player, Quantity.literal(:damage, damage))])
+  end
+
+  defp play_preview(combat, frame, key) do
+    Enum.find(Enum.zip(frame.actions, frame.previews), fn
+      {{:play, action}, _preview} ->
+        Catalog.card!(combat.catalog, combat.state, action.copy).key == key
+
+      _ ->
+        false
+    end)
   end
 
   defp play_card(combat, key, target \\ nil) do
