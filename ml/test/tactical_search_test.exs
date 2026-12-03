@@ -1,6 +1,6 @@
 defmodule SpireML.TacticalSearchTest do
   use ExUnit.Case, async: true
-  alias Spire.{Combat, Effect, Program, Quantity, RNG, State}
+  alias Spire.{Choices, ChooseCards, Combat, Effect, Program, Quantity, RNG, State}
   alias SpireML.Tactical.{Belief, Benchmark, Position, Search}
 
   test "samples preserve the known prefix and draw membership while varying chance" do
@@ -59,6 +59,30 @@ defmodule SpireML.TacticalSearchTest do
       assert Enum.sum(Enum.map(result.visits, &elem(&1, 1))) == 12
       assert_in_delta Enum.sum(result.policy), 1.0, 1.0e-7
     end
+  end
+
+  test "sampled discard orders keep pending choices valid" do
+    [test_case | _] = Benchmark.cases(:act_one, 8..8)
+    combat = test_case.combat
+    zones = State.zones!(combat.state, combat.player)
+    {discard, draw} = Enum.split(zones.draw, 3)
+    state = State.put_zones(combat.state, combat.player, %{zones | draw: draw, discard: discard})
+    one = Quantity.literal(:count, 1)
+    spec = ChooseCards.new(combat.player, :discard, one, one, Program.sequence([]))
+    {state, _} = Choices.suspend(state, spec)
+    combat = %{combat | state: state}
+    frame = Position.observe(combat)
+    belief = Belief.prepare(combat, frame.observation, test_case.deck)
+
+    samples =
+      for seed <- 1..4 do
+        {sample, _} = Belief.sample(combat, belief, RNG.new(seed))
+        assert Position.observe(sample) == frame
+        assert Choices.validate_state!(sample.state) == sample.state
+        State.zones!(sample.state, combat.player).discard
+      end
+
+    assert Enum.any?(samples, &(&1 != discard))
   end
 
   test "run search samples concealed potions from a public pool independently of the live deck" do

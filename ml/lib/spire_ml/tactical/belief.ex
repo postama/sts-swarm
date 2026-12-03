@@ -7,7 +7,7 @@ defmodule SpireML.Tactical.Belief do
   RNG, independent of the real combat's RNG and the search's action RNG.
   """
 
-  alias Spire.{ModelObservation, Potion, RNG, State}
+  alias Spire.{ChooseCards, ModelObservation, Potion, RNG, State}
 
   @outside_draw [:hand, :discard, :exhaust, :supply, :playing, :scry, :attached, :powers]
 
@@ -93,9 +93,22 @@ defmodule SpireML.Tactical.Belief do
         combat.player,
         zones
       )
+      |> reorder_discard_choice(combat.player, discard)
 
     {%{combat | state: state}, rng}
   end
+
+  defp reorder_discard_choice(
+         %{pending_choice: %{spec: %ChooseCards{owner: player, zone: :discard}} = choice} = state,
+         player,
+         discard
+       ) do
+    # The engine validates candidates in source order. Their membership is public.
+    candidates = MapSet.new(choice.candidates)
+    %{state | pending_choice: %{choice | candidates: Enum.filter(discard, &(&1 in candidates))}}
+  end
+
+  defp reorder_discard_choice(state, _player, _discard), do: state
 
   defp sample_potions(nil, rng), do: {nil, rng}
   defp sample_potions({_, 0}, rng), do: {[], rng}
