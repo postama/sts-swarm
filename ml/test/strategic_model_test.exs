@@ -59,5 +59,23 @@ defmodule SpireML.StrategicModelTest do
     assert lower_win == 0.25 and higher_win == 0.25
   end
 
+  test "clipping stops policy gradients past both trust region boundaries" do
+    # Uniform logits give a chosen probability of 0.5 and zero entropy gradient.
+    # The higher-return row has ratio 2.0 and the lower-return row has ratio 0.5.
+    labels = Nx.tensor([[1, 0, 0.25, 0.30, 0.0], [0, 1, 1.0, 0.20, 0.0]])
+    predictions = Nx.tensor([[0.0, 0.0, 0.5, 0.5], [0.0, 0.0, 0.5, 0.5]])
+
+    [
+      [high_selected, high_other, higher_progress, higher_win],
+      [low_other, low_selected, lower_progress, lower_win]
+    ] =
+      Nx.to_list(gradient(labels, predictions))
+
+    assert [high_selected, high_other, low_selected, low_other] == [0.0, 0.0, 0.0, 0.0]
+    assert_in_delta higher_progress, 0.10, 1.0e-6
+    assert_in_delta lower_progress, 0.15, 1.0e-6
+    assert higher_win == 0.25 and lower_win == 0.25
+  end
+
   defn(gradient(labels, predictions), do: grad(predictions, &Model.loss(labels, &1)))
 end

@@ -31,10 +31,10 @@ defmodule SpireML.Strategic.Model do
   end
 
   @doc """
-  Batch-standardized advantage policy gradient, squared value error, and a small entropy bonus.
+  PPO-Clip with batch-standardized advantages, squared value error, and a small entropy bonus.
 
-  The stopped, capped importance ratio corrects for sampling from earlier
-  policies in replay. Progress supplies most of the utility, with extra credit
+  The importance ratio compares the current policy with the recorded behavior
+  policy in replay. Progress supplies most of the utility, with extra credit
   for completing the campaign.
   """
   defn loss(labels, predictions) do
@@ -47,14 +47,16 @@ defmodule SpireML.Strategic.Model do
 
     log_policy = Axon.Activations.log_softmax(logits, axis: 1)
     chosen = Nx.sum(selection * log_policy, axes: [1])
-    ratio = stop_grad(Nx.min(2.0, Nx.exp(chosen) / Nx.max(behavior, 1.0e-8)))
+    ratio = Nx.exp(chosen - Nx.log(Nx.max(behavior, 1.0e-8)))
+    clipped = Nx.clip(ratio, 0.8, 1.2)
     difference = targets - values
     raw = Nx.sum(difference * Nx.tensor([0.75, 0.25]), axes: [1])
     centered = raw - Nx.mean(raw)
     scale = Nx.sqrt(Nx.mean(Nx.pow(centered, 2)) + 1.0e-8)
     advantage = stop_grad(centered / Nx.max(scale, 1.0e-4))
+    surrogate = Nx.min(ratio * advantage, clipped * advantage)
     entropy = -Nx.sum(Nx.exp(log_policy) * log_policy, axes: [1])
 
-    Nx.mean(-ratio * advantage * chosen - 0.01 * entropy) + Nx.mean(Nx.pow(difference, 2))
+    Nx.mean(-surrogate - 0.01 * entropy) + Nx.mean(Nx.pow(difference, 2))
   end
 end
