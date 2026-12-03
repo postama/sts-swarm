@@ -1,5 +1,29 @@
 # Tactical combat experiment
 
+## v4 public-choice preview rerun
+
+The unified four-character [v4 manifest](tactical.v4.json) was retrained at
+`7082cd16` with bounded public-choice resolution in enemy-turn HP previews.
+Evaluation paired policies on seeds 101–104. Act I cells show wins and mean
+terminal HP, including losses. No evaluation cases truncated.
+
+| Policy | Sims | Act I overall | Ironclad | Silent | Defect | Watcher | First-turn lethal | Attack intent | Idle intent |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Trained policy | 0 | 95/112 (6.18) | 26/28 (7.64) | 19/28 (5.04) | 28/28 (7.00) | 22/28 (5.04) | 5/8 | 4/4 | 4/4 |
+| Rollout MCTS | 8 | 95/112 (6.14) | 26/28 (7.57) | 21/28 (5.46) | 28/28 (6.75) | 20/28 (4.79) | 8/8 | 4/4 | 4/4 |
+| Trained MCTS | 8 | 97/112 (6.17) | 26/28 (8.00) | 19/28 (4.68) | 28/28 (6.71) | 24/28 (5.29) | 8/8 | 4/4 | 4/4 |
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Experiment | `84ea357866013c2617631c6a3e2a8e04e41b513627706b2535ad4987623702a6` |
+| Paired evaluation | `44c091a95f780b7e4bef3cb207e3d7354f1f6e485a0557e6c6928e2573406bbe` |
+| Round 1 trajectories | `079fbec76034f4ca200d7a266d92f323fbe76f73f8bbd2616bb349de13b93f3d` |
+| Round 1 checkpoint | `3721806fd10acd9762120ab4baa23ed67078e29c7de4f5a95c645bc258ac3678` |
+| Round 2 trajectories | `235129ee08d48606bed33a0d3703a6fb62123de0543b6d593371c820166cff10` |
+| Round 2 checkpoint | `5311acdd6586857e6b2130f181e6d41b24238642bf9d99281d03f4a4b0adc9fa` |
+| Round 3 trajectories | `5d25489f762a5eab2b508f70702e4eecb96b8d5c92dc08b2a6d77ff394c8d760` |
+| Round 3 checkpoint | `1e4aa395334a59245cd79e8def280999f6359a6144a6446faa8fbce7d6a15d6e` |
+
 ## v4 unified four-character training
 
 The [v4 manifest](tactical.v4.json) trained one checkpoint for Ironclad, Silent,
