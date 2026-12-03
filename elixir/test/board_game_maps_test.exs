@@ -4,6 +4,53 @@ defmodule Spire.BoardGameMapsTest do
   alias Spire.{Actor, Catalog, Codec, ModelObservation, RNG, Run, RunItems, RunMap, State}
   alias Spire.Content.BoardGame.{Cards, Maps}
 
+  test "bundled standard layouts validate all four boards, Act I selection, token pools, and Act I–III progression" do
+    standard = Maps.standard_layouts()
+    assert Map.keys(standard) |> Enum.sort() == [:beyond, :city, :exordium]
+    assert length(standard.exordium) == 2
+    assert length(standard.city) == 1
+    assert length(standard.beyond) == 1
+
+    deals = for seed <- 1..20, do: Maps.generate(seed)
+    assert Maps.generate(42) == Maps.generate(42, standard)
+
+    exordium_shapes = Enum.uniq_by(deals, & &1.exordium.paths)
+    assert length(exordium_shapes) == 2
+
+    [side_a, side_b] = standard.exordium
+    assert Enum.any?(exordium_shapes, &(&1.exordium.paths == side_a.paths))
+    assert Enum.any?(exordium_shapes, &(&1.exordium.paths == side_b.paths))
+
+    for maps <- deals, {act, map} <- maps do
+      source = Enum.find(standard[act], &(&1.paths == map.paths))
+      assert source
+      assert map.start == "r0_1"
+      assert RunMap.room!(map, "boss").kind == :boss
+      assert pool(map, :dark) == %{combat: 3, elite: 3, event: 2}
+      assert pool(map, :light) == %{campfire: 3, combat: 1, event: 1, shop: 2}
+    end
+
+    # Verify full Act I -> Act II -> Act III progression on bundled maps.
+    maps = Maps.generate(42)
+    strike = Cards.fetch!("BGStrike_R")
+    catalog = Catalog.new([strike, strike.upgrade], %{"strike" => strike.key})
+
+    items =
+      RunItems.new(State.new(%{"p" => Actor.new(:player, 12, 12)}), "p", catalog, ["strike"])
+
+    act1 = Run.board_game(items, maps, :ironclad, seed: 42, neow: false)
+    assert act1.region == :exordium
+    assert RunMap.room!(act1.maps.exordium, "boss").row == 12
+
+    act2 = Run.step(%{act1 | phase: :boss_defeated}, :advance_region)
+    assert act2.region == :city
+    assert RunMap.room!(act2.maps.city, "boss").row == 9
+
+    act3 = Run.step(%{act2 | phase: :boss_defeated}, :advance_region)
+    assert act3.region == :beyond
+    assert RunMap.room!(act3.maps.beyond, "boss").row == 8
+  end
+
   test "seeded setup chooses a supplied variant and varies the deal without changing its paths" do
     acts = %{layouts() | exordium: [layout("first"), layout("second")]}
     first = Maps.generate(42, acts)

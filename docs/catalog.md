@@ -28,10 +28,12 @@ verification status and the verification session log are tracked in
   Merchant, Campfire and Boss spaces, plus eight dark and seven light slots.
   [Official rulebook](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf#page=4)
 - The base game has two Act I layouts on one double-sided board, with Acts II
-  and III on the second board. The project handoff reports verifying all four
-  faces against physical retail boards. Each handoff layout lists eight dark
-  and seven light slots. Seeded setup takes supplied layouts, so every room
-  and path comes from explicit input.
+  and III on the second board. All four faces were verified against physical
+  retail boards (each with eight dark and seven light slots, starting at row 0
+  Encounter and ending with four Campfires into the Boss at row 12 / 9 / 8) and
+  are bundled in `Spire.Content.BoardGame.Maps.standard_layouts/0` (default for
+  `Maps.generate/1`), while `Maps.generate/2` also accepts custom supplied
+  layouts.
   [Retail board photographs](https://www.meeplemountain.com/reviews/slay-the-spire-the-board-game/)
 - Rulebook p. 4 calls for shuffling the tokens face down, dealing each back to
   matching slots, then revealing the faces. The implementation uses eight dark
