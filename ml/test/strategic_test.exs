@@ -2,7 +2,10 @@ defmodule SpireML.StrategicTest do
   use ExUnit.Case
   import ExUnit.CaptureIO
   alias Spire.RunMap
-  alias SpireML.{Artifact, Scenario, Strategic}
+  alias Spire.Content.BoardGame.Potions
+  alias SpireML.{Artifact, Encoder, Scenario, Strategic, Trainer}
+  alias SpireML.Strategic.Runner
+  alias SpireML.Tactical.Model, as: TacticalModel
 
   test "strategic.v1.json uses the bundled board game maps" do
     spec = "experiments/strategic.v1.json" |> File.read!() |> :json.decode()
@@ -20,7 +23,12 @@ defmodule SpireML.StrategicTest do
     spec = spec()
 
     capture_io(fn ->
-      assert %{id: id, rounds: [first, second], metrics: metrics} = Strategic.run(spec, root)
+      assert %{id: id, experiment: experiment, rounds: [first, second], metrics: metrics} =
+               Strategic.run(spec, root)
+
+      assert Artifact.read(root, :strategic_experiment, experiment).initial_tactical_checkpoint ==
+               nil
+
       assert Map.keys(metrics) |> Enum.sort() == [:heuristic, :random, :trained]
 
       for {field, kind} <- [
@@ -62,6 +70,91 @@ defmodule SpireML.StrategicTest do
       assert Enum.all?(evaluation, fn {_, data} ->
                Enum.map(data.paired_runs, & &1.seed) == [101]
              end)
+    end)
+  end
+
+  @tag timeout: 120_000
+  test "uses the saved Tactical guide in round one and continues its checkpoint" do
+    root =
+      Path.join(System.tmp_dir!(), "strategic-warm-test-#{System.unique_integer([:positive])}")
+
+    on_exit(fn -> File.rm_rf!(root) end)
+
+    spec =
+      spec()
+      |> Map.put("training_seeds", [[1, 1]])
+      |> put_in(["scenario", "cards"], ["BGStrike_R", "BGInjury"])
+      |> Map.put("training_search", %{
+        "simulations" => 2,
+        "depth" => 1,
+        "root_preview_weight" => 0,
+        "rollout_weight" => 0
+      })
+
+    search = [
+      simulations: 2,
+      depth: 1,
+      root_preview_weight: 0,
+      prove_lethal: true,
+      potion_pool: Potions.shuffled_deck(0)
+    ]
+
+    {run, rng} = Scenario.build(spec["scenario"], 1)
+
+    play = fn guide ->
+      Runner.play(run, rng, :random, guide, search, spec["decision_limit"],
+        combat_limit: spec["combat_limit"]
+      )
+    end
+
+    uniform = play.(:uniform)
+    row = uniform.combats |> hd() |> Map.fetch!(:decisions) |> hd()
+    prepared = TacticalModel.prepare(row.frame)
+    schema = Encoder.replay_schema(prepared, nil)
+    config = spec["models"]["tactical"]
+    compiler = Trainer.compiler_options(config["compiler"])
+    network = TacticalModel.build(schema, config)
+    example = Map.put(row, :prepared, prepared)
+
+    {{_, state, _}, _output} =
+      with_io(fn ->
+        Trainer.fit(TacticalModel, network, [example], schema, config, compiler, nil, 1)
+      end)
+
+    parameters = Nx.serialize(state.model_state)
+    optimizer = Nx.serialize(state.optimizer_state)
+
+    initial =
+      Artifact.write(root, :tactical_checkpoint, %{
+        schema: schema,
+        parameters: parameters,
+        optimizer: optimizer
+      })
+
+    {_, predict} = Axon.build(network, compiler)
+    guided = play.(&TacticalModel.prediction(predict, state.model_state, schema, &1))
+    refute guided.combats == uniform.combats
+
+    capture_io(fn ->
+      assert %{experiment: experiment, rounds: [first]} = Strategic.run(spec, root, initial)
+
+      assert Artifact.read(root, :strategic_experiment, experiment).initial_tactical_checkpoint ==
+               initial
+
+      data = Artifact.read(root, :strategic_trajectories, first.data)
+      assert data.previous == %{strategic: nil, tactical: initial}
+      assert data.episodes == [%{seed: 1, run: guided}]
+
+      next = Artifact.read(root, :tactical_checkpoint, first.tactical_checkpoint)
+      assert next.previous_checkpoint == initial
+      assert next.initial_parameters == parameters
+      assert Map.take(next.schema.vocabulary, Map.keys(schema.vocabulary)) == schema.vocabulary
+      assert map_size(next.schema.vocabulary) > map_size(schema.vocabulary)
+
+      {_, %{count: count}} = Nx.deserialize(optimizer)
+      {_, %{count: next_count}} = Nx.deserialize(next.optimizer)
+      batches = ceil(next.replay_decisions / config["batch_size"])
+      assert Nx.to_number(next_count) == Nx.to_number(count) + batches * config["epochs"]
     end)
   end
 

@@ -7,7 +7,9 @@ defmodule Mix.Tasks.Spire.Strategic do
     Mix.Task.run("app.start")
 
     {options, []} =
-      OptionParser.parse!(args, strict: [manifest: :string, root: :string, smoke: :boolean])
+      OptionParser.parse!(args,
+        strict: [manifest: :string, root: :string, smoke: :boolean, tactical_checkpoint: :string]
+      )
 
     spec =
       options
@@ -16,7 +18,14 @@ defmodule Mix.Tasks.Spire.Strategic do
       |> :json.decode()
 
     spec = if options[:smoke], do: smoke(spec), else: spec
-    result = SpireML.Strategic.run(spec, Keyword.get(options, :root, "artifacts"))
+
+    result =
+      SpireML.Strategic.run(
+        spec,
+        Keyword.get(options, :root, "artifacts"),
+        options[:tactical_checkpoint]
+      )
+
     IO.inspect(result, limit: :infinity, printable_limit: :infinity)
   end
 

@@ -154,6 +154,7 @@ From this directory, run the seeded Ironclad experiment with EXLA.
 ```sh
 mix spire.strategic
 mix spire.strategic --smoke
+mix spire.strategic --manifest MANIFEST_PATH --tactical-checkpoint CHECKPOINT_SHA256
 ```
 
 The task defaults to the accelerated Mix environment and accepts
@@ -163,21 +164,27 @@ the bundled printed board layouts (`"maps": "board_game"`), with all dealt map
 tokens visible at Act setup. Campaign play advances after Act I and Act II
 whenever the engine offers continuation and ends after Act III.
 
-Strategic samples run decisions during self-play and scores legal
-candidates with the shared attention encoder. Its value head predicts campaign
-progress and victory. Progress counts settled floors and adds two floor
-credits per cleared boss, normalized over the supplied maps plus six boss
-credits. A full victory has progress 1 even if a route skipped rooms.
+Strategic samples run decisions during self-play and scores legal candidates
+with the shared attention encoder. Its value head predicts reward-to-go and
+victory. Each decision records the settled floors and cleared bosses at that
+point. Its progress target credits only floors settled and bosses cleared
+after that decision, with two credits per boss. The target divides by the
+number of course floors plus six and caps at 1. The victory target reflects
+the completed campaign outcome.
 Strategic fits a value baseline and uses the signed advantage of the selected
 action, a clipped replay importance ratio, and a small entropy bonus.
 
 Tactical searches each combat with the configured simulation budget, preview
 prior, and same-turn lethal proof. Both agents learn from the same campaigns.
-The first round uses uniform Strategic choices and uniform Tactical search
-priors. Later rounds use both preceding checkpoints and continue their Adam
-states over the configured replay window. The run records terminal labels
-for finished campaigns and finished combats. A truncated run can still
-supply combat examples from its completed encounters.
+The first round uses uniform Strategic choices. By default it also uses
+uniform Tactical search priors. With `--tactical-checkpoint`, it guides
+Tactical search from a saved checkpoint in `--root`. Use a manifest with
+compatible Tactical model dimensions. Round 1 continues the checkpoint's
+parameters, vocabulary indices, and Adam state, and the experiment artifact
+records the initial checkpoint ID. Later rounds use both preceding
+checkpoints and continue their Adam states over the configured replay window.
+The run records terminal labels for finished campaigns and finished combats.
+A truncated run can still supply combat examples from its completed encounters.
 
 The evaluation compares Random, Heuristic, and Trained Strategic on paired
 seeds, using the final Tactical checkpoint and evaluation search settings for
@@ -186,4 +193,4 @@ fallback counts, and run stop reasons. The SHA-256 ETF artifacts contain the
 manifest and source provenance, separate policy checkpoints, public campaign
 trajectories, and per-seed evaluation outcomes. The smoke option uses one seed
 per round and one evaluation seed, one epoch, and one Tactical simulation per
-decision. See the [Strategic smoke results](experiments/strategic-results.md).
+decision. See the [Strategic results](experiments/strategic-results.md).

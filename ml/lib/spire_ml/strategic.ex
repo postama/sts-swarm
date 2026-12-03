@@ -6,22 +6,28 @@ defmodule SpireML.Strategic do
   alias SpireML.Tactical
   alias SpireML.Tactical.Inference
 
-  def run(spec, root) do
+  def run(spec, root, initial_tactical_checkpoint \\ nil) do
     validate!(spec)
     scenario = Scenario.prepare(spec["scenario"])
     provenance = Map.put(Manifest.provenance(), :strategic_source, source_id())
+    initial_tactical = load_tactical_checkpoint(root, initial_tactical_checkpoint, spec)
 
     experiment =
-      Artifact.write(root, :strategic_experiment, %{spec: spec, provenance: provenance})
+      Artifact.write(root, :strategic_experiment, %{
+        spec: spec,
+        provenance: provenance,
+        initial_tactical_checkpoint: initial_tactical_checkpoint
+      })
 
     pool = Potions.shuffled_deck(0)
     training_search = search_options(spec["training_search"], pool)
     evaluation_search = search_options(spec["evaluation_search"], pool)
+    initial_round = {nil, initial_tactical, []}
 
     {rounds, {strategic, tactical, _replay}} =
       spec["training_seeds"]
       |> Enum.with_index(1)
-      |> Enum.map_reduce({nil, nil, []}, fn {seeds, round}, {strategic, tactical, replay} ->
+      |> Enum.map_reduce(initial_round, fn {seeds, round}, {strategic, tactical, replay} ->
         strategy = if strategic, do: {:sample, predictor(strategic, Model)}, else: :random
 
         episodes =
@@ -166,6 +172,27 @@ defmodule SpireML.Strategic do
 
   defp checkpoint_id(nil), do: nil
   defp checkpoint_id(trained), do: trained.checkpoint
+
+  defp load_tactical_checkpoint(_root, nil, _spec), do: nil
+
+  defp load_tactical_checkpoint(root, id, spec) do
+    checkpoint = Artifact.read(root, :tactical_checkpoint, id)
+    config = spec["models"]["tactical"]
+    compiler = Trainer.compiler_options(config["compiler"])
+    {_, predict} = Axon.build(Tactical.Model.build(checkpoint.schema, config), compiler)
+
+    state = %{
+      model_state: Nx.deserialize(checkpoint.parameters),
+      optimizer_state: Nx.deserialize(checkpoint.optimizer),
+      loss_scale_state: %{},
+      i: Nx.tensor(0),
+      loss: Nx.tensor(0.0),
+      y_true: Nx.tensor(0.0),
+      y_pred: Nx.tensor(0.0)
+    }
+
+    %{checkpoint: id, schema: checkpoint.schema, state: state, predict: predict}
+  end
 
   defp fit(kind, previous, replay, spec, root, experiment, round) do
     examples = Enum.flat_map(replay, fn {_, data} -> Map.fetch!(data, kind) end)
