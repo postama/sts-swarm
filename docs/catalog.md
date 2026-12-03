@@ -769,17 +769,17 @@ individual card. This is the inventoried solo scope.
 | Merchant | Rulebook pp. 8–9 and 20 and existing item price definitions. The imported Old Coin text calls for a discard and redraw. Elixir follows p. 8 by returning the copy to the bottom, where Python removes it from the supply. Copies unavailable because the relic is owned or already stocked also cycle to the bottom. |
 | Purification Shrine | The Purifier face printed on p. 9 offers Pray (remove one card) and Cleanse (remove all Curses). Elixir omits the additional Leave branch from Python. The replay fixture records the printed menu and checks the Cleanse transition against Python. Bottled and nonpurgeable copies remain protected. |
 | Augmenter, Back to Basics, Beggar, Bonfire Elementals, The Cleric, Designer, Falling, Golden Wing, Living Wall, Transmogrifier | Python Event definitions and imported Event records. Shared staged choices, HP costs, physical card restrictions and deck operations. Individual printed card checks are pending. |
-| Upgrade Shrine | The [photographed card](https://www.meeplemountain.com/reviews/slay-the-spire-the-board-game/) corroborates the Python rewards. Pray upgrades one chosen card. Sacrifice loses 2 HP and upgrades two random cards. |
-| Big Fish | The [photographed card](https://www.meeplemountain.com/reviews/slay-the-spire-the-board-game/) and imported text corroborate the four options, including the relic followed by a Curse. Rulebook pp. 7–8 allow skipping the relic. The Curse is gained after equipment effects resolve, so acquired Omamori prevents it. Python exposes the Curse and requires a relic claim first. |
-| Golden Idol and World of Goop | Imported text and frozen Python establish the relic options and their ordered penalties. Rulebook pp. 7–8 permit declining the relic. Golden Idol still deals its recorded damage and World of Goop still grants its Curse. Fresh individual printed checks are pending. |
+| Upgrade Shrine | Physical retail Act I event photo confirms Pray (upgrade one card) and Sacrifice (`Upgrade 2 random cards. Lose 2 HP.`). **Open fix:** `Events.Services` currently runs `:lose_hp` before `:random_upgrade`. |
+| Big Fish | Physical retail Act I event photo confirms all four options, including the relic followed by a Curse. Rulebook pp. 7–8 allow skipping the relic. The Curse is gained after equipment effects resolve, so acquired Omamori prevents it. Python exposes the Curse and requires a relic claim first. |
+| Golden Idol (Ancient Temple) and World of Goop | Physical retail Act I event photos confirm both faces (and World of Goop's A3 badge). World of Goop (`[Gather Gold] Gain 3 Gold. Lose 2 HP.`, `[Reach Deeper] Gain [Relic] and a Curse.`, `[Leave It] Lose 1 Gold.`) matches Elixir. Ancient Temple says `[Go Inside] Gain [Relic]. Lose 1 HP.` (direct HP loss). **Open fix:** `BGGolden Idol` currently uses `:damage` instead of `:lose_hp`. |
 | Cursed Tome, Face Trader, Forgotten Altar, Golden Shrine, N'loth, Note for Yourself, Secret Portal, The Moai Head, Tomb of Lord Red Mask, We Meet Again, Winding Halls, Woman in Blue | Python and imported Event options. Face Trader acquires before choosing a payment. Note for Yourself removes the chosen card from its source deck, including a foreign rare drawn via Golden Ticket. The imported Altar and Moai options explicitly say to lose HP. Fresh individual printed checks are pending. |
 | Knowing Skull and Sensory Stone | The [Japanese card transcriptions](https://sakon6172.com/slay-the-spire-the-boardgame-event-list/) support the menus retained from Python. Knowing Skull allows one or two choices from potion, gold, and normal card reward. Elixir follows the imported and Japanese text by applying the reward before 1 HP loss for each choice. Sensory Stone offers one or two colorless rewards, with 2 HP loss after the second option's rewards. |
-| The Library | Imported Read text and rulebook p. 8 support a five-card physical offer with an optional claim. The [Japanese card transcription](https://sakon6172.com/slay-the-spire-the-boardgame-event-list/) corroborates the five-card reward and describes Sleep as healing 3 HP. Elixir tests the same result with Night Terrors, Coffee Dripper, Regal Pillow, and Peace Pipe in play. |
-| Hallway Encounter and Merchant Encounter | The [Japanese card transcriptions](https://sakon6172.com/slay-the-spire-the-boardgame-event-list/) describe treating the space as an encounter or Merchant and replacing the card when drawn in the first Act I Event space. The replacement uses visited Event spaces rather than Python's floor-two check. Hallway Encounter uses ordinary encounter rewards under rulebook pp. 9 and 13. Fresh English printed checks are pending. |
+| The Library | Physical retail Act I event photo confirms `[Read] Gain [Card Reward]. Look at 5 cards instead of 3.` and `[Sleep] Heal 3 HP.` (not a Rest, so Rest relics such as Regal Pillow, Peace Pipe, and Coffee Dripper do not interact). |
+| Hallway Encounter and Merchant Encounter | Physical retail Act I event photos confirm 2× A3 `Encounter!` and 1× A3 `The Merchant` in Act I, each printing `If this is the first ?, discard it and draw again.` and treating the room as a Monster or Merchant. Hallway Encounter uses ordinary encounter rewards under rulebook pp. 9 and 13. |
 | Colosseum | The imported English and [Japanese transcriptions](https://sakon6172.com/slay-the-spire-the-boardgame-event-list/) describe fighting a standard encounter or an Elite. Rulebook p. 13 grants the selected enemy card's printed rewards. Elixir keeps those rewards, including a potion when printed, rather than the frozen Python override of zero Gold and an Elite-only relic. The tests distinguish Warm Up encounters with and without a printed potion. |
 | Mind Bloom | Python and imported Event records. Elixir upgrades two cards before losing 3 HP for Awake, matching the [Japanese card transcription](https://sakon6172.com/slay-the-spire-the-boardgame-event-list/). An end-to-end War test covers the relic reward and the separately scheduled Act Boss. The Japanese transcription also lists a normal card reward for its combat branch. That differs from the imported English War wording and needs a comparison with the English card face. |
-| Gremlin Wheel | The Curse prize on the [photographed card](https://gomagcdn.ro/domains2/lexshop.ro/files/product/large/slay-the-spire-the-board-game-868862.webp) and in the imported text grants one Curse. Rulebook p. 7 takes that card from the top of the deck. The frozen Python fixture records the second-card behavior and the Elixir replay asserts the rule-based result. |
-| Accursed Blacksmith, Dead Adventurer, Laboratory, Scrap Ooze, The Joust, The Mausoleum | Imported options and Python's die-result branches, with rulebook p. 19 for timing. The shared die controls replace embedded relic-specific menu branches. Dead Adventurer retains the frozen floor-two replacement and its initial Leave choice pending confirmation of its printed wording. Tests cover the lock boundary and resolve every registered Event through a room transition. Individual printed checks and full branch-by-branch Python replay parity remain pending. |
+| Gremlin Wheel (Wheel of Change) | Physical retail Act I event photo confirms the six die outcomes: `[1] Heal to full HP`, `[2] Gain a Curse`, `[3] Remove a card`, `[4] Gain [Relic]`, `[5] Gain 4 Gold`, `[6] Lose 2 HP`. Rulebook p. 7 takes the Curse from the top of the deck. **Open fix:** `BGWheel of Change` currently has faces 1–5 scrambled (`1=4 Gold, 2=Relic, 3=Heal full, 4=Curse, 5=Remove`). |
+| Accursed Blacksmith (Ominous Forge), Dead Adventurer, Laboratory, Scrap Ooze, The Joust, The Mausoleum | Physical retail Act I event photos confirm Lab, Scrap Ooze (A3, `Lose 1 HP.`), Ominous Forge, and Dead Adventurer (A3). **Open fixes:** (1) Dead Adventurer prints `If this is the first ?, discard it and draw again.` (remove `first_skip_option: "leave_initial"` so it auto-redraws) and `[1][2] Fight a [Elite]` (use the drawn Elite's printed rewards rather than hardcoded `gold: 2, relic: true`); (2) Ominous Forge `[Forge]` prints `Upgrade a card. Lose 2 HP.` (upgrade before HP loss). The Joust and The Mausoleum remain pending Act II photos. |
 | Neow | Rulebook pp. 3–4 and 20, physical retail Neow deck photo (all 20 faces), and Python `neow.py` / `run.py`. Solo setup grants the Loaded Die and 2 Gold. All 20 physical cards share the red opener `Gain [3 Gold] [Card Reward]` (solo starts with 2 + 3 = 5 Gold total), match all 20 blue-option triplets, and carry the unlock padlock on exactly the 6 colorless-option cards (14/20 split). Reveal the three blue options, then grant 3 Gold and resolve the card reward before choosing a blue option. Gold-cost options require at least 3 Gold to choose. Option 3 resolves rewards before HP loss, Gold loss, or a Curse, so a newly acquired Omamori can block the Curse. |
 
 Quick Start, Daily Climb, and Custom Runs are outside the Elixir simulator scope.
@@ -840,25 +840,16 @@ boss fights, and resolves the Act IV Merchant and Elite.
   available choices and their costs. The Japanese Knowing Skull and Sensory
   Stone transcriptions corroborate their frozen menus. The imported boss
   information and third quantity remain unconfirmed for the English faces.
-- The imported Wing Statue (Golden Wing), Scrap Ooze and World of Goop text
-  specifies HP loss. Elixir follows that wording and applies the rulebook
-  distinction between damage and HP loss (pp. 18 and 24). Wing Statue removes
-  the card before the HP loss and World of Goop grants gold before the HP loss,
-  in the order listed in the imported options. Replay fixtures retain the
-  Python damage output and assert the corresponding HP loss expectations.
-  The Japanese transcriptions corroborate the amounts. The English faces
-  remain unchecked. Golden Idol follows its recorded damage rule. The Japanese
-  Ancient Temple transcription instead lists direct HP loss, so the edition
-  wording needs comparison.
+- Physical retail Act I event photos verified direct HP loss on Wing Statue
+  (Golden Wing), Scrap Ooze, World of Goop, and Ancient Temple (Golden Idol —
+  open fix from `:damage` to `:lose_hp`), and confirmed The Library's Sleep
+  reads `Heal 3 HP.` (not a Rest, so Rest relics do not interact).
 - The Colosseum has no confirmed source for an incidental potion beyond the
-  enemy card's printed rewards. The Library's imported localization includes
-  a separate Peace Pipe UI fragment in addition to the
-  base Sleep option. Printed wording or an official ruling is still needed to
-  establish whether any Rest relics interact with Sleep.
-- Event membership uses the frozen act registrations and official deck counts.
-  The inferred single Ascension Hallway in Act III still needs card evidence.
-  Native worker replays and the Python replay cases do not establish individual
-  printed parity.
+  enemy card's printed rewards (pending Act II physical card check).
+- Act I Event membership (12 base + 6 A3 Harder Events, including 2× Encounter!
+  and 1× The Merchant) is verified against physical cards. Act II–III Event
+  membership—including the inferred single Ascension Hallway in Act III—still
+  needs card evidence.
 
 The first Exordium Event room is the redraw condition for Hallway Encounter,
 Merchant Encounter, and Dead Adventurer, even on a later floor. Dead
