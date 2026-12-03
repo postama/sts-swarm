@@ -10,8 +10,7 @@ defmodule SpireML.Tactical.Baseline do
   end
 
   def greedy(combat, rng) do
-    %{actions: actions, previews: previews, observation: observation} = Position.frame(combat)
-    player = observation.player
+    %{actions: actions, previews: previews} = frame = Position.frame(combat)
 
     incoming =
       Enum.zip(actions, previews)
@@ -20,18 +19,23 @@ defmodule SpireML.Tactical.Baseline do
         _ -> nil
       end)
 
-    {action, _preview} =
-      Enum.zip(actions, previews)
-      |> Enum.max_by(fn {action, preview} -> score(action, preview, player, incoming) end)
+    {action, _score} =
+      Enum.zip(actions, scores(frame, incoming, 1.25)) |> Enum.max_by(&elem(&1, 1))
 
     {action, rng}
   end
 
-  defp score(_action, %{outcome: :won}, _player, _incoming), do: 1.0e6
-  defp score(_action, %{outcome: :lost}, _player, _incoming), do: -1.0e6
-  defp score(:end_turn, _preview, _player, _incoming), do: 0.0
+  def scores(frame, incoming, block_weight) do
+    Enum.zip_with(frame.actions, frame.previews, fn action, preview ->
+      score(action, preview, frame.observation.player, incoming, block_weight)
+    end)
+  end
 
-  defp score(_action, preview, player, incoming) do
+  defp score(_action, %{outcome: :won}, _player, _incoming, _block_weight), do: 1.0e6
+  defp score(_action, %{outcome: :lost}, _player, _incoming, _block_weight), do: -1.0e6
+  defp score(:end_turn, _preview, _player, _incoming, _block_weight), do: 0.0
+
+  defp score(_action, preview, player, incoming, block_weight) do
     own = preview.actors[player].delta
 
     offense =
@@ -41,7 +45,7 @@ defmodule SpireML.Tactical.Baseline do
         end
       )
 
-    offense + 1.5 * own.hp + 1.25 * min(own.block, max(incoming, 0)) +
+    offense + 1.5 * own.hp + block_weight * min(own.block, max(incoming, 0)) +
       0.4 * own.strength + 0.2 * own.energy + 0.15 * preview.known_cards_drawn_count
   end
 end

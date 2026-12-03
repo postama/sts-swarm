@@ -9,7 +9,7 @@ defmodule SpireML.Tactical.Search do
   """
 
   alias Spire.{Combat, RNG, State}
-  alias SpireML.Tactical.{Belief, Position}
+  alias SpireML.Tactical.{Baseline, Belief, Position}
 
   def run(combat, deck, rng, guide, options) do
     root = Position.observe(combat)
@@ -17,6 +17,7 @@ defmodule SpireML.Tactical.Search do
     budget = Keyword.fetch!(options, :simulations)
     depth = Keyword.fetch!(options, :depth)
     exploration = Keyword.get(options, :exploration, 1.4)
+    preview_weight = Keyword.get(options, :root_preview_weight, 0.0)
 
     unless budget > 0 and depth > 0 and root.actions != [] and not Position.terminal?(combat),
       do:
@@ -26,7 +27,9 @@ defmodule SpireML.Tactical.Search do
         )
 
     {seed, rng} = RNG.next53(rng)
+    root = if preview_weight > 0, do: Position.frame(combat, root), else: root
     {priors, value} = evaluate(combat, root, guide, RNG.new(seed), 0)
+    priors = preview_priors(combat, root, priors, preview_weight)
     tree = %{root.observation => node(root.actions, priors, value, RNG.new(seed))}
 
     {tree, rng} =
@@ -43,6 +46,22 @@ defmodule SpireML.Tactical.Search do
     visits = Enum.map(root.actions, &{&1, Map.fetch!(visits_by_action, &1)})
 
     {%{action: best, visits: visits, policy: Enum.map(visits, fn {_, n} -> n / budget end)}, rng}
+  end
+
+  defp preview_priors(_combat, _frame, priors, weight) when weight == 0, do: priors
+
+  defp preview_priors(combat, frame, priors, weight) do
+    case Position.pass_loss(combat) do
+      nil ->
+        priors
+
+      incoming ->
+        scores = Baseline.scores(frame, incoming, 2.5)
+        max_score = Enum.max(scores)
+        weights = Enum.map(scores, &:math.exp(2.0 * (&1 - max_score)))
+        sum = Enum.sum(weights)
+        Enum.zip_with(priors, weights, &((1.0 - weight) * &1 + weight * &2 / sum))
+    end
   end
 
   defp visit(%{phase: phase} = combat, tree, _guide, _rng, _depth, _exploration)
@@ -111,7 +130,8 @@ defmodule SpireML.Tactical.Search do
   end
 
   defp evaluate(combat, frame, guide, _rng, _depth) do
-    %{policy: policy, value: value} = guide.(Position.frame(combat, frame))
+    frame = Map.put_new_lazy(frame, :previews, fn -> Position.frame(combat, frame).previews end)
+    %{policy: policy, value: value} = guide.(frame)
     {policy, value}
   end
 
