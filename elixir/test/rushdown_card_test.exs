@@ -91,7 +91,7 @@ defmodule Spire.RushdownCardTest do
            }
 
     assert State.zones!(ready.state, "p").hand == ["second", "calm", "f", "e", "d", "c", "b"]
-    {ending, _} = Combat.step(ready, :end_turn)
+    {ending, _} = Spire.CombatTestHelper.end_turn_and_resolve(ready)
     next = discard(ending)
     assert next.phase == :play
     assert State.actor!(next.state, "p").hp == 9

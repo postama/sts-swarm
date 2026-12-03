@@ -166,7 +166,7 @@ defmodule Spire.WallopTest do
       {played, trace} = Combat.step(blocked, {:play, Action.play_card("slam", "e")})
       assert Enum.find(trace, &(&1.op == :hit)).amount == loss + 1
       assert State.actor!(played.state, "e").hp == 99 - 2 * loss
-      {done, trace} = Combat.step(played, :end_turn)
+      {done, trace} = Spire.CombatTestHelper.end_turn_and_resolve(played)
       penalty = Enum.find(trace, &(&1.op == :damage and &1.target == "p"))
       assert penalty.block_consumed == 1
       enemy_hit = Enum.find(trace, &(&1.op == :hit and &1.source == "e"))

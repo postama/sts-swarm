@@ -28,6 +28,7 @@ defmodule Spire.Combat do
     RNG,
     State,
     Summon,
+    Trigger,
     Shivs,
     Zones
   }
@@ -549,6 +550,7 @@ defmodule Spire.Combat do
     state =
       combat.state
       |> Orbs.queue_passives(combat.player)
+      |> queue_stance_damage(combat.player)
       |> Reactions.record_window(events)
 
     {%{
@@ -556,8 +558,7 @@ defmodule Spire.Combat do
        | state: state,
          phase: :discard,
          end_protected: [],
-         ethereal_reactions: [],
-         wrath_end_pending: true
+         ethereal_reactions: []
      }, [%{op: :end_turn, turn: combat.turn}]}
   end
 
@@ -658,6 +659,19 @@ defmodule Spire.Combat do
     )
   end
 
+  defp queue_stance_damage(state, player) do
+    amount = Spire.Stance.rules(State.stance!(state, player)).end_turn_damage
+
+    if amount > 0 do
+      body = Effect.damage(player, Quantity.literal(:damage, amount))
+      {state, _id} = Reactions.schedule(state, Trigger.new(:turn_end, body, actor: player))
+      state
+    else
+      state
+    end
+  end
+
+  # Resume an end-turn window serialized before stance damage became a reaction.
   defp finish_end_damage(combat, trace, mode) do
     amount = Spire.Stance.rules(State.stance!(combat.state, combat.player)).end_turn_damage
     combat = %{combat | wrath_end_pending: false}

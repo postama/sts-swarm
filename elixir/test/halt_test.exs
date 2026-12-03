@@ -140,7 +140,7 @@ defmodule Spire.HaltTest do
       {played, trace} = Combat.step(blocked, {:play, Action.play_card("slam", "e")})
       hit = Enum.find(trace, &(&1.op == :hit))
       assert {hit.base_amount, hit.stance_bonus, hit.amount} == {block, 1, block + 1}
-      {done, trace} = Combat.step(played, :end_turn)
+      {done, trace} = Spire.CombatTestHelper.end_turn_and_resolve(played)
       penalty = Enum.find(trace, &(&1.op == :damage and &1.target == "p"))
       assert {penalty.block_consumed, penalty.hp_lost} == {1, 0}
       enemy_hit = Enum.find(trace, &(&1.op == :hit and &1.source == "e"))

@@ -109,7 +109,7 @@ defmodule Spire.StanceTest do
       initial =
         State.put_actor(initial, "p", %{State.actor!(initial, "p") | block: example["block"]})
 
-      {done, trace} = Combat.step(%{ready | state: initial}, :end_turn)
+      {done, trace} = Spire.CombatTestHelper.end_turn_and_resolve(%{ready | state: initial})
       assert State.actor!(done.state, "p").hp == example["after_hp"]
       assert State.actor!(done.state, "p").block == example["after_block"]
       assert done.phase == if(example["lost"], do: :lost, else: :play)
@@ -119,7 +119,7 @@ defmodule Spire.StanceTest do
     end
   end
 
-  test "end abilities grant Block before Wrath damage, which resolves once before hand discard" do
+  test "players choose whether to gain Block before or after Wrath damage" do
     marker = Card.new("marker", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
     catalog = Catalog.new([marker], %{"marker" => "marker"})
     ready = combat(State.put_zones(state(), "p", Zones.new(hand: ["marker"])), catalog)
@@ -136,42 +136,28 @@ defmodule Spire.StanceTest do
       )
 
     {waiting, _} = Combat.step(%{ready | state: initial}, :end_turn)
-    assert waiting.wrath_end_pending
     assert State.actor!(waiting.state, "p").hp == 10
-    [id] = Reactions.available(waiting.state)
+    waiting = Codec.decode_combat(Codec.encode_combat(waiting))
+    block = Enum.find(waiting.state.reactions.pending, &match?(%Effect{op: :gain_block}, &1.body))
+    wrath = Enum.find(waiting.state.reactions.pending, &match?(%Effect{op: :damage}, &1.body))
 
-    {done, trace} =
-      Combat.step(Codec.decode_combat(Codec.encode_combat(waiting)), {:reaction, id})
+    assert Enum.sort(Combat.legal_actions(waiting)) ==
+             Enum.sort([{:reaction, block.id}, {:reaction, wrath.id}])
 
-    damage = Enum.find(trace, &(&1.op == :damage))
-    assert {damage.amount, damage.block_consumed, damage.hp_lost} == {1, 1, 0}
-    refute done.wrath_end_pending
-    assert State.actor!(done.state, "p").hp == 10
-    assert Combat.legal_actions(done) == [{:discard, "marker"}]
-    {next, trace} = Combat.step(done, {:discard, "marker"})
-    refute Enum.any?(trace, &(&1.op == :damage))
-    assert State.actor!(next.state, "p").hp == 10
+    for {first, second, hp, blocked} <- [{block, wrath, 10, 1}, {wrath, block, 9, 0}] do
+      {during, first_trace} = Combat.step(waiting, {:reaction, first.id})
+      {done, second_trace} = Combat.step(during, {:reaction, second.id})
+      [damage] = Enum.filter(first_trace ++ second_trace, &(&1.op == :damage))
+      assert {damage.amount, damage.block_consumed, damage.hp_lost} == {1, blocked, 1 - blocked}
+      assert State.actor!(done.state, "p").hp == hp
+      assert Combat.legal_actions(done) == [{:discard, "marker"}]
+      {next, trace} = Combat.step(done, {:discard, "marker"})
+      refute Enum.any?(trace, &(&1.op == :damage))
+      assert State.actor!(next.state, "p").hp == hp
+    end
   end
 
-  test "the final stance after end abilities decides the penalty; lethal damage prevents discard" do
-    for {from, to, hp} <- [{:wrath, :neutral, 10}, {:calm, :wrath, 9}] do
-      ready = combat(state())
-
-      initial =
-        ready.state
-        |> State.put_stance("p", from)
-        |> Reactions.register(
-          "end-change",
-          Trigger.new(:turn_end, StanceChange.new("p", to), actor: "p")
-        )
-
-      {waiting, _} = Combat.step(%{ready | state: initial}, :end_turn)
-      [id] = Reactions.available(waiting.state)
-      {done, _} = Combat.step(waiting, {:reaction, id})
-      assert State.actor!(done.state, "p").hp == hp
-      assert State.stance!(done.state, "p") == to
-    end
-
+  test "lethal Wrath damage prevents discard" do
     marker = Card.new("marker", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
 
     ready =
@@ -181,7 +167,10 @@ defmodule Spire.StanceTest do
       )
 
     {lost, _} =
-      Combat.step(%{ready | state: State.put_stance(ready.state, "p", :wrath)}, :end_turn)
+      Spire.CombatTestHelper.end_turn_and_resolve(%{
+        ready
+        | state: State.put_stance(ready.state, "p", :wrath)
+      })
 
     assert lost.phase == :lost
     assert State.zones!(lost.state, "p").hand == ["marker"]
@@ -270,8 +259,16 @@ defmodule Spire.StanceTest do
       )
 
     ready = %{ready | state: State.put_stance(ready.state, "p", :wrath)}
-    {done, trace} = Combat.step(ready, :end_turn)
-    assert Combat.preview(ready, :end_turn) == %{observation: Combat.observe(done), trace: trace}
+    {waiting, trace} = Combat.step(ready, :end_turn)
+
+    assert Combat.preview(ready, :end_turn) == %{
+             observation: Combat.observe(waiting),
+             trace: trace
+           }
+
+    [reaction] = Combat.legal_actions(waiting)
+    {done, trace} = Combat.step(waiting, reaction)
+    assert Combat.preview(waiting, reaction) == %{observation: Combat.observe(done), trace: trace}
     assert done.phase == :discard
     assert State.actor!(done.state, "p").hp == 9
     refute done.wrath_end_pending

@@ -185,7 +185,7 @@ defmodule Spire.CrescendoTest do
 
       {done, trace} = CardPlay.play(done, catalog, "p", Action.play_card("sleeves", "e"))
       assert Enum.filter(trace, &(&1.op == :hit)) |> Enum.map(& &1.amount) == [2, 2]
-      {next, trace} = Combat.step(%{retained | state: done}, :end_turn)
+      {next, trace} = Spire.CombatTestHelper.end_turn_and_resolve(%{retained | state: done})
       penalty = Enum.find(trace, &(&1.op == :damage and &1.target == "p"))
       assert {penalty.amount, penalty.block_consumed, penalty.hp_lost} == {1, 1, 0}
       assert State.actor!(next.state, "p").hp == 10

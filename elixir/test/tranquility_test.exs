@@ -148,7 +148,7 @@ defmodule Spire.TranquilityTest do
 
       {combat, _} = Combat.start(combat)
       {state, _} = Program.run(combat.state, StanceChange.new("p", :wrath))
-      {next_turn, _} = Combat.step(%{combat | state: state}, :end_turn)
+      {next_turn, _} = Spire.CombatTestHelper.end_turn_and_resolve(%{combat | state: state})
       assert State.actor!(next_turn.state, "p").hp == 9
       assert State.zones!(next_turn.state, "p").retained == ["copy"]
 

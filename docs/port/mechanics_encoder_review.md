@@ -96,7 +96,7 @@ For every legal action in `Combat.legal_actions/1` (`{:play, action}`, `{:use_sh
    - **Action:** Surface effective per-hit modifier state in observation and exact resolved values in preview consequences.
 
 3. **Block expiration & turn-lifecycle rules hidden in `Combat`**
-   - Player Block resets at `:start_turn` (`combat.ex:480`); enemy Block resets at `:enemy_reset` (`combat.ex:619-626`); Wrath end-turn damage fires after end-turn reactions and before discard (`combat.ex:421-422`); `end_protected` Ethereal-drawn cards skip discard (`combat.ex:726-772`).
+   - Player Block resets at `:start_turn` (`combat.ex:480`); enemy Block resets at `:enemy_reset` (`combat.ex:619-626`); Wrath damage is a selectable end-turn reaction before discard; `end_protected` Ethereal-drawn cards skip discard (`combat.ex:726-772`).
    - **Action:** Represent per-hand-card flags (`retained`, `retain_granted`, `end_protected`) on card observations rather than separate ID lists.
 
 4. **Time Warp budget rules hardcoded in engine** (`elixir/lib/spire/power_change.ex:71-97`, `power.ex:117-124`)

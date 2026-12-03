@@ -27,3 +27,26 @@ Code.require_file("support/card_copy_fixture_helper.exs", __DIR__)
 Code.require_file("support/grant_card_fixture_helper.exs", __DIR__)
 Code.require_file("support/search_play_fixture_helper.exs", __DIR__)
 Code.require_file("support/attachment_fixture_helper.exs", __DIR__)
+
+defmodule Spire.CombatTestHelper do
+  @moduledoc false
+  alias Spire.Combat
+
+  def end_turn_and_resolve(combat) do
+    {waiting, trace} = Combat.step(combat, :end_turn)
+    resolve_end_turn(waiting, trace)
+  end
+
+  defp resolve_end_turn(%{phase: :discard} = combat, trace) do
+    case Combat.legal_actions(combat) do
+      [{:reaction, _} = reaction] ->
+        {next, effects} = Combat.step(combat, reaction)
+        resolve_end_turn(next, trace ++ effects)
+
+      _ ->
+        {combat, trace}
+    end
+  end
+
+  defp resolve_end_turn(combat, trace), do: {combat, trace}
+end

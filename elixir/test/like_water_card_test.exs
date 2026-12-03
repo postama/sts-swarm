@@ -100,8 +100,13 @@ defmodule Spire.LikeWaterCardTest do
             assert Enum.find(triggered, &(&1.op == :gain_block)).block_gained == stacks
             {next, triggered}
           else
-            assert Reactions.available(waiting.state) == []
-            {waiting, trace}
+            if stance == :wrath do
+              [id] = Reactions.available(waiting.state)
+              Combat.step(waiting, {:reaction, id})
+            else
+              assert Reactions.available(waiting.state) == []
+              {waiting, trace}
+            end
           end
 
         enemy_hit = Enum.find(trace, &(&1.op == :hit and &1.source == "e"))

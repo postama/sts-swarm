@@ -188,7 +188,7 @@ defmodule Spire.IndignationTest do
       assert State.actor!(played.state, "e3").vulnerable ==
                if(card.key == "BGIndignation+", do: 1, else: 0)
 
-      {done, _} = Combat.step(played, :end_turn)
+      {done, _} = Spire.CombatTestHelper.end_turn_and_resolve(played)
       assert State.actor!(done.state, "p").hp == 9
     end
   end

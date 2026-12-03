@@ -90,7 +90,7 @@ defmodule Spire.MentalFortressCardTest do
     assert {hit.base_amount, hit.stance_bonus, hit.amount} == {6, 1, 7}
     assert State.actor!(played.state, "e").hp == 91
     assert State.actor!(played.state, "p").energy == 2
-    {done, trace} = Combat.step(played, :end_turn)
+    {done, trace} = Spire.CombatTestHelper.end_turn_and_resolve(played)
     penalty = Enum.find(trace, &(&1.op == :damage and &1.target == "p"))
     assert {penalty.amount, penalty.block_consumed, penalty.hp_lost} == {1, 1, 0}
     enemy_hit = Enum.find(trace, &(&1.op == :hit and &1.source == "e"))

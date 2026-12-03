@@ -114,7 +114,7 @@ defmodule Spire.VigilanceTest do
 
       assert Enum.find(trace, &(&1.op == :hit)).amount == 2
       assert State.actor!(wrath.state, "p").energy == 2
-      {done, trace} = Combat.step(wrath, :end_turn)
+      {done, trace} = Spire.CombatTestHelper.end_turn_and_resolve(wrath)
       penalty = Enum.find(trace, &(&1.op == :damage and &1.target == "p"))
       assert {penalty.amount, penalty.block_consumed, penalty.hp_lost} == {1, 1, 0}
       enemy_hit = Enum.find(trace, &(&1.op == :hit and &1.source == "e"))

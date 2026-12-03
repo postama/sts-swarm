@@ -155,7 +155,7 @@ defmodule Spire.HitBonusTest do
     state = combat.state |> State.put_stance("p", :wrath) |> apply_power(power(), 8)
     {state, [raw]} = Program.run(state, Effect.damage("e", Quantity.literal(:damage, 1)))
     assert raw.amount == 1
-    {done, trace} = Combat.step(%{combat | state: state}, :end_turn)
+    {done, trace} = Spire.CombatTestHelper.end_turn_and_resolve(%{combat | state: state})
     assert Enum.find(trace, &(&1.op == :damage and &1.target == "p")).amount == 1
     assert Enum.find(trace, &(&1.op == :hit and &1.source == "e")).amount == 2
     assert State.actor!(done.state, "p").hp == 7
