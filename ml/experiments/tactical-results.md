@@ -1,5 +1,41 @@
 # Tactical combat experiment
 
+## v4 unified four-character training
+
+The [v4 manifest](tactical.v4.json) trained one checkpoint for Ironclad, Silent,
+Defect, and Watcher at revision `e6559962`. Evaluation paired policies on seeds
+101–104. Act I cells show wins out of cases and mean terminal HP in parentheses,
+including losses. The lethal and trade-off probes use their fixed templates and
+are reported across seeds. No evaluation cases truncated.
+
+| Policy | Sims | Act I overall | Ironclad | Silent | Defect | Watcher | First-turn lethal | Attack intent | Idle intent |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random legal | 0 | 56/112 (2.80) | 13/28 (2.89) | 12/28 (2.11) | 20/28 (4.43) | 11/28 (1.79) | 0/8 | 0/4 | 0/4 |
+| Greedy preview | 0 | 80/112 (4.48) | 24/28 (6.18) | 14/28 (2.79) | 23/28 (5.07) | 19/28 (3.89) | 8/8 | 0/4 | 4/4 |
+| Initialized policy | 0 | 9/112 (0.29) | 0/28 (0.00) | 0/28 (0.00) | 9/28 (1.14) | 0/28 (0.00) | 0/8 | 0/4 | 0/4 |
+| Trained policy | 0 | 91/112 (6.09) | 26/28 (7.61) | 18/28 (4.75) | 27/28 (6.89) | 20/28 (5.11) | 5/8 | 4/4 | 4/4 |
+| Rollout MCTS | 4 | 92/112 (5.76) | 25/28 (7.32) | 19/28 (4.36) | 28/28 (6.25) | 20/28 (5.11) | 8/8 | 4/4 | 4/4 |
+| Trained MCTS | 4 | 92/112 (5.96) | 27/28 (7.86) | 19/28 (4.68) | 26/28 (6.25) | 20/28 (5.07) | 8/8 | 4/4 | 4/4 |
+| Initialized MCTS | 8 | 85/112 (5.37) | 24/28 (7.04) | 14/28 (3.93) | 27/28 (6.39) | 20/28 (4.11) | 8/8 | 4/4 | 4/4 |
+| Rollout MCTS | 8 | 94/112 (6.09) | 26/28 (7.57) | 20/28 (5.25) | 28/28 (6.75) | 20/28 (4.79) | 8/8 | 4/4 | 4/4 |
+| Trained MCTS | 8 | 95/112 (6.28) | 27/28 (8.04) | 18/28 (4.96) | 28/28 (6.89) | 22/28 (5.21) | 8/8 | 4/4 | 4/4 |
+
+Training and the initial eight-simulation evaluation took 510.78 s. Checkpoint
+re-evaluation took 79.30 s at four simulations and 112.27 s at eight.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Experiment | `7023c78479a950d20c5ff45db178e905ba93c19618038c2e39019d9d8ce06faa` |
+| Initial paired evaluation, 8 simulations | `2e39f9cbc51855a94065325efabaa285186f65a902d8210db94e58a49463ec90` |
+| Checkpoint paired evaluation, 4 simulations | `4d2848cb3c515964a1c25b8f9b6d45da45391d275c8602da01c31dc9dc7043a3` |
+| Checkpoint paired evaluation, 8 simulations | `05d21ec8088e8e4020bb15e5399dd04a1fcfe2a908e63881883f7b0db4612938` |
+| Round 1 trajectories | `ea4bdf6f4e3ac08da402eee247a03de2cbdcaa8504f4deddc9034222486c7a03` |
+| Round 1 checkpoint | `fecde3ba06b5935e7fe44d0a7a487743714a74f0c12b7aeda140f8071f7bedb5` |
+| Round 2 trajectories | `015dc9614f872f5f480be2998960161e64639c770e3026474665dcaac715439f` |
+| Round 2 checkpoint | `abdcea041471f603bf083a822bd5013511644c647dda41914152a385c255817f` |
+| Round 3 trajectories | `96c7d7b0e98326a3a8ea99ed7e3037d280c90b42887d1a4b661e05faa4af8764` |
+| Round 3 checkpoint | `dc4f92a718bb393cff845294b725ee3c530ebd8bcea8a44182e9a86744ad4dde` |
+
 ## v3 preview-guided training
 
 The [v3 manifest](tactical.v3.json) trained on preview-guided search targets
