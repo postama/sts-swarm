@@ -1,0 +1,319 @@
+defmodule SpireML.Strategic do
+  @moduledoc "Closed-loop campaign self-play, replay training, and paired-seed evaluation."
+  alias Spire.Content.BoardGame.Potions
+  alias SpireML.{Artifact, Encoder, Manifest, Scenario, Trainer}
+  alias SpireML.Strategic.{Model, Runner}
+  alias SpireML.Tactical
+  alias SpireML.Tactical.Inference
+
+  def run(spec, root) do
+    validate!(spec)
+    scenario = Scenario.prepare(spec["scenario"])
+    provenance = Map.put(Manifest.provenance(), :strategic_source, source_id())
+
+    experiment =
+      Artifact.write(root, :strategic_experiment, %{spec: spec, provenance: provenance})
+
+    pool = Potions.shuffled_deck(0)
+    training_search = search_options(spec["training_search"], pool)
+    evaluation_search = search_options(spec["evaluation_search"], pool)
+
+    {rounds, {strategic, tactical, _replay}} =
+      spec["training_seeds"]
+      |> Enum.with_index(1)
+      |> Enum.map_reduce({nil, nil, []}, fn {seeds, round}, {strategic, tactical, replay} ->
+        strategy = if strategic, do: {:sample, predictor(strategic, Model)}, else: :random
+
+        episodes =
+          with_combat_guide(tactical, spec, training_search, fn guide ->
+            collect(scenario, seeds, strategy, guide, training_search, spec, true)
+          end)
+
+        rounds = %{
+          strategic: Enum.flat_map(episodes, & &1.run.strategic),
+          tactical:
+            for(
+              episode <- episodes,
+              combat <- episode.run.combats,
+              row <- combat.decisions,
+              do: row
+            )
+        }
+
+        previous = %{strategic: checkpoint_id(strategic), tactical: checkpoint_id(tactical)}
+        metrics = summarize(episodes)
+
+        IO.puts(
+          "Round #{round} collected #{length(rounds.strategic)} run and #{length(rounds.tactical)} combat decisions"
+        )
+
+        data_id =
+          Artifact.write(root, :strategic_trajectories, %{
+            experiment: experiment,
+            round: round,
+            previous: previous,
+            metrics: metrics,
+            episodes: episodes
+          })
+
+        new = %{
+          strategic: Enum.map(rounds.strategic, &prepare(&1, Model)),
+          tactical: Enum.map(rounds.tactical, &prepare(&1, Tactical.Model))
+        }
+
+        replay = Enum.take([{data_id, new} | replay], spec["replay_rounds"])
+        strategic = fit(:strategic, strategic, replay, spec, root, experiment, round)
+        tactical = fit(:tactical, tactical, replay, spec, root, experiment, round)
+
+        result = %{
+          data: data_id,
+          strategic_checkpoint: checkpoint_id(strategic),
+          tactical_checkpoint: checkpoint_id(tactical),
+          metrics: metrics
+        }
+
+        {result, {strategic, tactical, replay}}
+      end)
+
+    unless strategic && tactical do
+      raise ArgumentError,
+            "campaign training produced no usable examples for one or both policies (experiment #{experiment})"
+    end
+
+    strategies = [
+      random: :random,
+      heuristic: :heuristic,
+      trained: {:greedy, predictor(strategic, Model)}
+    ]
+
+    evaluation =
+      with_combat_guide(tactical, spec, evaluation_search, fn guide ->
+        Map.new(strategies, fn {name, strategy} ->
+          episodes =
+            collect(
+              scenario,
+              spec["evaluation_seeds"],
+              strategy,
+              guide,
+              evaluation_search,
+              spec,
+              false
+            )
+
+          {name, %{metrics: summarize(episodes), paired_runs: episodes}}
+        end)
+      end)
+
+    payload = %{experiment: experiment, rounds: rounds, evaluation: evaluation}
+    id = Artifact.write(root, :strategic_evaluation, payload)
+
+    %{
+      id: id,
+      experiment: experiment,
+      rounds: rounds,
+      metrics: Map.new(evaluation, fn {name, data} -> {name, data.metrics} end)
+    }
+  end
+
+  defp collect(scenario, [first, last], strategy, guide, search, spec, training?) do
+    first..last
+    |> Task.async_stream(
+      fn seed ->
+        {run, rng} = Scenario.build(scenario, seed)
+
+        result =
+          Runner.play(run, rng, strategy, guide, search, spec["decision_limit"],
+            collect: training?,
+            combat_limit: spec["combat_limit"]
+          )
+
+        %{seed: seed, run: result}
+      end,
+      max_concurrency: spec["workers"],
+      timeout: :infinity
+    )
+    |> Enum.map(fn {:ok, episode} -> episode end)
+  end
+
+  defp summarize(episodes) do
+    runs = Enum.map(episodes, & &1.run)
+    combats = for run <- runs, combat <- run.combats, do: combat
+    wins = Enum.count(combats, & &1.outcome.won)
+
+    %{
+      runs: length(runs),
+      statuses: Enum.frequencies_by(runs, & &1.status),
+      mean_floors_cleared: mean(runs, & &1.floors),
+      boss_clears:
+        Map.new([:exordium, :city, :beyond], fn act ->
+          {act, Enum.count(runs, & &1.boss_clears[act])}
+        end),
+      full_run_wins: Enum.count(runs, & &1.won),
+      combats: length(combats),
+      combat_win_rate: if(combats == [], do: nil, else: wins / length(combats)),
+      combat_mean_hp: mean(combats, & &1.outcome.hp),
+      combat_mean_deck_size: mean(combats, & &1.deck_size),
+      preview_fallbacks: Enum.sum(Enum.map(runs, & &1.preview_fallbacks)),
+      handoff_decisions: Enum.sum(Enum.map(runs, & &1.handoff_decisions))
+    }
+  end
+
+  defp mean([], _fun), do: nil
+  defp mean(items, fun), do: Enum.sum(Enum.map(items, fun)) / length(items)
+
+  defp prepare(row, model),
+    do: row |> Map.put(:prepared, model.prepare(row.frame)) |> Map.delete(:frame)
+
+  defp checkpoint_id(nil), do: nil
+  defp checkpoint_id(trained), do: trained.checkpoint
+
+  defp fit(kind, previous, replay, spec, root, experiment, round) do
+    examples = Enum.flat_map(replay, fn {_, data} -> Map.fetch!(data, kind) end)
+
+    if examples == [] do
+      previous
+    else
+      {model, artifact_kind} = model_kind(kind)
+      config = Map.fetch!(spec["models"], Atom.to_string(kind))
+      compiler = Trainer.compiler_options(config["compiler"])
+
+      schema =
+        examples
+        |> Stream.flat_map(& &1.prepared)
+        |> Encoder.replay_schema(previous && previous.schema)
+
+      network = model.build(schema, config)
+      {_, predict} = Axon.build(network, compiler)
+
+      {initial, state, losses} =
+        Trainer.fit(
+          model,
+          network,
+          examples,
+          schema,
+          config,
+          compiler,
+          previous && previous.state,
+          round
+        )
+
+      checkpoint =
+        Artifact.write(root, artifact_kind, %{
+          experiment: experiment,
+          dataset: replay |> hd() |> elem(0),
+          replay_datasets: Enum.map(replay, &elem(&1, 0)),
+          replay_decisions: length(examples),
+          previous_checkpoint: checkpoint_id(previous),
+          round: round,
+          schema: schema,
+          initial_parameters: Nx.serialize(initial.model_state),
+          parameters: Nx.serialize(state.model_state),
+          optimizer: Nx.serialize(state.optimizer_state),
+          losses: losses
+        })
+
+      IO.puts("  #{kind} checkpoint #{checkpoint}")
+      %{checkpoint: checkpoint, schema: schema, state: state, predict: predict}
+    end
+  end
+
+  defp model_kind(:strategic), do: {Model, :strategic_checkpoint}
+  defp model_kind(:tactical), do: {Tactical.Model, :tactical_checkpoint}
+
+  defp predictor(trained, model),
+    do: &model.prediction(trained.predict, trained.state.model_state, trained.schema, &1)
+
+  defp with_combat_guide(nil, _spec, _search, work), do: work.(:uniform)
+
+  defp with_combat_guide(trained, spec, search, work) do
+    Inference.with_guide(
+      {trained.predict, trained.state.model_state, trained.schema},
+      spec["workers"],
+      fn guide ->
+        weight = Keyword.fetch!(search, :rollout_weight)
+        work.(if(weight == 0, do: guide, else: {:rollout, guide, weight}))
+      end
+    )
+  end
+
+  defp search_options(config, pool) do
+    [
+      simulations: config["simulations"],
+      depth: config["depth"],
+      exploration: Map.get(config, "exploration", 1.4),
+      root_preview_weight: Map.get(config, "root_preview_weight", 0.75),
+      prove_lethal: Map.get(config, "prove_lethal", true),
+      greedy_after_turn: Map.get(config, "greedy_after_turn", 3),
+      rollout_weight: Map.get(config, "rollout_weight", 0.7),
+      potion_pool: pool
+    ]
+  end
+
+  defp validate!(
+         %{
+           "version" => 1,
+           "scenario" => %{"mode" => "run"} = recipe,
+           "training_seeds" => [_ | _] = training,
+           "evaluation_seeds" => evaluation
+         } = spec
+       ) do
+    if recipe["character"] not in [nil, "ironclad"],
+      do: raise(ArgumentError, "the v1 campaign recipe supports Ironclad")
+
+    if recipe["act_four_unlocked"] == true,
+      do: raise(ArgumentError, "strategic campaigns end after Act III")
+
+    unless Enum.all?(
+             ~w(workers replay_rounds decision_limit combat_limit),
+             &(is_integer(spec[&1]) and spec[&1] > 0)
+           ),
+           do:
+             raise(ArgumentError, "worker, replay and decision limits must be positive integers")
+
+    ranges =
+      Enum.map([evaluation | training], fn
+        [first, last]
+        when is_integer(first) and first >= 0 and is_integer(last) and first <= last ->
+          {first, last}
+
+        _ ->
+          raise ArgumentError, "expected inclusive nonnegative seed intervals"
+      end)
+
+    unless ranges
+           |> Enum.sort()
+           |> Enum.chunk_every(2, 1, :discard)
+           |> Enum.all?(fn [{_, last}, {first, _}] -> last < first end),
+           do:
+             raise(
+               ArgumentError,
+               "strategic training and evaluation seed intervals must be disjoint"
+             )
+
+    for search <- [spec["training_search"], spec["evaluation_search"]] do
+      unless Enum.all?(~w(simulations depth), &(is_integer(search[&1]) and search[&1] > 0)),
+        do: raise(ArgumentError, "search requires positive simulation and depth limits")
+    end
+
+    for model <- Map.values(spec["models"]) do
+      unless Enum.all?(~w(batch_size epochs), &(is_integer(model[&1]) and model[&1] > 0)),
+        do: raise(ArgumentError, "batch size and epochs must be positive integers")
+    end
+
+    :ok
+  end
+
+  defp source_id do
+    paths =
+      Path.wildcard(Path.join(__DIR__, "{strategic,tactical}/**/*.ex")) ++
+        Enum.map(
+          ~w(strategic encoder model policy_value trainer),
+          &Path.join(__DIR__, &1 <> ".ex")
+        )
+
+    paths
+    |> Enum.sort()
+    |> Enum.map(&{Path.relative_to(&1, __DIR__), File.read!(&1)})
+    |> Artifact.id()
+  end
+end

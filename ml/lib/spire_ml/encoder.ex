@@ -44,17 +44,35 @@ defmodule SpireML.Encoder do
   end
 
   def schema_from_prepared(prepared) do
-    vocabulary =
-      prepared
-      |> Stream.flat_map(& &1.entities)
-      |> Stream.flat_map(& &1.tokens)
-      |> Enum.flat_map(fn {field, tag, parent, _numbers} -> [field, tag, parent] end)
-      |> Enum.uniq()
-      |> Enum.sort()
-      |> Enum.with_index(2)
-      |> Map.new()
-
+    vocabulary = prepared |> token_categories() |> Enum.with_index(2) |> Map.new()
     %{version: @version, vocabulary: vocabulary, scales: @scales, label_scales: @label_scales}
+  end
+
+  def replay_schema(prepared, nil) do
+    schema = schema_from_prepared(prepared)
+    Map.put(schema, :vocabulary_capacity, max(2048, 2 * (map_size(schema.vocabulary) + 2)))
+  end
+
+  def replay_schema(prepared, schema) do
+    first = map_size(schema.vocabulary) + 2
+
+    new_entries =
+      prepared
+      |> token_categories()
+      |> Enum.reject(&Map.has_key?(schema.vocabulary, &1))
+      |> Enum.take(schema.vocabulary_capacity - first)
+      |> Enum.with_index(first)
+
+    %{schema | vocabulary: Enum.into(new_entries, schema.vocabulary)}
+  end
+
+  defp token_categories(prepared) do
+    prepared
+    |> Stream.flat_map(& &1.entities)
+    |> Stream.flat_map(& &1.tokens)
+    |> Stream.flat_map(fn {field, tag, parent, _numbers} -> [field, tag, parent] end)
+    |> Enum.uniq()
+    |> Enum.sort()
   end
 
   def input_shapes do

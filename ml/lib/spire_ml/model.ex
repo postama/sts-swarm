@@ -20,9 +20,11 @@ defmodule SpireML.Model do
         {name, Axon.input(name, shape: shape)}
       end)
 
+    vocabulary_size = Map.get(schema, :vocabulary_capacity, map_size(schema.vocabulary) + 2)
+
     tags =
       inputs["tokens"]
-      |> Axon.embedding(map_size(schema.vocabulary) + 2, 8, name: "mechanics_tags")
+      |> Axon.embedding(vocabulary_size, 8, name: "mechanics_tags")
       |> then(
         &Axon.layer(fn x, opts -> flatten_categories(x, opts) end, [&1],
           name: "flatten_categories"

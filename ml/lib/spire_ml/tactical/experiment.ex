@@ -2,7 +2,7 @@ defmodule SpireML.Tactical.Experiment do
   @moduledoc "Local combat self-play, accelerated policy/value training, and paired evaluation."
 
   alias Spire.RNG
-  alias SpireML.{Artifact, Manifest}
+  alias SpireML.{Artifact, Manifest, Trainer}
   alias SpireML.Tactical.{Baseline, Benchmark, Inference, Model, Position, Search, Trajectory}
 
   def evaluate_checkpoint(spec, root, checkpoint_id, suites) do
@@ -10,7 +10,10 @@ defmodule SpireML.Tactical.Experiment do
     checkpoint = Artifact.read(root, :tactical_checkpoint, checkpoint_id)
     model = spec["model"]
     schema = checkpoint.schema
-    {_, predict} = Axon.build(Model.build(schema, model), compiler_options(model["compiler"]))
+
+    {_, predict} =
+      Axon.build(Model.build(schema, model), Trainer.compiler_options(model["compiler"]))
+
     search = search_options(spec["search"])
     weight = Map.get(spec["search"], "rollout_weight", 0.0)
     encounters = encounter_set(Map.get(spec, "encounters", "original"))
@@ -52,7 +55,7 @@ defmodule SpireML.Tactical.Experiment do
   def run(spec, root) do
     validate!(spec)
     model = spec["model"]
-    compiler = compiler_options(model["compiler"])
+    compiler = Trainer.compiler_options(model["compiler"])
     search = search_options(spec["search"])
     rollout_weight = Map.get(spec["search"], "rollout_weight", 0.0)
     limit = spec["decision_limit"]
@@ -118,7 +121,9 @@ defmodule SpireML.Tactical.Experiment do
         network = Model.build(schema, model)
         {_, predict} = Axon.build(network, compiler)
         start = if previous == [], do: nil, else: hd(previous).state
-        {initial, state, losses} = fit(network, examples, schema, model, compiler, start, round)
+
+        {initial, state, losses} =
+          Trainer.fit(Model, network, examples, schema, model, compiler, start, round)
 
         checkpoint =
           Artifact.write(root, :tactical_checkpoint, %{
@@ -228,38 +233,6 @@ defmodule SpireML.Tactical.Experiment do
     metrics
   end
 
-  defp fit(network, examples, schema, config, compiler, start, round) do
-    optimizer = Polaris.Optimizers.adam(learning_rate: config["learning_rate"])
-    {init, update} = Axon.Loop.train_step(network, &Model.loss/2, optimizer, seed: config["seed"])
-    update = Nx.Defn.jit(update, compiler)
-    {shuffled, _} = RNG.shuffle(RNG.new(config["seed"] + round), examples)
-
-    batches =
-      shuffled
-      |> Enum.chunk_every(config["batch_size"])
-      |> Enum.map(&Model.batch(&1, schema))
-
-    initial = start || Nx.Defn.jit(init, compiler).(hd(batches), Axon.ModelState.empty())
-
-    {losses, state} =
-      Enum.map_reduce(1..config["epochs"], initial, fn epoch, state ->
-        state = %{state | i: Nx.tensor(0), loss: Nx.tensor(0.0)}
-
-        state =
-          Enum.reduce(batches, state, fn batch, state ->
-            # Axon overwrites these fields. Fixed input shapes avoid extra EXLA compilations.
-            state = %{state | y_true: Nx.tensor(0.0), y_pred: Nx.tensor(0.0)}
-            update.(batch, state)
-          end)
-
-        loss = Nx.to_number(state.loss)
-        IO.puts("  Epoch #{epoch} loss #{Float.round(loss, 5)}")
-        {loss, state}
-      end)
-
-    {initial, state, losses}
-  end
-
   defp inference_model(round, checkpoint),
     do: {round.predict, checkpoint.model_state, round.schema}
 
@@ -314,15 +287,6 @@ defmodule SpireML.Tactical.Experiment do
     ]
   end
 
-  defp compiler_options("evaluator"), do: [compiler: Nx.Defn.Evaluator]
-
-  defp compiler_options("exla") do
-    unless Code.ensure_loaded?(EXLA),
-      do: raise(ArgumentError, "set MIX_ENV=accelerated to use the EXLA CPU compiler")
-
-    [compiler: EXLA, client: :host]
-  end
-
   defp validate!(%{
          "version" => 1,
          "training_seeds" => [_ | _] = train,
@@ -343,10 +307,10 @@ defmodule SpireML.Tactical.Experiment do
   end
 
   defp source_id do
-    [
-      Path.expand("../encoder.ex", __DIR__),
-      Path.expand("../model.ex", __DIR__) | Path.wildcard(Path.join(__DIR__, "*.ex"))
-    ]
+    shared =
+      Enum.map(~w(encoder model policy_value trainer), &Path.expand("../#{&1}.ex", __DIR__))
+
+    (shared ++ Path.wildcard(Path.join(__DIR__, "*.ex")))
     |> Enum.map(fn path -> {Path.basename(path), File.read!(path)} end)
     |> Artifact.id()
   end

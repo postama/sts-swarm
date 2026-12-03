@@ -2,7 +2,7 @@ defmodule SpireML.StrategicRunnerTest do
   use ExUnit.Case, async: true
   alias Spire.{Card, Catalog, EnemySelection, Program, Quantity, Target}
   alias SpireML.Scenario
-  alias SpireML.Strategic.Runner
+  alias SpireML.Strategic.{Model, Runner}
 
   @acts ~w(exordium city beyond)
   @search [simulations: 1, depth: 2, prove_lethal: true, root_preview_weight: 0.75]
@@ -23,6 +23,13 @@ defmodule SpireML.StrategicRunnerTest do
     assert hd(result.strategic).frame.observation.phase == :opening_start
     assert Enum.all?(result.combats, &(&1.outcome.won and &1.decisions != []))
     assert Enum.all?(result.strategic, &(&1.value == [1.0, 1.0]))
+
+    assert result.strategic |> Enum.map(& &1.frame.observation.region) |> Enum.uniq() ==
+             [:exordium, :city, :beyond]
+
+    for %{frame: frame} <- result.strategic do
+      assert length(Model.prepare(frame)) == length(frame.actions)
+    end
 
     assert Enum.all?(result.combats, fn combat ->
              Enum.all?(combat.decisions, fn row ->

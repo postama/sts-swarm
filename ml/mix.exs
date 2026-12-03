@@ -18,7 +18,7 @@ defmodule SpireML.MixProject do
     ]
   end
 
-  def cli, do: [preferred_envs: ["spire.tactical": :accelerated]]
+  def cli, do: [preferred_envs: ["spire.tactical": :accelerated, "spire.strategic": :accelerated]]
 
   def application, do: [extra_applications: [:crypto, :logger]]
 end
