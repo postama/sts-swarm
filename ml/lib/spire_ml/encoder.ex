@@ -38,9 +38,15 @@ defmodule SpireML.Encoder do
   @label_scales [20.0, 20.0, 20.0, 20.0, 1.0]
 
   def schema(examples) do
+    examples
+    |> Stream.map(&prepare(&1.observation, &1.action))
+    |> schema_from_prepared()
+  end
+
+  def schema_from_prepared(prepared) do
     vocabulary =
-      examples
-      |> Stream.flat_map(&prepare(&1.observation, &1.action).entities)
+      prepared
+      |> Stream.flat_map(& &1.entities)
       |> Stream.flat_map(& &1.tokens)
       |> Enum.flat_map(fn {field, tag, parent, _numbers} -> [field, tag, parent] end)
       |> Enum.uniq()
@@ -64,12 +70,37 @@ defmodule SpireML.Encoder do
   end
 
   def prepare(observation, {:play, %Action{} = action} = reference) do
+    target = action.target || List.first(observation.enemy_order.items)
+    prepare_pair(observation, reference, [action.copy], target, action.x_energy, nil)
+  end
+
+  def prepare_tactical(observation, reference, preview) do
+    {copies, target, energy} =
+      case reference do
+        {:play, action} ->
+          {[action.copy], action.target, action.x_energy}
+
+        {:discard, copy} ->
+          {[copy], nil, nil}
+
+        {kind, copies} when kind in [:choose_cards, :choose_scry_discards] ->
+          {copies, nil, nil}
+
+        {kind, target} when kind in [:use_shiv, :choose_enemy, :choose_player] ->
+          {[], target, nil}
+
+        _ ->
+          {[], nil, nil}
+      end
+
+    prepare_pair(observation, reference, copies, target, energy, preview)
+  end
+
+  defp prepare_pair(observation, reference, copies, target, energy, preview) do
     unless reference in observation.legal_actions.items,
       do: raise(ArgumentError, "action must be a legal reference in this frame")
 
     %{state: state, player: player} = observation
-    # For the solo task an unbound target denotes the designated (first) enemy.
-    target = action.target || hd(observation.enemy_order.items)
 
     actor_roles =
       Map.new(state.actors, fn {id, actor} ->
@@ -107,6 +138,16 @@ defmodule SpireML.Encoder do
           poison: state.poison[id]
         }
 
+        mechanics =
+          if preview do
+            Map.put(mechanics, :consequence, %{
+              change: preview.actors[id],
+              target: preview.targets[id]
+            })
+          else
+            mechanics
+          end
+
         actor.role
         |> entity(nil, index, 1, actor, mechanics, actor_roles)
         |> Map.put(:joins, [0.0, flag(id == target)])
@@ -121,7 +162,7 @@ defmodule SpireML.Encoder do
 
         :card
         |> entity(zone, position, 1, %{}, mechanics, actor_roles)
-        |> Map.put(:joins, [flag(ref == action.copy), 0.0])
+        |> Map.put(:joins, [flag(ref in copies), 0.0])
       end
 
     power_entities =
@@ -141,14 +182,65 @@ defmodule SpireML.Encoder do
       player_block_cap: state.resource_caps.actors[player][:block]
     }
 
+    context =
+      if preview do
+        mechanics = Map.drop(preview, [:actors, :targets])
+
+        Map.merge(context, %{
+          consequence: mechanics,
+          action_kind: action_kind(reference),
+          action_source: action_source(observation, reference),
+          action_number: action_number(reference),
+          player_row: state.enemy_layout.player_rows[player],
+          draw_blocked: zone_view.draw_blocked
+        })
+      else
+        context
+      end
+
     context = entity(:context, nil, nil, 1, %{}, context, actor_roles)
     entities = Enum.sort([context | actor_entities ++ card_entities ++ power_entities])
 
     %{
       entities: entities,
-      action: [1.0, flag(not is_nil(action.x_energy)), scale(:energy, action.x_energy || 0)]
+      action: [
+        flag(action_kind(reference) == :play),
+        flag(not is_nil(energy)),
+        scale(:energy, energy || 0)
+      ]
     }
   end
+
+  defp action_kind(action) when is_atom(action), do: action
+  defp action_kind(action), do: elem(action, 0)
+
+  defp action_source(observation, {:reaction, slot}) do
+    observation.state.reactions.pending.items
+    |> Enum.flat_map(&Enum.to_list(&1.items))
+    |> Enum.find(&(&1.slot == slot))
+    |> then(&if(&1, do: Map.delete(&1, :slot)))
+  end
+
+  defp action_source(observation, {:die_control, slot, _}),
+    do: observation.state.die_controls.items[slot]
+
+  defp action_source(observation, {kind, _} = action) when kind in [:use_relic, :activate_power],
+    do: observation.activation_sources[action]
+
+  defp action_source(observation, {:choose_option, choice}) do
+    observation.state.pending_choice.spec.options
+    |> case do
+      %{items: options} -> Enum.find(options, &(Map.get(&1, :key) == choice))
+      options when is_map(options) -> Map.get(options, choice)
+      _ -> nil
+    end
+  end
+
+  defp action_source(_observation, _action), do: nil
+
+  defp action_number({:die_control, _, value}), do: value
+  defp action_number({_kind, number}) when is_number(number), do: number
+  defp action_number(_action), do: nil
 
   def batch(prepared, %{version: @version, vocabulary: vocabulary}) do
     entity_count = prepared |> Enum.map(&length(&1.entities)) |> Enum.max() |> bucket(4)

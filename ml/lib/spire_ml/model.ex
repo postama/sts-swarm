@@ -4,7 +4,14 @@ defmodule SpireML.Model do
   alias Axon.Activations
   alias SpireML.Encoder
 
-  def build(kind, schema, %{"width" => width, "heads" => heads}) do
+  def build(kind, schema, config) do
+    kind
+    |> features(schema, config)
+    |> Axon.dense(5, name: "outcomes")
+  end
+
+  @doc false
+  def features(kind, schema, %{"width" => width, "heads" => heads}) do
     unless width > 0 and heads > 0 and rem(width, heads) == 0,
       do: raise(ArgumentError, "attention width must be divisible by the number of heads")
 
@@ -56,7 +63,6 @@ defmodule SpireML.Model do
 
     Axon.concatenate(state, inputs["action"])
     |> Axon.dense(width, activation: :tanh, name: "prediction_features")
-    |> Axon.dense(5, name: "outcomes")
   end
 
   defp contextualize(:pooled, entities, _mask, _heads, _width), do: entities
