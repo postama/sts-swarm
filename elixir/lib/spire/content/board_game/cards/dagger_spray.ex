@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DaggerSpray do
-  @moduledoc "Dagger Spray and upgrade (chosen-row targeting); printed-card verification pending."
+  @moduledoc "Dagger Spray and upgrade (chosen-row targeting)."
   alias Spire.{Card, ChooseEnemy, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGDaggerSpray", 2, upgrade: upgraded())
   def upgraded, do: definition("BGDaggerSpray+", 3, [])

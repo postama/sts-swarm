@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Mayhem do
-  @moduledoc "Mayhem and upgrade; Python/imported once-per-turn text, fresh printed values pending."
+  @moduledoc "Mayhem and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Mayhem, as: Ability
   def base, do: definition("BGMayhem", 2, upgrade: upgraded())

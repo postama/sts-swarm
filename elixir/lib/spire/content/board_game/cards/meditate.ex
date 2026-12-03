@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Meditate do
-  @moduledoc "Meditate and upgrade; printed-card verification pending."
+  @moduledoc "Meditate and upgrade."
   alias Spire.{
     Card,
     CardMove,

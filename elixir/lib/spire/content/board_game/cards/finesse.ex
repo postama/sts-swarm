@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Finesse do
-  @moduledoc "Finesse and upgrade; printed-card verification pending."
+  @moduledoc "Finesse and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGFinesse", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGFinesse+", :discard, [])

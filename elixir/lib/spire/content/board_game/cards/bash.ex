@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Bash do
-  @moduledoc "Bash and upgrade; printed-card verification pending."
+  @moduledoc "Bash and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGBash", 2, upgrade: upgraded())
   def upgraded, do: definition("BGBash+", 4, [])

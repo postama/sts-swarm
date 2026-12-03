@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Unload do
-  @moduledoc "Unload and upgrade; printed-card verification pending."
+  @moduledoc "Unload and upgrade."
   alias Spire.{Card, ChooseEnemy, Program, Quantity, Shivs, Target}
   def base, do: definition("BGUnload", 1, upgrade: upgraded())
   def upgraded, do: definition("BGUnload+", 2, [])

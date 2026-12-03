@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Adrenaline do
-  @moduledoc "Adrenaline and upgrade; printed-card verification pending."
+  @moduledoc "Adrenaline and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGAdrenaline", 1, upgrade: upgraded())
   def upgraded, do: definition("BGAdrenaline+", 2, [])

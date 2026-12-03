@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.MasterOfStrategy do
-  @moduledoc "Master of Strategy and upgrade; printed-card verification pending."
+  @moduledoc "Master of Strategy and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGMaster of Strategy", 3, upgrade: upgraded())
   def upgraded, do: definition("BGMaster of Strategy+", 4, [])

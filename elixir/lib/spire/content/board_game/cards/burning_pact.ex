@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BurningPact do
-  @moduledoc "Burning Pact and upgrade; printed-card verification pending."
+  @moduledoc "Burning Pact and upgrade."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGBurning Pact", 2, upgrade: upgraded())
   def upgraded, do: definition("BGBurning Pact+", 3, [])

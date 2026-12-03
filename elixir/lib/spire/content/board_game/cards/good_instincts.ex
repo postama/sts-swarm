@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.GoodInstincts do
-  @moduledoc "GoodInstincts and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "GoodInstincts and upgrade."
   alias Spire.{Card, ChoosePlayer, Effect, Quantity, Target}
   def base, do: definition("BGGood Instincts", 1, upgrade: upgraded())
   def upgraded, do: definition("BGGood Instincts+", 2, [])

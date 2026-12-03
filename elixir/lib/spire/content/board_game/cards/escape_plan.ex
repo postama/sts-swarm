@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.EscapePlan do
-  @moduledoc "Escape Plan and upgrade; Python/imported effect order, fresh printed check pending."
+  @moduledoc "Escape Plan and upgrade."
   alias Spire.{Card, CardFilter, DrawBranch, Effect, Program, Quantity, Target}
 
   def base do

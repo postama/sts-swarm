@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Foresight do
-  @moduledoc "Foresight and upgrade; printed-card verification pending."
+  @moduledoc "Foresight and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Foresight, as: Ability
   def base, do: definition("BGForesight", 3, upgrade: upgraded())

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Duality2Damage do
-  @moduledoc "Duality2Damage; Python/imported text, fresh printed verification pending."
+  @moduledoc "Duality2Damage."
   alias Spire.{Card, Quantity, Effect, Target, ChooseEnemy}
 
   def base do

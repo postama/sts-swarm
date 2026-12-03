@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.EmptyBody do
-  @moduledoc "Empty Body and upgrade; printed-card verification pending."
+  @moduledoc "Empty Body and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, StanceChange, Target}
   def base, do: definition("BGEmptyBody", 2, upgrade: upgraded())
   def upgraded, do: definition("BGEmptyBody+", 3, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Nirvana do
-  @moduledoc "Scry-triggered Block; Python/imported text, fresh printed verification pending."
+  @moduledoc "Scry-triggered Block."
   alias Spire.{Effect, Power, Quantity, Target, Trigger}
 
   def definition do

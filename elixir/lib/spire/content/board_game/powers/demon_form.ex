@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.DemonForm do
-  @moduledoc "Start-of-turn Strength gain (timing/cap per rulebook v2.30 pp.12, 24); printed-card verification pending."
+  @moduledoc "Start-of-turn Strength gain (timing/cap per rulebook v2.30 pp.12, 24)."
   alias Spire.{Effect, Power, Quantity, Target, Trigger}
 
   def definition do

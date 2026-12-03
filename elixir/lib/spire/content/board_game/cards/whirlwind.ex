@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Whirlwind do
-  @moduledoc "Whirlwind and upgrade (chosen-row targeting); printed-card verification pending."
+  @moduledoc "Whirlwind and upgrade (chosen-row targeting)."
   alias Spire.{Card, CardCost, ChooseEnemy, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGWhirlwind", 0, upgrade: upgraded())
   def upgraded, do: definition("BGWhirlwind+", 1, [])

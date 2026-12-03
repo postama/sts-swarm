@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DoubleTap do
-  @moduledoc "Double Tap and upgrade; Python costs and imported next-Attack text, fresh printed values pending."
+  @moduledoc "Double Tap and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.DoubleAttack
   def base, do: definition("BGDouble Tap", 1, upgrade: upgraded())

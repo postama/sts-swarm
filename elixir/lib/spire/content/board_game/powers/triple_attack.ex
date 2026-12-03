@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.TripleAttack do
-  @moduledoc "Blasphemy's next-Attack triple grant; Python/imported text and official p.19 copies."
+  @moduledoc "Blasphemy's next-Attack triple grant."
   alias Spire.{CardFilter, CardPlayRule, Power}
 
   def definition do

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Panache do
-  @moduledoc "Live empty-hand condition at end-turn resolution; fresh printed verification pending."
+  @moduledoc "Live empty-hand condition at end-turn resolution."
   alias Spire.{
     ChooseEnemy,
     Condition,

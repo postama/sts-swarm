@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SimmeringFury do
-  @moduledoc "Simmering Fury and upgrade; printed-card verification pending."
+  @moduledoc "Simmering Fury and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.SimmeringFury, as: Ability
   def base, do: definition("BGSimmeringFury", 1, upgrade: upgraded())

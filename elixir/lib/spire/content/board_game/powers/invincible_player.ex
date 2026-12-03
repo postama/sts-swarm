@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.InvinciblePlayer do
-  @moduledoc "One total HP loss through this round; Python/imported text, fresh printed check pending."
+  @moduledoc "One total HP loss through this round."
   alias Spire.{HpLossCap, Power, Quantity}
 
   def definition do

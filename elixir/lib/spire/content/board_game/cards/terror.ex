@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Terror do
-  @moduledoc "Terror and upgrade; printed-card verification pending."
+  @moduledoc "Terror and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGTerror", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGTerror+", :discard, [])

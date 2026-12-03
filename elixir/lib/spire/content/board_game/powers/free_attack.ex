@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.FreeAttack do
-  @moduledoc "Next Attack this turn costs zero; Python/imported text reference, printed check pending."
+  @moduledoc "Next Attack this turn costs zero."
   alias Spire.{CardFilter, CardPlayRule, Power}
 
   def definition do

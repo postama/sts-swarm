@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Apparition do
-  @moduledoc "Apparition and upgrade; Python/imported text, fresh printed verification pending."
+  @moduledoc "Apparition and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.InvinciblePlayer, as: Ability
   def base, do: definition("BGGhostly", true, upgrade: upgraded())

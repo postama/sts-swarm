@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.PerfectedStrike do
-  @moduledoc "PerfectedStrike and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "PerfectedStrike and upgrade."
   alias Spire.{Card, Program, Quantity, Target, CardFilter}
   def base, do: definition("BGPerfected Strike", 1, upgrade: upgraded())
   def upgraded, do: definition("BGPerfected Strike+", 2, [])

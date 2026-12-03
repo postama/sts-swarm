@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DramaticEntrance do
-  @moduledoc "Dramatic Entrance; recorded printed row correction and imported first-round bonus; fresh printed check pending."
+  @moduledoc "Dramatic Entrance."
   alias Spire.{Card, ChooseEnemy, Condition, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGDramatic Entrance", 1, upgrade: upgraded())
   def upgraded, do: definition("BGDramatic Entrance+", 3, [])

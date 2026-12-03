@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Berserk do
-  @moduledoc "Per-Exhaust chosen-row damage; recorded printed correction/Python reference, fresh printed check pending."
+  @moduledoc "Per-Exhaust chosen-row damage."
   alias Spire.{ChooseEnemy, Effect, EnemySelection, Power, Quantity, Target, Trigger}
 
   def definition do

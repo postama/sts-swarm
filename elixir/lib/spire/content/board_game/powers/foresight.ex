@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Foresight do
-  @moduledoc "Before-draw Scry; printed-card verification pending."
+  @moduledoc "Before-draw Scry."
   alias Spire.{Power, Quantity, Scry, Target, Trigger}
 
   def definition do

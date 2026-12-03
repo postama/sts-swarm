@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Mayhem do
-  @moduledoc "Once-per-turn sequential draw/play; source fallback convention, fresh printed check pending."
+  @moduledoc "Once-per-turn sequential draw/play."
   alias Spire.{Autoplay, Power, Program, Quantity, Target, Trigger}
 
   def definition do

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Rushdown do
-  @moduledoc "Once-per-turn Wrath-entry draw (delayed Tantrum order per rulebook v2.30 pp.12, 18); printed-card verification pending."
+  @moduledoc "Once-per-turn Wrath-entry draw (delayed Tantrum order per rulebook v2.30 pp.12, 18)."
   alias Spire.{Condition, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

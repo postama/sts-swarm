@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SandsOfTime do
-  @moduledoc "Sands of Time and upgrade; printed-card verification pending."
+  @moduledoc "Sands of Time and upgrade."
   alias Spire.{Card, CardFilter, Program, Quantity, Target}
   def base, do: definition("BGSandsOfTime", 2, upgrade: upgraded())
   def upgraded, do: definition("BGSandsOfTime+", 3, [])

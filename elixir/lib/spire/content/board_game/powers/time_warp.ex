@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.TimeWarp do
-  @moduledoc "Replacement card-play allowance; printed-card verification and full Time Eater encounter pending."
+  @moduledoc "Replacement card-play allowance."
   alias Spire.Power
 
   def definition,

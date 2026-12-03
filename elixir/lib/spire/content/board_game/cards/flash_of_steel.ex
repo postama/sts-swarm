@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.FlashOfSteel do
-  @moduledoc "Flash of Steel and upgrade; printed-card verification pending."
+  @moduledoc "Flash of Steel and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGFlash of Steel", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGFlash of Steel+", :discard, [])

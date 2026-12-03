@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.IronWave do
-  @moduledoc "Iron Wave and upgrade with printed alternatives; Python/imported text, fresh printed check pending."
+  @moduledoc "Iron Wave and upgrade with printed alternatives."
   alias Spire.{Card, ChooseOption, Effect, Program, Quantity, Target}
   alias Spire.Content.BoardGame.Cards.{IronWaveSpear, IronWaveShield}
 

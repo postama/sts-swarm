@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Impervious do
-  @moduledoc "Impervious and upgrade; printed-card verification pending."
+  @moduledoc "Impervious and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGImpervious", 6, upgrade: upgraded())
   def upgraded, do: definition("BGImpervious+", 8, [])

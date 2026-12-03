@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Devotion do
-  @moduledoc "Devotion and upgrade; Python/imported timed Power, fresh printed check pending."
+  @moduledoc "Devotion and upgrade."
   alias Spire.{Card, CardMove, CardRef, Quantity, Target, TimedPower}
   alias Spire.Content.BoardGame.Powers.Devotion
   def base, do: definition("BGDevotion", 3, upgrade: upgraded())

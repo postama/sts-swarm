@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Sentinel do
-  @moduledoc "Sentinel and upgrade with a selected Block recipient; printed-card verification pending."
+  @moduledoc "Sentinel and upgrade with a selected Block recipient."
   alias Spire.{Card, ChoosePlayer, Effect, Quantity, Target, Trigger}
 
   def base, do: definition("BGSentinel", 2, 2, upgrade: upgraded())

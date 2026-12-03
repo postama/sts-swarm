@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.AllOutAttack do
-  @moduledoc "All-Out Attack; recorded printed row correction and Python values; fresh printed check pending."
+  @moduledoc "All-Out Attack."
   alias Spire.{
     Card,
     CardMove,

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Rampage do
-  @moduledoc "Rampage and upgrade; printed-card verification pending."
+  @moduledoc "Rampage and upgrade."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Program, Quantity, Target}
   def base, do: definition("BGRampage", false, upgrade: upgraded())
   def upgraded, do: definition("BGRampage+", true, [])

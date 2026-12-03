@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Worship do
-  @moduledoc "Worship and upgrade; Python/imported text reference, printed checks and surplus provenance pending."
+  @moduledoc "Worship and upgrade."
   alias Spire.{Card, Quantity, Target, Miracles, CardCost}
   def base, do: definition("BGWorship", 0, upgrade: upgraded())
   def upgraded, do: definition("BGWorship+", 1, [])

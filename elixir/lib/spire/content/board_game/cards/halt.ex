@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Halt do
-  @moduledoc "Halt and upgrade; printed-card verification pending."
+  @moduledoc "Halt and upgrade."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGHalt", 1, upgrade: upgraded())
   def upgraded, do: definition("BGHalt+", 2, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Trip do
-  @moduledoc "Trip and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Trip and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGTrip", 2, upgrade: upgraded())
   def upgraded, do: definition("BGTrip+", 3, [])

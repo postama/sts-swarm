@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Expertise do
-  @moduledoc "Expertise and upgrade; printed-card verification pending."
+  @moduledoc "Expertise and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGExpertise", 6, upgrade: upgraded())
   def upgraded, do: definition("BGExpertise+", 7, [])

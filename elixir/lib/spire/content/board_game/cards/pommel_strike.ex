@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.PommelStrike do
-  @moduledoc "Pommel Strike and upgrade; printed-card verification pending."
+  @moduledoc "Pommel Strike and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGPommel Strike", 1, upgrade: upgraded())
   def upgraded, do: definition("BGPommel Strike+", 2, [])

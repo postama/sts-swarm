@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Rushdown do
-  @moduledoc "Rushdown and upgrade; printed-card verification pending."
+  @moduledoc "Rushdown and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Rushdown, as: Ability
   def base, do: definition("BGRushdown", 2, upgrade: upgraded())

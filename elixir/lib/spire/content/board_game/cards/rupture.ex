@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Rupture do
-  @moduledoc "Rupture and upgrade; printed-card verification pending."
+  @moduledoc "Rupture and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGRupture", 1, upgrade: upgraded())
   def upgraded, do: definition("BGRupture+", 0, [])

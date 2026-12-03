@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.TalkToTheHand do
-  @moduledoc "Talk to the Hand and upgrade; Python/imported repeated Block, fresh printed check pending."
+  @moduledoc "Talk to the Hand and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGTalkToTheHand", 2, upgrade: upgraded())
   def upgraded, do: definition("BGTalkToTheHand+", 3, [])

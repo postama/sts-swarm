@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Wish do
-  @moduledoc "Wish and upgrade; Python/imported alternatives, fresh printed check pending."
+  @moduledoc "Wish and upgrade."
   alias Spire.{Card, ChooseOption, Quantity, Target}
   alias Spire.Content.BoardGame.Cards.{BecomeAlmighty, LiveForever, FameAndFortune}
   def base, do: definition("BGWish", false, upgrade: upgraded())

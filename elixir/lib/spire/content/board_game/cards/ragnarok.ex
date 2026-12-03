@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Ragnarok do
-  @moduledoc "Ragnarok and upgrade; Python/imported distinct targets, official grouped modifiers; fresh printed check pending."
+  @moduledoc "Ragnarok and upgrade."
   alias Spire.{Card, Quantity, SelectedHits, Target}
   def base, do: definition("BGRagnarok", 5, upgrade: upgraded())
   def upgraded, do: definition("BGRagnarok+", 6, [])

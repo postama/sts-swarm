@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SadisticNature do
-  @moduledoc "Sadistic Nature and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Sadistic Nature and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Sadistic, as: Ability
   def base, do: definition("BGSadistic Nature", 1, upgrade: upgraded())

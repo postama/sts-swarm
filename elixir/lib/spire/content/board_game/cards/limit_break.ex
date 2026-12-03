@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.LimitBreak do
-  @moduledoc "LimitBreak and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "LimitBreak and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGLimit Break", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGLimit Break+", :discard, [])

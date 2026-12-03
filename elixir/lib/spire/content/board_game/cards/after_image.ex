@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.AfterImage do
-  @moduledoc "After Image and upgrade; printed-card verification pending."
+  @moduledoc "After Image and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.AfterImage, as: Ability
   def base, do: definition("BGAfterImage", 1, upgrade: upgraded())

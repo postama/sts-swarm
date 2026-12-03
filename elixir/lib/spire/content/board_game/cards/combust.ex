@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Combust do
-  @moduledoc "Combust and upgrade; Python/imported text, fresh printed verification pending."
+  @moduledoc "Combust and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Combust, as: Ability
   def base, do: definition("BGCombust", 1, upgrade: upgraded())

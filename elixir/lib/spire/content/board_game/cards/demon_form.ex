@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DemonForm do
-  @moduledoc "Demon Form and upgrade; printed-card verification pending."
+  @moduledoc "Demon Form and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.DemonForm, as: Ability
   def base, do: definition("BGDemon Form", 3, upgrade: upgraded())

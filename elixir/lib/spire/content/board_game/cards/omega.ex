@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Omega do
-  @moduledoc "Omega and upgrade; Python/imported text, fresh printed verification pending."
+  @moduledoc "Omega and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Omega, as: Ability
   def base, do: definition("BGOmega", 5, upgrade: upgraded())

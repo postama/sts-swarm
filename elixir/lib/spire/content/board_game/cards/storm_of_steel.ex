@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.StormOfSteel do
-  @moduledoc "Storm of Steel and upgrade; printed-card verification pending."
+  @moduledoc "Storm of Steel and upgrade."
   alias Spire.{Card, CardFilter, CardMove, CardRef, ChooseCards, Quantity, Shivs, Target}
   def base, do: definition("BGStormOfSteel", 0, upgrade: upgraded())
   def upgraded, do: definition("BGStormOfSteel+", 1, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Burst do
-  @moduledoc "Burst's next-Skill grant; Python/imported text and official p.19 separate-copy rules."
+  @moduledoc "Burst's next-Skill grant."
   alias Spire.{CardFilter, CardPlayRule, Power}
 
   def definition do

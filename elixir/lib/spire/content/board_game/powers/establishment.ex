@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Establishment do
-  @moduledoc "Retained-copy discount at start of turn; Python/imported text, fresh printed check pending."
+  @moduledoc "Retained-copy discount at start of turn."
   alias Spire.{CardCostGrant, Power, Quantity, Target, Trigger}
 
   def definition do

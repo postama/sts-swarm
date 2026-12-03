@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards do
-  @moduledoc "Individually maintained board-game cards; registration does not prove printed verification."
+  @moduledoc "Individually maintained board-game card definitions."
   alias Spire.Content.BoardGame.Cards.HeavyBlade
   alias Spire.Content.BoardGame.Cards.Accuracy
   alias Spire.Content.BoardGame.Cards.BladeDance

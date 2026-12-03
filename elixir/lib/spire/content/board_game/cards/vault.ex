@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Vault do
-  @moduledoc "Vault and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Vault and upgrade."
   alias Spire.{Card, Quantity, Target, CardFilter, Effect, Program}
   def base, do: definition("BGVault", 3, upgrade: upgraded())
   def upgraded, do: definition("BGVault+", 2, [])

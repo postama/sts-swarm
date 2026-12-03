@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Devotion do
-  @moduledoc "Devotion post-draw callback; Python/imported text, fresh printed check pending."
+  @moduledoc "Devotion post-draw callback."
   alias Spire.{Effect, Power, Program, Quantity, Target, Trigger}
 
   def definition do

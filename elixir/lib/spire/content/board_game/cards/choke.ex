@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Choke do
-  @moduledoc "Choke and upgrade; Python/imported target-token scaling, fresh printed check pending."
+  @moduledoc "Choke and upgrade."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGChoke", 3, upgrade: upgraded())
   def upgraded, do: definition("BGChoke+", 4, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.ConjureBlade do
-  @moduledoc "Conjure Blade starter Strike damage; Python/imported scope, fresh printed check pending."
+  @moduledoc "Conjure Blade starter Strike damage."
   alias Spire.{CardBonus, CardFilter, Power, Quantity}
 
   def definition do

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SeverSoul do
-  @moduledoc "Sever Soul and upgrade; printed-card verification pending."
+  @moduledoc "Sever Soul and upgrade."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Program, Quantity, Target}
   def base, do: definition("BGSever Soul", 3, 1, upgrade: upgraded())
   def upgraded, do: definition("BGSever Soul+", 4, 2, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CarveReality do
-  @moduledoc "Carve Reality and upgrade; Python/imported optional distinct targets, fresh printed check pending."
+  @moduledoc "Carve Reality and upgrade."
   alias Spire.{Card, ChooseEnemy, Program, Quantity, Target}
   def base, do: definition("BGCarveReality", 3, upgrade: upgraded())
   def upgraded, do: definition("BGCarveReality+", 4, [])

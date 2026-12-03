@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Tranquility do
-  @moduledoc "Tranquility and upgrade (stance rules per rulebook v2.30 p.17); printed-card verification pending."
+  @moduledoc "Tranquility and upgrade (stance rules per rulebook v2.30 p.17)."
   alias Spire.{Card, Quantity, StanceChange, Target}
   def base, do: definition("BGTranquility", 1, upgrade: upgraded())
   def upgraded, do: definition("BGTranquility+", 0, [])

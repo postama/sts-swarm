@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Combust do
-  @moduledoc "Once-per-turn chosen-row damage; Python/imported text, fresh printed verification pending."
+  @moduledoc "Once-per-turn chosen-row damage."
   alias Spire.{ChooseEnemy, Effect, EnemySelection, Power, Quantity, Target, Trigger}
 
   def definition do

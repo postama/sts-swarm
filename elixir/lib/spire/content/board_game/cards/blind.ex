@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Blind do
-  @moduledoc "Blind and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Blind and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGBlind", 1, upgrade: upgraded())
   def upgraded, do: definition("BGBlind+", 2, [])

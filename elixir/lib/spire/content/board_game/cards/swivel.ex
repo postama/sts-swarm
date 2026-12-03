@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Swivel do
-  @moduledoc "Swivel and upgrade; Python/imported text reference, upgraded player recipient; fresh printed check pending."
+  @moduledoc "Swivel and upgrade."
   alias Spire.{Card, ChoosePlayer, Effect, PowerChange, Program, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.FreeAttack, as: Ability
   def base, do: definition("BGSwivel", 2, false, upgrade: upgraded())

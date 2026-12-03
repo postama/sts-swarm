@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Reflex do
-  @moduledoc "Reflex and upgrade; printed-card verification pending."
+  @moduledoc "Reflex and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target, Trigger}
   def base, do: definition("BGReflex", 2, upgrade: upgraded())
   def upgraded, do: definition("BGReflex+", 3, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Evolve do
-  @moduledoc "Board-game-status draw callback; recorded printed correction/Python reference, fresh printed check pending."
+  @moduledoc "Board-game-status draw callback."
   alias Spire.{CardFilter, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BodySlam do
-  @moduledoc "Body Slam and upgrade; printed-card verification pending."
+  @moduledoc "Body Slam and upgrade."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGBody Slam", 1, upgrade: upgraded())
   def upgraded, do: definition("BGBody Slam+", 0, [])

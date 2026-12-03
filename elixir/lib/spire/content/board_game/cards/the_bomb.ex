@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.TheBomb do
-  @moduledoc "The Bomb and upgrade; Python/imported all-enemy countdown; fresh printed check pending."
+  @moduledoc "The Bomb and upgrade."
   alias Spire.{Card, CardMove, CardRef, Quantity, Target, TimedPower}
   alias Spire.Content.BoardGame.Powers.TheBomb
   def base, do: definition("BGThe Bomb", TheBomb.definition(), upgrade: upgraded())

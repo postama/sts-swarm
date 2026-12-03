@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SneckoEyeGainDazed do
-  @moduledoc "Standalone source option body using physical Dazes; no Snecko Eye Relic lifecycle."
+  @moduledoc "Snecko Eye gain-Daze option body."
   alias Spire.{Card, CardSupply, Quantity, Target}
   alias Spire.Content.BoardGame.Cards.Dazed
 

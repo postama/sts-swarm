@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BouncingFlask do
-  @moduledoc "Bouncing Flask and upgrade; printed-card verification pending."
+  @moduledoc "Bouncing Flask and upgrade."
   alias Spire.{Card, ChooseEnemy, Effect, Program, Quantity, Target}
   def base, do: definition("BGBouncingFlask", 2, upgrade: upgraded())
   def upgraded, do: definition("BGBouncingFlask+", 3, [])

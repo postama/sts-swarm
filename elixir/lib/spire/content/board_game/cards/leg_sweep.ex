@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.LegSweep do
-  @moduledoc "Leg Sweep and upgrade; printed-card verification pending."
+  @moduledoc "Leg Sweep and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGLegSweep", 3, upgrade: upgraded())
   def upgraded, do: definition("BGLegSweep+", 4, [])

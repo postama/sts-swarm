@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.PowerThrough do
-  @moduledoc "Power Through and upgrade with the imported any-player Block recipient."
+  @moduledoc "Power Through and upgrade."
   alias Spire.{Card, CardSupply, ChoosePlayer, Effect, Program, Quantity, Target}
   alias Spire.Content.BoardGame.Cards.Dazed
   def base, do: definition("BGPower Through", 3, upgrade: upgraded())

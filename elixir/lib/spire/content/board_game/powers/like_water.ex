@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.LikeWater do
-  @moduledoc "Conditional end-turn Block while in Calm; printed-card verification pending."
+  @moduledoc "Conditional end-turn Block while in Calm."
   alias Spire.{Condition, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

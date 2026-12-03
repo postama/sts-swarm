@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Nirvana do
-  @moduledoc "Nirvana and upgrade; Python/imported text, fresh printed verification pending."
+  @moduledoc "Nirvana and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Nirvana, as: Ability
   def base, do: definition("BGNirvana", 1, upgrade: upgraded())

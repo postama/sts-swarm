@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.RiddleWithHoles do
-  @moduledoc "Riddle with Holes and upgrade; printed-card verification pending."
+  @moduledoc "Riddle with Holes and upgrade."
   alias Spire.{Card, Quantity, Shivs, Target}
   def base, do: definition("BGRiddleWithHoles", 4, upgrade: upgraded())
   def upgraded, do: definition("BGRiddleWithHoles+", 5, [])

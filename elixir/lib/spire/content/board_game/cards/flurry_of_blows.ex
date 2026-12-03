@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.FlurryOfBlows do
-  @moduledoc "Flurry of Blows and upgrade; printed-card verification pending."
+  @moduledoc "Flurry of Blows and upgrade."
   alias Spire.{Card, Condition, Program, Quantity, Target}
   def base, do: definition("BGFlurryOfBlows", 2, upgrade: upgraded())
   def upgraded, do: definition("BGFlurryOfBlows+", 3, [])

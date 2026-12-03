@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.DoubleAttack do
-  @moduledoc "Double Tap's next-Attack grant; Python/imported text, official p.19 multiplication rules."
+  @moduledoc "Double Tap's next-Attack grant."
   alias Spire.{CardFilter, CardPlayRule, Power}
 
   def definition do

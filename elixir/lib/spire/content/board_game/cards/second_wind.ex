@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SecondWind do
-  @moduledoc "Second Wind and upgrade; printed-card verification pending."
+  @moduledoc "Second Wind and upgrade."
   alias Spire.{Card, CardFilter, Effect, Program, Quantity, Target}
   def base, do: definition("BGSecond Wind", 1, upgrade: upgraded())
   def upgraded, do: definition("BGSecond Wind+", 2, [])

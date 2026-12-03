@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.ShrugItOff do
-  @moduledoc "Shrug it Off and upgrade; printed-card verification pending."
+  @moduledoc "Shrug it Off and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGShrug It Off", 2, upgrade: upgraded())
   def upgraded, do: definition("BGShrug It Off+", 3, [])

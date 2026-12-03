@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BloodForBlood do
-  @moduledoc "Blood for Blood and upgrade; printed-card verification pending."
+  @moduledoc "Blood for Blood and upgrade."
   alias Spire.{Card, Condition, Program, Quantity, Target}
   def base, do: definition("BGBlood for Blood", 1, upgrade: upgraded())
   def upgraded, do: definition("BGBlood for Blood+", 0, [])

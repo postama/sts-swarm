@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CripplingCloud do
-  @moduledoc "Crippling Cloud and upgrade (chosen-row targeting); printed-card verification pending."
+  @moduledoc "Crippling Cloud and upgrade (chosen-row targeting)."
   alias Spire.{Card, ChooseEnemy, Effect, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGCripplingCloud", 1, upgrade: upgraded())
   def upgraded, do: definition("BGCripplingCloud+", 2, [])

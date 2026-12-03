@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.BattleHymn do
-  @moduledoc "Once-per-turn non-hit damage with Wrath bonus; fresh printed verification pending."
+  @moduledoc "Once-per-turn non-hit damage with Wrath bonus."
   alias Spire.{ChooseEnemy, Condition, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

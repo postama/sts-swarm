@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Havoc do
-  @moduledoc "Havoc; imported draw/play/Exhaust text, fresh printed values pending."
+  @moduledoc "Havoc."
   alias Spire.{Autoplay, Card, Quantity, Target}
   def base, do: definition("BGHavoc", 1, upgrade: upgraded())
   def upgraded, do: definition("BGHavoc+", 0, [])

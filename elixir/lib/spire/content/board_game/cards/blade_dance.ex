@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BladeDance do
-  @moduledoc "Blade Dance and upgrade; printed-card verification pending."
+  @moduledoc "Blade Dance and upgrade."
   alias Spire.{Card, Quantity, Shivs, Target}
   def base, do: definition("BGBladeDance", 2, upgrade: upgraded())
   def upgraded, do: definition("BGBladeDance+", 3, [])

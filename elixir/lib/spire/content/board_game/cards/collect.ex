@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Collect do
-  @moduledoc "Collect and upgrade; Python/imported text reference, printed checks and surplus provenance pending."
+  @moduledoc "Collect and upgrade."
   alias Spire.{Card, Quantity, Target, Miracles}
   def base, do: definition("BGCollect", 2, upgrade: upgraded())
   def upgraded, do: definition("BGCollect+", 3, [])

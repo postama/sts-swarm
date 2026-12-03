@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Backflip do
-  @moduledoc "Backflip and upgrade; printed-card verification pending."
+  @moduledoc "Backflip and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGBackflip", 1, upgrade: upgraded())
   def upgraded, do: definition("BGBackflip+", 2, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.IronWaveShield do
-  @moduledoc "Iron Wave Shield printed option; not independently playable; Python/imported text, printed check pending."
+  @moduledoc "Iron Wave Shield option; not independently playable."
   alias Spire.{Card, Effect, Program, Quantity, Target}
 
   def base do

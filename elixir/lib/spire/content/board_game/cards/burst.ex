@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Burst do
-  @moduledoc "Burst; imported copy prohibition and official p.19 waiting grants correct Python's active-grant gate."
+  @moduledoc "Burst."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Burst, as: Ability
   def base, do: definition("BGBurst", 1, upgrade: upgraded())

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Prostrate do
-  @moduledoc "Prostrate and upgrade; Python/imported text reference, printed checks and surplus provenance pending."
+  @moduledoc "Prostrate and upgrade."
   alias Spire.{Card, Quantity, Target, Effect, Program, Miracles}
   def base, do: definition("BGProstrate", 1, upgrade: upgraded())
   def upgraded, do: definition("BGProstrate+", 2, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.InfiniteBlades do
-  @moduledoc "Start-of-turn Shiv gain (timing per rulebook v2.30); printed-card verification pending."
+  @moduledoc "Start-of-turn Shiv gain (timing per rulebook v2.30)."
   alias Spire.{Condition, Power, Quantity, Shivs, Target, Trigger}
 
   def definition do

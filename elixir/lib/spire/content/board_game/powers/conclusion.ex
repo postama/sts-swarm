@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Conclusion do
-  @moduledoc "Temporary denial of further card plays until end of turn; printed-card verification pending."
+  @moduledoc "Temporary denial of further card plays until end of turn."
   alias Spire.Power
 
   def definition,

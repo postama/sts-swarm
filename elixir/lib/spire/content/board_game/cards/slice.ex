@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Slice do
-  @moduledoc "Slice and upgrade; printed-card verification pending."
+  @moduledoc "Slice and upgrade."
   alias Spire.{Card, Condition, Program, Quantity, Target}
   def base, do: definition("BGSlice", 1, upgrade: upgraded())
   def upgraded, do: definition("BGSlice+", 2, [])

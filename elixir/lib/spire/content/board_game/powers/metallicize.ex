@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Metallicize do
-  @moduledoc "End-of-turn Block (timing/cap per rulebook v2.30 pp.12, 24); printed-card verification pending."
+  @moduledoc "End-of-turn Block (timing/cap per rulebook v2.30 pp.12, 24)."
   alias Spire.{Effect, Power, Quantity, Target, Trigger}
 
   def definition do

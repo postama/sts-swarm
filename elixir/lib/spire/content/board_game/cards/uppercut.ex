@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Uppercut do
-  @moduledoc "Uppercut and upgrade; printed-card verification pending."
+  @moduledoc "Uppercut and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGUppercut", 1, upgrade: upgraded())
   def upgraded, do: definition("BGUppercut+", 2, [])

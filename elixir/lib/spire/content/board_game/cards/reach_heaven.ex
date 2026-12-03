@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.ReachHeaven do
-  @moduledoc "Reach Heaven and upgrade; Python/imported Miracle scaling, fresh printed check pending."
+  @moduledoc "Reach Heaven and upgrade."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGReachHeaven", 1, upgrade: upgraded())
   def upgraded, do: definition("BGReachHeaven+", 2, [])

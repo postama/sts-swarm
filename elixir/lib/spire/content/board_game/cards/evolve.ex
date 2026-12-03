@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Evolve do
-  @moduledoc "Evolve and upgrade; Python/imported text, fresh printed verification pending."
+  @moduledoc "Evolve and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Evolve, as: Ability
   def base, do: definition("BGEvolve", 1, upgrade: upgraded())

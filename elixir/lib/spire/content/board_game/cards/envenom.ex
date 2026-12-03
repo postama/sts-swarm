@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Envenom do
-  @moduledoc "Envenom and upgrade; printed-card verification pending."
+  @moduledoc "Envenom and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Envenom, as: Ability
   def base, do: definition("BGEnvenom", 3, upgrade: upgraded())

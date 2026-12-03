@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Crescendo do
-  @moduledoc "Crescendo and upgrade (stance rules per rulebook v2.30 p.17); printed-card verification pending."
+  @moduledoc "Crescendo and upgrade (stance rules per rulebook v2.30 p.17)."
   alias Spire.{Card, Effect, Program, Quantity, StanceChange, Target}
   def base, do: definition("BGCrescendo", false, upgrade: upgraded())
   def upgraded, do: definition("BGCrescendo+", true, [])

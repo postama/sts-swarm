@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Consecrate do
-  @moduledoc "Consecrate and upgrade; chosen-row Python/imported text reference, fresh printed check pending."
+  @moduledoc "Consecrate and upgrade."
   alias Spire.{Card, ChooseEnemy, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGConsecrate", 1, upgrade: upgraded())
   def upgraded, do: definition("BGConsecrate+", 2, [])

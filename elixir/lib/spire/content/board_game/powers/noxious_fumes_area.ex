@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.NoxiousFumesArea do
-  @moduledoc "Upgraded Noxious Fumes chosen-row start-of-turn Poison; printed-card verification pending."
+  @moduledoc "Upgraded Noxious Fumes chosen-row start-of-turn Poison."
   alias Spire.{ChooseEnemy, Condition, Effect, EnemySelection, Power, Quantity, Target, Trigger}
 
   def definition do

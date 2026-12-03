@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.DevaForm do
-  @moduledoc "Post-draw turn-start Miracle grant; Python/imported text, fresh printed verification pending."
+  @moduledoc "Post-draw turn-start Miracle grant."
   alias Spire.{Effect, Power, Quantity, Target, Trigger}
 
   def definition do

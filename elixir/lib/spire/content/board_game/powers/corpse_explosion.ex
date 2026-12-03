@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.CorpseExplosion do
-  @moduledoc "Corpse Explosion's row damage on defeat; Python/imported text and official once-only FAQ."
+  @moduledoc "Corpse Explosion's row damage on defeat."
   alias Spire.{Condition, Effect, EnemySelection, Power, Quantity, Target, Trigger}
 
   def definition do

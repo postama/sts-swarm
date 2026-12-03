@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Neutralize do
-  @moduledoc "Neutralize and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Neutralize and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGNeutralize", 1, upgrade: upgraded())
   def upgraded, do: definition("BGNeutralize+", 2, [])

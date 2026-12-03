@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Blur do
-  @moduledoc "Blur and upgrade; printed-card verification pending."
+  @moduledoc "Blur and upgrade."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGBlur", 2, upgrade: upgraded())
   def upgraded, do: definition("BGBlur+", 3, [])

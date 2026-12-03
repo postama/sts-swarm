@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.WreathOfFlame do
-  @moduledoc "Wreath of Flame; imported lose-X text corrects Python's actual-gain expiry at the cap."
+  @moduledoc "Wreath of Flame."
   alias Spire.{Card, CardCost, Condition, Deferred, Effect, Program, Quantity, Target, Trigger}
   def base, do: definition("BGWreathOfFlame", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGWreathOfFlame+", :discard, [])

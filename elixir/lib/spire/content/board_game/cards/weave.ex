@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Weave do
-  @moduledoc "Weave and upgrade; printed-card verification pending."
+  @moduledoc "Weave and upgrade."
   alias Spire.{Autoplay, Card, CardRef, Program, Quantity, Target}
   def base, do: definition("BGWeave", 1, 5, upgrade: upgraded())
   def upgraded, do: definition("BGWeave+", 2, 6, [])

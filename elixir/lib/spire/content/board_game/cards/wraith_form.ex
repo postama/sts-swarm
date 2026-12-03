@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.WraithForm do
-  @moduledoc "Wraith Form and upgrade; Python/imported rounds, fresh printed verification pending."
+  @moduledoc "Wraith Form and upgrade."
   alias Spire.{Card, CardMove, CardRef, PowerChange, Program, Quantity, Target, TimedPower}
   alias Spire.Content.BoardGame.Powers.{InvinciblePlayer, WraithForm}
   def base, do: definition("BGWraithForm", 2, upgrade: upgraded())

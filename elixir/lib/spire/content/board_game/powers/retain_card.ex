@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.RetainCard do
-  @moduledoc "Well-Laid Plans optional Retain; Python/imported text, fresh printed check pending."
+  @moduledoc "Well-Laid Plans optional Retain."
   alias Spire.{
     CardFilter,
     CardRef,

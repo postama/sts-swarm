@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Vigilance do
-  @moduledoc "Vigilance and upgrade with a selected Block recipient; printed-card verification pending."
+  @moduledoc "Vigilance and upgrade with a selected Block recipient."
   alias Spire.{Card, ChoosePlayer, Effect, Program, Quantity, StanceChange, Target}
   def base, do: definition("BGVigilance", 2, upgrade: upgraded())
   def upgraded, do: definition("BGVigilance+", 3, [])

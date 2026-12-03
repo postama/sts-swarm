@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CalculatedGamble do
-  @moduledoc "Calculated Gamble and upgrade; printed-card verification pending."
+  @moduledoc "Calculated Gamble and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGCalculatedGamble", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGCalculatedGamble+", :discard, [])

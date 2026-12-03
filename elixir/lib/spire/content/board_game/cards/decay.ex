@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Decay do
-  @moduledoc "Decay curse; Python reference, fresh printed check pending."
+  @moduledoc "Decay curse."
   alias Spire.{Card, Program, Quantity, Effect, Target, Trigger}
 
   def base do

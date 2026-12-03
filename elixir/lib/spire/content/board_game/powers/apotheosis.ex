@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Apotheosis do
-  @moduledoc "Starter Strike/Defend effectiveness; Python/imported scope, fresh printed check pending."
+  @moduledoc "Starter Strike/Defend effectiveness."
   alias Spire.{CardBonus, CardFilter, Power, Quantity}
 
   def definition do

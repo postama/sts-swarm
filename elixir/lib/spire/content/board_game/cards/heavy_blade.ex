@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.HeavyBlade do
-  @moduledoc "Heavy Blade and upgrade (base printed card per rulebook v2.30 p.7; upgrade verification pending)."
+  @moduledoc "Heavy Blade and upgrade."
   alias Spire.{Card, Program, Quantity, Target}
 
   def base do

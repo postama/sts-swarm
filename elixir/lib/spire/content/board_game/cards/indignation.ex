@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Indignation do
-  @moduledoc "Indignation and upgrade (upgraded chosen-row targeting); printed-card verification pending."
+  @moduledoc "Indignation and upgrade (upgraded chosen-row targeting)."
   alias Spire.{
     Card,
     ChooseEnemy,

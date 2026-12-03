@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Conclude do
-  @moduledoc "Conclude and upgrade (chosen-row targeting); printed-card verification pending."
+  @moduledoc "Conclude and upgrade (chosen-row targeting)."
   alias Spire.{Card, ChooseEnemy, EnemySelection, PowerChange, Program, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Conclusion
   def base, do: definition("BGConclude", 2, upgrade: upgraded())

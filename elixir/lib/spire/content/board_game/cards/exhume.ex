@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Exhume do
-  @moduledoc "Exhume and upgrade; printed-card verification pending."
+  @moduledoc "Exhume and upgrade."
   alias Spire.{Card, CardFilter, CardMove, CardRef, ChooseCards, Quantity, Target}
   def base, do: definition("BGExhume", 1, upgrade: upgraded())
   def upgraded, do: definition("BGExhume+", 0, [])

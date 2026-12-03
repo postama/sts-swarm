@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DeusExMachina do
-  @moduledoc "DeusExMachina and upgrade; Python/imported text reference, printed checks and surplus provenance pending."
+  @moduledoc "DeusExMachina and upgrade."
   alias Spire.{Card, Quantity, Target, Miracles}
   def base, do: definition("BGDeusExMachina", 2, upgrade: upgraded())
   def upgraded, do: definition("BGDeusExMachina+", 3, [])

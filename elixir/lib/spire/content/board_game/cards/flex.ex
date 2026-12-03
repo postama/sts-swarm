@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Flex do
-  @moduledoc "Flex and upgrade; printed-card verification pending."
+  @moduledoc "Flex and upgrade."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGFlex", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGFlex+", :discard, [])

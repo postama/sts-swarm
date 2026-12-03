@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.WraithForm do
-  @moduledoc "Wraith Form renewal; Python/imported text reference; fresh printed verification pending."
+  @moduledoc "Wraith Form renewal."
   alias Spire.{Power, PowerChange, Quantity, Target, Trigger}
   alias Spire.Content.BoardGame.Powers.InvinciblePlayer
 

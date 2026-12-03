@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Footwork do
-  @moduledoc "Footwork and upgrade; Python/imported text, fresh printed verification pending."
+  @moduledoc "Footwork and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Dexterity
   def base, do: definition("BGFootwork", false, upgrade: upgraded())

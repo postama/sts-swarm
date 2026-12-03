@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Distraction do
-  @moduledoc "Distraction and upgrade; printed-card verification pending."
+  @moduledoc "Distraction and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Distraction, as: Ability
   def base, do: definition("BGDistraction", 2, upgrade: upgraded())

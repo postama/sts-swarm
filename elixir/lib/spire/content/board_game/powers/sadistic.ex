@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Sadistic do
-  @moduledoc "Damage to the recipient per actual added enemy token; Python/imported text reference, printed check pending."
+  @moduledoc "Damage to the recipient per actual added enemy token."
   alias Spire.{Condition, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

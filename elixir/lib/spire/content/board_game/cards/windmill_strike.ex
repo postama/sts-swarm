@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.WindmillStrike do
-  @moduledoc "Windmill Strike and upgrade; printed-card verification pending."
+  @moduledoc "Windmill Strike and upgrade."
   alias Spire.{Card, Condition, Program, Quantity, Target}
   def base, do: definition("BGWindmillStrike", 3, upgrade: upgraded())
   def upgraded, do: definition("BGWindmillStrike+", 5, [])

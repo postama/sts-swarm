@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.FlyingSleeves do
-  @moduledoc "Flying Sleeves and upgrade; printed-card verification pending."
+  @moduledoc "Flying Sleeves and upgrade."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGFlyingSleeves", 2, upgrade: upgraded())
   def upgraded, do: definition("BGFlyingSleeves+", 3, [])

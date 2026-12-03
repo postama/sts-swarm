@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Shockwave do
-  @moduledoc "Shockwave and upgrade; chosen-row Python/imported text reference, fresh printed check pending."
+  @moduledoc "Shockwave and upgrade."
   alias Spire.{Card, ChooseEnemy, EnemySelection, Program, Quantity, Target, Effect}
   def base, do: definition("BGShockwave", 1, upgrade: upgraded())
   def upgraded, do: definition("BGShockwave+", 2, [])

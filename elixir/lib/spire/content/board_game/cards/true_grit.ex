@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.TrueGrit do
-  @moduledoc "Solo True Grit and upgrade (multiplayer Block selection unported); printed-card verification pending."
+  @moduledoc "Solo True Grit and upgrade (multiplayer Block selection unported)."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGTrue Grit", 1, upgrade: upgraded())
   def upgraded, do: definition("BGTrue Grit+", 2, [])

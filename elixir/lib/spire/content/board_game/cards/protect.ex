@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Protect do
-  @moduledoc "Protect and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Protect and upgrade."
   alias Spire.{Card, ChoosePlayer, Effect, Quantity, Target}
   def base, do: definition("BGProtect", 3, upgrade: upgraded())
   def upgraded, do: definition("BGProtect+", 4, [])

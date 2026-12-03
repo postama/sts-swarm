@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Headbutt do
-  @moduledoc "Headbutt and upgrade; printed-card verification pending."
+  @moduledoc "Headbutt and upgrade."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Program, Quantity, Target}
   def base, do: definition("BGHeadbutt", 2, upgrade: upgraded())
   def upgraded, do: definition("BGHeadbutt+", 3, [])

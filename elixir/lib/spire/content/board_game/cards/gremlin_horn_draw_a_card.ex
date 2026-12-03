@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.GremlinHornDrawACard do
-  @moduledoc "GremlinHornDrawACard; Python/imported text, fresh printed verification pending."
+  @moduledoc "GremlinHornDrawACard."
   alias Spire.{Card, Quantity, Effect, Target}
 
   def base do

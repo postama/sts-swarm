@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Entrench do
-  @moduledoc "Entrench and upgrade (Block cap per rulebook v2.30 p.24); printed-card verification pending."
+  @moduledoc "Entrench and upgrade (Block cap per rulebook v2.30 p.24)."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGEntrench", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGEntrench+", :discard, [])

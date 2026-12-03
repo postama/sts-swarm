@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Omniscience do
-  @moduledoc "Omniscience; Python costs and imported search/twice/Exhaust/then-shuffle text; fresh printed values pending."
+  @moduledoc "Omniscience."
   alias Spire.{
     Autoplay,
     Card,

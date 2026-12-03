@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.NoxiousFumes do
-  @moduledoc "Noxious Fumes and upgrade; printed-card verification pending."
+  @moduledoc "Noxious Fumes and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.{NoxiousFumes, NoxiousFumesArea}
   def base, do: definition("BGNoxiousFumes", NoxiousFumes.definition(), upgrade: upgraded())

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Disarm do
-  @moduledoc "Disarm and upgrade; printed-card verification pending."
+  @moduledoc "Disarm and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGDisarm", 2, upgrade: upgraded())
   def upgraded, do: definition("BGDisarm+", 3, [])

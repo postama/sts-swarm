@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Metallicize do
-  @moduledoc "Metallicize and upgrade; printed-card verification pending."
+  @moduledoc "Metallicize and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Metallicize, as: Ability
   def base, do: definition("BGMetallicize", 1, upgrade: upgraded())

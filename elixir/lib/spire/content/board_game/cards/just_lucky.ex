@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.JustLucky do
-  @moduledoc "Just Lucky and upgrade; printed-card verification pending."
+  @moduledoc "Just Lucky and upgrade."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Scry, Target}
   def base, do: definition("BGJustLucky", 1, 1, upgrade: upgraded())
   def upgraded, do: definition("BGJustLucky+", 2, 2, [])

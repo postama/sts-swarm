@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SignatureMove do
-  @moduledoc "Signature Move and upgrade; printed-card verification pending."
+  @moduledoc "Signature Move and upgrade."
   alias Spire.{Card, CardFilter, Program, Quantity, Target}
   def base, do: definition("BGSignatureMove", 6, upgrade: upgraded())
   def upgraded, do: definition("BGSignatureMove+", 8, [])

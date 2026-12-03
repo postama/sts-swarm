@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Corruption do
-  @moduledoc "Persistent free Skills that Exhaust after play; Python reference, printed/localization evidence pending."
+  @moduledoc "Persistent free Skills that Exhaust after play."
   alias Spire.{CardFilter, CardPlayRule, Power}
 
   def definition do

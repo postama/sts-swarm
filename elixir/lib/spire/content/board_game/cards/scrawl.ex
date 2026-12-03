@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Scrawl do
-  @moduledoc "Scrawl and upgrade; printed-card verification pending."
+  @moduledoc "Scrawl and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGScrawl", 1, upgrade: upgraded())
   def upgraded, do: definition("BGScrawl+", 0, [])

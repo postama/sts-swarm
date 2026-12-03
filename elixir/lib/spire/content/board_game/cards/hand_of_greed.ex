@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.HandOfGreed do
-  @moduledoc "Hand of Greed; Python/imported ten-Gold threshold, fresh printed values pending."
+  @moduledoc "Hand of Greed."
   alias Spire.{Card, Condition, Program, Quantity, Target}
   def base, do: definition("BGHandOfGreed", 3, upgrade: upgraded())
   def upgraded, do: definition("BGHandOfGreed+", 5, [])

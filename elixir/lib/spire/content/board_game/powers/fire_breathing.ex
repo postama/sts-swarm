@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.FireBreathing do
-  @moduledoc "Eligible Status/Curse draw row damage; recorded printed correction/Python reference, fresh printed check pending."
+  @moduledoc "Eligible Status/Curse draw row damage."
   alias Spire.{
     CardFilter,
     ChooseEnemy,

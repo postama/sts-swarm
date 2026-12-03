@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Wallop do
-  @moduledoc "Wallop and upgrade; printed-card verification pending."
+  @moduledoc "Wallop and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGWallop", 2, upgrade: upgraded())
   def upgraded, do: definition("BGWallop+", 3, [])

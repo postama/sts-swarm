@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DarkEmbrace do
-  @moduledoc "Dark Embrace and upgrade (Exhaust FAQ per rulebook v2.30 p.18); printed-card verification pending."
+  @moduledoc "Dark Embrace and upgrade (Exhaust FAQ per rulebook v2.30 p.18)."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.DarkEmbrace, as: Ability
   def base, do: definition("BGDark Embrace", 2, upgrade: upgraded())

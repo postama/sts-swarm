@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.ToolsOfTheTrade do
-  @moduledoc "Sequential start-turn draw/discard pairs; Python/imported text, printed check pending."
+  @moduledoc "Sequential start-turn draw/discard pairs."
   alias Spire.{CardMove, CardRef, ChooseCards, Effect, Power, Program, Quantity, Target, Trigger}
 
   def definition do

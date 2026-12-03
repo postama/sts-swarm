@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.ShivSurrogate do
-  @moduledoc "Source debug/reference Shiv definitions; physical token play is a separate non-card lifecycle."
+  @moduledoc "Surrogate Shiv reference definitions; physical Shiv tokens use a separate non-card lifecycle."
   alias Spire.{Quantity, Shivs}
 
   def base,

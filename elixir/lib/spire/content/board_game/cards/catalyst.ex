@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Catalyst do
-  @moduledoc "Catalyst and upgrade; printed-card verification pending."
+  @moduledoc "Catalyst and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGCatalyst", 1, upgrade: upgraded())
   def upgraded, do: definition("BGCatalyst+", 2, [])

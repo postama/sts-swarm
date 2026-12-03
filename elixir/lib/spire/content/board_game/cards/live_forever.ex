@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.LiveForever do
-  @moduledoc "Wish's block alternative; Python/imported text, fresh printed check pending."
+  @moduledoc "Wish's block alternative."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGLiveForever", 10, upgrade: upgraded())
   def upgraded, do: definition("BGLiveForever+", 15, [])

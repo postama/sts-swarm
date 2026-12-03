@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DefendRed do
-  @moduledoc "Ironclad Defend and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Ironclad Defend and upgrade."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGDefend_R", 1, upgrade: upgraded())
   def upgraded, do: definition("BGDefend_R+", 2, [])

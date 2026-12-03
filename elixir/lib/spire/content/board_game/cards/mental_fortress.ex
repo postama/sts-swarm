@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.MentalFortress do
-  @moduledoc "Mental Fortress and upgrade; printed-card verification pending."
+  @moduledoc "Mental Fortress and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.MentalFortress, as: Ability
   def base, do: definition("BGMentalFortress", 1, upgrade: upgraded())

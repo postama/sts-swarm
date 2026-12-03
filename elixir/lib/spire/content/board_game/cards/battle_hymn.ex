@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BattleHymn do
-  @moduledoc "Battle Hymn and upgrade; Python/imported text, fresh printed verification pending."
+  @moduledoc "Battle Hymn and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.BattleHymn, as: Ability
   def base, do: definition("BGBattleHymn", 1, upgrade: upgraded())

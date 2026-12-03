@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CrushJoints do
-  @moduledoc "Crush Joints and upgrade; printed-card verification pending."
+  @moduledoc "Crush Joints and upgrade."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGCrushJoints", 1, upgrade: upgraded())
   def upgraded, do: definition("BGCrushJoints+", 2, [])

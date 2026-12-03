@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Tantrum do
-  @moduledoc "Tantrum and upgrade (Rushdown ordering per rulebook v2.30 p.18); printed-card verification pending."
+  @moduledoc "Tantrum and upgrade (Rushdown ordering per rulebook v2.30 p.18)."
   alias Spire.{Card, CardMove, CardRef, Program, Quantity, StanceChange, Target}
   def base, do: definition("BGTantrum", 2, 1, upgrade: upgraded())
   def upgraded, do: definition("BGTantrum+", 1, 2, [])

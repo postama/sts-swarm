@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.FiendFire do
-  @moduledoc "Fiend Fire and upgrade (grouped-hit rules per rulebook v2.30 p.14); printed-card verification pending."
+  @moduledoc "Fiend Fire and upgrade (grouped-hit rules per rulebook v2.30 p.14)."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGFiend Fire", 1, upgrade: upgraded())
   def upgraded, do: definition("BGFiend Fire+", 2, [])

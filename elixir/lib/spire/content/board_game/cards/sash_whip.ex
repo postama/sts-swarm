@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SashWhip do
-  @moduledoc "Sash Whip and upgrade; printed-card verification pending."
+  @moduledoc "Sash Whip and upgrade."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGSashWhip", 1, upgrade: upgraded())
   def upgraded, do: definition("BGSashWhip+", 2, [])

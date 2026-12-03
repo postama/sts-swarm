@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Acrobatics do
-  @moduledoc "Acrobatics and upgrade; printed-card verification pending."
+  @moduledoc "Acrobatics and upgrade."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGAcrobatics", 3, upgrade: upgraded())
   def upgraded, do: definition("BGAcrobatics+", 4, [])

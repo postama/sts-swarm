@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.DarkEmbrace do
-  @moduledoc "Exhaust-triggered draw (official rulebook v2.30 p.18 FAQ); printed-card verification pending."
+  @moduledoc "Exhaust-triggered draw (official rulebook v2.30 p.18 FAQ)."
   alias Spire.{Condition, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

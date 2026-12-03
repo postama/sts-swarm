@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.SimmeringFury do
-  @moduledoc "Passive Wrath hit damage bonus; printed-card verification pending."
+  @moduledoc "Passive Wrath hit damage bonus."
   alias Spire.{Condition, HitBonus, Power, Quantity, Target}
 
   def definition do

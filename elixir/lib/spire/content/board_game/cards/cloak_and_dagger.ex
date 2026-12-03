@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CloakAndDagger do
-  @moduledoc "Cloak and Dagger and upgrade; printed-card verification pending."
+  @moduledoc "Cloak and Dagger and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Shivs, Target}
   def base, do: definition("BGCloakAndDagger", 1, upgrade: upgraded())
   def upgraded, do: definition("BGCloakAndDagger+", 2, [])

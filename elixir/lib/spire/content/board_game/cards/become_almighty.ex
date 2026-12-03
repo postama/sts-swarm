@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BecomeAlmighty do
-  @moduledoc "Wish's strength alternative; Python/imported text, fresh printed check pending."
+  @moduledoc "Wish's strength alternative."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGBecomeAlmighty", 1, upgrade: upgraded())
   def upgraded, do: definition("BGBecomeAlmighty+", 2, [])

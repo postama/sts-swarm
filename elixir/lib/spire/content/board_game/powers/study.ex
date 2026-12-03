@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Study do
-  @moduledoc "Stack-scaled Calm turn-start draw; Python/imported text reference, printed check pending."
+  @moduledoc "Stack-scaled Calm turn-start draw."
   alias Spire.{Condition, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

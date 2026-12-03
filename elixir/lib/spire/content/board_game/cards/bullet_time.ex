@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BulletTime do
-  @moduledoc "Bullet Time and upgrade; Python reference, printed text and returned-copy interpretation pending."
+  @moduledoc "Bullet Time and upgrade."
   alias Spire.{Card, CardCostGrant, DrawControl, Program, Quantity, Target}
   def base, do: definition("BGBulletTime", 3, upgrade: upgraded())
   def upgraded, do: definition("BGBulletTime+", 2, [])

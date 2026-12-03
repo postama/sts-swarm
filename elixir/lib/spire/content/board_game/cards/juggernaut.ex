@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Juggernaut do
-  @moduledoc "Juggernaut and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Juggernaut and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Juggernaut, as: Ability
   def base, do: definition("BGJuggernaut", 1, upgrade: upgraded())

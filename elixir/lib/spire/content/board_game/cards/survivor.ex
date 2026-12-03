@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Survivor do
-  @moduledoc "Survivor and upgrade; printed-card verification pending."
+  @moduledoc "Survivor and upgrade."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGSurvivor", 2, upgrade: upgraded())
   def upgraded, do: definition("BGSurvivor+", 3, [])

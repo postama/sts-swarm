@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Envenom do
-  @moduledoc "Attack-hit Poison application; printed-card verification pending."
+  @moduledoc "Attack-hit Poison application."
   alias Spire.{Condition, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

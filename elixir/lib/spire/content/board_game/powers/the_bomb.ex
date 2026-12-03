@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.TheBomb do
-  @moduledoc "The Bomb's delayed non-Attack damage to all enemies; fresh printed check pending."
+  @moduledoc "The Bomb's delayed non-Attack damage to all enemies."
   alias Spire.{Effect, EnemySelection, Power, Quantity, Target, Trigger}
   def definition, do: definition("BGTheBomb:10", 10)
   def upgraded, do: definition("BGTheBomb:12", 12)

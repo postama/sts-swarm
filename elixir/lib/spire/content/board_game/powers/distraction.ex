@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Distraction do
-  @moduledoc "Once-per-turn Block when newly placing enemy tokens; printed-card verification pending."
+  @moduledoc "Once-per-turn Block when newly placing enemy tokens."
   alias Spire.{Effect, Power, Quantity, Target, Trigger}
 
   def definition do

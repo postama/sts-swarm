@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Madness do
-  @moduledoc "Madness and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Madness and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.FreeCard, as: Ability
   def base, do: definition("BGMadness", false, upgrade: upgraded())

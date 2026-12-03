@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Feed do
-  @moduledoc "Feed; imported kill reward, summoned enemies qualify per user clarification; fresh printed values pending."
+  @moduledoc "Feed."
   alias Spire.{Card, DefeatBonus, Effect, Quantity, Target}
   def base, do: definition("BGFeed", 1, upgrade: upgraded())
   def upgraded, do: definition("BGFeed+", 2, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Establishment do
-  @moduledoc "Establishment and upgrade; Python/imported text, fresh printed values pending."
+  @moduledoc "Establishment and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Establishment
 

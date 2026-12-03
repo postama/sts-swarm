@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.WellLaidPlans do
-  @moduledoc "Well-Laid Plans and upgrade; Python/imported Retain capacity, fresh printed check pending."
+  @moduledoc "Well-Laid Plans and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.RetainCard
   def base, do: definition("BGWellLaidPlans", 1, upgrade: upgraded())

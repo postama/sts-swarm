@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Injury do
-  @moduledoc "Injury curse; Python reference, fresh printed check pending."
+  @moduledoc "Injury curse."
   alias Spire.{Card, Program, Quantity}
 
   def base do

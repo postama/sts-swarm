@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Clothesline do
-  @moduledoc "Clothesline and upgrade; printed-card verification pending."
+  @moduledoc "Clothesline and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGClothesline", 3, upgrade: upgraded())
   def upgraded, do: definition("BGClothesline+", 4, [])

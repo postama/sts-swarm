@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.ThinkingAhead do
-  @moduledoc "Thinking Ahead and upgrade; imported post-draw text corrects Python pre-draw hand guard; printed check pending."
+  @moduledoc "Thinking Ahead and upgrade."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGThinking Ahead", 2, upgrade: upgraded())
   def upgraded, do: definition("BGThinking Ahead+", 3, [])

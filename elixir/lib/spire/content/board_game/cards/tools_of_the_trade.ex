@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.ToolsOfTheTrade do
-  @moduledoc "Tools of the Trade and upgrade; Python/imported text, fresh printed verification pending."
+  @moduledoc "Tools of the Trade and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.ToolsOfTheTrade, as: Ability
   def base, do: definition("BGToolsOfTheTrade", 1, upgrade: upgraded())

@@ -1,5 +1,5 @@
 defmodule Spire.Zones do
-  @moduledoc "Ordered physical card-copy IDs. The last draw-pile item is the top, matching Python."
+  @moduledoc "Ordered physical card-copy IDs. The last draw-pile item is the top."
   defstruct draw: [],
             hand: [],
             discard: [],

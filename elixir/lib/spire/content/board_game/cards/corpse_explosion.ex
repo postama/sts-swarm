@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CorpseExplosion do
-  @moduledoc "Corpse Explosion; Python Poison/damage and imported physical attachment text, fresh printed values pending."
+  @moduledoc "Corpse Explosion."
   alias Spire.{Card, CardAttachment, CardRef, Effect, Program, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.CorpseExplosion, as: Ability
   def base, do: definition("BGCorpseExplosion", 2, 6, upgrade: upgraded())

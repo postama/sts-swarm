@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Impatience do
-  @moduledoc "Impatience and upgrade; printed-card verification pending."
+  @moduledoc "Impatience and upgrade."
   alias Spire.{Card, CardFilter, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGImpatience", 2, upgrade: upgraded())
   def upgraded, do: definition("BGImpatience+", 3, [])

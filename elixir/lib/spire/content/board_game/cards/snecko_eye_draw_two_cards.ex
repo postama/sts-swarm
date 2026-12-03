@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SneckoEyeDrawTwoCards do
-  @moduledoc "Standalone source option body; Snecko Eye Relic lifecycle remains outside scope."
+  @moduledoc "Snecko Eye draw-two option body."
   alias Spire.{Card, Effect, Quantity, Target}
 
   def base do

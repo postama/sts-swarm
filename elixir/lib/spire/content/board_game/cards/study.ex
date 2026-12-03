@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Study do
-  @moduledoc "Study and upgrade; Python/imported text reference, printed check pending."
+  @moduledoc "Study and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Study, as: Ability
   def base, do: definition("BGStudy", 2, upgrade: upgraded())

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.PiercingWail do
-  @moduledoc "PiercingWail and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "PiercingWail and upgrade."
   alias Spire.{Card, Quantity, Target, ChooseEnemy, Effect, EnemySelection, Program}
   def base, do: definition("BGPiercingWail", 1, upgrade: upgraded())
   def upgraded, do: definition("BGPiercingWail+", 3, [])

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Blasphemy do
-  @moduledoc "Blasphemy; imported triple-grant then draw-pile Exhaust, Python costs/Retain; fresh printed values pending."
+  @moduledoc "Blasphemy."
   alias Spire.{Card, PowerChange, Program, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.TripleAttack
   def base, do: definition("BGBlasphemy", false, upgrade: upgraded())

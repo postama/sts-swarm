@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.TwinStrike do
-  @moduledoc "Twin Strike and upgrade (base printed card per rulebook v2.30 p.14; upgrade verification pending)."
+  @moduledoc "Twin Strike and upgrade."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGTwin Strike", 1, upgrade: upgraded())
   def upgraded, do: definition("BGTwin Strike+", 2, [])

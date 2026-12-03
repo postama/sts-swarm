@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.AThousandCuts do
-  @moduledoc "A Thousand Cuts and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "A Thousand Cuts and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.AThousandCuts, as: Ability
   def base, do: definition("BGAThousandCuts", 5, upgrade: upgraded())

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Apotheosis do
-  @moduledoc "Apotheosis and upgrade; Python/imported persistent Power, fresh printed check pending."
+  @moduledoc "Apotheosis and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Apotheosis
   def base, do: definition("BGApotheosis", 2, upgrade: upgraded())

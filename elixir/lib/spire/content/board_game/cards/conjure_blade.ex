@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.ConjureBlade do
-  @moduledoc "Conjure Blade and upgrade; Python/imported chosen X, fresh printed check pending."
+  @moduledoc "Conjure Blade and upgrade."
   alias Spire.{Card, CardCost, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.ConjureBlade
   def base, do: definition("BGConjureBlade", 1, upgrade: upgraded())

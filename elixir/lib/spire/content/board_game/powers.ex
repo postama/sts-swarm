@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers do
-  @moduledoc "Individually maintained Power definitions; see catalog evidence for source limits."
+  @moduledoc "Individually maintained board-game Power definitions."
   alias Spire.Content.BoardGame.Powers.DarkEmbrace
   alias Spire.Content.BoardGame.Powers.Mayhem
   alias Spire.Content.BoardGame.Powers.DoubleAttack

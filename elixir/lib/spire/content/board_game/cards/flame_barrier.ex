@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.FlameBarrier do
-  @moduledoc "Flame Barrier; imported immediate per-intended-hit damage, fresh printed values pending."
+  @moduledoc "Flame Barrier."
   alias Spire.{Card, Effect, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGFlame Barrier", 3, upgrade: upgraded())
   def upgraded, do: definition("BGFlame Barrier+", 4, [])

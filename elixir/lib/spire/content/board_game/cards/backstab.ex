@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Backstab do
-  @moduledoc "Backstab and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "Backstab and upgrade."
   alias Spire.{Card, Program, Quantity, Target, Condition}
   def base, do: definition("BGBackstab", 2, upgrade: upgraded())
   def upgraded, do: definition("BGBackstab+", 4, [])

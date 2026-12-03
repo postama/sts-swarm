@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.PoisonedStab do
-  @moduledoc "Poisoned Stab and upgrade; printed-card verification pending."
+  @moduledoc "Poisoned Stab and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGPoisonedStab", 1, upgrade: upgraded())
   def upgraded, do: definition("BGPoisonedStab+", 2, [])

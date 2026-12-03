@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.MentalFortress do
-  @moduledoc "Stance-change Block; printed-card verification pending."
+  @moduledoc "Stance-change Block."
   alias Spire.{Effect, Power, Quantity, Target, Trigger}
 
   def definition do

@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Burn do
-  @moduledoc "Burn; Python/imported text, fresh printed verification pending."
+  @moduledoc "Burn."
   alias Spire.{Card, Quantity, Program, Trigger, Effect, Target}
 
   def base do

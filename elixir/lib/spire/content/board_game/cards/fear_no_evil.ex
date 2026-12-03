@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.FearNoEvil do
-  @moduledoc "Fear no Evil and upgrade; printed-card verification pending."
+  @moduledoc "Fear no Evil and upgrade."
   alias Spire.{Card, Condition, Program, Quantity, StanceChange, Target}
   def base, do: definition("BGFearNoEvil", 2, upgrade: upgraded())
   def upgraded, do: definition("BGFearNoEvil+", 3, [])

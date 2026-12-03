@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.AfterImage do
-  @moduledoc "Once-per-discard-action Block; printed-card verification pending."
+  @moduledoc "Once-per-discard-action Block."
   alias Spire.{Effect, Power, Quantity, Target, Trigger}
 
   def definition do

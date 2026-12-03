@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.InfiniteBlades do
-  @moduledoc "Infinite Blades and upgrade; printed-card verification pending."
+  @moduledoc "Infinite Blades and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.InfiniteBlades, as: Ability
   def base, do: definition("BGInfinite Blades", 1, upgrade: upgraded())

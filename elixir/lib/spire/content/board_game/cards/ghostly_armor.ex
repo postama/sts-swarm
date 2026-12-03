@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.GhostlyArmor do
-  @moduledoc "GhostlyArmor and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "GhostlyArmor and upgrade."
   alias Spire.{Card, ChoosePlayer, Effect, Quantity, Target}
   def base, do: definition("BGGhostly Armor", 2, upgrade: upgraded())
   def upgraded, do: definition("BGGhostly Armor+", 3, [])

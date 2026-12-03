@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Warcry do
-  @moduledoc "Warcry and upgrade; printed-card verification pending."
+  @moduledoc "Warcry and upgrade."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGWarcry", 2, upgrade: upgraded())
   def upgraded, do: definition("BGWarcry+", 3, [])

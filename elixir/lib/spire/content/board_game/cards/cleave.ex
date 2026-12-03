@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Cleave do
-  @moduledoc "Cleave and upgrade; chosen-row Python/imported text reference, fresh printed check pending."
+  @moduledoc "Cleave and upgrade."
   alias Spire.{Card, ChooseEnemy, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGCleave", 2, upgrade: upgraded())
   def upgraded, do: definition("BGCleave+", 3, [])

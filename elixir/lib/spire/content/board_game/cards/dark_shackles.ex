@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DarkShackles do
-  @moduledoc "Dark Shackles; Python/imported per-attacker Block, fresh printed values pending."
+  @moduledoc "Dark Shackles."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGDarkShackles", 2, upgrade: upgraded())
   def upgraded, do: definition("BGDarkShackles+", 3, [])

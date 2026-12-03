@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.InnerPeace do
-  @moduledoc "Inner Peace and upgrade; printed-card verification pending."
+  @moduledoc "Inner Peace and upgrade."
   alias Spire.{Card, Condition, Effect, Program, Quantity, StanceChange, Target}
   def base, do: definition("BGInnerPeace", 3, upgrade: upgraded())
   def upgraded, do: definition("BGInnerPeace+", 4, [])

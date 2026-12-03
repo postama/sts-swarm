@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Rage do
-  @moduledoc "Rage and upgrade; printed-card verification pending."
+  @moduledoc "Rage and upgrade."
   alias Spire.{Card, CardFilter, Effect, Program, Quantity, Target}
   def base, do: definition("BGRage", 1, upgrade: upgraded())
   def upgraded, do: definition("BGRage+", 0, [])

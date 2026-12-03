@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SneakyStrike do
-  @moduledoc "Sneaky Strike and upgrade; printed-card verification pending."
+  @moduledoc "Sneaky Strike and upgrade."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGSneakyStrike", 3, upgrade: upgraded())
   def upgraded, do: definition("BGSneakyStrike+", 4, [])

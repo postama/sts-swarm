@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.ThirdEye do
-  @moduledoc "Third Eye and upgrade; printed-card verification pending."
+  @moduledoc "Third Eye and upgrade."
   alias Spire.{Card, Effect, Program, Quantity, Scry, Target}
   def base, do: definition("BGThirdEye", 2, 3, upgrade: upgraded())
   def upgraded, do: definition("BGThirdEye+", 3, 5, [])

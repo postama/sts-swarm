@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Concentrate do
-  @moduledoc "Concentrate and upgrade; printed-card verification pending."
+  @moduledoc "Concentrate and upgrade."
   alias Spire.{Card, CardFilter, CardMove, CardRef, ChooseCards, Effect, Quantity, Target}
   def base, do: definition("BGConcentrate", 0, upgrade: upgraded())
   def upgraded, do: definition("BGConcentrate+", 1, [])

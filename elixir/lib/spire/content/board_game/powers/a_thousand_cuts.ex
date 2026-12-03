@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.AThousandCuts do
-  @moduledoc "Per-shuffle chosen-row damage; recorded printed correction/Python reference, fresh printed check pending."
+  @moduledoc "Per-shuffle chosen-row damage."
   alias Spire.{ChooseEnemy, Effect, EnemySelection, Power, Quantity, Target, Trigger}
 
   def definition do

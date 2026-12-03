@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Panache do
-  @moduledoc "Panache and upgrade; Python/imported text, fresh printed verification pending."
+  @moduledoc "Panache and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Panache, as: Ability
   def base, do: definition("BGPanache", 3, upgrade: upgraded())

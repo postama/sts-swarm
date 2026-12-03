@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Accuracy do
-  @moduledoc "Passive damage bonus per Shiv token; printed-card verification pending."
+  @moduledoc "Passive damage bonus per Shiv token."
   alias Spire.{Condition, HitBonus, Power, Quantity}
 
   def definition do

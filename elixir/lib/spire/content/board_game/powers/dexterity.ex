@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Dexterity do
-  @moduledoc "Footwork's passive card Block bonus; imported/Python evidence, fresh printed check pending."
+  @moduledoc "Footwork's passive card Block bonus."
   alias Spire.{Power, Quantity}
 
   def definition do

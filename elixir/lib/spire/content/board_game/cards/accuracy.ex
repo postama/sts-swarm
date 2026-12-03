@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Accuracy do
-  @moduledoc "Accuracy and upgrade; printed-card verification pending."
+  @moduledoc "Accuracy and upgrade."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Accuracy, as: Ability
   def base, do: definition("BGAccuracy", 1, upgrade: upgraded())

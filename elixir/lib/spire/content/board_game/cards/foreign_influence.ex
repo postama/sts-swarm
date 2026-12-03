@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.ForeignInfluence do
-  @moduledoc "ForeignInfluence and upgrade; Python/imported text reference, fresh printed check pending."
+  @moduledoc "ForeignInfluence and upgrade."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGForeignInfluence", 3, upgrade: upgraded())
   def upgraded, do: definition("BGForeignInfluence+", 4, [])

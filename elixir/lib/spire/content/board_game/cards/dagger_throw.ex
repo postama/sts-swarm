@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DaggerThrow do
-  @moduledoc "Dagger Throw and upgrade; printed-card verification pending."
+  @moduledoc "Dagger Throw and upgrade."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGDaggerThrow", 2, upgrade: upgraded())
   def upgraded, do: definition("BGDaggerThrow+", 3, [])

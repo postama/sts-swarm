@@ -1,5 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.FameAndFortune do
-  @moduledoc "Wish's miracles alternative; Python/imported text, fresh printed check pending."
+  @moduledoc "Wish's miracles alternative."
   alias Spire.{Card, Miracles, Quantity, Target}
   def base, do: definition("BGFameAndFortune", 4, upgrade: upgraded())
   def upgraded, do: definition("BGFameAndFortune+", 5, [])
