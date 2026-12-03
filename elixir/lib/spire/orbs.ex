@@ -166,11 +166,11 @@ defmodule Spire.Orbs do
 
     body =
       cond do
-        actor.orb_slots == 0 or not available?(state, type) ->
+        actor.orb_slots == 0 ->
           Program.sequence([])
 
         length(actor.orbs) < actor.orb_slots ->
-          place
+          if available?(state, type), do: place, else: Program.sequence([])
 
         true ->
           select(state, owner, &Program.sequence([evoke_body(owner, &1, 1), place]))

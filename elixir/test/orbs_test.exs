@@ -57,13 +57,23 @@ defmodule Spire.OrbsTest do
     assert State.actor!(done, "b").hp == 6
   end
 
-  test "an exhausted shared pool leaves a full or open board unchanged for each Orb type" do
-    for {type, limit} <- Orbs.supply(), extra_slots <- [0, 1] do
-      initial = state(List.duplicate(type, limit), limit + extra_slots)
-      assert {^initial, []} = Program.run(initial, Orbs.channel("p", type))
+  test "a full board evokes before checking the exhausted supply" do
+    for {type, limit} <- Orbs.supply() do
+      full = state(List.duplicate(type, limit), limit)
+      {pending, trace} = Program.run(full, Orbs.channel("p", type))
+
+      {done, rest} =
+        if pending.pending_choice, do: Choices.resolve(pending, "a"), else: {pending, []}
+
+      assert State.actor!(done, "p").orbs == List.duplicate(type, limit)
+      assert Enum.any?(trace ++ rest, &match?(%{op: :channel_orb, placed: true}, &1))
+      assert Enum.any?(trace ++ rest, &match?(%{op: :orb_evoke}, &1))
+
+      open = state(List.duplicate(type, limit), limit + 1)
+      assert {^open, []} = Program.run(open, Orbs.channel("p", type))
 
       shared =
-        State.new(Map.put(initial.actors, "ally", Actor.new(:player, 8, 8, orb_slots: 2)))
+        State.new(Map.put(open.actors, "ally", Actor.new(:player, 8, 8, orb_slots: 2)))
         |> State.put_zones("ally", Zones.new())
 
       assert {^shared, []} = Program.run(shared, Orbs.channel("ally", type))
