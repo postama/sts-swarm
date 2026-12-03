@@ -1,6 +1,8 @@
 defmodule SpireML.StrategicRunnerTest do
   use ExUnit.Case, async: true
-  alias Spire.{Card, Catalog, EnemySelection, Program, Quantity, Run, RunRewards, Target}
+  alias Spire.{Card, Catalog, EnemySelection, PotionInventory, Program, Quantity, RNG}
+  alias Spire.{Run, RunItems, RunRewards, Target}
+  alias Spire.Content.BoardGame.{Potions, Relics}
   alias SpireML.Scenario
   alias SpireML.Strategic.{Model, Runner}
 
@@ -39,6 +41,64 @@ defmodule SpireML.StrategicRunnerTest do
     actions = Runner.frame(run).actions
     assert {:item, {:claim_run_reward, 0}} in actions
     assert {:item, :skip_run_reward} in actions
+  end
+
+  test "a chosen Event die face commits without reopening the tentative face menu" do
+    {run, rng} = fast_campaign()
+
+    run = %{
+      run
+      | phase: :travel,
+        position: "start",
+        opening: nil,
+        items: %{run.items | pending: nil}
+    }
+
+    brew = Potions.fetch!("BGGamblersBrew")
+
+    items = RunItems.equip(run.items, Relics.fetch!("BGGambling Chip"))
+
+    state =
+      PotionInventory.put(
+        %{items.state | rng: RNG.new(1), potion_deck: List.delete(items.state.potion_deck, brew)},
+        items.owner,
+        PotionInventory.for_ascension([brew], 0)
+      )
+
+    items = RunItems.roll_event_die(%{items | state: state})
+
+    run = %{run | items: items}
+    lock = {:item, :lock_event_die}
+    assert items.state.die.face not in [5, 6]
+
+    strategy =
+      {:greedy,
+       fn frame ->
+         if lock in frame.actions do
+           # Prefer 6, then 5, then 6 again if the engine's menu stays open.
+           %{
+             policy:
+               Enum.map(frame.actions, fn
+                 {:item, {:die_control, _, 6}} -> 3
+                 {:item, {:die_control, _, 5}} -> 2
+                 _ -> 1
+               end)
+           }
+         else
+           %{policy: List.duplicate(1, length(frame.actions))}
+         end
+       end}
+
+    result = Runner.play(run, rng, strategy, :uniform, search(), 400)
+    assert result.status == :won
+
+    assert [%{selected: selected, frame: %{actions: actions}}] =
+             Enum.filter(result.strategic, &(lock in &1.frame.actions))
+
+    assert lock in actions
+    assert {:item, {:die_control, _, 6}} = Enum.at(actions, selected)
+    assert Enum.any?(actions, &match?({:item, {:die_control, _, nil}}, &1))
+    assert Enum.any?(actions, &match?({:item, {:die_control, _, 5}}, &1))
   end
 
   test "runs the real campaign through Neow, drafting, combat, and all three bosses" do

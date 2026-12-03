@@ -144,7 +144,7 @@ defmodule SpireML.Strategic.Runner do
   end
 
   defp advance(run, action, campaign, settings, left, course_floors) do
-    next = Run.step(run, action)
+    next = step(run, action)
     campaign = credit(campaign, run, next)
     mix = count_decision(campaign.decision_mix, run, action, next)
     campaign = %{campaign | decision_mix: mix}
@@ -168,6 +168,19 @@ defmodule SpireML.Strategic.Runner do
 
     play(next, campaign, settings, left - 1, course_floors)
   end
+
+  defp step(run, {:item, {:die_control, source, _}} = action) do
+    next = Run.step(run, action)
+
+    # A known face is a commitment in self-play. Rerolling reveals new
+    # information, so the policy still gets to choose what to do afterward.
+    case run.items.state.die_controls[source].mode do
+      :reroll -> next
+      _ -> Run.step(next, {:item, :lock_event_die})
+    end
+  end
+
+  defp step(run, action), do: Run.step(run, action)
 
   defp combat_step(run, campaign, settings) do
     actions = Run.legal_actions(run)
