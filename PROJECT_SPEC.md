@@ -117,6 +117,15 @@ Use a small shared Transformer or similar attention-based encoder to combine
 an entity's structured mechanics into a learned representation. Preserve
 numerical inputs and relationships alongside that representation where useful.
 
+Prefer a single unified model across all characters rather than forked
+per-character checkpoints or character-specific adapters. Playstyle differences
+emerge from the encoded deck, relics, and structured mechanics themselves,
+keeping a compact single-checkpoint footprint suitable for lightweight local,
+browser, or mobile inference and preparing directly for future cooperative
+multiplayer (where one parameter-shared model controls any seat and understands
+teammates' mechanics). Early experiments may still start on a single character
+before expanding the training mix.
+
 Separate tactical combat decisions from strategic run-level decisions using
 specialized decision models (or specialized heads) that share the same
 mechanics encoder:
