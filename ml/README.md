@@ -61,7 +61,7 @@ decisions.
 | --- | --- | --- |
 | `entity_fields`, `entity_mask` | `[B,E,F]`, `[B,E]` | Roles, zones, scaled resources, HP fraction, multiplicity, ordered position and valid entities |
 | `tokens`, `token_numbers` | `[N,3]`, `[N,Q]` | Pooled mechanics tokens carrying field, category and scope, plus normalized quantities, depth and ordered positions |
-| `token_owners` | `[N,1]` | Segment indices that reduce packed tokens to their owning entities |
+| `token_owners`, `entity_owners` | `[N,1]`, `[B,E]` | Segment indices for pooled mechanics and the group selected by each entity |
 | `action`, `joins` | `[B,3]`, `[B,E,2]` | Play kind, X-cost amount and presence, plus source and enemy joins |
 
 The encoder uses public references for joins and drops them from model inputs.
@@ -73,7 +73,8 @@ as cost, effect order, targeting, triggers, enemy intent and installed powers.
 The experiment deliberately excludes run-only fields and arbitrary catalog
 metadata. Packing lets the encoder carry variable token counts without
 allocating padded effect slots for every entity. Batch sizes are rounded up
-to a small number of compilation shapes. Padding tokens reduce into a
+to a small number of compilation shapes. Entities with identical mechanics
+tokens share a pooled segment within the batch. Padding tokens reduce into a
 discarded segment and padded entities are masked.
 
 The attention model uses shared learned pooling over each entity's mechanics

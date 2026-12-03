@@ -64,6 +64,7 @@ defmodule SpireML.Encoder do
       "tokens" => {nil, 3},
       "token_numbers" => {nil, @token_numbers},
       "token_owners" => {nil, 1},
+      "entity_owners" => {nil, nil},
       "action" => {nil, 3},
       "joins" => {nil, nil, 2}
     }
@@ -287,21 +288,29 @@ defmodule SpireML.Encoder do
         }
       end)
 
-    packed =
-      for {frame, batch_index} <- Enum.with_index(prepared),
-          {entity, entity_index} <- Enum.with_index(frame.entities),
-          {field, tag, parent, numbers} <- entity.tokens do
-        categories = Enum.map([field, tag, parent], &Map.get(vocabulary, &1, 1))
-        {categories, numbers, [batch_index * entity_count + entity_index]}
-      end
+    {entity_owners, {_, groups}} =
+      Enum.map_reduce(prepared, {1, %{[] => 0}}, fn frame, groups ->
+        {owners, groups} =
+          Enum.map_reduce(frame.entities, groups, fn %{tokens: tokens}, {next, indices} ->
+            case indices do
+              %{^tokens => owner} -> {owner, {next, indices}}
+              _ -> {next, {next + 1, Map.put(indices, tokens, next)}}
+            end
+          end)
 
-    {categories, numbers, owners} =
-      Enum.reduce(packed, {[], [], []}, fn {categories, numbers, owner}, {cs, ns, os} ->
-        {[categories | cs], [numbers | ns], [owner | os]}
+        {pad(owners, entity_count, 0), groups}
       end)
 
-    token_capacity = bucket(length(packed), 512)
-    sink = [length(prepared) * entity_count]
+    packed =
+      for {tokens, group} <- Enum.sort_by(groups, &elem(&1, 1)),
+          {field, tag, parent, numbers} <- tokens do
+        categories = Enum.map([field, tag, parent], &Map.get(vocabulary, &1, 1))
+        {categories, numbers, [group]}
+      end
+
+    {categories, numbers, owners} = unzip_tokens(packed)
+    token_capacity = max(512, bucket(length(packed), 512))
+    sink = [0]
 
     rows
     |> hd()
@@ -309,11 +318,21 @@ defmodule SpireML.Encoder do
       {name, Nx.tensor(Enum.map(rows, &Map.fetch!(&1, name)), type: :f32)}
     end)
     |> Map.merge(%{
-      "tokens" => Nx.tensor(pad(Enum.reverse(categories), token_capacity, [0, 0, 0]), type: :s32),
+      "tokens" => Nx.tensor(pad(categories, token_capacity, [0, 0, 0]), type: :s32),
       "token_numbers" =>
-        Nx.tensor(pad(Enum.reverse(numbers), token_capacity, zeros(@token_numbers)), type: :f32),
-      "token_owners" => Nx.tensor(pad(Enum.reverse(owners), token_capacity, sink), type: :s32)
+        Nx.tensor(pad(numbers, token_capacity, zeros(@token_numbers)), type: :f32),
+      "token_owners" => Nx.tensor(pad(owners, token_capacity, sink), type: :s32),
+      "entity_owners" => Nx.tensor(entity_owners, type: :s32)
     })
+  end
+
+  defp unzip_tokens(packed) do
+    {categories, numbers, owners} =
+      Enum.reduce(packed, {[], [], []}, fn {category, number, owner}, {cs, ns, os} ->
+        {[category | cs], [number | ns], [owner | os]}
+      end)
+
+    {Enum.reverse(categories), Enum.reverse(numbers), Enum.reverse(owners)}
   end
 
   def normalized_labels(labels), do: Enum.zip_with(labels, @label_scales, &(&1 / &2))

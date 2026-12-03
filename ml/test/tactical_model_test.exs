@@ -9,6 +9,10 @@ defmodule SpireML.TacticalModelTest do
     frame = Position.frame(test_case.combat)
     prepared = Model.prepare(frame)
     schema = Model.schema([prepared])
+    single_inputs = Model.inputs([prepared], schema)
+    doubled_inputs = Model.inputs([prepared, prepared], schema)
+    assert single_inputs["tokens"] == doubled_inputs["tokens"]
+    assert single_inputs["token_numbers"] == doubled_inputs["token_numbers"]
     target = [1.0 | List.duplicate(0.0, length(prepared) - 1)]
     batch = Model.batch([%{prepared: prepared, policy: target, value: [1.0, 0.5]}], schema)
     {inputs, labels} = batch

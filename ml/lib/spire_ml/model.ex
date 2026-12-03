@@ -40,12 +40,12 @@ defmodule SpireML.Model do
 
           Axon.layer(
             &token_attention/5,
-            [tokens, scores, inputs["token_owners"], inputs["entity_mask"]],
+            [tokens, scores, inputs["token_owners"], inputs["entity_owners"]],
             name: "mechanics_pool"
           )
 
         :pooled ->
-          Axon.layer(&token_mean/4, [tokens, inputs["token_owners"], inputs["entity_mask"]],
+          Axon.layer(&token_mean/4, [tokens, inputs["token_owners"], inputs["entity_owners"]],
             name: "mechanics_pool"
           )
       end
@@ -85,18 +85,18 @@ defmodule SpireML.Model do
     Nx.reshape(embedded, {tokens, categories * width})
   end
 
-  defnp token_attention(tokens, scores, owners, entities, _opts) do
+  defnp token_attention(tokens, scores, owners, entity_owners, _opts) do
     # Bounded logits give a stable segment-wise softmax without a scatter-max.
-    segmented_pool(tokens, Nx.exp(Nx.clip(scores, -10, 10)), owners, entities)
+    segmented_pool(tokens, Nx.exp(Nx.clip(scores, -10, 10)), owners, entity_owners)
   end
 
-  defnp token_mean(tokens, owners, entities, _opts) do
+  defnp token_mean(tokens, owners, entity_owners, _opts) do
     {count, _width} = Nx.shape(tokens)
-    segmented_pool(tokens, Nx.broadcast(1.0, {count, 1}), owners, entities)
+    segmented_pool(tokens, Nx.broadcast(1.0, {count, 1}), owners, entity_owners)
   end
 
-  defnp segmented_pool(tokens, weights, owners, entities) do
-    {batch, entity_count} = Nx.shape(entities)
+  defnp segmented_pool(tokens, weights, owners, entity_owners) do
+    {batch, entity_count} = Nx.shape(entity_owners)
     {_tokens, width} = Nx.shape(tokens)
 
     sums =
@@ -108,9 +108,9 @@ defmodule SpireML.Model do
 
     totals = Nx.indexed_add(Nx.broadcast(0.0, {batch * entity_count + 1, 1}), owners, weights)
 
-    (sums / Nx.max(totals, 1.0e-9))
-    |> Nx.slice_along_axis(0, batch * entity_count, axis: 0)
-    |> Nx.reshape({batch, entity_count, width})
+    pooled = sums / Nx.max(totals, 1.0e-9)
+    gathered = Nx.take(pooled, entity_owners, axis: 0)
+    Nx.select(Nx.broadcast(Nx.new_axis(entity_owners != 0, 2), Nx.shape(gathered)), gathered, 0.0)
   end
 
   defnp entity_attention(query, key, value, mask, opts) do
