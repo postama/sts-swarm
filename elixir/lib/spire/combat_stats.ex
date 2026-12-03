@@ -1,9 +1,10 @@
 defmodule Spire.CombatStats do
   @moduledoc "Public combat-lifetime resource history, separate from current HP and turn counts."
-  defstruct hp_lost: 0, rounds_started: 0
-  def fields, do: [:hp_lost, :rounds_started]
+  defstruct hp_lost: 0, rounds_started: 0, shuffles: 0
+  def fields, do: [:hp_lost, :rounds_started, :shuffles]
   def unit(:hp_lost), do: :hp
   def unit(:rounds_started), do: :count
+  def unit(:shuffles), do: :count
 
   def new(options \\ []) do
     stats = struct!(__MODULE__, options)
@@ -44,6 +45,11 @@ defmodule Spire.CombatStats do
       %{type: :hp_lost} = event, state ->
         stats = get(state, event.actor)
         stats = %{stats | hp_lost: stats.hp_lost + Spire.Quantity.evaluate(event.amount, state)}
+        %{state | combat_stats: Map.put(state.combat_stats, event.actor, stats)}
+
+      %{type: :draw_pile_shuffled} = event, state ->
+        stats = get(state, event.actor)
+        stats = %{stats | shuffles: stats.shuffles + 1}
         %{state | combat_stats: Map.put(state.combat_stats, event.actor, stats)}
 
       _, state ->

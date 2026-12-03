@@ -55,6 +55,21 @@ defmodule Spire.CombatItemReplayTest do
           end)
         end)
 
+      final =
+        if @scenario["relic"] == "BGRed Skull" do
+          item_key = Spire.PowerChange.item_key(:relic, "BGRed Skull")
+
+          {activated, _} =
+            Spire.ActivePower.activate(final, "p", item_key,
+              catalog: combat.catalog,
+              timing: :activate_item
+            )
+
+          activated
+        else
+          final
+        end
+
       assert snapshot(final) == @scenario["after"]
     end
   end

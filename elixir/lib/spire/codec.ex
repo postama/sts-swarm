@@ -1286,7 +1286,16 @@ defmodule Spire.Codec do
           end),
         turn_stats: Map.new(state.turn_stats, fn {id, stats} -> {id, Map.from_struct(stats)} end),
         combat_stats:
-          Map.new(state.combat_stats, fn {id, stats} -> {id, Map.from_struct(stats)} end),
+          Map.new(state.combat_stats, fn {id, stats} ->
+            encoded =
+              stats
+              |> Map.from_struct()
+              |> then(fn map ->
+                if map.shuffles == 0, do: Map.delete(map, :shuffles), else: map
+              end)
+
+            {id, encoded}
+          end),
         powers:
           Map.new(state.powers, fn {owner, powers} ->
             {owner,
@@ -1642,11 +1651,12 @@ defmodule Spire.Codec do
         combat_stats:
           Map.new(data["combat_stats"], fn {actor, fields} ->
             _ = State.actor!(state, actor)
-            keys!(fields, Enum.map(CombatStats.fields(), &Atom.to_string/1))
+            optional = if Map.has_key?(fields, "shuffles"), do: ["shuffles"], else: []
+            keys!(fields, ["hp_lost", "rounds_started"] ++ optional)
 
             {actor,
              CombatStats.new(
-               Enum.map(CombatStats.fields(), &{&1, Map.fetch!(fields, Atom.to_string(&1))})
+               Enum.map(CombatStats.fields(), &{&1, Map.get(fields, Atom.to_string(&1), 0)})
              )}
           end),
         powers:

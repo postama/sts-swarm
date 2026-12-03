@@ -218,5 +218,45 @@ defmodule Spire.RelicTest do
     assert State.actor!(state, "e").block == 0
   end
 
+  test "Red Skull activates once per combat only after shuffling the draw pile" do
+    relic = Spire.Content.BoardGame.Relics.fetch!("BGRed Skull")
+
+    draw_card =
+      Spire.Card.new(
+        "draw",
+        q(:energy, 0),
+        :skill,
+        Effect.draw(Target.relative(:self), q(:count, 1))
+      )
+
+    idle = Spire.Card.new("idle", q(:energy, 0), :skill, Program.sequence([]))
+    catalog = Catalog.new([draw_card, idle], %{"d" => "draw", "x" => "idle"})
+
+    state =
+      %{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 10, 10)}
+      |> State.new()
+      |> State.put_zones("p", Zones.new(hand: ["d"], discard: ["x"]))
+      |> Map.put(:die, %Spire.Die{initial: 1, face: 1, locked: true})
+
+    combat =
+      Combat.new(state, catalog, "p", ["e"], %{"e" => Program.sequence([])},
+        relics: [relic],
+        phase: :play,
+        turn: 1
+      )
+
+    use_red_skull = {:use_relic, PowerChange.item_key(:relic, relic.key)}
+    refute use_red_skull in Combat.legal_actions(combat)
+
+    {combat, _} = Combat.step(combat, {:play, Spire.Action.play_card("d")})
+    assert Spire.CombatStats.get(combat.state, "p").shuffles == 1
+    assert Codec.decode_combat(Codec.encode_combat(combat)) == combat
+    assert use_red_skull in Combat.legal_actions(combat)
+
+    {combat, _} = Combat.step(combat, use_red_skull)
+    assert State.actor!(combat.state, "p").strength == 1
+    refute use_red_skull in Combat.legal_actions(combat)
+  end
+
   defp q(unit, amount), do: Quantity.literal(unit, amount)
 end
