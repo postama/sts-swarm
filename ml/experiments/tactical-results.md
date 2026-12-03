@@ -1,12 +1,157 @@
 # Tactical combat experiment
 
+## Final search configuration
+
+The final trained MCTS met all three exit criteria on the paired evaluation
+seeds 101–108. It won **52/56 Act I combats** with **7.68 mean HP**, versus
+Greedy's **47/56** and **6.32**. It scored **16/16** on both first-turn
+lethal and Damage-vs-Block. No evaluation combat truncated.
+
+| Policy | Act I wins | Act I mean HP | First-turn lethal | Attack intent | Idle intent |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Greedy preview | 47/56 | 6.32 | 16/16 | 0/8 | 8/8 |
+| Trained policy | 53/56 | 7.45 | 16/16 | 0/8 | 8/8 |
+| Rollout MCTS with the same previews and lethal proof | 53/56 | 7.84 | 16/16 | 8/8 | 8/8 |
+| Trained policy/value MCTS with previews and lethal proof | 52/56 | 7.68 | 16/16 | 8/8 | 8/8 |
+
+On the original four-encounter subset, the final trained MCTS won 31/32
+with 9.16 mean HP versus Greedy's 30/32 and 7.88. On the drafted elite
+subset it won 21/24 versus Greedy's 17/24. It dealt two damage into the
+attack intent and three into the idle intent while losing zero HP in
+both variants.
+
+The [preview manifest](tactical.preview.v1.json) reuses the final v2
+checkpoint. Before running MCTS it checks for a deterministic same-turn
+win, exploring at most four actions and 32 additional previews. Otherwise
+it mixes a public consequence prior into the root. Block credit comes from
+the difference between two simulator previews of the enemy turn, one after
+playing the candidate and one after passing immediately. This preserves the
+distinction between damage absorbed by Block and HP loss that bypasses it.
+Search falls back to its regular estimates when the preview needs hidden
+chance or an unresolved choice.
+
+Both 0.75 and 0.90 preview weights scored 16/16 on development seeds 201–208.
+The 0.75 weight was selected for the final run. Without a preview prior, the
+trained search scored 8/16 on those development cases. On evaluation seeds
+101–108, the 0.75 prior by itself raised trade-off to 16/16, but spent
+energy on Block in some solvable lethal positions and fell to 4/16 lethal.
+The bounded proof restores priority for a verifiable turn kill.
+
+The direct trained policy continued to miss attack-intent cases. The
+model-free search using the same previews and proof also solved both tactical
+objectives and had a small Act I edge over the final trained search. The
+comparison establishes that the final agent beats Greedy on these seeds, and
+that the solver and previews explain the tactical gains. Generalization
+beyond the two turn templates, seven encounter recipes, and one training
+initialization remains unmeasured. The final trained search took 104.10 s
+across all 88 cases at 32 simulations, including its deterministic search.
+
+The final evaluation artifact is
+`6438295264d0559d74d6b2f0da221c6f2fafb64716229f635cf6c0acb69f4169`
+from source revision `cd0616b1`.
+
+Run from `ml/` using the local checkpoint listed below. Running the v2
+manifest first produces a checkpoint under the current source and dependency
+provenance.
+
+```sh
+mix spire.tactical --manifest experiments/tactical.v2.json
+mix spire.tactical --manifest experiments/tactical.preview.v1.json --checkpoint CHECKPOINT_SHA256
+```
+
+## Expanded Act I and replay training
+
+The [v2 manifest](tactical.v2.json) uses the four original starter-deck
+encounters plus Gremlin Nob, Lagavulin, and three Sentries with a drafted
+Ironclad deck. Evaluation pairs policies on all 56 combats from seeds 101–108.
+The two turn suites use 16 cases each. Mean HP includes losses.
+
+| Policy | Act I wins | Act I mean HP | First-turn lethal | Damage and Block |
+| --- | ---: | ---: | ---: | ---: |
+| Random legal | 21/56 | 1.91 | 2/16 | 1/16 |
+| Greedy preview | 47/56 | 6.32 | 16/16 | 8/16 |
+| Unguided MCTS | 40/56 | 6.36 | 13/16 | 9/16 |
+| Initialized policy | 43/56 | 5.80 | 16/16 | 8/16 |
+| Initialized MCTS | 45/56 | 6.84 | 16/16 | 8/16 |
+| Trained policy | 53/56 | 7.45 | 16/16 | 8/16 |
+| Trained MCTS | 56/56 | 7.39 | 16/16 | 7/16 |
+
+Search used 32 simulations and a 32-action rollout horizon. Guided leaves
+blended the model's win and HP estimates with rollout estimates using 70%
+rollout weight. The v2 trained MCTS missed all eight attack-intent trade-off
+cases and passed seven of the eight idle cases.
+
+| Round | Completed | Wins | New decisions | Replay decisions | First → last loss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 66 | 52 | 1,530 | 1,530 | 1.11747 → 1.05526 |
+| 2 | 66 | 54 | 1,404 | 2,934 | 1.04344 → 1.01709 |
+| 3 | 66 | 62 | 1,283 | 4,217 | 1.00418 → 0.99927 |
+
+No training episodes truncated. The first two turns sample the visit
+distribution. Later turns choose the highest-visit action. All nontruncated
+decisions retain their visit distributions and terminal labels. Training
+continued the same initialization and Adam state across rounds.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| v2 experiment | `7701f6a07852bf7fbc0040eca596fa1a4a6faea1828f78a462850af8fec058b3` |
+| v2 evaluation | `53c7b9c100c2ac52edb47adc74e7ec70b31eea827896f3efd0c0a1c15d69b0f8` |
+| v2 final checkpoint | `f21aab8dc16c3bd78bb48fec0c0569ed78f46fe6eaa97c5c67c0c95d9b8f5a0c` |
+
+## Diagnosis of the original experiment
+
+- The old cutoff awarded zero win credit to ongoing fights and credited their
+  current HP. At 12 simulations, extending depth from 16 to 48 raised unguided
+  MCTS from 9/32 to 18/32 wins on the original Act I cases, with one truncated
+  fight. Raising simulations from 12 to 48 at depth 16 also reached 18/32.
+  Mandatory discard choices used part of the action horizon. With a live
+  cutoff estimate based on enemy HP progress and player HP, a prior floor,
+  seeded tie-breaking and rollout traversal through engine actions,
+  unguided search on those cases reached 28/32 at 12 simulations and depth 16
+  and 31/32 at 48 simulations and depth 32.
+- The original initialized checkpoint had exact top-logit ties on 240 of
+  603 Act I decisions. Reversing the tie preference and choosing ties with a
+  seeded draw each reproduced 30/32 and 7.53 mean HP. In the trade-off probe,
+  both attacks scored approximately 0.28 probability against approximately
+  0.22 for Block under both intents. The favorable initialized action ranking
+  is specific to this initialization and suite.
+- The selected attack appears in the enemy move body and the player HP and
+  Block quantities are present in the entity inputs. Ordinary
+  `end_turn` previews stop at the discard decision, leaving exact HP loss
+  unset. Following the deterministic public discard sequence gives 1 HP
+  loss against the attack and 0 against idle. Playing Block before passing
+  drops the attack loss to 0. The preview stops if hidden chance or another
+  choice occurs before the enemy turn finishes.
+- Profiling 603 direct initialized-policy calls over the original 32 Act I
+  combats took 5.88 s. Model preparation used 0.52 s, tensor packing 1.57 s,
+  and EXLA execution plus output readback 3.43 s, including compilation.
+  The other 0.36 s covered preview generation, stepping the simulator, and
+  benchmark overhead. The original 58–60 s guided search totals covered
+  all 64 cases, including both turn suites.
+- Combat workers prepare leaf frames in parallel and share an EXLA inference
+  call. The encoder prepares shared cards and powers once per target and
+  pools identical mechanics tokens once per batch. With the v2 checkpoint on
+  the original 32 Act I cases at 12 simulations and depth 16, trained MCTS
+  took 17.95 s with one worker and 14.15 s with four. All paired aggregate
+  and per-encounter metrics matched, including 31/32 wins and 8.31 mean HP
+  for trained MCTS. Each search run followed a direct-policy pass using the
+  same predictor. The first batching implementation, which packed and prepared
+  requests on one server, had taken 51.13 s with eight workers versus 44.88 s
+  with one on an initialized checkpoint.
+
+Search still samples the hidden draw order and gameplay RNG independently
+for each simulation. Model inference consumes public frames and deterministic
+previews. The timings are local arm64 measurements.
+
+## Original experiment
+
 Two rounds of EXLA CPU self-play training improved guided MCTS from **13/32 to
 20/32 Act I wins** and from **2.78 to 3.78 mean HP**. The trained policy used
 directly fell from **30/32 to 24/32 wins**, and its mean HP fell from **7.53 to
 6.19**. The greedy baseline led the Act I comparison with **30/32 wins** and
 **7.88 mean HP**. Training left both guided MCTS tactical scores unchanged.
 
-## Paired evaluation
+### Paired evaluation
 
 Every policy played the same starting scenarios with evaluation seeds 101–108.
 HP is measured on the simulator's 12-point Ironclad scale, averaging wins
@@ -39,7 +184,7 @@ win and HP predictions. Evaluation time was 28.47 seconds for unguided MCTS,
 58.36 seconds for initialized MCTS, and 60.17 seconds for trained MCTS on the
 local arm64 host.
 
-## Training and reproduction
+### Training and reproduction
 
 Run from `ml/` with the [pinned manifest](tactical.v1.json).
 
