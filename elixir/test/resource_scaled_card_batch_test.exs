@@ -48,7 +48,7 @@ defmodule Spire.ResourceScaledCardBatchTest do
               "p" =>
                 Actor.new(:player, 10, 10,
                   energy: example["energy"],
-                  gold: Map.get(example, "gold", 0),
+                  gold: min(Actor.gold_cap(), Map.get(example, "gold", 0)),
                   miracles: example["miracles"],
                   strength: example["strength"],
                   weak: example["weak"],
@@ -101,7 +101,9 @@ defmodule Spire.ResourceScaledCardBatchTest do
                   State.actor!(done, "p").energy, State.actor!(done, "p").miracles} ==
                    {expected["block"], expected["weak"], expected["energy"], expected["miracles"]}
 
-          assert State.actor!(done, "p").gold == Map.get(expected, "gold", 0)
+          assert State.actor!(done, "p").gold ==
+                   min(Actor.gold_cap(), Map.get(expected, "gold", 0))
+
           assert State.zones!(done, "p").hand == expected["hand"]
           assert State.zones!(done, "p").discard == expected["discard"]
           assert done.rng.state == expected["rng_state"]

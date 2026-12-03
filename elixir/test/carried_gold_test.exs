@@ -2,6 +2,19 @@ defmodule Spire.CarriedGoldTest do
   use ExUnit.Case, async: true
   alias Spire.{Actor, Codec, Condition, Effect, Program, Quantity, State, Target}
 
+  test "gain Gold stops at the physical supply cap and spending restores room" do
+    state = State.new(%{"p" => Actor.new(:player, 10, 10, gold: 68)})
+    gain = Effect.gain_gold("p", Quantity.literal(:gold, 5))
+    lose = Effect.lose_gold("p", Quantity.literal(:gold, 1))
+
+    {capped, [trace]} = Program.run(state, gain)
+    assert State.actor!(capped, "p").gold == 70
+    assert trace.after.gold - trace.before.gold == 2
+    {still_capped, _} = Program.run(capped, Program.sequence([lose, gain]))
+    assert State.actor!(still_capped, "p").gold == 70
+    assert Actor.resource_caps(State.actor!(still_capped, "p")).gold == 70
+  end
+
   test "carried Gold remains a typed live combat input through conditions, effects and exchange" do
     gold = Quantity.resource(Target.relative(:self), :gold) |> Quantity.bind_targets(%{self: "p"})
     condition = Condition.compare(:gte, gold, Quantity.literal(:gold, 10))
@@ -11,7 +24,7 @@ defmodule Spire.CarriedGoldTest do
 
     rule = Effect.gain_block("p", amount)
 
-    for value <- [0, 1, 9, 10, 11, 100] do
+    for value <- [0, 1, 9, 10, 11, 70] do
       state =
         State.new(%{
           "p" => Actor.new(:player, 10, 10, gold: value),

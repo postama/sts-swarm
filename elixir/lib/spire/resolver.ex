@@ -204,7 +204,9 @@ defmodule Spire.Resolver do
     gained =
       case op do
         :gain_gold ->
-          if Spire.Power.blocks_gain?(state, effect.target, :gold), do: 0, else: requested
+          if Spire.Power.blocks_gain?(state, effect.target, :gold),
+            do: 0,
+            else: min(Actor.gold_cap() - before.gold, requested)
 
         :lose_gold ->
           -min(before.gold, requested)

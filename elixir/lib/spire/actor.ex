@@ -3,6 +3,7 @@ defmodule Spire.Actor do
   @player_block_cap 20
   @energy_cap 6
   @miracle_cap 5
+  @gold_cap 70
 
   @enforce_keys [:role, :hp, :max_hp]
   defstruct [
@@ -46,6 +47,7 @@ defmodule Spire.Actor do
   def player_block_cap, do: @player_block_cap
   def energy_cap, do: @energy_cap
   def miracle_cap, do: @miracle_cap
+  def gold_cap, do: @gold_cap
 
   @doc "Static ceilings in the same units as the corresponding live resources."
   def resource_caps(actor) do
@@ -53,6 +55,7 @@ defmodule Spire.Actor do
       hp: actor.max_hp,
       block: if(actor.role == :player, do: @player_block_cap),
       energy: @energy_cap,
+      gold: if(actor.role == :player, do: @gold_cap),
       miracles: if(actor.role == :player, do: @miracle_cap),
       orbs: if(actor.role == :player, do: actor.orb_slots)
     })
@@ -125,7 +128,7 @@ defmodule Spire.Actor do
              is_integer(actor.block) and actor.block >= 0 and
              (actor.role != :player or actor.block <= @player_block_cap) and
              is_integer(actor.energy) and actor.energy in 0..@energy_cap and
-             is_integer(actor.gold) and actor.gold >= 0 and
+             is_integer(actor.gold) and actor.gold in 0..@gold_cap and
              (actor.role == :player or actor.gold == 0) and
              is_integer(actor.strength) and actor.strength in 0..Spire.Status.cap(:strength) and
              is_integer(actor.weak) and actor.weak in 0..Spire.Status.cap(:weak) and
