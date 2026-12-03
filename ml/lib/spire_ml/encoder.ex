@@ -748,6 +748,11 @@ defmodule SpireML.Encoder do
     end
   end
 
+  defp walk(value, field, [:entity, :consequence, :enemy_turn] = path, depth, _roles)
+       when is_number(value) and
+              field in [:incoming_hp_loss, :after_hp_loss, :prevented_hp_loss],
+       do: [token(field, {:quantity, :hp}, path, depth, scale(:hp, value))]
+
   defp walk(value, field, path, depth, _roles) when is_number(value),
     do: [token(field, :number, path, depth, scale(field, value))]
 

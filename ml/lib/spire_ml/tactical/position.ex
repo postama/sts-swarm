@@ -22,12 +22,42 @@ defmodule SpireML.Tactical.Position do
   def frame(combat), do: frame(combat, observe(combat))
 
   def frame(combat, frame) do
+    incoming = pass_loss(combat)
+
     previews =
       Enum.map(frame.actions, fn reference ->
-        Consequence.preview(combat, ModelObservation.engine_action(combat, reference))
+        action = ModelObservation.engine_action(combat, reference)
+        preview = Consequence.preview(combat, action)
+
+        case {action, preview} do
+          # The normal discard sequence is a choice boundary in the single-action preview.
+          {:end_turn, _} ->
+            put_enemy_turn(preview, incoming, incoming)
+
+          {_, %{status: :resolved, outcome: :won}} ->
+            put_enemy_turn(preview, incoming, 0)
+
+          {_, %{status: :resolved}} ->
+            after_loss = if is_number(incoming), do: pass_loss(step(combat, reference))
+            put_enemy_turn(preview, incoming, after_loss)
+
+          _ ->
+            preview
+        end
       end)
 
     Map.put(frame, :previews, previews)
+  end
+
+  defp put_enemy_turn(preview, incoming, after_loss) do
+    prevented =
+      if is_number(incoming) and is_number(after_loss), do: max(0, incoming - after_loss)
+
+    Map.put(preview, :enemy_turn, %{
+      incoming_hp_loss: incoming,
+      after_hp_loss: after_loss,
+      prevented_hp_loss: prevented
+    })
   end
 
   def step(combat, reference) do

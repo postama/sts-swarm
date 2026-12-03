@@ -43,7 +43,7 @@ defmodule SpireML.Tactical.Search do
   defp simulate(combat, root, belief, rng, guide, budget, depth, exploration, preview_weight) do
     {seed, rng} = RNG.next53(rng)
     {priors, value} = evaluate(combat, root, guide, RNG.new(seed), 0)
-    priors = preview_priors(combat, root, priors, preview_weight)
+    priors = preview_priors(root, priors, preview_weight)
     tree = %{root.observation => node(root.actions, priors, value, RNG.new(seed))}
 
     {tree, rng} =
@@ -65,41 +65,23 @@ defmodule SpireML.Tactical.Search do
   defp result(action, visits, budget),
     do: %{action: action, visits: visits, policy: Enum.map(visits, fn {_, n} -> n / budget end)}
 
-  defp preview_priors(_combat, _frame, priors, weight) when weight == 0, do: priors
+  defp preview_priors(_frame, priors, weight) when weight == 0, do: priors
 
-  defp preview_priors(combat, frame, priors, weight) do
-    case Position.pass_loss(combat) do
-      nil ->
-        priors
+  defp preview_priors(frame, priors, weight) do
+    if Enum.any?(frame.previews, &is_number(get_in(&1, [:enemy_turn, :incoming_hp_loss]))) do
+      scores =
+        Enum.zip_with(frame.previews, Baseline.scores(frame, 0, 0), fn preview, score ->
+          score + 2.5 * (get_in(preview, [:enemy_turn, :prevented_hp_loss]) || 0)
+        end)
 
-      incoming ->
-        scores =
-          frame.actions
-          |> Enum.zip(frame.previews)
-          |> Enum.zip_with(Baseline.scores(frame, 0, 0), fn {action, preview}, score ->
-            score + 2.5 * prevented_loss(combat, action, preview, incoming)
-          end)
-
-        max_score = Enum.max(scores)
-        weights = Enum.map(scores, &:math.exp(2.0 * (&1 - max_score)))
-        sum = Enum.sum(weights)
-        Enum.zip_with(priors, weights, &((1.0 - weight) * &1 + weight * &2 / sum))
-    end
-  end
-
-  defp prevented_loss(combat, action, %{status: :resolved, actors: actors}, incoming)
-       when incoming > 0 do
-    if actors[combat.player].delta.block > 0 do
-      case combat |> Position.step(action) |> Position.pass_loss() do
-        nil -> 0
-        loss -> max(0, incoming - loss)
-      end
+      max_score = Enum.max(scores)
+      weights = Enum.map(scores, &:math.exp(2.0 * (&1 - max_score)))
+      sum = Enum.sum(weights)
+      Enum.zip_with(priors, weights, &((1.0 - weight) * &1 + weight * &2 / sum))
     else
-      0
+      priors
     end
   end
-
-  defp prevented_loss(_combat, _action, _preview, _incoming), do: 0
 
   defp visit(%{phase: phase} = combat, tree, _guide, _rng, _depth, _exploration)
        when phase in [:won, :lost],

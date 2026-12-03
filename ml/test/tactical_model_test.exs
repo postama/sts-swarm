@@ -68,6 +68,33 @@ defmodule SpireML.TacticalModelTest do
              Model.prepare(Position.frame(%{combat | state: changed}))
   end
 
+  test "tactical context encodes the enemy-turn losses as scaled HP quantities" do
+    [%{combat: attack}, %{combat: idle}] = Benchmark.cases(:tradeoff, 1..1)
+
+    for {combat, expected} <- [
+          {attack, %{"BGDefend_R+" => [1, 0, 1], "BGStrike_R+" => [1, 1, 0]}},
+          {idle, %{"BGDefend_R+" => [0, 0, 0], "BGStrike_R+" => [0, 0, 0]}}
+        ] do
+      frame = Position.frame(combat)
+      prepared = Encoder.prepare_tactical_frame(frame.observation, frame.actions, frame.previews)
+      hp_scale = Encoder.schema_from_prepared(prepared).scales.hp
+
+      for {{:play, action}, candidate} <- Enum.zip(frame.actions, prepared),
+          losses = expected[combat.catalog.copies[action.copy]],
+          losses != nil do
+        context = Enum.find(candidate.entities, &(hd(&1.fields) == 1.0))
+        fields = [:incoming_hp_loss, :after_hp_loss, :prevented_hp_loss]
+
+        for {field, loss} <- Enum.zip(fields, losses) do
+          assert [{{:field, ^field}, {:quantity, :hp}, {:scope, :enemy_turn}, [amount | _]}] =
+                   Enum.filter(context.tokens, &(elem(&1, 0) == {:field, field}))
+
+          assert amount == loss / hp_scale
+        end
+      end
+    end
+  end
+
   test "shared frame encoding preserves independent action features across enemy targets" do
     test_case =
       :act_one
