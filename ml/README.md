@@ -138,7 +138,49 @@ trained policy/value models with and without search.
 Search takes the public list of physical deck copies. It infers the hidden
 draw membership from that list and visible card zones, preserves the known
 top prefix, and resamples concealed order and gameplay RNG for each
-simulation. Search is scoped to solo combat with accounted-for draws and no
-concealed potion deck. Only public observations and legal consequence
-previews reach the model. See the [tactical results](experiments/tactical-results.md)
+simulation. The standalone Tactical experiment uses solo combat with
+accounted-for draws and no concealed potion deck. Campaign search also
+samples potions from the public physical pool. Only public observations and
+legal consequence previews reach the model. See the [tactical results](experiments/tactical-results.md)
 for the recorded comparison.
+
+## Strategic campaign co-training
+
+From this directory, run the seeded Ironclad experiment with EXLA.
+
+```sh
+mix spire.strategic
+mix spire.strategic --smoke
+```
+
+The task defaults to the accelerated Mix environment and accepts
+`--manifest` and `--root`, which default to `experiments/strategic.v1.json`
+and `artifacts/`. The manifest starts at Neow and deals all three Acts
+using an eight-dark and seven-light placeholder board per Act. Board choices
+are visible by token back until visited. Campaign play advances after Act I
+and Act II whenever the engine offers continuation and ends after Act III.
+
+Strategic samples run decisions during self-play and scores legal
+candidates with the shared attention encoder. Its value head predicts campaign
+progress and victory. Progress counts settled floors and adds two floor
+credits per cleared boss, normalized over the supplied maps plus six boss
+credits. A full victory has progress 1 even if a route skipped rooms.
+Strategic fits a value baseline and uses the signed advantage of the selected
+action, a clipped replay importance ratio, and a small entropy bonus.
+
+Tactical searches each combat with the configured simulation budget, preview
+prior, and same-turn lethal proof. Both agents learn from the same campaigns.
+The first round uses uniform Strategic choices and uniform Tactical search
+priors. Later rounds use both preceding checkpoints and continue their Adam
+states over the configured replay window. The run records terminal labels
+for finished campaigns and finished combats. A truncated run can still
+supply combat examples from its completed encounters.
+
+The evaluation compares Random, Heuristic, and Trained Strategic on paired
+seeds, using the final Tactical checkpoint and evaluation search settings for
+all three. Combat mean HP includes losses, and the report includes deck sizes,
+fallback counts, and run stop reasons. The SHA-256 ETF artifacts contain the
+manifest and source provenance, separate policy checkpoints, public campaign
+trajectories, and per-seed evaluation outcomes. The smoke option uses one seed
+per round and one evaluation seed, one epoch, and one Tactical simulation per
+decision. See the [Strategic smoke results](experiments/strategic-results.md).
