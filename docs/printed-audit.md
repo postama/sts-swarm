@@ -31,7 +31,7 @@ strings; update this file instead.
 | Monsters | 140 monsters | 0 | 0 | 140 | 0 | 0 |
 | Encounters | 64 encounters | 0 | 0 | 64 | 0 | 0 |
 | Events | 41 events | 0 | 6 | 35 | 0 | 0 |
-| Neow blessings | 20 blessings | 0 | 0 | 20 | 0 | 0 |
+| Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
 | Player-card & item runtime effects (`Powers` registry) | 66 effects | 66 | 0 | 0 | 0 | 0 |
 | Enemy abilities & combat markers (`Powers` registry) | 32 abilities | 0 | 0 | 32 | 0 | 0 |
 
@@ -41,6 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-03 | Neow blessings (20 cards) | physical retail deck photo | All 20/20 blue-option triplets and 6/6 colorless-unlock padlocks match `Spire.Neow`. **Discrepancy caught in `Spire.Run.start_opening/2`:** every printed card's red opener says `Gain [3 Gold] [Card Reward]`, but `start_opening/2` omits the `+3 Gold` (leaving solo runs at 2 Gold instead of 5 and locking out all 6 `Lose 3 Gold` Neow options). Minor ordering note: printed Option 3 lists reward before HP/Gold loss. Handoff drafted. |
 | 2026-12-03 | Runtime effects & enemy abilities (`Powers` registry, 98 entries) | verified parent cards/items (compendium card images + rulebook v2.30) | Split `Powers` registry audit into 66 player-card/item runtime effects (all flipped to `verified` via their verified parent cards/relics/potions) and 32 enemy abilities/markers (still `pending`, annotated with parent enemies for the upcoming Monster audit). |
 | 2026-12-03 | Final relic fixes (`BGAkabeko`, `BGRed Skull`, `BGCalipers`) | compendium card images | Resolved all 3 remaining relic discrepancies with backward-compatible v1 codec support (`0fc578a6`, `064e3987`, Calipers commit). 0 discrepancies remain across all 382 audited compendium items (655 faces). |
 | 2026-12-03 | Discrepancy fixes (cards & relics) | compendium card images | Fixed `BGClaw+`, `BGMeteorStrike+`, `BGSadistic Nature`/`+`, `BGDouble Tap+` (`fb257007`), `BGLegSweep`, `BGPerseverance` (`5de5db37`), `BGMayhemPower` (`30519fbb`), and `BGRed Skull` price, `BGNinjaScroll` payment, `BGRing of the Serpent` trigger (`9632156e`). Only 3 minor v1-checkpoint-preserving relic differences remain (`BGAkabeko`, `BGCalipers`, `BGRed Skull` trigger). |
@@ -756,28 +757,30 @@ Record each verification session here (newest first).
 
 ## Neow blessings (20)
 
+All 20 printed faces share the red opener `Gain [3 Gold] [Card Reward]. Then choose an option below...` (open fix in `Spire.Run.start_opening/2` for the missing `+3 Gold`).
+
 | Blessing | Status | Source | Notes |
 | --- | --- | --- | --- |
-| Neow #1: `-= -t DX` | pending | — |  |
-| Neow #2: `-u -r DX` | pending | — |  |
-| Neow #3: `-u -? CX` | pending | — |  |
-| Neow #4: `-= -r D!` | pending | — |  |
-| Neow #5: `-u -P C!` | pending | — |  |
-| Neow #6: `-5 -? G!` | pending | — |  |
-| Neow #7: `-= -? G%` | pending | — |  |
-| Neow #8: `-u -5 C%` | pending | — |  |
-| Neow #9: `-P -c G%` | pending | — |  |
-| Neow #10: `-r -t D%` | pending | — |  |
-| Neow #11: `-= -u GR` | pending | — |  |
-| Neow #12: `-t -5 GR` | pending | — |  |
-| Neow #13: `-? -c DR` | pending | — |  |
-| Neow #14: `-? -t CU` | pending | — |  |
-| Neow #15: `-r -5 GU` | pending | — |  |
-| Neow #16: `-u -P DU` | pending | — |  |
-| Neow #17: `-= -P CT` | pending | — |  |
-| Neow #18: `-r -t 3T` | pending | — |  |
-| Neow #19: `-t -5 C)` | pending | — |  |
-| Neow #20: `-r -P CW` | pending | — |  |
+| Neow #1: `-= -t DX` | verified | physical retail deck photo | Padlock (colorless unlock) confirmed |
+| Neow #2: `-u -r DX` | verified | physical retail deck photo | |
+| Neow #3: `-u -? CX` | verified | physical retail deck photo | |
+| Neow #4: `-= -r D!` | verified | physical retail deck photo | Padlock (colorless unlock) confirmed |
+| Neow #5: `-u -P C!` | verified | physical retail deck photo | |
+| Neow #6: `-5 -? G!` | verified | physical retail deck photo | |
+| Neow #7: `-= -? G%` | verified | physical retail deck photo | Padlock (colorless unlock) confirmed |
+| Neow #8: `-u -5 C%` | verified | physical retail deck photo | |
+| Neow #9: `-P -c G%` | verified | physical retail deck photo | |
+| Neow #10: `-r -t D%` | verified | physical retail deck photo | |
+| Neow #11: `-= -u GR` | verified | physical retail deck photo | Padlock (colorless unlock) confirmed |
+| Neow #12: `-t -5 GR` | verified | physical retail deck photo | |
+| Neow #13: `-? -c DR` | verified | physical retail deck photo | |
+| Neow #14: `-? -t CU` | verified | physical retail deck photo | |
+| Neow #15: `-r -5 GU` | verified | physical retail deck photo | |
+| Neow #16: `-u -P DU` | verified | physical retail deck photo | |
+| Neow #17: `-= -P CT` | verified | physical retail deck photo | Padlock (colorless unlock) confirmed |
+| Neow #18: `-r -t 3T` | verified | physical retail deck photo | |
+| Neow #19: `-t -5 C)` | verified | physical retail deck photo | Padlock (colorless unlock) confirmed |
+| Neow #20: `-r -P CW` | verified | physical retail deck photo | Printed order is `Gain [5 Gold] [Card Reward]. Gain a Curse.` |
 
 ## Runtime effects & enemy abilities (98)
 
