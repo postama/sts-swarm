@@ -5,7 +5,11 @@ defmodule Mix.Tasks.Spire.Tactical do
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
-    {options, []} = OptionParser.parse!(args, strict: [manifest: :string, root: :string])
+
+    {options, []} =
+      OptionParser.parse!(args,
+        strict: [manifest: :string, root: :string, checkpoint: :string, suite: :string]
+      )
 
     spec =
       options
@@ -13,7 +17,29 @@ defmodule Mix.Tasks.Spire.Tactical do
       |> File.read!()
       |> :json.decode()
 
-    result = SpireML.Tactical.Experiment.run(spec, Keyword.get(options, :root, "artifacts"))
+    root = Keyword.get(options, :root, "artifacts")
+
+    result =
+      case options[:checkpoint] do
+        nil ->
+          if options[:suite], do: Mix.raise("--suite requires --checkpoint")
+          SpireML.Tactical.Experiment.run(spec, root)
+
+        checkpoint ->
+          SpireML.Tactical.Experiment.evaluate_checkpoint(
+            spec,
+            root,
+            checkpoint,
+            suites(options[:suite])
+          )
+      end
+
     IO.inspect(result, limit: :infinity, printable_limit: :infinity)
   end
+
+  defp suites(nil), do: SpireML.Tactical.Benchmark.suites()
+  defp suites("lethal"), do: [:lethal]
+  defp suites("tradeoff"), do: [:tradeoff]
+  defp suites("act_one"), do: [:act_one]
+  defp suites(other), do: Mix.raise("unknown tactical suite #{inspect(other)}")
 end

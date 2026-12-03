@@ -5,6 +5,50 @@ defmodule SpireML.Tactical.Experiment do
   alias SpireML.{Artifact, Manifest}
   alias SpireML.Tactical.{Baseline, Benchmark, Inference, Model, Position, Search, Trajectory}
 
+  def evaluate_checkpoint(spec, root, checkpoint_id, suites) do
+    validate!(spec)
+    checkpoint = Artifact.read(root, :tactical_checkpoint, checkpoint_id)
+    model = spec["model"]
+    schema = checkpoint.schema
+    {_, predict} = Axon.build(Model.build(schema, model), compiler_options(model["compiler"]))
+    search = search_options(spec["search"])
+    weight = Map.get(spec["search"], "rollout_weight", 0.0)
+    encounters = encounter_set(Map.get(spec, "encounters", "original"))
+    test_cases = cases(spec["evaluation_seeds"], encounters, suites)
+    limit = spec["decision_limit"]
+    workers = Map.get(spec, "workers", 1)
+    parameters = Nx.deserialize(checkpoint.parameters)
+
+    metrics =
+      Inference.with_guide({predict, parameters, schema}, workers, fn guide ->
+        %{
+          greedy: evaluate(:greedy, test_cases, fn _ -> &Baseline.greedy/2 end, limit, workers),
+          rollout_mcts:
+            evaluate(:rollout_mcts, test_cases, search_policy(:uniform, search), limit, workers),
+          trained_policy:
+            evaluate(:trained_policy, test_cases, direct_policy(guide), limit, workers),
+          trained_mcts:
+            evaluate(
+              :trained_mcts,
+              test_cases,
+              search_policy(rollout_guide(guide, weight), search),
+              limit,
+              workers
+            )
+        }
+      end)
+
+    result = %{
+      checkpoint: checkpoint_id,
+      spec: spec,
+      suites: suites,
+      provenance: Map.put(Manifest.provenance(), :tactical_source, source_id()),
+      metrics: metrics
+    }
+
+    Map.put(result, :id, Artifact.write(root, :tactical_evaluation, result))
+  end
+
   def run(spec, root) do
     validate!(spec)
     model = spec["model"]
@@ -253,8 +297,8 @@ defmodule SpireML.Tactical.Experiment do
     end
   end
 
-  defp cases([first, last], encounters),
-    do: Enum.flat_map(Benchmark.suites(), &Benchmark.cases(&1, first..last, encounters))
+  defp cases([first, last], encounters, suites \\ Benchmark.suites()),
+    do: Enum.flat_map(suites, &Benchmark.cases(&1, first..last, encounters))
 
   defp encounter_set("original"), do: :original
   defp encounter_set("expanded"), do: :expanded
@@ -264,6 +308,7 @@ defmodule SpireML.Tactical.Experiment do
       simulations: config["simulations"],
       depth: config["depth"],
       exploration: config["exploration"],
+      root_preview_weight: Map.get(config, "root_preview_weight", 0.0),
       greedy_after_turn: Map.get(config, "greedy_after_turn", :infinity)
     ]
   end

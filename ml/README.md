@@ -110,6 +110,12 @@ contain public frames, root visit fractions, and terminal win and HP-fraction
 labels. Truncated combats are counted and excluded from training.
 Checkpoints and evaluation results are SHA-256-addressed ETF artifacts.
 
+Re-evaluate a saved checkpoint with a separate search configuration by passing
+`--checkpoint CHECKPOINT_SHA256`. Add `--suite lethal`, `--suite tradeoff`, or
+`--suite act_one` for a focused comparison. The preview manifest mixes a
+simulator-backed prior into the root action scores so it can account for HP
+lost when passing through an observable enemy turn.
+
 The held-out suites measure whether the agent finds first-turn lethal,
 meets a damage target while preserving HP through the enemy turn, and wins
 four Act I encounters with an Ironclad starter deck. The Act I report also
