@@ -7,6 +7,22 @@ defmodule SpireML.ScenarioTest do
   @acts ["exordium", "city", "beyond"]
   @recipe %{"mode" => "run", "cards" => ["BGStrike_R"], "copies" => 1}
 
+  test "board_game maps and default run recipes deal the bundled Act I–III layouts" do
+    explicit = Scenario.build(Map.put(@recipe, "maps", "board_game"), 42)
+    defaulted = Scenario.build(@recipe, 42)
+    assert explicit == defaulted
+
+    {run, _} = explicit
+    assert RunMap.room!(run.maps.exordium, "boss").row == 12
+    assert RunMap.room!(run.maps.city, "boss").row == 9
+    assert RunMap.room!(run.maps.beyond, "boss").row == 8
+
+    runs =
+      for seed <- 1..20, do: elem(Scenario.build(Map.put(@recipe, "maps", "board_game"), seed), 0)
+
+    assert Enum.uniq_by(runs, & &1.maps.exordium.paths) |> length() == 2
+  end
+
   test "seeded run recipes deal all three acts and observe the current act after advancement" do
     layouts =
       Map.new(@acts, fn act ->

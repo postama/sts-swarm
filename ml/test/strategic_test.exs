@@ -1,7 +1,17 @@
 defmodule SpireML.StrategicTest do
   use ExUnit.Case
   import ExUnit.CaptureIO
-  alias SpireML.{Artifact, Strategic}
+  alias Spire.RunMap
+  alias SpireML.{Artifact, Scenario, Strategic}
+
+  test "strategic.v1.json uses the bundled board game maps" do
+    spec = "experiments/strategic.v1.json" |> File.read!() |> :json.decode()
+    assert spec["scenario"]["maps"] == "board_game"
+    {run, _} = Scenario.build(spec["scenario"], 1)
+    assert RunMap.room!(run.maps.exordium, "boss").row == 12
+    assert RunMap.room!(run.maps.city, "boss").row == 9
+    assert RunMap.room!(run.maps.beyond, "boss").row == 8
+  end
 
   @tag timeout: 120_000
   test "trains both policies on the replay window and evaluates them on paired seeds" do
@@ -76,8 +86,21 @@ defmodule SpireML.StrategicTest do
 
     search = %{"simulations" => 1, "depth" => 2, "rollout_weight" => 0.9}
 
+    tiny_act = %{
+      "start" => "start",
+      "rooms" => [["start", 0, "combat"], ["boss", 1, "boss"]],
+      "paths" => [["start", "boss"]]
+    }
+
+    tiny_acts = %{"exordium" => tiny_act, "city" => tiny_act, "beyond" => tiny_act}
+
+    scenario =
+      spec["scenario"]
+      |> Map.delete("maps")
+      |> Map.merge(%{"cards" => ["BGInjury"], "acts" => tiny_acts})
+
     spec
-    |> put_in(["scenario", "cards"], ["BGInjury"])
+    |> Map.put("scenario", scenario)
     |> Map.merge(%{
       "training_seeds" => [[1, 1], [31, 31]],
       "evaluation_seeds" => [101, 101],

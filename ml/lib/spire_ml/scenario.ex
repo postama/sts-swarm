@@ -148,6 +148,8 @@ defmodule SpireML.Scenario do
     {run, RNG.new(policy_seed)}
   end
 
+  defp run_maps(%{"maps" => "board_game"}, seed), do: Maps.generate(seed)
+
   defp run_maps(%{"map_layouts" => acts}, seed) do
     layouts =
       Map.new(@regions, fn region ->
@@ -178,6 +180,11 @@ defmodule SpireML.Scenario do
       {region, RunMap.new(rooms, Enum.map(paths, &List.to_tuple/1), start)}
     end)
   end
+
+  defp run_maps(recipe, seed)
+       when not is_map_key(recipe, "maps") and not is_map_key(recipe, "map_layouts") and
+              not is_map_key(recipe, "acts"),
+       do: Maps.generate(seed)
 
   defp map_space("dark"), do: :dark
   defp map_space("light"), do: :light

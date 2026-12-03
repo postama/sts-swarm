@@ -47,16 +47,19 @@ public HP, Block and statuses. They do not estimate the natural frequency of
 game states. The benchmark also starts full combats from setup. Run recipes
 support deterministic worker replay and full-run rollouts.
 
-A `"mode": "run"` recipe can use `"map_layouts"` to deal seeded maps. Supply a
-nonempty list of layouts for each of `"exordium"`, `"city"`, and `"beyond"`.
-Each layout has `"start"`, `"paths"` as `[from, to]` pairs, and `"rooms"` as
-`[key, row, space]` triples. Use `"dark"` for eight dark slots and `"light"` for
-seven light slots. Fixed spaces use the room kinds `"combat"`, `"elite"`,
-`"event"`, `"campfire"`, `"treasure"`, `"shop"`, and `"boss"`. Each route starts
-at a fixed encounter in row 0, advances one row per edge, and leads to a single
-boss. Alternatively, `"acts"` takes one explicit map with fixed room kinds per
-Act. Both recipe forms accept the optional boolean `"act_four_unlocked"`.
-All dealt room tokens are visible at Act setup.
+A `"mode": "run"` recipe defaults to the bundled printed Act I–III boards
+(`"maps": "board_game"`, or omitting map keys), calling
+`Spire.Content.BoardGame.Maps.generate/1`. It can also pass custom
+`"map_layouts"` to deal seeded maps. Supply a nonempty list of layouts for each
+of `"exordium"`, `"city"`, and `"beyond"`. Each layout has `"start"`, `"paths"`
+as `[from, to]` pairs, and `"rooms"` as `[key, row, space]` triples. Use `"dark"`
+for eight dark slots and `"light"` for seven light slots. Fixed spaces use the
+room kinds `"combat"`, `"elite"`, `"event"`, `"campfire"`, `"treasure"`,
+`"shop"`, and `"boss"`. Each route starts at a fixed encounter in row 0,
+advances one row per edge, and leads to a single boss. Alternatively, `"acts"`
+takes one explicit map with fixed room kinds per Act. All recipe forms accept
+the optional boolean `"act_four_unlocked"`. All dealt room tokens are visible at
+Act setup.
 
 A training example contains the pre-action `Spire.ModelObservation`, the
 selected legal reference from that frame, and a separate label vector derived
@@ -155,10 +158,10 @@ mix spire.strategic --smoke
 
 The task defaults to the accelerated Mix environment and accepts
 `--manifest` and `--root`, which default to `experiments/strategic.v1.json`
-and `artifacts/`. The manifest starts at Neow and deals all three Acts
-using an eight-dark and seven-light placeholder board per Act. Board choices
-are visible by token back until visited. Campaign play advances after Act I
-and Act II whenever the engine offers continuation and ends after Act III.
+and `artifacts/`. The manifest starts at Neow and deals all three Acts using
+the bundled printed board layouts (`"maps": "board_game"`), with all dealt map
+tokens visible at Act setup. Campaign play advances after Act I and Act II
+whenever the engine offers continuation and ends after Act III.
 
 Strategic samples run decisions during self-play and scores legal
 candidates with the shared attention encoder. Its value head predicts campaign
