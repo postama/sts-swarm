@@ -22,12 +22,12 @@ strings; update this file instead.
 | Category | Entries | Verified | Partial | Pending | Discrepancy | N/A |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Ironclad cards (base + upgrade faces) | 63 cards | 121 | 0 | 0 | 1 | 4 |
-| Silent cards (base + upgrade faces) | 64 cards | 0 | 0 | 128 | 0 | 0 |
-| Defect cards (base + upgrade faces) | 62 cards | 0 | 0 | 124 | 0 | 0 |
-| Watcher cards (base + upgrade faces) | 64 cards | 0 | 0 | 128 | 0 | 0 |
-| Colorless, curses, statuses & internal cards | 46 cards | 0 | 0 | 58 | 0 | 34 |
-| Relics | 89 relics | 0 | 0 | 88 | 0 | 1 |
-| Potions | 21 potions | 0 | 0 | 21 | 0 | 0 |
+| Silent cards (base + upgrade faces) | 64 cards | 126 | 0 | 0 | 2 | 0 |
+| Defect cards (base + upgrade faces) | 62 cards | 120 | 0 | 0 | 4 | 0 |
+| Watcher cards (base + upgrade faces) | 64 cards | 126 | 0 | 0 | 2 | 0 |
+| Colorless, curses, statuses & internal cards | 46 cards | 50 | 0 | 4 | 4 | 34 |
+| Relics | 89 relics | 73 | 0 | 11 | 5 | 0 |
+| Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
 | Monsters | 140 monsters | 0 | 0 | 140 | 0 | 0 |
 | Encounters | 64 encounters | 0 | 0 | 64 | 0 | 0 |
 | Events | 41 events | 0 | 6 | 35 | 0 | 0 |
@@ -40,6 +40,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-03 | Silent (64), Defect (62), Watcher (64), Colorless (22), Curses (10), Potions (21), Relics (78) | compendium card images (`rustywolf.github.io/sts/`) | Staged visual workflow audit (321 items / 533 faces): 5 high-severity discrepancies (`BGClaw+`, `BGMeteorStrike+`, `BGSadistic Nature`, `BGMayhem`, `BGRed Skull`), 8 minor discrepancies (`BGLegSweep`, `BGTURBO`, `BGPerseverance`, `BGAkabeko`, `BGCalipers`, `BGNinjaScroll`, `BGRed Skull` trigger, `BGRing of the Serpent`), and 13 solo-mode notes. All 10 Curses and 21 Potions matched cleanly. |
 | 2026-12-02 | Ironclad cards (61 cards / 122 faces) | compendium card images (`rustywolf.github.io/sts/`) | Visual workflow audit: 121 faces verified, 1 minor discrepancy (`BGDouble Tap+` omits non-replayable restriction), `BGUppercut+` resolved (2 Vuln, 1 Weak), 3 solo-mode `to any player` notes (`BGDefend_R+`, `BGSpot Weakness`, `BGTrue Grit`). |
 | 2026-12-02 | Initial baseline | Registered Elixir catalog + `docs/catalog.md` | Seeded complete catalog inventory (299 base / 277 upgrade cards, 89 relics, 21 potions, 140 monsters, 64 encounters, 41 events, 20 Neow blessings, 98 powers), carrying over existing rulebook v2.30 inspections (`Heavy Blade`, `Twin Strike`, `Dark Embrace` FAQ) and open-ruling flags. |
 
@@ -117,206 +118,206 @@ Record each verification session here (newest first).
 
 | Key | Base | Upgrade | Source | Notes |
 | --- | --- | --- | --- | --- |
-| `BGAThousandCuts` | pending | pending | — |  |
-| `BGAccuracy` | pending | pending | — |  |
-| `BGAcrobatics` | pending | pending | — |  |
-| `BGAdrenaline` | pending | pending | — |  |
-| `BGAfterImage` | pending | pending | — |  |
-| `BGAllOutAttack` | pending | pending | — |  |
-| `BGBackflip` | pending | pending | — |  |
-| `BGBackstab` | pending | pending | — |  |
-| `BGBane` | pending | pending | — |  |
-| `BGBladeDance` | pending | pending | — |  |
-| `BGBlur` | pending | pending | — |  |
-| `BGBouncingFlask` | pending | pending | — |  |
-| `BGBulletTime` | pending | pending | — |  |
-| `BGBurst` | pending | pending | — |  |
-| `BGCalculatedGamble` | pending | pending | — |  |
-| `BGCatalyst` | pending | pending | — |  |
-| `BGChoke` | pending | pending | — |  |
-| `BGCloakAndDagger` | pending | pending | — |  |
-| `BGConcentrate` | pending | pending | — |  |
-| `BGCorpseExplosion` | pending | pending | — |  |
-| `BGCripplingCloud` | pending | pending | — |  |
-| `BGDaggerSpray` | pending | pending | — |  |
-| `BGDaggerThrow` | pending | pending | — |  |
-| `BGDash` | pending | pending | — |  |
-| `BGDeadlyPoison` | pending | pending | — |  |
-| `BGDefend_G` | pending | pending | — |  |
-| `BGDeflect` | pending | pending | — |  |
-| `BGDieDieDie` | pending | pending | — |  |
-| `BGDistraction` | pending | pending | — |  |
-| `BGDodgeAndRoll` | pending | pending | — |  |
-| `BGDoppelganger` | pending | pending | — |  |
-| `BGEnvenom` | pending | pending | — |  |
-| `BGEscapePlan` | pending | pending | — |  |
-| `BGExpertise` | pending | pending | — |  |
-| `BGFinisher` | pending | pending | — |  |
-| `BGFlechettes` | pending | pending | — |  |
-| `BGFootwork` | pending | pending | — |  |
-| `BGGrandFinale` | pending | pending | — |  |
-| `BGInfinite Blades` | pending | pending | — |  |
-| `BGLegSweep` | pending | pending | — |  |
-| `BGMalaise` | pending | pending | — |  |
-| `BGMasterful Stab` | pending | pending | — |  |
-| `BGNeutralize` | pending | pending | — |  |
-| `BGNoxiousFumes` | pending | pending | — |  |
-| `BGOutmaneuver` | pending | pending | — |  |
-| `BGPiercingWail` | pending | pending | — |  |
-| `BGPoisonedStab` | pending | pending | — |  |
-| `BGPredator` | pending | pending | — |  |
-| `BGPrepared` | pending | pending | — |  |
-| `BGReflex` | pending | pending | — |  |
-| `BGRiddleWithHoles` | pending | pending | — |  |
-| `BGSetup` | pending | pending | — |  |
-| `BGSkewer` | pending | pending | — |  |
-| `BGSlice` | pending | pending | — |  |
-| `BGSneakyStrike` | pending | pending | — |  |
-| `BGStormOfSteel` | pending | pending | — |  |
-| `BGStrike_G` | pending | pending | — |  |
-| `BGSurvivor` | pending | pending | — |  |
-| `BGTactician` | pending | pending | — |  |
-| `BGTerror` | pending | pending | — |  |
-| `BGToolsOfTheTrade` | pending | pending | — |  |
-| `BGUnload` | pending | pending | — |  |
-| `BGWellLaidPlans` | pending | pending | — |  |
-| `BGWraithForm` | pending | pending | — |  |
+| `BGAThousandCuts` | verified | verified | compendium card images | |
+| `BGAccuracy` | verified | verified | compendium card images | |
+| `BGAcrobatics` | verified | verified | compendium card images | |
+| `BGAdrenaline` | verified | verified | compendium card images | |
+| `BGAfterImage` | verified | verified | compendium card images | |
+| `BGAllOutAttack` | verified | verified | compendium card images | |
+| `BGBackflip` | verified | verified | compendium card images | |
+| `BGBackstab` | verified | verified | compendium card images | |
+| `BGBane` | verified | verified | compendium card images | |
+| `BGBladeDance` | verified | verified | compendium card images | |
+| `BGBlur` | verified | verified | compendium card images | |
+| `BGBouncingFlask` | verified | verified | compendium card images | |
+| `BGBulletTime` | verified | verified | compendium card images | |
+| `BGBurst` | verified | verified | compendium card images | |
+| `BGCalculatedGamble` | verified | verified | compendium card images | |
+| `BGCatalyst` | verified | verified | compendium card images | |
+| `BGChoke` | verified | verified | compendium card images | |
+| `BGCloakAndDagger` | verified | verified | compendium card images | |
+| `BGConcentrate` | verified | verified | compendium card images | |
+| `BGCorpseExplosion` | verified | verified | compendium card images | |
+| `BGCripplingCloud` | verified | verified | compendium card images | |
+| `BGDaggerSpray` | verified | verified | compendium card images | |
+| `BGDaggerThrow` | verified | verified | compendium card images | |
+| `BGDash` | verified | verified | compendium card images | Solo note: effect — 2 damage/block (base), 3 damage/block (upg), plus 'You may switch rows with another player.' on both faces. |
+| `BGDeadlyPoison` | verified | verified | compendium card images | |
+| `BGDefend_G` | verified | verified | compendium card images | Solo note: targeting — Defend+ says '2 [Block] to any player.' |
+| `BGDeflect` | verified | verified | compendium card images | |
+| `BGDieDieDie` | verified | verified | compendium card images | |
+| `BGDistraction` | verified | verified | compendium card images | |
+| `BGDodgeAndRoll` | verified | verified | compendium card images | Solo note: targeting — Dodge and Roll says '1 [Block] 1 [Block] Each [Block] can go to any player.' (and Dodge and Roll+ says '1 [Block] 1 [Block] 1 [Block] Each [Block] can go to any player.') |
+| `BGDoppelganger` | verified | verified | compendium card images | |
+| `BGEnvenom` | verified | verified | compendium card images | |
+| `BGEscapePlan` | verified | verified | compendium card images | |
+| `BGExpertise` | verified | verified | compendium card images | |
+| `BGFinisher` | verified | verified | compendium card images | |
+| `BGFlechettes` | verified | verified | compendium card images | |
+| `BGFootwork` | verified | verified | compendium card images | |
+| `BGGrandFinale` | verified | verified | compendium card images | |
+| `BGInfinite Blades` | verified | verified | compendium card images | |
+| `BGLegSweep` | discrepancy | discrepancy | compendium card images | Minor: effect_ordering — image: Top-to-bottom order is apply 1 Weak icon first, then gain 3 Block (base) / 4 Block (upgrade). vs Elixir: Program.sequence executes Effect.gain_card_block(self, 3/4) before Effect.apply_weak(target, 1). |
+| `BGMalaise` | verified | verified | compendium card images | |
+| `BGMasterful Stab` | verified | verified | compendium card images | |
+| `BGNeutralize` | verified | verified | compendium card images | |
+| `BGNoxiousFumes` | verified | verified | compendium card images | |
+| `BGOutmaneuver` | verified | verified | compendium card images | |
+| `BGPiercingWail` | verified | verified | compendium card images | |
+| `BGPoisonedStab` | verified | verified | compendium card images | |
+| `BGPredator` | verified | verified | compendium card images | Solo note: targeting — Both base and upgraded images state "Any player draws 2 cards." |
+| `BGPrepared` | verified | verified | compendium card images | |
+| `BGReflex` | verified | verified | compendium card images | |
+| `BGRiddleWithHoles` | verified | verified | compendium card images | |
+| `BGSetup` | verified | verified | compendium card images | Solo note: targeting — [1 green energy] / [2 green energy] to any player. Exhaust. |
+| `BGSkewer` | verified | verified | compendium card images | |
+| `BGSlice` | verified | verified | compendium card images | |
+| `BGSneakyStrike` | verified | verified | compendium card images | |
+| `BGStormOfSteel` | verified | verified | compendium card images | |
+| `BGStrike_G` | verified | verified | compendium card images | |
+| `BGSurvivor` | verified | verified | compendium card images | |
+| `BGTactician` | verified | verified | compendium card images | |
+| `BGTerror` | verified | verified | compendium card images | |
+| `BGToolsOfTheTrade` | verified | verified | compendium card images | |
+| `BGUnload` | verified | verified | compendium card images | |
+| `BGWellLaidPlans` | verified | verified | compendium card images | |
+| `BGWraithForm` | verified | verified | compendium card images | |
 
 ## Defect cards (62)
 
 | Key | Base | Upgrade | Source | Notes |
 | --- | --- | --- | --- | --- |
-| `BGAllForOne` | pending | pending | — |  |
-| `BGAmplify` | pending | pending | — |  |
-| `BGBallLightning` | pending | pending | — |  |
-| `BGBarrage` | pending | pending | — |  |
-| `BGBeamCell` | pending | pending | — |  |
-| `BGBlizzard` | pending | pending | — |  |
-| `BGBuffer` | pending | pending | — |  |
-| `BGCapacitor` | pending | pending | — |  |
-| `BGChaos` | pending | pending | — |  |
-| `BGChargeBattery` | pending | pending | — |  |
-| `BGClaw` | pending | pending | — |  |
-| `BGClaw2` | pending | pending | — |  |
-| `BGColdSnap` | pending | pending | — |  |
-| `BGCompileDriver` | pending | pending | — |  |
-| `BGConsume` | pending | pending | — |  |
-| `BGCoolheaded` | pending | pending | — |  |
-| `BGCoreSurge` | pending | pending | — |  |
-| `BGDarkness` | pending | pending | — |  |
-| `BGDefend_B` | pending | pending | — |  |
-| `BGDefragment` | pending | pending | — |  |
-| `BGDoomAndGloom` | pending | pending | — |  |
-| `BGDoubleEnergy` | pending | pending | — |  |
-| `BGDualcast` | pending | pending | — |  |
-| `BGEchoForm` | pending | pending | — |  |
-| `BGElectrodynamics` | pending | pending | — |  |
-| `BGEquilibrium` | pending | pending | — |  |
-| `BGFTL` | pending | pending | — |  |
-| `BGFission` | pending | pending | — |  |
-| `BGForceField` | pending | pending | — |  |
-| `BGFusion` | pending | pending | — |  |
-| `BGGlacier` | pending | pending | — |  |
-| `BGGoForTheEyes` | pending | pending | — |  |
-| `BGHeatsinks` | pending | pending | — |  |
-| `BGHologram` | pending | pending | — |  |
-| `BGHyperbeam` | pending | pending | — |  |
-| `BGLeap` | pending | pending | — |  |
-| `BGLoop` | pending | pending | — |  |
-| `BGMachineLearning` | pending | pending | — |  |
-| `BGMelter` | pending | pending | — |  |
-| `BGMeteorStrike` | pending | pending | — |  |
-| `BGMultiCast` | pending | pending | — |  |
-| `BGOverclock` | pending | pending | — |  |
-| `BGRainbow` | pending | pending | — |  |
-| `BGRecursion` | pending | pending | — |  |
-| `BGRecycle` | pending | pending | — |  |
-| `BGReinforcedBody` | pending | pending | — |  |
-| `BGReprogram` | pending | pending | — |  |
-| `BGScrape` | pending | pending | — |  |
-| `BGSeek` | pending | pending | — |  |
-| `BGSkim` | pending | pending | — |  |
-| `BGStack` | pending | pending | — |  |
-| `BGStaticDischarge` | pending | pending | — |  |
-| `BGSteamBarrier` | pending | pending | — |  |
-| `BGStorm` | pending | pending | — |  |
-| `BGStreamline` | pending | pending | — |  |
-| `BGStrike_B` | pending | pending | — |  |
-| `BGSunder` | pending | pending | — |  |
-| `BGSweepingBeam` | pending | pending | — |  |
-| `BGTURBO` | pending | pending | — |  |
-| `BGTempest` | pending | pending | — |  |
-| `BGThunderStrike` | pending | pending | — |  |
-| `BGZap` | pending | pending | — |  |
+| `BGAllForOne` | verified | verified | compendium card images | |
+| `BGAmplify` | verified | verified | compendium card images | |
+| `BGBallLightning` | verified | verified | compendium card images | |
+| `BGBarrage` | verified | verified | compendium card images | |
+| `BGBeamCell` | verified | verified | compendium card images | |
+| `BGBlizzard` | verified | verified | compendium card images | |
+| `BGBuffer` | verified | verified | compendium card images | |
+| `BGCapacitor` | verified | verified | compendium card images | |
+| `BGChaos` | verified | verified | compendium card images | |
+| `BGChargeBattery` | verified | verified | compendium card images | |
+| `BGClaw` | verified | discrepancy | compendium card images | High: damage — image: 1 damage, +3 damage if the topmost card of your discard pile costs 0 (total 4 damage when condition is met) vs Elixir: CardEconomy.on_top_cost(..., Quantity.literal(:energy, 0), Program.hits(..., [Quantity.literal(:damage, 3)]), Program.hits(..., [Quantity.literal(:damage, 1)])) deals 3 damage instead of 4 when the topmost card in the discard pile costs 0 |
+| `BGClaw2` | verified | verified | compendium card images | |
+| `BGColdSnap` | verified | verified | compendium card images | |
+| `BGCompileDriver` | verified | verified | compendium card images | |
+| `BGConsume` | verified | verified | compendium card images | |
+| `BGCoolheaded` | verified | verified | compendium card images | |
+| `BGCoreSurge` | verified | verified | compendium card images | |
+| `BGDarkness` | verified | verified | compendium card images | |
+| `BGDefend_B` | verified | verified | compendium card images | |
+| `BGDefragment` | verified | verified | compendium card images | |
+| `BGDoomAndGloom` | verified | verified | compendium card images | |
+| `BGDoubleEnergy` | verified | verified | compendium card images | |
+| `BGDualcast` | verified | verified | compendium card images | |
+| `BGEchoForm` | verified | verified | compendium card images | |
+| `BGElectrodynamics` | verified | verified | compendium card images | |
+| `BGEquilibrium` | verified | verified | compendium card images | |
+| `BGFTL` | verified | verified | compendium card images | |
+| `BGFission` | verified | verified | compendium card images | |
+| `BGForceField` | verified | verified | compendium card images | |
+| `BGFusion` | verified | verified | compendium card images | |
+| `BGGlacier` | verified | verified | compendium card images | |
+| `BGGoForTheEyes` | verified | verified | compendium card images | |
+| `BGHeatsinks` | verified | verified | compendium card images | |
+| `BGHologram` | verified | verified | compendium card images | |
+| `BGHyperbeam` | verified | verified | compendium card images | |
+| `BGLeap` | verified | verified | compendium card images | Solo note: effect — 2/3 Block to any player. You may switch rows with another player. |
+| `BGLoop` | verified | verified | compendium card images | |
+| `BGMachineLearning` | verified | verified | compendium card images | |
+| `BGMelter` | verified | verified | compendium card images | |
+| `BGMeteorStrike` | verified | discrepancy | compendium card images | High: damage — image: 12 damage vs Elixir: 15 damage |
+| `BGMultiCast` | verified | verified | compendium card images | |
+| `BGOverclock` | verified | verified | compendium card images | |
+| `BGRainbow` | verified | verified | compendium card images | |
+| `BGRecursion` | verified | verified | compendium card images | |
+| `BGRecycle` | verified | verified | compendium card images | |
+| `BGReinforcedBody` | verified | verified | compendium card images | |
+| `BGReprogram` | verified | verified | compendium card images | |
+| `BGScrape` | verified | verified | compendium card images | |
+| `BGSeek` | verified | verified | compendium card images | |
+| `BGSkim` | verified | verified | compendium card images | |
+| `BGStack` | verified | verified | compendium card images | |
+| `BGStaticDischarge` | verified | verified | compendium card images | |
+| `BGSteamBarrier` | verified | verified | compendium card images | |
+| `BGStorm` | verified | verified | compendium card images | |
+| `BGStreamline` | verified | verified | compendium card images | |
+| `BGStrike_B` | verified | verified | compendium card images | |
+| `BGSunder` | verified | verified | compendium card images | |
+| `BGSweepingBeam` | verified | verified | compendium card images | |
+| `BGTURBO` | discrepancy | discrepancy | compendium card images | Minor: rarity — image: Grey Common banner on both TURBO and TURBO+ (Common rarity in the board game) vs Elixir: rarity: :uncommon on both BGTURBO and BGTURBO+ in turbo.ex |
+| `BGTempest` | verified | verified | compendium card images | |
+| `BGThunderStrike` | verified | verified | compendium card images | |
+| `BGZap` | verified | verified | compendium card images | |
 
 ## Watcher cards (64)
 
 | Key | Base | Upgrade | Source | Notes |
 | --- | --- | --- | --- | --- |
-| `BGBattleHymn` | pending | pending | — |  |
-| `BGBlasphemy` | pending | pending | — |  |
-| `BGBrilliance` | pending | pending | — |  |
-| `BGCarveReality` | pending | pending | — |  |
-| `BGCollect` | pending | pending | — |  |
-| `BGConclude` | pending | pending | — |  |
-| `BGConjureBlade` | pending | pending | — |  |
-| `BGConsecrate` | pending | pending | — |  |
-| `BGCrescendo` | pending | pending | — |  |
-| `BGCrushJoints` | pending | pending | — |  |
-| `BGCutThroughFate` | pending | pending | — |  |
-| `BGDefend_W` | pending | pending | — |  |
-| `BGDeusExMachina` | pending | pending | — |  |
-| `BGDevaForm` | pending | pending | — |  |
-| `BGDevotion` | pending | pending | — |  |
-| `BGEmptyBody` | pending | pending | — |  |
-| `BGEmptyFist` | pending | pending | — |  |
-| `BGEmptyMind` | pending | pending | — |  |
-| `BGEruption` | pending | pending | — |  |
-| `BGEstablishment` | pending | pending | — |  |
-| `BGFearNoEvil` | pending | pending | — |  |
-| `BGFlurryOfBlows` | pending | pending | — |  |
-| `BGFlyingSleeves` | pending | pending | — |  |
-| `BGForeignInfluence` | pending | pending | — |  |
-| `BGForesight` | pending | pending | — |  |
-| `BGHalt` | pending | pending | — |  |
-| `BGIndignation` | pending | pending | — |  |
-| `BGInnerPeace` | pending | pending | — |  |
-| `BGJudgment` | pending | pending | — |  |
-| `BGJustLucky` | pending | pending | — |  |
-| `BGLikeWater` | pending | pending | — |  |
-| `BGMeditate` | pending | pending | — |  |
-| `BGMentalFortress` | pending | pending | — |  |
-| `BGNirvana` | pending | pending | — |  |
-| `BGOmega` | pending | pending | — |  |
-| `BGOmniscience` | pending | pending | — | Open ruling: unplayable Skill search/skip needs printed wording check |
-| `BGPerseverance` | pending | pending | — |  |
-| `BGPray` | pending | pending | — |  |
-| `BGProstrate` | pending | pending | — |  |
-| `BGProtect` | pending | pending | — |  |
-| `BGRagnarok` | pending | pending | — |  |
-| `BGReachHeaven` | pending | pending | — |  |
-| `BGRushdown` | pending | pending | — |  |
-| `BGSandsOfTime` | pending | pending | — |  |
-| `BGSashWhip` | pending | pending | — |  |
-| `BGScrawl` | pending | pending | — |  |
-| `BGSignatureMove` | pending | pending | — |  |
-| `BGSimmeringFury` | pending | pending | — |  |
-| `BGSpiritShield` | pending | pending | — |  |
-| `BGStrike_W` | pending | pending | — |  |
-| `BGStudy` | pending | pending | — |  |
-| `BGSwivel` | pending | pending | — |  |
-| `BGTalkToTheHand` | pending | pending | — |  |
-| `BGTantrum` | pending | pending | — |  |
-| `BGThirdEye` | pending | pending | — |  |
-| `BGTranquility` | pending | pending | — |  |
-| `BGVault` | pending | pending | — |  |
-| `BGVigilance` | pending | pending | — |  |
-| `BGWallop` | pending | pending | — |  |
-| `BGWeave` | pending | pending | — |  |
-| `BGWindmillStrike` | pending | pending | — |  |
-| `BGWish` | pending | pending | — |  |
-| `BGWorship` | pending | pending | — |  |
-| `BGWreathOfFlame` | pending | pending | — |  |
+| `BGBattleHymn` | verified | verified | compendium card images | |
+| `BGBlasphemy` | verified | verified | compendium card images | |
+| `BGBrilliance` | verified | verified | compendium card images | |
+| `BGCarveReality` | verified | verified | compendium card images | |
+| `BGCollect` | verified | verified | compendium card images | |
+| `BGConclude` | verified | verified | compendium card images | |
+| `BGConjureBlade` | verified | verified | compendium card images | |
+| `BGConsecrate` | verified | verified | compendium card images | |
+| `BGCrescendo` | verified | verified | compendium card images | |
+| `BGCrushJoints` | verified | verified | compendium card images | |
+| `BGCutThroughFate` | verified | verified | compendium card images | |
+| `BGDefend_W` | verified | verified | compendium card images | Solo note: targeting — Defend+ (upgrade): '2 Block to any player.' |
+| `BGDeusExMachina` | verified | verified | compendium card images | |
+| `BGDevaForm` | verified | verified | compendium card images | |
+| `BGDevotion` | verified | verified | compendium card images | |
+| `BGEmptyBody` | verified | verified | compendium card images | |
+| `BGEmptyFist` | verified | verified | compendium card images | |
+| `BGEmptyMind` | verified | verified | compendium card images | |
+| `BGEruption` | verified | verified | compendium card images | |
+| `BGEstablishment` | verified | verified | compendium card images | |
+| `BGFearNoEvil` | verified | verified | compendium card images | |
+| `BGFlurryOfBlows` | verified | verified | compendium card images | |
+| `BGFlyingSleeves` | verified | verified | compendium card images | |
+| `BGForeignInfluence` | verified | verified | compendium card images | Solo note: effect — Cost 2 Attack: '3 damage (4 on +) - or - Play a copy of the last Attack played by another player this turn.' |
+| `BGForesight` | verified | verified | compendium card images | |
+| `BGHalt` | verified | verified | compendium card images | |
+| `BGIndignation` | verified | verified | compendium card images | |
+| `BGInnerPeace` | verified | verified | compendium card images | |
+| `BGJudgment` | verified | verified | compendium card images | |
+| `BGJustLucky` | verified | verified | compendium card images | |
+| `BGLikeWater` | verified | verified | compendium card images | |
+| `BGMeditate` | verified | verified | compendium card images | |
+| `BGMentalFortress` | verified | verified | compendium card images | |
+| `BGNirvana` | verified | verified | compendium card images | |
+| `BGOmega` | verified | verified | compendium card images | |
+| `BGOmniscience` | verified | verified | compendium card images | |
+| `BGPerseverance` | discrepancy | discrepancy | compendium card images | Minor: body / block_gain — image: Retain. 1[Block] / +2[Block] if this was Retained last turn. (2[Block] / +2[Block] upgraded) — "+2[Block]" modifies the single Block grant rather than granting a second separate Block instance. vs Elixir: Program.sequence([Effect.gain_card_block(own, Quantity.literal(:block, block)), Program.conditional(retained, Effect.gain_card_block(own, Quantity.literal(:block, 2)))]) executes two separate gain_card_block effects when retained, which applies :card_block_bonus (e.g., Dexterity/Footwork) and emits block-gained events twice instead of once. |
+| `BGPray` | verified | verified | compendium card images | |
+| `BGProstrate` | verified | verified | compendium card images | |
+| `BGProtect` | verified | verified | compendium card images | |
+| `BGRagnarok` | verified | verified | compendium card images | |
+| `BGReachHeaven` | verified | verified | compendium card images | |
+| `BGRushdown` | verified | verified | compendium card images | |
+| `BGSandsOfTime` | verified | verified | compendium card images | |
+| `BGSashWhip` | verified | verified | compendium card images | |
+| `BGScrawl` | verified | verified | compendium card images | |
+| `BGSignatureMove` | verified | verified | compendium card images | |
+| `BGSimmeringFury` | verified | verified | compendium card images | |
+| `BGSpiritShield` | verified | verified | compendium card images | |
+| `BGStrike_W` | verified | verified | compendium card images | |
+| `BGStudy` | verified | verified | compendium card images | |
+| `BGSwivel` | verified | verified | compendium card images | |
+| `BGTalkToTheHand` | verified | verified | compendium card images | |
+| `BGTantrum` | verified | verified | compendium card images | |
+| `BGThirdEye` | verified | verified | compendium card images | |
+| `BGTranquility` | verified | verified | compendium card images | |
+| `BGVault` | verified | verified | compendium card images | |
+| `BGVigilance` | verified | verified | compendium card images | |
+| `BGWallop` | verified | verified | compendium card images | |
+| `BGWeave` | verified | verified | compendium card images | |
+| `BGWindmillStrike` | verified | verified | compendium card images | |
+| `BGWish` | verified | verified | compendium card images | |
+| `BGWorship` | verified | verified | compendium card images | |
+| `BGWreathOfFlame` | verified | verified | compendium card images | |
 
 ## Colorless, curses, statuses & internal cards (46)
 
@@ -326,38 +327,38 @@ Record each verification session here (newest first).
 | `BGDazed` | status | pending | n/a | — |  |
 | `BGSlimed` | status | pending | n/a | — |  |
 | `BGVoidCard` | status | pending | n/a | — | Check printed face and physical Status supply convention |
-| `BGAscendersBane` | curse | pending | n/a | — |  |
-| `BGClumsy` | curse | pending | n/a | — |  |
-| `BGDecay` | curse | pending | n/a | — |  |
-| `BGDoubt` | curse | pending | n/a | — |  |
-| `BGInjury` | curse | pending | n/a | — |  |
-| `BGPain` | curse | pending | n/a | — |  |
-| `BGParasite` | curse | pending | n/a | — |  |
-| `BGRegret` | curse | pending | n/a | — |  |
-| `BGShame` | curse | pending | n/a | — |  |
-| `BGWrithe` | curse | pending | n/a | — |  |
-| `BGHandOfGreed` | attack | pending | pending | — |  |
-| `BGApotheosis` | power | pending | pending | — |  |
-| `BGMayhem` | power | pending | pending | — |  |
-| `BGThe Bomb` | power | pending | pending | — |  |
-| `BGMaster of Strategy` | skill | pending | pending | — |  |
-| `BGDramatic Entrance` | attack | pending | pending | — |  |
-| `BGFlash of Steel` | attack | pending | pending | — |  |
-| `BGMind Blast` | attack | pending | pending | — |  |
-| `BGSwift Strike` | attack | pending | pending | — |  |
-| `BGPanache` | power | pending | pending | — |  |
-| `BGSadistic Nature` | power | pending | pending | — |  |
-| `BGBlind` | skill | pending | pending | — |  |
-| `BGDarkShackles` | skill | pending | pending | — |  |
-| `BGFinesse` | skill | pending | pending | — |  |
-| `BGGhostly` | skill | pending | pending | — |  |
-| `BGGood Instincts` | skill | pending | pending | — |  |
-| `BGImpatience` | skill | pending | pending | — |  |
-| `BGMadness` | skill | pending | pending | — |  |
-| `BGPanacea` | skill | pending | pending | — |  |
-| `BGPurity` | skill | pending | pending | — |  |
-| `BGThinking Ahead` | skill | pending | pending | — |  |
-| `BGTrip` | skill | pending | pending | — |  |
+| `BGAscendersBane` | curse | verified | n/a | compendium card images | |
+| `BGClumsy` | curse | verified | n/a | compendium card images | |
+| `BGDecay` | curse | verified | n/a | compendium card images | |
+| `BGDoubt` | curse | verified | n/a | compendium card images | |
+| `BGInjury` | curse | verified | n/a | compendium card images | |
+| `BGPain` | curse | verified | n/a | compendium card images | |
+| `BGParasite` | curse | verified | n/a | compendium card images | |
+| `BGRegret` | curse | verified | n/a | compendium card images | |
+| `BGShame` | curse | verified | n/a | compendium card images | |
+| `BGWrithe` | curse | verified | n/a | compendium card images | |
+| `BGHandOfGreed` | attack | verified | verified | compendium card images | |
+| `BGApotheosis` | power | verified | verified | compendium card images | |
+| `BGMayhem` | power | discrepancy | discrepancy | compendium card images | High: power_trigger — image: Start of turn: Draw 1 card. Immediately play it for 0 Energy. vs Elixir: BGMayhemPower in powers/mayhem.ex is defined as an active ability with Trigger.new(:turn_end, body, actor: own, max_per_turn: 1) (allowing manual activation during the play phase and auto-triggering at :turn_end if unused, including on the turn Mayhem is played) instead of an automatic :turn_start trigger. |
+| `BGThe Bomb` | power | verified | verified | compendium card images | |
+| `BGMaster of Strategy` | skill | verified | verified | compendium card images | |
+| `BGDramatic Entrance` | attack | verified | verified | compendium card images | |
+| `BGFlash of Steel` | attack | verified | verified | compendium card images | |
+| `BGMind Blast` | attack | verified | verified | compendium card images | |
+| `BGSwift Strike` | attack | verified | verified | compendium card images | Solo note: row_switch_effect — Includes 'You may switch rows with another player.' on both Swift Strike and Swift Strike+. |
+| `BGPanache` | power | verified | verified | compendium card images | |
+| `BGSadistic Nature` | power | discrepancy | discrepancy | compendium card images | High: cost — image: Energy cost is 0 on both Sadistic Nature and Sadistic Nature+. vs Elixir: Energy cost is set to Quantity.literal(:energy, 1) (cost 1) in sadistic_nature.ex. |
+| `BGBlind` | skill | verified | verified | compendium card images | |
+| `BGDarkShackles` | skill | verified | verified | compendium card images | |
+| `BGFinesse` | skill | verified | verified | compendium card images | |
+| `BGGhostly` | skill | verified | verified | compendium card images | |
+| `BGGood Instincts` | skill | verified | verified | compendium card images | Solo note: targeting — Card text says "1 [Block] to any player." (base) and "2 [Block] to any player." (upgraded). |
+| `BGImpatience` | skill | verified | verified | compendium card images | |
+| `BGMadness` | skill | verified | verified | compendium card images | |
+| `BGPanacea` | skill | verified | verified | compendium card images | Solo note: target — Base: 'Remove all [Weak] [Vulnerable] from any player.' Upgrade: 'Remove all [Weak] [Vulnerable] from all players.' |
+| `BGPurity` | skill | verified | verified | compendium card images | |
+| `BGThinking Ahead` | skill | verified | verified | compendium card images | |
+| `BGTrip` | skill | verified | verified | compendium card images | |
 | `BGShivSurrogate` | attack | n/a | n/a | — | Internal choice/surrogate definition; verify under parent card/relic |
 | `BGBecomeAlmighty` | status | n/a | n/a | — | Internal choice/surrogate definition; verify under parent card/relic |
 | `BGDuality2Block` | status | n/a | n/a | — | Internal choice/surrogate definition; verify under parent card/relic |
@@ -373,91 +374,91 @@ Record each verification session here (newest first).
 
 | Key | Status | Source | Notes |
 | --- | --- | --- | --- |
-| `BGAkabeko` | pending | — |  |
-| `BGAnchor` | pending | — |  |
-| `BGAstrolabe` | pending | — |  |
-| `BGBag of Preparation` | pending | — |  |
-| `BGBird Faced Urn` | pending | — |  |
-| `BGBlack Blood` | pending | — |  |
-| `BGBlood Vial` | pending | — |  |
-| `BGBlue Candle` | pending | — |  |
-| `BGCalipers` | pending | — |  |
-| `BGCalling Bell` | pending | — |  |
-| `BGCaptainsWheel` | pending | — |  |
-| `BGCentennialPuzzle` | pending | — |  |
-| `BGCharonsAshes` | pending | — |  |
-| `BGCoffee Dripper` | pending | — |  |
+| `BGAkabeko` | discrepancy | compendium card images | Minor: mechanic / resource type (Strength vs HitBonus) — image: Once per combat: Gain 1 Strength (muscle icon) for one Attack. (Shop price: 6 Gold) vs Elixir: Relic.active with max_per_combat: 1 applies "vigor_for_next_attack" (duration: :attack_end) granting HitBonus.new(Condition.all([]), Quantity.literal(:damage, 1)) instead of +1 :strength resource. Shop price in relics.ex is 6 Gold. |
+| `BGAnchor` | verified | compendium card images | |
+| `BGAstrolabe` | verified | compendium card images | |
+| `BGBag of Preparation` | verified | compendium card images | |
+| `BGBird Faced Urn` | verified | compendium card images | |
+| `BGBlack Blood` | verified | compendium card images | |
+| `BGBlood Vial` | verified | compendium card images | |
+| `BGBlue Candle` | verified | compendium card images | |
+| `BGCalipers` | discrepancy | compendium card images | Minor: activation timing — image: Once per combat: Keep your leftover Block from last turn. (Shop price: 6 Gold) vs Elixir: Relic.active with max_per_combat: 1 applies "preserve_block_at_next_reset" (duration: :after_reset, reset_retention: [:block]), which must be activated on the preceding turn before enemy actions and turn_reset rather than reactively at start of next turn. Shop price in relics.ex is 6 Gold. |
+| `BGCalling Bell` | verified | compendium card images | |
+| `BGCaptainsWheel` | verified | compendium card images | |
+| `BGCentennialPuzzle` | verified | compendium card images | |
+| `BGCharonsAshes` | verified | compendium card images | |
+| `BGCoffee Dripper` | verified | compendium card images | |
 | `BGCrackedCore` | pending | — |  |
-| `BGCursed Key` | pending | — |  |
-| `BGDead Branch` | pending | — |  |
+| `BGCursed Key` | verified | compendium card images | |
+| `BGDead Branch` | verified | compendium card images | |
 | `BGDiscardedHallwayEvent` | pending | — |  |
 | `BGDiscardedMerchantEvent` | pending | — |  |
 | `BGDiscardedOld Coin` | pending | — |  |
-| `BGDollysMirror` | pending | — |  |
-| `BGDu-Vu Doll` | pending | — |  |
-| `BGDuality` | pending | — |  |
-| `BGEctoplasm` | pending | — |  |
-| `BGEmpty Cage` | pending | — |  |
-| `BGEnchiridion` | pending | — |  |
-| `BGFrozenCore` | pending | — |  |
-| `BGFusion Hammer` | pending | — |  |
-| `BGGambling Chip` | pending | — |  |
-| `BGGolden Idol` | pending | — |  |
-| `BGGoldenEye` | pending | — |  |
-| `BGGremlin Horn` | pending | — |  |
-| `BGHappy Flower` | pending | — |  |
-| `BGHolyWater` | pending | — |  |
-| `BGHornCleat` | pending | — |  |
-| `BGIce Cream` | pending | — |  |
-| `BGIncense Burner` | pending | — |  |
-| `BGInkBottle` | pending | — |  |
-| `BGLantern` | pending | — |  |
-| `BGMarkOfPain` | pending | — |  |
-| `BGMeat on the Bone` | pending | — |  |
-| `BGMercury Hourglass` | pending | — |  |
-| `BGMolten Egg 2` | pending | — |  |
-| `BGMummified Hand` | pending | — |  |
-| `BGMutagenicStrength` | pending | — |  |
-| `BGNecronomicon` | pending | — |  |
-| `BGNilry's Codex` | pending | — |  |
-| `BGNinjaScroll` | pending | — |  |
-| `BGOddly Smooth Stone` | pending | — |  |
-| `BGOld Coin` | n/a | — | Historical codec marker; absent from playable supplies |
-| `BGOmamori` | pending | — |  |
-| `BGOrichalcum` | pending | — |  |
-| `BGOrrery` | pending | — |  |
-| `BGPandora's Box` | pending | — |  |
-| `BGPeace Pipe` | pending | — |  |
-| `BGPen Nib` | pending | — |  |
-| `BGPocketwatch` | pending | — |  |
+| `BGDollysMirror` | verified | compendium card images | Solo note: targeting — Die [1]: "Trigger a die relic ability. Its owner gains the effect." (can target any player's die relic in multiplayer, with its owner gaining the effect) |
+| `BGDu-Vu Doll` | verified | compendium card images | |
+| `BGDuality` | verified | compendium card images | |
+| `BGEctoplasm` | verified | compendium card images | |
+| `BGEmpty Cage` | verified | compendium card images | |
+| `BGEnchiridion` | verified | compendium card images | |
+| `BGFrozenCore` | verified | compendium card images | |
+| `BGFusion Hammer` | verified | compendium card images | |
+| `BGGambling Chip` | verified | compendium card images | |
+| `BGGolden Idol` | verified | compendium card images | |
+| `BGGoldenEye` | verified | compendium card images | |
+| `BGGremlin Horn` | verified | compendium card images | |
+| `BGHappy Flower` | verified | compendium card images | |
+| `BGHolyWater` | verified | compendium card images | |
+| `BGHornCleat` | verified | compendium card images | |
+| `BGIce Cream` | verified | compendium card images | |
+| `BGIncense Burner` | verified | compendium card images | |
+| `BGInkBottle` | verified | compendium card images | |
+| `BGLantern` | verified | compendium card images | |
+| `BGMarkOfPain` | verified | compendium card images | |
+| `BGMeat on the Bone` | verified | compendium card images | |
+| `BGMercury Hourglass` | verified | compendium card images | |
+| `BGMolten Egg 2` | verified | compendium card images | |
+| `BGMummified Hand` | verified | compendium card images | |
+| `BGMutagenicStrength` | verified | compendium card images | |
+| `BGNecronomicon` | verified | compendium card images | |
+| `BGNilry's Codex` | verified | compendium card images | Solo note: targeting / solo-mode scope — [4] Trigger a [2] ability. Its owner gains the effect. |
+| `BGNinjaScroll` | discrepancy | compendium card images | Minor: payment metadata (relics.ex) — image: Standard shared-deck relic with 6 Gold merchant price (ninja_scroll_base.png). Combat effect in ninja_scroll.ex matches ('Once per combat: 1 [Shiv] 1 [Shiv] Treat each [Shiv] as a separate 0 cost Attack.'). vs Elixir: elixir/lib/spire/content/board_game/relics.ex @merchant_terms sets "BGNinjaScroll" => {6, false} (payment: false), whereas all other priced shared-deck relics have payment: true (preventing Ninja Scroll from being offered/used as relic payment in events like Face Trader or N'loth). ninja_scroll.ex itself matches the card image. |
+| `BGOddly Smooth Stone` | verified | compendium card images | |
+| `BGOld Coin` | verified | compendium card images | |
+| `BGOmamori` | verified | compendium card images | |
+| `BGOrichalcum` | verified | compendium card images | |
+| `BGOrrery` | verified | compendium card images | |
+| `BGPandora's Box` | verified | compendium card images | |
+| `BGPeace Pipe` | verified | compendium card images | |
+| `BGPen Nib` | verified | compendium card images | |
+| `BGPocketwatch` | verified | compendium card images | |
 | `BGPrismaticShard` | pending | — |  |
-| `BGRed Skull` | pending | — |  |
-| `BGRedMask` | pending | — |  |
-| `BGRegal Pillow` | pending | — |  |
-| `BGRing of the Serpent` | pending | — |  |
+| `BGRed Skull` | discrepancy | compendium card images | High: price — image: 9 Gold (coin icon in bottom-right corner) vs Elixir: 8 Gold (in elixir/lib/spire/content/board_game/relics.ex @merchant_terms); Minor: trigger_timing — image: "Once per combat: Gain [Strength] if you shuffled your draw pile this combat." (activatable once-per-combat relic wording, like Self-Forming Clay / Centennial Puzzle) vs Elixir: Automatic Trigger.new(:draw_pile_shuffled, Effect.gain_strength(owner, 1), actor: owner, max_per_combat: 1) rather than Relic.active with a shuffled-this-combat condition |
+| `BGRedMask` | verified | compendium card images | |
+| `BGRegal Pillow` | verified | compendium card images | |
+| `BGRing of the Serpent` | discrepancy | compendium card images | Minor: trigger_timing — image: "Start of turn: Draw a card." vs Elixir: Power.new("BGRing of the Serpent", [], turn_bonuses: [Quantity.literal(:count, 1)]) — increases the :draw phase hand draw by +1 before the die roll instead of triggering at :turn_start after the die roll |
 | `BGRing of the Snake` | pending | — |  |
-| `BGRunic Pyramid` | pending | — |  |
+| `BGRunic Pyramid` | verified | compendium card images | |
 | `BGSecretPortalRelic` | pending | — |  |
-| `BGSelf Forming Clay` | pending | — |  |
-| `BGSnecko Eye` | pending | — |  |
-| `BGSozu` | pending | — |  |
-| `BGSsserpentHead` | pending | — |  |
-| `BGStoneCalendar` | pending | — |  |
-| `BGStrikeDummy` | pending | — |  |
-| `BGSundial` | pending | — |  |
-| `BGTheAbacus` | pending | — |  |
-| `BGTheBoot` | pending | — |  |
-| `BGTheCourier` | pending | — |  |
-| `BGTiny House` | pending | — |  |
-| `BGToolbox` | pending | — |  |
-| `BGToxic Egg 2` | pending | — |  |
-| `BGTungstenRod` | pending | — |  |
-| `BGVajra` | pending | — |  |
-| `BGWar Paint` | pending | — |  |
-| `BGWhetstone` | pending | — |  |
-| `BGWhite Beast Statue` | pending | — |  |
-| `BGWingedGreaves` | pending | — |  |
-| `BGWristBlade` | pending | — |  |
+| `BGSelf Forming Clay` | verified | compendium card images | |
+| `BGSnecko Eye` | verified | compendium card images | |
+| `BGSozu` | verified | compendium card images | |
+| `BGSsserpentHead` | verified | compendium card images | |
+| `BGStoneCalendar` | verified | compendium card images | |
+| `BGStrikeDummy` | verified | compendium card images | |
+| `BGSundial` | verified | compendium card images | |
+| `BGTheAbacus` | verified | compendium card images | |
+| `BGTheBoot` | verified | compendium card images | |
+| `BGTheCourier` | verified | compendium card images | |
+| `BGTiny House` | verified | compendium card images | |
+| `BGToolbox` | verified | compendium card images | |
+| `BGToxic Egg 2` | verified | compendium card images | |
+| `BGTungstenRod` | verified | compendium card images | |
+| `BGVajra` | verified | compendium card images | |
+| `BGWar Paint` | verified | compendium card images | |
+| `BGWhetstone` | verified | compendium card images | |
+| `BGWhite Beast Statue` | verified | compendium card images | |
+| `BGWingedGreaves` | verified | compendium card images | |
+| `BGWristBlade` | verified | compendium card images | |
 | `BoardGame:BGMiracles` | pending | — |  |
 | `BoardGame:BGShivs` | pending | — |  |
 | `BoardGame:BGTheDieRelic` | pending | — |  |
@@ -467,27 +468,27 @@ Record each verification session here (newest first).
 
 | Key | Status | Source | Notes |
 | --- | --- | --- | --- |
-| `BGAncientPotion` | pending | — |  |
-| `BGAttackPotion` | pending | — |  |
-| `BGBlock Potion` | pending | — |  |
-| `BGBloodPotion` | pending | — |  |
-| `BGCunningPotion` | pending | — |  |
-| `BGDistilledChaos` | pending | — |  |
-| `BGElixirPotion` | pending | — |  |
-| `BGEnergy Potion` | pending | — |  |
-| `BGEntropicBrew` | pending | — |  |
-| `BGExplosive Potion` | pending | — |  |
-| `BGFairyPotion` | pending | — |  |
-| `BGFearPotion` | pending | — |  |
-| `BGFire Potion` | pending | — |  |
-| `BGGamblersBrew` | pending | — |  |
-| `BGGhostInAJar` | pending | — |  |
-| `BGLiquidMemories` | pending | — |  |
-| `BGSkillPotion` | pending | — |  |
-| `BGSneckoOil` | pending | — |  |
-| `BGSteroidPotion` | pending | — |  |
-| `BGSwift Potion` | pending | — |  |
-| `BGWeak_Potion` | pending | — |  |
+| `BGAncientPotion` | verified | compendium card images | |
+| `BGAttackPotion` | verified | compendium card images | |
+| `BGBlock Potion` | verified | compendium card images | |
+| `BGBloodPotion` | verified | compendium card images | |
+| `BGCunningPotion` | verified | compendium card images | |
+| `BGDistilledChaos` | verified | compendium card images | |
+| `BGElixirPotion` | verified | compendium card images | |
+| `BGEnergy Potion` | verified | compendium card images | |
+| `BGEntropicBrew` | verified | compendium card images | |
+| `BGExplosive Potion` | verified | compendium card images | |
+| `BGFairyPotion` | verified | compendium card images | |
+| `BGFearPotion` | verified | compendium card images | |
+| `BGFire Potion` | verified | compendium card images | |
+| `BGGamblersBrew` | verified | compendium card images | |
+| `BGGhostInAJar` | verified | compendium card images | |
+| `BGLiquidMemories` | verified | compendium card images | |
+| `BGSkillPotion` | verified | compendium card images | |
+| `BGSneckoOil` | verified | compendium card images | |
+| `BGSteroidPotion` | verified | compendium card images | |
+| `BGSwift Potion` | verified | compendium card images | |
+| `BGWeak_Potion` | verified | compendium card images | |
 
 ## Monsters (140)
 
