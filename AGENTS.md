@@ -50,3 +50,11 @@ For catalog work, verify behavior against its source, add focused behavioral
 coverage, and follow the established workflow of separate commits for each
 shared behavior or catalog entity. Report what was verified and any remaining
 limitations.
+
+For physical-component photos shared via Google Drive
+(`https://drive.google.com/file/d/<ID>/view...`), do not use the browser
+subagent (its webview cancels downloads from `drive.usercontent.google.com`).
+Instead, fetch the full-resolution image into the conversation scratch
+directory with
+`curl -fsSL --create-dirs -o <scratch_path> "https://drive.usercontent.google.com/download?id=<ID>&export=download"`
+and inspect it with `read_file`.
