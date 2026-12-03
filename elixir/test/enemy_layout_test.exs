@@ -173,6 +173,46 @@ defmodule Spire.EnemyLayoutTest do
     assert State.zones!(right.state, "p").draw_blocked
   end
 
+  test "Shield and Spear can face the empty row after either enemy is defeated" do
+    alias Spire.{Action, Effect, Encounter}
+    alias Spire.Content.BoardGame.Encounters
+
+    kill =
+      Card.new(
+        "kill",
+        Quantity.literal(:energy, 0),
+        :skill,
+        Effect.damage(Spire.Target.relative(:target), Quantity.literal(:damage, 50)),
+        target: :enemy
+      )
+
+    catalog = Catalog.new([kill], %{"kill" => kill.key})
+
+    player =
+      State.new(%{"p" => Actor.new(:player, 100, 100)}, 42)
+      |> State.put_zones("p", Zones.new(hand: ["kill"]))
+
+    {encounter, _, _} =
+      Encounters.prepare("BoardGame:Shield and Spear", 11, %{}, Spire.RNG.new(42))
+
+    for {defeated, row} <- [{"@enemy/0", 0}, {"@enemy/1", 1}] do
+      {start, _} =
+        encounter |> Encounter.combat(player, catalog, "p", hand_size: 1) |> Combat.start()
+
+      {ready, _} = Combat.step(start, {:face_row, 1})
+      {won_row, _} = Combat.step(ready, {:play, Action.play_card("kill", defeated)})
+      {choose, _} = Combat.step(won_row, :end_turn)
+      assert Enum.sort(Combat.legal_actions(choose)) == [{:face_row, 0}, {:face_row, 1}]
+
+      {empty, trace} =
+        Combat.step(Codec.decode_combat(Codec.encode_combat(choose)), {:face_row, row})
+
+      assert empty.state.enemy_layout.player_rows["p"] == row
+      refute Enum.any?(trace, &(&1.op in [:lose_energy, :draw_control, :gain_status_cards]))
+      assert empty.phase == :play
+    end
+  end
+
   test "independent row and Boss assignments preserve resources, RNG and the original simulation" do
     initial = state()
     encoded = Codec.encode_state(initial)

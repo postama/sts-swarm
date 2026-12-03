@@ -1039,9 +1039,20 @@ defmodule Spire.Combat do
       end)
 
   defp facing_rows(combat) do
-    combat
-    |> facing_moves()
-    |> Enum.map(fn {id, _} -> combat.state.enemy_layout.rows[id] end)
+    layout = combat.state.enemy_layout
+
+    facing = Enum.map(facing_moves(combat), fn {id, _} -> layout.rows[id] end)
+
+    rows =
+      if Spire.Power.facing_role?(combat.state, combat.player, :choose_player_row) do
+        for {id, pattern} <- combat.enemy_rules,
+            Enum.any?(pattern.script ++ pattern.die_moves, & &1.facing),
+            do: layout.rows[id]
+      else
+        facing
+      end
+
+    rows
     |> Enum.uniq()
     |> Enum.sort()
   end
