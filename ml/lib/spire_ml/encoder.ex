@@ -71,46 +71,88 @@ defmodule SpireML.Encoder do
 
   def prepare(observation, {:play, %Action{} = action} = reference) do
     target = action.target || List.first(observation.enemy_order.items)
-    prepare_pair(observation, reference, [action.copy], target, action.x_energy, nil)
+
+    {prepared, _shared} =
+      prepare_pair(observation, reference, [action.copy], target, action.x_energy, nil, nil)
+
+    prepared
   end
 
   def prepare_tactical(observation, reference, preview) do
-    {copies, target, energy} =
-      case reference do
-        {:play, action} ->
-          {[action.copy], action.target, action.x_energy}
+    {copies, target, energy} = tactical_selection(reference)
 
-        {:discard, copy} ->
-          {[copy], nil, nil}
+    {prepared, _shared} =
+      prepare_pair(observation, reference, copies, target, energy, preview, nil)
 
-        {kind, copies} when kind in [:choose_cards, :choose_scry_discards] ->
-          {copies, nil, nil}
-
-        {kind, target} when kind in [:use_shiv, :choose_enemy, :choose_player] ->
-          {[], target, nil}
-
-        _ ->
-          {[], nil, nil}
-      end
-
-    prepare_pair(observation, reference, copies, target, energy, preview)
+    prepared
   end
 
-  defp prepare_pair(observation, reference, copies, target, energy, preview) do
+  def prepare_tactical_frame(observation, references, previews) do
+    {prepared, _} =
+      references
+      |> Enum.zip(previews)
+      |> Enum.map_reduce(%{}, fn {reference, preview}, cache ->
+        {copies, target, energy} = tactical_selection(reference)
+
+        {prepared, shared} =
+          prepare_pair(observation, reference, copies, target, energy, preview, cache[target])
+
+        {prepared, Map.put(cache, target, shared)}
+      end)
+
+    prepared
+  end
+
+  defp tactical_selection({:play, action}), do: {[action.copy], action.target, action.x_energy}
+  defp tactical_selection({:discard, copy}), do: {[copy], nil, nil}
+
+  defp tactical_selection({kind, copies}) when kind in [:choose_cards, :choose_scry_discards],
+    do: {copies, nil, nil}
+
+  defp tactical_selection({kind, target}) when kind in [:use_shiv, :choose_enemy, :choose_player],
+    do: {[], target, nil}
+
+  defp tactical_selection(_), do: {[], nil, nil}
+
+  defp actor_roles(actors, player, target) do
+    Map.new(actors, fn
+      {^player, _} -> {player, :self}
+      {^target, _} -> {target, :selected_enemy}
+      {id, actor} -> {id, actor.role}
+    end)
+  end
+
+  defp shared_entities(observation, target) do
+    %{state: state, player: player} = observation
+    actor_roles = actor_roles(state.actors, player, target)
+    zone_view = Map.fetch!(state.zones, player)
+
+    cards =
+      for zone <- @zones,
+          {ref, details, position} <- entries(Map.fetch!(zone_view, zone)) do
+        mechanics = %{card: Map.fetch!(observation.cards, ref), zone_details: details}
+        {ref, entity(:card, zone, position, 1, %{}, mechanics, actor_roles)}
+      end
+
+    powers =
+      for {id, bag} <- state.powers,
+          {power, count} <- bag.multiplicities do
+        role = if power.source_kind == :relic, do: :relic, else: :power
+        mechanics = %{owner_role: actor_roles[id], installed: power}
+        entity(role, nil, nil, count, %{}, mechanics, actor_roles)
+      end
+
+    {actor_roles, zone_view, cards, powers}
+  end
+
+  defp prepare_pair(observation, reference, copies, target, energy, preview, shared) do
     unless reference in observation.legal_actions.items,
       do: raise(ArgumentError, "action must be a legal reference in this frame")
 
     %{state: state, player: player} = observation
 
-    actor_roles =
-      Map.new(state.actors, fn {id, actor} ->
-        role =
-          if id == player,
-            do: :self,
-            else: if(id == target, do: :selected_enemy, else: actor.role)
-
-        {id, role}
-      end)
+    {actor_roles, zone_view, cards, power_entities} =
+      shared = shared || shared_entities(observation, target)
 
     actor_entities =
       state.actors
@@ -153,25 +195,10 @@ defmodule SpireML.Encoder do
         |> Map.put(:joins, [0.0, flag(id == target)])
       end)
 
-    zone_view = Map.fetch!(state.zones, player)
-
     card_entities =
-      for zone <- @zones,
-          {ref, details, position} <- entries(Map.fetch!(zone_view, zone)) do
-        mechanics = %{card: Map.fetch!(observation.cards, ref), zone_details: details}
-
-        :card
-        |> entity(zone, position, 1, %{}, mechanics, actor_roles)
-        |> Map.put(:joins, [flag(ref in copies), 0.0])
-      end
-
-    power_entities =
-      for {id, bag} <- state.powers,
-          {power, count} <- bag.multiplicities do
-        role = if power.source_kind == :relic, do: :relic, else: :power
-        mechanics = %{owner_role: actor_roles[id], installed: power}
-        entity(role, nil, nil, count, %{}, mechanics, actor_roles)
-      end
+      Enum.map(cards, fn {ref, card} ->
+        if ref in copies, do: %{card | joins: [1.0, 0.0]}, else: card
+      end)
 
     context = %{
       phase: observation.phase,
@@ -201,14 +228,14 @@ defmodule SpireML.Encoder do
     context = entity(:context, nil, nil, 1, %{}, context, actor_roles)
     entities = Enum.sort([context | actor_entities ++ card_entities ++ power_entities])
 
-    %{
-      entities: entities,
-      action: [
-        flag(action_kind(reference) == :play),
-        flag(not is_nil(energy)),
-        scale(:energy, energy || 0)
-      ]
-    }
+    {%{
+       entities: entities,
+       action: [
+         flag(action_kind(reference) == :play),
+         flag(not is_nil(energy)),
+         scale(:energy, energy || 0)
+       ]
+     }, shared}
   end
 
   defp action_kind(action) when is_atom(action), do: action

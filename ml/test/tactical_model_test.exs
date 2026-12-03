@@ -1,6 +1,7 @@
 defmodule SpireML.TacticalModelTest do
   use ExUnit.Case, async: true
   alias Spire.{RNG, State}
+  alias SpireML.Encoder
   alias SpireML.Tactical.{Benchmark, Model, Position}
 
   test "scores exactly the legal actions, masks padding, and learns from a terminal target" do
@@ -61,5 +62,20 @@ defmodule SpireML.TacticalModelTest do
 
     assert Model.prepare(Position.frame(combat)) ==
              Model.prepare(Position.frame(%{combat | state: changed}))
+  end
+
+  test "shared frame encoding preserves independent action features across enemy targets" do
+    test_case =
+      :act_one
+      |> Benchmark.cases(1..1, :expanded)
+      |> Enum.find(&(&1.variant == "BoardGame:3 Sentries"))
+
+    frame = Position.frame(test_case.combat)
+    assert length(frame.actions) > 3
+
+    assert Model.prepare(frame) ==
+             Enum.zip_with(frame.actions, frame.previews, fn action, preview ->
+               Encoder.prepare_tactical(frame.observation, action, preview)
+             end)
   end
 end

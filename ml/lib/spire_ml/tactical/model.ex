@@ -4,7 +4,7 @@ defmodule SpireML.Tactical.Model do
   alias SpireML.{Encoder, Model}
 
   def prepare(%{observation: observation, actions: actions, previews: previews}) do
-    Enum.zip_with(actions, previews, &Encoder.prepare_tactical(observation, &1, &2))
+    Encoder.prepare_tactical_frame(observation, actions, previews)
   end
 
   def schema(prepared), do: prepared |> Stream.flat_map(& &1) |> Encoder.schema_from_prepared()
