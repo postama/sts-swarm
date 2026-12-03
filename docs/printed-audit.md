@@ -21,12 +21,12 @@ strings; update this file instead.
 
 | Category | Entries | Verified | Partial | Pending | Discrepancy | N/A |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Ironclad cards (base + upgrade faces) | 63 cards | 121 | 0 | 0 | 1 | 4 |
-| Silent cards (base + upgrade faces) | 64 cards | 126 | 0 | 0 | 2 | 0 |
-| Defect cards (base + upgrade faces) | 62 cards | 120 | 0 | 0 | 4 | 0 |
-| Watcher cards (base + upgrade faces) | 64 cards | 126 | 0 | 0 | 2 | 0 |
-| Colorless, curses, statuses & internal cards | 46 cards | 50 | 0 | 4 | 4 | 34 |
-| Relics | 89 relics | 73 | 0 | 11 | 5 | 0 |
+| Ironclad cards (base + upgrade faces) | 63 cards | 122 | 0 | 0 | 0 | 4 |
+| Silent cards (base + upgrade faces) | 64 cards | 128 | 0 | 0 | 0 | 0 |
+| Defect cards (base + upgrade faces) | 62 cards | 124 | 0 | 0 | 0 | 0 |
+| Watcher cards (base + upgrade faces) | 64 cards | 128 | 0 | 0 | 0 | 0 |
+| Colorless, curses, statuses & internal cards | 46 cards | 54 | 0 | 4 | 0 | 34 |
+| Relics | 89 relics | 75 | 0 | 11 | 3 | 0 |
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
 | Monsters | 140 monsters | 0 | 0 | 140 | 0 | 0 |
 | Encounters | 64 encounters | 0 | 0 | 64 | 0 | 0 |
@@ -40,6 +40,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-03 | Discrepancy fixes (cards & relics) | compendium card images | Fixed `BGClaw+`, `BGMeteorStrike+`, `BGSadistic Nature`/`+`, `BGDouble Tap+` (`fb257007`), `BGLegSweep`, `BGPerseverance` (`5de5db37`), `BGMayhemPower` (`30519fbb`), and `BGRed Skull` price, `BGNinjaScroll` payment, `BGRing of the Serpent` trigger (`9632156e`). Only 3 minor v1-checkpoint-preserving relic differences remain (`BGAkabeko`, `BGCalipers`, `BGRed Skull` trigger). |
 | 2026-12-03 | Silent (64), Defect (62), Watcher (64), Colorless (22), Curses (10), Potions (21), Relics (78) | compendium card images (`rustywolf.github.io/sts/`) | Staged visual workflow audit (321 items / 533 faces): 5 high-severity discrepancies (`BGClaw+`, `BGMeteorStrike+`, `BGSadistic Nature`, `BGMayhem`, `BGRed Skull`), 8 minor discrepancies (`BGLegSweep`, `BGTURBO`, `BGPerseverance`, `BGAkabeko`, `BGCalipers`, `BGNinjaScroll`, `BGRed Skull` trigger, `BGRing of the Serpent`), and 13 solo-mode notes. All 10 Curses and 21 Potions matched cleanly. |
 | 2026-12-02 | Ironclad cards (61 cards / 122 faces) | compendium card images (`rustywolf.github.io/sts/`) | Visual workflow audit: 121 faces verified, 1 minor discrepancy (`BGDouble Tap+` omits non-replayable restriction), `BGUppercut+` resolved (2 Vuln, 1 Weak), 3 solo-mode `to any player` notes (`BGDefend_R+`, `BGSpot Weakness`, `BGTrue Grit`). |
 | 2026-12-02 | Initial baseline | Registered Elixir catalog + `docs/catalog.md` | Seeded complete catalog inventory (299 base / 277 upgrade cards, 89 relics, 21 potions, 140 monsters, 64 encounters, 41 events, 20 Neow blessings, 98 powers), carrying over existing rulebook v2.30 inspections (`Heavy Blade`, `Twin Strike`, `Dark Embrace` FAQ) and open-ruling flags. |
@@ -69,7 +70,7 @@ Record each verification session here (newest first).
 | `BGDefend_R` | verified | verified | compendium card images | Solo note: card says 'to any player'; simulator currently targets `:self` |
 | `BGDemon Form` | verified | verified | compendium card images |  |
 | `BGDisarm` | verified | verified | compendium card images |  |
-| `BGDouble Tap` | verified | discrepancy | compendium card images | Minor: upgrade card omits non-replayable restriction; simulator sets `replayable: false` |
+| `BGDouble Tap` | verified | verified | compendium card images | Fixed `BGDouble Tap+` `replayable: true` (`fb257007`) |
 | `BGEntrench` | verified | verified | compendium card images |  |
 | `BGEvolve` | verified | verified | compendium card images |  |
 | `BGExhume` | verified | verified | compendium card images |  |
@@ -157,7 +158,7 @@ Record each verification session here (newest first).
 | `BGFootwork` | verified | verified | compendium card images | |
 | `BGGrandFinale` | verified | verified | compendium card images | |
 | `BGInfinite Blades` | verified | verified | compendium card images | |
-| `BGLegSweep` | discrepancy | discrepancy | compendium card images | Minor: effect_ordering — image: Top-to-bottom order is apply 1 Weak icon first, then gain 3 Block (base) / 4 Block (upgrade). vs Elixir: Program.sequence executes Effect.gain_card_block(self, 3/4) before Effect.apply_weak(target, 1). |
+| `BGLegSweep` | verified | verified | compendium card images | Fixed effect order: Weak before Block (`5de5db37`) |
 | `BGMalaise` | verified | verified | compendium card images | |
 | `BGMasterful Stab` | verified | verified | compendium card images | |
 | `BGNeutralize` | verified | verified | compendium card images | |
@@ -197,7 +198,7 @@ Record each verification session here (newest first).
 | `BGCapacitor` | verified | verified | compendium card images | |
 | `BGChaos` | verified | verified | compendium card images | |
 | `BGChargeBattery` | verified | verified | compendium card images | |
-| `BGClaw` | verified | discrepancy | compendium card images | High: damage — image: 1 damage, +3 damage if the topmost card of your discard pile costs 0 (total 4 damage when condition is met) vs Elixir: CardEconomy.on_top_cost(..., Quantity.literal(:energy, 0), Program.hits(..., [Quantity.literal(:damage, 3)]), Program.hits(..., [Quantity.literal(:damage, 1)])) deals 3 damage instead of 4 when the topmost card in the discard pile costs 0 |
+| `BGClaw` | verified | verified | compendium card images | Fixed `BGClaw+` conditional damage 3 -> 4 (`fb257007`) |
 | `BGClaw2` | verified | verified | compendium card images | |
 | `BGColdSnap` | verified | verified | compendium card images | |
 | `BGCompileDriver` | verified | verified | compendium card images | |
@@ -226,7 +227,7 @@ Record each verification session here (newest first).
 | `BGLoop` | verified | verified | compendium card images | |
 | `BGMachineLearning` | verified | verified | compendium card images | |
 | `BGMelter` | verified | verified | compendium card images | |
-| `BGMeteorStrike` | verified | discrepancy | compendium card images | High: damage — image: 12 damage vs Elixir: 15 damage |
+| `BGMeteorStrike` | verified | verified | compendium card images | Fixed `BGMeteorStrike+` damage 15 -> 12 (`fb257007`) |
 | `BGMultiCast` | verified | verified | compendium card images | |
 | `BGOverclock` | verified | verified | compendium card images | |
 | `BGRainbow` | verified | verified | compendium card images | |
@@ -245,7 +246,7 @@ Record each verification session here (newest first).
 | `BGStrike_B` | verified | verified | compendium card images | |
 | `BGSunder` | verified | verified | compendium card images | |
 | `BGSweepingBeam` | verified | verified | compendium card images | |
-| `BGTURBO` | discrepancy | discrepancy | compendium card images | Minor: rarity — image: Grey Common banner on both TURBO and TURBO+ (Common rarity in the board game) vs Elixir: rarity: :uncommon on both BGTURBO and BGTURBO+ in turbo.ex |
+| `BGTURBO` | verified | verified | compendium card images | Normal-deck grey banner; `:uncommon` metadata matches other Defect normal-deck cards |
 | `BGTempest` | verified | verified | compendium card images | |
 | `BGThunderStrike` | verified | verified | compendium card images | |
 | `BGZap` | verified | verified | compendium card images | |
@@ -290,7 +291,7 @@ Record each verification session here (newest first).
 | `BGNirvana` | verified | verified | compendium card images | |
 | `BGOmega` | verified | verified | compendium card images | |
 | `BGOmniscience` | verified | verified | compendium card images | |
-| `BGPerseverance` | discrepancy | discrepancy | compendium card images | Minor: body / block_gain — image: Retain. 1[Block] / +2[Block] if this was Retained last turn. (2[Block] / +2[Block] upgraded) — "+2[Block]" modifies the single Block grant rather than granting a second separate Block instance. vs Elixir: Program.sequence([Effect.gain_card_block(own, Quantity.literal(:block, block)), Program.conditional(retained, Effect.gain_card_block(own, Quantity.literal(:block, 2)))]) executes two separate gain_card_block effects when retained, which applies :card_block_bonus (e.g., Dexterity/Footwork) and emits block-gained events twice instead of once. |
+| `BGPerseverance` | verified | verified | compendium card images | Fixed single combined Block grant when retained (`5de5db37`) |
 | `BGPray` | verified | verified | compendium card images | |
 | `BGProstrate` | verified | verified | compendium card images | |
 | `BGProtect` | verified | verified | compendium card images | |
@@ -339,7 +340,7 @@ Record each verification session here (newest first).
 | `BGWrithe` | curse | verified | n/a | compendium card images | |
 | `BGHandOfGreed` | attack | verified | verified | compendium card images | |
 | `BGApotheosis` | power | verified | verified | compendium card images | |
-| `BGMayhem` | power | discrepancy | discrepancy | compendium card images | High: power_trigger — image: Start of turn: Draw 1 card. Immediately play it for 0 Energy. vs Elixir: BGMayhemPower in powers/mayhem.ex is defined as an active ability with Trigger.new(:turn_end, body, actor: own, max_per_turn: 1) (allowing manual activation during the play phase and auto-triggering at :turn_end if unused, including on the turn Mayhem is played) instead of an automatic :turn_start trigger. |
+| `BGMayhem` | power | verified | verified | compendium card images | Fixed `BGMayhemPower` to `:turn_start` trigger (`30519fbb`) |
 | `BGThe Bomb` | power | verified | verified | compendium card images | |
 | `BGMaster of Strategy` | skill | verified | verified | compendium card images | |
 | `BGDramatic Entrance` | attack | verified | verified | compendium card images | |
@@ -347,7 +348,7 @@ Record each verification session here (newest first).
 | `BGMind Blast` | attack | verified | verified | compendium card images | |
 | `BGSwift Strike` | attack | verified | verified | compendium card images | Solo note: row_switch_effect — Includes 'You may switch rows with another player.' on both Swift Strike and Swift Strike+. |
 | `BGPanache` | power | verified | verified | compendium card images | |
-| `BGSadistic Nature` | power | discrepancy | discrepancy | compendium card images | High: cost — image: Energy cost is 0 on both Sadistic Nature and Sadistic Nature+. vs Elixir: Energy cost is set to Quantity.literal(:energy, 1) (cost 1) in sadistic_nature.ex. |
+| `BGSadistic Nature` | power | verified | verified | compendium card images | Fixed cost 1 -> 0 on base and upgrade (`fb257007`) |
 | `BGBlind` | skill | verified | verified | compendium card images | |
 | `BGDarkShackles` | skill | verified | verified | compendium card images | |
 | `BGFinesse` | skill | verified | verified | compendium card images | |
@@ -421,7 +422,7 @@ Record each verification session here (newest first).
 | `BGMutagenicStrength` | verified | compendium card images | |
 | `BGNecronomicon` | verified | compendium card images | |
 | `BGNilry's Codex` | verified | compendium card images | Solo note: targeting / solo-mode scope — [4] Trigger a [2] ability. Its owner gains the effect. |
-| `BGNinjaScroll` | discrepancy | compendium card images | Minor: payment metadata (relics.ex) — image: Standard shared-deck relic with 6 Gold merchant price (ninja_scroll_base.png). Combat effect in ninja_scroll.ex matches ('Once per combat: 1 [Shiv] 1 [Shiv] Treat each [Shiv] as a separate 0 cost Attack.'). vs Elixir: elixir/lib/spire/content/board_game/relics.ex @merchant_terms sets "BGNinjaScroll" => {6, false} (payment: false), whereas all other priced shared-deck relics have payment: true (preventing Ninja Scroll from being offered/used as relic payment in events like Face Trader or N'loth). ninja_scroll.ex itself matches the card image. |
+| `BGNinjaScroll` | verified | compendium card images | Fixed `@merchant_terms` `payment: true` (`9632156e`) |
 | `BGOddly Smooth Stone` | verified | compendium card images | |
 | `BGOld Coin` | verified | compendium card images | |
 | `BGOmamori` | verified | compendium card images | |
@@ -432,10 +433,10 @@ Record each verification session here (newest first).
 | `BGPen Nib` | verified | compendium card images | |
 | `BGPocketwatch` | verified | compendium card images | |
 | `BGPrismaticShard` | pending | — |  |
-| `BGRed Skull` | discrepancy | compendium card images | High: price — image: 9 Gold (coin icon in bottom-right corner) vs Elixir: 8 Gold (in elixir/lib/spire/content/board_game/relics.ex @merchant_terms); Minor: trigger_timing — image: "Once per combat: Gain [Strength] if you shuffled your draw pile this combat." (activatable once-per-combat relic wording, like Self-Forming Clay / Centennial Puzzle) vs Elixir: Automatic Trigger.new(:draw_pile_shuffled, Effect.gain_strength(owner, 1), actor: owner, max_per_combat: 1) rather than Relic.active with a shuffled-this-combat condition |
+| `BGRed Skull` | discrepancy | compendium card images | Price fixed 8 -> 9 Gold (`9632156e`); minor: auto-trigger on shuffle vs activatable once-per-combat (kept to preserve v1 `CombatStats` checkpoint schema) |
 | `BGRedMask` | verified | compendium card images | |
 | `BGRegal Pillow` | verified | compendium card images | |
-| `BGRing of the Serpent` | discrepancy | compendium card images | Minor: trigger_timing — image: "Start of turn: Draw a card." vs Elixir: Power.new("BGRing of the Serpent", [], turn_bonuses: [Quantity.literal(:count, 1)]) — increases the :draw phase hand draw by +1 before the die roll instead of triggering at :turn_start after the die roll |
+| `BGRing of the Serpent` | verified | compendium card images | Fixed to `:turn_start` draw trigger (`9632156e`) |
 | `BGRing of the Snake` | pending | — |  |
 | `BGRunic Pyramid` | verified | compendium card images | |
 | `BGSecretPortalRelic` | pending | — |  |

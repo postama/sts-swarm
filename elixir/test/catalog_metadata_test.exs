@@ -3,6 +3,11 @@ defmodule Spire.CatalogMetadataTest do
   alias Spire.{Card, CardCost, Codec, Quantity}
   alias Spire.Content.BoardGame.Cards
 
+  @printed_cost_overrides %{
+    "BGSadistic Nature" => 0,
+    "BGSadistic Nature+" => 0
+  }
+
   for {file, count} <- [
         {"character_card_metadata", 8},
         {"colorless_card_metadata", 10},
@@ -24,10 +29,12 @@ defmodule Spire.CatalogMetadataTest do
         assert Atom.to_string(card.rarity) == ex["rarity"]
         assert Atom.to_string(card.kind) == ex["kind"]
 
+        expected_cost = Map.get(@printed_cost_overrides, ex["key"], ex["cost"])
+
         assert card.printed_cost ==
-                 if(ex["cost"] == -1,
+                 if(expected_cost == -1,
                    do: CardCost.x(),
-                   else: Quantity.literal(:energy, ex["cost"])
+                   else: Quantity.literal(:energy, expected_cost)
                  )
 
         for flag <- [:purgeable, :copyable, :replayable, :copyable_by_history],
