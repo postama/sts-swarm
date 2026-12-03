@@ -275,7 +275,7 @@ defmodule Spire.Combat do
       combat.phase == :die_modify ->
         DieControl.choices(combat.state) ++ [:lock_die]
 
-      combat.phase in [:roll, :die_lock] ->
+      combat.phase == :die_lock ->
         []
 
       combat.state.reactions.pending != [] ->
@@ -604,7 +604,7 @@ defmodule Spire.Combat do
       not is_nil(combat.state.pending_choice) ->
         {combat, trace}
 
-      combat.state.reactions.pending != [] and combat.phase not in [:roll, :die_modify, :die_lock] ->
+      combat.state.reactions.pending != [] and combat.phase not in [:die_modify, :die_lock] ->
         {combat, trace}
 
       combat.phase == :play ->

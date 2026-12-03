@@ -91,57 +91,74 @@ defmodule Spire.OpeningDrawCallbacksTest do
     end
   end
 
-  test "mandatory opening payment happens now while ordinary draw and Exhaust abilities await die lock" do
-    {modifying, _} = Combat.step(build(true), :end_turn)
+  test "opening draw and Exhaust reactions resolve before die manipulation" do
+    {waiting, _} = Combat.step(build(true), :end_turn)
+    assert waiting.phase == :roll
+    assert waiting.state.die.face == nil
+    assert State.actor!(waiting.state, "p").energy == 2
+    assert State.actor!(waiting.state, "p").block == 0
+    assert State.actor!(waiting.state, "p").miracles == 4
+    assert State.zones!(waiting.state, "p").hand == ["dazed"]
+    assert State.zones!(waiting.state, "p").supply == ["void"]
+    assert length(waiting.state.reactions.pending) == 3
+    assert Enum.all?(Combat.legal_actions(waiting), &match?({:reaction, _}, &1))
+
+    restored = Codec.decode_combat(Codec.encode_combat(waiting))
+    modifying = drain(restored)
     assert modifying.phase == :die_modify
     refute modifying.state.die.locked
-    assert State.actor!(modifying.state, "p").energy == 2
-    assert State.actor!(modifying.state, "p").block == 0
+    assert State.actor!(modifying.state, "p").block == 1
     assert State.actor!(modifying.state, "p").miracles == 4
-    assert State.zones!(modifying.state, "p").hand == ["dazed"]
-    assert State.zones!(modifying.state, "p").supply == ["void"]
-    assert length(modifying.state.reactions.pending) == 3
-    refute Enum.any?(Combat.legal_actions(modifying), &match?({:reaction, _}, &1))
-    restored = Codec.decode_combat(Codec.encode_combat(modifying))
-    face = if restored.state.die.face == 6, do: 1, else: 6
-    action = {:die_control, "control", face}
-    {selected, trace} = Combat.step(restored, action)
+    assert State.zones!(modifying.state, "p").hand == ["dazed", "filler"]
 
-    assert Combat.preview(restored, action) == %{
+    face = if modifying.state.die.face == 6, do: 1, else: 6
+    action = {:die_control, "control", face}
+    {selected, trace} = Combat.step(modifying, action)
+
+    assert Combat.preview(modifying, action) == %{
              observation: Combat.observe(selected),
              trace: trace
            }
 
-    assert State.actor!(selected.state, "p").block == 0
     {locked, _} = Combat.step(selected, :lock_die)
     assert locked.state.die.locked
     assert locked.state.die.face == face
-    assert Enum.all?(Combat.legal_actions(locked), &match?({:reaction, _}, &1))
+    assert State.actor!(locked.state, "p").miracles == 4
     done = drain(locked)
     assert done.phase == :play
     assert State.actor!(done.state, "p").energy == 2
     assert State.actor!(done.state, "p").block == 1
     assert State.actor!(done.state, "p").miracles == 5
-    assert State.zones!(done.state, "p").hand == ["dazed", "filler"]
-    assert State.zones!(done.state, "p").supply == ["void"]
   end
 
-  test "without die controls the opening callbacks are offered only after automatic lock" do
-    {waiting, _} = Combat.step(build(false), :end_turn)
-    assert waiting.state.die.locked
-    assert State.actor!(waiting.state, "p").energy == 2
-    assert State.actor!(waiting.state, "p").block == 0
-    assert State.zones!(waiting.state, "p").hand == ["dazed"]
-    assert drain(waiting).phase == :play
-  end
+  test "the last opening reaction stops preview at the unrevealed die roll" do
+    ready = build(false)
+    {waiting, trace} = Combat.step(ready, :end_turn)
 
-  test "known opening callbacks execute in preview before the unrevealed die outcome" do
-    preview = Combat.preview(build(true), :end_turn)
+    assert Combat.preview(ready, :end_turn) == %{
+             observation: Combat.observe(waiting),
+             trace: trace
+           }
+
+    waiting =
+      Enum.reduce(1..2, waiting, fn _, combat ->
+        [action | _] = Combat.legal_actions(combat)
+        {next, _} = Combat.step(combat, action)
+        next
+      end)
+
+    [action] = Combat.legal_actions(waiting)
+    preview = Combat.preview(waiting, action)
     assert preview.status == :requires_chance
+    assert preview.blocked_effect.op == :roll_die
     assert preview.observation.state.actors["p"].energy == 2
-    assert preview.observation.state.actors["p"].block == 0
+    assert preview.observation.state.actors["p"].block == 1
     assert preview.observation.state.zones["p"].supply == ["void"]
-    assert preview.observation.state.zones["p"].hand == ["dazed"]
+    assert preview.observation.state.zones["p"].hand == ["dazed", "filler"]
     assert preview.observation.state.die.face == nil
+
+    done = drain(waiting)
+    assert done.phase == :play
+    assert done.state.die.locked
   end
 end
