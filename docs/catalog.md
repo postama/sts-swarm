@@ -15,8 +15,9 @@ are the authority, with Python and imported card text as starting references.
 The starter/resource/row batches were checked against official
 [rulebook v2.30](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
 pp.14–16 and 24 for shared hit modifiers, chosen-row/Boss targeting, token
-limits, and cleanup. This checks shared rules; fresh printed-card numerical
-verification remains pending wherever indicated below.
+limits, and cleanup. This checks shared rules; per-entity printed-face
+verification status and the verification session log are tracked in
+[docs/printed-audit.md](printed-audit.md).
 
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |

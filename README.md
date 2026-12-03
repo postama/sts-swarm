@@ -15,6 +15,7 @@ mix format --check-formatted
 
 - [Elixir simulator and API](elixir/README.md)
 - [Catalog evidence, rule sources, and open rulings](docs/catalog.md)
+- [Printed check audit and audit log](docs/printed-audit.md)
 - [Offline English localization and artwork](assets/README.md)
 - [Project specification](PROJECT_SPEC.md)
 - [Decentralized compute swarm brief](docs/decentralized-compute-swarm.md)
