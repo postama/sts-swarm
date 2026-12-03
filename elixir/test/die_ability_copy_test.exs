@@ -44,6 +44,22 @@ defmodule Spire.DieAbilityCopyTest do
     assert next.reactions.combat_uses == %{}
   end
 
+  test "Loaded Die grants one Block on printed faces four and five" do
+    for face <- 1..5 do
+      state = ready(["BoardGame:BGTheDieRelic"], face)
+
+      case Spire.Reactions.available(state) do
+        [id] ->
+          assert face in [4, 5]
+          {done, _} = Spire.Reactions.resolve(state, id)
+          assert State.actor!(done, "p").block == 1
+
+        [] ->
+          assert face in [1, 2, 3]
+      end
+    end
+  end
+
   test "Loaded Die can trigger its own Block or a different face ability" do
     state = ready(["BoardGame:BGTheDieRelic", "BGSundial"], 6)
     [id] = Spire.Reactions.available(state)
