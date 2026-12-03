@@ -105,7 +105,8 @@ defmodule SpireML.Strategic.Policy do
   defp score({:shop, :close_shop}, _, _), do: 2
 
   defp score({:shop, {:shop_remove, copy}}, o, _) do
-    if o.items.deck.items[copy].kind == :curse, do: 12, else: -1
+    curse? = Enum.any?(o.items.deck.items, &match?({^copy, %{kind: :curse}}, &1))
+    if curse?, do: 12, else: -1
   end
 
   defp score({:item, {:use_potion, _}}, _, _), do: -1
@@ -117,7 +118,7 @@ defmodule SpireML.Strategic.Policy do
   defp reward_score(offer, index, o), do: card_score(Enum.fetch!(offer.cards.items, index), o)
 
   defp card_score(card, observation) do
-    size = map_size(observation.items.deck.items)
+    size = MapSet.size(observation.items.deck.items)
     if(card.kind == :attack, do: 5, else: 4) - max(0, size - 14)
   end
 end
