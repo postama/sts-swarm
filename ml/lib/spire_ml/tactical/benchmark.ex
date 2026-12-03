@@ -44,17 +44,27 @@ defmodule SpireML.Tactical.Benchmark do
     rows
     |> Enum.group_by(& &1.suite)
     |> Map.new(fn {suite, group} ->
-      {suite,
-       %{
-         cases: length(group),
-         successes: Enum.count(group, & &1.success),
-         wins: Enum.count(group, & &1.won),
-         mean_hp: Enum.sum(Enum.map(group, & &1.hp)) / length(group),
-         mean_loss: Enum.sum(Enum.map(group, & &1.hp_lost)) / length(group),
-         mean_damage: Enum.sum(Enum.map(group, & &1.damage)) / length(group),
-         truncated: Enum.count(group, & &1.truncated)
-       }}
+      variants =
+        group
+        |> Enum.group_by(& &1.variant)
+        |> Map.new(fn {variant, subset} -> {variant, summarize(subset)} end)
+
+      {suite, Map.put(summarize(group), :variants, variants)}
     end)
+  end
+
+  defp summarize(group) do
+    count = length(group)
+
+    %{
+      cases: count,
+      successes: Enum.count(group, & &1.success),
+      wins: Enum.count(group, & &1.won),
+      mean_hp: Enum.sum(Enum.map(group, & &1.hp)) / count,
+      mean_loss: Enum.sum(Enum.map(group, & &1.hp_lost)) / count,
+      mean_damage: Enum.sum(Enum.map(group, & &1.damage)) / count,
+      truncated: Enum.count(group, & &1.truncated)
+    }
   end
 
   def play(test_case, policy, limit) do

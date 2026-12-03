@@ -46,6 +46,8 @@ defmodule SpireML.TacticalBenchmarkTest do
       assert result == Benchmark.evaluate(cases, fn _ -> policy end, 100)
       assert result.lethal.cases == 4
       assert result.tradeoff.cases == 4
+      assert result.tradeoff.variants[0].cases == 2
+      assert result.tradeoff.variants[1].cases == 2
       assert result.act_one.cases == 8
     end
   end
