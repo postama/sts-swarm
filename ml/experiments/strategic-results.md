@@ -55,6 +55,53 @@ handoff decisions. Mean terminal HP includes losses. Wall-clock times were
 | v2 | Final Strategic checkpoint | `7f045e42e4cffe9396a6978565b60b3e04a2e9df928e0016ec1b11454aca7695` |
 | v2 | Final Tactical checkpoint | `b14a097cbaa1916f7690039ccee4717c3fa09888228a1eaa38ed8b266dc679ef` |
 
+## Strategic v3 and v3 PPO-Clip
+
+Both runs used the [v3 manifest](strategic.v3.json), three rounds of 16 training
+seeds, and four Tactical simulations per decision during training and evaluation.
+The v3 experiment ran at `77a880a9` in 463.48 s. The PPO-Clip experiment ran at
+`dc3a6a6c` in 452.16 s. They started from the same Tactical checkpoint. Within
+each run, all three Strategic policies used that run's final Tactical checkpoint.
+
+| Run | Policy | Mean floors | Act I / II / III boss clears | Combat wins | Mean terminal HP | Mean combat deck size |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| v3 | Random | 7.375 | 0 / 0 / 0 | 25/33 | 6.39 | 11.03 |
+| v3 | Heuristic | 10.875 | 1 / 0 / 0 | 34/42 | 6.98 | 13.76 |
+| v3 | Trained | 4.750 | 0 / 0 / 0 | 17/24 | 6.63 | 10.42 |
+| v3 PPO-Clip | Random | 7.375 | 0 / 0 / 0 | 25/33 | 6.15 | 11.03 |
+| v3 PPO-Clip | Heuristic | 10.000 | 0 / 0 / 0 | 31/39 | 7.41 | 13.46 |
+| v3 PPO-Clip | Trained | 8.125 | 0 / 0 / 0 | 27/35 | 6.54 | 10.91 |
+
+Every run ended in a loss except v3 Trained seed 102, which hit the 2,000-decision
+limit after clearing four floors. Replay matched the saved outcome. At the
+fifth-floor event (`r4_1`), the trained policy used Gambler’s Brew to select die
+face 6 and then selected the same face 1,913 more times without changing state.
+The face selection stayed legal until commitment, and the policy repeatedly
+passed over the legal `:lock_event_die` action. PPO-Clip Trained reached 12
+cleared floors on seed 102 before losing. Preview fallbacks and item handoffs
+were zero across both paired evaluations.
+
+| Run | Policy | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| v3 | Random | 5 | 8 | 4 | 9 | 4 | 12 | 5 | 12 |
+| v3 | Heuristic | 5 | 12 | 10 | 15 | 9 | 12 | 12 | 12 |
+| v3 | Trained | 7 | 4 | 3 | 4 | 4 | 5 | 4 | 7 |
+| v3 PPO-Clip | Random | 5 | 8 | 4 | 9 | 4 | 12 | 5 | 12 |
+| v3 PPO-Clip | Heuristic | 12 | 12 | 12 | 12 | 4 | 12 | 12 | 4 |
+| v3 PPO-Clip | Trained | 12 | 12 | 3 | 4 | 10 | 10 | 7 | 7 |
+
+| Run | Artifact | SHA-256 |
+| --- | --- | --- |
+| Both | Initial Tactical checkpoint | `7a7a9f1d3bb6d5821f3a31d4ca120badb21764050c856b35800e1c1dadcba669` |
+| v3 | Experiment | `5ee6e0f094e2ea3fb8d81aa980620607a40bc3e9584f52c37286010ffad2824c` |
+| v3 | Paired evaluation | `a8f34a8ee3bb230ec857bec7f4dd3879ec85516a4c83da4cdbdd7a6f28213297` |
+| v3 | Final Strategic checkpoint | `a33a13cf083cc7f13fc684aba3fa986521b94d9dcb5e97b817d5947013abb9e6` |
+| v3 | Final Tactical checkpoint | `377cc25e3cb7c96c345922c974d19178c66ab460b848bd46df58a93e964bc137` |
+| v3 PPO-Clip | Experiment | `ec8a34b79e60769056e1f7b2de3aba995c7049a5b3320ed68431a859e045f486` |
+| v3 PPO-Clip | Paired evaluation | `cd41644d8523d411c64fd49fcef0da732cd149286930f8a503e40453e7e64ad5` |
+| v3 PPO-Clip | Final Strategic checkpoint | `8acc2d21b8256ad726dd59c2f500169d57e3f55114ce1d228ad1e9e71a5be0e9` |
+| v3 PPO-Clip | Final Tactical checkpoint | `a3d840ef8583939f45debc9bba4dccf4698321df087fc14229abba67312b2389` |
+
 ## Strategic v1 smoke run
 
 Ran `mix spire.strategic --smoke` in `ml/` on December 3, 2026, at
