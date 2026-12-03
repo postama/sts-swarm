@@ -1,0 +1,57 @@
+defmodule SpireML.Strategic.Model do
+  @moduledoc "Masked policy over run decisions and a value predicting progress and victory."
+  import Nx.Defn
+  alias SpireML.{Encoder, PolicyValue}
+
+  def prepare(%{observation: observation, actions: actions, previews: previews}),
+    do: Encoder.prepare_run_frame(observation, actions, previews)
+
+  defdelegate schema(prepared), to: PolicyValue
+  defdelegate inputs(prepared, schema), to: PolicyValue
+
+  def build(schema, config),
+    do: PolicyValue.build(schema, config, "run_value", "run_outputs")
+
+  def prediction(predict, parameters, schema, frame) do
+    [result] = PolicyValue.predict_prepared(predict, parameters, schema, [prepare(frame)], 1)
+    result
+  end
+
+  def batch(examples, schema) do
+    inputs = inputs(Enum.map(examples, & &1.prepared), schema)
+    actions = Nx.axis_size(inputs["legal_mask"], 1)
+
+    labels =
+      Enum.map(examples, fn %{selected: selected, behavior: probability, value: value} ->
+        selection = List.replace_at(List.duplicate(0.0, actions), selected, 1.0)
+        selection ++ [probability | value]
+      end)
+
+    {inputs, Nx.tensor(labels, type: :f32)}
+  end
+
+  @doc """
+  Signed advantage policy gradient, squared value error, and a small entropy bonus.
+
+  The stopped, capped importance ratio corrects for sampling from earlier
+  policies in replay. Progress supplies most of the utility, with extra credit
+  for completing the campaign.
+  """
+  defn loss(labels, predictions) do
+    actions = Nx.axis_size(labels, 1) - 3
+    selection = Nx.slice_along_axis(labels, 0, actions, axis: 1)
+    behavior = Nx.slice_along_axis(labels, actions, 1, axis: 1) |> Nx.squeeze(axes: [1])
+    targets = Nx.slice_along_axis(labels, actions + 1, 2, axis: 1)
+    logits = Nx.slice_along_axis(predictions, 0, actions, axis: 1)
+    values = Nx.slice_along_axis(predictions, actions, 2, axis: 1)
+
+    log_policy = Axon.Activations.log_softmax(logits, axis: 1)
+    chosen = Nx.sum(selection * log_policy, axes: [1])
+    ratio = stop_grad(Nx.min(2.0, Nx.exp(chosen) / Nx.max(behavior, 1.0e-8)))
+    difference = targets - values
+    advantage = stop_grad(Nx.sum(difference * Nx.tensor([0.75, 0.25]), axes: [1]))
+    entropy = -Nx.sum(Nx.exp(log_policy) * log_policy, axes: [1])
+
+    Nx.mean(-ratio * advantage * chosen - 0.01 * entropy) + Nx.mean(Nx.pow(difference, 2))
+  end
+end
