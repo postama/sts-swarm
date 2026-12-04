@@ -29,22 +29,27 @@ defmodule SpireSwarm.Rollout do
   """
   def run_chunk(kind, start_seed, count)
       when kind in [:combat, :run] and is_integer(start_seed) and is_integer(count) and count > 0 do
+    summarize_chunk(kind, outcomes(kind, start_seed, count))
+  end
+
+  def outcomes(kind, start_seed, count) do
     deck = starting_deck(kind)
 
-    outcomes =
-      for seed <- start_seed..(start_seed + count - 1) do
-        {scenario_seed, rng} = RNG.next53(RNG.new(seed))
-        {engine_seed, rng} = RNG.next53(rng)
-        {policy_seed, _rng} = RNG.next53(rng)
+    for seed <- start_seed..(start_seed + count - 1) do
+      {scenario_seed, rng} = RNG.next53(RNG.new(seed))
+      {engine_seed, rng} = RNG.next53(rng)
+      {policy_seed, _rng} = RNG.next53(rng)
 
-        outcome =
-          kind
-          |> setup(deck, scenario_seed, engine_seed)
-          |> play(RNG.new(policy_seed), 0)
+      outcome =
+        kind
+        |> setup(deck, scenario_seed, engine_seed)
+        |> play(RNG.new(policy_seed), 0)
 
-        {seed, outcome}
-      end
+      {seed, outcome}
+    end
+  end
 
+  def summarize_chunk(kind, outcomes) do
     stats =
       Enum.reduce(
         outcomes,
@@ -61,7 +66,7 @@ defmodule SpireSwarm.Rollout do
 
     bytes = :erlang.term_to_binary({1, kind, outcomes}, [:deterministic, {:minor_version, 2}])
     digest = :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)
-    Map.merge(stats, %{count: count, digest: digest})
+    Map.merge(stats, %{count: length(outcomes), digest: digest})
   end
 
   defp starting_deck(kind) do

@@ -1,7 +1,7 @@
 import { ManifestState, maxLeaseMs, pinAuthority, sameManifest, validRoom, wireMessage } from "./protocol.mjs";
 import { DurableRoom } from "./durable_room.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "./mesh_room.mjs";
-import { WorkerPool } from "./worker_pool.mjs";
+import { WorkerCallError, WorkerPool } from "./worker_pool.mjs";
 
 const workers = 2;
 const peerId = crypto.randomUUID();
@@ -195,7 +195,15 @@ async function execute(slot, run, index) {
   const { id, workload, start_seed, chunk_size } = run.state.manifest;
   try {
     const started = performance.now();
-    const { digest, ...summary } = await pool.run(slot, workload, start_seed + index * chunk_size, chunk_size);
+    const start = start_seed + index * chunk_size;
+    let outcome;
+    try {
+      outcome = await pool.run(slot, workload, start, chunk_size);
+    } catch (reason) {
+      if (!(reason instanceof WorkerCallError)) throw reason;
+      outcome = await pool.run(slot, workload, start, chunk_size);
+    }
+    const { digest, ...summary } = outcome;
     if (error) return;
     slotRates[slot] = { rate: Math.round(summary.count * 1_000_000 / Math.max(1, performance.now() - started)), at: Date.now() };
     run.executed.push(index);

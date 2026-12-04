@@ -43,6 +43,26 @@ defmodule SpireSwarm.Worker do
     {:reply, JSON.encode!(TacticalWorker.frames(json, state)), state}
   end
 
+  def handle_call(["rollout_outcomes", kind, start, count], _from, state)
+      when is_map_key(@kinds, kind) and is_integer(start) and is_integer(count) and count > 0 do
+    outcomes =
+      Task.await(
+        Task.async(fn -> Rollout.outcomes(Map.fetch!(@kinds, kind), start, count) end),
+        :infinity
+      )
+
+    {:reply, outcomes |> :erlang.term_to_binary() |> Base.encode64(), state}
+  end
+
+  def handle_call(["rollout_summary", kind, json], _from, state) when is_map_key(@kinds, kind) do
+    outcomes =
+      json
+      |> JSON.decode!()
+      |> Enum.flat_map(fn part -> :erlang.binary_to_term(Base.decode64!(part), [:safe]) end)
+
+    {:reply, JSON.encode!(Rollout.summarize_chunk(Map.fetch!(@kinds, kind), outcomes)), state}
+  end
+
   def handle_call([kind, start, count], _from, state)
       when is_map_key(@kinds, kind) and is_integer(start) and is_integer(count) and count > 0 do
     # Give each chunk a short-lived heap, as in the native task benchmark.

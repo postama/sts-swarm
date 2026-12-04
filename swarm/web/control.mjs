@@ -363,6 +363,13 @@ function publish(type, body) {
   });
 }
 
+const defaultChunkSizes = { combat: 64, run: 16 };
+let manualChunkSize = false;
+get("size").addEventListener("input", () => { manualChunkSize = true; });
+get("workload").addEventListener("change", () => {
+  if (!manualChunkSize) get("size").value = defaultChunkSizes[get("workload").value];
+});
+
 get("experiment").addEventListener("submit", (event) => {
   event.preventDefault();
   if (!canSign()) return;

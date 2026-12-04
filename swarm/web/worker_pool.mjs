@@ -1,17 +1,7 @@
-import { Popcorn, schedulers } from "./out/index.mjs";
+const rolloutBudgets = { combat: 256, run: 32 };
 
-const chunksPerVm = 4;
-
-async function runChunk({ vm, diagnostics }, kind, start, count) {
-  try {
-    const json = await vm.call("spire_swarm_worker", [kind, start, count], { timeoutMs: 120_000 });
-    return JSON.parse(json);
-  } catch (error) {
-    throw new Error(`${kind}, seed ${start}, count ${count}: ${error}${diagnostics()}`);
-  }
-}
-
-function createWorker() {
+async function createWorker() {
+  const { Popcorn, schedulers } = await import("./out/index.mjs");
   let output = "";
   const record = (chunk) => { output = (output + chunk).slice(-2048); };
   const vm = new Popcorn({
@@ -24,61 +14,102 @@ function createWorker() {
     onStderr: record,
     onError: (event) => record(`\n${event.kind}: ${event.data}`),
   });
-  return { vm, chunks: 0, diagnostics: () => output ? `\n${output}` : "" };
+  return { vm, diagnostics: () => output ? `\n${output}` : "" };
 }
 
-async function bootWorker({ vm, diagnostics }) {
-  try {
-    await vm.boot();
-  } catch (error) {
-    throw new Error(`Booting Popcorn worker: ${error}${diagnostics()}`);
-  }
-}
+export class WorkerCallError extends Error {}
 
 export class WorkerPool {
   replacementBoots = 0;
   #closed = false;
 
-  constructor(count) {
-    this.workers = Array.from({ length: count }, createWorker);
+  constructor(count, workerFactory = createWorker) {
+    this.workers = Array(count).fill(null);
+    this.workerFactory = workerFactory;
+  }
+
+  async #bootSlot(slot, replacement = false) {
+    if (this.#closed) throw new Error("Worker pool closed");
+    const worker = await this.workerFactory();
+    try {
+      await worker.vm.boot();
+      if (this.#closed) throw new Error("Worker pool closed");
+      this.workers[slot] = { ...worker, used: 0 };
+      if (replacement) this.replacementBoots++;
+    } catch (error) {
+      worker.vm.deinit();
+      throw new Error(`Booting Popcorn worker: ${error}${worker.diagnostics()}`, { cause: error });
+    }
+  }
+
+  #retire(slot) {
+    const worker = this.workers[slot];
+    this.workers[slot] = null;
+    worker?.vm.deinit();
   }
 
   async boot() {
     const start = performance.now();
-    return Promise.all(this.workers.map(async (worker) => {
-      await bootWorker(worker);
+    return Promise.all(this.workers.map(async (_, slot) => {
+      await this.#bootSlot(slot);
       return performance.now() - start;
     }));
   }
 
   async engineVersion() {
-    const versions = await Promise.all(this.workers.map(({ vm }) =>
-      vm.call("spire_swarm_worker", ["engine_version"], { timeoutMs: 10_000 })));
+    const versions = await Promise.all(this.workers.map((_, slot) =>
+      this.#call(slot, ["engine_version"], 10_000)));
     if (new Set(versions).size !== 1) throw new Error("Worker engine versions differ");
     return versions[0];
   }
 
   warm(kind) {
-    return Promise.all(this.workers.map((worker) => runChunk(worker, kind, 1, 2)));
+    return Promise.all(this.workers.map((_, slot) => this.run(slot, kind, 1, 2)));
+  }
+
+  async #call(slot, args, timeoutMs = 120_000) {
+    if (!this.workers[slot]) await this.#bootSlot(slot, true);
+    const { vm, diagnostics } = this.workers[slot];
+    try {
+      return await vm.call("spire_swarm_worker", args, { timeoutMs });
+    } catch (error) {
+      const failure = new WorkerCallError(`${args.slice(0, 4).join(", ")}: ${error}${diagnostics()}`, { cause: error });
+      this.#retire(slot);
+      if (!this.#closed) {
+        try {
+          await this.#bootSlot(slot, true);
+        } catch (bootError) {
+          throw new WorkerCallError(`${failure.message}; ${bootError.message}`, { cause: bootError });
+        }
+      }
+      throw failure;
+    }
+  }
+
+  async #rollouts(slot, kind, start, count, partial = false) {
+    const cost = count / rolloutBudgets[kind];
+    if (this.workers[slot]?.used + cost > 1) this.#retire(slot);
+    const args = partial ? ["rollout_outcomes", kind, start, count] : [kind, start, count];
+    const result = await this.#call(slot, args);
+    if (this.workers[slot]) this.workers[slot].used += cost;
+    return result;
   }
 
   async run(slot, kind, start, count) {
-    let worker = this.workers[slot];
-    if (worker.chunks === chunksPerVm) {
-      // Short-lived BEAM tasks alone did not prevent sustained WASM heap exhaustion.
-      worker.vm.deinit();
-      worker = this.workers[slot] = createWorker();
-      await bootWorker(worker);
-      this.replacementBoots++;
+    const budget = rolloutBudgets[kind];
+    if (count <= budget) return JSON.parse(await this.#rollouts(slot, kind, start, count));
+
+    // Older manifests can specify larger chunks. Preserve their original digest.
+    const parts = [];
+    for (let offset = 0; offset < count; offset += budget) {
+      parts.push(await this.#rollouts(slot, kind, start + offset, Math.min(budget, count - offset), true));
     }
-    const result = await runChunk(worker, kind, start, count);
-    worker.chunks++;
-    return result;
+    return JSON.parse(await this.#call(slot, ["rollout_summary", kind, JSON.stringify(parts)]));
   }
 
   close() {
     if (this.#closed) return;
     this.#closed = true;
-    this.workers.forEach(({ vm }) => vm.deinit());
+    this.workers.forEach((_, slot) => this.#retire(slot));
   }
 }
