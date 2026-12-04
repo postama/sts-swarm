@@ -19,14 +19,15 @@
 <body>
   <h1>Spire rollout swarm</h1>
   <form>
-    <label>Room <input id="room" value="practice" pattern="[A-Za-z0-9_\-]{1,64}" required></label>
-    <label>Room admin public key <input id="admin" required autocapitalize="off" spellcheck="false"></label>
-    <details>
+    <details id="debug">
       <summary>Debug / Advanced</summary>
+      <label>Room <input id="room" value="main" pattern="[A-Za-z0-9_\-]{1,64}"></label>
+      <label>Room admin public key <input id="admin" autocapitalize="off" spellcheck="false"></label>
       <label>Signaling URL <input id="signaling" required></label>
       <label>ICE override (JSON) <input id="ice" placeholder="Automatic"></label>
+      <button id="join">Join with 2 workers</button>
+      <a id="edit-connection" hidden>Edit connection settings</a>
     </details>
-    <button id="join">Join with 2 workers</button>
   </form>
   <p><label>Manifest <select id="manifest"></select></label></p>
   <p id="status" role="status">Open a worker invite or enter the room and its pinned admin public key.</p>

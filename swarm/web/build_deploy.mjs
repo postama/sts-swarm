@@ -27,7 +27,8 @@ try {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=/control.html">
+  <script>location.replace("/control.html" + location.search + location.hash)</script>
+  <noscript><meta http-equiv="refresh" content="0; url=/control.html"></noscript>
   <title>Spire Swarm Control</title>
 </head>
 <body><a href="/control.html">Open Spire Swarm Control</a></body>

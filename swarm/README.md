@@ -168,11 +168,10 @@ Run these three steps from `swarm/` with the Mix dependencies installed.
    [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
 
 Open the HTTPS URL printed by Wrangler **on the phone**. It opens the
-control page. Name the room or leave it blank, then select **Connect** to
-create and save its admin key in the browser. Select **Launch signed
-experiment** before the Mac joins. Use **Copy worker invite link**, open the
-invite **on the Mac**, and select **Join with 2 workers**. The Mac picks up
-the queued experiment automatically. Check the **Workers** view on the phone
+control page, which joins `main` and saves its admin key in the browser.
+Select **Launch signed experiment** before the Mac joins. Use **Copy Worker
+Invite** and open the link **on the Mac**. The worker connects automatically
+and picks up the queued experiment. Check the **Workers** view on the phone
 for two live worker slots. Return to **Experiments** to pause and resume,
 then check for 32/32 native BEAM parity on the Mac. Start another
 experiment to try **Cancel**. To check the store-only view across devices,
@@ -196,12 +195,13 @@ npx wrangler secret put TURN_KEY_API_TOKEN --config signaling/wrangler.toml
 npx wrangler deploy --config signaling/wrangler.toml
 ```
 
-Reconnect both devices after enabling TURN. Each Connect requests a new
+Reload both devices after enabling TURN. Each connection requests a new
 one-hour credential. The Worker keeps the service secret server-side. The
 credential endpoint has the same public CORS policy as the blob API, so
 anyone who can reach it can request credentials. Apply access or rate
 limits if exposing it beyond trusted testing. To supply your own ICE
-configuration, enter the JSON array in **Debug / Advanced** before connecting.
+configuration, open **Debug / Advanced → Edit connection settings** and enter
+the JSON array before reconnecting.
 
 The Worker handles discovery and point-to-point SDP/ICE signaling, using
 hibernatable WebSockets to retain peer IDs. Manifests, lifecycle commands,
@@ -350,17 +350,18 @@ peer disconnects, the control page reads the room's content-addressed store
 and marks the view **Stale / store-only**. Reading the store still requires
 network access to its HTTP endpoint.
 
-1. Enter a room name or leave it blank and select **Connect**. The control
-   page creates an Ed25519 admin key for a new room and saves it in the
-   browser for that signaling origin and room. Reopen the same room in the
-   same browser to reuse its key. To open another room, edit the name and
-   select **Open room**. Find the relay and ICE settings, public key, engine
-   version, and backup or import controls under **Debug / Advanced**. Keep the
-   private backup secure when moving admin duties to another device.
-2. Select **Copy worker invite link** and share it with compute operators.
+1. Open `control.html` to connect to `main`. The control page creates or
+   loads the Ed25519 admin key saved for that signaling origin and room.
+   Use `?room=NAME` or **Debug / Advanced → Open room** for an isolated
+   room. That drawer also has the relay and ICE settings, public key,
+   engine version, and backup or import controls. Keep the private backup
+   secure when moving admin duties to another device.
+2. Select **Copy Worker Invite** and share it with compute operators.
    It carries the room and public pin, plus a relay override if needed.
-   Operators open it and join. An observer can open `control.html` with the
-   same room and pin. Workers can remain disconnected while you launch.
+   The worker joins on load with the pin from its invite or a pin cached
+   locally for that room. A fresh worker browser needs the invite. An
+   observer can open `control.html` with the same room and pin. Workers can
+   remain disconnected while you launch.
 3. Use **Experiments** to launch and monitor shared runs. The deployed
    native reference provides the engine version while workers are absent.
    If connected workers advertise a different version, the next launch can
@@ -419,7 +420,9 @@ store, and a native BEAM reference. It tests worker-originated unsigned and
 wrong-key commands, a legitimate stale signed replay, signed launch with
 zero workers, automatic pickup over WebRTC when workers join, pause/resume,
 cancel, and restoration in a fresh store-only observer. It also checks
-automatic admin key recovery and worker invite copying. It checks every
+automatic admin key recovery, default-room startup, and worker invite
+copying. A separate browser profile joins using the invite and can reopen
+the room with its cached public pin. The harness checks every
 chunk digest and aggregate field against native BEAM and checks the control
 PWA for zero compute worker boots. Use `--skip-build` to reuse the cooked
 bundle and reference from the same build.

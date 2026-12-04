@@ -62,26 +62,26 @@
 
     <section aria-label="Room connection">
       <form id="connect">
-        <div class="grid">
-          <label>Room <input id="room" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" placeholder="New room" autocomplete="off" autocapitalize="off"></label>
-        </div>
         <div class="actions">
-          <button class="primary" id="join">Connect</button>
-          <button type="button" id="invite" disabled>Copy worker invite link</button>
+          <button type="button" id="invite" disabled>Copy Worker Invite</button>
         </div>
         <p id="room-status" role="status" hidden></p>
         <label id="invite-field" hidden>Worker invite link <input id="invite-url" readonly></label>
+        <p id="feedback" role="status"></p>
 
         <details id="debug">
           <summary>Debug / Advanced</summary>
           <div class="grid">
+            <label>Room <input id="room" value="main" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" autocomplete="off" autocapitalize="off"></label>
             <label>Signaling URL <input id="signaling" required autocapitalize="off"></label>
             <label>ICE override (JSON) <input id="ice" placeholder="Automatic" spellcheck="false"></label>
           </div>
           <label>Room admin public key <input id="admin" maxlength="64" spellcheck="false" autocapitalize="off"></label>
           <p>Engine version <output id="engine">—</output></p>
-          <p id="key-status">Connect to create or restore an admin key.</p>
+          <p id="key-status">Loading the room key…</p>
           <div class="actions">
+            <button id="join">Connect</button>
+            <a id="edit-connection" hidden>Edit connection settings</a>
             <button type="button" id="import">Import admin key</button>
             <input id="key-file" type="file" accept=".json,application/json" hidden>
             <button type="button" id="backup" disabled>Download key backup</button>
@@ -138,7 +138,6 @@
         <tbody id="worker-list"></tbody>
       </table>
     </section>
-    <p id="feedback" role="status"></p>
   </main>
   <script type="module" src="./control.mjs"></script>
 </body>

@@ -60,10 +60,17 @@ class DevTools {
       }, sessionId);
       await this.call("Emulation.setTouchEmulationEnabled", { enabled: true }, sessionId);
     }
+    if (beforeJoin) {
+      const manual = new URL(url);
+      manual.searchParams.set("manual", "1");
+      url = manual.href;
+    }
     await this.call("Page.navigate", { url }, sessionId);
     await waitFor(() => this.evaluate(sessionId, "Boolean(window.swarmStatus)"), "swarm page");
-    if (beforeJoin) await this.evaluate(sessionId, beforeJoin);
-    await this.evaluate(sessionId, 'document.querySelector("#join").click()');
+    if (beforeJoin) {
+      await this.evaluate(sessionId, beforeJoin);
+      await this.evaluate(sessionId, 'document.querySelector("#join").click()');
+    }
     return { sessionId, targetId };
   }
 

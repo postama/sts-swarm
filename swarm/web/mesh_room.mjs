@@ -1,6 +1,8 @@
 import { decode, delta, encode, inventory, wireMessage } from "./protocol.mjs";
 import { RtcRoom } from "./rtc_room.mjs";
 
+export const defaultRoom = "main";
+
 const presenceInterval = 2000;
 const presenceTimeout = 7000;
 
@@ -15,6 +17,18 @@ export function roomDefaults(location, signalingOverride = null) {
     signaling: signalingOverride ?? originSignaling,
     originSignaling,
   };
+}
+
+function roomPinKey(origin, room) {
+  return `spire-admin-pin:${origin}/${room}`;
+}
+
+export function savedRoomPin(origin, room) {
+  return localStorage.getItem(roomPinKey(origin, room));
+}
+
+export function rememberRoomPin(origin, authority) {
+  localStorage.setItem(roomPinKey(origin, authority.room), authority.publicHex);
 }
 
 export async function roomSettings(signaling, room, ice, { hosted }) {

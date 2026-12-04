@@ -1,17 +1,18 @@
-import { ManifestState, maxLeaseMs, pinAuthority, sameManifest, wireMessage } from "./protocol.mjs";
+import { ManifestState, maxLeaseMs, pinAuthority, sameManifest, validRoom, wireMessage } from "./protocol.mjs";
 import { DurableRoom } from "./durable_room.mjs";
-import { MeshRoom, roomDefaults, roomSettings } from "./mesh_room.mjs";
+import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "./mesh_room.mjs";
 import { WorkerPool } from "./worker_pool.mjs";
 
 const workers = 2;
 const peerId = crypto.randomUUID();
 const get = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-get("room").value = params.get("room") ?? "practice";
+get("room").value = params.get("room") ?? defaultRoom;
 const defaults = roomDefaults(location, params.get("signaling"));
 get("signaling").value = defaults.signaling;
 
 get("admin").value = params.get("admin") ?? "";
+let pinRoom = get("room").value;
 
 let room;
 let authority;
@@ -45,7 +46,7 @@ function snapshot() {
   const seconds = run ? ((run.end ?? performance.now()) - run.start) / 1000 : 0;
   const simulated = results.reduce((total, result) => total + result.summary.count, 0);
   return {
-    peerId, connected: room?.ready.size ?? 0, joined: room?.joined ?? false,
+    peerId, room: authority?.room ?? get("room").value, connected: room?.ready.size ?? 0, joined: room?.joined ?? false,
     manifest: run?.state.manifest, lifecycle: run?.state.lifecycle, results, byPeer, seconds,
     leases: run?.state.leases(Date.now()) ?? [],
     locallyExecuted: run?.executed.length ?? 0, executedChunks: run?.executed ?? [],
@@ -279,14 +280,38 @@ async function recover(url) {
   for (const run of runs.values()) run.storedLifecycle = run.state.lifecycle;
 }
 
-document.querySelector("form").addEventListener("submit", async (event) => {
-  event.preventDefault();
+const form = document.querySelector("form");
+
+async function join() {
   if (get("join").disabled) return;
-  for (const input of event.target.elements) input.disabled = true;
+  for (const input of form.elements) input.disabled = true;
+  let settings;
+  try {
+    const targetRoom = get("room").value || defaultRoom;
+    if (!validRoom(targetRoom)) throw new Error("Use letters, digits, hyphens, or underscores for the room name.");
+    const signaling = new URL(get("signaling").value);
+    const publicKey = get("admin").value.trim() || savedRoomPin(signaling.origin, targetRoom);
+    if (!publicKey) throw new Error(`Open a worker invite to join ${targetRoom}.`);
+    authority = await pinAuthority(targetRoom, publicKey);
+    settings = await roomSettings(signaling, authority.room, get("ice").value, defaults);
+    rememberRoomPin(settings.url.origin, authority);
+    get("room").value = targetRoom;
+    get("admin").value = authority.publicHex;
+    const edit = new URL(location.href);
+    edit.searchParams.set("room", targetRoom);
+    edit.searchParams.set("admin", authority.publicHex);
+    edit.searchParams.set("signaling", signaling.href);
+    edit.searchParams.set("manual", "1");
+    get("edit-connection").href = edit;
+    get("edit-connection").hidden = false;
+  } catch (reason) {
+    get("status").textContent = reason.message;
+    for (const input of form.elements) input.disabled = false;
+    return;
+  }
   try {
     if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required");
-    authority = await pinAuthority(get("room").value, get("admin").value.trim());
-    const { url, iceServers } = await roomSettings(get("signaling").value, authority.room, get("ice").value, defaults);
+    const { url, iceServers } = settings;
 
     get("status").textContent = "Booting Popcorn workers…";
     pool = new WorkerPool(workers);
@@ -308,6 +333,18 @@ document.querySelector("form").addEventListener("submit", async (event) => {
   } catch (reason) {
     fail(reason);
   }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void join();
 });
+get("room").addEventListener("input", () => {
+  if (get("room").value !== pinRoom) get("admin").value = "";
+});
+get("admin").addEventListener("input", () => { pinRoom = get("room").value; });
+
+if (params.get("manual") === "1") get("debug").open = true;
+else void join();
 
 get("manifest").addEventListener("change", render);

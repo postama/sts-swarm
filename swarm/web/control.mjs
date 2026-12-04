@@ -1,5 +1,5 @@
 import { DurableRoom } from "./durable_room.mjs";
-import { MeshRoom, roomDefaults, roomSettings } from "./mesh_room.mjs";
+import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "./mesh_room.mjs";
 import { fromHex, ManifestState, pinAuthority, sameManifest, signAdmin, toHex, validRoom } from "./protocol.mjs";
 
 const runtime = "control_plane";
@@ -7,12 +7,12 @@ const workers = 0;
 const peerId = crypto.randomUUID();
 const get = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-get("room").value = params.get("room") ?? "";
+get("room").value = params.get("room") ?? defaultRoom;
 get("admin").value = params.get("admin") ?? "";
 const defaults = roomDefaults(location, params.get("signaling"));
 get("signaling").value = defaults.signaling;
 
-let pinRoom = params.get("room");
+let pinRoom = get("room").value;
 let bundleEngine;
 let authority;
 let credentials;
@@ -48,7 +48,7 @@ function view() {
     manifest: run?.manifest, lifecycle: run?.lifecycle, results: [...(run?.results.values() ?? [])],
     durableChunks: [...(durable ?? [])], storageStatus, canSign: canSign(),
     engineVersion: (deployedWorker ?? compute[0])?.engineVersion ?? bundleEngine,
-    rejected: mesh?.rejected ?? 0,
+    room: authority?.room ?? get("room").value, rejected: mesh?.rejected ?? 0,
   };
 }
 
@@ -88,7 +88,8 @@ function render() {
   if (authority) get("room-status").textContent =
     `${report.joined ? "Connected" : "Connecting"} · ${authority.room}`;
   get("join").textContent = mesh ? "Open room" : "Connect";
-  get("join").disabled = busy || Boolean(mesh && get("room").value === authority.room);
+  get("join").disabled = busy || Boolean(mesh && (get("room").value || defaultRoom) === authority.room);
+  get("edit-connection").hidden = !mesh;
 
   const admin = report.canSign && !busy;
   const ongoing = manifest && !complete && lifecycle.status !== "canceled";
@@ -97,12 +98,12 @@ function render() {
   get("resume").disabled = !admin || !ongoing || lifecycle.status !== "paused";
   get("cancel").disabled = !admin || !ongoing;
   get("backup").disabled = !credentials || busy;
-  get("invite").disabled = !admin || !report.joined;
+  get("invite").disabled = !admin;
   get("import").disabled = busy;
   get("key-status").textContent = credentials ?
     `Admin key saved on this browser for ${credentials.pin.room}. Keep the backup private.` :
     authority ? "Observer access. Import this room’s admin backup to sign commands." :
-      "Connect to create or restore an admin key.";
+      "Connect to create or restore the room key.";
 }
 
 async function apply(message, broadcast = true) {
@@ -230,7 +231,8 @@ async function roomCredentials(origin, room, publicKey) {
     if (saved && (!publicKey || saved.publicKey === publicKey)) {
       return importBackup(saved);
     }
-    if (publicKey) return { pin: await pinAuthority(room, publicKey) };
+    const pinned = publicKey || savedRoomPin(origin, room);
+    if (pinned) return { pin: await pinAuthority(room, pinned) };
 
     const pair = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
     const pin = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", pair.publicKey)));
@@ -300,16 +302,16 @@ get("invite").addEventListener("click", async () => {
   }
 });
 
-get("connect").addEventListener("submit", (event) => {
-  event.preventDefault();
-  void action(async () => {
-    const room = get("room").value || `swarm-${crypto.randomUUID()}`;
+function connect() {
+  return action(async () => {
+    const room = get("room").value || defaultRoom;
     if (!validRoom(room)) throw new Error("Use letters, digits, hyphens, or underscores for the room name.");
     const page = new URL(location.href);
     page.searchParams.set("room", room);
     if (mesh) {
       if (room === authority.room) return;
       page.searchParams.delete("admin");
+      page.searchParams.delete("manual");
       location.assign(page);
       return;
     }
@@ -318,6 +320,7 @@ get("connect").addEventListener("submit", (event) => {
     const access = await roomCredentials(url.origin, room, get("admin").value.trim());
     authority = access.pin;
     credentials = access.privateKey ? access : undefined;
+    rememberRoomPin(url.origin, authority);
     get("room").value = room;
     get("admin").value = authority.publicHex;
     for (const id of ["signaling", "ice", "admin"]) get(id).readOnly = true;
@@ -327,6 +330,7 @@ get("connect").addEventListener("submit", (event) => {
       page.searchParams.delete("signaling");
     }
     page.searchParams.set("admin", authority.publicHex);
+    page.searchParams.delete("manual");
     history.replaceState(null, "", page);
 
     storage = new DurableRoom(url, authority);
@@ -337,7 +341,15 @@ get("connect").addEventListener("submit", (event) => {
       onError: (error) => { get("feedback").textContent = error.message; },
     });
     setInterval(() => void refreshStore(), 2000);
+    const edit = new URL(page);
+    edit.searchParams.set("manual", "1");
+    get("edit-connection").href = edit;
   });
+}
+
+get("connect").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void connect();
 });
 
 function publish(type, body) {
@@ -402,3 +414,6 @@ if ("serviceWorker" in navigator) {
     console.warn("Control shell cache unavailable", error));
 }
 render();
+
+if (params.get("manual") === "1") get("debug").open = true;
+else void connect();

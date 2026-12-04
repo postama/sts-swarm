@@ -96,6 +96,37 @@ async function exercise(devtools, browser, origin, reference) {
     return predicate(state) ? state : null;
   }, label, 45_000);
   const mobile = { init: `(${instrumentControl.toString()})()`, mobile: true };
+  const { browserContextId: workerContextId } = await devtools.call("Target.createBrowserContext");
+  const unpinned = await devtools.open(`${origin}/swarm.html`, undefined, {
+    init: `(${instrumentControl.toString()})()`, browserContextId: workerContextId,
+  });
+  await waitFor(() => evaluate(unpinned, 'document.querySelector("#status").textContent === "Open a worker invite to join main."'),
+    "a fresh worker requires a trusted pin");
+  assert.equal(await evaluate(unpinned, "window.workerBoots"), 0);
+  assert.equal((await reports(devtools, [unpinned]))[0].joined, false);
+  await devtools.close(unpinned);
+
+  const main = await devtools.open(`${origin}/control.html`, undefined, mobile);
+  await until([main], "main connects and loads signing authority on page load",
+    ([view]) => view.joined && view.canSign && view.engineVersion && view.room === "main");
+  assert.equal(await evaluate(main, 'document.querySelector("#room").closest("details").open'), false);
+  assert.equal(await evaluate(main, 'document.querySelector("#launch").disabled'), false);
+  await click(main, "invite");
+  const defaultInvite = new URL(await evaluate(main, "window.copiedInvite"));
+  assert.equal(defaultInvite.searchParams.get("room"), "main");
+  const workerBrowser = { browserContextId: workerContextId };
+  const invited = await devtools.open(defaultInvite.href, undefined, workerBrowser);
+  await until([invited], "the invite auto-connects the worker",
+    ([view]) => view.joined && view.room === "main" && view.connected === 1);
+  assert.equal(await evaluate(invited, 'Object.keys(localStorage).some((key) => key.startsWith("spire-admin:"))'), false);
+  await devtools.close(invited);
+  const cached = await devtools.open(`${origin}/swarm.html`, undefined, workerBrowser);
+  await until([cached], "the worker uses its saved public pin on a bare URL",
+    ([view]) => view.joined && view.room === "main" && view.connected === 1);
+  await devtools.close(cached);
+  await devtools.call("Target.disposeBrowserContext", { browserContextId: workerContextId });
+  await devtools.close(main);
+
   const draft = await devtools.open(`${origin}/control.html?room=draft-phone`, `(() => {
     const room = document.querySelector("#room");
     room.value = "phone";
@@ -266,7 +297,7 @@ async function exercise(devtools, browser, origin, reference) {
     computePeers: running.compute.length, activeWorkers: running.activeWorkers,
     observedSimsPerSec: running.simsPerSec, pausedAtReportedChunks: pausedPhone.results.length,
     nativeParity: "32/32 on both workers and the phone", canceledAtDurableChunks: restored.durableChunks.length,
-    workersAtLaunch: queued.activeWorkers, freshObserver: restored.source, controlWorkerBoots: 0,
+    defaultRoom: "main", workersAtLaunch: queued.activeWorkers, freshObserver: restored.source, controlWorkerBoots: 0,
   }, null, 2));
 }
 
