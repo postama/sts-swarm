@@ -1,0 +1,168 @@
+defmodule SpireSwarm.Rollout do
+  @moduledoc "Deterministic solo board-game workloads shared by native and browser workers."
+
+  alias Spire.{Actor, Catalog, Combat, Encounter, RNG, Run, RunItems, State, Zones}
+  alias Spire.Content.BoardGame.{Cards, Encounters, Maps, Relics}
+
+  @player "player"
+  @starter List.duplicate("BGStrike_R", 5) ++ List.duplicate("BGDefend_R", 4) ++ ["BGBash"]
+  @draft [
+    "BGInflame+",
+    "BGDemon Form+",
+    "BGTwin Strike+",
+    "BGTwin Strike+",
+    "BGUppercut+",
+    "BGUppercut+",
+    "BGWhirlwind+",
+    "BGImpervious+",
+    "BGShrug It Off+",
+    "BGShrug It Off+"
+  ]
+  @encounters {"BGCultist", "BoardGame:Jaw Worm (Easy)", "BoardGame:2 Louse"}
+  @relics ["BoardGame:BurningBlood", "BoardGame:BGTheDieRelic"]
+  @acts %{exordium: 1, city: 2, beyond: 3}
+  @decision_limit 4_000
+
+  @doc """
+  Runs consecutive seeds in ascending order. The digest is SHA-256 over an ETF
+  v1 record containing the workload type and each seed's terminal outcome.
+  """
+  def run_chunk(kind, start_seed, count)
+      when kind in [:combat, :run] and is_integer(start_seed) and is_integer(count) and count > 0 do
+    deck = starting_deck(kind)
+
+    outcomes =
+      for seed <- start_seed..(start_seed + count - 1) do
+        {scenario_seed, rng} = RNG.next53(RNG.new(seed))
+        {engine_seed, rng} = RNG.next53(rng)
+        {policy_seed, _rng} = RNG.next53(rng)
+
+        outcome =
+          kind
+          |> setup(deck, scenario_seed, engine_seed)
+          |> play(RNG.new(policy_seed), 0)
+
+        {seed, outcome}
+      end
+
+    stats =
+      Enum.reduce(
+        outcomes,
+        %{wins: 0, losses: 0, truncated: 0, hp: 0, decisions: 0, act_ii: 0, act_iii: 0},
+        fn {_seed, {status, hp, decisions, act, _details}}, stats ->
+          stats
+          |> Map.update!(status, &(&1 + 1))
+          |> Map.update!(:hp, &(&1 + hp))
+          |> Map.update!(:decisions, &(&1 + decisions))
+          |> Map.update!(:act_ii, &(&1 + if(act >= 2, do: 1, else: 0)))
+          |> Map.update!(:act_iii, &(&1 + if(act >= 3, do: 1, else: 0)))
+        end
+      )
+
+    bytes = :erlang.term_to_binary({1, kind, outcomes}, [:deterministic, {:minor_version, 2}])
+    digest = :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)
+    Map.merge(stats, %{count: count, digest: digest})
+  end
+
+  defp starting_deck(kind) do
+    keys = if kind == :combat, do: @starter, else: @draft
+    catalog = Cards.all()
+    base = keys |> Enum.uniq() |> Enum.map(&Map.fetch!(catalog, &1))
+    definitions = Enum.uniq_by(base ++ Enum.flat_map(base, &List.wrap(&1.upgrade)), & &1.key)
+    copies = Enum.with_index(keys, fn key, index -> {"starting/#{index}", key} end)
+
+    {Catalog.new(definitions, Map.new(copies)), Enum.map(copies, &elem(&1, 0))}
+  end
+
+  defp setup(:combat, {catalog, deck}, scenario_seed, engine_seed) do
+    rng = RNG.new(scenario_seed)
+    {index, rng} = RNG.next53(rng)
+    key = elem(@encounters, rem(index, tuple_size(@encounters)))
+    {encounter, _pools, rng} = Encounters.prepare(key, 0, %{}, rng)
+    {deck, _rng} = RNG.shuffle(rng, deck)
+    state = State.put_zones(player_state(engine_seed), @player, Zones.new(draw: deck))
+
+    encounter
+    |> Encounter.combat(state, catalog, @player, relics: Enum.map(@relics, &Relics.fetch!/1))
+    |> Combat.start()
+    |> elem(0)
+  end
+
+  defp setup(:run, {catalog, deck}, scenario_seed, engine_seed) do
+    items = RunItems.new(player_state(engine_seed), @player, catalog, deck)
+    Run.board_game(items, Maps.generate(scenario_seed), :ironclad, seed: engine_seed)
+  end
+
+  defp player_state(seed), do: State.new(%{@player => Actor.new(:player, 10, 10)}, seed)
+
+  defp play(%Run{phase: phase} = run, _rng, decisions) when phase in [:won, :lost],
+    do: summarize(run, phase, decisions)
+
+  defp play(%Combat{phase: phase} = combat, _rng, decisions) when phase in [:won, :lost],
+    do: summarize(combat, phase, decisions)
+
+  defp play(state, _rng, @decision_limit), do: summarize(state, :truncated, @decision_limit)
+
+  defp play(%Run{} = run, rng, decisions) do
+    {action, rng} = pick(Run.legal_actions(run), rng, &run_priority(run, &1))
+    play(Run.step(run, action), rng, decisions + 1)
+  end
+
+  defp play(%Combat{} = combat, rng, decisions) do
+    {action, rng} = pick(Combat.legal_actions(combat), rng, &combat_priority(combat, &1))
+    {combat, _trace} = Combat.step(combat, action)
+    play(combat, rng, decisions + 1)
+  end
+
+  defp pick(actions, rng, priority) do
+    best = actions |> Enum.group_by(priority) |> Enum.min_by(&elem(&1, 0)) |> elem(1)
+    {random, rng} = RNG.next53(rng)
+    {best |> Enum.sort() |> Enum.at(rem(random, length(best))), rng}
+  end
+
+  defp combat_priority(combat, {:play, action}) do
+    card = Catalog.card!(combat.catalog, combat.state, action.copy)
+    actor = State.actor!(combat.state, combat.player)
+
+    case card.kind do
+      :power -> 0
+      :skill when actor.hp <= 5 -> 1
+      :attack -> 2
+      _ -> 3
+    end
+  end
+
+  defp combat_priority(_combat, :lock_die), do: 0
+  defp combat_priority(_combat, :end_turn), do: 9
+  defp combat_priority(_combat, _action), do: 3
+
+  defp run_priority(run, {:combat, action}), do: combat_priority(run.combat, action)
+  defp run_priority(_run, :advance_region), do: 0
+  defp run_priority(_run, :finish_combat), do: 0
+  defp run_priority(_run, {:skip_reward, kind}) when kind in [:normal, :upgraded_normal], do: -1
+  defp run_priority(_run, {:claim_reward, _kind}), do: 0
+  defp run_priority(_run, {:claim_reward, _kind, _action}), do: 0
+  defp run_priority(_run, {:reveal_reward, _kind}), do: 1
+  defp run_priority(run, :rest), do: if(hp(run.items.state) <= 7, do: 0, else: 2)
+  defp run_priority(_run, {:skip_reward, _kind}), do: 5
+  defp run_priority(_run, {:activate_relic, _key}), do: 5
+  defp run_priority(_run, _action), do: 1
+
+  defp summarize(%Combat{} = combat, phase, decisions) do
+    enemies = Enum.map(combat.enemy_order, &State.actor!(combat.state, &1).hp)
+    {status(phase), hp(combat.state), decisions, 1, {combat.turn, enemies}}
+  end
+
+  defp summarize(%Run{} = run, phase, decisions) do
+    items = run.items
+    state = if run.combat, do: run.combat.state, else: items.state
+    deck = Enum.map(items.deck, &Catalog.card!(items.catalog, items.state, &1).key)
+    details = {run.floor, run.bosses_defeated, deck, items.order}
+    {status(phase), hp(state), decisions, Map.fetch!(@acts, run.region), details}
+  end
+
+  defp hp(state), do: State.actor!(state, @player).hp
+  defp status(:won), do: :wins
+  defp status(:lost), do: :losses
+  defp status(:truncated), do: :truncated
+end
