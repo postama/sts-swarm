@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
+import { resolve } from "node:path";
+import { localDurability } from "../signaling/storage_local.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { loadAssets, mix, serve } from "./hosting.mjs";
 
@@ -80,7 +82,7 @@ class DevTools {
   }
 }
 
-// The duplicate deliberately changes an aggregate field while reusing the original digest.
+// Replay the identical immutable result.
 function replayFirstResult() {
   const send = RTCDataChannel.prototype.send;
   let replayed = false;
@@ -89,8 +91,7 @@ function replayFirstResult() {
     const message = JSON.parse(text);
     if (!replayed && message.type === "result") {
       replayed = true;
-      message.summary.hp++;
-      send.call(this, JSON.stringify(message));
+      send.call(this, text);
     }
   };
 }
@@ -213,10 +214,12 @@ if (!options["skip-build"]) {
 }
 
 const files = await loadAssets([
-  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs", "swarm-reference.json",
+  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs", "durable_room.mjs", "swarm-reference.json",
 ], "swarm.html");
 const { server, origin, relay } = await serve(files, {
   host: options.host, port: Number(options.port), attach: attachRelay,
+  handleRequest: options.headless ? undefined : localDurability(resolve(process.env.SWARM_STORE_DIR ??
+    join(import.meta.dirname, "../.swarm-store"))),
 });
 console.log(`Swarm available at ${origin}/swarm.html`);
 

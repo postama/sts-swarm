@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { durabilityPath, handleDurability, r2Store } from "./durability.mjs";
 import { leave, receive, roomName } from "./room.mjs";
 
 const peerId = (socket) => socket.deserializeAttachment();
@@ -6,7 +7,9 @@ const attach = (socket, id) => socket.serializeAttachment(id);
 
 export default {
   fetch(request, env) {
-    const room = roomName(new URL(request.url).pathname);
+    const path = new URL(request.url).pathname;
+    if (durabilityPath(path)) return handleDurability(request, r2Store(env.SWARM_BLOBS));
+    const room = roomName(path);
     if (!room) return new Response("Room not found", { status: 404 });
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
       return new Response("WebSocket required", { status: 426 });

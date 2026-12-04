@@ -55,7 +55,8 @@ defmodule SpireSwarm.ProtocolTest do
           @claim,
           @result,
           lifecycle("paused", 1),
-          Protocol.inventory(%{})
+          Protocol.inventory(%{}),
+          %{"type" => "sync_done", "protocol_version" => 2}
         ] do
       assert {:ok, json} = Protocol.encode(message)
       assert JSON.decode!(json) == message

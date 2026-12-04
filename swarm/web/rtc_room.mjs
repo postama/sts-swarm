@@ -1,5 +1,6 @@
 export class RtcRoom {
   #peers = new Map();
+  #present = new Set();
 
   constructor({ url, peerId, iceServers, onJoined, onOpen, onMessage, onClose, onError }) {
     this.peerId = peerId;
@@ -8,30 +9,46 @@ export class RtcRoom {
     this.onMessage = onMessage;
     this.onClose = onClose;
     this.onError = onError;
+    this.#join(url, onJoined);
+  }
+
+  #join(url, onJoined) {
     this.socket = new WebSocket(url);
-    this.socket.onopen = () => this.#send({ type: "join", peer_id: peerId });
+    this.socket.onopen = () => this.#send({ type: "join", peer_id: this.peerId });
     this.socket.onmessage = ({ data }) => {
       const message = JSON.parse(data);
       if (message.type === "peers") {
         this.joined = true;
-        for (const peer of message.peers) {
-          this.#enqueue(peer, async ({ connection, remoteId }) => {
-            await connection.setLocalDescription(await connection.createOffer());
-            this.#signal(remoteId, { description: connection.localDescription });
-          }, true);
+        this.#present = new Set(message.peers);
+        for (const remoteId of this.#present) {
+          if (!this.#peers.has(remoteId)) this.#offer(remoteId);
         }
         onJoined();
+      } else if (message.type === "peer_joined") {
+        this.#present.add(message.peer_id);
       } else if (message.type === "signal") {
-        this.#enqueue(message.from, (peer) => this.#receiveSignal(peer, message.signal));
+        const peer = this.#peers.get(message.from);
+        if (peer?.announced && message.signal.description?.type === "offer") this.#drop(peer, false);
+        this.#enqueue(message.from, (remote) => this.#receiveSignal(remote, message.signal));
       } else if (message.type === "peer_left") {
-        // A direct channel can continue even when its signaling socket leaves.
+        this.#present.delete(message.peer_id);
+        // A direct channel can continue while signaling reconnects.
         const peer = this.#peers.get(message.peer_id);
-        if (peer && peer.channel?.readyState !== "open") this.#drop(peer);
+        if (peer && peer.channel?.readyState !== "open") this.#drop(peer, false);
       }
     };
-    this.socket.onclose = ({ code, reason }) => {
-      if (!this.joined) onError(new Error(`Signaling closed (${code}) ${reason}`));
+    this.socket.onclose = () => {
+      this.joined = false;
+      onJoined();
+      setTimeout(() => this.#join(url, onJoined), 1000);
     };
+  }
+
+  #offer(remoteId) {
+    this.#enqueue(remoteId, async ({ connection }) => {
+      await connection.setLocalDescription(await connection.createOffer());
+      this.#signal(remoteId, { description: connection.localDescription });
+    }, true);
   }
 
   #send(message) {
@@ -51,8 +68,9 @@ export class RtcRoom {
       return;
     }
     peer.signaling = peer.signaling.then(() => operation(peer)).catch((error) => {
+      if (this.#peers.get(peer.remoteId) !== peer) return;
+      console.warn("WebRTC negotiation failed", error);
       this.#drop(peer);
-      this.onError(error);
     });
   }
 
@@ -67,7 +85,7 @@ export class RtcRoom {
       if (["failed", "closed"].includes(connection.connectionState)) this.#drop(peer);
     };
     connection.ondatachannel = ({ channel }) => this.#bind(peer, channel);
-    if (initiate) this.#bind(peer, connection.createDataChannel("spire-swarm-v1"));
+    if (initiate) this.#bind(peer, connection.createDataChannel("spire-swarm-v2"));
     return peer;
   }
 
@@ -99,11 +117,18 @@ export class RtcRoom {
     }
   }
 
-  #drop(peer) {
+  #drop(peer, retry = true) {
     if (this.#peers.get(peer.remoteId) !== peer) return;
     this.#peers.delete(peer.remoteId);
     peer.connection.close();
     this.onClose(peer);
+    if (retry && this.peerId < peer.remoteId) {
+      setTimeout(() => {
+        if (this.joined && this.#present.has(peer.remoteId) && !this.#peers.has(peer.remoteId)) {
+          this.#offer(peer.remoteId);
+        }
+      }, 1000);
+    }
   }
 
   connections() {

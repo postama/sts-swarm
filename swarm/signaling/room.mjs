@@ -31,6 +31,7 @@ export function receive(socket, text, sockets, peerId, attach) {
     }
     attach(socket, message.peer_id);
     send(socket, { type: "peers", peers: peers.map(peerId) });
+    for (const peer of peers) send(peer, { type: "peer_joined", peer_id: message.peer_id });
     return;
   }
 

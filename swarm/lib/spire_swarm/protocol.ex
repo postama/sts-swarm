@@ -17,7 +17,8 @@ defmodule SpireSwarm.Protocol do
     "claim" => ~w(manifest_id chunk_index peer_id expires_at),
     "result" => ~w(manifest_id chunk_index peer_id digest summary),
     "lifecycle" => ~w(manifest_id status revision),
-    "sync" => ~w(manifests)
+    "sync" => ~w(manifests),
+    "sync_done" => []
   }
 
   defstruct [:manifest, leases: %{}, results: %{}, status: "active", revision: 0]
@@ -228,6 +229,8 @@ defmodule SpireSwarm.Protocol do
   defp valid_fields?("lifecycle", message) do
     identifier?(message["manifest_id"]) and lifecycle_fields?(message)
   end
+
+  defp valid_fields?("sync_done", _message), do: true
 
   defp valid_fields?("sync", %{"manifests" => manifests}) do
     is_map(manifests) and

@@ -10,6 +10,7 @@ const fields = {
   result: ["manifest_id", "chunk_index", "peer_id", "digest", "summary"],
   lifecycle: ["manifest_id", "status", "revision"],
   sync: ["manifests"],
+  sync_done: [],
 };
 const summaryFields = ["count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii"];
 const identifier = (value) => typeof value === "string" && /^[A-Za-z0-9_.:-]{1,128}(?![\s\S])/.test(value);
@@ -32,6 +33,7 @@ const validFields = {
   result: (m) => validChunkFields(m) && typeof m.digest === "string" && /^[0-9a-f]{64}(?![\s\S])/.test(m.digest) &&
     hasFields(m.summary, summaryFields) && summaryFields.every((key) => nonnegative(m.summary[key])),
   lifecycle: (m) => identifier(m.manifest_id) && validLifecycle(m),
+  sync_done: () => true,
   sync: (m) => m.manifests !== null && typeof m.manifests === "object" && !Array.isArray(m.manifests) &&
     Object.entries(m.manifests).every(([id, entry]) => identifier(id) &&
       hasFields(entry, ["status", "revision", "completed"]) && validLifecycle(entry) &&

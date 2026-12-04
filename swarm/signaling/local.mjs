@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { WebSocketServer } from "ws";
+import { localDurability } from "./storage_local.mjs";
 import { leave, maxSignalBytes, receive, roomName } from "./room.mjs";
 
 export function attachRelay(server) {
@@ -38,7 +40,11 @@ export function attachRelay(server) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const host = process.env.HOST ?? "127.0.0.1";
   const port = Number(process.env.PORT ?? "8787");
-  const server = createServer((_request, response) => response.writeHead(426).end("WebSocket required"));
+  const durability = localDurability(resolve(process.env.SWARM_STORE_DIR ??
+    new URL("../.swarm-store", import.meta.url).pathname));
+  const server = createServer(async (request, response) => {
+    if (!await durability(request, response)) response.writeHead(426).end("WebSocket required");
+  });
   attachRelay(server);
   server.listen(port, host, () => console.log(`Signaling at ws://${host}:${server.address().port}/rooms/<room>`));
 }

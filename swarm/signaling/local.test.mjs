@@ -27,7 +27,9 @@ test("discovers room peers, relays only signaling, and reports departures", { ti
   }
 
   const first = await join("test", "first", []);
+  const joined = message(first);
   const second = await join("test", "second", ["first"]);
+  assert.deepEqual(await joined, { type: "peer_joined", peer_id: "second" });
   const outsider = await join("other", "outsider", []);
   const received = message(first);
   const signal = { description: { type: "offer", sdp: "test-sdp" } };

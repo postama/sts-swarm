@@ -25,10 +25,13 @@
     <button id="join">Join with 2 workers</button>
   </form>
   <p><button id="launch" disabled>Launch 2,048 combat rollouts</button></p>
-  <p id="status" role="status">Join the same room in both tabs, then launch from either tab.</p>
+  <p><label>Manifest <select id="manifest"></select></label></p>
+  <p><button id="pause" disabled>Pause</button> <button id="cancel" disabled>Cancel</button></p>
+  <p id="status" role="status">Join the same room from each tab. Launch from any tab to start a new experiment.</p>
   <dl>
     <dt>Connected peers</dt><dd id="peers">0</dd>
-    <dt>Completed chunks</dt><dd id="chunks">0</dd>
+    <dt>Reported chunks</dt><dd id="chunks">0</dd>
+    <dt>Durably stored chunks</dt><dd id="durable">Unavailable</dd>
     <dt>Native BEAM parity</dt><dd id="parity">Awaiting manifest</dd>
     <dt>Aggregate sims/sec</dt><dd id="throughput">—</dd>
   </dl>

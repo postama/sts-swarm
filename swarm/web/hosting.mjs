@@ -66,13 +66,14 @@ async function readReport(request) {
 }
 
 export async function serve(files, {
-  receiveReport, host = "127.0.0.1", port = 0, attach,
+  receiveReport, host = "127.0.0.1", port = 0, attach, handleRequest,
 } = {}) {
   let origin;
   const server = createServer(async (request, response) => {
     response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
     response.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
 
+    if (await handleRequest?.(request, response)) return;
     const path = new URL(request.url, origin).pathname;
     if (receiveReport && path === "/report" && request.method === "POST" &&
         request.headers.origin === origin) {
