@@ -1,11 +1,10 @@
-import { Popcorn, schedulers } from "./out/index.mjs";
+import { WorkerPool } from "./worker_pool.mjs";
 
 const form = document.querySelector("form");
 const button = form.querySelector("button");
 const status = document.querySelector("#status");
 const results = document.querySelector("#results");
 const workerCounts = [1, 2, 4];
-const chunksPerVm = 4;
 const round = (value) => value.toFixed(2);
 
 async function loadJson(path) {
@@ -14,73 +13,28 @@ async function loadJson(path) {
   return response.json();
 }
 
-async function runChunk({ vm, diagnostics }, kind, start, count) {
-  try {
-    const json = await vm.call("spire_swarm_worker", [kind, start, count], { timeoutMs: 120_000 });
-    return JSON.parse(json);
-  } catch (error) {
-    throw new Error(`${kind}, seed ${start}, count ${count}: ${error}${diagnostics()}`);
-  }
-}
-
-function createWorker() {
-  let output = "";
-  const record = (chunk) => { output = (output + chunk).slice(-2048); };
-  const vm = new Popcorn({
-    beam: {
-      // Popcorn itself creates a dedicated Web Worker for each VM.
-      emulatorArgs: schedulers({ base: 1, dirtyCpu: 1, dirtyIo: 1 }),
-    },
-    timeoutsMs: { boot: 60_000, appStartup: 60_000 },
-    onStdout: record,
-    onStderr: record,
-    onError: (event) => record(`\n${event.kind}: ${event.data}`),
-  });
-  return { vm, chunks: 0, diagnostics: () => output ? `\n${output}` : "" };
-}
-
-async function bootWorker({ vm, diagnostics }) {
-  try {
-    await vm.boot();
-  } catch (error) {
-    throw new Error(`Booting Popcorn worker: ${error}${diagnostics()}`);
-  }
-}
-
 async function measure(workloads, count) {
   status.textContent = `Booting ${count} Popcorn worker(s)…`;
-  const bootStart = performance.now();
-  const workers = Array.from({ length: count }, createWorker);
+  const pool = new WorkerPool(count);
 
   try {
-    const workerBootMs = await Promise.all(workers.map(async (worker) => {
-      await bootWorker(worker);
-      return performance.now() - bootStart;
-    }));
+    const workerBootMs = await pool.boot();
     const bootMs = Math.max(...workerBootMs);
     const rows = [];
 
     for (const [kind, { chunks, native }] of Object.entries(workloads)) {
       status.textContent = `Running ${kind} with ${count} worker(s)…`;
-      await Promise.all(workers.map((worker) => runChunk(worker, kind, 1, 2)));
+      await pool.warm(kind);
 
       const outcomes = new Array(chunks.length);
       let next = 0;
-      let replacementBoots = 0;
+      const initialReplacements = pool.replacementBoots;
       const start = performance.now();
-      await Promise.all(workers.map(async (worker, slot) => {
+      await Promise.all(pool.workers.map(async (_worker, slot) => {
         while (next < chunks.length) {
           const index = next++;
           const chunk = chunks[index];
-          if (worker.chunks === chunksPerVm) {
-            // Sustained campaigns exhausted the Wasm BEAM allocator.
-            worker.vm.deinit();
-            worker = workers[slot] = createWorker();
-            await bootWorker(worker);
-            replacementBoots++;
-          }
-          outcomes[index] = await runChunk(worker, kind, chunk.start, chunk.count);
-          worker.chunks++;
+          outcomes[index] = await pool.run(slot, kind, chunk.start, chunk.count);
         }
       }));
       const seconds = (performance.now() - start) / 1000;
@@ -96,7 +50,8 @@ async function measure(workloads, count) {
 
       const simulations = chunks.reduce((total, chunk) => total + chunk.count, 0);
       rows.push({
-        kind, workers: count, seconds, simulations, bootMs, workerBootMs, replacementBoots,
+        kind, workers: count, seconds, simulations, bootMs, workerBootMs,
+        replacementBoots: pool.replacementBoots - initialReplacements,
         simsPerSec: simulations / seconds,
         native: native.find((row) => row.workers === count),
         matchedChunks: chunks.length,
@@ -104,7 +59,7 @@ async function measure(workloads, count) {
     }
     return rows;
   } finally {
-    workers.forEach(({ vm }) => vm.deinit());
+    pool.close();
   }
 }
 

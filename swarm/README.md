@@ -117,3 +117,113 @@ scaling support using browser workers for bounded jobs. The allocator failure
 and throughput gap favor native BEAM for sustained work. Each row represents
 one timed batch. Background tabs, mobile devices, and network transfer time
 remain unmeasured.
+
+## Milestone B: Two-tab WebRTC swarm
+
+From `swarm/`, with the Mix dependencies and browser toolchain above:
+
+```sh
+npm ci --prefix signaling
+node web/swarm_bench.mjs
+```
+
+Open the printed `/swarm.html` URL in two Chrome or Chromium tabs. Join the
+same room from both, wait for each to show one connected peer, then launch
+from either tab. The page runs 2,048 seeded combats as 32 chunks of 64.
+Each tab has two Popcorn workers and replaces each VM after four timed
+chunks. The page shows accepted chunks per peer, deduplicated progress,
+parity against the bundled native BEAM reference, and aggregate throughput.
+Reload both tabs for a new run.
+
+The driver builds the Popcorn bundle and native reference from the same
+source. Use `--skip-build` to reuse both outputs together. Use `--host` and
+`--port` to set the listener address and port. The embedded local relay
+works offline after dependencies and assets are available. To run signaling
+separately on the LAN:
+
+```sh
+HOST=0.0.0.0 PORT=8787 node signaling/local.mjs
+```
+
+Enter the relay URL in the page's **Signaling URL** field. The page appends
+`/rooms/<name>` using the **Room** field. Loopback HTTP works in Chrome.
+For cross-machine access, serve the page on HTTPS with
+`Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp`. Put the local relay behind a TLS
+reverse proxy with WebSocket upgrades and use its `wss://` URL from the page.
+
+### Cloudflare signaling
+
+From `swarm/`, sign in to Cloudflare and deploy the Worker:
+
+```sh
+npx wrangler login
+npx wrangler deploy --config signaling/wrangler.toml
+```
+
+The migration creates the SQLite-backed `SignalingRoom` Durable Object.
+The Worker routes each room by name. Hibernatable WebSocket attachments
+retain peer IDs, and the relay handles room discovery and point-to-point
+SDP/ICE signaling. Rollout manifests, claims, and results travel on the
+WebRTC DataChannel. The same signaling messages work with the local relay.
+[Cloudflare WebSocket Hibernation example](https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server/)
+
+Host `swarm.html`, `swarm.mjs`, `rtc_room.mjs`, `protocol.mjs`,
+`worker_pool.mjs`, `swarm-reference.json`, and the cooked `out/` directory
+on the HTTPS static origin using the isolation headers above. Enter the
+deployed Worker's `wss://` hostname as the signaling URL in both tabs. The
+page also accepts `room` and `signaling` query parameters.
+
+The **ICE servers** field accepts a JSON array. It defaults to `[]` for
+direct host candidates on the same machine or LAN. For internet peers,
+provide a reachable STUN server, for example
+`[{"urls":"stun:stun.example.net:3478"}]`. STUN can discover public
+addresses, while restrictive NATs or firewalls can require TURN. Add an
+`RTCIceServer` object with your TURN URL, username, and credential on both
+tabs to allow that relay path. Cloudflare signaling and the local WebSocket
+relay have no TURN service. Use room names shared with trusted peers.
+[WebRTC peer connections and ICE](https://webrtc.org/getting-started/peer-connections)
+
+### Protocol and benchmark
+
+The compute protocol uses JSON text with `protocol_version: 1` on every
+`hello`, `manifest`, `claim`, and `result`. Each peer checks the engine
+fingerprint built from the simulator and rollout source before accepting
+work. A chunk starts at `start_seed + chunk_index * chunk_size`. Claims
+expire after 15 seconds of the receiver's monotonic clock. Peers can
+reclaim expired chunks and accept late results. The first result for a
+manifest and chunk wins. An identical digest is a replay even when the
+peer or summary differs, and a conflicting digest raises an error. State
+is held in browser memory for one manifest per page session.
+
+```sh
+node web/swarm_bench.mjs --headless
+```
+
+The benchmark uses two workers per tab and runs the identical manifest
+with one tab and then two connected tabs. It warms the workers and waits
+for the DataChannel handshake before timing. The launcher measures from
+manifest publication until it has accepted every distinct chunk, including
+VM replacements and result delivery. The two-tab case sends one replay
+with a modified summary from each tab and checks the retained digest and
+summary on both. It verifies that both tabs contribute accepted chunks
+and that the selected ICE path uses direct host candidates. The test
+Chrome profile permits loopback ICE and disables mDNS candidate masking
+to run independently of the local mDNS service. The detailed report goes
+to `web/swarm-report.json`.
+
+Measured December 4, 2026 on one Apple M4 Pro (12 cores, 24 GB), with
+Chrome 158.0.8127.108, Elixir 1.20.5, host OTP 29.1.2, and Popcorn 1.0.2.
+
+| Tabs | Total workers | Elapsed | Aggregate sims/s | Accepted chunks by tab | Native matches |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 1 | 2 | 17.16 s | 119.32 | 32 | 32/32 |
+| 2 | 4 | 6.48 s | 316.23 | 16 + 16 | 32/32 on each tab |
+
+The two-tab batch was **2.65× as fast** (+165.0%). Each tab received and
+discarded one altered-summary replay, with zero digest mismatches or
+duplicate corruption. The first tab became hidden during the paired run.
+The headless harness disabled background timer throttling and renderer
+backgrounding. These measurements cover one batch per configuration on a
+single host. Wrangler bundled the Cloudflare Worker in a dry run. A live
+Cloudflare deployment and cross-machine NAT/TURN performance remain unmeasured.

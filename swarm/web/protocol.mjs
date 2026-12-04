@@ -38,7 +38,7 @@ function validate(message) {
     throw new Error("version_mismatch");
   }
   const type = message?.type;
-  if (!message || message.protocol_version !== protocolVersion || !Object.hasOwn(fields, type) ||
+  if (!message || message.protocol_version !== protocolVersion || typeof type !== "string" || !Object.hasOwn(fields, type) ||
       !hasFields(message, ["type", "protocol_version", ...fields[type]]) || !validFields[type](message)) {
     throw new Error("invalid_message");
   }

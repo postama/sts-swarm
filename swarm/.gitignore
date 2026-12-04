@@ -4,3 +4,5 @@
 /web/out/
 /web/native.json
 /web/browser-report.json
+/web/swarm-reference.json
+/web/swarm-report.json
