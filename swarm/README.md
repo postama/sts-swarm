@@ -7,8 +7,8 @@ same `:spire` APIs on native BEAM and in the browser.
 
 The Hex lock selects Popcorn **1.0.2** from the `~> 1.0` constraint. The matching
 npm package is [@swmansion/popcorn 1.0.2](https://www.npmjs.com/package/@swmansion/popcorn/v/1.0.2).
-The browser imports the JavaScript emitted by the Hex cook task, so a separate
-npm install is unnecessary. Popcorn requires Elixir 1.19+ and an OTP 29 host for
+The rollout and control pages import the JavaScript emitted by the Hex cook
+task. Popcorn requires Elixir 1.19+ and an OTP 29 host for
 this locked release. It builds the exported OTP 29.0.6 libraries for the bundled
 WASM VM. The local toolchain is Elixir 1.20.5 compiled for OTP 29 and host OTP
 29.1.2. Preserve the lock when reproducing the benchmark.
@@ -450,3 +450,104 @@ redirect and WASM with the isolation headers, upgraded the signaling
 WebSocket, and routed the optional storage endpoints. Physical phone
 installation, live Cloudflare/R2, and cross-machine NAT/TURN remain
 unverified.
+
+## Milestone E · Tactical ONNX in browser workers
+
+From `swarm/`, install the pinned ONNX Runtime Web package and run the
+benchmark. The local Tactical v4 checkpoint and its experiment artifact
+must be available in `ml/artifacts/`.
+
+```sh
+npm ci --prefix web
+node web/model_bench.mjs --headless
+```
+
+The driver exports checkpoint
+`1e4aa395334a59245cd79e8def280999f6359a6144a6446faa8fbce7d6a15d6e`
+with CPU EXLA, verifies the bundle's content digest, cooks Popcorn, measures
+the same seeded combats on CPU EXLA, and serves all browser assets locally.
+It writes the per-combat measurements and parity errors to
+`web/model-report.json`. Use `--wasm-only` to run just the browser WASM
+provider, or `--bundle DIR` to reuse an exported bundle. Use `--skip-cook`
+with an up-to-date `web/out/`.
+
+The browser runs ONNX Runtime Web in a module worker. That worker owns a
+Popcorn VM whose BEAM code runs in a nested Web Worker. The worker can use
+WebGPU or fall back to WASM when the adapter or WebGPU inference fails.
+Popcorn computes public observations, consequence previews and public-choice
+enemy-turn previews, and runs the same seeded PUCT search as native Elixir.
+Both Mix projects compile the pure-Elixir feature and search sources in
+`ml/portable/`. The browser packs float32 and int32 tensors into
+little-endian byte buffers and sends them across the Popcorn bridge as base64.
+ONNX returns masked logits and two combat values. The JS worker normalizes
+the legal logits before returning policy and value to the search. The
+Popcorn build uses the zero-dependency `:spire` package and the shared
+Elixir sources. [ONNX ScatterND operator](https://onnx.ai/onnx/operators/onnx__ScatterND.html)
+[ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html)
+
+Single-combat search evaluates leaves sequentially. Batched search groups the
+next requested leaf from each active combat. Each combat owns its tree and RNG,
+and completed combats leave the batch. The benchmark checks each character's
+frame and one mixed batch both directly in ONNX and through Popcorn. ExUnit
+also compares all tensor bytes against the exported CPU EXLA inputs.
+
+The timing workload is one seeded Act I combat per character, each run with
+0, 4, and 8 simulations. It uses the checkpoint's search configuration
+(depth 32, root preview weight 0.75, lethal proofs, and rollout weight 0.3)
+and a 120-decision limit. The native run warms each replay to cache EXLA
+compilation. The browser warms fixture inference and the Popcorn bridge,
+then boots a fresh one-scheduler Popcorn VM for each timed combat. Boot and
+asset loading are excluded. Browser WASM inference uses one thread.
+
+### Measured on Apple Silicon
+
+Headless Chrome 158.0.8127.108, Apple Metal 3 adapter, ONNX Runtime Web
+1.24.3, Popcorn 1.0.2, Elixir 1.20.5, OTP 29, and CPU EXLA 1.0.0.
+Bundle SHA-256
+`3f8552aa2ff32f4fc59814e93c815ee2593210a4a99edfa0bfcc215c2d6883cc`.
+
+| Browser provider | Max policy error through Popcorn | Max value error through Popcorn | Serial replays matching CPU EXLA |
+| --- | ---: | ---: | ---: |
+| WASM | 2.38e-7 | 5.96e-8 | 12/12 |
+| WebGPU | 2.43e-7 | 1.19e-7 | 11/12 |
+
+The four matchups were Ironclad vs. Cultist, Silent vs. 2 Louse,
+Defect vs. Easy Small Slimes, and Watcher vs. Jaw Worm (Easy), all at seed 101.
+All four combats won at each budget on all three runtimes. The table is
+elapsed wall time summed over the four serial combats, in milliseconds.
+Rules includes observations, previews, steps, and search rollouts. Encoding
+includes Elixir preparation, tensor packing, and JS tensor handling. The
+bridge column measures callback time after subtracting JS encoding and
+inference. Search and runner is the remaining time after subtracting the
+other phases, including tree bookkeeping, belief sampling, and result
+accounting.
+
+| Runtime | Sims | Wall | Rules | Encoding | Bridge | Inference | Search and runner |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CPU EXLA | 0 | 348 | 65 | 143 | 0 | 137 | 3 |
+| CPU EXLA | 4 | 1,249 | 496 | 361 | 0 | 379 | 13 |
+| CPU EXLA | 8 | 2,153 | 805 | 643 | 0 | 678 | 26 |
+| Browser WASM | 0 | 1,237 | 311 | 515 | 356 | 27 | 29 |
+| Browser WASM | 4 | 4,801 | 2,240 | 1,422 | 1,020 | 69 | 50 |
+| Browser WASM | 8 | 7,880 | 3,498 | 2,414 | 1,784 | 118 | 65 |
+| Browser WebGPU | 0 | 1,843 | 309 | 520 | 362 | 628 | 24 |
+| Browser WebGPU | 4 | 6,205 | 2,250 | 1,431 | 1,033 | 1,440 | 51 |
+| Browser WebGPU | 8 | 10,301 | 3,491 | 2,411 | 1,798 | 2,535 | 66 |
+
+Median inference time from 20 warmed repetitions, in milliseconds. The last
+two columns evaluate the same four fixture frames.
+
+| Runtime | One Ironclad frame | Four individual calls | One batch of four |
+| --- | ---: | ---: | ---: |
+| CPU EXLA | 1.85 | 6.30 | 2.48 |
+| Browser WASM | 0.33 | 0.80 | 0.56 |
+| Browser WebGPU | 5.59 | 20.76 | 7.28 |
+
+At eight simulations, grouping active browser leaves cut inference calls from
+386 to 171. End-to-end time fell from 7.88 to 7.30 seconds on WASM and from
+10.30 to 8.38 seconds on WebGPU. All batched replays matched their serial
+combat digests in the reported run. The eight-simulation Silent combat
+produced two terminal digests across WebGPU runs, with the same win,
+HP, and decision count.
+Encoding and the bridge accounted for 4.20 seconds of the eight-simulation
+serial WASM run, with 3.50 seconds in rules and 0.12 seconds in ONNX.

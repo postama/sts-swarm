@@ -9,3 +9,5 @@
 /.swarm-store/
 /dist/
 /.wrangler/
+/web/node_modules/
+/web/model-report.json
