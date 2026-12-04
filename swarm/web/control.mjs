@@ -11,7 +11,7 @@ get("room").value = params.get("room") ?? "";
 get("admin").value = params.get("admin") ?? "";
 const defaults = roomDefaults(location, params.get("signaling"));
 get("signaling").value = defaults.signaling;
-get("ice").value = defaults.ice;
+
 
 let authority;
 let credentials;
@@ -247,7 +247,7 @@ get("invite").addEventListener("click", () => {
   const link = new URL("./swarm.html", location.href);
   link.searchParams.set("room", authority.room);
   const signaling = get("signaling").value;
-  if (!defaults.hosted || signaling !== defaults.signaling) link.searchParams.set("signaling", signaling);
+  if (!defaults.hosted || signaling !== defaults.originSignaling) link.searchParams.set("signaling", signaling);
   link.searchParams.set("admin", authority.publicHex);
   get("invite-field").hidden = false;
   get("invite-url").value = link.href;
@@ -259,7 +259,7 @@ get("connect").addEventListener("submit", (event) => {
   void action(async () => {
     if (mesh) return;
     const pin = await pinAuthority(get("room").value, get("admin").value.trim());
-    const { url, iceServers } = roomSettings(get("signaling").value, pin.room, get("ice").value);
+    const { url, iceServers } = await roomSettings(get("signaling").value, pin.room, get("ice").value, defaults);
     authority = pin;
     for (const input of event.target.elements) input.disabled = true;
     get("connection").open = false;

@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { durabilityPath, handleDurability, r2Store } from "./durability.mjs";
 import { leave, receive, roomName } from "./room.mjs";
+import { handleTurnCredentials } from "./turn.mjs";
 
 const peerId = (socket) => socket.deserializeAttachment();
 const attach = (socket, id) => socket.serializeAttachment(id);
@@ -9,6 +10,7 @@ export default {
   fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path === "/turn-credentials") return handleTurnCredentials(request, env);
     if (durabilityPath(path)) return handleDurability(request, r2Store(env.SWARM_BLOBS));
     const room = roomName(path);
     if (!room) {

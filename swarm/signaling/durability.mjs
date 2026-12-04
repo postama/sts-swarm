@@ -16,7 +16,7 @@ export async function sha256(bytes) {
   return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-const headers = {
+export const publicApiHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, PUT, OPTIONS",
   "Access-Control-Allow-Headers": "content-type",
@@ -53,7 +53,7 @@ function equivalent(left, right) {
 
 export async function handleDurability(request, store) {
   const respond = (body, status, contentType = "text/plain") =>
-    new Response(body, { status, headers: { ...headers, "Content-Type": contentType } });
+    new Response(body, { status, headers: { ...publicApiHeaders, "Content-Type": contentType } });
   if (!store) return respond("Durability disabled", 501);
   if (request.method === "OPTIONS") return respond(null, 204);
   const url = new URL(request.url);

@@ -10,7 +10,7 @@ const params = new URLSearchParams(location.search);
 get("room").value = params.get("room") ?? "practice";
 const defaults = roomDefaults(location, params.get("signaling"));
 get("signaling").value = defaults.signaling;
-get("ice").value = defaults.ice;
+
 get("admin").value = params.get("admin") ?? "";
 
 let room;
@@ -281,12 +281,13 @@ async function recover(url) {
 
 document.querySelector("form").addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (get("join").disabled) return;
+  for (const input of event.target.elements) input.disabled = true;
   try {
     if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required");
     authority = await pinAuthority(get("room").value, get("admin").value.trim());
-    const { url, iceServers } = roomSettings(get("signaling").value, authority.room, get("ice").value);
+    const { url, iceServers } = await roomSettings(get("signaling").value, authority.room, get("ice").value, defaults);
 
-    for (const input of event.target.elements) input.disabled = true;
     get("status").textContent = "Booting Popcorn workers…";
     pool = new WorkerPool(workers);
     const [response] = await Promise.all([fetch("./swarm-reference.json"), pool.boot()]);

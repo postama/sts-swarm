@@ -19,10 +19,13 @@
 <body>
   <h1>Spire rollout swarm</h1>
   <form>
-    <label>Signaling URL <input id="signaling" required></label>
     <label>Room <input id="room" value="practice" pattern="[A-Za-z0-9_\-]{1,64}" required></label>
     <label>Room admin public key <input id="admin" required autocapitalize="off" spellcheck="false"></label>
-    <label>ICE servers (JSON) <input id="ice" value="[]"></label>
+    <details>
+      <summary>Debug / Advanced</summary>
+      <label>Signaling URL <input id="signaling" required></label>
+      <label>ICE override (JSON) <input id="ice" placeholder="Automatic"></label>
+    </details>
     <button id="join">Join with 2 workers</button>
   </form>
   <p><label>Manifest <select id="manifest"></select></label></p>

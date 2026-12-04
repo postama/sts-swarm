@@ -176,12 +176,30 @@ the phone and check for 32/32 native BEAM parity on the Mac. Start another
 experiment to try **Cancel**. To check the store-only view across devices,
 enable the [optional R2 binding](#optional-cloudflare-r2) before deploying.
 
-Both pages use the same-origin WebSocket relay and Cloudflare’s public STUN
-server by default on non-loopback HTTPS. They accept `room`, `signaling`,
-and `admin` (public key) query parameters. Loopback and explicit relay
-overrides start with an empty ICE list. If a network blocks direct WebRTC
-connections, enter your TURN credentials in **ICE servers** on both devices
-before connecting. [Cloudflare STUN and TURN endpoints](https://developers.cloudflare.com/realtime/turn/)
+Both pages use the same-origin WebSocket relay by default on hosted HTTPS.
+They accept `room`, `signaling`, and `admin` (public key) query parameters.
+An empty **ICE override** selects automatic ICE. Hosted pages request TURN
+from the signaling origin and fall back to Cloudflare STUN when TURN is
+unavailable. Loopback defaults to direct ICE.
+
+#### Enable automatic TURN
+
+In the Cloudflare dashboard, create a TURN key under **Realtime → TURN
+Server**. From `swarm/`, set the key ID and its TURN key secret, respectively,
+at the Wrangler prompts. [Cloudflare TURN credential setup](https://developers.cloudflare.com/realtime/turn/generate-credentials/)
+
+```sh
+npx wrangler secret put TURN_KEY_ID --config signaling/wrangler.toml
+npx wrangler secret put TURN_KEY_API_TOKEN --config signaling/wrangler.toml
+npx wrangler deploy --config signaling/wrangler.toml
+```
+
+Reconnect both devices after enabling TURN. Each Connect requests a new
+one-hour credential. The Worker keeps the service secret server-side. The
+credential endpoint has the same public CORS policy as the blob API, so
+anyone who can reach it can request credentials. Apply access or rate
+limits if exposing it beyond trusted testing. To supply your own ICE
+configuration, enter the JSON array in **Debug / Advanced** before connecting.
 
 The Worker handles discovery and point-to-point SDP/ICE signaling, using
 hibernatable WebSockets to retain peer IDs. Manifests, lifecycle commands,
@@ -290,7 +308,7 @@ Run from `swarm/`.
 
 ```sh
 node web/resilience_test.mjs --headless
-node --test signaling/local.test.mjs signaling/storage.test.mjs
+node --test signaling/local.test.mjs signaling/storage.test.mjs signaling/turn.test.mjs
 MIX_OS_CONCURRENCY_LOCK=0 mix test
 MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
 node web/build_deploy.mjs
@@ -382,7 +400,7 @@ network access to its HTTP endpoint.
 node web/control_test.mjs --headless
 node web/resilience_test.mjs --headless
 node web/swarm_bench.mjs --headless
-node --test signaling/local.test.mjs signaling/storage.test.mjs
+node --test signaling/local.test.mjs signaling/storage.test.mjs signaling/turn.test.mjs
 MIX_OS_CONCURRENCY_LOCK=0 mix test
 MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
 node web/build_deploy.mjs

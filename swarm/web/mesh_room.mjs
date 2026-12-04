@@ -8,15 +8,16 @@ export function roomDefaults(location, signalingOverride = null) {
   const hostname = location.hostname.replace(/\.$/, "");
   const loopback = hostname === "localhost" || hostname.endsWith(".localhost") ||
     /^127(?:\.\d+){3}$/.test(hostname) || hostname === "[::1]";
-  const hosted = location.protocol === "https:" && !loopback && signalingOverride === null;
+  const hosted = location.protocol === "https:" && !loopback;
+  const originSignaling = location.origin.replace(/^http/, "ws");
   return {
     hosted,
-    signaling: signalingOverride ?? location.origin.replace(/^http/, "ws"),
-    ice: hosted ? JSON.stringify([{ urls: "stun:stun.cloudflare.com:3478" }]) : "[]",
+    signaling: signalingOverride ?? originSignaling,
+    originSignaling,
   };
 }
 
-export function roomSettings(signaling, room, ice) {
+export async function roomSettings(signaling, room, ice, { hosted }) {
   const url = new URL(signaling);
   if (!["ws:", "wss:"].includes(url.protocol) || url.username || url.password) {
     throw new Error("Use a ws:// or wss:// signaling URL");
@@ -24,9 +25,31 @@ export function roomSettings(signaling, room, ice) {
   url.pathname = `/rooms/${room}`;
   url.search = "";
   url.hash = "";
-  const iceServers = JSON.parse(ice);
+  const iceServers = ice.trim() ? JSON.parse(ice) : hosted ? await hostedIceServers(url) : [];
   if (!Array.isArray(iceServers)) throw new Error("ICE servers must be a JSON array");
   return { url, iceServers };
+}
+
+async function hostedIceServers(signaling) {
+  const stun = [{ urls: "stun:stun.cloudflare.com:3478" }];
+  if (signaling.protocol !== "wss:") return stun;
+  const url = new URL("/turn-credentials", signaling);
+  url.protocol = "https:";
+  try {
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (response.ok) {
+      const { iceServers } = await response.json();
+      if (Array.isArray(iceServers) && iceServers.length && iceServers.every((server) => {
+        const urls = [server?.urls].flat();
+        return urls.length && urls.every((url) => typeof url === "string" && /^(stun|stuns|turn|turns):/.test(url)) &&
+          (!urls.some((url) => /^turns?:/.test(url)) ||
+            (typeof server.username === "string" && typeof server.credential === "string"));
+      })) return iceServers;
+    }
+  } catch {
+    // A missing or unreachable TURN endpoint still permits direct ICE and STUN.
+  }
+  return stun;
 }
 
 export class MeshRoom {
