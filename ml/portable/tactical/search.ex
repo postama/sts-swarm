@@ -10,6 +10,7 @@ defmodule SpireML.Tactical.Search do
 
   alias Spire.{Combat, RNG, State}
   alias SpireML.Tactical.{Baseline, Belief, Lethal, Position}
+  alias SpireTactical.Timing
 
   def run(combat, deck, rng, guide, options) do
     root = Position.observe(combat)
@@ -139,12 +140,12 @@ defmodule SpireML.Tactical.Search do
 
   defp evaluate(combat, frame, :uniform, rng, depth) do
     priors = List.duplicate(1 / length(frame.actions), length(frame.actions))
-    {priors, random_rollout(combat, rng, depth)}
+    {priors, rollout_value(combat, rng, depth)}
   end
 
   defp evaluate(combat, frame, {:rollout, guide, weight}, rng, depth) do
     {priors, prediction} = evaluate(combat, frame, guide, rng, depth)
-    rollout = random_rollout(combat, rng, depth)
+    rollout = rollout_value(combat, rng, depth)
     {priors, Enum.zip_with(prediction, rollout, &((1.0 - weight) * &1 + weight * &2))}
   end
 
@@ -152,6 +153,10 @@ defmodule SpireML.Tactical.Search do
     frame = Map.put_new_lazy(frame, :previews, fn -> Position.frame(combat, frame).previews end)
     %{policy: policy, value: value} = guide.(frame)
     {policy, value}
+  end
+
+  defp rollout_value(combat, rng, depth) do
+    Timing.measure(:rules_ms, fn -> random_rollout(combat, rng, depth) end)
   end
 
   defp random_rollout(%{phase: phase} = combat, _rng, _remaining) when phase in [:won, :lost],

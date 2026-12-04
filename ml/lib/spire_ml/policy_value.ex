@@ -5,21 +5,8 @@ defmodule SpireML.PolicyValue do
 
   def schema(prepared), do: prepared |> Stream.flat_map(& &1) |> Encoder.schema_from_prepared()
 
-  def inputs(prepared, schema) do
-    actions = prepared |> Enum.map(&length/1) |> Enum.max() |> action_capacity()
-
-    rows =
-      Enum.flat_map(prepared, fn frame ->
-        frame ++ List.duplicate(%{entities: [], action: [0.0, 0.0, 0.0]}, actions - length(frame))
-      end)
-
-    mask =
-      Enum.map(prepared, fn frame ->
-        List.duplicate(1.0, length(frame)) ++ List.duplicate(0.0, actions - length(frame))
-      end)
-
-    rows |> Encoder.batch(schema) |> Map.put("legal_mask", Nx.tensor(mask, type: :f32))
-  end
+  def inputs(prepared, schema),
+    do: prepared |> SpireTactical.Features.policy_arrays(schema) |> Encoder.tensors()
 
   def build(schema, config, value_name, outputs_name) do
     features = Model.features(:attention, schema, config)
@@ -38,7 +25,7 @@ defmodule SpireML.PolicyValue do
     end)
   end
 
-  defp decode(logits_and_value, action_count) do
+  def decode(logits_and_value, action_count) do
     {logits, value} = Enum.split(logits_and_value, -2)
     logits = Enum.take(logits, action_count)
     max_logit = Enum.max(logits)
@@ -58,8 +45,4 @@ defmodule SpireML.PolicyValue do
 
     Nx.concatenate([logits, Nx.sigmoid(values)], axis: 1)
   end
-
-  defp action_capacity(count) when count <= 2, do: 2
-  defp action_capacity(count) when count <= 4, do: 4
-  defp action_capacity(count), do: div(count + 7, 8) * 8
 end

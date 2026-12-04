@@ -6,6 +6,7 @@ defmodule SpireML.MixProject do
       app: :spire_ml,
       version: "0.1.0",
       elixir: "~> 1.18",
+      elixirc_paths: ["lib", "portable"],
       deps: [
         {:spire, path: "../elixir"},
         {:nx, "== 1.0.0"},
@@ -18,7 +19,14 @@ defmodule SpireML.MixProject do
     ]
   end
 
-  def cli, do: [preferred_envs: ["spire.tactical": :accelerated, "spire.strategic": :accelerated]]
+  def cli,
+    do: [
+      preferred_envs: [
+        "spire.tactical": :accelerated,
+        "spire.strategic": :accelerated,
+        "spire.export": :accelerated
+      ]
+    ]
 
   def application, do: [extra_applications: [:crypto, :logger]]
 end

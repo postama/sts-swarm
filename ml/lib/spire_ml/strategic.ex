@@ -428,6 +428,7 @@ defmodule SpireML.Strategic do
   defp source_id do
     paths =
       Path.wildcard(Path.join(__DIR__, "{strategic,tactical}/**/*.ex")) ++
+        Path.wildcard(Path.expand("../../portable/**/*.ex", __DIR__)) ++
         Enum.map(
           ~w(strategic encoder model policy_value trainer),
           &Path.join(__DIR__, &1 <> ".ex")

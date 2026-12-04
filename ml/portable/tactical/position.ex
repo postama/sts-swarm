@@ -1,6 +1,7 @@
 defmodule SpireML.Tactical.Position do
   @moduledoc "Public decision frames and combat outcome labels."
   alias Spire.{Combat, Consequence, ModelObservation, State}
+  alias SpireTactical.Timing
 
   @public_choice_depth 2
   @public_choice_width 8
@@ -18,13 +19,19 @@ defmodule SpireML.Tactical.Position do
   end
 
   def observe(combat) do
-    observation = ModelObservation.observe(combat)
-    %{observation: observation, actions: Enum.sort(observation.legal_actions.items)}
+    Timing.measure(:rules_ms, fn ->
+      observation = ModelObservation.observe(combat)
+      %{observation: observation, actions: Enum.sort(observation.legal_actions.items)}
+    end)
   end
 
   def frame(combat), do: frame(combat, observe(combat))
 
   def frame(combat, frame) do
+    Timing.measure(:rules_ms, fn -> with_previews(combat, frame) end)
+  end
+
+  defp with_previews(combat, frame) do
     incoming = pass_loss(combat)
 
     previews =
@@ -96,8 +103,10 @@ defmodule SpireML.Tactical.Position do
   end
 
   def step(combat, reference) do
-    action = ModelObservation.engine_action(combat, reference)
-    combat |> Combat.step(action) |> elem(0)
+    Timing.measure(:rules_ms, fn ->
+      action = ModelObservation.engine_action(combat, reference)
+      combat |> Combat.step(action) |> elem(0)
+    end)
   end
 
   @doc """

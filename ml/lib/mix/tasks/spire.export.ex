@@ -1,0 +1,17 @@
+defmodule Mix.Tasks.Spire.Export do
+  use Mix.Task
+  @shortdoc "Export an immutable Tactical ONNX bundle with CPU EXLA reference frames"
+
+  @impl Mix.Task
+  def run(args) do
+    {options, []} =
+      OptionParser.parse!(args, strict: [checkpoint: :string, out: :string, root: :string])
+
+    checkpoint = options[:checkpoint] || Mix.raise("--checkpoint CHECKPOINT_SHA256 is required")
+    out = options[:out] || Mix.raise("--out DIR is required")
+
+    Mix.Task.run("app.start")
+    result = SpireML.Export.run(checkpoint, out, Keyword.take(options, [:root]))
+    Mix.shell().info("ONNX bundle #{Path.expand(result.path)}")
+  end
+end

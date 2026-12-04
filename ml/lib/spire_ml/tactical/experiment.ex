@@ -315,8 +315,14 @@ defmodule SpireML.Tactical.Experiment do
     shared =
       Enum.map(~w(encoder model policy_value trainer), &Path.expand("../#{&1}.ex", __DIR__))
 
-    (shared ++ Path.wildcard(Path.join(__DIR__, "*.ex")))
+    portable = Path.expand("../../../portable/tactical/*.ex", __DIR__)
+
+    (shared ++
+       Enum.sort_by(
+         Path.wildcard(Path.join(__DIR__, "*.ex")) ++ Path.wildcard(portable),
+         &Path.basename/1
+       ))
     |> Enum.map(fn path -> {Path.basename(path), File.read!(path)} end)
-    |> Artifact.id()
+    |> then(&Artifact.id({&1, Manifest.feature_source()}))
   end
 end

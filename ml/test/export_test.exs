@@ -1,0 +1,66 @@
+defmodule SpireML.ExportTest do
+  use ExUnit.Case, async: true
+
+  alias SpireML.{Artifact, Export}
+  alias SpireML.Tactical.{Benchmark, Model, Position}
+
+  test "publishes deterministic ONNX and preserves checkpoint metadata and fixture inputs" do
+    root = Path.join(System.tmp_dir!(), "spire-export-test-#{System.unique_integer([:positive])}")
+    on_exit(fn -> File.rm_rf!(root) end)
+    config = %{"width" => 8, "heads" => 2}
+    [%{combat: combat} | _] = Benchmark.cases(:lethal, [1])
+    prepared = combat |> Position.frame() |> Model.prepare()
+    schema = Model.schema([prepared])
+    {init, _} = Axon.build(Model.build(schema, config), seed: 5)
+    parameters = init.(Model.inputs([prepared], schema), Axon.ModelState.empty())
+    provenance = %{git_revision: "test-source"}
+
+    experiment =
+      Artifact.write(root, :tactical_experiment, %{
+        spec: %{"model" => config},
+        provenance: provenance
+      })
+
+    checkpoint =
+      Artifact.write(root, :tactical_checkpoint, %{
+        experiment: experiment,
+        schema: schema,
+        parameters: Nx.serialize(parameters)
+      })
+
+    first = Export.run(checkpoint, Path.join(root, "one"), root: root, compiler: "evaluator")
+    second = Export.run(checkpoint, Path.join(root, "two"), root: root, compiler: "evaluator")
+
+    assert first.sha256 == second.sha256
+
+    assert first ==
+             Export.run(checkpoint, Path.join(root, "one"), root: root, compiler: "evaluator")
+
+    for file <- ~w(model.onnx schema.json parity_fixtures.json) do
+      assert File.read!(Path.join(first.path, file)) == File.read!(Path.join(second.path, file))
+    end
+
+    metadata = first.path |> Path.join("schema.json") |> File.read!() |> JSON.decode!()
+    assert metadata["checkpoint_sha256"] == checkpoint
+    assert metadata["experiment_sha256"] == experiment
+    assert metadata["source_provenance"] == %{"git_revision" => "test-source"}
+    assert Map.take(metadata, ~w(width heads)) == config
+
+    assert metadata["vocabulary"] ==
+             Map.new(schema.vocabulary, fn {key, index} ->
+               {SpireTactical.Features.category_key(key), index}
+             end)
+
+    assert metadata["opset"] >= 17
+
+    fixtures = first.path |> Path.join("parity_fixtures.json") |> File.read!() |> JSON.decode!()
+    assert Enum.map(fixtures["frames"], & &1["character"]) == ~w(ironclad silent defect watcher)
+
+    for frame <- fixtures["frames"] do
+      [policy] = frame["policy"]
+      assert length(policy) == length(frame["actions"])
+      assert_in_delta Enum.sum(policy), 1.0, 1.0e-6
+      assert [[_, _]] = frame["value"]
+    end
+  end
+end

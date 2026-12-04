@@ -34,7 +34,16 @@ defmodule SpireML.Manifest do
     Map.delete(recorded, :git_revision) == Map.delete(provenance(), :git_revision)
   end
 
-  def training_source, do: source_id(~w(encoder model experiment))
+  def training_source do
+    Artifact.id({source_id(~w(encoder model experiment)), feature_source()})
+  end
+
+  def feature_source do
+    __DIR__
+    |> Path.join("../../portable/spire_tactical/features.ex")
+    |> File.read!()
+    |> Artifact.digest()
+  end
 
   defp source_id(modules) do
     modules
