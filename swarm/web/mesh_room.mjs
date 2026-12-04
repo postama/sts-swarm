@@ -107,9 +107,17 @@ export class MeshRoom {
       this.publishPresence();
       onChange();
     }, presenceInterval);
-    addEventListener("pagehide", (event) => {
-      if (!event.persisted) clearInterval(this.#timer);
-    });
+    addEventListener("pagehide", this.#onPageHide);
+  }
+
+  #onPageHide = (event) => {
+    if (!event.persisted) clearInterval(this.#timer);
+  };
+
+  close() {
+    clearInterval(this.#timer);
+    removeEventListener("pagehide", this.#onPageHide);
+    this.rtc.close();
   }
 
   get joined() {

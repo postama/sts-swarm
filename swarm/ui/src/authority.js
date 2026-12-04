@@ -1,0 +1,52 @@
+import { fromHex, pinAuthority, toHex } from "../../web/protocol.mjs";
+import { savedRoomPin } from "../../web/mesh_room.mjs";
+
+export function keyStorage(origin, room) {
+  return `spire-admin:${origin}/${room}`;
+}
+
+export async function importBackup(backup) {
+  const { room, publicKey, privateKey } = backup;
+  const pin = await pinAuthority(room, publicKey);
+  if (typeof privateKey !== "string" || !/^[0-9a-f]{96}$/.test(privateKey)) {
+    throw new Error("Invalid Ed25519 private key backup");
+  }
+  const key = await crypto.subtle.importKey("pkcs8", fromHex(privateKey), "Ed25519", true, ["sign"]);
+  const challenge = crypto.getRandomValues(new Uint8Array(32));
+  const signature = await crypto.subtle.sign("Ed25519", key, challenge);
+  if (!await crypto.subtle.verify("Ed25519", pin.key, signature, challenge)) {
+    throw new Error("The private key does not match the backup’s public key.");
+  }
+  return { pin, privateKey: key };
+}
+
+export async function exportBackup({ pin, privateKey }) {
+  return {
+    room: pin.room, publicKey: pin.publicHex,
+    privateKey: toHex(await crypto.subtle.exportKey("pkcs8", privateKey)),
+  };
+}
+
+export async function roomCredentials(origin, room, publicKey) {
+  const storageKey = keyStorage(origin, room);
+  const prepare = async () => {
+    const read = () => JSON.parse(localStorage.getItem(storageKey));
+    const saved = read();
+    if (saved && saved.room !== room) throw new Error("Saved admin key is for a different room.");
+    if (saved && (!publicKey || saved.publicKey === publicKey)) {
+      return importBackup(saved);
+    }
+    const pinned = publicKey || savedRoomPin(origin, room);
+    if (pinned) return { pin: await pinAuthority(room, pinned) };
+
+    const pair = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+    const pin = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", pair.publicKey)));
+    const created = { pin, privateKey: pair.privateKey };
+    const backup = await exportBackup(created);
+    const concurrent = read();
+    if (concurrent) return importBackup(concurrent);
+    localStorage.setItem(storageKey, JSON.stringify(backup));
+    return created;
+  };
+  return navigator.locks ? navigator.locks.request(storageKey, prepare) : prepare();
+}

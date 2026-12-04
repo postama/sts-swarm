@@ -1,6 +1,8 @@
 export class RtcRoom {
   #peers = new Map();
   #present = new Set();
+  #closed = false;
+  #reconnect;
 
   constructor({ url, peerId, iceServers, onJoined, onOpen, onMessage, onClose, onError }) {
     this.peerId = peerId;
@@ -40,7 +42,7 @@ export class RtcRoom {
     this.socket.onclose = () => {
       this.joined = false;
       onJoined();
-      setTimeout(() => this.#join(url, onJoined), 1000);
+      if (!this.#closed) this.#reconnect = setTimeout(() => this.#join(url, onJoined), 1000);
     };
   }
 
@@ -136,6 +138,17 @@ export class RtcRoom {
       peer: remoteId, ice: connection.iceConnectionState, rtc: connection.connectionState,
       channel: channel?.readyState, signaling: connection.signalingState,
     }));
+  }
+
+  close() {
+    this.#closed = true;
+    this.joined = false;
+    clearTimeout(this.#reconnect);
+    this.socket.onmessage = null;
+    this.socket.onclose = null;
+    this.socket.close();
+    for (const peer of this.#peers.values()) this.#drop(peer, false);
+    this.#present.clear();
   }
 
   async paths() {
