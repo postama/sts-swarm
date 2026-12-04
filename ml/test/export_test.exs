@@ -40,7 +40,10 @@ defmodule SpireML.ExportTest do
       assert File.read!(Path.join(first.path, file)) == File.read!(Path.join(second.path, file))
     end
 
-    metadata = first.path |> Path.join("schema.json") |> File.read!() |> JSON.decode!()
+    schema_json = first.path |> Path.join("schema.json") |> File.read!()
+    assert String.starts_with?(schema_json, ~s({"bundle_version":1,"checkpoint_sha256":))
+    assert schema_json =~ ~s("search":null,"source_provenance":)
+    metadata = JSON.decode!(schema_json)
     assert metadata["checkpoint_sha256"] == checkpoint
     assert metadata["experiment_sha256"] == experiment
     assert metadata["source_provenance"] == %{"git_revision" => "test-source"}

@@ -44,8 +44,8 @@ defmodule SpireML.Export do
 
     contents = [
       Graph.encode(parameters, width, heads),
-      JSON.encode_to_iodata!(metadata),
-      JSON.encode_to_iodata!(fixtures)
+      canonical_json(metadata),
+      canonical_json(fixtures)
     ]
 
     publish(out, contents)
@@ -113,6 +113,23 @@ defmodule SpireML.Export do
       value: Enum.map(predictions, & &1.value)
     }
   end
+
+  # Map enumeration order can vary across BEAM invocations, including when keys
+  # and values are identical. Sort JSON object keys before hashing file bytes.
+  defp canonical_json(map) when is_map(map) do
+    entries =
+      map
+      |> Enum.map(fn {key, value} -> {to_string(key), value} end)
+      |> Enum.sort()
+      |> Enum.map(fn {key, value} -> [JSON.encode_to_iodata!(key), ?:, canonical_json(value)] end)
+
+    [?{, Enum.intersperse(entries, ?,), ?}]
+  end
+
+  defp canonical_json(list) when is_list(list),
+    do: [?[, Enum.intersperse(Enum.map(list, &canonical_json/1), ?,), ?]]
+
+  defp canonical_json(value), do: JSON.encode_to_iodata!(value)
 
   defp publish(out, contents) do
     files = Enum.zip(@files, Enum.map(contents, &IO.iodata_to_binary/1))
