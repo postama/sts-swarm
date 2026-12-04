@@ -173,7 +173,7 @@
     <label>Rollouts per chunk<input id="size" name="size" type="number" min="1" max={workload === "tactical_self_play" ? 4 : 64} value="64" required /></label>
     {#if workload === "tactical_self_play"}
       <label>Search simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
-      <label class="sm:col-span-2">Model revision<input id="model-revision" name="model_revision" pattern="[0-9a-fA-F]{64}" required /></label>
+      <label class="sm:col-span-2">Model revision<input id="model-revision" name="model_revision" pattern={"[0-9a-fA-F]{64}"} required /></label>
     {/if}
     {#if report.error}<p class="error sm:col-span-2" role="alert">{report.error}</p>{/if}
     <button id="launch" class="primary sm:col-span-2" disabled={!report.canSign || report.busy || report.initializing || !report.engineVersion}>Launch experiment</button>

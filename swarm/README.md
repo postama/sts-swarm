@@ -1,14 +1,55 @@
-# Popcorn compute proof of concept
+# Spire Swarm
 
 This sibling Mix project runs seeded solo board-game simulations through the
 same `:spire` APIs on native BEAM and in the browser.
+
+## Unified browser app
+
+The Svelte app in `ui/` uses Vite, Tailwind CSS, and Chart.js. Open `/` or
+`/control.html` to join room `main` with a browser-local Ed25519 key. Control
+mode starts with zero compute workers and makes no Popcorn asset requests.
+**Copy Worker Invite** shares the room and its public key pin. An invite
+(`/?mode=worker&admin=…`) starts local compute automatically. Legacy
+`/swarm.html` invites still work.
+
+Use **Experiments** to launch combat, campaign, or Tactical self-play, even
+while no workers are online. Open an experiment to see seed ranges, peer
+attribution, summary metrics, and durable chunk results. **Workers** charts
+aggregate and per-peer rates over the latest 60 one-second samples.
+**Contribute** starts or stops local compute from the same shell.
+**Settings** contains room selection, the relay URL, the ICE override, the
+engine version, and key backup/import.
+
+### Build and develop locally
+
+Use Node.js 22.12+ and the Mix toolchain below. Run from `swarm/`.
+
+```sh
+npm ci --prefix ui
+npm ci --prefix web
+npm ci --prefix signaling
+node web/build_deploy.mjs
+node web/swarm_bench.mjs --skip-build --port 8787
+```
+
+Open the printed URL to test the assembled app with local WebRTC and
+disk-backed storage. For hot reload, keep that server running and run
+`npm run dev --prefix ui` in another terminal. Open the Vite URL. Its
+same-origin proxy forwards signaling, storage, and cooked runtime requests
+to port 8787. Rebuild after changing Elixir or the cooked runtime. Vite
+handles edits to the app directly.
+
+`node web/build_deploy.mjs` cooks Popcorn, generates the matching native
+reference, and builds and assembles `dist/`. Use `--skip-build` to reuse
+the cooked bundle and reference while rebuilding the UI. The deployed PWA
+caches the shell and native reference. Compute assets load on demand.
 
 ## Toolchain
 
 The Hex lock selects Popcorn **1.0.2** from the `~> 1.0` constraint. The matching
 npm package is [@swmansion/popcorn 1.0.2](https://www.npmjs.com/package/@swmansion/popcorn/v/1.0.2).
-The rollout and control pages import the JavaScript emitted by the Hex cook
-task. Popcorn requires Elixir 1.19+ and an OTP 29 host for
+The rollout benchmark and opt-in compute runtime import the JavaScript
+emitted by the Hex cook task. Popcorn requires Elixir 1.19+ and an OTP 29 host for
 this locked release. It builds the exported OTP 29.0.6 libraries for the bundled
 WASM VM. The local toolchain is Elixir 1.20.5 compiled for OTP 29 and host OTP
 29.1.2. Preserve the lock when reproducing the benchmark.
@@ -125,6 +166,8 @@ remain unmeasured.
 From `swarm/`, with the Mix dependencies and browser toolchain above:
 
 ```sh
+npm ci --prefix ui
+npm ci --prefix web
 npm ci --prefix signaling
 node web/swarm_bench.mjs
 ```
@@ -158,7 +201,8 @@ reverse proxy with WebSocket upgrades and use its `wss://` URL from the page.
 
 Run these three steps from `swarm/` with the Mix dependencies installed.
 
-1. Install the browser runtime with `npm ci --prefix web` and build the deploy
+1. Install the UI and browser runtime with `npm ci --prefix ui` and
+   `npm ci --prefix web`, then build the deploy
    directory with `node web/build_deploy.mjs`. This cooks
    Popcorn in production mode, generates the matching native BEAM reference,
    and assembles `dist/`. Use `node web/build_deploy.mjs --skip-build` to
@@ -172,7 +216,7 @@ Run these three steps from `swarm/` with the Mix dependencies installed.
 
 Open the HTTPS URL printed by Wrangler **on the phone**. It opens the
 control page, which joins `main` and saves its admin key in the browser.
-Select **Launch signed experiment** before the Mac joins. Use **Copy Worker
+Select **+ New Experiment** and launch before the Mac joins. Use **Copy Worker
 Invite** and open the link **on the Mac**. The worker connects automatically
 and picks up the queued experiment. Check the **Workers** view on the phone
 for two live worker slots. Return to **Experiments** to pause and resume,
@@ -358,8 +402,8 @@ network access to its HTTP endpoint.
 
 1. Open `control.html` to connect to `main`. The control page creates or
    loads the Ed25519 admin key saved for that signaling origin and room.
-   Use `?room=NAME` or **Debug / Advanced → Open room** for an isolated
-   room. That drawer also has the relay and ICE settings, public key,
+   Use `?room=NAME` or **Settings → Reconnect with settings** for an isolated
+   room. Settings also has the relay and ICE settings, public key,
    engine version, and backup or import controls. Keep the private backup
    secure when moving admin duties to another device.
 2. Select **Copy Worker Invite** and share it with compute operators.
@@ -608,6 +652,7 @@ From `swarm/`, with Chrome, the pinned npm dependencies, and the Tactical v4
 checkpoint and experiment artifacts available under `ml/artifacts/`:
 
 ```sh
+npm ci --prefix ui
 npm ci --prefix web
 npm ci --prefix signaling
 node web/hybrid_learn_test.mjs --headless

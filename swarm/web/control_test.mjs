@@ -7,8 +7,8 @@ import { parseArgs } from "node:util";
 import { durabilityPath } from "../signaling/durability.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
-import { reports, waitFor, withChrome } from "./chrome.mjs";
-import { controlAssets, loadAssets, mix, serve, tacticalAssets } from "./hosting.mjs";
+import { launchDefault, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -104,13 +104,14 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
   await waitFor(() => evaluate(unpinned, 'document.querySelector("#status").textContent === "Open a worker invite to join main."'),
     "a fresh worker requires a trusted pin");
   assert.equal(await evaluate(unpinned, "window.workerBoots"), 0);
-  assert.equal((await reports(devtools, [unpinned]))[0].joined, false);
+  assert.equal(await evaluate(unpinned, "window.swarmStatus().then(({ joined }) => joined)"), false);
   await devtools.close(unpinned);
 
-  const main = await devtools.open(`${origin}/control.html`, undefined, mobile);
+  const main = await devtools.open(origin, undefined, mobile);
   await until([main], "main connects and loads signing authority on page load",
     ([view]) => view.joined && view.canSign && view.engineVersion && view.room === "main");
-  assert.equal(await evaluate(main, 'document.querySelector("#room").closest("details").open'), false);
+  assert.equal(await evaluate(main, 'document.querySelector("#room")'), null);
+  await click(main, "new-experiment");
   assert.equal(await evaluate(main, 'document.querySelector("#launch").disabled'), false);
   await evaluate(main, 'document.querySelector("#count").value = 1; document.querySelector("#size").value = 1');
   await click(main, "launch");
@@ -145,7 +146,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
   const draft = await devtools.open(`${origin}/control.html?room=draft-phone`, `(() => {
     const room = document.querySelector("#room");
     room.value = "phone";
-    room.dispatchEvent(new Event("input"));
+    room.dispatchEvent(new Event("input", { bubbles: true }));
   })()`, mobile);
   await until([draft], "Connect creates an admin key for the edited room", ([view]) => view.joined && view.canSign);
   const initialPin = await evaluate(draft, 'document.querySelector("#admin").value');
@@ -155,13 +156,21 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
   const phone = await devtools.open(`${origin}/control.html?room=phone`, undefined, mobile);
   await until([phone], "reopening the room restores its key and deployed engine",
     ([view]) => view.joined && view.canSign && view.engineVersion === reference.manifest.engine_version);
-  assert.equal(await evaluate(phone, 'document.querySelector("#admin").value'), initialPin);
-  assert.equal(await evaluate(phone, 'document.querySelector("#debug").open'), false);
+  assert.equal(await evaluate(phone, "window.swarmStatus().publicKey"), initialPin);
+  assert.equal(await evaluate(phone, 'document.querySelector("#debug")'), null);
+  const chartPainted = `(() => {
+    const canvas = document.querySelector("canvas");
+    return canvas?.width > 0 && canvas?.height > 0 &&
+      canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value !== 0);
+  })()`;
+  await waitFor(() => evaluate(phone, chartPainted), "the experiment Chart.js canvas paints");
   await click(phone, "show-workers");
-  assert.equal(await evaluate(phone, 'document.querySelector("#experiments").hidden && !document.querySelector("#worker-view").hidden'), true);
+  await waitFor(() => evaluate(phone, chartPainted), "the throughput Chart.js canvas paints");
+  assert.equal(await evaluate(phone, '!document.querySelector("#experiments") && !!document.querySelector("#worker-view")'), true);
   await click(phone, "show-experiments");
-  assert.equal(await evaluate(phone, '!document.querySelector("#experiments").hidden && document.querySelector("#worker-view").hidden'), true);
+  assert.equal(await evaluate(phone, '!!document.querySelector("#experiments") && !document.querySelector("#worker-view")'), true);
   assert.equal(await evaluate(phone, "window.workerBoots"), 0);
+  await click(phone, "show-settings");
   const backup = await evaluate(phone, `(async () => {
     const original = URL.createObjectURL;
     const click = HTMLAnchorElement.prototype.click;
@@ -178,14 +187,14 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
     }
   })()`);
   await click(phone, "invite");
-  const invite = new URL(await evaluate(phone, 'document.querySelector("#invite-url").value'));
-  assert.equal(invite.pathname, "/swarm.html");
-  assert.deepEqual([...invite.searchParams.keys()].sort(), ["admin", "room", "signaling"]);
+  const invite = new URL(await evaluate(phone, "window.copiedInvite"));
+  assert.equal(invite.pathname, "/");
+  assert.deepEqual([...invite.searchParams.keys()].sort(), ["admin", "mode", "room", "signaling"]);
   assert.match(invite.searchParams.get("admin"), /^[0-9a-f]{64}$/);
   assert.equal(invite.hash, "");
   assert.equal(await evaluate(phone, "window.copiedInvite"), invite.href);
-  assert.equal(await evaluate(phone, 'document.querySelector("#launch").disabled'), false);
-  await click(phone, "launch");
+  await click(phone, "show-experiments");
+  await launchDefault(devtools, phone);
   const [queued] = await until([phone], "signed manifest queued before workers connect", ([view]) =>
     view.manifest && view.activeWorkers === 0 && view.lifecycle.status === "active");
   assert.equal(queued.manifest.engine_version, reference.manifest.engine_version);
@@ -197,7 +206,10 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
   await until(tabs, "phone and both compute peers in full mesh", ([view, a, b]) =>
     view.source === "live" && view.activeWorkers === 4 &&
     [a, b].every(({ connected, manifest, claimsIssued, recoveredChunks }) => connected === 2 &&
-      manifest?.id === queued.manifest.id && claimsIssued > 0 && recoveredChunks.length === 0));
+      manifest?.id === queued.manifest.id && claimsIssued > 0 && recoveredChunks.length === 0)).catch(async (error) => {
+    const states = await reports(devtools, tabs);
+    throw new Error(`${error.message}: ${JSON.stringify(states.map(({ experiments, ...report }) => report))}`, { cause: error });
+  });
   assert.equal(await evaluate(first, 'document.querySelector("#launch, #pause, #cancel") === null'), true);
 
   // Send through negotiated DataChannels from the worker's page, including its own unrelated signing key.
@@ -208,7 +220,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
   await until([phone, second], "unsigned and wrong-key publications rejected", (snapshots) =>
     snapshots.every((report) => report.rejected >= 2 && report.manifest?.id === queued.manifest.id));
   for (const tab of [phone, second]) {
-    assert.equal(await evaluate(tab, 'document.querySelector("#manifest").options.length'), 1);
+    assert.equal(await evaluate(tab, "Promise.resolve(window.swarmStatus()).then(({ experiments }) => experiments.length)"), 1);
   }
 
   await Promise.all([first, second].map((tab) => evaluate(tab, "window.releaseChunks()")));
@@ -226,6 +238,11 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
   await until([phone, second], "unsigned and wrong-key lifecycle commands rejected", (snapshots) =>
     snapshots.every(({ rejected, lifecycle }) => rejected >= 6 &&
       lifecycle.status === "active" && lifecycle.revision === 0));
+
+  await evaluate(phone, selectExperiment(running.manifest.id));
+  await waitFor(() => evaluate(phone, 'document.querySelector("table[aria-label] tbody tr")?.cells.length === 8'),
+    "experiment detail renders attributed chunk results");
+  await click(phone, "show-experiments");
 
   await click(phone, "pause");
   const [, pausedA, pausedB] = await until(tabs, "signed pause applied", (views) =>
@@ -249,16 +266,13 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
   }
   assert.ok(completed.slice(1).every(({ locallyExecuted, matchedChunks }) => locallyExecuted > 0 && matchedChunks === 32));
 
-  await click(phone, "launch");
+  await launchDefault(devtools, phone);
   const [newRun] = await until(tabs, "second experiment running", ([view, a, b]) =>
     view.manifest?.id !== running.manifest.id && view.results.length > 0 && view.results.length < 25 &&
     [a, b].every((worker) => worker.results.some(({ manifest_id }) => manifest_id === running.manifest.id)));
-  const select = `(() => {
-    const field = document.querySelector("#manifest");
-    field.value = ${JSON.stringify(newRun.manifest.id)};
-    field.dispatchEvent(new Event("change"));
-  })()`;
-  await Promise.all([first, second].map((tab) => evaluate(tab, select)));
+  const select = selectExperiment(newRun.manifest.id);
+  await Promise.all([first, second].map((tab) =>
+    waitFor(() => evaluate(tab, select), "worker opens the second experiment")));
   await click(phone, "cancel");
   const [, canceledA, canceledB] = await until(tabs, "signed cancel and durable partial results", (views) =>
     views[0].durableChunks.length > 0 &&
@@ -276,19 +290,20 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
     !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"))`), true);
   await devtools.close(phone);
   invite.pathname = "/control.html";
+  invite.searchParams.delete("mode");
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
   const reader = await devtools.open(invite.href, undefined, { ...mobile, browserContextId });
-  await waitFor(() => evaluate(reader, `Array.from(document.querySelector("#manifest").options)
-    .some(({ value }) => value === ${JSON.stringify(newRun.manifest.id)})`), "fresh PWA restores the canceled manifest");
-  await evaluate(reader, select);
+  await waitFor(() => evaluate(reader, select), "fresh PWA restores the canceled manifest");
   const [restored] = await until([reader], "fresh observer reads canceled run from store", ([view]) =>
     view.joined && view.connected === 0 && view.lifecycle?.status === "canceled" && view.durableChunks.length > 0);
   assert.equal(restored.source, "stale/store-only");
   assert.equal(restored.canSign, false);
   assert.ok(restored.durableChunks.length >= disconnected.durableChunks.length && restored.durableChunks.length < 32);
   assert.equal(restored.results.length, restored.durableChunks.length);
+  assert.equal(await evaluate(reader, 'document.querySelectorAll("table tbody tr").length'), restored.results.length);
+  await click(reader, "show-experiments");
   assert.equal(await evaluate(reader, 'document.querySelector("#source").textContent'), "Stale / store-only");
-  assert.equal(await evaluate(reader, '["launch", "pause", "resume", "cancel"].every(id => document.getElementById(id).disabled)'), true);
+  assert.equal(await evaluate(reader, '["launch", "pause", "resume", "cancel"].every(id => document.getElementById(id)?.disabled ?? true)'), true);
 
   assert.equal(await evaluate(reader, `(async () => {
     await navigator.serviceWorker.ready;
@@ -297,15 +312,36 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
       document.documentElement.scrollWidth <= innerWidth && workerBoots === 0 &&
       !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"));
   })()`), true);
+  await click(reader, "show-settings");
   await evaluate(reader, `(() => {
     const input = document.querySelector("#key-file");
     const transfer = new DataTransfer();
     transfer.items.add(new File([${JSON.stringify(backup)}], "room-key.json", { type: "application/json" }));
     input.files = transfer.files;
-    input.dispatchEvent(new Event("change"));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
   await until([reader], "offline observer imports the admin backup", ([view]) => view.canSign);
   await devtools.call("Target.disposeBrowserContext", { browserContextId });
+
+  const contributor = await devtools.open(`${origin}/?room=contributor`);
+  await until([contributor], "contributor starts as a zero-worker admin", ([view]) =>
+    view.joined && view.canSign && view.workers === 0);
+  await click(contributor, "new-experiment");
+  await evaluate(contributor, 'document.querySelector("#count").value = 1; document.querySelector("#size").value = 1');
+  await click(contributor, "launch");
+  await until([contributor], "local experiment queues", ([view]) => view.manifest && view.workers === 0);
+  await click(contributor, "show-contribute");
+  const noWasm = `!performance.getEntriesByType("resource").some(({ name }) =>
+    new URL(name).pathname.startsWith("/out/"))`;
+  assert.equal(await evaluate(contributor, noWasm), true);
+  await click(contributor, "start-contributing");
+  await until([contributor], "local compute completes the queued chunk", ([view]) =>
+    view.joined && view.workers === 2 && view.results.length === 1 && view.locallyExecuted === 1);
+  assert.equal(await evaluate(contributor, noWasm), false);
+  await click(contributor, "stop-contributing");
+  await until([contributor], "stopping returns to control and preserves the result", ([view]) =>
+    view.joined && view.canSign && view.runtime === "control_plane" && view.workers === 0 && view.results.length === 1);
+  await devtools.close(contributor);
 
   console.log(JSON.stringify({
     browser: browser.product, viewport: "390 × 844", unauthorizedMessagesRejectedPerRecipient: 6,
@@ -316,14 +352,8 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
   }, null, 2));
 }
 
-if (!options["skip-build"]) {
-  mix("popcorn.cook", "--out-dir", "web/out");
-  mix("spire_swarm.reference", "web/swarm-reference.json");
-}
-const files = await loadAssets([
-  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs",
-  "durable_room.mjs", "swarm-reference.json", ...new Set([...controlAssets, ...tacticalAssets]),
-], "control.html");
+const files = await loadSwarmAssets(options["skip-build"]);
+
 const reference = JSON.parse(files.get("/swarm-reference.json").raw);
 const directory = await mkdtemp(join(tmpdir(), "spire-control-store-"));
 const durable = localDurability(directory);

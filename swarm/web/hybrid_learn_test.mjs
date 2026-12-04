@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
 import { readBlob, modelBundle } from "./blobs.mjs";
-import { openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
-import { controlAssets, loadAssets, mix, ortAssets, ortDist, serve, tacticalAssets } from "./hosting.mjs";
+import { openAdmin, selectExperiment, reports, waitFor, withChrome } from "./chrome.mjs";
+import { loadSwarmAssets, serve } from "./hosting.mjs";
 import { pinAuthority, verifyAdmin } from "./protocol.mjs";
 
 const execute = promisify(execFile);
@@ -57,29 +57,39 @@ async function launch(devtools, tab, workers, revision, seed) {
   const prior = await devtools.evaluate(tab.sessionId, "window.swarmStatus().manifest?.id");
   await devtools.evaluate(tab.sessionId, `(() => {
     const get = (id) => document.getElementById(id);
+    get("new-experiment").click();
     get("workload").value = "tactical_self_play";
-    get("workload").dispatchEvent(new Event("change"));
+    get("workload").dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await devtools.evaluate(tab.sessionId, `(() => {
+    const get = (id) => document.getElementById(id);
     if (get("size").valueAsNumber !== 1) throw new Error("Unexpected Tactical chunk default");
     get("model-revision").value = ${JSON.stringify(revision)};
     get("simulations").value = 4;
     get("seed").value = ${seed};
     get("count").value = ${count};
-    get("experiment").requestSubmit();
+    const form = get("experiment");
+    if (!form.checkValidity()) {
+      const invalid = Array.from(form.elements).filter((field) => field.validity && !field.validity.valid);
+      throw new Error(invalid.map((field) => [field.name, field.value, field.validationMessage]).join("; "));
+    }
+    form.requestSubmit();
   })()`);
 
   const manifest = await waitFor(async () => {
     const status = await devtools.evaluate(tab.sessionId, "window.swarmStatus()");
+    if (status.error) throw new Error(status.error);
     return status.manifest?.id !== prior && status.manifest?.model_revision === revision && status.manifest;
   }, "signed Tactical manifest");
   assert.equal(manifest.simulations, 4);
 
   const [first, second] = await waitFor(async () => {
     const snapshots = await Promise.all(workers.map(async ({ sessionId }) => {
-      await devtools.evaluate(sessionId, `(() => {
-        const select = document.getElementById("manifest");
-        const id = ${JSON.stringify(manifest.id)};
-        if ([...select.options].some(({ value }) => value === id)) select.value = id;
+      const selected = await devtools.evaluate(sessionId, `(async () => {
+        const status = await window.swarmStatus();
+        return status.manifest?.id === ${JSON.stringify(manifest.id)};
       })()`);
+      if (!selected) await devtools.evaluate(sessionId, selectExperiment(manifest.id));
       return devtools.evaluate(sessionId, "window.swarmStatus()");
     }));
     for (const snapshot of snapshots) if (snapshot.error) throw new Error(snapshot.error);
@@ -158,21 +168,7 @@ async function learn(devtools, browser, origin, root, initial) {
   console.log(JSON.stringify({ browser: browser.product, provider: "wasm", rounds }, null, 2));
 }
 
-if (!options["skip-build"]) {
-  mix("popcorn.cook", "--out-dir", "web/out");
-  mix("spire_swarm.reference", "web/swarm-reference.json");
-}
-
-const files = await loadAssets([
-  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs",
-  "durable_room.mjs", "swarm-reference.json", ...new Set([...controlAssets, ...tacticalAssets]),
-], "control.html");
-for (const name of ortAssets) {
-  files.set(`/ort/${name}`, {
-    raw: await readFile(join(ortDist, name)),
-    type: name.endsWith(".wasm") ? "application/wasm" : "text/javascript",
-  });
-}
+const files = await loadSwarmAssets(options["skip-build"]);
 const scratch = await mkdtemp(join(tmpdir(), "spire-hybrid-"));
 let service;
 try {

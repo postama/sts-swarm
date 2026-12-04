@@ -154,6 +154,7 @@ export function createSession(onChange) {
       try {
         if (await apply(message, true)) mesh?.broadcast(message);
         if (message.type === "manifest") runs.get(message.id).storedManifest = true;
+        if (message.type === "lifecycle") run.storedLifecycle = Math.max(run.storedLifecycle ?? 0, message.revision);
         if (message.type === "result") {
           run.durable.add(message.chunk_index);
           if (initial) run.recovered.add(message.chunk_index);
@@ -179,7 +180,8 @@ export function createSession(onChange) {
       for (const [key, message] of [...pending]) {
         const run = runs.get(message.id ?? message.manifest_id);
         const saved = message.type === "manifest" ? run.storedManifest :
-          message.type === "result" && run.durable.has(message.chunk_index);
+          message.type === "result" ? run.durable.has(message.chunk_index) :
+            run.storedLifecycle >= message.revision;
         if (!saved) await store.persist(message);
         if (pending.get(key) === message) pending.delete(key);
         if (message.type === "manifest") run.storedManifest = true;
@@ -261,7 +263,7 @@ export function createSession(onChange) {
   }
 
   async function start(count) {
-    if (initializing || compute || !settings) return;
+    if (initializing || compute || !settings || (busy && !workerInvite)) return;
     if (!Number.isInteger(count) || count < 1 || count > 8) return;
     error = "";
     initializing = true;
@@ -317,10 +319,11 @@ export function createSession(onChange) {
     error = "";
     notify();
     try {
-      await mesh.enqueue(async () => {
+      const channel = mesh;
+      await channel.enqueue(async () => {
         const message = await signAdmin(type, body, authority.room, credentials.privateKey);
         if (!await apply(message)) return;
-        mesh.broadcast(message);
+        channel.broadcast(message);
         save(message);
         if (message.type === "manifest") selectedId = message.id;
       });

@@ -221,7 +221,7 @@
       <section id="debug" class="panel padded">
         <div class="panel-heading"><h2>Connection</h2></div>
         <form id="connect" class="form-grid" onsubmit={connect}>
-          <label>Room<input id="room" value={form.room} oninput={changeRoom} pattern="[A-Za-z0-9_-]{1,64}" required /></label>
+          <label>Room<input id="room" value={form.room} oninput={changeRoom} pattern={"[A-Za-z0-9_\\-]{1,64}"} required /></label>
           <label>Signaling URL<input id="signaling" bind:value={form.signaling} type="url" pattern="wss?://.+" required /></label>
           <label class="sm:col-span-2">ICE server override (JSON)
             <textarea id="ice" bind:value={form.ice} placeholder="Automatic" rows="3"></textarea>
@@ -229,7 +229,7 @@
           <label class="sm:col-span-2">Ed25519 public key
             <input id="admin" value={form.admin || (form.room === report.room ? report.publicKey ?? "" : "")}
               oninput={(event) => { form.admin = event.currentTarget.value; }}
-              class="font-mono" pattern="[0-9a-f]{64}" placeholder="Automatic for a new control room" />
+              class="font-mono" pattern={"[0-9a-f]{64}"} placeholder="Automatic for a new control room" />
           </label>
           <div class="sm:col-span-2"><button id="join" class="primary" disabled={report.busy || report.initializing}>
             {report.publicKey ? "Reconnect with settings" : "Connect"}

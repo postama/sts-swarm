@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -26,11 +27,34 @@ export const ortAssets = [
 ];
 export const ortDist = join(web, "node_modules/onnxruntime-web/dist");
 
-export const controlAssets = [
-  "blobs.mjs",
-  "control.html", "control.mjs", "control-sw.js", "manifest.webmanifest",
-  "control-192.png", "control-512.png", "mesh_room.mjs",
-];
+const contentTypes = {
+  mjs: "text/javascript", js: "text/javascript", html: "text/html", json: "application/json",
+  css: "text/css", webmanifest: "application/manifest+json", png: "image/png",
+  wasm: "application/wasm", tar: "application/x-tar",
+};
+
+export async function loadSwarmAssets(skipCook) {
+  const scratch = await mkdtemp(join(tmpdir(), "spire-web-"));
+  const dist = join(scratch, "dist");
+  try {
+    const result = spawnSync(process.execPath, [
+      join(web, "build_deploy.mjs"), "--out-dir", dist, ...(skipCook ? ["--skip-build"] : []),
+    ], { cwd: swarm, stdio: "inherit" });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error("Swarm deployment build failed");
+
+    const paths = await readdir(dist, { recursive: true });
+    const files = new Map(await Promise.all(paths.flatMap((path) => {
+      const type = contentTypes[path.split(".").at(-1)];
+      if (!type) return [];
+      return [readFile(join(dist, path)).then((raw) => [`/${path}`, { raw, type }])];
+    })));
+    files.set("/", files.get("/index.html"));
+    return files;
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
 
 const manifestPath = "out/otp/manifest.json";
 
@@ -52,11 +76,7 @@ export async function loadAssets(pageFiles, index) {
       ? await readFile(join(web, `${path}.gz`))
       : gzipSync(raw);
     const extension = path.split(".").at(-1);
-    const type = {
-      mjs: "text/javascript", js: "text/javascript", html: "text/html", json: "application/json",
-      webmanifest: "application/manifest+json", png: "image/png",
-      wasm: "application/wasm", tar: "application/x-tar",
-    }[extension];
+    const type = contentTypes[extension];
     files.set(`/${path}`, { type, raw, gzip });
     if (cooked.includes(path)) {
       sizes.push({ path, rawBytes: raw.length, gzipBytes: gzip.length });

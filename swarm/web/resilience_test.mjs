@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
-import { openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
-import { controlAssets, loadAssets, mix, serve, tacticalAssets } from "./hosting.mjs";
+import { launchDefault, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
+import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -74,7 +74,8 @@ async function inRoom(devtools, origin, name, run) {
     live.delete(tab);
   };
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
-  const click = (tab, id) => evaluate(tab, `document.getElementById("${id}").click()`);
+  const click = (tab, id) => id === "launch" ? launchDefault(devtools, tab) :
+    evaluate(tab, `document.getElementById("${id}").click()`);
   const until = (tabs, label, condition, timeout) => waitFor(async () => {
     const snapshots = await reports(devtools, tabs);
     return condition(snapshots) ? snapshots : null;
@@ -82,7 +83,10 @@ async function inRoom(devtools, origin, name, run) {
   const mesh = async (tabs) => {
     const [, ...workers] = await until([admin, ...tabs], "full mesh", ([control, ...snapshots]) =>
       control.activeWorkers === tabs.length * 2 &&
-      snapshots.every(({ joined, connected }) => joined && connected === tabs.length));
+      snapshots.every(({ joined, connected }) => joined && connected === tabs.length)).catch(async (error) => {
+      const states = await reports(devtools, [admin, ...tabs]);
+      throw new Error(`${error.message}: ${JSON.stringify(states.map(({ experiments, ...report }) => report))}`, { cause: error });
+    });
     return workers;
   };
 
@@ -207,15 +211,8 @@ async function recoverAllTabs(devtools, origin, reference) {
   });
 }
 
-if (!options["skip-build"]) {
-  mix("popcorn.cook", "--out-dir", "web/out");
-  mix("spire_swarm.reference", "web/swarm-reference.json");
-}
+const files = await loadSwarmAssets(options["skip-build"]);
 
-const files = await loadAssets([
-  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs",
-  "durable_room.mjs", "swarm-reference.json", ...new Set([...controlAssets, ...tacticalAssets]),
-], "swarm.html");
 const reference = JSON.parse(files.get("/swarm-reference.json").raw);
 const directory = await mkdtemp(join(tmpdir(), "spire-resilience-store-"));
 const durable = localDurability(directory);

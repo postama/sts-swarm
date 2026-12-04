@@ -5,8 +5,8 @@ import { parseArgs } from "node:util";
 import { resolve } from "node:path";
 import { localDurability } from "../signaling/storage_local.mjs";
 import { attachRelay } from "../signaling/local.mjs";
-import { openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
-import { controlAssets, loadAssets, mix, serve, tacticalAssets } from "./hosting.mjs";
+import { launchDefault, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
+import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -51,7 +51,7 @@ async function measure(devtools, origin, tabCount, reference) {
       throw new Error(`${error.message}: ${JSON.stringify(ready)}`, { cause: error });
     }
 
-    await devtools.evaluate(admin.sessionId, 'document.querySelector("#launch").click()');
+    await launchDefault(devtools, admin);
     const completed = await waitFor(async () => {
       const snapshots = await reports(devtools, tabs);
       return snapshots.every(({ done }) => done) ? snapshots : null;
@@ -81,7 +81,7 @@ async function measure(devtools, origin, tabCount, reference) {
 
     return {
       tabs: tabCount, workers: tabCount * 2, seconds: completed[0].seconds,
-      simsPerSec: completed[0].simsPerSec, matchedChunks: manifest.chunk_count,
+      simsPerSec: completed[0].runSimsPerSec, matchedChunks: manifest.chunk_count,
       mismatches: 0, duplicateCorruption: 0, peers: completed.map(({ results: _results, ...peer }) => peer),
     };
   } finally {
@@ -89,14 +89,8 @@ async function measure(devtools, origin, tabCount, reference) {
   }
 }
 
-if (!options["skip-build"]) {
-  mix("popcorn.cook", "--out-dir", "web/out");
-  mix("spire_swarm.reference", "web/swarm-reference.json");
-}
+const files = await loadSwarmAssets(options["skip-build"]);
 
-const files = await loadAssets([
-  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs", "durable_room.mjs", "swarm-reference.json", ...new Set([...controlAssets, ...tacticalAssets]),
-], "swarm.html");
 const { server, origin, relay } = await serve(files, {
   host: options.host, port: Number(options.port), attach: attachRelay,
   handleRequest: options.headless ? undefined : localDurability(resolve(process.env.SWARM_STORE_DIR ??

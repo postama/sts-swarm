@@ -69,7 +69,12 @@ class DevTools {
     await waitFor(() => this.evaluate(sessionId, "Boolean(window.swarmStatus)"), "swarm page");
     if (beforeJoin) {
       await this.evaluate(sessionId, beforeJoin);
-      await this.evaluate(sessionId, 'document.querySelector("#join").click()');
+      await this.evaluate(sessionId, `(() => {
+        const join = document.querySelector("#join");
+        const invalid = [...join.form.elements].find((field) => field.validity && !field.validity.valid);
+        if (invalid) throw new Error(invalid.id + ": " + invalid.validationMessage);
+        join.click();
+      })()`);
     }
     return { sessionId, targetId };
   }
@@ -148,19 +153,42 @@ export async function withChrome(chromePath, run) {
 export async function openAdmin(devtools, origin, room) {
   const url = new URL("/control.html", origin);
   url.searchParams.set("room", room);
-  const tab = await devtools.open(url.href);
+  const tab = await devtools.open(url.href, undefined, {
+    init: `Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async () => { throw new Error("Clipboard unavailable in harness"); } }
+    })`,
+  });
   try {
     await waitFor(async () => {
       const report = await devtools.evaluate(tab.sessionId, "window.swarmStatus()");
       return report.joined && report.canSign && report.engineVersion;
     }, "control plane joins as admin");
-    const workerUrl = await devtools.evaluate(tab.sessionId, `(() => {
-      document.querySelector("#invite").click();
-      return document.querySelector("#invite-url").value;
-    })()`);
+    const workerUrl = await waitFor(async () => {
+      await devtools.evaluate(tab.sessionId, 'document.querySelector("#invite").click()');
+      return devtools.evaluate(tab.sessionId, 'document.querySelector("#invite-url")?.value');
+    }, "worker invite");
     return { tab, workerUrl };
   } catch (error) {
     await devtools.close(tab);
     throw error;
   }
+}
+
+export function launchDefault(devtools, tab) {
+  return devtools.evaluate(tab.sessionId, `(() => {
+    document.querySelector("#new-experiment").click();
+    document.querySelector("#launch").click();
+  })()`);
+}
+
+export function selectExperiment(id) {
+  return `(async () => {
+    const wanted = ${JSON.stringify(id)};
+    document.querySelector("#show-experiments").click();
+    await Promise.resolve();
+    const row = Array.from(document.querySelectorAll("[data-experiment]"))
+      .find(({ dataset }) => dataset.experiment === wanted);
+    row?.click();
+    return Boolean(row);
+  })()`;
 }
