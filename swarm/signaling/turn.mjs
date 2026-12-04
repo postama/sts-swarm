@@ -17,7 +17,7 @@ export async function handleTurnCredentials(request, env, fetchCredentials = fet
         headers: { Authorization: `Bearer ${env.TURN_KEY_API_TOKEN}`, "Content-Type": "application/json" },
         body: JSON.stringify({ ttl: 3600 }),
         signal: AbortSignal.timeout(4000),
-        redirect: "error",
+        redirect: "manual",
       },
     );
     if (response.ok) {

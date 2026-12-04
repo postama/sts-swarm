@@ -31,6 +31,7 @@ test("requests one-hour credentials and returns only the ICE-server list", async
     assert.equal(options.headers.Authorization, "Bearer test-secret");
     assert.equal(options.headers["Content-Type"], "application/json");
     assert.deepEqual(JSON.parse(options.body), { ttl: 3600 });
+    assert.equal(options.redirect, "manual");
     return Response.json({ iceServers, unrelated: "hidden" }, { status: 201 });
   });
   assert.equal(response.status, 200);
@@ -43,6 +44,7 @@ test("requests one-hour credentials and returns only the ICE-server list", async
 test("handles invalid, failed and unreachable provider responses", async () => {
   for (const provider of [
     async () => new Response("sensitive provider error", { status: 401 }),
+    async () => Response.redirect("https://redirect.example", 302),
     async () => Response.json({ result: "unexpected" }),
     async () => new Response("bad JSON"),
     async () => { throw new Error("offline"); },
