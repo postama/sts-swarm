@@ -127,13 +127,12 @@ npm ci --prefix signaling
 node web/swarm_bench.mjs
 ```
 
-Open the printed `/swarm.html` URL in two Chrome or Chromium tabs. Join the
-same room from both, wait for each to show one connected peer, then launch
-from either tab. The page runs 2,048 seeded combats as 32 chunks of 64.
-Each tab has two Popcorn workers and replaces each VM after four timed
-chunks. The page shows accepted chunks per peer, deduplicated progress,
-parity against the bundled native BEAM reference, and aggregate throughput.
-Reload both tabs for a new run.
+Open the printed `/swarm.html` URL in Chrome or Chromium tabs. Join the
+same room from each tab, then launch from any tab. The page runs 2,048
+seeded combats as 32 chunks of 64. Each tab has two Popcorn workers and
+replaces each VM after four chunks. The page shows reported and durable
+progress, attribution, native BEAM parity, and aggregate throughput. Choose
+a new room name for a fresh run with the same engine build.
 
 The driver builds the Popcorn bundle and native reference from the same
 source. Use `--skip-build` to reuse both outputs together. Use `--host` and
@@ -164,12 +163,13 @@ npx wrangler deploy --config signaling/wrangler.toml
 The migration creates the SQLite-backed `SignalingRoom` Durable Object.
 The Worker routes each room by name. Hibernatable WebSocket attachments
 retain peer IDs, and the relay handles room discovery and point-to-point
-SDP/ICE signaling. Rollout manifests, claims, and results travel on the
-WebRTC DataChannel. The same signaling messages work with the local relay.
+SDP/ICE signaling. Rollout manifests, lifecycle updates, claims, results, and sync inventories
+travel on the WebRTC DataChannel. The same signaling messages work with the
+local relay.
 [Cloudflare WebSocket Hibernation example](https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server/)
 
 Host `swarm.html`, `swarm.mjs`, `rtc_room.mjs`, `protocol.mjs`,
-`worker_pool.mjs`, `swarm-reference.json`, and the cooked `out/` directory
+`worker_pool.mjs`, `durable_room.mjs`, `swarm-reference.json`, and the cooked `out/` directory
 on the HTTPS static origin using the isolation headers above. Enter the
 deployed Worker's `wss://` hostname as the signaling URL in both tabs. The
 page also accepts `room` and `signaling` query parameters.
@@ -184,17 +184,7 @@ tabs to allow that relay path. Cloudflare signaling and the local WebSocket
 relay have no TURN service. Use room names shared with trusted peers.
 [WebRTC peer connections and ICE](https://webrtc.org/getting-started/peer-connections)
 
-### Protocol and benchmark
-
-The compute protocol uses JSON text with `protocol_version: 1` on every
-`hello`, `manifest`, `claim`, and `result`. Each peer checks the engine
-fingerprint built from the simulator and rollout source before accepting
-work. A chunk starts at `start_seed + chunk_index * chunk_size`. Claims
-expire after 15 seconds of the receiver's monotonic clock. Peers can
-reclaim expired chunks and accept late results. The first result for a
-manifest and chunk wins. An identical digest is a replay even when the
-peer or summary differs, and a conflicting digest raises an error. State
-is held in browser memory for one manifest per page session.
+### Benchmark
 
 ```sh
 node web/swarm_bench.mjs --headless
@@ -204,9 +194,8 @@ The benchmark uses two workers per tab and runs the identical manifest
 with one tab and then two connected tabs. It warms the workers and waits
 for the DataChannel handshake before timing. The launcher measures from
 manifest publication until it has accepted every distinct chunk, including
-VM replacements and result delivery. The two-tab case sends one replay
-with a modified summary from each tab and checks the retained digest and
-summary on both. It verifies that both tabs contribute accepted chunks
+VM replacements and result delivery. The two-tab case replays a result from each tab and checks the retained
+digest and summary on both. It verifies that both tabs contribute accepted chunks
 and that the selected ICE path uses direct host candidates. The test
 Chrome profile permits loopback ICE and disables mDNS candidate masking
 to run independently of the local mDNS service. The detailed report goes
@@ -220,10 +209,103 @@ Chrome 158.0.8127.108, Elixir 1.20.5, host OTP 29.1.2, and Popcorn 1.0.2.
 | 1 | 2 | 17.16 s | 119.32 | 32 | 32/32 |
 | 2 | 4 | 6.48 s | 316.23 | 16 + 16 | 32/32 on each tab |
 
-The two-tab batch was **2.65× as fast** (+165.0%). Each tab received and
-discarded one altered-summary replay, with zero digest mismatches or
-duplicate corruption. The first tab became hidden during the paired run.
+The two-tab batch was **2.65× as fast** (+165.0%). Under the Milestone B
+protocol, each tab discarded one altered-summary replay with zero digest
+mismatches or duplicate corruption. The first tab became hidden during the paired run.
 The headless harness disabled background timer throttling and renderer
 backgrounding. These measurements cover one batch per configuration on a
 single host. Wrangler bundled the Cloudflare Worker in a dry run. A live
 Cloudflare deployment and cross-machine NAT/TURN performance remain unmeasured.
+
+## Milestone C: Leaderless mesh and durable recovery
+
+Each new tab establishes an ordered WebRTC DataChannel to every other tab
+in the room. All tabs can schedule work and forward newly learned state.
+A surviving tab can keep working after the publisher or signaling connection
+drops. Connections that reopen repeat the inventory exchange.
+
+- **Immutable data.** Each manifest fixes the workload, seed range, chunk
+  layout, and engine fingerprint. A result fixes its manifest ID, chunk index,
+  rollout digest, and aggregate summary. Identical results are idempotent.
+  Conflicting digests or summaries for the same chunk are rejected. Peer
+  attribution records where a result was observed first and can differ across
+  tabs.
+- **Replicated state.** The manifest map and per-manifest grow-only completion
+  set join by union. Lifecycle messages carry an increasing revision for
+  `active`, `paused`, or `canceled`. Concurrent updates at the same revision
+  resolve in that order, with `canceled` winning. Pausing or canceling stops
+  scheduling new chunks while in-flight results can still be accepted.
+- **Ephemeral state.** Connected peers and chunk leases are scheduling hints.
+  Claims carry an absolute Unix-millisecond expiration and use a 15-second
+  TTL. Roughly synchronized clocks reduce duplicate work. A surviving peer
+  can claim an expired chunk, and either execution may complete it. Restored
+  sessions start with no leases.
+- **Anti-entropy.** The version 2 `sync` message carries known manifest IDs,
+  lifecycle revisions and statuses, and a compact hexadecimal completion
+  bitset per manifest. Bit zero of the first byte represents chunk zero.
+  Each side sends unknown manifests, newer lifecycle messages, and missing
+  chunks, followed by relevant live leases and a sync completion marker.
+  The receiver applies the catch-up batch before scheduling from it.
+
+The UI counts a chunk as reported when the tab accepts a result, and as
+durable when storage acknowledges both the blob and its index entry.
+A newly joined tab reads and verifies indexed blobs before scheduling work.
+The HTTP API exposes `PUT /blobs/<sha256>` and `GET /blobs/<sha256>`. The
+SHA-256 address covers the serialized message bytes. The separate rollout
+digest covers deterministic native or WASM execution records. The per-room
+`/rooms/<room>/index` lists the blob addresses of the manifests, lifecycle
+updates, and completed chunks. Result and manifest index entries are
+write-once. The local relay and interactive benchmark server use
+`swarm/.swarm-store/` by default, or an absolute path supplied through
+`SWARM_STORE_DIR`.
+
+### Optional Cloudflare R2
+
+Create an R2 bucket and add its binding to `signaling/wrangler.toml`.
+
+```toml
+[[r2_buckets]]
+binding = "SWARM_BLOBS"
+bucket_name = "your-spire-swarm-bucket"
+```
+
+Deploy the signaling Worker using the command above. The browser derives the
+HTTP storage origin from its signaling URL. The Worker uses conditional
+writes for index entries and exposes storage to the static page via CORS.
+Without the binding, storage is reported as unavailable and peer execution
+continues. Treat the bundled endpoint as a trusted-room development service
+and put authentication in front of it before exposing a writable bucket
+to untrusted users.
+[Cloudflare R2 Workers API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
+
+### Resilience verification
+
+Run from `swarm/`.
+
+```sh
+node web/resilience_test.mjs --headless
+node --test signaling/local.test.mjs signaling/storage.test.mjs
+MIX_OS_CONCURRENCY_LOCK=0 mix test
+MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
+npx wrangler deploy --dry-run --config signaling/wrangler.toml
+```
+
+The Chrome suite builds the WASM assets and native reference from the same
+source and checks every chunk digest and summary after each fault. It uses
+a temporary disk store for the durability scenario and peer sync alone for
+the first two scenarios. Use `--skip-build` to reuse both generated assets
+and their matching native reference.
+
+Measured on December 4, 2026 on a single Apple M4 Pro host with Chrome
+158.0.8127.108. Every comparison covered all 32 chunk digests and summaries.
+
+| Fault | Observed recovery | Exact native BEAM parity |
+| --- | --- | --- |
+| Originator closed mid-run | Closed at 4 reported chunks. The two survivors completed the run and reclaimed both orphaned leases. | 32/32 on both survivors |
+| Late join, reconnect, and duplicate execution | The late tab synced with 3 chunks. An RTC link reopened and resynchronized, then a replacement tab joined while paused and synced 8 chunks. Two peers executed chunk 1 and converged after its replay. | 32/32 on all three peers |
+| All tabs closed mid-run | A fresh tab recovered 4 chunks from disk, executed exactly the other 28, and durably stored all 32. | 32/32 on the fresh tab |
+
+The ExUnit suite passed all 10 tests, and the two signaling and storage
+tests passed. Wrangler bundled the Worker in a dry run without an R2
+binding. The durability run used the local disk store. Live R2 and
+cross-machine ICE were outside this run.

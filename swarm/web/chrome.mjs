@@ -1,0 +1,129 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+
+export async function waitFor(read, label, timeout = 120_000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const value = await read();
+    if (value) return value;
+    await delay(100);
+  }
+  throw new Error(`Timed out waiting for ${label}`);
+}
+
+class DevTools {
+  #id = 0;
+  #pending = new Map();
+
+  constructor(socket) {
+    this.socket = socket;
+    socket.addEventListener("message", ({ data }) => {
+      const reply = JSON.parse(data);
+      const pending = this.#pending.get(reply.id);
+      if (!pending) return;
+      this.#pending.delete(reply.id);
+      if (reply.error) pending.reject(new Error(reply.error.message));
+      else pending.resolve(reply.result);
+    });
+    socket.addEventListener("close", () => {
+      for (const pending of this.#pending.values()) pending.reject(new Error("DevTools disconnected"));
+      this.#pending.clear();
+    });
+  }
+
+  async call(method, params = {}, sessionId) {
+    const id = ++this.#id;
+    const deferred = Promise.withResolvers();
+    this.#pending.set(id, deferred);
+    try {
+      this.socket.send(JSON.stringify({ id, method, params, sessionId }));
+      return await deferred.promise;
+    } finally {
+      this.#pending.delete(id);
+    }
+  }
+
+  async open(url, beforeJoin) {
+    const { targetId } = await this.call("Target.createTarget", { url: "about:blank" });
+    const { sessionId } = await this.call("Target.attachToTarget", { targetId, flatten: true });
+    await this.call("Page.navigate", { url }, sessionId);
+    await waitFor(() => this.evaluate(sessionId, "Boolean(window.swarmStatus)"), "swarm page");
+    if (beforeJoin) await this.evaluate(sessionId, beforeJoin);
+    await this.evaluate(sessionId, 'document.querySelector("#join").click()');
+    return { sessionId, targetId };
+  }
+
+  close({ targetId }) {
+    return this.call("Target.closeTarget", { targetId });
+  }
+
+  async evaluate(sessionId, expression) {
+    const { result, exceptionDetails } = await this.call("Runtime.evaluate", {
+      expression, awaitPromise: true, returnByValue: true,
+    }, sessionId);
+    if (exceptionDetails) throw new Error(result.description ?? exceptionDetails.text);
+    return result.value;
+  }
+}
+
+export async function reports(devtools, tabs) {
+  const snapshots = await Promise.all(tabs.map(({ sessionId }) =>
+    devtools.evaluate(sessionId, "window.swarmStatus()")));
+  for (const snapshot of snapshots) {
+    if (snapshot.error) throw new Error(`Tab ${snapshot.peerId}: ${snapshot.error}`);
+  }
+  return snapshots;
+}
+
+export async function withChrome(chromePath, run) {
+  const executable = chromePath ?? process.env.CHROME_BIN ??
+    (process.platform === "darwin"
+      ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+      : "chromium");
+  const profile = await mkdtemp(join(tmpdir(), "spire-swarm-webrtc-"));
+  const chrome = spawn(executable, [
+    "--headless", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--no-first-run",
+    "--disable-background-networking", "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
+    "--disable-component-update", "--disable-sync", "--log-level=3",
+    // Keep the offline test independent of the host's multicast DNS service.
+    "--allow-loopback-in-peer-connection", "--disable-features=WebRtcHideLocalIpsWithMdns",
+    "about:blank",
+  ], { stdio: ["ignore", "ignore", "inherit"] });
+  const closed = once(chrome, "close");
+  let socket;
+  const timeout = AbortSignal.timeout(6 * 60_000);
+  const aborted = once(timeout, "abort").then(() => { throw new Error("Headless swarm timed out"); });
+
+  try {
+    return await Promise.race([
+      closed.then(([code]) => { throw new Error(`Chrome exited early (code ${code})`); }),
+      aborted,
+      (async () => {
+        const endpoint = await waitFor(async () => {
+          try {
+            const contents = await readFile(join(profile, "DevToolsActivePort"), "utf8");
+            const [port, path] = contents.trim().split("\n");
+            return path && `ws://127.0.0.1:${port}${path}`;
+          } catch (error) {
+            if (error.code !== "ENOENT") throw error;
+          }
+        }, "Chrome DevTools", 15_000);
+        socket = new WebSocket(endpoint);
+        await once(socket, "open");
+        const devtools = new DevTools(socket);
+        const browser = await devtools.call("Browser.getVersion");
+        return run(devtools, browser);
+      })(),
+    ]);
+  } finally {
+    socket?.close();
+    if (chrome.pid && chrome.exitCode === null) chrome.kill();
+    await closed.catch(() => {});
+    await rm(profile, { recursive: true, force: true });
+  }
+}
