@@ -1,6 +1,7 @@
-export const protocolVersion = 2;
+export const protocolVersion = 3;
 export const maxLeaseMs = 15_000;
 const maxChunks = 1024;
+const adminTypes = ["manifest", "lifecycle"];
 const statuses = ["active", "paused", "canceled"];
 
 const fields = {
@@ -9,12 +10,17 @@ const fields = {
   claim: ["manifest_id", "chunk_index", "peer_id", "expires_at"],
   result: ["manifest_id", "chunk_index", "peer_id", "digest", "summary"],
   lifecycle: ["manifest_id", "status", "revision"],
+  presence: ["peer_id", "slot_sims_per_sec_milli"],
   sync: ["manifests"],
   sync_done: [],
 };
 const summaryFields = ["count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii"];
 const identifier = (value) => typeof value === "string" && /^[A-Za-z0-9_.:-]{1,128}(?![\s\S])/.test(value);
 const nonnegative = (value) => Number.isSafeInteger(value) && value >= 0;
+export const validRoom = (value) => typeof value === "string" && /^[A-Za-z0-9_-]{1,64}(?![\s\S])/.test(value);
+const hex = (value, size) => typeof value === "string" && value.length === size * 2 && !/[^0-9a-f]/.test(value);
+export const toHex = (bytes) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+export const fromHex = (value) => Uint8Array.from(value.match(/../g), (byte) => Number.parseInt(byte, 16));
 const positive = (value) => nonnegative(value) && value > 0;
 
 function hasFields(value, keys) {
@@ -23,16 +29,19 @@ function hasFields(value, keys) {
 }
 
 const validFields = {
-  hello: (m) => identifier(m.peer_id) && identifier(m.runtime) && positive(m.workers) &&
-    identifier(m.engine_version),
-  manifest: (m) => identifier(m.id) && ["combat", "run"].includes(m.workload) &&
+  hello: (m) => identifier(m.peer_id) && identifier(m.runtime) && nonnegative(m.workers) && m.workers <= 64 &&
+    (m.runtime === "control_plane" ? m.workers === 0 && m.engine_version === null :
+      positive(m.workers) && identifier(m.engine_version)),
+  manifest: (m) => identifier(m.id) && ![".", ".."].includes(m.id) && ["combat", "run"].includes(m.workload) &&
     nonnegative(m.start_seed) && positive(m.chunk_size) && positive(m.chunk_count) && m.chunk_count <= maxChunks &&
     identifier(m.engine_version) && BigInt(m.start_seed) + BigInt(m.chunk_size) * BigInt(m.chunk_count) - 1n <=
       BigInt(Number.MAX_SAFE_INTEGER),
   claim: (m) => validChunkFields(m) && positive(m.expires_at),
   result: (m) => validChunkFields(m) && typeof m.digest === "string" && /^[0-9a-f]{64}(?![\s\S])/.test(m.digest) &&
     hasFields(m.summary, summaryFields) && summaryFields.every((key) => nonnegative(m.summary[key])),
-  lifecycle: (m) => identifier(m.manifest_id) && validLifecycle(m),
+  lifecycle: (m) => identifier(m.manifest_id) && validLifecycle(m) && positive(m.revision),
+  presence: (m) => identifier(m.peer_id) && Array.isArray(m.slot_sims_per_sec_milli) &&
+    m.slot_sims_per_sec_milli.length <= 64 && m.slot_sims_per_sec_milli.every(nonnegative),
   sync_done: () => true,
   sync: (m) => m.manifests !== null && typeof m.manifests === "object" && !Array.isArray(m.manifests) &&
     Object.entries(m.manifests).every(([id, entry]) => identifier(id) &&
@@ -45,12 +54,8 @@ function validLifecycle(message) {
   return statuses.includes(message.status) && nonnegative(message.revision);
 }
 
-export function compareLifecycle(left, right) {
-  return left.revision - right.revision || statuses.indexOf(left.status) - statuses.indexOf(right.status);
-}
-
 export function sameManifest(left, right) {
-  return [...fields.manifest, "type", "protocol_version"].every((key) => left[key] === right[key]);
+  return [...fields.manifest, "room", "type", "protocol_version"].every((key) => left[key] === right[key]);
 }
 
 export function sameSummary(left, right) {
@@ -67,8 +72,11 @@ function validate(message) {
     throw new Error("version_mismatch");
   }
   const type = message?.type;
+  const admin = adminTypes.includes(type);
+  const authFields = admin ? ["room", "signature"] : [];
   if (!message || message.protocol_version !== protocolVersion || typeof type !== "string" || !Object.hasOwn(fields, type) ||
-      !hasFields(message, ["type", "protocol_version", ...fields[type]]) || !validFields[type](message)) {
+      !hasFields(message, ["type", "protocol_version", ...fields[type], ...authFields]) || !validFields[type](message) ||
+      (admin && (!validRoom(message.room) || !hex(message.signature, 64)))) {
     throw new Error("invalid_message");
   }
   return message;
@@ -86,16 +94,52 @@ export function decode(json) {
   return validate(JSON.parse(json));
 }
 
+function canonical({ signature: _signature, ...message }) {
+  const ordered = Object.fromEntries(Object.keys(message).sort().map((key) => [key, message[key]]));
+  return new TextEncoder().encode(JSON.stringify(ordered));
+}
+
+export async function pinAuthority(room, publicHex) {
+  if (!validRoom(room)) throw new Error("Invalid room name");
+  if (!hex(publicHex, 32)) throw new Error("Enter the room's Ed25519 public key (64 lowercase hex digits)");
+  const key = await crypto.subtle.importKey("raw", fromHex(publicHex), "Ed25519", false, ["verify"]);
+  return Object.freeze({ room, key, publicHex });
+}
+
+export async function signAdmin(type, body, room, privateKey) {
+  if (!adminTypes.includes(type)) throw new Error("invalid_admin_message");
+  const message = wireMessage(type, { ...body, room, signature: "0".repeat(128) });
+  const signature = await crypto.subtle.sign("Ed25519", privateKey, canonical(message));
+  return { ...message, signature: toHex(signature) };
+}
+
+export async function verifyAdmin(message, authority) {
+  validate(message);
+  if (!adminTypes.includes(message.type) || message.room !== authority.room ||
+      !await crypto.subtle.verify("Ed25519", authority.key, fromHex(message.signature), canonical(message))) {
+    throw new Error("invalid_admin_signature");
+  }
+}
+
+const verified = Symbol("verified manifest");
+
 export class ManifestState {
   #leases = new Map();
-  #lifecycle;
+  #lifecycle = Object.freeze({ status: "active", revision: 0 });
+  #authority;
   results = new Map();
 
-  constructor(manifest) {
-    this.manifest = validate(manifest);
+  static async create(manifest, authority) {
     if (manifest.type !== "manifest") throw new Error("invalid_message");
-    Object.freeze(manifest);
-    this.#lifecycle = wireMessage("lifecycle", { manifest_id: manifest.id, status: "active", revision: 0 });
+    const immutable = Object.freeze({ ...manifest });
+    await verifyAdmin(immutable, authority);
+    return new ManifestState(immutable, authority, verified);
+  }
+
+  constructor(manifest, authority, proof) {
+    if (proof !== verified) throw new Error("Expected a verified manifest");
+    this.manifest = manifest;
+    this.#authority = authority;
   }
 
   #chunk(message, type) {
@@ -110,12 +154,13 @@ export class ManifestState {
     return this.#lifecycle;
   }
 
-  updateLifecycle(message) {
-    validate(message);
-    if (message.type !== "lifecycle") throw new Error("invalid_message");
-    if (message.manifest_id !== this.manifest.id) throw new Error("wrong_manifest");
-    if (compareLifecycle(message, this.#lifecycle) <= 0) return false;
-    this.#lifecycle = Object.freeze(message);
+  async updateLifecycle(message) {
+    const immutable = Object.freeze({ ...message });
+    if (immutable.type !== "lifecycle") throw new Error("invalid_message");
+    await verifyAdmin(immutable, this.#authority);
+    if (immutable.manifest_id !== this.manifest.id) throw new Error("wrong_manifest");
+    if (immutable.revision <= this.#lifecycle.revision) return false;
+    this.#lifecycle = immutable;
     return true;
   }
 
@@ -129,7 +174,7 @@ export class ManifestState {
 
   claim(message, now) {
     const index = this.#chunk(message, "claim");
-    if (this.results.has(index) || message.expires_at <= now ||
+    if (this.#lifecycle.status !== "active" || this.results.has(index) || message.expires_at <= now ||
         message.expires_at > now + maxLeaseMs ||
         message.expires_at <= (this.#leases.get(index)?.expires_at ?? 0)) return false;
     this.#leases.set(index, Object.freeze(message));
@@ -170,7 +215,7 @@ export function delta(replica, sync) {
   for (const [id, state] of replica) {
     const known = Object.hasOwn(sync.manifests, id) ? sync.manifests[id] : undefined;
     if (!known) messages.push(state.manifest);
-    if (!known || compareLifecycle(state.lifecycle, known) > 0) messages.push(state.lifecycle);
+    if (state.lifecycle.revision > (known?.revision ?? 0)) messages.push(state.lifecycle);
     for (const [index, result] of state.results) {
       const offset = 2 * (index >> 3);
       const byte = Number.parseInt(known?.completed.slice(offset, offset + 2), 16);

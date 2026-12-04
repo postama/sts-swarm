@@ -11,7 +11,7 @@ defmodule Mix.Tasks.SpireSwarm.Reference do
 
     manifest = %{
       "type" => "manifest",
-      "protocol_version" => 2,
+      "protocol_version" => Protocol.version(),
       "id" => "combat-101-64-32-#{EngineVersion.version()}",
       "workload" => "combat",
       "start_seed" => 101,
@@ -19,8 +19,6 @@ defmodule Mix.Tasks.SpireSwarm.Reference do
       "chunk_count" => 32,
       "engine_version" => EngineVersion.version()
     }
-
-    :ok = Protocol.validate(manifest)
 
     results =
       0..(manifest["chunk_count"] - 1)

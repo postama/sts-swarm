@@ -3,9 +3,13 @@ defmodule SpireSwarm.ProtocolTest do
 
   alias SpireSwarm.Protocol
 
+  @private_key :binary.copy(<<42>>, 32)
+  {public_key, _key} = :crypto.generate_key(:eddsa, :ed25519, @private_key)
+  @authority {"test-room", public_key}
+
   @manifest %{
     "type" => "manifest",
-    "protocol_version" => 2,
+    "protocol_version" => 3,
     "id" => "rollouts",
     "workload" => "combat",
     "start_seed" => 101,
@@ -15,7 +19,7 @@ defmodule SpireSwarm.ProtocolTest do
   }
   @hello %{
     "type" => "hello",
-    "protocol_version" => 2,
+    "protocol_version" => 3,
     "peer_id" => "browser-a",
     "runtime" => "popcorn",
     "workers" => 2,
@@ -23,7 +27,7 @@ defmodule SpireSwarm.ProtocolTest do
   }
   @claim %{
     "type" => "claim",
-    "protocol_version" => 2,
+    "protocol_version" => 3,
     "manifest_id" => "rollouts",
     "chunk_index" => 0,
     "peer_id" => "browser-a",
@@ -31,7 +35,7 @@ defmodule SpireSwarm.ProtocolTest do
   }
   @result %{
     "type" => "result",
-    "protocol_version" => 2,
+    "protocol_version" => 3,
     "manifest_id" => "rollouts",
     "chunk_index" => 0,
     "peer_id" => "browser-a",
@@ -51,12 +55,12 @@ defmodule SpireSwarm.ProtocolTest do
   test "all message types round-trip as versioned JSON" do
     for message <- [
           @hello,
-          @manifest,
+          signed(@manifest),
           @claim,
           @result,
           lifecycle("paused", 1),
           Protocol.inventory(%{}),
-          %{"type" => "sync_done", "protocol_version" => 2}
+          %{"type" => "sync_done", "protocol_version" => 3}
         ] do
       assert {:ok, json} = Protocol.encode(message)
       assert JSON.decode!(json) == message
@@ -77,7 +81,7 @@ defmodule SpireSwarm.ProtocolTest do
   end
 
   test "accepts a result once and rejects a conflicting digest" do
-    assert {:ok, state} = Protocol.new(@manifest)
+    assert {:ok, state} = Protocol.new(signed(@manifest), @authority)
     assert {:ok, :accepted, state} = Protocol.accept_result(state, @result)
 
     replay = %{@result | "peer_id" => "browser-b"}
@@ -98,7 +102,7 @@ defmodule SpireSwarm.ProtocolTest do
   end
 
   test "leases are reclaimable at expiry, and a late result can complete the chunk" do
-    assert {:ok, state} = Protocol.new(@manifest)
+    assert {:ok, state} = Protocol.new(signed(@manifest), @authority)
     assert {:ok, state} = Protocol.claim(state, @claim, 1000)
     next_claim = %{@claim | "peer_id" => "browser-b"}
     assert Protocol.claim(state, next_claim, 1199) == {:error, :leased}
@@ -109,18 +113,18 @@ defmodule SpireSwarm.ProtocolTest do
     assert Protocol.claim(state, next_claim, 0) == {:error, :completed}
   end
 
-  test "merge is commutative, associative and idempotent across manifests and lifecycle ties" do
+  test "merge is commutative, associative and idempotent across manifests and signed lifecycle revisions" do
     a = replica(0, "paused", 2)
     b = replica(8, "active", 3)
-    c = replica(31, "canceled", 3)
-    {:ok, other} = Protocol.new(%{@manifest | "id" => "other"})
+    c = replica(31, "canceled", 4)
+    {:ok, other} = Protocol.new(signed(%{@manifest | "id" => "other"}), @authority)
     c = Map.put(c, "other", other)
 
     assert join(a, b) == join(b, a)
     assert join(join(a, b), c) == join(a, join(b, c))
     merged = join(join(a, b), c)
     assert join(merged, merged) == merged
-    assert %{status: "canceled", revision: 3, results: results} = merged["rollouts"]
+    assert %{status: "canceled", revision: 4, results: results} = merged["rollouts"]
     assert Enum.sort(Map.keys(results)) == [0, 8, 31]
     assert merged["other"] == other
   end
@@ -128,10 +132,14 @@ defmodule SpireSwarm.ProtocolTest do
   test "conflicting chunk digests and manifests are rejected during merge" do
     a = replica(0, "active", 0)
     conflicting = put_in(a["rollouts"].results[0]["digest"], String.duplicate("b", 64))
-    assert Protocol.merge(a, conflicting) == {:error, :digest_conflict}
-    assert Protocol.merge(conflicting, a) == {:error, :digest_conflict}
+    assert Protocol.merge(a, conflicting, @authority) == {:error, :digest_conflict}
+    assert Protocol.merge(conflicting, a, @authority) == {:error, :digest_conflict}
 
-    assert Protocol.merge(a, put_in(a["rollouts"].manifest["start_seed"], 102)) ==
+    assert Protocol.merge(
+             a,
+             put_in(a["rollouts"].manifest, signed(%{@manifest | "start_seed" => 102})),
+             @authority
+           ) ==
              {:error, :manifest_conflict}
   end
 
@@ -139,7 +147,8 @@ defmodule SpireSwarm.ProtocolTest do
     a = replica(0, "active", 0)
     b = join(a, replica(31, "paused", 1))
     assert Protocol.inventory(b)["manifests"]["rollouts"]["completed"] == "01000080"
-    assert {:ok, [@manifest, status, first, last]} = Protocol.delta(b, Protocol.inventory(%{}))
+    manifest = signed(@manifest)
+    assert {:ok, [^manifest, status, first, last]} = Protocol.delta(b, Protocol.inventory(%{}))
     assert status == lifecycle("paused", 1)
     assert [first["chunk_index"], last["chunk_index"]] == [0, 31]
     assert {:ok, [^status, ^last]} = Protocol.delta(b, Protocol.inventory(a))
@@ -149,25 +158,101 @@ defmodule SpireSwarm.ProtocolTest do
     assert join(b, %{"rollouts" => leased}) == b
   end
 
+  test "only the pinned key can publish and advance admin commands in the pinned room" do
+    manifest = signed(@manifest)
+    assert Protocol.new(@manifest, @authority) == {:error, :invalid_admin_signature}
+
+    assert Protocol.new(%{manifest | "start_seed" => 777}, @authority) ==
+             {:error, :invalid_admin_signature}
+
+    assert Protocol.new(manifest, {"another-room", elem(@authority, 1)}) ==
+             {:error, :invalid_admin_signature}
+
+    {_other_public, other_private} = :crypto.generate_key(:eddsa, :ed25519)
+    assert {:ok, wrong} = Protocol.sign(@manifest, elem(@authority, 0), other_private)
+    assert Protocol.new(wrong, @authority) == {:error, :invalid_admin_signature}
+    assert {:ok, state} = Protocol.new(manifest, @authority)
+    pause = lifecycle("paused", 1)
+
+    assert Protocol.update_lifecycle(state, Map.delete(pause, "signature")) ==
+             {:error, :invalid_admin_signature}
+
+    assert Protocol.update_lifecycle(state, %{pause | "status" => "canceled"}) ==
+             {:error, :invalid_admin_signature}
+
+    assert {:ok, wrong} = Protocol.sign(pause, elem(@authority, 0), other_private)
+    assert Protocol.update_lifecycle(state, wrong) == {:error, :invalid_admin_signature}
+
+    assert {:ok, paused} = Protocol.update_lifecycle(state, pause)
+    assert Protocol.claim(paused, @claim, 1000) == {:error, :inactive}
+    assert {:ok, resumed} = Protocol.update_lifecycle(paused, lifecycle("active", 2))
+    assert {:ok, _} = Protocol.claim(resumed, @claim, 1000)
+    assert Protocol.update_lifecycle(resumed, pause) == {:error, :stale_revision}
+
+    assert Protocol.update_lifecycle(resumed, lifecycle("canceled", 2)) ==
+             {:error, :stale_revision}
+
+    assert {:ok, canceled} = Protocol.update_lifecycle(resumed, lifecycle("canceled", 3))
+    assert canceled.status == "canceled"
+    assert Protocol.claim(canceled, @claim, 1000) == {:error, :inactive}
+  end
+
+  test "OTP and Node Web Crypto verify each other's canonical admin messages" do
+    {room, public_key} = @authority
+
+    input =
+      JSON.encode!(%{
+        "room" => room,
+        "publicKey" => Base.encode16(public_key, case: :lower),
+        "messages" => [
+          signed(@manifest),
+          lifecycle("paused", 1),
+          lifecycle("active", 2),
+          lifecycle("canceled", 3)
+        ]
+      })
+
+    {json, 0} = System.cmd("node", ["test/admin_interop.mjs", input])
+    %{"publicKey" => key, "messages" => messages} = JSON.decode!(json)
+    authority = {room, Base.decode16!(key, case: :lower)}
+
+    [manifest, pause, resume, cancel] = messages
+    assert {:ok, state} = Protocol.new(manifest, authority)
+    assert {:ok, state} = Protocol.update_lifecycle(state, pause)
+    assert {:ok, state} = Protocol.update_lifecycle(state, resume)
+    assert {:ok, %{status: "canceled", revision: 3}} = Protocol.update_lifecycle(state, cancel)
+  end
+
+  defp signed(message) do
+    {:ok, signed} = Protocol.sign(message, elem(@authority, 0), @private_key)
+    signed
+  end
+
   defp replica(index, status, revision) do
-    {:ok, state} = Protocol.new(@manifest)
+    {:ok, state} = Protocol.new(signed(@manifest), @authority)
     {:ok, :accepted, state} = Protocol.accept_result(state, %{@result | "chunk_index" => index})
-    {:ok, state} = Protocol.update_lifecycle(state, lifecycle(status, revision))
+
+    state =
+      if revision > 0,
+        do: elem(Protocol.update_lifecycle(state, lifecycle(status, revision)), 1),
+        else: state
+
     %{"rollouts" => state}
   end
 
   defp join(a, b) do
-    assert {:ok, merged} = Protocol.merge(a, b)
+    assert {:ok, merged} = Protocol.merge(a, b, @authority)
     merged
   end
 
   defp lifecycle(status, revision) do
     %{
       "type" => "lifecycle",
-      "protocol_version" => 2,
+      "protocol_version" => 3,
       "manifest_id" => "rollouts",
       "status" => status,
       "revision" => revision
     }
+    |> signed()
   end
 end

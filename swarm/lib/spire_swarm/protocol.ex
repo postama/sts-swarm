@@ -1,11 +1,12 @@
 defmodule SpireSwarm.Protocol do
   @moduledoc """
-  Version 2 JSON messages with string keys and JavaScript-safe integers.
+  Version 3 JSON messages with string keys and JavaScript-safe integers.
   Replicas merge immutable manifests and results with a grow-only completion set.
   Leases expire in Unix milliseconds and never enter the replicated join.
   """
 
-  @version 2
+  @version 3
+  @admin_types ~w(manifest lifecycle)
   @max_lease_ms 15_000
   @max_chunks 1024
   @statuses ~w(active paused canceled)
@@ -17,11 +18,20 @@ defmodule SpireSwarm.Protocol do
     "claim" => ~w(manifest_id chunk_index peer_id expires_at),
     "result" => ~w(manifest_id chunk_index peer_id digest summary),
     "lifecycle" => ~w(manifest_id status revision),
+    "presence" => ~w(peer_id slot_sims_per_sec_milli),
     "sync" => ~w(manifests),
     "sync_done" => []
   }
 
-  defstruct [:manifest, leases: %{}, results: %{}, status: "active", revision: 0]
+  defstruct [
+    :manifest,
+    :authority,
+    :lifecycle,
+    leases: %{},
+    results: %{},
+    status: "active",
+    revision: 0
+  ]
 
   def encode(message) do
     with :ok <- validate(message), do: {:ok, JSON.encode!(message)}
@@ -43,6 +53,7 @@ defmodule SpireSwarm.Protocol do
   def validate(%{"protocol_version" => @version, "type" => type} = message)
       when is_map_key(@fields, type) do
     keys = ["protocol_version", "type" | Map.fetch!(@fields, type)]
+    keys = if type in @admin_types, do: ["room", "signature" | keys], else: keys
 
     if map_size(message) == length(keys) and Enum.all?(keys, &Map.has_key?(message, &1)) and
          valid_fields?(type, message),
@@ -52,8 +63,49 @@ defmodule SpireSwarm.Protocol do
 
   def validate(_message), do: {:error, :invalid_message}
 
-  def new(%{"type" => "manifest"} = manifest) do
-    with :ok <- validate(manifest), do: {:ok, %__MODULE__{manifest: manifest}}
+  def version, do: @version
+
+  @doc "Signs an admin command with a raw Ed25519 private key."
+  def sign(%{"type" => type} = message, room, private_key) when type in @admin_types do
+    message = Map.put(message, "room", room)
+    placeholder = Map.put(message, "signature", String.duplicate("0", 128))
+
+    with :ok <- validate(placeholder) do
+      signature = :crypto.sign(:eddsa, :none, canonical(placeholder), [private_key, :ed25519])
+      {:ok, %{placeholder | "signature" => Base.encode16(signature, case: :lower)}}
+    end
+  end
+
+  @doc "Verifies a command against the room and raw Ed25519 public key pinned by the peer."
+  def verify_admin(%{"type" => type} = message, {room, public_key}) when type in @admin_types do
+    with :ok <- validate(message),
+         true <- message["room"] == room,
+         true <- is_binary(public_key) and byte_size(public_key) == 32,
+         {:ok, signature} <- Base.decode16(message["signature"], case: :lower),
+         true <-
+           :crypto.verify(:eddsa, :none, canonical(message), signature, [public_key, :ed25519]) do
+      :ok
+    else
+      _ -> {:error, :invalid_admin_signature}
+    end
+  end
+
+  def verify_admin(_message, _authority), do: {:error, :invalid_admin_signature}
+
+  # Sorted JSON object keys. Admin fields are exclusively restricted ASCII and safe integers.
+  defp canonical(message) do
+    fields =
+      message
+      |> Map.delete("signature")
+      |> Enum.sort()
+      |> Enum.map_join(",", fn {key, value} -> JSON.encode!(key) <> ":" <> JSON.encode!(value) end)
+
+    "{" <> fields <> "}"
+  end
+
+  def new(%{"type" => "manifest"} = manifest, authority) do
+    with :ok <- verify_admin(manifest, authority),
+         do: {:ok, %__MODULE__{manifest: manifest, authority: authority}}
   end
 
   def claim(state, %{"type" => "claim"} = message, now_ms) do
@@ -61,6 +113,9 @@ defmodule SpireSwarm.Protocol do
       index = message["chunk_index"]
 
       cond do
+        state.status != "active" ->
+          {:error, :inactive}
+
         Map.has_key?(state.results, index) ->
           {:error, :completed}
 
@@ -107,57 +162,60 @@ defmodule SpireSwarm.Protocol do
   end
 
   def update_lifecycle(state, %{"type" => "lifecycle"} = message) do
-    with :ok <- validate(message) do
+    with :ok <- verify_admin(message, state.authority) do
       cond do
         message["manifest_id"] != state.manifest["id"] ->
           {:error, :wrong_manifest}
 
-        rank(message) > rank(lifecycle(state)) ->
-          {:ok, %{state | status: message["status"], revision: message["revision"]}}
+        message["revision"] <= state.revision ->
+          {:error, :stale_revision}
 
         true ->
-          {:ok, state}
+          {:ok,
+           %{state | status: message["status"], revision: message["revision"], lifecycle: message}}
       end
     end
   end
 
-  defp lifecycle(state) do
-    %{
-      "type" => "lifecycle",
-      "protocol_version" => @version,
-      "manifest_id" => state.manifest["id"],
-      "status" => state.status,
-      "revision" => state.revision
-    }
-  end
-
-  defp rank(record),
-    do: {record["revision"], Enum.find_index(@statuses, &(&1 == record["status"]))}
-
-  @doc "Joins replicas keyed by manifest ID, excluding the incoming replica's leases."
-  def merge(left, right) do
+  @doc "Joins replicas keyed by manifest ID under a pinned authority, excluding incoming leases."
+  def merge(left, right, authority) do
     Enum.reduce_while(right, {:ok, left}, fn {id, incoming}, {:ok, replica} ->
-      existing = Map.get(replica, id, %__MODULE__{manifest: incoming.manifest})
+      result =
+        with {:ok, initial} <- new(incoming.manifest, authority),
+             do: merge_manifest(Map.get(replica, id, initial), incoming, authority)
 
-      case merge_manifest(existing, incoming) do
+      case result do
         {:ok, merged} -> {:cont, {:ok, Map.put(replica, id, merged)}}
         error -> {:halt, error}
       end
     end)
   end
 
-  defp merge_manifest(%{manifest: manifest} = left, %{manifest: manifest} = right) do
-    {:ok, left} = update_lifecycle(left, lifecycle(right))
-
-    Enum.reduce_while(right.results, {:ok, left}, fn {_index, message}, {:ok, state} ->
-      case accept_result(state, message) do
-        {:ok, _, updated} -> {:cont, {:ok, updated}}
-        error -> {:halt, error}
-      end
-    end)
+  defp merge_manifest(
+         %{manifest: manifest, authority: authority} = left,
+         %{manifest: manifest} = right,
+         authority
+       ) do
+    with {:ok, left} <- merge_lifecycle(left, right.lifecycle) do
+      Enum.reduce_while(right.results, {:ok, left}, fn {_index, message}, {:ok, state} ->
+        case accept_result(state, message) do
+          {:ok, _, updated} -> {:cont, {:ok, updated}}
+          error -> {:halt, error}
+        end
+      end)
+    end
   end
 
-  defp merge_manifest(_left, _right), do: {:error, :manifest_conflict}
+  defp merge_manifest(_left, _right, _authority), do: {:error, :manifest_conflict}
+
+  defp merge_lifecycle(state, nil), do: {:ok, state}
+
+  defp merge_lifecycle(state, message) do
+    case update_lifecycle(state, message) do
+      {:error, :stale_revision} -> {:ok, state}
+      result -> result
+    end
+  end
 
   def inventory(replica) do
     manifests =
@@ -166,7 +224,7 @@ defmodule SpireSwarm.Protocol do
         bits = Enum.reduce(Map.keys(state.results), 0, &Bitwise.bor(&2, Bitwise.bsl(1, &1)))
 
         {id,
-         Map.merge(Map.take(lifecycle(state), ~w(status revision)), %{
+         Map.merge(%{"status" => state.status, "revision" => state.revision}, %{
            "completed" => Base.encode16(<<bits::little-size(bytes * 8)>>, case: :lower)
          })}
       end)
@@ -189,8 +247,8 @@ defmodule SpireSwarm.Protocol do
          manifests = if known, do: [], else: [state.manifest]
 
          statuses =
-           if is_nil(known) or rank(lifecycle(state)) > rank(known),
-             do: [lifecycle(state)],
+           if state.lifecycle && (is_nil(known) or state.revision > known["revision"]),
+             do: [state.lifecycle],
              else: []
 
          results =
@@ -219,7 +277,8 @@ defmodule SpireSwarm.Protocol do
   end
 
   defp valid_fields?("manifest", message) do
-    identifier?(message["id"]) and message["workload"] in ["combat", "run"] and
+    admin_fields?(message) and identifier?(message["id"]) and message["id"] not in [".", ".."] and
+      message["workload"] in ["combat", "run"] and
       nonnegative?(message["start_seed"]) and positive?(message["chunk_size"]) and
       positive?(message["chunk_count"]) and message["chunk_count"] <= @max_chunks and
       identifier?(message["engine_version"]) and
@@ -227,7 +286,15 @@ defmodule SpireSwarm.Protocol do
   end
 
   defp valid_fields?("lifecycle", message) do
-    identifier?(message["manifest_id"]) and lifecycle_fields?(message)
+    admin_fields?(message) and identifier?(message["manifest_id"]) and
+      lifecycle_fields?(message) and positive?(message["revision"])
+  end
+
+  defp valid_fields?("presence", message) do
+    rates = message["slot_sims_per_sec_milli"]
+
+    identifier?(message["peer_id"]) and is_list(rates) and length(rates) <= 64 and
+      Enum.all?(rates, &nonnegative?/1)
   end
 
   defp valid_fields?("sync_done", _message), do: true
@@ -249,6 +316,11 @@ defmodule SpireSwarm.Protocol do
         "claim" -> positive?(message["expires_at"])
         "result" -> digest?(message["digest"]) and summary?(message["summary"])
       end
+  end
+
+  defp admin_fields?(%{"room" => room, "signature" => signature}) do
+    is_binary(room) and room =~ ~r/\A[A-Za-z0-9_-]{1,64}\z/ and
+      is_binary(signature) and signature =~ ~r/\A[0-9a-f]{128}\z/
   end
 
   defp lifecycle_fields?(message),

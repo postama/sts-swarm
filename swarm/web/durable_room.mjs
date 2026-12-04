@@ -8,14 +8,17 @@ async function sha256(bytes) {
 }
 
 export class DurableRoom {
-  constructor(signaling) {
+  constructor(signaling, authority) {
     this.base = new URL(signaling);
     this.base.protocol = signaling.protocol === "wss:" ? "https:" : "http:";
+    this.authority = authority;
     this.index = `${this.base.pathname}/index`;
   }
 
   async #request(path, method, body) {
-    return fetch(new URL(path, this.base), {
+    const url = new URL(path, this.base);
+    if (path.startsWith(this.index)) url.searchParams.set("admin", this.authority.publicHex);
+    return fetch(url, {
       method, body, signal: AbortSignal.timeout(5000), cache: "no-store",
     });
   }

@@ -1,4 +1,4 @@
-import { decode, ManifestState, sameManifest, sameSummary } from "../web/protocol.mjs";
+import { decode, ManifestState, pinAuthority, sameManifest, sameSummary, verifyAdmin } from "../web/protocol.mjs";
 
 const hashPattern = "[0-9a-f]{64}";
 const blobRoute = new RegExp(`^/blobs/(${hashPattern})$`);
@@ -56,7 +56,8 @@ export async function handleDurability(request, store) {
     new Response(body, { status, headers: { ...headers, "Content-Type": contentType } });
   if (!store) return respond("Durability disabled", 501);
   if (request.method === "OPTIONS") return respond(null, 204);
-  const path = new URL(request.url).pathname;
+  const url = new URL(request.url);
+  const path = url.pathname;
   const blob = blobRoute.exec(path);
   try {
     if (blob) {
@@ -75,7 +76,14 @@ export async function handleDurability(request, store) {
       }
     } else {
       const [, room, id, entry] = indexRoute.exec(path);
-      const prefix = `rooms/${room}/`;
+      const publicKey = url.searchParams.get("admin");
+      let authority;
+      try {
+        authority = await pinAuthority(room, publicKey);
+      } catch (error) {
+        return respond(String(error), 400);
+      }
+      const prefix = `rooms/${room}/v3/${authority.publicHex}/`;
       if (request.method === "GET" && !id) {
         const entries = await store.list(prefix);
         return respond(JSON.stringify(Object.fromEntries(entries)), 200, "application/json");
@@ -94,12 +102,14 @@ export async function handleDurability(request, store) {
           message = decode(decoder.decode(bytes));
           if (!entry) {
             if (message.type !== "manifest" || message.id !== id) throw new Error("wrong_manifest");
+            await verifyAdmin(message, authority);
           } else {
             const priorManifest = await indexedBlob(store, manifestKey);
             if (!priorManifest) return respond("Index the manifest first", 409);
-            const state = new ManifestState(decode(decoder.decode(priorManifest)));
+            const state = await ManifestState.create(decode(decoder.decode(priorManifest)), authority);
             if (entry === "lifecycle") {
               if (message.type !== "lifecycle" || message.manifest_id !== id) throw new Error("wrong_lifecycle");
+              await verifyAdmin(message, authority);
               key = `${prefix}${id}/lifecycle-${message.revision}-${message.status}`;
             } else {
               if (message.chunk_index !== Number(entry)) throw new Error("wrong_chunk");
