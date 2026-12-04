@@ -11,3 +11,5 @@
 /.wrangler/
 /web/node_modules/
 /web/model-report.json
+/ui/node_modules/
+/dist.tmp-*/
