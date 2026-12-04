@@ -1,0 +1,11 @@
+name = "spire-swarm-signaling"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "SignalingRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SignalingRoom"]

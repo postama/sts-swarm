@@ -1,0 +1,8 @@
+{
+  "name": "spire-swarm-signaling",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ws": "8.20.0"
+  }
+}
