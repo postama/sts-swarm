@@ -111,6 +111,12 @@ boundaries for future distributed workers (see
 choice of Elixir machine learning libraries and how the trained model is served
 remain open decisions.
 
+The experimental swarm keeps deterministic rollout execution independent of
+the browser that launched it. Peers replicate manifests, lifecycle revisions,
+and completed chunks, and reconcile missing state when they reconnect.
+Scheduling leases expire independently of replicated state. Durable recovery
+uses content-addressed results and a completion index outside the simulator.
+
 ## Model direction
 
 Use a small shared Transformer or similar attention-based encoder to combine

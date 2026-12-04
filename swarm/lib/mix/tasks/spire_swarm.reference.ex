@@ -11,8 +11,8 @@ defmodule Mix.Tasks.SpireSwarm.Reference do
 
     manifest = %{
       "type" => "manifest",
-      "protocol_version" => 1,
-      "id" => "combat-101-64-32",
+      "protocol_version" => 2,
+      "id" => "combat-101-64-32-#{EngineVersion.version()}",
       "workload" => "combat",
       "start_seed" => 101,
       "chunk_size" => 64,
