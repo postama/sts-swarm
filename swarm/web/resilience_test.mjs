@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
-import { reports, waitFor, withChrome } from "./chrome.mjs";
-import { loadAssets, mix, serve } from "./hosting.mjs";
+import { openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
+import { controlAssets, loadAssets, mix, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -50,7 +50,9 @@ async function injectFault(holdCount) {
 function exactParity(snapshots, reference) {
   const { manifest, results } = reference;
   for (const report of snapshots) {
-    assert.deepEqual(report.manifest, manifest);
+    for (const [key, value] of Object.entries(manifest)) {
+      if (key !== "id") assert.equal(report.manifest[key], value);
+    }
     assert.equal(report.matchedChunks, 32);
     assert.equal(report.mismatches, 0);
     assert.deepEqual(report.results
@@ -60,10 +62,10 @@ function exactParity(snapshots, reference) {
 }
 
 async function inRoom(devtools, origin, name, run) {
-  const url = `${origin}/swarm.html?room=${name}`;
-  const live = new Set();
+  const { tab: admin, workerUrl } = await openAdmin(devtools, origin, name);
+  const live = new Set([admin]);
   const open = async (holdCount = 0) => {
-    const tab = await devtools.open(url, `(${injectFault.toString()})(${holdCount})`);
+    const tab = await devtools.open(workerUrl, `(${injectFault.toString()})(${holdCount})`);
     live.add(tab);
     return tab;
   };
@@ -77,29 +79,33 @@ async function inRoom(devtools, origin, name, run) {
     const snapshots = await reports(devtools, tabs);
     return condition(snapshots) ? snapshots : null;
   }, `${name}: ${label}`, timeout);
-  const mesh = (tabs) => until(tabs, "full mesh", (snapshots) =>
-    snapshots.every(({ joined, connected }) => joined && connected === tabs.length - 1));
+  const mesh = async (tabs) => {
+    const [, ...workers] = await until([admin, ...tabs], "full mesh", ([control, ...snapshots]) =>
+      control.activeWorkers === tabs.length * 2 &&
+      snapshots.every(({ joined, connected }) => joined && connected === tabs.length));
+    return workers;
+  };
 
   try {
-    return await run({ open, close, evaluate, click, until, mesh });
+    return await run({ open, close, evaluate, click, until, mesh, admin, manifestAdmin: new URL(workerUrl).searchParams.get("admin") });
   } finally {
     await Promise.allSettled([...live].map(close));
   }
 }
 
 async function originatorLoss(devtools, origin, reference) {
-  return inRoom(devtools, origin, "originator-loss", async ({ open, close, click, until, mesh }) => {
+  return inRoom(devtools, origin, "originator-loss", async ({ open, close, click, until, mesh, admin }) => {
     const a = await open(2);
     const b = await open();
     const c = await open();
     const [originator] = await mesh([a, b, c]);
-    await click(a, "launch");
+    await click(admin, "launch");
     const survivors = [b, c];
     const midRun = await until(survivors, "both survivors see A's leases and have partial results", (snapshots) =>
       snapshots.every((report) => report.results.length >= 2 && !report.done &&
         report.leases.filter(({ peer_id }) => peer_id === originator.peerId).length === 2));
     const orphaned = midRun[0].leases.filter(({ peer_id }) => peer_id === originator.peerId);
-    await close(a);
+    await Promise.all([close(a), close(admin)]);
     const completed = await until(survivors, "survivors finish the manifest", (snapshots) =>
       snapshots.every(({ connected, done }) => connected === 1 && done));
     exactParity(completed, reference);
@@ -115,11 +121,11 @@ async function originatorLoss(devtools, origin, reference) {
 }
 
 async function reconnectAndReplay(devtools, origin, reference) {
-  return inRoom(devtools, origin, "reconnect", async ({ open, close, evaluate, click, until, mesh }) => {
+  return inRoom(devtools, origin, "reconnect", async ({ open, close, evaluate, click, until, mesh, admin }) => {
     const a = await open();
     const b = await open(1);
     const [, worker] = await mesh([a, b]);
-    await click(a, "launch");
+    await click(admin, "launch");
     const initial = await until([a], "partial results and B's stalled lease", ([report]) =>
       report.results.length >= 2 && !report.done && report.leases.some(({ peer_id }) => peer_id === worker.peerId));
     const lease = initial[0].leases.find(({ peer_id }) => peer_id === worker.peerId);
@@ -135,14 +141,14 @@ async function reconnectAndReplay(devtools, origin, reference) {
     assert.ok(afterJoin[0].sync.sentResults + afterJoin[1].sync.sentResults >= 2);
 
     // Keep the stalled chunk unclaimed while peers renegotiate or reopen.
-    await click(a, "pause");
+    await click(admin, "pause");
     await until([a, b, c], "pause replicates", (snapshots) =>
       snapshots.every(({ lifecycle }) => lifecycle?.status === "paused" && lifecycle.revision === 1));
 
     // Keep C's memory while dropping an actual RTC connection and negotiating it again.
     await evaluate(c, "window.dropLink()");
     await until([a, b, c], "C's connection resynchronizes with retained state", (snapshots) =>
-      snapshots.every(({ connected }) => connected === 2) && snapshots[2].sync.requests > late.sync.requests);
+      snapshots.every(({ connected }) => connected === 3) && snapshots[2].sync.requests > late.sync.requests);
 
     await close(a);
     const replacement = await open();
@@ -152,7 +158,7 @@ async function reconnectAndReplay(devtools, origin, reference) {
     assert.equal(returned[2].recoveredChunks.length, 0);
     assert.equal(returned[2].lifecycle.status, "paused");
     assert.equal(returned[2].locallyExecuted, 0);
-    await click(c, "pause");
+    await click(admin, "resume");
     await until(tabs, "resume replicates", (snapshots) =>
       snapshots.every(({ lifecycle }) => lifecycle?.status === "active" && lifecycle.revision === 2));
 
@@ -172,16 +178,16 @@ async function reconnectAndReplay(devtools, origin, reference) {
 }
 
 async function recoverAllTabs(devtools, origin, reference) {
-  return inRoom(devtools, origin, "durability", async ({ open, close, click, until, mesh }) => {
+  return inRoom(devtools, origin, "durability", async ({ open, close, click, until, mesh, admin, manifestAdmin }) => {
     const a = await open();
     const b = await open();
     await mesh([a, b]);
-    await click(a, "launch");
+    await click(admin, "launch");
 
     const [partial] = await until([a, b], "durable chunks exist mid-run", (snapshots) =>
       snapshots.every((report) => report.durableManifest && report.durableChunks.length >= 4 && !report.done));
-    await Promise.all([close(a), close(b)]);
-    const index = await (await fetch(`${origin}/rooms/durability/index`)).json();
+    await Promise.all([close(a), close(b), close(admin)]);
+    const index = await (await fetch(`${origin}/rooms/durability/index?admin=${manifestAdmin}`)).json();
     const keys = Object.keys(index).filter((key) => key.includes("/chunks/"));
     assert.ok(keys.length >= partial.durableChunks.length && keys.length < 32);
 
@@ -208,7 +214,7 @@ if (!options["skip-build"]) {
 
 const files = await loadAssets([
   "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs",
-  "durable_room.mjs", "swarm-reference.json",
+  "durable_room.mjs", "swarm-reference.json", ...controlAssets,
 ], "swarm.html");
 const reference = JSON.parse(files.get("/swarm-reference.json").raw);
 const directory = await mkdtemp(join(tmpdir(), "spire-resilience-store-"));

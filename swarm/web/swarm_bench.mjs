@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { resolve } from "node:path";
 import { localDurability } from "../signaling/storage_local.mjs";
 import { attachRelay } from "../signaling/local.mjs";
-import { reports, waitFor, withChrome } from "./chrome.mjs";
+import { openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
 import { controlAssets, loadAssets, mix, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
@@ -34,21 +34,24 @@ function replayFirstResult() {
 
 async function measure(devtools, origin, tabCount, reference) {
   const tabs = [];
+  const { tab: admin, workerUrl } = await openAdmin(devtools, origin, `benchmark-${tabCount}`);
   try {
     for (let index = 0; index < tabCount; index++) {
-      tabs.push(await devtools.open(`${origin}/swarm.html?room=benchmark-${tabCount}`, tabCount === 2 ? `(${replayFirstResult.toString()})()` : undefined));
+      tabs.push(await devtools.open(workerUrl, tabCount === 2 ? `(${replayFirstResult.toString()})()` : undefined));
     }
     let ready;
     try {
       await waitFor(async () => {
-        ready = await reports(devtools, tabs);
-        return ready.every(({ joined, connected }) => joined && connected === tabCount - 1);
+        const [control, ...workers] = await reports(devtools, [admin, ...tabs]);
+        ready = workers;
+        return control.activeWorkers === tabCount * 2 &&
+          ready.every(({ joined, connected }) => joined && connected === tabCount);
       }, `${tabCount} ready tab(s)`, 45_000);
     } catch (error) {
       throw new Error(`${error.message}: ${JSON.stringify(ready)}`, { cause: error });
     }
 
-    await devtools.evaluate(tabs[0].sessionId, 'document.querySelector("#launch").click()');
+    await devtools.evaluate(admin.sessionId, 'document.querySelector("#launch").click()');
     const completed = await waitFor(async () => {
       const snapshots = await reports(devtools, tabs);
       return snapshots.every(({ done }) => done) ? snapshots : null;
@@ -56,14 +59,16 @@ async function measure(devtools, origin, tabCount, reference) {
 
     const { manifest, results } = reference;
     for (const report of completed) {
-      assert.deepEqual(report.manifest, manifest);
+      for (const [key, value] of Object.entries(manifest)) {
+        if (key !== "id") assert.equal(report.manifest[key], value);
+      }
       assert.equal(report.results.length, manifest.chunk_count);
       assert.equal(new Set(report.results.map((result) => result.chunk_index)).size, manifest.chunk_count);
       assert.equal(report.matchedChunks, manifest.chunk_count);
       assert.equal(report.mismatches, 0);
       assert.ok(report.locallyExecuted > 0, "Every tab must execute chunks");
       assert.ok(report.byPeer[report.peerId] > 0, "Every tab must contribute accepted chunks");
-      assert.equal(report.paths.length, tabCount - 1);
+      assert.equal(report.paths.length, tabCount);
       for (const path of report.paths) {
         assert.equal(path.local, "host");
         assert.equal(path.remote, "host");
@@ -80,7 +85,7 @@ async function measure(devtools, origin, tabCount, reference) {
       mismatches: 0, duplicateCorruption: 0, peers: completed.map(({ results: _results, ...peer }) => peer),
     };
   } finally {
-    await Promise.allSettled(tabs.map(({ targetId }) => devtools.call("Target.closeTarget", { targetId })));
+    await Promise.allSettled([admin, ...tabs].map((tab) => devtools.close(tab)));
   }
 }
 

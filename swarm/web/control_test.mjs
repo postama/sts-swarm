@@ -1,0 +1,253 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { parseArgs } from "node:util";
+import { attachRelay } from "../signaling/local.mjs";
+import { localDurability } from "../signaling/storage_local.mjs";
+import { reports, waitFor, withChrome } from "./chrome.mjs";
+import { controlAssets, loadAssets, mix, serve } from "./hosting.mjs";
+
+const { values: options } = parseArgs({
+  options: {
+    headless: { type: "boolean" },
+    "skip-build": { type: "boolean" },
+    chrome: { type: "string" },
+  },
+});
+if (!options.headless) throw new Error("Run with --headless");
+
+function instrumentControl() {
+  window.workerBoots = 0;
+  window.Worker = class {
+    constructor() {
+      window.workerBoots++;
+      throw new Error("The phone control plane attempted to boot a compute worker");
+    }
+  };
+  const send = RTCDataChannel.prototype.send;
+  window.signedCommands = [];
+  RTCDataChannel.prototype.send = function (text) {
+    const message = JSON.parse(text);
+    if (message.signature) window.signedCommands.push(message);
+    return send.call(this, text);
+  };
+}
+
+async function instrumentWorker() {
+  const { WorkerPool } = await import("./worker_pool.mjs");
+  const run = WorkerPool.prototype.run;
+  // Preserve actual BEAM execution and leave time for mid-run commands on fast hosts.
+  WorkerPool.prototype.run = async function (...args) {
+    const result = await run.call(this, ...args);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    return result;
+  };
+  const send = RTCDataChannel.prototype.send;
+  const channels = new Set();
+  RTCDataChannel.prototype.send = function (text) {
+    channels.add(this);
+    return send.call(this, text);
+  };
+  window.sendAsWorker = (message) => {
+    for (const channel of channels) {
+      if (channel.readyState === "open") send.call(channel, JSON.stringify(message));
+    }
+  };
+  window.sendInvalidAdmin = async (type, body) => {
+    const { signAdmin } = await import("./protocol.mjs");
+    const room = new URLSearchParams(location.search).get("room");
+    const keys = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
+    const message = await signAdmin(type, body, room, keys.privateKey);
+    window.sendAsWorker(message);
+    delete message.signature;
+    window.sendAsWorker(message);
+  };
+}
+
+function exactParity(report, reference) {
+  assert.equal(report.results.length, 32);
+  for (const { digest, summary, chunk_index } of report.results) {
+    assert.deepEqual({ ...summary, digest }, reference.results[chunk_index], `chunk ${chunk_index}`);
+  }
+}
+
+async function exercise(devtools, browser, origin, reference) {
+  const evaluate = (tab, script) => devtools.evaluate(tab.sessionId, script);
+  const click = (tab, id) => evaluate(tab, `document.getElementById(${JSON.stringify(id)}).click()`);
+  const until = (tabs, label, predicate) => waitFor(async () => {
+    const state = await reports(devtools, tabs);
+    return predicate(state) ? state : null;
+  }, label, 45_000);
+  const phone = await devtools.open(`${origin}/control.html?room=phone`, `(async () => {
+    document.querySelector("#generate").click();
+    while (!document.querySelector("#admin").value) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+  })()`, { init: `(${instrumentControl.toString()})()`, mobile: true });
+  await until([phone], "phone admin is connected", ([view]) => view.joined && view.canSign);
+  assert.equal(await evaluate(phone, "window.workerBoots"), 0);
+  const backup = await evaluate(phone, `(async () => {
+    const original = URL.createObjectURL;
+    const click = HTMLAnchorElement.prototype.click;
+    try {
+      HTMLAnchorElement.prototype.click = () => {};
+      const captured = new Promise((resolve) => {
+        URL.createObjectURL = (blob) => { resolve(blob.text()); return original(blob); };
+      });
+      document.querySelector("#backup").click();
+      return await captured;
+    } finally {
+      URL.createObjectURL = original;
+      HTMLAnchorElement.prototype.click = click;
+    }
+  })()`);
+  await click(phone, "invite");
+  const invite = new URL(await evaluate(phone, 'document.querySelector("#invite-url").value'));
+  assert.equal(invite.pathname, "/swarm.html");
+  assert.deepEqual([...invite.searchParams.keys()].sort(), ["admin", "room", "signaling"]);
+  assert.match(invite.searchParams.get("admin"), /^[0-9a-f]{64}$/);
+  assert.equal(invite.hash, "");
+  const workerSetup = `(${instrumentWorker.toString()})()`;
+  const first = await devtools.open(invite.href, workerSetup);
+  const second = await devtools.open(invite.href, workerSetup);
+  const tabs = [phone, first, second];
+  await until(tabs, "phone and both compute peers in full mesh", ([view, a, b]) =>
+    view.source === "live" && view.activeWorkers === 4 && a.connected === 2 && b.connected === 2);
+  assert.equal(await evaluate(first, 'document.querySelector("#launch, #pause, #cancel") === null'), true);
+
+  // Send through negotiated DataChannels from the worker's page, including its own unrelated signing key.
+  const candidate = { ...reference.manifest, id: "unauthorized" };
+  delete candidate.type;
+  delete candidate.protocol_version;
+  await evaluate(first, `window.sendInvalidAdmin("manifest", ${JSON.stringify(candidate)})`);
+  await until([phone, second], "unsigned and wrong-key publications rejected", (snapshots) =>
+    snapshots.every((report) => report.rejected >= 2 && !report.manifest));
+
+  await click(phone, "launch");
+  const [running] = await until(tabs, "live partial progress and measured throughput", ([view, a, b]) =>
+    view.manifest && view.results.length > 0 && view.results.length < 25 && view.simsPerSec > 0 &&
+    view.compute.every((peer) => peer.slotSimsPerSec.some((value) => value > 0)) &&
+    [a, b].every(({ manifest }) => manifest?.id === view.manifest.id));
+  assert.equal(running.manifest.chunk_count, 32);
+  assert.equal(running.runtime, "control_plane");
+  assert.equal(running.workers, 0);
+  for (const status of ["paused", "canceled"]) {
+    const body = { manifest_id: running.manifest.id, status, revision: 1 };
+    await evaluate(first, `window.sendInvalidAdmin("lifecycle", ${JSON.stringify(body)})`);
+  }
+  await until([phone, second], "unsigned and wrong-key lifecycle commands rejected", (snapshots) =>
+    snapshots.every(({ rejected, lifecycle }) => rejected >= 6 &&
+      lifecycle.status === "active" && lifecycle.revision === 0));
+
+  await click(phone, "pause");
+  const [, pausedA, pausedB] = await until(tabs, "signed pause applied", (views) =>
+    views.every(({ lifecycle }) => lifecycle.status === "paused" && lifecycle.revision === 1));
+  await delay(1500);
+  const [pausedPhone, laterA, laterB] = await reports(devtools, tabs);
+  assert.deepEqual([laterA.claimsIssued, laterB.claimsIssued], [pausedA.claimsIssued, pausedB.claimsIssued]);
+  assert.ok(pausedPhone.results.length > 0 && pausedPhone.results.length < 32);
+
+  await click(phone, "resume");
+  await until(tabs, "signed resume applied", (views) =>
+    views.every(({ lifecycle }) => lifecycle.status === "active" && lifecycle.revision === 2));
+  const replay = await evaluate(phone, "window.signedCommands.find(({ status }) => status === 'paused')");
+  assert.ok(replay.signature);
+  await evaluate(first, `window.sendAsWorker(${JSON.stringify(replay)})`);
+  const completed = await until(tabs, "32 results on each peer and all 32 durable", ([view, a, b]) =>
+    view.durableChunks.length === 32 && [view, a, b].every(({ results }) => results.length === 32));
+  for (const report of completed) {
+    exactParity(report, reference);
+    assert.equal(report.lifecycle.revision, 2);
+  }
+  assert.ok(completed.slice(1).every(({ locallyExecuted, matchedChunks }) => locallyExecuted > 0 && matchedChunks === 32));
+
+  await click(phone, "launch");
+  const [newRun] = await until(tabs, "second experiment running", ([view, a, b]) =>
+    view.manifest?.id !== running.manifest.id && view.results.length > 0 && view.results.length < 25 &&
+    [a, b].every((worker) => worker.results.some(({ manifest_id }) => manifest_id === running.manifest.id)));
+  const select = `(() => {
+    const field = document.querySelector("#manifest");
+    field.value = ${JSON.stringify(newRun.manifest.id)};
+    field.dispatchEvent(new Event("change"));
+  })()`;
+  await Promise.all([first, second].map((tab) => evaluate(tab, select)));
+  await click(phone, "cancel");
+  const [, canceledA, canceledB] = await until(tabs, "signed cancel and durable partial results", (views) =>
+    views[0].durableChunks.length > 0 &&
+    views.every(({ lifecycle, manifest }) => lifecycle?.status === "canceled" &&
+      lifecycle.revision === 1 && manifest.id === newRun.manifest.id));
+  await delay(1500);
+  const [, finalA, finalB] = await reports(devtools, tabs);
+  assert.deepEqual([finalA.claimsIssued, finalB.claimsIssued], [canceledA.claimsIssued, canceledB.claimsIssued]);
+  await Promise.all([first, second].map((tab) => devtools.close(tab)));
+
+  const [disconnected] = await until([phone], "phone shows stale/store-only", ([view]) =>
+    view.source === "stale/store-only" && view.activeWorkers === 0 && view.durableChunks.length > 0);
+  assert.ok(disconnected.durableChunks.length < 32);
+  assert.equal(await evaluate(phone, `workerBoots === 0 &&
+    !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"))`), true);
+  await devtools.close(phone);
+  invite.pathname = "/control.html";
+  const reader = await devtools.open(invite.href, undefined, { init: `(${instrumentControl.toString()})()`, mobile: true });
+  await waitFor(() => evaluate(reader, `Array.from(document.querySelector("#manifest").options)
+    .some(({ value }) => value === ${JSON.stringify(newRun.manifest.id)})`), "fresh PWA restores the canceled manifest");
+  await evaluate(reader, select);
+  const [restored] = await until([reader], "fresh observer reads canceled run from store", ([view]) =>
+    view.joined && view.connected === 0 && view.lifecycle?.status === "canceled" && view.durableChunks.length > 0);
+  assert.equal(restored.source, "stale/store-only");
+  assert.equal(restored.canSign, false);
+  assert.ok(restored.durableChunks.length >= disconnected.durableChunks.length && restored.durableChunks.length < 32);
+  assert.equal(restored.results.length, restored.durableChunks.length);
+  assert.equal(await evaluate(reader, 'document.querySelector("#source").textContent'), "Stale / store-only");
+  assert.equal(await evaluate(reader, '["launch", "pause", "resume", "cancel"].every(id => document.getElementById(id).disabled)'), true);
+
+  assert.equal(await evaluate(reader, `(async () => {
+    await navigator.serviceWorker.ready;
+    const manifest = await (await fetch("./manifest.webmanifest")).json();
+    return manifest.display === "standalone" && manifest.icons.length === 2 &&
+      document.documentElement.scrollWidth <= innerWidth && workerBoots === 0 &&
+      !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"));
+  })()`), true);
+  await evaluate(reader, `(() => {
+    const input = document.querySelector("#key-file");
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([${JSON.stringify(backup)}], "room-key.json", { type: "application/json" }));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change"));
+  })()`);
+  await until([reader], "offline observer imports the admin backup", ([view]) => view.canSign);
+
+  console.log(JSON.stringify({
+    browser: browser.product, viewport: "390 × 844", unauthorizedMessagesRejectedPerRecipient: 6,
+    computePeers: running.compute.length, activeWorkers: running.activeWorkers,
+    observedSimsPerSec: running.simsPerSec, pausedAtReportedChunks: pausedPhone.results.length,
+    nativeParity: "32/32 on both workers and the phone", canceledAtDurableChunks: restored.durableChunks.length,
+    freshObserver: restored.source, controlWorkerBoots: 0,
+  }, null, 2));
+}
+
+if (!options["skip-build"]) {
+  mix("popcorn.cook", "--out-dir", "web/out");
+  mix("spire_swarm.reference", "web/swarm-reference.json");
+}
+const files = await loadAssets([
+  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs",
+  "durable_room.mjs", "swarm-reference.json", ...controlAssets,
+], "control.html");
+const reference = JSON.parse(files.get("/swarm-reference.json").raw);
+const directory = await mkdtemp(join(tmpdir(), "spire-control-store-"));
+let service;
+try {
+  service = await serve(files, { attach: attachRelay, handleRequest: localDurability(directory) });
+  await withChrome(options.chrome, (devtools, browser) => exercise(devtools, browser, service.origin, reference));
+} finally {
+  if (service) {
+    for (const socket of service.relay.clients) socket.terminate();
+    service.relay.close();
+    service.server.closeAllConnections();
+    service.server.close();
+  }
+  await rm(directory, { recursive: true, force: true });
+}

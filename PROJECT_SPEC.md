@@ -116,6 +116,10 @@ the browser that launched it. Peers replicate manifests, lifecycle revisions,
 and completed chunks, and reconcile missing state when they reconnect.
 Scheduling leases expire independently of replicated state. Durable recovery
 uses content-addressed results and a completion index outside the simulator.
+Each swarm session pins a public key for manifest publication and lifecycle
+commands. Compute invites convey the public pin, and administration requires
+the private signing key. A mobile control peer can observe and administer
+experiments without running the simulator.
 
 ## Model direction
 

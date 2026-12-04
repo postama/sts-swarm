@@ -271,9 +271,15 @@ defmodule SpireSwarm.Protocol do
     end
   end
 
+  defp valid_fields?("hello", %{"runtime" => "control_plane"} = message) do
+    identifier?(message["peer_id"]) and message["workers"] === 0 and
+      is_nil(message["engine_version"])
+  end
+
   defp valid_fields?("hello", message) do
     identifier?(message["peer_id"]) and identifier?(message["runtime"]) and
-      positive?(message["workers"]) and identifier?(message["engine_version"])
+      positive?(message["workers"]) and message["workers"] <= 64 and
+      identifier?(message["engine_version"])
   end
 
   defp valid_fields?("manifest", message) do

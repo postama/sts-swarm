@@ -47,9 +47,19 @@ class DevTools {
     }
   }
 
-  async open(url, beforeJoin) {
+  async open(url, beforeJoin, { init, mobile } = {}) {
     const { targetId } = await this.call("Target.createTarget", { url: "about:blank" });
     const { sessionId } = await this.call("Target.attachToTarget", { targetId, flatten: true });
+    if (init) {
+      await this.call("Page.enable", {}, sessionId);
+      await this.call("Page.addScriptToEvaluateOnNewDocument", { source: init }, sessionId);
+    }
+    if (mobile) {
+      await this.call("Emulation.setDeviceMetricsOverride", {
+        width: 390, height: 844, deviceScaleFactor: 3, mobile: true,
+      }, sessionId);
+      await this.call("Emulation.setTouchEmulationEnabled", { enabled: true }, sessionId);
+    }
     await this.call("Page.navigate", { url }, sessionId);
     await waitFor(() => this.evaluate(sessionId, "Boolean(window.swarmStatus)"), "swarm page");
     if (beforeJoin) await this.evaluate(sessionId, beforeJoin);
@@ -125,5 +135,30 @@ export async function withChrome(chromePath, run) {
     if (chrome.pid && chrome.exitCode === null) chrome.kill();
     await closed.catch(() => {});
     await rm(profile, { recursive: true, force: true });
+  }
+}
+
+export async function openAdmin(devtools, origin, room) {
+  const url = new URL("/control.html", origin);
+  url.searchParams.set("room", room);
+  const tab = await devtools.open(url.href, `(async () => {
+    document.querySelector("#generate").click();
+    while (!document.querySelector("#admin").value) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+  })()`);
+  try {
+    await waitFor(async () => {
+      const report = await devtools.evaluate(tab.sessionId, "window.swarmStatus()");
+      return report.joined && report.canSign;
+    }, "control plane joins as admin");
+    const workerUrl = await devtools.evaluate(tab.sessionId, `(() => {
+      document.querySelector("#invite").click();
+      return document.querySelector("#invite-url").value;
+    })()`);
+    return { tab, workerUrl };
+  } catch (error) {
+    await devtools.close(tab);
+    throw error;
   }
 }

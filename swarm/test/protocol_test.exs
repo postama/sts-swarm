@@ -74,6 +74,28 @@ defmodule SpireSwarm.ProtocolTest do
              {:error, :invalid_message}
   end
 
+  test "represents control peers without workers and compute presence with per-slot rates" do
+    hello = %{@hello | "runtime" => "control_plane", "workers" => 0, "engine_version" => nil}
+    assert {:ok, json} = Protocol.encode(hello)
+    assert Protocol.decode(json) == {:ok, hello}
+    assert Protocol.validate(%{hello | "workers" => 1}) == {:error, :invalid_message}
+    assert Protocol.validate(%{@hello | "workers" => 0}) == {:error, :invalid_message}
+    assert Protocol.validate(%{@hello | "workers" => 65}) == {:error, :invalid_message}
+
+    presence = %{
+      "protocol_version" => Protocol.version(),
+      "type" => "presence",
+      "peer_id" => "browser-a",
+      "slot_sims_per_sec_milli" => [0, 23_501]
+    }
+
+    assert {:ok, json} = Protocol.encode(presence)
+    assert Protocol.decode(json) == {:ok, presence}
+
+    assert Protocol.validate(%{presence | "slot_sims_per_sec_milli" => [-1]}) ==
+             {:error, :invalid_message}
+  end
+
   test "rejects incompatible wire versions" do
     message = %{@hello | "protocol_version" => 1}
     assert Protocol.encode(message) == {:error, :version_mismatch}

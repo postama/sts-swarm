@@ -127,8 +127,9 @@ npm ci --prefix signaling
 node web/swarm_bench.mjs
 ```
 
-Open the printed `/swarm.html` URL in Chrome or Chromium tabs. Join the
-same room from each tab, then launch from any tab. The page runs 2,048
+Open the printed `/control.html` URL in Chrome or Chromium. Set up an
+admin key and use its worker invite to join the compute tabs as described
+in [Milestone D](#milestone-d-signed-mobile-control). Launch from the control page. The page runs 2,048
 seeded combats as 32 chunks of 64. Each tab has two Popcorn workers and
 replaces each VM after four chunks. The page shows reported and durable
 progress, attribution, native BEAM parity, and aggregate throughput. Choose
@@ -168,11 +169,11 @@ travel on the WebRTC DataChannel. The same signaling messages work with the
 local relay.
 [Cloudflare WebSocket Hibernation example](https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server/)
 
-Host `swarm.html`, `swarm.mjs`, `rtc_room.mjs`, `protocol.mjs`,
-`worker_pool.mjs`, `durable_room.mjs`, `swarm-reference.json`, and the cooked `out/` directory
-on the HTTPS static origin using the isolation headers above. Enter the
-deployed Worker's `wss://` hostname as the signaling URL in both tabs. The
-page also accepts `room` and `signaling` query parameters.
+Host both pages and their modules, the control service worker, web manifest
+and icons, `swarm-reference.json`, and the cooked `out/` directory on an
+HTTPS static origin using the isolation headers above. Enter the deployed
+Worker's `wss://` hostname as the signaling URL. Both pages accept `room`,
+`signaling`, and `admin` (public key) query parameters.
 
 The **ICE servers** field accepts a JSON array. It defaults to `[]` for
 direct host candidates on the same machine or LAN. For internet peers,
@@ -194,7 +195,8 @@ The benchmark uses two workers per tab and runs the identical manifest
 with one tab and then two connected tabs. It warms the workers and waits
 for the DataChannel handshake before timing. The launcher measures from
 manifest publication until it has accepted every distinct chunk, including
-VM replacements and result delivery. The two-tab case replays a result from each tab and checks the retained
+VM replacements and result delivery. The current harness uses a separate control page to sign each launch. The
+two-tab case replays a result from each tab and checks the retained
 digest and summary on both. It verifies that both tabs contribute accepted chunks
 and that the selected ICE path uses direct host candidates. The test
 Chrome profile permits loopback ICE and disables mDNS candidate masking
@@ -232,15 +234,15 @@ drops. Connections that reopen repeat the inventory exchange.
   tabs.
 - **Replicated state.** The manifest map and per-manifest grow-only completion
   set join by union. Lifecycle messages carry an increasing revision for
-  `active`, `paused`, or `canceled`. Concurrent updates at the same revision
-  resolve in that order, with `canceled` winning. Pausing or canceling stops
+  `active`, `paused`, or `canceled`. Milestone D accepts only signed updates
+  above the current revision. Pausing or canceling stops
   scheduling new chunks while in-flight results can still be accepted.
 - **Ephemeral state.** Connected peers and chunk leases are scheduling hints.
   Claims carry an absolute Unix-millisecond expiration and use a 15-second
   TTL. Roughly synchronized clocks reduce duplicate work. A surviving peer
   can claim an expired chunk, and either execution may complete it. Restored
   sessions start with no leases.
-- **Anti-entropy.** The version 2 `sync` message carries known manifest IDs,
+- **Anti-entropy.** The `sync` message carries known manifest IDs,
   lifecycle revisions and statuses, and a compact hexadecimal completion
   bitset per manifest. Bit zero of the first byte represents chunk zero.
   Each side sends unknown manifests, newer lifecycle messages, and missing
@@ -253,8 +255,8 @@ A newly joined tab reads and verifies indexed blobs before scheduling work.
 The HTTP API exposes `PUT /blobs/<sha256>` and `GET /blobs/<sha256>`. The
 SHA-256 address covers the serialized message bytes. The separate rollout
 digest covers deterministic native or WASM execution records. The per-room
-`/rooms/<room>/index` lists the blob addresses of the manifests, lifecycle
-updates, and completed chunks. Result and manifest index entries are
+`/rooms/<room>/index?admin=<public-key-hex>` lists the blob addresses of the
+manifests, lifecycle updates, and completed chunks for that pin. Result and manifest index entries are
 write-once. The local relay and interactive benchmark server use
 `swarm/.swarm-store/` by default, or an absolute path supplied through
 `SWARM_STORE_DIR`.
@@ -291,7 +293,8 @@ npx wrangler deploy --dry-run --config signaling/wrangler.toml
 ```
 
 The Chrome suite builds the WASM assets and native reference from the same
-source and checks every chunk digest and summary after each fault. It uses
+source and checks every chunk digest and summary after each fault. The current
+harness publishes through a separate admin control page. It uses
 a temporary disk store for the durability scenario and peer sync alone for
 the first two scenarios. Use `--skip-build` to reuse both generated assets
 and their matching native reference.
@@ -309,3 +312,99 @@ The ExUnit suite passed all 10 tests, and the two signaling and storage
 tests passed. Wrangler bundled the Worker in a dry run without an R2
 binding. The durability run used the local disk store. Live R2 and
 cross-machine ICE were outside this run.
+
+
+## Milestone D: Signed mobile control
+
+Run `node web/swarm_bench.mjs` from `swarm/` to host the worker and mobile
+pages with local signaling and durable storage. On a phone, open
+`/control.html` over HTTPS. Use the browser's install or Add to Home Screen
+action for standalone display. Loopback HTTP also works on the development
+machine. The service worker caches the control shell. When every compute
+peer disconnects, the control page reads the room's content-addressed store
+and marks the view **Stale / store-only**. Reading the store still requires
+network access to its HTTP endpoint.
+
+1. Enter the signaling URL and a fresh room name, or leave the room blank for
+   a generated name. Open **Admin access**, generate the room key, and download
+   the key backup. Keep that private JSON file on the admin device or in secure
+   backup. The page holds the key in memory for the session. Import the backup
+   after reopening the page or when moving admin duties to another device.
+2. Connect, then create a worker invite. Share the generated `swarm.html` URL
+   with compute operators. It carries the room, relay URL, and pinned public
+   key. On each worker device, open the link, configure ICE if needed, and
+   join. To view the room without compute, open `control.html` with the same
+   public room settings.
+3. Choose an engine advertised by a connected compute peer and launch. The
+   default is 32 chunks of 64 combat rollouts starting at seed 101. The
+   dashboard shows responsive compute peers by runtime and worker slot.
+   Each slot reports its most recent measured chunk rate, including any VM
+   replacement on that chunk. The aggregate sums the currently fresh rates.
+   Reported progress counts distinct accepted results. Durable progress counts
+   results present in the store's index with verified blob hashes.
+4. Use **Pause**, **Resume**, or **Cancel** on the selected experiment. A
+   verified pause or cancel stops new claims. In-flight chunks can complete
+   and be stored. Use a single active signing device per room so it issues one
+   command per revision. A canceled experiment requires a new launch to
+   run again.
+
+### Authority and trust
+
+- Protocol version 3 signs manifests and lifecycle commands with Ed25519.
+  Both runtimes sign the UTF-8 JSON object with lexically sorted keys and
+  no insignificant whitespace, excluding only the signature field. Signed
+  fields include the room, message type and protocol version. Lifecycle
+  commands bind the manifest ID, status and positive revision. Public keys
+  and signatures use lowercase hexadecimal encodings.
+- Peers pin the public key from a trusted invite or local configuration.
+  They apply the same verification to live messages, sync, and stored
+  commands. Stale or equal revisions cannot replace the current lifecycle.
+  A fresh peer learns the highest valid revision available from its sources.
+  If you lose the private key, existing peers can keep executing the last
+  valid command and observers can read progress. Use a new room for a new authority.
+- The durability index is scoped to the room and public key, and the local
+  relay and Cloudflare Worker verify admin signatures before indexing
+  commands. This format starts a fresh namespace for signed rooms. Version 2
+  peers and unsigned runs require a fresh signed launch.
+- The pin authorizes admin changes. Room discovery, scheduling hints,
+  throughput, and worker results remain part of the trusted-worker model.
+  A relay or store can delay or withhold messages. Share the pin over a
+  trusted channel and control access to writable production storage.
+
+### Verification
+
+```sh
+node web/control_test.mjs --headless
+node web/resilience_test.mjs --headless
+node web/swarm_bench.mjs --headless
+node --test signaling/local.test.mjs signaling/storage.test.mjs
+MIX_OS_CONCURRENCY_LOCK=0 mix test
+MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
+npx wrangler deploy --dry-run --config signaling/wrangler.toml
+```
+
+The control harness uses a narrow touch viewport, two Chrome compute tabs
+with two Popcorn slots each, actual WebRTC DataChannels, a temporary disk
+store, and a native BEAM reference. It tests worker-originated unsigned and
+wrong-key commands, a legitimate stale signed replay, signed pause/resume,
+cancel, and restoration in a fresh store-only observer. It checks every
+chunk digest and aggregate field against native BEAM and checks the control
+PWA for zero compute worker boots. Use `--skip-build` to reuse the cooked
+bundle and reference from the same build.
+
+On December 4, 2026, headless Chrome 158.0.8127.108 rejected six unauthorized
+commands at each receiving peer. The 390 × 844 control page saw four active
+slots, paused at 4 reported chunks, and resumed to 32/32 exact matches on
+both compute tabs and the phone. A second experiment stopped issuing claims
+after cancel. A fresh observer recovered 8 durable chunks in store-only
+mode and imported the admin key backup. The control page booted zero compute
+workers. The test deliberately paces chunks for the mid-run assertions, so
+the throughput sample is a presence check.
+
+All three resilience scenarios still matched 32/32. The signed-launch
+benchmark matched 32/32 with either one or two compute tabs and recorded
+115.82 and 318.40 sims/s respectively. The ExUnit suite passed 13 tests,
+including verification in both directions between OTP and Node Web Crypto. Both signaling and storage tests passed. Wrangler 4.171.0
+bundled the Worker in a dry run. These runs used one host and the local disk
+store. Physical phone installation, a live Cloudflare/R2 deployment, and
+cross-machine NAT/TURN were outside this verification.
