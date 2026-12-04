@@ -116,9 +116,11 @@
         <h2 id="launch-title">Launch experiment</h2>
         <form id="experiment">
           <div class="grid">
-            <label>Workload <select id="workload"><option value="combat">Combat</option><option value="run">Campaign</option></select></label>
+            <label>Workload <select id="workload"><option value="combat">Combat</option><option value="run">Campaign</option><option value="tactical_self_play">Tactical self-play</option></select></label>
             <label>Start seed <input id="seed" type="number" min="0" max="9007199254740991" value="101" required></label>
             <label>Chunks <input id="count" type="number" min="1" max="1024" value="32" required></label>
+            <label id="model-field" hidden>Model revision <input id="model-revision" pattern="[0-9a-f]{64}" disabled required></label>
+            <label id="simulations-field" hidden>Simulations per decision <input id="simulations" type="number" min="1" max="64" value="4" disabled required></label>
             <label>Rollouts per chunk <input id="size" type="number" min="1" max="64" value="64" required></label>
           </div>
           <button class="primary" id="launch" disabled>Launch signed experiment</button>

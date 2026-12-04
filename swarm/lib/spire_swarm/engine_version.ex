@@ -2,7 +2,12 @@ defmodule SpireSwarm.EngineVersion do
   @moduledoc false
 
   @root Path.expand("../../..", __DIR__)
-  @patterns ["elixir/lib/**/*.{ex,exs}", "swarm/lib/spire_swarm/rollout.ex"]
+  @patterns [
+    "elixir/lib/**/*.{ex,exs}",
+    "ml/portable/**/*.{ex,exs}",
+    "swarm/lib/spire_swarm/{rollout,tactical,tactical_worker,tensor}.ex",
+    "swarm/portable/**/*.{ex,exs}"
+  ]
   @paths Enum.flat_map(@patterns, &Path.wildcard(&1, cd: @root)) |> Enum.sort()
   for path <- @paths, do: @external_resource(Path.join(@root, path))
 

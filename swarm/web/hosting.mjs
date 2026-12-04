@@ -18,7 +18,16 @@ export function mix(...args) {
   if (result.status !== 0) throw new Error(`mix ${args[0]} failed`);
 }
 
+export const tacticalAssets = ["blobs.mjs", "tactical_experience.mjs", "tactical_experience_worker.mjs", "model_runtime.mjs"];
+export const ortAssets = [
+  "ort.webgpu.min.mjs", "ort.wasm.min.mjs",
+  ...["", ".jsep", ".jspi"].flatMap((variant) =>
+    ["mjs", "wasm"].map((extension) => `ort-wasm-simd-threaded${variant}.${extension}`)),
+];
+export const ortDist = join(web, "node_modules/onnxruntime-web/dist");
+
 export const controlAssets = [
+  "blobs.mjs",
   "control.html", "control.mjs", "control-sw.js", "manifest.webmanifest",
   "control-192.png", "control-512.png", "mesh_room.mjs",
 ];

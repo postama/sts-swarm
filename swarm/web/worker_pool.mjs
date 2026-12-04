@@ -1,6 +1,6 @@
 const rolloutBudgets = { combat: 256, run: 32 };
 
-async function createWorker() {
+export async function createWorker() {
   const { Popcorn, schedulers } = await import("./out/index.mjs");
   let output = "";
   const record = (chunk) => { output = (output + chunk).slice(-2048); };

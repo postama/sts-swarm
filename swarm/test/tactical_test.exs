@@ -3,7 +3,7 @@ defmodule SpireSwarm.TacticalTest do
 
   alias Spire.{Codec, ModelObservation}
   alias SpireML.Tactical.Position
-  alias SpireSwarm.{Tactical, Tensor}
+  alias SpireSwarm.{Experience, Protocol, Tactical, Tensor}
 
   setup_all do
     {schema, fixtures} =
@@ -103,6 +103,74 @@ defmodule SpireSwarm.TacticalTest do
 
     assert Tactical.run_batch(cases, batch, options) == serial
     assert_received {:batch, 4}
+  end
+
+  test "seeded experience has deterministic public frames and verified duplicate results", ctx do
+    seed = 101
+    revision = String.duplicate("a", 64)
+    options = Tactical.options(ctx.metadata, 4, 120)
+
+    guide = fn frame ->
+      %{
+        policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
+        value: [0.5, 0.5]
+      }
+    end
+
+    {public, private} = :crypto.generate_key(:eddsa, :ed25519)
+
+    body = %{
+      "type" => "manifest",
+      "protocol_version" => Protocol.version(),
+      "id" => "experience",
+      "workload" => "tactical_self_play",
+      "start_seed" => seed,
+      "chunk_size" => 1,
+      "chunk_count" => 1,
+      "engine_version" => "test",
+      "model_revision" => revision,
+      "simulations" => 4
+    }
+
+    assert {:ok, manifest} = Protocol.sign(body, "test", private)
+
+    assert {:error, :invalid_message} =
+             Protocol.sign(Map.delete(body, "simulations"), "test", private)
+
+    assert {:ok, replica} = Protocol.new(manifest, {"test", public})
+
+    assert {:error, :invalid_admin_signature} =
+             Protocol.verify_admin(%{manifest | "simulations" => 8}, {"test", public})
+
+    episode = Tactical.experience(seed, guide, options)
+    assert [^seed, _, _, [win, hp], [_ | _]] = episode
+    assert win in [0.0, 1.0] and hp >= 0 and hp <= 1
+    bytes = Experience.encode(manifest, 0, [episode])
+    assert Experience.encode(manifest, 0, [Tactical.experience(seed, guide, options)]) == bytes
+
+    result = %{
+      "type" => "result",
+      "protocol_version" => Protocol.version(),
+      "manifest_id" => "experience",
+      "peer_id" => "browser-a",
+      "chunk_index" => 0,
+      "digest" => Experience.digest(bytes),
+      "summary" => Experience.summary([episode])
+    }
+
+    assert Experience.verify!(bytes, result, manifest) == [episode]
+    assert [_ | _] = Experience.examples([episode], %{})
+
+    assert_raise ArgumentError, "experience SHA-256 mismatch", fn ->
+      Experience.verify!(bytes <> " ", result, manifest)
+    end
+
+    assert {:ok, :accepted, replica} = Protocol.accept_result(replica, result)
+
+    assert {:ok, :duplicate, replica} =
+             Protocol.accept_result(replica, %{result | "peer_id" => "browser-b"})
+
+    assert map_size(replica.results) == 1
   end
 
   defp flush_predictions do

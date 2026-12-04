@@ -1,12 +1,8 @@
+import { readBlob, sha256 } from "./blobs.mjs";
 import { decode, encode } from "./protocol.mjs";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-
-async function sha256(bytes) {
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
 
 export class DurableRoom {
   #blobs = new Map();
@@ -18,11 +14,11 @@ export class DurableRoom {
     this.index = `${this.base.pathname}/index`;
   }
 
-  async #request(path, method, body) {
+  async #request(path, method, body, timeout = 5000) {
     const url = new URL(path, this.base);
     if (path.startsWith(this.index)) url.searchParams.set("admin", this.authority.publicHex);
     return fetch(url, {
-      method, body, signal: AbortSignal.timeout(5000), cache: "no-store",
+      method, body, signal: AbortSignal.timeout(timeout), cache: "no-store",
     });
   }
 
@@ -42,23 +38,21 @@ export class DurableRoom {
 
   async #loadBlob(hash) {
     if (this.#blobs.has(hash)) return this.#blobs.get(hash);
-    if (typeof hash !== "string" || !/^[0-9a-f]{64}$/.test(hash)) {
-      throw new Error("Invalid durable blob address");
-    }
-    const blob = await this.#request(`/blobs/${hash}`, "GET");
-    if (!blob.ok) throw new Error(`Durable blob returned HTTP ${blob.status}`);
-    const bytes = await blob.arrayBuffer();
-    if (await sha256(bytes) !== hash) throw new Error("Durable blob hash mismatch");
+    const bytes = await readBlob(this.base, hash);
     const message = decode(decoder.decode(bytes));
     this.#blobs.set(hash, message);
     return message;
   }
 
-  async persist(message) {
-    const bytes = encoder.encode(encode(message));
+  async putBlob(bytes) {
     const hash = await sha256(bytes);
-    const blob = await this.#request(`/blobs/${hash}`, "PUT", bytes);
+    const blob = await this.#request(`/blobs/${hash}`, "PUT", bytes, 60_000);
     if (!blob.ok) throw new Error(`Durable blob write returned HTTP ${blob.status}`);
+    return hash;
+  }
+
+  async persist(message) {
+    const hash = await this.putBlob(encoder.encode(encode(message)));
     const id = message.id ?? message.manifest_id;
     const suffix = message.type === "result" ? `/${message.chunk_index}` :
       message.type === "lifecycle" ? "/lifecycle" : "";

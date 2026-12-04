@@ -14,6 +14,7 @@ const fields = {
   sync: ["manifests"],
   sync_done: [],
 };
+const tacticalFields = ["model_revision", "simulations"];
 const summaryFields = ["count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii"];
 const identifier = (value) => typeof value === "string" && /^[A-Za-z0-9_.:-]{1,128}(?![\s\S])/.test(value);
 const nonnegative = (value) => Number.isSafeInteger(value) && value >= 0;
@@ -32,7 +33,7 @@ const validFields = {
   hello: (m) => identifier(m.peer_id) && identifier(m.runtime) && nonnegative(m.workers) && m.workers <= 64 &&
     (m.runtime === "control_plane" ? m.workers === 0 && m.engine_version === null :
       positive(m.workers) && identifier(m.engine_version)),
-  manifest: (m) => identifier(m.id) && ![".", ".."].includes(m.id) && ["combat", "run"].includes(m.workload) &&
+  manifest: (m) => identifier(m.id) && ![".", ".."].includes(m.id) && validWorkload(m) &&
     nonnegative(m.start_seed) && positive(m.chunk_size) && positive(m.chunk_count) && m.chunk_count <= maxChunks &&
     identifier(m.engine_version) && BigInt(m.start_seed) + BigInt(m.chunk_size) * BigInt(m.chunk_count) - 1n <=
       BigInt(Number.MAX_SAFE_INTEGER),
@@ -50,12 +51,17 @@ const validFields = {
       /^(?:[0-9a-f]{2})+(?![\s\S])/.test(entry.completed)),
 };
 
+function validWorkload(m) {
+  if (m.workload !== "tactical_self_play") return ["combat", "run"].includes(m.workload);
+  return hex(m.model_revision, 32) && positive(m.simulations) && m.simulations <= 64 && m.chunk_size <= 4;
+}
+
 function validLifecycle(message) {
   return statuses.includes(message.status) && nonnegative(message.revision);
 }
 
 export function sameManifest(left, right) {
-  return [...fields.manifest, "room", "type", "protocol_version"].every((key) => left[key] === right[key]);
+  return [...fields.manifest, ...tacticalFields, "room", "type", "protocol_version"].every((key) => left[key] === right[key]);
 }
 
 export function sameSummary(left, right) {
@@ -74,8 +80,9 @@ function validate(message) {
   const type = message?.type;
   const admin = adminTypes.includes(type);
   const authFields = admin ? ["room", "signature"] : [];
+  const extra = type === "manifest" && message.workload === "tactical_self_play" ? tacticalFields : [];
   if (!message || message.protocol_version !== protocolVersion || typeof type !== "string" || !Object.hasOwn(fields, type) ||
-      !hasFields(message, ["type", "protocol_version", ...fields[type], ...authFields]) || !validFields[type](message) ||
+      !hasFields(message, ["type", "protocol_version", ...fields[type], ...extra, ...authFields]) || !validFields[type](message) ||
       (admin && (!validRoom(message.room) || !hex(message.signature, 64)))) {
     throw new Error("invalid_message");
   }

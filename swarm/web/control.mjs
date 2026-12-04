@@ -363,12 +363,21 @@ function publish(type, body) {
   });
 }
 
-const defaultChunkSizes = { combat: 64, run: 16 };
+const defaultChunkSizes = { combat: 64, run: 16, tactical_self_play: 1 };
 let manualChunkSize = false;
 get("size").addEventListener("input", () => { manualChunkSize = true; });
-get("workload").addEventListener("change", () => {
-  if (!manualChunkSize) get("size").value = defaultChunkSizes[get("workload").value];
-});
+function updateWorkload() {
+  const workload = get("workload").value;
+  const tactical = workload === "tactical_self_play";
+  if (!manualChunkSize) get("size").value = defaultChunkSizes[workload];
+  get("size").max = tactical ? 4 : 64;
+  for (const [label, input] of [["model-field", "model-revision"], ["simulations-field", "simulations"]]) {
+    get(label).hidden = !tactical;
+    get(input).disabled = !tactical;
+  }
+}
+get("workload").addEventListener("change", updateWorkload);
+updateWorkload();
 
 get("experiment").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -377,8 +386,13 @@ get("experiment").addEventListener("submit", (event) => {
     const engine_version = view().engineVersion;
     if (!engine_version) return;
     const id = crypto.randomUUID();
+    const workload = get("workload").value;
+    const tactical = workload === "tactical_self_play" ? {
+      model_revision: get("model-revision").value,
+      simulations: get("simulations").valueAsNumber,
+    } : {};
     await publish("manifest", {
-      id, engine_version, workload: get("workload").value,
+      id, engine_version, workload, ...tactical,
       start_seed: get("seed").valueAsNumber, chunk_size: get("size").valueAsNumber,
       chunk_count: get("count").valueAsNumber,
     });

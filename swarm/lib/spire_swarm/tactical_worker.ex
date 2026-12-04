@@ -34,6 +34,15 @@ defmodule SpireSwarm.TacticalWorker do
     %{results: results, timings: times}
   end
 
+  def experience(seed, simulations, %{schema: schema, metadata: metadata}) do
+    guide = fn frame ->
+      [prediction] = predict([frame], schema)
+      prediction
+    end
+
+    Tactical.experience(seed, guide, Tactical.options(metadata, simulations, 120))
+  end
+
   def frames(json, %{schema: schema}) do
     frames =
       json |> JSON.decode!() |> Enum.map(&(&1 |> Codec.decode_combat() |> Position.frame()))

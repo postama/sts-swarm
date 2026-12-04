@@ -39,6 +39,16 @@ defmodule SpireSwarm.Worker do
     {:reply, JSON.encode!(result), state}
   end
 
+  def handle_call(["tactical_experience", seed, simulations], _from, state) when is_map(state) do
+    result =
+      Task.await(
+        Task.async(fn -> TacticalWorker.experience(seed, simulations, state) end),
+        :infinity
+      )
+
+    {:reply, JSON.encode!(result), state}
+  end
+
   def handle_call(["tactical_frames", json], _from, state) when is_map(state) do
     {:reply, JSON.encode!(TacticalWorker.frames(json, state)), state}
   end

@@ -5,19 +5,13 @@ defmodule SpireSwarm.Tactical do
   """
 
   alias Spire.{Codec, RNG}
-  alias SpireSwarm.Tensor
-  alias SpireML.Tactical.{Position, Search}
+  alias SpireSwarm.{Experience, Rollout, Tensor}
+  alias SpireML.Tactical.{Position, Search, Trajectory}
   alias SpireTactical.{Features, Timing}
 
   def run(combat, deck, rng, predict, options) do
     limit = Keyword.fetch!(options, :limit)
-    simulations = Keyword.fetch!(options, :simulations)
-    rollout_weight = Keyword.get(options, :rollout_weight, 0.0)
-
-    guide =
-      if simulations > 0 and rollout_weight > 0,
-        do: {:rollout, predict, rollout_weight},
-        else: predict
+    guide = search_guide(predict, options)
 
     {combat, decisions} = play(combat, deck, rng, guide, options, limit, 0)
 
@@ -30,6 +24,32 @@ defmodule SpireSwarm.Tactical do
       combat_sha256:
         :crypto.hash(:sha256, Codec.encode_combat(combat)) |> Base.encode16(case: :lower)
     })
+  end
+
+  def experience(seed, predict, options) do
+    game = Rollout.tactical_case(seed)
+    guide = search_guide(predict, options)
+
+    case Trajectory.collect(game, guide, options, Keyword.fetch!(options, :limit)) do
+      {:ok, decisions, outcome} ->
+        frames =
+          Enum.map(decisions, fn %{frame: frame, policy: policy} ->
+            [Experience.encode_frame(prepare(frame)), policy]
+          end)
+
+        Experience.episode(seed, outcome, frames)
+
+      {:truncated, decisions} ->
+        Experience.truncated(seed, decisions)
+    end
+  end
+
+  defp search_guide(predict, options) do
+    weight = Keyword.get(options, :rollout_weight, 0.0)
+
+    if options[:simulations] > 0 and weight > 0,
+      do: {:rollout, predict, weight},
+      else: predict
   end
 
   @doc "Batches the next requested leaf across independent combats, preserving each search's RNG."
@@ -105,7 +125,8 @@ defmodule SpireSwarm.Tactical do
       exploration: config["exploration"],
       rollout_weight: Map.get(config, "rollout_weight", 0.0),
       root_preview_weight: Map.get(config, "root_preview_weight", 0.0),
-      prove_lethal: Map.get(config, "prove_lethal", false)
+      prove_lethal: Map.get(config, "prove_lethal", false),
+      greedy_after_turn: Map.get(config, "greedy_after_turn", :infinity)
     ]
   end
 

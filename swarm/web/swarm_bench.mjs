@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { localDurability } from "../signaling/storage_local.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
-import { controlAssets, loadAssets, mix, serve } from "./hosting.mjs";
+import { controlAssets, loadAssets, mix, serve, tacticalAssets } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -95,7 +95,7 @@ if (!options["skip-build"]) {
 }
 
 const files = await loadAssets([
-  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs", "durable_room.mjs", "swarm-reference.json", ...controlAssets,
+  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs", "durable_room.mjs", "swarm-reference.json", ...new Set([...controlAssets, ...tacticalAssets]),
 ], "swarm.html");
 const { server, origin, relay } = await serve(files, {
   host: options.host, port: Number(options.port), attach: attachRelay,

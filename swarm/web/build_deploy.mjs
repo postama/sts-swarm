@@ -1,7 +1,7 @@
-import { access, copyFile, cp, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
+import { access, copyFile, cp, mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { controlAssets, cookedAssets, mix } from "./hosting.mjs";
+import { controlAssets, cookedAssets, mix, ortAssets, ortDist, tacticalAssets } from "./hosting.mjs";
 
 const { values } = parseArgs({ options: { "skip-build": { type: "boolean" } } });
 const web = import.meta.dirname;
@@ -16,12 +16,14 @@ for (const asset of await cookedAssets()) await access(join(web, asset));
 
 const staging = await mkdtemp(`${dist}.tmp-`);
 try {
-  for (const asset of [
+  for (const asset of new Set([
     "swarm.html", "swarm.mjs", "rtc_room.mjs", "protocol.mjs", "worker_pool.mjs",
-    "durable_room.mjs", "swarm-reference.json", ...controlAssets,
-  ]) {
+    "durable_room.mjs", "swarm-reference.json", ...controlAssets, ...tacticalAssets,
+  ])) {
     await copyFile(join(web, asset), join(staging, asset));
   }
+  await mkdir(join(staging, "ort"));
+  for (const asset of ortAssets) await copyFile(join(ortDist, asset), join(staging, "ort", asset));
   await cp(join(web, "out"), join(staging, "out"), { recursive: true });
   await writeFile(join(staging, "index.html"), `<!doctype html>
 <html lang="en">

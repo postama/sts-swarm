@@ -69,6 +69,19 @@ defmodule SpireSwarm.Rollout do
     Map.merge(stats, %{count: length(outcomes), digest: digest})
   end
 
+  def tactical_case(seed) do
+    {scenario_seed, rng} = RNG.next53(RNG.new(seed))
+    {engine_seed, rng} = RNG.next53(rng)
+    {search_seed, _rng} = RNG.next53(rng)
+    {_, deck} = starting = starting_deck(:combat)
+
+    %{
+      combat: setup(:combat, starting, scenario_seed, engine_seed),
+      deck: deck,
+      rng: RNG.new(search_seed)
+    }
+  end
+
   defp starting_deck(kind) do
     keys = if kind == :combat, do: @starter, else: @draft
     catalog = Cards.all()

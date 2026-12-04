@@ -1,6 +1,7 @@
 import { ManifestState, maxLeaseMs, pinAuthority, sameManifest, validRoom, wireMessage } from "./protocol.mjs";
 import { DurableRoom } from "./durable_room.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "./mesh_room.mjs";
+import { TacticalExperience } from "./tactical_experience.mjs";
 import { WorkerCallError, WorkerPool } from "./worker_pool.mjs";
 
 const workers = 2;
@@ -17,6 +18,7 @@ let pinRoom = get("room").value;
 let room;
 let authority;
 let pool;
+const tactical = new TacticalExperience(params.get("provider") === "webgpu" ? "webgpu" : "wasm");
 let reference;
 let engineVersion;
 let error;
@@ -96,6 +98,7 @@ function fail(reason) {
   error = String(reason);
   clearInterval(timer);
   pool?.close();
+  tactical.close();
   render();
 }
 
@@ -112,7 +115,7 @@ async function begin(manifest) {
   replica.set(manifest.id, state);
   runs.set(manifest.id, {
     state, start: performance.now(), duplicates: 0, mismatches: 0, executed: [],
-    matchingReference: Object.keys(reference.manifest).every((key) =>
+    matchingReference: manifest.workload !== "tactical_self_play" && Object.keys(reference.manifest).every((key) =>
       key === "id" || reference.manifest[key] === manifest[key]),
     durable: new Set(), recovered: new Set(), storedManifest: false, claimsIssued: 0,
   });
@@ -154,6 +157,7 @@ function nextChunk() {
   let fallback;
   for (const run of runs.values()) {
     if (run.end != null || run.state.lifecycle.status !== "active") continue;
+    if (run.state.manifest.workload === "tactical_self_play" && !storage) continue;
     const now = Date.now();
     for (let index = 0; index < run.state.manifest.chunk_count; index++) {
       if (!run.state.available(index, now) || [...busySlots.values()].some((job) =>
@@ -173,14 +177,8 @@ function schedule() {
       const job = nextChunk();
       if (!job) break;
       const { run, index } = job;
-      const now = Date.now();
-      const claim = wireMessage("claim", {
-        manifest_id: run.state.manifest.id, chunk_index: index, peer_id: peerId, expires_at: now + maxLeaseMs,
-      });
-      if (!run.state.claim(claim, now)) continue;
+      if (!claimChunk(run, index)) continue;
       busySlots.set(slot, job);
-      run.claimsIssued++;
-      room.broadcast(claim);
       void execute(slot, run, index);
     }
     if (storage && Date.now() >= storageRetryAt) {
@@ -191,17 +189,38 @@ function schedule() {
   }
 }
 
+function claimChunk(run, index) {
+  const now = Date.now();
+  const claim = wireMessage("claim", {
+    manifest_id: run.state.manifest.id, chunk_index: index, peer_id: peerId, expires_at: now + maxLeaseMs,
+  });
+  if (!run.state.claim(claim, now)) return false;
+  run.claimsIssued++;
+  room.broadcast(claim);
+  return true;
+}
+
 async function execute(slot, run, index) {
-  const { id, workload, start_seed, chunk_size } = run.state.manifest;
+  const manifest = run.state.manifest;
+  const { id, workload, start_seed, chunk_size } = manifest;
+  const isTactical = workload === "tactical_self_play";
+  const renewal = isTactical ? setInterval(() => {
+    const lease = run.state.leases(Date.now()).find(({ chunk_index }) => chunk_index === index);
+    if (!error && lease?.peer_id === peerId) claimChunk(run, index);
+  }, maxLeaseMs / 3) : undefined;
   try {
     const started = performance.now();
     const start = start_seed + index * chunk_size;
     let outcome;
-    try {
-      outcome = await pool.run(slot, workload, start, chunk_size);
-    } catch (reason) {
-      if (!(reason instanceof WorkerCallError)) throw reason;
-      outcome = await pool.run(slot, workload, start, chunk_size);
+    if (isTactical) {
+      outcome = await tactical.run(slot, storage, manifest, index);
+    } else {
+      try {
+        outcome = await pool.run(slot, workload, start, chunk_size);
+      } catch (reason) {
+        if (!(reason instanceof WorkerCallError)) throw reason;
+        outcome = await pool.run(slot, workload, start, chunk_size);
+      }
     }
     const { digest, ...summary } = outcome;
     if (error) return;
@@ -216,6 +235,7 @@ async function execute(slot, run, index) {
   } catch (reason) {
     fail(reason);
   } finally {
+    clearInterval(renewal);
     busySlots.delete(slot);
     schedule();
   }

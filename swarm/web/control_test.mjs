@@ -8,7 +8,7 @@ import { durabilityPath } from "../signaling/durability.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
 import { reports, waitFor, withChrome } from "./chrome.mjs";
-import { controlAssets, loadAssets, mix, serve } from "./hosting.mjs";
+import { controlAssets, loadAssets, mix, serve, tacticalAssets } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -322,7 +322,7 @@ if (!options["skip-build"]) {
 }
 const files = await loadAssets([
   "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs",
-  "durable_room.mjs", "swarm-reference.json", ...controlAssets,
+  "durable_room.mjs", "swarm-reference.json", ...new Set([...controlAssets, ...tacticalAssets]),
 ], "control.html");
 const reference = JSON.parse(files.get("/swarm-reference.json").raw);
 const directory = await mkdtemp(join(tmpdir(), "spire-control-store-"));

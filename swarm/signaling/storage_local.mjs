@@ -1,11 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { link, mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
+import { stat, link, mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { durabilityPath, handleDurability } from "./durability.mjs";
 
 export function diskStore(directory) {
   return {
+    async has(key) {
+      try {
+        return (await stat(join(directory, key))).isFile();
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+        return false;
+      }
+    },
     async get(key) {
       try {
         return await readFile(join(directory, key));

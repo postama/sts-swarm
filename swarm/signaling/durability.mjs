@@ -1,20 +1,19 @@
+import { sha256 } from "../web/blobs.mjs";
 import { decode, ManifestState, pinAuthority, sameManifest, sameSummary, verifyAdmin } from "../web/protocol.mjs";
 
 const hashPattern = "[0-9a-f]{64}";
 const blobRoute = new RegExp(`^/blobs/(${hashPattern})$`);
 const hashFormat = new RegExp(`^${hashPattern}$`);
 const indexRoute = /^\/rooms\/([A-Za-z0-9_-]{1,64})\/index(?:\/([A-Za-z0-9_.:-]{1,128})(?:\/(0|[1-9][0-9]{0,3}|lifecycle))?)?$/;
-const maxBlobBytes = 16 * 1024;
+const maxBlobBytes = 16 * 1024 * 1024;
+const maxMessageBytes = 16 * 1024;
 const decoder = new TextDecoder();
 
 export function durabilityPath(path) {
   return blobRoute.test(path) || indexRoute.test(path);
 }
 
-export async function sha256(bytes) {
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
+export { sha256 };
 
 export const publicApiHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -95,6 +94,7 @@ export async function handleDurability(request, store) {
 
         const bytes = await store.get(`blobs/${hash}`);
         if (!bytes) return respond("Blob missing", 404);
+        if (bytes.byteLength > maxMessageBytes) return respond("Index message too large", 413);
         const manifestKey = `${prefix}${id}/manifest`;
         let key = manifestKey;
         let message;
@@ -114,6 +114,10 @@ export async function handleDurability(request, store) {
             } else {
               if (message.chunk_index !== Number(entry)) throw new Error("wrong_chunk");
               state.acceptResult(message);
+              if (state.manifest.workload === "tactical_self_play" &&
+                  !await store.has(`blobs/${message.digest}`)) {
+                return respond("Experience blob missing", 409);
+              }
               key = `${prefix}${id}/chunks/${entry}`;
             }
           }
@@ -138,6 +142,7 @@ export async function handleDurability(request, store) {
 export function r2Store(bucket) {
   if (!bucket) return null;
   return {
+    async has(key) { return Boolean(await bucket.head(key)); },
     async get(key) {
       const object = await bucket.get(key);
       return object && new Uint8Array(await object.arrayBuffer());

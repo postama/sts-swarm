@@ -1,7 +1,7 @@
-const cacheName = "spire-control-v6";
+const cacheName = "spire-control-v7";
 const shell = [
   "./control.html", "./control.mjs", "./manifest.webmanifest", "./control-192.png", "./control-512.png",
-  "./swarm-reference.json", "./protocol.mjs", "./mesh_room.mjs", "./rtc_room.mjs", "./durable_room.mjs",
+  "./swarm-reference.json", "./protocol.mjs", "./mesh_room.mjs", "./rtc_room.mjs", "./durable_room.mjs", "./blobs.mjs",
 ];
 const paths = new Map(shell.map((path) => [new URL(path, self.location).pathname, path]));
 
