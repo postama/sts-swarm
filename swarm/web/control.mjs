@@ -1,5 +1,5 @@
 import { DurableRoom } from "./durable_room.mjs";
-import { MeshRoom, roomSettings } from "./mesh_room.mjs";
+import { MeshRoom, roomDefaults, roomSettings } from "./mesh_room.mjs";
 import { fromHex, ManifestState, pinAuthority, sameManifest, signAdmin, toHex } from "./protocol.mjs";
 
 const runtime = "control_plane";
@@ -9,7 +9,9 @@ const get = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 get("room").value = params.get("room") ?? "";
 get("admin").value = params.get("admin") ?? "";
-get("signaling").value = params.get("signaling") ?? location.origin.replace(/^http/, "ws");
+const defaults = roomDefaults(location, params.get("signaling"));
+get("signaling").value = defaults.signaling;
+get("ice").value = defaults.ice;
 
 let authority;
 let credentials;
@@ -243,7 +245,10 @@ get("backup").addEventListener("click", () => action(async () => {
 get("invite").addEventListener("click", () => {
   if (!canSign()) return;
   const link = new URL("./swarm.html", location.href);
-  link.search = new URLSearchParams({ room: authority.room, signaling: get("signaling").value, admin: authority.publicHex });
+  link.searchParams.set("room", authority.room);
+  const signaling = get("signaling").value;
+  if (!defaults.hosted || signaling !== defaults.signaling) link.searchParams.set("signaling", signaling);
+  link.searchParams.set("admin", authority.publicHex);
   get("invite-field").hidden = false;
   get("invite-url").value = link.href;
   get("invite-url").select();

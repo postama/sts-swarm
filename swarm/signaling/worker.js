@@ -7,10 +7,17 @@ const attach = (socket, id) => socket.serializeAttachment(id);
 
 export default {
   fetch(request, env) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
     if (durabilityPath(path)) return handleDurability(request, r2Store(env.SWARM_BLOBS));
     const room = roomName(path);
-    if (!room) return new Response("Room not found", { status: 404 });
+    if (!room) {
+      if (path === "/") {
+        url.pathname = "/index.html";
+        return env.ASSETS.fetch(new Request(url, request));
+      }
+      return env.ASSETS.fetch(request);
+    }
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
       return new Response("WebSocket required", { status: 426 });
     }

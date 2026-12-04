@@ -2,6 +2,12 @@ name = "spire-swarm-signaling"
 main = "worker.js"
 compatibility_date = "2026-12-04"
 
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+html_handling = "none"
+run_worker_first = ["/", "/rooms/*", "/blobs/*"]
+
 [[durable_objects.bindings]]
 name = "ROOMS"
 class_name = "SignalingRoom"

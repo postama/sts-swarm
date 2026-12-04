@@ -152,38 +152,42 @@ For cross-machine access, serve the page on HTTPS with
 `Cross-Origin-Embedder-Policy: require-corp`. Put the local relay behind a TLS
 reverse proxy with WebSocket upgrades and use its `wss://` URL from the page.
 
-### Cloudflare signaling
+### Deploy to Cloudflare and test on Mac and phone
 
-From `swarm/`, sign in to Cloudflare and deploy the Worker:
+Run these three steps from `swarm/` with the Mix dependencies installed.
 
-```sh
-npx wrangler login
-npx wrangler deploy --config signaling/wrangler.toml
-```
+1. Build the deploy directory with `node web/build_deploy.mjs`. This cooks
+   Popcorn in production mode, generates the matching native BEAM reference,
+   and assembles `dist/`. Use `node web/build_deploy.mjs --skip-build` to
+   package an existing matching build and reference.
+2. Sign in with `npx wrangler login`.
+3. Run `npx wrangler deploy --config signaling/wrangler.toml`. This deploys
+   both the static pages and the SQLite-backed `SignalingRoom` Durable Object
+   on the Worker’s HTTPS origin. The static assets use COOP `same-origin`
+   and COEP `require-corp` so the Mac can start the Popcorn worker VMs.
+   [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
 
-The migration creates the SQLite-backed `SignalingRoom` Durable Object.
-The Worker routes each room by name. Hibernatable WebSocket attachments
-retain peer IDs, and the relay handles room discovery and point-to-point
-SDP/ICE signaling. Rollout manifests, lifecycle updates, claims, results, and sync inventories
-travel on the WebRTC DataChannel. The same signaling messages work with the
-local relay.
+Open the HTTPS URL printed by Wrangler **on the phone**. It opens the
+control page. Under **Admin access**, generate a room key, download its
+backup, then connect and create a worker invite. Open the invite **on the
+Mac** and select **Join with 2 workers**. When the phone shows **Live** and
+two active workers, launch the default experiment. Pause and resume from
+the phone and check for 32/32 native BEAM parity on the Mac. Start another
+experiment to try **Cancel**. To check the store-only view across devices,
+enable the [optional R2 binding](#optional-cloudflare-r2) before deploying.
+
+Both pages use the same-origin WebSocket relay and Cloudflare’s public STUN
+server by default on non-loopback HTTPS. They accept `room`, `signaling`,
+and `admin` (public key) query parameters. Loopback and explicit relay
+overrides start with an empty ICE list. If a network blocks direct WebRTC
+connections, enter your TURN credentials in **ICE servers** on both devices
+before connecting. [Cloudflare STUN and TURN endpoints](https://developers.cloudflare.com/realtime/turn/)
+
+The Worker handles discovery and point-to-point SDP/ICE signaling, using
+hibernatable WebSockets to retain peer IDs. Manifests, lifecycle commands,
+claims, results, and sync inventories travel on the WebRTC DataChannel.
+The same signaling messages work with the local relay.
 [Cloudflare WebSocket Hibernation example](https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server/)
-
-Host both pages and their modules, the control service worker, web manifest
-and icons, `swarm-reference.json`, and the cooked `out/` directory on an
-HTTPS static origin using the isolation headers above. Enter the deployed
-Worker's `wss://` hostname as the signaling URL. Both pages accept `room`,
-`signaling`, and `admin` (public key) query parameters.
-
-The **ICE servers** field accepts a JSON array. It defaults to `[]` for
-direct host candidates on the same machine or LAN. For internet peers,
-provide a reachable STUN server, for example
-`[{"urls":"stun:stun.example.net:3478"}]`. STUN can discover public
-addresses, while restrictive NATs or firewalls can require TURN. Add an
-`RTCIceServer` object with your TURN URL, username, and credential on both
-tabs to allow that relay path. Cloudflare signaling and the local WebSocket
-relay have no TURN service. Use room names shared with trusted peers.
-[WebRTC peer connections and ICE](https://webrtc.org/getting-started/peer-connections)
 
 ### Benchmark
 
@@ -271,7 +275,7 @@ binding = "SWARM_BLOBS"
 bucket_name = "your-spire-swarm-bucket"
 ```
 
-Deploy the signaling Worker using the command above. The browser derives the
+Redeploy with the Cloudflare deploy command above. The browser derives the
 HTTP storage origin from its signaling URL. The Worker uses conditional
 writes for index entries and exposes storage to the static page via CORS.
 Without the binding, storage is reported as unavailable and peer execution
@@ -289,6 +293,7 @@ node web/resilience_test.mjs --headless
 node --test signaling/local.test.mjs signaling/storage.test.mjs
 MIX_OS_CONCURRENCY_LOCK=0 mix test
 MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
+node web/build_deploy.mjs
 npx wrangler deploy --dry-run --config signaling/wrangler.toml
 ```
 
@@ -380,6 +385,7 @@ node web/swarm_bench.mjs --headless
 node --test signaling/local.test.mjs signaling/storage.test.mjs
 MIX_OS_CONCURRENCY_LOCK=0 mix test
 MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
+node web/build_deploy.mjs
 npx wrangler deploy --dry-run --config signaling/wrangler.toml
 ```
 
@@ -404,7 +410,10 @@ the throughput sample is a presence check.
 All three resilience scenarios still matched 32/32. The signed-launch
 benchmark matched 32/32 with either one or two compute tabs and recorded
 115.82 and 318.40 sims/s respectively. The ExUnit suite passed 13 tests,
-including verification in both directions between OTP and Node Web Crypto. Both signaling and storage tests passed. Wrangler 4.171.0
-bundled the Worker in a dry run. These runs used one host and the local disk
-store. Physical phone installation, a live Cloudflare/R2 deployment, and
-cross-machine NAT/TURN were outside this verification.
+including verification in both directions between OTP and Node Web Crypto.
+Both signaling and storage tests passed. Wrangler 4.171.0 bundled the
+Worker and the static assets in a dry run. Local Wrangler served the root
+redirect and WASM with the isolation headers, upgraded the signaling
+WebSocket, and routed the optional storage endpoints. Physical phone
+installation, live Cloudflare/R2, and cross-machine NAT/TURN remain
+unverified.

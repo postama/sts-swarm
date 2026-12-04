@@ -1,0 +1,45 @@
+import { access, copyFile, cp, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { controlAssets, cookedAssets, mix } from "./hosting.mjs";
+
+const { values } = parseArgs({ options: { "skip-build": { type: "boolean" } } });
+const web = import.meta.dirname;
+const dist = join(web, "../dist");
+
+if (!values["skip-build"]) {
+  mix("popcorn.cook", "--out-dir", "web/out");
+  mix("spire_swarm.reference", "web/swarm-reference.json");
+}
+
+for (const asset of await cookedAssets()) await access(join(web, asset));
+
+const staging = await mkdtemp(`${dist}.tmp-`);
+try {
+  for (const asset of [
+    "swarm.html", "swarm.mjs", "rtc_room.mjs", "protocol.mjs", "worker_pool.mjs",
+    "durable_room.mjs", "swarm-reference.json", ...controlAssets,
+  ]) {
+    await copyFile(join(web, asset), join(staging, asset));
+  }
+  await cp(join(web, "out"), join(staging, "out"), { recursive: true });
+  await writeFile(join(staging, "index.html"), `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="0; url=/control.html">
+  <title>Spire Swarm Control</title>
+</head>
+<body><a href="/control.html">Open Spire Swarm Control</a></body>
+</html>
+`);
+  await writeFile(join(staging, "_headers"), `/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+`);
+  await rm(dist, { recursive: true, force: true });
+  await rename(staging, dist);
+} finally {
+  await rm(staging, { recursive: true, force: true });
+}
+console.log(`Built Cloudflare deployment assets in ${dist}`);

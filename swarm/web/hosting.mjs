@@ -23,13 +23,18 @@ export const controlAssets = [
   "control-192.png", "control-512.png", "mesh_room.mjs",
 ];
 
-export async function loadAssets(pageFiles, index) {
-  const manifestPath = "out/otp/manifest.json";
+const manifestPath = "out/otp/manifest.json";
+
+export async function cookedAssets() {
   const manifest = JSON.parse(await readFile(join(web, manifestPath), "utf8"));
-  const cooked = [
+  return [
     "out/index.mjs", "out/worker.mjs", "out/beam.emu.mjs", "out/beam.wasm", manifestPath,
     ...Object.values(manifest.bundles).map(({ tar }) => `out/otp/${tar}`),
   ];
+}
+
+export async function loadAssets(pageFiles, index) {
+  const cooked = await cookedAssets();
   const files = new Map();
   const sizes = [];
   for (const path of [...cooked, ...pageFiles]) {

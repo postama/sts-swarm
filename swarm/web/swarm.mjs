@@ -1,6 +1,6 @@
 import { ManifestState, maxLeaseMs, pinAuthority, sameManifest, wireMessage } from "./protocol.mjs";
 import { DurableRoom } from "./durable_room.mjs";
-import { MeshRoom, roomSettings } from "./mesh_room.mjs";
+import { MeshRoom, roomDefaults, roomSettings } from "./mesh_room.mjs";
 import { WorkerPool } from "./worker_pool.mjs";
 
 const workers = 2;
@@ -8,7 +8,9 @@ const peerId = crypto.randomUUID();
 const get = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 get("room").value = params.get("room") ?? "practice";
-get("signaling").value = params.get("signaling") ?? location.origin.replace(/^http/, "ws");
+const defaults = roomDefaults(location, params.get("signaling"));
+get("signaling").value = defaults.signaling;
+get("ice").value = defaults.ice;
 get("admin").value = params.get("admin") ?? "";
 
 let room;

@@ -4,6 +4,18 @@ import { RtcRoom } from "./rtc_room.mjs";
 const presenceInterval = 2000;
 const presenceTimeout = 7000;
 
+export function roomDefaults(location, signalingOverride = null) {
+  const hostname = location.hostname.replace(/\.$/, "");
+  const loopback = hostname === "localhost" || hostname.endsWith(".localhost") ||
+    /^127(?:\.\d+){3}$/.test(hostname) || hostname === "[::1]";
+  const hosted = location.protocol === "https:" && !loopback && signalingOverride === null;
+  return {
+    hosted,
+    signaling: signalingOverride ?? location.origin.replace(/^http/, "ws"),
+    ice: hosted ? JSON.stringify([{ urls: "stun:stun.cloudflare.com:3478" }]) : "[]",
+  };
+}
+
 export function roomSettings(signaling, room, ice) {
   const url = new URL(signaling);
   if (!["ws:", "wss:"].includes(url.protocol) || url.username || url.password) {

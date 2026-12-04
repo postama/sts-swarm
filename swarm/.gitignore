@@ -7,3 +7,5 @@
 /web/swarm-reference.json
 /web/swarm-report.json
 /.swarm-store/
+/dist/
+/.wrangler/
