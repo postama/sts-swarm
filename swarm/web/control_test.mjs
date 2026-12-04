@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
+import { durabilityPath } from "../signaling/durability.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
 import { reports, waitFor, withChrome } from "./chrome.mjs";
@@ -88,7 +89,7 @@ function exactParity(report, reference) {
   }
 }
 
-async function exercise(devtools, browser, origin, reference) {
+async function exercise(devtools, browser, origin, reference, storageProbe) {
   const evaluate = (tab, script) => devtools.evaluate(tab.sessionId, script);
   const click = (tab, id) => evaluate(tab, `document.getElementById(${JSON.stringify(id)}).click()`);
   const until = (tabs, label, predicate) => waitFor(async () => {
@@ -111,6 +112,10 @@ async function exercise(devtools, browser, origin, reference) {
     ([view]) => view.joined && view.canSign && view.engineVersion && view.room === "main");
   assert.equal(await evaluate(main, 'document.querySelector("#room").closest("details").open'), false);
   assert.equal(await evaluate(main, 'document.querySelector("#launch").disabled'), false);
+  await evaluate(main, 'document.querySelector("#count").value = 1; document.querySelector("#size").value = 1');
+  await click(main, "launch");
+  const [withoutStorage] = await until([main], "signed launch without durable storage",
+    ([view]) => view.manifest && view.storageStatus.startsWith("Durable storage unavailable."));
   await click(main, "invite");
   const defaultInvite = new URL(await evaluate(main, "window.copiedInvite"));
   assert.equal(defaultInvite.searchParams.get("room"), "main");
@@ -119,12 +124,22 @@ async function exercise(devtools, browser, origin, reference) {
   await until([invited], "the invite auto-connects the worker",
     ([view]) => view.joined && view.room === "main" && view.connected === 1);
   assert.equal(await evaluate(invited, 'Object.keys(localStorage).some((key) => key.startsWith("spire-admin:"))'), false);
+  await until([main], "the signed run completes without durable storage",
+    ([view]) => view.results.length === 1 && view.storageStatus.startsWith("Durable storage unavailable."));
   await devtools.close(invited);
   const cached = await devtools.open(`${origin}/swarm.html`, undefined, workerBrowser);
   await until([cached], "the worker uses its saved public pin on a bare URL",
     ([view]) => view.joined && view.room === "main" && view.connected === 1);
   await devtools.close(cached);
   await devtools.call("Target.disposeBrowserContext", { browserContextId: workerContextId });
+  assert.equal(storageProbe.writeAttempts, 0, "No durable writes are attempted while the store returns 501");
+  storageProbe.enabled = true;
+  const index = new URL("/rooms/main/index", origin);
+  index.searchParams.set("admin", defaultInvite.searchParams.get("admin"));
+  await waitFor(async () => {
+    const entries = await (await fetch(index)).json();
+    return entries[`${withoutStorage.manifest.id}/manifest`];
+  }, "the queued admin write reaches storage once it is available");
   await devtools.close(main);
 
   const draft = await devtools.open(`${origin}/control.html?room=draft-phone`, `(() => {
@@ -311,10 +326,22 @@ const files = await loadAssets([
 ], "control.html");
 const reference = JSON.parse(files.get("/swarm-reference.json").raw);
 const directory = await mkdtemp(join(tmpdir(), "spire-control-store-"));
+const durable = localDurability(directory);
+const storageProbe = { enabled: false, writeAttempts: 0 };
 let service;
 try {
-  service = await serve(files, { attach: attachRelay, handleRequest: localDurability(directory) });
-  await withChrome(options.chrome, (devtools, browser) => exercise(devtools, browser, service.origin, reference));
+  service = await serve(files, {
+    attach: attachRelay,
+    handleRequest(request, response) {
+      if (storageProbe.enabled) return durable(request, response);
+      if (!durabilityPath(new URL(request.url, "http://localhost").pathname)) return false;
+      if (request.method === "PUT") storageProbe.writeAttempts++;
+      response.writeHead(501).end("Durability disabled");
+      return true;
+    },
+  });
+  await withChrome(options.chrome, (devtools, browser) =>
+    exercise(devtools, browser, service.origin, reference, storageProbe));
 } finally {
   if (service) {
     for (const socket of service.relay.clients) socket.terminate();

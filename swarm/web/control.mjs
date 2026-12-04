@@ -156,14 +156,14 @@ async function refreshStore() {
   refreshing = true;
   try {
     const messages = await storage.load();
-    if (messages) {
-      const restoreIndex = () => restore(messages);
-      if (mesh) await mesh.enqueue(restoreIndex);
-      else await restoreIndex();
-      storageStatus = "Durable store checked.";
-    } else {
-      storageStatus = "Durable store unavailable.";
+    if (messages === null) {
+      storageStatus = "Durable storage unavailable. Experiments can continue on connected peers.";
+      return;
     }
+    const restoreIndex = () => restore(messages);
+    if (mesh) await mesh.enqueue(restoreIndex);
+    else await restoreIndex();
+    storageStatus = "Durable store checked.";
     for (const message of pendingWrites) {
       try {
         await storage.persist(message);

@@ -1,4 +1,4 @@
-const cacheName = "spire-control-v5";
+const cacheName = "spire-control-v6";
 const shell = [
   "./control.html", "./control.mjs", "./manifest.webmanifest", "./control-192.png", "./control-512.png",
   "./swarm-reference.json", "./protocol.mjs", "./mesh_room.mjs", "./rtc_room.mjs", "./durable_room.mjs",

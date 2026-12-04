@@ -298,10 +298,12 @@ bucket_name = "your-spire-swarm-bucket"
 Redeploy with the Cloudflare deploy command above. The browser derives the
 HTTP storage origin from its signaling URL. The Worker uses conditional
 writes for index entries and exposes storage to the static page via CORS.
-Without the binding, storage is reported as unavailable and peer execution
-continues. Treat the bundled endpoint as a trusted-room development service
-and put authentication in front of it before exposing a writable bucket
-to untrusted users.
+Without the binding, the storage API returns HTTP 501. The control page
+shows **Durable storage unavailable**, skips writes, and keeps signed
+commands available to connected peers. Keep a peer online to retain the
+run in memory. Treat the bundled endpoint as a trusted-room development
+service and put authentication in front of it before exposing a writable
+bucket to untrusted users.
 [Cloudflare R2 Workers API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
 
 ### Resilience verification
