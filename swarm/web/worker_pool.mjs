@@ -64,7 +64,8 @@ export class WorkerPool {
   }
 
   warm(kind) {
-    return Promise.all(this.workers.map((_, slot) => this.run(slot, kind, 1, 2)));
+    return Promise.all(this.workers.map(async (_, slot) =>
+      JSON.parse(await this.#rollouts(slot, kind, 1, 2))));
   }
 
   async #call(slot, args, timeoutMs = 120_000) {

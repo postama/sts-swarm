@@ -113,7 +113,7 @@ export async function serve(files, {
       return;
     }
 
-    const gzip = request.headers["accept-encoding"]?.split(/,\s*/).includes("gzip");
+    const gzip = asset.gzip && request.headers["accept-encoding"]?.split(/,\s*/).includes("gzip");
     const body = gzip ? asset.gzip : asset.raw;
     response.setHeader("Vary", "Accept-Encoding");
     if (gzip) response.setHeader("Content-Encoding", "gzip");

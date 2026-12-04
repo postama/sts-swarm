@@ -64,8 +64,10 @@ Each browser worker runs one Popcorn VM with one regular BEAM scheduler.
 Boot time runs from starting the pool to the last worker becoming ready.
 The browser warms each worker on two seeds per workload, then times the
 same chunks as native BEAM, including bridge overhead and VM replacements.
-It replaces each VM after four timed chunks. It compares every digest and
-aggregate field after timing. Speedup is relative to the same runtime's
+A VM has a budget of 256 combats or 32 campaigns, including warmups.
+Oversized chunks span VMs and keep their original digest. A failed call
+reboots its slot before returning the error, and the swarm retries the chunk
+once. The benchmark compares every digest and aggregate field after timing. Speedup is relative to the same runtime's
 one-worker result. Cooked sizes sum the WebAssembly module, JavaScript,
 OTP manifest, and three archives fetched at startup.
 
@@ -156,7 +158,8 @@ reverse proxy with WebSocket upgrades and use its `wss://` URL from the page.
 
 Run these three steps from `swarm/` with the Mix dependencies installed.
 
-1. Build the deploy directory with `node web/build_deploy.mjs`. This cooks
+1. Install the browser runtime with `npm ci --prefix web` and build the deploy
+   directory with `node web/build_deploy.mjs`. This cooks
    Popcorn in production mode, generates the matching native BEAM reference,
    and assembles `dist/`. Use `node web/build_deploy.mjs --skip-build` to
    package an existing matching build and reference.
@@ -277,8 +280,9 @@ The UI counts a chunk as reported when the tab accepts a result, and as
 durable when storage acknowledges both the blob and its index entry.
 A newly joined tab reads and verifies indexed blobs before scheduling work.
 The HTTP API exposes `PUT /blobs/<sha256>` and `GET /blobs/<sha256>`. The
-SHA-256 address covers the serialized message bytes. The separate rollout
-digest covers deterministic native or WASM execution records. The per-room
+SHA-256 address covers the stored bytes. Blobs support up to 16 MiB and
+indexed protocol messages up to 16 KiB. For the heuristic workloads the
+separate rollout digest covers deterministic native or WASM execution records. The per-room
 `/rooms/<room>/index?admin=<public-key-hex>` lists the blob addresses of the
 manifests, lifecycle updates, and completed chunks for that pin. Result and manifest index entries are
 write-once. The local relay and interactive benchmark server use
@@ -551,3 +555,88 @@ produced two terminal digests across WebGPU runs, with the same win,
 HP, and decision count.
 Encoding and the bridge accounted for 4.20 seconds of the eight-simulation
 serial WASM run, with 3.50 seconds in rules and 0.12 seconds in ONNX.
+
+## Milestone F · Hybrid Tactical self-play
+
+A signed Tactical self-play manifest pins a model revision, seed range, chunk
+size, and PUCT simulation budget. The control page defaults to one combat per
+chunk and four simulations per decision. Each worker verifies the SHA-256 of
+the revision descriptor, ONNX graph, and schema before inference. Workers use
+ONNX Runtime Web's WASM provider by default. A worker invite can add
+`provider=webgpu` to request WebGPU with WASM fallback. Milestone E observed
+differences in replay digests between providers, so mixed-provider workers can
+disagree when they repeat the same chunk.
+
+Workers run seeded Ironclad starter-deck combats against three Act I matchups
+in Popcorn. Each result carries a SHA-256 address for the public mechanics
+frames in legal-action order, the corresponding root visit distributions, and
+a terminal `[win, hp_fraction]` label per combat. Truncated combats count toward
+completion and contribute no training rows. Workers upload the experience blob
+before gossiping the result on WebRTC. The durable index records one result per
+manifest and chunk index. Tactical self-play requires the local disk-backed
+signaling store or a Cloudflare deployment with an R2 binding.
+
+From `ml/`, publish the initial model to the same store used by the workers.
+The final component of the printed bundle path is the model revision.
+
+```sh
+MIX_OS_CONCURRENCY_LOCK=0 mix spire.export \
+  --checkpoint CHECKPOINT_SHA256 --out artifacts/models --store STORE
+```
+
+Launch **Tactical self-play** on the control page using that revision. Once the
+manifest has all chunks durably indexed, run the learner from `ml/`.
+
+```sh
+MIX_OS_CONCURRENCY_LOCK=0 mix spire.swarm_learn \
+  --store STORE --room ROOM --admin ROOM_PUBLIC_KEY \
+  --manifest-id MANIFEST_ID --checkpoint CHECKPOINT_SHA256
+```
+
+`STORE` accepts the signaling HTTP(S) origin or the path to its local store
+directory. The learner verifies the signature, completion index, content
+digests, and seed coverage. It fits terminal frames with CPU EXLA using the
+checkpoint's schema, weights, and Adam state. The final JSON line contains
+`checkpoint_sha256` and `model_revision` for the next signed manifest. The
+default epoch count comes from the parent Tactical experiment and can be
+overridden with `--epochs`. Checkpoints and exported bundles default to
+`ml/artifacts/` and `ml/artifacts/models/`.
+
+### Closed-loop verification
+
+From `swarm/`, with Chrome, the pinned npm dependencies, and the Tactical v4
+checkpoint and experiment artifacts available under `ml/artifacts/`:
+
+```sh
+npm ci --prefix web
+npm ci --prefix signaling
+node web/hybrid_learn_test.mjs --headless
+```
+
+The driver uses two compute tabs, the control page, local WebRTC signaling,
+and the disk-backed store over HTTP. It starts both rounds with signed
+manifests, checks that both compute peers contribute, and verifies all
+trajectory digests and seed ranges. It trains for one epoch per round and
+checks each updated export against native CPU EXLA predictions. It uses
+temporary directories for the store and the new checkpoints. Use
+`--checkpoint SHA256` and `--root DIR` to select a different Tactical checkpoint.
+
+### Verified results
+
+Headless Chrome 158.0.8127.108 used ONNX Runtime Web 1.24.3 with the WASM
+provider. Both peers contributed in each round. Round 2 loaded the model
+published by Round 1, and both rounds completed and published a new checkpoint.
+
+| Round | Seeds | Verified chunks | Training decisions | Input → output model revision prefixes | Max ONNX policy error | Max ONNX value error |
+| --- | --- | ---: | ---: | --- | ---: | ---: |
+| 1 | 101–104 | 4/4 | 109 | `3f8552aa` → `ec5907ad` | 2.28e-7 | 1.19e-7 |
+| 2 | 201–204 | 4/4 | 76 | `ec5907ad` → `db588250` | 5.96e-8 | 1.19e-7 |
+
+The focused CPU EXLA test verified that training used the parent's parameters
+and schema and advanced its Adam step counter. The ML and swarm suites passed
+66 and 17 tests respectively. The simulator suite passed 1,654 tests. A
+64-rollout Campaign chunk spanning two replacement boots matched the native
+digest and all aggregate fields. The seven Node tests, headless control and
+resilience tests, signed-launch benchmark, and Wrangler dry-run also passed.
+The hybrid test used loopback WebRTC and the disk-backed store. Live
+Cloudflare/R2 and cross-machine runs remain unverified.
