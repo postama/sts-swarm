@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spire Popcorn benchmark</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { max-width: 64rem; margin: 3rem auto; padding: 0 1rem; }
+    label { margin-right: 1rem; }
+    button, select { font: inherit; }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid GrayText; }
+    .table { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Spire Popcorn benchmark</h1>
+  <p id="bundle"></p>
+  <form>
+    <label>Workers
+      <select id="workers">
+        <option value="all">1, 2, and 4</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="4">4</option>
+      </select>
+    </label>
+    <button>Run benchmark</button>
+  </form>
+  <p id="status" role="status"></p>
+  <div class="table">
+    <table>
+      <thead>
+        <tr>
+          <th>Workload</th><th>Workers</th><th>Pool boot</th><th>Browser sims/s</th>
+          <th>Browser speedup</th><th>Native sims/s</th><th>Native speedup</th><th>Parity</th>
+        </tr>
+      </thead>
+      <tbody id="results"></tbody>
+    </table>
+  </div>
+  <script type="module" src="./benchmark.mjs"></script>
+</body>
+</html>

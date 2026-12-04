@@ -10,5 +10,7 @@ defmodule SpireSwarm.MixProject do
     ]
   end
 
-  def application, do: [extra_applications: [:crypto]]
+  def application do
+    [extra_applications: [:crypto], mod: {SpireSwarm.Application, []}]
+  end
 end
