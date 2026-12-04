@@ -6,7 +6,7 @@ defmodule SpireML.MixProject do
       app: :spire_ml,
       version: "0.1.0",
       elixir: "~> 1.18",
-      elixirc_paths: ["lib", "portable"],
+      elixirc_paths: ["lib", "portable", Path.expand("../swarm/portable", __DIR__)],
       deps: [
         {:spire, path: "../elixir"},
         {:nx, "== 1.0.0"},
@@ -24,9 +24,10 @@ defmodule SpireML.MixProject do
       preferred_envs: [
         "spire.tactical": :accelerated,
         "spire.strategic": :accelerated,
-        "spire.export": :accelerated
+        "spire.export": :accelerated,
+        "spire.swarm_learn": :accelerated
       ]
     ]
 
-  def application, do: [extra_applications: [:crypto, :logger]]
+  def application, do: [extra_applications: [:crypto, :inets, :logger, :public_key, :ssl]]
 end

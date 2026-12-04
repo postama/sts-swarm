@@ -34,6 +34,18 @@ defmodule SpireML.Trainer do
     {initial, state, losses}
   end
 
+  def resume(checkpoint) do
+    %{
+      model_state: Nx.deserialize(checkpoint.parameters),
+      optimizer_state: Nx.deserialize(checkpoint.optimizer),
+      loss_scale_state: %{},
+      i: Nx.tensor(0),
+      loss: Nx.tensor(0.0),
+      y_true: Nx.tensor(0.0),
+      y_pred: Nx.tensor(0.0)
+    }
+  end
+
   def compiler_options("evaluator"), do: [compiler: Nx.Defn.Evaluator]
 
   def compiler_options("exla") do

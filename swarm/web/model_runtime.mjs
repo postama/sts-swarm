@@ -2,11 +2,15 @@ export async function createTacticalModel(bytes, schema, preferred = "webgpu") {
   let ort;
 
   async function open(provider) {
-    ort = provider === "webgpu"
-      ? await import("/ort/ort.webgpu.min.mjs")
-      : await import("/ort/ort.wasm.min.mjs");
+    if (provider === "wasm" && globalThis.process?.versions?.node) {
+      ort = await import("onnxruntime-web");
+    } else {
+      ort = provider === "webgpu"
+        ? await import("/ort/ort.webgpu.min.mjs")
+        : await import("/ort/ort.wasm.min.mjs");
+      ort.env.wasm.wasmPaths = new URL("/ort/", import.meta.url).href;
+    }
     ort.env.wasm.numThreads = 1;
-    ort.env.wasm.wasmPaths = new URL("/ort/", import.meta.url).href;
     return ort.InferenceSession.create(bytes, { executionProviders: [provider] });
   }
 

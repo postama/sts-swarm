@@ -247,15 +247,7 @@ defmodule SpireML.Strategic do
     compiler = Trainer.compiler_options(config["compiler"])
     {_, predict} = Axon.build(model.build(checkpoint.schema, config), compiler)
 
-    state = %{
-      model_state: Nx.deserialize(checkpoint.parameters),
-      optimizer_state: Nx.deserialize(checkpoint.optimizer),
-      loss_scale_state: %{},
-      i: Nx.tensor(0),
-      loss: Nx.tensor(0.0),
-      y_true: Nx.tensor(0.0),
-      y_pred: Nx.tensor(0.0)
-    }
+    state = Trainer.resume(checkpoint)
 
     %{checkpoint: id, schema: checkpoint.schema, state: state, predict: predict}
   end
