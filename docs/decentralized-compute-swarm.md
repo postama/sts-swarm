@@ -171,6 +171,11 @@ Build locally in Elixir before introducing Popcorn or WebRTC:
 ### Track 2 (Interface Guardrails Only Until Track 1 Completes): Milestones D–G
 
 - **Milestone D — Mobile Control Plane:** Thin static/PWA client connecting to any reachable peer for compact materialized views (active workers, throughput, experiment progress, exact vs. stale indicators) and publishing signed admin commands.
+  - *Control Plane UX Polish (recorded follow-up from live dogfooding):*
+    - Separate **Experiments** and **Workers** tabs/views (workers contribute to shared experiments rather than experiments looking per-worker).
+    - Allow configuring/launching/queuing experiments before any worker has connected (do not gate Launch on an online worker's engine-version dropdown).
+    - Auto-generate and persist the Ed25519 admin keypair automatically when creating a room (no manual "Generate key" step or room-rename lockout).
+    - Tuck low-level settings (signaling URL, ICE/STUN JSON, raw 64-char public key hex, engine version hash, key backup/import) into a collapsible **Debug / Advanced** panel.
 - **Milestone E — Model-Guided Browser Simulations:** Load exported policy/value models into browser workers (ONNX Runtime Web / WebGPU), benchmark rules-engine vs. inference vs. MCTS overhead and batching.
 - **Milestone F — Continuous Distributed Learning:** Connect browser rollout workers to continuous learning (starting with the hybrid native BEAM learner baseline, publishing immutable model revisions, then optionally comparing decentralized gossip/ES approaches).
 - **Milestone G — Multiple Simultaneous Experiments:** Schedule independent model experiments (e.g., 100K vs. 1M parameters) across shared workers with dynamic resource allocation and optional trajectory sharing.
