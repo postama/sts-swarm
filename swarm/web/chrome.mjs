@@ -47,8 +47,8 @@ class DevTools {
     }
   }
 
-  async open(url, beforeJoin, { init, mobile } = {}) {
-    const { targetId } = await this.call("Target.createTarget", { url: "about:blank" });
+  async open(url, beforeJoin, { init, mobile, browserContextId } = {}) {
+    const { targetId } = await this.call("Target.createTarget", { url: "about:blank", browserContextId });
     const { sessionId } = await this.call("Target.attachToTarget", { targetId, flatten: true });
     if (init) {
       await this.call("Page.enable", {}, sessionId);
@@ -141,16 +141,11 @@ export async function withChrome(chromePath, run) {
 export async function openAdmin(devtools, origin, room) {
   const url = new URL("/control.html", origin);
   url.searchParams.set("room", room);
-  const tab = await devtools.open(url.href, `(async () => {
-    document.querySelector("#generate").click();
-    while (!document.querySelector("#admin").value) {
-      await new Promise(resolve => setTimeout(resolve, 20));
-    }
-  })()`);
+  const tab = await devtools.open(url.href);
   try {
     await waitFor(async () => {
       const report = await devtools.evaluate(tab.sessionId, "window.swarmStatus()");
-      return report.joined && report.canSign;
+      return report.joined && report.canSign && report.engineVersion;
     }, "control plane joins as admin");
     const workerUrl = await devtools.evaluate(tab.sessionId, `(() => {
       document.querySelector("#invite").click();

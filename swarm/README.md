@@ -168,11 +168,13 @@ Run these three steps from `swarm/` with the Mix dependencies installed.
    [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
 
 Open the HTTPS URL printed by Wrangler **on the phone**. It opens the
-control page. Under **Admin access**, generate a room key, download its
-backup, then connect and create a worker invite. Open the invite **on the
-Mac** and select **Join with 2 workers**. When the phone shows **Live** and
-two active workers, launch the default experiment. Pause and resume from
-the phone and check for 32/32 native BEAM parity on the Mac. Start another
+control page. Name the room or leave it blank, then select **Connect** to
+create and save its admin key in the browser. Select **Launch signed
+experiment** before the Mac joins. Use **Copy worker invite link**, open the
+invite **on the Mac**, and select **Join with 2 workers**. The Mac picks up
+the queued experiment automatically. Check the **Workers** view on the phone
+for two live worker slots. Return to **Experiments** to pause and resume,
+then check for 32/32 native BEAM parity on the Mac. Start another
 experiment to try **Cancel**. To check the store-only view across devices,
 enable the [optional R2 binding](#optional-cloudflare-r2) before deploying.
 
@@ -348,23 +350,27 @@ peer disconnects, the control page reads the room's content-addressed store
 and marks the view **Stale / store-only**. Reading the store still requires
 network access to its HTTP endpoint.
 
-1. Enter the signaling URL and a fresh room name, or leave the room blank for
-   a generated name. Open **Admin access**, generate the room key, and download
-   the key backup. Keep that private JSON file on the admin device or in secure
-   backup. The page holds the key in memory for the session. Import the backup
-   after reopening the page or when moving admin duties to another device.
-2. Connect, then create a worker invite. Share the generated `swarm.html` URL
-   with compute operators. It carries the room, relay URL, and pinned public
-   key. On each worker device, open the link, configure ICE if needed, and
-   join. To view the room without compute, open `control.html` with the same
-   public room settings.
-3. Choose an engine advertised by a connected compute peer and launch. The
-   default is 32 chunks of 64 combat rollouts starting at seed 101. The
-   dashboard shows responsive compute peers by runtime and worker slot.
-   Each slot reports its most recent measured chunk rate, including any VM
-   replacement on that chunk. The aggregate sums the currently fresh rates.
-   Reported progress counts distinct accepted results. Durable progress counts
-   results present in the store's index with verified blob hashes.
+1. Enter a room name or leave it blank and select **Connect**. The control
+   page creates an Ed25519 admin key for a new room and saves it in the
+   browser for that signaling origin and room. Reopen the same room in the
+   same browser to reuse its key. To open another room, edit the name and
+   select **Open room**. Find the relay and ICE settings, public key, engine
+   version, and backup or import controls under **Debug / Advanced**. Keep the
+   private backup secure when moving admin duties to another device.
+2. Select **Copy worker invite link** and share it with compute operators.
+   It carries the room and public pin, plus a relay override if needed.
+   Operators open it and join. An observer can open `control.html` with the
+   same room and pin. Workers can remain disconnected while you launch.
+3. Use **Experiments** to launch and monitor shared runs. The deployed
+   native reference provides the engine version while workers are absent.
+   If connected workers advertise a different version, the next launch can
+   use it. A queued experiment reaches later workers over WebRTC; keep the
+   control page open or enable durable storage for recovery after closing it.
+   The default launch uses 32 chunks of 64 combat rollouts starting at seed
+   101. Reported progress counts distinct accepted results. Durable progress
+   counts indexed results with verified blob hashes. The **Workers** view
+   lists responsive slots by runtime and shows each slot’s latest measured
+   chunk rate. The aggregate sums the fresh rates.
 4. Use **Pause**, **Resume**, or **Cancel** on the selected experiment. A
    verified pause or cancel stops new claims. In-flight chunks can complete
    and be stored. Use a single active signing device per room so it issues one
@@ -410,18 +416,21 @@ npx wrangler deploy --dry-run --config signaling/wrangler.toml
 The control harness uses a narrow touch viewport, two Chrome compute tabs
 with two Popcorn slots each, actual WebRTC DataChannels, a temporary disk
 store, and a native BEAM reference. It tests worker-originated unsigned and
-wrong-key commands, a legitimate stale signed replay, signed pause/resume,
-cancel, and restoration in a fresh store-only observer. It checks every
+wrong-key commands, a legitimate stale signed replay, signed launch with
+zero workers, automatic pickup over WebRTC when workers join, pause/resume,
+cancel, and restoration in a fresh store-only observer. It also checks
+automatic admin key recovery and worker invite copying. It checks every
 chunk digest and aggregate field against native BEAM and checks the control
 PWA for zero compute worker boots. Use `--skip-build` to reuse the cooked
 bundle and reference from the same build.
 
 On December 4, 2026, headless Chrome 158.0.8127.108 rejected six unauthorized
-commands at each receiving peer. The 390 × 844 control page saw four active
-slots, paused at 4 reported chunks, and resumed to 32/32 exact matches on
-both compute tabs and the phone. A second experiment stopped issuing claims
-after cancel. A fresh observer recovered 8 durable chunks in store-only
-mode and imported the admin key backup. The control page booted zero compute
+commands at each receiving peer. The 390 × 844 control page queued a signed
+run with zero workers. Both compute tabs picked up the manifest over
+WebRTC. The phone paused with 2 chunks reported and resumed to 32/32 exact
+matches on both compute tabs and the phone. A second experiment stopped
+issuing claims after cancel. A fresh observer recovered 6 durable chunks
+in store-only mode and imported the admin key backup. The control page booted zero compute
 workers. The test deliberately paces chunks for the mid-run assertions, so
 the throughput sample is a presence check.
 
@@ -429,7 +438,8 @@ All three resilience scenarios still matched 32/32. The signed-launch
 benchmark matched 32/32 with either one or two compute tabs and recorded
 115.82 and 318.40 sims/s respectively. The ExUnit suite passed 13 tests,
 including verification in both directions between OTP and Node Web Crypto.
-Both signaling and storage tests passed. Wrangler 4.171.0 bundled the
+All six Node tests passed, including mocked TURN issuance and fallback.
+Wrangler 4.171.0 bundled the
 Worker and the static assets in a dry run. Local Wrangler served the root
 redirect and WASM with the isolation headers, upgraded the signaling
 WebSocket, and routed the optional storage endpoints. Physical phone

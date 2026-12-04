@@ -25,7 +25,10 @@
     h2 { font-size: 1.08rem; margin: 0 0 .75rem; }
     section, details { margin-top: 1rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: .75rem; }
     summary { cursor: pointer; font-weight: 650; }
-    details > form, details > .actions { margin-top: .75rem; }
+    details > .grid, details > .actions { margin-top: .75rem; }
+    form details { margin-top: 0; }
+    nav button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    #engine { overflow-wrap: anywhere; }
     [hidden] { display: none; }
     form, label { display: grid; gap: .35rem; }
     form { gap: .8rem; }
@@ -57,67 +60,83 @@
       <span id="source" role="status">Stale / store-only</span>
     </header>
 
-    <details id="connection" open>
-      <summary>Room connection</summary>
+    <section aria-label="Room connection">
       <form id="connect">
         <div class="grid">
-          <label>Room <input id="room" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" required autocomplete="off" autocapitalize="off"></label>
-          <label>Signaling URL <input id="signaling" type="url" required autocapitalize="off"></label>
+          <label>Room <input id="room" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" placeholder="New room" autocomplete="off" autocapitalize="off"></label>
         </div>
-        <label>Room admin public key <input id="admin" required maxlength="64" spellcheck="false" autocapitalize="off"></label>
-        <label>ICE override (JSON) <input id="ice" placeholder="Automatic" spellcheck="false"></label>
-        <button class="primary" id="join">Connect</button>
-      </form>
-    </details>
+        <div class="actions">
+          <button class="primary" id="join">Connect</button>
+          <button type="button" id="invite" disabled>Copy worker invite link</button>
+        </div>
+        <p id="room-status" role="status" hidden></p>
+        <label id="invite-field" hidden>Worker invite link <input id="invite-url" readonly></label>
 
-    <section aria-labelledby="progress-title">
-      <h2 id="progress-title">Experiment progress</h2>
-      <label>Experiment <select id="manifest" disabled><option value="">No experiments</option></select></label>
-      <p id="lifecycle">Awaiting a signed manifest</p>
-      <div class="actions">
-        <button id="pause" disabled>Pause</button>
-        <button id="resume" disabled>Resume</button>
-        <button id="cancel" disabled>Cancel</button>
-      </div>
+        <details id="debug">
+          <summary>Debug / Advanced</summary>
+          <div class="grid">
+            <label>Signaling URL <input id="signaling" required autocapitalize="off"></label>
+            <label>ICE override (JSON) <input id="ice" placeholder="Automatic" spellcheck="false"></label>
+          </div>
+          <label>Room admin public key <input id="admin" maxlength="64" spellcheck="false" autocapitalize="off"></label>
+          <p>Engine version <output id="engine">—</output></p>
+          <p id="key-status">Connect to create or restore an admin key.</p>
+          <div class="actions">
+            <button type="button" id="import">Import admin key</button>
+            <input id="key-file" type="file" accept=".json,application/json" hidden>
+            <button type="button" id="backup" disabled>Download key backup</button>
+          </div>
+        </details>
+      </form>
+    </section>
+
+    <nav class="actions" aria-label="Swarm views">
+      <button id="show-experiments" aria-controls="experiments" aria-pressed="true">Experiments</button>
+      <button id="show-workers" aria-controls="worker-view" aria-pressed="false">Workers</button>
+    </nav>
+
+    <div id="experiments">
+      <section aria-labelledby="progress-title">
+        <h2 id="progress-title">Experiment progress</h2>
+        <label>Experiment <select id="manifest" disabled><option value="">No experiments</option></select></label>
+        <p id="lifecycle">Awaiting a signed manifest</p>
+        <div class="actions">
+          <button id="pause" disabled>Pause</button>
+          <button id="resume" disabled>Resume</button>
+          <button id="cancel" disabled>Cancel</button>
+        </div>
+        <dl>
+          <div><dt>Reported chunks</dt><dd id="reported">—</dd></div>
+          <div><dt>Durably stored chunks</dt><dd id="durable">—</dd></div>
+        </dl>
+        <progress id="progress" aria-label="Experiment chunk progress" value="0" max="1"></progress>
+        <p id="store-status"></p>
+      </section>
+      <section aria-labelledby="launch-title">
+        <h2 id="launch-title">Launch experiment</h2>
+        <form id="experiment">
+          <div class="grid">
+            <label>Workload <select id="workload"><option value="combat">Combat</option><option value="run">Campaign</option></select></label>
+            <label>Start seed <input id="seed" type="number" min="0" max="9007199254740991" value="101" required></label>
+            <label>Chunks <input id="count" type="number" min="1" max="1024" value="32" required></label>
+            <label>Rollouts per chunk <input id="size" type="number" min="1" max="64" value="64" required></label>
+          </div>
+          <button class="primary" id="launch" disabled>Launch signed experiment</button>
+        </form>
+      </section>
+    </div>
+
+    <section id="worker-view" aria-labelledby="worker-title" hidden>
+      <h2 id="worker-title">Room workers</h2>
       <dl>
         <div><dt>Active workers</dt><dd id="workers">0</dd></div>
         <div><dt>Aggregate sims/s</dt><dd id="rate">—</dd></div>
-        <div><dt>Reported chunks</dt><dd id="reported">—</dd></div>
-        <div><dt>Durably stored chunks</dt><dd id="durable">—</dd></div>
       </dl>
-      <progress id="progress" aria-label="Experiment chunk progress" value="0" max="1"></progress>
-      <p id="store-status"></p>
-      <table aria-label="Live worker throughput">
+      <p id="no-workers">No compute workers connected.</p>
+      <table aria-label="Live worker throughput" id="worker-table" hidden>
         <thead><tr><th scope="col">Worker</th><th scope="col">Runtime</th><th scope="col">sims/s</th></tr></thead>
         <tbody id="worker-list"></tbody>
       </table>
-    </section>
-
-    <details id="admin-tools">
-      <summary>Admin access</summary>
-      <p id="key-status">Observer access. Generate a key for a new room or import a room key backup.</p>
-      <div class="actions">
-        <button id="generate">Generate key for new room</button>
-        <button id="import">Import admin key</button>
-        <input id="key-file" type="file" accept=".json,application/json" hidden>
-        <button id="backup" disabled>Download key backup</button>
-        <button id="invite" disabled>Create worker invite</button>
-      </div>
-      <label id="invite-field" hidden>Worker invite link <input id="invite-url" readonly></label>
-    </details>
-
-    <section aria-labelledby="launch-title">
-      <h2 id="launch-title">Launch experiment</h2>
-      <form id="experiment">
-        <label>Worker engine <select id="engine" required></select></label>
-        <div class="grid">
-          <label>Workload <select id="workload"><option value="combat">Combat</option><option value="run">Campaign</option></select></label>
-          <label>Start seed <input id="seed" type="number" min="0" max="9007199254740991" value="101" required></label>
-          <label>Chunks <input id="count" type="number" min="1" max="1024" value="32" required></label>
-          <label>Rollouts per chunk <input id="size" type="number" min="1" max="64" value="64" required></label>
-        </div>
-        <button class="primary" id="launch" disabled>Launch signed experiment</button>
-      </form>
     </section>
     <p id="feedback" role="status"></p>
   </main>

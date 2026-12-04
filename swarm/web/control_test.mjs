@@ -20,6 +20,9 @@ if (!options.headless) throw new Error("Run with --headless");
 
 function instrumentControl() {
   window.workerBoots = 0;
+  Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: async (value) => { window.copiedInvite = value; } },
+  });
   window.Worker = class {
     constructor() {
       window.workerBoots++;
@@ -38,8 +41,20 @@ function instrumentControl() {
 async function instrumentWorker() {
   const { WorkerPool } = await import("./worker_pool.mjs");
   const run = WorkerPool.prototype.run;
+  const { promise, resolve } = Promise.withResolvers();
+  window.releaseChunks = resolve;
+
+  // Make the workers discover the queued manifest via WebRTC, even if the phone already indexed it.
+  const fetch = window.fetch;
+  window.fetch = (resource, options) => {
+    if (options?.method === "GET" && new URL(resource, location).pathname.endsWith("/index")) {
+      return Promise.resolve(Response.json({}));
+    }
+    return fetch(resource, options);
+  };
   // Preserve actual BEAM execution and leave time for mid-run commands on fast hosts.
   WorkerPool.prototype.run = async function (...args) {
+    await promise;
     const result = await run.call(this, ...args);
     await new Promise((resolve) => setTimeout(resolve, 350));
     return result;
@@ -80,13 +95,26 @@ async function exercise(devtools, browser, origin, reference) {
     const state = await reports(devtools, tabs);
     return predicate(state) ? state : null;
   }, label, 45_000);
-  const phone = await devtools.open(`${origin}/control.html?room=phone`, `(async () => {
-    document.querySelector("#generate").click();
-    while (!document.querySelector("#admin").value) {
-      await new Promise(resolve => setTimeout(resolve, 20));
-    }
-  })()`, { init: `(${instrumentControl.toString()})()`, mobile: true });
-  await until([phone], "phone admin is connected", ([view]) => view.joined && view.canSign);
+  const mobile = { init: `(${instrumentControl.toString()})()`, mobile: true };
+  const draft = await devtools.open(`${origin}/control.html?room=draft-phone`, `(() => {
+    const room = document.querySelector("#room");
+    room.value = "phone";
+    room.dispatchEvent(new Event("input"));
+  })()`, mobile);
+  await until([draft], "Connect creates an admin key for the edited room", ([view]) => view.joined && view.canSign);
+  const initialPin = await evaluate(draft, 'document.querySelector("#admin").value');
+  assert.equal(await evaluate(draft, 'new URL(location.href).searchParams.get("room")'), "phone");
+  await devtools.close(draft);
+
+  const phone = await devtools.open(`${origin}/control.html?room=phone`, undefined, mobile);
+  await until([phone], "reopening the room restores its key and deployed engine",
+    ([view]) => view.joined && view.canSign && view.engineVersion === reference.manifest.engine_version);
+  assert.equal(await evaluate(phone, 'document.querySelector("#admin").value'), initialPin);
+  assert.equal(await evaluate(phone, 'document.querySelector("#debug").open'), false);
+  await click(phone, "show-workers");
+  assert.equal(await evaluate(phone, 'document.querySelector("#experiments").hidden && !document.querySelector("#worker-view").hidden'), true);
+  await click(phone, "show-experiments");
+  assert.equal(await evaluate(phone, '!document.querySelector("#experiments").hidden && document.querySelector("#worker-view").hidden'), true);
   assert.equal(await evaluate(phone, "window.workerBoots"), 0);
   const backup = await evaluate(phone, `(async () => {
     const original = URL.createObjectURL;
@@ -109,12 +137,21 @@ async function exercise(devtools, browser, origin, reference) {
   assert.deepEqual([...invite.searchParams.keys()].sort(), ["admin", "room", "signaling"]);
   assert.match(invite.searchParams.get("admin"), /^[0-9a-f]{64}$/);
   assert.equal(invite.hash, "");
+  assert.equal(await evaluate(phone, "window.copiedInvite"), invite.href);
+  assert.equal(await evaluate(phone, 'document.querySelector("#launch").disabled'), false);
+  await click(phone, "launch");
+  const [queued] = await until([phone], "signed manifest queued before workers connect", ([view]) =>
+    view.manifest && view.activeWorkers === 0 && view.lifecycle.status === "active");
+  assert.equal(queued.manifest.engine_version, reference.manifest.engine_version);
+  assert.match(await evaluate(phone, 'document.querySelector("#lifecycle").textContent'), /^Queued/);
   const workerSetup = `(${instrumentWorker.toString()})()`;
   const first = await devtools.open(invite.href, workerSetup);
   const second = await devtools.open(invite.href, workerSetup);
   const tabs = [phone, first, second];
   await until(tabs, "phone and both compute peers in full mesh", ([view, a, b]) =>
-    view.source === "live" && view.activeWorkers === 4 && a.connected === 2 && b.connected === 2);
+    view.source === "live" && view.activeWorkers === 4 &&
+    [a, b].every(({ connected, manifest, claimsIssued, recoveredChunks }) => connected === 2 &&
+      manifest?.id === queued.manifest.id && claimsIssued > 0 && recoveredChunks.length === 0));
   assert.equal(await evaluate(first, 'document.querySelector("#launch, #pause, #cancel") === null'), true);
 
   // Send through negotiated DataChannels from the worker's page, including its own unrelated signing key.
@@ -123,9 +160,12 @@ async function exercise(devtools, browser, origin, reference) {
   delete candidate.protocol_version;
   await evaluate(first, `window.sendInvalidAdmin("manifest", ${JSON.stringify(candidate)})`);
   await until([phone, second], "unsigned and wrong-key publications rejected", (snapshots) =>
-    snapshots.every((report) => report.rejected >= 2 && !report.manifest));
+    snapshots.every((report) => report.rejected >= 2 && report.manifest?.id === queued.manifest.id));
+  for (const tab of [phone, second]) {
+    assert.equal(await evaluate(tab, 'document.querySelector("#manifest").options.length'), 1);
+  }
 
-  await click(phone, "launch");
+  await Promise.all([first, second].map((tab) => evaluate(tab, "window.releaseChunks()")));
   const [running] = await until(tabs, "live partial progress and measured throughput", ([view, a, b]) =>
     view.manifest && view.results.length > 0 && view.results.length < 25 && view.simsPerSec > 0 &&
     view.compute.every((peer) => peer.slotSimsPerSec.some((value) => value > 0)) &&
@@ -190,7 +230,8 @@ async function exercise(devtools, browser, origin, reference) {
     !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"))`), true);
   await devtools.close(phone);
   invite.pathname = "/control.html";
-  const reader = await devtools.open(invite.href, undefined, { init: `(${instrumentControl.toString()})()`, mobile: true });
+  const { browserContextId } = await devtools.call("Target.createBrowserContext");
+  const reader = await devtools.open(invite.href, undefined, { ...mobile, browserContextId });
   await waitFor(() => evaluate(reader, `Array.from(document.querySelector("#manifest").options)
     .some(({ value }) => value === ${JSON.stringify(newRun.manifest.id)})`), "fresh PWA restores the canceled manifest");
   await evaluate(reader, select);
@@ -218,13 +259,14 @@ async function exercise(devtools, browser, origin, reference) {
     input.dispatchEvent(new Event("change"));
   })()`);
   await until([reader], "offline observer imports the admin backup", ([view]) => view.canSign);
+  await devtools.call("Target.disposeBrowserContext", { browserContextId });
 
   console.log(JSON.stringify({
     browser: browser.product, viewport: "390 × 844", unauthorizedMessagesRejectedPerRecipient: 6,
     computePeers: running.compute.length, activeWorkers: running.activeWorkers,
     observedSimsPerSec: running.simsPerSec, pausedAtReportedChunks: pausedPhone.results.length,
     nativeParity: "32/32 on both workers and the phone", canceledAtDurableChunks: restored.durableChunks.length,
-    freshObserver: restored.source, controlWorkerBoots: 0,
+    workersAtLaunch: queued.activeWorkers, freshObserver: restored.source, controlWorkerBoots: 0,
   }, null, 2));
 }
 

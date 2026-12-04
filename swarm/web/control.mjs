@@ -1,6 +1,6 @@
 import { DurableRoom } from "./durable_room.mjs";
 import { MeshRoom, roomDefaults, roomSettings } from "./mesh_room.mjs";
-import { fromHex, ManifestState, pinAuthority, sameManifest, signAdmin, toHex } from "./protocol.mjs";
+import { fromHex, ManifestState, pinAuthority, sameManifest, signAdmin, toHex, validRoom } from "./protocol.mjs";
 
 const runtime = "control_plane";
 const workers = 0;
@@ -12,7 +12,8 @@ get("admin").value = params.get("admin") ?? "";
 const defaults = roomDefaults(location, params.get("signaling"));
 get("signaling").value = defaults.signaling;
 
-
+let pinRoom = params.get("room");
+let bundleEngine;
 let authority;
 let credentials;
 let mesh;
@@ -38,6 +39,7 @@ function view() {
   const compute = mesh?.computePeers() ?? [];
   const live = compute.length > 0;
   const durable = stored.get(run?.manifest.id);
+  const deployedWorker = compute.find(({ engineVersion }) => engineVersion === bundleEngine);
   return {
     runtime, workers, peerId, joined: mesh?.joined ?? false, connected: mesh?.ready.size ?? 0,
     source: live ? "live" : "stale/store-only", compute,
@@ -45,6 +47,7 @@ function view() {
     simsPerSec: compute.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
     manifest: run?.manifest, lifecycle: run?.lifecycle, results: [...(run?.results.values() ?? [])],
     durableChunks: [...(durable ?? [])], storageStatus, canSign: canSign(),
+    engineVersion: (deployedWorker ?? compute[0])?.engineVersion ?? bundleEngine,
     rejected: mesh?.rejected ?? 0,
   };
 }
@@ -59,14 +62,18 @@ function render() {
   get("source").textContent = live ? "Live" : "Stale / store-only";
   get("workers").textContent = report.activeWorkers;
   get("rate").textContent = live ? report.simsPerSec.toFixed(1) : "—";
+  get("no-workers").hidden = live;
+  get("worker-table").hidden = !live;
   get("reported").textContent = manifest ? `${results.length}/${manifest.chunk_count}${live ? "" : " last known"}` : "—";
   get("durable").textContent = manifest && stored.has(manifest.id) ?
     `${durableChunks.length}/${manifest.chunk_count}` : "—";
   get("progress").max = manifest?.chunk_count ?? 1;
   get("progress").value = live ? results.length : durableChunks.length;
   const complete = results.length === manifest?.chunk_count;
-  get("lifecycle").textContent = lifecycle ?
-    `${complete ? "Complete" : lifecycle.status} · revision ${lifecycle.revision}` : "Awaiting a signed manifest";
+  const queued = manifest && !complete && lifecycle.status === "active" &&
+    !report.compute.some(({ engineVersion }) => engineVersion === manifest.engine_version);
+  get("lifecycle").textContent = queued ? "Queued · waiting for a compatible worker" :
+    lifecycle ? `${complete ? "Complete" : lifecycle.status} · revision ${lifecycle.revision}` : "Awaiting a signed manifest";
   get("store-status").textContent = storageStatus;
   get("worker-list").replaceChildren(...report.compute.flatMap((peer) =>
     peer.slotSimsPerSec.map((rate, index) => {
@@ -76,27 +83,26 @@ function render() {
       }
       return row;
     })));
-  const engines = [...new Set(report.compute.map(({ engineVersion }) => engineVersion))];
-  const engine = get("engine");
-  const current = engine.value;
-  if (JSON.stringify(engines) !== JSON.stringify([...engine.options].map(({ value }) => value))) {
-    engine.replaceChildren(...engines.map((version) => new Option(version, version)));
-    if (engines.includes(current)) engine.value = current;
-  }
+  get("engine").textContent = report.engineVersion ?? "—";
+  get("room-status").hidden = !authority;
+  if (authority) get("room-status").textContent =
+    `${report.joined ? "Connected" : "Connecting"} · ${authority.room}`;
+  get("join").textContent = mesh ? "Open room" : "Connect";
+  get("join").disabled = busy || Boolean(mesh && get("room").value === authority.room);
 
   const admin = report.canSign && !busy;
   const ongoing = manifest && !complete && lifecycle.status !== "canceled";
-  get("launch").disabled = !admin || !engines.length;
+  get("launch").disabled = !admin || !report.engineVersion;
   get("pause").disabled = !admin || !ongoing || lifecycle.status !== "active";
   get("resume").disabled = !admin || !ongoing || lifecycle.status !== "paused";
   get("cancel").disabled = !admin || !ongoing;
   get("backup").disabled = !credentials || busy;
-  get("invite").disabled = !admin;
-  get("generate").disabled = Boolean(authority || credentials || get("admin").value.trim() || busy);
+  get("invite").disabled = !admin || !report.joined;
   get("import").disabled = busy;
   get("key-status").textContent = credentials ?
-    `Admin key loaded locally for ${credentials.pin.room}. Keep the backup private.` :
-    "Observer access. Generate a key for a new room or import a room key backup.";
+    `Admin key saved on this browser for ${credentials.pin.room}. Keep the backup private.` :
+    authority ? "Observer access. Import this room’s admin backup to sign commands." :
+      "Connect to create or restore an admin key.";
 }
 
 async function apply(message, broadcast = true) {
@@ -189,31 +195,12 @@ async function action(operation) {
   }
 }
 
-function useCredentials(pin, privateKey) {
-  if (authority && (pin.room !== authority.room || pin.publicHex !== authority.publicHex)) {
-    throw new Error("This key backup belongs to another room or pin.");
-  }
-  credentials = { pin, privateKey };
-  get("room").value = pin.room;
-  get("admin").value = pin.publicHex;
+function keyStorage(origin, room) {
+  return `spire-admin:${origin}/${room}`;
 }
 
-get("admin").addEventListener("input", render);
-get("generate").addEventListener("click", () => action(async () => {
-  const room = get("room").value || `swarm-${crypto.randomUUID()}`;
-  const pair = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
-  const pin = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", pair.publicKey)));
-  useCredentials(pin, pair.privateKey);
-  get("feedback").textContent = "Key generated. Download a backup before closing this page.";
-}));
-
-get("import").addEventListener("click", () => get("key-file").click());
-get("key-file").addEventListener("change", () => action(async () => {
-  const file = get("key-file").files[0];
-  get("key-file").value = "";
-  if (!file) return;
-  if (file.size > 4096) throw new Error("Invalid admin key backup");
-  const { room, publicKey, privateKey } = JSON.parse(await file.text());
+async function importBackup(backup) {
+  const { room, publicKey, privateKey } = backup;
   const pin = await pinAuthority(room, publicKey);
   if (typeof privateKey !== "string" || !/^[0-9a-f]{96}$/.test(privateKey)) {
     throw new Error("Invalid Ed25519 private key backup");
@@ -222,47 +209,126 @@ get("key-file").addEventListener("change", () => action(async () => {
   const challenge = crypto.getRandomValues(new Uint8Array(32));
   const signature = await crypto.subtle.sign("Ed25519", key, challenge);
   if (!await crypto.subtle.verify("Ed25519", pin.key, signature, challenge)) {
-    throw new Error("The private key does not match the backup's public key.");
+    throw new Error("The private key does not match the backup’s public key.");
   }
-  if (get("admin").value && get("admin").value !== pin.publicHex) {
-    throw new Error("The backup does not match the public key entered for this room.");
+  return { pin, privateKey: key };
+}
+
+async function exportBackup({ pin, privateKey }) {
+  return {
+    room: pin.room, publicKey: pin.publicHex,
+    privateKey: toHex(await crypto.subtle.exportKey("pkcs8", privateKey)),
+  };
+}
+
+async function roomCredentials(origin, room, publicKey) {
+  const storageKey = keyStorage(origin, room);
+  const prepare = async () => {
+    const read = () => JSON.parse(localStorage.getItem(storageKey));
+    const saved = read();
+    if (saved && saved.room !== room) throw new Error("Saved admin key is for a different room.");
+    if (saved && (!publicKey || saved.publicKey === publicKey)) {
+      return importBackup(saved);
+    }
+    if (publicKey) return { pin: await pinAuthority(room, publicKey) };
+
+    const pair = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+    const pin = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", pair.publicKey)));
+    const created = { pin, privateKey: pair.privateKey };
+    const backup = await exportBackup(created);
+    const concurrent = read();
+    if (concurrent) return importBackup(concurrent);
+    localStorage.setItem(storageKey, JSON.stringify(backup));
+    return created;
+  };
+  return navigator.locks ? navigator.locks.request(storageKey, prepare) : prepare();
+}
+
+get("room").addEventListener("input", () => {
+  if (!authority && pinRoom && get("room").value !== pinRoom) get("admin").value = "";
+  render();
+});
+get("admin").addEventListener("input", () => { pinRoom = get("room").value; });
+
+get("import").addEventListener("click", () => get("key-file").click());
+get("key-file").addEventListener("change", () => action(async () => {
+  const file = get("key-file").files[0];
+  get("key-file").value = "";
+  if (!file) return;
+  if (file.size > 4096) throw new Error("Invalid admin key backup");
+  const imported = await importBackup(JSON.parse(await file.text()));
+  const { pin } = imported;
+  const requested = get("admin").value.trim();
+  if ((authority && (pin.room !== authority.room || pin.publicHex !== authority.publicHex)) ||
+      (!authority && requested && get("room").value === pin.room && requested !== pin.publicHex)) {
+    throw new Error("The backup does not match this room’s public key.");
   }
-  useCredentials(pin, key);
+  const origin = new URL(get("signaling").value).origin;
+  localStorage.setItem(keyStorage(origin, pin.room), JSON.stringify(await exportBackup(imported)));
+  credentials = imported;
+  if (!authority) get("room").value = pin.room;
+  get("admin").value = pin.publicHex;
+  pinRoom = pin.room;
 }));
 
 get("backup").addEventListener("click", () => action(async () => {
-  const { pin, privateKey } = credentials;
-  const backup = { room: pin.room, publicKey: pin.publicHex,
-    privateKey: toHex(await crypto.subtle.exportKey("pkcs8", privateKey)) };
+  const backup = await exportBackup(credentials);
   const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${pin.room}-admin-key.json`;
+  link.download = `${backup.room}-admin-key.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }));
 
-get("invite").addEventListener("click", () => {
+get("invite").addEventListener("click", async () => {
   if (!canSign()) return;
   const link = new URL("./swarm.html", location.href);
   link.searchParams.set("room", authority.room);
   const signaling = get("signaling").value;
   if (!defaults.hosted || signaling !== defaults.originSignaling) link.searchParams.set("signaling", signaling);
   link.searchParams.set("admin", authority.publicHex);
-  get("invite-field").hidden = false;
   get("invite-url").value = link.href;
-  get("invite-url").select();
+  try {
+    await navigator.clipboard.writeText(link.href);
+    get("invite-field").hidden = true;
+    get("feedback").textContent = "Worker invite copied.";
+  } catch {
+    get("invite-field").hidden = false;
+    get("invite-url").select();
+    get("feedback").textContent = "Select and copy the worker invite.";
+  }
 });
 
 get("connect").addEventListener("submit", (event) => {
   event.preventDefault();
   void action(async () => {
-    if (mesh) return;
-    const pin = await pinAuthority(get("room").value, get("admin").value.trim());
-    const { url, iceServers } = await roomSettings(get("signaling").value, pin.room, get("ice").value, defaults);
-    authority = pin;
-    for (const input of event.target.elements) input.disabled = true;
-    get("connection").open = false;
+    const room = get("room").value || `swarm-${crypto.randomUUID()}`;
+    if (!validRoom(room)) throw new Error("Use letters, digits, hyphens, or underscores for the room name.");
+    const page = new URL(location.href);
+    page.searchParams.set("room", room);
+    if (mesh) {
+      if (room === authority.room) return;
+      page.searchParams.delete("admin");
+      location.assign(page);
+      return;
+    }
+
+    const { url, iceServers } = await roomSettings(get("signaling").value, room, get("ice").value, defaults);
+    const access = await roomCredentials(url.origin, room, get("admin").value.trim());
+    authority = access.pin;
+    credentials = access.privateKey ? access : undefined;
+    get("room").value = room;
+    get("admin").value = authority.publicHex;
+    for (const id of ["signaling", "ice", "admin"]) get(id).readOnly = true;
+    if (get("signaling").value !== defaults.originSignaling) {
+      page.searchParams.set("signaling", get("signaling").value);
+    } else {
+      page.searchParams.delete("signaling");
+    }
+    page.searchParams.set("admin", authority.publicHex);
+    history.replaceState(null, "", page);
+
     storage = new DurableRoom(url, authority);
     await refreshStore();
     mesh = new MeshRoom({
@@ -289,7 +355,8 @@ get("experiment").addEventListener("submit", (event) => {
   event.preventDefault();
   if (!canSign()) return;
   void action(async () => {
-    const { value: engine_version } = get("engine");
+    const engine_version = view().engineVersion;
+    if (!engine_version) return;
     const id = crypto.randomUUID();
     await publish("manifest", {
       id, engine_version, workload: get("workload").value,
@@ -310,6 +377,25 @@ for (const [button, status] of [["pause", "paused"], ["resume", "active"], ["can
   });
 }
 get("manifest").addEventListener("change", render);
+
+for (const [button, active, otherButton, inactive] of [
+  ["show-experiments", "experiments", "show-workers", "worker-view"],
+  ["show-workers", "worker-view", "show-experiments", "experiments"],
+]) {
+  get(button).addEventListener("click", () => {
+    get(active).hidden = false;
+    get(inactive).hidden = true;
+    get(button).setAttribute("aria-pressed", "true");
+    get(otherButton).setAttribute("aria-pressed", "false");
+  });
+}
+
+void fetch("./swarm-reference.json").then(async (response) => {
+  if (!response.ok) throw new Error(`Native reference returned HTTP ${response.status}`);
+  const { manifest } = await response.json();
+  bundleEngine = manifest.engine_version;
+  render();
+}).catch((error) => console.warn("Deployed engine unavailable", String(error)));
 
 if ("serviceWorker" in navigator) {
   void navigator.serviceWorker.register("./control-sw.js").catch((error) =>
