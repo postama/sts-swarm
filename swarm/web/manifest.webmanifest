@@ -1,0 +1,13 @@
+{
+  "id": "./control.html",
+  "name": "Spire Swarm Control",
+  "short_name": "Spire Control",
+  "start_url": "./control.html",
+  "display": "standalone",
+  "background_color": "#151d29",
+  "theme_color": "#151d29",
+  "icons": [
+    { "src": "./control-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./control-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

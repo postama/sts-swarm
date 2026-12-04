@@ -85,7 +85,7 @@ export class RtcRoom {
       if (["failed", "closed"].includes(connection.connectionState)) this.#drop(peer);
     };
     connection.ondatachannel = ({ channel }) => this.#bind(peer, channel);
-    if (initiate) this.#bind(peer, connection.createDataChannel("spire-swarm-v2"));
+    if (initiate) this.#bind(peer, connection.createDataChannel("spire-swarm-v3"));
     return peer;
   }
 

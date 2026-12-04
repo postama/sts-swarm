@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151d29">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./control-192.png">
+  <title>Spire Swarm Control</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #edf0f5;
+      background: #151d29;
+      --surface: #202c3b;
+      --border: #47596e;
+      --accent: #9ee0c3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100%, 54rem); margin: auto; padding: 1.25rem; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    h1 { font-size: clamp(1.6rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; }
+    h2 { font-size: 1.08rem; margin: 0 0 .75rem; }
+    section, details { margin-top: 1rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: .75rem; }
+    summary { cursor: pointer; font-weight: 650; }
+    details > form, details > .actions { margin-top: .75rem; }
+    [hidden] { display: none; }
+    form, label { display: grid; gap: .35rem; }
+    form { gap: .8rem; }
+    button, input, select { font: inherit; min-height: 44px; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .4rem; background: #141c27; color: inherit; }
+    input, select { width: 100%; min-width: 0; }
+    button { cursor: pointer; width: fit-content; }
+    button:disabled { opacity: .48; cursor: default; }
+    button.primary { background: var(--accent); color: #10251f; border-color: var(--accent); font-weight: 650; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    p { margin: .6rem 0; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; }
+    dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
+    dt { color: #bfccda; font-size: .875rem; }
+    dd { margin: 0; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    #source { color: #ffd28a; font-weight: 650; }
+    #source[data-live="true"] { color: var(--accent); }
+    progress { display: block; width: 100%; accent-color: var(--accent); }
+    table { width: 100%; text-align: left; border-collapse: collapse; }
+    th, td { padding: .4rem .2rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+    th:last-child, td:last-child { text-align: right; }
+    #feedback { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Spire Swarm Control</h1>
+      <span id="source" role="status">Stale / store-only</span>
+    </header>
+
+    <details id="connection" open>
+      <summary>Room connection</summary>
+      <form id="connect">
+        <div class="grid">
+          <label>Room <input id="room" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" required autocomplete="off" autocapitalize="off"></label>
+          <label>Signaling URL <input id="signaling" type="url" required autocapitalize="off"></label>
+        </div>
+        <label>Room admin public key <input id="admin" required maxlength="64" spellcheck="false" autocapitalize="off"></label>
+        <label>ICE servers (JSON) <input id="ice" value="[]" spellcheck="false"></label>
+        <button class="primary" id="join">Connect</button>
+      </form>
+    </details>
+
+    <section aria-labelledby="progress-title">
+      <h2 id="progress-title">Experiment progress</h2>
+      <label>Experiment <select id="manifest" disabled><option value="">No experiments</option></select></label>
+      <p id="lifecycle">Awaiting a signed manifest</p>
+      <div class="actions">
+        <button id="pause" disabled>Pause</button>
+        <button id="resume" disabled>Resume</button>
+        <button id="cancel" disabled>Cancel</button>
+      </div>
+      <dl>
+        <div><dt>Active workers</dt><dd id="workers">0</dd></div>
+        <div><dt>Aggregate sims/s</dt><dd id="rate">—</dd></div>
+        <div><dt>Reported chunks</dt><dd id="reported">—</dd></div>
+        <div><dt>Durably stored chunks</dt><dd id="durable">—</dd></div>
+      </dl>
+      <progress id="progress" aria-label="Experiment chunk progress" value="0" max="1"></progress>
+      <p id="store-status"></p>
+      <table aria-label="Live worker throughput">
+        <thead><tr><th scope="col">Worker</th><th scope="col">Runtime</th><th scope="col">sims/s</th></tr></thead>
+        <tbody id="worker-list"></tbody>
+      </table>
+    </section>
+
+    <details id="admin-tools">
+      <summary>Admin access</summary>
+      <p id="key-status">Observer access. Generate a key for a new room or import a room key backup.</p>
+      <div class="actions">
+        <button id="generate">Generate key for new room</button>
+        <button id="import">Import admin key</button>
+        <input id="key-file" type="file" accept=".json,application/json" hidden>
+        <button id="backup" disabled>Download key backup</button>
+        <button id="invite" disabled>Create worker invite</button>
+      </div>
+      <label id="invite-field" hidden>Worker invite link <input id="invite-url" readonly></label>
+    </details>
+
+    <section aria-labelledby="launch-title">
+      <h2 id="launch-title">Launch experiment</h2>
+      <form id="experiment">
+        <label>Worker engine <select id="engine" required></select></label>
+        <div class="grid">
+          <label>Workload <select id="workload"><option value="combat">Combat</option><option value="run">Campaign</option></select></label>
+          <label>Start seed <input id="seed" type="number" min="0" max="9007199254740991" value="101" required></label>
+          <label>Chunks <input id="count" type="number" min="1" max="1024" value="32" required></label>
+          <label>Rollouts per chunk <input id="size" type="number" min="1" max="64" value="64" required></label>
+        </div>
+        <button class="primary" id="launch" disabled>Launch signed experiment</button>
+      </form>
+    </section>
+    <p id="feedback" role="status"></p>
+  </main>
+  <script type="module" src="./control.mjs"></script>
+</body>
+</html>

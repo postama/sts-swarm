@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { localDurability } from "../signaling/storage_local.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { reports, waitFor, withChrome } from "./chrome.mjs";
-import { loadAssets, mix, serve } from "./hosting.mjs";
+import { controlAssets, loadAssets, mix, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -90,14 +90,14 @@ if (!options["skip-build"]) {
 }
 
 const files = await loadAssets([
-  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs", "durable_room.mjs", "swarm-reference.json",
+  "swarm.html", "swarm.mjs", "rtc_room.mjs", "worker_pool.mjs", "protocol.mjs", "durable_room.mjs", "swarm-reference.json", ...controlAssets,
 ], "swarm.html");
 const { server, origin, relay } = await serve(files, {
   host: options.host, port: Number(options.port), attach: attachRelay,
   handleRequest: options.headless ? undefined : localDurability(resolve(process.env.SWARM_STORE_DIR ??
     join(import.meta.dirname, "../.swarm-store"))),
 });
-console.log(`Swarm available at ${origin}/swarm.html`);
+console.log(`Swarm control available at ${origin}/control.html`);
 
 if (options.headless) {
   try {

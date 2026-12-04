@@ -18,6 +18,11 @@ export function mix(...args) {
   if (result.status !== 0) throw new Error(`mix ${args[0]} failed`);
 }
 
+export const controlAssets = [
+  "control.html", "control.mjs", "control-sw.js", "manifest.webmanifest",
+  "control-192.png", "control-512.png", "mesh_room.mjs",
+];
+
 export async function loadAssets(pageFiles, index) {
   const manifestPath = "out/otp/manifest.json";
   const manifest = JSON.parse(await readFile(join(web, manifestPath), "utf8"));
@@ -34,7 +39,8 @@ export async function loadAssets(pageFiles, index) {
       : gzipSync(raw);
     const extension = path.split(".").at(-1);
     const type = {
-      mjs: "text/javascript", html: "text/html", json: "application/json",
+      mjs: "text/javascript", js: "text/javascript", html: "text/html", json: "application/json",
+      webmanifest: "application/manifest+json", png: "image/png",
       wasm: "application/wasm", tar: "application/x-tar",
     }[extension];
     files.set(`/${path}`, { type, raw, gzip });

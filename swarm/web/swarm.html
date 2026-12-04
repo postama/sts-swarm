@@ -21,13 +21,12 @@
   <form>
     <label>Signaling URL <input id="signaling" required></label>
     <label>Room <input id="room" value="practice" pattern="[A-Za-z0-9_\-]{1,64}" required></label>
+    <label>Room admin public key <input id="admin" required autocapitalize="off" spellcheck="false"></label>
     <label>ICE servers (JSON) <input id="ice" value="[]"></label>
     <button id="join">Join with 2 workers</button>
   </form>
-  <p><button id="launch" disabled>Launch 2,048 combat rollouts</button></p>
   <p><label>Manifest <select id="manifest"></select></label></p>
-  <p><button id="pause" disabled>Pause</button> <button id="cancel" disabled>Cancel</button></p>
-  <p id="status" role="status">Join the same room from each tab. Launch from any tab to start a new experiment.</p>
+  <p id="status" role="status">Open a worker invite or enter the room and its pinned admin public key.</p>
   <dl>
     <dt>Connected peers</dt><dd id="peers">0</dd>
     <dt>Reported chunks</dt><dd id="chunks">0</dd>
