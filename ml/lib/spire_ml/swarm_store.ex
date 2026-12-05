@@ -65,7 +65,12 @@ defmodule SpireML.SwarmStore do
   end
 
   def publish_model(store, bundle) do
-    files = Enum.map(@model_files, &{&1, File.read!(Path.join(bundle.path, &1))})
+    names =
+      if File.exists?(Path.join(bundle.path, "weights.bin")),
+        do: @model_files ++ ["weights.bin"],
+        else: @model_files
+
+    files = Enum.map(names, &{&1, File.read!(Path.join(bundle.path, &1))})
 
     descriptor =
       Enum.map_join(files, fn {name, bytes} -> "#{name} #{Artifact.digest(bytes)}\n" end)
@@ -79,8 +84,15 @@ defmodule SpireML.SwarmStore do
 
   def model_schema(store, revision) do
     case String.split(read(store, revision), "\n") do
-      ["model.onnx " <> model, "schema.json " <> schema, "parity_fixtures.json " <> parity, ""] ->
-        unless Enum.all?([model, schema, parity], &Regex.match?(@digest, &1)),
+      ["model.onnx " <> model, "schema.json " <> schema, "parity_fixtures.json " <> parity | rest] ->
+        weights =
+          case rest do
+            [""] -> []
+            ["weights.bin " <> hash, ""] -> [hash]
+            _ -> raise ArgumentError, "invalid model descriptor"
+          end
+
+        unless Enum.all?([model, schema, parity | weights], &Regex.match?(@digest, &1)),
           do: raise(ArgumentError, "invalid model descriptor")
 
         store |> read(schema) |> JSON.decode!()

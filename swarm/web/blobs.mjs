@@ -2,6 +2,7 @@ import { toHex } from "./protocol.mjs";
 
 const decoder = new TextDecoder();
 export const bundledModel = "3f8552aa2ff32f4fc59814e93c815ee2593210a4a99edfa0bfcc215c2d6883cc";
+export const bundledTrainingModel = "d035faee6beb481477d8a6b3626f376d31c70479b7c4b5e79d466ec44bcffc47";
 
 export async function sha256(bytes) {
   return toHex(await crypto.subtle.digest("SHA-256", bytes));
@@ -24,16 +25,33 @@ async function readVerified(url, hash) {
   return bytes;
 }
 
-export async function modelBundle(base, revision, site) {
-  const read = site && revision === bundledModel
+async function modelFiles(base, revision, site) {
+  const read = site && [bundledModel, bundledTrainingModel].includes(revision)
     ? (name, hash) => readVerified(new URL(`/models/${revision}/${name}`, site), hash)
     : (_name, hash) => readBlob(base, hash);
   const descriptor = decoder.decode(await read("descriptor.txt", revision));
-  const hashes = /^model\.onnx ([0-9a-f]{64})\nschema\.json ([0-9a-f]{64})\nparity_fixtures\.json ([0-9a-f]{64})\n$/.exec(descriptor);
+  const hashes = /^model\.onnx ([0-9a-f]{64})\nschema\.json ([0-9a-f]{64})\nparity_fixtures\.json ([0-9a-f]{64})\n(?:weights\.bin ([0-9a-f]{64})\n)?$/.exec(descriptor);
   if (!hashes) throw new Error(`Invalid model descriptor ${revision}`);
+  const [, onnx, schemaHash, fixturesHash, weightsHash] = hashes;
+  return {
+    onnx: () => read("model.onnx", onnx),
+    schema: () => read("schema.json", schemaHash).then((bytes) => JSON.parse(decoder.decode(bytes))),
+    weights: () => read("weights.bin", weightsHash),
+    fixturesHash,
+  };
+}
+
+export async function modelBundle(base, revision, site) {
+  const files = await modelFiles(base, revision, site);
+  const [bytes, schema] = await Promise.all([files.onnx(), files.schema()]);
+  return { bytes, schema, fixturesHash: files.fixturesHash };
+}
+
+export async function bundledWeights(site) {
+  const files = await modelFiles(undefined, bundledTrainingModel, site);
   const [bytes, schema] = await Promise.all([
-    read("model.onnx", hashes[1]),
-    read("schema.json", hashes[2]).then((bytes) => JSON.parse(decoder.decode(bytes))),
+    files.weights(),
+    files.schema(),
   ]);
-  return { bytes, schema, fixturesHash: hashes[3] };
+  return { bytes, schema };
 }

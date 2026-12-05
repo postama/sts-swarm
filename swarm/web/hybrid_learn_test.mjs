@@ -202,7 +202,7 @@ try {
   const out = join(root, "models");
   const output = await mlMix("spire.export", "--checkpoint", options.checkpoint,
     "--root", root, "--out", out, "--store", service.origin);
-  const bundle = output.find((line) => line.startsWith("ONNX bundle "));
+  const bundle = output.find((line) => line.startsWith("Tactical bundle "));
   assert(bundle, output.join("\n"));
   const initial = { checkpoint_sha256: options.checkpoint, model_revision: basename(bundle) };
   await withChrome(options.chrome, (devtools, browser) => learn(devtools, browser, service.origin, root, initial));

@@ -7,7 +7,7 @@ defmodule SpireML.Export do
   alias SpireML.Tactical.{Benchmark, Model, Position}
   alias SpireTactical.Features
 
-  @files ~w(model.onnx schema.json parity_fixtures.json)
+  @files ~w(model.onnx schema.json parity_fixtures.json weights.bin)
 
   def run(checkpoint_id, out, options \\ []) do
     root = Keyword.get(options, :root, "artifacts")
@@ -16,6 +16,7 @@ defmodule SpireML.Export do
     experiment = Artifact.read(root, :tactical_experiment, checkpoint.experiment)
     %{"width" => width, "heads" => heads} = config = experiment.spec["model"]
     parameters = Nx.deserialize(checkpoint.parameters)
+    tensors = Graph.parameters(parameters)
     schema = checkpoint.schema
 
     metadata =
@@ -36,22 +37,26 @@ defmodule SpireML.Export do
         search: experiment.spec["search"],
         inputs: Graph.inputs(),
         outputs: Graph.outputs(),
-        reserved_indices: %{padding: 0, unknown: 1}
+        reserved_indices: %{padding: 0, unknown: 1},
+        weights: Enum.map(tensors, fn {name, _, shape, _} -> %{name: name, shape: shape} end)
       })
 
-    {_, predict} = Axon.build(Model.build(schema, config), Trainer.compiler_options(compiler))
-    fixtures = fixtures(predict, parameters, schema)
+    network = Model.build(schema, config)
+    compiler_options = Trainer.compiler_options(compiler)
+    {_, predict} = Axon.build(network, compiler_options)
+    fixtures = fixtures(predict, parameters, schema, network, compiler_options)
 
     contents = [
-      Graph.encode(parameters, width, heads),
+      Graph.encode(tensors, width, heads),
       canonical_json(metadata),
-      canonical_json(fixtures)
+      canonical_json(fixtures),
+      Enum.map(tensors, &elem(&1, 3))
     ]
 
     publish(out, contents)
   end
 
-  defp fixtures(predict, parameters, schema) do
+  defp fixtures(predict, parameters, schema, network, compiler) do
     cases =
       Benchmark.cases(:act_one, [101], :multi_character)
       |> Enum.group_by(& &1.character)
@@ -92,7 +97,37 @@ defmodule SpireML.Export do
           |> Map.delete(:prepared)
           |> Map.merge(reference(predict, parameters, schema, [items]))
         end),
-      batch: reference(predict, parameters, schema, prepared)
+      batch: reference(predict, parameters, schema, prepared),
+      adam: adam_reference(predict, parameters, schema, prepared, network, compiler)
+    }
+  end
+
+  defp adam_reference(predict, parameters, schema, prepared, network, compiler) do
+    examples =
+      Enum.with_index(prepared, fn actions, index ->
+        count = length(actions)
+
+        policy =
+          for action <- 0..(count - 1), do: if(action == rem(index, count), do: 1.0, else: 0.0)
+
+        %{prepared: actions, policy: policy, value: [rem(index, 2), index / 4]}
+      end)
+
+    {inputs, labels} = batch = Model.batch(examples, schema)
+    optimizer = Polaris.Optimizers.adam(learning_rate: 0.003, eps_root: 0.0)
+    {init, update} = Axon.Loop.train_step(network, &Model.loss/2, optimizer)
+    state = Nx.Defn.jit(init, compiler).(batch, parameters)
+    updated = Nx.Defn.jit(update, compiler).(batch, state).model_state
+    loss = Nx.Defn.jit(&Model.loss/2, compiler)
+    predictions = Model.predict_prepared(predict, updated, schema, prepared, length(prepared))
+
+    %{
+      inputs_from: "batch",
+      labels: Nx.to_list(labels),
+      pre_loss: Nx.to_number(loss.(labels, predict.(parameters, inputs))),
+      post_loss: Nx.to_number(loss.(labels, predict.(updated, inputs))),
+      policy: Enum.map(predictions, & &1.policy),
+      value: Enum.map(predictions, & &1.value)
     }
   end
 
@@ -133,8 +168,12 @@ defmodule SpireML.Export do
 
   defp publish(out, contents) do
     files = Enum.zip(@files, Enum.map(contents, &IO.iodata_to_binary/1))
-    hashes = Enum.map(files, fn {name, bytes} -> [name, " ", Artifact.digest(bytes), "\n"] end)
-    digest = hashes |> IO.iodata_to_binary() |> Artifact.digest()
+
+    descriptor =
+      Enum.map_join(files, fn {name, bytes} -> "#{name} #{Artifact.digest(bytes)}\n" end)
+
+    digest = Artifact.digest(descriptor)
+    files = [{"descriptor.txt", descriptor} | files]
     bundle = Path.join(out, digest)
 
     File.mkdir_p!(out)

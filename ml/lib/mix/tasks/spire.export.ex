@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Spire.Export do
   use Mix.Task
-  @shortdoc "Export an immutable Tactical ONNX bundle with CPU EXLA reference frames"
+  @shortdoc "Export immutable Tactical ONNX and training weights with CPU EXLA fixtures"
 
   @impl Mix.Task
   def run(args) do
@@ -19,6 +19,6 @@ defmodule Mix.Tasks.Spire.Export do
       SpireML.SwarmStore.open(options[:store]) |> SpireML.SwarmStore.publish_model(result)
     end
 
-    Mix.shell().info("ONNX bundle #{Path.expand(result.path)}")
+    Mix.shell().info("Tactical bundle #{Path.expand(result.path)}")
   end
 end

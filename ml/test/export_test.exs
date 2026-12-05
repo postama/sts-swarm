@@ -36,7 +36,7 @@ defmodule SpireML.ExportTest do
     assert first ==
              Export.run(checkpoint, Path.join(root, "one"), root: root, compiler: "evaluator")
 
-    for file <- ~w(model.onnx schema.json parity_fixtures.json) do
+    for file <- ~w(descriptor.txt model.onnx schema.json parity_fixtures.json weights.bin) do
       assert File.read!(Path.join(first.path, file)) == File.read!(Path.join(second.path, file))
     end
 
@@ -56,8 +56,14 @@ defmodule SpireML.ExportTest do
 
     assert metadata["opset"] >= 17
 
+    assert File.stat!(Path.join(first.path, "weights.bin")).size ==
+             Enum.sum(Enum.map(metadata["weights"], &(4 * Enum.product(&1["shape"]))))
+
     fixtures = first.path |> Path.join("parity_fixtures.json") |> File.read!() |> JSON.decode!()
     assert Enum.map(fixtures["frames"], & &1["character"]) == ~w(ironclad silent defect watcher)
+    assert fixtures["adam"]["inputs_from"] == "batch"
+    assert length(fixtures["adam"]["labels"]) == 4
+    assert fixtures["adam"]["post_loss"] < fixtures["adam"]["pre_loss"]
 
     for frame <- fixtures["frames"] do
       [policy] = frame["policy"]

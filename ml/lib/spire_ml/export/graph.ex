@@ -26,16 +26,17 @@ defmodule SpireML.Export.Graph do
     }
   end
 
-  def encode(%Axon.ModelState{data: data}, width, heads) do
+  def parameters(%Axon.ModelState{data: data}) do
     layers = ~w(mechanics_tags mechanics_tokens mechanics_scores entities query key value
                 attention_output feed_forward prediction_features policy_logits combat_value)
 
-    parameters =
-      for layer <- layers, {name, tensor} <- Enum.sort(Map.fetch!(data, layer)) do
-        tensor = Nx.as_type(tensor, :f32)
-        {layer <> "." <> name, "float32", Tuple.to_list(Nx.shape(tensor)), Nx.to_binary(tensor)}
-      end
+    for layer <- layers, {name, tensor} <- Enum.sort(Map.fetch!(data, layer)) do
+      tensor = Nx.as_type(tensor, :f32)
+      {layer <> "." <> name, "float32", Tuple.to_list(Nx.shape(tensor)), Nx.to_binary(tensor)}
+    end
+  end
 
+  def encode(parameters, width, heads) do
     constants = [
       int("flatten_tags", [0, 24]),
       int("rows_axis", [0]),

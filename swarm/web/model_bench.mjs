@@ -41,10 +41,10 @@ function mlMix(args, capture = false) {
 
 function exportModel(root) {
   const output = mlMix(["spire.export", "--checkpoint", options.checkpoint, "--out", root], true);
-  const line = output.split("\n").find((line) => line.startsWith("ONNX bundle "));
+  const line = output.split("\n").find((line) => line.startsWith("Tactical bundle "));
   if (!line) throw new Error(output);
   console.log(line);
-  return line.slice("ONNX bundle ".length);
+  return line.slice("Tactical bundle ".length);
 }
 
 const hash = (data) => createHash("sha256").update(data).digest("hex");
@@ -62,6 +62,8 @@ async function assets(bundle) {
     ["model.onnx", "application/octet-stream"],
     ["schema.json", "application/json"],
     ["parity_fixtures.json", "application/json"],
+    ["weights.bin", "application/octet-stream"],
+
   ];
   const digests = [];
   for (const [filename, type] of entries) {
@@ -69,7 +71,7 @@ async function assets(bundle) {
     digests.push(`${filename} ${hash(raw)}\n`);
     asset(files, `/${filename}`, raw, type);
   }
-  if (basename(bundle) !== hash(digests.join(""))) throw new Error("ONNX bundle digest mismatch");
+  if (basename(bundle) !== hash(digests.join(""))) throw new Error("Tactical bundle digest mismatch");
 
   const ort = join(web, "node_modules/onnxruntime-web/dist");
   const runtimeAssets = ["ort.webgpu.min.mjs", "ort.wasm.min.mjs",
