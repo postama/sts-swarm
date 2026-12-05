@@ -139,7 +139,8 @@ defmodule SpireML.Export do
 
     %{
       inputs_from: "batch",
-      gradient: gradient |> Graph.parameters() |> Enum.map_join(&elem(&1, 3)) |> Base.encode64(),
+      gradient: encode_weights(gradient),
+      post_weights: encode_weights(adam_on_gradient(optimizer, parameters, gradient, compiler)),
       labels: Nx.to_list(labels),
       pre_loss: Nx.to_number(loss.(labels, predict.(parameters, inputs))),
       post_loss: Nx.to_number(loss.(labels, predict.(updated, inputs))),
@@ -147,6 +148,25 @@ defmodule SpireML.Export do
       value: Enum.map(predictions, & &1.value)
     }
   end
+
+  @doc false
+  def adam_on_gradient({init, update}, parameters, gradient, compiler) do
+    # Materialize the shared input so the optimizer comparison is independent of
+    # forward/backward rounding near Adam's epsilon.
+    step =
+      Nx.Defn.jit(
+        fn data, gradient ->
+          {updates, _state} = update.(gradient, init.(data), data)
+          Polaris.Updates.apply_updates(data, updates)
+        end,
+        compiler
+      )
+
+    %{parameters | data: step.(parameters.data, gradient.data)}
+  end
+
+  defp encode_weights(parameters),
+    do: parameters |> Graph.parameters() |> Enum.map_join(&elem(&1, 3)) |> Base.encode64()
 
   defp to_play(%{phase: :play} = combat), do: combat
 

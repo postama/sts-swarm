@@ -18,7 +18,7 @@
     "heads": 2,
     "layers": 1,
     "batch_size": 32,
-    "epochs": 3,
+    "epochs": 5,
     "learning_rate": 0.003
   }
 }

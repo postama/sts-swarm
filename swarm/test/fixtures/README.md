@@ -2,10 +2,13 @@
 
 `tactical_exla/` contains the v3 schema, Float32 weights, and CPU EXLA fixtures
 exported from Tactical checkpoint
-`fa1c8587ea9c702b27106f4297f045c4eacf07eba648505ab3bab04afced3d3e`.
+`d20cbeaf89054f5fa1db9f36067bd25e85e133c625761792aa8f1edd8d709e42`.
 The fixtures cover individual frames, a padded mixed-character batch, and one
-Adam step. A CPU EXLA re-export reproduced the current schema, weights, and
-reference predictions byte for byte. Set `SPIRE_TACTICAL_BUNDLE`
+Adam step. The checkpoint is from the final round of the eight-simulation
+[v4 cold-start run](../../../ml/experiments/tactical-results.md). The tests
+compare updated weights using the same reference gradient and compare
+predictions and loss after each trainer computes its own gradient. Set
+`SPIRE_TACTICAL_BUNDLE`
 to exercise a fresh bundle from `mix spire.export`.
 
 `strategic_exla/` contains the width-12 reference for six decisions across the

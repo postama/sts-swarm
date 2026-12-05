@@ -52,6 +52,8 @@ defmodule SpireML.Tactical.Model do
     target_values = Nx.slice_along_axis(labels, actions, 2, axis: 1)
     values = Nx.slice_along_axis(predictions, actions, 2, axis: 1)
     log_policy = Axon.Activations.log_softmax(logits, axis: 1)
-    Nx.mean(-Nx.sum(policy * log_policy, axes: [1])) + Nx.mean(Nx.pow(target_values - values, 2))
+
+    Nx.mean(-Nx.sum(policy * log_policy, axes: [1])) +
+      4.0 * Nx.mean(Nx.pow(target_values - values, 2))
   end
 end

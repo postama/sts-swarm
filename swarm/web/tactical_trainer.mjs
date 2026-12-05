@@ -556,6 +556,7 @@ export class TacticalTrainer {
     const { layers, schema: { width, heads, layers: depth } } = this;
     const { batch, actions } = inputs;
     const valueName = layers.run_value ? "run_value" : "combat_value";
+    const valueWeight = this.objective ? 1 : 4;
     const pooled = mechanics(inputs, layers);
     const poolGrad = gradients ? new Float32Array(pooled.pool.length) : undefined;
     const predictions = [];
@@ -576,8 +577,8 @@ export class TacticalTrainer {
       const targetOffset = actions + (this.objective ? 1 : 0);
       const valueGrad = value.map((v, j) => {
         const delta = v - target[targetOffset + j];
-        loss += delta * delta / 2;
-        return delta * v * (1 - v) / batch;
+        loss += valueWeight * delta * delta / 2;
+        return valueWeight * delta * v * (1 - v) / batch;
       });
       if (gradients) result.backward(policy.gradient.map((g) => g / batch), valueGrad, poolGrad);
     }
