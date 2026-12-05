@@ -1,6 +1,6 @@
 import { strategicSchema } from "./strategic_schema.mjs";
 import { sha256 } from "./blobs.mjs";
-import { readCampaignExperience } from "./campaign_experience.mjs";
+import { readCampaignExperience, validActionIndex } from "./campaign_experience.mjs";
 import { runCampaign, watchCampaignFloors } from "./campaign_rollout.mjs";
 import { configureCampaignPredictor } from "./campaign_model.mjs";
 import { createBrowserPredictor } from "./browser_model.mjs";
@@ -43,7 +43,7 @@ export class ReplayWorker {
     }
   }
 
-  async inspect(manifest, result, seed, readExperience, modelBytes, { signal, onFloor } = {}) {
+  async inspect(manifest, result, seed, readBlob, { mode = "playback", signal, onFloor } = {}) {
     signal = AbortSignal.any([this.#abort.signal, ...(signal ? [signal] : [])]);
     signal.throwIfAborted();
     const { chunk_size: count, start_seed, workload } = manifest;
@@ -54,19 +54,34 @@ export class ReplayWorker {
     }
 
     let args = ["trace", workload, seed, start, count, digest];
-    if (workload === "tactical_self_play") {
-      args = await this.#tactical(manifest, result, start, seed, readExperience, modelBytes, signal);
-    } else if (workload === "campaign_self_play") {
-      const episode = await readCampaignExperience(await readExperience(digest), manifest, result);
-      const expected = await sha256(new TextEncoder().encode(episode.raw));
+    if (workload === "tactical_self_play" || workload === "campaign_self_play") {
+      const bytes = await readBlob(digest);
+      if (await sha256(bytes) !== digest) throw new Error("Experience SHA-256 mismatch.");
       signal.throwIfAborted();
-      if (this.#modelRevision !== manifest.model_revision) {
-        configureCampaignPredictor(modelBytes);
-        this.#modelRevision = manifest.model_revision;
+      if (workload === "tactical_self_play") {
+        const episode = this.#tacticalEpisode(bytes, manifest, index, start, seed);
+        if (mode === "verify") {
+          await this.#configureModel(manifest, readBlob, signal);
+          args = ["trace", workload, seed, manifest.simulations, JSON.stringify(episode)];
+        } else {
+          const [, hp, decisions, value, payload] = episode;
+          const selected = value === null ? payload : payload[1].map((row) => row[2]);
+          args = ["playback", workload, seed, JSON.stringify([selected, { hp, decisions, value }])];
+        }
+      } else {
+        const episode = await readCampaignExperience(bytes, manifest, result);
+        if (mode === "verify") {
+          const expected = await sha256(new TextEncoder().encode(episode.raw));
+          await this.#configureModel(manifest, readBlob, signal);
+          const { trace } = await runCampaign(seed, manifest.simulations, expected, signal, onFloor);
+          if (trace.error) throw new Error(trace.error);
+          return trace;
+        }
+        const strategic = episode.summary.truncated ? episode.strategic : episode.strategic.map((row) => row[1]);
+        const combats = episode.tactical.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
+        args = ["playback", workload, seed, JSON.stringify([strategic, combats, episode.summary])];
       }
-      const { trace } = await runCampaign(seed, manifest.simulations, expected, signal, onFloor);
-      if (trace.error) throw new Error(trace.error);
-      return trace;
+      if (mode !== "verify") onFloor = undefined;
     }
     let delivered = 0;
     const attempt = () => {
@@ -94,16 +109,14 @@ export class ReplayWorker {
   }
 
   async #replay(args, signal, onFloor) {
-    if (args[1] === "tactical_self_play" && !this.#configured) {
+    if (args[0] === "trace" && args[1] === "tactical_self_play" && !this.#configured) {
       await this.#call(["tactical_configure", JSON.stringify({ ...tacticalSchema, strategic: strategicSchema })], signal);
       this.#configured = true;
     }
     return this.#call(args, signal, onFloor);
   }
 
-  async #tactical(manifest, { chunk_index: index, digest }, start, seed, readExperience, modelBytes, signal) {
-    const { id, model_revision: revision, simulations, chunk_size: count } = manifest;
-    const bytes = await readExperience(digest);
+  #tacticalEpisode(bytes, { id, model_revision: revision, chunk_size: count }, index, start, seed) {
     const [version, manifestId, modelRevision, chunk, episodes] = JSON.parse(new TextDecoder().decode(bytes));
     if (version !== 3 || manifestId !== id || modelRevision !== revision || chunk !== index ||
         !Array.isArray(episodes) || episodes.length !== count ||
@@ -111,13 +124,27 @@ export class ReplayWorker {
       throw new Error("The experience blob does not match this experiment and chunk.");
     }
 
-    signal.throwIfAborted();
-    if (this.#modelRevision !== revision) {
-      globalThis.spireTacticalPredict = createBrowserPredictor(modelBytes);
-      this.#modelRevision = revision;
+    const episode = episodes[seed - start];
+    const [, hp, decisions, value, payload] = episode;
+    const validIndices = value === null
+      ? Array.isArray(payload) && payload.length === decisions &&
+        payload.every((selected) => Number.isInteger(selected) && selected >= 0)
+      : Array.isArray(payload?.[1]) && payload[1].length === decisions &&
+        payload[1].every(([frame, , selected]) => validActionIndex(selected, frame));
+    if (!Number.isInteger(hp) || hp < 0 || !validIndices) {
+      throw new Error("Invalid Tactical episode summary or action indices.");
     }
+    return episode;
+  }
 
-    return ["trace", "tactical_self_play", seed, simulations, JSON.stringify(episodes[seed - start])];
+  async #configureModel({ model_revision: revision, workload }, readBlob, signal) {
+    signal.throwIfAborted();
+    if (this.#modelRevision === revision) return;
+    const bytes = await readBlob(revision);
+    signal.throwIfAborted();
+    if (workload === "campaign_self_play") configureCampaignPredictor(bytes);
+    else globalThis.spireTacticalPredict = createBrowserPredictor(bytes);
+    this.#modelRevision = revision;
   }
 
   close() {

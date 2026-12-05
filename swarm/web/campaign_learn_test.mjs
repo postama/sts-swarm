@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { pinAuthority, verifyAdmin } from "./protocol.mjs";
-import { reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { inspectorPlayback, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({ options: {
@@ -77,8 +77,8 @@ async function inspectCache(evaluate, tab, pin, run, digest, examples) {
           const experience = await read(result.digest);
           if (!experience) return null;
           const episode = await readCampaignExperience(experience, manifest, result);
-          counts.strategic += episode.strategic.length;
-          counts.tactical += episode.tactical.reduce((sum, combat) => sum + combat.frames.length, 0);
+          if (!episode.summary.truncated) counts.strategic += episode.strategic.length;
+          counts.tactical += episode.tactical.reduce((sum, combat) => sum + (combat.frames?.length ?? 0), 0);
         }
       }
       return { hash: await sha256(bytes), bytes: bytes.byteLength, ...details, counts };
@@ -234,10 +234,39 @@ async function verify(devtools, browser, origin) {
     assert(copiedSummary.includes(`- Strategic loss: ${second.training.strategic_epochs.at(-1)[0].toFixed(4)}\n`));
     await evaluate(admin, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
 
-    const chunk = second.results.find(({ peer_id }) => peer_id === a.peerId);
+    const chunk = second.results.find(({ chunk_index }) => chunk_index === 0);
+    const inspector = chunk.peer_id === a.peerId ? peer : admin;
     const seed = second.manifest.start_seed + chunk.chunk_index;
-    await evaluate(peer, selectExperiment(second.manifest.id));
-    await evaluate(peer, `(() => {
+    await evaluate(inspector, selectExperiment(second.manifest.id));
+    const selector = `[aria-label="Inspect seed ${seed}"]`;
+    const cold = await inspectorPlayback(evaluate, inspector, selector, second.manifest.model_revision);
+    const warm = await inspectorPlayback(evaluate, inspector, '#run-inspector button[type="submit"]', second.manifest.model_revision);
+    for (const playback of [cold, warm]) {
+      assert.equal(playback.verification, "Replayed from recorded actions");
+      assert.deepEqual(playback.calls, ["playback"]);
+      assert.equal(playback.modelReads, 0);
+    }
+    assert(cold.elapsed <= 1_000, `Cold campaign playback took ${cold.elapsed.toFixed(0)} ms (${cold.workerMs.toFixed(0)} ms in the worker)`);
+    assert(warm.elapsed <= 300, `Warm campaign playback took ${warm.elapsed.toFixed(0)} ms (${warm.workerMs.toFixed(0)} ms in the worker)`);
+
+    const played = await evaluate(inspector, `(() => {
+      const readFloors = window.readInspectorFloors = () =>
+        [...document.querySelectorAll(".inspector-floor")].map((card) => ({
+          heading: card.querySelector("h3").textContent,
+          text: card.textContent,
+          combat: card.querySelector(".combat-trace summary")?.textContent.trim() ?? null,
+        }));
+      const readSummary = window.readInspectorSummary = () => ({
+        floors: readFloors(),
+        outcome: document.querySelector("#inspector-summary").dataset.outcome,
+        hp: Number(document.querySelector("#inspector-hp").textContent.split("/")[0]),
+        decisions: Number(document.querySelector("#inspector-decisions").textContent),
+        acts: Number(document.querySelector("#inspector-acts").textContent),
+        inventory: [...document.querySelectorAll("#inspector-summary details")].map(item => item.textContent.trim()),
+      });
+      return readSummary();
+    })()`);
+    await evaluate(inspector, `(() => {
       const observer = new MutationObserver(() => {
         const inspector = document.querySelector("#run-inspector");
         if (!inspector?.querySelector("[role=status]") || !inspector.querySelector(".inspector-floor")) return;
@@ -245,43 +274,34 @@ async function verify(devtools, browser, origin) {
         inspector.querySelector("button").click();
       });
       observer.observe(document.body, { childList: true, subtree: true });
-      document.querySelector('[aria-label="Inspect seed ${seed}"]').click();
+      document.querySelector("#inspector-verify-model").click();
     })()`);
-    await waitFor(() => evaluate(peer, '!document.querySelector("#run-inspector")'),
-      "closing the inspector cancels a live campaign replay", 60_000);
-    await evaluate(peer, `(() => {
+    await waitFor(() => evaluate(inspector, '!document.querySelector("#run-inspector")'),
+      "closing the inspector cancels live model verification", 60_000);
+    const reopened = await inspectorPlayback(evaluate, inspector, selector, second.manifest.model_revision);
+    assert.equal(reopened.verification, "Replayed from recorded actions");
+    await evaluate(inspector, `(() => {
       const updates = window.inspectorUpdates = [];
-      const readFloors = window.readInspectorFloors = () =>
-        [...document.querySelectorAll(".inspector-floor")].map((card) => ({
-          heading: card.querySelector("h3").textContent,
-          text: card.textContent,
-          combat: card.querySelector(".combat-trace summary")?.textContent.trim() ?? null,
-        }));
       const observer = new MutationObserver(() => {
         const progress = document.querySelector("#run-inspector [role=status]")?.textContent;
-        const floors = readFloors();
+        const floors = window.readInspectorFloors();
         if (document.querySelector("#inspector-summary")) observer.disconnect();
         if (progress && floors.length > (updates.at(-1)?.floors.length ?? 0)) {
           updates.push({ progress, floors });
         }
       });
       observer.observe(document.body, { childList: true, characterData: true, subtree: true });
-      document.querySelector('[aria-label="Inspect seed ${seed}"]').click();
+      document.querySelector("#inspector-verify-model").click();
     })()`);
-    await waitFor(() => evaluate(peer, `(() => {
+    await waitFor(() => evaluate(inspector, `(() => {
       const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
       if (error) throw new Error(error);
       return document.querySelector("#inspector-verification")?.textContent === "Verified against campaign experience" &&
         Boolean(document.querySelector("#inspector-timeline"));
     })()`), "Round 2 replay over a verified experience record", 60_000);
-    const replay = await evaluate(peer, `({
-      updates: window.inspectorUpdates, floors: window.readInspectorFloors(),
-      outcome: document.querySelector("#inspector-summary").dataset.outcome,
-      hp: Number(document.querySelector("#inspector-hp").textContent.split("/")[0]),
-      decisions: Number(document.querySelector("#inspector-decisions").textContent),
-      acts: Number(document.querySelector("#inspector-acts").textContent),
-      inventory: [...document.querySelectorAll("#inspector-summary details summary")].map(item => item.textContent),
-    })`);
+    const replay = await evaluate(inspector, "({ ...window.readInspectorSummary(), updates: window.inspectorUpdates })");
+    const { updates, ...verified } = replay;
+    assert.deepEqual(verified, played);
     assert(replay.updates.length >= 2, "multiple floor updates render before the verified summary");
     assert(replay.updates.some(({ progress, floors }) =>
       progress.startsWith(`Replaying seed ${seed} · Act `) &&
@@ -295,6 +315,10 @@ async function verify(devtools, browser, origin) {
     assert.match(replay.inventory[0], /Final deck · [1-9][0-9]*/);
     assert.match(replay.inventory[1], /Relics · \d+/);
 
+    await evaluate(inspector, 'document.querySelector("#run-inspector button").click()');
+    if (inspector === admin) {
+      await evaluate(admin, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
+    }
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
     await evaluate(admin, pickCampaign);
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "latest"]);
@@ -317,7 +341,7 @@ async function verify(devtools, browser, origin) {
 
     return {
       browser: browser.product, peers: 2, runsPerRound: runs, simulations: 4, rounds: roundReports,
-      learnMs: Math.round(learnMs), totalMs: Math.round(performance.now() - launchTime), verifiedReplay: seed, continuationStep: [first.training.strategic_optimizer_steps, first.training.optimizer_steps],
+      learnMs: Math.round(learnMs), totalMs: Math.round(performance.now() - launchTime), verifiedReplay: seed, playbackMs: { cold: Math.round(cold.elapsed), warm: Math.round(warm.elapsed) }, continuationStep: [first.training.strategic_optimizer_steps, first.training.optimizer_steps],
     };
   } finally {
     await devtools.call("Target.disposeBrowserContext", { browserContextId });

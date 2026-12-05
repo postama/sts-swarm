@@ -15,6 +15,51 @@ export async function waitFor(read, label, timeout = 120_000) {
   throw new Error(`Timed out waiting for ${label}`);
 }
 
+export function inspectorPlayback(evaluate, tab, selector, modelRevision) {
+  return evaluate(tab, `(async () => {
+    const { Popcorn } = await import("/out/index.mjs");
+    const calls = [];
+    let workerMs = 0;
+    let modelReads = 0;
+    const call = Popcorn.prototype.call;
+    const get = IDBObjectStore.prototype.get;
+    Popcorn.prototype.call = async function (worker, args, options) {
+      if (worker !== "spire_swarm_worker") return call.call(this, worker, args, options);
+      calls.push(args[0]);
+      const start = performance.now();
+      try {
+        return await call.call(this, worker, args, options);
+      } finally {
+        workerMs += performance.now() - start;
+      }
+    };
+    IDBObjectStore.prototype.get = function (key) {
+      if (Array.isArray(key) && key.at(-1) === ${JSON.stringify(modelRevision)}) modelReads++;
+      return get.call(this, key);
+    };
+    const start = performance.now();
+    const observed = Promise.withResolvers();
+    const observer = new MutationObserver(() => {
+      const error = document.querySelector("#run-inspector [role=alert]");
+      if (error) observed.reject(new Error(error.textContent));
+      const verification = document.querySelector("#inspector-verification");
+      if (verification) observed.resolve(verification.textContent);
+    });
+    const timeout = setTimeout(() => observed.reject(new Error("Inspector playback did not finish")), 60_000);
+    try {
+      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+      document.querySelector(${JSON.stringify(selector)}).click();
+      const verification = await observed.promise;
+      return { verification, elapsed: performance.now() - start, workerMs, calls, modelReads };
+    } finally {
+      clearTimeout(timeout);
+      observer.disconnect();
+      Popcorn.prototype.call = call;
+      IDBObjectStore.prototype.get = get;
+    }
+  })()`);
+}
+
 class DevTools {
   #id = 0;
   #pending = new Map();

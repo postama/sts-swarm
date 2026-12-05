@@ -660,7 +660,7 @@ export function createSession(onChange) {
     notify();
   }
 
-  function inspect(manifestId, chunkIndex, seed, { signal, onFloor }) {
+  function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor }) {
     async function readBlob(digest) {
       signal.throwIfAborted();
       const canceled = Promise.withResolvers();
@@ -689,8 +689,7 @@ export function createSession(onChange) {
         if (closed) throw new Error("The room is unavailable.");
         replay = new ReplayWorker();
       }
-      const model = state.manifest.round ? await readBlob(state.manifest.model_revision) : undefined;
-      return replay.inspect(state.manifest, result, seed, readBlob, model, { signal, onFloor });
+      return replay.inspect(state.manifest, result, seed, readBlob, { mode, signal, onFloor });
     });
     replays = operation.catch(() => {});
     return operation;

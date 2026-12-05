@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { pinAuthority, verifyAdmin } from "./protocol.mjs";
-import { reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { inspectorPlayback, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({ options: {
@@ -206,12 +206,21 @@ async function learn(devtools, browser, origin) {
     const adminChunk = a.experiments[1].results.find(({ peer_id }) => peer_id === a.peerId);
     const seed = second.start_seed + adminChunk.chunk_index;
     await evaluate(peer, selectExperiment(second.id));
-    await evaluate(peer, `document.querySelector('[aria-label="Inspect seed ${seed}"]').click()`);
+    const playback = await inspectorPlayback(evaluate, peer, `[aria-label="Inspect seed ${seed}"]`, second.model_revision);
+    assert.equal(playback.verification, "Replayed from recorded actions");
+    assert.deepEqual(playback.calls, ["playback"]);
+    assert.equal(playback.modelReads, 0);
+    assert(playback.elapsed < 2_000, `Tactical playback took ${playback.elapsed.toFixed(0)} ms`);
+    const combatText = () => evaluate(peer, 'document.querySelector(".combat-turn") && document.querySelector(".combat-trace").textContent');
+    const battle = await waitFor(combatText, "Tactical playback turns");
+    assert.match(battle, /[1-9][0-9]* turns?/);
+    await evaluate(peer, 'document.querySelector("#inspector-verify-model").click()');
     await waitFor(() => evaluate(peer, `(() => {
       const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
       if (error) throw new Error(error);
       return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience";
-    })()`), "peer replays a Round 2 seed using the learned model", 60_000);
+    })()`), "peer verifies a Round 2 seed using the learned model", 60_000);
+    assert.equal(await waitFor(combatText, "model-verified Tactical turns"), battle);
 
     const learningWall = Math.round(performance.now() - started);
     await devtools.close(admin);

@@ -26,7 +26,7 @@
     chunk_digest: "Verified against chunk digest",
     experience_record: manifest.workload === "campaign_self_play"
       ? "Verified against campaign experience" : "Verified against Tactical experience",
-    capped_record: "Verified cap and decision count",
+    recorded_actions: "Replayed from recorded actions",
   });
 
   onMount(() => {
@@ -42,18 +42,20 @@
     close();
   }
 
-  async function replay(value) {
+  async function replay(value, mode = "playback") {
     if (!Number.isSafeInteger(value) || value < start || value > end) return;
     request?.abort();
     const { signal } = request = new AbortController();
     input = value;
     seed = value;
+    const previousTrace = mode === "verify" ? trace : undefined;
     trace = undefined;
     floors = [];
     error = "";
     busy = true;
     try {
       const completed = await session.inspect(manifest.id, chunk, value, {
+        mode,
         signal,
         onFloor: (floor) => {
           if (!signal.aborted) floors = [...floors, floor];
@@ -64,7 +66,8 @@
       floors = completed.floors ?? [];
     } catch (reason) {
       if (!signal.aborted) {
-        floors = [];
+        trace = previousTrace;
+        floors = previousTrace?.floors ?? [];
         error = reason.message;
       }
     } finally {
@@ -95,14 +98,16 @@
       onclick={() => replay(seed - 1)}>←</button>
     <button type="button" aria-label="Next seed" disabled={seed >= end}
       onclick={() => replay(seed + 1)}>→</button>
-    <button class="primary" disabled={input == null || (busy && input === seed)}>Replay</button>
+    <button type="submit" class="primary" disabled={input == null || (busy && input === seed)}>Replay</button>
   </form>
 
   {#if busy}
     <p role="status" class="muted p-2">Replaying seed {seed}{latest ? ` · ${latest.floor ? `Act ${acts[latest.act]} Floor ${latest.floor}` : rooms[latest.kind]}` : ""}…</p>
-  {:else if error}
+  {/if}
+  {#if error}
     <p role="alert" class="error break-words p-2">{error}</p>
-  {:else if trace}
+  {/if}
+  {#if trace}
     {@const summary = trace.summary}
     <div id="inspector-summary" data-outcome={summary.outcome} class="panel padded">
       <div class="panel-heading">
@@ -115,7 +120,12 @@
         <div><dt>Floors cleared</dt><dd>{summary.floors_cleared}</dd></div>
         <div><dt>Decisions</dt><dd id="inspector-decisions">{summary.decisions}</dd></div>
       </dl>
-      <p id="inspector-verification" class="muted mt-3 text-sm">{verification[trace.verification]}</p>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <p id="inspector-verification" class="muted text-sm">{verification[trace.verification]}</p>
+        {#if trace.verification === "recorded_actions"}
+          <button id="inspector-verify-model" onclick={() => replay(seed, "verify")}>Verify with model</button>
+        {/if}
+      </div>
       <div class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
         {#each [["Final deck", summary.final_deck], ["Relics", summary.relics]] as [title, items]}
           <details class="rounded-lg border border-slate-600/60 p-2">

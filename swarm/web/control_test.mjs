@@ -383,8 +383,10 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(queued.manifest.engine_version, reference.manifest.engine_version);
   assert.match(await evaluate(phone, 'document.querySelector("#lifecycle").textContent'), /^Queued/);
   const workerSetup = `(${instrumentWorker.toString()})()`;
-  const first = await devtools.open(invite.href, workerSetup);
-  const second = await devtools.open(invite.href, workerSetup);
+  const workerInvite = new URL(invite);
+  workerInvite.searchParams.set("workers", "2");
+  const first = await devtools.open(workerInvite.href, workerSetup);
+  const second = await devtools.open(workerInvite.href, workerSetup);
   const tabs = [phone, first, second];
   await until(tabs, "phone and both compute peers in full mesh", ([view, a, b]) =>
     view.source === "live" && view.activeWorkers === 4 &&
@@ -534,6 +536,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const noWasm = `!performance.getEntriesByType("resource").some(({ name }) =>
     new URL(name).pathname.startsWith("/out/"))`;
   assert.equal(await evaluate(contributor, noWasm), true);
+  await selectOption(contributor, "worker-count", "2");
   await click(contributor, "start-contributing");
   await until([contributor], "local compute completes the queued chunk", ([view]) =>
     view.joined && view.workers === 2 && view.results.length === 1 && view.locallyExecuted === 1);
@@ -547,7 +550,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await waitFor(() => evaluate(contributor, `(() => {
     const error = document.querySelector("#run-inspector [role=alert]");
     if (error) throw new Error(error.textContent);
-    return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience";
+    return document.querySelector("#inspector-verification")?.textContent === "Replayed from recorded actions";
   })()`), "the inspector replays the locally stored Tactical experience", 60_000);
   await evaluate(contributor, 'document.querySelector("#run-inspector button").click()');
   await until([contributor], "Tactical training finishes with remote storage unavailable",
