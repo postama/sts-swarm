@@ -55,12 +55,15 @@ defmodule SpireSwarm.CampaignSelfPlay do
     end
   end
 
-  def replay(seed, strategic, combats, observer) do
+  def replay(seed, strategic, combats, options) do
     {run, _rng} = Rollout.campaign_case(seed)
 
-    Runner.replay_actions(run, strategic, combats, @limit,
-      combat_limit: @combat_limit,
-      observer: observer
+    Runner.replay_actions(
+      run,
+      strategic,
+      combats,
+      @limit,
+      Keyword.put(options, :combat_limit, @combat_limit)
     )
   end
 

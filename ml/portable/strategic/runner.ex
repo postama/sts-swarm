@@ -9,7 +9,7 @@ defmodule SpireML.Strategic.Runner do
   @card_rewards [:normal, :upgraded_normal, :rare, :colorless]
 
   def play(run, rng, strategy, guide, search, limit, options \\ []) do
-    start(run, rng, settings(strategy, guide, search, limit, options, 0), limit, nil)
+    start(run, rng, settings(strategy, guide, search, limit, options, 0), limit, nil, options)
   end
 
   @doc "Executes recorded public action indices through the same transitions as self-play."
@@ -17,7 +17,7 @@ defmodule SpireML.Strategic.Runner do
       when is_list(strategic_selected) and is_list(combat_selected_lists) do
     replay = %{strategic: strategic_selected, combats: combat_selected_lists, active: []}
     settings = settings(nil, nil, [], limit, Keyword.put(options, :collect, false), 0)
-    {:ok, start(run, RNG.new(0), settings, limit, replay)}
+    {:ok, start(run, RNG.new(0), settings, limit, replay, options)}
   catch
     {:recorded_actions, reason} -> {:error, reason}
   end
@@ -25,10 +25,21 @@ defmodule SpireML.Strategic.Runner do
   def replay_actions(_run, _strategic, _combats, _limit, _options),
     do: {:error, "Expected Strategic and combat action lists."}
 
-  defp start(run, rng, settings, limit, replay) do
+  defp start(run, rng, settings, limit, replay, options) do
     {seed, strategic_rng} = RNG.next53(rng)
     observer = settings.observer
-    capture = if observer, do: observer.start(run, run.items.deck, run.items.order, nil)
+
+    capture =
+      if observer do
+        initialize =
+          Keyword.get(
+            options,
+            :initialize_capture,
+            &observer.start(&1, &1.items.deck, &1.items.order, nil)
+          )
+
+        initialize.(run)
+      end
 
     campaign = %{
       capture: capture,
@@ -87,7 +98,7 @@ defmodule SpireML.Strategic.Runner do
 
   def frame(run) do
     observation = ModelObservation.observe(run)
-    frame(run, observation, decision_actions(observation))
+    frame(run, observation, public_actions(observation))
   end
 
   defp frame(run, observation, actions) do
@@ -99,8 +110,10 @@ defmodule SpireML.Strategic.Runner do
     %{observation: observation, actions: actions, previews: previews}
   end
 
-  defp decision_actions(observation) do
-    actions = Enum.sort(observation.legal_actions.items)
+  defp public_actions(observation),
+    do: observation.legal_actions.items |> Enum.sort() |> decision_actions()
+
+  defp decision_actions(actions) do
     automatic = Enum.find(actions, &free_gold?/1) || Enum.find(actions, &reward_reveal?/1)
 
     cond do
@@ -146,28 +159,26 @@ defmodule SpireML.Strategic.Runner do
   end
 
   defp play(run, campaign, settings, left, course_floors) do
-    observation = ModelObservation.observe(run)
-
-    case decision_actions(observation) do
+    # Forced moves need no public reference. Keep action ordering and filters
+    # shared for both policy decisions and recorded playback.
+    case run |> Run.legal_actions() |> Enum.sort() |> decision_actions() do
       [] ->
         finish(campaign, run, :no_run_actions, course_floors)
 
       [action] ->
-        advance(
-          run,
-          ModelObservation.engine_action(run, action),
-          campaign,
-          settings,
-          left,
-          course_floors
-        )
+        advance(run, action, campaign, settings, left, course_floors)
 
-      actions ->
+      _ ->
+        observation = ModelObservation.observe(run)
+        actions = public_actions(observation)
         {reference, campaign} = strategic_choice(run, observation, actions, campaign, settings)
         action = ModelObservation.engine_action(run, reference)
         advance(run, action, campaign, settings, left, course_floors)
     end
   end
+
+  defp strategic_choice(_run, _observation, [action], campaign, _settings),
+    do: {action, campaign}
 
   defp strategic_choice(_run, _observation, actions, %{replay: replay} = campaign, _settings)
        when replay != nil do

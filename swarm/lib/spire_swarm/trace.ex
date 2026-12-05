@@ -119,7 +119,9 @@ defmodule SpireSwarm.Trace do
   end
 
   def campaign_playback(seed, strategic, combats, expected) do
-    case CampaignSelfPlay.replay(seed, strategic, combats, __MODULE__) do
+    options = [observer: __MODULE__, initialize_capture: &campaign_start(&1, false)]
+
+    case CampaignSelfPlay.replay(seed, strategic, combats, options) do
       {:ok, result} ->
         stats = CampaignSelfPlay.summary(result)
 
@@ -171,9 +173,7 @@ defmodule SpireSwarm.Trace do
   end
 
   @doc false
-  def start(%Run{} = run, _deck, _relics, nil) do
-    %{floors: [floor(run, :neow, run)], battle: nil}
-  end
+  def start(%Run{} = run, _deck, _relics, nil), do: campaign_start(run, true)
 
   def start(%Combat{} = combat, copies, relics, encounter) do
     %{
@@ -182,6 +182,9 @@ defmodule SpireSwarm.Trace do
       battle: battle(encounter)
     }
   end
+
+  defp campaign_start(run, stream),
+    do: %{floors: [floor(run, :neow, run)], battle: nil, stream: stream}
 
   @doc false
   def record(trace, %Run{} = before, {:combat, action}, %Run{} = next) do
@@ -205,7 +208,7 @@ defmodule SpireSwarm.Trace do
       if next.position && {next.region, next.position} != {before.region, before.position} do
         room = RunMap.room!(next.maps[next.region], next.position)
         # Leaving a room settles its trace, including rewards and exit decisions.
-        stream_floor(hd(trace.floors))
+        if trace.stream, do: stream_floor(hd(trace.floors))
         %{trace | floors: [floor(next, room.kind, before) | trace.floors]}
       else
         trace
@@ -281,7 +284,7 @@ defmodule SpireSwarm.Trace do
         trace
       end
 
-    stream_floor(hd(trace.floors))
+    if trace.stream, do: stream_floor(hd(trace.floors))
     floors = Enum.reverse(trace.floors)
     cleared = Enum.count(floors, &(&1.floor > 0 and &1.cleared))
 
