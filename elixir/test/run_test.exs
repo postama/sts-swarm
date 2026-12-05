@@ -5,6 +5,11 @@ defmodule Spire.RunTest do
   alias Spire.Content.BoardGame.{Cards, Relics}
   alias Spire.RunMap.Room
 
+  defp assert_observed_consequence(run, action) do
+    assert Spire.Consequence.preview(run, action) ==
+             Spire.ObservedConsequence.preview(run, action)
+  end
+
   defp items do
     strike = Cards.fetch!("BGStrike_R")
     catalog = Catalog.new([strike, strike.upgrade], %{"a" => strike.key})
@@ -125,6 +130,8 @@ defmodule Spire.RunTest do
 
     injured = put_in(run.items.state.actors["p"].hp, 5)
     assert Run.legal_actions(injured) == [:rest, {:smith, "a"}]
+    assert_observed_consequence(injured, :rest)
+    assert_observed_consequence(injured, {:smith, "a"})
     healed = Run.step(injured, :rest)
     preview = Run.preview(injured, :rest)
     assert preview.observation == Run.observe(healed)
@@ -146,6 +153,7 @@ defmodule Spire.RunTest do
     revealed = Run.step(run, {:reveal_reward, :normal})
 
     for action <- [{:claim_reward, :normal, {:claim_run_reward, 0}}, {:skip_reward, :normal}] do
+      assert_observed_consequence(revealed, action)
       preview = Run.preview(revealed, action)
       assert preview.observation == Run.observe(revealed)
       assert preview.blocked_effect == %{op: :reward_reveal}
@@ -184,6 +192,7 @@ defmodule Spire.RunTest do
     assert Run.observe(run) == Run.observe(other)
 
     for action <- [{:buy_shop_item, 0}, {:shop_remove, "a"}] do
+      assert_observed_consequence(run, {:shop, action})
       preview = Run.preview(run, {:shop, action})
       assert preview == Run.preview(other, {:shop, action})
       assert preview.observation == Run.observe(Run.step(run, {:shop, action}))

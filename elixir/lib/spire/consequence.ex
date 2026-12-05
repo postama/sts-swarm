@@ -5,7 +5,7 @@ defmodule Spire.Consequence do
   Results contain public joins, resolved resource changes, and structured boundary metadata.
   The raw execution trace and worker state stay outside the model interface.
   """
-  alias Spire.{Combat, ModelObservation, Run}
+  alias Spire.{Combat, ModelObservation, Program, Reactions, Run}
 
   @actor_resources [
     :hp,
@@ -71,32 +71,37 @@ defmodule Spire.Consequence do
 
   @doc "Uses the same action values as Combat.legal_actions/1 and Run.legal_actions/1."
   def preview(%Combat{} = combat, action),
-    do: combat_features(Combat.observe(combat), Combat.preview(combat, action), action)
+    do: combat |> preview_with_transition(action) |> elem(0)
 
   def preview(%Run{combat: %Combat{} = combat} = run, {:combat, action}),
-    do: combat_features(Combat.observe(combat), Run.preview(run, {:combat, action}), action)
+    do: combat_features(combat, Run.preview_transition(run, {:combat, action}), action)
 
   def preview(%Run{} = run, action) do
-    before = Run.observe(run)
-    result = Run.preview(run, action)
-    next = result.observation
+    %{run: next} = result = Run.preview_transition(run, action)
 
     %{
       scope: :run,
       status: Map.get(result, :status, :resolved),
       boundary: boundary(result, next.items.state, []),
-      phase: %{before: before.phase, after: next.phase},
-      actors: actor_changes(before.items.state, next.items.state),
-      carried_deck_size_delta: length(next.items.deck) - length(before.items.deck),
-      relic_count_delta: length(next.items.relics) - length(before.items.relics),
-      keys_gained: unordered(next.act_keys -- before.act_keys)
+      phase: %{before: run.phase, after: next.phase},
+      actors: actor_changes(run.items.state, next.items.state),
+      carried_deck_size_delta: length(next.items.deck) - length(run.items.deck),
+      relic_count_delta: length(next.items.order) - length(run.items.order),
+      keys_gained: unordered(next.act_keys -- run.act_keys)
     }
   end
 
-  defp combat_features(before, result, action) do
-    next = result.observation
+  @doc """
+  Returns the public consequence and the private combat transition at its boundary.
+  """
+  def preview_with_transition(%Combat{} = combat, action) do
+    result = Combat.preview_transition(combat, action)
+    {combat_features(combat, result, action), result}
+  end
+
+  defp combat_features(before, %{combat: next} = result, action) do
     trace = expand_responses(result.trace)
-    boundary = boundary(result, next.state, next.legal_actions)
+    boundary = combat_boundary(result, next)
     old_ids = MapSet.new(before.state.reactions.pending, & &1.id)
 
     new_reactions = Enum.reject(next.state.reactions.pending, &MapSet.member?(old_ids, &1.id))
@@ -108,7 +113,7 @@ defmodule Spire.Consequence do
         mechanics =
           Enum.map(batch, fn reaction ->
             ModelObservation.mechanics_with_history(
-              Map.take(reaction, [:body, :condition]),
+              Reactions.pending_mechanics(reaction),
               next.state.card_history
             )
           end)
@@ -126,8 +131,8 @@ defmodule Spire.Consequence do
       targets: target_changes(trace),
       poison_pool_remaining_delta: sum(before.state.poison) - sum(next.state.poison),
       stance: %{
-        before: before.state.stances[before.player].stance,
-        after: next.state.stances[next.player].stance
+        before: before.state.stances[before.player],
+        after: next.state.stances[next.player]
       },
       shiv_delta: next.state.shivs[next.player] - before.state.shivs[before.player],
       shivs_gained: Enum.sum(for %{op: :gain_shivs, before: a, after: b} <- trace, do: b - a),
@@ -149,7 +154,9 @@ defmodule Spire.Consequence do
 
       delta =
         if old do
-          Map.new(@actor_resources, fn resource -> {resource, actor[resource] - old[resource]} end)
+          Map.new(@actor_resources, fn resource ->
+            {resource, Map.fetch!(actor, resource) - Map.fetch!(old, resource)}
+          end)
         end
 
       poison = Map.get(next.poison, id, 0) - Map.get(before.poison, id, 0)
@@ -220,6 +227,14 @@ defmodule Spire.Consequence do
 
   defp unordered(items), do: %{ordering: :unordered, items: MapSet.new(items)}
 
+  defp combat_boundary(%{status: _} = result, combat), do: boundary(result, combat.state, [])
+
+  defp combat_boundary(result, combat)
+       when combat.phase in [:discard, :die_modify] or combat.state.reactions.pending != [],
+       do: boundary(result, combat.state, Combat.legal_actions(combat))
+
+  defp combat_boundary(result, combat), do: boundary(result, combat.state, [])
+
   defp boundary(%{status: :requires_chance, blocked_effect: effect}, state, _actions) do
     draw = if effect.op == :draw, do: effect, else: Map.get(effect, :pending_draw)
     remaining = draw_remaining(draw, state)
@@ -250,7 +265,7 @@ defmodule Spire.Consequence do
   defp boundary(%{status: :requires_choice}, %{pending_choice: choice}, _actions),
     do: %{
       kind: :requires_choice,
-      op: choice.spec.op,
+      op: Program.mechanics(choice.spec).op,
       minimum: choice.minimum,
       maximum: choice.maximum
     }
@@ -272,7 +287,7 @@ defmodule Spire.Consequence do
   defp draw_remaining(%{target: target, amount: %{op: :literal, value: requested}}, state)
        when is_binary(target) do
     zones = Map.fetch!(state.zones, target)
-    min(requested, zones.draw_count + length(zones.discard))
+    min(requested, length(zones.draw) + length(zones.discard))
   end
 
   defp draw_remaining(_, _), do: nil

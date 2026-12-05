@@ -23,7 +23,13 @@ defmodule Spire.ModelObservation do
   def engine_action(%Combat{} = combat, {kind, slot})
       when kind in [:use_relic, :activate_power] and is_integer(slot) and slot >= 0 do
     {{^kind, _} = action, _} =
-      combat |> Combat.observe() |> activation_entries() |> Enum.fetch!(slot)
+      combat
+      |> Combat.legal_actions()
+      |> activation_entries(fn key ->
+        entry = combat.state.powers[combat.player][key]
+        State.observed_power(combat.state, combat.player, key, entry)
+      end)
+      |> Enum.fetch!(slot)
 
     action
   end
@@ -459,10 +465,16 @@ defmodule Spire.ModelObservation do
   end
 
   defp activation_entries(observation) do
+    activation_entries(
+      observation.legal_actions,
+      &observation.state.powers[observation.player][&1]
+    )
+  end
+
+  defp activation_entries(actions, power) do
     # Engine keys break ties only between sources with identical visible mechanics.
-    for {kind, key} = action <- observation.legal_actions,
-        kind in [:use_relic, :activate_power] do
-      {action, observation.state.powers[observation.player][key]}
+    for {kind, key} = action <- actions, kind in [:use_relic, :activate_power] do
+      {action, power.(key)}
     end
     |> Enum.sort_by(fn {{kind, key}, power} -> {kind, power, key} end)
   end

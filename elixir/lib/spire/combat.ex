@@ -336,8 +336,24 @@ defmodule Spire.Combat do
   end
 
   def preview(%__MODULE__{} = combat, action) do
-    unless action in legal_actions(combat), do: raise(ArgumentError, "illegal combat action")
+    {%{combat: next}, result} = Map.split(preview_transition(combat, action), [:combat])
+    Map.put(result, :observation, observe(next))
+  end
 
+  @doc """
+  Previews a legal action up to the next boundary and returns private engine state.
+  Use preview/2 for a public observation.
+  """
+  def preview_transition(%__MODULE__{} = combat, action) do
+    preview_transition_if_legal(combat, action) || raise ArgumentError, "illegal combat action"
+  end
+
+  @doc "Like preview_transition/2, with nil for an unavailable action."
+  def preview_transition_if_legal(%__MODULE__{} = combat, action) do
+    if action in legal_actions(combat), do: do_preview_transition(combat, action)
+  end
+
+  defp do_preview_transition(combat, action) do
     result =
       case act(combat, action, :preview) do
         {next, trace} -> settle(next, trace, :preview)
@@ -346,7 +362,7 @@ defmodule Spire.Combat do
 
     case result do
       {next, trace} ->
-        result = %{observation: observe(next), trace: trace}
+        result = %{combat: next, trace: trace}
 
         cond do
           next.state.pending_choice || next.phase == :choose_facing ->
@@ -362,7 +378,7 @@ defmodule Spire.Combat do
       {:chance, next, trace, effect} ->
         %{
           status: :requires_chance,
-          observation: observe(next),
+          combat: next,
           trace: trace,
           blocked_effect: effect
         }

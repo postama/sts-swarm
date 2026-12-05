@@ -143,21 +143,7 @@ defmodule Spire.State do
       powers:
         Map.new(state.powers, fn {owner, powers} ->
           {owner,
-           Map.new(powers, fn {key, entry} ->
-             value = %{definition: Spire.Power.mechanics(entry.definition), stacks: entry.stacks}
-
-             value =
-               if entry.definition.active,
-                 do:
-                   Map.put(
-                     value,
-                     :active_uses_remaining,
-                     Spire.ActivePower.remaining(state, owner, key)
-                   ),
-                 else: value
-
-             {key, value}
-           end)}
+           Map.new(powers, fn {key, entry} -> {key, observed_power(state, owner, key, entry)} end)}
         end),
       potions: Spire.PotionInventory.observe(state),
       run_item_request:
@@ -173,5 +159,14 @@ defmodule Spire.State do
       turn_stats: Spire.TurnStats.observe(state),
       combat_stats: Spire.CombatStats.observe(state)
     }
+  end
+
+  @doc false
+  def observed_power(state, owner, key, entry) do
+    value = %{definition: Spire.Power.mechanics(entry.definition), stacks: entry.stacks}
+
+    if entry.definition.active,
+      do: Map.put(value, :active_uses_remaining, Spire.ActivePower.remaining(state, owner, key)),
+      else: value
   end
 end

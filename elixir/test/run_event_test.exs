@@ -645,6 +645,9 @@ defmodule Spire.RunEventTest do
     assert rested.items.deck == injured.items.deck
     assert Run.observe(rested).event == nil
     assert Run.preview(injured, action).observation == Run.observe(rested)
+
+    assert Spire.Consequence.preview(injured, action) ==
+             Spire.ObservedConsequence.preview(injured, action)
   end
 
   test "a Colosseum fight consumes its physical deck and keeps the selected encounter reward" do

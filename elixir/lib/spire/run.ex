@@ -248,6 +248,10 @@ defmodule Spire.Run do
   def step(%__MODULE__{} = run, action) do
     unless action in legal_actions(run), do: raise(ArgumentError, "illegal run action")
 
+    step_legal(run, action)
+  end
+
+  defp step_legal(run, action) do
     updated =
       run |> apply_action(action) |> settle_event() |> settle_opening()
 
@@ -258,20 +262,34 @@ defmodule Spire.Run do
 
   @doc "Resolved consequences for visible actions, or a boundary before concealed state is read."
   def preview(%__MODULE__{} = run, action) do
+    case preview_transition(run, action) do
+      %{combat: next} = result ->
+        result |> Map.delete(:combat) |> Map.put(:observation, Combat.observe(next))
+
+      %{run: next} = result ->
+        result |> Map.delete(:run) |> Map.put(:observation, observe(next))
+    end
+  end
+
+  @doc """
+  Previews a legal action and returns private run or combat state at the boundary.
+  Use preview/2 for a public observation.
+  """
+  def preview_transition(%__MODULE__{} = run, action) do
     unless action in legal_actions(run), do: raise(ArgumentError, "illegal run action")
 
     case action do
       {:combat, action} ->
-        run.combat |> Combat.preview(action) |> Map.put(:scope, :combat)
+        run.combat |> Combat.preview_transition(action) |> Map.put(:scope, :combat)
 
       _ ->
         case preview_boundary(run, action) do
           nil ->
-            next = step(run, action)
+            next = step_legal(run, action)
 
             %{
               scope: :run,
-              observation: observe(next),
+              run: next,
               trace: resource_changes(run.items, next.items)
             }
 
@@ -279,7 +297,7 @@ defmodule Spire.Run do
             %{
               scope: :run,
               status: :requires_resolution,
-              observation: observe(run),
+              run: run,
               trace: [],
               blocked_effect: %{op: boundary}
             }

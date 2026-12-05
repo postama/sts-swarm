@@ -208,13 +208,9 @@ defmodule Spire.Reactions do
         Map.new(reactions.triggers, fn {id, trigger} -> {id, Trigger.mechanics(trigger)} end),
       pending:
         Enum.map(reactions.pending, fn pending ->
-          %{
-            id: pending.id,
-            batch: pending.batch,
-            trigger: pending.trigger,
-            body: Program.mechanics(pending.body),
-            condition: Condition.mechanics(pending.condition)
-          }
+          pending
+          |> Map.take([:id, :batch, :trigger])
+          |> Map.merge(pending_mechanics(pending))
         end),
       turn_uses: reactions.turn_uses,
       combat_uses: reactions.combat_uses,
@@ -224,6 +220,13 @@ defmodule Spire.Reactions do
       next_schedule: reactions.next_schedule
     }
   end
+
+  @doc false
+  def pending_mechanics(pending),
+    do: %{
+      body: Program.mechanics(pending.body),
+      condition: Condition.mechanics(pending.condition)
+    }
 
   @doc "Dormant copy-bound rules in the hidden draw pile are private worker data."
   def observe_public(%State{} = state) do

@@ -37,6 +37,12 @@ defmodule Spire.ConsequenceTest do
   @play {:play, Action.play_card("test")}
   @attack {:play, Action.play_card("test", "e")}
 
+  defp assert_preview(state, action) do
+    preview = Consequence.preview(state, action)
+    assert preview == Spire.ObservedConsequence.preview(state, action)
+    preview
+  end
+
   defp q(unit, value), do: Quantity.literal(unit, value)
 
   defp combat(body, options) do
@@ -84,7 +90,7 @@ defmodule Spire.ConsequenceTest do
       ])
 
     combat = combat(body, attack: true)
-    feature = Consequence.preview(combat, @attack)
+    feature = assert_preview(combat, @attack)
     {next, _} = Combat.step(combat, @attack)
 
     assert feature.status == :resolved
@@ -103,7 +109,7 @@ defmodule Spire.ConsequenceTest do
     assert feature.actors["p"].delta.energy == -1
     assert feature.actors["e"].delta.hp == -4
 
-    lethal = Consequence.preview(combat(body, attack: true, enemy_hp: 3), @attack)
+    lethal = assert_preview(combat(body, attack: true, enemy_hp: 3), @attack)
     assert lethal.outcome == :won
     assert lethal.targets["e"].defeated
     assert lethal.targets["e"].tokens_cleared.vulnerable == 2
@@ -130,8 +136,8 @@ defmodule Spire.ConsequenceTest do
 
     assert ModelObservation.observe(left) == ModelObservation.observe(right)
     assert Combat.preview(left, @play) == Combat.preview(right, @play)
-    assert feature = Consequence.preview(left, @play)
-    assert feature == Consequence.preview(right, @play)
+    assert feature = assert_preview(left, @play)
+    assert feature == assert_preview(right, @play)
     assert feature.boundary == %{kind: :requires_chance, op: :draw, unknown_draws_remaining: 1}
     assert feature.known_cards_drawn_count == 1
     assert feature.targets["p"].direct_hp_lost == 1
@@ -146,8 +152,8 @@ defmodule Spire.ConsequenceTest do
         zones: Zones.new(hand: ["test"], draw: ["a", "known"], known_top: ["known", "a"])
       )
 
-    assert Consequence.preview(known, @play).known_cards_drawn_count == 2
-    assert Consequence.preview(known, @play).status == :requires_reaction
+    assert assert_preview(known, @play).known_cards_drawn_count == 2
+    assert assert_preview(known, @play).status == :requires_reaction
   end
 
   test "unseen copies and their dormant intrinsic rules do not change the model input" do
@@ -157,8 +163,8 @@ defmodule Spire.ConsequenceTest do
 
     assert Map.keys(ModelObservation.observe(left).cards) == ["test"]
     assert ModelObservation.observe(left) == ModelObservation.observe(right)
-    assert Consequence.preview(left, @play) == Consequence.preview(right, @play)
-    assert Consequence.preview(left, @play).known_cards_drawn_count == 0
+    assert assert_preview(left, @play) == assert_preview(right, @play)
+    assert assert_preview(left, @play).known_cards_drawn_count == 0
   end
 
   test "scarce area Poison exposes the public allocation constraint before choosing a target" do
@@ -175,8 +181,8 @@ defmodule Spire.ConsequenceTest do
         turn: 1
       )
 
-    feature = Consequence.preview(combat, @play)
-    assert feature == Consequence.preview(put_in(combat.state.rng, RNG.new(89)), @play)
+    feature = assert_preview(combat, @play)
+    assert feature == assert_preview(put_in(combat.state.rng, RNG.new(89)), @play)
     assert feature.boundary.kind == :requires_chance
     assert feature.boundary.op == :apply_poison
 
@@ -192,12 +198,65 @@ defmodule Spire.ConsequenceTest do
     assert Spire.Poison.remaining(next.state) == 0
   end
 
+  test "area damage, discard steps, and a terminal loss match observed consequences" do
+    area = Effect.damage(Spire.EnemySelection.all(), q(:damage, 2))
+    initial = combat(area, zones: Zones.new(hand: ["test", "a", "b"]))
+    actors = Map.put(initial.state.actors, "other", Actor.new(:enemy, 8, 8))
+    state = %{initial.state | actors: actors, enemy_layout: Spire.EnemyLayout.new(actors)}
+    idle = Program.sequence([])
+
+    area_combat =
+      Combat.new(state, initial.catalog, "p", ["e", "other"], %{"e" => idle, "other" => idle},
+        phase: :play,
+        turn: 1
+      )
+
+    assert Map.keys(assert_preview(area_combat, @play).targets) |> Enum.sort() ==
+             ["e", "other", "p"]
+
+    assert assert_preview(initial, :end_turn).boundary.op == :discard
+
+    losing =
+      initial
+      |> put_in([Access.key!(:state), Access.key!(:actors), "p", Access.key!(:hp)], 1)
+      |> put_in([Access.key!(:state), Access.key!(:actors), "p", Access.key!(:block)], 0)
+
+    {waiting, _} = Combat.step(losing, :end_turn)
+    assert assert_preview(waiting, {:discard, "test"}).boundary.op == :discard
+    {waiting, _} = Combat.step(waiting, {:discard, "test"})
+    {waiting, _} = Combat.step(waiting, {:discard, "a"})
+    assert assert_preview(waiting, {:discard, "b"}).outcome == :lost
+  end
+
+  test "resolved preview states can be reused for subsequent actions" do
+    combat =
+      combat(Effect.draw(@self, q(:count, 1)),
+        zones: Zones.new(hand: ["test", "b"], draw: ["known"], known_top: ["known"])
+      )
+
+    for action <- [@play, :end_turn] do
+      {preview, %{combat: next}} = Consequence.preview_with_transition(combat, action)
+      assert preview == assert_preview(combat, action)
+      assert next == elem(Combat.step(combat, action), 0)
+
+      for continuation <- Combat.legal_actions(next) do
+        %{combat: following} = transition = Combat.preview_transition(next, continuation)
+        observation = Combat.preview(next, continuation)
+        assert Map.delete(transition, :combat) == Map.delete(observation, :observation)
+        assert observation.observation == Combat.observe(following)
+      end
+    end
+
+    assert Combat.preview_transition_if_legal(combat, :lock_die) == nil
+    assert_raise ArgumentError, fn -> Combat.preview_transition(combat, :lock_die) end
+  end
+
   test "a known on-draw card put back on top remains visible to the next draw" do
     zones = Zones.new(hand: ["test"], draw: ["a", "b", "known"], known_top: ["known"])
     combat = combat(Effect.draw(@self, q(:count, 2)), zones: zones)
     put_back = Spire.CardMove.new(@self, Spire.CardRef.relative(:source), :hand, :draw)
     catalog = put_in(combat.catalog.definitions["known"].on_draw, put_back)
-    feature = Consequence.preview(catalog, @play)
+    feature = assert_preview(catalog, @play)
     assert feature.status == :resolved
     assert feature.known_cards_drawn_count == 2
   end
@@ -211,13 +270,13 @@ defmodule Spire.ConsequenceTest do
       )
 
     other = put_in(hidden.state.zones["p"].draw, ["b", "a", "known"])
-    assert Consequence.preview(hidden, @play) == Consequence.preview(other, @play)
-    assert Consequence.preview(hidden, @play).boundary.op == :scry
-    assert Consequence.preview(hidden, @play).status == :requires_chance
+    assert assert_preview(hidden, @play) == assert_preview(other, @play)
+    assert assert_preview(hidden, @play).boundary.op == :scry
+    assert assert_preview(hidden, @play).status == :requires_chance
 
     visible = put_in(hidden.state.zones["p"].known_top, ["known", "b"])
 
-    assert Consequence.preview(visible, @play).boundary ==
+    assert assert_preview(visible, @play).boundary ==
              %{kind: :requires_choice, op: :scry, minimum: 0, maximum: 2}
   end
 
@@ -234,11 +293,11 @@ defmodule Spire.ConsequenceTest do
     reroll = %{initial | state: reroll_state, phase: :die_modify}
     action = {:die_control, "reroll", nil}
 
-    assert Consequence.preview(reroll, action) ==
-             Consequence.preview(put_in(reroll.state.rng, RNG.new(20)), action)
+    assert assert_preview(reroll, action) ==
+             assert_preview(put_in(reroll.state.rng, RNG.new(20)), action)
 
-    assert Consequence.preview(reroll, action).boundary.op == :roll_die
-    feature = Consequence.preview(initial, :end_turn)
+    assert assert_preview(reroll, action).boundary.op == :roll_die
+    feature = assert_preview(initial, :end_turn)
     assert feature.end_turn.reached_end_of_enemy_turn
     assert feature.end_turn.survives_enemy_turn
     assert feature.targets["p"].effective_damage == 2
@@ -286,7 +345,7 @@ defmodule Spire.ConsequenceTest do
     reordered = put_in(combat.state.zones["p"].hand, ["a", "test"])
     assert ModelObservation.observe(reordered) == public
 
-    feature = Consequence.preview(combat, @play)
+    feature = assert_preview(combat, @play)
     assert feature.boundary.kind == :requires_reaction
     assert feature.queued_reaction_count == 2
 
@@ -523,10 +582,10 @@ defmodule Spire.ConsequenceTest do
       assert [%{key: "future", kind: ^kind}] =
                Enum.filter(ModelObservation.observe(run).map.rooms.items, &(&1.key == "future"))
 
-      assert Consequence.preview(run, :rest).actors["p"].delta.hp == 3
+      assert assert_preview(run, :rest).actors["p"].delta.hp == 3
       run = Run.step(run, :rest)
 
-      assert Consequence.preview(run, {:enter_room, "future"}).boundary == %{
+      assert assert_preview(run, {:enter_room, "future"}).boundary == %{
                kind: :requires_resolution,
                op: boundary
              }
