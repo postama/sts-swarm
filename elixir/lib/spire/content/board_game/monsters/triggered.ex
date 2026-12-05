@@ -33,7 +33,7 @@ defmodule Spire.Content.BoardGame.Monsters.Triggered do
 
   defp angry_gremlin do
     pattern = EnemyPattern.new(script: [move([hit([1])])], setup: power(Angry.definition()))
-    EnemyDefinition.new("BGGremlinAngry", 4, pattern)
+    EnemyDefinition.new("BGGremlinAngry", 5, pattern)
   end
 
   defp lice do
@@ -124,7 +124,7 @@ defmodule Spire.Content.BoardGame.Monsters.Triggered do
   end
 
   defp fungi_variants do
-    for {pattern, hp, growth} <- [{"21S", 5, 2}, {"S21", 5, 2}, {"s2!", 6, 1}] do
+    for {pattern, hp, growth} <- [{"21S", 6, 2}, {"S21", 5, 2}, {"s2!", 6, 1}] do
       actions = %{
         ?1 => [hit([1], :party), strength(1)],
         ?! => [hit([1]), strength(1)],

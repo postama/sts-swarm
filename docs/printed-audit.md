@@ -28,7 +28,7 @@ strings; update this file instead.
 | Colorless, curses, statuses & internal cards | 46 cards | 54 | 0 | 4 | 0 | 34 |
 | Relics | 89 relics | 78 | 0 | 10 | 0 | 1 |
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
-| Monsters | 140 monsters | 42 | 0 | 94 | 4 | 0 |
+| Monsters | 140 monsters | 46 | 0 | 94 | 0 | 0 |
 | Encounters | 64 encounters | 21 | 0 | 43 | 0 | 0 |
 | Events | 41 events | 41 | 0 | 0 | 0 | 0 |
 | Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
@@ -41,6 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-05 | Act I Monster corrections | physical retail deck audit (`0b265fdc`) | Resolved all four discrepancies. Combat tests cover Blue Slaver damage and Daze, Fungi Beast and Mad Gremlin variant HP, and Red Slaver's delayed attack and hit-before-Daze order. The Monster audit has 46 verified entries and 0 discrepancies. |
 | 2026-12-05 | Act I Entry Encounters, Regular/A7 Encounters, Elites (Base/A1/A12), and Summons (66 physical cards) | physical retail deck photos | Verified all 21 Act I non-Boss Encounters (4 Entry, 14 Regular/A7, 3 Elites), 42 Monsters/Summons (including all 9 Elite faces and base Large Slime split summons), and 6 enemy abilities (`Angry`, `BGAnger`, `BGCurl Up`, `BGSpore Cloud`, `BGThieveryPower`, `Ritual`). Caught **4 Monster discrepancies**: `BGBlueSlaver_W3D` (`[5][6]` is `2 [Hit] [Daze]`, not 3), `BGFungiBeast_21S` (6 HP, not 5), `BGGremlinAngry` summon (5 HP, not 4), and `BGRedSlaver` (`[3][4]` missing `acts_last: true`; `[1][2]` hit before Daze). Handoff drafted. |
 | 2026-12-03 | Act II–III Event corrections | physical retail deck audit (`a06b08df`) | Resolved all four discrepancies. Tests cover Woman in Blue's 1/2 Gold prices and purchase eligibility, Mind Bloom's `[War]` Relic and normal Card Reward, the order of all three Cursed Tome options, and Augmenter's upgrade and transforms before HP loss. All 41 Events are verified. |
 | 2026-12-03 | Act II & III Events (33 physical cards / 24 remaining unique keys) | physical retail deck photos | Completed physical audit of all 41 Events across Acts I–III. Verified Act II (14 base + 5 A3) and Act III (11 base + 2 A3 including confirmed single `Encounter!` + 1 Colorless unlock `Sensory Stone`) pool membership and copy counts. 20 events verified cleanly (closing all remaining Event open rulings: `Colosseum`, `Forgotten Altar`, `The Moai Head`, Act III A3 Hallway count, and `BGSecretPortalRelic` as Event helper). Caught **4 discrepancies**: `BGThe Woman in Blue` (1/2 Gold vs 2/3 Gold), `BGMindBloom` (`[War]` missing normal Card Reward), `BGCursed Tome` (all 3 options resolve penalty before reward), and `BGDrug Dealer` / Augmenter (loses HP before upgrade/transform). Handoff drafted. |
@@ -521,7 +522,7 @@ Record each verification session here (newest first).
 | `BGAwakenedOne2_a10` | pending | — |  |
 | `BGAwakenedOne_a10` | pending | — |  |
 | `BGBlueSlaver_W2d` | pending | — |  |
-| `BGBlueSlaver_W3D` | discrepancy | physical retail Act I monster photo | Printed `[5][6]` is `2 [Hit] [Daze]` (simulator deals `3 [Hit] [Daze]`) |
+| `BGBlueSlaver_W3D` | verified | physical retail Act I monster photo | Printed `[5][6]` is `2 [Hit] [Daze]` |
 | `BGBookOfStabbing` | pending | — |  |
 | `BGBookOfStabbing_a1` | pending | — |  |
 | `BGBookOfStabbing_a12` | pending | — |  |
@@ -553,7 +554,7 @@ Record each verification session here (newest first).
 | `BGDonu` | pending | — |  |
 | `BGDonu_a10` | pending | — |  |
 | `BGExploder` | pending | — |  |
-| `BGFungiBeast_21S` | discrepancy | physical retail Act I monster photo | Printed encounter HP is `6` (simulator has `5`) |
+| `BGFungiBeast_21S` | verified | physical retail Act I monster photo | 6 HP encounter track confirmed |
 | `BGFungiBeast_S21` | verified | physical retail Act I summon photo | 5 HP confirmed |
 | `BGFungiBeast_s2!` | pending | — |  |
 | `BGGiantHead` | pending | — |  |
@@ -561,7 +562,7 @@ Record each verification session here (newest first).
 | `BGGiantHead_a12` | pending | — |  |
 | `BGGreenLouse_1W2` | verified | physical retail Act I summon photo |  |
 | `BGGreenLouse_21W` | verified | physical retail Act I summon photo |  |
-| `BGGremlinAngry` | discrepancy | physical retail Act I summon photo | Printed as `Mad Gremlin`; summoned HP is `5` (simulator has `4`) |
+| `BGGremlinAngry` | verified | physical retail Act I summon photo | Printed as `Mad Gremlin` (5 HP summon) |
 | `BGGremlinAngry_leader` | verified | physical retail Act I monster photo | Printed as `Mad Gremlin` (4 HP) |
 | `BGGremlinFat` | verified | physical retail Act I summon photo |  |
 | `BGGremlinLeader` | pending | — |  |
@@ -600,7 +601,7 @@ Record each verification session here (newest first).
 | `BGRedLouse_21S` | verified | physical retail Act I summon photo |  |
 | `BGRedLouse_S21` | verified | physical retail Act I entry photo |  |
 | `BGRedLouse_hard_S22` | verified | physical retail Act I monster photo |  |
-| `BGRedSlaver` | discrepancy | physical retail Act I monster photo | Printed `[3][4]` is `2 [Hit] [Vulnerable] Acts last.` (simulator omits `acts_last: true`); `[1][2]` prints `2 [Hit] [Daze]` |
+| `BGRedSlaver` | verified | physical retail Act I monster photo | Printed `[3][4]` is `2 [Hit] [Vulnerable] Acts last.` and `[1][2]` is `2 [Hit] [Daze]` |
 | `BGReptomancer` | pending | — |  |
 | `BGReptomancer_a1` | pending | — |  |
 | `BGReptomancer_a12` | pending | — |  |
@@ -662,11 +663,11 @@ Record each verification session here (newest first).
 | `BoardGame:A7 Repulsor and Friends` | pending | — |  |
 | `BoardGame:A7 Shelled Parasite and Fungi Beast` | pending | — |  |
 | `BoardGame:A7 Spheric Guardian and Sentry A` | pending | — |  |
-| `BoardGame:Angry Gremlin Team` | verified | physical retail Act I monster photo | Lineup/rewards verified; summon `BGGremlinAngry` HP discrepancy tracked under Monsters |
+| `BoardGame:Angry Gremlin Team` | verified | physical retail Act I monster photo | Lineup/rewards verified |
 | `BoardGame:Another Looter (Hard)` | pending | — |  |
 | `BoardGame:Automaton` | pending | — |  |
 | `BoardGame:Awakened One` | pending | — |  |
-| `BoardGame:Blue Slaver` | verified | physical retail Act I monster photo | Lineup/rewards verified; `BGBlueSlaver_W3D` `[5][6]` discrepancy tracked under Monsters |
+| `BoardGame:Blue Slaver` | verified | physical retail Act I monster photo | Lineup/rewards verified |
 | `BoardGame:Book of Stabbing` | pending | — |  |
 | `BoardGame:Centurion A` | pending | — |  |
 | `BoardGame:Centurion B` | pending | — |  |
@@ -679,7 +680,7 @@ Record each verification session here (newest first).
 | `BoardGame:Donu and Deca` | pending | — |  |
 | `BoardGame:Easy Small Slimes` | verified | physical retail Act I entry photo |  |
 | `BoardGame:Exploder and Friends` | pending | — |  |
-| `BoardGame:Fungi Beasts` | verified | physical retail Act I monster photo | Lineup/rewards verified; `BGFungiBeast_21S` HP discrepancy tracked under Monsters |
+| `BoardGame:Fungi Beasts` | verified | physical retail Act I monster photo | Lineup/rewards verified |
 | `BoardGame:Giant Head` | pending | — |  |
 | `BoardGame:Gremlin Leader` | pending | — |  |
 | `BoardGame:Gremlin Nob` | verified | physical retail Act I elite photo | Base, A1, and A12 verified |
@@ -695,7 +696,7 @@ Record each verification session here (newest first).
 | `BoardGame:Nemesis` | pending | — |  |
 | `BoardGame:Orb Walker v2.3` | pending | — |  |
 | `BoardGame:Orb Walker v3.2` | pending | — |  |
-| `BoardGame:Red Slaver` | verified | physical retail Act I monster photo | Lineup/rewards verified; `BGRedSlaver` `acts_last` discrepancy tracked under Monsters |
+| `BoardGame:Red Slaver` | verified | physical retail Act I monster photo | Lineup/rewards verified |
 | `BoardGame:Reptomancer` | pending | — |  |
 | `BoardGame:Repulsor and Friends` | pending | — |  |
 | `BoardGame:Shelled Parasite` | pending | — |  |

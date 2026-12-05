@@ -59,6 +59,85 @@ defmodule Spire.MonsterCatalogTest do
     end
   end
 
+  test "Blue Slaver deals two damage and adds one Dazed on faces 5 and 6" do
+    {encounter, _, _} = Encounters.prepare("BoardGame:Blue Slaver", 0, %{}, Spire.RNG.new(0))
+
+    for {seed, face} <- [{42, 5}, {0, 6}] do
+      {state, catalog} = initial(seed)
+
+      {combat, _} =
+        encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+      assert combat.state.die.face == face
+      assert %{"hp" => 98, "hand" => ["BGDazed"]} = frame(end_round(combat))
+    end
+  end
+
+  test "Fungi Beasts starts with a six-HP encounter monster and a five-HP summon variant" do
+    {state, catalog} = initial(0)
+    {encounter, _, _} = Encounters.prepare("BoardGame:Fungi Beasts", 0, %{}, Spire.RNG.new(0))
+    {combat, _} = encounter |> Encounter.combat(state, catalog, "p") |> Combat.start()
+
+    assert %{hp: 6, max_hp: 6} = State.actor!(combat.state, "@enemy/0")
+    assert %{hp: 5, max_hp: 5} = State.actor!(combat.state, "@enemy/1")
+  end
+
+  test "Angry Gremlin Team starts with a four-HP leader and can summon a five-HP Mad Gremlin" do
+    {state, catalog} = initial(0)
+
+    {encounter, _, _} =
+      Encounters.prepare("BoardGame:Angry Gremlin Team", 0, %{}, Spire.RNG.new(0))
+
+    {combat, _} = encounter |> Encounter.combat(state, catalog, "p") |> Combat.start()
+
+    assert %{hp: 4, max_hp: 4} = State.actor!(combat.state, "@enemy/0")
+
+    assert [summon] =
+             for({id, %{definition: %{key: "BGGremlinAngry"}}} <- combat.state.summons, do: id)
+
+    assert %{hp: 5, max_hp: 5} = State.actor!(combat.state, summon)
+  end
+
+  test "Red Slaver in the left slot attacks after its ally on faces 3 and 4" do
+    encounter =
+      Encounter.new("slaver pair", [
+        {Monsters.fetch!("BGRedSlaver"), 0},
+        {Monsters.fetch!("BGSlaverBoss"), 0}
+      ])
+
+    for {seed, face} <- [{4, 3}, {1, 4}] do
+      {state, catalog} = initial(seed)
+      {combat, _} = encounter |> Encounter.combat(state, catalog, "p") |> Combat.start()
+      assert combat.state.die.face == face
+
+      {next, trace} = Combat.step(combat, :end_turn)
+
+      assert [
+               %{op: :hit, source: "@enemy/1", amount: 1},
+               %{op: :hit, source: "@enemy/0", amount: 2},
+               %{op: :apply_vulnerable, target: "p", change: 1}
+             ] = Enum.filter(trace, &(&1.op in [:hit, :apply_vulnerable]))
+
+      assert %{hp: 97, vulnerable: 1} = State.actor!(next.state, "p")
+    end
+  end
+
+  test "Red Slaver hits before adding Dazed on its 1–2 move" do
+    {encounter, _, _} = Encounters.prepare("BoardGame:Red Slaver", 0, %{}, Spire.RNG.new(0))
+    {state, catalog} = initial(3)
+
+    {combat, _} =
+      encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+    assert combat.state.die.face == 1
+    {next, trace} = Combat.step(combat, :end_turn)
+
+    assert [%{op: :hit, amount: 2}, %{op: :card_supply_gained}] =
+             Enum.filter(trace, &(&1.op in [:hit, :card_supply_gained]))
+
+    assert %{"hp" => 98, "hand" => ["BGDazed"]} = frame(next)
+  end
+
   test "Snecko sets the first-card price from the locked intent even after a pass" do
     {state, catalog} = initial(42)
     encounter = Encounter.new("snecko", [{Monsters.fetch!("BGSnecko"), 0}])

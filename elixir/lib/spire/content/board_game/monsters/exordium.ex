@@ -138,7 +138,7 @@ defmodule Spire.Content.BoardGame.Monsters.Exordium do
           die_moves: [
             move([hit([2]), weak(1)], faces: [1, 2]),
             move([hit([3])], faces: [3, 4]),
-            move([hit([3]), status(Dazed.base(), 1, :draw_top, :row)], faces: [5, 6])
+            move([hit([2]), status(Dazed.base(), 1, :draw_top, :row)], faces: [5, 6])
           ]
         )
       ),
@@ -360,8 +360,8 @@ defmodule Spire.Content.BoardGame.Monsters.Exordium do
         10,
         EnemyPattern.new(
           die_moves: [
-            move([status(Dazed.base(), 1, :draw_top, :row), hit([2])], faces: [1, 2]),
-            move([hit([2]), vulnerable(1)], faces: [3, 4]),
+            move([hit([2]), status(Dazed.base(), 1, :draw_top, :row)], faces: [1, 2]),
+            move([hit([2]), vulnerable(1)], faces: [3, 4], acts_last: true),
             move([hit([3])], faces: [5, 6])
           ]
         )
