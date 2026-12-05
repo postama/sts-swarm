@@ -1,5 +1,6 @@
 <script>
   import LineChart from "./LineChart.svelte";
+  import { experimentExport, experimentMarkdown } from "./experiment_export.js";
   import { progressData, runStatus, short, summary, workloadNames } from "./metrics.js";
 
   let { report, session, detail, openDetail, closeDetail } = $props();
@@ -9,11 +10,38 @@
     lifecycle.status === "active" && results.length < manifest.chunk_count).length);
   let dialog;
   let workload = $state("combat");
+  let exportNotice = $state();
   const chunkSizes = { combat: 64, run: 16, tactical_self_play: 1 };
 
   function changeWorkload(event) {
     workload = event.currentTarget.value;
     event.currentTarget.form.elements.size.value = chunkSizes[workload];
+  }
+
+  function exportData() {
+    return experimentExport(selected, report.compute, report.simsPerSec);
+  }
+
+  async function copySummary() {
+    const data = exportData();
+    const id = data.manifest.id;
+    try {
+      await navigator.clipboard.writeText(experimentMarkdown(data));
+      exportNotice = { id, text: "Summary copied." };
+    } catch {
+      exportNotice = { id, text: "Could not copy the summary. Check your clipboard permissions." };
+    }
+  }
+
+  function downloadExperiment() {
+    const data = exportData();
+    const { id, workload } = data.manifest;
+    const href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = `${workload}-${short(id)}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
 
   async function launch(event) {
@@ -62,6 +90,11 @@
     </div>
     {@render actions(selected)}
   </header>
+  <div class="mb-4 flex flex-wrap items-center gap-2">
+    <button id="copy-summary" class="text-sm" onclick={copySummary}>Copy Summary</button>
+    <button id="export-json" class="text-sm" onclick={downloadExperiment}>Export JSON</button>
+    <span id="export-notice" class="muted text-sm" role="status">{exportNotice?.id === manifest.id ? exportNotice.text : ""}</span>
+  </div>
   <dl class="metric-grid">
     <div><dt>Status</dt><dd>{runStatus(selected, report.compute)}</dd></div>
     <div><dt>Win rate</dt><dd>{metrics.win == null ? "—" : `${metrics.win.toFixed(1)}%`}</dd></div>

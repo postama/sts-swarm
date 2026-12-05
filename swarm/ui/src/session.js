@@ -82,9 +82,10 @@ export function createSession(onChange) {
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      experiments: [...runs.values()].map(({ state, durable, observed }) => ({
+      experiments: [...runs.values()].map(({ state, durable, observed, matchingReference, mismatches }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
         durableChunks: [...durable], observed: new Map(observed),
+        parity: { matchedChunks: matchingReference ? state.results.size : null, mismatches },
       })),
       manifest: run?.state.manifest, lifecycle: run?.state.lifecycle, results, byPeer, seconds,
       leases: run?.state.leases(Date.now()) ?? [], storageStatus, storageEnabled, localStorageStatus, clearingCache,

@@ -6,7 +6,7 @@ export const short = (value) => value?.slice(0, 8) ?? "—";
 export const rate = (peer) => peer.slotSimsPerSec.reduce((total, value) => total + value, 0);
 
 export function summary(results) {
-  const total = { count: 0, wins: 0, hp: 0, act_ii: 0, act_iii: 0 };
+  const total = { count: 0, wins: 0, losses: 0, truncated: 0, hp: 0, decisions: 0, act_ii: 0, act_iii: 0 };
   for (const { summary } of results) {
     for (const key of Object.keys(total)) total[key] += summary[key];
   }
