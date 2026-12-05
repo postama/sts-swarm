@@ -97,6 +97,19 @@ test("loss and predictions agree with the native EXLA Adam step", (t) => {
   t.diagnostic(`loss ${before.loss} → ${after.loss}; maximum gradient error ${gradError}; maximum updated prediction error ${Math.max(...errors)}`);
 });
 
+test("fresh policy is uniform over legal actions and its kernel learns on the first step", () => {
+  const trainer = new TacticalTrainer(schema, freshWeights(schema, 41));
+  const { predictions } = trainer.forward(inputs, labels, true);
+  for (const [frame, { policy }] of predictions.entries()) {
+    const count = inputs.legal_mask.slice(frame * inputs.actions, (frame + 1) * inputs.actions)
+      .reduce((sum, legal) => sum + legal, 0);
+    const legal = policy.filter((probability) => probability > 0);
+    assert.equal(legal.length, count);
+    assert(legal.every((probability) => probability === Math.fround(1 / count)));
+  }
+  assert(trainer.layers.policy_logits.kernelGrad.some((gradient) => gradient !== 0));
+});
+
 test("seeded fresh training is deterministic and strictly reduces loss across epochs", (t) => {
   function train(seed) {
     const trainer = new TacticalTrainer(schema, freshWeights(schema, seed));

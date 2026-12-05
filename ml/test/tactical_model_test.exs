@@ -42,7 +42,16 @@ defmodule SpireML.TacticalModelTest do
       Axon.Loop.train_step(network, &Model.loss/2, Polaris.Optimizers.adam(), seed: 7)
 
     state = Nx.Defn.jit(init).(batch, Axon.ModelState.empty())
+    {_, predict} = Axon.build(network)
+    fresh = Model.prediction(predict, state.model_state, schema, frame)
+    assert fresh.policy == List.duplicate(1.0 / length(frame.actions), length(frame.actions))
+
     step = Nx.Defn.jit(update)
+    first = step.(batch, state)
+
+    assert first.model_state.data["policy_logits"]["kernel"] !=
+             state.model_state.data["policy_logits"]["kernel"]
+
     updated = Enum.reduce(1..4, state, fn _, current -> step.(batch, current) end)
     layers = ~w(board_1_attention_norm board_2_ffn_norm actor_effects combat_value policy_logits)
 
@@ -50,7 +59,6 @@ defmodule SpireML.TacticalModelTest do
       assert state.model_state.data[layer] != updated.model_state.data[layer]
     end
 
-    {_, predict} = Axon.build(network)
     [out] = state.model_state |> predict.(inputs) |> Nx.to_list()
     assert Enum.at(out, length(frame.actions)) == -1.0e9
 

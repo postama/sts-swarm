@@ -191,12 +191,20 @@ defmodule SpireML.StrategicTest do
     compiler = Trainer.compiler_options(config["compiler"])
     network = Model.build(schema, config)
 
+    preferred = Map.merge(row, %{prepared: prepared, advantage: 1.0})
+
+    other = %{
+      preferred
+      | selected: rem(row.selected + 1, length(row.frame.actions)),
+        advantage: -1.0
+    }
+
     {{_, state, _}, _output} =
       with_io(fn ->
         Trainer.fit(
           Model,
           network,
-          [Map.put(row, :prepared, prepared)],
+          [preferred, other],
           schema,
           config,
           compiler,

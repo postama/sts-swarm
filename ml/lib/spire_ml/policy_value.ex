@@ -10,7 +10,13 @@ defmodule SpireML.PolicyValue do
 
   def build(schema, config, value_name, outputs_name) do
     {board, actions, mask} = Model.features(:attention, schema, config)
-    logits = Axon.dense(actions, 1, name: "policy_logits")
+
+    logits =
+      Axon.dense(actions, 1,
+        name: "policy_logits",
+        kernel_initializer: :zeros,
+        bias_initializer: :zeros
+      )
 
     values =
       board

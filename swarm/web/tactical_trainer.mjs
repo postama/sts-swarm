@@ -23,6 +23,7 @@ export function random(seed) {
 export function freshWeights(schema, seed) {
   const next = random(seed);
   return Float32Array.from(schema.weights.flatMap(({ name, shape }) => {
+    if (name === "policy_logits.kernel") return Array(size(shape)).fill(0);
     if (name.endsWith(".gamma")) return Array(size(shape)).fill(1);
     const bound = name === "mechanics_tags.kernel" ? 0.05 :
       shape.length === 2 ? Math.sqrt(6 / (shape[0] + shape[1])) : 0;
