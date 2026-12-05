@@ -15,7 +15,6 @@ defmodule SpireML.Tactical.Experiment do
       Axon.build(Model.build(schema, model), Trainer.compiler_options(model["compiler"]))
 
     search = search_options(spec["search"])
-    weight = Map.get(spec["search"], "rollout_weight", 0.0)
     encounters = encounter_set(Map.get(spec, "encounters", "original"))
     test_cases = cases(spec["evaluation_seeds"], encounters, suites)
     limit = spec["decision_limit"]
@@ -26,15 +25,13 @@ defmodule SpireML.Tactical.Experiment do
       Inference.with_guide({predict, parameters, schema}, workers, fn guide ->
         %{
           greedy: evaluate(:greedy, test_cases, fn _ -> &Baseline.greedy/2 end, limit, workers),
-          rollout_mcts:
-            evaluate(:rollout_mcts, test_cases, search_policy(:uniform, search), limit, workers),
           trained_policy:
             evaluate(:trained_policy, test_cases, direct_policy(guide), limit, workers),
           trained_mcts:
             evaluate(
               :trained_mcts,
               test_cases,
-              search_policy(rollout_guide(guide, weight), search),
+              search_policy(guide, search),
               limit,
               workers
             )
@@ -57,8 +54,6 @@ defmodule SpireML.Tactical.Experiment do
     model = spec["model"]
     compiler = Trainer.compiler_options(model["compiler"])
     search = search_options(spec["search"])
-    rollout_weight = Map.get(spec["search"], "rollout_weight", 0.0)
-    cold_start = cold_start_guide(spec["search"])
     limit = spec["decision_limit"]
     workers = Map.get(spec, "workers", 1)
     replay_rounds = Map.get(spec, "replay_rounds", 1)
@@ -68,31 +63,28 @@ defmodule SpireML.Tactical.Experiment do
     provenance = Map.put(Manifest.provenance(), :tactical_source, source_id())
     experiment = Artifact.write(root, :tactical_experiment, %{spec: spec, provenance: provenance})
 
+    training_suites =
+      if encounters == :multi_character, do: [:act_one], else: Benchmark.suites()
+
+    training_cases = Enum.map(spec["training_seeds"], &cases(&1, encounters, training_suites))
+
+    prepared =
+      training_cases
+      |> hd()
+      |> Enum.map(&Model.prepare(Position.frame(&1.combat)))
+
+    schema = Model.schema(prepared)
+    initialized = Model.initialize(hd(prepared), schema, model, compiler)
+
     rounds =
-      Enum.reduce(spec["training_seeds"], [], fn seeds, previous ->
+      Enum.reduce(training_cases, [], fn cases, previous ->
         round = length(previous) + 1
-
-        training_suites =
-          if encounters == :multi_character, do: [:act_one], else: Benchmark.suites()
-
-        training_cases = cases(seeds, encounters, training_suites)
+        current = List.first(previous, initialized)
 
         {episodes, counts} =
-          case previous do
-            [] ->
-              collect(training_cases, cold_start, search, limit, workers)
-
-            [trained | _] ->
-              Inference.with_guide(inference_model(trained, trained.state), workers, fn guide ->
-                collect(
-                  training_cases,
-                  rollout_guide(guide, rollout_weight),
-                  search,
-                  limit,
-                  workers
-                )
-              end)
-          end
+          Inference.with_guide(inference_model(current), workers, fn guide ->
+            collect(cases, guide, search, limit, workers)
+          end)
 
         rows = Enum.flat_map(episodes, & &1)
 
@@ -104,7 +96,7 @@ defmodule SpireML.Tactical.Experiment do
           Artifact.write(root, :tactical_trajectories, %{
             experiment: experiment,
             round: round,
-            previous_policy: if(previous != [], do: hd(previous).checkpoint),
+            previous_policy: current.checkpoint,
             counts: counts,
             episodes: episodes
           })
@@ -118,17 +110,17 @@ defmodule SpireML.Tactical.Experiment do
         replay = Enum.take(previous, replay_rounds - 1)
         examples = new_examples ++ Enum.flat_map(replay, & &1.examples)
 
-        schema =
-          if previous == [],
-            do: Model.schema(Enum.map(examples, & &1.prepared)),
-            else: hd(previous).schema
-
-        network = Model.build(schema, model)
-        {_, predict} = Axon.build(network, compiler)
-        start = if previous == [], do: nil, else: hd(previous).state
-
         {initial, state, losses} =
-          Trainer.fit(Model, network, examples, schema, model, compiler, start, round)
+          Trainer.fit(
+            Model,
+            initialized.network,
+            examples,
+            schema,
+            model,
+            compiler,
+            current.state,
+            round
+          )
 
         checkpoint =
           Artifact.write(root, :tactical_checkpoint, %{
@@ -148,8 +140,7 @@ defmodule SpireML.Tactical.Experiment do
 
         [
           %{
-            predict: predict,
-            initial: initial,
+            predict: initialized.predict,
             state: state,
             schema: schema,
             checkpoint: checkpoint,
@@ -170,22 +161,19 @@ defmodule SpireML.Tactical.Experiment do
       end)
 
     final = hd(rounds)
-    first = List.last(rounds)
 
     metrics = %{
       random: evaluate(:random, test_cases, fn _ -> &Baseline.random/2 end, limit, workers),
-      greedy: evaluate(:greedy, test_cases, fn _ -> &Baseline.greedy/2 end, limit, workers),
-      unguided_mcts:
-        evaluate(:unguided_mcts, test_cases, search_policy(:uniform, search), limit, workers)
+      greedy: evaluate(:greedy, test_cases, fn _ -> &Baseline.greedy/2 end, limit, workers)
     }
 
     metrics =
       [
-        {first, first.initial, :initialized_policy, :initialized_mcts},
-        {final, final.state, :trained_policy, :trained_mcts}
+        {initialized, :initialized_policy, :initialized_mcts},
+        {final, :trained_policy, :trained_mcts}
       ]
-      |> Enum.reduce(metrics, fn {round, checkpoint, policy_name, search_name}, metrics ->
-        Inference.with_guide(inference_model(round, checkpoint), workers, fn guide ->
+      |> Enum.reduce(metrics, fn {round, policy_name, search_name}, metrics ->
+        Inference.with_guide(inference_model(round), workers, fn guide ->
           Map.merge(metrics, %{
             policy_name =>
               evaluate(policy_name, test_cases, direct_policy(guide), limit, workers),
@@ -193,7 +181,7 @@ defmodule SpireML.Tactical.Experiment do
               evaluate(
                 search_name,
                 test_cases,
-                search_policy(rollout_guide(guide, rollout_weight), search),
+                search_policy(guide, search),
                 limit,
                 workers
               )
@@ -238,24 +226,7 @@ defmodule SpireML.Tactical.Experiment do
     metrics
   end
 
-  defp inference_model(round, checkpoint),
-    do: {round.predict, checkpoint.model_state, round.schema}
-
-  defp rollout_guide(guide, weight) when weight == 0, do: guide
-  defp rollout_guide(guide, weight), do: {:rollout, guide, weight}
-
-  defp cold_start_guide(config) do
-    case Map.fetch(config, "cold_start_rollout_weight") do
-      :error ->
-        :uniform
-
-      {:ok, weight} when is_number(weight) and weight >= 0 and weight <= 1 ->
-        {:uniform, weight / 1}
-
-      {:ok, _weight} ->
-        raise ArgumentError, "cold_start_rollout_weight must be between 0 and 1"
-    end
-  end
+  defp inference_model(round), do: {round.predict, round.state.model_state, round.schema}
 
   defp direct_policy(guide) do
     fn _ ->
@@ -299,9 +270,7 @@ defmodule SpireML.Tactical.Experiment do
     [
       simulations: config["simulations"],
       depth: config["depth"],
-      exploration: config["exploration"],
-      root_preview_weight: Map.get(config, "root_preview_weight", 0.0),
-      prove_lethal: Map.get(config, "prove_lethal", false),
+      exploration: Map.get(config, "exploration", 1.4),
       greedy_after_turn: Map.get(config, "greedy_after_turn", :infinity)
     ]
   end

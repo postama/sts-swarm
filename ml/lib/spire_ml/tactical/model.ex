@@ -1,7 +1,7 @@
 defmodule SpireML.Tactical.Model do
   @moduledoc "Masked policy over public legal references and a two-component combat value."
   import Nx.Defn
-  alias SpireML.{Encoder, PolicyValue}
+  alias SpireML.{Encoder, PolicyValue, Trainer}
 
   def prepare(%{observation: observation, actions: actions, previews: previews}) do
     Encoder.prepare_tactical_frame(observation, actions, previews)
@@ -25,6 +25,16 @@ defmodule SpireML.Tactical.Model do
 
   def build(schema, config),
     do: PolicyValue.build(schema, config, "combat_value", "combat_outputs")
+
+  @doc false
+  def initialize(prepared, schema, config, compiler) do
+    network = build(schema, config)
+    {_, predict} = Axon.build(network, compiler)
+    inputs = inputs([prepared], schema)
+    labels = Nx.broadcast(0.0, {1, Nx.axis_size(inputs["legal_mask"], 1) + 2})
+    state = Trainer.initialize(__MODULE__, network, {inputs, labels}, config, compiler)
+    %{network: network, predict: predict, state: state, schema: schema, checkpoint: nil}
+  end
 
   def prediction(predict, parameters, schema, frame) do
     [result] = predictions(predict, parameters, schema, [frame], 1)

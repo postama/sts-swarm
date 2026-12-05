@@ -2,9 +2,13 @@ defmodule SpireML.Trainer do
   @moduledoc false
   alias Spire.RNG
 
+  def initialize(model, network, batch, config, compiler) do
+    {init, _update} = train_step(model, network, config)
+    initialize_state(init, batch, compiler)
+  end
+
   def fit(model, network, examples, schema, config, compiler, start, round) do
-    optimizer = Polaris.Optimizers.adam(learning_rate: config["learning_rate"])
-    {init, update} = Axon.Loop.train_step(network, &model.loss/2, optimizer, seed: config["seed"])
+    {init, update} = train_step(model, network, config)
     update = Nx.Defn.jit(update, compiler)
     {shuffled, _} = RNG.shuffle(RNG.new(config["seed"] + round), examples)
 
@@ -13,7 +17,7 @@ defmodule SpireML.Trainer do
       |> Enum.chunk_every(config["batch_size"])
       |> Enum.map(&model.batch(&1, schema))
 
-    initial = start || Nx.Defn.jit(init, compiler).(hd(batches), Axon.ModelState.empty())
+    initial = start || initialize_state(init, hd(batches), compiler)
 
     {losses, state} =
       Enum.map_reduce(1..config["epochs"], initial, fn epoch, state ->
@@ -32,6 +36,15 @@ defmodule SpireML.Trainer do
       end)
 
     {initial, state, losses}
+  end
+
+  defp train_step(model, network, config) do
+    optimizer = Polaris.Optimizers.adam(learning_rate: config["learning_rate"])
+    Axon.Loop.train_step(network, &model.loss/2, optimizer, seed: config["seed"])
+  end
+
+  defp initialize_state(init, batch, compiler) do
+    Nx.Defn.jit(init, compiler).(batch, Axon.ModelState.empty())
   end
 
   def resume(checkpoint) do

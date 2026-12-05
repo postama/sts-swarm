@@ -1,15 +1,21 @@
 defmodule SpireML.TacticalSearchTest do
   use ExUnit.Case, async: true
-  alias Spire.{Choices, ChooseCards, Combat, Effect, Program, Quantity, RNG, State}
+  alias Spire.{Choices, ChooseCards, Program, Quantity, RNG, State}
   alias SpireML.Tactical.{Belief, Benchmark, Position, Search}
 
   test "a precomputed root preserves search results and RNG" do
     [game | _] = Benchmark.cases(:act_one, 8..8)
     frame = Position.frame(game.combat)
-    opts = [simulations: 4, depth: 4, root_preview_weight: 0.75, prove_lethal: true]
+    opts = [simulations: 4, depth: 4]
 
-    assert Search.run(game.combat, game.deck, game.rng, :uniform, opts) ==
-             Search.run(game.combat, game.deck, game.rng, :uniform, [root_frame: frame] ++ opts)
+    assert Search.run(game.combat, game.deck, game.rng, &flat_guide/1, opts) ==
+             Search.run(
+               game.combat,
+               game.deck,
+               game.rng,
+               &flat_guide/1,
+               [root_frame: frame] ++ opts
+             )
   end
 
   test "samples preserve the known prefix and draw membership while varying chance" do
@@ -49,27 +55,16 @@ defmodule SpireML.TacticalSearchTest do
         | draw: Enum.reverse(zones.draw)
       })
 
-    for guide <- [
-          :uniform,
-          {:uniform, 0.0},
-          {:uniform, 0.3},
-          fn frame ->
-            %{
-              policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
-              value: [0.5, 0.5]
-            }
-          end
-        ] do
-      opts = [simulations: 12, depth: 12]
-      {result, _} = left = Search.run(combat, test_case.deck, test_case.rng, guide, opts)
+    guide = &flat_guide/1
+    opts = [simulations: 12, depth: 12]
+    {result, _} = left = Search.run(combat, test_case.deck, test_case.rng, guide, opts)
 
-      assert left ==
-               Search.run(%{combat | state: changed}, test_case.deck, test_case.rng, guide, opts)
+    assert left ==
+             Search.run(%{combat | state: changed}, test_case.deck, test_case.rng, guide, opts)
 
-      assert result.action in Position.observe(combat).actions
-      assert Enum.sum(Enum.map(result.visits, &elem(&1, 1))) == 12
-      assert_in_delta Enum.sum(result.policy), 1.0, 1.0e-7
-    end
+    assert result.action in Position.observe(combat).actions
+    assert Enum.sum(Enum.map(result.visits, &elem(&1, 1))) == 12
+    assert_in_delta Enum.sum(result.policy), 1.0, 1.0e-7
   end
 
   test "sampled discard orders keep pending choices valid" do
@@ -122,66 +117,55 @@ defmodule SpireML.TacticalSearchTest do
 
     search = options ++ [simulations: 2, depth: 3]
 
-    assert Search.run(first, test_case.deck, test_case.rng, :uniform, search) ==
-             Search.run(second, test_case.deck, test_case.rng, :uniform, search)
+    assert Search.run(first, test_case.deck, test_case.rng, &flat_guide/1, search) ==
+             Search.run(second, test_case.deck, test_case.rng, &flat_guide/1, search)
   end
 
-  test "uniform search discovers a lethal sequence that spends all energy on attacks" do
-    test_case = Benchmark.cases(:lethal, 1..1) |> Enum.find(&(&1.variant == 1))
+  test "a depth cutoff uses the guide after selecting from the root model prior" do
+    [game | _] = Benchmark.cases(:lethal, 1..1)
+    combat = game.combat
+    combat = put_in(combat.state.actors["enemy"].hp, 1)
 
-    policy = fn combat, rng ->
-      {result, rng} = Search.run(combat, test_case.deck, rng, :uniform, simulations: 80, depth: 8)
-      {result.action, rng}
+    guide = fn frame ->
+      assert length(frame.previews) == length(frame.actions)
+      send(self(), {:guided, frame})
+
+      %{
+        policy: Enum.map(frame.actions, &if(&1 == :end_turn, do: 1.0, else: 0.0)),
+        value: [0.5, 0.5]
+      }
     end
 
-    assert Benchmark.play(test_case, policy, 10).success
+    {result, _} = Search.run(combat, game.deck, game.rng, guide, simulations: 1, depth: 1)
+    assert result.action == :end_turn
+    assert {:end_turn, 1} in result.visits
+    assert_received {:guided, %{observation: %{phase: :play}}}
+    assert_received {:guided, %{observation: %{phase: :discard}}}
+    refute_received {:guided, _}
   end
 
-  test "an exact within-turn win takes priority over the root Block prior" do
-    for test_case <- Benchmark.cases(:lethal, 1..2) do
-      policy = fn combat, rng ->
-        {result, next_rng} =
-          Search.run(combat, test_case.deck, rng, :uniform,
-            simulations: 1,
-            depth: 2,
-            prove_lethal: true,
-            root_preview_weight: 0.75
-          )
+  test "a terminal leaf skips model evaluation" do
+    [game | _] = Benchmark.cases(:lethal, 1..1)
+    combat = game.combat
+    combat = put_in(combat.state.actors["enemy"].hp, 1)
 
-        assert result.proven
-        assert rng == next_rng
-        {result.action, next_rng}
-      end
+    root = Position.frame(combat)
 
-      assert Benchmark.play(test_case, policy, 10).success
+    {attack, _} =
+      Enum.find(Enum.zip(root.actions, root.previews), fn {_, preview} ->
+        preview.outcome == :won
+      end)
+
+    guide = fn frame ->
+      assert frame == root
+      %{policy: Enum.map(frame.actions, &if(&1 == attack, do: 1.0, else: 0.0)), value: [0.0, 0.0]}
     end
+
+    assert {%{action: ^attack}, _} =
+             Search.run(combat, game.deck, game.rng, guide, simulations: 1, depth: 1)
   end
 
-  test "the root preview credits only HP loss that Block actually prevents" do
-    [test_case | _] = Benchmark.cases(:tradeoff, 1..1)
-    combat = test_case.combat
-
-    loses_hp =
-      Program.sequence([Effect.lose_hp(combat.player, Quantity.literal(:hp, 1))])
-
-    bypass =
-      Combat.new(
-        combat.state,
-        combat.catalog,
-        combat.player,
-        combat.enemy_order,
-        %{"enemy" => loses_hp},
-        phase: :play,
-        turn: 1
-      )
-
-    opts = [simulations: 1, depth: 2, root_preview_weight: 1.0]
-    {blocked, _} = Search.run(combat, test_case.deck, test_case.rng, :uniform, opts)
-    {unblocked, _} = Search.run(bypass, test_case.deck, test_case.rng, :uniform, opts)
-
-    assert {:play, defend} = blocked.action
-    assert combat.catalog.copies[defend.copy] == "BGDefend_R+"
-    assert {:play, strike} = unblocked.action
-    assert combat.catalog.copies[strike.copy] == "BGStrike_R+"
+  defp flat_guide(frame) do
+    %{policy: List.duplicate(1 / length(frame.actions), length(frame.actions)), value: [0.5, 0.5]}
   end
 end

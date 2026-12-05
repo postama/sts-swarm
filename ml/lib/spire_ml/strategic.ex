@@ -33,7 +33,13 @@ defmodule SpireML.Strategic do
     pool = Potions.shuffled_deck(0)
     training_search = search_options(spec["training_search"], pool)
     evaluation_search = search_options(spec["evaluation_search"], pool)
-    initial_round = {initial_strategic, initial_tactical, []}
+    [[first_seed, _] | _] = spec["training_seeds"]
+
+    tactical =
+      initial_tactical ||
+        initialize_tactical(scenario.recipe, first_seed, spec["models"]["tactical"])
+
+    initial_round = {initial_strategic, tactical, []}
     strategic_depth = strategic_replay_rounds(spec)
     tactical_depth = spec["replay_rounds"]
     replay_depth = max(strategic_depth, tactical_depth)
@@ -45,7 +51,7 @@ defmodule SpireML.Strategic do
         strategy = if strategic, do: {:sample, predictor(strategic, Model)}, else: :random
 
         episodes =
-          with_combat_guide(tactical, spec, training_search, fn guide ->
+          with_combat_guide(tactical, spec["workers"], fn guide ->
             collect(scenario, seeds, strategy, guide, training_search, spec, true)
           end)
 
@@ -115,7 +121,7 @@ defmodule SpireML.Strategic do
         {result, {strategic, tactical, replay}}
       end)
 
-    unless strategic && tactical do
+    unless checkpoint_id(strategic) && checkpoint_id(tactical) do
       raise ArgumentError,
             "campaign training produced no usable examples for one or both policies (experiment #{experiment})"
     end
@@ -127,7 +133,7 @@ defmodule SpireML.Strategic do
     ]
 
     evaluation =
-      with_combat_guide(tactical, spec, evaluation_search, fn guide ->
+      with_combat_guide(tactical, spec["workers"], fn guide ->
         Map.new(strategies, fn {name, strategy} ->
           episodes =
             collect(
@@ -329,16 +335,30 @@ defmodule SpireML.Strategic do
   defp predictor(trained, model),
     do: &model.prediction(trained.predict, trained.state.model_state, trained.schema, &1)
 
-  defp with_combat_guide(nil, _spec, _search, work), do: work.(:uniform)
+  @doc false
+  def initialize_tactical(recipe, seed, config) do
+    combat_recipe =
+      recipe
+      |> Map.take(~w(cards copies))
+      |> Map.merge(%{
+        "mode" => "combat",
+        "character" => "ironclad",
+        "encounter" => "BoardGame:Jaw Worm (Easy)",
+        "start" => "setup"
+      })
 
-  defp with_combat_guide(trained, spec, search, work) do
+    {combat, _rng} = Scenario.build(combat_recipe, seed)
+    prepared = combat |> Tactical.Position.frame() |> Tactical.Model.prepare()
+    schema = Encoder.replay_schema([prepared], nil)
+    compiler = Trainer.compiler_options(config["compiler"])
+    Tactical.Model.initialize(prepared, schema, config, compiler)
+  end
+
+  defp with_combat_guide(trained, workers, work) do
     Inference.with_guide(
       {trained.predict, trained.state.model_state, trained.schema},
-      spec["workers"],
-      fn guide ->
-        weight = Keyword.fetch!(search, :rollout_weight)
-        work.(if(weight == 0, do: guide, else: {:rollout, guide, weight}))
-      end
+      workers,
+      work
     )
   end
 
@@ -347,10 +367,7 @@ defmodule SpireML.Strategic do
       simulations: config["simulations"],
       depth: config["depth"],
       exploration: Map.get(config, "exploration", 1.4),
-      root_preview_weight: Map.get(config, "root_preview_weight", 0.75),
-      prove_lethal: Map.get(config, "prove_lethal", true),
       greedy_after_turn: Map.get(config, "greedy_after_turn", 3),
-      rollout_weight: Map.get(config, "rollout_weight", 0.7),
       potion_pool: pool
     ]
   end

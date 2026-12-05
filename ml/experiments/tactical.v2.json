@@ -10,8 +10,7 @@
     "simulations": 32,
     "depth": 32,
     "exploration": 1.4,
-    "greedy_after_turn": 3,
-    "rollout_weight": 0.7
+    "greedy_after_turn": 3
   },
   "model": {
     "compiler": "exla",

@@ -22,17 +22,11 @@
   "strategic_replay_rounds": 1,
   "training_search": {
     "simulations": 4,
-    "depth": 12,
-    "root_preview_weight": 0.75,
-    "prove_lethal": true,
-    "rollout_weight": 0.3
+    "depth": 12
   },
   "evaluation_search": {
     "simulations": 4,
-    "depth": 12,
-    "root_preview_weight": 0.75,
-    "prove_lethal": true,
-    "rollout_weight": 0.3
+    "depth": 12
   },
   "models": {
     "strategic": {

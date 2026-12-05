@@ -3,9 +3,10 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
   use Mix.Task
 
   alias Spire.{Codec, ModelObservation}
-  alias SpireML.{Encoder, PolicyValue, Scenario, Trainer}
+  alias SpireML.{Encoder, PolicyValue, Scenario, Strategic, Trainer}
   alias SpireML.Export.Graph
   alias SpireML.Strategic.{Model, Runner}
+  alias SpireML.Tactical.Inference
   alias SpireSwarm.Experience
   alias SpireTactical.Features
 
@@ -27,16 +28,18 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
   def run([out | vocabulary_file]) when length(vocabulary_file) <= 1 do
     Mix.Task.run("app.start")
     File.mkdir_p!(out)
-    frames = frames()
-    prepared = Enum.map(frames, & &1.prepared)
-    schema = Model.schema(prepared)
-    options = Trainer.compiler_options("exla")
 
-    config =
+    models =
       "experiments/strategic.v4.json"
       |> File.read!()
       |> JSON.decode!()
-      |> get_in(["models", "strategic"])
+      |> Map.fetch!("models")
+
+    frames = frames(models["tactical"])
+    prepared = Enum.map(frames, & &1.prepared)
+    schema = Model.schema(prepared)
+    options = Trainer.compiler_options("exla")
+    config = models["strategic"]
 
     %{"width" => width, "heads" => heads, "layers" => layers} = config
     network = Model.build(schema, config)
@@ -115,8 +118,9 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
     end
   end
 
-  defp frames do
-    {run, rng} = Scenario.build(%{"mode" => "run", "cards" => @cards, "copies" => 1}, 102)
+  defp frames(config) do
+    recipe = %{"mode" => "run", "cards" => @cards, "copies" => 1}
+    {run, rng} = Scenario.build(recipe, 102)
     run = update_in(run.items.state.actors["player"], &%{&1 | hp: 999, max_hp: 999})
     key = make_ref()
 
@@ -144,12 +148,19 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
     search = [
       simulations: 4,
       depth: 6,
-      root_preview_weight: 0.75,
-      prove_lethal: true,
       potion_pool: Spire.Content.BoardGame.Potions.shuffled_deck(0)
     ]
 
-    Runner.play(run, rng, :heuristic, :uniform, search, 2_000, visit: visit)
+    tactical = Strategic.initialize_tactical(recipe, 102, config)
+
+    Inference.with_guide(
+      {tactical.predict, tactical.state.model_state, tactical.schema},
+      1,
+      fn guide ->
+        Runner.play(run, rng, :heuristic, guide, search, 2_000, visit: visit)
+      end
+    )
+
     captured = Process.delete(key)
     Enum.map(@kinds, &Map.fetch!(captured, &1))
   end

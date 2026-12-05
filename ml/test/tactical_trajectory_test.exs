@@ -6,9 +6,16 @@ defmodule SpireML.TacticalTrajectoryTest do
     [test_case | _] = Benchmark.cases(:lethal, 3..3)
     search = [simulations: 16, depth: 12]
 
-    assert {:ok, rows, outcome} = result = Trajectory.collect(test_case, :uniform, search, 80)
-    assert result == Trajectory.collect(test_case, :uniform, search, 80)
-    assert {:truncated, [], _} = Trajectory.collect(test_case, :uniform, search, 0)
+    guide = fn frame ->
+      %{
+        policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
+        value: [0.5, 0.5]
+      }
+    end
+
+    assert {:ok, rows, outcome} = result = Trajectory.collect(test_case, guide, search, 80)
+    assert result == Trajectory.collect(test_case, guide, search, 80)
+    assert {:truncated, [], _} = Trajectory.collect(test_case, guide, search, 0)
     assert length(rows) > 1
 
     for row <- rows do

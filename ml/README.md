@@ -120,9 +120,9 @@ MIX_OS_CONCURRENCY_LOCK=0 mix spire.tactical --manifest experiments/tactical.v4.
 The task uses the accelerated Mix environment by default. It accepts
 `--manifest` and `--root`, which default to `experiments/tactical.v4.json`
 and `artifacts/`. The manifest pins independent training and evaluation seed
-ranges, the search budget, and the optimizer settings. The first round trains
-from uniform-prior search with random rollouts. Subsequent rounds use the
-preceding checkpoint's policy and value and continue its Adam state. The v2
+ranges, the search budget, and the optimizer settings. Round 1 searches with a fresh
+policy/value network and a vocabulary built from the opening training frames.
+Subsequent rounds use the preceding checkpoint and continue its Adam state. The v2
 manifest adds a replay window, drafted-deck elite encounters, and parallel
 combat workers that batch their leaf predictions. Trajectories
 contain public frames, root visit fractions, and terminal win and HP-fraction
@@ -131,16 +131,15 @@ Checkpoints and evaluation results are SHA-256-addressed ETF artifacts.
 
 Re-evaluate a saved checkpoint with a separate search configuration by passing
 `--checkpoint CHECKPOINT_SHA256`. Add `--suite lethal`, `--suite tradeoff`, or
-`--suite act_one` for a focused comparison. The preview manifest mixes a
-simulator-backed prior into the root action scores so it can account for HP
-lost when passing through an observable enemy turn.
+`--suite act_one` for a focused comparison. Public enemy-turn HP loss
+and the HP saved by an action are part of the model inputs.
 
 The held-out suites measure whether the agent finds first-turn lethal,
 meets a damage target while preserving HP through the enemy turn, and wins
-four Act I encounters with an Ironclad starter deck. The Act I report also
-includes mean terminal HP, including losses. The benchmark runs random legal
-play, one-step greedy play, uniform-prior search, and both initialized and
-trained policy/value models with and without search.
+Act I encounters across the four characters in the v4 workload. The Act I
+report includes mean terminal HP fraction, including losses. The benchmark
+runs random legal play, one-step greedy play, and both initialized and trained
+policy/value models with and without search.
 
 Search takes the public list of physical deck copies. It infers the hidden
 draw membership from that list and visible card zones, preserves the known
@@ -179,10 +178,9 @@ the completed campaign outcome.
 Strategic fits a value baseline and uses the signed advantage of the selected
 action, a clipped replay importance ratio, and a small entropy bonus.
 
-Tactical searches each combat with the configured simulation budget, preview
-prior, and same-turn lethal proof. Both agents learn from the same campaigns.
-Round 1 defaults to uniform Strategic choices and uniform Tactical search
-priors. Pass either or both checkpoint flags to load saved models from
+Tactical searches each combat with the configured simulation budget and
+learns from the same campaigns as Strategic. Round 1 defaults to uniform
+Strategic choices and a freshly initialized Tactical network. Pass either or both checkpoint flags to load saved models from
 `--root` with compatible manifest model dimensions. `--strategic-checkpoint`
 samples run decisions from the saved Strategic policy from Round 1.
 `--tactical-checkpoint` guides Tactical search from Round 1. Training continues

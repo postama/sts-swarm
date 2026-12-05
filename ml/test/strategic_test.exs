@@ -86,16 +86,12 @@ defmodule SpireML.StrategicTest do
       |> put_in(["scenario", "cards"], ["BGStrike_R", "BGInjury"])
       |> Map.put("training_search", %{
         "simulations" => 2,
-        "depth" => 1,
-        "root_preview_weight" => 0,
-        "rollout_weight" => 0
+        "depth" => 1
       })
 
     search = [
       simulations: 2,
       depth: 1,
-      root_preview_weight: 0,
-      prove_lethal: true,
       potion_pool: Potions.shuffled_deck(0)
     ]
 
@@ -107,11 +103,12 @@ defmodule SpireML.StrategicTest do
       )
     end
 
-    uniform = play.(:uniform)
-    row = uniform.combats |> hd() |> Map.fetch!(:decisions) |> hd()
+    config = spec["models"]["tactical"]
+    cold_start = Strategic.initialize_tactical(spec["scenario"], 1, config)
+    fresh = play.(tactical_guide(cold_start))
+    row = fresh.combats |> hd() |> Map.fetch!(:decisions) |> hd()
     prepared = TacticalModel.prepare(row.frame)
     schema = TacticalModel.schema([prepared])
-    config = spec["models"]["tactical"]
     compiler = Trainer.compiler_options(config["compiler"])
     network = TacticalModel.build(schema, config)
     example = Map.put(row, :prepared, prepared)
@@ -133,7 +130,6 @@ defmodule SpireML.StrategicTest do
 
     {_, predict} = Axon.build(network, compiler)
     guided = play.(&TacticalModel.prediction(predict, state.model_state, schema, &1))
-    refute guided.combats == uniform.combats
 
     capture_io(fn ->
       assert %{experiment: experiment, rounds: [first]} = Strategic.run(spec, root, initial)
@@ -175,13 +171,14 @@ defmodule SpireML.StrategicTest do
     search = [
       simulations: 1,
       depth: 2,
-      root_preview_weight: 0.75,
-      prove_lethal: true,
       potion_pool: Potions.shuffled_deck(0)
     ]
 
+    tactical = Strategic.initialize_tactical(spec["scenario"], 1, spec["models"]["tactical"])
+    guide = tactical_guide(tactical)
+
     play = fn strategy ->
-      Runner.play(run, rng, strategy, :uniform, search, spec["decision_limit"],
+      Runner.play(run, rng, strategy, guide, search, spec["decision_limit"],
         combat_limit: spec["combat_limit"]
       )
     end
@@ -297,6 +294,10 @@ defmodule SpireML.StrategicTest do
     assert %{card_take_rate: nil, gold_claim_rate: nil} = Strategic.summarize([]).decision_mix
   end
 
+  defp tactical_guide(tactical) do
+    &TacticalModel.prediction(tactical.predict, tactical.state.model_state, tactical.schema, &1)
+  end
+
   defp spec do
     spec = "experiments/strategic.v1.json" |> File.read!() |> :json.decode()
 
@@ -310,7 +311,7 @@ defmodule SpireML.StrategicTest do
       "learning_rate" => 0.003
     }
 
-    search = %{"simulations" => 1, "depth" => 2, "rollout_weight" => 0.9}
+    search = %{"simulations" => 1, "depth" => 2}
 
     tiny_act = %{
       "start" => "start",

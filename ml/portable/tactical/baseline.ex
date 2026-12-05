@@ -25,14 +25,11 @@ defmodule SpireML.Tactical.Baseline do
     action
   end
 
-  def scores(frame, incoming, block_weight) do
+  defp scores(frame, incoming, block_weight) do
     Enum.zip_with(frame.actions, frame.previews, fn action, preview ->
       score(action, preview, frame.observation.player, incoming, block_weight)
     end)
   end
-
-  @doc false
-  def lethal_score(action, preview, player), do: score(action, preview, player, 0, 0)
 
   defp score(_action, %{outcome: :won}, _player, _incoming, _block_weight), do: 1.0e6
   defp score(_action, %{outcome: :lost}, _player, _incoming, _block_weight), do: -1.0e6

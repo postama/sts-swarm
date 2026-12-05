@@ -16,7 +16,7 @@ defmodule SpireML.TacticalModelTest do
   }
 
   alias SpireML.{Encoder, Scenario}
-  alias SpireML.Tactical.{Benchmark, Model, Position, Search}
+  alias SpireML.Tactical.{Benchmark, Model, Position}
 
   test "scores exactly the legal actions, masks padding, and learns from a terminal target" do
     [test_case | _] = Benchmark.cases(:lethal, 1..1)
@@ -130,22 +130,6 @@ defmodule SpireML.TacticalModelTest do
 
     assert Enum.slice(encoded.actions |> hd() |> Map.fetch!(:scalars), 12, 6) ==
              [1.0, 0.2, 1.0, 0.1, 1.0, 0.1]
-
-    guide = fn frame ->
-      %{
-        policy: Enum.map(frame.actions, &if(&1 == :end_turn, do: 1.0, else: 0.0)),
-        value: [0.5, 0.5]
-      }
-    end
-
-    deck = State.zones!(combat.state, combat.player).hand
-    rng = RNG.new(42)
-    options = [simulations: 1, depth: 1]
-
-    assert {%{action: :end_turn}, _} = Search.run(combat, deck, rng, guide, options)
-
-    assert {%{action: ^action}, _} =
-             Search.run(combat, deck, rng, guide, [root_preview_weight: 1.0] ++ options)
   end
 
   test "Cleave takes the minimum enemy-turn HP loss across public row choices" do

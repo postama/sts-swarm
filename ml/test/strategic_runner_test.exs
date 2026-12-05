@@ -7,7 +7,7 @@ defmodule SpireML.StrategicRunnerTest do
   alias SpireML.Strategic.{Model, Runner}
 
   @acts ~w(exordium city beyond)
-  @search [simulations: 1, depth: 2, prove_lethal: true, root_preview_weight: 0.75]
+  @search [simulations: 1, depth: 2]
 
   test "room rewards auto-claim gold and reveal in sorted order before offering claim or skip" do
     run = reward_menu()
@@ -89,7 +89,7 @@ defmodule SpireML.StrategicRunnerTest do
          end
        end}
 
-    result = Runner.play(run, rng, strategy, :uniform, search(), 400)
+    result = Runner.play(run, rng, strategy, &fixture_guide/1, search(), 400)
     assert result.status == :won
 
     assert [%{selected: selected, frame: %{actions: actions}}] =
@@ -104,9 +104,9 @@ defmodule SpireML.StrategicRunnerTest do
   test "runs the real campaign through Neow, drafting, combat, and all three bosses" do
     {run, rng} = fast_campaign()
     assert Runner.frame(run).observation.phase == :opening_start
-    result = Runner.play(run, rng, :heuristic, :uniform, search(), 400)
+    result = Runner.play(run, rng, :heuristic, &fixture_guide/1, search(), 400)
 
-    assert result == Runner.play(run, rng, :heuristic, :uniform, search(), 400)
+    assert result == Runner.play(run, rng, :heuristic, &fixture_guide/1, search(), 400)
     assert result.status == :won
     assert result.won
     assert result.floors == 6
@@ -142,7 +142,9 @@ defmodule SpireML.StrategicRunnerTest do
       end
     end
 
-    uncollected = Runner.play(run, rng, :heuristic, :uniform, search(), 400, collect: false)
+    uncollected =
+      Runner.play(run, rng, :heuristic, &fixture_guide/1, search(), 400, collect: false)
+
     assert uncollected.strategic == []
     assert uncollected.decision_mix.card_claims > 0
     assert uncollected.decision_mix.gold_claims > 0
@@ -165,7 +167,7 @@ defmodule SpireML.StrategicRunnerTest do
 
   test "a decision followed by death on the final attempted floor has zero remaining progress" do
     {run, rng} = campaign("BGInjury")
-    result = Runner.play(run, rng, :heuristic, :uniform, search(), 400)
+    result = Runner.play(run, rng, :heuristic, &fixture_guide/1, search(), 400)
 
     assert result.status == :lost
     assert [%{floor: 1, outcome: %{won: false}}] = result.combats
@@ -184,7 +186,7 @@ defmodule SpireML.StrategicRunnerTest do
   test "retains completed combats at a run limit without labeling an unfinished run a loss" do
     {run, rng} = fast_campaign()
     limit = 30
-    result = Runner.play(run, rng, :heuristic, :uniform, search(), limit)
+    result = Runner.play(run, rng, :heuristic, &fixture_guide/1, search(), limit)
 
     assert result.status == :decision_limit
     assert result.strategic == []
@@ -200,6 +202,18 @@ defmodule SpireML.StrategicRunnerTest do
     assert [next_act, +0.0] = Runner.value(2, 1, false, 30)
     assert 0.0 < early and early < after_boss and after_boss < next_act and next_act < 1.0
     assert [1.0, 1.0] = Runner.value(29, 3, true, 30)
+  end
+
+  defp fixture_guide(frame) do
+    policy = Enum.map(frame.previews, &if(&1.outcome == :won, do: 1.0, else: 0.0))
+    total = Enum.sum(policy)
+
+    probabilities =
+      if total > 0,
+        do: Enum.map(policy, &(&1 / total)),
+        else: List.duplicate(1 / length(policy), length(policy))
+
+    %{policy: probabilities, value: [0.5, 0.5]}
   end
 
   defp search,
