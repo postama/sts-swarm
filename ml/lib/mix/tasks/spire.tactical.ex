@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Spire.Tactical do
 
     spec =
       options
-      |> Keyword.get(:manifest, "experiments/tactical.v1.json")
+      |> Keyword.get(:manifest, "experiments/tactical.v4.json")
       |> File.read!()
       |> :json.decode()
 

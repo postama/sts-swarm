@@ -73,10 +73,13 @@ decisions.
 
 | Input | Shape | Meaning |
 | --- | --- | --- |
-| `entity_fields`, `entity_mask` | `[B,E,F]`, `[B,E]` | Roles, zones, scaled resources, HP fraction, multiplicity, ordered position and valid entities |
-| `tokens`, `token_numbers` | `[N,3]`, `[N,Q]` | Pooled mechanics tokens carrying field, category and scope, plus normalized quantities, depth and ordered positions |
-| `token_owners`, `entity_owners` | `[N,1]`, `[B,E]` | Segment indices for pooled mechanics and the group selected by each entity |
-| `action`, `joins` | `[B,3]`, `[B,E,2]` | Play kind, X-cost amount and presence, plus source and enemy joins |
+| `entity_fields`, `entity_mask` | `[B,E,28]`, `[B,E]` | Public board entities and valid slots |
+| `tokens`, `token_numbers`, `token_owners` | `[T,3]`, `[T,21]`, `[T,1]` | Shared mechanics tokens and their pooling groups |
+| `entity_owners`, `action_owners` | `[B,E]`, `[B,A]` | Mechanics group for each entity and legal action |
+| `actor_entity_idx`, `actor_mask` | `[B,M]`, `[B,M]` | Board slots for the actors referenced by previews |
+| `action_scalars`, `action_joins` | `[B,A,24]`, `[B,A,E,3]` | Action quantities and source, target, and route weights |
+| `actor_deltas`, `actor_affected` | `[B,A,M,22]`, `[B,A,M]` | Simulator-preview quantities for affected actors |
+| `legal_mask` | `[B,A]` | Live action slots |
 
 The encoder uses public references for joins and drops them from model inputs.
 The training vocabulary consists of mechanic categories and fields, with a
@@ -91,8 +94,9 @@ to a small number of compilation shapes. Entities with identical mechanics
 tokens share a pooled segment within the batch. Padding tokens reduce into a
 discarded segment and padded entities are masked.
 
-The attention model uses shared learned pooling over each entity's mechanics
-and one multi-head attention block over the entities. The pooled MLP baseline
+The native model pools mechanics over each entity and action. A pre-RMSNorm
+Transformer encodes each board once. A dedicated value head reads the board,
+and the policy head also reads action incidence and pooled actor deltas. The pooled MLP baseline
 uses the same fields and masks, with mean token pooling and per-entity feedforward
 layers. The constant baseline uses training-set mean deltas and defeat
 prevalence. The manifest specifies disjoint seed ranges for validation and
@@ -110,11 +114,11 @@ See [Phase 0 results](experiments/phase0-results.md) for the recorded experiment
 Run the seeded EXLA CPU experiment from this directory.
 
 ```sh
-mix spire.tactical --manifest experiments/tactical.v2.json
+MIX_OS_CONCURRENCY_LOCK=0 mix spire.tactical --manifest experiments/tactical.v4.json
 ```
 
 The task uses the accelerated Mix environment by default. It accepts
-`--manifest` and `--root`, which default to `experiments/tactical.v1.json`
+`--manifest` and `--root`, which default to `experiments/tactical.v4.json`
 and `artifacts/`. The manifest pins independent training and evaluation seed
 ranges, the search budget, and the optimizer settings. The first round trains
 from uniform-prior search with random rollouts. Subsequent rounds use the
@@ -159,7 +163,7 @@ mix spire.strategic --manifest MANIFEST_PATH \
 ```
 
 The task defaults to the accelerated Mix environment and accepts
-`--manifest` and `--root`, which default to `experiments/strategic.v1.json`
+`--manifest` and `--root`, which default to `experiments/strategic.v4.json`
 and `artifacts/`. The manifest starts at Neow and deals all three Acts using
 the bundled printed board layouts (`"maps": "board_game"`), with all dealt map
 tokens visible at Act setup. Campaign play advances after Act I and Act II
@@ -221,7 +225,7 @@ contains the dynamic opset-18 graph, its schema and checkpoint provenance,
 and `weights.bin` with Float32 parameters concatenated in schema order.
 The four seeded Act I combats provide single-frame and mixed-batch references.
 The Adam fixture reuses those batch inputs and records the labels, losses,
-and updated predictions from one CPU EXLA step starting with zero Adam moments.
+every parameter gradient, and updated predictions from one CPU EXLA step starting with zero Adam moments.
 The graph exposes masked policy logits and the two sigmoid value components.
 Consumers normalize the logits over the legal actions. Schema vocabulary
 keys use `atom/name` for atoms and `kind/name` for two-atom categories.

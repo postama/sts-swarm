@@ -48,7 +48,7 @@
     "tactical": {
       "compiler": "exla",
       "seed": 43,
-      "width": 12,
+      "width": 16,
       "heads": 2,
       "layers": 1,
       "batch_size": 32,
