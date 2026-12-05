@@ -23,7 +23,7 @@ try {
   if (ui.error) throw ui.error;
   if (ui.status !== 0) throw new Error("Vite build failed. Install UI dependencies with npm ci --prefix ui.");
 
-  for (const asset of ["worker_pool.mjs", "protocol.mjs", "swarm-reference.json", ...tacticalAssets]) {
+  for (const asset of ["worker_pool.mjs", "replay.mjs", "protocol.mjs", "swarm-reference.json", ...tacticalAssets]) {
     await copyFile(join(web, asset), join(staging, asset));
   }
   await mkdir(join(staging, "ort"));

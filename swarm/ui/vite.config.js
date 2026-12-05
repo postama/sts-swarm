@@ -40,7 +40,7 @@ export default defineConfig({
     headers,
     proxy: {
       "^/(rooms/|blobs/|turn-credentials$)": { target: "http://127.0.0.1:8787", ws: true },
-      "^/(out/|ort/|swarm-reference\\.json$|worker_pool\\.mjs$|tactical_experience(?:_worker)?\\.mjs$|model_runtime\\.mjs$|blobs\\.mjs$)":
+      "^/(out/|ort/|swarm-reference\\.json$|worker_pool\\.mjs$|replay\\.mjs$|tactical_experience(?:_worker)?\\.mjs$|model_runtime\\.mjs$|blobs\\.mjs$)":
         { target: "http://127.0.0.1:8787" },
     },
     fs: { allow: [searchForWorkspaceRoot(import.meta.dirname), web] },

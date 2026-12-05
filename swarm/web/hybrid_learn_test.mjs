@@ -128,6 +128,13 @@ async function verifyStore(origin, authority, manifest, results) {
 
 async function learn(devtools, browser, origin, root, initial) {
   const { tab, workerUrl } = await openAdmin(devtools, origin, room);
+  await devtools.evaluate(tab.sessionId, `(() => {
+    const warn = console.warn;
+    console.warn = (...args) => {
+      if (args[0] === "Replay worker failed") window.replayFailure = args.map(String).join("\\n");
+      return warn.apply(console, args);
+    };
+  })()`);
   const url = new URL(workerUrl);
   const authority = await pinAuthority(room, url.searchParams.get("admin"));
   const workers = await Promise.all([devtools.open(workerUrl), devtools.open(workerUrl)]);
@@ -143,6 +150,23 @@ async function learn(devtools, browser, origin, root, initial) {
     const { manifest, results } = await launch(devtools, tab, workers, previous.model_revision, seed);
     await verifyStore(origin, authority, manifest, results);
     console.log(`Verified ${results.length} durable trajectories for seeds ${seed}–${seed + count - 1}`);
+
+    const replayable = results.find(({ summary }) => !summary.truncated);
+    assert.ok(replayable, "At least one Tactical seed finished");
+    await devtools.evaluate(tab.sessionId, selectExperiment(manifest.id));
+    await devtools.evaluate(tab.sessionId,
+      `document.querySelectorAll('button[aria-label^="Inspect seed"]')[${replayable.chunk_index}].click()`);
+    await waitFor(() => devtools.evaluate(tab.sessionId, `(() => {
+      const error = document.querySelector("#run-inspector [role=alert]");
+      if (error) throw new Error(window.replayFailure ?? error.textContent);
+      return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience" &&
+        Boolean(document.querySelector(".combat-actions li"));
+    })()`), "Tactical replay matches the stored episode and renders actions");
+    assert.equal(await devtools.evaluate(tab.sessionId, 'document.querySelector("#inspector-seed").valueAsNumber'),
+      seed + replayable.chunk_index);
+    await devtools.evaluate(tab.sessionId, `document.querySelector("#run-inspector button").click()`);
+    await waitFor(() => devtools.evaluate(tab.sessionId, '!document.querySelector("#run-inspector")'), "Tactical inspector closes");
+    await devtools.evaluate(tab.sessionId, `document.querySelector("#show-experiments").click()`);
 
     const output = await mlMix("spire.swarm_learn", "--root", root, "--out", out,
       "--store", origin, "--manifest-id", manifest.id, "--room", room, "--admin", authority.publicHex,

@@ -1,10 +1,12 @@
 <script>
   import LineChart from "./LineChart.svelte";
+  import RunInspector from "./RunInspector.svelte";
   import { experimentExport, experimentMarkdown } from "./experiment_export.js";
   import { chartMetrics, convergenceData, metricsFor, progressData, runStatus, short, shortExperiment, summary, workloadNames } from "./metrics.js";
 
   let { report, session, detail, openDetail, closeDetail } = $props();
   let selected = $derived(report.experiments.find(({ manifest }) => manifest.id === detail));
+  let inspected = $state();
   let workloadFilter = $state("");
   let chartWorkload = $derived(workloadFilter || report.experiments[0]?.manifest.workload || "combat");
   let overviewChoices = $state({});
@@ -156,7 +158,12 @@
               {@const stats = summary([result])}
               {@const durable = selected.durableChunks.includes(result.chunk_index)}
               <tr>
-                <td>{result.chunk_index}</td><td>{start}–{start + manifest.chunk_size - 1}</td>
+                <td>
+                  <button type="button" class="text-button" aria-label={`Inspect seed ${start} from chunk ${result.chunk_index + 1}`}
+                    onclick={() => { inspected = { manifest, chunk: result.chunk_index }; }}>Inspect</button>
+                  <span class="muted ml-1">#{result.chunk_index + 1}</span>
+                </td>
+                <td>{start}–{start + (manifest.chunk_size - 1)}</td>
                 <td class="font-mono" title={result.peer_id}>{short(result.peer_id)}</td>
                 <td>{stats.win?.toFixed(1)}%</td><td>{stats.meanHp?.toFixed(1)}</td>
                 <td>{manifest.workload === "run" ? `${stats.act_ii} / ${stats.act_iii}` : "—"}</td>
@@ -236,6 +243,10 @@
       <p class="empty">No experiments in this room yet.</p>
     {/each}
   </section>
+{/if}
+
+{#if inspected}
+  <RunInspector {session} manifest={inspected.manifest} chunk={inspected.chunk} close={() => { inspected = undefined; }} />
 {/if}
 
 <dialog bind:this={dialog} aria-labelledby="new-title">

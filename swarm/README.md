@@ -14,7 +14,18 @@ mode starts with zero compute workers and makes no Popcorn asset requests.
 
 Use **Experiments** to launch combat, campaign, or Tactical self-play, even
 while no workers are online. Open an experiment to see seed ranges, peer
-attribution, summary metrics, and durable chunk results. **Workers** charts
+attribution, summary metrics, and durable chunk results. Each completed chunk
+has an **Inspect** control to replay an individual seed, including campaign
+room decisions and the cards played turn by turn. The inspector starts one
+Popcorn worker on demand, reuses it across seeds, and replaces it if the
+VM exits. Traces stay in the open view. Combat and
+campaign replays verify the chunk digest using terminal records from the other
+seeds. Tactical replays load the pinned model and check the selected episode
+against its content-addressed experience blob. A capped Tactical episode
+only records the cap and decision count. The inference provider can affect
+whether a Tactical replay matches.
+
+**Workers** charts
 aggregate and per-peer rates over the latest 60 one-second samples.
 **Contribute** starts or stops local compute from the same shell.
 **Settings** contains room selection, the relay URL, the ICE override, the

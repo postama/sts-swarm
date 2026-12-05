@@ -35,6 +35,9 @@ export function createSession(onChange) {
   let reference;
   let compute;
   let computeEngine;
+  let replay;
+  let replays = Promise.resolve();
+  let closed = false;
   let initializing = false;
   let busy = false;
   let refreshing = false;
@@ -446,15 +449,37 @@ export function createSession(onChange) {
     notify();
   }
 
+  function inspect(manifestId, chunkIndex, seed) {
+    const operation = replays.then(async () => {
+      if (closed || !store) throw new Error("The room is unavailable.");
+      if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required for replay.");
+      const state = runs.get(manifestId)?.state;
+      const result = state?.results.get(chunkIndex);
+      if (!result) throw new Error("This chunk has no verified result.");
+      if (!replay) {
+        const moduleUrl = "/replay.mjs";
+        const { ReplayWorker } = await import(/* @vite-ignore */ moduleUrl);
+        if (closed) throw new Error("The room is unavailable.");
+        replay = new ReplayWorker();
+      }
+      const provider = params.get("provider") === "webgpu" ? "webgpu" : "wasm";
+      return replay.inspect(store.base, state.manifest, result, seed, provider);
+    });
+    replays = operation.catch(() => {});
+    return operation;
+  }
+
   addEventListener("pagehide", (event) => {
     if (event.persisted) return;
+    closed = true;
+    replay?.close();
     clearInterval(timer);
     compute?.close();
     mesh?.close();
   });
 
   return {
-    snapshot, connect, start, stop, launch, lifecycle, invite, select, importKey, clearLocalCache,
+    snapshot, connect, start, stop, launch, lifecycle, invite, select, inspect, importKey, clearLocalCache,
     backup: () => exportBackup(credentials),
     diagnostics: async () => ({
       ...snapshot(), paths: await mesh?.rtc.paths() ?? [], connections: mesh?.rtc.connections() ?? [],

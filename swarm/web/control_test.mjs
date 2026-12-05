@@ -25,10 +25,11 @@ function instrumentControl() {
   Object.defineProperty(navigator, "clipboard", {
     value: { writeText: async (value) => { window.copiedText = value; } },
   });
-  window.Worker = class {
-    constructor() {
+  window.Worker = class extends window.Worker {
+    constructor(...args) {
       window.workerBoots++;
-      throw new Error("The phone control plane attempted to boot a compute worker");
+      if (!window.allowReplayWorker) throw new Error("The phone control plane attempted to boot a compute worker");
+      super(...args);
     }
   };
   const send = RTCDataChannel.prototype.send;
@@ -251,6 +252,39 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     perPeer: [{ peerId, chunks: 2 }], parity: { matchedChunks: null, mismatches: 0, status: "Not checked" },
     chunks: ordered(local.results),
   });
+
+  assert.equal(await evaluate(recovered, `workerBoots === 0 &&
+    !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"))`), true);
+  await evaluate(recovered, "window.allowReplayWorker = true");
+  for (const [index, result] of ordered(local.results).entries()) {
+    await evaluate(recovered, `document.querySelectorAll('button[aria-label^="Inspect seed"]')[${index}].click()`);
+    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-seed").valueAsNumber'), 101 + index);
+    await waitFor(() => evaluate(recovered, `(() => {
+      const error = document.querySelector("#run-inspector [role=alert]");
+      if (error) throw new Error(error.textContent);
+      return document.querySelector("#inspector-verification")?.textContent === "Verified against chunk digest";
+    })()`), "the inspector verifies the campaign seed");
+    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-hp").textContent'),
+      `${result.summary.hp}/10`);
+    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-decisions").textContent'),
+      String(result.summary.decisions));
+    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-summary").dataset.outcome'),
+      result.summary.wins ? "won" : result.summary.losses ? "lost" : "capped");
+    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-acts").textContent'),
+      String(1 + result.summary.act_ii + result.summary.act_iii));
+    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-timeline").textContent.includes("Offered")'), true);
+    await evaluate(recovered, 'document.querySelector("#inspector-timeline .combat-trace summary").click()');
+    await waitFor(() => evaluate(recovered, `(() => {
+      const turn = document.querySelector("#inspector-timeline .combat-turn");
+      const actions = [...(turn?.querySelectorAll(".combat-actions li") ?? [])].map(({textContent}) => textContent);
+      const playedCards = actions.some((action) => action.startsWith("Play "));
+      return playedCards && (${index} !== 0 || (actions.includes("End Turn") &&
+        turn.querySelector(".enemy-resources")?.textContent.includes("Block")));
+    })()`), "the expanded combat shows the seed's turn log", 15_000);
+    await evaluate(recovered, 'document.querySelector("#run-inspector button").click()');
+    await waitFor(() => evaluate(recovered, '!document.querySelector("#run-inspector")'), "the inspector closes");
+  }
+  assert.equal(await evaluate(recovered, "window.workerBoots"), 1, "Both inspections reuse one Popcorn worker");
 
   await click(recovered, "show-settings");
   await click(recovered, "clear-local-cache");
@@ -488,6 +522,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     nativeParity: "32/32 on both workers and the phone", canceledAtDurableChunks: restored.durableChunks.length,
     defaultRoom: "main", workersAtLaunch: queued.activeWorkers, freshObserver: restored.source, controlWorkerBoots: 0,
     indexedDbRecoveredAndSynced: local.results.length, exportedChunks: exported.chunks.length,
+    verifiedSeedReplays: 2,
   }, null, 2));
 }
 
