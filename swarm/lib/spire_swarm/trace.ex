@@ -4,7 +4,7 @@ defmodule SpireSwarm.Trace do
   alias Spire.{Action, Card, Catalog, Combat, EnemyIntent, EnemyMove, EnemyPattern}
   alias Spire.{ModelObservation, Program, RNG, Run, RunItems, RunMap, State}
   alias Spire.Content.BoardGame.Encounters
-  alias SpireSwarm.{Rollout, Tactical}
+  alias SpireSwarm.{CampaignSelfPlay, Experience, Rollout, Tactical}
 
   @localization Path.expand(
                   "../../../assets/board_game_mod/resources/localization/eng",
@@ -86,6 +86,30 @@ defmodule SpireSwarm.Trace do
       end
     else
       %{error: "Replay did not match the recorded Tactical experience."}
+    end
+  end
+
+  def campaign(seed, strategic, tactical, options, expected) do
+    {result, episode} = CampaignSelfPlay.play(seed, strategic, tactical, options, __MODULE__)
+
+    if Experience.digest(JSON.encode!(episode)) == expected do
+      [^seed, stats, _, _] = episode
+
+      status =
+        cond do
+          stats.wins == 1 -> :wins
+          stats.losses == 1 -> :losses
+          true -> :truncated
+        end
+
+      outcome = {status, stats.hp, stats.decisions, @acts[result.final_run.region], nil}
+
+      result.capture
+      |> finish(result.final_run, seed, :campaign_self_play, outcome)
+      |> put_in([:summary, :floors_cleared], stats.total_floors)
+      |> Map.put(:verification, :experience_record)
+    else
+      %{error: "Replay did not match the recorded campaign experience."}
     end
   end
 

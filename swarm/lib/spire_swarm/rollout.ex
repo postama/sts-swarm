@@ -98,6 +98,14 @@ defmodule SpireSwarm.Rollout do
     }
   end
 
+  def campaign_case(seed) do
+    {scenario_seed, rng} = RNG.next53(RNG.new(seed))
+    {engine_seed, rng} = RNG.next53(rng)
+    {policy_seed, _} = RNG.next53(rng)
+    {run, nil} = setup(:run, starting_deck(:combat), scenario_seed, engine_seed)
+    {run, RNG.new(policy_seed)}
+  end
+
   defp starting_deck(kind) do
     keys = if kind == :combat, do: @starter, else: @draft
     catalog = Cards.all()

@@ -3,7 +3,7 @@ defmodule SpireSwarm.TacticalWorker do
 
   alias Spire.Codec
   alias SpireML.Tactical.Position
-  alias SpireSwarm.{Tactical, Tensor, Trace}
+  alias SpireSwarm.{CampaignSelfPlay, Tactical, Tensor, Trace}
   alias SpireTactical.Timing
 
   def configure(json) do
@@ -47,6 +47,44 @@ defmodule SpireSwarm.TacticalWorker do
     )
   end
 
+  def campaign(seed, simulations, %{
+        strategic_schema: strategic_schema,
+        schema: schema,
+        metadata: metadata
+      }) do
+    options = Tactical.options(metadata, simulations, 150)
+
+    {_, episode} =
+      CampaignSelfPlay.play(seed, strategic_guide(strategic_schema), guide(schema), options)
+
+    episode
+  end
+
+  def campaign_trace(seed, simulations, digest, %{
+        strategic_schema: strategic_schema,
+        schema: schema,
+        metadata: metadata
+      }) do
+    Trace.campaign(
+      seed,
+      strategic_guide(strategic_schema),
+      guide(schema),
+      Tactical.options(metadata, simulations, 150),
+      digest
+    )
+  end
+
+  defp strategic_guide(schema) do
+    fn frame ->
+      [prediction] =
+        [CampaignSelfPlay.prepare(frame)]
+        |> Tensor.pack(schema)
+        |> predict_packed("({packed}) => globalThis.spireStrategicPredict(packed)")
+
+      prediction
+    end
+  end
+
   def frames(json, %{schema: schema}) do
     frames =
       json |> JSON.decode!() |> Enum.map(&(&1 |> Codec.decode_combat() |> Position.frame()))
@@ -63,24 +101,24 @@ defmodule SpireSwarm.TacticalWorker do
 
   defp predict(frames, schema) do
     Tactical.predict_frames(frames, schema, fn packed ->
-      response =
-        Timing.measure(:callback_ms, fn ->
-          Popcorn.JS.run!(
-            "({packed}) => globalThis.spireTacticalPredict(packed)",
-            %{packed: packed},
-            timeout: 60_000
-          )
-          |> JSON.decode!()
-        end)
+      predict_packed(packed, "({packed}) => globalThis.spireTacticalPredict(packed)")
+    end)
+  end
 
-      Timing.add(:inference_ms, response["inferenceMs"])
-      Timing.add(:encoding_ms, response["encodingMs"])
-      Timing.add(:js_encoding_ms, response["encodingMs"])
-      Timing.add(:inference_calls, 1)
-
-      Enum.map(response["predictions"], fn %{"policy" => policy, "value" => value} ->
-        %{policy: policy, value: value}
+  defp predict_packed(packed, callback) do
+    response =
+      Timing.measure(:callback_ms, fn ->
+        Popcorn.JS.run!(callback, %{packed: packed}, timeout: 60_000)
+        |> JSON.decode!()
       end)
+
+    Timing.add(:inference_ms, response["inferenceMs"])
+    Timing.add(:encoding_ms, response["encodingMs"])
+    Timing.add(:js_encoding_ms, response["encodingMs"])
+    Timing.add(:inference_calls, 1)
+
+    Enum.map(response["predictions"], fn %{"policy" => policy, "value" => value} ->
+      %{policy: policy, value: value}
     end)
   end
 end

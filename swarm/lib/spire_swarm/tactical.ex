@@ -60,7 +60,7 @@ defmodule SpireSwarm.Tactical do
 
   defp encode_episode({:truncated, decisions}, seed), do: Experience.truncated(seed, decisions)
 
-  defp search_guide(predict, options) do
+  def search_guide(predict, options) do
     weight = Keyword.get(options, :rollout_weight, 0.0)
 
     if options[:simulations] > 0 and weight > 0,

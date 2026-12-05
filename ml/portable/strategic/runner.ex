@@ -11,7 +11,12 @@ defmodule SpireML.Strategic.Runner do
   def play(run, rng, strategy, guide, search, limit, options \\ []) do
     {seed, strategic_rng} = RNG.next53(rng)
 
+    observer = Keyword.get(options, :observer)
+    capture = if observer, do: observer.start(run, run.items.deck, run.items.order, nil)
+
     campaign = %{
+      capture: capture,
+      steps: 0,
       strategic_rng: strategic_rng,
       combat_seeds: RNG.new(seed),
       combat_rng: nil,
@@ -34,6 +39,10 @@ defmodule SpireML.Strategic.Runner do
       search: search,
       collect: Keyword.get(options, :collect, true),
       visit: Keyword.get(options, :visit),
+      observer: observer,
+      sample_combat: Keyword.get(options, :sample_combat, Keyword.get(options, :collect, true)),
+      strategic_frame: Keyword.get(options, :strategic_frame, &Function.identity/1),
+      tactical_frame: Keyword.get(options, :tactical_frame, &Function.identity/1),
       combat_limit: Keyword.get(options, :combat_limit, limit)
     }
 
@@ -85,16 +94,16 @@ defmodule SpireML.Strategic.Runner do
     )
   end
 
-  defp play(%{phase: phase}, campaign, _settings, _left, course_floors)
+  defp play(%{phase: phase} = run, campaign, _settings, _left, course_floors)
        when phase in [:won, :lost],
-       do: finish(campaign, phase, course_floors)
+       do: finish(campaign, run, phase, course_floors)
 
-  defp play(_run, campaign, _settings, 0, course_floors),
-    do: finish(campaign, :decision_limit, course_floors)
+  defp play(run, campaign, _settings, 0, course_floors),
+    do: finish(campaign, run, :decision_limit, course_floors)
 
   defp play(%{phase: :combat} = run, campaign, settings, left, course_floors) do
     case combat_step(run, campaign, settings) do
-      {:halt, reason} -> finish(campaign, reason, course_floors)
+      {:halt, reason} -> finish(campaign, run, reason, course_floors)
       {action, campaign} -> advance(run, action, campaign, settings, left, course_floors)
     end
   end
@@ -102,7 +111,7 @@ defmodule SpireML.Strategic.Runner do
   defp play(run, campaign, settings, left, course_floors) do
     case frame(run) do
       %{actions: []} ->
-        finish(campaign, :no_run_actions, course_floors)
+        finish(campaign, run, :no_run_actions, course_floors)
 
       %{actions: [action]} ->
         advance(
@@ -122,7 +131,7 @@ defmodule SpireML.Strategic.Runner do
         decisions =
           if settings.collect do
             decision = %{
-              frame: frame,
+              frame: settings.strategic_frame.(frame),
               selected: selected,
               behavior: behavior,
               floors: MapSet.size(campaign.cleared),
@@ -146,7 +155,8 @@ defmodule SpireML.Strategic.Runner do
   end
 
   defp advance(run, action, campaign, settings, left, course_floors) do
-    next = step(run, action)
+    {next, capture} = step(run, action, settings.observer, campaign.capture)
+    campaign = %{campaign | capture: capture, steps: campaign.steps + 1}
     campaign = credit(campaign, run, next)
     mix = count_decision(campaign.decision_mix, run, action, next)
     campaign = %{campaign | decision_mix: mix}
@@ -171,18 +181,23 @@ defmodule SpireML.Strategic.Runner do
     play(next, campaign, settings, left - 1, course_floors)
   end
 
-  defp step(run, {:item, {:die_control, source, _}} = action) do
-    next = Run.step(run, action)
+  defp step(run, {:item, {:die_control, source, _}} = action, observer, capture) do
+    {next, capture} = transition(run, action, observer, capture)
 
     # A known face is a commitment in self-play. Rerolling reveals new
     # information, so the policy still gets to choose what to do afterward.
     case run.items.state.die_controls[source].mode do
-      :reroll -> next
-      _ -> Run.step(next, {:item, :lock_event_die})
+      :reroll -> {next, capture}
+      _ -> transition(next, {:item, :lock_event_die}, observer, capture)
     end
   end
 
-  defp step(run, action), do: Run.step(run, action)
+  defp step(run, action, observer, capture), do: transition(run, action, observer, capture)
+
+  defp transition(run, action, observer, capture) do
+    next = Run.step(run, action)
+    {next, if(observer, do: observer.record(capture, run, action, next))}
+  end
 
   defp combat_step(run, campaign, settings) do
     actions = Run.legal_actions(run)
@@ -245,7 +260,9 @@ defmodule SpireML.Strategic.Runner do
 
     decisions =
       if settings.collect,
-        do: [%{frame: frame, policy: policy} | campaign.combat_decisions],
+        do: [
+          %{frame: settings.tactical_frame.(frame), policy: policy} | campaign.combat_decisions
+        ],
         else: campaign.combat_decisions
 
     action = {:combat, ModelObservation.engine_action(combat, action)}
@@ -268,7 +285,8 @@ defmodule SpireML.Strategic.Runner do
     if not Position.terminal?(combat) and Belief.accounted?(frame.observation, deck) do
       {result, rng} = Search.run(combat, deck, rng, settings.guide, settings.search)
 
-      if settings.collect and combat.turn < Keyword.get(settings.search, :greedy_after_turn, 3) do
+      if settings.sample_combat and
+           combat.turn < Keyword.get(settings.search, :greedy_after_turn, 3) do
         {index, rng} = Policy.sample(result.policy, rng)
         {Enum.fetch!(frame.actions, index), result.policy, rng, false}
       else
@@ -376,7 +394,7 @@ defmodule SpireML.Strategic.Runner do
   defp decision_kind({:shop, {:shop_remove, _}}, _), do: :shop_removals
   defp decision_kind(_, _), do: nil
 
-  defp finish(campaign, phase, course_floors) do
+  defp finish(campaign, run, phase, course_floors) do
     complete = phase in [:won, :lost]
     won = phase == :won and Enum.all?(@acts, &(&1 in campaign.bosses))
     floors = MapSet.size(campaign.cleared)
@@ -392,6 +410,9 @@ defmodule SpireML.Strategic.Runner do
 
     %{
       status: phase,
+      final_run: run,
+      capture: campaign.capture,
+      steps: campaign.steps,
       won: won,
       floors: floors,
       boss_clears: Map.new(@acts, &{&1, &1 in campaign.bosses}),
