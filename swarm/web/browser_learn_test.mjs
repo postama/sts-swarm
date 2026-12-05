@@ -137,7 +137,10 @@ async function learn(devtools, browser, origin) {
     assert.equal(a.rejected, 0);
     assert.equal(b.rejected, 0);
     const authority = await pinAuthority(room, a.publicKey);
-    const sorted = (results) => results.toSorted((left, right) => left.chunk_index - right.chunk_index);
+    // A duplicate can arrive first from different peers. The chunk digest and
+    // summary must converge even when the local attribution differs.
+    const sorted = (results) => results.map(({ peer_id: _, ...result }) => result)
+      .sort((left, right) => left.chunk_index - right.chunk_index);
     assert.equal(a.experiments[1].manifest.model_revision, a.experiments[0].training.model_revision);
     assert.notEqual(a.experiments[0].manifest.model_revision, a.experiments[0].training.model_revision);
     assert.notEqual(a.experiments[1].manifest.model_revision, a.experiments[1].training.model_revision);

@@ -1,0 +1,281 @@
+import assert from "node:assert/strict";
+import { parseArgs } from "node:util";
+import { attachRelay } from "../signaling/local.mjs";
+import { pinAuthority, verifyAdmin } from "./protocol.mjs";
+import { reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { loadSwarmAssets, serve } from "./hosting.mjs";
+
+const { values: options } = parseArgs({ options: {
+  headless: { type: "boolean" }, "skip-build": { type: "boolean" }, chrome: { type: "string" },
+} });
+if (!options.headless) throw new Error("Run with --headless");
+
+const room = "campaign-learn";
+const runs = 2;
+
+function instrument() {
+  window.campaignEvidence = { sent: {}, workers: 0, epochs: [], chartText: [] };
+  const evidence = window.campaignEvidence;
+  window.Worker = class extends Worker {
+    constructor(url, options) {
+      super(url, options);
+      if (String(url).endsWith("/train_worker.mjs")) {
+        evidence.workers++;
+        this.addEventListener("message", ({ data }) => {
+          if (data.epoch) evidence.epochs.push([data.brain, data.epoch]);
+        });
+      }
+    }
+  };
+  const send = RTCDataChannel.prototype.send;
+  RTCDataChannel.prototype.send = function (text) {
+    const message = JSON.parse(text);
+    const key = message.type === "blob_part" ? message.digest : message.type === "manifest" ? message.id : null;
+    if (key) evidence.sent[key] = (evidence.sent[key] ?? 0) + 1;
+    return send.call(this, text);
+  };
+  const fill = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+    if (this.canvas.getAttribute("aria-label") === "Progress Across Runs" && !evidence.chartText.includes(text)) {
+      evidence.chartText.push(text);
+    }
+    return fill.call(this, text, ...args);
+  };
+}
+
+async function inspectCache(evaluate, tab, pin, run, digest, examples) {
+  return evaluate(tab, `(async () => {
+    const { sha256 } = await import("/blobs.mjs");
+    const { decodeCampaignModel } = await import("/campaign_model.mjs");
+    const { readCampaignExperience } = await import("/campaign_experience.mjs");
+    const request = indexedDB.open("spire-swarm");
+    const db = await new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const read = (hash) => new Promise((resolve, reject) => {
+        const request = db.transaction("experience").objectStore("experience")
+          .get(${JSON.stringify([room, pin])}.concat(hash));
+        request.onsuccess = () => resolve(request.result?.bytes);
+        request.onerror = () => reject(request.error);
+      });
+      const bytes = await read(${JSON.stringify(digest)});
+      if (!bytes) return null;
+      const model = decodeCampaignModel(bytes);
+      const details = {};
+      for (const [brain, { weights, optimizer }] of Object.entries(model)) {
+        details[brain] = {
+          weights: await sha256(weights), first: await sha256(optimizer.first), second: await sha256(optimizer.second),
+          step: optimizer.step, moments: optimizer.second.filter(value => value > 0).length,
+        };
+      }
+      const counts = { strategic: 0, tactical: 0 };
+      if (${examples}) {
+        const { manifest, results } = ${JSON.stringify(run)};
+        for (const result of results) {
+          const experience = await read(result.digest);
+          if (!experience) return null;
+          const episode = await readCampaignExperience(experience, manifest, result);
+          counts.strategic += episode.strategic.length;
+          counts.tactical += episode.tactical.reduce((sum, combat) => sum + combat.frames.length, 0);
+        }
+      }
+      return { hash: await sha256(bytes), bytes: bytes.byteLength, ...details, counts };
+    } finally {
+      db.close();
+    }
+  })()`);
+}
+
+async function verify(devtools, browser, origin) {
+  const launchTime = performance.now();
+  const init = `(${instrument.toString()})()`;
+  const { browserContextId } = await devtools.call("Target.createBrowserContext");
+  const admin = await devtools.open(`${origin}/?room=${room}&storage=off`, undefined, { init });
+  const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
+  try {
+    const invite = await waitFor(async () => {
+      const [status] = await reports(devtools, [admin]);
+      if (!status.joined || !status.canSign) return false;
+      await evaluate(admin, 'document.querySelector("#invite").click()');
+      return evaluate(admin, 'document.querySelector("#invite-url")?.value');
+    }, "storage-off invite");
+    const peer = await devtools.open(invite, undefined, { browserContextId, init });
+    const tabs = [admin, peer];
+    await evaluate(admin, 'document.querySelector("#show-contribute").click()');
+    await evaluate(admin, 'document.querySelector("#start-contributing").click()');
+    await waitFor(async () => (await reports(devtools, tabs)).every(({ activeWorkers, connected, storageEnabled }) =>
+      activeWorkers === 4 && connected === 1 && !storageEnabled), "two compute peers");
+
+    await evaluate(admin, 'document.querySelector("#show-experiments").click()');
+    await evaluate(admin, 'document.querySelector("#new-experiment").click()');
+    const pickCampaign = `(() => {
+      const select = document.querySelector("#self-play-workload");
+      select.value = "campaign_self_play";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    })()`;
+    await evaluate(admin, pickCampaign);
+    const fields = '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)';
+    assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh"]);
+    const started = performance.now();
+    await evaluate(admin, `(() => {
+      document.querySelector("#rounds").value = 2;
+      document.querySelector("#runs").value = ${runs};
+      document.querySelector("#experiment").requestSubmit();
+    })()`);
+
+    const [a, b] = await waitFor(async () => {
+      const states = await reports(devtools, tabs);
+      for (const { experiments } of states) for (const run of experiments) {
+        if (run.trainingError) throw new Error(run.trainingError);
+      }
+      return states.every(({ experiments }) => experiments.length === 2 && experiments.every(
+        ({ results, training }) => results.length === runs && training)) && states;
+    }, "two completed campaign rounds and both learning reports", 290_000);
+    const learnMs = performance.now() - started;
+    assert.equal(a.rejected + b.rejected, 0);
+    const pin = a.publicKey;
+    const authority = await pinAuthority(room, pin);
+    // A duplicate can arrive first from different peers. The chunk digest and
+    // summary must converge even when the local attribution differs.
+    const sorted = (results) => results.map(({ peer_id: _, ...result }) => result)
+      .sort((left, right) => left.chunk_index - right.chunk_index);
+    const [first, second] = a.experiments;
+    assert.equal(second.manifest.model_revision, first.training.model_revision);
+    let tacticalReplay = 0;
+    let previous = await inspectCache(evaluate, admin, pin, first, first.manifest.model_revision, false);
+    assert.equal(previous.strategic.step + previous.tactical.step, 0);
+    const roundReports = [];
+
+    for (const [i, run] of a.experiments.entries()) {
+      const { manifest, training, results } = run;
+      assert.equal(manifest.workload, "campaign_self_play");
+      assert.equal(manifest.round, i + 1);
+      assert.equal(manifest.simulations, 4);
+      assert.equal(manifest.strategic_replay_rounds, 1);
+      assert.equal(manifest.tactical_replay_rounds, 3);
+      assert.deepEqual(manifest, b.experiments[i].manifest);
+      assert.deepEqual(training, b.experiments[i].training);
+      assert.deepEqual(sorted(results), sorted(b.experiments[i].results));
+      assert.deepEqual(new Set(results.map(({ peer_id }) => peer_id)), new Set([a.peerId, b.peerId]));
+      await verifyAdmin(manifest, authority);
+      await verifyAdmin(training, authority);
+      const revision = await inspectCache(evaluate, admin, pin, run, training.model_revision, true);
+      const replica = await waitFor(() => inspectCache(
+        evaluate, peer, pin, run, training.model_revision, false), "dual-brain revision in peer IndexedDB");
+      assert.deepEqual({ ...revision, counts: replica.counts }, replica);
+      assert.equal(revision.hash, training.model_revision);
+      assert.notEqual(revision.hash, manifest.model_revision);
+      tacticalReplay += revision.counts.tactical;
+      assert.equal(training.strategic_examples, revision.counts.strategic);
+      assert.equal(training.examples, tacticalReplay);
+      for (const [brain, examples, step] of [
+        ["strategic", training.strategic_examples, training.strategic_optimizer_steps],
+        ["tactical", training.examples, training.optimizer_steps],
+      ]) {
+        assert.equal(revision[brain].step, step);
+        assert.equal(step, previous[brain].step + 3 * Math.ceil(examples / 16));
+        for (const key of ["weights", "first", "second"]) assert.notEqual(revision[brain][key], previous[brain][key]);
+        assert(revision[brain].moments > 0);
+      }
+      const stat = (key) => results.reduce((total, { summary }) => total + summary[key], 0);
+      roundReports.push({
+        round: manifest.round, wins: stat("wins"), losses: stat("losses"), truncated: stat("truncated"),
+        actII: stat("act_ii"), actIII: stat("act_iii"), meanFloors: stat("total_floors") / runs,
+        strategicLoss: training.strategic_epochs.at(-1)[0], tacticalLoss: training.epochs.at(-1)[0],
+        strategicExamples: training.strategic_examples, tacticalExamples: training.examples,
+        strategicStep: revision.strategic.step, tacticalStep: revision.tactical.step,
+        modelBytes: revision.bytes,
+      });
+      previous = revision;
+    }
+
+    await evaluate(peer, 'document.querySelector("#show-experiments").click()');
+    for (const tab of tabs) {
+      assert.equal(await evaluate(tab, 'document.querySelector("#chart-workload").value'), "campaign_self_play");
+      assert.deepEqual(await evaluate(tab, '[...document.querySelector("#chart-metric").options].map(option => option.label)'),
+        ["Mean Floors", "Act II %", "Act III %", "Win %", "Mean Combat HP", "Mean Deck Size", "Strategic loss", "Tactical loss"]);
+      for (const metric of ["strategic_loss", "tactical_loss"]) {
+        await evaluate(tab, `(() => {
+          const select = document.querySelector("#chart-metric");
+          select.value = "${metric}";
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        })()`);
+      }
+      await waitFor(() => evaluate(tab, `["Strategic loss", "Tactical loss", "Round 1 ·", "Round 2 ·"]
+        .every(label => campaignEvidence.chartText.some(text => text.startsWith(label)))`),
+      "both rounds and both losses drawn in Progress Across Runs");
+      assert.equal(await evaluate(tab, `[...document.querySelectorAll(".experiment-row")].filter(row =>
+        ["Mean Floors", "Act II %", "Act III %", "Win %", "Mean Combat HP", "Mean Deck Size", "Strategic loss", "Tactical loss"]
+          .every(metric => row.textContent.includes(metric))).length`), 2);
+    }
+    const [originEvidence, peerEvidence] = await Promise.all(tabs.map((tab) => evaluate(tab, "campaignEvidence")));
+    assert.equal(originEvidence.workers, 2);
+    assert.equal(peerEvidence.workers, 0);
+    assert.equal(originEvidence.epochs.length, 12);
+    assert(originEvidence.sent[second.manifest.id] > 0);
+    assert(originEvidence.sent[second.manifest.model_revision] > 1);
+    assert(a.experiments.every(({ results }) => results.some(({ digest }) => peerEvidence.sent[digest] > 0)));
+
+    const chunk = second.results.find(({ peer_id }) => peer_id === a.peerId);
+    const seed = second.manifest.start_seed + chunk.chunk_index;
+    await evaluate(peer, selectExperiment(second.manifest.id));
+    await evaluate(peer, `document.querySelector('[aria-label="Inspect seed ${seed}"]').click()`);
+    await waitFor(() => evaluate(peer, `(() => {
+      const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
+      if (error) throw new Error(error);
+      return document.querySelector("#inspector-verification")?.textContent === "Verified against campaign experience" &&
+        Boolean(document.querySelector("#inspector-timeline"));
+    })()`), "Round 2 replay over a verified experience record", 60_000);
+
+    await evaluate(admin, 'document.querySelector("#new-experiment").click()');
+    await evaluate(admin, pickCampaign);
+    assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "latest"]);
+    assert.deepEqual(await evaluate(admin, '[...document.querySelector("#starting").options].map(option => option.value)'),
+      ["fresh", "latest", second.training.model_revision, first.training.model_revision]);
+
+    await evaluate(admin, `(() => {
+      document.querySelector("#starting").value = ${JSON.stringify(first.training.model_revision)};
+      document.querySelector("#rounds").value = 1;
+      document.querySelector("#runs").value = 1;
+      document.querySelector("#seed").value = 105;
+      document.querySelector("#experiment").requestSubmit();
+    })()`);
+    const continuation = await waitFor(async () => {
+      const [state] = await reports(devtools, [admin]);
+      return state.experiments.find(({ manifest }) => manifest.series_id !== first.manifest.series_id)?.manifest;
+    }, "launch from a selected dual-brain revision");
+    await verifyAdmin(continuation, authority);
+    assert.equal(continuation.model_revision, first.training.model_revision);
+
+    return {
+      browser: browser.product, peers: 2, runsPerRound: runs, simulations: 4, rounds: roundReports,
+      learnMs: Math.round(learnMs), totalMs: Math.round(performance.now() - launchTime), verifiedReplay: seed, continuationStep: [first.training.strategic_optimizer_steps, first.training.optimizer_steps],
+    };
+  } finally {
+    await devtools.call("Target.disposeBrowserContext", { browserContextId });
+  }
+}
+
+const assets = await loadSwarmAssets(options["skip-build"]);
+const blocked = [];
+const service = await serve(assets, {
+  attach: attachRelay,
+  handleRequest(request, response) {
+    if (!/^\/(?:blobs|rooms|models|ort)\//.test(request.url) && !/\.(?:bin|onnx)(?:\?|$)/.test(request.url)) return false;
+    blocked.push([request.method, request.url]);
+    response.writeHead(404).end();
+    return true;
+  },
+});
+try {
+  const report = await withChrome(options.chrome, (devtools, browser) => verify(devtools, browser, service.origin));
+  assert.deepEqual(blocked, []);
+  console.log(JSON.stringify({ ...report, storageRequests: 0, staticModelRequests: 0 }, null, 2));
+} finally {
+  for (const socket of service.relay.clients) socket.terminate();
+  service.relay.close();
+  service.server.closeAllConnections();
+  service.server.close();
+}

@@ -572,7 +572,9 @@ uses the current round for Strategic PPO-Clip and undiscounted GAE
 (`γ = 1`, `λ = 0.95`), and up to three rounds of completed combat
 trajectories for Tactical training. It publishes a signed report and
 automatically launches the next round with the new revision. IndexedDB
-caches the revisions and compressed experience. The experiment cards and
+caches the revisions and compressed experience. The campaign worker resumes
+bounded decision slices in fresh WASM instances using private local
+checkpoints. The experiment cards and
 **Progress Across Runs** show gameplay and both losses. Use a result's
 **Inspect** control to verify a seed with the exact revision that played it.
 
@@ -582,3 +584,16 @@ Verify the peer-only flow from `swarm/`.
 node web/campaign_learn_test.mjs --headless
 node --test web/strategic_trainer.test.mjs
 ```
+
+The December 4, 2026 headless check used two isolated Chrome storage
+contexts, two runs per round, four simulations per decision, and fresh
+weights. Both peers completed both rounds and verified the signed manifests,
+reports, and revision hashes. Round 2 used 49 current-round Strategic
+decisions and 457 Tactical decisions across the two available replay rounds.
+The learned revision occupied 163,320 bytes, including both Adam states.
+The peer verified a Round 2 seed in the Run Inspector. The harness observed
+zero HTTP storage and static-weight requests.
+
+All four Chrome seeds ended in Act I. The native EXLA fixture separately
+covers decisions from all three printed boards, and the Swarm tests check
+resumed execution against an uninterrupted replay.
