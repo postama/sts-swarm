@@ -537,8 +537,8 @@ browser learning rounds remain visible as archived experiments.
 Keep a browser with the room's admin key connected through training. It gathers
 verified trajectories over WebRTC and trains for three epochs in a Web Worker
 on terminal decisions from the most recent three rounds. Each published model
-revision addresses 80,504 bytes containing the Float32 weights, Adam moments,
-and step count. Compute peers fetch and verify each revision over WebRTC and
+revision addresses 103,948 bytes in STW2, including the model dimensions, Float32
+weights, both Adam moments, and step count. Compute peers fetch and verify each revision over WebRTC and
 cache it in IndexedDB. The latest learned revision is also replicated to
 connected peers after the final round. Signed training reports populate the
 round cards and the Training loss metric under **Progress Across Runs**.
@@ -597,3 +597,92 @@ zero HTTP storage and static-weight requests.
 All four Chrome seeds ended in Act I. The native EXLA fixture separately
 covers decisions from all three printed boards, and the Swarm tests check
 resumed execution against an uninterrupted replay.
+
+## Board-once browser model
+
+Tactical uses width 16, two heads, and one board block. Strategic uses width
+12, two heads, and one board block. Both use pre-RMSNorm board attention and
+a separate value head. Tactical search uses rollout weight 0.3.
+
+STW2 stores seven little-endian uint32 fields in order: magic, flags, width,
+heads, layers, vocabulary size, and Adam step. Its Float32 weights and two
+Adam moments follow in `schema.weights` order. SWC2 stores its magic and
+Strategic STW2 byte length, then the Strategic and Tactical STW2 buffers.
+
+The WASM bridge sends one Base64-encoded binary. Source, target, and route
+joins appear as four-word sparse records, and mechanics tokens carry only
+their live ordered-path positions. The browser restores the zero tail and
+runs the Float32 network. Tactical Experience v2 and campaign Experience v3
+store the board and actor slots once per decision. They share one dictionary
+of token groups per episode.
+
+### Benchmarks
+
+From `swarm/`, run `node web/model_bench.mjs --headless`. Use `--skip-build`
+to reuse the cooked assets. The command writes `web/board-once-report.json`.
+The measured run used Chrome 158.0.8127.108 and Popcorn 1.0.2. The combat
+workload uses the Milestone E seed and encounter for each of the four
+characters, with eight simulations per decision and rollout weight 0.3.
+
+| Four combats | Milestone E (ms) | Board-once (ms) |
+| --- | ---: | ---: |
+| Encoding | 2,414.178 | 359.897 |
+| Callback including JS decoding and inference | 1,919.420 | 508.352 |
+| Bridge excluding JS decoding and inference | 1,783.575 | 354.087 |
+| Encoding plus bridge | 4,197.753 | 713.984 |
+| Rules and previews | 3,498.380 | 2,985.395 |
+| Inference | 118.150 | 143.085 |
+| Total elapsed | 7,879.693 | 3,901.803 |
+| Model calls | 386 | 359 |
+| Decisions | 85 | 78 |
+
+The Milestone E component sum rounds to 7.82 s. Its measured wall time
+also includes search and runner overhead. Both models won all four combats.
+Packing plus bridge was 5.88× faster. A 20,532-byte payload crossed the
+bridge exactly in all 20 trials per transport. Base64 averaged 1.626 ms and
+raw binary averaged 1.814 ms, so the worker uses Base64.
+
+At four Tactical simulations per decision, a single worker slot averaged
+12.446 s per campaign across seeds 101–104, down from about 28 s. The timing
+includes the VM boots and private checkpoint round-trips at 32-decision
+boundaries. Replaying each seed verified its exact experience record.
+The four campaigns and four replays produced zero `eheap_alloc` failures.
+
+| Campaign seed | Time (s) | Gzip episode bytes | Replay |
+| --- | ---: | ---: | --- |
+| 101 | 17.049 | 127,371 | Exact |
+| 102 | 14.396 | 119,632 | Exact |
+| 103 | 7.173 | 67,607 | Exact |
+| 104 | 11.165 | 101,062 | Exact |
+
+Tactical STW2 occupies 103,948 bytes and SWC2 occupies 187,864 bytes.
+For the same four seeded Tactical trajectories and 161 decisions, encoding
+with Experience v1 at revision `5ffd0612` produced 764,961 gzip bytes.
+Experience v2 produced 44,145 gzip bytes, a 17.33× reduction. The uncompressed
+Tactical chunk fell from 17,104,832 to 1,441,020 bytes. On four paired
+native campaign trajectories with 531 decisions, the same comparison
+reduced gzip output from 4,139,658 to 305,945 bytes, a 13.53× reduction.
+Both encoders saw the same public frames and choices on seeds 101–104.
+Campaign episodes use gzip on the wire.
+
+### CPU EXLA parity
+
+| Maximum absolute error | Tactical | Strategic |
+| --- | ---: | ---: |
+| Forward policy or value | 1.20e-7 | 1.11e-7 |
+| Initial loss | 4.38e-8 | 1.06e-8 |
+| Analytical gradient across all tensors | 4.48e-7 | 3.33e-7 |
+| Post-Adam policy or value | 2.15e-6 | 5.07e-7 |
+| Post-Adam loss | 1.82e-6 | 7.11e-8 |
+| Finite differences across every parameter tensor | 2.36e-4 | 5.34e-5 |
+| Exported ONNX policy or value | 1.43e-7 | 7.95e-8 |
+
+Tactical predictions through the actual Popcorn bridge were within
+1.20e-7 of CPU EXLA. Strategic compact-frame predictions were within
+1.11e-7, and the Strategic GAE fixture passed.
+
+Verification passed 74 ML tests, 22 Swarm tests, formatting in both
+projects, and 10 Node parity and container tests. The headless Tactical
+and campaign harnesses each completed two learning rounds across two
+isolated Chrome peers, continued Adam, and verified a learned-model replay
+in the Run Inspector.
