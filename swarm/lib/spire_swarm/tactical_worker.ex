@@ -47,40 +47,43 @@ defmodule SpireSwarm.TacticalWorker do
     )
   end
 
-  def campaign(seed, simulations, %{
-        strategic_schema: strategic_schema,
-        schema: schema,
-        metadata: metadata
-      }) do
-    options = Tactical.options(metadata, simulations, 150)
+  def campaign(seed, simulations, checkpoint, digest, %{schema: schema, metadata: metadata}) do
+    :erlang.process_flag(:fullsweep_after, 0)
+    options = Keyword.put(Tactical.options(metadata, simulations, 150), :slice, 16)
+    observer = if digest != "", do: Trace
 
-    {_, episode} =
-      CampaignSelfPlay.play(seed, strategic_guide(strategic_schema), guide(schema), options)
+    # Checkpoints only cross the local worker bridge. The browser never loads a
+    # checkpoint from a peer and discards it when the episode finishes.
+    checkpoint =
+      if checkpoint != "",
+        do: checkpoint |> Base.decode64!() |> :erlang.binary_to_term()
 
-    episode
+    case CampaignSelfPlay.segment(
+           seed,
+           checkpoint,
+           strategic_guide(),
+           guide(schema),
+           options,
+           observer
+         ) do
+      {:continue, state} ->
+        %{checkpoint: state |> :erlang.term_to_binary([:compressed]) |> Base.encode64()}
+
+      {result, episode} when observer == Trace ->
+        %{trace: Trace.verify_campaign(seed, result, episode, digest)}
+
+      {_, [_, summary | _] = episode} ->
+        %{
+          episode:
+            episode |> CampaignSelfPlay.encode_episode() |> :zlib.gzip() |> Base.encode64(),
+          summary: summary
+        }
+    end
   end
 
-  def campaign_trace(seed, simulations, digest, %{
-        strategic_schema: strategic_schema,
-        schema: schema,
-        metadata: metadata
-      }) do
-    Trace.campaign(
-      seed,
-      strategic_guide(strategic_schema),
-      guide(schema),
-      Tactical.options(metadata, simulations, 150),
-      digest
-    )
-  end
-
-  defp strategic_guide(schema) do
-    fn frame ->
-      [prediction] =
-        [CampaignSelfPlay.prepare(frame)]
-        |> Tensor.pack(schema)
-        |> predict_packed("({packed}) => globalThis.spireStrategicPredict(packed)")
-
+  defp strategic_guide() do
+    fn {:json_frame, raw} ->
+      [prediction] = predict_packed(raw, "({packed}) => globalThis.spireStrategicPredict(packed)")
       prediction
     end
   end

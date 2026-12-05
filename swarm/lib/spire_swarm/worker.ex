@@ -2,7 +2,7 @@ defmodule SpireSwarm.Worker do
   @moduledoc false
   use GenServer
 
-  alias SpireSwarm.{EngineVersion, Rollout, TacticalWorker, Tensor, Trace}
+  alias SpireSwarm.{EngineVersion, Rollout, TacticalWorker, Trace}
 
   @kinds %{"combat" => :combat, "run" => :run}
 
@@ -31,20 +31,13 @@ defmodule SpireSwarm.Worker do
       when is_map(state) and is_integer(seed) and simulations in 1..64 and is_binary(episode),
       do: trace_reply(fn -> TacticalWorker.trace(seed, simulations, episode, state) end, state)
 
-  def handle_call(["trace", "campaign_self_play", seed, simulations, digest], _from, state)
-      when is_map_key(state, :strategic_schema) and is_integer(seed) and simulations in 1..64,
+  def handle_call(["campaign_segment", seed, simulations, checkpoint, digest], _from, state)
+      when is_map(state) and is_integer(seed) and simulations in 1..64,
       do:
         trace_reply(
-          fn -> TacticalWorker.campaign_trace(seed, simulations, digest, state) end,
+          fn -> TacticalWorker.campaign(seed, simulations, checkpoint, digest, state) end,
           state
         )
-
-  def handle_call(["campaign_configure", json], _from, state) when is_map(state),
-    do: {:reply, "ok", Map.put(state, :strategic_schema, Tensor.schema!(JSON.decode!(json)))}
-
-  def handle_call(["campaign_experience", seed, simulations], _from, state)
-      when is_map_key(state, :strategic_schema) and is_integer(seed) and simulations in 1..64,
-      do: trace_reply(fn -> TacticalWorker.campaign(seed, simulations, state) end, state)
 
   def handle_call(["tactical_configure", json], _from, _state),
     do: {:reply, "ok", TacticalWorker.configure(json)}
@@ -112,8 +105,8 @@ defmodule SpireSwarm.Worker do
     {:reply, JSON.encode!(result), state}
   end
 
-  defp trace_reply(callback, state) do
-    result = Task.await(Task.async(callback), :infinity)
-    {:reply, JSON.encode!(result), state}
-  end
+  defp trace_reply(callback, state), do: task_reply(fn -> JSON.encode!(callback.()) end, state)
+
+  defp task_reply(callback, state),
+    do: {:reply, Task.await(Task.async(callback), :infinity), state}
 end

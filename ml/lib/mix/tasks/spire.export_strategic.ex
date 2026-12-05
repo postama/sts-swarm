@@ -6,6 +6,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
   alias SpireML.{Encoder, PolicyValue, Scenario, Trainer}
   alias SpireML.Export.Graph
   alias SpireML.Strategic.{Model, Runner}
+  alias SpireSwarm.Experience
   alias SpireTactical.Features
 
   @cards [
@@ -68,6 +69,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
         Enum.map(frames, fn frame ->
           frame
           |> Map.delete(:prepared)
+          |> Map.put(:compact, Experience.encode_frame(frame.prepared))
           |> Map.put(:input_sha256, input_digests(Model.inputs([frame.prepared], schema)))
         end),
       gae: gae_fixture()

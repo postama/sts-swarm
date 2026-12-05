@@ -1,4 +1,4 @@
-import { maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
+import { learnedWorkload, maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
 
 export function createCompute({ count, peerId, runs, room, localStore, reference, acceptResult, onChange, onError }) {
   // These modules stay outside the UI bundle so Popcorn can load its cooked assets
@@ -49,7 +49,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
     for (const run of runs.values()) {
       if (run.state.manifest.engine_version !== engineVersion || run.end != null || run.state.lifecycle.status !== "active") continue;
       const { workload, round } = run.state.manifest;
-      if (workload === "tactical_self_play" && (!round || !run.modelBytes)) continue;
+      if (learnedWorkload(workload) && (!round || !run.modelBytes)) continue;
       const now = Date.now();
       for (let index = 0; index < run.state.manifest.chunk_count; index++) {
         if (!run.state.available(index, now) || [...busySlots.values()].some((job) =>
@@ -92,8 +92,8 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
   async function execute(slot, run, index) {
     const manifest = run.state.manifest;
     const { id, workload, start_seed, chunk_size } = manifest;
-    const isTactical = workload === "tactical_self_play";
-    const renewal = isTactical ? setInterval(() => {
+    const isLearning = learnedWorkload(workload);
+    const renewal = isLearning ? setInterval(() => {
       const lease = run.state.leases(Date.now()).find(({ chunk_index }) => chunk_index === index);
       if (!closed && lease?.peer_id === peerId) claimChunk(run, index);
     }, maxLeaseMs / 3) : undefined;
@@ -102,7 +102,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
       const started = performance.now();
       const start = start_seed + index * chunk_size;
       let outcome;
-      if (isTactical) {
+      if (isLearning) {
         outcome = await tactical.run(slot, localStore, manifest, index, run.modelBytes);
       } else {
         try {

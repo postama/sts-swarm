@@ -1,3 +1,7 @@
+import { sha256 } from "./blobs.mjs";
+import { readCampaignExperience } from "./campaign_experience.mjs";
+import { runCampaign } from "./campaign_rollout.mjs";
+import { configureCampaignPredictor } from "./campaign_model.mjs";
 import { createBrowserPredictor } from "./browser_model.mjs";
 import { tacticalSchema } from "./tactical_schema.mjs";
 import { createWorker } from "./worker_pool.mjs";
@@ -8,6 +12,7 @@ export class ReplayWorker {
   #worker;
   #modelRevision;
   #configured = false;
+  #abort = new AbortController();
   #closed = false;
 
   async #boot() {
@@ -47,9 +52,21 @@ export class ReplayWorker {
       throw new Error("Choose a seed in this chunk.");
     }
 
-    const args = workload === "tactical_self_play"
-      ? await this.#tactical(manifest, result, start, seed, readExperience, modelBytes)
-      : ["trace", workload, seed, start, count, digest];
+    let args = ["trace", workload, seed, start, count, digest];
+    if (workload === "tactical_self_play") {
+      args = await this.#tactical(manifest, result, start, seed, readExperience, modelBytes);
+    } else if (workload === "campaign_self_play") {
+      const episode = await readCampaignExperience(await readExperience(digest), manifest, result);
+      const expected = await sha256(new TextEncoder().encode(episode.raw));
+      if (this.#closed) throw new Error("Replay worker closed");
+      if (this.#modelRevision !== manifest.model_revision) {
+        configureCampaignPredictor(modelBytes);
+        this.#modelRevision = manifest.model_revision;
+      }
+      const { trace } = await runCampaign(seed, manifest.simulations, expected, this.#abort.signal);
+      if (trace.error) throw new Error(trace.error);
+      return trace;
+    }
     let json;
     try {
       json = await this.#replay(args);
@@ -93,9 +110,11 @@ export class ReplayWorker {
 
   close() {
     this.#closed = true;
+    this.#abort.abort();
     this.#worker?.vm.deinit();
     if (this.#modelRevision) {
       delete globalThis.spireTacticalPredict;
+      delete globalThis.spireStrategicPredict;
       this.#modelRevision = undefined;
     }
   }

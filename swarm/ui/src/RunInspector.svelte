@@ -18,11 +18,12 @@
     neow: "Neow", combat: "Combat", elite: "Elite", boss: "Boss", event: "Event",
     shop: "Shop", campfire: "Campfire", treasure: "Treasure",
   };
-  const verification = {
+  const verification = $derived({
     chunk_digest: "Verified against chunk digest",
-    experience_record: "Verified against Tactical experience",
+    experience_record: manifest.workload === "campaign_self_play"
+      ? "Verified against campaign experience" : "Verified against Tactical experience",
     capped_record: "Verified cap and decision count",
-  };
+  });
 
   onMount(() => {
     dialog.showModal();

@@ -22,6 +22,8 @@ export function mix(...args) {
 export const tacticalAssets = [
   "blobs.mjs", "tactical_experience.mjs", "tactical_experience_worker.mjs",
   "tactical_schema.mjs", "tactical_trainer.mjs", "browser_model.mjs", "train_worker.mjs",
+  "campaign_experience.mjs", "campaign_model.mjs", "campaign_rollout.mjs", "strategic_schema.mjs", "strategic_trainer.mjs",
+  "strategic_vocabulary.mjs", "experience_inputs.mjs",
 ];
 
 const contentTypes = {

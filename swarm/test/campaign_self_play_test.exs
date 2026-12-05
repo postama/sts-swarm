@@ -46,10 +46,32 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
       }
     end
 
+    strategic_guide = fn {:json_frame, frame} ->
+      [candidates, _] = JSON.decode!(frame)
+      %{policy: List.duplicate(1.0 / length(candidates), length(candidates)), value: [0.5, 0.5]}
+    end
+
     options = [simulations: 4, exploration: 1.4, prove_lethal: true, root_preview_weight: 0.75]
 
     {result, [101, summary, strategic, tactical] = episode} =
-      CampaignSelfPlay.play(101, guide, guide, options)
+      Stream.repeatedly(fn -> nil end)
+      |> Enum.reduce_while(nil, fn _, checkpoint ->
+        case CampaignSelfPlay.segment(
+               101,
+               checkpoint,
+               strategic_guide,
+               guide,
+               Keyword.put(options, :slice, 16),
+               nil
+             ) do
+          {:continue, state} ->
+            restored = state |> :erlang.term_to_binary([:compressed]) |> :erlang.binary_to_term()
+            {:cont, restored}
+
+          finished ->
+            {:halt, finished}
+        end
+      end)
 
     assert Map.keys(result.final_run.maps) |> Enum.sort() == [:beyond, :city, :exordium]
     assert summary.wins + summary.losses + summary.truncated == 1
@@ -60,8 +82,8 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
     assert Enum.map(strategic, &List.last/1) ==
              List.duplicate(false, length(strategic) - 1) ++ [true]
 
-    digest = Experience.digest(JSON.encode!(episode))
-    trace = Trace.campaign(101, guide, guide, options, digest)
+    digest = Experience.digest(CampaignSelfPlay.encode_episode(episode))
+    trace = Trace.campaign(101, strategic_guide, guide, options, digest)
     assert trace.verification == :experience_record
     assert trace.summary.floors_cleared == summary.total_floors
     assert trace.summary.hp == summary.hp

@@ -18,16 +18,21 @@ defmodule SpireSwarm.Tensor do
     prepared
     |> Features.policy_arrays(schema)
     |> Map.new(fn {name, array} ->
-      encoder = if Features.index_input?(name), do: &int/1, else: &float/1
-      binary = array |> encode(encoder) |> IO.iodata_to_binary()
-      {name, %{shape: shape(array), data: Base.encode64(binary)}}
+      dimensions = shape(array)
+      type = if Features.index_input?(name), do: :int, else: :float
+      binary = array |> encode(length(dimensions), type) |> IO.iodata_to_binary()
+      {name, %{shape: dimensions, data: Base.encode64(binary)}}
     end)
   end
 
-  defp encode(array, encoder) when is_list(array), do: Enum.map(array, &encode(&1, encoder))
-  defp encode(value, encoder), do: encoder.(value)
-  defp int(value), do: <<value::signed-little-32>>
-  defp float(value), do: <<value::float-little-32>>
+  defp encode(array, 1, :int),
+    do: for(value <- array, into: <<>>, do: <<value::signed-little-32>>)
+
+  defp encode(array, 1, :float),
+    do: for(value <- array, into: <<>>, do: <<value::float-little-32>>)
+
+  defp encode(array, depth, type), do: Enum.map(array, &encode(&1, depth - 1, type))
+
   defp shape([first | _] = array), do: [length(array) | shape(first)]
   defp shape(_), do: []
 end

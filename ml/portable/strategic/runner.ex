@@ -33,25 +33,44 @@ defmodule SpireML.Strategic.Runner do
       handoff_decisions: 0
     }
 
-    settings = %{
-      policy: strategy,
-      guide: guide,
-      search: search,
-      collect: Keyword.get(options, :collect, true),
-      visit: Keyword.get(options, :visit),
-      observer: observer,
-      sample_combat: Keyword.get(options, :sample_combat, Keyword.get(options, :collect, true)),
-      strategic_frame: Keyword.get(options, :strategic_frame, &Function.identity/1),
-      tactical_frame: Keyword.get(options, :tactical_frame, &Function.identity/1),
-      combat_limit: Keyword.get(options, :combat_limit, limit)
-    }
-
     course_floors =
       Enum.sum(
         for act <- @acts, do: 1 + Enum.max_by(Map.values(run.maps[act].rooms), & &1.row).row
       )
 
-    play(run, campaign, settings, limit, course_floors)
+    play(
+      run,
+      campaign,
+      settings(strategy, guide, search, limit, options, 0),
+      limit,
+      course_floors
+    )
+  end
+
+  def resume({run, campaign, left, course_floors}, strategy, guide, search, options) do
+    play(
+      run,
+      campaign,
+      settings(strategy, guide, search, left, options, campaign.steps),
+      left,
+      course_floors
+    )
+  end
+
+  defp settings(strategy, guide, search, limit, options, steps) do
+    %{
+      slice_end: if(slice = Keyword.get(options, :slice), do: steps + slice),
+      policy: strategy,
+      guide: guide,
+      search: search,
+      collect: Keyword.get(options, :collect, true),
+      visit: Keyword.get(options, :visit),
+      observer: Keyword.get(options, :observer),
+      sample_combat: Keyword.get(options, :sample_combat, Keyword.get(options, :collect, true)),
+      strategic_frame: Keyword.get(options, :strategic_frame, &Function.identity/1),
+      tactical_frame: Keyword.get(options, :tactical_frame, &Function.identity/1),
+      combat_limit: Keyword.get(options, :combat_limit, limit)
+    }
   end
 
   def frame(run) do
@@ -101,6 +120,9 @@ defmodule SpireML.Strategic.Runner do
   defp play(run, campaign, _settings, 0, course_floors),
     do: finish(campaign, run, :decision_limit, course_floors)
 
+  defp play(run, %{steps: steps} = campaign, %{slice_end: steps}, left, course_floors),
+    do: {:continue, {run, campaign, left, course_floors}}
+
   defp play(%{phase: :combat} = run, campaign, settings, left, course_floors) do
     case combat_step(run, campaign, settings) do
       {:halt, reason} -> finish(campaign, run, reason, course_floors)
@@ -125,13 +147,14 @@ defmodule SpireML.Strategic.Runner do
 
       frame ->
         if settings.visit, do: settings.visit.(run, frame)
-        {selected, behavior, rng} = Policy.choose(settings.policy, frame, campaign.strategic_rng)
+        input = settings.strategic_frame.(frame)
+        {selected, behavior, rng} = Policy.choose(settings.policy, input, campaign.strategic_rng)
         action = ModelObservation.engine_action(run, Enum.fetch!(frame.actions, selected))
 
         decisions =
           if settings.collect do
             decision = %{
-              frame: settings.strategic_frame.(frame),
+              frame: input,
               selected: selected,
               behavior: behavior,
               floors: MapSet.size(campaign.cleared),

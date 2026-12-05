@@ -9,8 +9,10 @@ defmodule SpireSwarm.CampaignSelfPlay do
 
   @acts %{exordium: 1, city: 2, beyond: 3}
 
-  def play(seed, strategic, tactical, options, observer \\ nil) do
-    {run, rng} = Rollout.campaign_case(seed)
+  def play(seed, strategic, tactical, options, observer \\ nil),
+    do: segment(seed, nil, strategic, tactical, options, observer)
+
+  def segment(seed, checkpoint, strategic, tactical, options, observer) do
     mode = if Keyword.get(options, :evaluation, false), do: :greedy, else: :sample
 
     search =
@@ -18,29 +20,48 @@ defmodule SpireSwarm.CampaignSelfPlay do
       |> Keyword.put(:potion_pool, Potions.shuffled_deck(0))
       |> Keyword.put(:depth, 12)
 
-    result =
-      Runner.play(
-        run,
-        rng,
-        {mode, strategic},
-        Tactical.search_guide(tactical, search),
-        search,
-        2_000,
-        combat_limit: 150,
-        sample_combat: mode == :sample,
-        observer: observer,
-        strategic_frame: &encode_strategic/1,
-        tactical_frame: &encode_tactical/1
-      )
+    strategy = {mode, strategic}
+    guide = Tactical.search_guide(tactical, search)
 
-    {result, episode(seed, result)}
+    settings = [
+      combat_limit: 150,
+      sample_combat: mode == :sample,
+      observer: observer,
+      strategic_frame: &encode_strategic/1,
+      tactical_frame: &encode_tactical/1,
+      slice: options[:slice]
+    ]
+
+    result =
+      case checkpoint do
+        nil ->
+          {run, rng} = Rollout.campaign_case(seed)
+          Runner.play(run, rng, strategy, guide, search, 2_000, settings)
+
+        checkpoint ->
+          Runner.resume(checkpoint, strategy, guide, search, settings)
+      end
+
+    case result do
+      {:continue, _} = continuation -> continuation
+      %{} -> {result, episode(seed, result)}
+    end
   end
 
   def prepare(%{observation: observation, actions: actions, previews: previews}),
     do: RunFeatures.prepare_run_frame(observation, actions, previews)
 
-  defp encode_strategic(frame), do: frame |> prepare() |> Experience.encode_frame()
-  defp encode_tactical(frame), do: frame |> Tactical.prepare() |> Experience.encode_frame()
+  # Serialize each frame while its owning decision is live. Retaining the
+  # nested Elixir lists across an entire campaign grows the WASM process heap.
+  defp encode_strategic(frame), do: frame |> prepare() |> encode_frame()
+  defp encode_tactical(frame), do: frame |> Tactical.prepare() |> encode_frame()
+
+  defp encode_frame(prepared),
+    do: {:json_frame, prepared |> Experience.encode_frame() |> JSON.encode!()}
+
+  def encode_episode(episode), do: JSON.encode!(episode, &encode_json/2)
+  defp encode_json({:json_frame, raw}, _encoder), do: raw
+  defp encode_json(value, encoder), do: JSON.protocol_encode(value, encoder)
 
   defp episode(seed, result) do
     run = result.final_run

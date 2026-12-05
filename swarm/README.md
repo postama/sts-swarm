@@ -557,3 +557,28 @@ storage contexts and a loopback signaling relay.
 node web/browser_learn_test.mjs --headless
 node --test web/tactical_trainer.test.mjs
 ```
+
+## Browser full-run co-training
+
+In **New Experiment**, select **Full-Run Self-Play**. The default runs three
+rounds of eight Ironclad campaigns with four Tactical simulations per
+decision. Each seed deals the printed Act I–III boards. A campaign ends on
+victory, defeat, or a decision cap. Fresh weights are seeded locally.
+Continuing from a learned campaign revision preserves both models and Adam
+states.
+
+The signing browser gathers experience over WebRTC. Its training worker
+uses the current round for Strategic PPO-Clip and undiscounted GAE
+(`γ = 1`, `λ = 0.95`), and up to three rounds of completed combat
+trajectories for Tactical training. It publishes a signed report and
+automatically launches the next round with the new revision. IndexedDB
+caches the revisions and compressed experience. The experiment cards and
+**Progress Across Runs** show gameplay and both losses. Use a result's
+**Inspect** control to verify a seed with the exact revision that played it.
+
+Verify the peer-only flow from `swarm/`.
+
+```sh
+node web/campaign_learn_test.mjs --headless
+node --test web/strategic_trainer.test.mjs
+```

@@ -74,7 +74,7 @@ export class PeerBlobs {
     if (!blob) return;
     const bytes = new Uint8Array(blob);
     const parts = Math.ceil(bytes.length / blobPartBytes);
-    if (parts > maxBlobParts) throw new Error("Tactical blob exceeds the peer transfer limit");
+    if (parts > maxBlobParts) throw new Error("Self-play blob exceeds the peer transfer limit");
     for (let index = 0; index < parts; index++) {
       while (channel.readyState === "open" && channel.bufferedAmount > 256 * 1024) {
         await new Promise((resolve) => setTimeout(resolve, 20));

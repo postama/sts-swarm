@@ -1,3 +1,6 @@
+import { encodeCampaignExperience } from "./campaign_experience.mjs";
+import { runCampaign } from "./campaign_rollout.mjs";
+import { configureCampaignPredictor } from "./campaign_model.mjs";
 import { createBrowserPredictor } from "./browser_model.mjs";
 import { tacticalSchema } from "./tactical_schema.mjs";
 import { createWorker } from "./worker_pool.mjs";
@@ -12,7 +15,7 @@ async function episode(seed, simulations) {
     await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify(tacticalSchema)]);
     return await vm.call("spire_swarm_worker", ["tactical_experience", seed, simulations], { timeoutMs: 180_000 });
   } catch (error) {
-    throw new Error(`Tactical seed ${seed}: ${error}${diagnostics()}`, { cause: error });
+    throw new Error(`Self-play seed ${seed}: ${error}${diagnostics()}`, { cause: error });
   } finally {
     vm.deinit();
   }
@@ -36,10 +39,19 @@ function summarize(episodes) {
 self.onmessage = async ({ data: { manifest, index, modelBytes } }) => {
   try {
     const { id, model_revision: revision, start_seed: seed, chunk_size: count, simulations } = manifest;
+    const campaign = manifest.workload === "campaign_self_play";
     if (loadedRevision !== revision) {
-      globalThis.spireTacticalPredict = createBrowserPredictor(modelBytes);
+      if (campaign) configureCampaignPredictor(modelBytes);
+      else globalThis.spireTacticalPredict = createBrowserPredictor(modelBytes);
       loadedRevision = revision;
     }
+    if (campaign) {
+      const { episode, summary } = await runCampaign(seed + index, simulations);
+      const bytes = encodeCampaignExperience(manifest, index, episode);
+      self.postMessage({ bytes, summary }, [bytes.buffer]);
+      return;
+    }
+
     const episodes = [];
     for (let offset = 0; offset < count; offset++) {
       episodes.push(await episode(seed + index * count + offset, simulations));

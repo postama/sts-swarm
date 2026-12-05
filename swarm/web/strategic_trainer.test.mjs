@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
+import { frameInputs } from "./experience_inputs.mjs";
 import { strategicSchema as schema } from "./strategic_schema.mjs";
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
 import { prepareInputs, readWeights } from "./tactical_trainer.mjs";
@@ -39,6 +40,15 @@ test("Strategic PPO inference, loss, gradients and Adam agree with CPU EXLA", (t
     assert(error < threshold, String(error));
   }
   t.diagnostic(`forward ${forwardError}, loss ${lossError}, gradient ${gradientError}, Adam ${adamError}, updated loss ${updatedLossError}`);
+});
+
+test("the compact worker frames preserve all six native predictions", (t) => {
+  const learner = trainer();
+  const predictions = fixture.frames.map(({ compact }) =>
+    learner.forward(frameInputs(compact, schema)).predictions[0]);
+  const error = predictionError(predictions, fixture.before);
+  assert(error < threshold, String(error));
+  t.diagnostic(`compact forward ${error}`);
 });
 
 test("Strategic PPO gradients match central finite differences across every parameter tensor", (t) => {

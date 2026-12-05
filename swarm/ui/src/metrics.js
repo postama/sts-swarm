@@ -1,5 +1,6 @@
 export const workloadNames = {
   combat: "Combat", run: "Campaign", tactical_self_play: "Tactical Self-Play",
+  campaign_self_play: "Full-Run Self-Play",
 };
 
 export const short = (value) => value?.slice(0, 8) ?? "—";
@@ -16,17 +17,30 @@ export function experimentId(timestamp) {
 
 export function summary(results) {
   const total = { count: 0, wins: 0, losses: 0, truncated: 0, hp: 0, decisions: 0, act_ii: 0, act_iii: 0 };
+  const campaign = { combats: 0, combat_wins: 0, combat_hp: 0, combat_deck_size: 0, card_claims: 0, card_skips: 0 };
+  let hasCampaign = false;
   let floors = 0;
   let floorRuns = 0;
   for (const { summary } of results) {
     for (const key of Object.keys(total)) total[key] += summary[key];
+    if (summary.combats != null) {
+      hasCampaign = true;
+      for (const key of Object.keys(campaign)) campaign[key] += summary[key];
+    }
     if (summary.total_floors != null) {
       floors += summary.total_floors;
       floorRuns += summary.count;
     }
   }
+  const cardOffers = campaign.card_claims + campaign.card_skips;
   return {
     ...total,
+    ...(hasCampaign ? {
+      ...campaign,
+      meanCombatHp: campaign.combats ? campaign.combat_hp / campaign.combats : null,
+      meanDeckSize: campaign.combats ? campaign.combat_deck_size / campaign.combats : null,
+      cardClaimRate: cardOffers ? campaign.card_claims / cardOffers : null,
+    } : {}),
     ...(floorRuns ? { total_floors: floors, meanFloors: floors / floorRuns } : {}),
     win: total.count ? 100 * total.wins / total.count : null,
     meanHp: total.count ? total.hp / total.count : null,
@@ -37,6 +51,16 @@ export function gameplayStats(total, workload) {
   const mean = (sum) => total.count ? sum / total.count : null;
   const decimal = (value) => value?.toFixed(1) ?? "—";
   const percent = (value) => value == null ? "—" : `${decimal(value)}%`;
+  if (workload === "campaign_self_play") {
+    return [
+      ["Mean Floors", decimal(total.meanFloors)],
+      ["Act II %", percent(mean(100 * total.act_ii))],
+      ["Act III %", percent(mean(100 * total.act_iii))],
+      ["Win %", percent(total.win)],
+      ["Mean Combat HP", decimal(total.meanCombatHp)],
+      ["Mean Deck Size", decimal(total.meanDeckSize)],
+    ];
+  }
   return [
     ["Win %", percent(total.win)],
     ["Mean HP", decimal(total.meanHp)],
@@ -77,10 +101,29 @@ export const chartMetrics = {
   wins: { label: "Win %", percent: true },
   hp: { label: "Mean HP", percent: false },
   loss: { label: "Training loss", percent: false },
+  total_floors: { label: "Mean Floors", percent: false },
+  combat_hp: { label: "Mean Combat HP", percent: false, denominator: "combats" },
+  combat_deck_size: { label: "Mean Deck Size", percent: false, denominator: "combats" },
+  strategic_loss: { label: "Strategic loss", percent: false },
+  tactical_loss: { label: "Tactical loss", percent: false },
 };
 
-export const metricsFor = (workload, rounds = false) => workload === "run" ? ["act_ii", "act_iii", "wins", "hp"] :
-  rounds && workload === "tactical_self_play" ? ["wins", "hp", "loss"] : ["wins", "hp"];
+export function metricsFor(workload, rounds = false) {
+  if (workload === "campaign_self_play") {
+    return ["total_floors", "act_ii", "act_iii", "wins", "combat_hp", "combat_deck_size",
+      ...(rounds ? ["strategic_loss", "tactical_loss"] : [])];
+  }
+  if (workload === "run") return ["act_ii", "act_iii", "wins", "hp"];
+  return rounds && workload === "tactical_self_play" ? ["wins", "hp", "loss"] : ["wins", "hp"];
+}
+
+export function trainingLosses(training) {
+  if (!training) return [];
+  return training.strategic_epochs ? [
+    ["Strategic loss", training.strategic_epochs.at(-1)[0]],
+    ["Tactical loss", training.epochs.at(-1)[0]],
+  ] : [["Training loss", training.epochs.at(-1)[0]]];
+}
 
 function metricValue(count, total, metric) {
   return count ? (chartMetrics[metric].percent ? 100 * total : total) / count : null;
@@ -102,15 +145,20 @@ export function progressData(experiments, workload, metric) {
   const labels = runs.map(({ manifest }, index) =>
     `${manifest.round ? "Round " + manifest.round : "#" + (index + 1)} · ${manifest.model_revision ? short(manifest.model_revision) : shortExperiment(manifest.id)}`);
   const totals = runs.map(({ results }) => summary(results));
-  const series = experimentSeries(metric, runs.map(({ training }, index) =>
-    metric === "loss" ? training?.epochs.at(-1)[0] ?? null :
-      metricValue(totals[index].count, totals[index][metric], metric)));
+  const series = experimentSeries(metric, runs.map(({ training }, index) => {
+    if (metric.endsWith("loss")) {
+      const epochs = metric === "strategic_loss" ? training?.strategic_epochs : training?.epochs;
+      return epochs?.at(-1)[0] ?? null;
+    }
+    const total = totals[index];
+    return metricValue(total[chartMetrics[metric].denominator ?? "count"], total[metric], metric);
+  }));
   const details = runs.map(({ manifest, training }, index) => [
     `Experiment: ${manifest.id}`,
     `Workload: ${workloadNames[manifest.workload]}`,
     ...(manifest.model_revision ? [`Model: ${manifest.model_revision.slice(0, 32)}`, manifest.model_revision.slice(32)] : []),
     runProgress(manifest, totals[index].count),
-    ...(training ? [`Training loss ${training.epochs.at(-1)[0].toFixed(4)}`] : []),
+    ...trainingLosses(training).map(([label, value]) => `${label} ${value.toFixed(4)}`),
   ]);
   return { labels, series, details };
 }
@@ -120,7 +168,7 @@ export function convergenceData(manifest, results, metric) {
   let count = 0;
   let total = 0;
   const values = chunks.map(({ summary }) => {
-    count += summary.count;
+    count += summary[chartMetrics[metric].denominator ?? "count"];
     total += summary[metric];
     return metricValue(count, total, metric);
   });

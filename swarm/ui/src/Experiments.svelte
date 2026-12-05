@@ -1,10 +1,11 @@
 <script>
   import { tick } from "svelte";
+  import { learnedWorkload } from "../../web/protocol.mjs";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
   import { experimentExport, experimentMarkdown } from "./experiment_export.js";
   import { archivedTactical, chartMetrics, convergenceData, gameplayStats, metricsFor, progressData, runProgress, runStatus,
-    seedRange, short, shortExperiment, summary, workloadNames } from "./metrics.js";
+    seedRange, short, shortExperiment, summary, trainingLosses, workloadNames } from "./metrics.js";
 
   let { report, session, detail, openDetail, closeDetail } = $props();
   let selected = $derived(report.experiments.find(({ manifest }) => manifest.id === detail));
@@ -24,23 +25,26 @@
   let form;
   let heuristic = $state(false);
   let benchmark = $state("combat");
-  let workload = $derived(heuristic ? benchmark : "tactical_self_play");
+  let selfPlay = $state("tactical_self_play");
+  let workload = $derived(heuristic ? benchmark : selfPlay);
+  let availableModels = $derived(report.learnedModels.filter((model) => model.workload === workload));
   let exportNotice = $state();
   let launchError = $state("");
-  const defaultRuns = { combat: 512, run: 128, tactical_self_play: 32 };
-  const batchSizes = { combat: 64, run: 16, tactical_self_play: 4 };
+  const defaultRuns = { combat: 512, run: 128, tactical_self_play: 32, campaign_self_play: 8 };
+  const batchSizes = { combat: 64, run: 16, tactical_self_play: 4, campaign_self_play: 1 };
   const maxChunks = 1024;
 
   async function openLaunch() {
     heuristic = false;
     benchmark = "combat";
+    selfPlay = "tactical_self_play";
     await tick();
     form.elements.runs.value = defaultRuns.tactical_self_play;
     form.elements.seed.value = 101;
     if (form.elements.simulations) form.elements.simulations.value = 4;
     if (form.elements.rounds) form.elements.rounds.value = 3;
-    if (form.elements.starting) form.elements.starting.value = report.learnedModels.length ? "latest" : "fresh";
-    form.querySelector("details").open = false;
+    if (form.elements.starting) form.elements.starting.value = availableModels.length ? "latest" : "fresh";
+    for (const section of form.querySelectorAll("details")) section.open = false;
     launchError = "";
     dialog.showModal();
   }
@@ -85,7 +89,7 @@
     const runs = Number(fields.get("runs"));
     const size = batchSize(runs, batchSizes[workload]);
     const seed = Number(fields.get("seed"));
-    const rounds = workload === "tactical_self_play" ? Number(fields.get("rounds")) : 1;
+    const rounds = learnedWorkload(workload) ? Number(fields.get("rounds")) : 1;
     if (!size) {
       launchError = "Choose a run count that batches evenly, such as " + defaultRuns[workload] + ".";
       return;
@@ -95,12 +99,12 @@
       return;
     }
     launchError = "";
-    const tactical = workload === "tactical_self_play" ? {
+    const learning = learnedWorkload(workload) ? {
       simulations: Number(fields.get("simulations")),
       rounds, starting: fields.get("starting"),
     } : {};
     const published = await session.launch({
-      workload, ...tactical, start_seed: seed, chunk_size: size, chunk_count: runs / size,
+      workload, ...learning, start_seed: seed, chunk_size: size, chunk_count: runs / size,
     });
     if (published) dialog.close();
   }
@@ -121,9 +125,9 @@
     {#each gameplayStats(metrics, workload) as [label, value]}
       <div><dt>{label}</dt><dd>{value}</dd></div>
     {/each}
-    {#if training}
-      <div><dt>Training loss</dt><dd>{training.epochs.at(-1)[0].toFixed(4)}</dd></div>
-    {/if}
+    {#each trainingLosses(training) as [label, value]}
+      <div><dt>{label}</dt><dd>{value.toFixed(4)}</dd></div>
+    {/each}
   </dl>
 {/snippet}
 
@@ -242,7 +246,7 @@
   </section>
 {:else}
   <header class="page-head">
-    <div><h1>Experiments</h1><p class="muted">Track simulations and tactical self-play in this room.</p></div>
+    <div><h1>Experiments</h1><p class="muted">Track simulations and self-play in this room.</p></div>
     {#if report.canSign}
       <button id="new-experiment" class="primary" disabled={!report.engineVersion || report.busy || report.initializing}
         onclick={openLaunch}>+ New Experiment</button>
@@ -323,34 +327,47 @@
 <dialog bind:this={dialog} aria-labelledby="new-title">
   <div class="panel-heading"><h2 id="new-title">{workloadNames[workload]}</h2><button aria-label="Close new experiment" onclick={() => dialog.close()}>Close</button></div>
   <form id="experiment" bind:this={form} class="form-grid" onsubmit={launch} oninput={() => { launchError = ""; }}>
+    {#if !heuristic}
+      <label class="sm:col-span-2">Self-play workload
+        <select id="self-play-workload" bind:value={selfPlay}>
+          <option value="tactical_self_play">Tactical Self-Play</option>
+          <option value="campaign_self_play">Full-Run Self-Play</option>
+        </select>
+      </label>
+    {/if}
     {#key workload}
       <label>{heuristic ? "Runs" : "Runs per round"}<input id="runs" name="runs" type="number" min="1" max={maxChunks * batchSizes[workload]} value={defaultRuns[workload]} required /></label>
     {/key}
     {#if !heuristic}
       <label>Rounds<input id="rounds" name="rounds" type="number" min="1" max="20" value="3" required /></label>
       <label>Simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
-      <label>Starting weights<select id="starting" name="starting">
-        <option value="fresh">Fresh random</option>
-        {#if report.learnedModels.length}
-          <option value="latest">Continue from latest ({short(report.learnedModels[0].digest)})</option>
-          {#each report.learnedModels as { digest, round } (digest)}
-            <option value={digest}>Continue from {short(digest)} · Round {round}</option>
-          {/each}
-        {/if}
-      </select></label>
+      {#key selfPlay}
+        <label>Starting weights<select id="starting" name="starting" value={availableModels.length ? "latest" : "fresh"}>
+          <option value="fresh">Fresh random</option>
+          {#if availableModels.length}
+            <option value="latest">Continue from latest ({short(availableModels[0].digest)})</option>
+            {#each availableModels as { digest, round } (digest)}
+              <option value={digest}>Continue from {short(digest)} · Round {round}</option>
+            {/each}
+          {/if}
+        </select></label>
+      {/key}
     {/if}
-    <label class="sm:col-span-2 flex items-center gap-2">
-      <input id="heuristic-benchmark" class="size-4" type="checkbox" bind:checked={heuristic} />
-      Heuristic benchmark
-    </label>
-    {#if heuristic}
-      <label class="sm:col-span-2">Workload
-        <select id="workload" bind:value={benchmark}>
-          <option value="combat">Combat</option>
-          <option value="run">Campaign</option>
-        </select>
+    <details class="sm:col-span-2">
+      <summary class="cursor-pointer text-sm muted">Heuristic benchmarks</summary>
+      <label class="mt-3 flex items-center gap-2">
+        <input id="heuristic-benchmark" class="size-4" type="checkbox" bind:checked={heuristic} />
+        Use a heuristic benchmark
       </label>
-    {/if}
+      {#if heuristic}
+        <label class="mt-2">Workload
+          <select id="workload" bind:value={benchmark}>
+            <option value="combat">Combat</option>
+            <option value="run">Campaign</option>
+          </select>
+        </label>
+      {/if}
+    </details>
     <details class="sm:col-span-2">
       <summary class="cursor-pointer text-sm muted">Advanced</summary>
       <div class="mt-3 grid gap-3">

@@ -1,3 +1,4 @@
+import { decodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
 import { DurableRoom } from "../../web/durable_room.mjs";
 import { decodeBrowserModel, encodeBrowserModel } from "../../web/browser_model.mjs";
 import { PeerBlobs } from "../../web/peer_blobs.mjs";
@@ -5,7 +6,7 @@ import { freshWeights } from "../../web/tactical_trainer.mjs";
 import { tacticalSchema } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
-import { ManifestState, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
+import { ManifestState, learnedWorkload, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import { experimentId } from "./metrics.js";
 
@@ -33,7 +34,7 @@ export function createSession(onChange) {
   let peerBlobs;
   const offeredBlobs = new Set();
   const learnedModels = new Map();
-  let latestCached;
+  const latestCached = new Set();
   let latestRequest;
   let learning;
   let trainingWorker;
@@ -155,7 +156,7 @@ export function createSession(onChange) {
       const run = {
         state, start: performance.now(), executed: [], duplicates: 0, mismatches: 0, claimsIssued: 0,
         durable: new Set(), recovered: new Set(), locallyRecovered: new Set(),
-        matchingReference: message.workload !== "tactical_self_play" && reference &&
+        matchingReference: !learnedWorkload(message.workload) && reference &&
           Object.keys(reference.manifest).every((key) => key === "id" || reference.manifest[key] === message[key]),
       };
       runs.set(message.id, run);
@@ -173,9 +174,9 @@ export function createSession(onChange) {
     if (applied) {
       if (run.state.manifest.round && message.type === "result") offeredBlobs.add(message.digest);
       if (message.type === "training") {
-        const { series_id: series, round } = run.state.manifest;
+        const { series_id: series, round, workload } = run.state.manifest;
         const { model_revision: digest, optimizer_steps: step } = message;
-        const candidate = { digest, step, series, round };
+        const candidate = { digest, step, series, round, workload, strategicStep: message.strategic_optimizer_steps };
         const previous = learnedModels.get(digest);
         offeredBlobs.add(digest);
         if (!previous || newestFirst(candidate, previous) < 0) learnedModels.set(digest, candidate);
@@ -209,7 +210,7 @@ export function createSession(onChange) {
     notify();
     try {
       await localStore.clear();
-      latestCached = undefined;
+      latestCached.clear();
       localStorageStatus = "Browser cache cleared for this room and public key.";
     } catch (reason) {
       localStorageStatus = `Browser cache could not be cleared: ${reason.message}`;
@@ -220,7 +221,7 @@ export function createSession(onChange) {
   }
 
   function save(message) {
-    if (runs.get(message.id ?? message.manifest_id)?.state.manifest.workload === "tactical_self_play") return;
+    if (learnedWorkload(runs.get(message.id ?? message.manifest_id)?.state.manifest.workload)) return;
     const key = message.id ?? `${message.manifest_id}/${message.chunk_index ?? "lifecycle"}`;
     pending.set(key, message);
   }
@@ -453,17 +454,22 @@ export function createSession(onChange) {
     error = "";
     notify();
     try {
+      const campaign = fields.workload === "campaign_self_play";
+      const replay = campaign ? { strategic_replay_rounds: 1, tactical_replay_rounds: 3 } : {};
       let model_revision;
       if (starting === "fresh") {
-        model_revision = await localStore.putBlob(encodeBrowserModel(freshWeights(tacticalSchema, fields.start_seed)));
+        const bytes = campaign ? freshCampaignModel(fields.start_seed) :
+          encodeBrowserModel(freshWeights(tacticalSchema, fields.start_seed));
+        model_revision = await localStore.putBlob(bytes);
       } else {
-        const revision = starting === "latest" ? revisions()[0] : learnedModels.get(starting);
-        if (!revision) throw new Error("Choose a learned Tactical revision.");
+        const revision = starting === "latest" ? revisions().find(({ workload }) => workload === fields.workload) :
+          learnedModels.get(starting);
+        if (revision?.workload !== fields.workload) throw new Error("Choose a learned revision for this workload.");
         await loadLearnedModel(revision);
         model_revision = revision.digest;
       }
       return await publish("manifest", {
-        ...fields, id: roundId(id, 1), engine_version, round: 1, rounds, series_id: id, model_revision,
+        ...fields, ...replay, id: roundId(id, 1), engine_version, round: 1, rounds, series_id: id, model_revision,
       });
     } catch (reason) {
       error = reason.message;
@@ -474,20 +480,27 @@ export function createSession(onChange) {
     }
   }
 
-  async function loadLearnedModel({ digest, step }) {
+  async function loadLearnedModel({ digest, step, strategicStep, workload }) {
     const bytes = await peerBlobs.get(digest);
-    if (decodeBrowserModel(bytes, tacticalSchema).optimizer.step !== step) {
-      throw new Error("Tactical model Adam step differs from its signed training report.");
+    const model = workload === "campaign_self_play" ? decodeCampaignModel(bytes) :
+      { tactical: decodeBrowserModel(bytes, tacticalSchema) };
+    if (model.tactical.optimizer.step !== step || model.strategic?.optimizer.step !== strategicStep) {
+      throw new Error("Model Adam state differs from the signed training report.");
     }
   }
 
   function cacheLatestRevision() {
     if (!mesh?.ready.size || latestRequest || clearingCache) return;
-    const revision = revisions()[0];
-    if (!revision || revision.digest === latestCached) return;
-    latestRequest = loadLearnedModel(revision).then(() => {
-      latestCached = revision.digest;
-    }).catch((reason) => console.warn("Learned Tactical revision pending", reason)).finally(() => {
+    const latest = new Map();
+    for (const revision of revisions()) {
+      if (!latest.has(revision.workload)) latest.set(revision.workload, revision);
+    }
+    const missing = [...latest.values()].filter(({ digest }) => !latestCached.has(digest));
+    if (!missing.length) return;
+    latestRequest = Promise.allSettled(missing.map(async (revision) => {
+      await loadLearnedModel(revision);
+      latestCached.add(revision.digest);
+    })).finally(() => {
       latestRequest = undefined;
     });
   }
@@ -498,12 +511,13 @@ export function createSession(onChange) {
       run.modelBytes = bytes;
       notify();
       compute?.schedule();
-    }).catch((reason) => console.warn("Tactical model pending", reason)).finally(() => {
+    }).catch((reason) => console.warn("Self-play model pending", reason)).finally(() => {
       run.loadingModel = undefined;
     });
   }
 
-  function train(model, chunks, seed, round) {
+  function train(model, chunks, manifest) {
+    const { start_seed: seed, round, workload } = manifest;
     return new Promise((resolve, reject) => {
       const url = "/train_worker.mjs";
       const worker = new Worker(url, { type: "module" });
@@ -511,7 +525,8 @@ export function createSession(onChange) {
       worker.onerror = (event) => reject(new Error(event.message));
       worker.onmessage = ({ data }) => {
         if (data.epoch) {
-          learning.status = `Training Round ${round} → epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`;
+          const brain = workload === "campaign_self_play" ? `${data.brain} ` : "";
+          learning.status = `Training Round ${round} → ${brain}epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`;
           notify();
         } else if (data.error) {
           reject(new Error(data.error));
@@ -520,7 +535,7 @@ export function createSession(onChange) {
         }
       };
       const modelCopy = new Uint8Array(model).slice().buffer;
-      worker.postMessage({ model: modelCopy, chunks, seed }, [
+      worker.postMessage({ model: modelCopy, chunks, seed, manifest }, [
         modelCopy, ...chunks.map(({ bytes }) => bytes.buffer),
       ]);
     }).finally(() => {
@@ -532,12 +547,13 @@ export function createSession(onChange) {
   async function advance(run) {
     const { state } = run;
     const { id, series_id, round, rounds, start_seed, chunk_count, chunk_size, workload, engine_version, simulations } = state.manifest;
+    const { strategic_replay_rounds, tactical_replay_rounds = 3 } = state.manifest;
     learning = { status: `Gathering experience for Round ${round}…` };
     notify();
     try {
       if (!state.training) {
         const chunks = [];
-        for (let number = Math.max(1, round - 2); number <= round; number++) {
+        for (let number = Math.max(1, round - tactical_replay_rounds + 1); number <= round; number++) {
           const previous = runs.get(roundId(series_id, number))?.state;
           if (!previous || previous.results.size !== previous.manifest.chunk_count) return;
           for (const result of [...previous.results.values()].sort((a, b) => a.chunk_index - b.chunk_index)) {
@@ -549,7 +565,7 @@ export function createSession(onChange) {
         if (closed) return;
         learning.status = `Training Round ${round} → epoch 1/3`;
         notify();
-        const { bytes, ...report } = await train(run.modelBytes, chunks, start_seed, round).catch((reason) => {
+        const { bytes, ...report } = await train(run.modelBytes, chunks, state.manifest).catch((reason) => {
           run.trainingError = reason.message;
           throw reason;
         });
@@ -562,10 +578,11 @@ export function createSession(onChange) {
           id: roundId(series_id, round + 1), series_id, round: round + 1, rounds,
           engine_version, workload, simulations, start_seed: start_seed + chunk_count * chunk_size,
           chunk_count, chunk_size, model_revision: state.training.model_revision,
+          ...(workload === "campaign_self_play" ? { strategic_replay_rounds, tactical_replay_rounds } : {}),
         });
       }
     } catch (reason) {
-      console.warn(`Tactical Round ${round}`, reason);
+      console.warn(`Self-play Round ${round}`, reason);
     } finally {
       learning = undefined;
       notify();
