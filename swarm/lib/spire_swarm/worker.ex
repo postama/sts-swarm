@@ -2,7 +2,7 @@ defmodule SpireSwarm.Worker do
   @moduledoc false
   use GenServer
 
-  alias SpireSwarm.{EngineVersion, Rollout, TacticalWorker}
+  alias SpireSwarm.{EngineVersion, Rollout, TacticalWorker, Trace}
 
   @kinds %{"combat" => :combat, "run" => :run}
 
@@ -14,6 +14,22 @@ defmodule SpireSwarm.Worker do
   @impl true
   def handle_call(["engine_version"], _from, state),
     do: {:reply, EngineVersion.version(), state}
+
+  def handle_call(["trace", kind, seed], _from, state)
+      when is_map_key(@kinds, kind) and is_integer(seed),
+      do: trace_reply(fn -> Trace.run(Map.fetch!(@kinds, kind), seed) end, state)
+
+  def handle_call(["trace", kind, seed, start, count, digest], _from, state)
+      when is_map_key(@kinds, kind) and is_integer(seed),
+      do:
+        trace_reply(
+          fn -> Trace.verified(Map.fetch!(@kinds, kind), seed, start, count, digest) end,
+          state
+        )
+
+  def handle_call(["trace", "tactical_self_play", seed, simulations, episode], _from, state)
+      when is_map(state) and is_integer(seed) and simulations in 1..64 and is_binary(episode),
+      do: trace_reply(fn -> TacticalWorker.trace(seed, simulations, episode, state) end, state)
 
   def handle_call(["tactical_configure", json], _from, _state),
     do: {:reply, "ok", TacticalWorker.configure(json)}
@@ -78,6 +94,11 @@ defmodule SpireSwarm.Worker do
     # Give each chunk a short-lived heap, as in the native task benchmark.
     kind = Map.fetch!(@kinds, kind)
     result = Task.await(Task.async(fn -> Rollout.run_chunk(kind, start, count) end), :infinity)
+    {:reply, JSON.encode!(result), state}
+  end
+
+  defp trace_reply(callback, state) do
+    result = Task.await(Task.async(callback), :infinity)
     {:reply, JSON.encode!(result), state}
   end
 end

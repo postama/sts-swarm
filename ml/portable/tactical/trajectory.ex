@@ -3,19 +3,29 @@ defmodule SpireML.Tactical.Trajectory do
   alias Spire.RNG
   alias SpireML.Tactical.{Position, Search}
 
-  def collect(%{combat: combat, deck: deck, rng: rng}, guide, search, limit) do
-    collect(combat, deck, rng, guide, search, limit, [])
+  def collect(game, guide, search, limit) do
+    {result, _, _} = collect_with_steps(game, guide, search, limit, nil, &step/3)
+    result
   end
 
-  defp collect(combat, deck, rng, guide, search, left, decisions) do
+  @doc "Collects the standard trajectory with a caller-supplied accumulator on actual transitions."
+  def collect_with_steps(game, guide, search, limit, captured, advance) do
+    %{combat: combat, deck: deck, rng: rng} = game
+    collect(combat, deck, rng, guide, search, limit, [], captured, advance)
+  end
+
+  defp step(captured, combat, action), do: {captured, Position.step(combat, action)}
+
+  defp collect(combat, deck, rng, guide, search, left, decisions, captured, advance) do
     cond do
       Position.terminal?(combat) ->
         outcome = Position.outcome(combat)
         value = [if(outcome.won, do: 1.0, else: 0.0), outcome.hp_fraction]
-        {:ok, Enum.map(Enum.reverse(decisions), &Map.put(&1, :value, value)), outcome}
+        labeled = Enum.map(Enum.reverse(decisions), &Map.put(&1, :value, value))
+        {{:ok, labeled, outcome}, combat, captured}
 
       left == 0 or Position.observe(combat).actions == [] ->
-        {:truncated, length(decisions)}
+        {{:truncated, length(decisions)}, combat, captured}
 
       true ->
         frame = Position.frame(combat)
@@ -37,10 +47,19 @@ defmodule SpireML.Tactical.Trajectory do
           end
 
         decision = %{frame: frame, policy: policy}
+        {captured, next} = advance.(captured, combat, action)
 
-        collect(Position.step(combat, action), deck, rng, guide, search, left - 1, [
-          decision | decisions
-        ])
+        collect(
+          next,
+          deck,
+          rng,
+          guide,
+          search,
+          left - 1,
+          [decision | decisions],
+          captured,
+          advance
+        )
     end
   end
 

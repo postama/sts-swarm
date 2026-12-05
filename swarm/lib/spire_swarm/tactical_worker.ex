@@ -3,7 +3,7 @@ defmodule SpireSwarm.TacticalWorker do
 
   alias Spire.Codec
   alias SpireML.Tactical.Position
-  alias SpireSwarm.{Tactical, Tensor}
+  alias SpireSwarm.{Tactical, Tensor, Trace}
   alias SpireTactical.Timing
 
   def configure(json) do
@@ -35,12 +35,16 @@ defmodule SpireSwarm.TacticalWorker do
   end
 
   def experience(seed, simulations, %{schema: schema, metadata: metadata}) do
-    guide = fn frame ->
-      [prediction] = predict([frame], schema)
-      prediction
-    end
+    Tactical.experience(seed, guide(schema), Tactical.options(metadata, simulations, 120))
+  end
 
-    Tactical.experience(seed, guide, Tactical.options(metadata, simulations, 120))
+  def trace(seed, simulations, episode, %{schema: schema, metadata: metadata}) do
+    Trace.tactical(
+      seed,
+      guide(schema),
+      Tactical.options(metadata, simulations, 120),
+      JSON.decode!(episode)
+    )
   end
 
   def frames(json, %{schema: schema}) do
@@ -48,6 +52,13 @@ defmodule SpireSwarm.TacticalWorker do
       json |> JSON.decode!() |> Enum.map(&(&1 |> Codec.decode_combat() |> Position.frame()))
 
     predict(frames, schema)
+  end
+
+  defp guide(schema) do
+    fn frame ->
+      [prediction] = predict([frame], schema)
+      prediction
+    end
   end
 
   defp predict(frames, schema) do

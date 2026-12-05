@@ -30,19 +30,35 @@ defmodule SpireSwarm.Tactical do
     game = Rollout.tactical_case(seed)
     guide = search_guide(predict, options)
 
-    case Trajectory.collect(game, guide, options, Keyword.fetch!(options, :limit)) do
-      {:ok, decisions, outcome} ->
-        frames =
-          Enum.map(decisions, fn %{frame: frame, policy: policy} ->
-            [Experience.encode_frame(prepare(frame)), policy]
-          end)
-
-        Experience.episode(seed, outcome, frames)
-
-      {:truncated, decisions} ->
-        Experience.truncated(seed, decisions)
-    end
+    game
+    |> Trajectory.collect(guide, options, Keyword.fetch!(options, :limit))
+    |> encode_episode(seed)
   end
+
+  def trace(game, seed, predict, options, captured, advance) do
+    {result, combat, captured} =
+      Trajectory.collect_with_steps(
+        game,
+        search_guide(predict, options),
+        options,
+        Keyword.fetch!(options, :limit),
+        captured,
+        advance
+      )
+
+    {encode_episode(result, seed), combat, captured}
+  end
+
+  defp encode_episode({:ok, decisions, outcome}, seed) do
+    frames =
+      Enum.map(decisions, fn %{frame: frame, policy: policy} ->
+        [Experience.encode_frame(prepare(frame)), policy]
+      end)
+
+    Experience.episode(seed, outcome, frames)
+  end
+
+  defp encode_episode({:truncated, decisions}, seed), do: Experience.truncated(seed, decisions)
 
   defp search_guide(predict, options) do
     weight = Keyword.get(options, :rollout_weight, 0.0)

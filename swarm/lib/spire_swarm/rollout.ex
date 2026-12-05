@@ -35,18 +35,20 @@ defmodule SpireSwarm.Rollout do
   def outcomes(kind, start_seed, count) do
     deck = starting_deck(kind)
 
-    for seed <- start_seed..(start_seed + count - 1) do
-      {scenario_seed, rng} = RNG.next53(RNG.new(seed))
-      {engine_seed, rng} = RNG.next53(rng)
-      {policy_seed, _rng} = RNG.next53(rng)
+    for seed <- start_seed..(start_seed + count - 1), do: elem(replay(kind, seed, deck, nil), 0)
+  end
 
-      outcome =
-        kind
-        |> setup(deck, scenario_seed, engine_seed)
-        |> play(RNG.new(policy_seed), 0)
+  @doc false
+  def replay(kind, seed, observer \\ nil), do: replay(kind, seed, starting_deck(kind), observer)
 
-      {seed, outcome}
-    end
+  defp replay(kind, seed, {_, copies} = deck, observer) do
+    {scenario_seed, rng} = RNG.next53(RNG.new(seed))
+    {engine_seed, rng} = RNG.next53(rng)
+    {policy_seed, _rng} = RNG.next53(rng)
+    {initial, encounter} = setup(kind, deck, scenario_seed, engine_seed)
+    trace = if observer, do: observer.start(initial, copies, @relics, encounter)
+    {state, outcome, trace} = play(initial, RNG.new(policy_seed), 0, observer, trace)
+    {{seed, outcome}, if(observer, do: observer.finish(trace, state, seed, kind, outcome))}
   end
 
   def summarize_chunk(kind, outcomes) do
@@ -74,10 +76,13 @@ defmodule SpireSwarm.Rollout do
     {engine_seed, rng} = RNG.next53(rng)
     {search_seed, _rng} = RNG.next53(rng)
     {_, deck} = starting = starting_deck(:combat)
+    {combat, encounter} = setup(:combat, starting, scenario_seed, engine_seed)
 
     %{
-      combat: setup(:combat, starting, scenario_seed, engine_seed),
+      combat: combat,
+      encounter: encounter,
       deck: deck,
+      relics: @relics,
       rng: RNG.new(search_seed)
     }
   end
@@ -100,36 +105,40 @@ defmodule SpireSwarm.Rollout do
     {deck, _rng} = RNG.shuffle(rng, deck)
     state = State.put_zones(player_state(engine_seed), @player, Zones.new(draw: deck))
 
-    encounter
-    |> Encounter.combat(state, catalog, @player, relics: Enum.map(@relics, &Relics.fetch!/1))
-    |> Combat.start()
-    |> elem(0)
+    {combat, _trace} =
+      encounter
+      |> Encounter.combat(state, catalog, @player, relics: Enum.map(@relics, &Relics.fetch!/1))
+      |> Combat.start()
+
+    {combat, encounter}
   end
 
   defp setup(:run, {catalog, deck}, scenario_seed, engine_seed) do
     items = RunItems.new(player_state(engine_seed), @player, catalog, deck)
-    Run.board_game(items, Maps.generate(scenario_seed), :ironclad, seed: engine_seed)
+    {Run.board_game(items, Maps.generate(scenario_seed), :ironclad, seed: engine_seed), nil}
   end
 
   defp player_state(seed), do: State.new(%{@player => Actor.new(:player, 10, 10)}, seed)
 
-  defp play(%Run{phase: phase} = run, _rng, decisions) when phase in [:won, :lost],
-    do: summarize(run, phase, decisions)
+  defp play(%{phase: phase} = state, _rng, decisions, _observer, trace)
+       when phase in [:won, :lost],
+       do: {state, summarize(state, phase, decisions), trace}
 
-  defp play(%Combat{phase: phase} = combat, _rng, decisions) when phase in [:won, :lost],
-    do: summarize(combat, phase, decisions)
+  defp play(state, _rng, @decision_limit, _observer, trace),
+    do: {state, summarize(state, :truncated, @decision_limit), trace}
 
-  defp play(state, _rng, @decision_limit), do: summarize(state, :truncated, @decision_limit)
-
-  defp play(%Run{} = run, rng, decisions) do
+  defp play(%Run{} = run, rng, decisions, observer, trace) do
     {action, rng} = pick(Run.legal_actions(run), rng, &run_priority(run, &1))
-    play(Run.step(run, action), rng, decisions + 1)
+    next = Run.step(run, action)
+    trace = if observer, do: observer.record(trace, run, action, next)
+    play(next, rng, decisions + 1, observer, trace)
   end
 
-  defp play(%Combat{} = combat, rng, decisions) do
+  defp play(%Combat{} = combat, rng, decisions, observer, trace) do
     {action, rng} = pick(Combat.legal_actions(combat), rng, &combat_priority(combat, &1))
-    {combat, _trace} = Combat.step(combat, action)
-    play(combat, rng, decisions + 1)
+    {next, effects} = Combat.step(combat, action)
+    trace = if observer, do: observer.record(trace, combat, action, next, effects)
+    play(next, rng, decisions + 1, observer, trace)
   end
 
   defp pick(actions, rng, priority) do
