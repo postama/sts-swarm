@@ -67,7 +67,11 @@ async function assets(bundle) {
   ];
   const digests = [];
   for (const [filename, type] of entries) {
-    const raw = await readFile(join(bundle, filename));
+    const raw = await readFile(join(bundle, filename)).catch((error) => {
+      if (filename === "weights.bin" && error.code === "ENOENT") return undefined;
+      throw error;
+    });
+    if (!raw) continue;
     digests.push(`${filename} ${hash(raw)}\n`);
     asset(files, `/${filename}`, raw, type);
   }

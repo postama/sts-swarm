@@ -207,7 +207,7 @@ trajectories, and per-seed evaluation outcomes. The smoke option uses one seed
 per round and one evaluation seed, one epoch, and one Tactical simulation per
 decision. See the [Strategic results](experiments/strategic-results.md).
 
-## Tactical ONNX export
+## Tactical model export
 
 From `ml/`, with the checkpoint and its experiment artifact under `artifacts/`:
 
@@ -217,8 +217,11 @@ MIX_OS_CONCURRENCY_LOCK=0 mix spire.export --checkpoint CHECKPOINT_SHA256 --out 
 
 The task uses CPU EXLA for its reference predictions. It writes a directory
 named by the SHA-256 of the ordered file names and file digests. The bundle
-contains the dynamic opset-18 graph, its schema and checkpoint provenance, and
-single-frame and mixed-batch references from four seeded Act I combats.
+contains the dynamic opset-18 graph, its schema and checkpoint provenance,
+and `weights.bin` with Float32 parameters concatenated in schema order.
+The four seeded Act I combats provide single-frame and mixed-batch references.
+The Adam fixture reuses those batch inputs and records the labels, losses,
+and updated predictions from one CPU EXLA step starting with zero Adam moments.
 The graph exposes masked policy logits and the two sigmoid value components.
 Consumers normalize the logits over the legal actions. Schema vocabulary
 keys use `atom/name` for atoms and `kind/name` for two-atom categories.

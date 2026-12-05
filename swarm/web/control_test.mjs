@@ -201,7 +201,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   ]) await chartText(recovered, "Progress Across Runs", text);
   await selectOption(recovered, "chart-workload", "tactical_self_play");
   assert.deepEqual(await evaluate(recovered, '[...document.querySelector("#chart-metric").options].map(({text}) => text)'),
-    ["Win %", "Mean HP"]);
+    ["Win %", "Mean HP", "Training loss"]);
   assert.equal(await evaluate(recovered, 'document.querySelector("#chart-metric").value'), "wins");
 
   const { browserContextId: syncContextId } = await devtools.call("Target.createBrowserContext");
@@ -517,7 +517,11 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await until([contributor], "the contributor detects that remote storage is unavailable",
     ([view]) => !view.storageEnabled);
   await click(contributor, "new-experiment");
-  await evaluate(contributor, 'document.querySelector("#runs").value = 1');
+  assert.deepEqual(await evaluate(contributor, `["rounds", "runs", "simulations", "starting"].map(id =>
+    document.getElementById(id).value)`), ["3", "32", "4", "bundled"]);
+  // Exercise the existing ONNX and remote-storage recovery path explicitly.
+  await evaluate(contributor, `document.querySelector("#runs").value = 1;
+    document.querySelector("#model-revision").value = ${JSON.stringify(bundledModel)}`);
   await click(contributor, "launch");
   const [tactical] = await until([contributor], "default Tactical experiment queues", ([view]) => view.manifest && view.workers === 0);
   assert.equal(tactical.manifest.model_revision, bundledModel);

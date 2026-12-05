@@ -1,0 +1,248 @@
+import assert from "node:assert/strict";
+import { parseArgs } from "node:util";
+import { attachRelay } from "../signaling/local.mjs";
+import { pinAuthority, verifyAdmin } from "./protocol.mjs";
+import { reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { loadSwarmAssets, serve } from "./hosting.mjs";
+
+const { values: options } = parseArgs({ options: {
+  headless: { type: "boolean" }, "skip-build": { type: "boolean" }, chrome: { type: "string" },
+  fresh: { type: "boolean" },
+} });
+if (!options.headless) throw new Error("Run with --headless");
+
+const room = "browser-learn";
+const runsPerRound = 6;
+
+function instrument() {
+  window.learningEvidence = { sent: {}, trainingWorkers: 0, epochs: [], texts: [], statuses: [] };
+  Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: async () => { throw new Error("Clipboard unavailable in harness"); } },
+  });
+  const evidence = window.learningEvidence;
+  new MutationObserver(() => {
+    const status = document.querySelector("#training-status")?.textContent;
+    if (status && !evidence.statuses.includes(status)) evidence.statuses.push(status);
+  }).observe(document, { subtree: true, childList: true, characterData: true });
+  window.Worker = class extends Worker {
+    constructor(url, options) {
+      super(url, options);
+      if (String(url).endsWith("/train_worker.mjs")) {
+        evidence.trainingWorkers++;
+        this.addEventListener("message", ({ data }) => {
+          if (data.epoch) evidence.epochs.push([data.epoch, data.loss]);
+        });
+      }
+    }
+  };
+  const send = RTCDataChannel.prototype.send;
+  RTCDataChannel.prototype.send = function (text) {
+    const { type, digest } = JSON.parse(text);
+    if (digest) {
+      const hashes = evidence.sent[type] ??= {};
+      hashes[digest] = (hashes[digest] ?? 0) + 1;
+    }
+    return send.call(this, text);
+  };
+  const fill = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+    if (this.canvas.getAttribute("aria-label") === "Progress Across Runs" && !evidence.texts.includes(text)) {
+      evidence.texts.push(text);
+    }
+    return fill.call(this, text, ...args);
+  };
+}
+
+async function verifyCachedModel(devtools, tab, manifest, digest) {
+  const result = await devtools.evaluate(tab.sessionId, `(async () => {
+    const { bundledTacticalSchema, sha256 } = await import("/blobs.mjs");
+    const { decodeBrowserModel } = await import("/browser_model.mjs");
+    const request = indexedDB.open("spire-swarm");
+    const db = await new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const { publicKey } = await window.swarmStatus();
+      const store = db.transaction("experience").objectStore("experience");
+      const key = [${JSON.stringify(manifest.room)}, publicKey, ${JSON.stringify(digest)}];
+      const lookup = store.get(key);
+      const bytes = await new Promise((resolve, reject) => {
+        lookup.onsuccess = () => resolve(lookup.result?.bytes);
+        lookup.onerror = () => reject(lookup.error);
+      });
+      if (!bytes) throw new Error("Expected the model in this peer's isolated IndexedDB");
+      const schema = await bundledTacticalSchema(location.origin);
+      const { optimizer } = decodeBrowserModel(bytes, schema);
+      return {
+        hash: await sha256(bytes), bytes: bytes.byteLength, step: optimizer.step,
+        nonzeroMoments: optimizer.second.filter((value) => value > 0).length,
+      };
+    } finally {
+      db.close();
+    }
+  })().catch(error => ({ error: error.stack || String(error) }))`);
+  assert(!result.error, result.error);
+  return result;
+}
+
+async function learn(devtools, browser, origin) {
+  const init = `(${instrument.toString()})()`;
+  const { browserContextId } = await devtools.call("Target.createBrowserContext");
+  const admin = await devtools.open(`${origin}/?room=${room}&storage=off`, undefined, { init });
+  const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
+  try {
+    const workerInvite = await waitFor(async () => {
+      const [status] = await reports(devtools, [admin]);
+      if (!status.joined || !status.canSign) return false;
+      await evaluate(admin, 'document.querySelector("#invite").click()');
+      return evaluate(admin, 'document.querySelector("#invite-url")?.value');
+    }, "admin opens a peer-only invite");
+    const peer = await devtools.open(workerInvite, undefined, { browserContextId, init });
+    const tabs = [admin, peer];
+    await evaluate(admin, 'document.querySelector("#show-contribute").click()');
+    await evaluate(admin, 'document.querySelector("#start-contributing").click()');
+    await waitFor(async () => {
+      const statuses = await reports(devtools, tabs);
+      return statuses.every(({ activeWorkers, connected, storageEnabled }) =>
+        activeWorkers === 4 && connected === 1 && !storageEnabled);
+    }, "both Chrome peers are ready to contribute");
+
+    await evaluate(admin, 'document.querySelector("#show-experiments").click()');
+    await evaluate(admin, 'document.querySelector("#new-experiment").click()');
+    assert.deepEqual(await evaluate(admin, '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)'),
+      ["3", "32", "4", "bundled"]);
+    await evaluate(admin, `(() => {
+      const field = (id) => document.getElementById(id);
+      field("rounds").value = 2;
+      field("runs").value = ${runsPerRound};
+      field("starting").value = ${JSON.stringify(options.fresh ? "fresh" : "bundled")};
+      field("experiment").requestSubmit();
+    })()`);
+
+    const started = performance.now();
+    const snapshots = await waitFor(async () => {
+      const statuses = await reports(devtools, tabs);
+      for (const status of statuses) {
+        for (const run of status.experiments) if (run.trainingError) throw new Error(run.trainingError);
+      }
+      return statuses.every(({ experiments }) => experiments.length === 2 && experiments.every(({ results, training }) =>
+        results.length === runsPerRound && training)) && statuses;
+    }, "two P2P rounds and both browser Adam training cycles", 240_000);
+
+    const [a, b] = snapshots;
+    assert.equal(a.rejected, 0);
+    assert.equal(b.rejected, 0);
+    const authority = await pinAuthority(room, a.publicKey);
+    const sorted = (results) => results.toSorted((left, right) => left.chunk_index - right.chunk_index);
+    assert.equal(a.experiments[1].manifest.model_revision, a.experiments[0].training.model_revision);
+    assert.notEqual(a.experiments[0].manifest.model_revision, a.experiments[0].training.model_revision);
+    assert.notEqual(a.experiments[1].manifest.model_revision, a.experiments[1].training.model_revision);
+    assert(a.experiments[1].training.optimizer_steps > a.experiments[0].training.optimizer_steps);
+    assert(a.experiments[1].training.examples > a.experiments[0].training.examples);
+
+    for (const [i, run] of a.experiments.entries()) {
+      const { manifest, results, training } = run;
+      assert.deepEqual(manifest, b.experiments[i].manifest);
+      assert.deepEqual(sorted(results), sorted(b.experiments[i].results));
+      assert.deepEqual(training, b.experiments[i].training);
+      assert.equal(manifest.round, i + 1);
+      assert.equal(manifest.start_seed, 101 + i * runsPerRound);
+      assert.equal(manifest.simulations, 4);
+      assert.equal(new Set(results.map(({ peer_id }) => peer_id)).size, 2);
+      await verifyAdmin(manifest, authority);
+      await verifyAdmin(training, authority);
+      assert(training.epochs.at(-1)[0] < training.initial_loss);
+    }
+
+    const second = a.experiments[1].manifest;
+    const [roundOneModel, fromPeer] = await Promise.all(tabs.map((tab) =>
+      verifyCachedModel(devtools, tab, second, second.model_revision)));
+    assert.deepEqual(roundOneModel, fromPeer);
+    assert.equal(fromPeer.hash, second.model_revision);
+    assert.equal(fromPeer.step, a.experiments[0].training.optimizer_steps);
+    assert(fromPeer.nonzeroMoments > 0);
+    const finalModel = await verifyCachedModel(devtools, admin, second, a.experiments[1].training.model_revision);
+    assert.equal(finalModel.step, a.experiments[1].training.optimizer_steps);
+    assert.equal(finalModel.hash, a.experiments[1].training.model_revision);
+
+    await evaluate(peer, 'document.querySelector("#show-experiments").click()');
+    for (const tab of tabs) {
+      await evaluate(tab, `(() => {
+        const select = document.querySelector("#chart-metric");
+        select.value = "loss";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      })()`);
+      await waitFor(() => evaluate(tab, `learningEvidence.texts.includes("Training loss") &&
+        learningEvidence.texts.some(text => text.startsWith("Round 1 ·")) &&
+        learningEvidence.texts.some(text => text.startsWith("Round 2 ·"))`), "both rounds on Progress Across Runs");
+      assert.equal(await evaluate(tab, `[...document.querySelectorAll(".experiment-row")].filter(row =>
+        row.textContent.includes("Training loss")).length`), 2);
+    }
+
+    const [adminEvidence, peerEvidence] = await Promise.all(tabs.map((tab) => evaluate(tab, "learningEvidence")));
+    assert.equal(adminEvidence.trainingWorkers, 2);
+    assert.equal(peerEvidence.trainingWorkers, 0);
+    assert.deepEqual(adminEvidence.epochs.map(([epoch]) => epoch), [1, 2, 3, 1, 2, 3]);
+    for (const round of [1, 2]) {
+      assert(adminEvidence.statuses.some((status) => status.startsWith(`Training Round ${round} → epoch 1/3 (loss `)));
+    }
+    assert(adminEvidence.sent.blob_part[second.model_revision] >= 2);
+    const transferred = a.experiments.map(({ results }) =>
+      results.filter(({ digest }) => peerEvidence.sent.blob_part[digest] >= 1).length);
+    assert(transferred.every((chunks) => chunks > 0));
+
+    const adminChunk = a.experiments[1].results.find(({ peer_id }) => peer_id === a.peerId);
+    const seed = second.start_seed + adminChunk.chunk_index;
+    await evaluate(peer, selectExperiment(second.id));
+    await evaluate(peer, `document.querySelector('[aria-label="Inspect seed ${seed}"]').click()`);
+    await waitFor(() => evaluate(peer, `(() => {
+      const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
+      if (error) throw new Error(error);
+      return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience";
+    })()`), "peer replays a Round 2 seed using the learned model", 60_000);
+
+    return {
+      browser: browser.product, peers: tabs.length, runsPerRound, simulations: 4,
+      startingWeights: options.fresh ? "fresh" : "bundled", wallMs: Math.round(performance.now() - started),
+      verifiedRoundTwoReplay: seed,
+      browserModel: { bytes: fromPeer.bytes, round2: fromPeer, final: finalModel },
+      rounds: a.experiments.map(({ manifest, results, training }) => {
+        const stat = (key) => results.reduce((total, { summary }) => total + summary[key], 0);
+        return {
+          round: manifest.round, startSeed: manifest.start_seed, inputRevision: manifest.model_revision,
+          outputRevision: training.model_revision, wins: stat("wins"), losses: stat("losses"),
+          truncated: stat("truncated"), meanHp: stat("hp") / runsPerRound, examples: training.examples,
+          initialLoss: training.initial_loss, optimizerSteps: training.optimizer_steps,
+          epochs: training.epochs.map(([loss, ms]) => ({ loss, ms })),
+          chunksPerPeer: [a, b].map(({ peerId }) => results.filter(({ peer_id }) => peer_id === peerId).length),
+          trajectoryChunksFromPeer: transferred[manifest.round - 1],
+        };
+      }),
+    };
+  } finally {
+    await devtools.call("Target.disposeBrowserContext", { browserContextId });
+  }
+}
+
+const files = await loadSwarmAssets(options["skip-build"]);
+const attemptedStorage = [];
+const service = await serve(files, {
+  attach: attachRelay,
+  handleRequest(request, response) {
+    if (!/^\/(?:blobs|rooms)\//.test(request.url)) return false;
+    attemptedStorage.push([request.method, request.url]);
+    response.writeHead(404).end();
+    return true;
+  },
+});
+try {
+  const report = await withChrome(options.chrome, (devtools, browser) => learn(devtools, browser, service.origin));
+  assert.deepEqual(attemptedStorage, []);
+  console.log(JSON.stringify({ ...report, storageRequests: attemptedStorage.length }, null, 2));
+} finally {
+  for (const socket of service.relay.clients) socket.terminate();
+  service.relay.close();
+  service.server.closeAllConnections();
+  service.server.close();
+}
