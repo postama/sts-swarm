@@ -17,7 +17,7 @@ defmodule SpireML.ExportTest do
 
     experiment =
       Artifact.write(root, :tactical_experiment, %{
-        spec: %{"model" => config},
+        spec: %{"model" => config, "search" => %{"depth" => 32, "training_note" => "internal"}},
         provenance: provenance
       })
 
@@ -42,8 +42,9 @@ defmodule SpireML.ExportTest do
 
     schema_json = first.path |> Path.join("schema.json") |> File.read!()
     assert String.starts_with?(schema_json, ~s({"bundle_version":2,"checkpoint_sha256":))
-    assert schema_json =~ ~s("search":null,"source_provenance":)
+
     metadata = JSON.decode!(schema_json)
+    assert metadata["search"] == %{"depth" => 32}
     assert metadata["checkpoint_sha256"] == checkpoint
     assert metadata["experiment_sha256"] == experiment
     assert metadata["source_provenance"] == %{"git_revision" => "test-source"}

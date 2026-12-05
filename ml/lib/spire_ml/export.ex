@@ -37,7 +37,11 @@ defmodule SpireML.Export do
         experiment_sha256: checkpoint.experiment,
         source_provenance: experiment.provenance,
         reference_compiler: compiler,
-        search: experiment.spec["search"],
+        search:
+          Map.take(
+            Map.get(experiment.spec, "search", %{}),
+            ~w(depth exploration greedy_after_turn simulations)
+          ),
         inputs: Graph.inputs(),
         outputs: Graph.outputs(),
         reserved_indices: %{padding: 0, unknown: 1},
