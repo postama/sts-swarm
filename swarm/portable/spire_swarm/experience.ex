@@ -13,13 +13,15 @@ defmodule SpireSwarm.Experience do
 
     {frames, dictionary} =
       with_dictionary(nil, fn ->
-        Enum.map(decisions, fn {prepared, policy} -> [encode_shared_frame(prepared), policy] end)
+        Enum.map(decisions, fn {prepared, policy, selected} ->
+          [encode_shared_frame(prepared), policy, selected]
+        end)
       end)
 
     [seed, outcome.hp, length(frames), value, [dictionary_entries(dictionary), frames]]
   end
 
-  def truncated(seed, decisions), do: [seed, 0, decisions, nil, []]
+  def truncated(seed, hp, selected), do: [seed, hp, length(selected), nil, selected]
 
   # Campaign continuations carry this table with their private checkpoints.
   # A decision only retains compact references after it leaves the collector.
@@ -94,7 +96,7 @@ defmodule SpireSwarm.Experience do
   def digest(bytes), do: :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)
 
   def encode(manifest, index, episodes) do
-    JSON.encode!([2, manifest["id"], manifest["model_revision"], index, episodes])
+    JSON.encode!([3, manifest["id"], manifest["model_revision"], index, episodes])
   end
 
   def verify!(bytes, result, manifest) do
@@ -107,7 +109,7 @@ defmodule SpireSwarm.Experience do
     %{"manifest_id" => ^id, "chunk_index" => index, "summary" => reported} = result
 
     case JSON.decode(bytes) do
-      {:ok, [2, ^id, ^revision, ^index, episodes]}
+      {:ok, [3, ^id, ^revision, ^index, episodes]}
       when is_list(episodes) and length(episodes) == size ->
         seeds = Enum.to_list((start + index * size)..(start + (index + 1) * size - 1))
 
@@ -155,7 +157,13 @@ defmodule SpireSwarm.Experience do
     )
   end
 
-  defp status!(nil, [], _decisions), do: "truncated"
+  defp status!(nil, selected, decisions)
+       when is_list(selected) and length(selected) == decisions do
+    unless Enum.all?(selected, &(is_integer(&1) and &1 >= 0)),
+      do: raise(ArgumentError, "invalid truncated Tactical action index")
+
+    "truncated"
+  end
 
   defp status!([win, hp], [groups, frames], decisions)
        when win in [0.0, 1.0, 0, 1] and is_number(hp) and hp >= 0 and hp <= 1 and
@@ -178,15 +186,19 @@ defmodule SpireSwarm.Experience do
           %{prepared: prepared, policy: policy, value: value}
         end)
 
-      [_, _, _, nil, []] ->
+      [_, _, _, nil, _] ->
         []
     end)
   end
 
-  defp decode_decision([frame, policy], categories, dictionary) do
+  defp decode_decision([frame, policy, selected], categories, dictionary) do
     prepared = decode_frame(frame, categories, dictionary)
+    action_count = length(prepared.actions)
 
-    unless is_list(policy) and length(policy) == length(prepared.actions) and
+    unless is_integer(selected) and selected >= 0 and selected < action_count,
+      do: raise(ArgumentError, "invalid Tactical action index")
+
+    unless is_list(policy) and length(policy) == action_count and
              Enum.all?(policy, &(is_number(&1) and &1 >= 0 and &1 <= 1)) and
              abs(Enum.sum(policy) - 1) < 1.0e-6,
            do: raise(ArgumentError, "invalid Tactical visit policy")

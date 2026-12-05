@@ -8,7 +8,7 @@ defmodule SpireML.TacticalTrajectoryTest do
 
     assert {:ok, rows, outcome} = result = Trajectory.collect(test_case, :uniform, search, 80)
     assert result == Trajectory.collect(test_case, :uniform, search, 80)
-    assert {:truncated, 0} = Trajectory.collect(test_case, :uniform, search, 0)
+    assert {:truncated, [], _} = Trajectory.collect(test_case, :uniform, search, 0)
     assert length(rows) > 1
 
     for row <- rows do

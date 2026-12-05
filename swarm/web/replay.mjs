@@ -105,7 +105,7 @@ export class ReplayWorker {
     const { id, model_revision: revision, simulations, chunk_size: count } = manifest;
     const bytes = await readExperience(digest);
     const [version, manifestId, modelRevision, chunk, episodes] = JSON.parse(new TextDecoder().decode(bytes));
-    if (version !== 2 || manifestId !== id || modelRevision !== revision || chunk !== index ||
+    if (version !== 3 || manifestId !== id || modelRevision !== revision || chunk !== index ||
         !Array.isArray(episodes) || episodes.length !== count ||
         !episodes.every((episode, offset) => Array.isArray(episode) && episode[0] === start + offset)) {
       throw new Error("The experience blob does not match this experiment and chunk.");

@@ -279,17 +279,19 @@ defmodule SpireML.Strategic.Runner do
         end
       )
 
-    {action, policy, rng, fallback?} =
+    {selected, policy, rng, fallback?} =
       tactical_choice(combat, known_deck, frame, campaign.combat_rng, settings)
 
     decisions =
       if settings.collect,
         do: [
-          %{frame: settings.tactical_frame.(frame), policy: policy} | campaign.combat_decisions
+          %{frame: settings.tactical_frame.(frame), policy: policy, selected: selected}
+          | campaign.combat_decisions
         ],
         else: campaign.combat_decisions
 
-    action = {:combat, ModelObservation.engine_action(combat, action)}
+    action =
+      {:combat, ModelObservation.engine_action(combat, Enum.fetch!(frame.actions, selected))}
 
     {action,
      %{
@@ -302,8 +304,8 @@ defmodule SpireML.Strategic.Runner do
      }}
   end
 
-  defp tactical_choice(_combat, _deck, %{actions: [action]}, rng, _settings),
-    do: {action, [1.0], rng, false}
+  defp tactical_choice(_combat, _deck, %{actions: [_]}, rng, _settings),
+    do: {0, [1.0], rng, false}
 
   defp tactical_choice(combat, deck, frame, rng, settings) do
     if not Position.terminal?(combat) and Belief.accounted?(frame.observation, deck) do
@@ -319,14 +321,14 @@ defmodule SpireML.Strategic.Runner do
       if settings.sample_combat and
            combat.turn < Keyword.get(settings.search, :greedy_after_turn, 3) do
         {index, rng} = Policy.sample(result.policy, rng)
-        {Enum.fetch!(frame.actions, index), result.policy, rng, false}
+        {index, result.policy, rng, false}
       else
-        {result.action, result.policy, rng, false}
+        {Enum.find_index(frame.actions, &(&1 == result.action)), result.policy, rng, false}
       end
     else
       action = Baseline.greedy_action(frame)
       policy = Enum.map(frame.actions, &if(&1 == action, do: 1.0, else: 0.0))
-      {action, policy, rng, true}
+      {Enum.find_index(frame.actions, &(&1 == action)), policy, rng, true}
     end
   end
 
@@ -449,6 +451,8 @@ defmodule SpireML.Strategic.Runner do
       boss_clears: Map.new(@acts, &{&1, &1 in campaign.bosses}),
       value: value,
       strategic: strategic,
+      capped_strategic: if(not complete, do: selected(campaign.decisions)),
+      pending_combat: if(run.phase == :combat, do: selected(campaign.combat_decisions)),
       combats: Enum.reverse(campaign.combats),
       decision_mix: campaign.decision_mix,
       preview_fallbacks: campaign.preview_fallbacks,
@@ -482,6 +486,8 @@ defmodule SpireML.Strategic.Runner do
 
     rows
   end
+
+  defp selected(rows), do: Enum.reverse(rows) |> Enum.map(& &1.selected)
 
   defp count_cleared_bosses(campaign), do: MapSet.size(campaign.bosses)
 end

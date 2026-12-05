@@ -92,9 +92,10 @@ defmodule SpireSwarm.CampaignSelfPlay do
     }
 
     strategic =
-      Enum.map(result.strategic, fn row ->
-        [row.frame, row.selected, row.behavior, row.step_progress, row.step_win, row.done]
-      end)
+      result.capped_strategic ||
+        Enum.map(result.strategic, fn row ->
+          [row.frame, row.selected, row.behavior, row.step_progress, row.step_win, row.done]
+        end)
 
     tactical =
       Enum.map(combats, fn combat ->
@@ -102,9 +103,14 @@ defmodule SpireSwarm.CampaignSelfPlay do
           hp: combat.outcome.hp,
           deck_size: combat.deck_size,
           value: [flag(combat.outcome.won), combat.outcome.hp_fraction],
-          frames: Enum.map(combat.decisions, &[&1.frame, &1.policy])
+          frames: Enum.map(combat.decisions, &[&1.frame, &1.policy, &1.selected])
         }
       end)
+
+    tactical =
+      if result.pending_combat,
+        do: tactical ++ [%{selected: result.pending_combat}],
+        else: tactical
 
     [seed, stats, strategic, tactical, dictionary]
   end

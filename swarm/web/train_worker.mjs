@@ -1,5 +1,5 @@
 import { frameInputs, numbers } from "./experience_inputs.mjs";
-import { readCampaignExperience } from "./campaign_experience.mjs";
+import { readCampaignExperience, validActionIndex } from "./campaign_experience.mjs";
 import { decodeCampaignModel, encodeCampaignModel } from "./campaign_model.mjs";
 import { strategicSchema } from "./strategic_schema.mjs";
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
@@ -9,7 +9,8 @@ import { TacticalTrainer } from "./tactical_trainer.mjs";
 
 const decoder = new TextDecoder();
 
-function example([frame, policy], value, schema, dictionary) {
+function example([frame, policy, selected], value, schema, dictionary) {
+  if (!validActionIndex(selected, frame)) throw new Error("Invalid Tactical action index");
   if (policy.length !== frame[2].length ||
       !policy.every((p) => Number.isFinite(p) && p >= 0 && p <= 1) ||
       Math.abs(policy.reduce((sum, p) => sum + p, 0) - 1) >= 1e-6) {
@@ -21,7 +22,7 @@ function example([frame, policy], value, schema, dictionary) {
 function collect({ bytes, manifest, result }, schema) {
   const [version, id, revision, index, episodes] = JSON.parse(decoder.decode(bytes));
   const { chunk_size: count } = manifest;
-  if (version !== 2 || id !== manifest.id || revision !== manifest.model_revision ||
+  if (version !== 3 || id !== manifest.id || revision !== manifest.model_revision ||
       index !== result.chunk_index || !Array.isArray(episodes) || episodes.length !== count) {
     throw new Error("Tactical experience does not match the completed chunk");
   }
@@ -34,7 +35,10 @@ function collect({ bytes, manifest, result }, schema) {
     }
     summary.hp += hp;
     summary.decisions += decisions;
-    if (value === null && payload.length === 0) {
+    if (value === null) {
+      if (payload.length !== decisions || !payload.every((selected) => Number.isInteger(selected) && selected >= 0)) {
+        throw new Error("Invalid truncated Tactical action indices");
+      }
       summary.truncated++;
       continue;
     }
@@ -69,14 +73,14 @@ async function campaignExamples(chunks, current, strategicTrainer) {
     const onPolicy = manifest.id === current.id;
     if (onPolicy) currentChunks++;
     const episode = await readCampaignExperience(bytes, manifest, result);
-    for (const { value, frames } of episode.tactical) {
+    for (const { value, frames } of episode.tactical.slice(0, episode.summary.combats)) {
       const [win, hp] = numbers(value, 2);
       if (![0, 1].includes(win) || hp < 0 || hp > 1 || !Array.isArray(frames)) {
         throw new Error("Invalid campaign combat target");
       }
       for (const frame of frames) tactical.push(example(frame, value, schema, episode.dictionary));
     }
-    if (!onPolicy) continue;
+    if (!onPolicy || episode.summary.truncated) continue;
     const rows = episode.strategic.map(([frame, selected, behavior, progress, win, done], i, frames) => {
       const inputs = frameInputs(frame, strategicSchema, episode.dictionary);
       if (!Number.isInteger(selected) || selected < 0 || selected >= inputs.actions ||

@@ -25,7 +25,8 @@ defmodule SpireML.Tactical.Trajectory do
         {{:ok, labeled, outcome}, combat, captured}
 
       left == 0 or Position.observe(combat).actions == [] ->
-        {{:truncated, length(decisions)}, combat, captured}
+        selected = Enum.reverse(decisions) |> Enum.map(& &1.selected)
+        {{:truncated, selected, Position.outcome(combat)}, combat, captured}
 
       true ->
         frame = Position.frame(combat)
@@ -47,7 +48,8 @@ defmodule SpireML.Tactical.Trajectory do
               end
           end
 
-        decision = %{frame: frame, policy: policy}
+        selected = Enum.find_index(frame.actions, &(&1 == action))
+        decision = %{frame: frame, policy: policy, selected: selected}
         {captured, next} = advance.(captured, combat, action)
 
         collect(

@@ -132,7 +132,7 @@ defmodule SpireML.SwarmLearnerTest do
     index!(root, admin, id, "manifest", manifest)
 
     terminal = %{hp: 5, hp_fraction: 0.5, won: true}
-    episodes = [Experience.episode(5, terminal, [{prepared, policy}])]
+    episodes = [Experience.episode(5, terminal, [{prepared, policy, 0}])]
     assert [^example] = Experience.examples(episodes, schema.vocabulary)
     digest = SwarmStore.put(store, Experience.encode(manifest, 0, episodes))
 

@@ -59,7 +59,7 @@ self.onmessage = async ({ data: { manifest, index, modelBytes } }) => {
     }
 
     // Preserve the canonical numeric encodings emitted by BEAM.
-    const prefix = JSON.stringify([2, id, revision, index]).slice(0, -1);
+    const prefix = JSON.stringify([3, id, revision, index]).slice(0, -1);
     const bytes = new TextEncoder().encode(`${prefix},[${episodes.join(",")}]]`);
     self.postMessage({ bytes, summary: summarize(episodes) }, [bytes.buffer]);
   } catch (error) {

@@ -148,12 +148,30 @@ defmodule SpireSwarm.TacticalTest do
     assert Experience.verify!(bytes, result, manifest) == [episode]
     assert [_ | _] = Experience.examples([episode], %{})
 
-    [[[fields, _] | entities], actors, actions] = hd(first)
+    [[[[fields, _] | entities], actors, actions], policy, selected] = first
     corrupt = [[[fields, length(dictionary)] | entities], actors, actions]
-    invalid = [seed, hp_total, count, value, [dictionary, [[corrupt, List.last(first)] | rest]]]
+    invalid = [seed, hp_total, count, value, [dictionary, [[corrupt, policy, selected] | rest]]]
     malformed = Experience.encode(manifest, 0, [invalid])
 
     assert_raise ArgumentError, "invalid mechanics token group", fn ->
+      Experience.verify!(
+        malformed,
+        %{result | "digest" => Experience.digest(malformed)},
+        manifest
+      )
+    end
+
+    invalid = [
+      seed,
+      hp_total,
+      count,
+      value,
+      [dictionary, [[hd(first), policy, length(actions)] | rest]]
+    ]
+
+    malformed = Experience.encode(manifest, 0, [invalid])
+
+    assert_raise ArgumentError, "invalid Tactical action index", fn ->
       Experience.verify!(
         malformed,
         %{result | "digest" => Experience.digest(malformed)},

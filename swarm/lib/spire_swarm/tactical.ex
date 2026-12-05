@@ -51,14 +51,15 @@ defmodule SpireSwarm.Tactical do
 
   defp encode_episode({:ok, decisions, outcome}, seed) do
     frames =
-      Enum.map(decisions, fn %{frame: frame, policy: policy} ->
-        {prepare(frame), policy}
+      Enum.map(decisions, fn %{frame: frame, policy: policy, selected: selected} ->
+        {prepare(frame), policy, selected}
       end)
 
     Experience.episode(seed, outcome, frames)
   end
 
-  defp encode_episode({:truncated, decisions}, seed), do: Experience.truncated(seed, decisions)
+  defp encode_episode({:truncated, selected, outcome}, seed),
+    do: Experience.truncated(seed, outcome.hp, selected)
 
   def search_guide(predict, options) do
     weight = Keyword.get(options, :rollout_weight, 0.0)

@@ -224,7 +224,7 @@ defmodule SpireML.Tactical.Experiment do
           counts = Map.update!(counts, :wins, &(&1 + if(outcome.won, do: 1, else: 0)))
           {[episode | rows], counts}
 
-        {:truncated, _} ->
+        {:truncated, _, _} ->
           {rows, Map.update!(counts, :truncated, &(&1 + 1))}
       end
     end)
