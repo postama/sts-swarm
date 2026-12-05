@@ -184,6 +184,7 @@ Build locally in Elixir before introducing Popcorn or WebRTC:
     - Support paired held-out evaluation seeds (disjoint from training seeds) for apples-to-apples comparisons across concurrent experiment series.
     - Overlay multiple experiment series on **Progress Across Runs** with an X-axis toggle between **Cumulative Runs** (sample efficiency) and **Elapsed Compute Time** (compute efficiency).
     - Provide an exportable **Experiment Comparison Table** summarizing runs, hyperparameters, wall-clock time, and held-out results side-by-side.
+    - Support selecting **Ascension (`0..13`)** in experiment manifests/UI, and filter/group all progress charts and comparison tables by Ascension so runs at different difficulty levels are never mixed on the same curve.
 
 ---
 
