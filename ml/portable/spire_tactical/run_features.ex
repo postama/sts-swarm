@@ -72,13 +72,17 @@ defmodule SpireTactical.RunFeatures do
             scale(:energy, number || 0),
             flag(kind == :enter_room),
             flag(match?({:shop, _}, reference)),
-            flag(observation.room == :campfire),
+            flag(
+              observation.room == :campfire and kind in [:rest, :smith, :recall, :finish_room]
+            ),
             flag(
               kind in [
                 :reveal_reward,
                 :claim_reward,
                 :skip_reward,
                 :claim_run_reward,
+                :skip_run_reward,
+                :claim_gold,
                 :claim_sapphire,
                 :claim_bonus_potion,
                 :skip_bonus_potion,

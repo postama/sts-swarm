@@ -55,6 +55,11 @@ defmodule SpireML.StrategicEncoderTest do
     refute first.tokens == second.tokens
   end
 
+  test "skipping an opening card offer activates the reward scalar" do
+    %{actions: [action]} = encode(setup_run(), [{:item, :skip_run_reward}])
+    assert Enum.at(action.scalars, 15) == 1.0
+  end
+
   test "travel joins visible rooms and ignores private RNG" do
     run = setup_run()
     observation = ModelObservation.observe(run)
