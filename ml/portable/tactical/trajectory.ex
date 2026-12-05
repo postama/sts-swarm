@@ -36,7 +36,8 @@ defmodule SpireML.Tactical.Trajectory do
               {action, [1.0], rng}
 
             actions ->
-              {result, rng} = Search.run(combat, deck, rng, guide, search)
+              {result, rng} =
+                Search.run(combat, deck, rng, guide, Keyword.put(search, :root_frame, frame))
 
               if combat.turn >= Keyword.get(search, :greedy_after_turn, :infinity) do
                 {result.action, result.policy, rng}

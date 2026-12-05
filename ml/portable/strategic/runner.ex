@@ -306,7 +306,14 @@ defmodule SpireML.Strategic.Runner do
 
   defp tactical_choice(combat, deck, frame, rng, settings) do
     if not Position.terminal?(combat) and Belief.accounted?(frame.observation, deck) do
-      {result, rng} = Search.run(combat, deck, rng, settings.guide, settings.search)
+      {result, rng} =
+        Search.run(
+          combat,
+          deck,
+          rng,
+          settings.guide,
+          Keyword.put(settings.search, :root_frame, frame)
+        )
 
       if settings.sample_combat and
            combat.turn < Keyword.get(settings.search, :greedy_after_turn, 3) do

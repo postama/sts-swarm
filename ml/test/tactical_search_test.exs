@@ -3,6 +3,15 @@ defmodule SpireML.TacticalSearchTest do
   alias Spire.{Choices, ChooseCards, Combat, Effect, Program, Quantity, RNG, State}
   alias SpireML.Tactical.{Belief, Benchmark, Position, Search}
 
+  test "a precomputed root preserves search results and RNG" do
+    [game | _] = Benchmark.cases(:act_one, 8..8)
+    frame = Position.frame(game.combat)
+    opts = [simulations: 4, depth: 4, root_preview_weight: 0.75, prove_lethal: true]
+
+    assert Search.run(game.combat, game.deck, game.rng, :uniform, opts) ==
+             Search.run(game.combat, game.deck, game.rng, :uniform, [root_frame: frame] ++ opts)
+  end
+
   test "samples preserve the known prefix and draw membership while varying chance" do
     [test_case | _] = Benchmark.cases(:lethal, 7..7)
     combat = test_case.combat

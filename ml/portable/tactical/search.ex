@@ -13,7 +13,7 @@ defmodule SpireML.Tactical.Search do
   alias SpireTactical.Timing
 
   def run(combat, deck, rng, guide, options) do
-    root = Position.observe(combat)
+    root = Keyword.get_lazy(options, :root_frame, fn -> Position.observe(combat) end)
     belief = Belief.prepare(combat, root.observation, deck, options)
     budget = Keyword.fetch!(options, :simulations)
     depth = Keyword.fetch!(options, :depth)
@@ -28,7 +28,11 @@ defmodule SpireML.Tactical.Search do
         )
 
     prove_lethal = Keyword.get(options, :prove_lethal, false)
-    root = if preview_weight > 0 or prove_lethal, do: Position.frame(combat, root), else: root
+
+    root =
+      if (preview_weight > 0 or prove_lethal) and not Map.has_key?(root, :previews),
+        do: Position.frame(combat, root),
+        else: root
 
     case prove_lethal && Lethal.find(combat, root) do
       action when action in [nil, false] ->
