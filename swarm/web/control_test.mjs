@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -22,7 +22,7 @@ if (!options.headless) throw new Error("Run with --headless");
 function instrumentControl() {
   window.workerBoots = 0;
   Object.defineProperty(navigator, "clipboard", {
-    value: { writeText: async (value) => { window.copiedInvite = value; } },
+    value: { writeText: async (value) => { window.copiedText = value; } },
   });
   window.Worker = class {
     constructor() {
@@ -89,7 +89,7 @@ function exactParity(report, reference) {
   }
 }
 
-async function exercise(devtools, browser, origin, reference, storageProbe) {
+async function exercise(devtools, browser, origin, reference, storageProbe, downloadPath) {
   const evaluate = (tab, script) => devtools.evaluate(tab.sessionId, script);
   const click = (tab, id) => evaluate(tab, `document.getElementById(${JSON.stringify(id)}).click()`);
   const until = (tabs, label, predicate) => waitFor(async () => {
@@ -113,35 +113,120 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
   assert.equal(await evaluate(main, 'document.querySelector("#room")'), null);
   await click(main, "new-experiment");
   assert.equal(await evaluate(main, 'document.querySelector("#launch").disabled'), false);
-  await evaluate(main, 'document.querySelector("#count").value = 1; document.querySelector("#size").value = 1');
+  await evaluate(main, `(() => {
+    const workload = document.querySelector("#workload");
+    workload.value = "run";
+    workload.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector("#count").value = 2;
+    document.querySelector("#size").value = 1;
+  })()`);
   await click(main, "launch");
   const [withoutStorage] = await until([main], "signed launch without durable storage",
     ([view]) => view.manifest && view.storageStatus.startsWith("Durable storage unavailable."));
+  await click(main, "pause");
+  await until([main], "signed pause saved", ([view]) => !view.busy && view.lifecycle.status === "paused");
+  await click(main, "resume");
+  await until([main], "signed resume saved", ([view]) => !view.busy && view.lifecycle.revision === 2);
   await click(main, "invite");
-  const defaultInvite = new URL(await evaluate(main, "window.copiedInvite"));
+  const defaultInvite = new URL(await evaluate(main, "window.copiedText"));
   assert.equal(defaultInvite.searchParams.get("room"), "main");
   const workerBrowser = { browserContextId: workerContextId };
   const invited = await devtools.open(defaultInvite.href, undefined, workerBrowser);
   await until([invited], "the invite auto-connects the worker",
     ([view]) => view.joined && view.room === "main" && view.connected === 1);
   assert.equal(await evaluate(invited, 'Object.keys(localStorage).some((key) => key.startsWith("spire-admin:"))'), false);
-  await until([main], "the signed run completes without durable storage",
-    ([view]) => view.results.length === 1 && view.storageStatus.startsWith("Durable storage unavailable."));
+  const [finished] = await until([main], "the signed run completes without durable storage",
+    ([view]) => view.results.length === 2 && view.storageStatus.startsWith("Durable storage unavailable."));
   await devtools.close(invited);
   const cached = await devtools.open(`${origin}/swarm.html`, undefined, workerBrowser);
   await until([cached], "the worker uses its saved public pin on a bare URL",
     ([view]) => view.joined && view.room === "main" && view.connected === 1);
   await devtools.close(cached);
   await devtools.call("Target.disposeBrowserContext", { browserContextId: workerContextId });
+  await devtools.close(main);
+
+  const recoveryUrl = new URL(defaultInvite);
+  recoveryUrl.searchParams.delete("mode");
+  const recovered = await devtools.open(recoveryUrl.href, undefined, mobile);
+  const [local] = await until([recovered], "a new tab restores both chunks from IndexedDB",
+    ([view]) => view.joined && !view.connected && view.locallyRecoveredChunks.length === 2);
+  assert.equal(local.results.length, 2);
+  assert.deepEqual(local.manifest, finished.manifest);
+  assert.deepEqual(local.lifecycle, finished.lifecycle);
+  assert.ok(local.manifest.signature && local.lifecycle.signature);
+  const ordered = (results) => results.toSorted((a, b) => a.chunk_index - b.chunk_index);
+  assert.deepEqual(ordered(local.results), ordered(finished.results));
+  assert.equal(local.storageEnabled, false);
+  assert.equal(local.durableChunks.length, 0);
+
+  const { browserContextId: syncContextId } = await devtools.call("Target.createBrowserContext");
+  const freshPeer = await devtools.open(recoveryUrl.href, undefined, { ...mobile, browserContextId: syncContextId });
+  const [sender, recipient] = await until([recovered, freshPeer], "the cached replica syncs to an empty browser context",
+    ([a, b]) => a.connected === 1 && b.connected === 1 && b.results.length === 2);
+  assert.ok(sender.sync.sentManifests >= 1 && sender.sync.sentResults >= 2);
+  assert.deepEqual(recipient.manifest, local.manifest);
+  assert.deepEqual(recipient.lifecycle, local.lifecycle);
+  assert.deepEqual(ordered(recipient.results), ordered(local.results));
+  assert.deepEqual(recipient.locallyRecoveredChunks, []);
+  assert.equal(recipient.locallyExecuted, 0);
+  await devtools.call("Target.disposeBrowserContext", { browserContextId: syncContextId });
+
+  await evaluate(recovered, selectExperiment(local.manifest.id));
+  await click(recovered, "copy-summary");
+  assert.equal(await evaluate(recovered, 'document.querySelector("#export-notice").textContent'), "Summary copied.");
+  const markdown = await evaluate(recovered, "window.copiedText");
+  const total = Object.fromEntries(Object.keys(local.results[0].summary).map((field) =>
+    [field, local.results.reduce((sum, { summary }) => sum + summary[field], 0)]));
+  const win = 100 * total.wins / total.count;
+  const meanHp = total.hp / total.count;
+  const peerId = local.results[0].peer_id;
+  for (const line of [
+    "## Campaign experiment", `- Experiment ID: \`${local.manifest.id}\``,
+    "- Seeds: 101–102", "- Chunks completed: 2/2", "- Status: Complete", "- Rollouts: 2",
+    `- Win rate: ${win.toFixed(1)}%`, `- Mean terminal HP: ${meanHp.toFixed(1)}`,
+    `- Act II reach: ${total.act_ii}/2`, `- Act III reach: ${total.act_iii}/2`,
+    "- Aggregate sims/s: 0.0", "- Parity: Not checked", `- \`${peerId}\`: 2`,
+  ]) assert.ok(markdown.split("\n").includes(line), `Missing Markdown line ${line}`);
+
+  await devtools.call("Browser.setDownloadBehavior", { behavior: "allow", downloadPath });
+  await click(recovered, "export-json");
+  const filename = join(downloadPath, `run-${local.manifest.id.slice(0, 8)}.json`);
+  const exported = await waitFor(async () => {
+    try {
+      return JSON.parse(await readFile(filename, "utf8"));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }, "the browser downloads an experiment JSON file");
+  assert.deepEqual(exported, {
+    manifest: local.manifest, lifecycle: local.lifecycle, status: "Complete",
+    aggregate: { ...total, win, meanHp, chunksCompleted: 2, chunksTotal: 2, simsPerSec: 0 },
+    perPeer: [{ peerId, chunks: 2 }], parity: { matchedChunks: null, mismatches: 0, status: "Not checked" },
+    chunks: ordered(local.results),
+  });
+
+  await click(recovered, "show-settings");
+  await click(recovered, "clear-local-cache");
+  await until([recovered], "Settings confirms the cache was cleared",
+    ([view]) => view.localStorageStatus.startsWith("Browser cache cleared"));
+  await devtools.close(recovered);
+  const cleared = await devtools.open(recoveryUrl.href, undefined, mobile);
+  const [afterClear] = await until([cleared], "room reconnects without cached records", ([view]) => view.joined);
+  assert.equal(afterClear.experiments.length, 0);
   assert.equal(storageProbe.writeAttempts, 0, "No durable writes are attempted while the store returns 501");
+
+  await launchDefault(devtools, cleared);
+  const [queuedOffline] = await until([cleared], "admin launches while HTTP storage is unavailable",
+    ([view]) => view.manifest && !view.busy);
+  assert.notEqual(queuedOffline.manifest.id, withoutStorage.manifest.id);
   storageProbe.enabled = true;
   const index = new URL("/rooms/main/index", origin);
   index.searchParams.set("admin", defaultInvite.searchParams.get("admin"));
   await waitFor(async () => {
     const entries = await (await fetch(index)).json();
-    return entries[`${withoutStorage.manifest.id}/manifest`];
+    return entries[`${queuedOffline.manifest.id}/manifest`];
   }, "the queued admin write reaches storage once it is available");
-  await devtools.close(main);
+  await devtools.close(cleared);
 
   const draft = await devtools.open(`${origin}/control.html?room=draft-phone`, `(() => {
     const room = document.querySelector("#room");
@@ -187,12 +272,12 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
     }
   })()`);
   await click(phone, "invite");
-  const invite = new URL(await evaluate(phone, "window.copiedInvite"));
+  const invite = new URL(await evaluate(phone, "window.copiedText"));
   assert.equal(invite.pathname, "/");
   assert.deepEqual([...invite.searchParams.keys()].sort(), ["admin", "mode", "room", "signaling"]);
   assert.match(invite.searchParams.get("admin"), /^[0-9a-f]{64}$/);
   assert.equal(invite.hash, "");
-  assert.equal(await evaluate(phone, "window.copiedInvite"), invite.href);
+  assert.equal(await evaluate(phone, "window.copiedText"), invite.href);
   await click(phone, "show-experiments");
   await launchDefault(devtools, phone);
   const [queued] = await until([phone], "signed manifest queued before workers connect", ([view]) =>
@@ -349,6 +434,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe) {
     observedSimsPerSec: running.simsPerSec, pausedAtReportedChunks: pausedPhone.results.length,
     nativeParity: "32/32 on both workers and the phone", canceledAtDurableChunks: restored.durableChunks.length,
     defaultRoom: "main", workersAtLaunch: queued.activeWorkers, freshObserver: restored.source, controlWorkerBoots: 0,
+    indexedDbRecoveredAndSynced: local.results.length, exportedChunks: exported.chunks.length,
   }, null, 2));
 }
 
@@ -371,7 +457,7 @@ try {
     },
   });
   await withChrome(options.chrome, (devtools, browser) =>
-    exercise(devtools, browser, service.origin, reference, storageProbe));
+    exercise(devtools, browser, service.origin, reference, storageProbe, directory));
 } finally {
   if (service) {
     for (const socket of service.relay.clients) socket.terminate();

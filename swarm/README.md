@@ -406,9 +406,9 @@ pages with local signaling and durable storage. On a phone, open
 `/control.html` over HTTPS. Use the browser's install or Add to Home Screen
 action for standalone display. Loopback HTTP also works on the development
 machine. The service worker caches the control shell. When every compute
-peer disconnects, the control page reads the room's content-addressed store
-and marks the view **Stale / store-only**. Reading the store still requires
-network access to its HTTP endpoint.
+peer disconnects, the control page marks the view **Stale / store-only**.
+It restores browser-cached records on reopen and checks remote storage
+when its HTTP endpoint is reachable.
 
 1. Open `control.html` to connect to `main`. The control page creates or
    loads the Ed25519 admin key saved for that signaling origin and room.
@@ -425,8 +425,8 @@ network access to its HTTP endpoint.
 3. Use **Experiments** to launch and monitor shared runs. The deployed
    native reference provides the engine version while workers are absent.
    If connected workers advertise a different version, the next launch can
-   use it. A queued experiment reaches later workers over WebRTC; keep the
-   control page open or enable durable storage for recovery after closing it.
+   use it. A queued experiment reaches later workers over WebRTC, including
+   after the control page reopens and restores it from the browser cache.
    The default launch uses 32 chunks of 64 combat rollouts starting at seed
    101. Reported progress counts distinct accepted results. Durable progress
    counts indexed results with verified blob hashes. The **Workers** view
@@ -437,6 +437,9 @@ network access to its HTTP endpoint.
    and be stored. Use a single active signing device per room so it issues one
    command per revision. A canceled experiment requires a new launch to
    run again.
+5. Open an experiment's detail view to copy a Markdown summary or download
+   JSON with the signed manifest, lifecycle, metrics, attribution, and chunk
+   summaries ordered by chunk index.
 
 ### Authority and trust
 
@@ -481,8 +484,11 @@ wrong-key commands, a legitimate stale signed replay, signed launch with
 zero workers, automatic pickup over WebRTC when workers join, pause/resume,
 cancel, and restoration in a fresh store-only observer. It also checks
 automatic admin key recovery, default-room startup, and worker invite
-copying. A separate browser profile joins using the invite and can reopen
-the room with its cached public pin. The harness checks every
+copying. With the HTTP store disabled, it closes all swarm tabs and verifies
+that the reopened tab restores the signed run and shares its results with an
+empty browser context. It checks the copied Markdown and downloaded JSON
+against the exact chunk summaries, then verifies that Settings clears the
+local cache. The harness checks every reference
 chunk digest and aggregate field against native BEAM and checks the control
 PWA for zero compute worker boots. Use `--skip-build` to reuse the cooked
 bundle and reference from the same build.

@@ -64,8 +64,11 @@ function exactParity(snapshots, reference) {
 async function inRoom(devtools, origin, name, run) {
   const { tab: admin, workerUrl } = await openAdmin(devtools, origin, name);
   const live = new Set([admin]);
-  const open = async (holdCount = 0) => {
-    const tab = await devtools.open(workerUrl, `(${injectFault.toString()})(${holdCount})`);
+  const contexts = [];
+  const open = async (holdCount = 0, isolated = false) => {
+    const { browserContextId } = isolated ? await devtools.call("Target.createBrowserContext") : {};
+    if (browserContextId) contexts.push(browserContextId);
+    const tab = await devtools.open(workerUrl, `(${injectFault.toString()})(${holdCount})`, { browserContextId });
     live.add(tab);
     return tab;
   };
@@ -94,6 +97,8 @@ async function inRoom(devtools, origin, name, run) {
     return await run({ open, close, evaluate, click, until, mesh, admin, manifestAdmin: new URL(workerUrl).searchParams.get("admin") });
   } finally {
     await Promise.allSettled([...live].map(close));
+    await Promise.allSettled(contexts.map((browserContextId) =>
+      devtools.call("Target.disposeBrowserContext", { browserContextId })));
   }
 }
 
@@ -137,7 +142,7 @@ async function reconnectAndReplay(devtools, origin, reference) {
     const heldIndex = (heldStart - reference.manifest.start_seed) / reference.manifest.chunk_size;
     assert.equal(lease.chunk_index, heldIndex);
 
-    const c = await open();
+    const c = await open(0, true);
     const afterJoin = await mesh([a, b, c]);
     const late = afterJoin[2];
     assert.ok(late.results.length >= 2 && !late.done, "Late tab restored partial peer state mid-run");
@@ -155,7 +160,7 @@ async function reconnectAndReplay(devtools, origin, reference) {
       snapshots.every(({ connected }) => connected === 3) && snapshots[2].sync.requests > late.sync.requests);
 
     await close(a);
-    const replacement = await open();
+    const replacement = await open(0, true);
     const tabs = [b, c, replacement];
     const returned = await mesh(tabs);
     assert.ok(returned[2].results.length >= 2 && !returned[2].done);
@@ -195,7 +200,7 @@ async function recoverAllTabs(devtools, origin, reference) {
     const keys = Object.keys(index).filter((key) => key.includes("/chunks/"));
     assert.ok(keys.length >= partial.durableChunks.length && keys.length < 32);
 
-    const fresh = await open();
+    const fresh = await open(0, true);
     const [resumed] = await until([fresh], "fresh tab finishes and durably stores the remainder", ([report]) =>
       report.done && report.durableChunks.length === 32);
     exactParity([resumed], reference);
