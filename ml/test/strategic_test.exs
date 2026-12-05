@@ -7,8 +7,8 @@ defmodule SpireML.StrategicTest do
   alias SpireML.Strategic.{Model, Runner}
   alias SpireML.Tactical.Model, as: TacticalModel
 
-  test "strategic.v1.json uses the bundled board game maps" do
-    spec = "experiments/strategic.v1.json" |> File.read!() |> :json.decode()
+  test "strategic.v4.json uses the bundled board game maps" do
+    spec = "experiments/strategic.v4.json" |> File.read!() |> :json.decode()
     assert spec["scenario"]["maps"] == "board_game"
     {run, _} = Scenario.build(spec["scenario"], 1)
     assert RunMap.room!(run.maps.exordium, "boss").row == 12
@@ -307,7 +307,7 @@ defmodule SpireML.StrategicTest do
   end
 
   defp spec do
-    spec = "experiments/strategic.v1.json" |> File.read!() |> :json.decode()
+    spec = "experiments/strategic.v4.json" |> File.read!() |> :json.decode()
 
     model = %{
       "compiler" => "evaluator",
@@ -336,9 +336,11 @@ defmodule SpireML.StrategicTest do
 
     spec
     |> Map.put("scenario", scenario)
+    |> Map.delete("strategic_replay_rounds")
     |> Map.merge(%{
       "training_seeds" => [[1, 1], [31, 31]],
       "evaluation_seeds" => [101, 101],
+      "replay_rounds" => 2,
       "training_search" => search,
       "evaluation_search" => search,
       "workers" => 1,

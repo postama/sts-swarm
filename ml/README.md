@@ -107,8 +107,6 @@ synthetic slices test larger effect amounts and held-out compositions of
 familiar effects. Each evaluation reports sample counts, four per-target
 MAEs, defeat Brier score, and metrics for each training seed.
 
-See [Phase 0 results](experiments/phase0-results.md) for the recorded experiment.
-
 ## Tactical combat self-play
 
 Run the seeded EXLA CPU experiment from this directory.

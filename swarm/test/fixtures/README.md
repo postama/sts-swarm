@@ -4,8 +4,7 @@
 exported from Tactical checkpoint
 `d20cbeaf89054f5fa1db9f36067bd25e85e133c625761792aa8f1edd8d709e42`.
 The fixtures cover individual frames, a padded mixed-character batch, and one
-Adam step. The checkpoint is from the final round of the eight-simulation
-[v4 cold-start run](../../../ml/experiments/tactical-results.md). The tests
+Adam step from an eight-simulation v4 pure-AlphaZero cold-start run. The tests
 compare updated weights using the same reference gradient and compare
 predictions and loss after each trainer computes its own gradient. Set
 `SPIRE_TACTICAL_BUNDLE`
