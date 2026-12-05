@@ -258,44 +258,31 @@ defmodule Spire.Combat do
   def start(%__MODULE__{phase: :setup} = combat), do: settle(combat, [], :execute)
 
   def legal_actions(%__MODULE__{} = combat) do
-    cond do
-      not is_nil(combat.state.run_item_request) ->
-        []
-
-      combat.phase in [:lost, :setup] or
-          (combat.phase not in [:combat_end, :won] and State.outcome(combat.state) != :ongoing) ->
-        []
-
-      not is_nil(combat.state.pending_choice) ->
+    case decision_window(combat) do
+      :choice ->
         Enum.map(Choices.available(combat.state), &{Choices.action_tag(combat.state), &1})
 
-      combat.phase == :die_modify ->
+      :die_modify ->
         DieControl.choices(combat.state) ++ [:lock_die]
 
-      combat.phase == :die_lock ->
-        []
-
-      combat.state.reactions.pending != [] ->
+      :reaction ->
         Enum.map(Reactions.available(combat.state), &{:reaction, &1})
 
-      combat.state.reaction_continuations != [] ->
-        []
-
-      combat.phase == :won ->
+      :won ->
         actions = PotionInventory.available(combat.state, combat.player, :outside_combat)
 
         if PotionInventory.offers(combat.state, combat.player) == [],
           do: actions,
           else: PotionInventory.reward_actions(combat.state, combat.player) ++ actions
 
-      combat.phase == :choose_facing ->
+      :choose_facing ->
         Enum.map(facing_rows(combat), &{:face_row, &1})
 
-      combat.phase == :play and PotionInventory.offers(combat.state, combat.player) != [] ->
+      :potion_reward ->
         PotionInventory.reward_actions(combat.state, combat.player) ++
           PotionInventory.available(combat.state, combat.player)
 
-      combat.phase == :play ->
+      :play ->
         PotionInventory.available(combat.state, combat.player) ++
           Enum.map(
             Spire.ActivePower.available(combat.state, combat.player, :activate_item),
@@ -321,16 +308,62 @@ defmodule Spire.Combat do
             else: [:end_turn]
           )
 
-      combat.phase == :discard ->
+      :discard ->
         Enum.map(discardable(combat), &{:discard, &1})
 
-      true ->
+      :closed ->
         []
     end
   end
 
+  defp decision_window(combat) do
+    state = combat.state
+
+    cond do
+      state.run_item_request ->
+        :closed
+
+      combat.phase in [:lost, :setup] or
+          (combat.phase not in [:combat_end, :won] and State.outcome(state) != :ongoing) ->
+        :closed
+
+      state.pending_choice ->
+        :choice
+
+      combat.phase == :die_modify ->
+        :die_modify
+
+      combat.phase == :die_lock ->
+        :closed
+
+      state.reactions.pending != [] ->
+        :reaction
+
+      state.reaction_continuations != [] ->
+        :closed
+
+      combat.phase == :play and PotionInventory.offers(state, combat.player) != [] ->
+        :potion_reward
+
+      combat.phase in [:won, :choose_facing, :play, :discard] ->
+        combat.phase
+
+      true ->
+        :closed
+    end
+  end
+
+  defp legal_action?(combat, :end_turn), do: decision_window(combat) == :play
+
+  defp legal_action?(combat, {:play, %Action{} = action}) do
+    decision_window(combat) == :play and
+      CardPlay.legal_action?(combat.state, combat.catalog, combat.player, action)
+  end
+
+  defp legal_action?(combat, action), do: action in legal_actions(combat)
+
   def step(%__MODULE__{} = combat, action) do
-    unless action in legal_actions(combat), do: raise(ArgumentError, "illegal combat action")
+    unless legal_action?(combat, action), do: raise(ArgumentError, "illegal combat action")
     {combat, trace} = act(combat, action, :execute)
     settle(combat, trace, :execute)
   end
@@ -350,7 +383,7 @@ defmodule Spire.Combat do
 
   @doc "Like preview_transition/2, with nil for an unavailable action."
   def preview_transition_if_legal(%__MODULE__{} = combat, action) do
-    if action in legal_actions(combat), do: do_preview_transition(combat, action)
+    if legal_action?(combat, action), do: do_preview_transition(combat, action)
   end
 
   defp do_preview_transition(combat, action) do

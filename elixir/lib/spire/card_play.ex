@@ -19,34 +19,50 @@ defmodule Spire.CardPlay do
   }
 
   def legal_actions(%State{} = state, %Catalog{} = catalog, player) do
+    if play_open?(state, player) do
+      Enum.flat_map(
+        State.zones!(state, player).hand,
+        &actions_for_copy(state, catalog, player, &1)
+      )
+    else
+      []
+    end
+  end
+
+  @doc false
+  def legal_action?(state, catalog, player, %Action{copy: copy} = action) do
+    play_open?(state, player) and copy in State.zones!(state, player).hand and
+      action in actions_for_copy(state, catalog, player, copy)
+  end
+
+  defp play_open?(state, player) do
     actor = State.actor!(state, player)
     if actor.role != :player, do: raise(ArgumentError, "card owner must be a player")
 
-    if not is_nil(state.pending_choice) or state.reactions.pending != [] or
-         state.reaction_continuations != [] or
-         State.outcome(state) != :ongoing do
-      []
-    else
-      for copy <- State.zones!(state, player).hand,
-          card = Catalog.card!(catalog, state, copy),
-          card.playable,
-          not Power.card_play_blocked?(state, player, card),
-          target <- targets(state, card.target),
-          bindings = bindings(player, target, copy),
-          cost =
-            card.cost
-            |> CardCost.bind_targets(bindings)
-            |> CardCost.bind_play(play_context(state, player, copy))
-            |> CardCost.effective(state, player, card, copy)
-            |> CardCost.bind_counts(state, catalog),
-          {x_energy, _payment} <- CardCost.choices(cost, state, player),
-          Card.play_condition_met?(card, state, catalog, player, copy, %{
-            x_energy: x_energy || 0,
-            manual_play: 1
-          }) do
-        Action.play_card(copy, target, x_energy)
-      end
+    is_nil(state.pending_choice) and state.reactions.pending == [] and
+      state.reaction_continuations == [] and State.outcome(state) == :ongoing
+  end
+
+  defp actions_for_copy(state, catalog, player, copy) do
+    card = Catalog.card!(catalog, state, copy)
+
+    for target <- playable_targets(state, player, card),
+        cost = effective_cost(state, catalog, player, card, copy, target),
+        {x_energy, _payment} <- CardCost.choices(cost, state, player),
+        Card.play_condition_met?(card, state, catalog, player, copy, %{
+          x_energy: x_energy || 0,
+          manual_play: 1
+        }) do
+      Action.play_card(copy, target, x_energy)
     end
+  end
+
+  defp effective_cost(state, catalog, player, card, copy, target) do
+    card.cost
+    |> CardCost.bind_targets(bindings(player, target, copy))
+    |> CardCost.bind_play(play_context(state, player, copy))
+    |> CardCost.effective(state, player, card, copy)
+    |> CardCost.bind_counts(state, catalog)
   end
 
   def play(%State{} = state, %Catalog{} = catalog, player, %Action{} = action) do
@@ -86,20 +102,12 @@ defmodule Spire.CardPlay do
   end
 
   defp prepare!(state, catalog, player, action) do
-    unless action in legal_actions(state, catalog, player),
+    unless legal_action?(state, catalog, player, action),
       do: raise(ArgumentError, "illegal card play")
 
     card = Catalog.card!(catalog, state, action.copy)
     card = %{card | destination: Spire.CardPlayRule.destination(state, player, card)}
-    bindings = bindings(player, action.target, action.copy)
-    context = play_context(state, player, action.copy)
-
-    cost =
-      card.cost
-      |> CardCost.bind_targets(bindings)
-      |> CardCost.bind_play(context)
-      |> CardCost.effective(state, player, card, action.copy)
-      |> CardCost.bind_counts(state, catalog)
+    cost = effective_cost(state, catalog, player, card, action.copy, action.target)
 
     fixed_zero = is_struct(cost, Quantity) and Quantity.evaluate(cost, state) == 0
     cost = CardCost.payment(cost, action.x_energy)
@@ -269,6 +277,12 @@ defmodule Spire.CardPlay do
         )
 
     Reactions.record_window(state, events)
+  end
+
+  defp playable_targets(state, player, card) do
+    if card.playable and not Power.card_play_blocked?(state, player, card),
+      do: targets(state, card.target),
+      else: []
   end
 
   defp targets(_state, :none), do: [nil]
