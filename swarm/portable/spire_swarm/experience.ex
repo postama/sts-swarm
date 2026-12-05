@@ -116,7 +116,7 @@ defmodule SpireSwarm.Experience do
         if Enum.map(episodes, &hd/1) != seeds or summary(episodes) != reported,
           do: raise(ArgumentError, "experience seeds or summary mismatch")
 
-        for [_, _, _, _, [groups, frames]] <- episodes do
+        for [_, _, _, [_win, _hp], [groups, frames]] <- episodes do
           dictionary = List.to_tuple(groups)
           Enum.each(frames, &decode_decision(&1, %{}, dictionary))
         end
@@ -178,6 +178,9 @@ defmodule SpireSwarm.Experience do
       Map.new(vocabulary, fn {category, _index} -> {Features.category_key(category), category} end)
 
     Enum.flat_map(episodes, fn
+      [_, _, _, nil, _] ->
+        []
+
       [_seed, _hp, _decisions, value, [groups, frames]] ->
         dictionary = List.to_tuple(groups)
 
@@ -185,9 +188,6 @@ defmodule SpireSwarm.Experience do
           {prepared, policy} = decode_decision(row, categories, dictionary)
           %{prepared: prepared, policy: policy, value: value}
         end)
-
-      [_, _, _, nil, _] ->
-        []
     end)
   end
 

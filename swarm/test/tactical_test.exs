@@ -179,6 +179,18 @@ defmodule SpireSwarm.TacticalTest do
       )
     end
 
+    capped = Experience.truncated(seed, hp_total, [0, 1])
+    capped_bytes = Experience.encode(manifest, 0, [capped])
+
+    capped_result = %{
+      result
+      | "digest" => Experience.digest(capped_bytes),
+        "summary" => Experience.summary([capped])
+    }
+
+    assert Experience.verify!(capped_bytes, capped_result, manifest) == [capped]
+    assert Experience.examples([capped], %{}) == []
+
     assert_raise ArgumentError, "experience SHA-256 mismatch", fn ->
       Experience.verify!(bytes <> " ", result, manifest)
     end
