@@ -5,7 +5,7 @@ defmodule SpireML.Model do
   alias SpireML.Encoder
 
   def build(kind, schema, config) do
-    {_board, action, _legal} = features(kind, schema, Map.put(config, "cross_attention", false))
+    {_board, action, _legal} = features(kind, schema, config)
 
     action
     |> Axon.nx(fn x -> x |> Nx.slice_along_axis(0, 1, axis: 1) |> Nx.squeeze(axes: [1]) end)
@@ -18,11 +18,10 @@ defmodule SpireML.Model do
       do: raise(ArgumentError, "model requires feature schema version 3")
 
     layers = Map.get(config, "layers", 1)
-    cross_attention = Map.get(config, "cross_attention", true)
 
     unless width >= 2 and heads > 0 and rem(width, heads) == 0 and
-             is_integer(layers) and layers > 0 and is_boolean(cross_attention),
-           do: raise(ArgumentError, "invalid model width, heads, layers, or cross_attention")
+             is_integer(layers) and layers > 0,
+           do: raise(ArgumentError, "invalid model width, heads, or layers")
 
     inputs =
       Map.new(Encoder.input_shapes(), fn {name, shape} ->
@@ -43,7 +42,7 @@ defmodule SpireML.Model do
         Enum.reduce(1..layers, entities, fn layer, hidden ->
           name = "board_#{layer}"
           normalized = rms_norm(hidden, width, name <> "_attention_norm")
-          attention(hidden, normalized, normalized, board_mask, nil, heads, width, name)
+          attention(hidden, normalized, board_mask, heads, width, name)
         end)
       else
         entities
@@ -71,16 +70,6 @@ defmodule SpireML.Model do
         inputs["action_scalars"]
       ])
       |> Axon.dense(width, activation: :tanh, name: "action_features")
-
-    actions =
-      if cross_attention do
-        query = rms_norm(actions, width, "cross_action_norm")
-        memory = rms_norm(entities, width, "cross_board_norm")
-        bias = Axon.dense(inputs["action_joins"], heads, use_bias: false, name: "cross_join_bias")
-        attention(actions, query, memory, board_mask, bias, heads, width, "cross")
-      else
-        actions
-      end
 
     {board, actions, inputs["legal_mask"]}
   end
@@ -148,23 +137,16 @@ defmodule SpireML.Model do
     input / Nx.sqrt(Nx.mean(input * input, axes: [-1], keep_axes: true) + 1.0e-6) * gamma
   end
 
-  defp attention(residual, queries, memory, mask, bias, heads, width, name) do
-    query = Axon.dense(queries, width, name: name <> "_query")
-    key = Axon.dense(memory, width, name: name <> "_key")
-    value = Axon.dense(memory, width, name: name <> "_value")
+  defp attention(residual, normalized, mask, heads, width, name) do
+    query = Axon.dense(normalized, width, name: name <> "_query")
+    key = Axon.dense(normalized, width, name: name <> "_key")
+    value = Axon.dense(normalized, width, name: name <> "_value")
 
     attended =
-      if bias do
-        Axon.layer(&cross_attention/6, [query, key, value, mask, bias],
-          heads: heads,
-          name: name <> "_attention"
-        )
-      else
-        Axon.layer(&self_attention/5, [query, key, value, mask],
-          heads: heads,
-          name: name <> "_attention"
-        )
-      end
+      Axon.layer(&self_attention/5, [query, key, value, mask],
+        heads: heads,
+        name: name <> "_attention"
+      )
 
     attended = attended |> Axon.dense(width, name: name <> "_output") |> Axon.add(residual)
 
@@ -176,21 +158,14 @@ defmodule SpireML.Model do
     Axon.add(attended, feed_forward)
   end
 
-  defnp(self_attention(query, key, value, mask, opts),
-    do: attend(query, key, value, mask, 0.0, opts[:heads])
-  )
-
-  defnp(cross_attention(query, key, value, mask, bias, opts),
-    do: attend(query, key, value, mask, Nx.transpose(bias, axes: [0, 3, 1, 2]), opts[:heads])
-  )
-
-  defnp attend(query, key, value, mask, bias, head_count) do
+  defnp self_attention(query, key, value, mask, opts) do
+    head_count = opts[:heads]
     {batch, queries, width} = Nx.shape(query)
     depth = div(width, head_count)
     query = heads(query, head_count, depth)
     key = heads(key, head_count, depth)
     value = heads(value, head_count, depth)
-    scores = Nx.dot(query, [3], [0, 1], key, [3], [0, 1]) / Nx.sqrt(depth) + bias
+    scores = Nx.dot(query, [3], [0, 1], key, [3], [0, 1]) / Nx.sqrt(depth)
     mask = mask |> Nx.new_axis(1) |> Nx.new_axis(2) |> Nx.broadcast(Nx.shape(scores))
     weights = Activations.softmax(Nx.select(mask != 0, scores, -1.0e9), axis: 3) * mask
     attended = Nx.dot(weights, [3], [0, 1], value, [2], [0, 1])

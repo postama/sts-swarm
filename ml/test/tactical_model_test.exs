@@ -19,10 +19,6 @@ defmodule SpireML.TacticalModelTest do
   alias SpireML.Tactical.{Benchmark, Model, Position, Search}
 
   test "scores exactly the legal actions, masks padding, and learns from a terminal target" do
-    for cross_attention <- [false, true], do: assert_training(cross_attention)
-  end
-
-  defp assert_training(cross_attention) do
     [test_case | _] = Benchmark.cases(:lethal, 1..1)
     frame = Position.frame(test_case.combat)
     prepared = Model.prepare(frame)
@@ -39,8 +35,7 @@ defmodule SpireML.TacticalModelTest do
       Model.build(schema, %{
         "width" => 8,
         "heads" => 2,
-        "layers" => 2,
-        "cross_attention" => cross_attention
+        "layers" => 2
       })
 
     {init, update} =
@@ -50,7 +45,6 @@ defmodule SpireML.TacticalModelTest do
     step = Nx.Defn.jit(update)
     updated = Enum.reduce(1..4, state, fn _, current -> step.(batch, current) end)
     layers = ~w(board_1_attention_norm board_2_ffn_norm actor_effects combat_value policy_logits)
-    layers = if cross_attention, do: ["cross_join_bias" | layers], else: layers
 
     for layer <- layers do
       assert state.model_state.data[layer] != updated.model_state.data[layer]

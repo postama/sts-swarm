@@ -127,14 +127,16 @@ defmodule SpireTactical.Features do
       for {id, bag} <- state.powers, {power, count} <- bag.multiplicities do
         role = if power.source_kind == :relic, do: :relic, else: :power
         mechanics = %{owner_role: actor_roles[id], installed: power}
-        {nil, entity(role, nil, positions[id], count, %{}, mechanics, actor_roles)}
+
+        {{:power, positions[id], actor_roles[id], canonical(power)},
+         entity(role, nil, positions[id], count, %{}, mechanics, actor_roles)}
       end
 
     orbs =
       if state.actors[player].orb_slots > 0 do
         for {orb, effects} <- state.orb_rules.effects do
           mechanics = %{orb: orb, orb_supply: state.orb_rules.supply[orb], orb_effects: effects}
-          {nil, entity(:context, nil, nil, 1, %{}, mechanics, actor_roles)}
+          {{:orb, orb}, entity(:context, nil, nil, 1, %{}, mechanics, actor_roles)}
         end
       else
         []
@@ -216,13 +218,13 @@ defmodule SpireTactical.Features do
   def collapse_entities(entries) do
     entries
     |> Enum.group_by(&elem(&1, 1), &elem(&1, 0))
-    |> Enum.map(fn {spec, keys} -> {keys, put_elem(spec, 3, length(keys))} end)
+    |> Enum.map(fn {spec, keys} -> {Enum.sort(keys), put_elem(spec, 3, length(keys))} end)
   end
 
   def board(context, entries) do
     entries =
       Enum.sort_by(entries, fn {key, spec} ->
-        {elem(spec, 0), elem(spec, 1), elem(spec, 2), :erlang.phash2(elem(spec, 5)), key}
+        {elem(spec, 0), elem(spec, 1), elem(spec, 2), key}
       end)
 
     {entities, slots} =
@@ -234,6 +236,20 @@ defmodule SpireTactical.Features do
 
     {[materialize(context) | entities], slots}
   end
+
+  defp canonical(%MapSet{} = items), do: {:set, Enum.sort(Enum.map(items, &canonical/1))}
+
+  defp canonical(value) when is_map(value) do
+    {:map,
+     value |> Enum.map(fn {key, child} -> {canonical(key), canonical(child)} end) |> Enum.sort()}
+  end
+
+  defp canonical(value) when is_list(value), do: Enum.map(value, &canonical/1)
+
+  defp canonical(value) when is_tuple(value),
+    do: value |> Tuple.to_list() |> Enum.map(&canonical/1) |> List.to_tuple()
+
+  defp canonical(value), do: value
 
   def run_entity(role, mechanics, index \\ nil),
     do: entity(role, nil, index, 1, %{}, mechanics, %{})
@@ -598,7 +614,7 @@ defmodule SpireTactical.Features do
   # Each inference or data preparation process holds at most this many entries.
   # Clear at capacity so cached definitions cannot accumulate across campaigns.
   defp static_tokens(value, field, roles) do
-    key = {field, value, roles}
+    key = if field == :installed, do: {field, value, roles}, else: {field, value}
     cache = Process.get({__MODULE__, :static_tokens}, %{})
 
     case Map.fetch(cache, key) do
@@ -606,7 +622,7 @@ defmodule SpireTactical.Features do
         tokens
 
       :error ->
-        tokens = walk(value, field, [:entity], 1, roles)
+        tokens = walk(value, field, [:entity], 1, if(field == :installed, do: roles, else: %{}))
         cache = if map_size(cache) >= @cache_limit, do: %{}, else: cache
         Process.put({__MODULE__, :static_tokens}, Map.put(cache, key, tokens))
         tokens

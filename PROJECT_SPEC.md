@@ -136,6 +136,11 @@ Use a small shared Transformer or similar attention-based encoder to combine
 an entity's structured mechanics into a learned representation. Preserve
 numerical inputs and relationships alongside that representation where useful.
 
+Encode each public board once with a pre-RMSNorm Transformer. The value head
+reads the board directly. The policy head uses sparse action joins and pooled
+per-actor simulator deltas. Native and browser training share this architecture,
+with deterministic Float32 browser inference and training.
+
 Prefer a single unified model across all characters rather than forked
 per-character checkpoints or character-specific adapters. Playstyle differences
 emerge from the encoded deck, relics, and structured mechanics themselves,
