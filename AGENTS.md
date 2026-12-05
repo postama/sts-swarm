@@ -14,6 +14,12 @@ inputs, and deterministic simulator. Before changing an effect or its encoding,
 consider both execution and model inputs, including relationships with existing
 mechanics. Do not infer learned understanding from encoder shape tests.
 
+Treat code simplicity as a primary goal. Delete obsolete branches,
+backwards-compatibility shims, and superseded "training wheel" code paths
+instead of merely turning them off behind flags or config options. Writing or
+restoring focused code for a future experiment is cheap; leaving behind dead
+paths, stale workarounds, and complex branching is expensive and error-prone.
+
 Keep PROJECT_SPEC.md at a high level. Update it when the user establishes or
 revises a durable design decision, and distinguish decisions from open
 experiments. Keep implementation details, progress counts, and task logs in more
