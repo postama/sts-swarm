@@ -620,7 +620,7 @@ of token groups per episode.
 
 From `swarm/`, run `node web/model_bench.mjs --headless`. Use `--skip-build`
 to reuse the cooked assets. The command writes `web/board-once-report.json`.
-The measured run used Chrome 158.0.8127.108 and Popcorn 1.0.2. The combat
+These runs used Chrome 158.0.8127.108 and Popcorn 1.0.2. The combat
 workload uses the Milestone E seed and encounter for each of the four
 characters, with eight simulations per decision and rollout weight 0.3.
 
@@ -638,22 +638,55 @@ characters, with eight simulations per decision and rollout weight 0.3.
 
 The Milestone E component sum rounds to 7.82 s. Its measured wall time
 also includes search and runner overhead. Both models won all four combats.
-Packing plus bridge was 5.88× faster. A 20,532-byte payload crossed the
-bridge exactly in all 20 trials per transport. Base64 averaged 1.626 ms and
+Packing plus bridge was 5.88× faster in the original board-once run. A
+20,532-byte payload crossed the bridge exactly in all 20 trials per
+transport. Base64 averaged 1.626 ms and
 raw binary averaged 1.814 ms, so the worker uses Base64.
 
-At four Tactical simulations per decision, a single worker slot averaged
-12.446 s per campaign across seeds 101–104, down from about 28 s. The timing
-includes the VM boots and private checkpoint round-trips at 32-decision
-boundaries. Replaying each seed verified its exact experience record.
-The four campaigns and four replays produced zero `eheap_alloc` failures.
+#### Transition previews
 
-| Campaign seed | Time (s) | Gzip episode bytes | Replay |
-| --- | ---: | ---: | --- |
-| 101 | 17.049 | 127,371 | Exact |
-| 102 | 14.396 | 119,632 | Exact |
-| 103 | 7.173 | 67,607 | Exact |
-| 104 | 11.165 | 101,062 | Exact |
+Consequence previews use the engine state at the decision boundary. Tactical
+pass-loss checks reuse that transition, and descendant lethal checks compute
+only the consequences they score.
+
+| Metric (ms) | Original board-once | Baseline rerun | Transition previews |
+| --- | ---: | ---: | ---: |
+| Rules and previews | 2,985.395 | 2,908.118 | 1,994.504 |
+| Encoding | 359.897 | 348.646 | 392.875 |
+| Bridge excluding JS decoding and inference | 354.087 | 352.741 | 390.119 |
+| Inference | 143.085 | 141.715 | 156.110 |
+| Four-combat wall time | 3,901.803 | 3,808.862 | 2,995.682 |
+| Mean campaign per worker slot | 12,445.864 | 12,524.499 | 8,634.112 |
+
+The four combat checkpoint digests, outcomes, HP, and decision counts
+matched the original board-once report. The baseline rerun also recorded the
+SHA-256 of each uncompressed campaign episode. All four hashes and summaries
+matched after the optimization, and replay verified each Experience record.
+
+| Four-combat rules breakdown | Time (ms) |
+| --- | ---: |
+| Observation | 569.647 |
+| Consequence previews and action reference translation | 148.361 |
+| Pass-loss and public-choice probes | 228.271 |
+| Random rollouts | 861.595 |
+| Lethal proofs | 102.465 |
+| Steps outside rollouts and lethal proofs | 84.165 |
+
+The profile attributes nested work to its enclosing category. Rules time
+improved 1.50× against the original board-once report. The measurements
+fell short of the 2× rules speedup, 2.2 s combat wall time, and 8 s
+campaign mean targets. Random rollouts and observations accounted for
+72% of the remaining rules time.
+
+Campaign timings use four Tactical simulations per decision and include
+VM boots and private checkpoint round-trips at 32-decision boundaries.
+
+| Campaign seed | Original time (s) | Transition previews (s) | Gzip episode bytes | Replay |
+| --- | ---: | ---: | ---: | --- |
+| 101 | 17.049 | 11.817 | 127,371 | Exact |
+| 102 | 14.396 | 10.471 | 119,632 | Exact |
+| 103 | 7.173 | 4.778 | 67,607 | Exact |
+| 104 | 11.165 | 7.470 | 101,062 | Exact |
 
 Tactical STW2 occupies 103,948 bytes and SWC2 occupies 187,864 bytes.
 For the same four seeded Tactical trajectories and 161 decisions, encoding

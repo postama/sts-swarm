@@ -70,7 +70,8 @@ async function browserBenchmark(skipCampaign) {
     combat.push({ character, ...row });
   }
   const times = Object.fromEntries(
-    ["encoding_ms", "callback_ms", "rules_ms", "inference_ms", "js_encoding_ms", "wall_ms", "inference_calls"]
+    ["encoding_ms", "callback_ms", "rules_ms", "observe_ms", "consequence_preview_ms", "pass_loss_ms",
+      "random_rollout_ms", "lethal_find_ms", "step_ms", "inference_ms", "js_encoding_ms", "wall_ms", "inference_calls"]
       .map((key) => [key, combat.reduce((sum, row) => sum + (row.timings[key] ?? 0), 0)]));
   times.bridge_ms = times.callback_ms - times.inference_ms - times.js_encoding_ms;
   times.packing_and_bridge_ms = times.encoding_ms + times.bridge_ms;
@@ -86,11 +87,11 @@ async function browserBenchmark(skipCampaign) {
       const bytes = Uint8Array.fromBase64(episode);
       const raw = await new Response(new Blob([bytes]).stream()
         .pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-      const hash = await crypto.subtle.digest("SHA-256", raw);
-      const { trace } = await runCampaign(seed, 4, new Uint8Array(hash).toHex());
+      const experience_sha256 = new Uint8Array(await crypto.subtle.digest("SHA-256", raw)).toHex();
+      const { trace } = await runCampaign(seed, 4, experience_sha256);
       if (trace.verification !== "experience_record") throw new Error("Unverified campaign replay");
       campaign.push({ seed, elapsed_ms, gzip_bytes: bytes.length, raw_bytes: raw.byteLength,
-        verification: trace.verification, summary });
+        experience_sha256, verification: trace.verification, summary });
     }
   }
   return { bridge, bridgedParity, combat, times, campaign,
