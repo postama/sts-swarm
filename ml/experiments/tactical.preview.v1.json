@@ -9,8 +9,7 @@
   "search": {
     "simulations": 32,
     "depth": 32,
-    "exploration": 1.4,
-    "greedy_after_turn": 3
+    "exploration": 1.4
   },
   "model": {
     "compiler": "exla",

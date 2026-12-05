@@ -11,7 +11,18 @@ defmodule SpireML.Tactical.Trajectory do
   @doc "Collects the standard trajectory with a caller-supplied accumulator on actual transitions."
   def collect_with_steps(game, guide, search, limit, captured, advance) do
     %{combat: combat, deck: deck, rng: rng} = game
-    collect(combat, deck, rng, guide, search, limit, [], captured, advance)
+
+    collect(
+      combat,
+      deck,
+      rng,
+      guide,
+      Keyword.put(search, :root_noise, true),
+      limit,
+      [],
+      captured,
+      advance
+    )
   end
 
   def replay_actions(combat, selected, limit, captured, advance) when is_list(selected) do
@@ -69,12 +80,8 @@ defmodule SpireML.Tactical.Trajectory do
               {result, rng} =
                 Search.run(combat, deck, rng, guide, Keyword.put(search, :root_frame, frame))
 
-              if combat.turn >= Keyword.get(search, :greedy_after_turn, :infinity) do
-                {result.action, result.policy, rng}
-              else
-                {draw, rng} = RNG.random(rng)
-                {sample(actions, result.policy, draw), result.policy, rng}
-              end
+              {draw, rng} = RNG.random(rng)
+              {sample(actions, result.policy, draw), result.policy, rng}
           end
 
         selected = Enum.find_index(frame.actions, &(&1 == action))

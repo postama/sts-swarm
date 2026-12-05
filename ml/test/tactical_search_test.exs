@@ -18,6 +18,26 @@ defmodule SpireML.TacticalSearchTest do
              )
   end
 
+  test "root noise is seeded and favors the largest Dirichlet draw with a flat guide" do
+    [game | _] = Benchmark.cases(:lethal, 1..1)
+    actions = Position.observe(game.combat).actions
+    opts = [simulations: 1, depth: 1]
+
+    run = fn options ->
+      Search.run(game.combat, game.deck, game.rng, &flat_guide/1, options ++ opts)
+    end
+
+    assert run.([]) == run.(root_noise: false)
+
+    {_, rng} = RNG.next53(game.rng)
+    {draws, rng} = Enum.map_reduce(actions, rng, fn _, rng -> RNG.random(rng) end)
+    {_, expected_rng} = RNG.next53(rng)
+    {expected, _} = Enum.min_by(Enum.zip(actions, draws), &elem(&1, 1))
+
+    assert {%{action: ^expected}, ^expected_rng} = noisy = run.(root_noise: true)
+    assert noisy == run.(root_noise: true)
+  end
+
   test "samples preserve the known prefix and draw membership while varying chance" do
     [test_case | _] = Benchmark.cases(:lethal, 7..7)
     combat = test_case.combat

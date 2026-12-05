@@ -367,7 +367,6 @@ defmodule SpireML.Strategic do
       simulations: config["simulations"],
       depth: config["depth"],
       exploration: Map.get(config, "exploration", 1.4),
-      greedy_after_turn: Map.get(config, "greedy_after_turn", 3),
       potion_pool: pool
     ]
   end

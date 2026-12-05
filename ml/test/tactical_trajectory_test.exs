@@ -1,6 +1,38 @@
 defmodule SpireML.TacticalTrajectoryTest do
   use ExUnit.Case, async: true
-  alias SpireML.Tactical.{Benchmark, Trajectory}
+  alias SpireML.Strategic.Policy
+  alias SpireML.Tactical.{Benchmark, Position, Search, Trajectory}
+
+  test "late combat uses noisy search and samples the visits" do
+    [game | _] = Benchmark.cases(:lethal, 3..3)
+    combat = %{game.combat | turn: 10}
+    frame = Position.frame(combat)
+    search = [simulations: 16, depth: 1]
+
+    guide = fn frame ->
+      %{
+        policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
+        value: [0.5, 0.5]
+      }
+    end
+
+    {rng, selected} =
+      Enum.find_value(1..32, fn seed ->
+        rng = Spire.RNG.new(seed)
+
+        {result, next_rng} =
+          Search.run(combat, game.deck, rng, guide, [root_noise: true] ++ search)
+
+        {index, _} = Policy.sample(result.policy, next_rng)
+
+        if Enum.fetch!(frame.actions, index) != result.action and
+             not Position.terminal?(Position.step(combat, Enum.fetch!(frame.actions, index))),
+           do: {rng, index}
+      end)
+
+    assert {:truncated, [^selected], _} =
+             Trajectory.collect(%{game | combat: combat, rng: rng}, guide, search, 1)
+  end
 
   test "self-play replays public frames, visit targets, and one terminal value" do
     [test_case | _] = Benchmark.cases(:lethal, 3..3)

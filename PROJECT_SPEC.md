@@ -166,7 +166,10 @@ mechanics encoder:
   (such as win probability and expected HP preserved), and policy/value-guided
   MCTS with explicit handling of chance and hidden information. MCTS uses model
   priors and values with exact terminal outcomes. Tactical self-play begins
-  with fresh model parameters when a checkpoint is absent.
+  with fresh model parameters when a checkpoint is absent. Fresh policy heads
+  produce uniform legal-action priors. Self-play adds seeded Dirichlet noise at
+  the root and samples visit counts throughout combat. Evaluation chooses the
+  highest-visit action with noise disabled.
 - **Strategic (run) model:** Reuses the shared mechanics encoder over the
   player's deck, relics, HP, gold, map graph, and upcoming boss to guide card
   rewards, upgrades, shops, rest sites, events, and pathing.

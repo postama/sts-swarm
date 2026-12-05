@@ -40,7 +40,7 @@ defmodule SpireML.Export do
         search:
           Map.take(
             Map.get(experiment.spec, "search", %{}),
-            ~w(depth exploration greedy_after_turn simulations)
+            ~w(depth exploration simulations)
           ),
         inputs: Graph.inputs(),
         outputs: Graph.outputs(),

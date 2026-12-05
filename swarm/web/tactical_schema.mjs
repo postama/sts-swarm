@@ -137,7 +137,7 @@ export const tacticalSchema = {
   layers: 1,
   vocab_size: 379,
   scales: {"block": 20, "count": 8, "damage": 8, "die_step": 6, "energy": 6, "gold": 70, "hp": 20, "max_hp": 20, "miracles": 5, "poison_delta": 8, "strength": 8, "turns": 8, "vulnerable": 4, "weak": 4},
-  search: {"depth": 32, "exploration": 1.4, "greedy_after_turn": 3, "simulations": 8},
+  search: {"depth": 32, "exploration": 1.4, "simulations": 8},
   inputs: {
     action_joins: {"shape": ["batch", "actions", "entities", 3], "type": "float32"},
     action_owners: {"shape": ["batch", "actions"], "type": "int32"},

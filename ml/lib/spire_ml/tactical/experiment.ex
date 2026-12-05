@@ -270,8 +270,7 @@ defmodule SpireML.Tactical.Experiment do
     [
       simulations: config["simulations"],
       depth: config["depth"],
-      exploration: Map.get(config, "exploration", 1.4),
-      greedy_after_turn: Map.get(config, "greedy_after_turn", :infinity)
+      exploration: Map.get(config, "exploration", 1.4)
     ]
   end
 

@@ -27,6 +27,12 @@ defmodule SpireML.Tactical.Search do
 
     {seed, rng} = RNG.next53(rng)
     %{policy: priors, value: value} = guide.(with_previews(combat, root))
+
+    {priors, rng} =
+      if Keyword.get(options, :root_noise, false),
+        do: noisy_priors(priors, rng),
+        else: {floor_priors(priors), rng}
+
     tree = %{root.observation => node(root.actions, priors, value, RNG.new(seed))}
 
     {tree, rng} =
@@ -86,16 +92,32 @@ defmodule SpireML.Tactical.Search do
 
       true ->
         %{policy: priors, value: value} = guide.(with_previews(combat, frame))
-        {Map.put(tree, frame.observation, node(frame.actions, priors, value, rng)), value}
+
+        {Map.put(tree, frame.observation, node(frame.actions, floor_priors(priors), value, rng)),
+         value}
     end
   end
 
-  defp node(actions, priors, value, rng) do
-    uniform = 0.1 / length(actions)
+  defp floor_priors(priors) do
+    uniform = 0.1 / length(priors)
+    Enum.map(priors, &(0.9 * &1 + uniform))
+  end
 
+  defp noisy_priors(priors, rng) do
+    {samples, rng} =
+      Enum.map_reduce(priors, rng, fn _, rng ->
+        {draw, rng} = RNG.random(rng)
+        {-:math.log(max(draw, 1.0e-12)), rng}
+      end)
+
+    total = Enum.sum(samples)
+    {Enum.zip_with(priors, samples, &(0.75 * &1 + 0.25 * &2 / total)), rng}
+  end
+
+  defp node(actions, priors, value, rng) do
     edges =
       Enum.zip_with(actions, priors, fn action, prior ->
-        {action, %{prior: 0.9 * prior + uniform, visits: 0, total: 0.0}}
+        {action, %{prior: prior, visits: 0, total: 0.0}}
       end)
 
     {edges, _} = RNG.shuffle(rng, edges)
