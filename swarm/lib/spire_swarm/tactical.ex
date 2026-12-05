@@ -13,9 +13,8 @@ defmodule SpireSwarm.Tactical do
 
   def run(combat, deck, rng, predict, options) do
     limit = Keyword.fetch!(options, :limit)
-    guide = search_guide(predict, options)
 
-    {combat, decisions} = play(combat, deck, rng, guide, options, limit, 0)
+    {combat, decisions} = play(combat, deck, rng, predict, options, limit, 0)
 
     combat
     |> Position.outcome()
@@ -30,10 +29,9 @@ defmodule SpireSwarm.Tactical do
 
   def experience(seed, predict, options) do
     game = Rollout.tactical_case(seed)
-    guide = search_guide(predict, options)
 
     game
-    |> Trajectory.collect(guide, options, Keyword.fetch!(options, :limit))
+    |> Trajectory.collect(predict, options, Keyword.fetch!(options, :limit))
     |> encode_episode(seed)
   end
 
@@ -41,7 +39,7 @@ defmodule SpireSwarm.Tactical do
     {result, combat, captured} =
       Trajectory.collect_with_steps(
         game,
-        search_guide(predict, options),
+        predict,
         options,
         Keyword.fetch!(options, :limit),
         captured,
@@ -62,14 +60,6 @@ defmodule SpireSwarm.Tactical do
 
   defp encode_episode({:truncated, selected, outcome}, seed),
     do: Experience.truncated(seed, outcome.hp, selected)
-
-  def search_guide(predict, options) do
-    weight = Keyword.get(options, :rollout_weight, 0.0)
-
-    if options[:simulations] > 0 and weight > 0,
-      do: {:rollout, predict, weight},
-      else: predict
-  end
 
   @doc "Batches the next requested leaf across independent combats, preserving each search's RNG."
   def run_batch(cases, predict, options) do
@@ -141,10 +131,7 @@ defmodule SpireSwarm.Tactical do
       simulations: simulations,
       limit: limit,
       depth: config["depth"],
-      exploration: config["exploration"],
-      rollout_weight: Map.get(config, "rollout_weight", 0.0),
-      root_preview_weight: Map.get(config, "root_preview_weight", 0.0),
-      prove_lethal: Map.get(config, "prove_lethal", false),
+      exploration: Map.get(config, "exploration", 1.4),
       greedy_after_turn: Map.get(config, "greedy_after_turn", :infinity)
     ]
   end

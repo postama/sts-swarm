@@ -71,7 +71,7 @@ async function browserBenchmark(skipCampaign) {
   }
   const times = Object.fromEntries(
     ["encoding_ms", "callback_ms", "rules_ms", "observe_ms", "consequence_preview_ms", "pass_loss_ms",
-      "random_rollout_ms", "lethal_find_ms", "step_ms", "inference_ms", "js_encoding_ms", "wall_ms", "inference_calls"]
+      "step_ms", "inference_ms", "js_encoding_ms", "wall_ms", "inference_calls"]
       .map((key) => [key, combat.reduce((sum, row) => sum + (row.timings[key] ?? 0), 0)]));
   times.bridge_ms = times.callback_ms - times.inference_ms - times.js_encoding_ms;
   times.packing_and_bridge_ms = times.encoding_ms + times.bridge_ms;
@@ -90,8 +90,24 @@ async function browserBenchmark(skipCampaign) {
       const experience_sha256 = new Uint8Array(await crypto.subtle.digest("SHA-256", raw)).toHex();
       const { trace } = await runCampaign(seed, 4, experience_sha256);
       if (trace.verification !== "experience_record") throw new Error("Unverified campaign replay");
+      const [, recordedSummary, strategic, combats] = JSON.parse(new TextDecoder().decode(raw));
+      const strategicActions = recordedSummary.truncated ? strategic : strategic.map((row) => row[1]);
+      const combatActions = combats.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
+      const playback = await onWorker((call) => call("playback", "campaign_self_play", seed,
+        JSON.stringify([strategicActions, combatActions, recordedSummary])));
+      const { verification: playbackVerification, ...played } = playback;
+      const { verification, ...audited } = trace;
+      if (playbackVerification !== "recorded_actions") throw new Error("Unverified campaign playback: " + playback.error);
+      const ordered = (value) => JSON.stringify(value, (_, entry) =>
+        entry && typeof entry === "object" && !Array.isArray(entry)
+          ? Object.fromEntries(Object.entries(entry).sort(([a], [b]) => a.localeCompare(b)))
+          : entry);
+      if (ordered(played) !== ordered(audited)) {
+        const fields = Object.keys(played).filter((key) => ordered(played[key]) !== ordered(audited[key]));
+        throw new Error("Campaign playback disagrees with model audit for seed " + seed + ": " + fields.join(", "));
+      }
       campaign.push({ seed, elapsed_ms, gzip_bytes: bytes.length, raw_bytes: raw.byteLength,
-        experience_sha256, verification: trace.verification, summary });
+        experience_sha256, verification, playback: playbackVerification, summary });
     }
   }
   return { bridge, bridgedParity, combat, times, campaign,

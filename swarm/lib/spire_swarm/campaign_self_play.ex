@@ -23,7 +23,6 @@ defmodule SpireSwarm.CampaignSelfPlay do
       |> Keyword.put(:depth, 12)
 
     strategy = {mode, strategic}
-    guide = Tactical.search_guide(tactical, search)
 
     settings = [
       combat_limit: @combat_limit,
@@ -42,10 +41,10 @@ defmodule SpireSwarm.CampaignSelfPlay do
         case checkpoint do
           nil ->
             {run, rng} = Rollout.campaign_case(seed)
-            Runner.play(run, rng, strategy, guide, search, @limit, settings)
+            Runner.play(run, rng, strategy, tactical, search, @limit, settings)
 
           checkpoint ->
-            Runner.resume(checkpoint, strategy, guide, search, settings)
+            Runner.resume(checkpoint, strategy, tactical, search, settings)
         end
       end)
 

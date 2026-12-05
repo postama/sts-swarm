@@ -196,7 +196,15 @@ defmodule SpireSwarm.TraceTest do
     limit = 12
     options = [observer: Trace, combat_limit: 150]
     search = [simulations: 2, depth: 2, exploration: 1.2, potion_pool: Potions.shuffled_deck(0)]
-    played = Runner.play(run, rng, :random, :uniform, search, limit, options)
+
+    guide = fn frame ->
+      %{
+        policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
+        value: [0.5, 0.5]
+      }
+    end
+
+    played = Runner.play(run, rng, :random, guide, search, limit, options)
 
     assert played.status == :decision_limit
     assert [_ | _] = played.capped_strategic

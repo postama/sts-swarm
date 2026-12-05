@@ -50,7 +50,7 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
       %{policy: List.duplicate(1.0 / length(candidates), length(candidates)), value: [0.5, 0.5]}
     end
 
-    options = [simulations: 4, exploration: 1.4, prove_lethal: true, root_preview_weight: 0.75]
+    options = [simulations: 4, exploration: 1.4]
 
     {result, [101, summary, strategic, tactical, dictionary] = episode} =
       Stream.repeatedly(fn -> nil end)
