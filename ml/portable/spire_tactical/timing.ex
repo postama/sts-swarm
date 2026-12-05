@@ -22,7 +22,7 @@ defmodule SpireTactical.Timing do
         try do
           result = work.()
           duration = elapsed_ms(started)
-          Process.put(__MODULE__, Map.update(times, category, duration, &(&1 + duration)))
+          Process.put(__MODULE__, accumulate(times, category, duration))
           result
         catch
           kind, reason ->
@@ -37,11 +37,19 @@ defmodule SpireTactical.Timing do
 
   def add(category, amount) do
     if is_map(times = Process.get(__MODULE__)) do
-      Process.put(__MODULE__, Map.update(times, category, amount, &(&1 + amount)))
+      Process.put(__MODULE__, accumulate(times, category, amount))
     end
 
     :ok
   end
+
+  # Nested work is attributed to its outer category, so the total is exclusive.
+  defp accumulate(times, {total, detail}, amount) do
+    times |> accumulate(total, amount) |> accumulate(detail, amount)
+  end
+
+  defp accumulate(times, category, amount),
+    do: Map.update(times, category, amount, &(&1 + amount))
 
   defp elapsed_ms(started),
     do: System.convert_time_unit(System.monotonic_time() - started, :native, :microsecond) / 1000

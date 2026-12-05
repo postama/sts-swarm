@@ -34,7 +34,8 @@ defmodule SpireML.Tactical.Search do
         do: Position.frame(combat, root),
         else: root
 
-    case prove_lethal && Lethal.find(combat, root) do
+    case prove_lethal &&
+           Timing.measure({:rules_ms, :lethal_find_ms}, fn -> Lethal.find(combat, root) end) do
       action when action in [nil, false] ->
         simulate(combat, root, belief, rng, guide, budget, depth, exploration, preview_weight)
 
@@ -169,7 +170,7 @@ defmodule SpireML.Tactical.Search do
   end
 
   defp rollout_value(combat, rng, depth) do
-    Timing.measure(:rules_ms, fn -> random_rollout(combat, rng, depth) end)
+    Timing.measure({:rules_ms, :random_rollout_ms}, fn -> random_rollout(combat, rng, depth) end)
   end
 
   defp blend(prediction, rollout, weight),
