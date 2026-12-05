@@ -36,14 +36,18 @@ defmodule SpireSwarm.TacticalWorker do
   end
 
   def experience(seed, simulations, %{schema: schema, metadata: metadata}) do
-    Tactical.experience(seed, guide(schema), Tactical.options(metadata, simulations, 120))
+    Tactical.experience(
+      seed,
+      guide(schema),
+      Tactical.options(metadata, simulations, Tactical.experience_limit())
+    )
   end
 
   def trace(seed, simulations, episode, %{schema: schema, metadata: metadata}) do
     Trace.tactical(
       seed,
       guide(schema),
-      Tactical.options(metadata, simulations, 120),
+      Tactical.options(metadata, simulations, Tactical.experience_limit()),
       JSON.decode!(episode)
     )
   end

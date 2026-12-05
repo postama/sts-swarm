@@ -14,6 +14,35 @@ defmodule SpireML.Tactical.Trajectory do
     collect(combat, deck, rng, guide, search, limit, [], captured, advance)
   end
 
+  def replay_actions(combat, selected, limit, captured, advance) when is_list(selected) do
+    {:ok, replay(combat, selected, limit, captured, advance)}
+  catch
+    {:recorded_actions, reason} -> {:error, reason}
+  end
+
+  def replay_actions(_combat, _selected, _limit, _captured, _advance),
+    do: {:error, "Expected a Tactical action list."}
+
+  defp replay(combat, selected, left, captured, advance) do
+    actions =
+      if left > 0 and not Position.terminal?(combat),
+        do: Position.action_references(combat),
+        else: []
+
+    case actions do
+      [] when selected == [] ->
+        {combat, left, captured}
+
+      [] ->
+        throw({:recorded_actions, "Unused recorded actions at the end of combat."})
+
+      actions ->
+        {action, rest} = Position.take_recorded_action!(actions, selected)
+        {captured, next} = advance.(captured, combat, action)
+        replay(next, rest, left - 1, captured, advance)
+    end
+  end
+
   defp step(captured, combat, action), do: {captured, Position.step(combat, action)}
 
   defp collect(combat, deck, rng, guide, search, left, decisions, captured, advance) do

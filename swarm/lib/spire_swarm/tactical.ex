@@ -9,6 +9,8 @@ defmodule SpireSwarm.Tactical do
   alias SpireML.Tactical.{Position, Search, Trajectory}
   alias SpireTactical.{Features, Timing}
 
+  def experience_limit, do: 120
+
   def run(combat, deck, rng, predict, options) do
     limit = Keyword.fetch!(options, :limit)
     guide = search_guide(predict, options)

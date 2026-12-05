@@ -9,13 +9,30 @@ defmodule SpireML.Strategic.Runner do
   @card_rewards [:normal, :upgraded_normal, :rare, :colorless]
 
   def play(run, rng, strategy, guide, search, limit, options \\ []) do
-    {seed, strategic_rng} = RNG.next53(rng)
+    start(run, rng, settings(strategy, guide, search, limit, options, 0), limit, nil)
+  end
 
-    observer = Keyword.get(options, :observer)
+  @doc "Executes recorded public action indices through the same transitions as self-play."
+  def replay_actions(run, strategic_selected, combat_selected_lists, limit, options)
+      when is_list(strategic_selected) and is_list(combat_selected_lists) do
+    replay = %{strategic: strategic_selected, combats: combat_selected_lists, active: []}
+    settings = settings(nil, nil, [], limit, Keyword.put(options, :collect, false), 0)
+    {:ok, start(run, RNG.new(0), settings, limit, replay)}
+  catch
+    {:recorded_actions, reason} -> {:error, reason}
+  end
+
+  def replay_actions(_run, _strategic, _combats, _limit, _options),
+    do: {:error, "Expected Strategic and combat action lists."}
+
+  defp start(run, rng, settings, limit, replay) do
+    {seed, strategic_rng} = RNG.next53(rng)
+    observer = settings.observer
     capture = if observer, do: observer.start(run, run.items.deck, run.items.order, nil)
 
     campaign = %{
       capture: capture,
+      replay: replay,
       steps: 0,
       strategic_rng: strategic_rng,
       combat_seeds: RNG.new(seed),
@@ -38,13 +55,7 @@ defmodule SpireML.Strategic.Runner do
         for act <- @acts, do: 1 + Enum.max_by(Map.values(run.maps[act].rooms), & &1.row).row
       )
 
-    play(
-      run,
-      campaign,
-      settings(strategy, guide, search, limit, options, 0),
-      limit,
-      course_floors
-    )
+    play(run, campaign, settings, limit, course_floors)
   end
 
   def resume({run, campaign, left, course_floors}, strategy, guide, search, options) do
@@ -76,8 +87,10 @@ defmodule SpireML.Strategic.Runner do
 
   def frame(run) do
     observation = ModelObservation.observe(run)
-    actions = decision_actions(Enum.sort(observation.legal_actions.items))
+    frame(run, observation, decision_actions(observation))
+  end
 
+  defp frame(run, observation, actions) do
     previews =
       Enum.map(actions, fn reference ->
         Consequence.preview(run, ModelObservation.engine_action(run, reference))
@@ -86,7 +99,8 @@ defmodule SpireML.Strategic.Runner do
     %{observation: observation, actions: actions, previews: previews}
   end
 
-  defp decision_actions(actions) do
+  defp decision_actions(observation) do
+    actions = Enum.sort(observation.legal_actions.items)
     automatic = Enum.find(actions, &free_gold?/1) || Enum.find(actions, &reward_reveal?/1)
 
     cond do
@@ -132,11 +146,13 @@ defmodule SpireML.Strategic.Runner do
   end
 
   defp play(run, campaign, settings, left, course_floors) do
-    case frame(run) do
-      %{actions: []} ->
+    observation = ModelObservation.observe(run)
+
+    case decision_actions(observation) do
+      [] ->
         finish(campaign, run, :no_run_actions, course_floors)
 
-      %{actions: [action]} ->
+      [action] ->
         advance(
           run,
           ModelObservation.engine_action(run, action),
@@ -146,36 +162,41 @@ defmodule SpireML.Strategic.Runner do
           course_floors
         )
 
-      frame ->
-        if settings.visit, do: settings.visit.(run, frame)
-        input = settings.strategic_frame.(frame)
-        {selected, behavior, rng} = Policy.choose(settings.policy, input, campaign.strategic_rng)
-        action = ModelObservation.engine_action(run, Enum.fetch!(frame.actions, selected))
-
-        decisions =
-          if settings.collect do
-            decision = %{
-              frame: settings.strategic_record.(input),
-              selected: selected,
-              behavior: behavior,
-              floors: MapSet.size(campaign.cleared),
-              boss_clears: count_cleared_bosses(campaign)
-            }
-
-            [decision | campaign.decisions]
-          else
-            campaign.decisions
-          end
-
-        advance(
-          run,
-          action,
-          %{campaign | decisions: decisions, strategic_rng: rng},
-          settings,
-          left,
-          course_floors
-        )
+      actions ->
+        {reference, campaign} = strategic_choice(run, observation, actions, campaign, settings)
+        action = ModelObservation.engine_action(run, reference)
+        advance(run, action, campaign, settings, left, course_floors)
     end
+  end
+
+  defp strategic_choice(_run, _observation, actions, %{replay: replay} = campaign, _settings)
+       when replay != nil do
+    {reference, rest} = Position.take_recorded_action!(actions, replay.strategic)
+    {reference, put_in(campaign.replay.strategic, rest)}
+  end
+
+  defp strategic_choice(run, observation, actions, campaign, settings) do
+    frame = frame(run, observation, actions)
+    if settings.visit, do: settings.visit.(run, frame)
+    input = settings.strategic_frame.(frame)
+    {selected, behavior, rng} = Policy.choose(settings.policy, input, campaign.strategic_rng)
+
+    decisions =
+      if settings.collect do
+        decision = %{
+          frame: settings.strategic_record.(input),
+          selected: selected,
+          behavior: behavior,
+          floors: MapSet.size(campaign.cleared),
+          boss_clears: count_cleared_bosses(campaign)
+        }
+
+        [decision | campaign.decisions]
+      else
+        campaign.decisions
+      end
+
+    {Enum.fetch!(actions, selected), %{campaign | decisions: decisions, strategic_rng: rng}}
   end
 
   defp advance(run, action, campaign, settings, left, course_floors) do
@@ -187,6 +208,7 @@ defmodule SpireML.Strategic.Runner do
 
     campaign =
       if next.phase == :combat and run.phase != :combat do
+        campaign = enter_combat(campaign)
         {seed, seeds} = RNG.next53(campaign.combat_seeds)
 
         %{
@@ -204,6 +226,15 @@ defmodule SpireML.Strategic.Runner do
 
     play(next, campaign, settings, left - 1, course_floors)
   end
+
+  defp enter_combat(%{replay: nil} = campaign), do: campaign
+
+  defp enter_combat(%{replay: %{active: [], combats: [actions | rest]} = replay} = campaign)
+       when is_list(actions),
+       do: %{campaign | replay: %{replay | active: actions, combats: rest}}
+
+  defp enter_combat(_campaign),
+    do: throw({:recorded_actions, "Missing recorded action list for combat."})
 
   defp step(run, {:item, {:die_control, source, _}} = action, observer, capture) do
     {next, capture} = transition(run, action, observer, capture)
@@ -228,6 +259,9 @@ defmodule SpireML.Strategic.Runner do
 
     cond do
       :finish_combat in actions ->
+        if campaign.replay && campaign.replay.active != [],
+          do: throw({:recorded_actions, "Unused recorded actions at the end of combat."})
+
         outcome = Position.outcome(run.combat)
         value = [if(outcome.won, do: 1.0, else: 0.0), outcome.hp_fraction]
         rows = Enum.map(Enum.reverse(campaign.combat_decisions), &Map.put(&1, :value, value))
@@ -261,6 +295,15 @@ defmodule SpireML.Strategic.Runner do
              combat_steps: campaign.combat_steps + 1
          }}
     end
+  end
+
+  defp tactical_step(run, %{replay: replay} = campaign, _settings) when replay != nil do
+    combat = run.combat
+    actions = Position.action_references(combat)
+    {reference, rest} = Position.take_recorded_action!(actions, replay.active)
+    action = {:combat, ModelObservation.engine_action(combat, reference)}
+    campaign = put_in(campaign.replay.active, rest)
+    {action, %{campaign | combat_steps: campaign.combat_steps + 1}}
   end
 
   defp tactical_step(run, campaign, settings) do
@@ -428,6 +471,9 @@ defmodule SpireML.Strategic.Runner do
   defp decision_kind(_, _), do: nil
 
   defp finish(campaign, run, phase, course_floors) do
+    if campaign.replay && campaign.replay != %{strategic: [], combats: [], active: []},
+      do: throw({:recorded_actions, "Unused recorded actions at the end of the campaign."})
+
     complete = phase in [:won, :lost]
     won = phase == :won and Enum.all?(@acts, &(&1 in campaign.bosses))
     floors = MapSet.size(campaign.cleared)

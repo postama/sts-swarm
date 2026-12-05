@@ -4,6 +4,7 @@ defmodule SpireSwarm.Trace do
   alias Spire.{Action, Card, Catalog, Combat, EnemyIntent, EnemyMove, EnemyPattern}
   alias Spire.{ModelObservation, Program, RNG, Run, RunItems, RunMap, State}
   alias Spire.Content.BoardGame.Encounters
+  alias SpireML.Tactical.{Position, Trajectory}
   alias SpireSwarm.{CampaignSelfPlay, Experience, Rollout, Tactical}
 
   @localization Path.expand(
@@ -54,39 +55,88 @@ defmodule SpireSwarm.Trace do
   def verified(_kind, _seed, _start, _count, _digest), do: %{error: "Seed is outside this chunk."}
 
   def tactical(seed, guide, options, expected) do
-    %{combat: combat, deck: deck, relics: relics, encounter: encounter} =
-      game = Rollout.tactical_case(seed)
-
-    initial = start(combat, deck, relics, encounter)
+    {game, initial} = tactical_start(seed)
 
     {episode, final, trace} =
-      Tactical.trace(game, seed, guide, options, initial, fn capture, before, reference ->
-        action = ModelObservation.engine_action(before, reference)
-        {next, effects} = Combat.step(before, action)
-        {record(capture, before, action, next, effects), next}
-      end)
+      Tactical.trace(game, seed, guide, options, initial, &tactical_step/3)
 
     if is_nil(expected) or episode == expected do
       [^seed, _, decisions, value, _] = episode
-
-      status =
-        case value do
-          nil -> :truncated
-          [win, _] when win == 1 -> :wins
-          _ -> :losses
-        end
-
-      trace =
-        finish(trace, final, seed, :tactical_self_play, {status, nil, decisions, 1, nil})
-
-      cond do
-        is_nil(expected) -> trace
-        is_nil(value) -> Map.put(trace, :verification, :capped_record)
-        true -> Map.put(trace, :verification, :experience_record)
-      end
+      trace = finish_tactical(trace, final, seed, decisions, value)
+      if expected, do: Map.put(trace, :verification, :experience_record), else: trace
     else
       %{error: "Replay did not match the recorded Tactical experience."}
     end
+  end
+
+  def tactical_playback(seed, selected, expected) do
+    {game, initial} = tactical_start(seed)
+    limit = Tactical.experience_limit()
+
+    case Trajectory.replay_actions(game.combat, selected, limit, initial, &tactical_step/3) do
+      {:ok, {final, left, trace}} ->
+        outcome = Position.outcome(final)
+
+        value =
+          if Position.terminal?(final), do: [if(outcome.won, do: 1, else: 0), outcome.hp_fraction]
+
+        decisions = limit - left
+
+        if matches_summary?(%{hp: outcome.hp, decisions: decisions, value: value}, expected) do
+          finish_tactical(trace, final, seed, decisions, value)
+          |> Map.put(:verification, :recorded_actions)
+        else
+          %{error: "Playback did not match the recorded Tactical summary."}
+        end
+
+      {:error, reason} ->
+        %{error: reason}
+    end
+  end
+
+  defp tactical_start(seed) do
+    %{combat: combat, deck: deck, relics: relics, encounter: encounter} =
+      game = Rollout.tactical_case(seed)
+
+    {game, start(combat, deck, relics, encounter)}
+  end
+
+  defp tactical_step(capture, before, reference) do
+    action = ModelObservation.engine_action(before, reference)
+    {next, effects} = Combat.step(before, action)
+    {record(capture, before, action, next, effects), next}
+  end
+
+  defp finish_tactical(trace, final, seed, decisions, value) do
+    status =
+      case value do
+        nil -> :truncated
+        [win, _] when win == 1 -> :wins
+        _ -> :losses
+      end
+
+    finish(trace, final, seed, :tactical_self_play, {status, nil, decisions, 1, nil})
+  end
+
+  def campaign_playback(seed, strategic, combats, expected) do
+    case CampaignSelfPlay.replay(seed, strategic, combats, __MODULE__) do
+      {:ok, result} ->
+        stats = CampaignSelfPlay.summary(result)
+
+        if matches_summary?(stats, expected) do
+          finish_campaign(seed, result, stats, :recorded_actions)
+        else
+          %{error: "Playback did not match the recorded campaign summary."}
+        end
+
+      {:error, reason} ->
+        %{error: reason}
+    end
+  end
+
+  defp matches_summary?(actual, expected) do
+    actual == expected or
+      Map.new(actual, fn {key, value} -> {Atom.to_string(key), value} end) == expected
   end
 
   def campaign(seed, strategic, tactical, options, expected) do
@@ -98,22 +148,26 @@ defmodule SpireSwarm.Trace do
     if Experience.digest(CampaignSelfPlay.encode_episode(episode)) == expected do
       [^seed, stats, _, _, _] = episode
 
-      status =
-        cond do
-          stats.wins == 1 -> :wins
-          stats.losses == 1 -> :losses
-          true -> :truncated
-        end
-
-      outcome = {status, stats.hp, stats.decisions, @acts[result.final_run.region], nil}
-
-      result.capture
-      |> finish(result.final_run, seed, :campaign_self_play, outcome)
-      |> put_in([:summary, :floors_cleared], stats.total_floors)
-      |> Map.put(:verification, :experience_record)
+      finish_campaign(seed, result, stats, :experience_record)
     else
       %{error: "Replay did not match the recorded campaign experience."}
     end
+  end
+
+  defp finish_campaign(seed, result, stats, verification) do
+    status =
+      cond do
+        stats.wins == 1 -> :wins
+        stats.losses == 1 -> :losses
+        true -> :truncated
+      end
+
+    outcome = {status, stats.hp, stats.decisions, @acts[result.final_run.region], nil}
+
+    result.capture
+    |> finish(result.final_run, seed, :campaign_self_play, outcome)
+    |> put_in([:summary, :floors_cleared], stats.total_floors)
+    |> Map.put(:verification, verification)
   end
 
   @doc false

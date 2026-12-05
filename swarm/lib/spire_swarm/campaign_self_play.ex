@@ -7,6 +7,8 @@ defmodule SpireSwarm.CampaignSelfPlay do
   alias SpireSwarm.{Experience, Rollout, Tactical}
   alias SpireTactical.RunFeatures
 
+  @limit 2_000
+  @combat_limit 150
   @acts %{exordium: 1, city: 2, beyond: 3}
 
   def play(seed, strategic, tactical, options, observer \\ nil),
@@ -24,7 +26,7 @@ defmodule SpireSwarm.CampaignSelfPlay do
     guide = Tactical.search_guide(tactical, search)
 
     settings = [
-      combat_limit: 150,
+      combat_limit: @combat_limit,
       sample_combat: mode == :sample,
       observer: observer,
       strategic_frame: &prepare/1,
@@ -40,7 +42,7 @@ defmodule SpireSwarm.CampaignSelfPlay do
         case checkpoint do
           nil ->
             {run, rng} = Rollout.campaign_case(seed)
-            Runner.play(run, rng, strategy, guide, search, 2_000, settings)
+            Runner.play(run, rng, strategy, guide, search, @limit, settings)
 
           checkpoint ->
             Runner.resume(checkpoint, strategy, guide, search, settings)
@@ -51,6 +53,15 @@ defmodule SpireSwarm.CampaignSelfPlay do
       {:continue, state} -> {:continue, {state, dictionary}}
       %{} -> {result, episode(seed, result, Experience.dictionary_entries(dictionary))}
     end
+  end
+
+  def replay(seed, strategic, combats, observer) do
+    {run, _rng} = Rollout.campaign_case(seed)
+
+    Runner.replay_actions(run, strategic, combats, @limit,
+      combat_limit: @combat_limit,
+      observer: observer
+    )
   end
 
   def prepare(%{observation: observation, actions: actions, previews: previews}),
@@ -67,13 +78,13 @@ defmodule SpireSwarm.CampaignSelfPlay do
   defp encode_json({:json_frame, raw}, _encoder), do: raw
   defp encode_json(value, encoder), do: JSON.protocol_encode(value, encoder)
 
-  defp episode(seed, result, dictionary) do
+  def summary(result) do
     run = result.final_run
     act = Map.fetch!(@acts, run.region)
     hp = State.actor!(run.items.state, run.items.owner).hp
     combats = result.combats
 
-    stats = %{
+    %{
       count: 1,
       wins: flag(result.won),
       losses: flag(result.status == :lost),
@@ -90,7 +101,9 @@ defmodule SpireSwarm.CampaignSelfPlay do
       card_claims: Map.get(result.decision_mix, :card_claims, 0),
       card_skips: Map.get(result.decision_mix, :card_skips, 0)
     }
+  end
 
+  defp episode(seed, result, dictionary) do
     strategic =
       result.capped_strategic ||
         Enum.map(result.strategic, fn row ->
@@ -98,7 +111,7 @@ defmodule SpireSwarm.CampaignSelfPlay do
         end)
 
     tactical =
-      Enum.map(combats, fn combat ->
+      Enum.map(result.combats, fn combat ->
         %{
           hp: combat.outcome.hp,
           deck_size: combat.deck_size,
@@ -112,7 +125,7 @@ defmodule SpireSwarm.CampaignSelfPlay do
         do: tactical ++ [%{selected: result.pending_combat}],
         else: tactical
 
-    [seed, stats, strategic, tactical, dictionary]
+    [seed, summary(result), strategic, tactical, dictionary]
   end
 
   defp flag(true), do: 1

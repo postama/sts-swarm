@@ -31,6 +31,11 @@ defmodule SpireSwarm.Worker do
       when is_map(state) and is_integer(seed) and simulations in 1..64 and is_binary(episode),
       do: trace_reply(fn -> TacticalWorker.trace(seed, simulations, episode, state) end, state)
 
+  def handle_call(["playback", kind, seed, json], _from, state)
+      when kind in ["tactical_self_play", "campaign_self_play"] and is_integer(seed) and
+             is_binary(json),
+      do: trace_reply(fn -> playback(kind, seed, JSON.decode(json)) end, state)
+
   def handle_call(["campaign_segment", seed, simulations, checkpoint, digest], _from, state)
       when is_map(state) and is_integer(seed) and simulations in 1..64,
       do:
@@ -107,6 +112,14 @@ defmodule SpireSwarm.Worker do
     result = Task.await(Task.async(fn -> Rollout.run_chunk(kind, start, count) end), :infinity)
     {:reply, JSON.encode!(result), state}
   end
+
+  defp playback("tactical_self_play", seed, {:ok, [selected, summary]}),
+    do: Trace.tactical_playback(seed, selected, summary)
+
+  defp playback("campaign_self_play", seed, {:ok, [strategic, combats, summary]}),
+    do: Trace.campaign_playback(seed, strategic, combats, summary)
+
+  defp playback(_kind, _seed, _payload), do: %{error: "Invalid recorded playback payload."}
 
   defp trace_reply(callback, state), do: task_reply(fn -> JSON.encode!(callback.()) end, state)
 

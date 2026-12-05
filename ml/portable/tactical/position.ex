@@ -25,6 +25,25 @@ defmodule SpireML.Tactical.Position do
     end)
   end
 
+  @doc "Returns sorted public action references without constructing the model observation."
+  def action_references(combat) do
+    combat
+    |> ModelObservation.combat_action_pairs()
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.uniq()
+  end
+
+  def take_recorded_action!(actions, [selected | rest])
+      when is_integer(selected) and selected >= 0 do
+    case Enum.fetch(actions, selected) do
+      {:ok, action} -> {action, rest}
+      :error -> throw({:recorded_actions, "Recorded action index is outside the legal actions."})
+    end
+  end
+
+  def take_recorded_action!(_actions, _selected),
+    do: throw({:recorded_actions, "Missing or invalid recorded action index."})
+
   def frame(combat), do: frame(combat, observe(combat))
 
   def frame(combat, frame) do
