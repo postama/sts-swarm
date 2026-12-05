@@ -2,67 +2,108 @@ defmodule SpireTactical.RunFeatures do
   @moduledoc "Shared public run decision features for native and browser inference."
   import SpireTactical.Features,
     only: [
+      action: 9,
       action_kind: 1,
+      board: 2,
       collapse_entities: 1,
       entity: 7,
       flag: 1,
       ordered_entities: 3,
       run_entity: 2,
       run_entity: 3,
+      scale: 2,
+      validate_actions!: 3,
       zeros: 1
     ]
 
   @doc "Encodes matching legal run references and public consequence previews in candidate order."
   def prepare_run_frame(observation, references, previews) do
-    unless length(references) == length(previews),
-      do: raise(ArgumentError, "each candidate requires a preview")
+    validate_actions!(observation, references, previews)
 
     {player, actor} =
       Enum.find(observation.items.state.actors, fn {_, a} -> a.role == :player end)
 
-    shared = run_entities(observation, player, actor)
+    context =
+      observation
+      |> Map.take([
+        :region,
+        :floor,
+        :ascension,
+        :bosses_defeated,
+        :phase,
+        :room,
+        :act_keys,
+        :act_four_unlocked
+      ])
+      |> Map.put(:run_character, observation.character)
+
+    {entities, slots} =
+      board(run_entity(:context, context), run_entities(observation, player, actor))
+
     routes = Enum.group_by(observation.map.paths.items, &elem(&1, 0), &elem(&1, 1))
+    alive = %{player => actor.hp > 0}
 
-    Enum.zip_with(references, previews, fn reference, preview ->
-      unless reference in observation.legal_actions.items,
-        do: raise(ArgumentError, "action must be a legal reference in this frame")
+    actions =
+      Enum.zip_with(references, previews, fn reference, preview ->
+        {kind, source, targets, detail} = run_selection(reference)
+        reachable = reachable_rooms(routes, Enum.filter(targets, &match?({:room, _}, &1)))
 
-      {kind, source, targets, detail} = run_selection(reference)
-      reachable = reachable_rooms(routes, Enum.filter(targets, &match?({:room, _}, &1)))
+        route_keys =
+          Enum.flat_map(reachable, fn id ->
+            [{:room, id} | Enum.map(Map.get(routes, id, []), &{:path, id, &1})]
+          end)
 
-      entities =
-        Enum.map(shared, fn {key, entity} ->
-          secondary = key in targets or route_member?(key, reachable)
-          %{entity | joins: [flag(key == source), flag(secondary)]}
-        end)
+        number =
+          if is_number(detail), do: detail, else: (is_map(detail) && detail[:die_step]) || nil
 
-      {deck, other} = Enum.split_with(entities, &match?(%{deck_copy: true}, &1))
-      deck = Enum.map(deck, &Map.delete(&1, :deck_copy))
-
-      deck = collapse_entities(deck)
-
-      context =
-        observation
-        |> Map.take([
-          :region,
-          :floor,
-          :ascension,
-          :bosses_defeated,
-          :phase,
-          :room,
-          :act_keys,
-          :act_four_unlocked
-        ])
-        |> Map.merge(%{
-          run_character: observation.character,
+        mechanics = %{
           action_kind: kind,
           action_detail: detail,
-          consequence:
-            Map.put(Map.delete(preview, :actors), :player_change, preview.actors[player])
-        })
+          boundary: preview[:boundary]
+        }
 
-      %{entities: Enum.sort([run_entity(:context, context) | deck ++ other]), action: zeros(3)}
-    end)
+        keys = get_in(preview, [:keys_gained, :items]) || []
+
+        scalars =
+          [
+            scale(:count, preview[:carried_deck_size_delta] || 0),
+            scale(:count, preview[:relic_count_delta] || 0),
+            Enum.count(keys) / 4,
+            scale(:energy, number || 0),
+            flag(kind == :enter_room),
+            flag(match?({:shop, _}, reference)),
+            flag(observation.room == :campfire),
+            flag(
+              kind in [
+                :reveal_reward,
+                :claim_reward,
+                :skip_reward,
+                :claim_run_reward,
+                :claim_sapphire,
+                :claim_bonus_potion,
+                :skip_bonus_potion,
+                :discard_for_reward,
+                :reveal_encounter_reward,
+                :skip_encounter_reward
+              ] or
+                match?({:claim_reward, _, _}, reference)
+            )
+          ] ++ zeros(8)
+
+        action(
+          preview,
+          mechanics,
+          %{},
+          number,
+          [[source], targets, route_keys],
+          scalars,
+          [player],
+          alive,
+          slots
+        )
+      end)
+
+    %{entities: entities, actors: [Map.fetch!(slots, :player)], actions: actions}
   end
 
   defp run_entities(o, player, actor) do
@@ -78,7 +119,7 @@ defmodule SpireTactical.RunFeatures do
     deck =
       for {copy, card} <- o.items.deck.items do
         mechanics = %{owned_card: run_card(card), bottled: copy in bottled}
-        {{:card, copy}, Map.put(run_entity(:card, mechanics), :deck_copy, true)}
+        {{:card, copy}, run_entity(:card, mechanics)}
       end
 
     player_entity =
@@ -182,7 +223,7 @@ defmodule SpireTactical.RunFeatures do
     [
       {:player, player_entity},
       {:services, run_entity(:context, context)}
-      | deck ++
+      | collapse_entities(deck) ++
           map_rooms ++
           paths ++
           boss ++
@@ -257,10 +298,6 @@ defmodule SpireTactical.RunFeatures do
       Enum.reduce(Map.get(routes, id, []), MapSet.put(seen, id), &reachable(routes, &1, &2))
     end
   end
-
-  defp route_member?({:room, id}, reachable), do: id in reachable
-  defp route_member?({:path, from, _}, reachable), do: from in reachable
-  defp route_member?(_, _), do: false
 
   defp run_selection({:enter_room, id}), do: {:enter_room, {:room, id}, [{:room, id}], nil}
 

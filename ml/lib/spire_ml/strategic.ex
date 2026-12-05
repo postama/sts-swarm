@@ -265,7 +265,7 @@ defmodule SpireML.Strategic do
 
       schema =
         examples
-        |> Stream.flat_map(& &1.prepared)
+        |> Stream.map(& &1.prepared)
         |> Encoder.replay_schema(previous && previous.schema)
 
       network = model.build(schema, config)

@@ -44,7 +44,7 @@ defmodule SpireML.Encoder do
 
   defp token_categories(prepared) do
     prepared
-    |> Stream.flat_map(& &1.entities)
+    |> Stream.flat_map(&(&1.entities ++ &1.actions))
     |> Stream.flat_map(& &1.tokens)
     |> Stream.flat_map(fn {field, tag, parent, _numbers} -> [field, tag, parent] end)
     |> Enum.uniq()
