@@ -217,3 +217,4 @@ When initiating the Track 1 design pass, produce a technical plan focused concre
 - **Retire completed planning docs:** Delete or archive implemented plan documents once fully implemented so repo docs reflect current reality rather than stale plans.
 - **Prune unexercised code paths:** Clean up dead or superseded code paths (e.g., native-only local runner paths if superseded by browser-side learning, or retired prototype harnesses).
 - **Public repo hygiene:** Verify no local secrets, Wrangler tokens, or private/copyrighted reference assets (`assets/`) are committed before pushing publicly to GitHub.
+- **Visual Run Playthrough (UI Enhancement):** Upgrade the instant Run Inspector with visual playthrough rendering using original vectorized/simplified SVG art assets (map graph and chosen route highlight, character/enemy/intent visuals, card/relic/potion/status icons, and HP/Block bars) so users can visually watch a run unfold and step through turns.
