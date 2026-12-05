@@ -3,7 +3,7 @@ import { decode, encode } from "./protocol.mjs";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-const tierOne = new Set(["manifest", "lifecycle", "result"]);
+const tierOne = new Set(["manifest", "lifecycle", "result", "training"]);
 
 function committed(transaction) {
   return new Promise((resolve, reject) => {

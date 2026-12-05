@@ -19,7 +19,10 @@ export function mix(...args) {
   if (result.status !== 0) throw new Error(`mix ${args[0]} failed`);
 }
 
-export const tacticalAssets = ["blobs.mjs", "tactical_experience.mjs", "tactical_experience_worker.mjs", "model_runtime.mjs"];
+export const tacticalAssets = [
+  "blobs.mjs", "tactical_experience.mjs", "tactical_experience_worker.mjs", "model_runtime.mjs",
+  "run_model.mjs", "tactical_trainer.mjs", "browser_model.mjs", "train_worker.mjs",
+];
 export const ortAssets = [
   "ort.webgpu.min.mjs", "ort.wasm.min.mjs",
   ...["", ".jsep", ".jspi"].flatMap((variant) =>
@@ -30,7 +33,8 @@ export const ortDist = join(web, "node_modules/onnxruntime-web/dist");
 const contentTypes = {
   mjs: "text/javascript", js: "text/javascript", html: "text/html", json: "application/json",
   css: "text/css", webmanifest: "application/manifest+json", png: "image/png",
-  wasm: "application/wasm", tar: "application/x-tar", onnx: "application/octet-stream", txt: "text/plain",
+  wasm: "application/wasm", tar: "application/x-tar", onnx: "application/octet-stream",
+  bin: "application/octet-stream", txt: "text/plain",
 };
 
 export async function loadSwarmAssets(skipCook) {

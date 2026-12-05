@@ -1,7 +1,7 @@
 export const protocolVersion = 3;
 export const maxLeaseMs = 15_000;
 const maxChunks = 1024;
-const adminTypes = ["manifest", "lifecycle"];
+const adminTypes = ["manifest", "lifecycle", "training"];
 const statuses = ["active", "paused", "canceled"];
 
 const fields = {
@@ -10,11 +10,15 @@ const fields = {
   claim: ["manifest_id", "chunk_index", "peer_id", "expires_at"],
   result: ["manifest_id", "chunk_index", "peer_id", "digest", "summary"],
   lifecycle: ["manifest_id", "status", "revision"],
+  training: ["manifest_id", "model_revision", "initial_loss", "epochs", "examples", "optimizer_steps"],
+  blob_request: ["digest"],
+  blob_part: ["digest", "index", "parts", "data"],
   presence: ["peer_id", "slot_sims_per_sec_milli"],
   sync: ["manifests"],
   sync_done: [],
 };
 const tacticalFields = ["model_revision", "simulations"];
+const learningFields = ["series_id", "round", "rounds"];
 const summaryFields = ["count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii"];
 const campaignSummaryFields = [...summaryFields, "total_floors"];
 const identifier = (value) => typeof value === "string" && /^[A-Za-z0-9_.:-]{1,128}(?![\s\S])/.test(value);
@@ -24,6 +28,9 @@ const hex = (value, size) => typeof value === "string" && value.length === size 
 export const toHex = (bytes) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 export const fromHex = (value) => Uint8Array.from(value.match(/../g), (byte) => Number.parseInt(byte, 16));
 const positive = (value) => nonnegative(value) && value > 0;
+const loss = (value) => Number.isFinite(value) && value >= 0;
+export const blobPartBytes = 12 * 1024;
+export const maxBlobParts = 2048;
 
 function hasFields(value, keys) {
   return value !== null && typeof value === "object" &&
@@ -42,6 +49,14 @@ const validFields = {
   result: (m) => validChunkFields(m) && typeof m.digest === "string" && /^[0-9a-f]{64}(?![\s\S])/.test(m.digest) &&
     validSummary(m.summary),
   lifecycle: (m) => identifier(m.manifest_id) && validLifecycle(m) && positive(m.revision),
+  training: (m) => identifier(m.manifest_id) && hex(m.model_revision, 32) &&
+    loss(m.initial_loss) && positive(m.examples) && positive(m.optimizer_steps) &&
+    Array.isArray(m.epochs) && m.epochs.length === 3 && m.epochs.every((epoch) =>
+      Array.isArray(epoch) && epoch.length === 2 && epoch.every(loss)),
+  blob_request: (m) => hex(m.digest, 32),
+  blob_part: (m) => hex(m.digest, 32) && positive(m.parts) && m.parts <= maxBlobParts &&
+    nonnegative(m.index) && m.index < m.parts && typeof m.data === "string" &&
+    m.data.length > 0 && m.data.length <= blobPartBytes * 4 / 3,
   presence: (m) => identifier(m.peer_id) && Array.isArray(m.slot_sims_per_sec_milli) &&
     m.slot_sims_per_sec_milli.length <= 64 && m.slot_sims_per_sec_milli.every(nonnegative),
   sync_done: () => true,
@@ -59,15 +74,22 @@ function validSummary(summary) {
 
 function validWorkload(m) {
   if (m.workload !== "tactical_self_play") return ["combat", "run"].includes(m.workload);
-  return hex(m.model_revision, 32) && positive(m.simulations) && m.simulations <= 64 && m.chunk_size <= 4;
+  return hex(m.model_revision, 32) && positive(m.simulations) && m.simulations <= 64 && m.chunk_size <= 4 &&
+    (!Object.hasOwn(m, "round") || (
+      identifier(m.series_id) && positive(m.round) && positive(m.rounds) && m.round <= m.rounds &&
+      m.rounds <= 20 && m.id === roundId(m.series_id, m.round)
+    ));
 }
+
+export const roundId = (series, round) => `${series}:${round}`;
 
 function validLifecycle(message) {
   return statuses.includes(message.status) && nonnegative(message.revision);
 }
 
 export function sameManifest(left, right) {
-  return [...fields.manifest, ...tacticalFields, "room", "type", "protocol_version"].every((key) => left[key] === right[key]);
+  return [...fields.manifest, ...tacticalFields, ...learningFields, "room", "type", "protocol_version"]
+    .every((key) => left[key] === right[key]);
 }
 
 export function sameSummary(left, right) {
@@ -86,7 +108,8 @@ function validate(message) {
   const type = message?.type;
   const admin = adminTypes.includes(type);
   const authFields = admin ? ["room", "signature"] : [];
-  const extra = type === "manifest" && message.workload === "tactical_self_play" ? tacticalFields : [];
+  const extra = type === "manifest" && message.workload === "tactical_self_play"
+    ? [...tacticalFields, ...(Object.hasOwn(message, "round") ? learningFields : [])] : [];
   if (!message || message.protocol_version !== protocolVersion || typeof type !== "string" || !Object.hasOwn(fields, type) ||
       !hasFields(message, ["type", "protocol_version", ...fields[type], ...extra, ...authFields]) || !validFields[type](message) ||
       (admin && (!validRoom(message.room) || !hex(message.signature, 64)))) {
@@ -140,6 +163,7 @@ export class ManifestState {
   #leases = new Map();
   #lifecycle = Object.freeze({ status: "active", revision: 0 });
   #authority;
+  #training;
   results = new Map();
 
   static async create(manifest, authority) {
@@ -165,6 +189,25 @@ export class ManifestState {
 
   get lifecycle() {
     return this.#lifecycle;
+  }
+
+  get training() {
+    return this.#training;
+  }
+
+  async acceptTraining(message) {
+    await verifyAdmin(message, this.#authority);
+    if (message.type !== "training" || message.manifest_id !== this.manifest.id || !this.manifest.round) {
+      throw new Error("Unexpected Tactical training report");
+    }
+    if (this.#training) {
+      if (this.#training.model_revision !== message.model_revision) throw new Error("Conflicting Tactical training revision");
+      return false;
+    }
+    this.#training = Object.freeze({
+      ...message, epochs: Object.freeze(message.epochs.map(Object.freeze)),
+    });
+    return true;
   }
 
   async updateLifecycle(message) {
@@ -234,6 +277,7 @@ export function delta(replica, sync) {
       const byte = Number.parseInt(known?.completed.slice(offset, offset + 2), 16);
       if (!(byte & (1 << (index % 8)))) messages.push(result);
     }
+    if (state.training) messages.push(state.training);
   }
   return messages;
 }

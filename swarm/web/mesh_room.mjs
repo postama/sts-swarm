@@ -75,12 +75,13 @@ export class MeshRoom {
   rejected = 0;
   sync = { requests: 0, sentManifests: 0, sentResults: 0 };
 
-  constructor({ url, iceServers, hello, replica, apply, rates, onChange, onError }) {
+  constructor({ url, iceServers, hello, replica, apply, rates, onChange, onError, blobs }) {
     this.hello = wireMessage("hello", hello);
     this.replica = replica;
     this.apply = apply;
     this.rates = rates;
     this.onChange = onChange;
+    this.blobs = blobs;
     this.rtc = new RtcRoom({
       url, iceServers, peerId: hello.peer_id, onJoined: onChange, onError,
       onOpen: (peer) => {
@@ -100,6 +101,7 @@ export class MeshRoom {
         clearTimeout(peer.syncTimeout);
         this.#peers.delete(peer);
         if (this.ready.get(peer.remoteId) === peer) this.ready.delete(peer.remoteId);
+        this.blobs?.disconnect(peer);
         onChange();
       },
     });
@@ -222,7 +224,9 @@ export class MeshRoom {
 
   async #receiveLive(peer, message) {
     try {
-      if (message.type === "presence") {
+      if (message.type === "blob_request" || message.type === "blob_part") {
+        this.blobs?.receive(peer, message);
+      } else if (message.type === "presence") {
         if (message.peer_id !== peer.remoteId || message.slot_sims_per_sec_milli.length !== peer.hello.workers) {
           throw new Error("Unexpected presence");
         }

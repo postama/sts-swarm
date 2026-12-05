@@ -95,9 +95,9 @@ deterministic.
 
 ## Deployment
 
-Elixir is required for the deployed simulator and the model training pipeline,
-including policy/value training, MCTS, and reinforcement learning through
-self-play (with optional lightweight auxiliary targets). Verify simulator
+Elixir is required for the deployed simulator and native training pipeline.
+The browser swarm also supports Tactical policy/value training in Web Workers
+while running the same deterministic Elixir simulator and search. Verify simulator
 behavior with deterministic replays that cover legal actions, state transitions,
 and player-visible observations. Record rule corrections and known gameplay gaps
 in the catalog evidence.
@@ -118,6 +118,10 @@ Scheduling leases expire independently of replicated state. Browsers retain
 signed experiment metadata and chunk summaries locally by room and admin key
 and share recovered state through peer sync. Optional remote storage uses
 content-addressed blobs and a completion index outside the simulator.
+Browser Tactical learning exchanges content-addressed trajectories, weights,
+and optimizer state over WebRTC. Administrators sign new rounds and training
+reports. The browser can run a complete series using IndexedDB and peer
+transfers, with no remote artifact store or native learner.
 Each swarm session pins a public key for manifest publication and lifecycle
 commands. Compute invites convey the public pin, and administration requires
 the private signing key. A mobile control peer can observe and administer

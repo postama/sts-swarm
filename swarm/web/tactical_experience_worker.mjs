@@ -1,10 +1,10 @@
-import { modelBundle } from "./blobs.mjs";
-import { createTacticalModel } from "./model_runtime.mjs";
+import { openRunModel } from "./run_model.mjs";
 import { createWorker } from "./worker_pool.mjs";
 
 let loaded;
 
-async function load(base, revision, provider) {
+async function load(base, manifest, provider, modelBytes) {
+  const revision = manifest.model_revision;
   if (loaded?.revision === revision) return loaded;
   if (loaded) {
     const old = loaded;
@@ -12,8 +12,7 @@ async function load(base, revision, provider) {
     await old.model.close();
   }
 
-  const { bytes, schema } = await modelBundle(base, revision, location.origin);
-  const model = await createTacticalModel(bytes, schema, provider);
+  const { model, schema } = await openRunModel(base, manifest, provider, modelBytes);
   globalThis.spireTacticalPredict = async (packed) => JSON.stringify(await model.predict(packed, true));
   loaded = { revision, schema, model };
   return loaded;
@@ -48,10 +47,10 @@ function summarize(episodes) {
   return summary;
 }
 
-self.onmessage = async ({ data: { base, manifest, index, provider } }) => {
+self.onmessage = async ({ data: { base, manifest, index, provider, modelBytes } }) => {
   try {
     const { id, model_revision: revision, start_seed: seed, chunk_size: count, simulations } = manifest;
-    const { schema } = await load(base, revision, provider);
+    const { schema } = await load(base, manifest, provider, modelBytes);
     const episodes = [];
     for (let offset = 0; offset < count; offset++) {
       episodes.push(await episode(seed + index * count + offset, simulations, schema));

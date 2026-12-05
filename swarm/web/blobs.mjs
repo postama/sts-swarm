@@ -55,3 +55,12 @@ export async function bundledWeights(site) {
   ]);
   return { bytes, schema };
 }
+
+let schemaRequest;
+export function bundledTacticalSchema(site) {
+  return schemaRequest ??= modelFiles(undefined, bundledTrainingModel, site)
+    .then((files) => files.schema()).catch((error) => {
+      schemaRequest = undefined;
+      throw error;
+    });
+}

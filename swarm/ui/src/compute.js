@@ -49,14 +49,15 @@ export function createCompute({ count, provider, peerId, runs, room, store, remo
     let fallback;
     for (const run of runs.values()) {
       if (run.state.manifest.engine_version !== engineVersion || run.end != null || run.state.lifecycle.status !== "active") continue;
-      const { workload, model_revision } = run.state.manifest;
-      if (workload === "tactical_self_play" && model_revision !== bundledModel && !remoteStorage()) continue;
+      const { workload, model_revision, round } = run.state.manifest;
+      if (round && !run.modelBytes) continue;
+      if (!round && workload === "tactical_self_play" && model_revision !== bundledModel && !remoteStorage()) continue;
       const now = Date.now();
       for (let index = 0; index < run.state.manifest.chunk_count; index++) {
         if (!run.state.available(index, now) || [...busySlots.values()].some((job) =>
           job.run === run && job.index === index)) continue;
         if (index % peers.length === rank) return { run, index };
-        fallback ??= { run, index };
+        if (!round || performance.now() - run.start > 3000) fallback ??= { run, index };
       }
     }
     return fallback;
@@ -104,7 +105,8 @@ export function createCompute({ count, provider, peerId, runs, room, store, remo
       const start = start_seed + index * chunk_size;
       let outcome;
       if (isTactical) {
-        outcome = await tactical.run(slot, store.base, remoteStorage() ? store : localStore, manifest, index);
+        const storage = !manifest.round && remoteStorage() ? store : localStore;
+        outcome = await tactical.run(slot, store.base, storage, manifest, index, run.modelBytes);
       } else {
         try {
           outcome = await pool.run(slot, workload, start, chunk_size);

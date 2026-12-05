@@ -73,9 +73,11 @@ export const chartMetrics = {
   act_iii: { label: "Act III %", percent: true },
   wins: { label: "Win %", percent: true },
   hp: { label: "Mean HP", percent: false },
+  loss: { label: "Training loss", percent: false },
 };
 
-export const metricsFor = (workload) => workload === "run" ? ["act_ii", "act_iii", "wins", "hp"] : ["wins", "hp"];
+export const metricsFor = (workload, rounds = false) => workload === "run" ? ["act_ii", "act_iii", "wins", "hp"] :
+  rounds && workload === "tactical_self_play" ? ["wins", "hp", "loss"] : ["wins", "hp"];
 
 function metricValue(count, total, metric) {
   return count ? (chartMetrics[metric].percent ? 100 * total : total) / count : null;
@@ -89,20 +91,23 @@ export function progressData(experiments, workload, metric) {
   // Legacy IDs carry no creation time. Keep their replica order ahead of timestamped IDs.
   const runs = experiments.filter(({ manifest }) => manifest.workload === workload)
     .toSorted(({ manifest: a }, { manifest: b }) => {
-      const aTime = timeOrderedId.test(a.id);
-      const bTime = timeOrderedId.test(b.id);
-      if (aTime && bTime) return a.id.localeCompare(b.id);
+      const aTime = timeOrderedId.test(a.series_id ?? a.id);
+      const bTime = timeOrderedId.test(b.series_id ?? b.id);
+      if (aTime && bTime) return (a.series_id ?? a.id).localeCompare(b.series_id ?? b.id) || a.round - b.round;
       return Number(aTime) - Number(bTime);
     });
   const labels = runs.map(({ manifest }, index) =>
-    `#${index + 1} · ${manifest.model_revision ? short(manifest.model_revision) : shortExperiment(manifest.id)}`);
+    `${manifest.round ? "Round " + manifest.round : "#" + (index + 1)} · ${manifest.model_revision ? short(manifest.model_revision) : shortExperiment(manifest.id)}`);
   const totals = runs.map(({ results }) => summary(results));
-  const series = experimentSeries(metric, totals.map((total) => metricValue(total.count, total[metric], metric)));
-  const details = runs.map(({ manifest }, index) => [
+  const series = experimentSeries(metric, runs.map(({ training }, index) =>
+    metric === "loss" ? training?.epochs.at(-1)[0] ?? null :
+      metricValue(totals[index].count, totals[index][metric], metric)));
+  const details = runs.map(({ manifest, training }, index) => [
     `Experiment: ${manifest.id}`,
     `Workload: ${workloadNames[manifest.workload]}`,
     ...(manifest.model_revision ? [`Model: ${manifest.model_revision.slice(0, 32)}`, manifest.model_revision.slice(32)] : []),
     runProgress(manifest, totals[index].count),
+    ...(training ? [`Training loss ${training.epochs.at(-1)[0].toFixed(4)}`] : []),
   ]);
   return { labels, series, details };
 }

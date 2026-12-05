@@ -1,8 +1,11 @@
 import { DurableRoom } from "../../web/durable_room.mjs";
-import { readBlob } from "../../web/blobs.mjs";
+import { bundledWeights, readBlob } from "../../web/blobs.mjs";
+import { encodeBrowserModel } from "../../web/browser_model.mjs";
+import { PeerBlobs } from "../../web/peer_blobs.mjs";
+import { freshWeights, readWeights } from "../../web/tactical_trainer.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
-import { ManifestState, pinAuthority, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
+import { ManifestState, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import { experimentId } from "./metrics.js";
 
@@ -27,6 +30,10 @@ export function createSession(onChange) {
   let mesh;
   let store;
   let localStore;
+  let peerBlobs;
+  const offeredBlobs = new Set();
+  let learning;
+  let trainingWorker;
   let cachedManifests = new Set();
   let localStorageStatus = "Connect to a room to use its browser cache.";
   let clearingCache = false;
@@ -41,6 +48,7 @@ export function createSession(onChange) {
   let closed = false;
   let initializing = false;
   let busy = false;
+  let launching = false;
   let refreshing = false;
   let timer;
   let storageStatus = "Checking durable storage…";
@@ -82,14 +90,16 @@ export function createSession(onChange) {
     return {
       peerId, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
       joined: mesh?.joined ?? false, connected: mesh?.ready.size ?? 0,
-      runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy, error,
+      runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error,
       canSign: Boolean(mesh && credentials), hasBackup: Boolean(credentials), selectedId,
       engineVersion: reference?.manifest.engine_version ?? peers[0]?.engineVersion,
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      experiments: [...runs.values()].map(({ state, durable, matchingReference, mismatches }) => ({
+      trainingStatus: learning?.status,
+      experiments: [...runs.values()].map(({ state, durable, matchingReference, mismatches, modelBytes, trainingError }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
+        training: state.training, modelReady: Boolean(modelBytes), trainingError,
         durableChunks: [...durable],
         parity: { matchedChunks: matchingReference ? state.results.size : null, mismatches },
       })),
@@ -140,6 +150,7 @@ export function createSession(onChange) {
           Object.keys(reference.manifest).every((key) => key === "id" || reference.manifest[key] === message[key]),
       };
       runs.set(message.id, run);
+      if (message.round) offeredBlobs.add(message.model_revision);
       selectedId ??= message.id;
       if (computeEngine && !source) save(message);
       if (source !== "local") await remember(message, run);
@@ -148,8 +159,11 @@ export function createSession(onChange) {
     const run = runs.get(message.manifest_id);
     if (!run) return false;
     if (message.type === "claim") return run.state.claim(message, Date.now());
-    const applied = message.type === "lifecycle" ? await run.state.updateLifecycle(message) : accept(run, message);
+    const applied = message.type === "lifecycle" ? await run.state.updateLifecycle(message) :
+      message.type === "training" ? await run.state.acceptTraining(message) : accept(run, message);
     if (applied) {
+      if (run.state.manifest.round && message.type === "result") offeredBlobs.add(message.digest);
+      if (message.type === "training") offeredBlobs.add(message.model_revision);
       if (computeEngine && !source) save(message);
       if (source !== "local") await remember(message, run);
     }
@@ -189,6 +203,7 @@ export function createSession(onChange) {
   }
 
   function save(message) {
+    if (runs.get(message.id ?? message.manifest_id)?.state.manifest.round) return;
     const key = message.id ?? `${message.manifest_id}/${message.chunk_index ?? "lifecycle"}`;
     pending.set(key, message);
   }
@@ -220,7 +235,7 @@ export function createSession(onChange) {
   }
 
   async function refreshStore(initial = false) {
-    if (!store || refreshing) return;
+    if (!store || refreshing || params.get("storage") === "off") return;
     refreshing = true;
     try {
       const messages = await store.load().catch((reason) => {
@@ -270,7 +285,7 @@ export function createSession(onChange) {
 
   function openMesh() {
     mesh = new MeshRoom({
-      ...settings, replica, apply, rates: () => computeEngine ? compute.rates() : [],
+      ...settings, replica, apply, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
         runtime: computeEngine ? "popcorn" : "control_plane", engine_version: computeEngine ?? null,
@@ -313,6 +328,8 @@ export function createSession(onChange) {
       history.replaceState(null, "", page);
       store = new DurableRoom(resolved.url, authority);
       localStore = new LocalStore(authority);
+      peerBlobs = new PeerBlobs(localStore, (message) => mesh?.broadcast(message), (digest) => offeredBlobs.has(digest));
+      if (params.get("storage") === "off") storageStatus = "Peer storage only.";
       await referencePromise;
       try {
         await restore(await localStore.load(), "local");
@@ -323,7 +340,10 @@ export function createSession(onChange) {
       await refreshStore(true);
       if (workerInvite) await start(2);
       if (!mesh) openMesh();
-      timer = setInterval(() => void refreshStore(), 1000);
+      timer = setInterval(() => {
+        void refreshStore();
+        tickLearning();
+      }, 1000);
     } catch (reason) {
       error = reason.message;
     } finally {
@@ -398,7 +418,7 @@ export function createSession(onChange) {
         if (!await apply(message)) return;
         channel.broadcast(message);
         save(message);
-        if (message.type === "manifest") selectedId = message.id;
+        if (message.type === "manifest" && !(message.round > 1)) selectedId = message.id;
       });
       void refreshStore();
       return true;
@@ -411,11 +431,120 @@ export function createSession(onChange) {
     }
   }
 
-  function launch(fields) {
+  async function launch({ rounds, starting, ...fields }) {
     const engine_version = snapshot().engineVersion;
-    if (!engine_version) return;
+    if (!engine_version || launching || busy) return;
     lastLaunch = Math.max(Date.now(), lastLaunch + 1);
-    return publish("manifest", { id: experimentId(lastLaunch), engine_version, ...fields });
+    const id = experimentId(lastLaunch);
+    if (!rounds) return publish("manifest", { id, engine_version, ...fields });
+    launching = true;
+    error = "";
+    notify();
+    try {
+      const { bytes, schema } = await bundledWeights(location.origin);
+      const weights = starting === "fresh" ? freshWeights(schema, fields.start_seed) : readWeights(bytes, schema);
+      const model_revision = await localStore.putBlob(encodeBrowserModel(weights));
+      return await publish("manifest", {
+        ...fields, id: roundId(id, 1), engine_version, round: 1, rounds, series_id: id, model_revision,
+      });
+    } catch (reason) {
+      error = reason.message;
+      return false;
+    } finally {
+      launching = false;
+      notify();
+    }
+  }
+
+  function prepareModel(run) {
+    if (run.modelBytes || run.loadingModel) return;
+    run.loadingModel = peerBlobs.get(run.state.manifest.model_revision).then((bytes) => {
+      run.modelBytes = bytes;
+      notify();
+      compute?.schedule();
+    }).catch((reason) => console.warn("Tactical model pending", reason)).finally(() => {
+      run.loadingModel = undefined;
+    });
+  }
+
+  function train(model, chunks, seed, round) {
+    return new Promise((resolve, reject) => {
+      const url = "/train_worker.mjs";
+      const worker = new Worker(url, { type: "module" });
+      trainingWorker = worker;
+      worker.onerror = (event) => reject(new Error(event.message));
+      worker.onmessage = ({ data }) => {
+        if (data.epoch) {
+          learning.status = `Training Round ${round} → epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`;
+          notify();
+        } else if (data.error) {
+          reject(new Error(data.error));
+        } else {
+          resolve(data);
+        }
+      };
+      const modelCopy = new Uint8Array(model).slice().buffer;
+      worker.postMessage({ model: modelCopy, chunks, seed }, [
+        modelCopy, ...chunks.map(({ bytes }) => bytes.buffer),
+      ]);
+    }).finally(() => {
+      trainingWorker?.terminate();
+      trainingWorker = undefined;
+    });
+  }
+
+  async function advance(run) {
+    const { state } = run;
+    const { id, series_id, round, rounds, start_seed, chunk_count, chunk_size, workload, engine_version, simulations } = state.manifest;
+    learning = { status: `Gathering experience for Round ${round}…` };
+    notify();
+    try {
+      if (!state.training) {
+        const chunks = [];
+        for (let number = Math.max(1, round - 2); number <= round; number++) {
+          const previous = runs.get(roundId(series_id, number))?.state;
+          if (!previous || previous.results.size !== previous.manifest.chunk_count) return;
+          for (const result of [...previous.results.values()].sort((a, b) => a.chunk_index - b.chunk_index)) {
+            const bytes = await peerBlobs.get(result.digest);
+            const copy = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes.slice();
+            chunks.push({ bytes: copy, manifest: previous.manifest, result });
+          }
+        }
+        if (closed) return;
+        learning.status = `Training Round ${round} → epoch 1/3`;
+        notify();
+        const { bytes, ...report } = await train(run.modelBytes, chunks, start_seed, round).catch((reason) => {
+          run.trainingError = reason.message;
+          throw reason;
+        });
+        if (closed) return;
+        const model_revision = await localStore.putBlob(bytes);
+        if (!await publish("training", { manifest_id: id, model_revision, ...report })) return;
+      }
+      if (round < rounds) {
+        await publish("manifest", {
+          id: roundId(series_id, round + 1), series_id, round: round + 1, rounds,
+          engine_version, workload, simulations, start_seed: start_seed + chunk_count * chunk_size,
+          chunk_count, chunk_size, model_revision: state.training.model_revision,
+        });
+      }
+    } catch (reason) {
+      console.warn(`Tactical Round ${round}`, reason);
+    } finally {
+      learning = undefined;
+      notify();
+    }
+  }
+
+  function tickLearning() {
+    for (const run of runs.values()) {
+      const { manifest, lifecycle, training } = run.state;
+      if (!manifest.round || lifecycle.status === "canceled") continue;
+      if (!run.end || (!training && credentials)) prepareModel(run);
+      if (!closed && credentials && !busy && !launching && !initializing && !learning && run.end && !run.trainingError &&
+          (!training ? run.modelBytes : (manifest.round < manifest.rounds &&
+            !runs.has(roundId(manifest.series_id, manifest.round + 1))))) void advance(run);
+    }
   }
 
   function lifecycle(id, status) {
@@ -433,6 +562,7 @@ export function createSession(onChange) {
     if (!defaults.hosted || settings.url.origin !== defaults.originSignaling) {
       link.searchParams.set("signaling", settings.url.origin);
     }
+    if (params.get("storage") === "off") link.searchParams.set("storage", "off");
     return link.href;
   }
 
@@ -474,12 +604,14 @@ export function createSession(onChange) {
       }
       const provider = params.get("provider") === "webgpu" ? "webgpu" : "wasm";
       const readExperience = async (digest) => {
+        if (state.manifest.round) return peerBlobs.get(digest);
         const local = await localStore.getBlob(digest).catch(() => undefined);
         if (local) return local;
         if (storageEnabled) return readBlob(store.base, digest);
         throw new Error("This experience is stored in the browser that ran it. Open the experiment there to inspect this seed.");
       };
-      return replay.inspect(store.base, state.manifest, result, seed, provider, readExperience);
+      const model = state.manifest.round ? await peerBlobs.get(state.manifest.model_revision) : undefined;
+      return replay.inspect(store.base, state.manifest, result, seed, provider, readExperience, model);
     });
     replays = operation.catch(() => {});
     return operation;
@@ -489,6 +621,8 @@ export function createSession(onChange) {
     if (event.persisted) return;
     closed = true;
     replay?.close();
+    trainingWorker?.terminate();
+    peerBlobs?.close();
     clearInterval(timer);
     compute?.close();
     mesh?.close();

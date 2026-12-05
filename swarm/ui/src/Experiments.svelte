@@ -1,5 +1,4 @@
 <script>
-  import { bundledModel } from "../../web/blobs.mjs";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
   import { experimentExport, experimentMarkdown } from "./experiment_export.js";
@@ -13,7 +12,7 @@
   let chartWorkload = $derived(workloadFilter || report.experiments[0]?.manifest.workload || "tactical_self_play");
   let overviewChoices = $state({});
   let detailChoices = $state({});
-  let overviewMetric = $derived(overviewChoices[chartWorkload] ?? metricsFor(chartWorkload)[0]);
+  let overviewMetric = $derived(overviewChoices[chartWorkload] ?? metricsFor(chartWorkload, true)[0]);
   let chart = $derived(progressData(report.experiments, chartWorkload, overviewMetric));
   let detailWorkload = $derived(selected?.manifest.workload);
   let detailMetric = $derived(detailChoices[detailWorkload] ?? metricsFor(detailWorkload)[0]);
@@ -37,6 +36,8 @@
     form.elements.runs.value = defaultRuns.tactical_self_play;
     form.elements.seed.value = 101;
     if (form.elements.simulations) form.elements.simulations.value = 4;
+    if (form.elements.rounds) form.elements.rounds.value = 3;
+    if (form.elements.starting) form.elements.starting.value = "bundled";
     if (form.elements.model_revision) form.elements.model_revision.value = "";
     form.querySelector("details").open = false;
     launchError = "";
@@ -83,18 +84,20 @@
     const runs = Number(fields.get("runs"));
     const size = batchSize(runs, batchSizes[workload]);
     const seed = Number(fields.get("seed"));
+    const override = fields.get("model_revision")?.trim().toLowerCase();
+    const rounds = workload === "tactical_self_play" && !override ? Number(fields.get("rounds")) : 1;
     if (!size) {
       launchError = "Choose a run count that batches evenly, such as " + defaultRuns[workload] + ".";
       return;
     }
-    if (seed > Number.MAX_SAFE_INTEGER - (runs - 1)) {
+    if (seed > Number.MAX_SAFE_INTEGER - (runs * rounds - 1)) {
       launchError = "Lower the start seed or run count so that every seed is in range.";
       return;
     }
     launchError = "";
     const tactical = workload === "tactical_self_play" ? {
-      model_revision: fields.get("model_revision").trim().toLowerCase() || bundledModel,
       simulations: Number(fields.get("simulations")),
+      ...(override ? { model_revision: override } : { rounds, starting: fields.get("starting") }),
     } : {};
     const published = await session.launch({
       workload, ...tactical, start_seed: seed, chunk_size: size, chunk_count: runs / size,
@@ -103,21 +106,24 @@
   }
 </script>
 
-{#snippet metricControl(id, workload, value, onchange)}
+{#snippet metricControl(id, workload, value, onchange, rounds = false)}
   <label class="gap-1 text-xs">Metric
     <select {id} {value} {onchange} class="py-1.5 text-sm">
-      {#each metricsFor(workload) as metric}
+      {#each metricsFor(workload, rounds) as metric}
         <option value={metric}>{chartMetrics[metric].label}</option>
       {/each}
     </select>
   </label>
 {/snippet}
 
-{#snippet stats(metrics, workload, className)}
+{#snippet stats(metrics, workload, className, training = undefined)}
   <dl class={className} aria-label="Gameplay stats">
     {#each gameplayStats(metrics, workload) as [label, value]}
       <div><dt>{label}</dt><dd>{value}</dd></div>
     {/each}
+    {#if training}
+      <div><dt>Training loss</dt><dd>{training.epochs.at(-1)[0].toFixed(4)}</dd></div>
+    {/if}
   </dl>
 {/snippet}
 
@@ -140,6 +146,10 @@
   {/if}
 {/snippet}
 
+{#if report.trainingStatus}
+  <p class="mb-4" id="training-status" role="status">{report.trainingStatus}</p>
+{/if}
+
 {#if selected}
   {@const metrics = summary(selected.results)}
   {@const manifest = selected.manifest}
@@ -147,6 +157,7 @@
   <header class="page-head">
     <div>
       <h1>{workloadNames[manifest.workload]} experiment</h1>
+      {#if manifest.round}<p>Round {manifest.round} / {manifest.rounds}</p>{/if}
       <p class="break-all font-mono text-sm muted">{manifest.id}</p>
       <p class="flex flex-wrap items-center gap-2">
         <span class="badge">{runStatus(selected, report.compute)}</span>
@@ -163,7 +174,8 @@
     <button id="export-json" class="text-sm" onclick={downloadExperiment}>Export JSON</button>
     <span id="export-notice" class="muted text-sm" role="status">{exportNotice?.id === manifest.id ? exportNotice.text : ""}</span>
   </div>
-  {@render stats(metrics, manifest.workload, "metric-grid")}
+  {#if selected.trainingError}<p class="error" role="alert">{selected.trainingError}</p>{/if}
+  {@render stats(metrics, manifest.workload, "metric-grid", selected.training)}
   <section class="panel" aria-labelledby="convergence-title">
     <div class="panel-heading">
       <div>
@@ -252,7 +264,7 @@
           </select>
         </label>
         {@render metricControl("chart-metric", chartWorkload, overviewMetric,
-          (event) => { overviewChoices[chartWorkload] = event.currentTarget.value; })}
+          (event) => { overviewChoices[chartWorkload] = event.currentTarget.value; }, true)}
       </div>
     </div>
     <LineChart label="Progress Across Runs" labels={chart.labels} series={chart.series}
@@ -271,6 +283,7 @@
             onclick={() => openDetail(manifest.id)}>{workloadNames[manifest.workload]} <span class="muted font-mono text-xs">{shortExperiment(manifest.id)}</span></button>
           <div class="mt-1 flex flex-wrap items-center gap-2">
             <span id={manifest.id === report.selectedId ? "lifecycle" : undefined} class="badge" class:positive={["Active", "Complete"].includes(status)}>{status}</span>
+            {#if manifest.round}<span class="text-xs">Round {manifest.round} / {manifest.rounds}</span>{/if}
             {#if manifest.model_revision}
               <span class="muted font-mono text-xs" title={manifest.model_revision}>Model {short(manifest.model_revision)}</span>
             {/if}
@@ -291,7 +304,8 @@
           </p>
         </div>
         {@render actions(run)}
-        {@render stats(metrics, manifest.workload, "col-span-full flex flex-wrap gap-x-5 gap-y-2")}
+        {#if run.trainingError}<p class="error col-span-full" role="alert">{run.trainingError}</p>{/if}
+        {@render stats(metrics, manifest.workload, "col-span-full flex flex-wrap gap-x-5 gap-y-2", run.training)}
       </article>
     {:else}
       <p class="empty">No experiments in this room yet.</p>
@@ -307,10 +321,15 @@
   <div class="panel-heading"><h2 id="new-title">{workloadNames[workload]}</h2><button aria-label="Close new experiment" onclick={() => dialog.close()}>Close</button></div>
   <form id="experiment" bind:this={form} class="form-grid" onsubmit={launch} oninput={() => { launchError = ""; }}>
     {#key workload}
-      <label>Runs<input id="runs" name="runs" type="number" min="1" max={maxChunks * batchSizes[workload]} value={defaultRuns[workload]} required /></label>
+      <label>{heuristic ? "Runs" : "Runs per round"}<input id="runs" name="runs" type="number" min="1" max={maxChunks * batchSizes[workload]} value={defaultRuns[workload]} required /></label>
     {/key}
     {#if !heuristic}
+      <label>Rounds<input id="rounds" name="rounds" type="number" min="1" max="20" value="3" required /></label>
       <label>Simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
+      <label>Starting weights<select id="starting" name="starting">
+        <option value="bundled">Bundled Tactical v4</option>
+        <option value="fresh">Fresh random</option>
+      </select></label>
     {/if}
     <label class="sm:col-span-2 flex items-center gap-2">
       <input id="heuristic-benchmark" class="size-4" type="checkbox" bind:checked={heuristic} />
@@ -329,7 +348,7 @@
       <div class="mt-3 grid gap-3">
         <label>Start seed<input id="seed" name="seed" type="number" min="0" max="9007199254740991" value="101" required /></label>
         {#if !heuristic}
-          <label>Model revision override<input id="model-revision" name="model_revision" pattern={"[0-9a-fA-F]{64}"} /></label>
+          <label>ONNX model revision for a rollout-only experiment<input id="model-revision" name="model_revision" pattern={"[0-9a-fA-F]{64}"} /></label>
         {/if}
       </div>
     </details>

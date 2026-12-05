@@ -630,8 +630,7 @@ serial WASM run, with 3.50 seconds in rules and 0.12 seconds in ONNX.
 ## Milestone F · Hybrid Tactical self-play
 
 A signed Tactical self-play manifest pins a model revision, seed range, chunk
-size, and PUCT simulation budget. The control page defaults to one combat per
-chunk and four simulations per decision. Each worker verifies the SHA-256 of
+size, and PUCT simulation budget. Each ONNX worker verifies the SHA-256 of
 the revision descriptor, ONNX graph, and schema before inference. Workers use
 ONNX Runtime Web's WASM provider by default. A worker invite can add
 `provider=webgpu` to request WebGPU with WASM fallback. Milestone E observed
@@ -644,7 +643,7 @@ frames in legal-action order, the corresponding root visit distributions, and
 a terminal `[win, hp_fraction]` label per combat. Truncated combats count toward
 completion and contribute no training rows. Workers upload the experience blob
 before gossiping the result on WebRTC. The durable index records one result per
-manifest and chunk index. Tactical self-play requires the local disk-backed
+manifest and chunk index. The native learner needs the local disk-backed
 signaling store or a Cloudflare deployment with an R2 binding.
 
 From `ml/`, publish the initial model to the same store used by the workers.
@@ -655,8 +654,8 @@ MIX_OS_CONCURRENCY_LOCK=0 mix spire.export \
   --checkpoint CHECKPOINT_SHA256 --out artifacts/models --store STORE
 ```
 
-Launch **Tactical self-play** on the control page using that revision. Once the
-manifest has all chunks durably indexed, run the learner from `ml/`.
+Launch **Tactical Self-Play** with that revision in the advanced ONNX override.
+Once the manifest has all chunks durably indexed, run the learner from `ml/`.
 
 ```sh
 MIX_OS_CONCURRENCY_LOCK=0 mix spire.swarm_learn \
@@ -712,3 +711,32 @@ digest and all aggregate fields. The seven Node tests, headless control and
 resilience tests, signed-launch benchmark, and Wrangler dry-run also passed.
 The hybrid test used loopback WebRTC and the disk-backed store. Live
 Cloudflare/R2 and cross-machine runs remain unverified.
+
+## Browser Tactical self-play
+
+The default Tactical experiment runs three rounds of 32 combats, with four
+search simulations per decision. Choose the bundled Tactical v4 weights or a
+fresh initialization seeded by the start seed. Each subsequent round uses the
+next contiguous seed range. The advanced ONNX revision override launches the
+rollout mode used by the hybrid learner.
+
+Keep a browser with the room's admin key connected through training. It gathers
+verified trajectories over WebRTC and trains for three epochs in a Web Worker
+on terminal decisions from the most recent three rounds. Each published model
+revision addresses 80,504 bytes containing the Float32 weights, Adam moments,
+and step count. Compute peers fetch and verify each revision over WebRTC and
+cache it in IndexedDB. Signed training reports populate the round cards and
+the Training loss metric under **Progress Across Runs**.
+
+Browser learning uses the static application assets and WebRTC signaling.
+Trajectory and model transfers use the peer channels. To skip optional HTTP
+storage probes for the room, open the app with `storage=off` in the URL before
+sharing the worker invite.
+
+From `swarm/`, verify two full browser learning rounds with isolated Chromium
+storage contexts and a loopback signaling relay.
+
+```sh
+node web/browser_learn_test.mjs --headless
+node web/browser_learn_test.mjs --headless --fresh
+```
