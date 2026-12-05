@@ -68,6 +68,7 @@ defmodule SpireML.Strategic.Runner do
       observer: Keyword.get(options, :observer),
       sample_combat: Keyword.get(options, :sample_combat, Keyword.get(options, :collect, true)),
       strategic_frame: Keyword.get(options, :strategic_frame, &Function.identity/1),
+      strategic_record: Keyword.get(options, :strategic_record, &Function.identity/1),
       tactical_frame: Keyword.get(options, :tactical_frame, &Function.identity/1),
       combat_limit: Keyword.get(options, :combat_limit, limit)
     }
@@ -154,7 +155,7 @@ defmodule SpireML.Strategic.Runner do
         decisions =
           if settings.collect do
             decision = %{
-              frame: input,
+              frame: settings.strategic_record.(input),
               selected: selected,
               behavior: behavior,
               floors: MapSet.size(campaign.cleared),

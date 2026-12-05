@@ -27,24 +27,29 @@ defmodule SpireSwarm.CampaignSelfPlay do
       combat_limit: 150,
       sample_combat: mode == :sample,
       observer: observer,
-      strategic_frame: &encode_strategic/1,
+      strategic_frame: &prepare/1,
+      strategic_record: &encode_frame/1,
       tactical_frame: &encode_tactical/1,
       slice: options[:slice]
     ]
 
-    result =
-      case checkpoint do
-        nil ->
-          {run, rng} = Rollout.campaign_case(seed)
-          Runner.play(run, rng, strategy, guide, search, 2_000, settings)
+    {checkpoint, dictionary} = checkpoint || {nil, nil}
 
-        checkpoint ->
-          Runner.resume(checkpoint, strategy, guide, search, settings)
-      end
+    {result, dictionary} =
+      Experience.with_dictionary(dictionary, fn ->
+        case checkpoint do
+          nil ->
+            {run, rng} = Rollout.campaign_case(seed)
+            Runner.play(run, rng, strategy, guide, search, 2_000, settings)
+
+          checkpoint ->
+            Runner.resume(checkpoint, strategy, guide, search, settings)
+        end
+      end)
 
     case result do
-      {:continue, _} = continuation -> continuation
-      %{} -> {result, episode(seed, result)}
+      {:continue, state} -> {:continue, {state, dictionary}}
+      %{} -> {result, episode(seed, result, Experience.dictionary_entries(dictionary))}
     end
   end
 
@@ -53,17 +58,16 @@ defmodule SpireSwarm.CampaignSelfPlay do
 
   # Serialize each frame while its owning decision is live. Retaining the
   # nested Elixir lists across an entire campaign grows the WASM process heap.
-  defp encode_strategic(frame), do: frame |> prepare() |> encode_frame()
   defp encode_tactical(frame), do: frame |> Tactical.prepare() |> encode_frame()
 
   defp encode_frame(prepared),
-    do: {:json_frame, prepared |> Experience.encode_frame() |> JSON.encode!()}
+    do: {:json_frame, prepared |> Experience.encode_shared_frame() |> JSON.encode!()}
 
   def encode_episode(episode), do: JSON.encode!(episode, &encode_json/2)
   defp encode_json({:json_frame, raw}, _encoder), do: raw
   defp encode_json(value, encoder), do: JSON.protocol_encode(value, encoder)
 
-  defp episode(seed, result) do
+  defp episode(seed, result, dictionary) do
     run = result.final_run
     act = Map.fetch!(@acts, run.region)
     hp = State.actor!(run.items.state, run.items.owner).hp
@@ -102,7 +106,7 @@ defmodule SpireSwarm.CampaignSelfPlay do
         }
       end)
 
-    [seed, stats, strategic, tactical]
+    [seed, stats, strategic, tactical, dictionary]
   end
 
   defp flag(true), do: 1

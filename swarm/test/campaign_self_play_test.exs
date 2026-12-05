@@ -8,7 +8,7 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
 
   @fixture Path.join(__DIR__, "fixtures/strategic_exla/parity.json.gz")
 
-  test "packs the exact CPU EXLA inputs for six public decisions spanning the three printed acts" do
+  test "matches six compact CPU EXLA frames spanning the three printed acts" do
     fixture = @fixture |> File.read!() |> :zlib.gunzip() |> JSON.decode!()
 
     schema =
@@ -27,14 +27,14 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
       assert Enum.map(frame.actions, &inspect(ModelObservation.engine_action(run, &1))) ==
                reference["actions"]
 
-      hashes =
-        [CampaignSelfPlay.prepare(frame)]
-        |> Tensor.pack(schema)
-        |> Map.new(fn {name, tensor} ->
-          {name, tensor.data |> Base.decode64!() |> Experience.digest()}
-        end)
+      prepared = CampaignSelfPlay.prepare(frame)
+      assert Experience.encode_frame(prepared) == reference["compact"], reference["kind"]
 
-      assert hashes == reference["input_sha256"], reference["kind"]
+      assert <<"STI2", 1::little-32, entities::little-32, actions::little-32, 1::little-32,
+               _::binary>> = Tensor.pack([prepared], schema)
+
+      assert entities == length(prepared.entities)
+      assert actions == length(prepared.actions)
     end
   end
 
@@ -46,14 +46,13 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
       }
     end
 
-    strategic_guide = fn {:json_frame, frame} ->
-      [candidates, _] = JSON.decode!(frame)
+    strategic_guide = fn %{actions: candidates} ->
       %{policy: List.duplicate(1.0 / length(candidates), length(candidates)), value: [0.5, 0.5]}
     end
 
     options = [simulations: 4, exploration: 1.4, prove_lethal: true, root_preview_weight: 0.75]
 
-    {result, [101, summary, strategic, tactical] = episode} =
+    {result, [101, summary, strategic, tactical, dictionary] = episode} =
       Stream.repeatedly(fn -> nil end)
       |> Enum.reduce_while(nil, fn _, checkpoint ->
         case CampaignSelfPlay.segment(
@@ -61,7 +60,7 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
                checkpoint,
                strategic_guide,
                guide,
-               Keyword.put(options, :slice, 16),
+               Keyword.put(options, :slice, 32),
                nil
              ) do
           {:continue, state} ->
@@ -78,6 +77,7 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
     assert summary.combats > 0
     assert strategic != []
     assert tactical != []
+    assert length(dictionary) > 1
 
     assert Enum.map(strategic, &List.last/1) ==
              List.duplicate(false, length(strategic) - 1) ++ [true]

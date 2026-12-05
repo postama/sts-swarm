@@ -96,7 +96,7 @@ defmodule SpireSwarm.Trace do
 
   def verify_campaign(seed, result, episode, expected) do
     if Experience.digest(CampaignSelfPlay.encode_episode(episode)) == expected do
-      [^seed, stats, _, _] = episode
+      [^seed, stats, _, _, _] = episode
 
       status =
         cond do

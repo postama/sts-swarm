@@ -476,8 +476,7 @@ defmodule SpireTactical.Features do
   defp action_number({_kind, number}) when is_number(number), do: number
   defp action_number(_action), do: nil
 
-  def pack(prepared, %{version: @version, vocabulary: vocabulary} = schema) do
-    key = if schema[:serialized_vocabulary], do: &category_key/1, else: &Function.identity/1
+  def pack(prepared, %{version: @version, vocabulary: vocabulary}) do
     entities = capacity(prepared, :entities) |> bucket(4) |> max(4)
     actions = capacity(prepared, :actions) |> action_capacity()
     actors = capacity(prepared, :actors) |> actor_capacity()
@@ -517,7 +516,7 @@ defmodule SpireTactical.Features do
     packed =
       for {tokens, group} <- Enum.sort_by(groups, &elem(&1, 1)),
           {field, tag, parent, numbers} <- tokens do
-        categories = Enum.map([field, tag, parent], &Map.get(vocabulary, key.(&1), 1))
+        categories = Enum.map([field, tag, parent], &Map.get(vocabulary, &1, 1))
         {categories, numbers, [group]}
       end
 
@@ -609,7 +608,17 @@ defmodule SpireTactical.Features do
   defp static_field?(:relic, field, _) when field in [:relic, :installed], do: true
 
   defp static_field?(_role, field, _),
-    do: field in [:owned_card, :orb_effects, :pattern, :track]
+    do:
+      field in [
+        :owned_card,
+        :orb_effects,
+        :pattern,
+        :track,
+        :map_room,
+        :map_path,
+        :upcoming_boss,
+        :boss_member
+      ]
 
   # Each inference or data preparation process holds at most this many entries.
   # Clear at capacity so cached definitions cannot accumulate across campaigns.

@@ -8,7 +8,8 @@ defmodule SpireSwarm.TacticalWorker do
 
   def configure(json) do
     metadata = JSON.decode!(json)
-    %{schema: Tensor.schema!(metadata), metadata: metadata}
+    strategic = if metadata["strategic"], do: Tensor.schema!(metadata["strategic"])
+    %{schema: Tensor.schema!(metadata), strategic: strategic, metadata: metadata}
   end
 
   def run(json, simulations, limit, %{schema: schema, metadata: metadata}) do
@@ -47,9 +48,10 @@ defmodule SpireSwarm.TacticalWorker do
     )
   end
 
-  def campaign(seed, simulations, checkpoint, digest, %{schema: schema, metadata: metadata}) do
+  def campaign(seed, simulations, checkpoint, digest, state) do
+    %{schema: schema, strategic: strategic, metadata: metadata} = state
     :erlang.process_flag(:fullsweep_after, 0)
-    options = Keyword.put(Tactical.options(metadata, simulations, 150), :slice, 16)
+    options = Keyword.put(Tactical.options(metadata, simulations, 150), :slice, 32)
     observer = if digest != "", do: Trace
 
     # Checkpoints only cross the local worker bridge. The browser never loads a
@@ -61,7 +63,7 @@ defmodule SpireSwarm.TacticalWorker do
     case CampaignSelfPlay.segment(
            seed,
            checkpoint,
-           strategic_guide(),
+           strategic_guide(strategic),
            guide(schema),
            options,
            observer
@@ -81,9 +83,13 @@ defmodule SpireSwarm.TacticalWorker do
     end
   end
 
-  defp strategic_guide() do
-    fn {:json_frame, raw} ->
-      [prediction] = predict_packed(raw, "({packed}) => globalThis.spireStrategicPredict(packed)")
+  defp strategic_guide(schema) do
+    fn prepared ->
+      packed = Timing.measure(:encoding_ms, fn -> Tensor.pack([prepared], schema) end)
+
+      [prediction] =
+        predict_packed(packed, "({packed}) => globalThis.spireStrategicPredict(packed)")
+
       prediction
     end
   end
@@ -93,6 +99,43 @@ defmodule SpireSwarm.TacticalWorker do
       json |> JSON.decode!() |> Enum.map(&(&1 |> Codec.decode_combat() |> Position.frame()))
 
     predict(frames, schema)
+  end
+
+  def bridge_probe(json, %{schema: schema}) do
+    frames =
+      json |> JSON.decode!() |> Enum.map(&(&1 |> Codec.decode_combat() |> Position.frame()))
+
+    binary = frames |> Enum.map(&Tactical.prepare/1) |> Tensor.pack(schema)
+    digest = SpireSwarm.Experience.digest(binary)
+
+    callback = """
+    async ({packed, base64}) => {
+      const bytes = base64 ? Uint8Array.fromBase64(packed) :
+        typeof packed === "string" ? new TextEncoder().encode(packed) : new Uint8Array(packed);
+      const hash = await crypto.subtle.digest("SHA-256", bytes);
+      return new Uint8Array(hash).toHex();
+    }
+    """
+
+    for base64 <- [true, false], into: %{} do
+      started = System.monotonic_time(:microsecond)
+
+      replies =
+        for _ <- 1..20 do
+          data = if base64, do: Base.encode64(binary), else: binary
+          Popcorn.JS.run(callback, %{packed: data, base64: base64}, timeout: 2_000)
+        end
+
+      elapsed = System.monotonic_time(:microsecond) - started
+
+      {if(base64, do: "base64", else: "raw"),
+       %{
+         bytes: byte_size(binary),
+         samples: length(replies),
+         mean_ms: elapsed / 20_000,
+         exact: Enum.count(replies, &(&1 == {:ok, digest}))
+       }}
+    end
   end
 
   defp guide(schema) do
@@ -109,6 +152,8 @@ defmodule SpireSwarm.TacticalWorker do
   end
 
   defp predict_packed(packed, callback) do
+    packed = Timing.measure(:encoding_ms, fn -> Base.encode64(packed) end)
+
     response =
       Timing.measure(:callback_ms, fn ->
         Popcorn.JS.run!(callback, %{packed: packed}, timeout: 60_000)

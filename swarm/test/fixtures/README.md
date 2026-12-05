@@ -1,12 +1,11 @@
-# Tactical v4 fixture
+# Native EXLA references
 
-`tactical_v4.json.gz` wraps the exported `schema.json` and
-`parity_fixtures.json` under their basenames. It comes from CPU EXLA and Tactical
-checkpoint `1e4aa395334a59245cd79e8def280999f6359a6144a6446faa8fbce7d6a15d6e`.
-The test packs the exported combat frames and compares tensor dimensions and
-all float32 and int32 bytes. Set `SPIRE_TACTICAL_BUNDLE` to check a fresh
-`mix spire.export` bundle instead.
+`tactical_exla/` contains the v3 schema, Float32 weights, and CPU EXLA fixtures
+exported from Tactical checkpoint
+`fa1c8587ea9c702b27106f4297f045c4eacf07eba648505ab3bab04afced3d3e`.
+The fixtures cover individual frames, a padded mixed-character batch, and one
+Adam step. Both Mix and Node tests check the export. Set `SPIRE_TACTICAL_BUNDLE`
+to exercise a fresh bundle from `mix spire.export`.
 
-`tactical_exla/` holds the same checkpoint's Float32 weights and CPU EXLA
-fixtures for the browser trainer. The Node test checks the runtime schema,
-predictions, and one Adam update against this export.
+`strategic_exla/` contains the width-12 reference for six decisions across the
+three printed Acts, including compact experience, PPO gradients, Adam, and GAE.

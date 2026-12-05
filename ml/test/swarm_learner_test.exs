@@ -55,7 +55,7 @@ defmodule SpireML.SwarmLearnerTest do
     metadata = SwarmStore.model_schema(store, outcome.model_revision)
     assert metadata["checkpoint_sha256"] == outcome.checkpoint_sha256
 
-    if System.find_executable("node") && File.dir?(@ort) do
+    if System.find_executable("node") && (File.dir?(@ort) || System.get_env("SPIRE_ONNX_RUNTIME")) do
       bundle = Path.join([root, "models", outcome.model_revision])
       assert {output, 0} = System.cmd("node", [@parity_script, bundle], stderr_to_stdout: true)
       assert %{"policy" => policy, "value" => value} = JSON.decode!(output)
@@ -78,7 +78,7 @@ defmodule SpireML.SwarmLearnerTest do
     [%{combat: combat} | _] = Benchmark.cases(:lethal, [1])
     prepared = Model.prepare(Position.frame(combat))
     schema = Model.schema([prepared])
-    policy = [1.0 | List.duplicate(0.0, length(prepared) - 1)]
+    policy = [1.0 | List.duplicate(0.0, length(prepared.actions) - 1)]
     example = %{prepared: prepared, policy: policy, value: [1.0, 0.5]}
     network = Model.build(schema, model)
 
@@ -132,7 +132,7 @@ defmodule SpireML.SwarmLearnerTest do
     index!(root, admin, id, "manifest", manifest)
 
     terminal = %{hp: 5, hp_fraction: 0.5, won: true}
-    episodes = [Experience.episode(5, terminal, [[Experience.encode_frame(prepared), policy]])]
+    episodes = [Experience.episode(5, terminal, [{prepared, policy}])]
     assert [^example] = Experience.examples(episodes, schema.vocabulary)
     digest = SwarmStore.put(store, Experience.encode(manifest, 0, episodes))
 

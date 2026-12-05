@@ -6,27 +6,13 @@ defmodule SpireSwarm.TacticalTest do
   alias SpireSwarm.{Experience, Protocol, Tactical, Tensor}
 
   setup_all do
-    {schema, fixtures} =
-      case System.get_env("SPIRE_TACTICAL_BUNDLE") do
-        nil ->
-          %{"schema" => schema, "parity_fixtures" => fixtures} =
-            __DIR__
-            |> Path.join("fixtures/tactical_v4.json.gz")
-            |> File.read!()
-            |> :zlib.gunzip()
-            |> JSON.decode!()
+    dir = System.get_env("SPIRE_TACTICAL_BUNDLE", Path.join(__DIR__, "fixtures/tactical_exla"))
 
-          {schema, fixtures}
-
-        dir ->
-          files =
-            Enum.map(
-              ~w(schema parity_fixtures),
-              &JSON.decode!(File.read!(Path.join(dir, &1 <> ".json")))
-            )
-
-          List.to_tuple(files)
-      end
+    [schema, fixtures] =
+      Enum.map(
+        ~w(schema parity_fixtures),
+        &JSON.decode!(File.read!(Path.join(dir, &1 <> ".json")))
+      )
 
     %{metadata: schema, schema: Tensor.schema!(schema), fixtures: fixtures}
   end
@@ -143,8 +129,9 @@ defmodule SpireSwarm.TacticalTest do
              Protocol.verify_admin(%{manifest | "simulations" => 8}, {"test", public})
 
     episode = Tactical.experience(seed, guide, options)
-    assert [^seed, _, _, [win, hp], [_ | _]] = episode
+    assert [^seed, hp_total, count, [win, hp] = value, [dictionary, [first | rest]]] = episode
     assert win in [0.0, 1.0] and hp >= 0 and hp <= 1
+    assert length(dictionary) > 1
     bytes = Experience.encode(manifest, 0, [episode])
     assert Experience.encode(manifest, 0, [Tactical.experience(seed, guide, options)]) == bytes
 
@@ -160,6 +147,19 @@ defmodule SpireSwarm.TacticalTest do
 
     assert Experience.verify!(bytes, result, manifest) == [episode]
     assert [_ | _] = Experience.examples([episode], %{})
+
+    [[[fields, _] | entities], actors, actions] = hd(first)
+    corrupt = [[[fields, length(dictionary)] | entities], actors, actions]
+    invalid = [seed, hp_total, count, value, [dictionary, [[corrupt, List.last(first)] | rest]]]
+    malformed = Experience.encode(manifest, 0, [invalid])
+
+    assert_raise ArgumentError, "invalid mechanics token group", fn ->
+      Experience.verify!(
+        malformed,
+        %{result | "digest" => Experience.digest(malformed)},
+        manifest
+      )
+    end
 
     assert_raise ArgumentError, "experience SHA-256 mismatch", fn ->
       Experience.verify!(bytes <> " ", result, manifest)
@@ -182,23 +182,71 @@ defmodule SpireSwarm.TacticalTest do
   end
 
   defp assert_inputs(packed, inputs, specs) do
-    assert Enum.sort(Map.keys(packed)) == Enum.sort(Map.keys(inputs))
+    assert <<"STI2", batch::little-32, entities::little-32, actions::little-32, actors::little-32,
+             tokens::little-32, nnz::little-32, body::binary>> = packed
 
-    for {name, values} <- inputs do
-      %{shape: shape, data: data} = packed[name]
-      flat = List.flatten(values)
-      assert shape == dimensions(values)
+    assert batch == length(inputs["legal_mask"])
 
-      expected =
-        case specs[name]["type"] do
-          "int32" -> for(value <- flat, into: <<>>, do: <<value::signed-little-32>>)
-          "float32" -> for(value <- flat, into: <<>>, do: <<value::float-little-32>>)
-        end
+    order = ~w(tokens token_owners entity_owners entity_fields entity_mask
+               actor_entity_idx actor_mask action_owners action_scalars actor_deltas
+               actor_affected legal_mask)
 
-      assert Base.decode64!(data) == expected, name
+    for name <- order, reduce: body do
+      remaining ->
+        values =
+          case name do
+            name when name in ~w(tokens token_numbers token_owners) ->
+              Enum.take(inputs[name], tokens)
+
+            name when name in ~w(entity_owners entity_fields entity_mask) ->
+              Enum.map(inputs[name], &Enum.take(&1, entities))
+
+            name when name in ~w(actor_entity_idx actor_mask) ->
+              Enum.map(inputs[name], &Enum.take(&1, actors))
+
+            name when name in ~w(actor_deltas actor_affected) ->
+              Enum.map(inputs[name], fn frame ->
+                frame |> Enum.take(actions) |> Enum.map(&Enum.take(&1, actors))
+              end)
+
+            _ ->
+              Enum.map(inputs[name], &Enum.take(&1, actions))
+          end
+
+        flat = List.flatten(values)
+
+        expected =
+          case specs[name]["type"] do
+            "int32" -> for value <- flat, into: <<>>, do: <<value::signed-little-32>>
+            "float32" -> for value <- flat, into: <<>>, do: <<value::float-little-32>>
+          end
+
+        size = byte_size(expected)
+        assert <<^expected::binary-size(^size), tail::binary>> = remaining, name
+        tail
     end
-  end
+    |> then(fn remaining ->
+      expected =
+        for {frame, b} <- Enum.with_index(inputs["action_joins"]),
+            {row, a} <- Enum.with_index(Enum.take(frame, actions)),
+            channel <- 0..2,
+            {values, e} <- Enum.with_index(Enum.take(row, entities)),
+            weight = Enum.at(values, channel),
+            weight > 0.0,
+            into: <<>>,
+            do:
+              <<b * actions + a::little-32, e::little-32, channel::little-32,
+                weight::float-little-32>>
 
-  defp dimensions([first | _] = array), do: [length(array) | dimensions(first)]
-  defp dimensions(_), do: []
+      assert byte_size(expected) == nnz * 16
+
+      tail =
+        for [_, _, path | _] = row <- Enum.take(inputs["token_numbers"], tokens),
+            value <- Enum.take(row, 5 + round(path * 16)),
+            into: <<>>,
+            do: <<value::float-little-32>>
+
+      assert remaining == expected <> tail
+    end)
+  end
 end

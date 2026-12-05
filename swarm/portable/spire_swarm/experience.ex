@@ -6,52 +6,95 @@ defmodule SpireSwarm.Experience do
 
   alias SpireTactical.Features
 
-  def episode(seed, outcome, frames) do
+  @dictionary_key {__MODULE__, :token_groups}
+
+  def episode(seed, outcome, decisions) do
     value = [if(outcome.won, do: 1.0, else: 0.0), outcome.hp_fraction]
-    [seed, outcome.hp, length(frames), value, frames]
+
+    {frames, dictionary} =
+      with_dictionary(nil, fn ->
+        Enum.map(decisions, fn {prepared, policy} -> [encode_shared_frame(prepared), policy] end)
+      end)
+
+    [seed, outcome.hp, length(frames), value, [dictionary_entries(dictionary), frames]]
   end
 
   def truncated(seed, decisions), do: [seed, 0, decisions, nil, []]
 
-  def encode_frame(prepared) do
-    {candidates, {_indices, entities}} =
-      Enum.map_reduce(prepared, {%{}, []}, fn candidate, state ->
-        {owners, state} =
-          Enum.map_reduce(candidate.entities, state, fn entity, {indices, entities} = state ->
-            case indices do
-              %{^entity => index} ->
-                {index, state}
+  # Campaign continuations carry this table with their private checkpoints.
+  # A decision only retains compact references after it leaves the collector.
+  def with_dictionary(dictionary, work) do
+    previous = Process.put(@dictionary_key, dictionary || %{[] => 0})
 
-              _ ->
-                index = map_size(indices)
-                {index, {Map.put(indices, entity, index), [encode_entity(entity) | entities]}}
-            end
-          end)
-
-        {[candidate.action, owners], state}
-      end)
-
-    [candidates, Enum.reverse(entities)]
+    try do
+      {work.(), Process.get(@dictionary_key)}
+    after
+      if previous,
+        do: Process.put(@dictionary_key, previous),
+        else: Process.delete(@dictionary_key)
+    end
   end
 
-  defp encode_entity(entity) do
-    tokens =
-      Enum.map(entity.tokens, fn {field, tag, scope, numbers} ->
+  def dictionary_entries(dictionary) do
+    dictionary
+    |> Enum.sort_by(&elem(&1, 1))
+    |> Enum.map(fn {tokens, _} -> encode_tokens(tokens) end)
+  end
+
+  def encode_frame(prepared), do: encode_frame(prepared, &encode_tokens/1)
+  def encode_shared_frame(prepared), do: encode_frame(prepared, &token_group/1)
+
+  defp token_group(tokens) do
+    groups = Process.get(@dictionary_key)
+
+    case groups do
+      %{^tokens => group} ->
+        group
+
+      _ ->
+        next = map_size(groups)
+        Process.put(@dictionary_key, Map.put(groups, tokens, next))
+        next
+    end
+  end
+
+  defp encode_frame(%{entities: entities, actors: actors, actions: actions}, encode) do
+    board = Enum.map(entities, &[&1.fields, encode.(&1.tokens)])
+
+    candidates =
+      Enum.map(actions, fn candidate ->
+        joins =
+          for {channel, index} <- Enum.with_index(candidate.joins),
+              {slot, weight} <- Enum.sort(channel),
+              do: [slot, index, weight]
+
         [
-          Features.category_key(field),
-          Features.category_key(tag),
-          Features.category_key(scope),
-          numbers
+          candidate.scalars,
+          encode.(candidate.tokens),
+          joins,
+          candidate.deltas,
+          candidate.affected
         ]
       end)
 
-    [entity.fields, entity.joins, tokens]
+    [board, actors, candidates]
+  end
+
+  defp encode_tokens(tokens) do
+    Enum.map(tokens, fn {field, tag, scope, numbers} ->
+      [
+        Features.category_key(field),
+        Features.category_key(tag),
+        Features.category_key(scope),
+        numbers
+      ]
+    end)
   end
 
   def digest(bytes), do: :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)
 
   def encode(manifest, index, episodes) do
-    JSON.encode!([1, manifest["id"], manifest["model_revision"], index, episodes])
+    JSON.encode!([2, manifest["id"], manifest["model_revision"], index, episodes])
   end
 
   def verify!(bytes, result, manifest) do
@@ -64,12 +107,17 @@ defmodule SpireSwarm.Experience do
     %{"manifest_id" => ^id, "chunk_index" => index, "summary" => reported} = result
 
     case JSON.decode(bytes) do
-      {:ok, [1, ^id, ^revision, ^index, episodes]}
+      {:ok, [2, ^id, ^revision, ^index, episodes]}
       when is_list(episodes) and length(episodes) == size ->
         seeds = Enum.to_list((start + index * size)..(start + (index + 1) * size - 1))
 
         if Enum.map(episodes, &hd/1) != seeds or summary(episodes) != reported,
           do: raise(ArgumentError, "experience seeds or summary mismatch")
+
+        for [_, _, _, _, [groups, frames]] <- episodes do
+          dictionary = List.to_tuple(groups)
+          Enum.each(frames, &decode_decision(&1, %{}, dictionary))
+        end
 
         episodes
 
@@ -109,9 +157,10 @@ defmodule SpireSwarm.Experience do
 
   defp status!(nil, [], _decisions), do: "truncated"
 
-  defp status!([win, hp], frames, decisions)
+  defp status!([win, hp], [groups, frames], decisions)
        when win in [0.0, 1.0, 0, 1] and is_number(hp) and hp >= 0 and hp <= 1 and
-              is_list(frames) and length(frames) == decisions and decisions > 0,
+              is_list(groups) and is_list(frames) and length(frames) == decisions and
+              decisions > 0,
        do: if(win == 1, do: "wins", else: "losses")
 
   defp status!(_, _, _), do: raise(ArgumentError, "invalid Tactical terminal outcome")
@@ -120,49 +169,131 @@ defmodule SpireSwarm.Experience do
     categories =
       Map.new(vocabulary, fn {category, _index} -> {Features.category_key(category), category} end)
 
-    for [_seed, _hp, _decisions, value, frames] <- episodes,
-        [frame, policy] <- frames do
-      prepared = decode_frame(frame, categories)
+    Enum.flat_map(episodes, fn
+      [_seed, _hp, _decisions, value, [groups, frames]] ->
+        dictionary = List.to_tuple(groups)
 
-      unless is_list(policy) and length(policy) == length(prepared) and
-               Enum.all?(policy, &(is_number(&1) and &1 >= 0 and &1 <= 1)) and
-               abs(Enum.sum(policy) - 1) < 1.0e-6,
-             do: raise(ArgumentError, "invalid Tactical visit policy")
+        Enum.map(frames, fn row ->
+          {prepared, policy} = decode_decision(row, categories, dictionary)
+          %{prepared: prepared, policy: policy, value: value}
+        end)
 
-      %{prepared: prepared, policy: policy, value: value}
-    end
-  end
-
-  defp decode_frame([[_ | _] = candidates, entities], categories) when is_list(entities) do
-    shapes = Features.input_shapes()
-    {_, _, field_width} = shapes["entity_fields"]
-    {_, token_width} = shapes["token_numbers"]
-
-    table =
-      entities
-      |> Enum.map(fn [fields, joins, tokens] ->
-        %{
-          fields: numbers!(fields, field_width),
-          joins: numbers!(joins, 2),
-          tokens:
-            Enum.map(tokens, fn [field, tag, scope, numbers] ->
-              {category!(field, categories), category!(tag, categories),
-               category!(scope, categories), numbers!(numbers, token_width)}
-            end)
-        }
-      end)
-      |> List.to_tuple()
-
-    Enum.map(candidates, fn [action, owners] ->
-      unless is_list(owners) and
-               Enum.all?(owners, &(is_integer(&1) and &1 >= 0 and &1 < tuple_size(table))),
-             do: raise(ArgumentError, "invalid Tactical entity references")
-
-      %{action: numbers!(action, 3), entities: Enum.map(owners, &elem(table, &1))}
+      [_, _, _, nil, []] ->
+        []
     end)
   end
 
-  defp decode_frame(_, _), do: raise(ArgumentError, "invalid Tactical frame")
+  defp decode_decision([frame, policy], categories, dictionary) do
+    prepared = decode_frame(frame, categories, dictionary)
+
+    unless is_list(policy) and length(policy) == length(prepared.actions) and
+             Enum.all?(policy, &(is_number(&1) and &1 >= 0 and &1 <= 1)) and
+             abs(Enum.sum(policy) - 1) < 1.0e-6,
+           do: raise(ArgumentError, "invalid Tactical visit policy")
+
+    {prepared, policy}
+  end
+
+  defp decode_decision(_, _, _), do: raise(ArgumentError, "invalid Tactical decision")
+
+  def decode_frame(frame, categories, dictionary \\ nil)
+
+  def decode_frame([[_ | _] = board, [_ | _] = actors, [_ | _] = actions], categories, dictionary) do
+    shapes = Features.input_shapes()
+    {_, _, field_width} = shapes["entity_fields"]
+    {_, _, scalar_width} = shapes["action_scalars"]
+    {_, _, _, delta_width} = shapes["actor_deltas"]
+    {_, token_width} = shapes["token_numbers"]
+    size = length(board)
+    actor_count = length(actors)
+
+    unless actor_count <= 8 and Enum.uniq(actors) == actors and
+             Enum.all?(actors, &(is_integer(&1) and &1 > 0 and &1 < size)),
+           do: raise(ArgumentError, "invalid actor entity slots")
+
+    decode_tokens = fn tokens ->
+      Enum.map(resolve_tokens(tokens, dictionary), fn
+        [field, tag, scope, numbers] ->
+          {category!(field, categories), category!(tag, categories), category!(scope, categories),
+           numbers!(numbers, token_width)}
+
+        _ ->
+          raise ArgumentError, "invalid mechanics token"
+      end)
+    end
+
+    entities =
+      Enum.map(board, fn
+        [fields, tokens] ->
+          %{fields: numbers!(fields, field_width), tokens: decode_tokens.(tokens)}
+
+        _ ->
+          raise ArgumentError, "invalid board entity"
+      end)
+
+    candidates =
+      Enum.map(actions, fn
+        [scalars, tokens, joins, deltas, affected]
+        when is_list(joins) and is_list(deltas) and length(deltas) == actor_count ->
+          affected = numbers!(affected, actor_count)
+
+          unless Enum.all?(affected, &(&1 == 0 or &1 == 1)),
+            do: raise(ArgumentError, "invalid actor affected mask")
+
+          %{
+            scalars: numbers!(scalars, scalar_width),
+            tokens: decode_tokens.(tokens),
+            joins: decode_joins(joins, size),
+            deltas: Enum.map(deltas, &numbers!(&1, delta_width)),
+            affected: affected
+          }
+
+        _ ->
+          raise ArgumentError, "invalid action features"
+      end)
+
+    %{entities: entities, actors: actors, actions: candidates}
+  end
+
+  def decode_frame(_, _, _), do: raise(ArgumentError, "invalid board-once frame")
+
+  defp resolve_tokens(tokens, nil) when is_list(tokens), do: tokens
+
+  defp resolve_tokens(index, groups)
+       when is_tuple(groups) and is_integer(index) and index >= 0 and index < tuple_size(groups) do
+    case elem(groups, index) do
+      tokens when is_list(tokens) -> tokens
+      _ -> raise ArgumentError, "invalid mechanics token group"
+    end
+  end
+
+  defp resolve_tokens(_, _), do: raise(ArgumentError, "invalid mechanics token group")
+
+  defp decode_joins(joins, size) do
+    channels =
+      Enum.reduce(joins, {%{}, %{}, %{}}, fn
+        [slot, channel, weight], acc
+        when is_integer(slot) and slot >= 0 and slot < size and channel in 0..2 and
+               is_number(weight) and weight > 0 and weight <= 1 ->
+          values = elem(acc, channel)
+
+          if Map.has_key?(values, slot), do: raise(ArgumentError, "duplicate action join")
+          put_elem(acc, channel, Map.put(values, slot, weight))
+
+        _, _ ->
+          raise ArgumentError, "invalid action join"
+      end)
+
+    channels = Tuple.to_list(channels)
+
+    unless Enum.all?(
+             channels,
+             &(map_size(&1) == 0 or abs(Enum.sum(Map.values(&1)) - 1) < 1.0e-6)
+           ),
+           do: raise(ArgumentError, "invalid action join weights")
+
+    channels
+  end
 
   defp category!(key, categories) when is_binary(key), do: Map.get(categories, key, key)
   defp category!(_, _), do: raise(ArgumentError, "invalid Tactical category")

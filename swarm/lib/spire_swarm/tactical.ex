@@ -52,7 +52,7 @@ defmodule SpireSwarm.Tactical do
   defp encode_episode({:ok, decisions, outcome}, seed) do
     frames =
       Enum.map(decisions, fn %{frame: frame, policy: policy} ->
-        [Experience.encode_frame(prepare(frame)), policy]
+        {prepare(frame), policy}
       end)
 
     Experience.episode(seed, outcome, frames)
@@ -187,7 +187,9 @@ defmodule SpireSwarm.Tactical do
         {action, rng}
 
       {_, _} ->
-        {result, rng} = Search.run(combat, deck, rng, guide, options)
+        {result, rng} =
+          Search.run(combat, deck, rng, guide, Keyword.put(options, :root_frame, frame))
+
         {result.action, rng}
     end
   end

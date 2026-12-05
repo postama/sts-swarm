@@ -77,6 +77,9 @@ defmodule SpireSwarm.Worker do
     {:reply, JSON.encode!(TacticalWorker.frames(json, state)), state}
   end
 
+  def handle_call(["tensor_bridge_probe", json], _from, state) when is_map(state),
+    do: task_reply(fn -> JSON.encode!(TacticalWorker.bridge_probe(json, state)) end, state)
+
   def handle_call(["rollout_outcomes", kind, start, count], _from, state)
       when is_map_key(@kinds, kind) and is_integer(start) and is_integer(count) and count > 0 do
     outcomes =
