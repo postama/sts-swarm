@@ -31,7 +31,15 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
     prepared = Enum.map(frames, & &1.prepared)
     schema = Model.schema(prepared)
     options = Trainer.compiler_options("exla")
-    network = Model.build(schema, %{"width" => 16, "heads" => 2})
+
+    config =
+      "experiments/strategic.v4.json"
+      |> File.read!()
+      |> JSON.decode!()
+      |> get_in(["models", "strategic"])
+
+    %{"width" => width, "heads" => heads, "layers" => layers} = config
+    network = Model.build(schema, config)
     {init, predict} = Axon.build(network, [seed: 41] ++ options)
     inputs = Model.inputs(prepared, schema)
     parameters = init.(inputs, Axon.ModelState.empty())
@@ -55,6 +63,11 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
 
     fixture = %{
       reference_compiler: "exla",
+      version: Features.version(),
+      width: width,
+      heads: heads,
+      layers: layers,
+      vocab_size: map_size(schema.vocabulary) + 2,
       vocabulary: Map.new(schema.vocabulary, fn {key, i} -> {Features.category_key(key), i} end),
       weights: Enum.map(weights, fn {name, _, shape, _} -> %{name: name, shape: shape} end),
       weight_data: encode_weights(weights),
@@ -70,11 +83,16 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
           frame
           |> Map.delete(:prepared)
           |> Map.put(:compact, Experience.encode_frame(frame.prepared))
+          |> Map.put(
+            :before,
+            hd(PolicyValue.predict_prepared(predict, parameters, schema, [frame.prepared], 1))
+          )
           |> Map.put(:input_sha256, input_digests(Model.inputs([frame.prepared], schema)))
         end),
       gae: gae_fixture()
     }
 
+    File.write!(Path.join(out, "model.onnx"), Graph.encode(weights, width, heads, layers))
     File.write!(Path.join(out, "parity.json.gz"), :zlib.gzip(JSON.encode!(fixture)))
 
     for path <- vocabulary_file do
@@ -157,7 +175,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
     prepared
     |> Enum.zip(before)
     |> Enum.with_index(fn {frame, %{policy: policy}}, i ->
-      selected = rem(i, length(frame))
+      selected = rem(i, length(frame.actions))
 
       %{
         prepared: frame,
@@ -171,7 +189,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
 
   defp pack(inputs) do
     Map.new(inputs, fn {name, tensor} ->
-      {name, %{shape: Tuple.to_list(Nx.shape(tensor)), data: Base.encode64(Nx.to_binary(tensor))}}
+      {name, Nx.to_list(tensor)}
     end)
   end
 

@@ -7,7 +7,7 @@ defmodule SpireML.ExportTest do
   test "publishes deterministic ONNX and preserves checkpoint metadata and fixture inputs" do
     root = Path.join(System.tmp_dir!(), "spire-export-test-#{System.unique_integer([:positive])}")
     on_exit(fn -> File.rm_rf!(root) end)
-    config = %{"width" => 8, "heads" => 2}
+    config = %{"width" => 8, "heads" => 2, "layers" => 2}
     [%{combat: combat} | _] = Benchmark.cases(:lethal, [1])
     prepared = combat |> Position.frame() |> Model.prepare()
     schema = Model.schema([prepared])
@@ -41,13 +41,13 @@ defmodule SpireML.ExportTest do
     end
 
     schema_json = first.path |> Path.join("schema.json") |> File.read!()
-    assert String.starts_with?(schema_json, ~s({"bundle_version":1,"checkpoint_sha256":))
+    assert String.starts_with?(schema_json, ~s({"bundle_version":2,"checkpoint_sha256":))
     assert schema_json =~ ~s("search":null,"source_provenance":)
     metadata = JSON.decode!(schema_json)
     assert metadata["checkpoint_sha256"] == checkpoint
     assert metadata["experiment_sha256"] == experiment
     assert metadata["source_provenance"] == %{"git_revision" => "test-source"}
-    assert Map.take(metadata, ~w(width heads)) == config
+    assert Map.take(metadata, ~w(width heads layers)) == config
 
     assert metadata["vocabulary"] ==
              Map.new(schema.vocabulary, fn {key, index} ->

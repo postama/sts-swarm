@@ -15,6 +15,7 @@ defmodule SpireML.Export do
     checkpoint = Artifact.read(root, :tactical_checkpoint, checkpoint_id)
     experiment = Artifact.read(root, :tactical_experiment, checkpoint.experiment)
     %{"width" => width, "heads" => heads} = config = experiment.spec["model"]
+    layers = Map.get(config, "layers", 1)
     parameters = Nx.deserialize(checkpoint.parameters)
     tensors = Graph.parameters(parameters)
     schema = checkpoint.schema
@@ -26,9 +27,11 @@ defmodule SpireML.Export do
         &Map.new(&1, fn {category, index} -> {Features.category_key(category), index} end)
       )
       |> Map.merge(%{
-        bundle_version: 1,
+        bundle_version: 2,
         width: width,
         heads: heads,
+        layers: layers,
+        vocab_size: elem(Nx.shape(parameters.data["mechanics_tags"]["kernel"]), 0),
         opset: ONNX.opset(),
         checkpoint_sha256: checkpoint_id,
         experiment_sha256: checkpoint.experiment,
@@ -47,7 +50,7 @@ defmodule SpireML.Export do
     fixtures = fixtures(predict, parameters, schema, network, compiler_options)
 
     contents = [
-      Graph.encode(tensors, width, heads),
+      Graph.encode(tensors, width, heads, layers),
       canonical_json(metadata),
       canonical_json(fixtures),
       Enum.map(tensors, &elem(&1, 3))
@@ -105,7 +108,7 @@ defmodule SpireML.Export do
   defp adam_reference(predict, parameters, schema, prepared, network, compiler) do
     examples =
       Enum.with_index(prepared, fn actions, index ->
-        count = length(actions)
+        count = length(actions.actions)
 
         policy =
           for action <- 0..(count - 1), do: if(action == rem(index, count), do: 1.0, else: 0.0)
@@ -119,10 +122,20 @@ defmodule SpireML.Export do
     state = Nx.Defn.jit(init, compiler).(batch, parameters)
     updated = Nx.Defn.jit(update, compiler).(batch, state).model_state
     loss = Nx.Defn.jit(&Model.loss/2, compiler)
+
+    gradient =
+      Nx.Defn.jit(
+        fn params ->
+          Nx.Defn.grad(params, &Model.loss(labels, predict.(&1, inputs)))
+        end,
+        compiler
+      ).(parameters)
+
     predictions = Model.predict_prepared(predict, updated, schema, prepared, length(prepared))
 
     %{
       inputs_from: "batch",
+      gradient: gradient |> Graph.parameters() |> Enum.map_join(&elem(&1, 3)) |> Base.encode64(),
       labels: Nx.to_list(labels),
       pre_loss: Nx.to_number(loss.(labels, predict.(parameters, inputs))),
       post_loss: Nx.to_number(loss.(labels, predict.(updated, inputs))),
