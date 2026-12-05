@@ -212,6 +212,32 @@ defmodule Spire.MonsterCatalogTest do
     end
   end
 
+  test "each retail Darkling's three-damage hit heals only itself, up to eight HP" do
+    {encounter, _, _} = Encounters.prepare("BoardGame:3 Darklings", 0, %{}, Spire.RNG.new(0))
+
+    for {seed, face, acting} <- [{0, 6, "@enemy/0"}, {3, 1, "@enemy/1"}, {4, 3, "@enemy/2"}],
+        {starting_hp, healed_hp} <- [{5, 7}, {7, 8}] do
+      {state, catalog} = initial(seed)
+      {combat, _} = encounter |> Encounter.combat(state, catalog, "p") |> Combat.start()
+      assert combat.state.die.face == face
+
+      wounded =
+        Enum.reduce(combat.enemy_order, combat.state, fn id, state ->
+          State.put_actor(state, id, %{State.actor!(state, id) | hp: starting_hp})
+        end)
+
+      {next, trace} = Combat.step(%{combat | state: wounded}, :end_turn)
+
+      assert [%{amount: 3, target: "p"}] =
+               for(%{op: :hit, source: ^acting} = hit <- trace, do: hit)
+
+      for id <- combat.enemy_order do
+        expected_hp = if id == acting, do: healed_hp, else: starting_hp
+        assert %{hp: ^expected_hp, max_hp: 8} = State.actor!(next.state, id)
+      end
+    end
+  end
+
   test "Snecko sets the first-card price from the locked intent even after a pass" do
     {state, catalog} = initial(42)
     encounter = Encounter.new("snecko", [{Monsters.fetch!("BGSnecko"), 0}])

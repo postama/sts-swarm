@@ -7,7 +7,12 @@ defmodule Spire.Content.BoardGame.Monsters.CohortsAndThieves do
   def definitions, do: darklings() ++ looters() ++ [mugger()]
 
   defp darklings do
-    actions = %{?2 => [hit([2, 2])], ?S => [block(3), strength(1)], ?3 => [hit([3])]}
+    actions = %{
+      ?2 => [hit([2, 2])],
+      ?S => [block(3), strength(1)],
+      ?3 => [hit([3]), heal(2, :self)]
+    }
+
     setup = power(Regrow.definition(), 1)
 
     fixed =

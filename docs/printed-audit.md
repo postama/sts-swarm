@@ -28,7 +28,7 @@ strings; update this file instead.
 | Colorless, curses, statuses & internal cards | 46 cards | 54 | 0 | 4 | 0 | 34 |
 | Relics | 89 relics | 78 | 0 | 10 | 0 | 1 |
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
-| Monsters | 140 monsters | 105 | 0 | 32 | 3 | 0 |
+| Monsters | 140 monsters | 108 | 0 | 32 | 0 | 0 |
 | Encounters | 64 encounters | 53 | 0 | 11 | 0 | 0 |
 | Events | 41 events | 41 | 0 | 0 | 0 | 0 |
 | Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
@@ -41,6 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-05 | Act III Darkling correction | physical retail deck audit (`a785d6f7`) | Restored the 2 HP self-heal after the 3-damage hit on all three retail Darklings. Combat coverage verifies damage, self-targeting, and the 8 HP cap. The Monster audit has 108 verified entries and 0 discrepancies. |
 | 2026-12-05 | Act III Regular/A7 Encounters, Elites (Base/A1/A12), and Summons (43 physical cards) | physical retail deck photos | Verified all 15 Act III non-Boss Encounters (12 Regular/A7, 3 Elites), 25 Monsters/Summons (closing Maw base 6 / A7 8 Slam, Spiker 5-slot Thorns cap, and Writhing Mass Reactive wording), and 9 enemy abilities (`BGIntangibleEnemy`, `BGOrbWalkerPower`, `BGReactivePower`, `BGRegrowPower`, `BGShiftingPower`, `BGSlowPower`, `BGSpiker`, `Explosive`, `Fading`). Caught **1 high-severity Monster discrepancy** across all 3 Darklings (`BGDarkling_2S3`, `32S`, `S32`): the `3 [Hit]` face prints `3 [Hit] Heals 2 HP.`, missing `heal(2)` in `CohortsAndThieves`. Handoff drafted. |
 | 2026-12-05 | Act II Monster corrections | physical retail deck audit (`a8815fe6`) | Resolved all three discrepancies and restored party targeting for the single-hit move on all three Book of Stabbing variants. Combat tests cover Taskmaster A1 HP and loop, Taskmaster A12 move order, Blue Slaver summon damage on faces 3 and 4, and Book of Stabbing targeting. The Monster audit has 80 verified entries and 0 discrepancies. |
 | 2026-12-05 | Act II Regular/A7 Encounters, Elites (Base/A1/A12), and Summons (57 physical cards) | physical retail deck photos | Verified all 17 Act II non-Boss Encounters (14 Regular/A7, 3 Elites), 31 Monsters/Summons (closing Bronze Orb `2 [Hit] [Daze]` / `3 [Block] to Automaton` and Snecko wording; confirmed Shelled Parasite A7 has no printed Vulnerable-watcher text), and 3 enemy abilities (`BGConfusion`, `BGFlight`, `BGPainful Stabs`). Caught **3 high-severity Monster discrepancies** (`BGSlaverBoss_a1`: 15 HP + `[Party] 2 [Hit] [1 Daze] [Strength]`; `BGSlaverBoss_a12`: missing `1 [Hit]`; `BGBlueSlaver_W2d`: `[3][4]` is `3 [Hit]`, not `2 [Hit]`) plus 1 minor multiplayer metadata note (`BGBookOfStabbing*` single-hit move missing `:party`). |
@@ -549,9 +550,9 @@ Record each verification session here (newest first).
 | `BGCorruptHeart_a11` | pending | — |  |
 | `BGCultist` | verified | physical retail Act I monster photo |  |
 | `BGDarkling_----` | pending | — |  |
-| `BGDarkling_2S3` | discrepancy | physical retail Act III monster photo | Printed `[5][6]` is `3 [Hit] Heals 2 HP.` (simulator omits `heal(2)`) |
-| `BGDarkling_32S` | discrepancy | physical retail Act III summon photo | Printed `[1][2]` is `3 [Hit] Heals 2 HP.` (simulator omits `heal(2)`) |
-| `BGDarkling_S32` | discrepancy | physical retail Act III summon photo | Printed `[3][4]` is `3 [Hit] Heals 2 HP.` (simulator omits `heal(2)`) |
+| `BGDarkling_2S3` | verified | physical retail Act III monster photo | Printed `[5][6]` is `3 [Hit] Heals 2 HP.` |
+| `BGDarkling_32S` | verified | physical retail Act III summon photo | Printed `[1][2]` is `3 [Hit] Heals 2 HP.` |
+| `BGDarkling_S32` | verified | physical retail Act III summon photo | Printed `[3][4]` is `3 [Hit] Heals 2 HP.` |
 | `BGDeca` | pending | — |  |
 | `BGDeca_a10` | pending | — |  |
 | `BGDonu` | pending | — |  |
@@ -657,7 +658,7 @@ Record each verification session here (newest first).
 | `BoardGame:2 Louse` | verified | physical retail Act I entry photo |  |
 | `BoardGame:3 Byrds` | verified | physical retail Act II monster photo |  |
 | `BoardGame:3 Cultists` | verified | physical retail Act II monster photo |  |
-| `BoardGame:3 Darklings` | verified | physical retail Act III monster photo | Lineup/rewards verified; `BGDarkling_*` `Heals 2 HP.` discrepancy tracked under Monsters |
+| `BoardGame:3 Darklings` | verified | physical retail Act III monster photo | Lineup and rewards verified. Each Darkling heals 2 HP after its `3 [Hit]` action. |
 | `BoardGame:3 Louse (Hard)` | verified | physical retail Act I monster photo |  |
 | `BoardGame:3 Sentries` | verified | physical retail Act I elite photo | Base, A1, and A12 verified |
 | `BoardGame:A7 Exploder and Friends` | verified | physical retail Act III monster photo | A7 badge confirmed |
