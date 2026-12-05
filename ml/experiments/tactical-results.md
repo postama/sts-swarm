@@ -1,5 +1,120 @@
 # Tactical combat experiment
 
+## AlphaZero cold start
+
+Both runs use CPU EXLA, seed 41, a 16-wide model with two heads and one board
+layer, zero-initialized policy logits, and five epochs per round. Self-play
+mixes 25% Dirichlet noise (α = 1) into root priors and samples root visits at
+every decision. Evaluation uses the highest-visit action with noise disabled.
+Tactical training weights the mean squared error of the win and HP-fraction
+targets by 4.0. The replay window covers three rounds.
+
+Each round has 84 Act I combats across three seeds. Paired evaluation uses
+seeds 101–104, with 28 combats per character and eight cases each for
+tradeoff and lethal. Mean HP fraction includes losses. Both runs use the
+simulator at `cfe4091c`, which includes four Act I catalog corrections since
+the previous comparison. The paired random and greedy baselines reproduced
+the earlier 56/112 and 80/112 results.
+
+Run from `ml/`. The historical logs and artifacts remain in
+`artifacts/pure-mcts/`, and the new runs are in its `cold-start/` subdirectory.
+
+```sh
+MIX_OS_CONCURRENCY_LOCK=0 mix spire.tactical --manifest experiments/tactical.v4.json --root artifacts/pure-mcts/cold-start
+MIX_OS_CONCURRENCY_LOCK=0 mix spire.tactical --manifest artifacts/pure-mcts/cold-start/tactical-scaled.json --root artifacts/pure-mcts/cold-start
+```
+
+The scaled manifest copies v4, sets simulations to 16, and appends seed
+intervals 91–93, 121–123, and 151–153.
+
+### Run A · three rounds, eight simulations
+
+Round one won **48/84** (Ironclad 12/21, Silent 9/21, Defect 17/21, Watcher
+10/21). Training had no truncated combats. The paired evaluation took two
+trained-policy Act I combats to the decision cap. Trained MCTS improved on
+both Act I baselines for all four characters and increased the tradeoff and
+lethal scores over initialized MCTS.
+
+| Round | Wins / 84 | Epoch 1 | Epoch 2 | Epoch 3 | Epoch 4 | Epoch 5 | Replay decisions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 48 | 1.39006 | 1.18881 | 1.16080 | 1.14614 | 1.13604 | 3,540 |
+| 2 | 46 | 1.21185 | 1.18953 | 1.17942 | 1.17051 | 1.16327 | 6,892 |
+| 3 | 49 | 1.16647 | 1.14998 | 1.14237 | 1.13495 | 1.13043 | 10,091 |
+
+| Policy | Act I | Ironclad | Silent | Defect | Watcher | Mean HP fraction | Tradeoff | Lethal |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | 56/112 | 13/28 | 12/28 | 20/28 | 11/28 | 0.303472 | 0/8 | 0/8 |
+| Greedy | 80/112 | 24/28 | 14/28 | 23/28 | 19/28 | 0.480853 | 4/8 | 8/8 |
+| Initialized policy | 41/112 | 8/28 | 7/28 | 19/28 | 7/28 | 0.219147 | 2/8 | 0/8 |
+| Initialized MCTS | 33/112 | 5/28 | 3/28 | 21/28 | 4/28 | 0.213095 | 1/8 | 2/8 |
+| Trained policy | 85/112 | 24/28 | 19/28 | 22/28 | 20/28 | 0.536806 | 8/8 | 4/8 |
+| Trained MCTS | **92/112** | 24/28 | 19/28 | 28/28 | 21/28 | 0.610020 | 4/8 | 5/8 |
+
+Elapsed time was 300.92 s, including compilation, training, and the six
+evaluations. Verification jobs overlapped the run.
+
+- Paired evaluation `6df1505849af84c2201b57b0f945f6669a242368e982012d2b990f6dc049b59e`
+- Final checkpoint `d20cbeaf89054f5fa1db9f36067bd25e85e133c625761792aa8f1edd8d709e42`
+
+### Run B · six rounds, 16 simulations
+
+Round one won **38/84** (Ironclad 9/21, Silent 8/21, Defect 16/21, Watcher
+5/21). Training reached 62/84 wins in each of the final two rounds. No
+training combat reached the decision cap.
+
+| Round | Wins / 84 | Epoch 1 | Epoch 2 | Epoch 3 | Epoch 4 | Epoch 5 | Replay decisions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 38 | 1.38121 | 1.17072 | 1.15024 | 1.11303 | 1.10788 | 3,347 |
+| 2 | 46 | 1.17159 | 1.15695 | 1.14564 | 1.13593 | 1.12870 | 6,432 |
+| 3 | 54 | 1.14102 | 1.13358 | 1.12536 | 1.12065 | 1.11578 | 9,589 |
+| 4 | 55 | 1.11388 | 1.09440 | 1.08578 | 1.08078 | 1.07558 | 9,404 |
+| 5 | 62 | 1.09732 | 1.07219 | 1.06236 | 1.05365 | 1.04635 | 9,581 |
+| 6 | 62 | 1.05146 | 1.03860 | 1.03287 | 1.02714 | 1.02462 | 9,626 |
+
+| Policy | Act I | Ironclad | Silent | Defect | Watcher | Mean HP fraction | Tradeoff | Lethal |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | 56/112 | 13/28 | 12/28 | 20/28 | 11/28 | 0.303472 | 0/8 | 0/8 |
+| Greedy | 80/112 | 24/28 | 14/28 | 23/28 | 19/28 | 0.480853 | 4/8 | 8/8 |
+| Initialized policy | 41/112 | 8/28 | 7/28 | 19/28 | 7/28 | 0.219147 | 2/8 | 0/8 |
+| Initialized MCTS | 36/112 | 7/28 | 4/28 | 21/28 | 4/28 | 0.219444 | 0/8 | 4/8 |
+| Trained policy | 95/112 | 27/28 | 20/28 | 28/28 | 20/28 | 0.637798 | 4/8 | 8/8 |
+| Trained MCTS | **94/112** | 24/28 | 20/28 | 28/28 | 22/28 | 0.636706 | 4/8 | 8/8 |
+
+Trained MCTS beat the initialized and random baselines for each character
+and gained four successes on each tactical probe over initialized MCTS.
+The direct trained policy won one more Act I combat. Two of its combats
+reached the decision cap. Elapsed time was 683.49 s, including training and
+the six evaluations. Verification jobs overlapped the run.
+
+- Paired evaluation `d51598b3457e1316d649da30d08b2c4839a462444eb39bbe644089be9c876757`
+- Final checkpoint `db3fc59bc296f2d28ad57935c36a07a93650915ba725bc024f9531631750fe21`
+
+### Native and browser verification
+
+The Tactical parity fixture uses the final Run A checkpoint and the matching
+347-entry vocabulary. The refreshed Strategic PPO fixture uses 447 entries.
+Browser model files bind their vocabulary dimensions, so these schemas require
+a fresh browser revision or weights exported for the new schema.
+
+| Maximum absolute error | Tactical | Strategic |
+| --- | ---: | ---: |
+| Forward predictions | 1.19e-7 | 5.96e-8 |
+| Loss | 5.15e-8 | 2.77e-8 |
+| Gradient | 3.43e-7 | 5.64e-7 |
+| Adam weights with the same reference gradient | 2.98e-8 | 1.49e-8 |
+| Predictions after independently computed steps | 1.37e-6 | 1.04e-6 |
+| Loss after independently computed steps | 1.35e-6 | 5.98e-8 |
+| Central finite differences | 1.22e-4 | 4.03e-5 |
+
+For independently computed steps, raw weights differed by up to 3.96e-3
+(Tactical) and 5.17e-3 (Strategic) in the reference batches. Gradients near
+Adam's epsilon make these weights sensitive to Float32 rounding.
+
+The ML and Swarm Mix suites passed with 75 and 24 tests, respectively, and
+both format checks passed. The Node suites passed all 20 tests. The rebuilt
+Popcorn deployment passed the Tactical learning, campaign learning, and
+control suites in headless Chrome.
+
 ## Neural-only PUCT from fresh parameters
 
 Both CPU EXLA runs use width 16, two heads, one board layer, three epochs per
