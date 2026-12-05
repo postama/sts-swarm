@@ -7,7 +7,6 @@ import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({ options: {
   headless: { type: "boolean" }, "skip-build": { type: "boolean" }, chrome: { type: "string" },
-  fresh: { type: "boolean" },
 } });
 if (!options.headless) throw new Error("Run with --headless");
 
@@ -53,9 +52,10 @@ function instrument() {
   };
 }
 
-async function verifyCachedModel(devtools, tab, manifest, digest) {
+async function verifyCachedModel(devtools, tab, manifest, digest, pending = false) {
   const result = await devtools.evaluate(tab.sessionId, `(async () => {
-    const { bundledTacticalSchema, sha256 } = await import("/blobs.mjs");
+    const { sha256 } = await import("/blobs.mjs");
+    const { tacticalSchema } = await import("/tactical_schema.mjs");
     const { decodeBrowserModel } = await import("/browser_model.mjs");
     const request = indexedDB.open("spire-swarm");
     const db = await new Promise((resolve, reject) => {
@@ -71,9 +71,11 @@ async function verifyCachedModel(devtools, tab, manifest, digest) {
         lookup.onsuccess = () => resolve(lookup.result?.bytes);
         lookup.onerror = () => reject(lookup.error);
       });
-      if (!bytes) throw new Error("Expected the model in this peer's isolated IndexedDB");
-      const schema = await bundledTacticalSchema(location.origin);
-      const { optimizer } = decodeBrowserModel(bytes, schema);
+      if (!bytes) {
+        if (${pending}) return null;
+        throw new Error("Expected the model in this peer's isolated IndexedDB");
+      }
+      const { optimizer } = decodeBrowserModel(bytes, tacticalSchema);
       return {
         hash: await sha256(bytes), bytes: bytes.byteLength, step: optimizer.step,
         nonzeroMoments: optimizer.second.filter((value) => value > 0).length,
@@ -82,7 +84,7 @@ async function verifyCachedModel(devtools, tab, manifest, digest) {
       db.close();
     }
   })().catch(error => ({ error: error.stack || String(error) }))`);
-  assert(!result.error, result.error);
+  assert(!result?.error, result?.error);
   return result;
 }
 
@@ -111,12 +113,13 @@ async function learn(devtools, browser, origin) {
     await evaluate(admin, 'document.querySelector("#show-experiments").click()');
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
     assert.deepEqual(await evaluate(admin, '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)'),
-      ["3", "32", "4", "bundled"]);
+      ["3", "32", "4", "fresh"]);
+    assert.deepEqual(await evaluate(admin, '[...document.querySelector("#starting").options].map(option => option.value)'),
+      ["fresh"]);
     await evaluate(admin, `(() => {
       const field = (id) => document.getElementById(id);
       field("rounds").value = 2;
       field("runs").value = ${runsPerRound};
-      field("starting").value = ${JSON.stringify(options.fresh ? "fresh" : "bundled")};
       field("experiment").requestSubmit();
     })()`);
 
@@ -165,6 +168,9 @@ async function learn(devtools, browser, origin) {
     const finalModel = await verifyCachedModel(devtools, admin, second, a.experiments[1].training.model_revision);
     assert.equal(finalModel.step, a.experiments[1].training.optimizer_steps);
     assert.equal(finalModel.hash, a.experiments[1].training.model_revision);
+    const peerFinalModel = await waitFor(() => verifyCachedModel(devtools, peer, second, finalModel.hash, true),
+      "the peer keeps the final learned revision after the series");
+    assert.deepEqual(peerFinalModel, finalModel);
 
     await evaluate(peer, 'document.querySelector("#show-experiments").click()');
     for (const tab of tabs) {
@@ -202,10 +208,39 @@ async function learn(devtools, browser, origin) {
       return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience";
     })()`), "peer replays a Round 2 seed using the learned model", 60_000);
 
+    const learningWall = Math.round(performance.now() - started);
+    await devtools.close(admin);
+    const returning = await devtools.open(`${origin}/?room=${room}&storage=off`);
+    await waitFor(async () => {
+      const [status] = await reports(devtools, [returning]);
+      return status.joined && status.canSign && status.learnedModels.length === 2;
+    }, "reopening the room restores both learned revisions from IndexedDB");
+    await evaluate(returning, 'document.querySelector("#new-experiment").click()');
+    assert.deepEqual(await evaluate(returning, `(() => {
+      const select = document.querySelector("#starting");
+      return [select.value, [...select.options].map(option => option.value)];
+    })()`), ["latest", ["fresh", "latest", finalModel.hash, fromPeer.hash]]);
+    await evaluate(returning, `(() => {
+      document.querySelector("#starting").value = ${JSON.stringify(fromPeer.hash)};
+      document.querySelector("#rounds").value = 1;
+      document.querySelector("#runs").value = 1;
+      document.querySelector("#seed").value = 113;
+      document.querySelector("#experiment").requestSubmit();
+    })()`);
+    const continued = await waitFor(async () => {
+      const [status] = await reports(devtools, [returning]);
+      const run = status.experiments.find(({ manifest }) => manifest.series_id !== second.series_id);
+      if (run?.trainingError) throw new Error(run.trainingError);
+      return run?.training && run;
+    }, "continuation runs from the explicitly selected older revision", 120_000);
+    assert.equal(continued.manifest.model_revision, fromPeer.hash);
+    assert.equal(continued.training.optimizer_steps, fromPeer.step + 3 * Math.ceil(continued.training.examples / 16));
+
     return {
       browser: browser.product, peers: tabs.length, runsPerRound, simulations: 4,
-      startingWeights: options.fresh ? "fresh" : "bundled", wallMs: Math.round(performance.now() - started),
+      startingWeights: "fresh", wallMs: learningWall,
       verifiedRoundTwoReplay: seed,
+      continuation: { revision: continued.manifest.model_revision, step: continued.training.optimizer_steps },
       browserModel: { bytes: fromPeer.bytes, round2: fromPeer, final: finalModel },
       rounds: a.experiments.map(({ manifest, results, training }) => {
         const stat = (key) => results.reduce((total, { summary }) => total + summary[key], 0);
@@ -226,20 +261,20 @@ async function learn(devtools, browser, origin) {
 }
 
 const files = await loadSwarmAssets(options["skip-build"]);
-const attemptedStorage = [];
+const forbiddenRequests = [];
 const service = await serve(files, {
   attach: attachRelay,
   handleRequest(request, response) {
-    if (!/^\/(?:blobs|rooms)\//.test(request.url)) return false;
-    attemptedStorage.push([request.method, request.url]);
+    if (!/^\/(?:blobs|rooms|models|ort)\//.test(request.url)) return false;
+    forbiddenRequests.push([request.method, request.url]);
     response.writeHead(404).end();
     return true;
   },
 });
 try {
   const report = await withChrome(options.chrome, (devtools, browser) => learn(devtools, browser, service.origin));
-  assert.deepEqual(attemptedStorage, []);
-  console.log(JSON.stringify({ ...report, storageRequests: attemptedStorage.length }, null, 2));
+  assert.deepEqual(forbiddenRequests, []);
+  console.log(JSON.stringify({ ...report, storageRequests: 0, staticModelRequests: 0 }, null, 2));
 } finally {
   for (const socket of service.relay.clients) socket.terminate();
   service.relay.close();

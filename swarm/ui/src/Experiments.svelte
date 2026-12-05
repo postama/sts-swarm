@@ -1,8 +1,9 @@
 <script>
+  import { tick } from "svelte";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
   import { experimentExport, experimentMarkdown } from "./experiment_export.js";
-  import { chartMetrics, convergenceData, gameplayStats, metricsFor, progressData, runProgress, runStatus,
+  import { archivedTactical, chartMetrics, convergenceData, gameplayStats, metricsFor, progressData, runProgress, runStatus,
     seedRange, short, shortExperiment, summary, workloadNames } from "./metrics.js";
 
   let { report, session, detail, openDetail, closeDetail } = $props();
@@ -18,7 +19,7 @@
   let detailMetric = $derived(detailChoices[detailWorkload] ?? metricsFor(detailWorkload)[0]);
   let convergence = $derived(convergenceData(selected?.manifest, selected?.results ?? [], detailMetric));
   let active = $derived(report.experiments.filter(({ manifest, lifecycle, results }) =>
-    lifecycle.status === "active" && results.length < manifest.chunk_count).length);
+    !archivedTactical(manifest) && lifecycle.status === "active" && results.length < manifest.chunk_count).length);
   let dialog;
   let form;
   let heuristic = $state(false);
@@ -30,15 +31,15 @@
   const batchSizes = { combat: 64, run: 16, tactical_self_play: 4 };
   const maxChunks = 1024;
 
-  function openLaunch() {
+  async function openLaunch() {
     heuristic = false;
     benchmark = "combat";
+    await tick();
     form.elements.runs.value = defaultRuns.tactical_self_play;
     form.elements.seed.value = 101;
     if (form.elements.simulations) form.elements.simulations.value = 4;
     if (form.elements.rounds) form.elements.rounds.value = 3;
-    if (form.elements.starting) form.elements.starting.value = "bundled";
-    if (form.elements.model_revision) form.elements.model_revision.value = "";
+    if (form.elements.starting) form.elements.starting.value = report.learnedModels.length ? "latest" : "fresh";
     form.querySelector("details").open = false;
     launchError = "";
     dialog.showModal();
@@ -84,8 +85,7 @@
     const runs = Number(fields.get("runs"));
     const size = batchSize(runs, batchSizes[workload]);
     const seed = Number(fields.get("seed"));
-    const override = fields.get("model_revision")?.trim().toLowerCase();
-    const rounds = workload === "tactical_self_play" && !override ? Number(fields.get("rounds")) : 1;
+    const rounds = workload === "tactical_self_play" ? Number(fields.get("rounds")) : 1;
     if (!size) {
       launchError = "Choose a run count that batches evenly, such as " + defaultRuns[workload] + ".";
       return;
@@ -97,7 +97,7 @@
     launchError = "";
     const tactical = workload === "tactical_self_play" ? {
       simulations: Number(fields.get("simulations")),
-      ...(override ? { model_revision: override } : { rounds, starting: fields.get("starting") }),
+      rounds, starting: fields.get("starting"),
     } : {};
     const published = await session.launch({
       workload, ...tactical, start_seed: seed, chunk_size: size, chunk_count: runs / size,
@@ -131,7 +131,7 @@
   {@const id = run.manifest.id}
   {@const selectedRun = id === report.selectedId}
   {@const enabled = !report.busy && !report.initializing && run.results.length < run.manifest.chunk_count && run.lifecycle.status !== "canceled"}
-  {#if report.canSign}
+  {#if report.canSign && !archivedTactical(run.manifest)}
     <div class="flex flex-wrap gap-2">
       {#if run.lifecycle.status === "paused"}
         <button id={selectedRun ? "resume" : undefined} disabled={!enabled}
@@ -217,8 +217,11 @@
               {@const durable = selected.durableChunks.includes(result.chunk_index)}
               <tr>
                 <td>
-                  <button type="button" class="text-button" aria-label={`Inspect ${seeds.toLowerCase()}`}
-                    onclick={() => { inspected = { manifest, chunk: result.chunk_index }; }}>{seeds}</button>
+                  {#if archivedTactical(manifest)}{seeds}
+                  {:else}
+                    <button type="button" class="text-button" aria-label={`Inspect ${seeds.toLowerCase()}`}
+                      onclick={() => { inspected = { manifest, chunk: result.chunk_index }; }}>{seeds}</button>
+                  {/if}
                 </td>
                 <td class="font-mono" title={result.peer_id}>{short(result.peer_id)}</td>
                 {#each gameplayStats(stats, manifest.workload) as [, value]}
@@ -327,8 +330,13 @@
       <label>Rounds<input id="rounds" name="rounds" type="number" min="1" max="20" value="3" required /></label>
       <label>Simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
       <label>Starting weights<select id="starting" name="starting">
-        <option value="bundled">Bundled Tactical v4</option>
         <option value="fresh">Fresh random</option>
+        {#if report.learnedModels.length}
+          <option value="latest">Continue from latest ({short(report.learnedModels[0].digest)})</option>
+          {#each report.learnedModels as { digest, round } (digest)}
+            <option value={digest}>Continue from {short(digest)} · Round {round}</option>
+          {/each}
+        {/if}
       </select></label>
     {/if}
     <label class="sm:col-span-2 flex items-center gap-2">
@@ -347,9 +355,6 @@
       <summary class="cursor-pointer text-sm muted">Advanced</summary>
       <div class="mt-3 grid gap-3">
         <label>Start seed<input id="seed" name="seed" type="number" min="0" max="9007199254740991" value="101" required /></label>
-        {#if !heuristic}
-          <label>ONNX model revision for a rollout-only experiment<input id="model-revision" name="model_revision" pattern={"[0-9a-fA-F]{64}"} /></label>
-        {/if}
       </div>
     </details>
     {#if launchError || report.error}<p class="error sm:col-span-2" role="alert">{launchError || report.error}</p>{/if}

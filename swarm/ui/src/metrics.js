@@ -58,11 +58,14 @@ export function runProgress(manifest, completed) {
 }
 
 export function runStatus({ manifest, lifecycle, results }, peers) {
+  if (archivedTactical(manifest)) return "Archived";
   if (results.length === manifest.chunk_count) return "Complete";
   if (lifecycle.status === "paused") return "Paused";
   if (lifecycle.status === "canceled") return "Canceled";
   return peers.some(({ engineVersion }) => engineVersion === manifest.engine_version) ? "Active" : "Queued";
 }
+
+export const archivedTactical = (manifest) => manifest.workload === "tactical_self_play" && !manifest.round;
 
 const colors = ["#55dfba", "#a5a0ff", "#f7b66d", "#73baff", "#fa96b7", "#d8d882"];
 const color = (index) => colors[index % colors.length];

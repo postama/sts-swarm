@@ -3,15 +3,18 @@ import { resolve } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
+import { tacticalAssets } from "../web/hosting.mjs";
 
 const web = resolve(import.meta.dirname, "../web");
 const staticFiles = ["manifest.webmanifest", "control-192.png", "control-512.png"];
+const runtimeFiles = ["swarm-reference.json", "worker_pool.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
 const headers = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
 };
 
 export default defineConfig({
+  publicDir: false,
   plugins: [
     svelte(),
     tailwindcss(),
@@ -40,7 +43,7 @@ export default defineConfig({
     headers,
     proxy: {
       "^/(rooms/|blobs/|turn-credentials$)": { target: "http://127.0.0.1:8787", ws: true },
-      "^/(out/|ort/|swarm-reference\\.json$|worker_pool\\.mjs$|replay\\.mjs$|tactical_experience(?:_worker)?\\.mjs$|model_runtime\\.mjs$|blobs\\.mjs$)":
+      [`^/(out/|(?:${runtimeFiles.map((name) => name.replace(".", "\\.")).join("|")})$)`]:
         { target: "http://127.0.0.1:8787" },
     },
     fs: { allow: [searchForWorkspaceRoot(import.meta.dirname), web] },

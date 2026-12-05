@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
-import { access, copyFile, cp, mkdir, mkdtemp, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { access, copyFile, cp, mkdtemp, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { cookedAssets, mix, ortAssets, ortDist, tacticalAssets } from "./hosting.mjs";
+import { cookedAssets, mix, tacticalAssets } from "./hosting.mjs";
 
 const { values } = parseArgs({ options: { "skip-build": { type: "boolean" }, "out-dir": { type: "string" } } });
 const web = import.meta.dirname;
@@ -26,8 +26,6 @@ try {
   for (const asset of ["worker_pool.mjs", "replay.mjs", "protocol.mjs", "swarm-reference.json", ...tacticalAssets]) {
     await copyFile(join(web, asset), join(staging, asset));
   }
-  await mkdir(join(staging, "ort"));
-  for (const asset of ortAssets) await copyFile(join(ortDist, asset), join(staging, "ort", asset));
   await cp(join(web, "out"), join(staging, "out"), { recursive: true });
   await writeFile(join(staging, "_headers"), `/*
   Cross-Origin-Opener-Policy: same-origin

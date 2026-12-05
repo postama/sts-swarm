@@ -1,11 +1,12 @@
-import { openRunModel } from "./run_model.mjs";
+import { createBrowserPredictor } from "./browser_model.mjs";
+import { tacticalSchema } from "./tactical_schema.mjs";
 import { createWorker } from "./worker_pool.mjs";
 
 class ReplayWorkerExited extends Error {}
 
 export class ReplayWorker {
   #worker;
-  #model;
+  #modelRevision;
   #configured = false;
   #closed = false;
 
@@ -37,7 +38,7 @@ export class ReplayWorker {
     }
   }
 
-  async inspect(base, manifest, result, seed, provider, readExperience, modelBytes) {
+  async inspect(manifest, result, seed, readExperience, modelBytes) {
     if (this.#closed) throw new Error("Replay worker closed");
     const { chunk_size: count, start_seed, workload } = manifest;
     const { chunk_index: index, digest } = result;
@@ -47,7 +48,7 @@ export class ReplayWorker {
     }
 
     const args = workload === "tactical_self_play"
-      ? await this.#tactical(base, manifest, result, start, seed, provider, readExperience, modelBytes)
+      ? await this.#tactical(manifest, result, start, seed, readExperience, modelBytes)
       : ["trace", workload, seed, start, count, digest];
     let json;
     try {
@@ -65,13 +66,13 @@ export class ReplayWorker {
 
   async #replay(args) {
     if (args[1] === "tactical_self_play" && !this.#configured) {
-      await this.#call(["tactical_configure", JSON.stringify(this.#model.schema)]);
+      await this.#call(["tactical_configure", JSON.stringify(tacticalSchema)]);
       this.#configured = true;
     }
     return this.#call(args);
   }
 
-  async #tactical(base, manifest, { chunk_index: index, digest }, start, seed, provider, readExperience, modelBytes) {
+  async #tactical(manifest, { chunk_index: index, digest }, start, seed, readExperience, modelBytes) {
     const { id, model_revision: revision, simulations, chunk_size: count } = manifest;
     const bytes = await readExperience(digest);
     const [version, manifestId, modelRevision, chunk, episodes] = JSON.parse(new TextDecoder().decode(bytes));
@@ -81,17 +82,10 @@ export class ReplayWorker {
       throw new Error("The experience blob does not match this experiment and chunk.");
     }
 
-    if (this.#model?.revision !== revision) {
-      await this.#model?.runtime.close();
-      this.#model = undefined;
-      this.#configured = false;
-      const { schema, model } = await openRunModel(base, manifest, provider, modelBytes);
-      if (this.#closed) {
-        await model.close();
-        throw new Error("Replay worker closed");
-      }
-      this.#model = { revision, runtime: model, schema };
-      globalThis.spireTacticalPredict = async (packed) => JSON.stringify(await model.predict(packed, true));
+    if (this.#closed) throw new Error("Replay worker closed");
+    if (this.#modelRevision !== revision) {
+      globalThis.spireTacticalPredict = createBrowserPredictor(modelBytes);
+      this.#modelRevision = revision;
     }
 
     return ["trace", "tactical_self_play", seed, simulations, JSON.stringify(episodes[seed - start])];
@@ -100,10 +94,9 @@ export class ReplayWorker {
   close() {
     this.#closed = true;
     this.#worker?.vm.deinit();
-    if (this.#model) {
+    if (this.#modelRevision) {
       delete globalThis.spireTacticalPredict;
-      void this.#model.runtime.close().catch(() => {});
-      this.#model = undefined;
+      this.#modelRevision = undefined;
     }
   }
 }

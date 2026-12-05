@@ -1,7 +1,6 @@
 import { maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
-import { bundledModel } from "../../web/blobs.mjs";
 
-export function createCompute({ count, provider, peerId, runs, room, store, remoteStorage, localStore, reference, acceptResult, onChange, onError }) {
+export function createCompute({ count, peerId, runs, room, localStore, reference, acceptResult, onChange, onError }) {
   // These modules stay outside the UI bundle so Popcorn can load its cooked assets
   // by their original URLs. Import them only after the user opts in.
   const workerPoolUrl = "/worker_pool.mjs";
@@ -24,7 +23,7 @@ export function createCompute({ count, provider, peerId, runs, room, store, remo
     if (closed) return;
     WorkerCallError = worker.WorkerCallError;
     pool = new worker.WorkerPool(count);
-    tactical = new experience.TacticalExperience(provider);
+    tactical = new experience.TacticalExperience();
     await pool.boot();
     if (closed) return;
     engineVersion = await pool.engineVersion();
@@ -49,9 +48,8 @@ export function createCompute({ count, provider, peerId, runs, room, store, remo
     let fallback;
     for (const run of runs.values()) {
       if (run.state.manifest.engine_version !== engineVersion || run.end != null || run.state.lifecycle.status !== "active") continue;
-      const { workload, model_revision, round } = run.state.manifest;
-      if (round && !run.modelBytes) continue;
-      if (!round && workload === "tactical_self_play" && model_revision !== bundledModel && !remoteStorage()) continue;
+      const { workload, round } = run.state.manifest;
+      if (workload === "tactical_self_play" && (!round || !run.modelBytes)) continue;
       const now = Date.now();
       for (let index = 0; index < run.state.manifest.chunk_count; index++) {
         if (!run.state.available(index, now) || [...busySlots.values()].some((job) =>
@@ -105,8 +103,7 @@ export function createCompute({ count, provider, peerId, runs, room, store, remo
       const start = start_seed + index * chunk_size;
       let outcome;
       if (isTactical) {
-        const storage = !manifest.round && remoteStorage() ? store : localStore;
-        outcome = await tactical.run(slot, store.base, storage, manifest, index, run.modelBytes);
+        outcome = await tactical.run(slot, localStore, manifest, index, run.modelBytes);
       } else {
         try {
           outcome = await pool.run(slot, workload, start, chunk_size);

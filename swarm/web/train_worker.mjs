@@ -1,5 +1,5 @@
-import { bundledTacticalSchema } from "./blobs.mjs";
 import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
+import { tacticalSchema as schema } from "./tactical_schema.mjs";
 import { TacticalTrainer } from "./tactical_trainer.mjs";
 
 const decoder = new TextDecoder();
@@ -98,9 +98,8 @@ function collect({ bytes, manifest, result }, schema) {
   return examples;
 }
 
-self.onmessage = async ({ data: { model, chunks, seed } }) => {
+self.onmessage = ({ data: { model, chunks, seed } }) => {
   try {
-    const schema = await bundledTacticalSchema(location.origin);
     const { weights, optimizer } = decodeBrowserModel(model, schema);
     const trainer = new TacticalTrainer(schema, weights, optimizer);
     const examples = chunks.flatMap((chunk) => collect(chunk, schema));

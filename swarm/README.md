@@ -22,8 +22,7 @@ VM exits. Traces stay in the open view. Combat and
 campaign replays verify the chunk digest using terminal records from the other
 seeds. Tactical replays load the pinned model and check the selected episode
 against its content-addressed experience blob. A capped Tactical episode
-only records the cap and decision count. The inference provider can affect
-whether a Tactical replay matches.
+only records the cap and decision count.
 
 **Workers** charts
 aggregate and per-peer rates over the latest 60 one-second samples.
@@ -37,7 +36,6 @@ Use Node.js 22.12+ and the Mix toolchain below. Run from `swarm/`.
 
 ```sh
 npm ci --prefix ui
-npm ci --prefix web
 npm ci --prefix signaling
 node web/build_deploy.mjs
 node web/swarm_bench.mjs --skip-build --port 8787
@@ -178,7 +176,6 @@ From `swarm/`, with the Mix dependencies and browser toolchain above:
 
 ```sh
 npm ci --prefix ui
-npm ci --prefix web
 npm ci --prefix signaling
 node web/swarm_bench.mjs
 ```
@@ -212,9 +209,8 @@ reverse proxy with WebSocket upgrades and use its `wss://` URL from the page.
 
 Run these three steps from `swarm/` with the Mix dependencies installed.
 
-1. Install the UI and browser runtime with `npm ci --prefix ui` and
-   `npm ci --prefix web`, then build the deploy
-   directory with `node web/build_deploy.mjs`. This cooks
+1. Install the UI dependencies with `npm ci --prefix ui`, then build the
+   deploy directory with `node web/build_deploy.mjs`. This cooks
    Popcorn in production mode, generates the matching native BEAM reference,
    and assembles `dist/`. Use `node web/build_deploy.mjs --skip-build` to
    package an existing matching build and reference.
@@ -342,7 +338,8 @@ receive missing records through the same inventory exchange.
 
 Use **Settings → Clear local cache** to remove the browser's saved records for
 the current room and key. The browser may refill the cache as it accepts new
-records. Tactical trajectories and ONNX weights use the remote blob API.
+records. Tactical trajectories and learned weights use peer transfers and the
+browser cache.
 
 The HTTP API exposes `PUT /blobs/<sha256>` and `GET /blobs/<sha256>`. The
 SHA-256 address covers the stored bytes. Blobs support up to 16 MiB and
@@ -526,210 +523,30 @@ WebSocket, and routed the optional storage endpoints. Physical phone
 installation, live Cloudflare/R2, and cross-machine NAT/TURN remain
 unverified.
 
-## Milestone E · Tactical ONNX in browser workers
-
-From `swarm/`, install the pinned ONNX Runtime Web package and run the
-benchmark. The local Tactical v4 checkpoint and its experiment artifact
-must be available in `ml/artifacts/`.
-
-```sh
-npm ci --prefix web
-node web/model_bench.mjs --headless
-```
-
-The driver exports checkpoint
-`1e4aa395334a59245cd79e8def280999f6359a6144a6446faa8fbce7d6a15d6e`
-with CPU EXLA, verifies the bundle's content digest, cooks Popcorn, measures
-the same seeded combats on CPU EXLA, and serves all browser assets locally.
-It writes the per-combat measurements and parity errors to
-`web/model-report.json`. Use `--wasm-only` to run just the browser WASM
-provider, or `--bundle DIR` to reuse an exported bundle. Use `--skip-cook`
-with an up-to-date `web/out/`.
-
-The browser runs ONNX Runtime Web in a module worker. That worker owns a
-Popcorn VM whose BEAM code runs in a nested Web Worker. The worker can use
-WebGPU or fall back to WASM when the adapter or WebGPU inference fails.
-Popcorn computes public observations, consequence previews and public-choice
-enemy-turn previews, and runs the same seeded PUCT search as native Elixir.
-Both Mix projects compile the pure-Elixir feature and search sources in
-`ml/portable/`. The browser packs float32 and int32 tensors into
-little-endian byte buffers and sends them across the Popcorn bridge as base64.
-ONNX returns masked logits and two combat values. The JS worker normalizes
-the legal logits before returning policy and value to the search. The
-Popcorn build uses the zero-dependency `:spire` package and the shared
-Elixir sources. [ONNX ScatterND operator](https://onnx.ai/onnx/operators/onnx__ScatterND.html)
-[ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html)
-
-Single-combat search evaluates leaves sequentially. Batched search groups the
-next requested leaf from each active combat. Each combat owns its tree and RNG,
-and completed combats leave the batch. The benchmark checks each character's
-frame and one mixed batch both directly in ONNX and through Popcorn. ExUnit
-also compares all tensor bytes against the exported CPU EXLA inputs.
-
-The timing workload is one seeded Act I combat per character, each run with
-0, 4, and 8 simulations. It uses the checkpoint's search configuration
-(depth 32, root preview weight 0.75, lethal proofs, and rollout weight 0.3)
-and a 120-decision limit. The native run warms each replay to cache EXLA
-compilation. The browser warms fixture inference and the Popcorn bridge,
-then boots a fresh one-scheduler Popcorn VM for each timed combat. Boot and
-asset loading are excluded. Browser WASM inference uses one thread.
-
-### Measured on Apple Silicon
-
-Headless Chrome 158.0.8127.108, Apple Metal 3 adapter, ONNX Runtime Web
-1.24.3, Popcorn 1.0.2, Elixir 1.20.5, OTP 29, and CPU EXLA 1.0.0.
-Bundle SHA-256
-`3f8552aa2ff32f4fc59814e93c815ee2593210a4a99edfa0bfcc215c2d6883cc`.
-
-| Browser provider | Max policy error through Popcorn | Max value error through Popcorn | Serial replays matching CPU EXLA |
-| --- | ---: | ---: | ---: |
-| WASM | 2.38e-7 | 5.96e-8 | 12/12 |
-| WebGPU | 2.43e-7 | 1.19e-7 | 11/12 |
-
-The four matchups were Ironclad vs. Cultist, Silent vs. 2 Louse,
-Defect vs. Easy Small Slimes, and Watcher vs. Jaw Worm (Easy), all at seed 101.
-All four combats won at each budget on all three runtimes. The table is
-elapsed wall time summed over the four serial combats, in milliseconds.
-Rules includes observations, previews, steps, and search rollouts. Encoding
-includes Elixir preparation, tensor packing, and JS tensor handling. The
-bridge column measures callback time after subtracting JS encoding and
-inference. Search and runner is the remaining time after subtracting the
-other phases, including tree bookkeeping, belief sampling, and result
-accounting.
-
-| Runtime | Sims | Wall | Rules | Encoding | Bridge | Inference | Search and runner |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| CPU EXLA | 0 | 348 | 65 | 143 | 0 | 137 | 3 |
-| CPU EXLA | 4 | 1,249 | 496 | 361 | 0 | 379 | 13 |
-| CPU EXLA | 8 | 2,153 | 805 | 643 | 0 | 678 | 26 |
-| Browser WASM | 0 | 1,237 | 311 | 515 | 356 | 27 | 29 |
-| Browser WASM | 4 | 4,801 | 2,240 | 1,422 | 1,020 | 69 | 50 |
-| Browser WASM | 8 | 7,880 | 3,498 | 2,414 | 1,784 | 118 | 65 |
-| Browser WebGPU | 0 | 1,843 | 309 | 520 | 362 | 628 | 24 |
-| Browser WebGPU | 4 | 6,205 | 2,250 | 1,431 | 1,033 | 1,440 | 51 |
-| Browser WebGPU | 8 | 10,301 | 3,491 | 2,411 | 1,798 | 2,535 | 66 |
-
-Median inference time from 20 warmed repetitions, in milliseconds. The last
-two columns evaluate the same four fixture frames.
-
-| Runtime | One Ironclad frame | Four individual calls | One batch of four |
-| --- | ---: | ---: | ---: |
-| CPU EXLA | 1.85 | 6.30 | 2.48 |
-| Browser WASM | 0.33 | 0.80 | 0.56 |
-| Browser WebGPU | 5.59 | 20.76 | 7.28 |
-
-At eight simulations, grouping active browser leaves cut inference calls from
-386 to 171. End-to-end time fell from 7.88 to 7.30 seconds on WASM and from
-10.30 to 8.38 seconds on WebGPU. All batched replays matched their serial
-combat digests in the reported run. The eight-simulation Silent combat
-produced two terminal digests across WebGPU runs, with the same win,
-HP, and decision count.
-Encoding and the bridge accounted for 4.20 seconds of the eight-simulation
-serial WASM run, with 3.50 seconds in rules and 0.12 seconds in ONNX.
-
-## Milestone F · Hybrid Tactical self-play
-
-A signed Tactical self-play manifest pins a model revision, seed range, chunk
-size, and PUCT simulation budget. Each ONNX worker verifies the SHA-256 of
-the revision descriptor, ONNX graph, and schema before inference. Workers use
-ONNX Runtime Web's WASM provider by default. A worker invite can add
-`provider=webgpu` to request WebGPU with WASM fallback. Milestone E observed
-differences in replay digests between providers, so mixed-provider workers can
-disagree when they repeat the same chunk.
-
-Workers run seeded Ironclad starter-deck combats against three Act I matchups
-in Popcorn. Each result carries a SHA-256 address for the public mechanics
-frames in legal-action order, the corresponding root visit distributions, and
-a terminal `[win, hp_fraction]` label per combat. Truncated combats count toward
-completion and contribute no training rows. Workers upload the experience blob
-before gossiping the result on WebRTC. The durable index records one result per
-manifest and chunk index. The native learner needs the local disk-backed
-signaling store or a Cloudflare deployment with an R2 binding.
-
-From `ml/`, publish the initial model to the same store used by the workers.
-The final component of the printed bundle path is the model revision.
-
-```sh
-MIX_OS_CONCURRENCY_LOCK=0 mix spire.export \
-  --checkpoint CHECKPOINT_SHA256 --out artifacts/models --store STORE
-```
-
-Launch **Tactical Self-Play** with that revision in the advanced ONNX override.
-Once the manifest has all chunks durably indexed, run the learner from `ml/`.
-
-```sh
-MIX_OS_CONCURRENCY_LOCK=0 mix spire.swarm_learn \
-  --store STORE --room ROOM --admin ROOM_PUBLIC_KEY \
-  --manifest-id MANIFEST_ID --checkpoint CHECKPOINT_SHA256
-```
-
-`STORE` accepts the signaling HTTP(S) origin or the path to its local store
-directory. The learner verifies the signature, completion index, content
-digests, and seed coverage. It fits terminal frames with CPU EXLA using the
-checkpoint's schema, weights, and Adam state. The final JSON line contains
-`checkpoint_sha256` and `model_revision` for the next signed manifest. The
-default epoch count comes from the parent Tactical experiment and can be
-overridden with `--epochs`. Checkpoints and exported bundles default to
-`ml/artifacts/` and `ml/artifacts/models/`.
-
-### Closed-loop verification
-
-From `swarm/`, with Chrome, the pinned npm dependencies, and the Tactical v4
-checkpoint and experiment artifacts available under `ml/artifacts/`:
-
-```sh
-npm ci --prefix ui
-npm ci --prefix web
-npm ci --prefix signaling
-node web/hybrid_learn_test.mjs --headless
-```
-
-The driver uses two compute tabs, the control page, local WebRTC signaling,
-and the disk-backed store over HTTP. It starts both rounds with signed
-manifests, checks that both compute peers contribute, and verifies all
-trajectory digests and seed ranges. It trains for one epoch per round and
-checks each updated export against native CPU EXLA predictions. It uses
-temporary directories for the store and the new checkpoints. Use
-`--checkpoint SHA256` and `--root DIR` to select a different Tactical checkpoint.
-
-### Verified results
-
-Headless Chrome 158.0.8127.108 used ONNX Runtime Web 1.24.3 with the WASM
-provider. Both peers contributed in each round. Round 2 loaded the model
-published by Round 1, and both rounds completed and published a new checkpoint.
-
-| Round | Seeds | Verified chunks | Training decisions | Input → output model revision prefixes | Max ONNX policy error | Max ONNX value error |
-| --- | --- | ---: | ---: | --- | ---: | ---: |
-| 1 | 101–104 | 4/4 | 109 | `3f8552aa` → `ec5907ad` | 2.28e-7 | 1.19e-7 |
-| 2 | 201–204 | 4/4 | 76 | `ec5907ad` → `db588250` | 5.96e-8 | 1.19e-7 |
-
-The focused CPU EXLA test verified that training used the parent's parameters
-and schema and advanced its Adam step counter. The ML and swarm suites passed
-66 and 17 tests respectively. The simulator suite passed 1,654 tests. A
-64-rollout Campaign chunk spanning two replacement boots matched the native
-digest and all aggregate fields. The seven Node tests, headless control and
-resilience tests, signed-launch benchmark, and Wrangler dry-run also passed.
-The hybrid test used loopback WebRTC and the disk-backed store. Live
-Cloudflare/R2 and cross-machine runs remain unverified.
-
 ## Browser Tactical self-play
 
 The default Tactical experiment runs three rounds of 32 combats, with four
-search simulations per decision. Choose the bundled Tactical v4 weights or a
-fresh initialization seeded by the start seed. Each subsequent round uses the
-next contiguous seed range. The advanced ONNX revision override launches the
-rollout mode used by the hybrid learner.
+search simulations per decision. A new room starts from random Float32 weights
+initialized deterministically from the start seed. Once the room has signed
+training reports, the launch form defaults to continuing from the latest
+revision and offers specific earlier revisions and fresh initialization.
+Continuing keeps the selected revision's Adam state. Each subsequent round
+uses the next contiguous seed range. Historical Tactical manifests without
+browser learning rounds remain visible as archived experiments.
 
 Keep a browser with the room's admin key connected through training. It gathers
 verified trajectories over WebRTC and trains for three epochs in a Web Worker
 on terminal decisions from the most recent three rounds. Each published model
 revision addresses 80,504 bytes containing the Float32 weights, Adam moments,
 and step count. Compute peers fetch and verify each revision over WebRTC and
-cache it in IndexedDB. Signed training reports populate the round cards and
-the Training loss metric under **Progress Across Runs**.
+cache it in IndexedDB. The latest learned revision is also replicated to
+connected peers after the final round. Signed training reports populate the
+round cards and the Training loss metric under **Progress Across Runs**.
 
-Browser learning uses the static application assets and WebRTC signaling.
-Trajectory and model transfers use the peer channels. To skip optional HTTP
+The app ships the browser engine and its mechanics schema. Fresh weights are
+generated locally, and learned models and trajectories travel through peer
+channels. The native EXLA weights and parity fixtures live in
+`test/fixtures/tactical_exla/` for Node verification. To skip optional HTTP
 storage probes for the room, open the app with `storage=off` in the URL before
 sharing the worker invite.
 
@@ -738,5 +555,5 @@ storage contexts and a loopback signaling relay.
 
 ```sh
 node web/browser_learn_test.mjs --headless
-node web/browser_learn_test.mjs --headless --fresh
+node --test web/tactical_trainer.test.mjs
 ```

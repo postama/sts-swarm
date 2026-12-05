@@ -1,29 +1,15 @@
-import { openRunModel } from "./run_model.mjs";
+import { createBrowserPredictor } from "./browser_model.mjs";
+import { tacticalSchema } from "./tactical_schema.mjs";
 import { createWorker } from "./worker_pool.mjs";
 
-let loaded;
+let loadedRevision;
 
-async function load(base, manifest, provider, modelBytes) {
-  const revision = manifest.model_revision;
-  if (loaded?.revision === revision) return loaded;
-  if (loaded) {
-    const old = loaded;
-    loaded = undefined;
-    await old.model.close();
-  }
-
-  const { model, schema } = await openRunModel(base, manifest, provider, modelBytes);
-  globalThis.spireTacticalPredict = async (packed) => JSON.stringify(await model.predict(packed, true));
-  loaded = { revision, schema, model };
-  return loaded;
-}
-
-async function episode(seed, simulations, schema) {
+async function episode(seed, simulations) {
   const { vm, diagnostics } = await createWorker();
 
   try {
     await vm.boot();
-    await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify(schema)]);
+    await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify(tacticalSchema)]);
     return await vm.call("spire_swarm_worker", ["tactical_experience", seed, simulations], { timeoutMs: 180_000 });
   } catch (error) {
     throw new Error(`Tactical seed ${seed}: ${error}${diagnostics()}`, { cause: error });
@@ -47,13 +33,16 @@ function summarize(episodes) {
   return summary;
 }
 
-self.onmessage = async ({ data: { base, manifest, index, provider, modelBytes } }) => {
+self.onmessage = async ({ data: { manifest, index, modelBytes } }) => {
   try {
     const { id, model_revision: revision, start_seed: seed, chunk_size: count, simulations } = manifest;
-    const { schema } = await load(base, manifest, provider, modelBytes);
+    if (loadedRevision !== revision) {
+      globalThis.spireTacticalPredict = createBrowserPredictor(modelBytes);
+      loadedRevision = revision;
+    }
     const episodes = [];
     for (let offset = 0; offset < count; offset++) {
-      episodes.push(await episode(seed + index * count + offset, simulations, schema));
+      episodes.push(await episode(seed + index * count + offset, simulations));
     }
 
     // Preserve the canonical numeric encodings emitted by BEAM.

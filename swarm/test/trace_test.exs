@@ -73,7 +73,7 @@ defmodule SpireSwarm.TraceTest do
     assert %{error: "Seed is outside this chunk."} = Trace.verified(:run, 100, start, 3, digest)
   end
 
-  test "Tactical inspector verifies the sampled episode and reports a provider mismatch" do
+  test "Tactical inspector verifies the sampled episode and reports an experience mismatch" do
     guide = fn frame ->
       %{
         policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),

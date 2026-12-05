@@ -391,12 +391,10 @@ export class TacticalTrainer {
   }
 }
 
-export function createArrayTacticalModel(bytes, schema) {
-  const trainer = new TacticalTrainer(schema, readWeights(bytes, schema));
+export function createArrayTacticalModel(weights, schema) {
+  const trainer = new TacticalTrainer(schema, weights);
   return {
-    provider: "float32",
-    async close() {},
-    async predict(raw, packed = false) {
+    predict(raw, packed = false) {
       const start = performance.now();
       const inputs = prepareInputs(raw, schema, packed);
       const ready = performance.now();

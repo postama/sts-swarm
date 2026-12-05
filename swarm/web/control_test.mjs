@@ -8,7 +8,6 @@ import { durabilityPath } from "../signaling/durability.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
 import { convergenceData, gameplayStats, progressData, shortExperiment, summary } from "../ui/src/metrics.js";
-import { bundledModel } from "./blobs.mjs";
 import { launchCombatReference, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
@@ -137,8 +136,8 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     document.querySelector("#runs").valueAsNumber,
     document.querySelector("#simulations").valueAsNumber,
     document.querySelector("#workload") === null,
-    document.querySelector("#model-revision").value,
-  ]`), ["Tactical Self-Play", 32, 4, true, ""]);
+    document.querySelector("#starting").value,
+  ]`), ["Tactical Self-Play", 32, 4, true, "fresh"]);
   await click(main, "heuristic-benchmark");
   assert.equal(await evaluate(main, 'document.querySelector("#runs").valueAsNumber'), 512);
   await selectOption(main, "workload", "run");
@@ -518,13 +517,13 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     ([view]) => !view.storageEnabled);
   await click(contributor, "new-experiment");
   assert.deepEqual(await evaluate(contributor, `["rounds", "runs", "simulations", "starting"].map(id =>
-    document.getElementById(id).value)`), ["3", "32", "4", "bundled"]);
-  // Exercise the existing ONNX and remote-storage recovery path explicitly.
+    document.getElementById(id).value)`), ["3", "32", "4", "fresh"]);
   await evaluate(contributor, `document.querySelector("#runs").value = 1;
-    document.querySelector("#model-revision").value = ${JSON.stringify(bundledModel)}`);
+    document.querySelector("#rounds").value = 1`);
   await click(contributor, "launch");
   const [tactical] = await until([contributor], "default Tactical experiment queues", ([view]) => view.manifest && view.workers === 0);
-  assert.equal(tactical.manifest.model_revision, bundledModel);
+  assert.match(tactical.manifest.model_revision, /^[0-9a-f]{64}$/);
+  assert.equal(tactical.manifest.round, 1);
   assert.equal(tactical.manifest.simulations, 4);
   assert.equal(tactical.manifest.workload, "tactical_self_play");
   await click(contributor, "show-contribute");
@@ -548,8 +547,8 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   })()`), "the inspector replays the locally stored Tactical experience", 60_000);
   await evaluate(contributor, 'document.querySelector("#run-inspector button").click()');
   storageProbe.enabled = true;
-  await until([contributor], "the locally stored Tactical result reaches remote storage",
-    ([view]) => view.durableChunks.length === 1);
+  await until([contributor], "durable storage returns while Tactical stays peer-only",
+    ([view]) => view.storageEnabled && view.experiments[0].training && view.durableChunks.length === 0);
   await devtools.close(contributor);
 
   console.log(JSON.stringify({

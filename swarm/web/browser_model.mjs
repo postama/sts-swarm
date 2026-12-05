@@ -1,4 +1,5 @@
-import { readWeights } from "./tactical_trainer.mjs";
+import { createArrayTacticalModel, readWeights } from "./tactical_trainer.mjs";
+import { tacticalSchema } from "./tactical_schema.mjs";
 
 const magic = 0x31575453; // STW1
 const headerBytes = 8;
@@ -31,4 +32,10 @@ export function decodeBrowserModel(bytes, schema) {
     throw new Error("Invalid browser Tactical Adam state");
   }
   return { weights, optimizer: { step: header.getUint32(4, true), first, second } };
+}
+
+export function createBrowserPredictor(bytes) {
+  const { weights } = decodeBrowserModel(bytes, tacticalSchema);
+  const model = createArrayTacticalModel(weights, tacticalSchema);
+  return (packed) => JSON.stringify(model.predict(packed, true));
 }

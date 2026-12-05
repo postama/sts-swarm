@@ -85,10 +85,7 @@ defmodule SpireSwarm.Trace do
         true -> Map.put(trace, :verification, :experience_record)
       end
     else
-      %{
-        error:
-          "Replay did not match the recorded Tactical experience with this inference provider."
-      }
+      %{error: "Replay did not match the recorded Tactical experience."}
     end
   end
 

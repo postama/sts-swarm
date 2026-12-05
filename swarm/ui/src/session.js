@@ -1,8 +1,8 @@
 import { DurableRoom } from "../../web/durable_room.mjs";
-import { bundledWeights, readBlob } from "../../web/blobs.mjs";
-import { encodeBrowserModel } from "../../web/browser_model.mjs";
+import { decodeBrowserModel, encodeBrowserModel } from "../../web/browser_model.mjs";
 import { PeerBlobs } from "../../web/peer_blobs.mjs";
-import { freshWeights, readWeights } from "../../web/tactical_trainer.mjs";
+import { freshWeights } from "../../web/tactical_trainer.mjs";
+import { tacticalSchema } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
 import { ManifestState, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
@@ -32,6 +32,9 @@ export function createSession(onChange) {
   let localStore;
   let peerBlobs;
   const offeredBlobs = new Set();
+  const learnedModels = new Map();
+  let latestCached;
+  let latestRequest;
   let learning;
   let trainingWorker;
   let cachedManifests = new Set();
@@ -68,6 +71,12 @@ export function createSession(onChange) {
     onChange();
   }
 
+  function revisions() {
+    return [...learnedModels.values()].sort(newestFirst);
+  }
+
+  const newestFirst = (a, b) => b.series.localeCompare(a.series) || b.round - a.round;
+
   function snapshot() {
     const run = runs.get(selectedId);
     const results = [...(run?.state.results.values() ?? [])];
@@ -96,7 +105,7 @@ export function createSession(onChange) {
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      trainingStatus: learning?.status,
+      trainingStatus: learning?.status, learnedModels: revisions(),
       experiments: [...runs.values()].map(({ state, durable, matchingReference, mismatches, modelBytes, trainingError }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
         training: state.training, modelReady: Boolean(modelBytes), trainingError,
@@ -163,7 +172,14 @@ export function createSession(onChange) {
       message.type === "training" ? await run.state.acceptTraining(message) : accept(run, message);
     if (applied) {
       if (run.state.manifest.round && message.type === "result") offeredBlobs.add(message.digest);
-      if (message.type === "training") offeredBlobs.add(message.model_revision);
+      if (message.type === "training") {
+        const { series_id: series, round } = run.state.manifest;
+        const { model_revision: digest, optimizer_steps: step } = message;
+        const candidate = { digest, step, series, round };
+        const previous = learnedModels.get(digest);
+        offeredBlobs.add(digest);
+        if (!previous || newestFirst(candidate, previous) < 0) learnedModels.set(digest, candidate);
+      }
       if (computeEngine && !source) save(message);
       if (source !== "local") await remember(message, run);
     }
@@ -187,12 +203,13 @@ export function createSession(onChange) {
   }
 
   async function clearLocalCache() {
-    if (!localStore || busy || clearingCache) return;
+    if (!localStore || busy || launching || clearingCache) return;
     clearingCache = true;
     cachedManifests = new Set();
     notify();
     try {
       await localStore.clear();
+      latestCached = undefined;
       localStorageStatus = "Browser cache cleared for this room and public key.";
     } catch (reason) {
       localStorageStatus = `Browser cache could not be cleared: ${reason.message}`;
@@ -203,7 +220,7 @@ export function createSession(onChange) {
   }
 
   function save(message) {
-    if (runs.get(message.id ?? message.manifest_id)?.state.manifest.round) return;
+    if (runs.get(message.id ?? message.manifest_id)?.state.manifest.workload === "tactical_self_play") return;
     const key = message.id ?? `${message.manifest_id}/${message.chunk_index ?? "lifecycle"}`;
     pending.set(key, message);
   }
@@ -255,10 +272,6 @@ export function createSession(onChange) {
           message.type === "result" ? run.durable.has(message.chunk_index) :
             run.storedLifecycle >= message.revision;
         if (!saved) {
-          if (message.type === "result" && run.state.manifest.workload === "tactical_self_play") {
-            const local = await localStore.getBlob(message.digest).catch(() => undefined);
-            if (local) await store.putBlob(local);
-          }
           if (!await store.persist(message)) continue;
         }
         if (pending.get(key) === message) pending.delete(key);
@@ -365,8 +378,7 @@ export function createSession(onChange) {
       const { createCompute } = await import("./compute.js");
       const runner = createCompute({
         count, peerId, runs, room: () => computeEngine ? mesh : undefined,
-        store, localStore, remoteStorage: () => storageEnabled,
-        provider: params.get("provider") === "webgpu" ? "webgpu" : "wasm",
+        localStore,
         reference: loadedReference,
         acceptResult: async (message) => {
           if (await apply(message)) void refreshStore();
@@ -441,9 +453,15 @@ export function createSession(onChange) {
     error = "";
     notify();
     try {
-      const { bytes, schema } = await bundledWeights(location.origin);
-      const weights = starting === "fresh" ? freshWeights(schema, fields.start_seed) : readWeights(bytes, schema);
-      const model_revision = await localStore.putBlob(encodeBrowserModel(weights));
+      let model_revision;
+      if (starting === "fresh") {
+        model_revision = await localStore.putBlob(encodeBrowserModel(freshWeights(tacticalSchema, fields.start_seed)));
+      } else {
+        const revision = starting === "latest" ? revisions()[0] : learnedModels.get(starting);
+        if (!revision) throw new Error("Choose a learned Tactical revision.");
+        await loadLearnedModel(revision);
+        model_revision = revision.digest;
+      }
       return await publish("manifest", {
         ...fields, id: roundId(id, 1), engine_version, round: 1, rounds, series_id: id, model_revision,
       });
@@ -454,6 +472,24 @@ export function createSession(onChange) {
       launching = false;
       notify();
     }
+  }
+
+  async function loadLearnedModel({ digest, step }) {
+    const bytes = await peerBlobs.get(digest);
+    if (decodeBrowserModel(bytes, tacticalSchema).optimizer.step !== step) {
+      throw new Error("Tactical model Adam step differs from its signed training report.");
+    }
+  }
+
+  function cacheLatestRevision() {
+    if (!mesh?.ready.size || latestRequest || clearingCache) return;
+    const revision = revisions()[0];
+    if (!revision || revision.digest === latestCached) return;
+    latestRequest = loadLearnedModel(revision).then(() => {
+      latestCached = revision.digest;
+    }).catch((reason) => console.warn("Learned Tactical revision pending", reason)).finally(() => {
+      latestRequest = undefined;
+    });
   }
 
   function prepareModel(run) {
@@ -537,6 +573,7 @@ export function createSession(onChange) {
   }
 
   function tickLearning() {
+    cacheLatestRevision();
     for (const run of runs.values()) {
       const { manifest, lifecycle, training } = run.state;
       if (!manifest.round || lifecycle.status === "canceled") continue;
@@ -550,6 +587,7 @@ export function createSession(onChange) {
   function lifecycle(id, status) {
     const run = runs.get(id);
     if (!run || run.end || run.state.lifecycle.status === "canceled") return;
+    if (run.state.manifest.workload === "tactical_self_play" && !run.state.manifest.round) return;
     return publish("lifecycle", { manifest_id: id, status, revision: run.state.lifecycle.revision + 1 });
   }
 
@@ -596,22 +634,17 @@ export function createSession(onChange) {
       const state = runs.get(manifestId)?.state;
       const result = state?.results.get(chunkIndex);
       if (!result) throw new Error("This chunk has no verified result.");
+      if (state.manifest.workload === "tactical_self_play" && !state.manifest.round) {
+        throw new Error("Replay is unavailable for archived Tactical experiments.");
+      }
       if (!replay) {
         const moduleUrl = "/replay.mjs";
         const { ReplayWorker } = await import(/* @vite-ignore */ moduleUrl);
         if (closed) throw new Error("The room is unavailable.");
         replay = new ReplayWorker();
       }
-      const provider = params.get("provider") === "webgpu" ? "webgpu" : "wasm";
-      const readExperience = async (digest) => {
-        if (state.manifest.round) return peerBlobs.get(digest);
-        const local = await localStore.getBlob(digest).catch(() => undefined);
-        if (local) return local;
-        if (storageEnabled) return readBlob(store.base, digest);
-        throw new Error("This experience is stored in the browser that ran it. Open the experiment there to inspect this seed.");
-      };
       const model = state.manifest.round ? await peerBlobs.get(state.manifest.model_revision) : undefined;
-      return replay.inspect(store.base, state.manifest, result, seed, provider, readExperience, model);
+      return replay.inspect(state.manifest, result, seed, (digest) => peerBlobs.get(digest), model);
     });
     replays = operation.catch(() => {});
     return operation;
