@@ -28,12 +28,12 @@ strings; update this file instead.
 | Colorless, curses, statuses & internal cards | 46 cards | 54 | 0 | 4 | 0 | 34 |
 | Relics | 89 relics | 78 | 0 | 10 | 0 | 1 |
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
-| Monsters | 140 monsters | 0 | 0 | 140 | 0 | 0 |
-| Encounters | 64 encounters | 0 | 0 | 64 | 0 | 0 |
+| Monsters | 140 monsters | 42 | 0 | 94 | 4 | 0 |
+| Encounters | 64 encounters | 21 | 0 | 43 | 0 | 0 |
 | Events | 41 events | 41 | 0 | 0 | 0 | 0 |
 | Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
 | Player-card & item runtime effects (`Powers` registry) | 66 effects | 66 | 0 | 0 | 0 | 0 |
-| Enemy abilities & combat markers (`Powers` registry) | 32 abilities | 0 | 0 | 32 | 0 | 0 |
+| Enemy abilities & combat markers (`Powers` registry) | 32 abilities | 6 | 0 | 26 | 0 | 0 |
 
 ## Audit log
 
@@ -41,6 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-05 | Act I Entry Encounters, Regular/A7 Encounters, Elites (Base/A1/A12), and Summons (66 physical cards) | physical retail deck photos | Verified all 21 Act I non-Boss Encounters (4 Entry, 14 Regular/A7, 3 Elites), 42 Monsters/Summons (including all 9 Elite faces and base Large Slime split summons), and 6 enemy abilities (`Angry`, `BGAnger`, `BGCurl Up`, `BGSpore Cloud`, `BGThieveryPower`, `Ritual`). Caught **4 Monster discrepancies**: `BGBlueSlaver_W3D` (`[5][6]` is `2 [Hit] [Daze]`, not 3), `BGFungiBeast_21S` (6 HP, not 5), `BGGremlinAngry` summon (5 HP, not 4), and `BGRedSlaver` (`[3][4]` missing `acts_last: true`; `[1][2]` hit before Daze). Handoff drafted. |
 | 2026-12-03 | Act II–III Event corrections | physical retail deck audit (`a06b08df`) | Resolved all four discrepancies. Tests cover Woman in Blue's 1/2 Gold prices and purchase eligibility, Mind Bloom's `[War]` Relic and normal Card Reward, the order of all three Cursed Tome options, and Augmenter's upgrade and transforms before HP loss. All 41 Events are verified. |
 | 2026-12-03 | Act II & III Events (33 physical cards / 24 remaining unique keys) | physical retail deck photos | Completed physical audit of all 41 Events across Acts I–III. Verified Act II (14 base + 5 A3) and Act III (11 base + 2 A3 including confirmed single `Encounter!` + 1 Colorless unlock `Sensory Stone`) pool membership and copy counts. 20 events verified cleanly (closing all remaining Event open rulings: `Colosseum`, `Forgotten Altar`, `The Moai Head`, Act III A3 Hallway count, and `BGSecretPortalRelic` as Event helper). Caught **4 discrepancies**: `BGThe Woman in Blue` (1/2 Gold vs 2/3 Gold), `BGMindBloom` (`[War]` missing normal Card Reward), `BGCursed Tome` (all 3 options resolve penalty before reward), and `BGDrug Dealer` / Augmenter (loses HP before upgrade/transform). Handoff drafted. |
 | 2026-12-03 | Act I Event corrections | physical retail deck audit (`b10f1381`) | Resolved all six discrepancies. Replay and unit coverage checks both Wheel outcome paths and die adjustments, Dead Adventurer's first `?` redraw and drawn Elite rewards, Ancient Temple's direct HP loss, and the printed effect order for Transmogrifier, Ominous Forge, and Upgrade Shrine. |
@@ -503,24 +504,24 @@ Record each verification session here (newest first).
 
 | Key | Status | Source | Notes |
 | --- | --- | --- | --- |
-| `BGAcidSlime_L` | pending | — |  |
-| `BGAcidSlime_L_a7` | pending | — |  |
-| `BGAcidSlime_L_hard_4SW` | pending | — |  |
+| `BGAcidSlime_L` | verified | physical retail Act I monster photo |  |
+| `BGAcidSlime_L_a7` | verified | physical retail Act I monster photo | A7 badge confirmed |
+| `BGAcidSlime_L_hard_4SW` | verified | physical retail Act I summon photo | 12 HP track confirmed |
 | `BGAcidSlime_L_hard_4SW_a10` | pending | — |  |
-| `BGAcidSlime_L_hard_SW4` | pending | — |  |
+| `BGAcidSlime_L_hard_SW4` | verified | physical retail Act I summon photo | 12 HP track confirmed |
 | `BGAcidSlime_L_hard_SW4_a10` | pending | — |  |
-| `BGAcidSlime_L_hard_W4S` | pending | — |  |
+| `BGAcidSlime_L_hard_W4S` | verified | physical retail Act I summon photo | 12 HP track confirmed (2 physical copies) |
 | `BGAcidSlime_L_hard_W4S_a10` | pending | — |  |
-| `BGAcidSlime_M_ALC` | pending | — |  |
-| `BGAcidSlime_M_CAL` | pending | — |  |
-| `BGAcidSlime_M_LAC` | pending | — |  |
-| `BGAcidSlime_M_LCA` | pending | — |  |
+| `BGAcidSlime_M_ALC` | verified | physical retail Act I summon photo |  |
+| `BGAcidSlime_M_CAL` | verified | physical retail Act I summon photo |  |
+| `BGAcidSlime_M_LAC` | verified | physical retail Act I summon photo |  |
+| `BGAcidSlime_M_LCA` | verified | physical retail Act I summon photo |  |
 | `BGAwakenedOne` | pending | — |  |
 | `BGAwakenedOne2` | pending | — |  |
 | `BGAwakenedOne2_a10` | pending | — |  |
 | `BGAwakenedOne_a10` | pending | — |  |
 | `BGBlueSlaver_W2d` | pending | — |  |
-| `BGBlueSlaver_W3D` | pending | — |  |
+| `BGBlueSlaver_W3D` | discrepancy | physical retail Act I monster photo | Printed `[5][6]` is `2 [Hit] [Daze]` (simulator deals `3 [Hit] [Daze]`) |
 | `BGBookOfStabbing` | pending | — |  |
 | `BGBookOfStabbing_a1` | pending | — |  |
 | `BGBookOfStabbing_a12` | pending | — |  |
@@ -542,7 +543,7 @@ Record each verification session here (newest first).
 | `BGChosen_hp16` | pending | — |  |
 | `BGCorruptHeart` | pending | — |  |
 | `BGCorruptHeart_a11` | pending | — |  |
-| `BGCultist` | pending | — |  |
+| `BGCultist` | verified | physical retail Act I monster photo |  |
 | `BGDarkling_----` | pending | — |  |
 | `BGDarkling_2S3` | pending | — |  |
 | `BGDarkling_32S` | pending | — |  |
@@ -552,41 +553,41 @@ Record each verification session here (newest first).
 | `BGDonu` | pending | — |  |
 | `BGDonu_a10` | pending | — |  |
 | `BGExploder` | pending | — |  |
-| `BGFungiBeast_21S` | pending | — |  |
-| `BGFungiBeast_S21` | pending | — |  |
+| `BGFungiBeast_21S` | discrepancy | physical retail Act I monster photo | Printed encounter HP is `6` (simulator has `5`) |
+| `BGFungiBeast_S21` | verified | physical retail Act I summon photo | 5 HP confirmed |
 | `BGFungiBeast_s2!` | pending | — |  |
 | `BGGiantHead` | pending | — |  |
 | `BGGiantHead_a1` | pending | — |  |
 | `BGGiantHead_a12` | pending | — |  |
-| `BGGreenLouse_1W2` | pending | — |  |
-| `BGGreenLouse_21W` | pending | — |  |
-| `BGGremlinAngry` | pending | — |  |
-| `BGGremlinAngry_leader` | pending | — |  |
-| `BGGremlinFat` | pending | — |  |
+| `BGGreenLouse_1W2` | verified | physical retail Act I summon photo |  |
+| `BGGreenLouse_21W` | verified | physical retail Act I summon photo |  |
+| `BGGremlinAngry` | discrepancy | physical retail Act I summon photo | Printed as `Mad Gremlin`; summoned HP is `5` (simulator has `4`) |
+| `BGGremlinAngry_leader` | verified | physical retail Act I monster photo | Printed as `Mad Gremlin` (4 HP) |
+| `BGGremlinFat` | verified | physical retail Act I summon photo |  |
 | `BGGremlinLeader` | pending | — |  |
 | `BGGremlinLeader_a1` | pending | — |  |
 | `BGGremlinLeader_a12` | pending | — |  |
-| `BGGremlinNob` | pending | — |  |
-| `BGGremlinNob_a1` | pending | — |  |
-| `BGGremlinNob_a12` | pending | — |  |
-| `BGGremlinSneaky` | pending | — |  |
-| `BGGremlinSneaky_leader` | pending | — |  |
-| `BGGremlinWizard` | pending | — |  |
+| `BGGremlinNob` | verified | physical retail Act I elite photo |  |
+| `BGGremlinNob_a1` | verified | physical retail Act I elite photo | A1 badge confirmed |
+| `BGGremlinNob_a12` | verified | physical retail Act I elite photo | A12 badge confirmed |
+| `BGGremlinSneaky` | verified | physical retail Act I summon photo |  |
+| `BGGremlinSneaky_leader` | verified | physical retail Act I monster photo |  |
+| `BGGremlinWizard` | verified | physical retail Act I summon photo |  |
 | `BGHealer_2SH` | pending | — |  |
 | `BGHealer_H2S` | pending | — |  |
 | `BGHexaghost` | pending | — |  |
 | `BGHexaghost_a10` | pending | — |  |
-| `BGJawWorm` | pending | — |  |
-| `BGJawWorm_d1` | pending | — |  |
+| `BGJawWorm` | verified | physical retail Act I entry photo |  |
+| `BGJawWorm_d1` | verified | physical retail Act I monster photo |  |
 | `BGJawWorm_d2_ASD` | pending | — |  |
 | `BGJawWorm_d2_DAS` | pending | — |  |
 | `BGJawWorm_d2_SDA` | pending | — |  |
-| `BGJawWorm_d3` | pending | — |  |
-| `BGLagavulin` | pending | — |  |
-| `BGLagavulin_a1` | pending | — |  |
-| `BGLagavulin_a12` | pending | — |  |
-| `BGLooter` | pending | — |  |
-| `BGLooter_a7` | pending | — |  |
+| `BGJawWorm_d3` | verified | physical retail Act I monster photo | A7 badge confirmed |
+| `BGLagavulin` | verified | physical retail Act I elite photo |  |
+| `BGLagavulin_a1` | verified | physical retail Act I elite photo | A1 badge confirmed |
+| `BGLagavulin_a12` | verified | physical retail Act I elite photo | A12 badge confirmed |
+| `BGLooter` | verified | physical retail Act I monster photo |  |
+| `BGLooter_a7` | verified | physical retail Act I monster photo | A7 badge confirmed |
 | `BGLooter_hard` | pending | — |  |
 | `BGMaw` | pending | — |  |
 | `BGMaw_a7` | pending | — |  |
@@ -596,20 +597,20 @@ Record each verification session here (newest first).
 | `BGNemesis_a12` | pending | — |  |
 | `BGOrb Walker_23` | pending | — |  |
 | `BGOrb Walker_32` | pending | — |  |
-| `BGRedLouse_21S` | pending | — |  |
-| `BGRedLouse_S21` | pending | — |  |
-| `BGRedLouse_hard_S22` | pending | — |  |
-| `BGRedSlaver` | pending | — |  |
+| `BGRedLouse_21S` | verified | physical retail Act I summon photo |  |
+| `BGRedLouse_S21` | verified | physical retail Act I entry photo |  |
+| `BGRedLouse_hard_S22` | verified | physical retail Act I monster photo |  |
+| `BGRedSlaver` | discrepancy | physical retail Act I monster photo | Printed `[3][4]` is `2 [Hit] [Vulnerable] Acts last.` (simulator omits `acts_last: true`); `[1][2]` prints `2 [Hit] [Daze]` |
 | `BGReptomancer` | pending | — |  |
 | `BGReptomancer_a1` | pending | — |  |
 | `BGReptomancer_a12` | pending | — |  |
 | `BGRepulsor_3D` | pending | — |  |
 | `BGRepulsor_D3` | pending | — |  |
-| `BGSentry_2D` | pending | — |  |
-| `BGSentry_2D_a1` | pending | — |  |
-| `BGSentry_2D_a12` | pending | — |  |
-| `BGSentry_3D` | pending | — |  |
-| `BGSentry_D3` | pending | — |  |
+| `BGSentry_2D` | verified | physical retail Act I elite photo |  |
+| `BGSentry_2D_a1` | verified | physical retail Act I elite photo | A1 badge confirmed |
+| `BGSentry_2D_a12` | verified | physical retail Act I elite photo | A12 badge confirmed |
+| `BGSentry_3D` | verified | physical retail Act I summon photo | Printed as `Sentry B` |
+| `BGSentry_D3` | verified | physical retail Act I summon photo | Printed as `Sentry A` |
 | `BGSerpent` | pending | — |  |
 | `BGShelledParasite` | pending | — |  |
 | `BGShelledParasite_a7` | pending | — |  |
@@ -623,11 +624,11 @@ Record each verification session here (newest first).
 | `BGSnakePlant_A7` | pending | — |  |
 | `BGSnecko` | pending | — |  |
 | `BGSphericGuardian` | pending | — |  |
-| `BGSpikeSlime_M_2DV` | pending | — |  |
-| `BGSpikeSlime_M_DV2` | pending | — |  |
-| `BGSpikeSlime_M_V2D` | pending | — |  |
-| `BGSpikeSlime_M_VD2` | pending | — |  |
-| `BGSpikeSlime_S` | pending | — |  |
+| `BGSpikeSlime_M_2DV` | verified | physical retail Act I summon photo |  |
+| `BGSpikeSlime_M_DV2` | verified | physical retail Act I summon photo |  |
+| `BGSpikeSlime_M_V2D` | verified | physical retail Act I summon photo |  |
+| `BGSpikeSlime_M_VD2` | verified | physical retail Act I summon photo |  |
+| `BGSpikeSlime_S` | verified | physical retail Act I entry & monster photos |  |
 | `BGSpiker_2T` | pending | — |  |
 | `BGSpiker_T2` | pending | — |  |
 | `BGSpireShield` | pending | — |  |
@@ -648,24 +649,24 @@ Record each verification session here (newest first).
 
 | Key | Status | Source | Notes |
 | --- | --- | --- | --- |
-| `BGCultist` | pending | — |  |
-| `BoardGame:2 Louse` | pending | — |  |
+| `BGCultist` | verified | physical retail Act I entry photo |  |
+| `BoardGame:2 Louse` | verified | physical retail Act I entry photo |  |
 | `BoardGame:3 Byrds` | pending | — |  |
 | `BoardGame:3 Cultists` | pending | — |  |
 | `BoardGame:3 Darklings` | pending | — |  |
-| `BoardGame:3 Louse (Hard)` | pending | — |  |
-| `BoardGame:3 Sentries` | pending | — |  |
+| `BoardGame:3 Louse (Hard)` | verified | physical retail Act I monster photo |  |
+| `BoardGame:3 Sentries` | verified | physical retail Act I elite photo | Base, A1, and A12 verified |
 | `BoardGame:A7 Exploder and Friends` | pending | — |  |
-| `BoardGame:A7 Jaw Worm and Spike Slime` | pending | — |  |
-| `BoardGame:A7 Looter and Acid Slime` | pending | — |  |
+| `BoardGame:A7 Jaw Worm and Spike Slime` | verified | physical retail Act I monster photo | A7 badge confirmed |
+| `BoardGame:A7 Looter and Acid Slime` | verified | physical retail Act I monster photo | A7 badge confirmed |
 | `BoardGame:A7 Repulsor and Friends` | pending | — |  |
 | `BoardGame:A7 Shelled Parasite and Fungi Beast` | pending | — |  |
 | `BoardGame:A7 Spheric Guardian and Sentry A` | pending | — |  |
-| `BoardGame:Angry Gremlin Team` | pending | — |  |
+| `BoardGame:Angry Gremlin Team` | verified | physical retail Act I monster photo | Lineup/rewards verified; summon `BGGremlinAngry` HP discrepancy tracked under Monsters |
 | `BoardGame:Another Looter (Hard)` | pending | — |  |
 | `BoardGame:Automaton` | pending | — |  |
 | `BoardGame:Awakened One` | pending | — |  |
-| `BoardGame:Blue Slaver` | pending | — |  |
+| `BoardGame:Blue Slaver` | verified | physical retail Act I monster photo | Lineup/rewards verified; `BGBlueSlaver_W3D` `[5][6]` discrepancy tracked under Monsters |
 | `BoardGame:Book of Stabbing` | pending | — |  |
 | `BoardGame:Centurion A` | pending | — |  |
 | `BoardGame:Centurion B` | pending | — |  |
@@ -673,36 +674,36 @@ Record each verification session here (newest first).
 | `BoardGame:Chosen and Byrd` | pending | — |  |
 | `BoardGame:Chosen and Cultist` | pending | — |  |
 | `BoardGame:Collector` | pending | — |  |
-| `BoardGame:Cultist and Louse` | pending | — |  |
-| `BoardGame:Cultist and SpikeSlime` | pending | — |  |
+| `BoardGame:Cultist and Louse` | verified | physical retail Act I monster photo |  |
+| `BoardGame:Cultist and SpikeSlime` | verified | physical retail Act I monster photo |  |
 | `BoardGame:Donu and Deca` | pending | — |  |
-| `BoardGame:Easy Small Slimes` | pending | — |  |
+| `BoardGame:Easy Small Slimes` | verified | physical retail Act I entry photo |  |
 | `BoardGame:Exploder and Friends` | pending | — |  |
-| `BoardGame:Fungi Beasts` | pending | — |  |
+| `BoardGame:Fungi Beasts` | verified | physical retail Act I monster photo | Lineup/rewards verified; `BGFungiBeast_21S` HP discrepancy tracked under Monsters |
 | `BoardGame:Giant Head` | pending | — |  |
 | `BoardGame:Gremlin Leader` | pending | — |  |
-| `BoardGame:Gremlin Nob` | pending | — |  |
+| `BoardGame:Gremlin Nob` | verified | physical retail Act I elite photo | Base, A1, and A12 verified |
 | `BoardGame:Hexaghost` | pending | — |  |
-| `BoardGame:Jaw Worm (Easy)` | pending | — |  |
-| `BoardGame:Jaw Worm (Medium)` | pending | — |  |
+| `BoardGame:Jaw Worm (Easy)` | verified | physical retail Act I entry photo |  |
+| `BoardGame:Jaw Worm (Medium)` | verified | physical retail Act I monster photo |  |
 | `BoardGame:Jaw Worms (Hard)` | pending | — |  |
-| `BoardGame:Lagavulin` | pending | — |  |
-| `BoardGame:Large Slime` | pending | — |  |
-| `BoardGame:Looter` | pending | — |  |
+| `BoardGame:Lagavulin` | verified | physical retail Act I elite photo | Base, A1, and A12 verified |
+| `BoardGame:Large Slime` | verified | physical retail Act I monster photo | Base and A7 verified |
+| `BoardGame:Looter` | verified | physical retail Act I monster photo |  |
 | `BoardGame:Looter (Hard)` | pending | — |  |
 | `BoardGame:Maw` | pending | — |  |
 | `BoardGame:Nemesis` | pending | — |  |
 | `BoardGame:Orb Walker v2.3` | pending | — |  |
 | `BoardGame:Orb Walker v3.2` | pending | — |  |
-| `BoardGame:Red Slaver` | pending | — |  |
+| `BoardGame:Red Slaver` | verified | physical retail Act I monster photo | Lineup/rewards verified; `BGRedSlaver` `acts_last` discrepancy tracked under Monsters |
 | `BoardGame:Reptomancer` | pending | — |  |
 | `BoardGame:Repulsor and Friends` | pending | — |  |
 | `BoardGame:Shelled Parasite` | pending | — |  |
 | `BoardGame:Shield and Spear` | pending | — |  |
-| `BoardGame:Slime Trio` | pending | — |  |
+| `BoardGame:Slime Trio` | verified | physical retail Act I monster photo |  |
 | `BoardGame:SlimeBoss` | pending | — |  |
 | `BoardGame:SnakePlant` | pending | — |  |
-| `BoardGame:Sneaky Gremlin Team` | pending | — |  |
+| `BoardGame:Sneaky Gremlin Team` | verified | physical retail Act I monster photo |  |
 | `BoardGame:Snecko` | pending | — |  |
 | `BoardGame:SphericGuardian` | pending | — |  |
 | `BoardGame:Spire Growth` | pending | — |  |
@@ -867,13 +868,13 @@ effects and enemy passive abilities/combat markers. Board-game "Powers in play"
 
 | Key | Status | Source | Notes |
 | --- | --- | --- | --- |
-| `Angry` | pending | — | Enemy: Angry Gremlin |
-| `BGAnger` | pending | — | Enemy: Gremlin Nob (Enraged) |
+| `Angry` | verified | physical retail Act I monster/summon photos | Enemy: Mad Gremlin (`Whenever this enemy takes damage from [Hit], [Strength].`) |
+| `BGAnger` | verified | physical retail Act I elite photo | Enemy: Gremlin Nob (`Enraged: After you play a Skill, you take 1 damage.`) |
 | `BGBeatOfDeathPower` | pending | — | Enemy: Corrupt Heart (Beat of Death) |
 | `BGChampPhase2WarningPower` | pending | — | Enemy: The Champ (Anger / phase 2) |
 | `BGConfusion` | pending | — | Enemy: Snecko (Confusion) |
 | `BGCuriosityPower` | pending | — | Enemy: Awakened One (Curiosity) |
-| `BGCurl Up` | pending | — | Enemy: Green / Red Louse (Curl Up) |
+| `BGCurl Up` | verified | physical retail Act I monster/summon photos | Enemy: Green / Red Louse (`The first time Louse takes damage, it gets 2 [Block].`) |
 | `BGDifferentRowsPower` | pending | — | Enemy: Spire Shield & Spire Spear (separate-row placement) |
 | `BGFlight` | pending | — | Enemy: Byrd (Flying) |
 | `BGIntangibleEnemy` | pending | — | Enemy: Nemesis (Intangible) |
@@ -886,16 +887,16 @@ effects and enemy passive abilities/combat markers. Board-game "Powers in play"
 | `BGShiftingPower` | pending | — | Enemy: Transient (Shift) |
 | `BGSlowPower` | pending | — | Enemy: Giant Head (Slow) |
 | `BGSpiker` | pending | — | Enemy: Spiker (Thorns) |
-| `BGSpore Cloud` | pending | — | Enemy: Fungi Beast (Spore Cloud) |
+| `BGSpore Cloud` | verified | physical retail Act I monster/summon photos | Enemy: Fungi Beast (`On death, [Vulnerable].`) |
 | `BGSurroundedPower` | pending | — | Enemy: Spire Shield & Spire Spear (Surrounded / Facing) |
-| `BGThieveryPower` | pending | — | Enemy: Looter / Mugger (Thievery) |
+| `BGThieveryPower` | verified | physical retail Act I monster photo | Enemy: Looter (`Lose [2 Gold]. Looter leaves combat (you still get rewards).`); Mugger pending Act II |
 | `BGTimeEaterPhase2WarningPower` | pending | — | Enemy: Time Eater (Haste / phase 2) |
 | `BGTimeWarpPower` | pending | — | Enemy: Time Eater (Time Warp) |
 | `BGVulnerableWatchPlayer` | pending | — | Enemy: Shelled Parasite A7 (Vulnerable watcher) |
 | `BoardGame:BGZeroDamagePower` | pending | — | Enemy: Spire Shield (turn-3 Facing zero damage) |
 | `Explosive` | pending | — | Enemy: Exploder (Explosive countdown) |
 | `Fading` | pending | — | Enemy: Transient (Fading countdown) |
-| `Ritual` | pending | — | Enemy: Cultist (Ritual) |
+| `Ritual` | verified | physical retail Act I monster photo | Enemy: Cultist (`1 [Hit] [Strength]`) |
 | `Sharp Hide` | pending | — | Enemy: The Guardian (Sharp Hide) |
 | `Split` | pending | — | Enemy: Slime Boss (Split) |
 | `Unawakened` | pending | — | Enemy: Awakened One (Awaken / phase 2) |
