@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { gunzipSync } from "node:zlib";
+import { strategicSchema as schema } from "./strategic_schema.mjs";
+import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
+import { prepareInputs, readWeights } from "./tactical_trainer.mjs";
+
+const fixture = JSON.parse(gunzipSync(await readFile(new URL(
+  "../test/fixtures/strategic_exla/parity.json.gz", import.meta.url))));
+const inputs = prepareInputs(fixture.inputs, schema, true);
+const trainer = () => new StrategicTrainer(schema, readWeights(Buffer.from(fixture.weight_data, "base64"), schema));
+const threshold = 1e-4;
+
+function predictionError(actual, expected) {
+  return Math.max(...actual.flatMap((row, i) => ["policy", "value"].flatMap((key) => {
+    assert.equal(row[key].length, expected[i][key].length);
+    return row[key].map((v, j) => Math.abs(v - expected[i][key][j]));
+  })));
+}
+
+test("Strategic PPO inference, loss, gradients and Adam agree with CPU EXLA", (t) => {
+  assert.equal(fixture.reference_compiler, "exla");
+  assert.deepEqual(schema.vocabulary, fixture.vocabulary);
+  assert.deepEqual(schema.weights, fixture.weights);
+  assert.deepEqual(new Set(fixture.frames.map(({ act }) => act)), new Set(["exordium", "city", "beyond"]));
+  const learner = trainer();
+  const before = learner.forward(inputs, fixture.labels, true);
+  const forwardError = predictionError(before.predictions, fixture.before);
+  const lossError = Math.abs(before.loss - fixture.pre_loss);
+  const nativeGradient = readWeights(Buffer.from(fixture.gradient, "base64"), schema);
+  const gradientError = Math.max(...learner.gradient.map((v, i) => Math.abs(v - nativeGradient[i])));
+
+  learner.step();
+  const updated = learner.forward(inputs, fixture.labels);
+  const adamError = predictionError(updated.predictions, fixture.after);
+  const updatedLossError = Math.abs(updated.loss - fixture.post_loss);
+  for (const error of [forwardError, lossError, gradientError, adamError, updatedLossError]) {
+    assert(error < threshold, String(error));
+  }
+  t.diagnostic(`forward ${forwardError}, loss ${lossError}, gradient ${gradientError}, Adam ${adamError}, updated loss ${updatedLossError}`);
+});
+
+test("Strategic PPO gradients match central finite differences across every parameter tensor", (t) => {
+  const learner = trainer();
+  learner.forward(inputs, fixture.labels, true);
+  const epsilon = 0.005;
+  let largest = 0;
+  for (const { name } of schema.weights) {
+    const [layer, parameter] = name.split(".");
+    const values = learner.layers[layer][parameter];
+    const gradients = learner.layers[layer][parameter + "Grad"];
+    const indices = Array.from(gradients.keys()).sort((a, b) => Math.abs(gradients[b]) - Math.abs(gradients[a]));
+    for (const i of indices.slice(0, 2)) {
+      const original = values[i];
+      values[i] = original + epsilon;
+      const upper = values[i];
+      const plus = learner.forward(inputs, fixture.labels).loss;
+      values[i] = original - epsilon;
+      const lower = values[i];
+      const minus = learner.forward(inputs, fixture.labels).loss;
+      values[i] = original;
+      const error = Math.abs((plus - minus) / (upper - lower) - gradients[i]);
+      largest = Math.max(largest, error);
+      assert(error < threshold, `${name}[${i}]: ${error}`);
+    }
+  }
+  t.diagnostic(`finite differences ${largest}`);
+});
+
+test("GAE matches native undiscounted targets across terminal boundaries", () => {
+  const { rows, values, targets } = fixture.gae;
+  for (const [i, actual] of computeGAE(rows, values).entries()) {
+    const expected = targets[i];
+    assert.equal(actual.done, expected.done);
+    assert(Math.abs(actual.advantage - expected.advantage) < 1e-12);
+    assert(actual.value.every((value, j) => Math.abs(value - expected.value[j]) < 1e-12));
+  }
+  const menu = { step_progress: 0, step_win: 0, done: false };
+  const clear = { ...menu, step_progress: 0.5, done: true };
+  const [first] = computeGAE([menu, menu, clear], Array.from({ length: 3 }, () => [0, 0]));
+  assert(Math.abs(first.value[0] - 0.5 * 0.95 ** 2) < 1e-12);
+});

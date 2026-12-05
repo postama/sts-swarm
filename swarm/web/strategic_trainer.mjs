@@ -1,0 +1,92 @@
+import { random, TacticalTrainer } from "./tactical_trainer.mjs";
+
+export function computeGAE(rows, values, gamma = 1, lambda = 0.95) {
+  if (rows.length !== values.length) throw new Error("GAE requires one value per decision");
+  let next = [0, 0];
+  let future = [0, 0];
+  const targets = new Array(rows.length);
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const { done, step_progress, step_win } = rows[i];
+    const rewards = [step_progress, step_win];
+    const value = values[i];
+    future = value.map((v, j) => rewards[j] - v + (done ? 0 : gamma * (next[j] + lambda * future[j])));
+    next = value;
+    targets[i] = {
+      ...rows[i],
+      value: value.map((v, j) => Math.max(0, Math.min(1, v + future[j]))),
+      advantage: 0.75 * future[0] + 0.25 * future[1],
+    };
+  }
+  return targets;
+}
+
+export function standardizeAdvantages(advantages) {
+  const mean = advantages.reduce((sum, value) => sum + value, 0) / advantages.length;
+  const centered = advantages.map((value) => value - mean);
+  const scale = Math.sqrt(centered.reduce((sum, value) => sum + value ** 2, 0) / centered.length + 1e-8);
+  return centered.map((value) => value / scale);
+}
+
+function ppo(target, actions, indices, logits, policy, logTotal) {
+  const selected = indices.findIndex((index) => target[index] === 1);
+  const behavior = Math.max(target[actions], 1e-8);
+  const advantage = target[actions + 3];
+  const ratio = Math.exp(logits[selected] - logTotal) / behavior;
+  const clipped = Math.min(1.2, Math.max(0.8, ratio));
+  const logPolicy = Array.from(logits, (logit) => logit - logTotal);
+  const meanLog = logPolicy.reduce((sum, log, i) => sum + policy[i] * log, 0);
+  const active = ratio * advantage <= clipped * advantage;
+  const gradient = policy.map((p, i) =>
+    (active ? -advantage * ratio * ((i === selected ? 1 : 0) - p) : 0) +
+    0.01 * p * (logPolicy[i] - meanLog));
+  return { loss: -Math.min(ratio * advantage, clipped * advantage) + 0.01 * meanLog, gradient };
+}
+
+export class StrategicTrainer extends TacticalTrainer {
+  constructor(schema, weights, optimizer) {
+    super(schema, weights, optimizer, ppo);
+  }
+
+  forward(inputs, labels, gradients = false) {
+    if (!labels) return super.forward(inputs);
+    const advantages = standardizeAdvantages(labels.map((label) => label[inputs.actions + 3]));
+    return super.forward(inputs, labels.map((label, i) => {
+      const standardized = Float32Array.from(label);
+      standardized[inputs.actions + 3] = advantages[i];
+      return standardized;
+    }), gradients);
+  }
+
+  #minibatch(examples, gradients) {
+    const advantages = standardizeAdvantages(examples.map(({ advantage }) => advantage));
+    return examples.reduce((loss, { inputs, selected, behavior, value }, i) => {
+      const selection = new Float32Array(inputs.actions);
+      selection[selected] = 1;
+      const labels = [Float32Array.from([...selection, behavior, ...value, advantages[i]])];
+      return loss + super.forward(inputs, labels, gradients).loss;
+    }, 0);
+  }
+
+  epoch(examples, seed, batchSize = 16) {
+    const order = examples.slice();
+    const next = random(seed);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(next() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    for (let i = 0; i < order.length; i += batchSize) {
+      const batch = order.slice(i, i + batchSize);
+      this.#minibatch(batch, true);
+      this.step(1 / batch.length);
+    }
+    return this.meanLoss(examples, batchSize);
+  }
+
+  meanLoss(examples, batchSize = 16) {
+    let loss = 0;
+    for (let i = 0; i < examples.length; i += batchSize) {
+      loss += this.#minibatch(examples.slice(i, i + batchSize), false);
+    }
+    return loss / examples.length;
+  }
+}

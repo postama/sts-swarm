@@ -11,7 +11,7 @@ export function readWeights(bytes, schema) {
   return values;
 }
 
-function random(seed) {
+export function random(seed) {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6D2B79F5) | 0;
@@ -221,7 +221,7 @@ function mechanics(inputs, layers) {
   return { pool, backward, tokenWidth };
 }
 
-function candidate(inputs, row, layers, pooled, width, heads) {
+function candidate(inputs, row, layers, pooled, width, heads, valueLayer) {
   const { pool, tokenWidth } = pooled;
   const fieldsWidth = layers.entities.kernel.length / width - tokenWidth - 2;
   const entityWidth = tokenWidth + fieldsWidth + 2;
@@ -259,11 +259,11 @@ function candidate(inputs, row, layers, pooled, width, heads) {
   state.set(inputs.action.subarray(row * 3, row * 3 + 3), 3 * width);
   const prediction = dense(layers.prediction_features, state, true);
   const logit = dense(layers.policy_logits, prediction)[0];
-  const value = dense(layers.combat_value, prediction);
+  const value = dense(valueLayer, prediction);
 
   function backward(policyGrad, valueGrad, poolGrad) {
     const dp = add(denseBack(layers.policy_logits, prediction, [policyGrad]),
-      denseBack(layers.combat_value, prediction, valueGrad));
+      denseBack(valueLayer, prediction, valueGrad));
     const ds = denseBack(layers.prediction_features, state, dp, prediction);
     const dc = new Float32Array(context.length);
     for (const [i, entity] of live.entries()) {
@@ -287,9 +287,21 @@ function candidate(inputs, row, layers, pooled, width, heads) {
   return { logit, value, backward };
 }
 
+function imitation(target, indices, logits, weights, logTotal) {
+  const mass = indices.reduce((sum, i) => sum + target[i], 0);
+  let loss = 0;
+  const gradient = weights.map((weight, i) => {
+    const probability = target[indices[i]];
+    loss += probability * (logTotal - logits[i]);
+    return weight * mass - probability;
+  });
+  return { loss, gradient };
+}
+
 export class TacticalTrainer {
-  constructor(schema, weights, optimizer) {
+  constructor(schema, weights, optimizer, objective) {
     this.schema = schema;
+    this.objective = objective;
     this.weights = weights;
     this.gradient = new Float32Array(weights.length);
     this.optimizer = optimizer ?? {
@@ -311,6 +323,7 @@ export class TacticalTrainer {
   forward(inputs, labels, gradients = false) {
     const { layers, schema: { width, heads } } = this;
     const { batch, actions } = inputs;
+    const valueLayer = layers.run_value ?? layers.combat_value;
     const pooled = mechanics(inputs, layers);
     const poolGrad = gradients ? new Float32Array(pooled.pool.length) : undefined;
     const predictions = [];
@@ -322,7 +335,7 @@ export class TacticalTrainer {
       for (let i = 0; i < actions; i++) {
         const row = frame * actions + i;
         if (!inputs.legal_mask[row]) continue;
-        const result = candidate(inputs, row, layers, pooled, width, heads);
+        const result = candidate(inputs, row, layers, pooled, width, heads, valueLayer);
         candidates.push(result);
         indices.push(i);
         value[0] += result.value[0];
@@ -336,16 +349,20 @@ export class TacticalTrainer {
       if (!labels) continue;
 
       const target = labels[frame];
-      const mass = indices.reduce((sum, i) => sum + target[i], 0);
+      const policy = this.objective
+        ? this.objective(target, actions, indices, logits, weights, logTotal)
+        : imitation(target, indices, logits, weights, logTotal);
+      loss += policy.loss;
+      const targetOffset = actions + (this.objective ? 1 : 0);
       const valueGrad = value.map((v, j) => {
-        const delta = v - target[actions + j];
+        const delta = v - target[targetOffset + j];
         loss += delta * delta / 2;
         return delta * v * (1 - v) / (batch * count);
       });
-      for (const [i, result] of candidates.entries()) {
-        const probability = target[indices[i]];
-        loss += probability * (logTotal - logits[i]);
-        if (gradients) result.backward((weights[i] * mass - probability) / batch, valueGrad, poolGrad);
+      if (gradients) {
+        for (const [i, result] of candidates.entries()) {
+          result.backward(policy.gradient[i] / batch, valueGrad, poolGrad);
+        }
       }
     }
 

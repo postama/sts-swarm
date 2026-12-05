@@ -26,9 +26,9 @@ defmodule SpireML.Export.Graph do
     }
   end
 
-  def parameters(%Axon.ModelState{data: data}) do
+  def parameters(%Axon.ModelState{data: data}, value_name \\ "combat_value") do
     layers = ~w(mechanics_tags mechanics_tokens mechanics_scores entities query key value
-                attention_output feed_forward prediction_features policy_logits combat_value)
+                attention_output feed_forward prediction_features policy_logits) ++ [value_name]
 
     for layer <- layers, {name, tensor} <- Enum.sort(Map.fetch!(data, layer)) do
       tensor = Nx.as_type(tensor, :f32)

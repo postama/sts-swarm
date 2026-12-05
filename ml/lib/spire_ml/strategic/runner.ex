@@ -33,6 +33,7 @@ defmodule SpireML.Strategic.Runner do
       guide: guide,
       search: search,
       collect: Keyword.get(options, :collect, true),
+      visit: Keyword.get(options, :visit),
       combat_limit: Keyword.get(options, :combat_limit, limit)
     }
 
@@ -114,6 +115,7 @@ defmodule SpireML.Strategic.Runner do
         )
 
       frame ->
+        if settings.visit, do: settings.visit.(run, frame)
         {selected, behavior, rng} = Policy.choose(settings.policy, frame, campaign.strategic_rng)
         action = ModelObservation.engine_action(run, Enum.fetch!(frame.actions, selected))
 

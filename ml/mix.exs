@@ -25,6 +25,7 @@ defmodule SpireML.MixProject do
         "spire.tactical": :accelerated,
         "spire.strategic": :accelerated,
         "spire.export": :accelerated,
+        "spire.export_strategic": :accelerated,
         "spire.swarm_learn": :accelerated
       ]
     ]
