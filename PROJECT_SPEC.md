@@ -114,8 +114,10 @@ remain open decisions.
 The experimental swarm keeps deterministic rollout execution independent of
 the browser that launched it. Peers replicate manifests, lifecycle revisions,
 and completed chunks, and reconcile missing state when they reconnect.
-Scheduling leases expire independently of replicated state. Durable recovery
-uses content-addressed results and a completion index outside the simulator.
+Scheduling leases expire independently of replicated state. Browsers retain
+signed experiment metadata and chunk summaries locally by room and admin key
+and share recovered state through peer sync. Optional remote storage uses
+content-addressed blobs and a completion index outside the simulator.
 Each swarm session pins a public key for manifest publication and lifecycle
 commands. Compute invites convey the public pin, and administration requires
 the private signing key. A mobile control peer can observe and administer

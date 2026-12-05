@@ -321,8 +321,18 @@ drops. Connections that reopen repeat the inventory exchange.
   The receiver applies the catch-up batch before scheduling from it.
 
 The UI counts a chunk as reported when the tab accepts a result, and as
-durable when storage acknowledges both the blob and its index entry.
-A newly joined tab reads and verifies indexed blobs before scheduling work.
+durable when remote HTTP storage acknowledges both the blob and its index entry.
+Before joining the mesh or scheduling work, a tab restores cached metadata
+from IndexedDB and checks any configured HTTP store. The browser cache is
+scoped to the room and admin public key. It retains signed manifests, signed
+lifecycle updates, and chunk summaries. Restored records pass integrity checks
+and the same protocol validation as live records. When peers connect, they
+receive missing records through the same inventory exchange.
+
+Use **Settings → Clear local cache** to remove the browser's saved records for
+the current room and key. The browser may refill the cache as it accepts new
+records. Tactical trajectories and ONNX weights use the remote blob API.
+
 The HTTP API exposes `PUT /blobs/<sha256>` and `GET /blobs/<sha256>`. The
 SHA-256 address covers the stored bytes. Blobs support up to 16 MiB and
 indexed protocol messages up to 16 KiB. For the heuristic workloads the
@@ -347,9 +357,9 @@ Redeploy with the Cloudflare deploy command above. The browser derives the
 HTTP storage origin from its signaling URL. The Worker uses conditional
 writes for index entries and exposes storage to the static page via CORS.
 Without the binding, the storage API returns HTTP 501. The control page
-shows **Durable storage unavailable**, skips writes, and keeps signed
-commands available to connected peers. Keep a peer online to retain the
-run in memory. Treat the bundled endpoint as a trusted-room development
+shows **Durable storage unavailable** for HTTP storage and skips remote writes.
+IndexedDB provides recovery in the same browser profile, subject to its
+storage retention. Treat the bundled endpoint as a trusted-room development
 service and put authentication in front of it before exposing a writable
 bucket to untrusted users.
 [Cloudflare R2 Workers API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)

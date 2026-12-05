@@ -1,6 +1,6 @@
 import { maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
 
-export function createCompute({ count, provider, peerId, runs, room, storage, reference, accept, save, onChange, onError }) {
+export function createCompute({ count, provider, peerId, runs, room, storage, reference, acceptResult, onChange, onError }) {
   // These modules stay outside the UI bundle so Popcorn can load its cooked assets
   // by their original URLs. Import them only after the user opts in.
   const workerPoolUrl = "/worker_pool.mjs";
@@ -116,8 +116,8 @@ export function createCompute({ count, provider, peerId, runs, room, storage, re
       slotRates[slot] = { rate: Math.round(summary.count * 1_000_000 / Math.max(1, performance.now() - started)), at: Date.now() };
       run.executed.push(index);
       const result = wireMessage("result", { manifest_id: id, chunk_index: index, peer_id: peerId, digest, summary });
-      accept(run, result);
-      save(result);
+      await acceptResult(result);
+      if (closed) return;
       // Matching retries are useful evidence of duplicate execution on other peers.
       room().broadcast(result);
       room().publishPresence();

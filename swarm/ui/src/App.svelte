@@ -248,7 +248,13 @@
       <section class="panel padded">
         <div class="panel-heading"><h2>Engine version</h2></div>
         <p id="engine" class="break-all font-mono text-sm">{report.engineVersion ?? "Unavailable"}</p>
-        <p class="footer-note">{report.storageStatus}</p>
+      </section>
+      <section class="panel padded">
+        <div class="panel-heading"><h2>Experiment storage</h2></div>
+        <p class="mb-3" id="local-storage-status" role="status">{report.localStorageStatus}</p>
+        <button id="clear-local-cache" disabled={!report.publicKey || report.busy || report.clearingCache}
+          onclick={session.clearLocalCache}>Clear local cache</button>
+        <p class="footer-note">Remote HTTP/R2 · {report.storageStatus}</p>
       </section>
     {/if}
   </main>

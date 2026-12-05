@@ -1,4 +1,5 @@
 import { DurableRoom } from "../../web/durable_room.mjs";
+import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
 import { ManifestState, pinAuthority, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
@@ -23,6 +24,10 @@ export function createSession(onChange) {
   let settings;
   let mesh;
   let store;
+  let localStore;
+  let cachedManifests = new Set();
+  let localStorageStatus = "Connect to a room to use its browser cache.";
+  let clearingCache = false;
   let storageEnabled = false;
   let authority;
   let credentials;
@@ -82,8 +87,9 @@ export function createSession(onChange) {
         durableChunks: [...durable], observed: new Map(observed),
       })),
       manifest: run?.state.manifest, lifecycle: run?.state.lifecycle, results, byPeer, seconds,
-      leases: run?.state.leases(Date.now()) ?? [], storageStatus, storageEnabled,
+      leases: run?.state.leases(Date.now()) ?? [], storageStatus, storageEnabled, localStorageStatus, clearingCache,
       durableChunks: [...(run?.durable ?? [])], recoveredChunks: [...(run?.recovered ?? [])],
+      locallyRecoveredChunks: [...(run?.locallyRecovered ?? [])],
       durableManifest: run?.storedManifest ?? false,
       locallyExecuted: run?.executed.length ?? 0, executedChunks: run?.executed ?? [],
       matchedChunks: run?.matchingReference ? results.length : null, mismatches: run?.mismatches ?? 0,
@@ -112,7 +118,7 @@ export function createSession(onChange) {
     return true;
   }
 
-  async function apply(message, fromStore = false) {
+  async function apply(message, source) {
     if (message.type === "manifest") {
       const state = await ManifestState.create(message, authority);
       const previous = replica.get(message.id);
@@ -121,22 +127,59 @@ export function createSession(onChange) {
         return false;
       }
       replica.set(message.id, state);
-      runs.set(message.id, {
+      const run = {
         state, start: performance.now(), executed: [], duplicates: 0, mismatches: 0, claimsIssued: 0,
-        durable: new Set(), recovered: new Set(), observed: new Map(),
+        durable: new Set(), recovered: new Set(), locallyRecovered: new Set(), observed: new Map(),
         matchingReference: message.workload !== "tactical_self_play" && reference &&
           Object.keys(reference.manifest).every((key) => key === "id" || reference.manifest[key] === message[key]),
-      });
+      };
+      runs.set(message.id, run);
       selectedId ??= message.id;
-      if (computeEngine && !fromStore) save(message);
+      if (computeEngine && !source) save(message);
+      if (source !== "local") await remember(message, run);
       return true;
     }
     const run = runs.get(message.manifest_id);
     if (!run) return false;
     if (message.type === "claim") return run.state.claim(message, Date.now());
     const applied = message.type === "lifecycle" ? await run.state.updateLifecycle(message) : accept(run, message);
-    if (applied && computeEngine && !fromStore) save(message);
+    if (applied) {
+      if (computeEngine && !source) save(message);
+      if (source !== "local") await remember(message, run);
+    }
     return applied;
+  }
+
+  async function remember(message, { state }) {
+    const cached = cachedManifests;
+    const messages = [message];
+    if (message.type !== "manifest" && !cached.has(state.manifest.id)) {
+      messages.unshift(state.manifest);
+      if (message.type === "result" && state.lifecycle.revision > 0) messages.push(state.lifecycle);
+    }
+    try {
+      await localStore.persist(...messages);
+      cached.add(state.manifest.id);
+      if (cached === cachedManifests) localStorageStatus = "Browser cache active for this room and public key.";
+    } catch (reason) {
+      if (cached === cachedManifests) localStorageStatus = `Browser cache write failed: ${reason.message}`;
+    }
+  }
+
+  async function clearLocalCache() {
+    if (!localStore || busy || clearingCache) return;
+    clearingCache = true;
+    cachedManifests = new Set();
+    notify();
+    try {
+      await localStore.clear();
+      localStorageStatus = "Browser cache cleared for this room and public key.";
+    } catch (reason) {
+      localStorageStatus = `Browser cache could not be cleared: ${reason.message}`;
+    } finally {
+      clearingCache = false;
+      notify();
+    }
   }
 
   function save(message) {
@@ -144,15 +187,20 @@ export function createSession(onChange) {
     pending.set(key, message);
   }
 
-  async function restore(messages, initial) {
+  async function restore(messages, source, initial = false) {
     const ordered = [...messages.filter(({ type }) => type === "manifest"),
       ...messages.filter(({ type }) => type !== "manifest")];
     for (const message of ordered) {
       const run = runs.get(message.manifest_id);
       if (message.type !== "manifest" && !run) continue;
-      if (message.type === "result" && run.durable.has(message.chunk_index)) continue;
+      if (source === "remote" && message.type === "result" && run.durable.has(message.chunk_index)) continue;
       try {
-        if (await apply(message, true)) mesh?.broadcast(message);
+        if (await apply(message, source)) mesh?.broadcast(message);
+        if (source === "local") {
+          if (message.type === "manifest") cachedManifests.add(message.id);
+          if (message.type === "result") run.locallyRecovered.add(message.chunk_index);
+          continue;
+        }
         if (message.type === "manifest") runs.get(message.id).storedManifest = true;
         if (message.type === "lifecycle") run.storedLifecycle = Math.max(run.storedLifecycle ?? 0, message.revision);
         if (message.type === "result") {
@@ -175,8 +223,8 @@ export function createSession(onChange) {
         storageStatus = "Durable storage unavailable. Experiments can continue on connected peers.";
         return;
       }
-      if (mesh) await mesh.enqueue(() => restore(messages, initial));
-      else await restore(messages, initial);
+      if (mesh) await mesh.enqueue(() => restore(messages, "remote", initial));
+      else await restore(messages, "remote", initial);
       for (const [key, message] of [...pending]) {
         const run = runs.get(message.id ?? message.manifest_id);
         const saved = message.type === "manifest" ? run.storedManifest :
@@ -249,7 +297,14 @@ export function createSession(onChange) {
       else page.searchParams.delete("signaling");
       history.replaceState(null, "", page);
       store = new DurableRoom(resolved.url, authority);
+      localStore = new LocalStore(authority);
       await referencePromise;
+      try {
+        await restore(await localStore.load(), "local");
+        localStorageStatus = "Browser cache active for this room and public key.";
+      } catch (reason) {
+        localStorageStatus = `Browser cache unavailable: ${reason.message}`;
+      }
       await refreshStore(true);
       if (workerInvite) await start(2);
       if (!mesh) openMesh();
@@ -277,7 +332,10 @@ export function createSession(onChange) {
         count, peerId, runs, room: () => computeEngine ? mesh : undefined,
         storage: () => storageEnabled ? store : undefined,
         provider: params.get("provider") === "webgpu" ? "webgpu" : "wasm",
-        reference: loadedReference, accept, save: (message) => { save(message); void refreshStore(); },
+        reference: loadedReference,
+        acceptResult: async (message) => {
+          if (await apply(message)) void refreshStore();
+        },
         onChange: notify,
         onError: (reason) => { void stop().then(() => { error = reason.message; notify(); }); },
       });
@@ -393,7 +451,7 @@ export function createSession(onChange) {
   });
 
   return {
-    snapshot, connect, start, stop, launch, lifecycle, invite, select, importKey,
+    snapshot, connect, start, stop, launch, lifecycle, invite, select, importKey, clearLocalCache,
     backup: () => exportBackup(credentials),
     diagnostics: async () => ({
       ...snapshot(), paths: await mesh?.rtc.paths() ?? [], connections: mesh?.rtc.connections() ?? [],
