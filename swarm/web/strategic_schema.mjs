@@ -6,7 +6,7 @@ export const strategicSchema = {
   width: 12,
   heads: 2,
   layers: 1,
-  vocab_size: 436,
+  vocab_size: Object.keys(strategicVocabulary).length + 2,
   vocabulary: strategicVocabulary,
   outputs: {
     policy_logits: tacticalSchema.outputs.policy_logits,

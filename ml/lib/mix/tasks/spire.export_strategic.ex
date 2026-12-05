@@ -3,7 +3,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
   use Mix.Task
 
   alias Spire.{Codec, ModelObservation}
-  alias SpireML.{Encoder, PolicyValue, Scenario, Strategic, Trainer}
+  alias SpireML.{Encoder, Export, PolicyValue, Scenario, Strategic, Trainer}
   alias SpireML.Export.Graph
   alias SpireML.Strategic.{Model, Runner}
   alias SpireML.Tactical.Inference
@@ -63,6 +63,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
     updated = Nx.Defn.jit(update, options).(batch, state).model_state
     after_step = PolicyValue.predict_prepared(predict, updated, schema, prepared, length(frames))
     weights = Graph.parameters(parameters, "run_value")
+    adam_on_gradient = Export.adam_on_gradient(adam, parameters, gradient, options)
 
     fixture = %{
       reference_compiler: "exla",
@@ -75,6 +76,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
       weights: Enum.map(weights, fn {name, _, shape, _} -> %{name: name, shape: shape} end),
       weight_data: encode_weights(weights),
       gradient: encode_weights(Graph.parameters(gradient, "run_value")),
+      post_weights: encode_weights(Graph.parameters(adam_on_gradient, "run_value")),
       inputs: pack(inputs),
       labels: Nx.to_list(labels),
       before: before,

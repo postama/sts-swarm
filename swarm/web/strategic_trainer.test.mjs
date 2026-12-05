@@ -37,12 +37,17 @@ test("Strategic PPO inference, loss, gradients and Adam agree with CPU EXLA", (t
 
   learner.step();
   const updated = learner.forward(inputs, fixture.labels);
-  const adamError = predictionError(updated.predictions, fixture.after);
+  const nativeUpdated = readWeights(Buffer.from(fixture.post_weights, "base64"), schema);
+  const optimizerOnly = trainer();
+  optimizerOnly.gradient.set(nativeGradient);
+  optimizerOnly.step();
+  const adamError = Math.max(...optimizerOnly.weights.map((value, i) => Math.abs(value - nativeUpdated[i])));
+  const updatedPredictionError = predictionError(updated.predictions, fixture.after);
   const updatedLossError = Math.abs(updated.loss - fixture.post_loss);
-  for (const error of [forwardError, lossError, gradientError, adamError, updatedLossError]) {
+  for (const error of [forwardError, lossError, gradientError, adamError, updatedLossError, updatedPredictionError]) {
     assert(error < threshold, String(error));
   }
-  t.diagnostic(`forward ${forwardError}, loss ${lossError}, gradient ${gradientError}, Adam ${adamError}, updated loss ${updatedLossError}`);
+  t.diagnostic(`forward ${forwardError}, loss ${lossError}, gradient ${gradientError}, Adam weights ${adamError}, updated loss ${updatedLossError}, updated predictions ${updatedPredictionError}`);
 });
 
 test("the compact worker frames preserve all six native predictions", (t) => {
