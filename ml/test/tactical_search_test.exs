@@ -51,6 +51,8 @@ defmodule SpireML.TacticalSearchTest do
 
     for guide <- [
           :uniform,
+          {:uniform, 0.0},
+          {:uniform, 0.3},
           fn frame ->
             %{
               policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),

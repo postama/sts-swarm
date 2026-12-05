@@ -58,6 +58,7 @@ defmodule SpireML.Tactical.Experiment do
     compiler = Trainer.compiler_options(model["compiler"])
     search = search_options(spec["search"])
     rollout_weight = Map.get(spec["search"], "rollout_weight", 0.0)
+    cold_start = cold_start_guide(spec["search"])
     limit = spec["decision_limit"]
     workers = Map.get(spec, "workers", 1)
     replay_rounds = Map.get(spec, "replay_rounds", 1)
@@ -79,7 +80,7 @@ defmodule SpireML.Tactical.Experiment do
         {episodes, counts} =
           case previous do
             [] ->
-              collect(training_cases, :uniform, search, limit, workers)
+              collect(training_cases, cold_start, search, limit, workers)
 
             [trained | _] ->
               Inference.with_guide(inference_model(trained, trained.state), workers, fn guide ->
@@ -242,6 +243,19 @@ defmodule SpireML.Tactical.Experiment do
 
   defp rollout_guide(guide, weight) when weight == 0, do: guide
   defp rollout_guide(guide, weight), do: {:rollout, guide, weight}
+
+  defp cold_start_guide(config) do
+    case Map.fetch(config, "cold_start_rollout_weight") do
+      :error ->
+        :uniform
+
+      {:ok, weight} when is_number(weight) and weight >= 0 and weight <= 1 ->
+        {:uniform, weight / 1}
+
+      {:ok, _weight} ->
+        raise ArgumentError, "cold_start_rollout_weight must be between 0 and 1"
+    end
+  end
 
   defp direct_policy(guide) do
     fn _ ->

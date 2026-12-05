@@ -147,10 +147,19 @@ defmodule SpireML.Tactical.Search do
     {priors, rollout_value(combat, rng, depth)}
   end
 
+  defp evaluate(combat, frame, {:uniform, weight}, _rng, _depth) when weight == 0 do
+    priors = List.duplicate(1 / length(frame.actions), length(frame.actions))
+    {priors, estimate(combat)}
+  end
+
+  defp evaluate(combat, frame, {:uniform, weight}, rng, depth) do
+    priors = List.duplicate(1 / length(frame.actions), length(frame.actions))
+    {priors, blend(estimate(combat), rollout_value(combat, rng, depth), weight)}
+  end
+
   defp evaluate(combat, frame, {:rollout, guide, weight}, rng, depth) do
     {priors, prediction} = evaluate(combat, frame, guide, rng, depth)
-    rollout = rollout_value(combat, rng, depth)
-    {priors, Enum.zip_with(prediction, rollout, &((1.0 - weight) * &1 + weight * &2))}
+    {priors, blend(prediction, rollout_value(combat, rng, depth), weight)}
   end
 
   defp evaluate(combat, frame, guide, _rng, _depth) do
@@ -162,6 +171,9 @@ defmodule SpireML.Tactical.Search do
   defp rollout_value(combat, rng, depth) do
     Timing.measure(:rules_ms, fn -> random_rollout(combat, rng, depth) end)
   end
+
+  defp blend(prediction, rollout, weight),
+    do: Enum.zip_with(prediction, rollout, &((1.0 - weight) * &1 + weight * &2))
 
   defp random_rollout(%{phase: phase} = combat, _rng, _remaining) when phase in [:won, :lost],
     do: outcome_value(combat)
