@@ -115,9 +115,16 @@ remain open decisions.
 The experimental swarm keeps deterministic rollout execution independent of
 the browser that launched it. Peers replicate manifests, lifecycle revisions,
 and completed chunks, and reconcile missing state when they reconnect.
-Scheduling leases expire independently of replicated state. Browsers retain
-signed experiment metadata and chunk summaries locally by room and admin key
-and share recovered state through peer sync. Optional remote storage uses
+Scheduling leases expire independently of replicated state. Peer connections,
+anti-entropy sync, and browser-local IndexedDB caches are strictly scoped to
+room, admin public key, and `engine_version` (covering simulator rules,
+portable encoding/search, and browser model/trainer math and schemas).
+Browsers automatically prune local records from superseded engine versions on
+load so rule or model changes start cleanly while UI-only deploys preserve
+active experiments. Administrators can also sign monotonic room-epoch reset
+commands (`room_reset`) that wipe active state across connected peers and
+prevent stale or offline peers from re-syncing older epochs on reconnect
+without rotating room names or signing keys. Optional remote storage uses
 content-addressed blobs and a completion index outside the simulator.
 Browser learning exchanges content-addressed trajectories, weights, and
 optimizer state over WebRTC. A campaign revision binds both models and their
