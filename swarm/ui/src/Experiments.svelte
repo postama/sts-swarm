@@ -1,11 +1,19 @@
 <script>
   import LineChart from "./LineChart.svelte";
   import { experimentExport, experimentMarkdown } from "./experiment_export.js";
-  import { progressData, runStatus, short, summary, workloadNames } from "./metrics.js";
+  import { chartMetrics, convergenceData, metricsFor, progressData, runStatus, short, shortExperiment, summary, workloadNames } from "./metrics.js";
 
   let { report, session, detail, openDetail, closeDetail } = $props();
-  let chart = $derived(progressData(report.experiments));
   let selected = $derived(report.experiments.find(({ manifest }) => manifest.id === detail));
+  let workloadFilter = $state("");
+  let chartWorkload = $derived(workloadFilter || report.experiments[0]?.manifest.workload || "combat");
+  let overviewChoices = $state({});
+  let detailChoices = $state({});
+  let overviewMetric = $derived(overviewChoices[chartWorkload] ?? metricsFor(chartWorkload)[0]);
+  let chart = $derived(progressData(report.experiments, chartWorkload, overviewMetric));
+  let detailWorkload = $derived(selected?.manifest.workload);
+  let detailMetric = $derived(detailChoices[detailWorkload] ?? metricsFor(detailWorkload)[0]);
+  let convergence = $derived(convergenceData(selected?.results ?? [], detailMetric));
   let active = $derived(report.experiments.filter(({ manifest, lifecycle, results }) =>
     lifecycle.status === "active" && results.length < manifest.chunk_count).length);
   let dialog;
@@ -39,7 +47,7 @@
     const href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = href;
-    link.download = `${workload}-${short(id)}.json`;
+    link.download = `${workload}-${shortExperiment(id)}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
@@ -59,6 +67,16 @@
     if (published) dialog.close();
   }
 </script>
+
+{#snippet metricControl(id, workload, value, onchange)}
+  <label class="gap-1 text-xs">Metric
+    <select {id} {value} {onchange} class="py-1.5 text-sm">
+      {#each metricsFor(workload) as metric}
+        <option value={metric}>{chartMetrics[metric].label}</option>
+      {/each}
+    </select>
+  </label>
+{/snippet}
 
 {#snippet actions(run)}
   {@const id = run.manifest.id}
@@ -101,6 +119,22 @@
     <div><dt>Mean terminal HP</dt><dd>{metrics.meanHp?.toFixed(1) ?? "—"}</dd></div>
     <div><dt>Rollouts</dt><dd>{metrics.count}</dd></div>
   </dl>
+  <section class="panel" aria-labelledby="convergence-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="convergence-title">Per-Chunk Convergence</h2>
+        <p class="muted">Cumulative across reported chunks in seed order.</p>
+      </div>
+      {@render metricControl("convergence-metric", detailWorkload, detailMetric,
+        (event) => { detailChoices[detailWorkload] = event.currentTarget.value; })}
+    </div>
+    {#if selected.results.length}
+      <LineChart label="Per-Chunk Convergence" labels={convergence.labels} series={convergence.series}
+        metric={chartMetrics[detailMetric]} xTitle="Chunk #" />
+    {:else}
+      <p class="empty">Waiting for the first chunk.</p>
+    {/if}
+  </section>
   <section class="panel">
     <div class="panel-heading">
       <div>
@@ -153,9 +187,22 @@
   </dl>
   <section class="panel">
     <div class="panel-heading">
-      <div><h2>Progress Over Time</h2><p class="muted">Cumulative results by experiment, with chunks plotted when observed.</p></div>
+      <h2>Progress Across Runs</h2>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="gap-1 text-xs">Workload
+          <select id="chart-workload" value={chartWorkload} class="py-1.5 text-sm"
+            onchange={(event) => { workloadFilter = event.currentTarget.value; }}>
+            {#each Object.entries(workloadNames) as [value, name]}
+              <option {value}>{name}</option>
+            {/each}
+          </select>
+        </label>
+        {@render metricControl("chart-metric", chartWorkload, overviewMetric,
+          (event) => { overviewChoices[chartWorkload] = event.currentTarget.value; })}
+      </div>
     </div>
-    <LineChart label="Experiment win rate and mean terminal HP over time" labels={chart.labels} series={chart.series} progress />
+    <LineChart label="Progress Across Runs" labels={chart.labels} series={chart.series}
+      metric={chartMetrics[overviewMetric]} xTitle="Run / Round #" details={chart.details} />
   </section>
   <section class="panel">
     <div class="panel-heading"><h2>Experiment list</h2><span class="muted text-sm">{report.experiments.length} total</span></div>
@@ -165,7 +212,7 @@
       <article class="experiment-row">
         <div class="min-w-0">
           <button class="text-button" data-experiment={manifest.id}
-            onclick={() => openDetail(manifest.id)}>{workloadNames[manifest.workload]} <span class="muted font-mono text-xs">{short(manifest.id)}</span></button>
+            onclick={() => openDetail(manifest.id)}>{workloadNames[manifest.workload]} <span class="muted font-mono text-xs">{shortExperiment(manifest.id)}</span></button>
           <div class="mt-1 flex flex-wrap items-center gap-2">
             <span id={manifest.id === report.selectedId ? "lifecycle" : undefined} class="badge" class:positive={["Active", "Complete"].includes(status)}>{status}</span>
             {#if manifest.model_revision}

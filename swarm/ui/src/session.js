@@ -3,6 +3,7 @@ import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
 import { ManifestState, pinAuthority, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
+import { experimentId } from "./metrics.js";
 
 const params = new URLSearchParams(location.search);
 export const workerInvite = params.get("mode") === "worker" || location.pathname === "/swarm.html";
@@ -42,6 +43,7 @@ export function createSession(onChange) {
   let error = "";
   let selectedId;
   let previousRejected = 0;
+  let lastLaunch = 0;
 
   const referencePromise = fetch("/swarm-reference.json").then(async (response) => {
     if (!response.ok) throw new Error(`Native reference returned HTTP ${response.status}`);
@@ -82,9 +84,9 @@ export function createSession(onChange) {
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      experiments: [...runs.values()].map(({ state, durable, observed, matchingReference, mismatches }) => ({
+      experiments: [...runs.values()].map(({ state, durable, matchingReference, mismatches }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
-        durableChunks: [...durable], observed: new Map(observed),
+        durableChunks: [...durable],
         parity: { matchedChunks: matchingReference ? state.results.size : null, mismatches },
       })),
       manifest: run?.state.manifest, lifecycle: run?.state.lifecycle, results, byPeer, seconds,
@@ -114,7 +116,6 @@ export function createSession(onChange) {
       run.duplicates++;
       return false;
     }
-    run.observed.set(message.chunk_index, Date.now());
     if (run.state.results.size === run.state.manifest.chunk_count) run.end = performance.now();
     return true;
   }
@@ -130,7 +131,7 @@ export function createSession(onChange) {
       replica.set(message.id, state);
       const run = {
         state, start: performance.now(), executed: [], duplicates: 0, mismatches: 0, claimsIssued: 0,
-        durable: new Set(), recovered: new Set(), locallyRecovered: new Set(), observed: new Map(),
+        durable: new Set(), recovered: new Set(), locallyRecovered: new Set(),
         matchingReference: message.workload !== "tactical_self_play" && reference &&
           Object.keys(reference.manifest).every((key) => key === "id" || reference.manifest[key] === message[key]),
       };
@@ -400,7 +401,8 @@ export function createSession(onChange) {
   function launch(fields) {
     const engine_version = snapshot().engineVersion;
     if (!engine_version) return;
-    return publish("manifest", { id: crypto.randomUUID(), engine_version, ...fields });
+    lastLaunch = Math.max(Date.now(), lastLaunch + 1);
+    return publish("manifest", { id: experimentId(lastLaunch), engine_version, ...fields });
   }
 
   function lifecycle(id, status) {

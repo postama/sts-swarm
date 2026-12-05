@@ -6,7 +6,7 @@
 
   Chart.register(CategoryScale, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip);
 
-  let { label, labels, series, progress = false } = $props();
+  let { label, labels, series, metric, xTitle, details } = $props();
   let canvas;
   let chart = $state.raw();
 
@@ -23,27 +23,21 @@
         animation: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { position: "bottom", labels: { color: tickColor, usePointStyle: true, boxWidth: 8 } },
+          legend: { display: !xTitle, position: "bottom", labels: { color: tickColor, usePointStyle: true, boxWidth: 8 } },
           tooltip: {
             callbacks: {
               label: ({ dataset, parsed }) =>
-                `${dataset.label}: ${parsed.y.toFixed(1)}${dataset.yAxisID === "win" ? "%" : ""}`,
+                `${dataset.label}: ${metric ? parsed.y : parsed.y.toFixed(1)}${metric?.percent ? "%" : ""}`,
+              afterBody: ([point]) => details?.[point.dataIndex],
             },
           },
         },
         scales: {
-          x: { ticks: { color: tickColor, maxTicksLimit: 6, maxRotation: 0 }, grid: { display: false } },
-          ...(progress ? {
-            win: {
-              position: "left", min: 0, max: 100, grid,
-              ticks: { color: tickColor, callback: (value) => `${value}%` },
-              title: { display: true, text: "Win rate", color: tickColor },
-            },
-            hp: {
-              position: "right", beginAtZero: true, grid: { display: false }, ticks: { color: tickColor },
-              title: { display: true, text: "Mean terminal HP", color: tickColor },
-            },
-          } : { y: { beginAtZero: true, grid, ticks: { color: tickColor } } }),
+          x: {
+            ticks: { color: tickColor, maxTicksLimit: 6, maxRotation: 0 }, grid: { display: false },
+            title: { display: Boolean(xTitle), text: xTitle, color: tickColor },
+          },
+          y: { beginAtZero: true, grid, ticks: { color: tickColor } },
         },
       },
     });
@@ -52,11 +46,17 @@
 
   $effect(() => {
     if (!chart) return;
+    if (metric) {
+      const y = chart.options.scales.y;
+      y.max = metric.percent ? 100 : undefined;
+      y.ticks.callback = metric.percent ? (value) => `${value}%` : undefined;
+      y.title = { display: true, text: metric.label, color: tickColor };
+    }
     chart.data.labels = labels;
     chart.data.datasets = series.map((entry) => {
       const previous = chart.data.datasets.find((dataset) => dataset.id === entry.id);
       return Object.assign(previous ?? {
-        pointRadius: progress ? 2 : 0, pointHoverRadius: 5, borderWidth: 2, spanGaps: progress,
+        pointRadius: metric ? 3 : 0, pointHoverRadius: 5, borderWidth: 2, spanGaps: Boolean(metric),
       }, entry);
     });
     chart.update("none");

@@ -7,6 +7,7 @@ import { parseArgs } from "node:util";
 import { durabilityPath } from "../signaling/durability.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
+import { convergenceData, progressData, shortExperiment } from "../ui/src/metrics.js";
 import { launchDefault, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
@@ -36,6 +37,13 @@ function instrumentControl() {
     const message = JSON.parse(text);
     if (message.signature) window.signedCommands.push(message);
     return send.call(this, text);
+  };
+  const fillText = CanvasRenderingContext2D.prototype.fillText;
+  window.chartText = new WeakMap();
+  CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+    if (!window.chartText.has(this.canvas)) window.chartText.set(this.canvas, new Set());
+    window.chartText.get(this.canvas).add(String(text));
+    return fillText.call(this, text, ...args);
   };
 }
 
@@ -92,6 +100,15 @@ function exactParity(report, reference) {
 async function exercise(devtools, browser, origin, reference, storageProbe, downloadPath) {
   const evaluate = (tab, script) => devtools.evaluate(tab.sessionId, script);
   const click = (tab, id) => evaluate(tab, `document.getElementById(${JSON.stringify(id)}).click()`);
+  const selectOption = (tab, id, value) => evaluate(tab, `(() => {
+    const select = document.getElementById(${JSON.stringify(id)});
+    select.value = ${JSON.stringify(value)};
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  const chartText = (tab, label, text) => waitFor(() => evaluate(tab, `(() => {
+    const canvas = document.querySelector('canvas[aria-label="${label}"]');
+    return window.chartText.get(canvas)?.has(${JSON.stringify(text)});
+  })()`), `"${label}" draws "${text}"`);
   const until = (tabs, label, predicate) => waitFor(async () => {
     const state = await reports(devtools, tabs);
     return predicate(state) ? state : null;
@@ -158,6 +175,27 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.deepEqual(ordered(local.results), ordered(finished.results));
   assert.equal(local.storageEnabled, false);
   assert.equal(local.durableChunks.length, 0);
+  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-workload").value'), "run");
+  assert.deepEqual(await evaluate(recovered, '[...document.querySelector("#chart-metric").options].map(({text}) => text)'),
+    ["Act II %", "Act III %", "Win %", "Mean HP"]);
+  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-metric").value'), "act_ii");
+  await chartText(recovered, "Progress Across Runs", "Run / Round #");
+  await chartText(recovered, "Progress Across Runs", `#1 · ${shortExperiment(local.manifest.id)}`);
+  await evaluate(recovered, `(() => {
+    const canvas = document.querySelector('canvas[aria-label="Progress Across Runs"]');
+    const rect = canvas.getBoundingClientRect();
+    canvas.dispatchEvent(new MouseEvent("mousemove", {
+      bubbles: true, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2,
+    }));
+  })()`);
+  const actII = 100 * local.results.reduce((sum, { summary }) => sum + summary.act_ii, 0) / 2;
+  for (const text of [
+    `Act II %: ${actII}%`, `Experiment: ${local.manifest.id}`, "Workload: Campaign", "Chunks completed: 2/2",
+  ]) await chartText(recovered, "Progress Across Runs", text);
+  await selectOption(recovered, "chart-workload", "tactical_self_play");
+  assert.deepEqual(await evaluate(recovered, '[...document.querySelector("#chart-metric").options].map(({text}) => text)'),
+    ["Win %", "Mean HP"]);
+  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-metric").value'), "wins");
 
   const { browserContextId: syncContextId } = await devtools.call("Target.createBrowserContext");
   const freshPeer = await devtools.open(recoveryUrl.href, undefined, { ...mobile, browserContextId: syncContextId });
@@ -172,6 +210,15 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await devtools.call("Target.disposeBrowserContext", { browserContextId: syncContextId });
 
   await evaluate(recovered, selectExperiment(local.manifest.id));
+  assert.equal(await evaluate(recovered, 'document.querySelector("#convergence-metric").value'), "act_ii");
+  await chartText(recovered, "Per-Chunk Convergence", "Chunk #");
+  await chartText(recovered, "Per-Chunk Convergence", "#1");
+  await chartText(recovered, "Per-Chunk Convergence", "#2");
+  await selectOption(recovered, "convergence-metric", "hp");
+  await chartText(recovered, "Per-Chunk Convergence", "Mean HP");
+  const convergence = convergenceData(ordered(local.results).reverse(), "act_ii");
+  assert.deepEqual(convergence.labels, ["#1", "#2"]);
+  assert.deepEqual(convergence.series[0].data, [100 * ordered(local.results)[0].summary.act_ii, actII]);
   await click(recovered, "copy-summary");
   assert.equal(await evaluate(recovered, 'document.querySelector("#export-notice").textContent'), "Summary copied.");
   const markdown = await evaluate(recovered, "window.copiedText");
@@ -190,7 +237,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
 
   await devtools.call("Browser.setDownloadBehavior", { behavior: "allow", downloadPath });
   await click(recovered, "export-json");
-  const filename = join(downloadPath, `run-${local.manifest.id.slice(0, 8)}.json`);
+  const filename = join(downloadPath, `run-${shortExperiment(local.manifest.id)}.json`);
   const exported = await waitFor(async () => {
     try {
       return JSON.parse(await readFile(filename, "utf8"));
@@ -355,6 +402,12 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const [newRun] = await until(tabs, "second experiment running", ([view, a, b]) =>
     view.manifest?.id !== running.manifest.id && view.results.length > 0 && view.results.length < 25 &&
     [a, b].every((worker) => worker.results.some(({ manifest_id }) => manifest_id === running.manifest.id)));
+  const progress = progressData([...newRun.experiments].reverse(), "combat", "wins");
+  assert.deepEqual(progress.labels, [
+    `#1 · ${shortExperiment(running.manifest.id)}`, `#2 · ${shortExperiment(newRun.manifest.id)}`,
+  ]);
+  assert.equal(progress.series.length, 1);
+  assert.equal(progress.series[0].data[0], 100 * reference.results.reduce((sum, { wins }) => sum + wins, 0) / (32 * 64));
   const select = selectExperiment(newRun.manifest.id);
   await Promise.all([first, second].map((tab) =>
     waitFor(() => evaluate(tab, select), "worker opens the second experiment")));
