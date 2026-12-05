@@ -130,6 +130,11 @@ commands. Compute invites convey the public pin, and administration requires
 the private signing key. A mobile control peer can observe and administer
 experiments without running the simulator.
 
+Browsers replay learned workloads from recorded public action indices in the
+deterministic simulator. The Run Inspector checks the episode summary during
+playback and offers a separate audit that reruns self-play with the pinned
+models and verifies the complete experience record.
+
 ## Model direction
 
 Use a small shared Transformer or similar attention-based encoder to combine
