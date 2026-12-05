@@ -1,7 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import CombatTrace from "./CombatTrace.svelte";
-  import { workloadNames } from "./metrics.js";
+  import { seedRange, workloadNames } from "./metrics.js";
 
   let { session, manifest, chunk, close } = $props();
   const start = $derived(manifest.start_seed + chunk * manifest.chunk_size);
@@ -62,7 +62,7 @@
   <div class="panel-heading">
     <div>
       <h2 id="inspector-title">Run Inspector</h2>
-      <p class="muted">{workloadNames[manifest.workload]} · Chunk {chunk + 1} · Seeds {start}–{end}</p>
+      <p class="muted">{workloadNames[manifest.workload]} · {seedRange(manifest, chunk)}</p>
     </div>
     <button onclick={dismiss}>Close</button>
   </div>

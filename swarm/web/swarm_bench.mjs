@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { resolve } from "node:path";
 import { localDurability } from "../signaling/storage_local.mjs";
 import { attachRelay } from "../signaling/local.mjs";
-import { launchDefault, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
+import { launchCombatReference, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
@@ -51,7 +51,7 @@ async function measure(devtools, origin, tabCount, reference) {
       throw new Error(`${error.message}: ${JSON.stringify(ready)}`, { cause: error });
     }
 
-    await launchDefault(devtools, admin);
+    await launchCombatReference(devtools, admin);
     const completed = await waitFor(async () => {
       const snapshots = await reports(devtools, tabs);
       return snapshots.every(({ done }) => done) ? snapshots : null;

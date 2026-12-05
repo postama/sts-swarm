@@ -174,9 +174,11 @@ export async function openAdmin(devtools, origin, room) {
   }
 }
 
-export function launchDefault(devtools, tab) {
+export async function launchCombatReference(devtools, tab) {
+  await devtools.evaluate(tab.sessionId, 'document.querySelector("#new-experiment").click()');
+  await devtools.evaluate(tab.sessionId, 'document.querySelector("#heuristic-benchmark").click()');
   return devtools.evaluate(tab.sessionId, `(() => {
-    document.querySelector("#new-experiment").click();
+    document.querySelector("#runs").value = 2048;
     document.querySelector("#launch").click();
   })()`);
 }

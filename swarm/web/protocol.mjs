@@ -16,6 +16,7 @@ const fields = {
 };
 const tacticalFields = ["model_revision", "simulations"];
 const summaryFields = ["count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii"];
+const campaignSummaryFields = [...summaryFields, "total_floors"];
 const identifier = (value) => typeof value === "string" && /^[A-Za-z0-9_.:-]{1,128}(?![\s\S])/.test(value);
 const nonnegative = (value) => Number.isSafeInteger(value) && value >= 0;
 export const validRoom = (value) => typeof value === "string" && /^[A-Za-z0-9_-]{1,64}(?![\s\S])/.test(value);
@@ -39,7 +40,7 @@ const validFields = {
       BigInt(Number.MAX_SAFE_INTEGER),
   claim: (m) => validChunkFields(m) && positive(m.expires_at),
   result: (m) => validChunkFields(m) && typeof m.digest === "string" && /^[0-9a-f]{64}(?![\s\S])/.test(m.digest) &&
-    hasFields(m.summary, summaryFields) && summaryFields.every((key) => nonnegative(m.summary[key])),
+    validSummary(m.summary),
   lifecycle: (m) => identifier(m.manifest_id) && validLifecycle(m) && positive(m.revision),
   presence: (m) => identifier(m.peer_id) && Array.isArray(m.slot_sims_per_sec_milli) &&
     m.slot_sims_per_sec_milli.length <= 64 && m.slot_sims_per_sec_milli.every(nonnegative),
@@ -50,6 +51,11 @@ const validFields = {
       typeof entry.completed === "string" && entry.completed.length <= maxChunks / 4 &&
       /^(?:[0-9a-f]{2})+(?![\s\S])/.test(entry.completed)),
 };
+
+function validSummary(summary) {
+  const keys = summary?.total_floors === undefined ? summaryFields : campaignSummaryFields;
+  return hasFields(summary, keys) && keys.every((key) => nonnegative(summary[key]));
+}
 
 function validWorkload(m) {
   if (m.workload !== "tactical_self_play") return ["combat", "run"].includes(m.workload);
@@ -65,7 +71,7 @@ export function sameManifest(left, right) {
 }
 
 export function sameSummary(left, right) {
-  return summaryFields.every((key) => left[key] === right[key]);
+  return campaignSummaryFields.every((key) => left[key] === right[key]);
 }
 
 function validChunkFields(m) {

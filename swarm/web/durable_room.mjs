@@ -57,6 +57,8 @@ export class DurableRoom {
     const suffix = message.type === "result" ? `/${message.chunk_index}` :
       message.type === "lifecycle" ? "/lifecycle" : "";
     const response = await this.#request(`${this.index}/${id}${suffix}`, "PUT", hash);
+    if (response.status === 409 && await response.text() === "Experience blob missing") return false;
     if (!response.ok) throw new Error(`Durable index write returned HTTP ${response.status}`);
+    return true;
   }
 }

@@ -12,6 +12,7 @@ defmodule SpireSwarm.Protocol do
   @statuses ~w(active paused canceled)
   @max_integer 9_007_199_254_740_991
   @summary_fields ~w(count wins losses truncated hp decisions act_ii act_iii)
+  @campaign_summary_fields ["total_floors" | @summary_fields]
   @fields %{
     "hello" => ~w(peer_id runtime workers engine_version),
     "manifest" => ~w(id workload start_seed chunk_size chunk_count engine_version),
@@ -349,8 +350,13 @@ defmodule SpireSwarm.Protocol do
   defp nonnegative?(value), do: is_integer(value) and value in 0..@max_integer
   defp positive?(value), do: nonnegative?(value) and value > 0
 
-  defp summary?(summary) do
-    is_map(summary) and map_size(summary) == length(@summary_fields) and
-      Enum.all?(@summary_fields, &nonnegative?(Map.get(summary, &1)))
+  defp summary?(summary) when is_map(summary) do
+    fields =
+      if is_map_key(summary, "total_floors"), do: @campaign_summary_fields, else: @summary_fields
+
+    map_size(summary) == length(fields) and
+      Enum.all?(fields, &nonnegative?(Map.get(summary, &1)))
   end
+
+  defp summary?(_summary), do: false
 end

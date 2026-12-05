@@ -1,4 +1,4 @@
-import { modelBundle, readBlob } from "./blobs.mjs";
+import { modelBundle } from "./blobs.mjs";
 import { createWorker } from "./worker_pool.mjs";
 
 class ReplayWorkerExited extends Error {}
@@ -37,7 +37,7 @@ export class ReplayWorker {
     }
   }
 
-  async inspect(base, manifest, result, seed, provider) {
+  async inspect(base, manifest, result, seed, provider, readExperience) {
     if (this.#closed) throw new Error("Replay worker closed");
     const { chunk_size: count, start_seed, workload } = manifest;
     const { chunk_index: index, digest } = result;
@@ -47,7 +47,7 @@ export class ReplayWorker {
     }
 
     const args = workload === "tactical_self_play"
-      ? await this.#tactical(base, manifest, result, start, seed, provider)
+      ? await this.#tactical(base, manifest, result, start, seed, provider, readExperience)
       : ["trace", workload, seed, start, count, digest];
     let json;
     try {
@@ -72,8 +72,8 @@ export class ReplayWorker {
   }
 
   async #tactical(base, { id, model_revision: revision, simulations, chunk_size: count },
-    { chunk_index: index, digest }, start, seed, provider) {
-    const bytes = await readBlob(base, digest);
+    { chunk_index: index, digest }, start, seed, provider, readExperience) {
+    const bytes = await readExperience(digest);
     const [version, manifestId, modelRevision, chunk, episodes] = JSON.parse(new TextDecoder().decode(bytes));
     if (version !== 1 || manifestId !== id || modelRevision !== revision || chunk !== index ||
         !Array.isArray(episodes) || episodes.length !== count ||
@@ -85,7 +85,7 @@ export class ReplayWorker {
       await this.#model?.runtime.close();
       this.#model = undefined;
       this.#configured = false;
-      const { bytes, schema } = await modelBundle(base, revision);
+      const { bytes, schema } = await modelBundle(base, revision, location.origin);
       const { createTacticalModel } = await import("./model_runtime.mjs");
       const model = await createTacticalModel(bytes, schema, provider);
       if (this.#closed) {

@@ -30,7 +30,7 @@ export const ortDist = join(web, "node_modules/onnxruntime-web/dist");
 const contentTypes = {
   mjs: "text/javascript", js: "text/javascript", html: "text/html", json: "application/json",
   css: "text/css", webmanifest: "application/manifest+json", png: "image/png",
-  wasm: "application/wasm", tar: "application/x-tar",
+  wasm: "application/wasm", tar: "application/x-tar", onnx: "application/octet-stream", txt: "text/plain",
 };
 
 export async function loadSwarmAssets(skipCook) {

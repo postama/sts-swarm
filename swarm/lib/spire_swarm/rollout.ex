@@ -47,14 +47,24 @@ defmodule SpireSwarm.Rollout do
     {policy_seed, _rng} = RNG.next53(rng)
     {initial, encounter} = setup(kind, deck, scenario_seed, engine_seed)
     trace = if observer, do: observer.start(initial, copies, @relics, encounter)
-    {state, outcome, trace} = play(initial, RNG.new(policy_seed), 0, observer, trace)
+    {state, outcome, trace} = play(initial, RNG.new(policy_seed), 0, 0, observer, trace)
     {{seed, outcome}, if(observer, do: observer.finish(trace, state, seed, kind, outcome))}
   end
 
   def summarize_chunk(kind, outcomes) do
+    {records, floors} =
+      if kind == :run do
+        Enum.map_reduce(outcomes, 0, fn
+          {seed, {status, hp, decisions, act, {floor, bosses, deck, relics, reached}}}, total ->
+            {{seed, {status, hp, decisions, act, {floor, bosses, deck, relics}}}, total + reached}
+        end)
+      else
+        {outcomes, nil}
+      end
+
     stats =
       Enum.reduce(
-        outcomes,
+        records,
         %{wins: 0, losses: 0, truncated: 0, hp: 0, decisions: 0, act_ii: 0, act_iii: 0},
         fn {_seed, {status, hp, decisions, act, _details}}, stats ->
           stats
@@ -66,9 +76,10 @@ defmodule SpireSwarm.Rollout do
         end
       )
 
-    bytes = :erlang.term_to_binary({1, kind, outcomes}, [:deterministic, {:minor_version, 2}])
+    bytes = :erlang.term_to_binary({1, kind, records}, [:deterministic, {:minor_version, 2}])
     digest = :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)
-    Map.merge(stats, %{count: length(outcomes), digest: digest})
+    stats = if kind == :run, do: Map.put(stats, :total_floors, floors), else: stats
+    Map.merge(stats, %{count: length(records), digest: digest})
   end
 
   def tactical_case(seed) do
@@ -120,25 +131,26 @@ defmodule SpireSwarm.Rollout do
 
   defp player_state(seed), do: State.new(%{@player => Actor.new(:player, 10, 10)}, seed)
 
-  defp play(%{phase: phase} = state, _rng, decisions, _observer, trace)
+  defp play(%{phase: phase} = state, _rng, decisions, prior_floors, _observer, trace)
        when phase in [:won, :lost],
-       do: {state, summarize(state, phase, decisions), trace}
+       do: {state, summarize(state, phase, decisions, prior_floors), trace}
 
-  defp play(state, _rng, @decision_limit, _observer, trace),
-    do: {state, summarize(state, :truncated, @decision_limit), trace}
+  defp play(state, _rng, @decision_limit, prior_floors, _observer, trace),
+    do: {state, summarize(state, :truncated, @decision_limit, prior_floors), trace}
 
-  defp play(%Run{} = run, rng, decisions, observer, trace) do
+  defp play(%Run{} = run, rng, decisions, prior_floors, observer, trace) do
     {action, rng} = pick(Run.legal_actions(run), rng, &run_priority(run, &1))
     next = Run.step(run, action)
+    prior_floors = if next.region != run.region, do: prior_floors + run.floor, else: prior_floors
     trace = if observer, do: observer.record(trace, run, action, next)
-    play(next, rng, decisions + 1, observer, trace)
+    play(next, rng, decisions + 1, prior_floors, observer, trace)
   end
 
-  defp play(%Combat{} = combat, rng, decisions, observer, trace) do
+  defp play(%Combat{} = combat, rng, decisions, prior_floors, observer, trace) do
     {action, rng} = pick(Combat.legal_actions(combat), rng, &combat_priority(combat, &1))
     {next, effects} = Combat.step(combat, action)
     trace = if observer, do: observer.record(trace, combat, action, next, effects)
-    play(next, rng, decisions + 1, observer, trace)
+    play(next, rng, decisions + 1, prior_floors, observer, trace)
   end
 
   defp pick(actions, rng, priority) do
@@ -175,16 +187,16 @@ defmodule SpireSwarm.Rollout do
   defp run_priority(_run, {:activate_relic, _key}), do: 5
   defp run_priority(_run, _action), do: 1
 
-  defp summarize(%Combat{} = combat, phase, decisions) do
+  defp summarize(%Combat{} = combat, phase, decisions, _prior_floors) do
     enemies = Enum.map(combat.enemy_order, &State.actor!(combat.state, &1).hp)
     {status(phase), hp(combat.state), decisions, 1, {combat.turn, enemies}}
   end
 
-  defp summarize(%Run{} = run, phase, decisions) do
+  defp summarize(%Run{} = run, phase, decisions, prior_floors) do
     items = run.items
     state = if run.combat, do: run.combat.state, else: items.state
     deck = Enum.map(items.deck, &Catalog.card!(items.catalog, items.state, &1).key)
-    details = {run.floor, run.bosses_defeated, deck, items.order}
+    details = {run.floor, run.bosses_defeated, deck, items.order, prior_floors + run.floor}
     {status(phase), hp(state), decisions, Map.fetch!(@acts, run.region), details}
   end
 

@@ -34,7 +34,13 @@ defmodule SpireSwarm.TraceTest do
 
   test "campaign traces preserve the chunk digest and capture floor and reward decisions" do
     start = 101
-    digest = Rollout.run_chunk(:run, start, 3).digest
+    chunk = Rollout.run_chunk(:run, start, 3)
+    digest = chunk.digest
+    traces = Enum.map(start..(start + 2), &Trace.run(:run, &1))
+    assert Enum.any?(traces, &(&1.summary.acts_reached > 1))
+
+    assert chunk.total_floors ==
+             Enum.sum(for trace <- traces, do: Enum.count(trace.floors, &(&1.floor > 0)))
 
     for {seed, _} = record <- Rollout.outcomes(:run, start, 3) do
       trace = Trace.verified(:run, seed, start, 3, digest)

@@ -138,7 +138,6 @@
       <div id="experiments">
         <Experiments {report} {session} {detail} openDetail={(id) => { detail = id; session.select(id); }}
           closeDetail={() => { detail = undefined; }} />
-        <p class="footer-note">{report.storageStatus}</p>
       </div>
     {:else if page === "workers"}
       <div id="worker-view">

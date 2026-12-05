@@ -58,16 +58,13 @@ async function launch(devtools, tab, workers, revision, seed) {
   await devtools.evaluate(tab.sessionId, `(() => {
     const get = (id) => document.getElementById(id);
     get("new-experiment").click();
-    get("workload").value = "tactical_self_play";
-    get("workload").dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
   await devtools.evaluate(tab.sessionId, `(() => {
     const get = (id) => document.getElementById(id);
-    if (get("size").valueAsNumber !== 1) throw new Error("Unexpected Tactical chunk default");
     get("model-revision").value = ${JSON.stringify(revision)};
     get("simulations").value = 4;
     get("seed").value = ${seed};
-    get("count").value = ${count};
+    get("runs").value = ${count};
     const form = get("experiment");
     if (!form.checkValidity()) {
       const invalid = Array.from(form.elements).filter((field) => field.validity && !field.validity.valid);

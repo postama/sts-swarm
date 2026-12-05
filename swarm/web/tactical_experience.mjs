@@ -5,7 +5,7 @@ export class TacticalExperience {
     this.provider = provider;
   }
 
-  async run(slot, storage, manifest, index) {
+  async run(slot, base, storage, manifest, index) {
     const worker = this.#workers.get(slot) ??
       new Worker("./tactical_experience_worker.mjs", { type: "module" });
     this.#workers.set(slot, worker);
@@ -17,7 +17,7 @@ export class TacticalExperience {
         this.#workers.delete(slot);
         reject(new Error(event.message));
       };
-      worker.postMessage({ base: storage.base.href, manifest, index, provider: this.provider });
+      worker.postMessage({ base: base.href, manifest, index, provider: this.provider });
     });
 
     const digest = await storage.putBlob(bytes);

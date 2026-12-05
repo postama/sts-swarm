@@ -16,14 +16,45 @@ export function experimentId(timestamp) {
 
 export function summary(results) {
   const total = { count: 0, wins: 0, losses: 0, truncated: 0, hp: 0, decisions: 0, act_ii: 0, act_iii: 0 };
+  let floors = 0;
+  let floorRuns = 0;
   for (const { summary } of results) {
     for (const key of Object.keys(total)) total[key] += summary[key];
+    if (summary.total_floors != null) {
+      floors += summary.total_floors;
+      floorRuns += summary.count;
+    }
   }
   return {
     ...total,
+    ...(floorRuns ? { total_floors: floors, meanFloors: floors / floorRuns } : {}),
     win: total.count ? 100 * total.wins / total.count : null,
     meanHp: total.count ? total.hp / total.count : null,
   };
+}
+
+export function gameplayStats(total, workload) {
+  const mean = (sum) => total.count ? sum / total.count : null;
+  const decimal = (value) => value?.toFixed(1) ?? "—";
+  const percent = (value) => value == null ? "—" : `${decimal(value)}%`;
+  return [
+    ["Win %", percent(total.win)],
+    ["Mean HP", decimal(total.meanHp)],
+    ...(workload === "run" ? [
+      ["Mean Floors", decimal(total.meanFloors)],
+      ["Act II %", percent(mean(100 * total.act_ii))],
+      ["Act III %", percent(mean(100 * total.act_iii))],
+    ] : [["Mean Decisions", decimal(mean(total.decisions))]]),
+  ];
+}
+
+export function seedRange(manifest, index) {
+  const start = manifest.start_seed + index * manifest.chunk_size;
+  return manifest.chunk_size === 1 ? `Seed ${start}` : `Seeds ${start}–${start + (manifest.chunk_size - 1)}`;
+}
+
+export function runProgress(manifest, completed) {
+  return `${completed} / ${manifest.chunk_count * manifest.chunk_size} runs`;
 }
 
 export function runStatus({ manifest, lifecycle, results }, peers) {
@@ -65,20 +96,18 @@ export function progressData(experiments, workload, metric) {
     });
   const labels = runs.map(({ manifest }, index) =>
     `#${index + 1} · ${manifest.model_revision ? short(manifest.model_revision) : shortExperiment(manifest.id)}`);
-  const series = experimentSeries(metric, runs.map(({ results }) => {
-    const totals = summary(results);
-    return metricValue(totals.count, totals[metric], metric);
-  }));
-  const details = runs.map(({ manifest, results }) => [
+  const totals = runs.map(({ results }) => summary(results));
+  const series = experimentSeries(metric, totals.map((total) => metricValue(total.count, total[metric], metric)));
+  const details = runs.map(({ manifest }, index) => [
     `Experiment: ${manifest.id}`,
     `Workload: ${workloadNames[manifest.workload]}`,
     ...(manifest.model_revision ? [`Model: ${manifest.model_revision.slice(0, 32)}`, manifest.model_revision.slice(32)] : []),
-    `Chunks completed: ${results.length}/${manifest.chunk_count}`,
+    runProgress(manifest, totals[index].count),
   ]);
   return { labels, series, details };
 }
 
-export function convergenceData(results, metric) {
+export function convergenceData(manifest, results, metric) {
   const chunks = results.toSorted((a, b) => a.chunk_index - b.chunk_index);
   let count = 0;
   let total = 0;
@@ -88,7 +117,7 @@ export function convergenceData(results, metric) {
     return metricValue(count, total, metric);
   });
   return {
-    labels: chunks.map(({ chunk_index }) => `#${chunk_index + 1}`),
+    labels: chunks.map(({ chunk_index }) => seedRange(manifest, chunk_index)),
     series: experimentSeries(metric, values),
   };
 }

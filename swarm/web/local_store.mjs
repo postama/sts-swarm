@@ -23,10 +23,13 @@ export class LocalStore {
 
   #open() {
     return this.#database ??= new Promise((resolve, reject) => {
-      const request = indexedDB.open("spire-swarm", 1);
+      const request = indexedDB.open("spire-swarm", 2);
       request.onupgradeneeded = () => {
-        const records = request.result.createObjectStore("tier1", { keyPath: "key" });
-        records.createIndex("scope", "scope");
+        for (const name of ["tier1", "experience"]) {
+          if (request.result.objectStoreNames.contains(name)) continue;
+          const records = request.result.createObjectStore(name, { keyPath: "key" });
+          records.createIndex("scope", "scope");
+        }
       };
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
@@ -40,6 +43,27 @@ export class LocalStore {
       this.#database = undefined;
       throw error;
     });
+  }
+
+  async getBlob(hash) {
+    const db = await this.#open();
+    const transaction = db.transaction("experience");
+    const request = transaction.objectStore("experience").get([...this.#scope, hash]);
+    await committed(transaction);
+    const bytes = request.result?.bytes;
+    if (bytes && await sha256(bytes) !== hash) throw new Error("Cached experience SHA-256 mismatch");
+    return bytes;
+  }
+
+  async putBlob(bytes) {
+    const hash = await sha256(bytes);
+    await this.#write(async () => {
+      const db = await this.#open();
+      const transaction = db.transaction("experience", "readwrite");
+      transaction.objectStore("experience").put({ key: [...this.#scope, hash], scope: this.#scope, bytes });
+      await committed(transaction);
+    });
+    return hash;
   }
 
   async load() {
@@ -94,15 +118,17 @@ export class LocalStore {
   clear() {
     return this.#write(async () => {
       const db = await this.#open();
-      const transaction = db.transaction("tier1", "readwrite");
-      const records = transaction.objectStore("tier1");
-      const request = records.index("scope").openKeyCursor(this.#scope);
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (!cursor) return;
-        records.delete(cursor.primaryKey);
-        cursor.continue();
-      };
+      const transaction = db.transaction(["tier1", "experience"], "readwrite");
+      for (const name of transaction.objectStoreNames) {
+        const records = transaction.objectStore(name);
+        const request = records.index("scope").openKeyCursor(this.#scope);
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) return;
+          records.delete(cursor.primaryKey);
+          cursor.continue();
+        };
+      }
       await committed(transaction);
     });
   }

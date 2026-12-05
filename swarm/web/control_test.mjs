@@ -7,8 +7,9 @@ import { parseArgs } from "node:util";
 import { durabilityPath } from "../signaling/durability.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
-import { convergenceData, progressData, shortExperiment } from "../ui/src/metrics.js";
-import { launchDefault, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { convergenceData, gameplayStats, progressData, shortExperiment, summary } from "../ui/src/metrics.js";
+import { bundledModel } from "./blobs.mjs";
+import { launchCombatReference, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
@@ -131,13 +132,18 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(await evaluate(main, 'document.querySelector("#room")'), null);
   await click(main, "new-experiment");
   assert.equal(await evaluate(main, 'document.querySelector("#launch").disabled'), false);
-  await evaluate(main, `(() => {
-    const workload = document.querySelector("#workload");
-    workload.value = "run";
-    workload.dispatchEvent(new Event("change", { bubbles: true }));
-    document.querySelector("#count").value = 2;
-    document.querySelector("#size").value = 1;
-  })()`);
+  assert.deepEqual(await evaluate(main, `[
+    document.querySelector("#new-title").textContent,
+    document.querySelector("#runs").valueAsNumber,
+    document.querySelector("#simulations").valueAsNumber,
+    document.querySelector("#workload") === null,
+    document.querySelector("#model-revision").value,
+  ]`), ["Tactical Self-Play", 32, 4, true, ""]);
+  await click(main, "heuristic-benchmark");
+  assert.equal(await evaluate(main, 'document.querySelector("#runs").valueAsNumber'), 512);
+  await selectOption(main, "workload", "run");
+  assert.equal(await evaluate(main, 'document.querySelector("#runs").valueAsNumber'), 128);
+  await evaluate(main, 'document.querySelector("#runs").value = 2');
   await click(main, "launch");
   const [withoutStorage] = await until([main], "signed launch without durable storage",
     ([view]) => view.manifest && view.storageStatus.startsWith("Durable storage unavailable."));
@@ -191,7 +197,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   })()`);
   const actII = 100 * local.results.reduce((sum, { summary }) => sum + summary.act_ii, 0) / 2;
   for (const text of [
-    `Act II %: ${actII}%`, `Experiment: ${local.manifest.id}`, "Workload: Campaign", "Chunks completed: 2/2",
+    `Act II %: ${actII}%`, `Experiment: ${local.manifest.id}`, "Workload: Campaign", "2 / 2 runs",
   ]) await chartText(recovered, "Progress Across Runs", text);
   await selectOption(recovered, "chart-workload", "tactical_self_play");
   assert.deepEqual(await evaluate(recovered, '[...document.querySelector("#chart-metric").options].map(({text}) => text)'),
@@ -210,15 +216,24 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(recipient.locallyExecuted, 0);
   await devtools.call("Target.disposeBrowserContext", { browserContextId: syncContextId });
 
+  const expectedGameplay = gameplayStats(summary(local.results), "run");
+  const visibleGameplay = `[...document.querySelectorAll('dl[aria-label="Gameplay stats"] > div')].map((stat) =>
+    [stat.firstElementChild.textContent, stat.lastElementChild.textContent])`;
+  assert.deepEqual(await evaluate(recovered, visibleGameplay), expectedGameplay);
+  assert.match(await evaluate(recovered, 'document.querySelector(".experiment-row").textContent'), /2 \/ 2 runs/);
+  assert.doesNotMatch(await evaluate(recovered, 'document.querySelector("#experiments").textContent'), /durable/i);
   await evaluate(recovered, selectExperiment(local.manifest.id));
+  assert.deepEqual(await evaluate(recovered, visibleGameplay), expectedGameplay);
+  assert.match(await evaluate(recovered, 'document.querySelector(".page-head").textContent'), /2 \/ 2 runs/);
+  assert.doesNotMatch(await evaluate(recovered, 'document.querySelector("#experiments").textContent'), /durable/i);
   assert.equal(await evaluate(recovered, 'document.querySelector("#convergence-metric").value'), "act_ii");
-  await chartText(recovered, "Per-Chunk Convergence", "Chunk #");
-  await chartText(recovered, "Per-Chunk Convergence", "#1");
-  await chartText(recovered, "Per-Chunk Convergence", "#2");
+  await chartText(recovered, "Convergence", "Seed range");
+  await chartText(recovered, "Convergence", "Seed 101");
+  await chartText(recovered, "Convergence", "Seed 102");
   await selectOption(recovered, "convergence-metric", "hp");
-  await chartText(recovered, "Per-Chunk Convergence", "Mean HP");
-  const convergence = convergenceData(ordered(local.results).reverse(), "act_ii");
-  assert.deepEqual(convergence.labels, ["#1", "#2"]);
+  await chartText(recovered, "Convergence", "Mean HP");
+  const convergence = convergenceData(local.manifest, ordered(local.results).reverse(), "act_ii");
+  assert.deepEqual(convergence.labels, ["Seed 101", "Seed 102"]);
   assert.deepEqual(convergence.series[0].data, [100 * ordered(local.results)[0].summary.act_ii, actII]);
   await click(recovered, "copy-summary");
   assert.equal(await evaluate(recovered, 'document.querySelector("#export-notice").textContent'), "Summary copied.");
@@ -248,7 +263,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   }, "the browser downloads an experiment JSON file");
   assert.deepEqual(exported, {
     manifest: local.manifest, lifecycle: local.lifecycle, status: "Complete",
-    aggregate: { ...total, win, meanHp, chunksCompleted: 2, chunksTotal: 2, simsPerSec: 0 },
+    aggregate: { ...total, win, meanHp, meanFloors: total.total_floors / total.count, chunksCompleted: 2, chunksTotal: 2, simsPerSec: 0 },
     perPeer: [{ peerId, chunks: 2 }], parity: { matchedChunks: null, mismatches: 0, status: "Not checked" },
     chunks: ordered(local.results),
   });
@@ -296,7 +311,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(afterClear.experiments.length, 0);
   assert.equal(storageProbe.writeAttempts, 0, "No durable writes are attempted while the store returns 501");
 
-  await launchDefault(devtools, cleared);
+  await launchCombatReference(devtools, cleared);
   const [queuedOffline] = await until([cleared], "admin launches while HTTP storage is unavailable",
     ([view]) => view.manifest && !view.busy);
   assert.notEqual(queuedOffline.manifest.id, withoutStorage.manifest.id);
@@ -360,7 +375,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(invite.hash, "");
   assert.equal(await evaluate(phone, "window.copiedText"), invite.href);
   await click(phone, "show-experiments");
-  await launchDefault(devtools, phone);
+  await launchCombatReference(devtools, phone);
   const [queued] = await until([phone], "signed manifest queued before workers connect", ([view]) =>
     view.manifest && view.activeWorkers === 0 && view.lifecycle.status === "active");
   assert.equal(queued.manifest.engine_version, reference.manifest.engine_version);
@@ -406,7 +421,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
       lifecycle.status === "active" && lifecycle.revision === 0));
 
   await evaluate(phone, selectExperiment(running.manifest.id));
-  await waitFor(() => evaluate(phone, 'document.querySelector("table[aria-label] tbody tr")?.cells.length === 8'),
+  await waitFor(() => evaluate(phone, 'document.querySelector("table[aria-label] tbody tr")?.cells.length === 7'),
     "experiment detail renders attributed chunk results");
   await click(phone, "show-experiments");
 
@@ -432,7 +447,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   }
   assert.ok(completed.slice(1).every(({ locallyExecuted, matchedChunks }) => locallyExecuted > 0 && matchedChunks === 32));
 
-  await launchDefault(devtools, phone);
+  await launchCombatReference(devtools, phone);
   const [newRun] = await until(tabs, "second experiment running", ([view, a, b]) =>
     view.manifest?.id !== running.manifest.id && view.results.length > 0 && view.results.length < 25 &&
     [a, b].every((worker) => worker.results.some(({ manifest_id }) => manifest_id === running.manifest.id)));
@@ -498,10 +513,16 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const contributor = await devtools.open(`${origin}/?room=contributor`);
   await until([contributor], "contributor starts as a zero-worker admin", ([view]) =>
     view.joined && view.canSign && view.workers === 0);
+  storageProbe.enabled = false;
+  await until([contributor], "the contributor detects that remote storage is unavailable",
+    ([view]) => !view.storageEnabled);
   await click(contributor, "new-experiment");
-  await evaluate(contributor, 'document.querySelector("#count").value = 1; document.querySelector("#size").value = 1');
+  await evaluate(contributor, 'document.querySelector("#runs").value = 1');
   await click(contributor, "launch");
-  await until([contributor], "local experiment queues", ([view]) => view.manifest && view.workers === 0);
+  const [tactical] = await until([contributor], "default Tactical experiment queues", ([view]) => view.manifest && view.workers === 0);
+  assert.equal(tactical.manifest.model_revision, bundledModel);
+  assert.equal(tactical.manifest.simulations, 4);
+  assert.equal(tactical.manifest.workload, "tactical_self_play");
   await click(contributor, "show-contribute");
   const noWasm = `!performance.getEntriesByType("resource").some(({ name }) =>
     new URL(name).pathname.startsWith("/out/"))`;
@@ -513,6 +534,18 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await click(contributor, "stop-contributing");
   await until([contributor], "stopping returns to control and preserves the result", ([view]) =>
     view.joined && view.canSign && view.runtime === "control_plane" && view.workers === 0 && view.results.length === 1);
+  await click(contributor, "show-experiments");
+  await evaluate(contributor, selectExperiment(tactical.manifest.id));
+  await evaluate(contributor, `document.querySelector('button[aria-label="Inspect seed 101"]').click()`);
+  await waitFor(() => evaluate(contributor, `(() => {
+    const error = document.querySelector("#run-inspector [role=alert]");
+    if (error) throw new Error(error.textContent);
+    return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience";
+  })()`), "the inspector replays the locally stored Tactical experience", 60_000);
+  await evaluate(contributor, 'document.querySelector("#run-inspector button").click()');
+  storageProbe.enabled = true;
+  await until([contributor], "the locally stored Tactical result reaches remote storage",
+    ([view]) => view.durableChunks.length === 1);
   await devtools.close(contributor);
 
   console.log(JSON.stringify({

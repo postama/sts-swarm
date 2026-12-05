@@ -1,4 +1,5 @@
 import { DurableRoom } from "../../web/durable_room.mjs";
+import { readBlob } from "../../web/blobs.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
 import { ManifestState, pinAuthority, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
@@ -222,7 +223,10 @@ export function createSession(onChange) {
     if (!store || refreshing) return;
     refreshing = true;
     try {
-      const messages = await store.load();
+      const messages = await store.load().catch((reason) => {
+        storageEnabled = false;
+        throw reason;
+      });
       storageEnabled = messages !== null;
       if (!storageEnabled) {
         storageStatus = "Durable storage unavailable. Experiments can continue on connected peers.";
@@ -235,7 +239,13 @@ export function createSession(onChange) {
         const saved = message.type === "manifest" ? run.storedManifest :
           message.type === "result" ? run.durable.has(message.chunk_index) :
             run.storedLifecycle >= message.revision;
-        if (!saved) await store.persist(message);
+        if (!saved) {
+          if (message.type === "result" && run.state.manifest.workload === "tactical_self_play") {
+            const local = await localStore.getBlob(message.digest).catch(() => undefined);
+            if (local) await store.putBlob(local);
+          }
+          if (!await store.persist(message)) continue;
+        }
         if (pending.get(key) === message) pending.delete(key);
         if (message.type === "manifest") run.storedManifest = true;
         if (message.type === "result") run.durable.add(message.chunk_index);
@@ -335,7 +345,7 @@ export function createSession(onChange) {
       const { createCompute } = await import("./compute.js");
       const runner = createCompute({
         count, peerId, runs, room: () => computeEngine ? mesh : undefined,
-        storage: () => storageEnabled ? store : undefined,
+        store, localStore, remoteStorage: () => storageEnabled,
         provider: params.get("provider") === "webgpu" ? "webgpu" : "wasm",
         reference: loadedReference,
         acceptResult: async (message) => {
@@ -463,7 +473,13 @@ export function createSession(onChange) {
         replay = new ReplayWorker();
       }
       const provider = params.get("provider") === "webgpu" ? "webgpu" : "wasm";
-      return replay.inspect(store.base, state.manifest, result, seed, provider);
+      const readExperience = async (digest) => {
+        const local = await localStore.getBlob(digest).catch(() => undefined);
+        if (local) return local;
+        if (storageEnabled) return readBlob(store.base, digest);
+        throw new Error("This experience is stored in the browser that ran it. Open the experiment there to inspect this seed.");
+      };
+      return replay.inspect(store.base, state.manifest, result, seed, provider, readExperience);
     });
     replays = operation.catch(() => {});
     return operation;

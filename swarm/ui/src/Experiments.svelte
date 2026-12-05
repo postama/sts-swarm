@@ -1,31 +1,54 @@
 <script>
+  import { bundledModel } from "../../web/blobs.mjs";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
   import { experimentExport, experimentMarkdown } from "./experiment_export.js";
-  import { chartMetrics, convergenceData, metricsFor, progressData, runStatus, short, shortExperiment, summary, workloadNames } from "./metrics.js";
+  import { chartMetrics, convergenceData, gameplayStats, metricsFor, progressData, runProgress, runStatus,
+    seedRange, short, shortExperiment, summary, workloadNames } from "./metrics.js";
 
   let { report, session, detail, openDetail, closeDetail } = $props();
   let selected = $derived(report.experiments.find(({ manifest }) => manifest.id === detail));
   let inspected = $state();
   let workloadFilter = $state("");
-  let chartWorkload = $derived(workloadFilter || report.experiments[0]?.manifest.workload || "combat");
+  let chartWorkload = $derived(workloadFilter || report.experiments[0]?.manifest.workload || "tactical_self_play");
   let overviewChoices = $state({});
   let detailChoices = $state({});
   let overviewMetric = $derived(overviewChoices[chartWorkload] ?? metricsFor(chartWorkload)[0]);
   let chart = $derived(progressData(report.experiments, chartWorkload, overviewMetric));
   let detailWorkload = $derived(selected?.manifest.workload);
   let detailMetric = $derived(detailChoices[detailWorkload] ?? metricsFor(detailWorkload)[0]);
-  let convergence = $derived(convergenceData(selected?.results ?? [], detailMetric));
+  let convergence = $derived(convergenceData(selected?.manifest, selected?.results ?? [], detailMetric));
   let active = $derived(report.experiments.filter(({ manifest, lifecycle, results }) =>
     lifecycle.status === "active" && results.length < manifest.chunk_count).length);
   let dialog;
-  let workload = $state("combat");
+  let form;
+  let heuristic = $state(false);
+  let benchmark = $state("combat");
+  let workload = $derived(heuristic ? benchmark : "tactical_self_play");
   let exportNotice = $state();
-  const chunkSizes = { combat: 64, run: 16, tactical_self_play: 1 };
+  let launchError = $state("");
+  const defaultRuns = { combat: 512, run: 128, tactical_self_play: 32 };
+  const batchSizes = { combat: 64, run: 16, tactical_self_play: 4 };
+  const maxChunks = 1024;
 
-  function changeWorkload(event) {
-    workload = event.currentTarget.value;
-    event.currentTarget.form.elements.size.value = chunkSizes[workload];
+  function openLaunch() {
+    heuristic = false;
+    benchmark = "combat";
+    form.elements.runs.value = defaultRuns.tactical_self_play;
+    form.elements.seed.value = 101;
+    if (form.elements.simulations) form.elements.simulations.value = 4;
+    if (form.elements.model_revision) form.elements.model_revision.value = "";
+    form.querySelector("details").open = false;
+    launchError = "";
+    dialog.showModal();
+  }
+
+  function batchSize(runs, target) {
+    // Keep enough independent batches for workers to share small experiments.
+    const upper = Math.min(target, Math.max(1, Math.floor(runs / 4)));
+    for (let size = upper; size >= Math.ceil(runs / maxChunks); size--) {
+      if (runs % size === 0) return size;
+    }
   }
 
   function exportData() {
@@ -57,14 +80,24 @@
   async function launch(event) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
-    const workload = fields.get("workload");
+    const runs = Number(fields.get("runs"));
+    const size = batchSize(runs, batchSizes[workload]);
+    const seed = Number(fields.get("seed"));
+    if (!size) {
+      launchError = "Choose a run count that batches evenly, such as " + defaultRuns[workload] + ".";
+      return;
+    }
+    if (seed > Number.MAX_SAFE_INTEGER - (runs - 1)) {
+      launchError = "Lower the start seed or run count so that every seed is in range.";
+      return;
+    }
+    launchError = "";
     const tactical = workload === "tactical_self_play" ? {
-      model_revision: fields.get("model_revision").trim().toLowerCase(),
+      model_revision: fields.get("model_revision").trim().toLowerCase() || bundledModel,
       simulations: Number(fields.get("simulations")),
     } : {};
     const published = await session.launch({
-      workload, ...tactical, start_seed: Number(fields.get("seed")),
-      chunk_size: Number(fields.get("size")), chunk_count: Number(fields.get("count")),
+      workload, ...tactical, start_seed: seed, chunk_size: size, chunk_count: runs / size,
     });
     if (published) dialog.close();
   }
@@ -78,6 +111,14 @@
       {/each}
     </select>
   </label>
+{/snippet}
+
+{#snippet stats(metrics, workload, className)}
+  <dl class={className} aria-label="Gameplay stats">
+    {#each gameplayStats(metrics, workload) as [label, value]}
+      <div><dt>{label}</dt><dd>{value}</dd></div>
+    {/each}
+  </dl>
 {/snippet}
 
 {#snippet actions(run)}
@@ -107,6 +148,13 @@
     <div>
       <h1>{workloadNames[manifest.workload]} experiment</h1>
       <p class="break-all font-mono text-sm muted">{manifest.id}</p>
+      <p class="flex flex-wrap items-center gap-2">
+        <span class="badge">{runStatus(selected, report.compute)}</span>
+        <strong>{runProgress(manifest, metrics.count)}</strong>
+        {#if report.storageEnabled}
+          <span class="badge">{selected.durableChunks.length * manifest.chunk_size} / {manifest.chunk_count * manifest.chunk_size} durable</span>
+        {/if}
+      </p>
     </div>
     {@render actions(selected)}
   </header>
@@ -115,33 +163,27 @@
     <button id="export-json" class="text-sm" onclick={downloadExperiment}>Export JSON</button>
     <span id="export-notice" class="muted text-sm" role="status">{exportNotice?.id === manifest.id ? exportNotice.text : ""}</span>
   </div>
-  <dl class="metric-grid">
-    <div><dt>Status</dt><dd>{runStatus(selected, report.compute)}</dd></div>
-    <div><dt>Win rate</dt><dd>{metrics.win == null ? "—" : `${metrics.win.toFixed(1)}%`}</dd></div>
-    <div><dt>Mean terminal HP</dt><dd>{metrics.meanHp?.toFixed(1) ?? "—"}</dd></div>
-    <div><dt>Rollouts</dt><dd>{metrics.count}</dd></div>
-  </dl>
+  {@render stats(metrics, manifest.workload, "metric-grid")}
   <section class="panel" aria-labelledby="convergence-title">
     <div class="panel-heading">
       <div>
-        <h2 id="convergence-title">Per-Chunk Convergence</h2>
-        <p class="muted">Cumulative across reported chunks in seed order.</p>
+        <h2 id="convergence-title">Convergence</h2>
+        <p class="muted">Cumulative results in seed order.</p>
       </div>
       {@render metricControl("convergence-metric", detailWorkload, detailMetric,
         (event) => { detailChoices[detailWorkload] = event.currentTarget.value; })}
     </div>
     {#if selected.results.length}
-      <LineChart label="Per-Chunk Convergence" labels={convergence.labels} series={convergence.series}
-        metric={chartMetrics[detailMetric]} xTitle="Chunk #" />
+      <LineChart label="Convergence" labels={convergence.labels} series={convergence.series}
+        metric={chartMetrics[detailMetric]} xTitle="Seed range" />
     {:else}
-      <p class="empty">Waiting for the first chunk.</p>
+      <p class="empty">Waiting for results.</p>
     {/if}
   </section>
   <section class="panel">
     <div class="panel-heading">
       <div>
-        <h2>Chunks</h2>
-        <p class="muted">{selected.results.length}/{manifest.chunk_count} reported · {selected.durableChunks.length}/{manifest.chunk_count} durable</p>
+        <h2>Results by seed range</h2>
       </div>
       {#if manifest.model_revision}
         <span class="badge font-mono" title={manifest.model_revision}>Model {short(manifest.model_revision)}</span>
@@ -149,25 +191,30 @@
     </div>
     {#if selected.results.length}
       <div class="overflow-x-auto">
-        <table aria-label="Experiment chunks">
-          <thead><tr><th scope="col">Chunk</th><th scope="col">Seeds</th><th scope="col">Peer</th><th scope="col">Win rate</th>
-            <th scope="col">Mean HP</th><th scope="col">Act II / III</th><th scope="col">Storage</th><th scope="col">Digest</th></tr></thead>
+        <table aria-label="Experiment results">
+          <thead><tr><th scope="col">Seed range</th><th scope="col">Peer</th>
+            {#each gameplayStats(metrics, manifest.workload) as [label]}
+              <th scope="col">{label}</th>
+            {/each}
+            {#if report.storageEnabled}<th scope="col">Storage</th>{/if}
+            <th scope="col">Digest</th></tr></thead>
           <tbody>
             {#each selected.results.toSorted((a, b) => a.chunk_index - b.chunk_index) as result (result.chunk_index)}
-              {@const start = manifest.start_seed + result.chunk_index * manifest.chunk_size}
+              {@const seeds = seedRange(manifest, result.chunk_index)}
               {@const stats = summary([result])}
               {@const durable = selected.durableChunks.includes(result.chunk_index)}
               <tr>
                 <td>
-                  <button type="button" class="text-button" aria-label={`Inspect seed ${start} from chunk ${result.chunk_index + 1}`}
-                    onclick={() => { inspected = { manifest, chunk: result.chunk_index }; }}>Inspect</button>
-                  <span class="muted ml-1">#{result.chunk_index + 1}</span>
+                  <button type="button" class="text-button" aria-label={`Inspect ${seeds.toLowerCase()}`}
+                    onclick={() => { inspected = { manifest, chunk: result.chunk_index }; }}>{seeds}</button>
                 </td>
-                <td>{start}–{start + (manifest.chunk_size - 1)}</td>
                 <td class="font-mono" title={result.peer_id}>{short(result.peer_id)}</td>
-                <td>{stats.win?.toFixed(1)}%</td><td>{stats.meanHp?.toFixed(1)}</td>
-                <td>{manifest.workload === "run" ? `${stats.act_ii} / ${stats.act_iii}` : "—"}</td>
-                <td><span class="badge" class:positive={durable}>{durable ? "Durable" : "Reported"}</span></td>
+                {#each gameplayStats(stats, manifest.workload) as [, value]}
+                  <td>{value}</td>
+                {/each}
+                {#if report.storageEnabled}
+                  <td><span class="badge" class:positive={durable}>{durable ? "Durable" : "Reported"}</span></td>
+                {/if}
                 <td class="font-mono" title={result.digest}>{short(result.digest)}</td>
               </tr>
             {/each}
@@ -175,7 +222,7 @@
         </table>
       </div>
     {:else}
-      <p class="empty">Chunk results will appear as workers report progress.</p>
+      <p class="empty">Results will appear as workers finish runs.</p>
     {/if}
   </section>
 {:else}
@@ -183,7 +230,7 @@
     <div><h1>Experiments</h1><p class="muted">Track simulations and tactical self-play in this room.</p></div>
     {#if report.canSign}
       <button id="new-experiment" class="primary" disabled={!report.engineVersion || report.busy || report.initializing}
-        onclick={() => dialog.showModal()}>+ New Experiment</button>
+        onclick={openLaunch}>+ New Experiment</button>
     {/if}
   </header>
   <dl class="metric-grid">
@@ -216,6 +263,8 @@
     {#each [...report.experiments].reverse() as run (run.manifest.id)}
       {@const status = runStatus(run, report.compute)}
       {@const manifest = run.manifest}
+      {@const metrics = summary(run.results)}
+      {@const progress = runProgress(manifest, metrics.count)}
       <article class="experiment-row">
         <div class="min-w-0">
           <button class="text-button" data-experiment={manifest.id}
@@ -228,16 +277,21 @@
           </div>
         </div>
         <div class="min-w-0">
-          <div class="progress-track" role="img" aria-label={`${run.results.length} reported and ${run.durableChunks.length} durable of ${manifest.chunk_count} chunks`}>
-            <span class="reported-fill" style:width={`${100 * run.results.length / manifest.chunk_count}%`}></span>
-            <span class="durable-fill" style:width={`${100 * run.durableChunks.length / manifest.chunk_count}%`}></span>
+          <div class="progress-track" role="img" aria-label={progress}>
+            <span class="reported-fill" style:width={`${100 * metrics.count / (manifest.chunk_count * manifest.chunk_size)}%`}></span>
+            {#if report.storageEnabled}
+              <span class="durable-fill" style:width={`${100 * run.durableChunks.length / manifest.chunk_count}%`}></span>
+            {/if}
           </div>
           <p class="mt-2 flex flex-wrap gap-x-3 text-xs muted">
-            <span><i class="dot bg-indigo-400"></i>{run.results.length}/{manifest.chunk_count} reported</span>
-            <span><i class="dot bg-emerald-400"></i>{run.durableChunks.length}/{manifest.chunk_count} durable</span>
+            <span>{progress}</span>
+            {#if report.storageEnabled}
+              <span><i class="dot bg-emerald-400"></i>{run.durableChunks.length * manifest.chunk_size} / {manifest.chunk_count * manifest.chunk_size} durable</span>
+            {/if}
           </p>
         </div>
         {@render actions(run)}
+        {@render stats(metrics, manifest.workload, "col-span-full flex flex-wrap gap-x-5 gap-y-2")}
       </article>
     {:else}
       <p class="empty">No experiments in this room yet.</p>
@@ -250,23 +304,36 @@
 {/if}
 
 <dialog bind:this={dialog} aria-labelledby="new-title">
-  <div class="panel-heading"><h2 id="new-title">New experiment</h2><button aria-label="Close new experiment" onclick={() => dialog.close()}>Close</button></div>
-  <form id="experiment" class="form-grid" onsubmit={launch}>
-    <label class="sm:col-span-2">Workload
-      <select id="workload" name="workload" onchange={changeWorkload}>
-        {#each Object.entries(workloadNames) as [value, name]}
-          <option {value}>{name}</option>
-        {/each}
-      </select>
-    </label>
-    <label>First seed<input id="seed" name="seed" type="number" min="0" max="9007199254740991" value="101" required /></label>
-    <label>Chunks<input id="count" name="count" type="number" min="1" max="1024" value="32" required /></label>
-    <label>Rollouts per chunk<input id="size" name="size" type="number" min="1" max={workload === "tactical_self_play" ? 4 : 64} value="64" required /></label>
-    {#if workload === "tactical_self_play"}
-      <label>Search simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
-      <label class="sm:col-span-2">Model revision<input id="model-revision" name="model_revision" pattern={"[0-9a-fA-F]{64}"} required /></label>
+  <div class="panel-heading"><h2 id="new-title">{workloadNames[workload]}</h2><button aria-label="Close new experiment" onclick={() => dialog.close()}>Close</button></div>
+  <form id="experiment" bind:this={form} class="form-grid" onsubmit={launch} oninput={() => { launchError = ""; }}>
+    {#key workload}
+      <label>Runs<input id="runs" name="runs" type="number" min="1" max={maxChunks * batchSizes[workload]} value={defaultRuns[workload]} required /></label>
+    {/key}
+    {#if !heuristic}
+      <label>Simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
     {/if}
-    {#if report.error}<p class="error sm:col-span-2" role="alert">{report.error}</p>{/if}
+    <label class="sm:col-span-2 flex items-center gap-2">
+      <input id="heuristic-benchmark" class="size-4" type="checkbox" bind:checked={heuristic} />
+      Heuristic benchmark
+    </label>
+    {#if heuristic}
+      <label class="sm:col-span-2">Workload
+        <select id="workload" bind:value={benchmark}>
+          <option value="combat">Combat</option>
+          <option value="run">Campaign</option>
+        </select>
+      </label>
+    {/if}
+    <details class="sm:col-span-2">
+      <summary class="cursor-pointer text-sm muted">Advanced</summary>
+      <div class="mt-3 grid gap-3">
+        <label>Start seed<input id="seed" name="seed" type="number" min="0" max="9007199254740991" value="101" required /></label>
+        {#if !heuristic}
+          <label>Model revision override<input id="model-revision" name="model_revision" pattern={"[0-9a-fA-F]{64}"} /></label>
+        {/if}
+      </div>
+    </details>
+    {#if launchError || report.error}<p class="error sm:col-span-2" role="alert">{launchError || report.error}</p>{/if}
     <button id="launch" class="primary sm:col-span-2" disabled={!report.canSign || report.busy || report.initializing || !report.engineVersion}>Launch experiment</button>
   </form>
 </dialog>

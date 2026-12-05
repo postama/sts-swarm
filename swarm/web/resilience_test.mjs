@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { localDurability } from "../signaling/storage_local.mjs";
-import { launchDefault, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
+import { launchCombatReference, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
@@ -77,7 +77,7 @@ async function inRoom(devtools, origin, name, run) {
     live.delete(tab);
   };
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
-  const click = (tab, id) => id === "launch" ? launchDefault(devtools, tab) :
+  const click = (tab, id) => id === "launch" ? launchCombatReference(devtools, tab) :
     evaluate(tab, `document.getElementById("${id}").click()`);
   const until = (tabs, label, condition, timeout) => waitFor(async () => {
     const snapshots = await reports(devtools, tabs);

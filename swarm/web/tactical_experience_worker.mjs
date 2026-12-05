@@ -12,7 +12,7 @@ async function load(base, revision, provider) {
     await old.model.close();
   }
 
-  const { bytes, schema } = await modelBundle(base, revision);
+  const { bytes, schema } = await modelBundle(base, revision, location.origin);
   const model = await createTacticalModel(bytes, schema, provider);
   globalThis.spireTacticalPredict = async (packed) => JSON.stringify(await model.predict(packed, true));
   loaded = { revision, schema, model };
