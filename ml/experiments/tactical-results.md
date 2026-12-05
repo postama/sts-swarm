@@ -1,5 +1,124 @@
 # Tactical combat experiment
 
+## Stage 1 Encode-Board-Once
+
+The native v3 feature pipeline encodes each public board once per decision.
+A dedicated value head reads the board, and the policy head combines board
+features, action mechanics, normalized joins, and per-actor simulator deltas.
+Tactical search reuses the caller's root previews.
+
+All Stage 1 runs used EXLA on the CPU. Tactical evaluation paired seeds
+101–104 across 112 Act I combats. Mean HP fraction includes losses. The eight
+tradeoff cases split evenly between attack and idle intent. The eight lethal
+cases include four Bash → Strike cases. Policy evaluation time covers the
+listed policy and all evaluated suites. Command time includes training where
+applicable, compilation, and evaluation.
+
+Experiment A held width 16, two heads, one board layer, and rollout weight 0.3
+fixed. Variant 3a disabled action cross-attention and variant 3b enabled it.
+The 3a MCTS matched the v4 reference at 97 wins and led 3b by four wins, so
+3a advanced to Strategic v4 and Experiment B. The Strategic comparison used
+v4's five campaign training rounds and Ironclad evaluation seeds 101–108.
+It started Tactical from the final 3a checkpoint and trained a width-12,
+two-head Strategic model with cross-attention disabled. The reported campaign
+uses the final reward and campfire scalar encoding.
+
+Experiment B used 3a at width 32, four heads, and two board layers. Each of
+the three width-32 checkpoints has 27,308 parameters, including 3,032 tag
+embedding parameters. The 0.3 reference kept v4's uniform-prior, random
+rollout cold start. The zero-rollout run used uniform priors and the existing
+leaf estimate in Round 1, then the trained value head in Rounds 2–3. Its
+Round 1 checkpoint scored 90/112 with MCTS, triggering the bootstrap run.
+That run blended 30% random rollouts with the estimate in Round 1, then used
+rollout weight 0.0 for Rounds 2–3 and evaluation.
+
+The frozen width-32 checkpoint went from 96 to 94 Act I wins when rollout
+weight fell from 0.3 to 0.0. Trained MCTS evaluation took 47.70 s, down from
+52.24 s (8.7% less time). The full evaluation command took 81.08 s, down from
+85.55 s (5.2% less time). Training from scratch at 0.0 took 272.90 s, down
+from 285.51 s for the 0.3 reference (4.4% less time), and finished at 94 wins.
+The Round 1 bootstrap recovered one win, finishing at 95. All final trained
+MCTS variants completed both Tactical probes at 8/8.
+
+### Tactical
+
+| Run | Policy | Act I | Ironclad | Silent | Defect | Watcher | Mean HP fraction | Tradeoff | Lethal | Policy eval (s) | Command (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| v4 baseline | trained_policy | 95/112 | 26/28 | 19/28 | 28/28 | 22/28 | 0.6653 | 8/8 | 5/8 | 29.58 | 539.31 |
+| v4 baseline | trained_mcts | 97/112 | 26/28 | 19/28 | 28/28 | 24/28 | 0.6633 | 8/8 | 8/8 | 66.22 | 539.31 |
+| 3a | trained_policy | 94/112 | 26/28 | 19/28 | 27/28 | 22/28 | 0.6728 | 8/8 | 1/8 | 16.04 | 271.74 |
+| 3a | trained_mcts | 97/112 | 26/28 | 21/28 | 27/28 | 23/28 | 0.6851 | 8/8 | 8/8 | 43.58 | 271.74 |
+| 3b | trained_policy | 89/112 | 27/28 | 19/28 | 23/28 | 20/28 | 0.5676 | 8/8 | 2/8 | 18.27 | 289.07 |
+| 3b | trained_mcts | 93/112 | 26/28 | 20/28 | 24/28 | 23/28 | 0.6522 | 8/8 | 8/8 | 45.57 | 289.07 |
+| W32 train 0.3 | trained_policy | 87/112 | 23/28 | 20/28 | 25/28 | 19/28 | 0.6080 | 4/8 | 5/8 | 18.71 | 285.51 |
+| W32 train 0.3 | trained_mcts | 96/112 | 26/28 | 21/28 | 27/28 | 22/28 | 0.6808 | 8/8 | 8/8 | 42.12 | 285.51 |
+| W32 frozen 0.3 | trained_policy | 87/112 | 23/28 | 20/28 | 25/28 | 19/28 | 0.6080 | 4/8 | 5/8 | 19.78 | 85.55 |
+| W32 frozen 0.3 | trained_mcts | 96/112 | 26/28 | 21/28 | 27/28 | 22/28 | 0.6808 | 8/8 | 8/8 | 52.24 | 85.55 |
+| W32 frozen 0.0 | trained_policy | 87/112 | 23/28 | 20/28 | 25/28 | 19/28 | 0.6080 | 4/8 | 5/8 | 20.91 | 81.08 |
+| W32 frozen 0.0 | trained_mcts | 94/112 | 26/28 | 21/28 | 25/28 | 22/28 | 0.6594 | 8/8 | 8/8 | 47.70 | 81.08 |
+| W32 train 0.0 | trained_policy | 90/112 | 24/28 | 20/28 | 26/28 | 20/28 | 0.5955 | 0/8 | 8/8 | 17.65 | 272.90 |
+| W32 train 0.0 | trained_mcts | 94/112 | 25/28 | 20/28 | 28/28 | 21/28 | 0.6634 | 8/8 | 8/8 | 39.61 | 272.90 |
+| W32 round 1 at 0.0 | trained_policy | 88/112 | 22/28 | 21/28 | 26/28 | 19/28 | 0.5567 | — | — | 21.17 | 81.31 |
+| W32 round 1 at 0.0 | trained_mcts | 90/112 | 26/28 | 19/28 | 25/28 | 20/28 | 0.6522 | — | — | 48.02 | 81.31 |
+| W32 bootstrap 0.3 → 0.0 | trained_policy | 89/112 | 22/28 | 21/28 | 26/28 | 20/28 | 0.5951 | 4/8 | 4/8 | 18.28 | 274.70 |
+| W32 bootstrap 0.3 → 0.0 | trained_mcts | 95/112 | 26/28 | 20/28 | 26/28 | 23/28 | 0.6712 | 8/8 | 8/8 | 40.02 | 274.70 |
+
+One bootstrap direct-policy Act I combat reached the decision limit. It remains
+in the 112-combat denominator.
+
+### Tactical training loss by epoch
+
+| Training run | Round 1 | Round 2 | Round 3 |
+| --- | --- | --- | --- |
+| v4 baseline | 1.05297 → 0.96965 → 0.90965 | 0.84355 → 0.78344 → 0.77184 | 0.74846 → 0.74010 → 0.73587 |
+| 3a | 0.98604 → 0.88966 → 0.85981 | 0.81078 → 0.78948 → 0.77314 | 0.74446 → 0.73052 → 0.72054 |
+| 3b | 1.00740 → 0.89525 → 0.86162 | 0.82208 → 0.78199 → 0.75980 | 0.73943 → 0.73135 → 0.72622 |
+| W32 train 0.3 | 1.02292 → 0.94621 → 0.92904 | 0.91570 → 0.90028 → 0.87047 | 0.83831 → 0.81922 → 0.80328 |
+| W32 train 0.0 | 1.02004 → 0.90939 → 0.89048 | 0.87150 → 0.83612 → 0.82318 | 0.80227 → 0.78631 → 0.77372 |
+| W32 bootstrap 0.3 → 0.0 | 1.04626 → 0.95507 → 0.91286 | 0.91030 → 0.89791 → 0.88470 | 0.83712 → 0.83125 → 0.81086 |
+
+### Strategic
+
+| Campaign | Strategy | Mean floors cleared | Act I / II / III boss clears | Combat win rate | Command (s) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| v4 baseline | random | 6.625 | 0 / 0 / 0 | 74.19% (23/31) | 685.05 |
+| v4 baseline | heuristic | 11.125 | 1 / 0 / 0 | 83.72% (36/43) | 685.05 |
+| v4 baseline | trained | 7.625 | 0 / 0 / 0 | 78.95% (30/38) | 685.05 |
+| 3a | random | 6.625 | 0 / 0 / 0 | 76.67% (23/30) | 546.62 |
+| 3a | heuristic | 9.625 | 0 / 0 / 0 | 81.58% (31/38) | 546.62 |
+| 3a | trained | 9.000 | 0 / 0 / 0 | 75.76% (25/33) | 546.62 |
+
+Trained Strategic cleared 9.000 floors on average, up from 7.625 in v4. Its
+combat win rate fell from 78.95% to 75.76%, and all eight campaigns ended in
+losses. Random and Heuristic each reached the combat decision limit in one
+campaign.
+
+### Evaluation artifacts
+
+| Run | Evaluation | Final or evaluated Tactical checkpoint |
+| --- | --- | --- |
+| Tactical v4 baseline | `44c091a95f780b7e4bef3cb207e3d7354f1f6e485a0557e6c6928e2573406bbe` | `1e4aa395334a59245cd79e8def280999f6359a6144a6446faa8fbce7d6a15d6e` |
+| 3a | `5eef970a5910ef31d90c4449bd56733d5e1b8714c20ec013c408af135c5f1e67` | `fa1c8587ea9c702b27106f4297f045c4eacf07eba648505ab3bab04afced3d3e` |
+| 3b | `ff6f6626510c374ae0bbff79a04f7159fc5aa220d3faba21edaa9ab35b5463a2` | `1aed8a0ecfdcf1e6dfebb50baa1fcd5fde38161fb2618302fca248b98becf5d5` |
+| W32 train 0.3 | `e37b5f10f360335adf543a6963a6541dbe06626ce7b25b0135851e96f7d55e47` | `0a0ab567af49d318e77f2ed8fbab21666de1479df087721205c064e3a2c0e2c3` |
+| W32 frozen 0.3 | `b9e5388d030d742474dd84e0d39e530ab67b22d87a086cb75a9a28408361f50b` | `0a0ab567af49d318e77f2ed8fbab21666de1479df087721205c064e3a2c0e2c3` |
+| W32 frozen 0.0 | `c4587ed5ef121fb73577ed84ea2d597e2c3a1188a3f92f8e05202e436b92e526` | `0a0ab567af49d318e77f2ed8fbab21666de1479df087721205c064e3a2c0e2c3` |
+| W32 train 0.0 | `299e128506aa273124a43a9d6a956d6342de60e5d87e7e8e751dc8e24ae5c58f` | `692abebff2aeb27edd85c3993b30fbddf8ca38362bcd252193ae02472855f207` |
+| W32 round 1 at 0.0 | `05807bcd36f242603b5c99632a9bbe72ea0d2fc13f1328d3766934f105964aa7` | `68d786b9883d88381e319ff0cf1864ab743bb3898f192cf81c87cb589eed0425` |
+| W32 bootstrap 0.3 → 0.0 | `1825a27c4b0df0eadd407d0090753dfbd2ac3850016941368a3a9328ffac07e0` | `2bcf1a19d8bf95bc4115c8046e894123e8ee00c840e24af0d30b5b1c4bfaba89` |
+| Strategic v4 baseline | `5e4777be3f95652f6687ed0644fe45f002ddda88ed64ff2202758cd7b76b2945` | `66cc8ac65151c565b051e925dc9e867ffca8d1868cab55dbf28dfff183a1c63b` |
+| Strategic 3a | `5608336ee1d63c7510e034cd2e575b2f32631105399b7df4046561114ad32793` | `d47ce7c4528d92a7b0f475745bbefbcfbfb008c6269bb4d0b3bf3bbccf39faa5` |
+
+The Stage 1 manifests, timed logs, checkpoints, and evaluations are in
+`ml/artifacts/board-once/`. Use `--manifest` and `--root` from `ml/` with
+`MIX_OS_CONCURRENCY_LOCK=0 mix spire.tactical` or
+`MIX_OS_CONCURRENCY_LOCK=0 mix spire.strategic`. The frozen tests additionally
+pass `--checkpoint`. The campaign passes `--tactical-checkpoint` with 3a's
+final Tactical checkpoint.
+
+Formatting and all 72 native ML tests passed. Stage 2 covers the legacy wire
+and export tests in `test/export_test.exs` and `test/swarm_learner_test.exs`.
+
 ## v4 public-choice preview rerun
 
 The unified four-character [v4 manifest](tactical.v4.json) was retrained at
