@@ -126,7 +126,7 @@ defmodule Spire.Content.BoardGame.Monsters.Exordium do
         EnemyPattern.new(
           die_moves: [
             move([hit([2]), weak(1)], faces: [1, 2]),
-            move([hit([2])], faces: [3, 4]),
+            move([hit([3])], faces: [3, 4]),
             move([hit([2]), status(Dazed.base(), 1, :draw_top, :row)], faces: [5, 6])
           ]
         )

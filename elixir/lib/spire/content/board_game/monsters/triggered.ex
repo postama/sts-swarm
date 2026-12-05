@@ -63,7 +63,7 @@ defmodule Spire.Content.BoardGame.Monsters.Triggered do
     double = move([hit([1, 1], :party), strength(1)])
 
     for {suffix, hp, damage} <- [{"", 30, 3}, {"_a1", 35, 3}, {"_a12", 36, 4}] do
-      single = move([hit([damage]), strength(1)])
+      single = move([hit([damage], :party), strength(1)])
       moves = if suffix == "", do: [double, single], else: [single, double]
 
       EnemyDefinition.new(

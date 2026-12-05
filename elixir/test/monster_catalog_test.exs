@@ -4,6 +4,7 @@ defmodule Spire.MonsterCatalogTest do
   alias Spire.{Action, Actor, Catalog, Codec, Combat, Encounter, EnemyIntent, State, Zones}
   alias Spire.Content.BoardGame.Cards.{Bludgeon, Burn, Dazed, Slimed, StrikeRed, VoidCard}
   alias Spire.Content.BoardGame.{Encounters, Monsters}
+  alias Spire.{EnemyPattern, Program}
 
   @retired_monster "BGSlaverBoss_a2"
 
@@ -136,6 +137,79 @@ defmodule Spire.MonsterCatalogTest do
              Enum.filter(trace, &(&1.op in [:hit, :card_supply_gained]))
 
     assert %{"hp" => 98, "hand" => ["BGDazed"]} = frame(next)
+  end
+
+  test "Taskmaster A1 starts at 15 HP, opens with one hit, and loops its red move" do
+    enemy = Monsters.fetch!("BGSlaverBoss_a1")
+    assert enemy.pattern.loop_start == 1
+    {state, catalog} = initial(0)
+    encounter = Encounter.new("Taskmaster A1", [{enemy, 0}])
+
+    {combat, _} =
+      encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+    assert %{hp: 15, max_hp: 15} = State.actor!(combat.state, "@enemy/0")
+    after_grey = end_round(combat)
+    assert %{"hp" => 99, "hand" => [], "enemy_strength" => 0} = frame(after_grey)
+
+    after_red = end_round(after_grey)
+
+    assert %{"hp" => 97, "hand" => ["BGDazed"], "draw_count" => 0, "enemy_strength" => 1} =
+             frame(after_red)
+
+    assert %{"hp" => 94, "hand" => ["BGDazed"], "draw_count" => 0, "enemy_strength" => 2} =
+             frame(end_round(after_red))
+  end
+
+  test "Taskmaster A12 hits before adding one Dazed and gaining Strength" do
+    {state, catalog} = initial(0)
+    encounter = Encounter.new("Taskmaster A12", [{Monsters.fetch!("BGSlaverBoss_a12"), 0}])
+
+    {combat, _} =
+      encounter |> Encounter.combat(state, catalog, "p", hand_size: 1) |> Combat.start()
+
+    {next, trace} = Combat.step(combat, :end_turn)
+
+    assert [%{op: :hit, amount: 1}, %{op: :card_supply_gained}, %{op: :gain_strength, change: 1}] =
+             Enum.filter(trace, &(&1.op in [:hit, :card_supply_gained, :gain_strength]))
+
+    assert %{"hp" => 99, "hand" => ["BGDazed"], "draw_count" => 0, "enemy_strength" => 1} =
+             frame(next)
+  end
+
+  test "the Blue Slaver in the Taskmaster encounter hits for three on faces 3 and 4" do
+    {encounter, _, _} = Encounters.prepare("BoardGame:Taskmaster", 0, %{}, Spire.RNG.new(0))
+
+    for {seed, face} <- [{4, 3}, {1, 4}] do
+      {state, catalog} = initial(seed)
+      {combat, _} = encounter |> Encounter.combat(state, catalog, "p") |> Combat.start()
+      assert combat.state.die.face == face
+      {_, trace} = Combat.step(combat, :end_turn)
+
+      assert [%{amount: 3, target: "p"}] =
+               for(%{op: :hit, source: "@enemy/0"} = hit <- trace, do: hit)
+    end
+  end
+
+  test "each Book of Stabbing single-hit move targets the party and gains Strength" do
+    for {suffix, opening_turns, damage} <- [{"", 1, 3}, {"_a1", 0, 3}, {"_a12", 0, 4}] do
+      enemy = Monsters.fetch!("BGBookOfStabbing" <> suffix)
+      {state, catalog} = initial(0)
+      encounter = Encounter.new("Book of Stabbing", [{enemy, 0}])
+      {combat, _} = encounter |> Encounter.combat(state, catalog, "p") |> Combat.start()
+      combat = if opening_turns == 1, do: end_round(combat), else: combat
+      move = EnemyPattern.move(enemy.pattern, combat.enemy_tracks["@enemy/0"])
+
+      assert %Program{
+               op: :sequence,
+               arguments: [%Program{op: :hits, arguments: [_, [{:binding, :all_players}] | _]}, _]
+             } = move.body
+
+      player_hp = State.actor!(combat.state, "p").hp
+      next = end_round(combat)
+      assert State.actor!(next.state, "p").hp == player_hp - damage - opening_turns
+      assert State.actor!(next.state, "@enemy/0").strength == opening_turns + 1
+    end
   end
 
   test "Snecko sets the first-card price from the locked intent even after a pass" do

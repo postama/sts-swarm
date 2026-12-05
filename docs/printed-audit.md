@@ -28,7 +28,7 @@ strings; update this file instead.
 | Colorless, curses, statuses & internal cards | 46 cards | 54 | 0 | 4 | 0 | 34 |
 | Relics | 89 relics | 78 | 0 | 10 | 0 | 1 |
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
-| Monsters | 140 monsters | 77 | 0 | 60 | 3 | 0 |
+| Monsters | 140 monsters | 80 | 0 | 60 | 0 | 0 |
 | Encounters | 64 encounters | 38 | 0 | 26 | 0 | 0 |
 | Events | 41 events | 41 | 0 | 0 | 0 | 0 |
 | Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
@@ -41,7 +41,8 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
-| 2026-12-05 | Act II Regular/A7 Encounters, Elites (Base/A1/A12), and Summons (57 physical cards) | physical retail deck photos | Verified all 17 Act II non-Boss Encounters (14 Regular/A7, 3 Elites), 31 Monsters/Summons (closing Bronze Orb `2 [Hit] [Daze]` / `3 [Block] to Automaton` and Snecko wording; confirmed Shelled Parasite A7 has no printed Vulnerable-watcher text), and 3 enemy abilities (`BGConfusion`, `BGFlight`, `BGPainful Stabs`). Caught **3 high-severity Monster discrepancies** (`BGSlaverBoss_a1`: 15 HP + `[Party] 2 [Hit] [1 Daze] [Strength]`; `BGSlaverBoss_a12`: missing `1 [Hit]`; `BGBlueSlaver_W2d`: `[3][4]` is `3 [Hit]`, not `2 [Hit]`) plus 1 minor multiplayer metadata note (`BGBookOfStabbing*` single-hit move missing `:party`). Handoff drafted. |
+| 2026-12-05 | Act II Monster corrections | physical retail deck audit (`a8815fe6`) | Resolved all three discrepancies and restored party targeting for the single-hit move on all three Book of Stabbing variants. Combat tests cover Taskmaster A1 HP and loop, Taskmaster A12 move order, Blue Slaver summon damage on faces 3 and 4, and Book of Stabbing targeting. The Monster audit has 80 verified entries and 0 discrepancies. |
+| 2026-12-05 | Act II Regular/A7 Encounters, Elites (Base/A1/A12), and Summons (57 physical cards) | physical retail deck photos | Verified all 17 Act II non-Boss Encounters (14 Regular/A7, 3 Elites), 31 Monsters/Summons (closing Bronze Orb `2 [Hit] [Daze]` / `3 [Block] to Automaton` and Snecko wording; confirmed Shelled Parasite A7 has no printed Vulnerable-watcher text), and 3 enemy abilities (`BGConfusion`, `BGFlight`, `BGPainful Stabs`). Caught **3 high-severity Monster discrepancies** (`BGSlaverBoss_a1`: 15 HP + `[Party] 2 [Hit] [1 Daze] [Strength]`; `BGSlaverBoss_a12`: missing `1 [Hit]`; `BGBlueSlaver_W2d`: `[3][4]` is `3 [Hit]`, not `2 [Hit]`) plus 1 minor multiplayer metadata note (`BGBookOfStabbing*` single-hit move missing `:party`). |
 | 2026-12-05 | Act I Monster corrections | physical retail deck audit (`0b265fdc`) | Resolved all four discrepancies. Combat tests cover Blue Slaver damage and Daze, Fungi Beast and Mad Gremlin variant HP, and Red Slaver's delayed attack and hit-before-Daze order. The Monster audit has 46 verified entries and 0 discrepancies. |
 | 2026-12-05 | Act I Entry Encounters, Regular/A7 Encounters, Elites (Base/A1/A12), and Summons (66 physical cards) | physical retail deck photos | Verified all 21 Act I non-Boss Encounters (4 Entry, 14 Regular/A7, 3 Elites), 42 Monsters/Summons (including all 9 Elite faces and base Large Slime split summons), and 6 enemy abilities (`Angry`, `BGAnger`, `BGCurl Up`, `BGSpore Cloud`, `BGThieveryPower`, `Ritual`). Caught **4 Monster discrepancies**: `BGBlueSlaver_W3D` (`[5][6]` is `2 [Hit] [Daze]`, not 3), `BGFungiBeast_21S` (6 HP, not 5), `BGGremlinAngry` summon (5 HP, not 4), and `BGRedSlaver` (`[3][4]` missing `acts_last: true`; `[1][2]` hit before Daze). Handoff drafted. |
 | 2026-12-03 | Act II–III Event corrections | physical retail deck audit (`a06b08df`) | Resolved all four discrepancies. Tests cover Woman in Blue's 1/2 Gold prices and purchase eligibility, Mind Bloom's `[War]` Relic and normal Card Reward, the order of all three Cursed Tome options, and Augmenter's upgrade and transforms before HP loss. All 41 Events are verified. |
@@ -522,11 +523,11 @@ Record each verification session here (newest first).
 | `BGAwakenedOne2` | pending | — |  |
 | `BGAwakenedOne2_a10` | pending | — |  |
 | `BGAwakenedOne_a10` | pending | — |  |
-| `BGBlueSlaver_W2d` | discrepancy | physical retail Act II summon photo | Printed `[3][4]` is `3 [Hit]` (simulator has `2 [Hit]`) |
+| `BGBlueSlaver_W2d` | verified | physical retail Act II summon photo | `[3][4]` deals `3 [Hit]` |
 | `BGBlueSlaver_W3D` | verified | physical retail Act I monster photo | Printed `[5][6]` is `2 [Hit] [Daze]` |
-| `BGBookOfStabbing` | verified | physical retail Act II elite photo | Solo note: single-hit `3 [Hit]` prints `[Party]` icon (simulator omits `:party`) |
-| `BGBookOfStabbing_a1` | verified | physical retail Act II elite photo | A1 badge confirmed; solo note: single-hit `3 [Hit]` prints `[Party]` icon |
-| `BGBookOfStabbing_a12` | verified | physical retail Act II elite photo | A12 badge confirmed; solo note: single-hit `4 [Hit]` prints `[Party]` icon |
+| `BGBookOfStabbing` | verified | physical retail Act II elite photo | Single-hit move is `[Party] 3 [Hit] [Strength]` |
+| `BGBookOfStabbing_a1` | verified | physical retail Act II elite photo | A1 badge confirmed; single-hit move is `[Party] 3 [Hit] [Strength]` |
+| `BGBookOfStabbing_a12` | verified | physical retail Act II elite photo | A12 badge confirmed; single-hit move is `[Party] 4 [Hit] [Strength]` |
 | `BGBronzeAutomaton` | pending | — |  |
 | `BGBronzeAutomaton_a10` | pending | — |  |
 | `BGBronzeOrb_3BD` | verified | physical retail Act II summon photo | 19 HP, `2 [Hit] [Daze]`, `3 [Block] to Automaton.` confirmed |
@@ -617,8 +618,8 @@ Record each verification session here (newest first).
 | `BGShelledParasite` | verified | physical retail Act II monster photo | 18 HP confirmed |
 | `BGShelledParasite_a7` | verified | physical retail Act II monster photo | A7 badge, 16 HP confirmed; no printed Vulnerable-watcher text on card |
 | `BGSlaverBoss` | verified | physical retail Act II elite photo | Printed as `Taskmaster` |
-| `BGSlaverBoss_a1` | discrepancy | physical retail Act II elite photo | A1 badge; printed HP is `15` (sim: `13`), Red move is `[Party] 2 [Hit] [1 Daze] [Strength]` (sim: `[2 Daze] [Strength]`) |
-| `BGSlaverBoss_a12` | discrepancy | physical retail Act II elite photo | A12 badge; printed Red move is `[Party] 1 [Hit] [1 Daze] [Strength]` (sim omits `1 [Hit]`) |
+| `BGSlaverBoss_a1` | verified | physical retail Act II elite photo | A1 badge; 15 solo HP; Grey is `[Party] 1 [Hit]`; Red loops `[Party] 2 [Hit] [1 Daze] [Strength]` |
+| `BGSlaverBoss_a12` | verified | physical retail Act II elite photo | A12 badge; Red is `[Party] 1 [Hit] [1 Daze] [Strength]` |
 | `BGSlimeBoss` | pending | — |  |
 | `BGSlimeBoss_a10` | pending | — |  |
 | `BGSnakeDagger` | pending | — |  |
@@ -709,7 +710,7 @@ Record each verification session here (newest first).
 | `BoardGame:Snecko` | verified | physical retail Act II monster photo |  |
 | `BoardGame:SphericGuardian` | verified | physical retail Act II monster photo |  |
 | `BoardGame:Spire Growth` | pending | — |  |
-| `BoardGame:Taskmaster` | verified | physical retail Act II elite photo | Lineup/rewards verified; `BGSlaverBoss_a1`, `BGSlaverBoss_a12`, and `BGBlueSlaver_W2d` discrepancies tracked under Monsters |
+| `BoardGame:Taskmaster` | verified | physical retail Act II elite photo | Lineup and rewards verified; Taskmaster variants and Blue Slaver summon moves verified under Monsters |
 | `BoardGame:The Heart` | pending | — |  |
 | `BoardGame:TheGuardian` | pending | — |  |
 | `BoardGame:Time Eater` | pending | — |  |
