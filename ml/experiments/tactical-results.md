@@ -1,6 +1,85 @@
 # Tactical combat experiment
 
+## Neural-only PUCT from fresh parameters
+
+Both CPU EXLA runs use width 16, two heads, one board layer, three epochs per
+round, three training seeds per round, and a three-round replay window.
+The training suite contains 84 Act I combats per round. The paired evaluation
+uses seeds 101–104, with 28 Act I combats per character and eight cases each
+for tradeoff and lethal. Mean HP fraction includes losses. The initial model
+uses a vocabulary built from the opening frames of the first training round.
+Both the initial and trained models use the same simulator consequence inputs.
+
+### Run A
+
+The v4 manifest uses three rounds and eight simulations per decision. The
+command took **238.74 s**, including compilation and all six evaluations.
+Training self-play won 5, 6, and 5 of 84 combats in its three rounds.
+No training or evaluation combat reached the decision cap.
+
+| Policy | Act I | Ironclad | Silent | Defect | Watcher | Mean HP fraction | Tradeoff | Lethal | Evaluation (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | 56/112 | 13/28 | 12/28 | 20/28 | 11/28 | 0.303472 | 0/8 | 0/8 | 0.64 |
+| Greedy | 80/112 | 24/28 | 14/28 | 23/28 | 19/28 | 0.480853 | 4/8 | 8/8 | 0.61 |
+| Initialized policy | 4/112 | 0/28 | 0/28 | 4/28 | 0/28 | 0.009921 | 0/8 | 0/8 | 6.12 |
+| Initialized MCTS | 5/112 | 0/28 | 0/28 | 5/28 | 0/28 | 0.018849 | 0/8 | 0/8 | 37.53 |
+| Trained policy | 4/112 | 0/28 | 0/28 | 4/28 | 0/28 | 0.007937 | 0/8 | 0/8 | 5.56 |
+| Trained MCTS | 6/112 | 0/28 | 0/28 | 6/28 | 0/28 | 0.012897 | 0/8 | 0/8 | 35.56 |
+
+| Round | Epoch 1 | Epoch 2 | Epoch 3 | Training decisions including replay |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 0.982271 | 0.967571 | 0.949678 | 3,261 |
+| 2 | 0.920004 | 0.917901 | 0.917881 | 6,289 |
+| 3 | 0.914009 | 0.911934 | 0.910557 | 9,439 |
+
+Trained MCTS gained one Defect win, lost mean terminal HP, and remained below
+random Act I play. Both tactical probes stayed at 0/8 despite the falling
+training loss.
+
+Evaluation artifact `25da119bb5f2293eccdd817476d891b1ee0b62b6cacbda9e56610f58aa0b7f98`.
+Final checkpoint `e85829706f2e5bc0aa7a43d79c0686e36bacd4bbb6a9aab914ce007adc885aa1`.
+The full timed log and checkpoint are in `ml/artifacts/pure-mcts/`.
+
+### Run B
+
+Run B started from fresh parameters with 16 simulations per decision and six
+rounds. It kept Run A's first three seed intervals and added 91–93, 121–123, and
+151–153. Its manifest and timed log are
+`ml/artifacts/pure-mcts/tactical-scaled.json` and
+`ml/artifacts/pure-mcts/run-b.log`. The command took **614.71 s**, including all
+six evaluations. The verification suites overlapped part of the training
+commands. Training self-play won 5, 8, 11, 12, 10, and 17 of 84 combats. No
+training or evaluation combat reached the decision cap.
+
+| Policy | Act I | Ironclad | Silent | Defect | Watcher | Mean HP fraction | Tradeoff | Lethal | Evaluation (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | 56/112 | 13/28 | 12/28 | 20/28 | 11/28 | 0.303472 | 0/8 | 0/8 | 0.65 |
+| Greedy | 80/112 | 24/28 | 14/28 | 23/28 | 19/28 | 0.480853 | 4/8 | 8/8 | 0.60 |
+| Initialized policy | 4/112 | 0/28 | 0/28 | 4/28 | 0/28 | 0.009921 | 0/8 | 0/8 | 6.27 |
+| Initialized MCTS | 4/112 | 0/28 | 0/28 | 4/28 | 0/28 | 0.013889 | 0/8 | 0/8 | 69.76 |
+| Trained policy | 7/112 | 0/28 | 0/28 | 7/28 | 0/28 | 0.027778 | 0/8 | 0/8 | 5.62 |
+| Trained MCTS | 19/112 | 0/28 | 0/28 | 16/28 | 3/28 | 0.073413 | 0/8 | 0/8 | 67.35 |
+
+| Round | Epoch 1 | Epoch 2 | Epoch 3 | Training decisions including replay |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 0.980101 | 0.970274 | 0.968694 | 3,192 |
+| 2 | 0.958309 | 0.950973 | 0.948763 | 6,172 |
+| 3 | 0.955959 | 0.953090 | 0.951385 | 9,315 |
+| 4 | 0.947924 | 0.946013 | 0.944688 | 9,129 |
+| 5 | 0.942438 | 0.939115 | 0.937449 | 9,482 |
+| 6 | 0.941500 | 0.939894 | 0.938684 | 9,562 |
+
+Trained MCTS gained 15 Act I wins over its initialization, concentrated in
+Defect and Watcher. Random still won 37 more combats. Tradeoff and lethal
+remained at 0/8. Neither budget met the learning target.
+
+Evaluation artifact `1e6666925def89da04dba96b1fceaa3fcedbd568d11fd9d30f439112fb2f7b81`.
+Final checkpoint `bafc0a749d3dd18539a846eabcb089173592e5084ff94082b9f2d86f7352891b`.
+
 ## Stage 1 Encode-Board-Once
+
+The sections below record historical experiments. Reproduce their search
+settings using the source revision and manifest pinned in each artifact.
 
 The native v3 feature pipeline encodes each public board once per decision.
 A dedicated value head reads the board, and the policy head combines board

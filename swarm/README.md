@@ -698,6 +698,54 @@ reduced gzip output from 4,139,658 to 305,945 bytes, a 13.53× reduction.
 Both encoders saw the same public frames and choices on seeds 101–104.
 Campaign episodes use gzip on the wire.
 
+#### Neural-only Tactical MCTS
+
+The benchmark used Chrome 158.0.8127.108, Popcorn 1.0.2, the same Tactical
+checkpoint and combat seeds, and the same freshly initialized campaign model.
+The baseline is the transition-preview report at revision `0ed83462`. The
+neural-only timing below was measured with native training idle. A concurrent native run yielded
+2,285.969 ms for the four combats and 3,158.490 ms per campaign slot with the
+same decisions and episode digests.
+
+| Four-combat metric | Before (ms) | Neural-only (ms) |
+| --- | ---: | ---: |
+| Rules total | 1,994.504 | 1,118.280 |
+| Observation | 569.647 | 628.697 |
+| Consequence previews and action reference translation | 148.361 | 154.603 |
+| Pass-loss and public-choice probes | 228.271 | 237.477 |
+| Random rollouts | 861.595 | — |
+| Lethal proofs | 102.465 | — |
+| Simulator steps outside those procedures | 84.165 | 97.503 |
+| Encoding | 392.875 | 408.794 |
+| Callback including JS decoding and inference | 558.799 | 570.618 |
+| JS input decoding | 12.570 | 12.440 |
+| Bridge excluding JS decoding and inference | 390.119 | 392.058 |
+| Encoding plus bridge | 782.994 | 800.852 |
+| Inference | 156.110 | 166.120 |
+| Total wall time | 2,995.682 | 2,146.958 |
+
+All four combats were wins in both runs, with 78 decisions and 359 model calls
+before, and 79 decisions and 384 model calls after. Rules time fell 43.9%.
+Four-combat wall time fell 28.3% and was 3.67× faster than the 7.880 s Milestone
+E baseline.
+
+| Campaign seed | Before (ms) | Neural-only (ms) | Decisions before / after | Playback and model audit |
+| --- | ---: | ---: | ---: | --- |
+| 101 | 11,816.555 | 2,664.120 | 185 / 66 | Exact |
+| 102 | 10,471.240 | 3,207.600 | 201 / 97 | Exact |
+| 103 | 4,778.310 | 3,211.745 | 128 / 95 | Exact |
+| 104 | 7,470.345 | 2,705.350 | 189 / 84 | Exact |
+| Mean per worker slot | 8,634.112 | 2,947.204 | 175.75 / 85.50 | 4/4 |
+
+Every campaign ended in a loss. Mean settled floors fell from 10.75 to 3.25.
+Campaign wall time includes earlier termination as well as cheaper search.
+Across the four runs, elapsed time per decision fell from 49.13 ms to 34.47 ms,
+including VM boots and checkpoint round-trips. The verified model reruns
+matched the SHA-256 of each uncompressed episode. Recorded-action playback
+matched the corresponding model audit's full trace on all four seeds. The
+benchmark observed zero `eheap_alloc` failures. Raw timing reports are under
+`ml/artifacts/pure-mcts/`.
+
 ### CPU EXLA parity
 
 | Maximum absolute error | Tactical | Strategic |
