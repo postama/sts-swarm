@@ -1,3 +1,4 @@
+import { strategicSchema } from "./strategic_schema.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { runCampaign } from "./campaign_rollout.mjs";
 import { configureCampaignPredictor } from "./campaign_model.mjs";
@@ -12,7 +13,7 @@ async function episode(seed, simulations) {
 
   try {
     await vm.boot();
-    await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify(tacticalSchema)]);
+    await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify({ ...tacticalSchema, strategic: strategicSchema })]);
     return await vm.call("spire_swarm_worker", ["tactical_experience", seed, simulations], { timeoutMs: 180_000 });
   } catch (error) {
     throw new Error(`Self-play seed ${seed}: ${error}${diagnostics()}`, { cause: error });
@@ -58,7 +59,7 @@ self.onmessage = async ({ data: { manifest, index, modelBytes } }) => {
     }
 
     // Preserve the canonical numeric encodings emitted by BEAM.
-    const prefix = JSON.stringify([1, id, revision, index]).slice(0, -1);
+    const prefix = JSON.stringify([2, id, revision, index]).slice(0, -1);
     const bytes = new TextEncoder().encode(`${prefix},[${episodes.join(",")}]]`);
     self.postMessage({ bytes, summary: summarize(episodes) }, [bytes.buffer]);
   } catch (error) {

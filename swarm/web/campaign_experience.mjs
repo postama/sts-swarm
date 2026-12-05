@@ -5,7 +5,7 @@ const maximumDecodedBytes = 64 * 1024 * 1024;
 export function encodeCampaignExperience(manifest, index, episode) {
   // The simulator emits the compressed bytes so duplicate work has the same
   // content address even when browser gzip implementations differ.
-  return encoder.encode(JSON.stringify([2, manifest.id, manifest.model_revision, index, episode]));
+  return encoder.encode(JSON.stringify([3, manifest.id, manifest.model_revision, index, episode]));
 }
 
 async function inflate(episode) {
@@ -29,15 +29,15 @@ async function inflate(episode) {
 
 export async function readCampaignExperience(bytes, manifest, result) {
   const [version, id, revision, index, episode] = JSON.parse(decoder.decode(bytes));
-  if (version !== 2 || id !== manifest.id || revision !== manifest.model_revision ||
+  if (version !== 3 || id !== manifest.id || revision !== manifest.model_revision ||
       index !== result.chunk_index || manifest.chunk_size !== 1 || typeof episode !== "string") {
     throw new Error("Campaign experience does not match the completed chunk");
   }
   const raw = await inflate(episode);
-  const [seed, summary, strategic, tactical] = JSON.parse(raw);
-  if (seed !== manifest.start_seed + index || !Array.isArray(strategic) || !Array.isArray(tactical) ||
+  const [seed, summary, strategic, tactical, dictionary] = JSON.parse(raw);
+  if (seed !== manifest.start_seed + index || !Array.isArray(strategic) || !Array.isArray(tactical) || !Array.isArray(dictionary) ||
       !Object.entries(result.summary).every(([key, value]) => summary[key] === value)) {
     throw new Error("Campaign episode does not match the reported seed or summary");
   }
-  return { raw, seed, summary, strategic, tactical };
+  return { raw, seed, summary, strategic, tactical, dictionary };
 }

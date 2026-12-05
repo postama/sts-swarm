@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { tacticalSchema as schema } from "./tactical_schema.mjs";
+import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
+import { modelWeights, tacticalSchema as schema } from "./tactical_schema.mjs";
 import { createArrayTacticalModel, freshWeights, prepareInputs, readWeights, TacticalTrainer } from "./tactical_trainer.mjs";
 
 const bundle = new URL("../test/fixtures/tactical_exla/", import.meta.url);
@@ -30,10 +31,20 @@ test("Float32 inference agrees with native EXLA for individual frames and the pa
   const errors = [];
   for (const expected of [...fixture.frames, fixture.batch]) {
     const tensors = prepareInputs(expected.inputs, schema);
-    const packed = Object.fromEntries(Object.entries(schema.inputs).map(([name]) => [name, {
-      shape: name === "legal_mask" ? [tensors.batch, tensors.actions] : undefined,
-      data: Buffer.from(tensors[name].buffer).toString("base64"),
-    }]));
+    const order = [
+      "tokens", "token_owners", "entity_owners", "entity_fields",
+      "entity_mask", "actor_entity_idx", "actor_mask", "action_owners", "action_scalars",
+      "actor_deltas", "actor_affected", "legal_mask", "joinIndices",
+    ];
+    const header = Uint32Array.of(0x32495453, tensors.batch, tensors.entities, tensors.actions,
+      tensors.actors, tensors.token_owners.length, tensors.joinIndices.length / 4);
+    const numbers = [];
+    for (let offset = 0; offset < tensors.token_numbers.length; offset += 21) {
+      const tail = Math.round(tensors.token_numbers[offset + 2] * 16);
+      numbers.push(Buffer.from(tensors.token_numbers.subarray(offset, offset + 5 + tail).slice().buffer));
+    }
+    const packed = Buffer.concat([Buffer.from(header.buffer),
+      ...order.map((name) => Buffer.from(tensors[name].buffer)), ...numbers]).toString("base64");
     errors.push(...compare((await runtime.predict(packed, true)).predictions, expected));
   }
   t.diagnostic(`maximum prediction error ${Math.max(...errors)}`);
@@ -71,13 +82,19 @@ test("loss and predictions agree with the native EXLA Adam step", (t) => {
   const trainer = bundled();
   const before = trainer.forward(inputs, labels, true);
   assert(Math.abs(before.loss - fixture.adam.pre_loss) < 1e-4);
+  const nativeGradient = readWeights(Buffer.from(fixture.adam.gradient, "base64"), schema);
+  let gradError = 0;
+  for (const [i, value] of trainer.gradient.entries()) {
+    gradError = Math.max(gradError, Math.abs(value - nativeGradient[i]));
+  }
+  assert(gradError < 1e-4, String(gradError));
   trainer.step();
   const after = trainer.forward(inputs, labels);
   assert(Math.abs(after.loss - fixture.adam.post_loss) < 1e-4);
   const errors = compare(after.predictions, fixture.adam);
   assert.equal(trainer.optimizer.step, 1);
   assert(trainer.optimizer.second.some((value) => value > 0));
-  t.diagnostic(`loss ${before.loss} → ${after.loss}; maximum updated prediction error ${Math.max(...errors)}`);
+  t.diagnostic(`loss ${before.loss} → ${after.loss}; maximum gradient error ${gradError}; maximum updated prediction error ${Math.max(...errors)}`);
 });
 
 test("seeded fresh training is deterministic and strictly reduces loss across epochs", (t) => {
@@ -93,4 +110,32 @@ test("seeded fresh training is deterministic and strictly reduces loss across ep
   assert.notDeepEqual(first.weights, train(5678).weights);
   assert(first.losses.slice(1).every((loss, i) => loss < first.losses[i]));
   t.diagnostic(`losses ${first.losses.map((loss) => loss.toFixed(6)).join(" → ")}`);
+});
+
+
+test("STW2 binds the schema dimensions and retains the optimizer", () => {
+  const model = bundled();
+  model.forward(inputs, labels, true);
+  model.step();
+  const bytes = encodeBrowserModel(model.weights, model.optimizer, schema);
+  const header = new DataView(bytes);
+  assert.deepEqual(Array.from({ length: 7 }, (_, i) => header.getUint32(4 * i, true)),
+    [0x32575453, 0, schema.width, schema.heads, schema.layers, schema.vocab_size, 1]);
+  assert.deepEqual(decodeBrowserModel(bytes, schema), { weights: model.weights, optimizer: model.optimizer });
+  for (const key of ["width", "heads", "layers", "vocab_size"]) {
+    assert.throws(() => decodeBrowserModel(bytes, { ...schema, [key]: schema[key] + 1 }));
+  }
+});
+
+
+test("the same trainer and container accept width 32 and two board blocks", () => {
+  const wide = { ...schema, width: 32, heads: 4, layers: 2 };
+  wide.weights = modelWeights(wide, "combat_value");
+  const data = freshWeights(wide, 41);
+  const decoded = decodeBrowserModel(encodeBrowserModel(data, undefined, wide), wide);
+  assert.deepEqual(decoded.weights, data);
+  const model = new TacticalTrainer(wide, decoded.weights);
+  const { loss } = model.forward(inputs, labels, true);
+  assert(Number.isFinite(loss));
+  assert(model.layers.board_2_attention_norm.gammaGrad.some((value) => value !== 0));
 });

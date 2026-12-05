@@ -1,3 +1,4 @@
+import { strategicSchema } from "./strategic_schema.mjs";
 import { sha256 } from "./blobs.mjs";
 import { readCampaignExperience } from "./campaign_experience.mjs";
 import { runCampaign, watchCampaignFloors } from "./campaign_rollout.mjs";
@@ -94,7 +95,7 @@ export class ReplayWorker {
 
   async #replay(args, signal, onFloor) {
     if (args[1] === "tactical_self_play" && !this.#configured) {
-      await this.#call(["tactical_configure", JSON.stringify(tacticalSchema)], signal);
+      await this.#call(["tactical_configure", JSON.stringify({ ...tacticalSchema, strategic: strategicSchema })], signal);
       this.#configured = true;
     }
     return this.#call(args, signal, onFloor);
@@ -104,7 +105,7 @@ export class ReplayWorker {
     const { id, model_revision: revision, simulations, chunk_size: count } = manifest;
     const bytes = await readExperience(digest);
     const [version, manifestId, modelRevision, chunk, episodes] = JSON.parse(new TextDecoder().decode(bytes));
-    if (version !== 1 || manifestId !== id || modelRevision !== revision || chunk !== index ||
+    if (version !== 2 || manifestId !== id || modelRevision !== revision || chunk !== index ||
         !Array.isArray(episodes) || episodes.length !== count ||
         !episodes.every((episode, offset) => Array.isArray(episode) && episode[0] === start + offset)) {
       throw new Error("The experience blob does not match this experiment and chunk.");

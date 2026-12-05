@@ -91,7 +91,7 @@ async function verifyCachedModel(devtools, tab, manifest, digest, pending = fals
 async function learn(devtools, browser, origin) {
   const init = `(${instrument.toString()})()`;
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
-  const admin = await devtools.open(`${origin}/?room=${room}&storage=off`, undefined, { init });
+  const admin = await devtools.open(`${origin}/?room=${room}&storage=off&workers=2`, undefined, { init });
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
   try {
     const workerInvite = await waitFor(async () => {
@@ -100,7 +100,9 @@ async function learn(devtools, browser, origin) {
       await evaluate(admin, 'document.querySelector("#invite").click()');
       return evaluate(admin, 'document.querySelector("#invite-url")?.value');
     }, "admin opens a peer-only invite");
-    const peer = await devtools.open(workerInvite, undefined, { browserContextId, init });
+    const peerUrl = new URL(workerInvite);
+    peerUrl.searchParams.set("workers", "2");
+    const peer = await devtools.open(peerUrl.href, undefined, { browserContextId, init });
     const tabs = [admin, peer];
     await evaluate(admin, 'document.querySelector("#show-contribute").click()');
     await evaluate(admin, 'document.querySelector("#start-contributing").click()');

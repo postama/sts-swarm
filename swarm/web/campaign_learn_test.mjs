@@ -92,7 +92,7 @@ async function verify(devtools, browser, origin) {
   const launchTime = performance.now();
   const init = `(${instrument.toString()})()`;
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
-  const admin = await devtools.open(`${origin}/?room=${room}&storage=off`, undefined, { init });
+  const admin = await devtools.open(`${origin}/?room=${room}&storage=off&workers=2`, undefined, { init });
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
   try {
     const invite = await waitFor(async () => {
@@ -101,7 +101,9 @@ async function verify(devtools, browser, origin) {
       await evaluate(admin, 'document.querySelector("#invite").click()');
       return evaluate(admin, 'document.querySelector("#invite-url")?.value');
     }, "storage-off invite");
-    const peer = await devtools.open(invite, undefined, { browserContextId, init });
+    const peerUrl = new URL(invite);
+    peerUrl.searchParams.set("workers", "2");
+    const peer = await devtools.open(peerUrl.href, undefined, { browserContextId, init });
     const tabs = [admin, peer];
     await evaluate(admin, 'document.querySelector("#show-contribute").click()');
     await evaluate(admin, 'document.querySelector("#start-contributing").click()');

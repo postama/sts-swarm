@@ -9,41 +9,42 @@ import { TacticalTrainer } from "./tactical_trainer.mjs";
 
 const decoder = new TextDecoder();
 
-function example([frame, policy], value, schema) {
-  if (policy.length !== frame[0].length ||
+function example([frame, policy], value, schema, dictionary) {
+  if (policy.length !== frame[2].length ||
       !policy.every((p) => Number.isFinite(p) && p >= 0 && p <= 1) ||
       Math.abs(policy.reduce((sum, p) => sum + p, 0) - 1) >= 1e-6) {
     throw new Error("Invalid Tactical visit policy");
   }
-  return { inputs: frameInputs(frame, schema), labels: [Float32Array.from([...policy, ...value])] };
+  return { inputs: frameInputs(frame, schema, dictionary), labels: [Float32Array.from([...policy, ...value])] };
 }
 
 function collect({ bytes, manifest, result }, schema) {
   const [version, id, revision, index, episodes] = JSON.parse(decoder.decode(bytes));
   const { chunk_size: count } = manifest;
-  if (version !== 1 || id !== manifest.id || revision !== manifest.model_revision ||
+  if (version !== 2 || id !== manifest.id || revision !== manifest.model_revision ||
       index !== result.chunk_index || !Array.isArray(episodes) || episodes.length !== count) {
     throw new Error("Tactical experience does not match the completed chunk");
   }
   const examples = [];
   const summary = { count, wins: 0, losses: 0, truncated: 0, hp: 0, decisions: 0, act_ii: 0, act_iii: 0 };
-  for (const [offset, [seed, hp, decisions, value, frames]] of episodes.entries()) {
+  for (const [offset, [seed, hp, decisions, value, payload]] of episodes.entries()) {
     if (seed !== manifest.start_seed + index * count + offset || !Number.isSafeInteger(hp) || hp < 0 ||
-        !Number.isInteger(decisions) || decisions < 0 || decisions > 120 || !Array.isArray(frames)) {
+        !Number.isInteger(decisions) || decisions < 0 || decisions > 120 || !Array.isArray(payload)) {
       throw new Error("Invalid Tactical episode");
     }
     summary.hp += hp;
     summary.decisions += decisions;
-    if (value === null && frames.length === 0) {
+    if (value === null && payload.length === 0) {
       summary.truncated++;
       continue;
     }
+    const [dictionary, frames] = payload;
     const [win, hpFraction] = numbers(value, 2);
-    if (![0, 1].includes(win) || hpFraction < 0 || hpFraction > 1 || !decisions || frames.length !== decisions) {
+    if (![0, 1].includes(win) || hpFraction < 0 || hpFraction > 1 || !decisions || !Array.isArray(dictionary) || !Array.isArray(frames) || frames.length !== decisions) {
       throw new Error("Invalid Tactical terminal outcome");
     }
     summary[win ? "wins" : "losses"]++;
-    for (const frame of frames) examples.push(example(frame, value, schema));
+    for (const frame of frames) examples.push(example(frame, value, schema, dictionary));
   }
   if (!Object.entries(summary).every(([key, value]) => value === result.summary[key])) {
     throw new Error("Tactical experience does not match the reported summary");
@@ -73,11 +74,11 @@ async function campaignExamples(chunks, current, strategicTrainer) {
       if (![0, 1].includes(win) || hp < 0 || hp > 1 || !Array.isArray(frames)) {
         throw new Error("Invalid campaign combat target");
       }
-      for (const frame of frames) tactical.push(example(frame, value, schema));
+      for (const frame of frames) tactical.push(example(frame, value, schema, episode.dictionary));
     }
     if (!onPolicy) continue;
     const rows = episode.strategic.map(([frame, selected, behavior, progress, win, done], i, frames) => {
-      const inputs = frameInputs(frame, strategicSchema);
+      const inputs = frameInputs(frame, strategicSchema, episode.dictionary);
       if (!Number.isInteger(selected) || selected < 0 || selected >= inputs.actions ||
           !(behavior > 0 && behavior <= 1) || !(progress >= 0 && progress <= 1) ||
           ![0, 1].includes(win) || done !== (i === frames.length - 1) || (!done && win !== 0)) {
@@ -115,7 +116,7 @@ self.onmessage = async ({ data: { model, chunks, seed, manifest } }) => {
       const runReport = fit(strategicTrainer, examples.strategic, seed, "Strategic");
       const combatReport = fit(tacticalTrainer, examples.tactical, seed, "Tactical");
       const bytes = encodeCampaignModel(
-        encodeBrowserModel(strategic.weights, strategic.optimizer),
+        encodeBrowserModel(strategic.weights, strategic.optimizer, strategicSchema),
         encodeBrowserModel(tactical.weights, tactical.optimizer),
       );
       const strategicReport = Object.fromEntries(Object.entries(runReport).map(([key, value]) =>

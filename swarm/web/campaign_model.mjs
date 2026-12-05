@@ -1,10 +1,9 @@
 import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
 import { strategicSchema } from "./strategic_schema.mjs";
 import { tacticalSchema } from "./tactical_schema.mjs";
-import { createArrayTacticalModel, freshWeights, TacticalTrainer } from "./tactical_trainer.mjs";
-import { frameInputs } from "./experience_inputs.mjs";
+import { createArrayTacticalModel, freshWeights } from "./tactical_trainer.mjs";
 
-const magic = 0x31435753; // SWC1
+const magic = 0x32435753; // SWC2
 const headerBytes = 8;
 
 export function encodeCampaignModel(strategic, tactical) {
@@ -31,21 +30,15 @@ export function decodeCampaignModel(bytes) {
 
 export function freshCampaignModel(seed) {
   return encodeCampaignModel(
-    encodeBrowserModel(freshWeights(strategicSchema, seed)),
+    encodeBrowserModel(freshWeights(strategicSchema, seed), undefined, strategicSchema),
     encodeBrowserModel(freshWeights(tacticalSchema, seed ^ 0x7e1268a5)),
   );
 }
 
 export function configureCampaignPredictor(bytes) {
   const { strategic, tactical } = decodeCampaignModel(bytes);
-  const run = new TacticalTrainer(strategicSchema, strategic.weights);
+  const run = createArrayTacticalModel(strategic.weights, strategicSchema);
   const combat = createArrayTacticalModel(tactical.weights, tacticalSchema);
-  globalThis.spireStrategicPredict = (frame) => {
-    const start = performance.now();
-    const inputs = frameInputs(JSON.parse(frame), strategicSchema);
-    const ready = performance.now();
-    const { predictions } = run.forward(inputs);
-    return JSON.stringify({ predictions, inferenceMs: performance.now() - ready, encodingMs: ready - start });
-  };
+  globalThis.spireStrategicPredict = (packed) => JSON.stringify(run.predict(packed, true));
   globalThis.spireTacticalPredict = (packed) => JSON.stringify(combat.predict(packed, true));
 }

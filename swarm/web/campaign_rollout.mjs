@@ -1,3 +1,4 @@
+import { strategicSchema } from "./strategic_schema.mjs";
 import { tacticalSchema } from "./tactical_schema.mjs";
 import { createWorker } from "./worker_pool.mjs";
 
@@ -20,7 +21,7 @@ export async function runCampaign(seed, simulations, digest = "", signal, onFloo
     try {
       signal?.throwIfAborted();
       await vm.boot();
-      await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify(tacticalSchema)]);
+      await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify({ ...tacticalSchema, strategic: strategicSchema })]);
       const segment = JSON.parse(await vm.call("spire_swarm_worker",
         ["campaign_segment", seed, simulations, checkpoint, digest], { timeoutMs: 180_000 }));
       checkpoint = segment.checkpoint;

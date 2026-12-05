@@ -1,12 +1,11 @@
-// The Tactical graph shares entity mechanics across action candidates, then
-// contextualizes each candidate independently before the policy and value heads.
+// Shared Float32 model for public combat and run decisions.
 const f32 = Math.fround;
 const size = (shape) => shape.reduce((a, b) => a * b, 1);
 
 export function readWeights(bytes, schema) {
   const count = schema.weights.reduce((total, { shape }) => total + size(shape), 0);
   if (bytes.byteLength !== count * 4) throw new Error("Invalid Tactical weights length");
-  const values = new Float32Array(bytes instanceof ArrayBuffer ? bytes : bytes.slice().buffer);
+  const values = new Float32Array(bytes instanceof ArrayBuffer ? bytes : new Uint8Array(bytes).buffer);
   if (!values.every(Number.isFinite)) throw new Error("Invalid Tactical weight");
   return values;
 }
@@ -24,23 +23,114 @@ export function random(seed) {
 export function freshWeights(schema, seed) {
   const next = random(seed);
   return Float32Array.from(schema.weights.flatMap(({ name, shape }) => {
+    if (name.endsWith(".gamma")) return Array(size(shape)).fill(1);
     const bound = name === "mechanics_tags.kernel" ? 0.05 :
       shape.length === 2 ? Math.sqrt(6 / (shape[0] + shape[1])) : 0;
     return Array.from({ length: size(shape) }, () => bound ? (2 * next() - 1) * bound : 0);
   }));
 }
 
+const inputMagic = 0x32495453; // STI2
+
+export function sparseInputs(inputs, words, values) {
+  const rows = inputs.batch * inputs.actions;
+  const offsets = new Int32Array(rows + 1);
+  let offset = 0;
+  for (let row = 0; row < rows; row++) {
+    offsets[row] = offset;
+    while (offset < words.length && words[offset] === row) offset += 4;
+  }
+  if (offset !== words.length) throw new Error("Invalid sparse action join rows");
+  offsets[rows] = offset;
+  return Object.assign(inputs, { joinIndices: words, joinValues: values, joinOffsets: offsets });
+}
+
+export function joinWords(entries) {
+  const values = new Float32Array(entries.length);
+  const words = new Int32Array(values.buffer);
+  for (let i = 0; i < entries.length; i += 4) {
+    words[i] = entries[i];
+    words[i + 1] = entries[i + 1];
+    words[i + 2] = entries[i + 2];
+    values[i + 3] = entries[i + 3];
+  }
+  return [words, values];
+}
+
+function binaryInputs(base64) {
+  const bytes = Uint8Array.fromBase64(base64).buffer;
+  if (bytes.byteLength < 28) throw new Error("Invalid board-once inputs");
+  const [magic, batch, entities, actions, actors, tokens, joins] = new Uint32Array(bytes, 0, 7);
+  if (magic !== inputMagic || !batch || !entities || !actions || actors > 8) {
+    throw new Error("Invalid board-once input header");
+  }
+  let offset = 28;
+  const take = (Type, count) => {
+    const values = new Type(bytes, offset, count);
+    offset += count * 4;
+    return values;
+  };
+  const board = batch * entities;
+  const choices = batch * actions;
+  const actorCount = batch * actors;
+  const deltas = choices * actors;
+  const inputs = {
+    batch, entities, actions, actors,
+    tokens: take(Int32Array, tokens * 3),
+    token_owners: take(Int32Array, tokens),
+    entity_owners: take(Int32Array, board),
+    entity_fields: take(Float32Array, board * 28),
+    entity_mask: take(Float32Array, board),
+    actor_entity_idx: take(Int32Array, actorCount),
+    actor_mask: take(Float32Array, actorCount),
+    action_owners: take(Int32Array, choices),
+    action_scalars: take(Float32Array, choices * 24),
+    actor_deltas: take(Float32Array, deltas * 22),
+    actor_affected: take(Float32Array, deltas),
+    legal_mask: take(Float32Array, choices),
+  };
+  const start = offset;
+  const words = take(Int32Array, joins * 4);
+  const numbers = new Float32Array(tokens * 21);
+  const source = new Float32Array(bytes, offset);
+  let cursor = 0;
+  for (let token = 0; token < tokens; token++) {
+    const tail = Math.round(source[cursor + 2] * 16);
+    if (!(tail >= 0 && tail <= 16) || cursor + 5 + tail > source.length) {
+      throw new Error("Invalid mechanics token path");
+    }
+    numbers.set(source.subarray(cursor, cursor + 5 + tail), token * 21);
+    cursor += 5 + tail;
+  }
+  if (cursor !== source.length) throw new Error("Invalid board-once input length");
+  inputs.token_numbers = numbers;
+  return sparseInputs(inputs, words, new Float32Array(bytes, start, words.length));
+}
+
 export function prepareInputs(inputs, schema, packed = false) {
+  if (packed) return binaryInputs(inputs);
+
   const result = {};
   for (const [name, { type }] of Object.entries(schema.inputs)) {
-    const input = inputs[name];
+    if (name === "action_joins") continue;
     const View = type === "int32" ? Int32Array : Float32Array;
-    result[name] = packed ? new View(Uint8Array.fromBase64(input.data).buffer) :
-      View.from(input.flat(Infinity));
+    result[name] = View.from(inputs[name].flat(Infinity));
   }
-  const [batch, actions] = packed ? inputs.legal_mask.shape :
-    [inputs.legal_mask.length, inputs.legal_mask[0].length];
-  return { ...result, batch, actions, entities: result.entity_mask.length / (batch * actions) };
+  const batch = inputs.legal_mask.length;
+  const actions = inputs.legal_mask[0].length;
+  const entities = inputs.entity_mask[0].length;
+  const actors = inputs.actor_mask[0].length;
+  const sparse = [];
+  for (const [frame, rows] of inputs.action_joins.entries()) {
+    for (const [action, slots] of rows.entries()) {
+      for (const [entity, channels] of slots.entries()) {
+        for (const [channel, weight] of channels.entries()) {
+          if (weight) sparse.push(frame * actions + action, entity, channel, weight);
+        }
+      }
+    }
+  }
+  return sparseInputs({ ...result, batch, actions, entities, actors }, ...joinWords(sparse));
 }
 
 function dense(layer, input, tanh = false) {
@@ -154,7 +244,7 @@ function attentionBack(q, k, v, weights, attended, upstream, width, heads) {
 function mechanics(inputs, layers) {
   const tagWidth = 8;
   const tokenWidth = layers.mechanics_tokens.outputWidth;
-  const numberWidth = inputs.token_numbers.length / inputs.token_owners.length;
+  const numberWidth = 21;
   const featureWidth = 3 * tagWidth + numberWidth;
   let count = 0;
   let owners = 0;
@@ -221,70 +311,211 @@ function mechanics(inputs, layers) {
   return { pool, backward, tokenWidth };
 }
 
-function candidate(inputs, row, layers, pooled, width, heads, valueLayer) {
-  const { pool, tokenWidth } = pooled;
-  const fieldsWidth = layers.entities.kernel.length / width - tokenWidth - 2;
-  const entityWidth = tokenWidth + fieldsWidth + 2;
-  const live = [];
-  const first = row * inputs.entities;
-  for (let i = first; i < first + inputs.entities; i++) {
-    if (inputs.entity_mask[i]) live.push(i);
+function rmsNorm(layer, input, width) {
+  const result = new Float32Array(input.length);
+  const inverse = new Float32Array(input.length / width);
+  for (let base = 0, row = 0; base < input.length; base += width, row++) {
+    let squares = 0;
+    for (let j = 0; j < width; j++) squares += input[base + j] ** 2;
+    const scale = inverse[row] = 1 / Math.sqrt(squares / width + 1e-6);
+    for (let j = 0; j < width; j++) result[base + j] = input[base + j] * scale * layer.gamma[j];
   }
-  const features = new Float32Array(live.length * entityWidth);
-  for (const [i, entity] of live.entries()) {
-    const owner = inputs.entity_owners[entity] * tokenWidth;
-    features.set(pool.subarray(owner, owner + tokenWidth), i * entityWidth);
-    features.set(inputs.entity_fields.subarray(entity * fieldsWidth, (entity + 1) * fieldsWidth),
-      i * entityWidth + tokenWidth);
-    features.set(inputs.joins.subarray(entity * 2, entity * 2 + 2), (i + 1) * entityWidth - 2);
-  }
-  const initial = dense(layers.entities, features, true);
-  const q = dense(layers.query, initial);
-  const k = dense(layers.key, initial);
-  const v = dense(layers.value, initial);
-  const { result: attended, weights } = attention(q, k, v, width, heads);
-  const residual = add(initial, dense(layers.attention_output, attended));
-  const feed = dense(layers.feed_forward, residual, true);
-  const context = add(residual, feed);
-  const state = new Float32Array(3 * width + 3);
-  for (const [i, entity] of live.entries()) {
-    for (let j = 0; j < width; j++) {
-      const feature = context[i * width + j];
-      state[j] += feature;
-      state[width + j] += feature * inputs.joins[entity * 2];
-      state[2 * width + j] += feature * inputs.joins[entity * 2 + 1];
-    }
-  }
-  for (let j = 0; j < width; j++) state[j] /= Math.max(1, live.length);
-  state.set(inputs.action.subarray(row * 3, row * 3 + 3), 3 * width);
-  const prediction = dense(layers.prediction_features, state, true);
-  const logit = dense(layers.policy_logits, prediction)[0];
-  const value = dense(valueLayer, prediction);
+  return { result, inverse };
+}
 
-  function backward(policyGrad, valueGrad, poolGrad) {
-    const dp = add(denseBack(layers.policy_logits, prediction, [policyGrad]),
-      denseBack(valueLayer, prediction, valueGrad));
-    const ds = denseBack(layers.prediction_features, state, dp, prediction);
-    const dc = new Float32Array(context.length);
-    for (const [i, entity] of live.entries()) {
-      for (let j = 0; j < width; j++) {
-        dc[i * width + j] = ds[j] / live.length +
-          ds[width + j] * inputs.joins[entity * 2] + ds[2 * width + j] * inputs.joins[entity * 2 + 1];
-      }
+function rmsNormBack(layer, input, inverse, gradient, width) {
+  const result = new Float32Array(input.length);
+  for (let base = 0, row = 0; base < input.length; base += width, row++) {
+    const scale = inverse[row];
+    let dot = 0;
+    for (let j = 0; j < width; j++) {
+      dot += gradient[base + j] * layer.gamma[j] * input[base + j];
+      layer.gammaGrad[j] += gradient[base + j] * input[base + j] * scale;
     }
-    const dr = add(dc, denseBack(layers.feed_forward, residual, dc, feed));
-    const da = denseBack(layers.attention_output, attended, dr);
-    const [dq, dk, dv] = attentionBack(q, k, v, weights, attended, da, width, heads);
-    const di = add(add(dr, denseBack(layers.query, initial, dq)),
-      add(denseBack(layers.key, initial, dk), denseBack(layers.value, initial, dv)));
-    const df = denseBack(layers.entities, features, di, initial);
-    for (const [i, entity] of live.entries()) {
-      const owner = inputs.entity_owners[entity];
-      if (!owner) continue;
-      for (let j = 0; j < tokenWidth; j++) poolGrad[owner * tokenWidth + j] += df[i * entityWidth + j];
+    const correction = dot * scale ** 2 / width;
+    for (let j = 0; j < width; j++) {
+      result[base + j] = scale * (gradient[base + j] * layer.gamma[j] - input[base + j] * correction);
     }
   }
-  return { logit, value, backward };
+  return result;
+}
+
+function boardBlock(input, layers, index, width, heads) {
+  const prefix = "board_" + index + "_";
+  const norm = layers[prefix + "attention_norm"];
+  const query = layers[prefix + "query"];
+  const key = layers[prefix + "key"];
+  const value = layers[prefix + "value"];
+  const output = layers[prefix + "output"];
+  const ffnNorm = layers[prefix + "ffn_norm"];
+  const ffn = layers[prefix + "ffn"];
+  const { result: normalized, inverse } = rmsNorm(norm, input, width);
+  const q = dense(query, normalized);
+  const k = dense(key, normalized);
+  const v = dense(value, normalized);
+  const { result: attended, weights } = attention(q, k, v, width, heads);
+  const residual = add(input, dense(output, attended));
+  const { result: normalizedResidual, inverse: ffInverse } = rmsNorm(ffnNorm, residual, width);
+  const feed = dense(ffn, normalizedResidual, true);
+
+  return {
+    hidden: add(residual, feed),
+    backward(upstream) {
+      const dr = add(upstream, rmsNormBack(ffnNorm, residual, ffInverse,
+        denseBack(ffn, normalizedResidual, upstream, feed), width));
+      const da = denseBack(output, attended, dr);
+      const [dq, dk, dv] = attentionBack(q, k, v, weights, attended, da, width, heads);
+      const dn = add(add(denseBack(query, normalized, dq), denseBack(key, normalized, dk)),
+        denseBack(value, normalized, dv));
+      return add(dr, rmsNormBack(norm, input, inverse, dn, width));
+    },
+  };
+}
+
+function frameModel(inputs, frame, layers, pooled, width, heads, layerCount, valueName) {
+  const { pool, tokenWidth } = pooled;
+  const boardOffset = frame * inputs.entities;
+  const actionOffset = frame * inputs.actions;
+  const actorOffset = frame * inputs.actors;
+  const entityCount = liveCount(inputs.entity_mask, boardOffset, inputs.entities);
+  const actionCount = liveCount(inputs.legal_mask, actionOffset, inputs.actions);
+  const actorCount = liveCount(inputs.actor_mask, actorOffset, inputs.actors);
+  const fieldWidth = 28;
+  const entityWidth = tokenWidth + fieldWidth;
+  const actorWidth = width + 22;
+  const actionWidth = 6 * width + tokenWidth + 24;
+
+  const fields = new Float32Array(entityCount * entityWidth);
+  for (let entity = 0; entity < entityCount; entity++) {
+    const boardRow = boardOffset + entity;
+    const owner = inputs.entity_owners[boardRow] * tokenWidth;
+    fields.set(pool.subarray(owner, owner + tokenWidth), entity * entityWidth);
+    fields.set(inputs.entity_fields.subarray(boardRow * fieldWidth, (boardRow + 1) * fieldWidth),
+      entity * entityWidth + tokenWidth);
+  }
+
+  const initial = dense(layers.entities, fields, true);
+  const blocks = [];
+  let hidden = initial;
+  for (let i = 1; i <= layerCount; i++) {
+    const block = boardBlock(hidden, layers, i, width, heads);
+    blocks.push(block);
+    hidden = block.hidden;
+  }
+  const board = new Float32Array(2 * width);
+  for (let entity = 0; entity < entityCount; entity++) {
+    for (let j = 0; j < width; j++) board[j] += hidden[entity * width + j];
+  }
+  for (let j = 0; j < width; j++) board[j] /= Math.max(1, entityCount);
+  board.set(hidden.subarray(0, width), width);
+  const valueHidden = dense(layers[valueName + "_hidden"], board, true);
+  const value = dense(layers[valueName], valueHidden).map((x) => 1 / (1 + Math.exp(-x)));
+
+  const features = new Float32Array(actionCount * actionWidth);
+  const effectRows = [];
+  const effectSlots = [];
+  const joinStart = inputs.joinOffsets[actionOffset];
+  const joinEnd = inputs.joinOffsets[actionOffset + actionCount];
+  for (let action = 0; action < actionCount; action++) {
+    const row = actionOffset + action;
+    const offset = action * actionWidth;
+    features.set(board, offset);
+    const owner = inputs.action_owners[row] * tokenWidth;
+    features.set(pool.subarray(owner, owner + tokenWidth), offset + 6 * width);
+    features.set(inputs.action_scalars.subarray(row * 24, (row + 1) * 24),
+      offset + 6 * width + tokenWidth);
+
+    for (let actor = 0; actor < actorCount; actor++) {
+      if (!inputs.actor_affected[row * inputs.actors + actor]) continue;
+      effectRows.push(row * inputs.actors + actor);
+      effectSlots.push(inputs.actor_entity_idx[actorOffset + actor]);
+    }
+  }
+
+  for (let i = joinStart; i < joinEnd; i += 4) {
+    const action = inputs.joinIndices[i] - actionOffset;
+    const slot = inputs.joinIndices[i + 1] * width;
+    const to = action * actionWidth + (2 + inputs.joinIndices[i + 2]) * width;
+    const weight = inputs.joinValues[i + 3];
+    for (let j = 0; j < width; j++) features[to + j] += hidden[slot + j] * weight;
+  }
+
+  const actorInputs = new Float32Array(effectRows.length * actorWidth);
+  for (let i = 0; i < effectRows.length; i++) {
+    const slot = effectSlots[i] * width;
+    actorInputs.set(hidden.subarray(slot, slot + width), i * actorWidth);
+    const start = effectRows[i] * 22;
+    actorInputs.set(inputs.actor_deltas.subarray(start, start + 22), i * actorWidth + width);
+  }
+  const effects = dense(layers.actor_effects, actorInputs, true);
+  for (let i = 0; i < effectRows.length; i++) {
+    const action = Math.floor(effectRows[i] / inputs.actors) - actionOffset;
+    const offset = action * actionWidth + 5 * width;
+    for (let j = 0; j < width; j++) features[offset + j] += effects[i * width + j];
+  }
+
+  const queries = dense(layers.action_features, features, true);
+  const logits = dense(layers.policy_logits, queries);
+
+  return {
+    logits, value,
+    backward(policyGrad, valueGrad, poolGrad) {
+      const dq = denseBack(layers.policy_logits, queries, policyGrad);
+      const df = denseBack(layers.action_features, features, dq, queries);
+      const dValueHidden = denseBack(layers[valueName], valueHidden, valueGrad);
+      const dBoard = denseBack(layers[valueName + "_hidden"], board, dValueHidden, valueHidden);
+      for (let action = 0; action < actionCount; action++) {
+        const offset = action * actionWidth;
+        for (let j = 0; j < 2 * width; j++) dBoard[j] += df[offset + j];
+        const owner = inputs.action_owners[actionOffset + action];
+        if (!owner) continue;
+        for (let j = 0; j < tokenWidth; j++) {
+          poolGrad[owner * tokenWidth + j] += df[offset + 6 * width + j];
+        }
+      }
+
+      let dHidden = new Float32Array(hidden.length);
+      for (let entity = 0; entity < entityCount; entity++) {
+        for (let j = 0; j < width; j++) dHidden[entity * width + j] = dBoard[j] / entityCount;
+      }
+      for (let j = 0; j < width; j++) dHidden[j] += dBoard[width + j];
+
+      for (let i = joinStart; i < joinEnd; i += 4) {
+        const action = inputs.joinIndices[i] - actionOffset;
+        const slot = inputs.joinIndices[i + 1] * width;
+        const from = action * actionWidth + (2 + inputs.joinIndices[i + 2]) * width;
+        const weight = inputs.joinValues[i + 3];
+        for (let j = 0; j < width; j++) dHidden[slot + j] += df[from + j] * weight;
+      }
+      const dEffects = new Float32Array(effects.length);
+      for (let i = 0; i < effectRows.length; i++) {
+        const action = Math.floor(effectRows[i] / inputs.actors) - actionOffset;
+        const offset = action * actionWidth + 5 * width;
+        dEffects.set(df.subarray(offset, offset + width), i * width);
+      }
+      const dActor = denseBack(layers.actor_effects, actorInputs, dEffects, effects);
+      for (let i = 0; i < effectSlots.length; i++) {
+        const slot = effectSlots[i] * width;
+        for (let j = 0; j < width; j++) dHidden[slot + j] += dActor[i * actorWidth + j];
+      }
+
+      for (let i = blocks.length - 1; i >= 0; i--) dHidden = blocks[i].backward(dHidden);
+      const dFields = denseBack(layers.entities, fields, dHidden, initial);
+      for (let entity = 0; entity < entityCount; entity++) {
+        const owner = inputs.entity_owners[boardOffset + entity];
+        if (!owner) continue;
+        for (let j = 0; j < tokenWidth; j++) {
+          poolGrad[owner * tokenWidth + j] += dFields[entity * entityWidth + j];
+        }
+      }
+    },
+  };
+}
+
+function liveCount(mask, offset, capacity) {
+  let live = 0;
+  while (live < capacity && mask[offset + live]) live++;
+  return live;
 }
 
 function imitation(target, indices, logits, weights, logTotal) {
@@ -321,33 +552,21 @@ export class TacticalTrainer {
   }
 
   forward(inputs, labels, gradients = false) {
-    const { layers, schema: { width, heads } } = this;
+    const { layers, schema: { width, heads, layers: depth } } = this;
     const { batch, actions } = inputs;
-    const valueLayer = layers.run_value ?? layers.combat_value;
+    const valueName = layers.run_value ? "run_value" : "combat_value";
     const pooled = mechanics(inputs, layers);
     const poolGrad = gradients ? new Float32Array(pooled.pool.length) : undefined;
     const predictions = [];
     let loss = 0;
     for (let frame = 0; frame < batch; frame++) {
-      const candidates = [];
-      const indices = [];
-      const value = new Float32Array(2);
-      for (let i = 0; i < actions; i++) {
-        const row = frame * actions + i;
-        if (!inputs.legal_mask[row]) continue;
-        const result = candidate(inputs, row, layers, pooled, width, heads, valueLayer);
-        candidates.push(result);
-        indices.push(i);
-        value[0] += result.value[0];
-        value[1] += result.value[1];
-      }
-      const count = Math.max(1, candidates.length);
-      for (let j = 0; j < 2; j++) value[j] = 1 / (1 + Math.exp(-f32(value[j] / count)));
-      const logits = Float32Array.from(candidates, ({ logit }) => logit);
+      const result = frameModel(inputs, frame, layers, pooled, width, heads, depth, valueName);
+      const { logits, value } = result;
       const { weights, logTotal } = softmax(logits);
       predictions.push({ policy: Array.from(weights), value: Array.from(value) });
       if (!labels) continue;
 
+      const indices = Array.from(logits.keys());
       const target = labels[frame];
       const policy = this.objective
         ? this.objective(target, actions, indices, logits, weights, logTotal)
@@ -357,13 +576,9 @@ export class TacticalTrainer {
       const valueGrad = value.map((v, j) => {
         const delta = v - target[targetOffset + j];
         loss += delta * delta / 2;
-        return delta * v * (1 - v) / (batch * count);
+        return delta * v * (1 - v) / batch;
       });
-      if (gradients) {
-        for (const [i, result] of candidates.entries()) {
-          result.backward(policy.gradient[i] / batch, valueGrad, poolGrad);
-        }
-      }
+      if (gradients) result.backward(policy.gradient.map((g) => g / batch), valueGrad, poolGrad);
     }
 
     if (gradients) pooled.backward(poolGrad);

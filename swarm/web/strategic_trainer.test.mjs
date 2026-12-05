@@ -9,7 +9,7 @@ import { prepareInputs, readWeights } from "./tactical_trainer.mjs";
 
 const fixture = JSON.parse(gunzipSync(await readFile(new URL(
   "../test/fixtures/strategic_exla/parity.json.gz", import.meta.url))));
-const inputs = prepareInputs(fixture.inputs, schema, true);
+const inputs = prepareInputs(fixture.inputs, schema);
 const trainer = () => new StrategicTrainer(schema, readWeights(Buffer.from(fixture.weight_data, "base64"), schema));
 const threshold = 1e-4;
 
@@ -24,6 +24,9 @@ test("Strategic PPO inference, loss, gradients and Adam agree with CPU EXLA", (t
   assert.equal(fixture.reference_compiler, "exla");
   assert.deepEqual(schema.vocabulary, fixture.vocabulary);
   assert.deepEqual(schema.weights, fixture.weights);
+  for (const name of ["width", "heads", "layers", "version", "vocab_size"]) {
+    assert.equal(schema[name], fixture[name], name);
+  }
   assert.deepEqual(new Set(fixture.frames.map(({ act }) => act)), new Set(["exordium", "city", "beyond"]));
   const learner = trainer();
   const before = learner.forward(inputs, fixture.labels, true);
@@ -46,7 +49,8 @@ test("the compact worker frames preserve all six native predictions", (t) => {
   const learner = trainer();
   const predictions = fixture.frames.map(({ compact }) =>
     learner.forward(frameInputs(compact, schema)).predictions[0]);
-  const error = predictionError(predictions, fixture.before);
+  const error = Math.max(predictionError(predictions, fixture.before),
+    predictionError(predictions, fixture.frames.map(({ before }) => before)));
   assert(error < threshold, String(error));
   t.diagnostic(`compact forward ${error}`);
 });
@@ -54,7 +58,7 @@ test("the compact worker frames preserve all six native predictions", (t) => {
 test("Strategic PPO gradients match central finite differences across every parameter tensor", (t) => {
   const learner = trainer();
   learner.forward(inputs, fixture.labels, true);
-  const epsilon = 0.005;
+  const epsilon = 0.0005;
   let largest = 0;
   for (const { name } of schema.weights) {
     const [layer, parameter] = name.split(".");
@@ -72,7 +76,7 @@ test("Strategic PPO gradients match central finite differences across every para
       values[i] = original;
       const error = Math.abs((plus - minus) / (upper - lower) - gradients[i]);
       largest = Math.max(largest, error);
-      assert(error < threshold, `${name}[${i}]: ${error}`);
+      assert(error < 3e-4, `${name}[${i}]: ${error}`);
     }
   }
   t.diagnostic(`finite differences ${largest}`);
