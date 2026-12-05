@@ -653,8 +653,21 @@ export function createSession(onChange) {
     notify();
   }
 
-  function inspect(manifestId, chunkIndex, seed) {
+  function inspect(manifestId, chunkIndex, seed, { signal, onFloor }) {
+    async function readBlob(digest) {
+      signal.throwIfAborted();
+      const canceled = Promise.withResolvers();
+      const abort = () => canceled.reject(signal.reason);
+      signal.addEventListener("abort", abort, { once: true });
+      try {
+        return await Promise.race([peerBlobs.get(digest), canceled.promise]);
+      } finally {
+        signal.removeEventListener("abort", abort);
+      }
+    }
+
     const operation = replays.then(async () => {
+      signal.throwIfAborted();
       if (closed || !store) throw new Error("The room is unavailable.");
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required for replay.");
       const state = runs.get(manifestId)?.state;
@@ -669,8 +682,8 @@ export function createSession(onChange) {
         if (closed) throw new Error("The room is unavailable.");
         replay = new ReplayWorker();
       }
-      const model = state.manifest.round ? await peerBlobs.get(state.manifest.model_revision) : undefined;
-      return replay.inspect(state.manifest, result, seed, (digest) => peerBlobs.get(digest), model);
+      const model = state.manifest.round ? await readBlob(state.manifest.model_revision) : undefined;
+      return replay.inspect(state.manifest, result, seed, readBlob, model, { signal, onFloor });
     });
     replays = operation.catch(() => {});
     return operation;

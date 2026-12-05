@@ -150,6 +150,8 @@ defmodule SpireSwarm.Trace do
     trace =
       if next.position && {next.region, next.position} != {before.region, before.position} do
         room = RunMap.room!(next.maps[next.region], next.position)
+        # Leaving a room settles its trace, including rewards and exit decisions.
+        stream_floor(hd(trace.floors))
         %{trace | floors: [floor(next, room.kind, before) | trace.floors]}
       else
         trace
@@ -225,6 +227,7 @@ defmodule SpireSwarm.Trace do
         trace
       end
 
+    stream_floor(hd(trace.floors))
     floors = Enum.reverse(trace.floors)
     cleared = Enum.count(floors, &(&1.floor > 0 and &1.cleared))
 
@@ -239,7 +242,7 @@ defmodule SpireSwarm.Trace do
           cards(run.items, run.items.deck),
           Enum.map(run.items.order, &entity/1)
         ),
-      floors: Enum.map(floors, &%{&1 | decisions: Enum.reverse(&1.decisions)})
+      floors: Enum.map(floors, &finish_floor/1)
     }
   end
 
@@ -290,6 +293,14 @@ defmodule SpireSwarm.Trace do
 
   defp update_floor(%{floors: [floor | rest]} = trace, update),
     do: %{trace | floors: [update.(floor) | rest]}
+
+  defp finish_floor(floor), do: %{floor | decisions: Enum.reverse(floor.decisions)}
+
+  defp stream_floor(floor) do
+    if Popcorn.JS.available?() do
+      Popcorn.JS.send(%{"replayFloor" => floor |> finish_floor() |> JSON.encode!()})
+    end
+  end
 
   defp battle(encounter) do
     slots =

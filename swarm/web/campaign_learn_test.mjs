@@ -221,13 +221,63 @@ async function verify(devtools, browser, origin) {
     const chunk = second.results.find(({ peer_id }) => peer_id === a.peerId);
     const seed = second.manifest.start_seed + chunk.chunk_index;
     await evaluate(peer, selectExperiment(second.manifest.id));
-    await evaluate(peer, `document.querySelector('[aria-label="Inspect seed ${seed}"]').click()`);
+    await evaluate(peer, `(() => {
+      const observer = new MutationObserver(() => {
+        const inspector = document.querySelector("#run-inspector");
+        if (!inspector?.querySelector("[role=status]") || !inspector.querySelector(".inspector-floor")) return;
+        observer.disconnect();
+        inspector.querySelector("button").click();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      document.querySelector('[aria-label="Inspect seed ${seed}"]').click();
+    })()`);
+    await waitFor(() => evaluate(peer, '!document.querySelector("#run-inspector")'),
+      "closing the inspector cancels a live campaign replay", 60_000);
+    await evaluate(peer, `(() => {
+      const updates = window.inspectorUpdates = [];
+      const readFloors = window.readInspectorFloors = () =>
+        [...document.querySelectorAll(".inspector-floor")].map((card) => ({
+          heading: card.querySelector("h3").textContent,
+          text: card.textContent,
+          combat: card.querySelector(".combat-trace summary")?.textContent.trim() ?? null,
+        }));
+      const observer = new MutationObserver(() => {
+        const progress = document.querySelector("#run-inspector [role=status]")?.textContent;
+        const floors = readFloors();
+        if (document.querySelector("#inspector-summary")) observer.disconnect();
+        if (progress && floors.length > (updates.at(-1)?.floors.length ?? 0)) {
+          updates.push({ progress, floors });
+        }
+      });
+      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+      document.querySelector('[aria-label="Inspect seed ${seed}"]').click();
+    })()`);
     await waitFor(() => evaluate(peer, `(() => {
       const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
       if (error) throw new Error(error);
       return document.querySelector("#inspector-verification")?.textContent === "Verified against campaign experience" &&
         Boolean(document.querySelector("#inspector-timeline"));
     })()`), "Round 2 replay over a verified experience record", 60_000);
+    const replay = await evaluate(peer, `({
+      updates: window.inspectorUpdates, floors: window.readInspectorFloors(),
+      outcome: document.querySelector("#inspector-summary").dataset.outcome,
+      hp: Number(document.querySelector("#inspector-hp").textContent.split("/")[0]),
+      decisions: Number(document.querySelector("#inspector-decisions").textContent),
+      acts: Number(document.querySelector("#inspector-acts").textContent),
+      inventory: [...document.querySelectorAll("#inspector-summary details summary")].map(item => item.textContent),
+    })`);
+    assert(replay.updates.length >= 2, "multiple floor updates render before the verified summary");
+    assert(replay.updates.some(({ progress, floors }) =>
+      progress.startsWith(`Replaying seed ${seed} · Act `) &&
+        floors.some(({ combat }) => /[1-9][0-9]* turns?$/.test(combat ?? ""))),
+      "live floor updates include progress and combat turns");
+    for (const { floors } of replay.updates) assert.deepEqual(floors, replay.floors.slice(0, floors.length));
+    assert.deepEqual([replay.outcome, replay.hp, replay.decisions, replay.acts], [
+      chunk.summary.wins ? "won" : chunk.summary.losses ? "lost" : "capped",
+      chunk.summary.hp, chunk.summary.decisions, 1 + chunk.summary.act_ii + chunk.summary.act_iii,
+    ]);
+    assert.match(replay.inventory[0], /Final deck · [1-9][0-9]*/);
+    assert.match(replay.inventory[1], /Relics · \d+/);
 
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
     await evaluate(admin, pickCampaign);

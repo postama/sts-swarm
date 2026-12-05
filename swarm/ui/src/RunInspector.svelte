@@ -10,10 +10,14 @@
   let input = $state();
   let seed = $state();
   let trace = $state.raw();
+  let floors = $state.raw([]);
+  let latest = $derived(floors.at(-1));
+  let request;
   let busy = $state(false);
   let error = $state("");
 
   const outcomes = { won: "Won", lost: "Lost", capped: "Capped" };
+  const acts = ["", "I", "II", "III", "IV"];
   const rooms = {
     neow: "Neow", combat: "Combat", elite: "Elite", boss: "Boss", event: "Event",
     shop: "Shop", campfire: "Campfire", treasure: "Treasure",
@@ -28,27 +32,43 @@
   onMount(() => {
     dialog.showModal();
     void replay(start);
+    return () => request?.abort();
   });
 
   function dismiss(event) {
     event.preventDefault();
+    request?.abort();
     dialog.close();
     close();
   }
 
   async function replay(value) {
-    if (busy || !Number.isSafeInteger(value) || value < start || value > end) return;
+    if (!Number.isSafeInteger(value) || value < start || value > end) return;
+    request?.abort();
+    const { signal } = request = new AbortController();
     input = value;
     seed = value;
     trace = undefined;
+    floors = [];
     error = "";
     busy = true;
     try {
-      trace = await session.inspect(manifest.id, chunk, value);
+      const completed = await session.inspect(manifest.id, chunk, value, {
+        signal,
+        onFloor: (floor) => {
+          if (!signal.aborted) floors = [...floors, floor];
+        },
+      });
+      if (signal.aborted) return;
+      trace = completed;
+      floors = completed.floors ?? [];
     } catch (reason) {
-      error = reason.message;
+      if (!signal.aborted) {
+        floors = [];
+        error = reason.message;
+      }
     } finally {
-      busy = false;
+      if (!signal.aborted) busy = false;
     }
   }
 
@@ -69,17 +89,17 @@
   </div>
   <form class="mb-4 flex flex-wrap items-end gap-2" onsubmit={(event) => { event.preventDefault(); void replay(input); }}>
     <label class="w-44">Seed
-      <input id="inspector-seed" type="number" min={start} max={end} step="1" bind:value={input} required disabled={busy} />
+      <input id="inspector-seed" type="number" min={start} max={end} step="1" bind:value={input} required />
     </label>
-    <button type="button" aria-label="Previous seed" disabled={busy || seed <= start}
+    <button type="button" aria-label="Previous seed" disabled={seed <= start}
       onclick={() => replay(seed - 1)}>←</button>
-    <button type="button" aria-label="Next seed" disabled={busy || seed >= end}
+    <button type="button" aria-label="Next seed" disabled={seed >= end}
       onclick={() => replay(seed + 1)}>→</button>
-    <button class="primary" disabled={busy || input == null}>Replay</button>
+    <button class="primary" disabled={input == null || (busy && input === seed)}>Replay</button>
   </form>
 
   {#if busy}
-    <p role="status" class="muted p-2">Replaying seed {seed}…</p>
+    <p role="status" class="muted p-2">Replaying seed {seed}{latest ? ` · ${latest.floor ? `Act ${acts[latest.act]} Floor ${latest.floor}` : rooms[latest.kind]}` : ""}…</p>
   {:else if error}
     <p role="alert" class="error break-words p-2">{error}</p>
   {:else if trace}
@@ -111,42 +131,42 @@
         {/each}
       </div>
     </div>
-    {#if trace.floors}
-      <section id="inspector-timeline" aria-labelledby="inspector-timeline-title">
-        <h2 id="inspector-timeline-title" class="mb-3">Floor Timeline</h2>
-        <ol>
-          {#each trace.floors as floor}
-            <li class="inspector-floor panel padded ml-1 border-l-2 border-l-emerald-400/50">
-              <div class="flex flex-wrap items-baseline justify-between gap-1">
-                <h3 class="font-semibold">{floor.floor ? `Act ${floor.act} · Floor ${floor.floor} · ` : ""}{rooms[floor.kind]}</h3>
-                <span class="muted text-sm">HP {floor.before.hp} → {floor.after.hp} · Gold {floor.before.gold} → {floor.after.gold}</span>
-              </div>
-              <ul class="mt-2 grid gap-1.5 text-sm">
-                {#each floor.decisions as decision}
-                  <li>
-                    {decision.label}
-                    {#if decision.offered?.length}
-                      <span class="muted"> · Offered {decision.offered.map(({ name }) => name).join(", ")}</span>
-                    {/if}
-                    {#if decision.selected?.length}
-                      <span> · Chose {decision.selected.map(({ name }) => name).join(", ")}</span>
-                    {/if}
-                    {#if decision.cards_added?.length}
-                      <span> · Added {decision.cards_added.map(({ name }) => name).join(", ")}</span>
-                    {/if}
-                    {#if decision.cards_removed?.length}
-                      <span> · Removed {decision.cards_removed.map(({ name }) => name).join(", ")}</span>
-                    {/if}
-                  </li>
-                {/each}
-              </ul>
-              {#if floor.combat}<CombatTrace battle={floor.combat} />{/if}
-            </li>
-          {/each}
-        </ol>
-      </section>
-    {:else if trace.combat}
-      <CombatTrace battle={trace.combat} initiallyOpen />
-    {/if}
+  {/if}
+  {#if floors.length}
+    <section id="inspector-timeline" aria-labelledby="inspector-timeline-title">
+      <h2 id="inspector-timeline-title" class="mb-3">Floor Timeline</h2>
+      <ol>
+        {#each floors as floor}
+          <li class="inspector-floor panel padded ml-1 border-l-2 border-l-emerald-400/50">
+            <div class="flex flex-wrap items-baseline justify-between gap-1">
+              <h3 class="font-semibold">{floor.floor ? `Act ${floor.act} · Floor ${floor.floor} · ` : ""}{rooms[floor.kind]}</h3>
+              <span class="muted text-sm">HP {floor.before.hp} → {floor.after.hp} · Gold {floor.before.gold} → {floor.after.gold}</span>
+            </div>
+            <ul class="mt-2 grid gap-1.5 text-sm">
+              {#each floor.decisions as decision}
+                <li>
+                  {decision.label}
+                  {#if decision.offered?.length}
+                    <span class="muted"> · Offered {decision.offered.map(({ name }) => name).join(", ")}</span>
+                  {/if}
+                  {#if decision.selected?.length}
+                    <span> · Chose {decision.selected.map(({ name }) => name).join(", ")}</span>
+                  {/if}
+                  {#if decision.cards_added?.length}
+                    <span> · Added {decision.cards_added.map(({ name }) => name).join(", ")}</span>
+                  {/if}
+                  {#if decision.cards_removed?.length}
+                    <span> · Removed {decision.cards_removed.map(({ name }) => name).join(", ")}</span>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+            {#if floor.combat}<CombatTrace battle={floor.combat} />{/if}
+          </li>
+        {/each}
+      </ol>
+    </section>
+  {:else if trace?.combat}
+    <CombatTrace battle={trace.combat} initiallyOpen />
   {/if}
 </dialog>

@@ -1,6 +1,6 @@
 import { sha256 } from "./blobs.mjs";
 import { readCampaignExperience } from "./campaign_experience.mjs";
-import { runCampaign } from "./campaign_rollout.mjs";
+import { runCampaign, watchCampaignFloors } from "./campaign_rollout.mjs";
 import { configureCampaignPredictor } from "./campaign_model.mjs";
 import { createBrowserPredictor } from "./browser_model.mjs";
 import { tacticalSchema } from "./tactical_schema.mjs";
@@ -13,38 +13,38 @@ export class ReplayWorker {
   #modelRevision;
   #configured = false;
   #abort = new AbortController();
-  #closed = false;
 
-  async #boot() {
-    if (this.#worker) return this.#worker;
-    const worker = await createWorker();
+  async #call(args, signal, onFloor) {
+    signal.throwIfAborted();
+    const worker = this.#worker ?? await createWorker();
+    const terminate = () => worker.vm.deinit();
+    signal.addEventListener("abort", terminate, { once: true });
+    const unsubscribe = watchCampaignFloors(worker.vm, signal, onFloor);
     try {
-      await worker.vm.boot();
-      if (this.#closed) throw new Error("Replay worker closed");
-      this.#worker = worker;
-      return worker;
-    } catch (reason) {
-      worker.vm.deinit();
-      throw new Error(`Booting replay worker: ${reason}${worker.diagnostics()}`, { cause: reason });
-    }
-  }
-
-  async #call(args) {
-    const worker = await this.#boot();
-    try {
+      signal.throwIfAborted();
+      if (!this.#worker) {
+        await worker.vm.boot();
+        signal.throwIfAborted();
+        this.#worker = worker;
+      }
       return await worker.vm.call("spire_swarm_worker", args, { timeoutMs: 180_000 });
     } catch (reason) {
-      worker.vm.deinit();
+      terminate();
       this.#worker = undefined;
       this.#configured = false;
+      signal.throwIfAborted();
       console.warn("Replay worker failed", reason, worker.diagnostics());
       const Failure = reason.t === "vm:exited" ? ReplayWorkerExited : Error;
       throw new Failure("Replay worker stopped. Try replaying this seed again.", { cause: reason });
+    } finally {
+      unsubscribe?.();
+      signal.removeEventListener("abort", terminate);
     }
   }
 
-  async inspect(manifest, result, seed, readExperience, modelBytes) {
-    if (this.#closed) throw new Error("Replay worker closed");
+  async inspect(manifest, result, seed, readExperience, modelBytes, { signal, onFloor } = {}) {
+    signal = AbortSignal.any([this.#abort.signal, ...(signal ? [signal] : [])]);
+    signal.throwIfAborted();
     const { chunk_size: count, start_seed, workload } = manifest;
     const { chunk_index: index, digest } = result;
     const start = start_seed + index * count;
@@ -54,42 +54,53 @@ export class ReplayWorker {
 
     let args = ["trace", workload, seed, start, count, digest];
     if (workload === "tactical_self_play") {
-      args = await this.#tactical(manifest, result, start, seed, readExperience, modelBytes);
+      args = await this.#tactical(manifest, result, start, seed, readExperience, modelBytes, signal);
     } else if (workload === "campaign_self_play") {
       const episode = await readCampaignExperience(await readExperience(digest), manifest, result);
       const expected = await sha256(new TextEncoder().encode(episode.raw));
-      if (this.#closed) throw new Error("Replay worker closed");
+      signal.throwIfAborted();
       if (this.#modelRevision !== manifest.model_revision) {
         configureCampaignPredictor(modelBytes);
         this.#modelRevision = manifest.model_revision;
       }
-      const { trace } = await runCampaign(seed, manifest.simulations, expected, this.#abort.signal);
+      const { trace } = await runCampaign(seed, manifest.simulations, expected, signal, onFloor);
       if (trace.error) throw new Error(trace.error);
       return trace;
     }
+    let delivered = 0;
+    const attempt = () => {
+      let seen = 0;
+      return this.#replay(args, signal, onFloor && ((floor) => {
+        // A fresh VM replays the same prefix after an allocator exit.
+        if (++seen <= delivered) return;
+        delivered = seen;
+        onFloor(floor);
+      }));
+    };
     let json;
     try {
-      json = await this.#replay(args);
+      json = await attempt();
     } catch (reason) {
-      if (!(reason instanceof ReplayWorkerExited) || this.#closed) throw reason;
+      if (!(reason instanceof ReplayWorkerExited) || signal.aborted) throw reason;
       // Popcorn's heap can be exhausted after several large replays. Reuse the
       // loaded model, but make the next attempt on a fresh VM.
-      json = await this.#replay(args);
+      json = await attempt();
     }
+    signal.throwIfAborted();
     const trace = JSON.parse(json);
     if (trace.error) throw new Error(trace.error);
     return trace;
   }
 
-  async #replay(args) {
+  async #replay(args, signal, onFloor) {
     if (args[1] === "tactical_self_play" && !this.#configured) {
-      await this.#call(["tactical_configure", JSON.stringify(tacticalSchema)]);
+      await this.#call(["tactical_configure", JSON.stringify(tacticalSchema)], signal);
       this.#configured = true;
     }
-    return this.#call(args);
+    return this.#call(args, signal, onFloor);
   }
 
-  async #tactical(manifest, { chunk_index: index, digest }, start, seed, readExperience, modelBytes) {
+  async #tactical(manifest, { chunk_index: index, digest }, start, seed, readExperience, modelBytes, signal) {
     const { id, model_revision: revision, simulations, chunk_size: count } = manifest;
     const bytes = await readExperience(digest);
     const [version, manifestId, modelRevision, chunk, episodes] = JSON.parse(new TextDecoder().decode(bytes));
@@ -99,7 +110,7 @@ export class ReplayWorker {
       throw new Error("The experience blob does not match this experiment and chunk.");
     }
 
-    if (this.#closed) throw new Error("Replay worker closed");
+    signal.throwIfAborted();
     if (this.#modelRevision !== revision) {
       globalThis.spireTacticalPredict = createBrowserPredictor(modelBytes);
       this.#modelRevision = revision;
@@ -109,7 +120,6 @@ export class ReplayWorker {
   }
 
   close() {
-    this.#closed = true;
     this.#abort.abort();
     this.#worker?.vm.deinit();
     if (this.#modelRevision) {
