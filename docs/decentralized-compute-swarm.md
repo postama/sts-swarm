@@ -202,3 +202,12 @@ When initiating the Track 1 design pass, produce a technical plan focused concre
 - **Phase 0 success:** Validated local Elixir mechanics representation and policy/value baseline on native BEAM, with clean deterministic rollout interfaces and benchmarked native sim/sec.
 - **Immediate distributed success (Milestones A–C):** Two browser-based Popcorn workers execute parts of the same deterministic `:spire` workload over WebRTC, exchange/deduplicate results, survive the loss of the initiating peer, and demonstrate measurable aggregate throughput.
 - **Ultimate success:** Launch independent Slay the Spire model-training experiments from a phone; browser and native workers join seamlessly, contribute meaningful compute, and churn unpredictably without halting progress or depending on a permanent central scheduler.
+
+---
+
+## 11. Pre-Publish / GitHub Release Checklist (Future)
+
+- **Polish root `README.md`:** Showcase all three pillars (`elixir/` zero-dep simulator, `ml/` unified 4-character Transformer + MCTS/PPO, and `swarm/` Popcorn WASM + WebRTC + ONNX P2P compute swarm) with a concise architecture overview and UI screenshots.
+- **Retire completed planning docs:** Delete or archive implemented plan documents once fully implemented so repo docs reflect current reality rather than stale plans.
+- **Prune unexercised code paths:** Clean up dead or superseded code paths (e.g., native-only local runner paths if superseded by browser-side learning, or retired prototype harnesses).
+- **Public repo hygiene:** Verify no local secrets, Wrangler tokens, or private/copyrighted reference assets (`assets/`) are committed before pushing publicly to GitHub.
