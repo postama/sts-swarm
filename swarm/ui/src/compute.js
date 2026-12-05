@@ -1,4 +1,5 @@
 import { learnedWorkload, maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
+import { rollingThroughput } from "./rolling_throughput.js";
 
 export function createCompute({ count, peerId, runs, room, localStore, reference, acceptResult, onChange, onError }) {
   // These modules stay outside the UI bundle so Popcorn can load its cooked assets
@@ -13,8 +14,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
   let timer;
   const busySlots = new Map();
   const renewals = new Set();
-  const slotRates = Array.from({ length: count }, () => ({ rate: 0, at: 0 }));
-  const rates = () => slotRates.map(({ rate, at }) => Date.now() - at < 10_000 ? rate : 0);
+  const { complete, rates } = rollingThroughput(count);
 
   async function boot() {
     const [worker, experience] = await Promise.all([
@@ -99,7 +99,6 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
     }, maxLeaseMs / 3) : undefined;
     renewals.add(renewal);
     try {
-      const started = performance.now();
       const start = start_seed + index * chunk_size;
       let outcome;
       if (isLearning) {
@@ -114,7 +113,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
       }
       const { digest, ...summary } = outcome;
       if (closed) return;
-      slotRates[slot] = { rate: Math.round(summary.count * 1_000_000 / Math.max(1, performance.now() - started)), at: Date.now() };
+      complete(slot, summary.count);
       run.executed.push(index);
       const result = wireMessage("result", { manifest_id: id, chunk_index: index, peer_id: peerId, digest, summary });
       await acceptResult(result);

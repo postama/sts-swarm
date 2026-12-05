@@ -2,14 +2,14 @@
   import { onMount, tick } from "svelte";
   import Experiments from "./Experiments.svelte";
   import LineChart from "./LineChart.svelte";
-  import { rate, short, throughputData } from "./metrics.js";
-  import { createSession, initialSettings, manual, workerInvite } from "./session.js";
+  import { formatThroughput, rate, short, throughputData } from "./metrics.js";
+  import { createSession, initialSettings, initialWorkerSlots, manual, workerInvite } from "./session.js";
 
   let page = $state(manual ? "settings" : workerInvite ? "contribute" : "experiments");
   let detail = $state();
   let form = $state({ ...initialSettings });
   let samples = $state.raw([]);
-  let count = $state(2);
+  let count = $state(initialWorkerSlots.count);
   let inviteUrl = $state("");
   let copyStatus = $state("");
   let inviteField = $state();
@@ -147,7 +147,7 @@
         </header>
         <section class="panel">
           <div class="panel-heading">
-            <div><h2>Per-Worker Throughput <span class="muted">(sims/s)</span></h2><p class="muted">Latest 60 seconds</p></div>
+            <div><h2>Per-Worker Throughput <span class="muted">(sims/s)</span></h2><p class="muted">60-second rolling rate</p></div>
           </div>
           <LineChart label="Aggregate and per-worker simulation throughput" labels={chart.labels} series={chart.series} />
         </section>
@@ -162,7 +162,7 @@
               <p class="muted mt-2">{peer.runtime}{peer.peerId === report.peerId ? " · This browser" : ""}</p>
               <dl class="mt-4 grid grid-cols-3 gap-2">
                 <div><dt>Slots</dt><dd>{peer.workers}</dd></div>
-                <div><dt>sims/s</dt><dd>{live ? rate(peer).toFixed(1) : "—"}</dd></div>
+                <div><dt>sims/s</dt><dd>{live ? formatThroughput(rate(peer)) : "—"}</dd></div>
                 <div><dt>Chunks</dt><dd>{report.chunkCounts[peer.peerId] ?? 0}</dd></div>
               </dl>
             </article>
@@ -182,7 +182,7 @@
         </div>
         <div class="flex flex-wrap items-end gap-3">
           <label>Worker slots<select id="worker-count" bind:value={count} disabled={report.workers > 0 || report.initializing}>
-            {#each Array.from({ length: 8 }, (_, index) => index + 1) as slots}
+            {#each Array.from({ length: initialWorkerSlots.max }, (_, index) => index + 1) as slots}
               <option value={slots}>{slots}</option>
             {/each}
           </select></label>
@@ -206,7 +206,7 @@
         <ul class="divide-y divide-slate-800">
           {#each report.slots ?? [] as slot, index}
             <li class="flex flex-wrap justify-between gap-3 py-3">
-              <span>Slot {index + 1}</span><span class="muted">{slot.status} · {slot.rate.toFixed(1)} sims/s</span>
+              <span>Slot {index + 1}</span><span class="muted">{slot.status} · {formatThroughput(slot.rate)} sims/s</span>
             </li>
           {:else}
             <li class="muted py-3">No local slots are running.</li>

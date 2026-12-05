@@ -9,10 +9,12 @@ import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, sav
 import { ManifestState, learnedWorkload, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import { experimentId } from "./metrics.js";
+import { workerSlots } from "./worker_slots.js";
 
 const params = new URLSearchParams(location.search);
 export const workerInvite = params.get("mode") === "worker" || location.pathname === "/swarm.html";
 export const manual = params.get("manual") === "1";
+export const initialWorkerSlots = workerSlots(navigator, params.get("workers"));
 const defaults = roomDefaults(location, params.get("signaling"));
 const room = params.get("room") ?? defaultRoom;
 const iceKey = (signaling, room) => `spire-ice:${new URL(signaling).origin}/${room}`;
@@ -366,7 +368,7 @@ export function createSession(onChange) {
         localStorageStatus = `Browser cache unavailable: ${reason.message}`;
       }
       await refreshStore(true);
-      if (workerInvite) await start(2);
+      if (workerInvite) await start(initialWorkerSlots.count);
       if (!mesh) openMesh();
       timer = setInterval(() => {
         void refreshStore();
@@ -382,7 +384,7 @@ export function createSession(onChange) {
 
   async function start(count) {
     if (initializing || compute || !settings || (busy && !workerInvite)) return;
-    if (!Number.isInteger(count) || count < 1 || count > 8) return;
+    if (!Number.isInteger(count) || count < 1 || count > initialWorkerSlots.max) return;
     error = "";
     initializing = true;
     notify();

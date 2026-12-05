@@ -5,6 +5,7 @@ export const workloadNames = {
 
 export const short = (value) => value?.slice(0, 8) ?? "—";
 export const rate = (peer) => peer.slotSimsPerSec.reduce((total, value) => total + value, 0);
+export const formatThroughput = (value) => value.toFixed(value > 0 && value < 0.1 ? 2 : 1);
 
 const timeOrderedId = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export const shortExperiment = (id) => timeOrderedId.test(id) ? id.slice(-8) : short(id);

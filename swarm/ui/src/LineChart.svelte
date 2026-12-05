@@ -3,6 +3,7 @@
   import {
     CategoryScale, Chart, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip,
   } from "chart.js";
+  import { formatThroughput } from "./metrics.js";
 
   Chart.register(CategoryScale, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip);
 
@@ -27,7 +28,7 @@
           tooltip: {
             callbacks: {
               label: ({ dataset, parsed }) =>
-                `${dataset.label}: ${metric ? parsed.y : parsed.y.toFixed(1)}${metric?.percent ? "%" : ""}`,
+                `${dataset.label}: ${metric ? parsed.y : formatThroughput(parsed.y)}${metric?.percent ? "%" : ""}`,
               afterBody: ([point]) => details?.[point.dataIndex],
             },
           },
