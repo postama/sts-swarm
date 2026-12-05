@@ -218,6 +218,20 @@ async function verify(devtools, browser, origin) {
     assert(originEvidence.sent[second.manifest.model_revision] > 1);
     assert(a.experiments.every(({ results }) => results.some(({ digest }) => peerEvidence.sent[digest] > 0)));
 
+    assert(second.elapsedSeconds > 0);
+    await evaluate(admin, selectExperiment(second.manifest.id));
+    const copiedSummary = await evaluate(admin, `(() => {
+      let copied;
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (text) => { copied = text; } },
+      });
+      document.querySelector("#copy-summary").click();
+      return copied;
+    })()`);
+    assert(copiedSummary.includes(`- Elapsed sims/s: ${(runs / second.elapsedSeconds).toPrecision(3)}\n`));
+    assert(copiedSummary.includes(`- Strategic loss: ${second.training.strategic_epochs.at(-1)[0].toFixed(4)}\n`));
+    await evaluate(admin, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
+
     const chunk = second.results.find(({ peer_id }) => peer_id === a.peerId);
     const seed = second.manifest.start_seed + chunk.chunk_index;
     await evaluate(peer, selectExperiment(second.manifest.id));

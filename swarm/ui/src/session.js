@@ -79,6 +79,7 @@ export function createSession(onChange) {
   const newestFirst = (a, b) => b.series.localeCompare(a.series) || b.round - a.round;
 
   function snapshot() {
+    const now = performance.now();
     const run = runs.get(selectedId);
     const results = [...(run?.state.results.values() ?? [])];
     const peers = mesh?.computePeers() ?? [];
@@ -95,7 +96,7 @@ export function createSession(onChange) {
       }
     }
     for (const result of results) byPeer[result.peer_id] = (byPeer[result.peer_id] ?? 0) + 1;
-    const seconds = run ? ((run.end ?? performance.now()) - run.start) / 1000 : 0;
+    const seconds = run ? ((run.end ?? now) - run.start) / 1000 : 0;
     const totalSims = results.reduce((sum, { summary }) => sum + summary.count, 0);
     return {
       peerId, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
@@ -107,9 +108,11 @@ export function createSession(onChange) {
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
       trainingStatus: learning?.status, learnedModels: revisions(),
-      experiments: [...runs.values()].map(({ state, durable, matchingReference, mismatches, modelBytes, trainingError }) => ({
+      experiments: [...runs.values()].map(({ state, durable, matchingReference, mismatches, modelBytes, trainingError,
+        observedLive, start, end }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
         training: state.training, modelReady: Boolean(modelBytes), trainingError,
+        elapsedSeconds: observedLive ? ((end ?? now) - start) / 1000 : null,
         durableChunks: [...durable],
         parity: { matchedChunks: matchingReference ? state.results.size : null, mismatches },
       })),
@@ -145,6 +148,7 @@ export function createSession(onChange) {
   }
 
   async function apply(message, source) {
+    const observedLive = !source && !mesh?.applyingSync;
     if (message.type === "manifest") {
       const state = await ManifestState.create(message, authority);
       const previous = replica.get(message.id);
@@ -154,7 +158,7 @@ export function createSession(onChange) {
       }
       replica.set(message.id, state);
       const run = {
-        state, start: performance.now(), executed: [], duplicates: 0, mismatches: 0, claimsIssued: 0,
+        state, start: performance.now(), observedLive, executed: [], duplicates: 0, mismatches: 0, claimsIssued: 0,
         durable: new Set(), recovered: new Set(), locallyRecovered: new Set(),
         matchingReference: !learnedWorkload(message.workload) && reference &&
           Object.keys(reference.manifest).every((key) => key === "id" || reference.manifest[key] === message[key]),
@@ -172,6 +176,7 @@ export function createSession(onChange) {
     const applied = message.type === "lifecycle" ? await run.state.updateLifecycle(message) :
       message.type === "training" ? await run.state.acceptTraining(message) : accept(run, message);
     if (applied) {
+      if (message.type === "result" && !observedLive) run.observedLive = false;
       if (run.state.manifest.round && message.type === "result") offeredBlobs.add(message.digest);
       if (message.type === "training") {
         const { series_id: series, round, workload } = run.state.manifest;
