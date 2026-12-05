@@ -14,6 +14,32 @@ defmodule Spire.ModelObservation do
 
   def observe(%Run{} = run), do: project_run(run)
 
+  @doc false
+  def combat_action_pairs(%Combat{} = combat) do
+    actions = Combat.legal_actions(combat)
+
+    slots =
+      if Enum.any?(actions, &uses_combat_slot?/1) do
+        observation = %{
+          state: State.observe(combat.state),
+          player: combat.player,
+          legal_actions: actions
+        }
+
+        action_slots(observation, activation_entries(observation))
+      else
+        %{}
+      end
+
+    actions |> Enum.map(&{action_ref(&1, slots), &1}) |> Enum.sort()
+  end
+
+  defp uses_combat_slot?({kind, _}) when kind in [:reaction, :use_relic, :activate_power],
+    do: true
+
+  defp uses_combat_slot?({:die_control, _, _}), do: true
+  defp uses_combat_slot?(_action), do: false
+
   @doc "Translates a model action reference from the current frame to an engine action."
   def engine_action(%Combat{} = combat, {:reaction, slot}) when is_integer(slot) and slot >= 0 do
     id = combat.state |> State.observe() |> reaction_ids() |> Enum.fetch!(slot)

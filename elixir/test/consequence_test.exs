@@ -547,6 +547,9 @@ defmodule Spire.ConsequenceTest do
       end)
 
     assert Enum.sort(translated) == Enum.sort(Combat.legal_actions(combat))
+
+    assert ModelObservation.combat_action_pairs(combat) ==
+             observation.legal_actions.items |> Enum.zip(translated) |> Enum.sort()
   end
 
   test "run previews describe deterministic rest and the resolution boundary of visible rooms" do

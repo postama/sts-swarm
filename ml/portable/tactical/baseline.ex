@@ -31,6 +31,9 @@ defmodule SpireML.Tactical.Baseline do
     end)
   end
 
+  @doc false
+  def lethal_score(action, preview, player), do: score(action, preview, player, 0, 0)
+
   defp score(_action, %{outcome: :won}, _player, _incoming, _block_weight), do: 1.0e6
   defp score(_action, %{outcome: :lost}, _player, _incoming, _block_weight), do: -1.0e6
   defp score(:end_turn, _preview, _player, _incoming, _block_weight), do: 0.0
