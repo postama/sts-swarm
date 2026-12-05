@@ -160,6 +160,8 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(await evaluate(invited, 'Object.keys(localStorage).some((key) => key.startsWith("spire-admin:"))'), false);
   const [finished] = await until([main], "the signed run completes without durable storage",
     ([view]) => view.results.length === 2 && view.storageStatus.startsWith("Durable storage unavailable."));
+  assert.equal(await evaluate(main, `performance.getEntriesByType("resource").filter(({ name }) =>
+    new URL(name).pathname === "/rooms/main/index").length`), 1);
   await devtools.close(invited);
   const cached = await devtools.open(`${origin}/swarm.html`, undefined, workerBrowser);
   await until([cached], "the worker uses its saved public pin on a bare URL",
@@ -305,6 +307,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await until([recovered], "Settings confirms the cache was cleared",
     ([view]) => view.localStorageStatus.startsWith("Browser cache cleared"));
   await devtools.close(recovered);
+  storageProbe.unavailableStatus = 404;
   const cleared = await devtools.open(recoveryUrl.href, undefined, mobile);
   const [afterClear] = await until([cleared], "room reconnects without cached records", ([view]) => view.joined);
   assert.equal(afterClear.experiments.length, 0);
@@ -513,6 +516,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await until([contributor], "contributor starts as a zero-worker admin", ([view]) =>
     view.joined && view.canSign && view.workers === 0);
   storageProbe.enabled = false;
+  storageProbe.unavailableStatus = 501;
   await until([contributor], "the contributor detects that remote storage is unavailable",
     ([view]) => !view.storageEnabled);
   await click(contributor, "new-experiment");
@@ -546,10 +550,14 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience";
   })()`), "the inspector replays the locally stored Tactical experience", 60_000);
   await evaluate(contributor, 'document.querySelector("#run-inspector button").click()');
-  storageProbe.enabled = true;
-  await until([contributor], "durable storage returns while Tactical stays peer-only",
-    ([view]) => view.storageEnabled && view.experiments[0].training && view.durableChunks.length === 0);
+  await until([contributor], "Tactical training finishes with remote storage unavailable",
+    ([view]) => !view.storageEnabled && view.experiments[0].training && view.durableChunks.length === 0);
   await devtools.close(contributor);
+  storageProbe.enabled = true;
+  const enabled = await devtools.open(`${origin}/?room=contributor`);
+  await until([enabled], "a new session detects durable storage while Tactical stays peer-only",
+    ([view]) => view.storageEnabled && view.experiments[0]?.training && view.durableChunks.length === 0);
+  await devtools.close(enabled);
 
   console.log(JSON.stringify({
     browser: browser.product, viewport: "390 × 844", unauthorizedMessagesRejectedPerRecipient: 6,
@@ -567,7 +575,7 @@ const files = await loadSwarmAssets(options["skip-build"]);
 const reference = JSON.parse(files.get("/swarm-reference.json").raw);
 const directory = await mkdtemp(join(tmpdir(), "spire-control-store-"));
 const durable = localDurability(directory);
-const storageProbe = { enabled: false, writeAttempts: 0 };
+const storageProbe = { enabled: false, unavailableStatus: 501, writeAttempts: 0 };
 let service;
 try {
   service = await serve(files, {
@@ -576,7 +584,7 @@ try {
       if (storageProbe.enabled) return durable(request, response);
       if (!durabilityPath(new URL(request.url, "http://localhost").pathname)) return false;
       if (request.method === "PUT") storageProbe.writeAttempts++;
-      response.writeHead(501).end("Durability disabled");
+      response.writeHead(storageProbe.unavailableStatus).end("Durability disabled");
       return true;
     },
   });

@@ -221,6 +221,7 @@ export function createSession(onChange) {
   }
 
   function save(message) {
+    if (store?.unavailable) return;
     if (learnedWorkload(runs.get(message.id ?? message.manifest_id)?.state.manifest.workload)) return;
     const key = message.id ?? `${message.manifest_id}/${message.chunk_index ?? "lifecycle"}`;
     pending.set(key, message);
@@ -253,7 +254,7 @@ export function createSession(onChange) {
   }
 
   async function refreshStore(initial = false) {
-    if (!store || refreshing || params.get("storage") === "off") return;
+    if (!store || store.unavailable || refreshing || params.get("storage") === "off") return;
     refreshing = true;
     try {
       const messages = await store.load().catch((reason) => {
@@ -273,7 +274,10 @@ export function createSession(onChange) {
           message.type === "result" ? run.durable.has(message.chunk_index) :
             run.storedLifecycle >= message.revision;
         if (!saved) {
-          if (!await store.persist(message)) continue;
+          if (!await store.persist(message)) {
+            if (store.unavailable) return;
+            continue;
+          }
         }
         if (pending.get(key) === message) pending.delete(key);
         if (message.type === "manifest") run.storedManifest = true;
@@ -283,6 +287,11 @@ export function createSession(onChange) {
     } catch (reason) {
       storageStatus = reason.message;
     } finally {
+      if (store.unavailable) {
+        storageEnabled = false;
+        storageStatus = "Durable storage unavailable. Experiments can continue on connected peers.";
+        pending.clear();
+      }
       refreshing = false;
       notify();
     }
