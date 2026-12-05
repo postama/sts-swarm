@@ -19,6 +19,10 @@ defmodule SpireML.TacticalModelTest do
   alias SpireML.Tactical.{Benchmark, Model, Position, Search}
 
   test "scores exactly the legal actions, masks padding, and learns from a terminal target" do
+    for cross_attention <- [false, true], do: assert_training(cross_attention)
+  end
+
+  defp assert_training(cross_attention) do
     [test_case | _] = Benchmark.cases(:lethal, 1..1)
     frame = Position.frame(test_case.combat)
     prepared = Model.prepare(frame)
@@ -27,19 +31,38 @@ defmodule SpireML.TacticalModelTest do
     doubled_inputs = Model.inputs([prepared, prepared], schema)
     assert single_inputs["tokens"] == doubled_inputs["tokens"]
     assert single_inputs["token_numbers"] == doubled_inputs["token_numbers"]
-    target = [1.0 | List.duplicate(0.0, length(prepared) - 1)]
+    target = [1.0 | List.duplicate(0.0, length(prepared.actions) - 1)]
     batch = Model.batch([%{prepared: prepared, policy: target, value: [1.0, 0.5]}], schema)
     {inputs, labels} = batch
-    network = Model.build(schema, %{"width" => 8, "heads" => 2})
+
+    network =
+      Model.build(schema, %{
+        "width" => 8,
+        "heads" => 2,
+        "layers" => 2,
+        "cross_attention" => cross_attention
+      })
 
     {init, update} =
       Axon.Loop.train_step(network, &Model.loss/2, Polaris.Optimizers.adam(), seed: 7)
 
     state = Nx.Defn.jit(init).(batch, Axon.ModelState.empty())
-    updated = Nx.Defn.jit(update).(batch, state)
+    step = Nx.Defn.jit(update)
+    updated = Enum.reduce(1..4, state, fn _, current -> step.(batch, current) end)
+    layers = ~w(board_1_attention_norm board_2_ffn_norm actor_effects combat_value policy_logits)
+    layers = if cross_attention, do: ["cross_join_bias" | layers], else: layers
+
+    for layer <- layers do
+      assert state.model_state.data[layer] != updated.model_state.data[layer]
+    end
+
     {_, predict} = Axon.build(network)
     [out] = state.model_state |> predict.(inputs) |> Nx.to_list()
     assert Enum.at(out, length(frame.actions)) == -1.0e9
+
+    changed_incidence = Map.update!(inputs, "action_joins", &Nx.multiply(&1, 0))
+    [changed] = predict.(state.model_state, changed_incidence) |> Nx.to_list()
+    assert Enum.take(out, -2) == Enum.take(changed, -2)
 
     assert Nx.to_number(Model.loss(labels, predict.(updated.model_state, inputs))) <
              Nx.to_number(Model.loss(labels, predict.(state.model_state, inputs)))
@@ -91,20 +114,12 @@ defmodule SpireML.TacticalModelTest do
         ] do
       frame = Position.frame(combat)
       prepared = Encoder.prepare_tactical_frame(frame.observation, frame.actions, frame.previews)
-      hp_scale = Encoder.schema_from_prepared(prepared).scales.hp
 
-      for {{:play, action}, candidate} <- Enum.zip(frame.actions, prepared),
+      for {{:play, action}, candidate} <- Enum.zip(frame.actions, prepared.actions),
           losses = expected[combat.catalog.copies[action.copy]],
           losses != nil do
-        context = Enum.find(candidate.entities, &(hd(&1.fields) == 1.0))
-        fields = [:incoming_hp_loss, :after_hp_loss, :prevented_hp_loss]
-
-        for {field, loss} <- Enum.zip(fields, losses) do
-          assert [{{:field, ^field}, {:quantity, :hp}, {:scope, :enemy_turn}, [amount | _]}] =
-                   Enum.filter(context.tokens, &(elem(&1, 0) == {:field, field}))
-
-          assert amount == loss / hp_scale
-        end
+        assert Enum.map([13, 15, 17], &Enum.at(candidate.scalars, &1)) ==
+                 Enum.map(losses, &(&1 / 20))
       end
     end
   end
@@ -117,16 +132,10 @@ defmodule SpireML.TacticalModelTest do
     assert preview.status == :requires_choice
     assert preview.enemy_turn == %{incoming_hp_loss: 4, after_hp_loss: 2, prevented_hp_loss: 2}
 
-    prepared = Model.prepare(frame)
-    hp_scale = Model.schema([prepared]).scales.hp
     encoded = candidate(frame, action)
 
-    for {field, loss} <- preview.enemy_turn do
-      assert [{{:field, ^field}, {:quantity, :hp}, {:scope, :enemy_turn}, [amount | _]}] =
-               tokens(encoded, field)
-
-      assert amount == loss / hp_scale
-    end
+    assert Enum.slice(encoded.actions |> hd() |> Map.fetch!(:scalars), 12, 6) ==
+             [1.0, 0.2, 1.0, 0.1, 1.0, 0.1]
 
     guide = fn frame ->
       %{
@@ -278,10 +287,15 @@ defmodule SpireML.TacticalModelTest do
     frame = Position.frame(test_case.combat)
     assert length(frame.actions) > 3
 
-    assert Model.prepare(frame) ==
-             Enum.zip_with(frame.actions, frame.previews, fn action, preview ->
-               Encoder.prepare_tactical(frame.observation, action, preview)
-             end)
+    prepared = Model.prepare(frame)
+
+    for {{action, preview}, candidate} <-
+          Enum.zip(Enum.zip(frame.actions, frame.previews), prepared.actions) do
+      single = Encoder.prepare_tactical(frame.observation, action, preview)
+      assert single.entities == prepared.entities
+      assert single.actors == prepared.actors
+      assert single.actions == [candidate]
+    end
   end
 
   test "Silent encodes live Shivs, Poison, and the discard pile" do
@@ -354,7 +368,7 @@ defmodule SpireML.TacticalModelTest do
              end)
     end
 
-    assert Enum.uniq(Model.prepare(choice)) |> length() == 2
+    assert Enum.uniq(Model.prepare(choice).actions) |> length() == 2
   end
 
   test "Watcher encodes stance rules, Miracle spending, Retain, and ordered Scry cards" do
@@ -373,7 +387,8 @@ defmodule SpireML.TacticalModelTest do
                amount == 2 / 6 and depth == 0
            end)
 
-    assert Enum.any?(tokens(prepared, :miracles), &match?({_, _, _, [-0.2 | _]}, &1))
+    assert %{actions: [%{deltas: [player | _]}]} = prepared
+    assert Enum.at(player, 8) == -0.2
 
     energized = Position.step(calm, :use_miracle)
 
@@ -400,11 +415,13 @@ defmodule SpireML.TacticalModelTest do
     top = List.last(draw)
     first = candidate(frame, {:choose_scry_discards, [top]})
 
+    %{actions: [%{joins: [selected, _, remaining]}]} = first
+
     assert Enum.sort(
-             for %{fields: fields, joins: [selected, _]} <- first.entities,
+             for {%{fields: fields}, slot} <- Enum.with_index(first.entities),
                  Enum.at(fields, 7) == 1.0,
-                 do: {List.last(fields), selected}
-           ) == [{0.0, 1.0}, {0.125, 0.0}]
+                 do: {List.last(fields), selected[slot], remaining[slot]}
+           ) == [{0.0, 1.0, nil}, {0.125, nil, 1.0}]
   end
 
   defp combat(character, cards) do
@@ -478,7 +495,7 @@ defmodule SpireML.TacticalModelTest do
   end
 
   defp tokens(candidate, field, type \\ nil) do
-    for entity <- candidate.entities,
+    for entity <- candidate.entities ++ candidate.actions,
         {{:field, ^field}, tag, _, _} = token <- entity.tokens,
         is_nil(type) or match?({^type, _}, tag),
         do: token

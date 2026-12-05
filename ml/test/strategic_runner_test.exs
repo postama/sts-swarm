@@ -151,7 +151,7 @@ defmodule SpireML.StrategicRunnerTest do
              [:exordium, :city, :beyond]
 
     for %{frame: frame} <- result.strategic do
-      assert length(Model.prepare(frame)) == length(frame.actions)
+      assert length(Model.prepare(frame).actions) == length(frame.actions)
       refute Enum.any?(frame.actions, &match?({:claim_reward, :gold}, &1))
       refute Enum.any?(frame.actions, &match?({:reveal_reward, _}, &1))
     end

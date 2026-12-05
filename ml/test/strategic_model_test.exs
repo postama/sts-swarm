@@ -7,11 +7,18 @@ defmodule SpireML.StrategicModelTest do
   test "forces padding out of policy and bounds both value components" do
     context = %{
       fields: List.duplicate(0.0, elem(SpireML.Encoder.input_shapes()["entity_fields"], 2)),
-      tokens: [],
-      joins: [0.0, 0.0]
+      tokens: []
     }
 
-    frame = [%{entities: [context], action: [0.0, 0.0, 0.0]}]
+    action = %{
+      tokens: [],
+      scalars: List.duplicate(0.0, 24),
+      joins: [%{}, %{}, %{}],
+      deltas: [],
+      affected: []
+    }
+
+    frame = %{entities: [context], actors: [], actions: [action]}
     schema = Model.schema([frame])
 
     {inputs, labels} =
