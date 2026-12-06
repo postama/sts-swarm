@@ -220,7 +220,12 @@ export async function openAdmin(devtools, origin, room) {
 }
 
 export async function launchCombatReference(devtools, tab) {
-  await devtools.evaluate(tab.sessionId, 'document.querySelector("#new-experiment").click()');
+  await waitFor(() => devtools.evaluate(tab.sessionId, `(() => {
+    const launch = document.querySelector("#new-experiment:enabled");
+    if (!launch) return false;
+    launch.click();
+    return true;
+  })()`), "the new experiment button is ready");
   await devtools.evaluate(tab.sessionId, 'document.querySelector("#heuristic-benchmark").click()');
   return devtools.evaluate(tab.sessionId, `(() => {
     document.querySelector("#runs").value = 2048;

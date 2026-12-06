@@ -320,8 +320,9 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(current.connected, 0);
   assert.equal(incompatible.connected, 0);
   assert.deepEqual(incompatible.experiments, []);
-  assert.equal(await evaluate(current.engineMismatch ? recovered : older,
-    'document.querySelector("#engine-mismatch").textContent'), "Peer on different engine — reload that tab");
+  await waitFor(() => evaluate(current.engineMismatch ? recovered : older,
+    'document.querySelector("#engine-mismatch")?.textContent === "Peer on different engine — reload that tab"'),
+    "the engine mismatch notice renders");
   await devtools.close(older);
   const freshPeer = await devtools.open(recoveryUrl.href, undefined, { ...mobile, browserContextId: syncContextId });
   const [sender, recipient] = await until([recovered, freshPeer], "the cached replica syncs to an empty browser context",
