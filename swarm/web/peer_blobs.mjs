@@ -67,7 +67,7 @@ export class PeerBlobs {
     for (const [index, part] of parts.entries()) bytes.set(part, index * blobPartBytes);
     if (await sha256(bytes) !== digest || request.completing || this.#pending.get(digest) !== request) return;
     request.completing = true;
-    await this.local.putBlob(bytes);
+    if (this.known(digest)) await this.local.putBlob(bytes);
     request.resolve(bytes);
   }
 

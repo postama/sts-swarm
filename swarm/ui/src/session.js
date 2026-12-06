@@ -8,6 +8,7 @@ import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
 import { evalId, ManifestState, learnedWorkload, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
+import { modelRetentionRounds, obsoleteBlobs, tacticalReplayRounds } from "./blob_retention.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
 
@@ -37,6 +38,9 @@ export function createSession(onChange) {
   const offeredBlobs = new Set();
   const learnedModels = new Map();
   const latestCached = new Set();
+  const trainedRounds = new Map();
+  let pruneAt = Infinity;
+  let pruning = false;
   let latestRequest;
   let learning;
   let trainingWorker;
@@ -172,7 +176,10 @@ export function createSession(onChange) {
           Object.keys(reference.manifest).every((key) => key === "id" || reference.manifest[key] === message[key]),
       };
       runs.set(message.id, run);
-      if (learnedWorkload(message.workload)) offeredBlobs.add(message.model_revision);
+      if (learnedWorkload(message.workload)) {
+        offeredBlobs.add(message.model_revision);
+        considerPruning(message);
+      }
       selectedId ??= message.id;
       if (computeEngine && !source) save(message);
       if (source !== "local") await remember(message, run, cache);
@@ -183,10 +190,14 @@ export function createSession(onChange) {
     if (message.type === "claim") return run.state.claim(message, receivedAt);
     const applied = message.type === "lifecycle" ? await run.state.updateLifecycle(message) :
       message.type === "training" ? await run.state.acceptTraining(message) : accept(run, message);
+    if (message.type === "result" && learnedWorkload(run.state.manifest.workload)) {
+      if (applied || !source) offeredBlobs.add(message.digest);
+      considerPruning(run.state.manifest);
+    }
     if (applied) {
       if (message.type === "result" && !observedLive) run.observedLive = false;
-      if (learnedWorkload(run.state.manifest.workload) && message.type === "result") offeredBlobs.add(message.digest);
       if (message.type === "training") {
+        rememberTraining(run.state.manifest);
         const { series_id: series, round, workload, width, heads, layers } = run.state.manifest;
         const { model_revision: digest, optimizer_steps: step } = message;
         const candidate = {
@@ -229,6 +240,46 @@ export function createSession(onChange) {
     }
   }
 
+  function considerPruning(manifest) {
+    const latest = trainedRounds.get(manifest.series_id) ?? 0;
+    if (manifest.round <= latest - Math.min(modelRetentionRounds, tacticalReplayRounds(manifest))) {
+      pruneAt = Math.min(pruneAt, Date.now());
+    }
+  }
+
+  function rememberTraining({ series_id, round }) {
+    trainedRounds.set(series_id, Math.max(trainedRounds.get(series_id) ?? 0, round));
+    pruneAt = Math.min(pruneAt, Date.now());
+  }
+
+  async function pruneBlobs() {
+    if (pruning || clearingCache || mesh?.applyingSync || Date.now() < pruneAt) return;
+    pruneAt = Infinity;
+    const obsolete = obsoleteBlobs(runs.values(), trainedRounds).filter((digest) => offeredBlobs.has(digest));
+    if (!obsolete.length) return;
+    pruning = true;
+    for (const digest of obsolete) offeredBlobs.delete(digest);
+    try {
+      await localStore.deleteBlobs(obsolete);
+      for (const digest of obsolete) {
+        if (offeredBlobs.has(digest)) continue;
+        learnedModels.delete(digest);
+        latestCached.delete(digest);
+      }
+      for (const run of runs.values()) {
+        if (!offeredBlobs.has(run.state.manifest.model_revision)) run.modelBytes = undefined;
+      }
+    } catch (reason) {
+      if (clearingCache) return;
+      for (const digest of obsolete) offeredBlobs.add(digest);
+      pruneAt = Date.now() + 30_000;
+      localStorageStatus = `Browser cache pruning failed: ${reason.message}`;
+    } finally {
+      pruning = false;
+      notify();
+    }
+  }
+
   async function clearLocalCache() {
     if (!mesh || busy || launching || initializing || clearingCache) return;
     clearingCache = true;
@@ -243,6 +294,8 @@ export function createSession(onChange) {
         pending.clear();
         learnedModels.clear();
         offeredBlobs.clear();
+        trainedRounds.clear();
+        pruneAt = Infinity;
         selectedId = undefined;
         peerBlobs = mesh.blobs = createPeerBlobs();
         await localStore.clear();
@@ -402,6 +455,7 @@ export function createSession(onChange) {
       try {
         await localStore.prune();
         await restore(await localStore.load(), "local");
+        await pruneBlobs();
         localStorageStatus = "Browser cache active for this room, public key, and engine.";
       } catch (reason) {
         localStorageStatus = `Browser cache unavailable: ${reason.message}`;
@@ -411,6 +465,7 @@ export function createSession(onChange) {
       if (!mesh) openMesh();
       timer = setInterval(() => {
         void refreshStore();
+        void pruneBlobs();
         tickLearning();
       }, 1000);
     } catch (reason) {
@@ -569,7 +624,7 @@ export function createSession(onChange) {
     if (!missing.length) return;
     const request = Promise.allSettled(missing.map(async (revision) => {
       await loadLearnedModel(revision);
-      if (latestRequest === request) latestCached.add(revision.digest);
+      if (latestRequest === request && offeredBlobs.has(revision.digest)) latestCached.add(revision.digest);
     })).finally(() => {
       if (latestRequest === request) latestRequest = undefined;
     });
@@ -617,15 +672,14 @@ export function createSession(onChange) {
 
   async function advance(run) {
     const { state } = run;
-    const { id, series_id, round, rounds, start_seed, chunk_count, chunk_size, eval_runs, eval_start_seed,
-      tactical_replay_rounds = 3 } = state.manifest;
+    const { id, series_id, round, rounds, start_seed, chunk_count, chunk_size, eval_runs, eval_start_seed } = state.manifest;
     const current = () => !closed && !clearingCache && runs.get(id) === run;
     learning = { run, status: `Gathering experience for Round ${round}…` };
     notify();
     try {
       if (!state.training) {
         const chunks = [];
-        for (let number = Math.max(1, round - tactical_replay_rounds + 1); number <= round; number++) {
+        for (let number = Math.max(1, round - tacticalReplayRounds(state.manifest) + 1); number <= round; number++) {
           const previous = runs.get(roundId(series_id, number))?.state;
           if (!previous || previous.results.size !== previous.manifest.chunk_count) return;
           for (const result of [...previous.results.values()].sort((a, b) => a.chunk_index - b.chunk_index)) {
@@ -732,6 +786,7 @@ export function createSession(onChange) {
   function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor }) {
     async function readBlob(digest) {
       signal.throwIfAborted();
+      if (!offeredBlobs.has(digest)) throw new Error("This experience or model is outside the retained replay window.");
       const canceled = Promise.withResolvers();
       const abort = () => canceled.reject(signal.reason);
       signal.addEventListener("abort", abort, { once: true });

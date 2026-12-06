@@ -61,9 +61,25 @@ export class LocalStore {
       const hash = await sha256(bytes);
       const db = await this.#open();
       const transaction = db.transaction("experience", "readwrite");
-      transaction.objectStore("experience").put({ key: [...this.#scope, hash], scope: this.#scope, bytes });
+      try {
+        transaction.objectStore("experience").put({ key: [...this.#scope, hash], scope: this.#scope, bytes });
+        await committed(transaction);
+        return hash;
+      } catch (error) {
+        if (error.name !== "QuotaExceededError") throw error;
+        throw new DOMException("Browser storage quota reached while caching a swarm blob.", "QuotaExceededError");
+      }
+    });
+  }
+
+  deleteBlobs(hashes) {
+    if (!hashes.length) return Promise.resolve();
+    return this.#write(async () => {
+      const db = await this.#open();
+      const transaction = db.transaction("experience", "readwrite");
+      const records = transaction.objectStore("experience");
+      for (const hash of hashes) records.delete([...this.#scope, hash]);
       await committed(transaction);
-      return hash;
     });
   }
 

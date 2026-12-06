@@ -124,8 +124,10 @@ load so rule or model changes start cleanly while UI-only deploys preserve
 active experiments. Optional remote storage uses
 content-addressed blobs and a completion index outside the simulator.
 Browser learning exchanges content-addressed trajectories, weights, and
-optimizer state over WebRTC. A campaign revision binds both models and their
-optimizer states. Campaign PPO uses decisions from the current Strategic
+optimizer state over WebRTC. The browser cache retains the experience required
+for recent training and the latest learned models per series. Signed analytics
+rollups remain available after older experience is pruned. A campaign revision
+binds both models and their optimizer states. Campaign PPO uses decisions from the current Strategic
 policy. Tactical learning can reuse search targets from recent campaigns.
 Experiment manifests fix model hyperparameters (`width`, `layers`, `heads`,
 `learning_rate`), `ascension` (`0..13`), campaign `character` (`all` or a

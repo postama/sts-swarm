@@ -352,7 +352,11 @@ Use **Settings → Clear local cache** to discard local experiments and learned
 models from memory and delete the browser's saved records for the current
 room, key, and engine. Compatible records received later from peers or the
 HTTP store can refill the cache. Tactical trajectories and learned weights
-use peer transfers and the browser cache.
+use peer transfers and the browser cache. Accepted training reports age out
+experience beyond the Tactical replay window. The cache retains the latest
+three rounds of model revisions per series, inputs needed by unfinished runs,
+and signed analytics rollups. Older rounds can still appear in comparisons
+after their Run Inspector artifacts have expired.
 
 The HTTP API exposes `PUT /blobs/<sha256>` and `GET /blobs/<sha256>`. The
 SHA-256 address covers the stored bytes. Blobs support up to 16 MiB and
