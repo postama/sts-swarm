@@ -121,10 +121,7 @@ room, admin public key, and `engine_version` (covering simulator rules,
 portable encoding/search, and browser model/trainer math and schemas).
 Browsers automatically prune local records from superseded engine versions on
 load so rule or model changes start cleanly while UI-only deploys preserve
-active experiments. Administrators can also sign monotonic room-epoch reset
-commands (`room_reset`) that wipe active state across connected peers and
-prevent stale or offline peers from re-syncing older epochs on reconnect
-without rotating room names or signing keys. Optional remote storage uses
+active experiments. Optional remote storage uses
 content-addressed blobs and a completion index outside the simulator.
 Browser learning exchanges content-addressed trajectories, weights, and
 optimizer state over WebRTC. A campaign revision binds both models and their
