@@ -72,14 +72,16 @@
 <section class="panel padded" aria-label="Trends filters">
   <div class="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
     <label>Ascension
-      <select id="trends-ascension" value={ascension} onchange={(event) => {
-        ascensionChoice = Number(event.currentTarget.value);
-        seriesChoice = "all";
-      }}>
-        {#each ascensions.length ? ascensions : [0] as level}
-          <option value={level}>A{level}</option>
-        {/each}
-      </select>
+      {#key ascensions.join(",")}
+        <select id="trends-ascension" value={ascension} onchange={(event) => {
+          ascensionChoice = Number(event.currentTarget.value);
+          seriesChoice = "all";
+        }}>
+          {#each ascensions.length ? ascensions : [0] as level}
+            <option value={level}>A{level}</option>
+          {/each}
+        </select>
+      {/key}
     </label>
     <label class="col-span-2 row-start-2 sm:col-span-1 sm:row-auto">Series
       <select id="trends-series" value={series} onchange={(event) => { seriesChoice = event.currentTarget.value; }}>

@@ -309,11 +309,12 @@ async function verify(devtools, browser, origin) {
 
     await evaluate(admin, 'document.querySelector("#show-experiments").click()');
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
-    const pickCampaign = `(() => {
+    const pickWorkload = (workload) => `(() => {
       const select = document.querySelector("#self-play-workload");
-      select.value = "campaign_self_play";
+      select.value = ${JSON.stringify(workload)};
       select.dispatchEvent(new Event("change", { bubbles: true }));
     })()`;
+    const pickCampaign = pickWorkload("campaign_self_play");
     await evaluate(admin, pickCampaign);
     const fields = '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)';
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh"]);
@@ -573,6 +574,10 @@ async function verify(devtools, browser, origin) {
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "latest"]);
     assert.deepEqual(await evaluate(admin, '[...document.querySelector("#starting").options].map(option => option.value)'),
       ["fresh", "latest", second.training.model_revision, first.training.model_revision]);
+    await evaluate(admin, pickWorkload("tactical_self_play"));
+    assert.deepEqual(await evaluate(admin, fields), ["3", "32", "4", "fresh"]);
+    await evaluate(admin, pickCampaign);
+    assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "latest"]);
 
     await evaluate(admin, `(() => {
       document.querySelector("#starting").value = ${JSON.stringify(first.training.model_revision)};
@@ -590,6 +595,8 @@ async function verify(devtools, browser, origin) {
     await verifyAdmin(continuation, authority);
     assert.equal(continuation.character, "watcher");
     assert.equal(continuation.model_revision, first.training.model_revision);
+    await waitFor(() => evaluate(admin, 'document.querySelector("dialog[open]") === null'),
+      "the workload switch and launch close the experiment dialog");
 
     const { playback, audit, greedy, strategicStep, tacticalStep } = await checkWideCampaign(evaluate, inspector);
     assert.equal(playback.verification, "recorded_actions");

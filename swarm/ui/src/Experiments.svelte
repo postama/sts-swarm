@@ -48,7 +48,8 @@
   let workload = $derived(heuristic ? benchmark : selfPlay);
   let availableModels = $derived(report.learnedModels.filter((model) => model.workload === workload));
   let startingChoice = $state();
-  let starting = $derived(startingChoice ?? (availableModels.length ? "latest" : "fresh"));
+  let starting = $derived(startingChoice === "fresh" || availableModels.some(({ digest }) => digest === startingChoice)
+    ? startingChoice : availableModels.length ? "latest" : "fresh");
   let revision = $derived(starting === "latest" ? availableModels[0] :
     availableModels.find(({ digest }) => digest === starting));
   let exportNotice = $state();
@@ -149,7 +150,7 @@
       }
       const label = fields.get("label").trim();
       learning = {
-        width, layers, heads, rounds, starting: fields.get("starting"),
+        width, layers, heads, rounds, starting,
         simulations: Number(fields.get("simulations")), learning_rate: Number(fields.get("learning_rate")),
         eval_runs: evalRuns, eval_start_seed: evalSeed, ...(label ? { label } : {}),
       };
@@ -178,12 +179,15 @@
 {/snippet}
 
 {#snippet metricControl(id, workload, value, onchange, rounds = false)}
+  {@const metrics = metricsFor(workload, rounds)}
   <label class="gap-1 text-xs">Metric
-    <select {id} {value} {onchange} class="py-1.5 text-sm">
-      {#each metricsFor(workload, rounds) as metric}
-        <option value={metric}>{chartMetrics[metric].label}</option>
-      {/each}
-    </select>
+    {#key metrics.join(",")}
+      <select {id} {value} {onchange} class="py-1.5 text-sm">
+        {#each metrics as metric}
+          <option value={metric}>{chartMetrics[metric].label}</option>
+        {/each}
+      </select>
+    {/key}
   </label>
 {/snippet}
 
@@ -336,12 +340,14 @@
           </select>
         </label>
         <label class="gap-1 text-xs">Ascension
-          <select id="chart-ascension" value={chartAscension} class="py-1.5 text-sm"
-            onchange={(event) => { ascensionChoices[chartWorkload] = Number(event.currentTarget.value); }}>
-            {#each ascensions.length ? ascensions : [0] as level}
-              <option value={level}>A{level}</option>
-            {/each}
-          </select>
+          {#key ascensions.join(",")}
+            <select id="chart-ascension" value={chartAscension} class="py-1.5 text-sm"
+              onchange={(event) => { ascensionChoices[chartWorkload] = Number(event.currentTarget.value); }}>
+              {#each ascensions.length ? ascensions : [0] as level}
+                <option value={level}>A{level}</option>
+              {/each}
+            </select>
+          {/key}
         </label>
         {#if chartLearned}
           <label class="gap-1 text-xs">Source
@@ -480,16 +486,19 @@
     {#if !heuristic}
       <label>Rounds<input id="rounds" name="rounds" type="number" min="1" max="20" value="3" required /></label>
       <label>Simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
-        <label class="col-span-2">Starting weights<select id="starting" name="starting" value={starting}
-          onchange={(event) => { startingChoice = event.currentTarget.value; }}>
-          <option value="fresh">Fresh random</option>
-          {#if availableModels.length}
-            <option value="latest">Continue from latest ({short(availableModels[0].digest)})</option>
-            {#each availableModels as { digest, round } (digest)}
-              <option value={digest}>Continue from {short(digest)} · Round {round}</option>
-            {/each}
-          {/if}
-        </select></label>
+      <label class="col-span-2">Starting weights
+        {#key availableModels.map(({ digest }) => digest).join(",")}
+          <select id="starting" value={starting} onchange={(event) => { startingChoice = event.currentTarget.value; }}>
+            <option value="fresh">Fresh random</option>
+            {#if availableModels.length}
+              <option value="latest">Continue from latest ({short(availableModels[0].digest)})</option>
+              {#each availableModels as { digest, round } (digest)}
+                <option value={digest}>Continue from {short(digest)} · Round {round}</option>
+              {/each}
+            {/if}
+          </select>
+        {/key}
+      </label>
       {#key revision}
         <fieldset class="col-span-2 grid grid-cols-3 gap-2" disabled={Boolean(revision)}>
           <label>Width<input id="width" name="width" type="number" min="8" max="128" step="2" value={(revision ?? defaultArchitecture).width} required /></label>
