@@ -63,12 +63,14 @@ function exactParity(snapshots, reference) {
 
 async function inRoom(devtools, origin, name, run) {
   const { tab: admin, workerUrl } = await openAdmin(devtools, origin, name);
+  const invite = new URL(workerUrl);
+  invite.searchParams.set("workers", "2");
   const live = new Set([admin]);
   const contexts = [];
   const open = async (holdCount = 0, isolated = false) => {
     const { browserContextId } = isolated ? await devtools.call("Target.createBrowserContext") : {};
     if (browserContextId) contexts.push(browserContextId);
-    const tab = await devtools.open(workerUrl, `(${injectFault.toString()})(${holdCount})`, { browserContextId });
+    const tab = await devtools.open(invite.href, `(${injectFault.toString()})(${holdCount})`, { browserContextId });
     live.add(tab);
     return tab;
   };
@@ -94,7 +96,7 @@ async function inRoom(devtools, origin, name, run) {
   };
 
   try {
-    return await run({ open, close, evaluate, click, until, mesh, admin, manifestAdmin: new URL(workerUrl).searchParams.get("admin") });
+    return await run({ open, close, evaluate, click, until, mesh, admin, manifestAdmin: invite.searchParams.get("admin") });
   } finally {
     await Promise.allSettled([...live].map(close));
     await Promise.allSettled(contexts.map((browserContextId) =>
