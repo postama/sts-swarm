@@ -61,10 +61,12 @@ Requires Elixir 1.19+ / OTP 29 (for Popcorn 1.0.2) and Node.js 22.12+:
 cd swarm
 MIX_OS_CONCURRENCY_LOCK=0 mix deps.get
 MIX_OS_CONCURRENCY_LOCK=0 mix test
+MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
 npm ci --prefix ui
 npm ci --prefix signaling
 node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
 node web/build_deploy.mjs
+node web/dev_server.mjs --skip-build --port 8787
 ```
 
 ## Documentation

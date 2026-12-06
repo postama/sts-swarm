@@ -105,54 +105,23 @@ in the catalog evidence.
 
 Preserve the interface between the simulator and the model so they can evolve
 independently. Keep the `:spire` simulator package zero-dependency, placing
-training and any future distributed runtime in separate packages that depend on
-it. Build local Elixir training first while preserving clean, deterministic
-boundaries for distributed browser workers (see
-[swarm/README.md](swarm/README.md)). The choice of Elixir machine learning
-libraries and how the trained model is served remain open decisions.
+training (`ml/`, using `Nx`, `Axon`, `Polaris`, and `EXLA`) and the browser
+compute swarm (`swarm/`, using Popcorn WASM and deterministic `Float32` Web
+Workers) in sibling packages that depend on it.
 
-The experimental swarm keeps deterministic rollout execution independent of
-the browser that launched it. Peers replicate manifests, lifecycle revisions,
-and completed chunks, and reconcile missing state when they reconnect.
-Scheduling leases expire independently of replicated state. Peer connections,
-anti-entropy sync, and browser-local IndexedDB caches are strictly scoped to
-room, admin public key, and `engine_version` (covering simulator rules,
-portable encoding/search, and browser model/trainer math and schemas).
-Browsers automatically prune local records from superseded engine versions on
-load so rule or model changes start cleanly while UI-only deploys preserve
-active experiments. Optional remote storage uses
-content-addressed blobs and a completion index outside the simulator.
-Browser learning exchanges content-addressed trajectories, weights, and
-optimizer state over WebRTC. The browser cache retains the experience required
-for recent training and the latest learned models per series. Signed analytics
-rollups remain available after older experience is pruned. A campaign revision
-binds both models and their optimizer states. Campaign PPO uses decisions from the current Strategic
-policy. Tactical learning can reuse search targets from recent campaigns.
-Experiment manifests fix model hyperparameters (`width`, `layers`, `heads`,
-`learning_rate`), `ascension` (`0..13`), campaign `character` (`all` or a
-specific character), and optional disjoint paired held-out evaluation seeds
-run in deterministic evaluation mode (noise disabled, highest-visit/greedy
-selection) after each round. Concurrent active series share worker slots
-fairly so independent configurations can be compared by cumulative runs and
-elapsed compute time within the same Ascension level. Each signed campaign
-training report pins a content-addressed per-round analytics rollup
-(`analytics_revision`) aggregating per-character card offers/picks/upgrades,
-relics, campfire/elite/shop mix, and run-ending encounters in `O(catalog)`
-space rather than per-run Tier-1 sync. Administrators sign new rounds,
-evaluation manifests, and training reports. The browser can run a complete
-series using IndexedDB and peer transfers, with no remote artifact store or
-native learner.
-Each swarm session pins a public key for manifest publication and lifecycle
-commands. Compute invites convey the public pin, and administration requires
-the private signing key. A mobile control peer can observe and administer
-experiments without running the simulator. The Trends Dashboard uses the signed
-round analytics and replicated result summaries to compare campaign decisions
-and outcomes at a selected Ascension, across series and characters.
-
-Browsers replay learned workloads from recorded public action indices in the
-deterministic simulator. The Run Inspector checks the episode summary during
-playback and offers a separate audit that reruns self-play with the pinned
-models and verifies the complete experience record.
+The browser swarm executes deterministic rollouts, self-play, and model
+training directly in Web Workers over leaderless WebRTC DataChannels, with
+IndexedDB persistence and no required native learner or cloud artifact store.
+Peer connections, anti-entropy sync, and local caches are strictly scoped to
+channel, Ed25519 admin public key, and `engine_version` (pruning superseded
+engines automatically on load while preserving active runs across UI-only
+deploys). Experiment manifests pin model hyperparameters, Ascension, campaign
+character, and disjoint paired held-out evaluation seeds; concurrent series
+share compute slots fairly, and each signed campaign training report pins a
+compact content-addressed per-round analytics rollup. Mobile control peers
+observe, administer, inspect replays, and view trends without booting WASM.
+See [swarm/README.md](swarm/README.md) for protocol, persistence, and
+deployment details.
 
 ## Model direction
 

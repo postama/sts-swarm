@@ -17,7 +17,7 @@ browser-local Ed25519 admin keypair:
 - **Experiments & Empirical Comparison Lab:** Launch concurrent Tactical
   Self-Play and Full-Run Self-Play (`All` 4 characters or a specific character)
   at Ascension `0..13`. Configure model `width`
-  (`8..128`), `depth` (`1..4`), `heads` (`1..8`), `learning_rate`, optional
+  (`8..128`), `depth` (`layers`, `1..4`), `heads` (`1..8`), `learning_rate`, optional
   `label`, and disjoint paired **Held-out Eval** seeds (run deterministically
   with noise disabled and highest-visit/greedy selection after each round).
   Compare concurrent series on **Progress Across Runs** (filtered by Workload
@@ -141,14 +141,15 @@ combats at 8 sims and 4 full campaigns at 4 sims):
 
 | Workload | Wall time | Notes |
 | --- | ---: | --- |
-| 4 character combats (8 sims) | **2.15 s** | 3.67× faster than Milestone E (`7.88 s`); 4/4 wins |
+| 4 character combats (8 sims) | **2.15 s** | 3.67× faster than initial WASM baseline (`7.88 s`); 4/4 wins |
 | Full campaign per worker slot (4 sims) | **2.95 s** | 34.5 ms/decision including VM boots & 32-decision slices; 0 `eheap_alloc` |
 | Experience wire size (gzip) | **13.5–17.3× smaller** | Shared per-episode token dictionary |
 | CPU EXLA parity (max abs error) | **`<= 1.4e-6`** | Forward, loss, analytical gradients, and post-Adam step (`< 1e-4` target) |
 
 ## Verification
 
-Run from `swarm/`:
+Run from `swarm/` (headless suites require local Chrome or Chromium; set
+`CHROME_BIN` or pass `--chrome PATH` if not in the default macOS/PATH location):
 
 ```sh
 MIX_OS_CONCURRENCY_LOCK=0 mix test

@@ -8,10 +8,11 @@ prepared solo starter deck, the character, and supplied Acts I–III
 unlocked. Use `Spire.Run.new/3` to provide explicit decks, encounter streams
 or room tokens for reproducible tests.
 
-The [catalog evidence](../docs/catalog.md) records rule sources, verification
-and open rulings. Multiplayer scheduling and some edition-specific printed
-interactions remain outside verified coverage. ExUnit replays use committed
-fixtures to check legal actions, state transitions, and public observations.
+The [catalog evidence](../docs/catalog.md) and [printed audit](../docs/printed-audit.md)
+record rule sources, printed-component verification, and open rulings.
+Multiplayer scheduling remains outside verified coverage. ExUnit replays use
+committed fixtures to check legal actions, state transitions, and public
+observations.
 
 ## Model and worker API
 
