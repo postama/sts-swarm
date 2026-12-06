@@ -771,7 +771,7 @@ export function createSession(onChange) {
             chunks.push({ bytes: copy, manifest: previous.manifest, result });
           }
         }
-        if (!current()) return;
+        if (!current() || !needsModelBytes(run)) return;
         learning.status = `Training Round ${round} → epoch 1/3`;
         notify();
         const { bytes, analyticsBytes, ...report } = await train(run.modelBytes, chunks, state.manifest);
