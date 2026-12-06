@@ -24,7 +24,10 @@ function splitPhases({ experiments, ...status }) {
 function instrument() {
   window.learningEvidence = { sent: {}, trainingWorkers: 0, epochs: [], texts: [], statuses: [] };
   Object.defineProperty(navigator, "clipboard", {
-    value: { writeText: async () => { throw new Error("Clipboard unavailable in harness"); } },
+    value: { writeText: async (text) => {
+      if (!window.captureClipboard) throw new Error("Clipboard unavailable in harness");
+      window.copiedText = text;
+    } },
   });
   const evidence = window.learningEvidence;
   new MutationObserver(() => {
@@ -58,12 +61,24 @@ function instrument() {
     }
     return fill.call(this, text, ...args);
   };
+  const clear = CanvasRenderingContext2D.prototype.clearRect;
+  const arc = CanvasRenderingContext2D.prototype.arc;
+  const progress = (canvas) => canvas.getAttribute("aria-label") === "Progress Across Runs";
+  window.progressPoints = [];
+  CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+    if (progress(this.canvas)) window.progressPoints = [];
+    return clear.call(this, ...args);
+  };
+  CanvasRenderingContext2D.prototype.arc = function (x, y, radius, ...args) {
+    if (progress(this.canvas) && radius === 3) window.progressPoints.push([x, y, this.strokeStyle]);
+    return arc.call(this, x, y, radius, ...args);
+  };
 }
 
 async function verifyCachedModel(devtools, tab, manifest, digest, pending = false) {
   const result = await devtools.evaluate(tab.sessionId, `(async () => {
     const { sha256 } = await import("/blobs.mjs");
-    const { tacticalSchema } = await import("/tactical_schema.mjs");
+    const { tacticalSchemaFor } = await import("/tactical_schema.mjs");
     const { decodeBrowserModel } = await import("/browser_model.mjs");
     const request = indexedDB.open("spire-swarm");
     const db = await new Promise((resolve, reject) => {
@@ -83,7 +98,7 @@ async function verifyCachedModel(devtools, tab, manifest, digest, pending = fals
         if (${pending}) return null;
         throw new Error("Expected the model in this peer's isolated IndexedDB");
       }
-      const { optimizer } = decodeBrowserModel(bytes, tacticalSchema);
+      const { optimizer } = decodeBrowserModel(bytes, tacticalSchemaFor(${JSON.stringify(manifest)}));
       return {
         hash: await sha256(bytes), bytes: bytes.byteLength, step: optimizer.step,
         nonzeroMoments: optimizer.second.filter((value) => value > 0).length,
@@ -130,6 +145,10 @@ async function learn(devtools, browser, origin) {
       const field = (id) => document.getElementById(id);
       field("rounds").value = 2;
       field("runs").value = ${runsPerRound};
+      field("width").value = 12;
+      field("layers").value = 2;
+      field("heads").value = 3;
+      field("experiment-label").value = "Compact";
       field("experiment").requestSubmit();
     })()`);
 
@@ -182,6 +201,7 @@ async function learn(devtools, browser, origin) {
       assert.equal(manifest.round, i + 1);
       assert.equal(manifest.start_seed, 101 + i * runsPerRound);
       assert.equal(manifest.simulations, 4);
+      assert.deepEqual([manifest.width, manifest.layers, manifest.heads, manifest.label], [12, 2, 3, "Compact"]);
       await verifyAdmin(manifest, authority);
       await verifyAdmin(training, authority);
       assert(training.epochs.at(-1)[0] < training.initial_loss);
@@ -203,14 +223,19 @@ async function learn(devtools, browser, origin) {
 
     await evaluate(peer, 'document.querySelector("#show-experiments").click()');
     for (const tab of tabs) {
+      assert.equal(await evaluate(tab, 'document.querySelector("#chart-source").value'), "eval");
+      await evaluate(tab, `(() => {
+        const select = document.querySelector("#chart-source");
+        select.value = "training";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      })()`);
       await evaluate(tab, `(() => {
         const select = document.querySelector("#chart-metric");
         select.value = "loss";
         select.dispatchEvent(new Event("change", { bubbles: true }));
       })()`);
       await waitFor(() => evaluate(tab, `learningEvidence.texts.includes("Training loss") &&
-        learningEvidence.texts.some(text => text.startsWith("Round 1 ·")) &&
-        learningEvidence.texts.some(text => text.startsWith("Round 2 ·"))`), "both rounds on Progress Across Runs");
+        learningEvidence.texts.includes("Compact") && progressPoints.length === 2`), "both rounds on Progress Across Runs");
       assert.equal(await evaluate(tab, `[...document.querySelectorAll(".experiment-row")].filter(row =>
         row.textContent.includes("Training loss")).length`), 2);
     }
@@ -250,7 +275,7 @@ async function learn(devtools, browser, origin) {
 
     const learningWall = Math.round(performance.now() - started);
     await devtools.close(admin);
-    const returning = await devtools.open(`${origin}/?room=${room}&storage=off`);
+    const returning = await devtools.open(`${origin}/?room=${room}&storage=off`, undefined, { init });
     await waitFor(async () => {
       const [status] = await reports(devtools, [returning]);
       return status.joined && status.canSign && status.learnedModels.length === 2;
@@ -260,11 +285,21 @@ async function learn(devtools, browser, origin) {
       const select = document.querySelector("#starting");
       return [select.value, [...select.options].map(option => option.value)];
     })()`), ["latest", ["fresh", "latest", finalModel.hash, fromPeer.hash]]);
+    assert.deepEqual(await evaluate(returning, `["width", "layers", "heads"].map(id => {
+      const input = document.getElementById(id);
+      return [input.valueAsNumber, input.matches(":disabled")];
+    })`), [[12, true], [2, true], [3, true]]);
+    assert.ok(await evaluate(returning, `["learning-rate", "simulations", "rounds", "ascension", "experiment-label"]
+      .every(id => document.getElementById(id).matches(":enabled"))`));
     await evaluate(returning, `(() => {
       document.querySelector("#starting").value = ${JSON.stringify(fromPeer.hash)};
+      document.querySelector("#starting").dispatchEvent(new Event("change", { bubbles: true }));
       document.querySelector("#rounds").value = 1;
       document.querySelector("#runs").value = 1;
       document.querySelector("#seed").value = 113;
+      document.querySelector("#eval-runs").value = 1;
+      document.querySelector("#learning-rate").value = 0.002;
+      document.querySelector("#experiment-label").value = "Continuation";
       document.querySelector("#experiment").requestSubmit();
     })()`);
     const continued = await waitFor(async () => {
@@ -274,7 +309,63 @@ async function learn(devtools, browser, origin) {
       return run?.training && run;
     }, "continuation runs from the explicitly selected older revision", 120_000);
     assert.equal(continued.manifest.model_revision, fromPeer.hash);
+    assert.equal(continued.manifest.learning_rate, 0.002);
     assert.equal(continued.training.optimizer_steps, fromPeer.step + 3 * Math.ceil(continued.training.examples / 16));
+
+    await evaluate(returning, 'document.querySelector("#new-experiment").click()');
+    await evaluate(returning, `(() => {
+      document.querySelector("#rounds").value = 1;
+      document.querySelector("#runs").value = 1;
+      document.querySelector("#ascension").value = 1;
+      document.querySelector("#eval-runs").value = 0;
+      document.querySelector("#experiment").requestSubmit();
+    })()`);
+    const uphill = await waitFor(async () => {
+      const [status] = await reports(devtools, [returning]);
+      const run = status.experiments.find(({ manifest }) => manifest.ascension === 1);
+      if (run?.trainingError) throw new Error(run.trainingError);
+      return run?.training && run;
+    }, "an A1 series with eval disabled", 120_000);
+    assert.equal(uphill.manifest.eval_runs, 0);
+    assert.equal(Object.hasOwn(uphill.manifest, "label"), false);
+    assert.deepEqual(await evaluate(returning, `[
+      document.querySelector("#chart-ascension").value, document.querySelector("#chart-source").value,
+      [...document.querySelectorAll("[data-series]")].map(row => row.dataset.series), progressPoints.length,
+    ]`), ["1", "training", [uphill.manifest.series_id], 1]);
+
+    const select = (id, value) => evaluate(returning, `(() => {
+      const input = document.getElementById(${JSON.stringify(id)});
+      input.value = ${JSON.stringify(value)};
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    })()`);
+    await select("chart-ascension", "0");
+    assert.equal(await evaluate(returning, 'document.querySelector("#chart-source").value'), "eval");
+    await waitFor(() => evaluate(returning, `progressPoints.length === 3 &&
+      new Set(progressPoints.map(([, , color]) => color)).size === 2 &&
+      ["Compact", "Continuation", "Cumulative Runs"].every(text => learningEvidence.texts.includes(text))`),
+    "two distinct series and three evaluation points at A0");
+    await select("chart-axis", "elapsed");
+    await waitFor(() => evaluate(returning, `learningEvidence.texts.includes("Elapsed Time") &&
+      learningEvidence.texts.some(text => /\\d s$/.test(text)) && progressPoints.length === 3`),
+    "three points on the elapsed axis with time-formatted ticks");
+    await evaluate(returning, `(() => {
+      const canvas = document.querySelector('canvas[aria-label="Progress Across Runs"]');
+      canvas.scrollIntoView({ block: "center" });
+      const rect = canvas.getBoundingClientRect();
+      const [x, y] = progressPoints[0];
+      canvas.dispatchEvent(new MouseEvent("mousemove", {
+        bubbles: true, clientX: rect.left + x, clientY: rect.top + y,
+      }));
+    })()`);
+    await waitFor(() => evaluate(returning, `learningEvidence.texts.some(text => /^Round [12]\\/[12] · A0$/.test(text)) &&
+      learningEvidence.texts.some(text => /^Eval seeds? 1000000/.test(text)) &&
+      learningEvidence.texts.some(text => /^Training loss [0-9]/.test(text))`), "rich tooltip for a plotted round");
+    await evaluate(returning, 'window.captureClipboard = true; document.querySelector("#copy-comparison").click()');
+    const markdown = await evaluate(returning, "window.copiedText");
+    for (const text of ["Tactical Self-Play · Ascension 0", "Compact", "Continuation", "Mean HP", "Training loss"]) {
+      assert.ok(markdown.includes(text), text);
+    }
+    assert.ok(!markdown.includes(uphill.manifest.series_id));
 
     return {
       browser: browser.product, peers: tabs.length, runsPerRound, simulations: 4,

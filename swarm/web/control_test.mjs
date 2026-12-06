@@ -169,6 +169,10 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(await evaluate(main, 'document.querySelector("#room")'), null);
   await click(main, "new-experiment");
   assert.equal(await evaluate(main, 'document.querySelector("#launch").disabled'), false);
+  assert.equal(await evaluate(main, `(() => {
+    const dialog = document.querySelector("dialog[open]");
+    return dialog.getBoundingClientRect().width <= innerWidth && dialog.scrollWidth === dialog.clientWidth;
+  })()`), true);
   assert.deepEqual(await evaluate(main, `[
     document.querySelector("#new-title").textContent,
     document.querySelector("#runs").valueAsNumber,
@@ -176,14 +180,28 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     document.querySelector("#workload") === null,
     document.querySelector("#starting").value,
   ]`), ["Tactical Self-Play", 32, 4, true, "fresh"]);
+  assert.deepEqual(await evaluate(main, `["ascension", "width", "layers", "heads", "learning-rate", "eval-runs", "eval-start-seed"]
+    .map(id => document.getElementById(id).valueAsNumber)`), [0, 16, 1, 2, 0.003, 16, 1_000_000]);
+  assert.equal(await evaluate(main, 'document.querySelector("#experiment-label").maxLength'), 48);
+  await evaluate(main, 'document.querySelector("#heads").value = 3');
+  await click(main, "launch");
+  assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /Heads must divide Width/);
+  await evaluate(main, `
+    document.querySelector("#heads").value = 2;
+    document.querySelector("#eval-start-seed").value = 196;
+  `);
+  await click(main, "launch");
+  assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /outside the training range \(101–196\)/);
+  assert.equal(await evaluate(main, 'window.swarmStatus().experiments.length'), 0);
   await click(main, "heuristic-benchmark");
   assert.equal(await evaluate(main, 'document.querySelector("#runs").valueAsNumber'), 512);
   await selectOption(main, "workload", "run");
   assert.equal(await evaluate(main, 'document.querySelector("#runs").valueAsNumber'), 128);
-  await evaluate(main, 'document.querySelector("#runs").value = 2');
+  await evaluate(main, 'document.querySelector("#runs").value = 2; document.querySelector("#ascension").value = 1');
   await click(main, "launch");
   const [withoutStorage] = await until([main], "signed launch without durable storage",
     ([view]) => view.manifest && view.storageStatus.startsWith("Durable storage unavailable."));
+  assert.equal(withoutStorage.manifest.ascension, 1);
   await click(main, "pause");
   await until([main], "signed pause saved", ([view]) => !view.busy && view.lifecycle.status === "paused");
   await click(main, "resume");
@@ -232,6 +250,11 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(local.storageEnabled, false);
   assert.equal(local.durableChunks.length, 0);
   assert.equal(await evaluate(recovered, 'document.querySelector("#chart-workload").value'), "run");
+  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-ascension").value'), "1");
+  assert.equal(await evaluate(recovered, `(() => {
+    const region = document.querySelector('[aria-label="Experiment Comparison table"]');
+    return region.scrollWidth > region.clientWidth && document.documentElement.scrollWidth === innerWidth;
+  })()`), true);
   assert.deepEqual(await evaluate(recovered, '[...document.querySelector("#chart-metric").options].map(({text}) => text)'),
     ["Act II %", "Act III %", "Win %", "Mean HP"]);
   assert.equal(await evaluate(recovered, 'document.querySelector("#chart-metric").value'), "act_ii");
@@ -248,6 +271,25 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   for (const text of [
     `Act II %: ${actII}%`, `Experiment: ${local.manifest.id}`, "Workload: Campaign", "2 / 2 runs",
   ]) await chartText(recovered, "Progress Across Runs", text);
+  await click(recovered, "copy-comparison");
+  const comparison = await evaluate(recovered, "window.copiedText");
+  assert.match(comparison, /Campaign · Ascension 1/);
+  assert.ok(comparison.includes(local.manifest.id));
+  await devtools.call("Browser.setDownloadBehavior", { behavior: "allow", downloadPath });
+  await click(recovered, "export-comparison");
+  const table = await waitFor(async () => {
+    try {
+      return JSON.parse(await readFile(join(downloadPath, "run-a1-comparison.json"), "utf8"));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }, "the browser downloads the filtered comparison JSON");
+  assert.deepEqual([table.workload, table.ascension, table.rows.length], ["run", 1, 1]);
+  assert.deepEqual([table.rows[0].seriesId, table.rows[0].runsCompleted, table.rows[0].status],
+    [local.manifest.id, 2, "Complete"]);
+  await evaluate(recovered, 'document.querySelector("[data-series] button").click()');
+  assert.ok(await evaluate(recovered, 'Boolean(document.querySelector("#copy-summary"))'));
+  await evaluate(recovered, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
   await selectOption(recovered, "chart-workload", "tactical_self_play");
   assert.deepEqual(await evaluate(recovered, '[...document.querySelector("#chart-metric").options].map(({text}) => text)'),
     ["Win %", "Mean HP", "Training loss"]);

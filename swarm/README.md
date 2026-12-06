@@ -641,6 +641,38 @@ simulator's encounter rules at the selected level. Their current lineups
 have no Ascension variants. Full runs also exercise Ascension rules for
 run setup and progression.
 
+## Milestone G2: Empirical comparison lab
+
+Use **+ New Experiment** to set Ascension for either a self-play workload or a
+heuristic benchmark. For self-play, set the model dimensions, learning rate,
+optional label, and held-out seed range. Continuing from a learned revision
+locks its width, depth, and heads. Set **Eval runs** to 0 to skip evaluation.
+The launch form checks the eval seeds against the full training seed range.
+
+**Progress Across Runs** and **Experiment Comparison** share the workload and
+Ascension filters. Ascension defaults to the newest launch for that workload.
+For learned series, each line represents one series. **Cumulative Runs** counts
+accepted training runs through each round. **Elapsed Time** measures wall-clock
+time from the Round 1 manifest to each signed training report. **Held-out Eval**
+becomes the default source when a completed evaluation is available at the
+selected Ascension. It plots completed seed sets. **Training Self-Play** shows
+training gameplay and loss metrics.
+
+The comparison panel includes one row per series. Its evaluation metrics use
+the latest trained round and show a dash while that evaluation is pending or
+disabled. Select a series to open its latest round. **Copy Markdown** and
+**Export JSON** include the selected workload, Ascension, and all filtered rows.
+
+Run the verification suites from `swarm/`.
+
+```sh
+node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
+node web/build_deploy.mjs
+node web/control_test.mjs --headless --skip-build
+node web/browser_learn_test.mjs --headless --skip-build
+node web/campaign_learn_test.mjs --headless --skip-build
+```
+
 ## Board-once browser model
 
 Both models use pre-RMSNorm board attention and a separate value head. The

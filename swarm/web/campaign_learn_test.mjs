@@ -44,8 +44,9 @@ function instrument() {
   };
   const fill = CanvasRenderingContext2D.prototype.fillText;
   CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
-    if (this.canvas.getAttribute("aria-label") === "Progress Across Runs" && !evidence.chartText.includes(text)) {
-      evidence.chartText.push(text);
+    const label = String(text);
+    if (this.canvas.getAttribute("aria-label") === "Progress Across Runs" && !evidence.chartText.includes(label)) {
+      evidence.chartText.push(label);
     }
     return fill.call(this, text, ...args);
   };
@@ -191,6 +192,7 @@ async function verify(devtools, browser, origin) {
     await evaluate(admin, pickCampaign);
     const fields = '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)';
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh"]);
+    assert.equal(await evaluate(admin, 'document.querySelector("#eval-runs").valueAsNumber'), 8);
     const started = performance.now();
     await evaluate(admin, `(() => {
       document.querySelector("#rounds").value = 2;
@@ -283,6 +285,13 @@ async function verify(devtools, browser, origin) {
     await evaluate(peer, 'document.querySelector("#show-experiments").click()');
     for (const tab of tabs) {
       assert.equal(await evaluate(tab, 'document.querySelector("#chart-workload").value'), "campaign_self_play");
+      assert.equal(await evaluate(tab, 'document.querySelector("#chart-source").value'), "eval");
+      assert.match(await evaluate(tab, 'document.querySelector("[data-series]").textContent'), /Mean Floors.*Act II.*Act III.*Win/s);
+      await evaluate(tab, `(() => {
+        const select = document.querySelector("#chart-source");
+        select.value = "training";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      })()`);
       assert.deepEqual(await evaluate(tab, '[...document.querySelector("#chart-metric").options].map(option => option.label)'),
         ["Mean Floors", "Act II %", "Act III %", "Win %", "Mean Combat HP", "Mean Deck Size", "Strategic loss", "Tactical loss"]);
       for (const metric of ["strategic_loss", "tactical_loss"]) {
@@ -292,7 +301,7 @@ async function verify(devtools, browser, origin) {
           select.dispatchEvent(new Event("change", { bubbles: true }));
         })()`);
       }
-      await waitFor(() => evaluate(tab, `["Strategic loss", "Tactical loss", "Round 1 ·", "Round 2 ·"]
+      await waitFor(() => evaluate(tab, `["Strategic loss", "Tactical loss", "Cumulative Runs", "16×1×2 · lr"]
         .every(label => campaignEvidence.chartText.some(text => text.startsWith(label)))`),
       "both rounds and both losses drawn in Progress Across Runs");
       assert.equal(await evaluate(tab, `[...document.querySelectorAll(".experiment-row")].filter(row =>
@@ -416,6 +425,7 @@ async function verify(devtools, browser, origin) {
 
     await evaluate(admin, `(() => {
       document.querySelector("#starting").value = ${JSON.stringify(first.training.model_revision)};
+      document.querySelector("#starting").dispatchEvent(new Event("change", { bubbles: true }));
       document.querySelector("#rounds").value = 1;
       document.querySelector("#runs").value = 1;
       document.querySelector("#seed").value = 105;
