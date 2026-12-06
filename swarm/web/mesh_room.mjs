@@ -103,7 +103,7 @@ export class MeshRoom {
     this.onChange = onChange;
     this.blobs = blobs;
     this.rtc = new RtcRoom({
-      url, getIceServers, peerId: hello.peer_id, onJoined: onChange, onError,
+      url, getIceServers, peerId: hello.peer_id, onJoined: onChange,
       onOpen: (peer) => {
         this.#peers.add(peer);
         peer.syncTimeout = setTimeout(() => peer.connection.close(), 15_000);

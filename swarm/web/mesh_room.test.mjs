@@ -13,6 +13,8 @@ test("rejects mismatched engine hellos before sending a sync inventory", async (
   const webSocket = globalThis.WebSocket;
   globalThis.WebSocket = class {
     static OPEN = 1;
+    readyState = 1;
+    send() {}
     close() {}
   };
   globalThis.RTCPeerConnection = class {
