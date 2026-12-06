@@ -15,8 +15,7 @@ defmodule SpireML.Tactical.Experiment do
       Axon.build(Model.build(schema, model), Trainer.compiler_options(model["compiler"]))
 
     search = search_options(spec["search"])
-    encounters = encounter_set(Map.get(spec, "encounters", "original"))
-    test_cases = cases(spec["evaluation_seeds"], encounters, suites)
+    test_cases = cases(spec["evaluation_seeds"], suites)
     limit = spec["decision_limit"]
     workers = Map.get(spec, "workers", 1)
     parameters = Nx.deserialize(checkpoint.parameters)
@@ -57,16 +56,12 @@ defmodule SpireML.Tactical.Experiment do
     limit = spec["decision_limit"]
     workers = Map.get(spec, "workers", 1)
     replay_rounds = Map.get(spec, "replay_rounds", 1)
-    encounters = encounter_set(Map.get(spec, "encounters", "original"))
-    test_cases = cases(spec["evaluation_seeds"], encounters)
+    test_cases = cases(spec["evaluation_seeds"], Benchmark.suites())
 
     provenance = Map.put(Manifest.provenance(), :tactical_source, source_id())
     experiment = Artifact.write(root, :tactical_experiment, %{spec: spec, provenance: provenance})
 
-    training_suites =
-      if encounters == :multi_character, do: [:act_one], else: Benchmark.suites()
-
-    training_cases = Enum.map(spec["training_seeds"], &cases(&1, encounters, training_suites))
+    training_cases = Enum.map(spec["training_seeds"], &cases(&1, [:act_one]))
 
     prepared =
       training_cases
@@ -259,12 +254,7 @@ defmodule SpireML.Tactical.Experiment do
     end
   end
 
-  defp cases([first, last], encounters, suites \\ Benchmark.suites()),
-    do: Enum.flat_map(suites, &Benchmark.cases(&1, first..last, encounters))
-
-  defp encounter_set("original"), do: :original
-  defp encounter_set("expanded"), do: :expanded
-  defp encounter_set("multi_character"), do: :multi_character
+  defp cases([first, last], suites), do: Enum.flat_map(suites, &Benchmark.cases(&1, first..last))
 
   defp search_options(config) do
     [

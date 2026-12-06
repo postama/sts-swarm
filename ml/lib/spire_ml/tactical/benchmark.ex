@@ -19,14 +19,6 @@ defmodule SpireML.Tactical.Benchmark do
   alias SpireML.Tactical.Position
 
   @starter List.duplicate("BGStrike_R", 5) ++ List.duplicate("BGDefend_R", 4) ++ ["BGBash"]
-  @encounters [
-    "BoardGame:Jaw Worm (Easy)",
-    "BGCultist",
-    "BoardGame:2 Louse",
-    "BoardGame:Jaw Worm (Medium)"
-  ]
-  @hard_encounters ["BoardGame:Gremlin Nob", "BoardGame:Lagavulin", "BoardGame:3 Sentries"]
-  @drafted Enum.drop(@starter, 1) ++ ["BGIron Wave", "BGUppercut+", "BGShrug It Off"]
   @draft_picks [
     ironclad: ["BGIron Wave", "BGUppercut+", "BGShrug It Off"],
     silent: ["BGBladeDance", "BGDeadlyPoison", "BGAcrobatics"],
@@ -37,39 +29,29 @@ defmodule SpireML.Tactical.Benchmark do
 
   def suites, do: @suites
 
-  def cases(suite, seeds, encounters \\ :original)
-
-  def cases(suite, seeds, _) when suite in [:lethal, :tradeoff] do
+  def cases(suite, seeds) when suite in [:lethal, :tradeoff] do
     for seed <- seeds, variant <- [0, 1], do: tactical_case(suite, variant, seed)
   end
 
-  def cases(:act_one, seeds, encounters) do
-    for {character, recipe} <- act_one_recipes(encounters),
+  def cases(:act_one, seeds) do
+    for {character, recipe} <- act_one_recipes(),
         prepared = Scenario.prepare(recipe),
         seed <- seeds do
       {combat, rng} = Scenario.build(prepared, seed)
 
-      test_case = %{
+      %{
         suite: :act_one,
+        character: character,
         variant: recipe["encounter"],
         seed: seed,
         combat: combat,
         rng: rng,
         deck: deck(combat)
       }
-
-      if character, do: Map.put(test_case, :character, character), else: test_case
     end
   end
 
-  defp act_one_recipes(:original), do: Enum.map(@encounters, &{nil, act_one_recipe(&1, @starter)})
-
-  defp act_one_recipes(:expanded),
-    do:
-      act_one_recipes(:original) ++
-        Enum.map(@hard_encounters, &{nil, act_one_recipe(&1, @drafted)})
-
-  defp act_one_recipes(:multi_character) do
+  defp act_one_recipes do
     {pools, _rng} = RunEncounterDeck.deal(:exordium, 0, RNG.new(0))
     first = Enum.sort(pools.first)
     elites = Enum.sort(pools.elite)
@@ -186,17 +168,6 @@ defmodule SpireML.Tactical.Benchmark do
         {action, rng} = policy.(combat, rng)
         finish(Position.step(combat, action), rng, policy, suite, start_turn, left - 1)
     end
-  end
-
-  defp act_one_recipe(encounter, cards) do
-    %{
-      "mode" => "combat",
-      "start" => "setup",
-      "cards" => cards,
-      "encounter" => encounter,
-      "copies" => 1,
-      "relics" => ["BoardGame:BurningBlood"]
-    }
   end
 
   # The first lethal needs three attacks. The second needs Bash before the Strike.

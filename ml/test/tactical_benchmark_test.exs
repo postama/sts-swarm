@@ -49,7 +49,7 @@ defmodule SpireML.TacticalBenchmarkTest do
       assert result.tradeoff.cases == 4
       assert result.tradeoff.variants[0].cases == 2
       assert result.tradeoff.variants[1].cases == 2
-      assert result.act_one.cases == 8
+      assert result.act_one.cases == 56
     end
   end
 
@@ -83,21 +83,8 @@ defmodule SpireML.TacticalBenchmarkTest do
     assert Baseline.greedy_action(frame) == :end_turn
   end
 
-  test "expanded Act I includes elites with the drafted deck" do
-    cases = Benchmark.cases(:act_one, 1..1, :expanded)
-    assert length(cases) == 7
-
-    sentries = Enum.find(cases, &(&1.variant == "BoardGame:3 Sentries"))
-    assert length(sentries.combat.enemy_order) == 3
-    assert "BGUppercut+" in Map.values(sentries.combat.catalog.copies)
-
-    result = Benchmark.evaluate(cases, fn _ -> &Baseline.greedy/2 end, 120)
-    assert result.act_one.cases == 7
-    assert result.act_one.truncated == 0
-  end
-
   test "multi-character Act I pairs the four physical starters and three drafted elites" do
-    cases = Benchmark.cases(:act_one, 101..104, :multi_character)
+    cases = Benchmark.cases(:act_one, 101..104)
     assert length(cases) == 112
 
     starters = [

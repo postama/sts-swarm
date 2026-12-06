@@ -3,25 +3,24 @@ defmodule SpireML.Scenario do
 
   alias Spire.{
     Actor,
-    Card,
     Catalog,
     Combat,
     Die,
-    Effect,
     Encounter,
     EncounterLineup,
-    Program,
-    Quantity
+    RNG,
+    Run,
+    RunItems,
+    RunMap,
+    State,
+    Zones
   }
 
-  alias Spire.{RNG, Run, RunItems, RunMap, State, Target, Zones}
   alias Spire.Content.BoardGame.{Cards, Encounters, Maps, Monsters, Relics}
   alias Spire.RunMap.Room
 
   @player "player"
   @regions [:exordium, :city, :beyond]
-  @self Target.relative(:self)
-  @target Target.relative(:target)
 
   defdelegate combat_starter(character), to: SpireML.Character
 
@@ -64,7 +63,7 @@ defmodule SpireML.Scenario do
     {values, scenario_rng} =
       Enum.map_reduce(1..9, RNG.new(scenario_seed), fn _, rng -> RNG.random(rng) end)
 
-    [hp, block, strength, weak, enemy_hp, enemy_block, vulnerable, amount, die] = values
+    [hp, block, strength, weak, enemy_hp, enemy_block, vulnerable, _fixture_amount, die] = values
 
     {encounter, _, scenario_rng} =
       EncounterLineup.prepare(
@@ -80,8 +79,7 @@ defmodule SpireML.Scenario do
     enemy_hps =
       Enum.map(encounter.members, fn {enemy, _row} -> 1 + trunc(enemy_hp * enemy.hp) end)
 
-    cards = prepared.cards ++ fixture_cards(recipe, amount)
-    {deck, catalog} = physical_deck(cards, recipe["copies"])
+    {deck, catalog} = physical_deck(prepared.cards, recipe["copies"])
     {deck, _} = RNG.shuffle(scenario_rng, deck)
     relics = prepared.relics
 
@@ -162,23 +160,6 @@ defmodule SpireML.Scenario do
 
   defp run_maps(%{"maps" => "board_game"}, seed), do: Maps.generate(seed)
 
-  defp run_maps(%{"map_layouts" => acts}, seed) do
-    layouts =
-      Map.new(@regions, fn region ->
-        variants =
-          acts
-          |> Map.fetch!(Atom.to_string(region))
-          |> Enum.map(fn %{"rooms" => rooms, "paths" => paths, "start" => start} ->
-            rooms = Enum.map(rooms, fn [key, row, space] -> {key, row, map_space(space)} end)
-            %{rooms: rooms, paths: Enum.map(paths, &List.to_tuple/1), start: start}
-          end)
-
-        {region, variants}
-      end)
-
-    Maps.generate(seed, layouts)
-  end
-
   defp run_maps(%{"acts" => acts}, _seed) do
     Map.new(@regions, fn region ->
       %{"rooms" => rooms, "paths" => paths, "start" => start} =
@@ -194,13 +175,8 @@ defmodule SpireML.Scenario do
   end
 
   defp run_maps(recipe, seed)
-       when not is_map_key(recipe, "maps") and not is_map_key(recipe, "map_layouts") and
-              not is_map_key(recipe, "acts"),
+       when not is_map_key(recipe, "maps"),
        do: Maps.generate(seed)
-
-  defp map_space("dark"), do: :dark
-  defp map_space("light"), do: :light
-  defp map_space(kind), do: room_kind(kind)
 
   defp room_kind("combat"), do: :combat
   defp room_kind("elite"), do: :elite
@@ -219,46 +195,4 @@ defmodule SpireML.Scenario do
     {Enum.map(instances, &elem(&1, 0)),
      Catalog.new(Enum.uniq_by(cards, & &1.key), Map.new(instances))}
   end
-
-  defp fixture_cards(%{"fixtures" => fixtures, "amounts" => [low, high]}, fraction) do
-    amount = low + trunc(fraction * (high - low + 1))
-    Enum.map(fixtures, &fixture_card(&1, amount))
-  end
-
-  defp fixture_cards(_, _), do: []
-
-  defp fixture_card(kind, amount) do
-    hit = Program.hits(@self, [@target], [q(:damage, amount)])
-    repeated = Program.hits(@self, [@target], [q(:damage, amount)], q(:count, 2))
-    block = Effect.gain_card_block(@self, q(:block, amount))
-    heal = Effect.heal(@self, q(:hp, amount))
-    loss = Effect.lose_hp(@self, q(:hp, amount))
-    expose = Effect.apply_vulnerable(@target, q(:vulnerable, 1))
-
-    {body, target} =
-      case kind do
-        "hit" -> {hit, :enemy}
-        "repeat" -> {repeated, :enemy}
-        "block" -> {block, :none}
-        "heal" -> {heal, :none}
-        "loss" -> {loss, :none}
-        "hit_expose" -> {Program.sequence([hit, expose]), :enemy}
-        "expose_hit" -> {Program.sequence([expose, hit]), :enemy}
-        "loss_block" -> {Program.sequence([loss, block]), :none}
-        "expose_repeat" -> {Program.sequence([expose, repeated]), :enemy}
-        "block_loss" -> {Program.sequence([block, loss]), :none}
-        "loss_heal" -> {Program.sequence([loss, heal]), :none}
-        "heal_loss" -> {Program.sequence([heal, loss]), :none}
-      end
-
-    Card.new(
-      "fixture/" <> kind,
-      q(:energy, 1),
-      if(target == :enemy, do: :attack, else: :skill),
-      body,
-      target: target
-    )
-  end
-
-  defp q(unit, amount), do: Quantity.literal(unit, amount)
 end

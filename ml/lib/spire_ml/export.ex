@@ -65,7 +65,7 @@ defmodule SpireML.Export do
 
   defp fixtures(predict, parameters, schema, network, compiler) do
     cases =
-      Benchmark.cases(:act_one, [101], :multi_character)
+      Benchmark.cases(:act_one, [101])
       |> Enum.group_by(& &1.character)
       |> then(fn grouped ->
         for {character, index} <- Enum.with_index([:ironclad, :silent, :defect, :watcher]),

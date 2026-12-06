@@ -1,75 +1,21 @@
-# Local mechanics training
+# Local Tactical and Strategic training
 
-This sibling Elixir project trains an action-conditioned predictor for the board-game
-simulator. It uses Nx 1.0.0, Axon 0.9.0, and Polaris 0.2.0. Tests, dataset
-generation and throughput benchmarks use the native BEAM path with
-`Nx.BinaryBackend`. The recorded training run uses the optional EXLA 1.0.0
-CPU compiler. The simulator is a path dependency and carries no ML dependencies.
+This Elixir project trains Tactical combat and Strategic campaign models for
+the board-game simulator. It uses Nx 1.0.0, Axon 0.9.0, and Polaris 0.2.0,
+with `Nx.BinaryBackend` for tests and EXLA 1.0.0 CPU compilation for the
+accelerated experiments. The simulator is a path dependency.
 
-## Reproduce Phase 0
-
-From this directory, with Elixir 1.18+ and OTP 27+:
-
-```sh
-mix deps.get
-mix test
-mix format --check-formatted
-mix spire.dataset
-mix spire.bench
-MIX_ENV=accelerated mix spire.train --dataset DATASET_SHA256
-MIX_ENV=accelerated mix spire.eval --training TRAINING_SHA256
-```
-
-Each command accepts `--manifest` and `--root`, defaulting to
-`experiments/phase0.v1.json` and `artifacts/`. Copy the printed dataset ID into
-the training command and the printed training ID into the evaluation command.
-The manifest fixes scenario recipes, seed ranges, model configuration, and the
-benchmark workload. The first accelerated build needs the platform's C++ build
-tools and an EXLA-supported CPU target. A copy of the manifest with
-`model.compiler` set to `"evaluator"` can run training and evaluation with
-`Nx.BinaryBackend` in the default Mix environment. The artifact index records the simulator revision and
-source digest, generator source, dependency lock, and runtime. Training also
-records the encoder schema and training source, and the checkpoint stores model
-parameters and Adam state. Artifacts are immutable local ETF files addressed by
-SHA-256. Load artifacts from trusted local runs.
-
-## Scenario and dataset contracts
+## Scenario recipes
 
 `SpireML.Scenario.build(recipe, seed)` returns a seeded combat or run and an
-independent action-sampling RNG. For repeated builds, call `Scenario.prepare/1`
-once and reuse the prepared recipe. `SpireML.Dataset.rows(spec, split, range)`
-replays a seed range independently of partitioning or dispatch order. A worker
-can reproduce a shard from the pinned dataset spec, split name and seed range.
+independent action-sampling RNG. Call `Scenario.prepare/1` once to reuse a recipe
+across seeds.
 
-The supervised dataset samples up to two legal card plays from controlled
-single-enemy combat frames. These are constructed mechanics probes, with random
-public HP, Block and statuses. They do not estimate the natural frequency of
-game states. The benchmark also starts full combats from setup. Run recipes
-support deterministic worker replay and full-run rollouts.
+Run recipes deal the bundled printed Act I–III layouts by default or with
+`"maps": "board_game"`. An explicit `"acts"` recipe supplies one map per Act
+with fixed room kinds. Run recipes also accept `"act_four_unlocked"`.
 
-A `"mode": "run"` recipe defaults to the bundled printed Act I–III boards
-(`"maps": "board_game"`, or omitting map keys), calling
-`Spire.Content.BoardGame.Maps.generate/1`. It can also pass custom
-`"map_layouts"` to deal seeded maps. Supply a nonempty list of layouts for each
-of `"exordium"`, `"city"`, and `"beyond"`. Each layout has `"start"`, `"paths"`
-as `[from, to]` pairs, and `"rooms"` as `[key, row, space]` triples. Use `"dark"`
-for eight dark slots and `"light"` for seven light slots. Fixed spaces use the
-room kinds `"combat"`, `"elite"`, `"event"`, `"campfire"`, `"treasure"`,
-`"shop"`, and `"boss"`. Each route starts at a fixed encounter in row 0,
-advances one row per edge, and leads to a single boss. Alternatively, `"acts"`
-takes one explicit map with fixed room kinds per Act. All recipe forms accept
-the optional boolean `"act_four_unlocked"`. All dealt room tokens are visible at
-Act setup.
-
-A training example contains the pre-action `Spire.ModelObservation`, the
-selected legal reference from that frame, and a separate label vector derived
-from the next public frame after executing the play. Labels are player HP and
-Block deltas, enemy HP and Block deltas, and enemy defeat. A preview boundary
-check excludes choices and hidden chance. The preview trace, RNG, and private
-checkpoints stay out of the examples. The dataset tracks attempted and excluded
-decisions.
-
-## Encoding and evaluation
+## Encoding
 
 | Input | Shape | Meaning |
 | --- | --- | --- |
@@ -96,16 +42,7 @@ discarded segment and padded entities are masked.
 
 The native model pools mechanics over each entity and action. A pre-RMSNorm
 Transformer encodes each board once. A dedicated value head reads the board,
-and the policy head also reads action incidence and pooled actor deltas. The pooled MLP baseline
-uses the same fields and masks, with mean token pooling and per-entity feedforward
-layers. The constant baseline uses training-set mean deltas and defeat
-prevalence. The manifest specifies disjoint seed ranges for validation and
-five held-out slices. The card slice holds out both the base and upgraded
-versions of Iron Wave and Heavy Blade. The relic slice samples Anger to probe
-Wrist Blade's zero-cost attack bonus. The enemy slice uses Blue Slaver. The
-synthetic slices test larger effect amounts and held-out compositions of
-familiar effects. Each evaluation reports sample counts, four per-target
-MAEs, defeat Brier score, and metrics for each training seed.
+and the policy head also reads action incidence and pooled actor deltas.
 
 ## Tactical combat self-play
 
@@ -120,8 +57,8 @@ The task uses the accelerated Mix environment by default. It accepts
 and `artifacts/`. The manifest pins independent training and evaluation seed
 ranges, the search budget, and the optimizer settings. Round 1 searches with a fresh
 policy/value network and a vocabulary built from the opening training frames.
-Subsequent rounds use the preceding checkpoint and continue its Adam state. The v2
-manifest adds a replay window, drafted-deck elite encounters, and parallel
+Subsequent rounds use the preceding checkpoint and continue its Adam state.
+Training uses a replay window, drafted-deck elite encounters, and parallel
 combat workers that batch their leaf predictions. Trajectories
 contain public frames, root visit fractions, and terminal win and HP-fraction
 labels. Truncated combats are counted and excluded from training.

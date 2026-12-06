@@ -278,12 +278,8 @@ defmodule SpireML.TacticalModelTest do
   end
 
   test "shared frame encoding preserves independent action features across enemy targets" do
-    test_case =
-      :act_one
-      |> Benchmark.cases(1..1, :expanded)
-      |> Enum.find(&(&1.variant == "BoardGame:3 Sentries"))
-
-    frame = Position.frame(test_case.combat)
+    combat = combat("ironclad", ["BGStrike_R", "BGBash"], "BoardGame:3 Sentries")
+    frame = Position.frame(combat)
     assert length(frame.actions) > 3
 
     prepared = Model.prepare(frame)
@@ -423,13 +419,13 @@ defmodule SpireML.TacticalModelTest do
            ) == [{0.0, 1.0, nil}, {0.125, nil, 1.0}]
   end
 
-  defp combat(character, cards) do
+  defp combat(character, cards, encounter \\ "BGCultist") do
     {combat, _} =
       Scenario.build(
         %{
           "mode" => "combat",
           "character" => character,
-          "encounter" => "BGCultist",
+          "encounter" => encounter,
           "start" => "play",
           "cards" => cards,
           "relics" => []

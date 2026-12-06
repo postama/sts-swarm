@@ -132,7 +132,8 @@ defmodule SpireML.StrategicTest do
     guided = play.(&TacticalModel.prediction(predict, state.model_state, schema, &1))
 
     capture_io(fn ->
-      assert %{experiment: experiment, rounds: [first]} = Strategic.run(spec, root, initial)
+      assert %{experiment: experiment, rounds: [first]} =
+               Strategic.run(spec, root, tactical_checkpoint: initial)
 
       assert Artifact.read(root, :strategic_experiment, experiment).initial_tactical_checkpoint ==
                initial

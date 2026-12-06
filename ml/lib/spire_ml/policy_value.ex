@@ -9,7 +9,7 @@ defmodule SpireML.PolicyValue do
     do: Encoder.batch(prepared, schema)
 
   def build(schema, config, value_name, outputs_name) do
-    {board, actions, mask} = Model.features(:attention, schema, config)
+    {board, actions, mask} = Model.features(schema, config)
 
     logits =
       Axon.dense(actions, 1,

@@ -2,22 +2,13 @@ defmodule SpireML.Encoder do
   @moduledoc "Tensorizes public combat and run action candidates. References are used only while joining the frame."
   alias SpireTactical.Features
 
-  @label_scales [20.0, 20.0, 20.0, 20.0, 1.0]
-
-  def schema(examples) do
-    examples
-    |> Stream.map(&prepare(&1.observation, &1.action))
-    |> schema_from_prepared()
-  end
-
   def schema_from_prepared(prepared) do
     vocabulary = prepared |> token_categories() |> Enum.with_index(2) |> Map.new()
 
     %{
       version: Features.version(),
       vocabulary: vocabulary,
-      scales: Features.scales(),
-      label_scales: @label_scales
+      scales: Features.scales()
     }
   end
 
@@ -52,7 +43,6 @@ defmodule SpireML.Encoder do
   end
 
   defdelegate input_shapes(), to: Features
-  defdelegate prepare(observation, reference), to: Features
   defdelegate prepare_tactical(observation, reference, preview), to: Features
   defdelegate prepare_tactical_frame(observation, references, previews), to: Features
 
@@ -66,7 +56,4 @@ defmodule SpireML.Encoder do
       {name, Nx.tensor(array, type: type)}
     end)
   end
-
-  def normalized_labels(labels), do: Enum.zip_with(labels, @label_scales, &(&1 / &2))
-  def label_scales, do: @label_scales
 end

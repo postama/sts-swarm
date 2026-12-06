@@ -74,32 +74,15 @@ defmodule SpireML.ScenarioTest do
   end
 
   test "seeded run recipes deal all three acts and observe the current act after advancement" do
-    layouts =
-      Map.new(@acts, fn act ->
-        variants =
-          if act == "exordium", do: [layout(act), layout("alternate")], else: [layout(act)]
-
-        {act, variants}
-      end)
-
-    recipe =
-      Map.merge(@recipe, %{
-        "map_layouts" => layouts,
-        "act_four_unlocked" => true
-      })
-
+    recipe = Map.put(@recipe, "act_four_unlocked", true)
     prepared = Scenario.prepare(recipe)
     {run, rng} = Scenario.build(prepared, 42)
     assert {run, rng} == Scenario.build(recipe, 42)
-    {other, _} = Scenario.build(prepared, 43)
-    refute run.maps == other.maps
 
     city = run |> finish_opening() |> advance()
 
-    for current <- [run, city, advance(city)],
-        act = Atom.to_string(current.region) do
+    for current <- [run, city, advance(city)] do
       map = current.maps[current.region]
-      assert Enum.any?(layouts[act], &(&1["start"] == map.start))
       assert Enum.count(Map.values(map.rooms), & &1.burning) == 1
 
       observation = ModelObservation.observe(current)
@@ -139,11 +122,4 @@ defmodule SpireML.ScenarioTest do
 
   # Start from the post-boss checkpoint to exercise act entry without simulating the fights.
   defp advance(run), do: Run.step(%{run | phase: :boss_defeated}, :advance_region)
-
-  defp layout(prefix) do
-    spaces = ["combat"] ++ List.duplicate("dark", 8) ++ List.duplicate("light", 7) ++ ["boss"]
-    rooms = Enum.with_index(spaces, fn space, row -> ["#{prefix}/#{row}", row, space] end)
-    keys = Enum.map(rooms, &hd/1)
-    %{"rooms" => rooms, "paths" => Enum.zip_with(keys, tl(keys), &[&1, &2]), "start" => hd(keys)}
-  end
 end

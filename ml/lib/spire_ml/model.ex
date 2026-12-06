@@ -4,16 +4,8 @@ defmodule SpireML.Model do
   alias Axon.Activations
   alias SpireML.Encoder
 
-  def build(kind, schema, config) do
-    {_board, action, _legal} = features(kind, schema, config)
-
-    action
-    |> Axon.nx(fn x -> x |> Nx.slice_along_axis(0, 1, axis: 1) |> Nx.squeeze(axes: [1]) end)
-    |> Axon.dense(5, name: "outcomes")
-  end
-
   @doc false
-  def features(kind, %{version: version} = schema, %{"width" => width, "heads" => heads} = config) do
+  def features(%{version: version} = schema, %{"width" => width, "heads" => heads} = config) do
     unless version == SpireTactical.Features.version(),
       do: raise(ArgumentError, "model requires feature schema version 3")
 
@@ -28,7 +20,7 @@ defmodule SpireML.Model do
         {name, Axon.input(name, shape: shape)}
       end)
 
-    pooled = mechanics(kind, schema, width, inputs)
+    pooled = mechanics(schema, width, inputs)
     board_owners = inputs["entity_owners"]
     board_mask = inputs["entity_mask"]
 
@@ -38,15 +30,11 @@ defmodule SpireML.Model do
       |> Axon.dense(width, activation: :tanh, name: "entities")
 
     entities =
-      if kind == :attention do
-        Enum.reduce(1..layers, entities, fn layer, hidden ->
-          name = "board_#{layer}"
-          normalized = rms_norm(hidden, width, name <> "_attention_norm")
-          attention(hidden, normalized, board_mask, heads, width, name)
-        end)
-      else
-        entities
-      end
+      Enum.reduce(1..layers, entities, fn layer, hidden ->
+        name = "board_#{layer}"
+        normalized = rms_norm(hidden, width, name <> "_attention_norm")
+        attention(hidden, normalized, board_mask, heads, width, name)
+      end)
 
     board = Axon.layer(&board_pool/3, [entities, board_mask], name: "board_pool")
 
@@ -74,7 +62,7 @@ defmodule SpireML.Model do
     {board, actions, inputs["legal_mask"]}
   end
 
-  defp mechanics(kind, schema, width, inputs) do
+  defp mechanics(schema, width, inputs) do
     vocabulary_size = Map.get(schema, :vocabulary_capacity, map_size(schema.vocabulary) + 2)
 
     tags =
@@ -92,15 +80,9 @@ defmodule SpireML.Model do
     owners = Axon.concatenate(inputs["entity_owners"], inputs["action_owners"])
 
     weights =
-      case kind do
-        :attention ->
-          tokens
-          |> Axon.dense(1, name: "mechanics_scores")
-          |> Axon.nx(fn scores -> Nx.exp(Nx.clip(scores, -10, 10)) end)
-
-        :pooled ->
-          Axon.nx(tokens, fn embeddings -> Nx.broadcast(1.0, {Nx.axis_size(embeddings, 0), 1}) end)
-      end
+      tokens
+      |> Axon.dense(1, name: "mechanics_scores")
+      |> Axon.nx(fn scores -> Nx.exp(Nx.clip(scores, -10, 10)) end)
 
     Axon.layer(&segmented_pool/5, [tokens, weights, inputs["token_owners"], owners],
       name: "mechanics_pool"
@@ -230,19 +212,5 @@ defmodule SpireML.Model do
   defnp broadcast_board(board, legal, _opts) do
     {batch, actions} = Nx.shape(legal)
     board |> Nx.new_axis(1) |> Nx.broadcast({batch, actions, Nx.axis_size(board, 1)})
-  end
-
-  defn loss(labels, predictions) do
-    actual_deltas = Nx.slice_along_axis(labels, 0, 4, axis: 1)
-    deltas = Nx.slice_along_axis(predictions, 0, 4, axis: 1)
-    actual_defeat = Nx.slice_along_axis(labels, 4, 1, axis: 1)
-    defeat_logit = Nx.slice_along_axis(predictions, 4, 1, axis: 1)
-
-    Nx.mean(Nx.abs(actual_deltas - deltas)) +
-      0.2 *
-        Nx.mean(
-          Nx.max(defeat_logit, 0) - defeat_logit * actual_defeat +
-            Nx.log1p(Nx.exp(-Nx.abs(defeat_logit)))
-        )
   end
 end

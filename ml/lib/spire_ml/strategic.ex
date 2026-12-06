@@ -6,13 +6,7 @@ defmodule SpireML.Strategic do
   alias SpireML.Tactical
   alias SpireML.Tactical.Inference
 
-  def run(spec, root, checkpoints \\ [])
-
-  def run(spec, root, tactical_checkpoint)
-      when is_binary(tactical_checkpoint) or is_nil(tactical_checkpoint),
-      do: run(spec, root, tactical_checkpoint: tactical_checkpoint)
-
-  def run(spec, root, checkpoints) when is_list(checkpoints) do
+  def run(spec, root, checkpoints \\ []) when is_list(checkpoints) do
     validate!(spec)
     scenario = Scenario.prepare(spec["scenario"])
     provenance = Map.put(Manifest.provenance(), :strategic_source, source_id())
