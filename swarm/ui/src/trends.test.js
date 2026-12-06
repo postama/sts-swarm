@@ -133,3 +133,17 @@ test("catalog names and exports use the filtered, sorted dashboard view", () => 
   assert.doesNotMatch(markdown, /Dropkick/);
   assert.deepEqual(JSON.parse(trendsJson(filtered)), filtered);
 });
+
+test("relics and run-enders can sort numerically and reverse by name", () => {
+  const secondRelic = "BoardGame:Anchor";
+  const data = new Map(rollups);
+  data.set("beta:1", rollup({ silent: totals({
+    relics: { [secondRelic]: [1, 9, 1] }, killed_by: { [secondKiller]: 1 },
+  }) }));
+  const { relics, runEnders } = aggregateTrends(experiments, data, {
+    ascension: 0, relicSort: { key: "avgFloors", direction: "desc" },
+    runEnderSort: { key: "name", direction: "desc" },
+  });
+  assert.deepEqual(relics.map(({ key }) => key), [secondRelic, relic]);
+  assert.deepEqual(runEnders.map(({ key }) => key), [killer, secondKiller]);
+});

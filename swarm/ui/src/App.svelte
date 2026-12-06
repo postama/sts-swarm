@@ -14,6 +14,9 @@
   let count = $state(initialWorkerSlots.count);
   let inviteUrl = $state("");
   let copyStatus = $state("");
+  let mismatchDismissed = $state(false);
+  let connection = $derived(report.joined ? "Connected" : report.connecting ? "Connecting" : "Offline");
+  $effect(() => { if (!report.engineMismatch) mismatchDismissed = false; });
   let inviteField = $state();
   let report = $state.raw();
   const session = createSession(() => { report = session.snapshot(); });
@@ -30,11 +33,11 @@
   ]);
 
   const navigation = [
-    { id: "experiments", label: "Experiments", icon: "▤" },
-    { id: "trends", label: "Trends", icon: "↗" },
-    { id: "workers", label: "Workers", icon: "⌁" },
-    { id: "contribute", label: "Contribute", icon: "◉" },
-    { id: "settings", label: "Settings", icon: "⚙" },
+    { id: "experiments", label: "Experiments", icon: "M5 3h8l3 3v11H5z M12 3v4h4 M8 10h5 M8 13h5" },
+    { id: "trends", label: "Trends", icon: "M3 16V4 M3 16h14 M6 12l4-4 3 2 4-5 M13 5h4v4" },
+    { id: "workers", label: "Workers", icon: "M2 10h4l2-5 4 10 2-5h4" },
+    { id: "contribute", label: "Contribute", icon: "M11 2 4 11h5l-1 7 8-10h-6z" },
+    { id: "settings", label: "Settings", icon: "M8 3h4l.5 2 1.5.9 2-.6 2 3.4-1.5 1.4v1.8l1.5 1.4-2 3.4-2-.6-1.5.9-.5 2H8l-.5-2-1.5-.9-2 .6-2-3.4 1.5-1.4v-1.8L2 8.7l2-3.4 2 .6L7.5 5z M12 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" },
   ];
 
   function navigate(view) {
@@ -84,7 +87,7 @@
     setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
 
-  function changeRoom(event) {
+  function changeChannel(event) {
     form.room = event.currentTarget.value;
     if (form.room !== report.room) form.admin = "";
   }
@@ -107,8 +110,17 @@
   }
 </script>
 
+{#snippet connectionStatus()}
+  <div class="connection-status" role="status">
+    <span class="badge {report.joined ? "emerald" : report.connecting ? "amber" : "rose"}">
+      <span class="status-dot" aria-hidden="true"></span>{connection}
+    </span>
+    <span>{report.connected} {report.connected === 1 ? "peer" : "peers"}</span>
+  </div>
+{/snippet}
+
 {#snippet inviteButton()}
-  <button id="invite" disabled={!report.publicKey} onclick={copyInvite}>Copy Worker Invite</button>
+  <button id="invite" disabled={!report.publicKey} onclick={copyInvite}><span class="md:hidden">Copy invite</span><span class="hidden md:inline">Copy Worker Invite</span></button>
 {/snippet}
 
 <div class="layout">
@@ -117,29 +129,43 @@
     <nav aria-label="Swarm">
       {#each navigation as item (item.id)}
         <button id={`show-${item.id}`} class:current={page === item.id} aria-current={page === item.id ? "page" : undefined}
-          onclick={() => navigate(item.id)}><span aria-hidden="true">{item.icon}</span>{item.label}</button>
+          onclick={() => navigate(item.id)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={item.icon} /></svg>
+          {item.label}</button>
       {/each}
     </nav>
-    <div class="sidebar-room"><span class="connection-dot" class:online={report.joined}></span>Room <strong>{report.room}</strong></div>
+    <div class="sidebar-connection">{@render connectionStatus()}</div>
   </aside>
 
   <main class="workspace">
-    <div class="topbar">
-      <div class="flex min-w-0 items-center gap-2"><span class="connection-dot" class:online={report.joined}></span>
-        <span class="truncate">{report.room}</span><span class="muted">· {report.joined ? "Connected" : report.busy ? "Connecting" : "Offline"}</span>
-      </div>
+    <div class={["topbar", page === "workers" && "workers-topbar"]}>
+      <div class="md:hidden">{@render connectionStatus()}</div>
       {#if page !== "workers"}{@render inviteButton()}{/if}
     </div>
     {#if copyStatus}
       <div class="notice" role="status">
-        {copyStatus}
+        <div class="notice-line">{copyStatus}
+          <button class="text-button" aria-label="Dismiss invite notice" onclick={() => { copyStatus = ""; }}>Dismiss</button>
+        </div>
         {#if copyStatus !== "Worker invite copied."}
           <input bind:this={inviteField} id="invite-url" aria-label="Worker invite URL" readonly value={inviteUrl} onclick={(event) => event.currentTarget.select()} />
         {/if}
       </div>
     {/if}
-    {#if report.error}<p class="notice error" role="alert">{report.error}</p>{/if}
-    {#if report.engineMismatch}<p id="engine-mismatch" class="notice" role="status">Peer on different engine — reload that tab</p>{/if}
+    {#if report.error}
+      <div class="notice notice-line error" role="alert">{report.error}
+        <button class="text-button" aria-label="Dismiss error" onclick={session.dismissError}>Dismiss</button>
+      </div>
+    {/if}
+    {#if report.engineMismatch && !mismatchDismissed}
+      <div id="engine-mismatch" class="notice notice-line" role="status">
+        <span>A peer is using a different engine version. Reload to check for updates.</span>
+        <div class="flex gap-3">
+          <button onclick={() => location.reload()}>Reload</button>
+          <button class="text-button" aria-label="Dismiss engine notice" onclick={() => { mismatchDismissed = true; }}>Dismiss</button>
+        </div>
+      </div>
+    {/if}
 
     {#if page === "experiments"}
       <div id="experiments">
@@ -147,7 +173,7 @@
           closeDetail={() => { detail = undefined; }} />
       </div>
     {:else if page === "trends"}
-      <Trends {report} {session} {analytics} {analyticsRequests} />
+      <Trends {report} {session} {analytics} {analyticsRequests} showExperiments={() => navigate("experiments")} />
     {:else if page === "workers"}
       <div id="worker-view">
         <header class="page-head">
@@ -166,7 +192,7 @@
             <article class="panel worker-card">
               <div class="flex items-center justify-between gap-3">
                 <h2 class="font-mono" title={peer.peerId}>{short(peer.peerId)}</h2>
-                <span class="badge" class:positive={live}>{live ? "Live" : "Stale"}</span>
+                <span class="badge {live ? "emerald" : "slate"}">{live ? "Live" : "Stale"}</span>
               </div>
               <p class="muted mt-2">{peer.runtime}{peer.peerId === report.peerId ? " · This browser" : ""}</p>
               <dl class="mt-4 grid grid-cols-3 gap-2">
@@ -176,18 +202,21 @@
               </dl>
             </article>
           {:else}
-            <p class="panel empty sm:col-span-2 xl:col-span-3">No worker peers have connected yet.</p>
+            <div class="panel empty sm:col-span-2 xl:col-span-3">
+              <p>No worker peers have connected yet.</p>
+              <button class="mt-3" onclick={() => navigate("contribute")}>Contribute from this browser</button>
+            </div>
           {/each}
         </section>
       </div>
     {:else if page === "contribute"}
       <header class="page-head">
-        <div><h1>Contribute</h1><p class="muted">Run simulation chunks from this room in your browser.</p></div>
+        <div><h1>Contribute</h1><p class="muted">Run self-play simulations in this browser.</p></div>
       </header>
       <section class="panel padded">
         <div class="panel-heading">
-          <div><h2>Browser compute</h2><p id="status" class="muted" role="status">{report.error || (report.initializing ? "Booting Popcorn workers…" : report.workers ? "Contributing to this room" : "Compute is off")}</p></div>
-          <span class="badge" class:positive={report.workers > 0}>{report.workers ? "Enabled" : "Off"}</span>
+          <div><h2>Browser compute</h2><p id="status" class="muted" class:loading={report.initializing} role="status">{report.error || (report.initializing ? "Booting Popcorn workers…" : report.workers ? "Contributing to the swarm" : "Compute is off")}</p></div>
+          <span class="badge {report.workers ? "emerald" : report.initializing ? "amber" : "slate"}">{report.workers ? "Active" : report.initializing ? "Starting" : "Off"}</span>
         </div>
         <div class="flex flex-wrap items-end gap-3">
           <label>Worker slots<select id="worker-count" bind:value={count} disabled={report.workers > 0 || report.initializing}>
@@ -220,12 +249,12 @@
       </section>
     {:else}
       <header class="page-head">
-        <div><h1>Settings</h1><p class="muted">Manage room connectivity and signing keys.</p></div>
+        <div><h1>Settings</h1><p class="muted">Manage your connection and signing keys.</p></div>
       </header>
       <section id="debug" class="panel padded">
         <div class="panel-heading"><h2>Connection</h2></div>
         <form id="connect" class="form-grid" onsubmit={connect}>
-          <label>Room<input id="room" value={form.room} oninput={changeRoom} pattern={"[A-Za-z0-9_\\-]{1,64}"} required /></label>
+          <label>Swarm channel<input id="room" value={form.room} oninput={changeChannel} pattern={"[A-Za-z0-9_\\-]{1,64}"} required /></label>
           <label>Signaling URL<input id="signaling" bind:value={form.signaling} type="url" pattern="wss?://.+" required /></label>
           <label class="sm:col-span-2">ICE server override (JSON)
             <textarea id="ice" bind:value={form.ice} placeholder="Automatic" rows="3"></textarea>
@@ -233,7 +262,7 @@
           <label class="sm:col-span-2">Ed25519 public key
             <input id="admin" value={form.admin || (form.room === report.room ? report.publicKey ?? "" : "")}
               oninput={(event) => { form.admin = event.currentTarget.value; }}
-              class="font-mono" pattern={"[0-9a-f]{64}"} placeholder="Automatic for a new control room" />
+              class="font-mono" pattern={"[0-9a-f]{64}"} placeholder="Automatic for a new swarm channel" />
           </label>
           <div class="sm:col-span-2"><button id="join" class="primary" disabled={report.busy || report.initializing}>
             {report.publicKey ? "Reconnect with settings" : "Connect"}
@@ -242,7 +271,7 @@
       </section>
       <section class="panel padded">
         <div class="panel-heading"><h2>Admin keys</h2></div>
-        <p class="muted mb-4">{report.hasBackup ? "This browser can sign commands for the room. Keep the private backup secure." : "Import the room’s admin backup to sign commands."}</p>
+        <p class="muted mb-4">{report.hasBackup ? "This browser can sign commands. Keep the private backup secure." : "Import this swarm’s admin key to sign commands."}</p>
         <div class="flex flex-wrap gap-3">
           <button id="backup" disabled={!report.hasBackup} onclick={downloadBackup}>Back up key</button>
           <label class="file-button">Import key<input id="key-file" type="file" accept=".json,application/json"
@@ -256,8 +285,10 @@
       <section class="panel padded">
         <div class="panel-heading"><h2>Experiment storage</h2></div>
         <p class="mb-3" id="local-storage-status" role="status">{report.localStorageStatus}</p>
-        <button id="clear-local-cache" disabled={!report.canClearCache}
-          onclick={session.clearLocalCache}>Clear local cache</button>
+        <button id="clear-local-cache" class="danger" disabled={!report.canClearCache}
+          onclick={() => {
+            if (window.confirm("Clear experiments and results from this browser’s cache?")) void session.clearLocalCache();
+          }}>{report.clearingCache ? "Clearing cache…" : "Clear local cache"}</button>
       </section>
     {/if}
   </main>

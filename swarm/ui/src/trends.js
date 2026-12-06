@@ -58,7 +58,7 @@ function addCounts(map, key, counts) {
   map.set(key, total);
 }
 
-function sortCards(a, b, sortBy, direction) {
+function compareRows(a, b, sortBy, direction) {
   const left = a[sortBy];
   const right = b[sortBy];
   if (left == null && right != null) return 1;
@@ -85,6 +85,7 @@ function pickRateDelta(rounds) {
 
 export function aggregateTrends(experiments, rollups, {
   ascension, series = "all", character = "all", minOffers = 1, sortBy = "pickRate", direction = "desc",
+  relicSort, runEnderSort,
 }) {
   const filters = { ascension, series, character, minOffers, sortBy, direction };
   const rounds = matchingRounds(experiments, filters);
@@ -145,13 +146,15 @@ export function aggregateTrends(experiments, rollups, {
         key, name: formatCatalogKey(key), offered, picked, upgraded, pickRate: ratio(picked, offered),
         avgFloors: ratio(pickedFloors, picked), winRate: ratio(pickedWins, picked),
         pickRateDelta: pickRateDelta(offersByRound.get(key) ?? []),
-      })).sort((a, b) => sortCards(a, b, sortBy, direction)),
+      })).sort((a, b) => compareRows(a, b, sortBy, direction)),
     relics: [...relics].map(([key, [acquired, floors, wins]]) => ({
       key, name: formatCatalogKey(key), acquired, avgFloors: ratio(floors, acquired), winRate: ratio(wins, acquired),
-    })).sort((a, b) => b.acquired - a.acquired || a.key.localeCompare(b.key)),
+    })).sort((a, b) => relicSort ? compareRows(a, b, relicSort.key, relicSort.direction) :
+      b.acquired - a.acquired || a.key.localeCompare(b.key)),
     runEnders: [...deaths].map(([key, deaths]) => ({
       key, name: formatCatalogKey(key), deaths, lossShare: completeLosses ? ratio(deaths, losses) : null,
-    })).sort((a, b) => b.deaths - a.deaths || a.key.localeCompare(b.key)),
+    })).sort((a, b) => runEnderSort ? compareRows(a, b, runEnderSort.key, runEnderSort.direction) :
+      b.deaths - a.deaths || a.key.localeCompare(b.key)),
   };
 }
 

@@ -6,13 +6,17 @@
     runEnderColumns, trendsJson, trendsMarkdown } from "./trends.js";
 
   const maxAnalyticsRequests = 4;
-  let { report, session, analytics, analyticsRequests } = $props();
+  let { report, session, analytics, analyticsRequests, showExperiments } = $props();
   let ascensionChoice = $state();
   let seriesChoice = $state("all");
   let character = $state("all");
   let minOffers = $state(1);
   let sortBy = $state("pickRate");
   let direction = $state("desc");
+  let relicSort = $state();
+  let runEnderSort = $state();
+  let search = $state("");
+  let query = $derived(search.trim().toLowerCase());
   let notice = $state("");
 
   let rounds = $derived(campaignRounds(report.experiments));
@@ -21,7 +25,7 @@
   let seriesOptions = $derived(new Map(rounds.filter(({ manifest }) => manifest.ascension === ascension)
     .map(({ manifest }) => [manifest.series_id, manifest.label])));
   let series = $derived(seriesOptions.has(seriesChoice) ? seriesChoice : "all");
-  let filters = $derived({ ascension, series, character, minOffers: Math.max(0, Math.ceil(minOffers ?? 1)), sortBy, direction });
+  let filters = $derived({ ascension, series, character, minOffers: Math.max(0, Math.ceil(minOffers ?? 1)), sortBy, direction, relicSort, runEnderSort });
   let digests = $derived([...new Set(matchingRounds(rounds, filters).map(({ training }) => training.analytics_revision))]);
   let failed = $derived(digests.filter((digest) => analytics.get(digest) === "unavailable"));
   let pending = $derived(digests.some((digest) => !analytics.get(digest)?.version && !failed.includes(digest)));
@@ -52,9 +56,19 @@
     notice = "";
   });
 
-  function sort(key) {
-    direction = key === sortBy ? (direction === "asc" ? "desc" : "asc") : key === "name" ? "asc" : "desc";
-    sortBy = key;
+  function nextSort(previous, key) {
+    const direction = key === previous.key ? (previous.direction === "asc" ? "desc" : "asc") : key === "name" ? "asc" : "desc";
+    return { key, direction };
+  }
+
+  function sortCards(key) {
+    const next = nextSort({ key: sortBy, direction }, key);
+    sortBy = next.key;
+    direction = next.direction;
+  }
+
+  function searchRows(rows) {
+    return rows.filter(({ name, key }) => name.toLowerCase().includes(query) || key.toLowerCase().includes(query));
   }
 
   async function copyMarkdown() {
@@ -110,7 +124,7 @@
     </label>
   </div>
   <div class="mt-3 flex flex-wrap items-center gap-3 text-sm muted">
-    <p id="trends-status" role="status">
+    <p id="trends-status" class:loading={pending} role="status">
       {#if view.roundsTotal}
         {view.roundsLoaded}/{view.roundsTotal} rounds loaded
         {#if pending} · Fetching analytics…{/if}
@@ -122,27 +136,27 @@
     {#if failed.length}
       <button onclick={() => failed.forEach((digest) => analytics.delete(digest))}>Retry</button>
     {/if}
-    {#if notice}<p role="status">{notice}</p>{/if}
+    {#if notice}
+      <div class="notice-line" role="status">{notice}
+        <button class="text-button" onclick={() => { notice = ""; }}>Dismiss</button>
+      </div>
+    {/if}
   </div>
 </section>
 
-{#snippet dataTable(id, title, columns, rows, empty, sortable = false)}
+{#snippet dataTable(id, title, columns, rows, empty, sorting, sort)}
   {#if rows.length}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable table needs keyboard access.) -->
-    <div class="overflow-x-auto" role="region" aria-labelledby={id} tabindex="0">
+    <div class="table-scroll" role="region" aria-labelledby={id} tabindex="0">
       <table aria-label={title}>
         <thead>
           <tr>
             {#each columns as [key, label]}
               <th scope="col" class:text-right={key !== "name"}
-                aria-sort={sortable && sortBy === key ? (direction === "asc" ? "ascending" : "descending") : undefined}>
-                {#if sortable}
-                  <button class="min-h-8 border-0 bg-transparent px-0 py-0 text-inherit" onclick={() => sort(key)}>
-                    {label}{#if sortBy === key}<span aria-hidden="true">{direction === "asc" ? "↑" : "↓"}</span>{/if}
-                  </button>
-                {:else}
-                  {label}
-                {/if}
+                aria-sort={sorting.key === key ? (sorting.direction === "asc" ? "ascending" : "descending") : undefined}>
+                <button class="text-button text-inherit" onclick={() => sort(key)}>
+                  {label}{#if sorting.key === key}<span aria-hidden="true">{sorting.direction === "asc" ? "↑" : "↓"}</span>{/if}
+                </button>
               </th>
             {/each}
           </tr>
@@ -180,20 +194,36 @@
   <section class="panel" aria-labelledby="trends-cards">
     <div class="panel-heading">
       <h2 id="trends-cards">Cards</h2>
-      <label class="flex items-center gap-2">Min offers
-        <input id="trends-min-offers" class="w-20" type="number" min="0" step="1" bind:value={minOffers} />
-      </label>
+      <div class="grid w-full grid-cols-[minmax(0,1fr)_auto] items-end gap-2 sm:w-auto">
+        <label>Search cards and relics
+          <input id="trends-search" type="search" placeholder="Search by name" bind:value={search} />
+        </label>
+        <label>Min offers
+          <input id="trends-min-offers" class="w-20" type="number" min="0" step="1" bind:value={minOffers} />
+        </label>
+      </div>
     </div>
-    {@render dataTable("trends-cards", "Cards", cardColumns, view.cards, "No cards meet the minimum offer count.", true)}
+    {@render dataTable("trends-cards", "Cards", cardColumns, searchRows(view.cards),
+      query ? "No matching cards." : "No cards meet the minimum offer count.", { key: sortBy, direction }, sortCards)}
   </section>
 
   <section class="panel" aria-labelledby="trends-relics">
     <div class="panel-heading"><h2 id="trends-relics">Relics</h2></div>
-    {@render dataTable("trends-relics", "Relics", relicColumns, view.relics, "No relics acquired in these rounds.")}
+    {@render dataTable("trends-relics", "Relics", relicColumns, searchRows(view.relics),
+      query ? "No matching relics." : "No relics acquired in these rounds.",
+      relicSort ?? { key: "acquired", direction: "desc" },
+      (key) => { relicSort = nextSort(relicSort ?? { key: "acquired", direction: "desc" }, key); })}
   </section>
 
   <section class="panel" aria-labelledby="trends-run-enders">
     <div class="panel-heading"><h2 id="trends-run-enders">Top Run-Enders</h2></div>
-    {@render dataTable("trends-run-enders", "Top Run-Enders", runEnderColumns, view.runEnders, "No encounters ended a run in these rounds.")}
+    {@render dataTable("trends-run-enders", "Top Run-Enders", runEnderColumns, view.runEnders, "No encounters ended a run in these rounds.",
+      runEnderSort ?? { key: "deaths", direction: "desc" },
+      (key) => { runEnderSort = nextSort(runEnderSort ?? { key: "deaths", direction: "desc" }, key); })}
   </section>
+{:else if !pending && !view.roundsTotal}
+  <div class="panel empty">
+    <p>Trends appear after a Full-Run Self-Play round completes training.</p>
+    <button class="mt-3" onclick={showExperiments}>View experiments</button>
+  </div>
 {/if}

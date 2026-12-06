@@ -51,7 +51,8 @@ export function createSession(onChange) {
   let learning;
   let cancelTraining;
   const cachedManifests = new Set();
-  let localStorageStatus = "Connect to a room to use its browser cache.";
+  let localStorageStatus = "Connect to use the browser cache.";
+  let connecting = false;
   let clearingCache = false;
   let authority;
   let credentials;
@@ -118,7 +119,8 @@ export function createSession(onChange) {
     const totalSims = results.reduce((sum, { summary }) => sum + summary.count, 0);
     return {
       peerId, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
-      joined: mesh?.joined ?? false, connected: mesh?.ready.size ?? 0,
+      joined: mesh?.joined ?? false,
+      connecting: connecting || mesh?.rtc.socket.readyState === WebSocket.CONNECTING, connected: mesh?.ready.size ?? 0,
       runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error,
       canSign: Boolean(mesh && credentials), hasBackup: Boolean(credentials), selectedId,
       engineVersion, engineMismatch: mesh?.engineMismatch,
@@ -229,7 +231,7 @@ export function createSession(onChange) {
       for (const message of messages) {
         if (message.type === "manifest") cachedManifests.add(message.id);
       }
-      localStorageStatus = "Browser cache active for this room, public key, and engine.";
+      localStorageStatus = "Browser cache active.";
     } catch (reason) {
       localStorageStatus = `Browser cache write failed: ${reason.message}`;
     }
@@ -303,7 +305,7 @@ export function createSession(onChange) {
         selectedId = undefined;
         await localStore.clear();
         cachedManifests.clear();
-        localStorageStatus = "Browser cache cleared for this room, public key, and engine.";
+        localStorageStatus = "Browser cache cleared.";
       });
     } catch (reason) {
       localStorageStatus = `Browser cache could not be cleared: ${reason.message}`;
@@ -369,19 +371,23 @@ export function createSession(onChange) {
   async function connect(input) {
     if (busy || authority) return;
     busy = true;
+    connecting = true;
     error = "";
     notify();
     try {
       const target = input.room || defaultRoom;
-      if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the room name.");
+      if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the swarm channel.");
       const loadedVersion = await engineVersionPromise;
       if (!loadedVersion) throw new Error("Engine version metadata is unavailable.");
       const resolved = roomSettings(input.signaling, target, input.ice, defaults);
       const publicKey = input.admin.trim();
+      if (publicKey && !/^[0-9a-f]{64}$/.test(publicKey)) {
+        throw new Error("Enter the swarm’s Ed25519 public key (64 lowercase hex digits).");
+      }
       let access;
       if (workerInvite) {
         const pin = publicKey || savedRoomPin(resolved.url.origin, target);
-        if (!pin) throw new Error(`Open a worker invite to join ${target}.`);
+        if (!pin) throw new Error("Open a worker invite to connect to the swarm.");
         access = { pin: await pinAuthority(target, pin) };
       } else {
         access = await roomCredentials(resolved.url.origin, target, publicKey);
@@ -404,7 +410,7 @@ export function createSession(onChange) {
         await localStore.prune();
         await restore(await localStore.load());
         await pruneBlobs();
-        localStorageStatus = "Browser cache active for this room, public key, and engine.";
+        localStorageStatus = "Browser cache active.";
       } catch (reason) {
         localStorageStatus = `Browser cache unavailable: ${reason.message}`;
       }
@@ -418,6 +424,7 @@ export function createSession(onChange) {
       error = reason.message;
     } finally {
       busy = false;
+      connecting = false;
       notify();
     }
   }
@@ -756,7 +763,7 @@ export function createSession(onChange) {
       const imported = await importBackup(JSON.parse(await file.text()));
       const { pin } = imported;
       if (!authority || pin.room !== authority.room || pin.publicHex !== authority.publicHex) {
-        throw new Error("The backup does not match this room’s public key.");
+        throw new Error("The backup does not match this swarm’s admin key.");
       }
       localStorage.setItem(keyStorage(settings.url.origin, pin.room), JSON.stringify(await exportBackup(imported)));
       credentials = imported;
@@ -795,7 +802,7 @@ export function createSession(onChange) {
 
     const operation = replays.then(async () => {
       signal.throwIfAborted();
-      if (closed || !localStore || clearingCache) throw new Error("The room is unavailable.");
+      if (closed || !localStore || clearingCache) throw new Error("The swarm is unavailable.");
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required for replay.");
       const state = runs.get(manifestId)?.state;
       const result = state?.results.get(chunkIndex);
@@ -803,7 +810,7 @@ export function createSession(onChange) {
       if (!replay) {
         const moduleUrl = "/replay.mjs";
         const { ReplayWorker } = await import(/* @vite-ignore */ moduleUrl);
-        if (closed || clearingCache || runs.get(manifestId)?.state !== state) throw new Error("The room is unavailable.");
+        if (closed || clearingCache || runs.get(manifestId)?.state !== state) throw new Error("The swarm is unavailable.");
         replay = new ReplayWorker();
       }
       return replay.inspect(state.manifest, result, seed, readBlob, { mode, signal, onFloor });
@@ -826,6 +833,7 @@ export function createSession(onChange) {
 
   return {
     snapshot, connect, start, stop, launch, lifecycle, invite, select, inspect, importKey, clearLocalCache,
+    dismissError: () => { error = ""; notify(); },
     loadAnalytics: async (digest) => JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest))),
     backup: () => exportBackup(credentials),
     diagnostics: async () => ({

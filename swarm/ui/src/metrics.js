@@ -89,6 +89,15 @@ export function runStatus({ manifest, lifecycle, results }, peers) {
   return peers.some(({ engineVersion }) => engineVersion === manifest.engine_version) ? "Active" : "Queued";
 }
 
+const statusTones = {
+  Active: "emerald", Complete: "emerald", Live: "emerald",
+  Paused: "amber", Queued: "amber", Training: "amber", "Awaiting eval": "amber",
+  Canceled: "rose", "Training error": "rose", Offline: "rose", Eval: "indigo",
+  "Eval active": "indigo", "Eval queued": "amber", "Eval paused": "amber", "Eval canceled": "rose",
+};
+
+export const statusTone = (status) => statusTones[status] ?? "slate";
+
 const colors = ["#55dfba", "#a5a0ff", "#f7b66d", "#73baff", "#fa96b7", "#d8d882"];
 const color = (index) => colors[index % colors.length];
 const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -154,6 +163,12 @@ const runCount = (run) => run.results.reduce((count, { summary }) => count + sum
 const plannedRuns = (manifest) => manifest.chunk_size * manifest.chunk_count;
 const isComplete = ({ manifest, results }) => results.length === manifest.chunk_count;
 const hasEval = (round) => round?.evaluation && isComplete(round.evaluation);
+export const latestEvaluation = (rounds) => rounds.findLast(hasEval);
+
+export function seriesLifecycleRuns(rounds) {
+  return rounds.flatMap(({ run, evaluation }) => [run, evaluation]).filter((run) =>
+    run && !isComplete(run) && run.lifecycle.status !== "canceled");
+}
 
 export function groupSeries(experiments) {
   const groups = new Map();

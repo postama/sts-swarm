@@ -1,13 +1,14 @@
 <script>
   import { tick } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import { defaultArchitecture } from "../../web/tactical_schema.mjs";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
   import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown, downloadJson,
     experimentExport, experimentMarkdown } from "./experiment_export.js";
   import { ascensionsFor, characterNames, chartMetrics, comparisonData, convergenceData, evalAvailable, filterExperiments,
-    formatElapsed, gameplayStats, groupSeries, metricsFor, overlayData, runProgress, runStatus,
-    seedRange, short, shortExperiment, summary, trainingLosses, workloadNames } from "./metrics.js";
+    formatElapsed, gameplayStats, groupSeries, latestEvaluation, metricsFor, overlayData, runProgress, runStatus,
+    seedRange, seriesLifecycleRuns, short, shortExperiment, statusTone, summary, trainingLosses, workloadNames } from "./metrics.js";
 
   let { report, session, detail, openDetail, closeDetail } = $props();
   let selected = $derived(report.experiments.find(({ manifest }) => manifest.id === detail));
@@ -32,9 +33,19 @@
   let series = $derived(overlayData(groups, overviewMetric, chartSource, chartAxis));
   let comparison = $derived(comparisonData(groups, chartWorkload, chartAscension, report.compute));
   let comparisonNotice = $state();
+  let seriesCards = $derived(groups.map((group, index) => ({ ...group, row: comparison.rows[index] })).reverse());
+  const expanded = new SvelteSet();
+  let updatingSeries = $state(false);
+  let dismissedTrainingError = $state();
+  let trainingNoticeShown = $state(true);
+  $effect(() => {
+    report.trainingStatus;
+    trainingNoticeShown = true;
+  });
+  let canLaunch = $derived(report.canSign && report.engineVersion && !report.busy && !report.initializing);
   let detailWorkload = $derived(selected?.manifest.workload);
   let detailMetric = $derived(detailChoices[detailWorkload] ?? metricsFor(detailWorkload)[0]);
-  let convergence = $derived(convergenceData(selected?.manifest, selected?.results ?? [], detailMetric));
+  let convergence = $derived(selected && convergenceData(selected.manifest, selected.results, detailMetric));
   let active = $derived(report.experiments.filter(({ manifest, lifecycle, results }) =>
     lifecycle.status === "active" && results.length < manifest.chunk_count).length);
   let dialog;
@@ -59,6 +70,17 @@
     await tick();
     launchError = "";
     dialog.showModal();
+  }
+
+  async function updateSeries(runs, status) {
+    updatingSeries = true;
+    try {
+      for (const run of runs) {
+        if (run.lifecycle.status !== status && await session.lifecycle(run.manifest.id, status) === false) break;
+      }
+    } finally {
+      updatingSeries = false;
+    }
   }
 
   function batchSize(runs, target) {
@@ -144,13 +166,18 @@
       eval_runs: evalRuns, eval_start_seed: evalSeed, ...(label ? { label } : {}),
     };
     launchError = "";
+    const ascension = Number(fields.get("ascension"));
     const published = await session.launch({
       workload, ...learning,
       ...(workload === "campaign_self_play" ? { character: fields.get("character") } : {}),
-      ascension: Number(fields.get("ascension")),
+      ascension,
       start_seed: seed, chunk_size: size, chunk_count: runs / size,
     });
-    if (published) dialog.close();
+    if (published) {
+      workloadFilter = workload;
+      ascensionChoices[workload] = ascension;
+      dialog.close();
+    }
   }
 </script>
 
@@ -161,14 +188,13 @@
   {/if}
   <span class="badge">W{manifest.width}·D{manifest.layers}·H{manifest.heads}</span>
   <span class="badge">lr {manifest.learning_rate}</span>
-  <span class="badge">{manifest.phase === "eval" ? "Eval" : `Round ${manifest.round}/${manifest.rounds}`}</span>
 {/snippet}
 
 {#snippet metricControl(id, workload, value, onchange, rounds = false)}
   {@const metrics = metricsFor(workload, rounds)}
   <label class="gap-1 text-xs">Metric
     {#key metrics.join(",")}
-      <select {id} {value} {onchange} class="py-1.5 text-sm">
+      <select {id} {value} {onchange} class="py-1.5">
         {#each metrics as metric}
           <option value={metric}>{chartMetrics[metric].label}</option>
         {/each}
@@ -207,21 +233,26 @@
   {/if}
 {/snippet}
 
-{#if report.trainingStatus}
-  <p class="mb-4" id="training-status" role="status">{report.trainingStatus}</p>
+{#if report.trainingStatus && trainingNoticeShown}
+  <div class="notice notice-line" role="status">
+    <span id="training-status">{report.trainingStatus}</span>
+    <button class="text-button" onclick={() => { trainingNoticeShown = false; }}>Dismiss</button>
+  </div>
 {/if}
 
 {#if selected}
   {@const metrics = summary(selected.results)}
   {@const manifest = selected.manifest}
-  <button class="mb-4" onclick={closeDetail}>← All experiments</button>
+  {@const status = selected.trainingError ? "Training error" : runStatus(selected, report.compute)}
+  <button class="text-button mt-2" onclick={closeDetail}>← All experiments</button>
   <header class="page-head">
     <div>
       <h1>{workloadNames[manifest.workload]} experiment</h1>
       {#if manifest.label}<p class="break-words">{manifest.label}</p>{/if}
       <p class="break-all font-mono text-sm muted">{manifest.id}</p>
       <p class="flex flex-wrap items-center gap-2">
-        <span class="badge">{runStatus(selected, report.compute)}</span>
+        <span class="badge {statusTone(status)}">{status}</span>
+        <span class="badge" class:indigo={manifest.phase === "eval"}>{manifest.phase === "eval" ? "Eval" : "Train"} · Round {manifest.round}/{manifest.rounds}</span>
         {@render configBadges(manifest)}
         <strong>{runProgress(manifest, metrics.count)}</strong>
       </p>
@@ -231,9 +262,17 @@
   <div class="mb-4 flex flex-wrap items-center gap-2">
     <button id="copy-summary" class="text-sm" onclick={copySummary}>Copy Summary</button>
     <button id="export-json" class="text-sm" onclick={downloadExperiment}>Export JSON</button>
-    <span id="export-notice" class="muted text-sm" role="status">{exportNotice?.id === manifest.id ? exportNotice.text : ""}</span>
+    {#if exportNotice?.id === manifest.id}
+      <div class="notice-line text-sm muted" role="status"><span id="export-notice">{exportNotice.text}</span>
+        <button class="text-button" onclick={() => { exportNotice = undefined; }}>Dismiss</button>
+      </div>
+    {/if}
   </div>
-  {#if selected.trainingError}<p class="error" role="alert">{selected.trainingError}</p>{/if}
+  {#if selected.trainingError && dismissedTrainingError !== `${manifest.id}:${selected.trainingError}`}
+    <div class="notice notice-line error mb-4" role="alert">{selected.trainingError}
+      <button class="text-button" onclick={() => { dismissedTrainingError = `${manifest.id}:${selected.trainingError}`; }}>Dismiss</button>
+    </div>
+  {/if}
   {@render stats(metrics, manifest.workload, "metric-grid", selected.training)}
   <section class="panel" aria-labelledby="convergence-title">
     <div class="panel-heading">
@@ -248,7 +287,7 @@
       <LineChart label="Convergence" labels={convergence.labels} series={convergence.series}
         metric={chartMetrics[detailMetric]} xTitle="Seed range" />
     {:else}
-      <p class="empty">Waiting for results.</p>
+      <p class="empty"><span class:loading={status === "Active"}>Waiting for results.</span></p>
     {/if}
   </section>
   <section class="panel">
@@ -261,7 +300,8 @@
       {/if}
     </div>
     {#if selected.results.length}
-      <div class="overflow-x-auto">
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users can scroll seed results.) -->
+      <div class="table-scroll" role="region" aria-label="Results by seed range" tabindex="0">
         <table aria-label="Experiment results">
           <thead><tr><th scope="col">Seed range</th><th scope="col">Peer</th>
             {#each gameplayStats(metrics, manifest.workload) as [label]}
@@ -293,50 +333,137 @@
   </section>
 {:else}
   <header class="page-head">
-    <div><h1>Experiments</h1><p class="muted">Track simulations and self-play in this room.</p></div>
+    <div><h1>Experiments</h1><p class="muted">Track self-play experiments</p></div>
     {#if report.canSign}
-      <button id="new-experiment" class="primary" disabled={!report.engineVersion || report.busy || report.initializing}
+      <button id="new-experiment" class="primary" disabled={!canLaunch}
         onclick={openLaunch}>+ New Experiment</button>
     {/if}
   </header>
   <dl class="metric-grid">
-    <div><dt>Swarm status</dt><dd><span id="source" class="badge" class:positive={report.source === "live"}>{report.source === "live" ? "Live" : "Stale / store-only"}</span></dd></div>
+    <div><dt>Swarm status</dt><dd><span id="source" class="badge {report.source === "live" ? "emerald" : "slate"}">{report.source === "live" ? "Live" : "Stale"}</span></dd></div>
     <div><dt>Active workers</dt><dd>{report.activeWorkers}</dd></div>
     <div><dt>Aggregate sims/s</dt><dd>{report.simsPerSec.toFixed(1)}</dd></div>
     <div><dt>Active / total experiments</dt><dd>{active} <span class="muted">/</span> {report.experiments.length}</dd></div>
   </dl>
+  <div class="series-filters" role="group" aria-label="Experiment filters">
+    <label class="gap-1 text-xs">Workload
+      <select id="chart-workload" value={chartWorkload} class="py-1.5"
+        onchange={(event) => { workloadFilter = event.currentTarget.value; }}>
+        {#each Object.entries(workloadNames) as [value, name]}
+          <option {value}>{name}</option>
+        {/each}
+      </select>
+    </label>
+    <label class="gap-1 text-xs">Ascension
+      {#key ascensions.join(",")}
+        <select id="chart-ascension" value={chartAscension} class="py-1.5"
+          onchange={(event) => { ascensionChoices[chartWorkload] = Number(event.currentTarget.value); }}>
+          {#each ascensions.length ? ascensions : [0] as level}
+            <option value={level}>A{level}</option>
+          {/each}
+        </select>
+      {/key}
+    </label>
+  </div>
+  <section class="panel" aria-labelledby="series-title">
+    <div class="panel-heading"><h2 id="series-title">Experiment series</h2><span class="muted text-sm">{groups.length} series</span></div>
+    {#each seriesCards as { id, manifest, rounds, row } (id)}
+      {@const controls = seriesLifecycleRuns(rounds)}
+      {@const paused = controls.every(({ lifecycle }) => lifecycle.status === "paused")}
+      {@const status = controls.length && paused ? "Paused" : row.status}
+      {@const evaluation = latestEvaluation(rounds)}
+      {@const evalStats = evaluation ? gameplayStats(summary(evaluation.evaluation.results), manifest.workload)
+        .filter(([label]) => ["Win %", "Mean Floors", "Mean HP"].includes(label)) : []}
+      {@const isOpen = expanded.has(id)}
+      <article class="series-card" data-experiment-series={id}>
+        <div class="series-heading">
+          <button type="button" class="series-toggle" aria-expanded={isOpen} aria-controls={`rounds-${id}`}
+            onclick={() => { if (isOpen) expanded.delete(id); else expanded.add(id); }}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 4 4 4-4 4" /></svg>
+            <span class="min-w-0 break-words">
+              <span class="block font-semibold">{manifest.label || "Series"}</span>
+              <span class="muted block font-mono text-xs" title={id}>{shortExperiment(id)}</span>
+            </span>
+          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge {statusTone(status)}">{status}</span>
+            {@render configBadges(manifest)}
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-xs muted">{row.roundsCompleted} / {row.roundsTotal} rounds trained</p>
+            <progress class="series-progress" aria-label="Rounds trained" max={row.roundsTotal} value={row.roundsCompleted}></progress>
+          </div>
+          <p class="series-summary">
+            {#if evalStats.length}
+              Eval R{evaluation.round} · {evalStats.map(([label, value]) => `${label.replace(" %", "")} ${value}`).join(" · ")}
+            {:else}
+              {manifest.eval_runs ? "Awaiting eval results" : "Eval off"}
+            {/if}
+            {#each row.losses as [label, value]}
+              <span>· {label} {value?.toFixed(4) ?? "—"}</span>
+            {:else}
+              <span>· No training loss yet</span>
+            {/each}
+          </p>
+          {#if report.canSign && controls.length}
+            <div class="series-actions" aria-label="Series actions">
+              <button disabled={report.busy || report.initializing || updatingSeries} data-series-action={paused ? "resume" : "pause"}
+                onclick={() => updateSeries(controls, paused ? "active" : "paused")}>{paused ? "Resume" : "Pause"}</button>
+              <button class="danger" disabled={report.busy || report.initializing || updatingSeries} data-series-action="cancel"
+                onclick={() => updateSeries(controls, "canceled")}>Cancel</button>
+            </div>
+          {/if}
+        </div>
+        <ul id={`rounds-${id}`} class="series-rounds" hidden={!isOpen}>
+          {#if isOpen}
+            {#each rounds as { round, run, evaluation } (round)}
+              {#each [run, evaluation].filter(Boolean) as entry (entry.manifest.id)}
+                {@const phase = entry.manifest.phase === "eval" ? "Eval" : "Train"}
+                {@const status = entry.trainingError ? "Training error" : runStatus(entry, report.compute)}
+                <li>
+                  <button class="text-button round-link" data-experiment={entry.manifest.id}
+                    onclick={() => openDetail(entry.manifest.id)}>
+                    <span>Round {round} <span class="badge" class:indigo={phase === "Eval"}>{phase}</span></span>
+                    <span class="muted text-xs">{runProgress(entry.manifest, summary(entry.results).count)}</span>
+                    <span class="badge {statusTone(status)}">{status}</span>
+                  </button>
+                </li>
+              {/each}
+            {/each}
+          {/if}
+        </ul>
+      </article>
+    {:else}
+      <div class="empty">
+        {#if report.connecting}
+          <p class="loading" role="status">Connecting to the swarm…</p>
+        {:else if report.experiments.length}
+          <p>No experiments match this workload and Ascension.</p>
+        {:else}
+          <p>No experiments yet</p>
+          {#if report.canSign}
+            <button class="primary mt-3" disabled={!canLaunch} onclick={openLaunch}>Launch an experiment</button>
+          {:else}
+            <p class="mt-1">Experiments will appear when their manifests sync.</p>
+          {/if}
+        {/if}
+      </div>
+    {/each}
+  </section>
   <section class="panel" aria-labelledby="progress-title">
     <div class="panel-heading">
       <h2 id="progress-title">Progress Across Runs</h2>
-      <div class="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        <label class="gap-1 text-xs">Workload
-          <select id="chart-workload" value={chartWorkload} class="py-1.5 text-sm"
-            onchange={(event) => { workloadFilter = event.currentTarget.value; }}>
-            {#each Object.entries(workloadNames) as [value, name]}
-              <option {value}>{name}</option>
-            {/each}
-          </select>
-        </label>
-        <label class="gap-1 text-xs">Ascension
-          {#key ascensions.join(",")}
-            <select id="chart-ascension" value={chartAscension} class="py-1.5 text-sm"
-              onchange={(event) => { ascensionChoices[chartWorkload] = Number(event.currentTarget.value); }}>
-              {#each ascensions.length ? ascensions : [0] as level}
-                <option value={level}>A{level}</option>
-              {/each}
-            </select>
-          {/key}
-        </label>
+      <div class="chart-filters">
         <label class="gap-1 text-xs">Source
-          <select id="chart-source" value={chartSource} class="py-1.5 text-sm"
+          <select id="chart-source" value={chartSource} class="py-1.5"
             onchange={(event) => { sourceChoices[filterKey] = event.currentTarget.value; }}>
             <option value="eval">Held-out Eval</option>
-            <option value="training">Training Self-Play</option>
+            <option value="training">Training</option>
           </select>
         </label>
         <label class="gap-1 text-xs">X-axis
-          <select id="chart-axis" bind:value={chartAxis} class="py-1.5 text-sm">
-            <option value="runs">Cumulative Runs</option>
+          <select id="chart-axis" bind:value={chartAxis} class="py-1.5">
+            <option value="runs">Total Runs</option>
             <option value="elapsed">Elapsed Time</option>
           </select>
         </label>
@@ -344,10 +471,11 @@
           (event) => { overviewChoices[metricKey] = event.currentTarget.value; }, includeLoss)}
       </div>
     </div>
-    <LineChart label="Progress Across Runs" {series} metric={chartMetrics[overviewMetric]} linear
-      xTitle={chartAxis === "elapsed" ? "Elapsed Time" : "Cumulative Runs"}
-      xFormat={chartAxis === "elapsed" ? formatElapsed : undefined} />
-    {#if !series.length}
+    {#if series.length}
+      <LineChart label="Progress Across Runs" {series} metric={chartMetrics[overviewMetric]} linear
+        xTitle={chartAxis === "elapsed" ? "Elapsed Time" : "Cumulative Runs"}
+        xFormat={chartAxis === "elapsed" ? formatElapsed : undefined} />
+    {:else}
       <p class="empty">{chartSource === "eval" ? "No completed held-out evaluations at this Ascension." : "No training results for this selection."}</p>
     {/if}
   </section>
@@ -355,14 +483,18 @@
     <div class="panel-heading">
       <h2 id="comparison-title">Experiment Comparison</h2>
       <div class="flex flex-wrap gap-2">
-        <button id="copy-comparison" class="text-sm" onclick={copyComparison}>Copy Markdown</button>
-        <button id="export-comparison" class="text-sm" onclick={downloadComparison}>Export JSON</button>
+        <button id="copy-comparison" class="text-sm" onclick={copyComparison} disabled={!comparison.rows.length}>Copy Markdown</button>
+        <button id="export-comparison" class="text-sm" onclick={downloadComparison} disabled={!comparison.rows.length}>Export JSON</button>
       </div>
-      <span class="muted text-sm empty:hidden" role="status">{comparisonNotice?.key === filterKey ? comparisonNotice.text : ""}</span>
+      {#if comparisonNotice?.key === filterKey}
+        <div class="notice-line w-full text-sm muted" role="status">{comparisonNotice.text}
+          <button class="text-button" onclick={() => { comparisonNotice = undefined; }}>Dismiss</button>
+        </div>
+      {/if}
     </div>
     {#if comparison.rows.length}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users can scroll the comparison table.) -->
-      <div class="overflow-x-auto" role="region" aria-label="Experiment Comparison table" tabindex="0">
+      <div class="table-scroll" role="region" aria-label="Experiment Comparison table" tabindex="0">
         <table aria-labelledby="comparison-title" class="text-xs">
           <thead><tr>{#each comparisonColumns as column}<th scope="col">{column}</th>{/each}</tr></thead>
           <tbody>
@@ -384,109 +516,83 @@
       <p class="empty">No series for this workload and Ascension.</p>
     {/if}
   </section>
-  <section class="panel">
-    <div class="panel-heading"><h2>Experiment list</h2><span class="muted text-sm">{report.experiments.length} total</span></div>
-    {#each [...report.experiments].reverse() as run (run.manifest.id)}
-      {@const status = runStatus(run, report.compute)}
-      {@const manifest = run.manifest}
-      {@const metrics = summary(run.results)}
-      {@const progress = runProgress(manifest, metrics.count)}
-      <article class="experiment-row">
-        <div class="min-w-0">
-          <button class="text-button max-w-full break-words" data-experiment={manifest.id}
-            onclick={() => openDetail(manifest.id)}>{manifest.label || workloadNames[manifest.workload]} <span class="muted font-mono text-xs">{shortExperiment(manifest.id)}</span></button>
-          <div class="mt-1 flex flex-wrap items-center gap-2">
-            <span id={manifest.id === report.selectedId ? "lifecycle" : undefined} class="badge" class:positive={["Active", "Complete"].includes(status)}>{status}</span>
-            {@render configBadges(manifest)}
-            {#if manifest.model_revision}
-              <span class="muted font-mono text-xs" title={manifest.model_revision}>Model {short(manifest.model_revision)}</span>
-            {/if}
-          </div>
-        </div>
-        <div class="min-w-0">
-          <div class="progress-track" role="img" aria-label={progress}>
-            <span class="reported-fill" style:width={`${100 * metrics.count / (manifest.chunk_count * manifest.chunk_size)}%`}></span>
-          </div>
-          <p class="mt-2 flex flex-wrap gap-x-3 text-xs muted">
-            <span>{progress}</span>
-          </p>
-        </div>
-        {@render actions(run)}
-        {#if run.trainingError}<p class="error col-span-full" role="alert">{run.trainingError}</p>{/if}
-        {@render stats(metrics, manifest.workload, "col-span-full flex flex-wrap gap-x-5 gap-y-2", run.training)}
-      </article>
-    {:else}
-      <p class="empty">No experiments in this room yet.</p>
-    {/each}
-  </section>
 {/if}
 
 {#if inspected}
   <RunInspector {session} manifest={inspected.manifest} chunk={inspected.chunk} close={() => { inspected = undefined; }} />
 {/if}
 
-<dialog bind:this={dialog} aria-labelledby="new-title">
-  <div class="panel-heading"><h2 id="new-title">{workloadNames[workload]}</h2><button aria-label="Close new experiment" onclick={() => dialog.close()}>Close</button></div>
+<dialog class="launch-dialog" bind:this={dialog} aria-labelledby="new-title"
+  onclick={(event) => { if (event.target === dialog) dialog.close(); }}>
+  <div class="launch-header"><h2 id="new-title">{workloadNames[workload]}</h2><button aria-label="Close new experiment" onclick={() => dialog.close()}>Close</button></div>
   {#key launchForm}
-  <form id="experiment" class="grid grid-cols-2 gap-3" onsubmit={launch} oninput={() => { launchError = ""; }}>
-    <label class="col-span-2">Self-play workload
-      <select id="self-play-workload" bind:value={workload} onchange={() => { startingChoice = undefined; }}>
-        <option value="tactical_self_play">Tactical Self-Play</option>
-        <option value="campaign_self_play">Full-Run Self-Play</option>
-      </select>
-    </label>
-    {#if workload === "campaign_self_play"}
-      <label>Character
-        <select id="character" name="character" value="all">
-          {#each Object.entries(characterNames) as [key, name]}
-            <option value={key}>{name}</option>
-          {/each}
+  <form id="experiment" onsubmit={launch} oninput={() => { launchError = ""; }}>
+    <div class="launch-fields">
+      <label class="col-span-2">Self-play workload
+        <select id="self-play-workload" bind:value={workload} onchange={() => { startingChoice = undefined; }}>
+          <option value="tactical_self_play">Tactical Self-Play</option>
+          <option value="campaign_self_play">Full-Run Self-Play</option>
         </select>
       </label>
-    {/if}
-    {#key workload}
-      <label>Runs per round<input id="runs" name="runs" type="number" min="1" max={maxChunks * batchSizes[workload]} value={defaultRuns[workload]} required /></label>
-    {/key}
-    <label>Ascension<input id="ascension" name="ascension" type="number" min="0" max="13" value="0" required /></label>
-    <label>Rounds<input id="rounds" name="rounds" type="number" min="1" max="20" value="3" required /></label>
-    <label>Simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
-    <label class="col-span-2">Starting weights
-      {#key availableModels.map(({ digest }) => digest).join(",")}
-        <select id="starting" value={starting} onchange={(event) => { startingChoice = event.currentTarget.value; }}>
-          <option value="fresh">Fresh random</option>
-          {#if availableModels.length}
-            <option value="latest">Continue from latest ({short(availableModels[0].digest)})</option>
-            {#each availableModels as { digest, round } (digest)}
-              <option value={digest}>Continue from {short(digest)} · Round {round}</option>
+      {#if workload === "campaign_self_play"}
+        <label>Character
+          <select id="character" name="character" value="all">
+            {#each Object.entries(characterNames) as [key, name]}
+              <option value={key}>{name}</option>
             {/each}
-          {/if}
-        </select>
+          </select>
+        </label>
+      {/if}
+      {#key workload}
+        <label>Runs per round<input id="runs" name="runs" type="number" min="1" max={maxChunks * batchSizes[workload]} value={defaultRuns[workload]} required /></label>
       {/key}
-    </label>
-    {#key revision}
-      <fieldset class="col-span-2 grid grid-cols-3 gap-2" disabled={Boolean(revision)}>
-        <label>Width<input id="width" name="width" type="number" min="8" max="128" step="2" value={(revision ?? defaultArchitecture).width} required /></label>
-        <label>Depth<input id="layers" name="layers" type="number" min="1" max="4" value={(revision ?? defaultArchitecture).layers} required /></label>
-        <label>Heads<input id="heads" name="heads" type="number" min="1" max="8" value={(revision ?? defaultArchitecture).heads} required /></label>
-      </fieldset>
-    {/key}
-    <label>Learning rate<input id="learning-rate" name="learning_rate" type="number" min="0.00001" max="0.1" step="any" value="0.003" required /></label>
-    <label>Label <input id="experiment-label" name="label" placeholder="Optional" maxlength="48" /></label>
-    {#key workload}
-      <fieldset class="col-span-2 grid grid-cols-2 gap-2">
-        <legend class="mb-2 text-sm font-semibold">Held-out Eval</legend>
-        <label>Eval runs<input id="eval-runs" name="eval_runs" type="number" min="0" max="256" value={workload === "campaign_self_play" ? 8 : 16} required /></label>
-        <label>Eval start seed<input id="eval-start-seed" name="eval_start_seed" type="number" min="0" max="9007199254740991" value="1000000" required /></label>
-      </fieldset>
-    {/key}
-    <details class="col-span-2">
-      <summary class="cursor-pointer text-sm muted">Advanced</summary>
-      <div class="mt-3 grid gap-3">
-        <label>Start seed<input id="seed" name="seed" type="number" min="0" max="9007199254740991" value="101" required /></label>
-      </div>
-    </details>
-    {#if launchError || report.error}<p class="error col-span-2" role="alert">{launchError || report.error}</p>{/if}
-    <button id="launch" class="primary col-span-2" disabled={!report.canSign || report.busy || report.initializing || !report.engineVersion}>Launch experiment</button>
+      <label>Ascension<input id="ascension" name="ascension" type="number" min="0" max="13" value="0" required /></label>
+      <label>Rounds<input id="rounds" name="rounds" type="number" min="1" max="20" value="3" required /></label>
+      <label>Simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
+      <label class="col-span-2">Starting weights
+        {#key availableModels.map(({ digest }) => digest).join(",")}
+          <select id="starting" value={starting} onchange={(event) => { startingChoice = event.currentTarget.value; }}>
+            <option value="fresh">Fresh random</option>
+            {#if availableModels.length}
+              <option value="latest">Continue from latest ({short(availableModels[0].digest)})</option>
+              {#each availableModels as { digest, round } (digest)}
+                <option value={digest}>Continue from {short(digest)} · Round {round}</option>
+              {/each}
+            {/if}
+          </select>
+        {/key}
+      </label>
+      {#key revision}
+        <fieldset class="col-span-2 grid grid-cols-3 gap-2" disabled={Boolean(revision)}>
+          <label>Width<input id="width" name="width" type="number" min="8" max="128" step="2" value={(revision ?? defaultArchitecture).width} required /></label>
+          <label>Depth<input id="layers" name="layers" type="number" min="1" max="4" value={(revision ?? defaultArchitecture).layers} required /></label>
+          <label>Heads<input id="heads" name="heads" type="number" min="1" max="8" value={(revision ?? defaultArchitecture).heads} required /></label>
+        </fieldset>
+      {/key}
+      <label>Learning rate<input id="learning-rate" name="learning_rate" type="number" min="0.00001" max="0.1" step="any" value="0.003" required /></label>
+      <label>Label <input id="experiment-label" name="label" placeholder="Optional" maxlength="48" /></label>
+      {#key workload}
+        <fieldset class="col-span-2 grid grid-cols-2 gap-2">
+          <legend class="mb-2 text-sm font-semibold">Held-out Eval</legend>
+          <label>Eval runs<input id="eval-runs" name="eval_runs" type="number" min="0" max="256" value={workload === "campaign_self_play" ? 8 : 16} required /></label>
+          <label>Eval start seed<input id="eval-start-seed" name="eval_start_seed" type="number" min="0" max="9007199254740991" value="1000000" required /></label>
+        </fieldset>
+      {/key}
+      <details class="col-span-2">
+        <summary class="cursor-pointer text-sm muted">Advanced</summary>
+        <div class="mt-3 grid gap-3">
+          <label>Start seed<input id="seed" name="seed" type="number" min="0" max="9007199254740991" value="101" required /></label>
+        </div>
+      </details>
+    </div>
+    <div class="launch-footer">
+      {#if launchError || report.error}
+        <div class="notice-line error text-sm" role="alert">{launchError || report.error}
+          <button type="button" class="text-button" onclick={() => { launchError = ""; session.dismissError(); }}>Dismiss</button>
+        </div>
+      {/if}
+      <button id="launch" class="primary w-full" disabled={!canLaunch}>{report.busy ? "Launching…" : "Launch experiment"}</button>
+    </div>
   </form>
   {/key}
 </dialog>

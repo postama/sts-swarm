@@ -156,6 +156,11 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     button.click();
     return true;
   })()`), `#${id} is ready`);
+  const seriesAction = (tab, id, action) => waitFor(() => evaluate(tab, `(() => {
+    const button = document.querySelector('[data-experiment-series="${id}"] [data-series-action="${action}"]:enabled');
+    button?.click();
+    return Boolean(button);
+  })()`), `series action ${action} is ready`);
   const selectOption = (tab, id, value) => evaluate(tab, `(() => {
     const select = document.getElementById(${JSON.stringify(id)});
     select.value = ${JSON.stringify(value)};
@@ -174,7 +179,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   const unpinned = await devtools.open(`${origin}/swarm.html`, undefined, {
     init: `(${instrumentControl.toString()})()`, browserContextId: workerContextId,
   });
-  await waitFor(() => evaluate(unpinned, 'document.querySelector("#status").textContent === "Open a worker invite to join main."'),
+  await waitFor(() => evaluate(unpinned, 'document.querySelector("#status").textContent === "Open a worker invite to connect to the swarm."'),
     "a fresh worker requires a trusted pin");
   assert.equal(await evaluate(unpinned, "window.workerBoots"), 0);
   assert.equal(await evaluate(unpinned, "window.swarmStatus().then(({ joined }) => joined)"), false);
@@ -184,6 +189,25 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   ]);
   await devtools.close(unpinned);
 
+  const desktop = await devtools.open(`${origin}/?room=desktop-layout`, undefined, { init: mobile.init });
+  await devtools.call("Emulation.setDeviceMetricsOverride", {
+    width: 1280, height: 900, deviceScaleFactor: 1, mobile: false,
+  }, desktop.sessionId);
+  await until([desktop], "desktop control connects", ([view]) => view.joined);
+  assert.equal(await evaluate(desktop, `(() => {
+    const status = document.querySelector(".sidebar-connection");
+    return innerWidth === 1280 && innerHeight === 900 && document.documentElement.scrollWidth === innerWidth &&
+      status.checkVisibility() && /Connected.*0 peers/s.test(status.textContent) &&
+      document.querySelectorAll("nav button svg[width='20'][height='20']").length === 5 &&
+      document.querySelector("#export-comparison").disabled;
+  })()`), true);
+  await click(desktop, "new-experiment");
+  await devtools.call("Input.dispatchMouseEvent", { type: "mousePressed", x: 10, y: 10, button: "left", clickCount: 1 }, desktop.sessionId);
+  await devtools.call("Input.dispatchMouseEvent", { type: "mouseReleased", x: 10, y: 10, button: "left", clickCount: 1 }, desktop.sessionId);
+  assert.equal(await evaluate(desktop, `!document.querySelector("dialog[open]") && workerBoots === 0 &&
+    performance.getEntriesByType("resource").every(({ name }) => !new URL(name).pathname.startsWith("/out/"))`), true);
+  await devtools.close(desktop);
+
   const main = await devtools.open(origin, undefined, mobile);
   await until([main], "main connects and loads signing authority on page load",
     ([view]) => view.joined && view.canSign && view.engineVersion && view.room === "main");
@@ -192,7 +216,17 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(await evaluate(main, 'document.querySelector("#launch").disabled'), false);
   assert.equal(await evaluate(main, `(() => {
     const dialog = document.querySelector("dialog[open]");
-    return dialog.getBoundingClientRect().width <= innerWidth && dialog.scrollWidth === dialog.clientWidth;
+    const fields = dialog.querySelector(".launch-fields");
+    const header = dialog.querySelector(".launch-header");
+    const launch = dialog.querySelector("#launch");
+    const top = header.getBoundingClientRect().top;
+    const bottom = launch.getBoundingClientRect().bottom;
+    fields.scrollTop = fields.scrollHeight;
+    return innerWidth === 390 && innerHeight === 844 && document.documentElement.scrollWidth === innerWidth &&
+      dialog.getBoundingClientRect().width <= innerWidth && dialog.scrollWidth === dialog.clientWidth &&
+      fields.scrollTop > 0 && header.getBoundingClientRect().top === top &&
+      launch.getBoundingClientRect().bottom === bottom && bottom <= innerHeight &&
+      launch.getBoundingClientRect().height >= 44 && getComputedStyle(document.querySelector("#runs")).fontSize === "16px";
   })()`), true);
   assert.deepEqual(await evaluate(main, `[
     document.querySelector("#new-title").textContent,
@@ -220,9 +254,9 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await click(main, "launch");
   const [launched] = await until([main], "signed Tactical launch", ([view]) => view.manifest);
   assert.equal(launched.manifest.ascension, 1);
-  await click(main, "pause");
+  await seriesAction(main, launched.manifest.series_id, "pause");
   await until([main], "signed pause saved", ([view]) => !view.busy && view.lifecycle.status === "paused");
-  await click(main, "resume");
+  await seriesAction(main, launched.manifest.series_id, "resume");
   await until([main], "signed resume saved", ([view]) => !view.busy && view.lifecycle.revision === 2);
   await click(main, "invite");
   const defaultInvite = new URL(await evaluate(main, "window.copiedText"));
@@ -311,7 +345,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(incompatible.connected, 0);
   assert.deepEqual(incompatible.experiments, []);
   await waitFor(() => evaluate(current.engineMismatch ? recovered : older,
-    'document.querySelector("#engine-mismatch")?.textContent === "Peer on different engine — reload that tab"'),
+    '[...document.querySelectorAll("#engine-mismatch button")].some(button => button.textContent === "Reload")'),
     "the engine mismatch notice renders");
   await devtools.close(older);
   const freshPeer = await devtools.open(recoveryUrl.href, undefined, { ...mobile, browserContextId: syncContextId });
@@ -401,6 +435,13 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     };
   })()`);
   await click(recovered, "show-settings");
+  assert.equal(await evaluate(recovered, `(() => {
+    window.confirm = () => false;
+    const clear = document.querySelector("#clear-local-cache.danger");
+    clear.click();
+    return swarmStatus().experiments.length > 0;
+  })()`), true);
+  await evaluate(recovered, "window.confirm = () => true");
   await click(recovered, "clear-local-cache");
   const [empty] = await until([recovered], "Settings confirms the cache was cleared",
     ([view]) => view.joined && view.localStorageStatus.startsWith("Browser cache cleared"));
@@ -433,7 +474,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     return canvas?.width > 0 && canvas?.height > 0 &&
       canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value !== 0);
   })()`;
-  await waitFor(() => evaluate(phone, chartPainted), "the experiment Chart.js canvas paints");
+  assert.match(await evaluate(phone, 'document.querySelector("[aria-labelledby=progress-title] .empty").textContent'),
+    /No training results/);
   await click(phone, "show-workers");
   await waitFor(() => evaluate(phone, chartPainted), "the throughput Chart.js canvas paints");
   assert.equal(await evaluate(phone, '!document.querySelector("#experiments") && !!document.querySelector("#worker-view")'), true);
@@ -468,7 +510,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   const [queued] = await until([phone], "signed manifest queued before workers connect", ([view]) =>
     view.manifest && view.activeWorkers === 0 && view.lifecycle.status === "active");
   assert.equal(queued.manifest.engine_version, engineVersion);
-  await waitFor(() => evaluate(phone, '/^Queued/.test(document.querySelector("#lifecycle")?.textContent)'),
+  await waitFor(() => evaluate(phone, `document.querySelector('[data-experiment-series="${queued.manifest.series_id}"] .badge')?.textContent === "Queued"`),
     "queued lifecycle renders");
   const workerSetup = `(${instrumentWorker.toString()})()`;
   const workerInvite = new URL(invite);
@@ -483,7 +525,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     const states = await reports(devtools, tabs);
     throw new Error(`${error.message}: ${JSON.stringify(states.map(({ experiments, ...report }) => report))}`, { cause: error });
   });
-  assert.equal(await evaluate(first, 'document.querySelector("#launch, #pause, #cancel") === null'), true);
+  assert.equal(await evaluate(first, 'document.querySelector("#launch, [data-series-action], #pause, #cancel") === null'), true);
 
   // Send through negotiated DataChannels from the worker's page, including its own unrelated signing key.
   const { type, protocol_version, room, signature, ...body } = queued.manifest;
@@ -514,9 +556,16 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await evaluate(phone, selectExperiment(running.manifest.id));
   await waitFor(() => evaluate(phone, 'document.querySelector("table[aria-label] tbody tr")?.cells.length === 6'),
     "experiment detail renders attributed chunk results");
+  assert.equal(await evaluate(phone, `(() => {
+    const table = document.querySelector('[aria-label="Experiment results"]');
+    const row = table.querySelector("tbody td");
+    const header = table.querySelector("thead th");
+    return getComputedStyle(row).position === "sticky" && getComputedStyle(header).position === "sticky" &&
+      row.querySelector("button").getBoundingClientRect().height >= 44;
+  })()`), true);
   await click(phone, "show-experiments");
 
-  await click(phone, "pause");
+  await seriesAction(phone, running.manifest.series_id, "pause");
   const [, pausedA, pausedB] = await until(tabs, "signed pause applied", (views) =>
     views.every(({ lifecycle }) => lifecycle.status === "paused" && lifecycle.revision === 1));
   await delay(1500);
@@ -524,7 +573,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.deepEqual([laterA.claimsIssued, laterB.claimsIssued], [pausedA.claimsIssued, pausedB.claimsIssued]);
   assert.ok(pausedPhone.results.length > 0 && pausedPhone.results.length < running.manifest.chunk_count);
 
-  await click(phone, "resume");
+  await seriesAction(phone, running.manifest.series_id, "resume");
   await until(tabs, "signed resume applied", (views) =>
     views.every(({ lifecycle }) => lifecycle.status === "active" && lifecycle.revision === 2));
   const replay = await evaluate(phone, "window.signedCommands.find(({ status }) => status === 'paused')");
@@ -545,7 +594,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   const select = selectExperiment(newRun.manifest.id);
   await Promise.all([first, second].map((tab) =>
     waitFor(() => evaluate(tab, select), "worker opens the second experiment")));
-  await click(phone, "cancel");
+  await seriesAction(phone, newRun.manifest.series_id, "cancel");
   const [, canceledA, canceledB] = await until(tabs, "signed cancel and partial results", (views) =>
     views[0].results.length > 0 &&
     views.every(({ lifecycle, manifest }) => lifecycle?.status === "canceled" &&
@@ -572,7 +621,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await waitFor(() => evaluate(reader, `document.querySelectorAll("table tbody tr").length === ${restored.results.length}`),
     "restored results render");
   await click(reader, "show-experiments");
-  assert.equal(await evaluate(reader, 'document.querySelector("#source").textContent'), "Stale / store-only");
+  assert.equal(await evaluate(reader, 'document.querySelector("#source").textContent'), "Stale");
 
   assert.equal(await evaluate(reader, `(async () => {
     await navigator.serviceWorker.ready;
@@ -647,6 +696,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     .map((keys) => keys.filter(([room]) => room === "contributor"));
   assert.ok((await contributorKeys()).every((keys) => keys.length > 0));
   await click(enabled, "show-settings");
+  await evaluate(enabled, "window.confirm = () => true");
   await click(enabled, "clear-local-cache");
   await until([enabled], "clearing a learned run drops its in-memory state",
     ([view]) => view.localStorageStatus.startsWith("Browser cache cleared") &&

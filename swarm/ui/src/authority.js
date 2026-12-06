@@ -1,4 +1,4 @@
-import { fromHex, pinAuthority, toHex } from "../../web/protocol.mjs";
+import { fromHex, pinAuthority, toHex, validRoom } from "../../web/protocol.mjs";
 import { savedRoomPin } from "../../web/mesh_room.mjs";
 
 export function keyStorage(origin, room) {
@@ -7,6 +7,12 @@ export function keyStorage(origin, room) {
 
 export async function importBackup(backup) {
   const { room, publicKey, privateKey } = backup;
+  if (!validRoom(room)) {
+    throw new Error("Invalid swarm channel in the admin backup.");
+  }
+  if (typeof publicKey !== "string" || !/^[0-9a-f]{64}(?![\s\S])/.test(publicKey)) {
+    throw new Error("Invalid Ed25519 public key in the admin backup.");
+  }
   const pin = await pinAuthority(room, publicKey);
   if (typeof privateKey !== "string" || !/^[0-9a-f]{96}$/.test(privateKey)) {
     throw new Error("Invalid Ed25519 private key backup");
@@ -32,7 +38,7 @@ export async function roomCredentials(origin, room, publicKey) {
   const prepare = async () => {
     const read = () => JSON.parse(localStorage.getItem(storageKey));
     const saved = read();
-    if (saved && saved.room !== room) throw new Error("Saved admin key is for a different room.");
+    if (saved && saved.room !== room) throw new Error("Saved admin key is for another swarm channel.");
     if (saved && (!publicKey || saved.publicKey === publicKey)) {
       return importBackup(saved);
     }

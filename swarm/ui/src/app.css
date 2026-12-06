@@ -19,7 +19,7 @@
   dt { @apply text-xs font-medium; color: var(--muted); }
   dd { @apply mt-1 font-semibold; }
   button, .file-button {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold;
     border-color: var(--border);
     background: #1c2839;
     cursor: pointer;
@@ -29,7 +29,7 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   label { @apply grid min-w-0 gap-2 text-sm font-medium; }
   input, textarea, select {
-    @apply w-full min-w-0 rounded-lg border px-3 py-2;
+    @apply w-full min-w-0 rounded-lg border px-3 py-2 text-base sm:text-sm;
     border-color: var(--border);
     background: #101824;
   }
@@ -55,18 +55,25 @@
   .brand { @apply hidden items-center gap-3 px-5 py-7 text-lg font-semibold md:flex; }
   .brand-icon { @apply grid size-8 place-items-center rounded-lg text-xl; background: #203a3a; color: var(--accent); }
   .sidebar nav { @apply grid grid-cols-5 px-1 pb-[env(safe-area-inset-bottom)] md:flex md:flex-col md:gap-1 md:px-3; }
-  .sidebar nav button { @apply flex-col gap-0 rounded-none border-0 bg-transparent px-0.5 py-2 text-[10px] min-[375px]:text-xs md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:text-sm; color: var(--muted); }
-  .sidebar nav button span { @apply text-lg; }
+  .sidebar nav button {
+    @apply relative flex-col gap-1 rounded-none border-0 bg-transparent px-0.5 py-2 text-[10px] min-[375px]:text-xs md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:text-sm;
+    color: var(--muted);
+  }
   .sidebar nav button.current { color: var(--accent); background: #203337; }
-  .sidebar-room { @apply mt-auto hidden min-w-0 items-center gap-2 overflow-hidden px-5 py-5 text-sm md:flex; color: var(--muted); }
-  .sidebar-room strong { @apply truncate; }
-  .connection-dot { @apply inline-block size-2 shrink-0 rounded-full bg-slate-500; }
-  .connection-dot.online { background: var(--accent); }
+  .sidebar nav button.current::before {
+    @apply absolute inset-x-4 top-0 h-0.5 rounded-full md:inset-x-auto md:inset-y-2 md:left-0 md:h-auto md:w-0.5;
+    content: "";
+    background: var(--accent);
+  }
+  .sidebar-connection { @apply mt-auto hidden px-4 py-5 md:block; }
+  .connection-status { @apply flex flex-wrap items-center gap-2 text-xs; color: var(--muted); }
+  .status-dot { @apply mr-1.5 size-1.5 rounded-full bg-current; }
   .workspace { @apply mx-auto w-full min-w-0 max-w-7xl px-4 pb-28 sm:px-7 md:pb-12 lg:px-10; }
-  .topbar { @apply flex min-h-16 items-center justify-between gap-2 border-b text-sm; border-color: var(--border); }
+  .topbar { @apply flex min-h-14 items-center justify-between gap-2 border-b text-sm md:justify-end; border-color: var(--border); }
+  .topbar.workers-topbar { @apply md:hidden; }
   .topbar button { @apply shrink-0; }
-  .page-head { @apply my-6 flex flex-wrap items-end justify-between gap-4 md:my-8; }
-  .page-head p { @apply mt-1; }
+  .page-head { @apply my-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 md:my-8; }
+  .page-head p { @apply mt-1 text-sm; }
   .muted { color: var(--muted); }
   .metric-grid { @apply mb-5 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4; }
   .metric-grid > div { @apply min-w-0 rounded-xl border p-3 sm:p-4; background: var(--surface); border-color: var(--border); }
@@ -79,21 +86,66 @@
   .padded .panel-heading, dialog .panel-heading { @apply p-0 pb-4; }
   .worker-card { @apply mb-0 p-4; }
   .badge { @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold; background: #273449; color: #d1dbee; }
-  .badge.positive { background: #193a37; color: var(--accent); }
+  .badge.positive, .badge.emerald { background: #193a37; color: #80ebc9; }
+  .badge.amber { background: #42351f; color: #ffdb92; }
+  .badge.rose { background: #472833; color: #ffb0bb; }
+  .badge.indigo { background: #322e55; color: #c6c0ff; }
+  .badge.slate { background: #273449; color: #d1dbee; }
   button.primary { background: var(--accent); border-color: transparent; color: #102723; }
   button.primary:hover:not(:disabled) { background: #8cf0d2; }
-  button.danger { color: #ffb0b4; }
-  .experiment-row { @apply grid items-center gap-3 border-t px-4 py-4 sm:grid-cols-[minmax(8rem,1fr)_minmax(8rem,1fr)] lg:grid-cols-[minmax(9rem,1fr)_minmax(10rem,1fr)_auto]; border-color: var(--border); }
-  .text-button { @apply min-h-0 border-0 bg-transparent p-0 text-left; }
+  button.danger { color: #ffb0b4; border-color: #704151; background: #38232d; }
+  button.danger:hover:not(:disabled) { background: #50313e; }
+  .text-button { @apply min-h-11 justify-start border-0 bg-transparent p-0 text-left; }
   .text-button:hover:not(:disabled) { @apply bg-transparent underline; color: var(--accent); }
-  .progress-track { @apply relative h-2 overflow-hidden rounded-full bg-slate-800; }
-  .progress-track span { @apply absolute inset-y-0 left-0; }
-  .reported-fill { @apply bg-indigo-400; }
-  .durable-fill { @apply bg-emerald-400; }
+  .series-card { @apply border-t; border-color: var(--border); }
+  .series-heading { @apply grid min-w-0 items-start gap-3 px-4 pt-2 pb-4 sm:px-5; }
+  .series-toggle { @apply min-h-11 justify-start border-0 bg-transparent p-0 text-left; }
+  .series-toggle:hover:not(:disabled) { background: transparent; color: var(--accent); }
+  .series-toggle svg { @apply shrink-0 transition-transform motion-reduce:transition-none; }
+  .series-toggle[aria-expanded="true"] svg { @apply rotate-90; }
+  .series-progress { @apply block h-2 w-full appearance-none overflow-hidden rounded-full; background: #29364a; }
+  .series-progress::-webkit-progress-bar { background: #29364a; }
+  .series-progress::-webkit-progress-value { background: var(--accent); }
+  .series-progress::-moz-progress-bar { background: var(--accent); }
+  .series-summary { @apply flex flex-wrap gap-x-1 text-sm; color: var(--muted); }
+  .series-actions { @apply flex flex-wrap gap-2; }
+  .series-rounds { @apply mx-4 mb-4 rounded-lg border sm:mx-5; background: #111927; border-color: var(--border); }
+  .series-rounds li + li { @apply border-t; border-color: var(--border); }
+  .round-link { @apply flex w-full flex-wrap justify-between gap-2 px-3 py-2; }
+  @media (min-width: 768px) {
+    .series-heading { grid-template-columns: minmax(9rem, 1fr) minmax(10rem, 1fr); align-items: center; }
+    .series-summary { grid-column: 2; grid-row: 2; }
+  }
+  .series-filters { @apply mb-3 grid grid-cols-2 gap-2 sm:max-w-lg; }
+  .chart-filters { @apply grid w-full grid-cols-2 gap-2 sm:grid-cols-3; }
+  .chart-filters > :last-child:nth-child(odd) { @apply col-span-2 sm:col-span-1; }
+  .chart-legend { @apply flex flex-wrap justify-center gap-1.5 px-3 pb-3 text-xs; }
+  .chart-legend li { @apply min-w-0; }
+  .chart-legend button { @apply min-h-8 gap-1.5 rounded-full px-2 py-1 text-xs; }
+  .chart-legend button[aria-pressed="false"] { @apply opacity-60 line-through; }
+  .chart-legend i { @apply size-2 shrink-0 rounded-full; }
+  .table-scroll { @apply max-h-[min(55dvh,32rem)] overflow-auto rounded-b-xl; }
+  .table-scroll :is(th, td) { @apply px-2 py-1.5 sm:px-4 sm:py-2.5; }
+  .table-scroll thead th { @apply sticky top-0 z-2; background: #202b3c; }
+  .table-scroll tbody tr > :first-child { @apply sticky left-0 z-1; background: #182232; }
+  .table-scroll thead th:first-child { @apply left-0 z-3; }
+  .loading { @apply flex items-center gap-2; }
+  .loading::before {
+    @apply size-4 shrink-0 rounded-full border-2 border-slate-600 border-t-emerald-300 motion-safe:animate-spin;
+    content: "";
+  }
+  .launch-dialog { @apply top-auto overflow-hidden p-0 sm:top-0; }
+  .launch-dialog[open] { @apply flex flex-col; }
+  .launch-dialog form { @apply flex min-h-0 flex-col; }
+  .launch-header, .launch-footer { @apply shrink-0 px-4 py-3 sm:px-5; }
+  .launch-header { @apply flex items-center justify-between gap-3 border-b; border-color: var(--border); }
+  .launch-fields { @apply grid grid-cols-2 gap-3 overflow-auto overscroll-contain p-4 sm:p-5; }
+  .launch-footer { @apply border-t pb-[max(0.75rem,env(safe-area-inset-bottom))]; border-color: var(--border); }
   .dot { @apply mr-1 inline-block size-2 rounded-full; }
   .empty, .footer-note { @apply p-4 text-sm; color: var(--muted); }
   .footer-note { @apply px-0; }
   .notice { @apply mt-4 rounded-lg border p-3 text-sm; border-color: var(--border); }
+  .notice-line { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-1; }
   .notice input { @apply mt-2; }
   .error { color: #ffb0b4; }
   .form-grid { @apply grid gap-4 sm:grid-cols-2; }

@@ -243,7 +243,25 @@ export function selectExperiment(id) {
     const wanted = ${JSON.stringify(id)};
     document.querySelector("#show-experiments").click();
     await Promise.resolve();
-    const row = Array.from(document.querySelectorAll("[data-experiment]"))
+    const { experiments } = await window.swarmStatus();
+    const manifest = experiments.find(({ manifest }) => manifest.id === wanted)?.manifest;
+    if (!manifest) return false;
+    for (const [field, value] of [["chart-workload", manifest.workload], ["chart-ascension", manifest.ascension]]) {
+      const input = document.getElementById(field);
+      if (input.value !== String(value)) {
+        input.value = value;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        await Promise.resolve();
+      }
+    }
+    const card = [...document.querySelectorAll("[data-experiment-series]")]
+      .find(({ dataset }) => dataset.experimentSeries === manifest.series_id);
+    const toggle = card?.querySelector("[aria-expanded]");
+    if (toggle?.getAttribute("aria-expanded") === "false") {
+      toggle.click();
+      await Promise.resolve();
+    }
+    const row = [...card?.querySelectorAll("[data-experiment]") ?? []]
       .find(({ dataset }) => dataset.experiment === wanted);
     row?.click();
     return Boolean(row);

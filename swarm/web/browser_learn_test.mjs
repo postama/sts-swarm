@@ -267,10 +267,12 @@ async function learn(devtools, browser, origin) {
         select.value = "loss";
         select.dispatchEvent(new Event("change", { bubbles: true }));
       })()`);
-      await waitFor(() => evaluate(tab, `learningEvidence.texts.includes("Training loss") &&
-        learningEvidence.texts.includes("Compact") && progressPoints.length === 2`), "both rounds on Progress Across Runs");
-      assert.equal(await evaluate(tab, `[...document.querySelectorAll(".experiment-row")].filter(row =>
-        row.textContent.includes("Training loss")).length`), 2);
+      await waitFor(() => evaluate(tab, `learningEvidence.texts.includes("Training loss") && progressPoints.length === 2`), "both rounds on Progress Across Runs");
+      assert.match(await evaluate(tab, 'document.querySelector("[data-experiment-series] .series-summary").textContent'),
+        /Eval R2.*Training loss/s);
+      await evaluate(tab, 'document.querySelector("[data-experiment-series] [aria-expanded=false]").click()');
+      assert.deepEqual(await evaluate(tab, `[...document.querySelectorAll("[data-experiment-series] [data-experiment]")]
+        .map(button => button.firstElementChild.textContent.trim())`), ["Round 1 Train", "Round 1 Eval", "Round 2 Train", "Round 2 Eval"]);
     }
 
     const [adminEvidence, peerEvidence] = await Promise.all(tabs.map((tab) => evaluate(tab, "learningEvidence")));
@@ -377,7 +379,9 @@ async function learn(devtools, browser, origin) {
     assert.equal(await evaluate(returning, 'document.querySelector("#chart-source").value'), "eval");
     await waitFor(() => evaluate(returning, `progressPoints.length === 3 &&
       new Set(progressPoints.map(([, , color]) => color)).size === 2 &&
-      ["Compact", "Continuation", "Cumulative Runs"].every(text => learningEvidence.texts.includes(text))`),
+      learningEvidence.texts.includes("Cumulative Runs") &&
+      ["Compact", "Continuation"].every(label =>
+        [...document.querySelectorAll(".chart-legend li")].some(chip => chip.textContent.trim() === label))`),
     "two distinct series and three evaluation points at A0");
     await select("chart-axis", "elapsed");
     await waitFor(() => evaluate(returning, `learningEvidence.texts.includes("Elapsed Time") &&

@@ -310,6 +310,17 @@ async function checkTrends(devtools, origin, pin, rounds) {
     await evaluate(`[...document.querySelectorAll('table[aria-label="Cards"] th button')]
       .find((button) => button.textContent.trim() === "Offered").click()`);
     assert.match(await evaluate(`document.querySelector('table[aria-label="Cards"] th[aria-sort="descending"]').textContent`), /Offered/);
+    await choose("trends-search", "no-such-catalog-entry", "input");
+    assert.equal(await evaluate(`!document.querySelector('table[aria-label="Cards"], table[aria-label="Relics"]')`), true);
+    await choose("trends-search", "", "input");
+    assert.equal(await evaluate(`(() => {
+      const button = document.querySelector('table[aria-label="Top Run-Enders"] thead th:first-child button');
+      if (button.getBoundingClientRect().height < 44) return false;
+      button.click();
+      return true;
+    })()`), true);
+    assert.equal(await evaluate(`document.querySelector('table[aria-label="Top Run-Enders"] thead th:first-child')
+      .getAttribute("aria-sort")`), "ascending");
     assert.deepEqual(await analyticsRequests(), requests);
     const markdown = await evaluate(`(async () => {
       const copied = Promise.withResolvers();
@@ -523,12 +534,13 @@ async function verify(devtools, browser, origin) {
           select.dispatchEvent(new Event("change", { bubbles: true }));
         })()`);
       }
-      await waitFor(() => evaluate(tab, `["Strategic loss", "Tactical loss", "Cumulative Runs", "16×1×2 · lr"]
+      await waitFor(() => evaluate(tab, `["Strategic loss", "Tactical loss", "Cumulative Runs"]
         .every(label => campaignEvidence.chartText.some(text => text.startsWith(label)))`),
       "both rounds and both losses drawn in Progress Across Runs");
-      assert.equal(await evaluate(tab, `[...document.querySelectorAll(".experiment-row")].filter(row =>
-        ["Mean Floors", "Act II %", "Act III %", "Win %", "Mean Combat HP", "Mean Deck Size", "Strategic loss", "Tactical loss"]
-          .every(metric => row.textContent.includes(metric))).length`), 2);
+      assert.match(await evaluate(tab, 'document.querySelector("[data-experiment-series] .series-summary").textContent'),
+        /Eval R2.*Mean Floors.*Strategic loss.*Tactical loss/s);
+      await evaluate(tab, 'document.querySelector("[data-experiment-series] [aria-expanded=false]").click()');
+      assert.equal(await evaluate(tab, 'document.querySelectorAll("[data-experiment-series] [data-experiment]").length'), 4);
     }
     const [originEvidence, peerEvidence] = await Promise.all(tabs.map((tab) => evaluate(tab, "campaignEvidence")));
     assert.equal(originEvidence.workers, 2);

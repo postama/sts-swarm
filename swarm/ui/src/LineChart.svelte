@@ -1,15 +1,17 @@
 <script>
   import { onMount } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import {
-    CategoryScale, Chart, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip,
+    CategoryScale, Chart, LinearScale, LineController, LineElement, PointElement, Tooltip,
   } from "chart.js";
   import { formatThroughput } from "./metrics.js";
 
-  Chart.register(CategoryScale, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip);
+  Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointElement, Tooltip);
 
   let { label, labels = [], series, metric, xTitle, details, linear = false, xFormat } = $props();
   let canvas;
   let chart = $state.raw();
+  const hidden = new SvelteSet();
 
   const tickColor = "#a3afc4";
   const grid = { color: "#243147" };
@@ -24,7 +26,6 @@
         animation: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { position: "bottom", labels: { color: tickColor, usePointStyle: true, boxWidth: 8 } },
           tooltip: {
             callbacks: {
               title: ([point]) => linear ? point.dataset.label : point.label,
@@ -59,7 +60,6 @@
     x.title.text = xTitle;
     x.title.display = Boolean(xTitle);
     chart.options.interaction.mode = linear ? "nearest" : "index";
-    chart.options.plugins.legend.display = linear || !xTitle;
     if (metric) {
       const y = chart.options.scales.y;
       y.max = metric.percent ? 100 : undefined;
@@ -70,13 +70,26 @@
     chart.data.datasets = series.map((entry) => {
       const previous = chart.data.datasets.find((dataset) => dataset.id === entry.id);
       return Object.assign(previous ?? {
-        pointRadius: metric ? 3 : 0, pointHoverRadius: 5, borderWidth: 2, spanGaps: Boolean(metric),
-      }, entry);
+        pointRadius: metric ? 3 : 0, pointHoverRadius: 5, pointHitRadius: 14, borderWidth: 2, spanGaps: Boolean(metric),
+      }, entry, { hidden: series.length > 1 && hidden.has(entry.id) });
     });
     chart.update("none");
   });
 </script>
 
-<div class="relative h-64 sm:h-76">
+<div class="relative h-56 sm:h-76">
   <canvas bind:this={canvas} aria-label={label}>{label}</canvas>
 </div>
+
+{#if series.length > 1}
+  <ul class="chart-legend" aria-label="Chart legend">
+    {#each series as entry (entry.id)}
+      <li>
+        <button type="button" aria-pressed={!hidden.has(entry.id)}
+          onclick={() => { if (hidden.has(entry.id)) hidden.delete(entry.id); else hidden.add(entry.id); }}>
+          <i aria-hidden="true" style:background={entry.borderColor}></i><span class="break-words">{entry.label}</span>
+        </button>
+      </li>
+    {/each}
+  </ul>
+{/if}
