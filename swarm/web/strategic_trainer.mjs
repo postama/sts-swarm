@@ -43,8 +43,8 @@ function ppo(target, actions, indices, logits, policy, logTotal) {
 }
 
 export class StrategicTrainer extends TacticalTrainer {
-  constructor(schema, weights, optimizer) {
-    super(schema, weights, optimizer, ppo);
+  constructor(schema, weights, optimizer, learningRate) {
+    super(schema, weights, optimizer, learningRate, ppo);
   }
 
   forward(inputs, labels, gradients = false) {

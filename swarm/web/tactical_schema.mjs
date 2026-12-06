@@ -122,11 +122,10 @@ export function modelWeights({ width, layers, vocab_size }, valueName) {
   ];
 }
 
-export const tacticalSchema = {
+export const defaultArchitecture = Object.freeze({ width: 16, heads: 2, layers: 1 });
+
+const structure = {
   version: 3,
-  width: 16,
-  heads: 2,
-  layers: 1,
   vocab_size: categories.length + 2,
   scales: {"block": 20, "count": 8, "damage": 8, "die_step": 6, "energy": 6, "gold": 70, "hp": 20, "max_hp": 20, "miracles": 5, "poison_delta": 8, "strength": 8, "turns": 8, "vulnerable": 4, "weak": 4},
   search: {"depth": 32, "exploration": 1.4, "simulations": 8},
@@ -152,4 +151,9 @@ export const tacticalSchema = {
   },
   vocabulary: Object.fromEntries(categories.map((key, i) => [key, i + 2])),
 };
-tacticalSchema.weights = modelWeights(tacticalSchema, "combat_value");
+export function tacticalSchemaFor({ width, heads, layers }) {
+  const schema = { ...structure, width, heads, layers };
+  return { ...schema, weights: modelWeights(schema, "combat_value") };
+}
+
+export const tacticalSchema = tacticalSchemaFor(defaultArchitecture);

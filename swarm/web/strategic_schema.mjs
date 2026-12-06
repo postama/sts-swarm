@@ -1,11 +1,8 @@
 import { strategicVocabulary } from "./strategic_vocabulary.mjs";
 import { modelWeights, tacticalSchema } from "./tactical_schema.mjs";
 
-export const strategicSchema = {
+const structure = {
   ...tacticalSchema,
-  width: 12,
-  heads: 2,
-  layers: 1,
   vocab_size: Object.keys(strategicVocabulary).length + 2,
   vocabulary: strategicVocabulary,
   outputs: {
@@ -13,4 +10,9 @@ export const strategicSchema = {
     run_value: tacticalSchema.outputs.combat_value,
   },
 };
-strategicSchema.weights = modelWeights(strategicSchema, "run_value");
+export function strategicSchemaFor({ width, heads, layers }) {
+  const schema = { ...structure, width, heads, layers };
+  return { ...schema, weights: modelWeights(schema, "run_value") };
+}
+
+export const strategicSchema = strategicSchemaFor({ width: 12, heads: 2, layers: 1 });

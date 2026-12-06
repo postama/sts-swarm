@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
-import { modelWeights, tacticalSchema as schema } from "./tactical_schema.mjs";
+import { tacticalSchema as schema, tacticalSchemaFor } from "./tactical_schema.mjs";
 import { createArrayTacticalModel, freshWeights, prepareInputs, readWeights, TacticalTrainer } from "./tactical_trainer.mjs";
 
 const bundle = new URL("../test/fixtures/tactical_exla/", import.meta.url);
@@ -150,13 +150,19 @@ test("STW2 binds the schema dimensions and retains the optimizer", () => {
 
 
 test("the same trainer and container accept width 32 and two board blocks", () => {
-  const wide = { ...schema, width: 32, heads: 4, layers: 2 };
-  wide.weights = modelWeights(wide, "combat_value");
+  const wide = tacticalSchemaFor({ width: 32, heads: 4, layers: 2 });
   const data = freshWeights(wide, 41);
   const decoded = decodeBrowserModel(encodeBrowserModel(data, undefined, wide), wide);
   assert.deepEqual(decoded.weights, data);
-  const model = new TacticalTrainer(wide, decoded.weights);
+  const model = new TacticalTrainer(wide, decoded.weights, decoded.optimizer, 0.001);
   const { loss } = model.forward(inputs, labels, true);
   assert(Number.isFinite(loss));
   assert(model.layers.board_2_attention_norm.gammaGrad.some((value) => value !== 0));
+  const index = model.gradient.findIndex((value) => Math.abs(value) > 0.001);
+  const gradient = model.gradient[index];
+  model.step();
+  assert(Math.abs(model.weights[index] - (data[index] - 0.001 * gradient / (Math.abs(gradient) + 1e-8))) < 1e-7);
+  const trained = decodeBrowserModel(encodeBrowserModel(model.weights, model.optimizer, wide), wide);
+  assert.equal(trained.optimizer.step, 1);
+  assert.deepEqual(trained.weights, model.weights);
 });

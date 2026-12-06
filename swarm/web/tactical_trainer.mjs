@@ -531,7 +531,8 @@ function imitation(target, indices, logits, weights, logTotal) {
 }
 
 export class TacticalTrainer {
-  constructor(schema, weights, optimizer, objective) {
+  constructor(schema, weights, optimizer, learningRate = 0.003, objective) {
+    this.learningRate = learningRate;
     this.schema = schema;
     this.objective = objective;
     this.weights = weights;
@@ -597,7 +598,7 @@ export class TacticalTrainer {
       const grad = gradient[i] * scale;
       first[i] = b1 * first[i] + (1 - b1) * grad;
       second[i] = b2 * second[i] + (1 - b2) * grad * grad;
-      weights[i] -= 0.003 * (first[i] / firstCorrection) / (Math.sqrt(second[i] / secondCorrection) + 1e-8);
+      weights[i] -= this.learningRate * (first[i] / firstCorrection) / (Math.sqrt(second[i] / secondCorrection) + 1e-8);
     }
     optimizer.step++;
     gradient.fill(0);
