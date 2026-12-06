@@ -313,6 +313,8 @@ async function learn(devtools, browser, origin) {
       const [status] = await reports(devtools, [returning]);
       return status.joined && status.canSign && status.learnedModels.length === 2;
     }, "reopening the room restores both learned revisions from IndexedDB");
+    await waitFor(() => evaluate(returning, 'Boolean(document.querySelector("#new-experiment:enabled"))'),
+      "restored experiment controls render");
     await evaluate(returning, 'document.querySelector("#new-experiment").click()');
     assert.deepEqual(await evaluate(returning, `(() => {
       const select = document.querySelector("#starting");

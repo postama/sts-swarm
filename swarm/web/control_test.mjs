@@ -134,7 +134,12 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     evaluate(tab, `(${cacheRecords.toString()})(${version}, ${JSON.stringify(
       scopes.map((scope) => ({ scope, key: [...scope, "test-record"] })),
     )})`);
-  const click = (tab, id) => evaluate(tab, `document.getElementById(${JSON.stringify(id)}).click()`);
+  const click = (tab, id) => waitFor(() => evaluate(tab, `(() => {
+    const button = document.getElementById(${JSON.stringify(id)});
+    if (!button || button.disabled) return false;
+    button.click();
+    return true;
+  })()`), `#${id} is ready`);
   const selectOption = (tab, id, value) => evaluate(tab, `(() => {
     const select = document.getElementById(${JSON.stringify(id)});
     select.value = ${JSON.stringify(value)};
@@ -249,7 +254,8 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   }
   assert.equal(local.storageEnabled, false);
   assert.equal(local.durableChunks.length, 0);
-  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-workload").value'), "run");
+  await waitFor(() => evaluate(recovered, 'document.querySelector("#chart-workload")?.value === "run"'),
+    "restored heuristic workload renders");
   assert.equal(await evaluate(recovered, 'document.querySelector("#chart-ascension").value'), "1");
   assert.equal(await evaluate(recovered, `(() => {
     const region = document.querySelector('[aria-label="Experiment Comparison table"]');
@@ -494,7 +500,8 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const [queued] = await until([phone], "signed manifest queued before workers connect", ([view]) =>
     view.manifest && view.activeWorkers === 0 && view.lifecycle.status === "active");
   assert.equal(queued.manifest.engine_version, reference.manifest.engine_version);
-  assert.match(await evaluate(phone, 'document.querySelector("#lifecycle").textContent'), /^Queued/);
+  await waitFor(() => evaluate(phone, '/^Queued/.test(document.querySelector("#lifecycle")?.textContent)'),
+    "queued lifecycle renders");
   const workerSetup = `(${instrumentWorker.toString()})()`;
   const workerInvite = new URL(invite);
   workerInvite.searchParams.set("workers", "2");
@@ -604,7 +611,8 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(restored.canSign, false);
   assert.ok(restored.durableChunks.length >= disconnected.durableChunks.length && restored.durableChunks.length < 32);
   assert.equal(restored.results.length, restored.durableChunks.length);
-  assert.equal(await evaluate(reader, 'document.querySelectorAll("table tbody tr").length'), restored.results.length);
+  await waitFor(() => evaluate(reader, `document.querySelectorAll("table tbody tr").length === ${restored.results.length}`),
+    "restored results render");
   await click(reader, "show-experiments");
   assert.equal(await evaluate(reader, 'document.querySelector("#source").textContent'), "Stale / store-only");
   assert.equal(await evaluate(reader, '["launch", "pause", "resume", "cancel"].every(id => document.getElementById(id)?.disabled ?? true)'), true);
@@ -658,7 +666,9 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await until([contributor], "stopping returns to control and preserves the result", ([view]) =>
     view.joined && view.canSign && view.runtime === "control_plane" && view.workers === 0 && view.results.length === 1);
   await click(contributor, "show-experiments");
-  await evaluate(contributor, selectExperiment(tactical.manifest.id));
+  await waitFor(() => evaluate(contributor, selectExperiment(tactical.manifest.id)), "contributor opens the Tactical run");
+  await waitFor(() => evaluate(contributor, `Boolean(document.querySelector('button[aria-label="Inspect seed 101"]'))`),
+    "inspect action renders");
   await evaluate(contributor, `document.querySelector('button[aria-label="Inspect seed 101"]').click()`);
   await waitFor(() => evaluate(contributor, `(() => {
     const error = document.querySelector("#run-inspector [role=alert]");
