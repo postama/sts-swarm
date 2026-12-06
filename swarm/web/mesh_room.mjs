@@ -138,6 +138,7 @@ export class MeshRoom {
           this.#expectSync(peer);
         }
         const receivedAt = message.type === "claim" ? Date.now() : undefined;
+        const blobMessage = message.type === "blob_request" || message.type === "blob_part";
         return this.enqueue(async () => {
           if (!this.#peers.has(peer)) return;
           try {
@@ -145,7 +146,7 @@ export class MeshRoom {
           } catch (error) {
             this.#reject(error);
           }
-        }).catch(onError);
+        }, { notify: !blobMessage }).catch(onError);
       },
       onClose: (peer) => {
         clearTimeout(peer.syncTimeout);
@@ -181,10 +182,10 @@ export class MeshRoom {
     return this.#applyingSync;
   }
 
-  enqueue(operation) {
+  enqueue(operation, { notify = true } = {}) {
     const response = this.#queue.then(operation);
     this.#queue = response.catch(() => {});
-    return response.finally(this.onChange);
+    return notify ? response.finally(this.onChange) : response;
   }
 
   #send(peer, message) {

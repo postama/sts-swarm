@@ -70,6 +70,7 @@ export function createSession(onChange) {
   let launching = false;
   let refreshing = false;
   let timer;
+  let notification;
   let storageStatus = "Checking durable storage…";
   let error = "";
   let selectedId;
@@ -88,7 +89,11 @@ export function createSession(onChange) {
   }).catch((reason) => { error = reason.message; notify(); });
 
   function notify() {
-    onChange();
+    if (closed || notification !== undefined) return;
+    notification = setTimeout(() => {
+      notification = undefined;
+      onChange();
+    }, 32);
   }
 
   function revisions() {
@@ -908,6 +913,7 @@ export function createSession(onChange) {
   addEventListener("pagehide", (event) => {
     if (event.persisted) return;
     closed = true;
+    clearTimeout(notification);
     replay?.close();
     cancelTraining?.(new Error("Swarm session closed"));
     peerBlobs?.close();

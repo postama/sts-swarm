@@ -108,9 +108,12 @@ test("sync pauses above the channel buffer limit and disarms its timeout before 
   }]]);
   const write = Promise.withResolvers();
   const writes = [];
+  const transfers = [];
+  let changes = 0;
   const mesh = new MeshRoom({
     url: "ws://localhost/rooms/main", getIceServers: async () => [], replica,
-    hello: hello(local, "control_plane", "test"), rates: () => [], onChange() {}, onError: assert.fail,
+    hello: hello(local, "control_plane", "test"), rates: () => [], onChange: () => changes++, onError: assert.fail,
+    blobs: { receive: (_peer, message) => transfers.push(message), disconnect() {} },
     apply(message, cache) { cache.messages.push(message); },
     persistSync(messages) { writes.push(messages); return write.promise; },
   });
@@ -142,6 +145,15 @@ test("sync pauses above the channel buffer limit and disarms its timeout before 
     await syncing;
     assert.equal(mesh.ready.size, 1);
     assert.equal(mesh.applyingSync, false);
+
+    const beforeTransfer = changes;
+    const digest = "a".repeat(64);
+    const request = wireMessage("blob_request", { digest });
+    const part = wireMessage("blob_part", { digest, index: 0, parts: 1, data: "AA==" });
+    await receive(request);
+    await receive(part);
+    assert.deepEqual(transfers, [request, part]);
+    assert.equal(changes, beforeTransfer);
   } finally {
     write.resolve();
     mesh.close();
