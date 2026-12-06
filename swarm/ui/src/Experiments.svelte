@@ -1,6 +1,7 @@
 <script>
   import { tick } from "svelte";
   import { learnedWorkload } from "../../web/protocol.mjs";
+  import { defaultArchitecture } from "../../web/tactical_schema.mjs";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
   import { experimentExport, experimentMarkdown } from "./experiment_export.js";
@@ -28,6 +29,10 @@
   let selfPlay = $state("tactical_self_play");
   let workload = $derived(heuristic ? benchmark : selfPlay);
   let availableModels = $derived(report.learnedModels.filter((model) => model.workload === workload));
+  let startingChoice = $state();
+  let starting = $derived(startingChoice ?? (availableModels.length ? "latest" : "fresh"));
+  let revision = $derived(starting === "latest" ? availableModels[0] :
+    availableModels.find(({ digest }) => digest === starting));
   let exportNotice = $state();
   let launchError = $state("");
   const defaultRuns = { combat: 512, run: 128, tactical_self_play: 32, campaign_self_play: 8 };
@@ -38,12 +43,10 @@
     heuristic = false;
     benchmark = "combat";
     selfPlay = "tactical_self_play";
+    startingChoice = undefined;
     await tick();
-    form.elements.runs.value = defaultRuns.tactical_self_play;
-    form.elements.seed.value = 101;
-    if (form.elements.simulations) form.elements.simulations.value = 4;
-    if (form.elements.rounds) form.elements.rounds.value = 3;
-    if (form.elements.starting) form.elements.starting.value = availableModels.length ? "latest" : "fresh";
+    form.reset();
+    form.elements.starting.value = starting;
     for (const section of form.querySelectorAll("details")) section.open = false;
     launchError = "";
     dialog.showModal();
@@ -89,7 +92,8 @@
     const runs = Number(fields.get("runs"));
     const size = batchSize(runs, batchSizes[workload]);
     const seed = Number(fields.get("seed"));
-    const rounds = learnedWorkload(workload) ? Number(fields.get("rounds")) : 1;
+    const isLearned = learnedWorkload(workload);
+    const rounds = isLearned ? Number(fields.get("rounds")) : 1;
     if (!size) {
       launchError = "Choose a run count that batches evenly, such as " + defaultRuns[workload] + ".";
       return;
@@ -98,17 +102,50 @@
       launchError = "Lower the start seed or run count so that every seed is in range.";
       return;
     }
+    let learning = {};
+    if (isLearned) {
+      const width = revision?.width ?? Number(fields.get("width"));
+      const layers = revision?.layers ?? Number(fields.get("layers"));
+      const heads = revision?.heads ?? Number(fields.get("heads"));
+      if (width % heads !== 0) {
+        launchError = "Heads must divide Width evenly.";
+        return;
+      }
+      const evalRuns = Number(fields.get("eval_runs"));
+      const evalSeed = Number(fields.get("eval_start_seed"));
+      if (evalRuns && evalSeed > Number.MAX_SAFE_INTEGER - (evalRuns - 1)) {
+        launchError = "Lower the eval start seed or eval run count so that every eval seed is in range.";
+        return;
+      }
+      const lastTrainingSeed = seed + (runs * rounds - 1);
+      if (evalRuns && evalSeed <= lastTrainingSeed && evalSeed + (evalRuns - 1) >= seed) {
+        launchError = `Eval seeds must be outside the training range (${seed}–${lastTrainingSeed}).`;
+        return;
+      }
+      const label = fields.get("label").trim();
+      learning = {
+        width, layers, heads, rounds, starting: fields.get("starting"),
+        simulations: Number(fields.get("simulations")), learning_rate: Number(fields.get("learning_rate")),
+        eval_runs: evalRuns, ...(evalRuns ? { eval_start_seed: evalSeed } : {}), ...(label ? { label } : {}),
+      };
+    }
     launchError = "";
-    const learning = learnedWorkload(workload) ? {
-      simulations: Number(fields.get("simulations")),
-      rounds, starting: fields.get("starting"),
-    } : {};
     const published = await session.launch({
-      workload, ...learning, start_seed: seed, chunk_size: size, chunk_count: runs / size,
+      workload, ...learning, ascension: Number(fields.get("ascension")),
+      start_seed: seed, chunk_size: size, chunk_count: runs / size,
     });
     if (published) dialog.close();
   }
 </script>
+
+{#snippet configBadges(manifest)}
+  <span class="badge">A{manifest.ascension ?? 0}</span>
+  {#if manifest.round}
+    <span class="badge">W{manifest.width}·D{manifest.layers}·H{manifest.heads}</span>
+    <span class="badge">lr {manifest.learning_rate}</span>
+    <span class="badge">{manifest.phase === "eval" ? "Eval" : `Round ${manifest.round}/${manifest.rounds}`}</span>
+  {/if}
+{/snippet}
 
 {#snippet metricControl(id, workload, value, onchange, rounds = false)}
   <label class="gap-1 text-xs">Metric
@@ -161,10 +198,11 @@
   <header class="page-head">
     <div>
       <h1>{workloadNames[manifest.workload]} experiment</h1>
-      {#if manifest.round}<p>Round {manifest.round} / {manifest.rounds}{manifest.phase === "eval" ? " · Evaluation" : ""}</p>{/if}
+      {#if manifest.label}<p class="break-words">{manifest.label}</p>{/if}
       <p class="break-all font-mono text-sm muted">{manifest.id}</p>
       <p class="flex flex-wrap items-center gap-2">
         <span class="badge">{runStatus(selected, report.compute)}</span>
+        {@render configBadges(manifest)}
         <strong>{runProgress(manifest, metrics.count)}</strong>
         {#if report.storageEnabled}
           <span class="badge">{selected.durableChunks.length * manifest.chunk_size} / {manifest.chunk_count * manifest.chunk_size} durable</span>
@@ -284,10 +322,10 @@
       <article class="experiment-row">
         <div class="min-w-0">
           <button class="text-button" data-experiment={manifest.id}
-            onclick={() => openDetail(manifest.id)}>{workloadNames[manifest.workload]} <span class="muted font-mono text-xs">{shortExperiment(manifest.id)}</span></button>
+            onclick={() => openDetail(manifest.id)}>{manifest.label || workloadNames[manifest.workload]} <span class="muted font-mono text-xs">{shortExperiment(manifest.id)}</span></button>
           <div class="mt-1 flex flex-wrap items-center gap-2">
             <span id={manifest.id === report.selectedId ? "lifecycle" : undefined} class="badge" class:positive={["Active", "Complete"].includes(status)}>{status}</span>
-            {#if manifest.round}<span class="text-xs">Round {manifest.round} / {manifest.rounds}{manifest.phase === "eval" ? " · Evaluation" : ""}</span>{/if}
+            {@render configBadges(manifest)}
             {#if manifest.model_revision}
               <span class="muted font-mono text-xs" title={manifest.model_revision}>Model {short(manifest.model_revision)}</span>
             {/if}
@@ -323,10 +361,10 @@
 
 <dialog bind:this={dialog} aria-labelledby="new-title">
   <div class="panel-heading"><h2 id="new-title">{workloadNames[workload]}</h2><button aria-label="Close new experiment" onclick={() => dialog.close()}>Close</button></div>
-  <form id="experiment" bind:this={form} class="form-grid" onsubmit={launch} oninput={() => { launchError = ""; }}>
+  <form id="experiment" bind:this={form} class="grid grid-cols-2 gap-3" onsubmit={launch} oninput={() => { launchError = ""; }}>
     {#if !heuristic}
-      <label class="sm:col-span-2">Self-play workload
-        <select id="self-play-workload" bind:value={selfPlay}>
+      <label class="col-span-2">Self-play workload
+        <select id="self-play-workload" bind:value={selfPlay} onchange={() => { startingChoice = undefined; }}>
           <option value="tactical_self_play">Tactical Self-Play</option>
           <option value="campaign_self_play">Full-Run Self-Play</option>
         </select>
@@ -335,11 +373,12 @@
     {#key workload}
       <label>{heuristic ? "Runs" : "Runs per round"}<input id="runs" name="runs" type="number" min="1" max={maxChunks * batchSizes[workload]} value={defaultRuns[workload]} required /></label>
     {/key}
+    <label>Ascension<input id="ascension" name="ascension" type="number" min="0" max="13" value="0" required /></label>
     {#if !heuristic}
       <label>Rounds<input id="rounds" name="rounds" type="number" min="1" max="20" value="3" required /></label>
       <label>Simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
-      {#key selfPlay}
-        <label>Starting weights<select id="starting" name="starting" value={availableModels.length ? "latest" : "fresh"}>
+        <label class="col-span-2">Starting weights<select id="starting" name="starting" value={starting}
+          onchange={(event) => { startingChoice = event.currentTarget.value; }}>
           <option value="fresh">Fresh random</option>
           {#if availableModels.length}
             <option value="latest">Continue from latest ({short(availableModels[0].digest)})</option>
@@ -348,9 +387,24 @@
             {/each}
           {/if}
         </select></label>
+      {#key revision}
+        <fieldset class="col-span-2 grid grid-cols-3 gap-2" disabled={Boolean(revision)}>
+          <label>Width<input id="width" name="width" type="number" min="8" max="128" step="2" value={(revision ?? defaultArchitecture).width} required /></label>
+          <label>Depth<input id="layers" name="layers" type="number" min="1" max="4" value={(revision ?? defaultArchitecture).layers} required /></label>
+          <label>Heads<input id="heads" name="heads" type="number" min="1" max="8" value={(revision ?? defaultArchitecture).heads} required /></label>
+        </fieldset>
+      {/key}
+      <label>Learning rate<input id="learning-rate" name="learning_rate" type="number" min="0.00001" max="0.1" step="any" value="0.003" required /></label>
+      <label>Label <input id="experiment-label" name="label" placeholder="Optional" maxlength="48" /></label>
+      {#key selfPlay}
+        <fieldset class="col-span-2 grid grid-cols-2 gap-2">
+          <legend class="mb-2 text-sm font-semibold">Held-out Eval</legend>
+          <label>Eval runs<input id="eval-runs" name="eval_runs" type="number" min="0" max="256" value={selfPlay === "campaign_self_play" ? 8 : 16} required /></label>
+          <label>Eval start seed<input id="eval-start-seed" name="eval_start_seed" type="number" min="0" max="9007199254740991" value="1000000" required /></label>
+        </fieldset>
       {/key}
     {/if}
-    <details class="sm:col-span-2">
+    <details class="col-span-2">
       <summary class="cursor-pointer text-sm muted">Heuristic benchmarks</summary>
       <label class="mt-3 flex items-center gap-2">
         <input id="heuristic-benchmark" class="size-4" type="checkbox" bind:checked={heuristic} />
@@ -365,13 +419,13 @@
         </label>
       {/if}
     </details>
-    <details class="sm:col-span-2">
+    <details class="col-span-2">
       <summary class="cursor-pointer text-sm muted">Advanced</summary>
       <div class="mt-3 grid gap-3">
         <label>Start seed<input id="seed" name="seed" type="number" min="0" max="9007199254740991" value="101" required /></label>
       </div>
     </details>
-    {#if launchError || report.error}<p class="error sm:col-span-2" role="alert">{launchError || report.error}</p>{/if}
-    <button id="launch" class="primary sm:col-span-2" disabled={!report.canSign || report.busy || report.initializing || !report.engineVersion}>Launch experiment</button>
+    {#if launchError || report.error}<p class="error col-span-2" role="alert">{launchError || report.error}</p>{/if}
+    <button id="launch" class="primary col-span-2" disabled={!report.canSign || report.busy || report.initializing || !report.engineVersion}>Launch experiment</button>
   </form>
 </dialog>
