@@ -1,9 +1,9 @@
-import { learnedWorkload, maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
+import { maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
 import { rollingThroughput } from "./rolling_throughput.js";
 
 const chunkBackoffMs = 20_000;
 
-const seriesFor = (run) => run.state.manifest.series_id ?? run.state.manifest.id;
+const seriesFor = (run) => run.state.manifest.series_id;
 
 export function nextRunnableChunk(runs, busySlots, { engineVersion, rank, peers, now, elapsed, lastSeries }) {
   const busyBySeries = new Map();
@@ -19,7 +19,7 @@ export function nextRunnableChunk(runs, busySlots, { engineVersion, rank, peers,
   for (const run of runs.values()) {
     const { manifest, lifecycle } = run.state;
     if (manifest.engine_version !== engineVersion || run.end != null || lifecycle.status !== "active" ||
-        (learnedWorkload(manifest.workload) && !run.modelBytes)) continue;
+        !run.modelBytes) continue;
     const series = seriesFor(run);
     const incumbent = ready.get(series);
     const evaluation = manifest.phase === "eval";
@@ -33,7 +33,7 @@ export function nextRunnableChunk(runs, busySlots, { engineVersion, rank, peers,
         job = { run, index, evaluation, preferred: true };
         break;
       }
-      if (!manifest.round || elapsed - run.start > 3000) {
+      if (elapsed - run.start > 3000) {
         job ??= { run, index, evaluation, preferred: false };
       }
     }
@@ -47,15 +47,13 @@ export function nextRunnableChunk(runs, busySlots, { engineVersion, rank, peers,
   return ready.get(tied.find((series) => lastSeries === undefined || series > lastSeries) ?? tied[0]);
 }
 
-export function createCompute({ count, peerId, runs, room, localStore, reference, acceptResult, onChange, onError }) {
+export function createCompute({ count, peerId, runs, room, localStore, expectedEngineVersion, acceptResult, onChange, onError }) {
   // These modules stay outside the UI bundle so Popcorn can load its cooked assets
   // by their original URLs. Import them only after the user opts in.
   const workerPoolUrl = "/worker_pool.mjs";
   const tacticalUrl = "/tactical_experience.mjs";
-  let pool;
   let tactical;
   let engineVersion;
-  let WorkerCallError;
   let closed = false;
   let timer;
   const busySlots = new Map();
@@ -69,12 +67,10 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
       import(/* @vite-ignore */ workerPoolUrl), import(/* @vite-ignore */ tacticalUrl),
     ]);
     if (closed) return;
-    WorkerCallError = worker.WorkerCallError;
-    pool = new worker.WorkerPool(count);
     tactical = new experience.TacticalExperience();
     engineVersion = await worker.engineVersion();
     if (closed) return;
-    if (reference.manifest.engine_version !== engineVersion) throw new Error("Native reference engine differs");
+    if (expectedEngineVersion !== engineVersion) throw new Error("Worker engine differs from the deployment");
     timer = setInterval(schedule, 250);
     return engineVersion;
   }
@@ -84,7 +80,6 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
     clearInterval(timer);
     for (const renewal of renewals) clearInterval(renewal);
     renewals.clear();
-    pool?.close();
     tactical?.close();
   }
 
@@ -128,32 +123,19 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
 
   async function execute(slot, run, index) {
     const manifest = run.state.manifest;
-    const { id, workload, start_seed, chunk_size } = manifest;
-    const isLearning = learnedWorkload(workload);
+    const { id } = manifest;
     const current = () => !closed && runs.get(id) === run;
-    const renewal = isLearning ? setInterval(() => {
+    const renewal = setInterval(() => {
       const lease = run.state.leases(Date.now()).find(({ chunk_index }) => chunk_index === index);
       if (current() && room() && !run.state.results.has(index) && (!lease || lease.peer_id === peerId)) {
         claimChunk(run, index);
       }
-    }, maxLeaseMs / 3) : undefined;
+    }, maxLeaseMs / 3);
     renewals.add(renewal);
     try {
-      const start = start_seed + index * chunk_size;
-      let outcome;
-      if (isLearning) {
-        const { bytes, summary } = await tactical.run(slot, manifest, index, run.modelBytes);
-        if (!current()) return;
-        outcome = { digest: await localStore.putBlob(bytes), ...summary };
-      } else {
-        try {
-          outcome = await pool.run(slot, workload, start, chunk_size, manifest.ascension);
-        } catch (reason) {
-          if (!(reason instanceof WorkerCallError)) throw reason;
-          outcome = await pool.run(slot, workload, start, chunk_size, manifest.ascension);
-        }
-      }
-      const { digest, ...summary } = outcome;
+      const { bytes, summary } = await tactical.run(slot, manifest, index, run.modelBytes);
+      if (!current()) return;
+      const digest = await localStore.putBlob(bytes);
       if (!current()) return;
       complete(slot, summary.count);
       run.executed.push(index);
@@ -184,7 +166,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
   return {
     boot, close, schedule, rates, count,
     status: () => ({
-      replacementBoots: (pool?.replacementBoots ?? 0) + (tactical?.replacementBoots ?? 0),
+      replacementBoots: tactical?.replacementBoots ?? 0,
       chunkWarning: chunkWarning && runs.get(chunkWarning.run.state.manifest.id) === chunkWarning.run &&
         !chunkWarning.run.state.results.has(chunkWarning.index) ? chunkWarning.message : undefined,
       slots: rates().map((rate, slot) => ({

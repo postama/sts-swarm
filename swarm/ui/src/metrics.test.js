@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  ascensionsFor, comparisonData, evalAvailable, filterExperiments, formatElapsed, groupSeries, overlayData, progressData,
+  ascensionsFor, comparisonData, evalAvailable, filterExperiments, formatElapsed, groupSeries, overlayData,
   trainingLosses,
 } from "./metrics.js";
 
@@ -43,23 +43,18 @@ test("a skipped Strategic phase leaves the Tactical loss visible and chartable",
   assert.deepEqual(strategic[0].data.map(({ y }) => y), [-0.1]);
 });
 
-test("Ascension defaults to the most recent launch and isolates workloads and legacy A0 benchmarks", () => {
-  const legacy = { manifest: { id: "old", workload: "combat", chunk_size: 1, chunk_count: 1 }, results: [] };
-  const benchmark = { ...legacy, manifest: { ...legacy.manifest, id: "new", ascension: 3 } };
+test("Ascension defaults to the most recent launch and isolates workloads", () => {
   const samples = [
-    round("new", 1, { ascension: 8, createdAt: 3000 }), legacy,
-    round("old", 2, { createdAt: 5000 }), round("old", 1), benchmark,
+    round("new", 1, { ascension: 8, createdAt: 3000 }),
+    round("old", 2, { createdAt: 5000 }), round("old", 1),
     round("campaign", 1, { workload: "campaign_self_play", ascension: 13 }),
   ];
   assert.deepEqual(ascensionsFor(samples, "tactical_self_play"), [8, 2]);
   assert.deepEqual(ascensionsFor(samples, "campaign_self_play"), [13]);
-  assert.deepEqual(ascensionsFor(samples, "combat"), [3, 0]);
   const selected = filterExperiments(samples, "tactical_self_play", 8);
   const groups = groupSeries(selected);
   assert.deepEqual(overlayData(groups, "wins", "training", "runs").map(({ id }) => id), ["new"]);
   assert.deepEqual(comparisonData(groups, "tactical_self_play", 8, []).rows.map(({ seriesId }) => seriesId), ["new"]);
-  assert.deepEqual(progressData(samples, "combat", "wins", 3).labels, ["#1 · new"]);
-  assert.deepEqual(progressData(samples, "combat", "wins", 0).labels, ["#1 · old"]);
 });
 
 test("overlays keep per-series cumulative training runs and signed elapsed times, switching the metric source", () => {

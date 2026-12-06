@@ -219,16 +219,21 @@ export async function openAdmin(devtools, origin, room) {
   }
 }
 
-export async function launchCombatReference(devtools, tab) {
+export async function launchTactical(devtools, tab, runs = 17) {
   await waitFor(() => devtools.evaluate(tab.sessionId, `(() => {
     const launch = document.querySelector("#new-experiment:enabled");
     if (!launch) return false;
     launch.click();
     return true;
   })()`), "the new experiment button is ready");
-  await devtools.evaluate(tab.sessionId, 'document.querySelector("#heuristic-benchmark").click()');
-  return devtools.evaluate(tab.sessionId, `(() => {
-    document.querySelector("#runs").value = 2048;
+  return devtools.evaluate(tab.sessionId, `(async () => {
+    const starting = document.querySelector("#starting");
+    starting.value = "fresh";
+    starting.dispatchEvent(new Event("change", { bubbles: true }));
+    await Promise.resolve();
+    for (const [id, value] of Object.entries({
+      runs: ${runs}, rounds: 1, simulations: 1, "eval-runs": 0, width: 8, layers: 1, heads: 1,
+    })) document.getElementById(id).value = value;
     document.querySelector("#launch").click();
   })()`);
 }

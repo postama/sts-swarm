@@ -23,7 +23,6 @@
     shop: "Shop", campfire: "Campfire", treasure: "Treasure",
   };
   const verification = $derived({
-    chunk_digest: "Verified against chunk digest",
     experience_record: manifest.workload === "campaign_self_play"
       ? "Verified against campaign experience" : "Verified against Tactical experience",
     recorded_actions: "Replayed from recorded actions",

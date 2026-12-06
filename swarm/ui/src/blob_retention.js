@@ -1,5 +1,3 @@
-import { learnedWorkload } from "../../web/protocol.mjs";
-
 export const modelRetentionRounds = 3;
 export const tacticalReplayRounds = (manifest) => manifest.tactical_replay_rounds ?? 3;
 
@@ -13,7 +11,6 @@ export function obsoleteBlobs(runs, trainedRounds) {
   const obsolete = new Set();
   for (const { state, end } of runs) {
     const { manifest, training, results } = state;
-    if (!learnedWorkload(manifest.workload)) continue;
     const latest = trainedRounds.get(manifest.series_id) ?? 0;
     const keepExperience = manifest.round > latest - tacticalReplayRounds(manifest);
     for (const { digest } of results.values()) (keepExperience ? keep : obsolete).add(digest);

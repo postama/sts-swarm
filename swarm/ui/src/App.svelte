@@ -206,11 +206,6 @@
       <section class="panel padded" aria-label="Local worker slots">
         <div class="panel-heading">
           <div><h2>Worker slots</h2><p class="muted">{report.replacementBoots ?? 0} VM replacements</p></div>
-          {#if report.workers}
-            <span class="badge" class:positive={report.matchedChunks > 0}>
-              {report.mismatches ? "Parity mismatch" : report.matchedChunks > 0 ? `Parity · ${report.matchedChunks} matched` : "Engine matched"}
-            </span>
-          {/if}
         </div>
         {#if report.chunkWarning}<p class="muted" role="status">{report.chunkWarning}</p>{/if}
         <ul class="divide-y divide-slate-800">
@@ -263,7 +258,6 @@
         <p class="mb-3" id="local-storage-status" role="status">{report.localStorageStatus}</p>
         <button id="clear-local-cache" disabled={!report.canClearCache}
           onclick={session.clearLocalCache}>Clear local cache</button>
-        <p class="footer-note">Remote HTTP/R2 · {report.storageStatus}</p>
       </section>
     {/if}
   </main>

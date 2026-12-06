@@ -7,7 +7,7 @@ import { tacticalAssets } from "../web/hosting.mjs";
 
 const web = resolve(import.meta.dirname, "../web");
 const staticFiles = ["manifest.webmanifest", "control-192.png", "control-512.png"];
-const runtimeFiles = ["swarm-reference.json", "worker_pool.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
+const runtimeFiles = ["engine-version.json", "worker_pool.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
 const headers = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",

@@ -2,9 +2,7 @@ defmodule SpireSwarm.Worker do
   @moduledoc false
   use GenServer
 
-  alias SpireSwarm.{EngineVersion, Rollout, TacticalWorker, Trace}
-
-  @kinds %{"combat" => :combat, "run" => :run}
+  alias SpireSwarm.{EngineVersion, TacticalWorker, Trace}
 
   def start_link(_args), do: GenServer.start_link(__MODULE__, nil, name: :spire_swarm_worker)
 
@@ -14,20 +12,6 @@ defmodule SpireSwarm.Worker do
   @impl true
   def handle_call(["engine_version"], _from, state),
     do: {:reply, EngineVersion.version(), state}
-
-  def handle_call(["trace", kind, seed, ascension], _from, state)
-      when is_map_key(@kinds, kind) and is_integer(seed),
-      do: trace_reply(fn -> Trace.run(Map.fetch!(@kinds, kind), seed, ascension) end, state)
-
-  def handle_call(["trace", kind, seed, start, count, digest, ascension], _from, state)
-      when is_map_key(@kinds, kind) and is_integer(seed),
-      do:
-        trace_reply(
-          fn ->
-            Trace.verified(Map.fetch!(@kinds, kind), seed, start, count, digest, ascension)
-          end,
-          state
-        )
 
   def handle_call(
         ["trace", "tactical_self_play", seed, simulations, episode, ascension, evaluation],
@@ -138,40 +122,6 @@ defmodule SpireSwarm.Worker do
 
   def handle_call(["tensor_bridge_probe", json], _from, state) when is_map(state),
     do: task_reply(fn -> JSON.encode!(TacticalWorker.bridge_probe(json, state)) end, state)
-
-  def handle_call(["rollout_outcomes", kind, start, count, ascension], _from, state)
-      when is_map_key(@kinds, kind) and is_integer(start) and is_integer(count) and count > 0 do
-    outcomes =
-      Task.await(
-        Task.async(fn -> Rollout.outcomes(Map.fetch!(@kinds, kind), start, count, ascension) end),
-        :infinity
-      )
-
-    {:reply, outcomes |> :erlang.term_to_binary() |> Base.encode64(), state}
-  end
-
-  def handle_call(["rollout_summary", kind, json], _from, state) when is_map_key(@kinds, kind) do
-    outcomes =
-      json
-      |> JSON.decode!()
-      |> Enum.flat_map(fn part -> :erlang.binary_to_term(Base.decode64!(part), [:safe]) end)
-
-    {:reply, JSON.encode!(Rollout.summarize_chunk(Map.fetch!(@kinds, kind), outcomes)), state}
-  end
-
-  def handle_call([kind, start, count, ascension], _from, state)
-      when is_map_key(@kinds, kind) and is_integer(start) and is_integer(count) and count > 0 do
-    # Give each chunk a short-lived heap, as in the native task benchmark.
-    kind = Map.fetch!(@kinds, kind)
-
-    result =
-      Task.await(
-        Task.async(fn -> Rollout.run_chunk(kind, start, count, ascension) end),
-        :infinity
-      )
-
-    {:reply, JSON.encode!(result), state}
-  end
 
   defp playback(:tactical, seed, {:ok, [selected, summary]}, ascension),
     do: Trace.tactical_playback(seed, selected, summary, ascension)

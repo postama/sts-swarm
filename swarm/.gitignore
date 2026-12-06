@@ -4,7 +4,7 @@
 /web/out/
 /web/native.json
 /web/browser-report.json
-/web/swarm-reference.json
+/web/engine-version.json
 /web/swarm-report.json
 /.swarm-store/
 /dist/

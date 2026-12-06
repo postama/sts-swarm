@@ -16,7 +16,6 @@ const run = {
       combats: 10, combat_wins: 8, combat_hp: 75, combat_deck_size: 150, card_claims: 6, card_skips: 2,
     },
   })),
-  parity: { matchedChunks: null, mismatches: 0 },
   training: { strategic_epochs: [[1.2], [0.825]], epochs: [[0.5], [-0.125]] },
   elapsedSeconds: 2.5,
 };

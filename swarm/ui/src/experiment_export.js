@@ -5,7 +5,7 @@ const decimal = (value, places = 1) => value?.toFixed(places) ?? "—";
 const percentText = (value) => value == null ? "—" : `${decimal(value)}%`;
 
 export function experimentExport(run, peers, simsPerSec) {
-  const { manifest, lifecycle, results, parity, training, elapsedSeconds = null } = run;
+  const { manifest, lifecycle, results, training, elapsedSeconds = null } = run;
   const chunks = results.toSorted((a, b) => a.chunk_index - b.chunk_index);
   const counts = new Map();
   for (const { peer_id } of chunks) counts.set(peer_id, (counts.get(peer_id) ?? 0) + 1);
@@ -30,23 +30,15 @@ export function experimentExport(run, peers, simsPerSec) {
       ...metrics, chunksCompleted: chunks.length, chunksTotal: manifest.chunk_count, simsPerSec, ...campaign,
     },
     perPeer: [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([peerId, chunks]) => ({ peerId, chunks })),
-    parity: {
-      ...parity,
-      status: parity.mismatches ? "Mismatch" : parity.matchedChunks ? "Matched" : "Not checked",
-    },
     chunks,
   };
 }
 
-export function experimentMarkdown({ manifest, aggregate, status, perPeer, parity }) {
+export function experimentMarkdown({ manifest, aggregate, status, perPeer }) {
   const { workload, id, start_seed: start, chunk_size: size, chunk_count: count, model_revision: model } = manifest;
   const end = start + (size * count - 1);
   const winRate = percentText(aggregate.win);
   const meanHp = decimal(aggregate.meanHp);
-  const reach = workload === "run" ? [
-    `- Act II reach: ${aggregate.act_ii}/${aggregate.count}`,
-    `- Act III reach: ${aggregate.act_iii}/${aggregate.count}`,
-  ] : [];
   const campaign = workload === "campaign_self_play" ? [
     `- Mean Floors: ${decimal(aggregate.meanFloors)}`,
     `- Act II %: ${percentText(aggregate.actIIPercent)}`,
@@ -59,7 +51,6 @@ export function experimentMarkdown({ manifest, aggregate, status, perPeer, parit
     `- Elapsed seconds: ${decimal(aggregate.elapsedSeconds)}`,
     `- Elapsed sims/s: ${aggregate.simsPerSec?.toPrecision(3) ?? "—"}`,
   ] : [`- Aggregate sims/s: ${decimal(aggregate.simsPerSec)}`];
-  const parityDetails = parity.matchedChunks === null ? "" : ` (${parity.matchedChunks} matched, ${parity.mismatches} rejected)`;
   return [
     `## ${workloadNames[workload]} experiment`, "",
     `- Experiment ID: \`${id}\``,
@@ -70,9 +61,7 @@ export function experimentMarkdown({ manifest, aggregate, status, perPeer, parit
     `- Rollouts: ${aggregate.count}`,
     `- Win rate: ${winRate}`,
     `- Mean terminal HP: ${meanHp}`,
-    ...reach,
     ...campaign,
-    `- Parity: ${parity.status}${parityDetails}`,
     "", "### Chunks per peer", "",
     ...(perPeer.length ? perPeer.map(({ peerId, chunks }) => `- \`${peerId}\`: ${chunks}`) : ["No results yet."]),
     "",

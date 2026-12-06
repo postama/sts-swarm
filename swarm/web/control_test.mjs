@@ -4,11 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { durabilityPath } from "../signaling/durability.mjs";
 import { attachRelay } from "../signaling/local.mjs";
-import { localDurability } from "../signaling/storage_local.mjs";
-import { convergenceData, gameplayStats, progressData, shortExperiment, summary } from "../ui/src/metrics.js";
-import { launchCombatReference, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { convergenceData, shortExperiment } from "../ui/src/metrics.js";
+import { launchTactical, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
@@ -27,8 +25,10 @@ function instrumentControl() {
   });
   window.Worker = class extends window.Worker {
     constructor(...args) {
-      window.workerBoots++;
-      if (!window.allowReplayWorker) throw new Error("The phone control plane attempted to boot a compute worker");
+      if (!String(args[0]).endsWith("/train_worker.mjs")) {
+        window.workerBoots++;
+        if (!window.allowReplayWorker) throw new Error("The phone control plane attempted to boot a compute worker");
+      }
       super(...args);
     }
   };
@@ -80,21 +80,13 @@ async function holdLearnedChunk() {
 }
 
 async function instrumentWorker() {
-  const { WorkerPool } = await import("./worker_pool.mjs");
-  const run = WorkerPool.prototype.run;
+  const { TacticalExperience } = await import("/tactical_experience.mjs");
+  const run = TacticalExperience.prototype.run;
   const { promise, resolve } = Promise.withResolvers();
   window.releaseChunks = resolve;
 
-  // Make the workers discover the queued manifest via WebRTC, even if the phone already indexed it.
-  const fetch = window.fetch;
-  window.fetch = (resource, options) => {
-    if (options?.method === "GET" && new URL(resource, location).pathname.endsWith("/index")) {
-      return Promise.resolve(Response.json({}));
-    }
-    return fetch(resource, options);
-  };
   // Preserve actual BEAM execution and leave time for mid-run commands on fast hosts.
-  WorkerPool.prototype.run = async function (...args) {
+  TacticalExperience.prototype.run = async function (...args) {
     await promise;
     const result = await run.call(this, ...args);
     await new Promise((resolve) => setTimeout(resolve, 350));
@@ -152,14 +144,7 @@ async function cacheRecords(version, records) {
   }
 }
 
-function exactParity(report, reference) {
-  assert.equal(report.results.length, 32);
-  for (const { digest, summary, chunk_index } of report.results) {
-    assert.deepEqual({ ...summary, digest }, reference.results[chunk_index], `chunk ${chunk_index}`);
-  }
-}
-
-async function exercise(devtools, browser, origin, reference, storageProbe, downloadPath) {
+async function exercise(devtools, browser, origin, engineVersion, downloadPath) {
   const evaluate = (tab, script) => devtools.evaluate(tab.sessionId, script);
   const cacheKeys = (tab, version = 3, scopes = []) =>
     evaluate(tab, `(${cacheRecords.toString()})(${version}, ${JSON.stringify(
@@ -229,15 +214,12 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await click(main, "launch");
   assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /outside the training range \(101–196\)/);
   assert.equal(await evaluate(main, 'window.swarmStatus().experiments.length'), 0);
-  await click(main, "heuristic-benchmark");
-  assert.equal(await evaluate(main, 'document.querySelector("#runs").valueAsNumber'), 512);
-  await selectOption(main, "workload", "run");
-  assert.equal(await evaluate(main, 'document.querySelector("#runs").valueAsNumber'), 128);
-  await evaluate(main, 'document.querySelector("#runs").value = 2; document.querySelector("#ascension").value = 1');
+  await evaluate(main, `for (const [id, value] of Object.entries({
+    runs: 2, rounds: 1, simulations: 1, ascension: 1, "eval-runs": 0, width: 8, heads: 1,
+  })) document.getElementById(id).value = value`);
   await click(main, "launch");
-  const [withoutStorage] = await until([main], "signed launch without durable storage",
-    ([view]) => view.manifest && view.storageStatus.startsWith("Durable storage unavailable."));
-  assert.equal(withoutStorage.manifest.ascension, 1);
+  const [launched] = await until([main], "signed Tactical launch", ([view]) => view.manifest);
+  assert.equal(launched.manifest.ascension, 1);
   await click(main, "pause");
   await until([main], "signed pause saved", ([view]) => !view.busy && view.lifecycle.status === "paused");
   await click(main, "resume");
@@ -246,16 +228,16 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const defaultInvite = new URL(await evaluate(main, "window.copiedText"));
   assert.equal(defaultInvite.searchParams.get("room"), "main");
   const workerBrowser = { browserContextId: workerContextId };
-  const invited = await devtools.open(defaultInvite.href, undefined, workerBrowser);
+  const workerUrl = new URL(defaultInvite);
+  workerUrl.searchParams.set("workers", "2");
+  const invited = await devtools.open(workerUrl.href, undefined, workerBrowser);
   await until([invited], "the invite auto-connects the worker",
     ([view]) => view.joined && view.room === "main" && view.connected === 1);
   assert.ok((await cacheKeys(invited)).flat().every(([room]) => room !== legacyScope[0]),
     "Opening v3 drops records from both legacy stores");
   assert.equal(await evaluate(invited, 'Object.keys(localStorage).some((key) => key.startsWith("spire-admin:"))'), false);
-  const [finished] = await until([main], "the signed run completes without durable storage",
-    ([view]) => view.results.length === 2 && view.storageStatus.startsWith("Durable storage unavailable."));
-  assert.equal(await evaluate(main, `performance.getEntriesByType("resource").filter(({ name }) =>
-    new URL(name).pathname === "/rooms/main/index").length`), 1);
+  const [finished] = await until([main], "the Tactical round completes and trains",
+    ([view]) => view.results.length === 2 && view.experiments[0]?.training);
   await devtools.close(invited);
   const cached = await devtools.open(`${origin}/swarm.html`, undefined, workerBrowser);
   await until([cached], "the worker uses its saved public pin on a bare URL",
@@ -283,47 +265,24 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     assert.deepEqual(keys.filter((key) => key[2] === oldEngine),
       otherScopes.map((scope) => [...scope, "test-record"]), "Startup prunes only the old engine in this room and pin");
   }
-  assert.equal(local.storageEnabled, false);
-  assert.equal(local.durableChunks.length, 0);
-  await waitFor(() => evaluate(recovered, 'document.querySelector("#chart-workload")?.value === "run"'),
-    "restored heuristic workload renders");
-  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-ascension").value'), "1");
-  assert.equal(await evaluate(recovered, `(() => {
-    const region = document.querySelector('[aria-label="Experiment Comparison table"]');
-    return region.scrollWidth > region.clientWidth && document.documentElement.scrollWidth === innerWidth;
-  })()`), true);
-  assert.deepEqual(await evaluate(recovered, '[...document.querySelector("#chart-metric").options].map(({text}) => text)'),
-    ["Act II %", "Act III %", "Win %", "Mean HP"]);
-  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-metric").value'), "act_ii");
-  await chartText(recovered, "Progress Across Runs", "Run / Round #");
-  await chartText(recovered, "Progress Across Runs", `#1 · ${shortExperiment(local.manifest.id)}`);
-  await evaluate(recovered, `(() => {
-    const canvas = document.querySelector('canvas[aria-label="Progress Across Runs"]');
-    const rect = canvas.getBoundingClientRect();
-    canvas.dispatchEvent(new MouseEvent("mousemove", {
-      bubbles: true, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2,
-    }));
-  })()`);
-  const actII = 100 * local.results.reduce((sum, { summary }) => sum + summary.act_ii, 0) / 2;
-  for (const text of [
-    `Act II %: ${actII}%`, `Experiment: ${local.manifest.id}`, "Workload: Campaign", "2 / 2 runs",
-  ]) await chartText(recovered, "Progress Across Runs", text);
+  await waitFor(() => evaluate(recovered, 'document.querySelector("#chart-ascension")?.value === "1" && ' +
+    'Boolean(document.querySelector("[data-series]"))'), "the restored Tactical series renders at Ascension 1");
   await click(recovered, "copy-comparison");
   const comparison = await evaluate(recovered, "window.copiedText");
-  assert.match(comparison, /Campaign · Ascension 1/);
-  assert.ok(comparison.includes(local.manifest.id));
+  assert.match(comparison, /Tactical Self-Play · Ascension 1/);
+  assert.ok(comparison.includes(local.manifest.series_id));
   await devtools.call("Browser.setDownloadBehavior", { behavior: "allow", downloadPath });
   await click(recovered, "export-comparison");
   const table = await waitFor(async () => {
     try {
-      return JSON.parse(await readFile(join(downloadPath, "run-a1-comparison.json"), "utf8"));
+      return JSON.parse(await readFile(join(downloadPath, "tactical_self_play-a1-comparison.json"), "utf8"));
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
   }, "the browser downloads the filtered comparison JSON");
-  assert.deepEqual([table.workload, table.ascension, table.rows.length], ["run", 1, 1]);
+  assert.deepEqual([table.workload, table.ascension, table.rows.length], ["tactical_self_play", 1, 1]);
   assert.deepEqual([table.rows[0].seriesId, table.rows[0].runsCompleted, table.rows[0].status],
-    [local.manifest.id, 2, "Complete"]);
+    [local.manifest.series_id, 2, "Complete"]);
   await evaluate(recovered, 'document.querySelector("[data-series] button").click()');
   assert.ok(await evaluate(recovered, 'Boolean(document.querySelector("#copy-summary"))'));
   await evaluate(recovered, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
@@ -339,9 +298,9 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
       const fetch = window.fetch;
       window.fetch = async (url, options) => {
         const response = await fetch(url, options);
-        if (url !== "/swarm-reference.json") return response;
+        if (url !== "/engine-version.json") return response;
         const reference = await response.json();
-        reference.manifest.engine_version = ${JSON.stringify(oldEngine)};
+        reference.engine_version = ${JSON.stringify(oldEngine)};
         return Response.json(reference);
       };
     })()`,
@@ -366,25 +325,16 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(recipient.locallyExecuted, 0);
   await devtools.call("Target.disposeBrowserContext", { browserContextId: syncContextId });
 
-  const expectedGameplay = gameplayStats(summary(local.results), "run");
-  const visibleGameplay = `[...document.querySelectorAll('dl[aria-label="Gameplay stats"] > div')].map((stat) =>
-    [stat.firstElementChild.textContent, stat.lastElementChild.textContent])`;
-  assert.deepEqual(await evaluate(recovered, visibleGameplay), expectedGameplay);
-  assert.match(await evaluate(recovered, 'document.querySelector(".experiment-row").textContent'), /2 \/ 2 runs/);
-  assert.doesNotMatch(await evaluate(recovered, 'document.querySelector("#experiments").textContent'), /durable/i);
-  await evaluate(recovered, selectExperiment(local.manifest.id));
-  assert.deepEqual(await evaluate(recovered, visibleGameplay), expectedGameplay);
-  assert.match(await evaluate(recovered, 'document.querySelector(".page-head").textContent'), /2 \/ 2 runs/);
-  assert.doesNotMatch(await evaluate(recovered, 'document.querySelector("#experiments").textContent'), /durable/i);
-  assert.equal(await evaluate(recovered, 'document.querySelector("#convergence-metric").value'), "act_ii");
+  await waitFor(() => evaluate(recovered, selectExperiment(local.manifest.id)), "the cached Tactical round opens");
   await chartText(recovered, "Convergence", "Seed range");
   await chartText(recovered, "Convergence", "Seed 101");
   await chartText(recovered, "Convergence", "Seed 102");
   await selectOption(recovered, "convergence-metric", "hp");
   await chartText(recovered, "Convergence", "Mean HP");
-  const convergence = convergenceData(local.manifest, ordered(local.results).reverse(), "act_ii");
+  const convergence = convergenceData(local.manifest, ordered(local.results).reverse(), "wins");
   assert.deepEqual(convergence.labels, ["Seed 101", "Seed 102"]);
-  assert.deepEqual(convergence.series[0].data, [100 * ordered(local.results)[0].summary.act_ii, actII]);
+  const wins = local.results.reduce((sum, { summary }) => sum + summary.wins, 0);
+  assert.deepEqual(convergence.series[0].data, [100 * ordered(local.results)[0].summary.wins, 50 * wins]);
   await click(recovered, "copy-summary");
   assert.equal(await evaluate(recovered, 'document.querySelector("#export-notice").textContent'), "Summary copied.");
   const markdown = await evaluate(recovered, "window.copiedText");
@@ -394,16 +344,15 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const meanHp = total.hp / total.count;
   const peerId = local.results[0].peer_id;
   for (const line of [
-    "## Campaign experiment", `- Experiment ID: \`${local.manifest.id}\``,
+    "## Tactical Self-Play experiment", `- Experiment ID: \`${local.manifest.id}\``,
     "- Seeds: 101–102", "- Chunks completed: 2/2", "- Status: Complete", "- Rollouts: 2",
     `- Win rate: ${win.toFixed(1)}%`, `- Mean terminal HP: ${meanHp.toFixed(1)}`,
-    `- Act II reach: ${total.act_ii}/2`, `- Act III reach: ${total.act_iii}/2`,
-    "- Aggregate sims/s: 0.0", "- Parity: Not checked", `- \`${peerId}\`: 2`,
+    "- Aggregate sims/s: 0.0",
   ]) assert.ok(markdown.split("\n").includes(line), `Missing Markdown line ${line}`);
 
   await devtools.call("Browser.setDownloadBehavior", { behavior: "allow", downloadPath });
   await click(recovered, "export-json");
-  const filename = join(downloadPath, `run-${shortExperiment(local.manifest.id)}.json`);
+  const filename = join(downloadPath, `tactical_self_play-${shortExperiment(local.manifest.id)}.json`);
   const exported = await waitFor(async () => {
     try {
       return JSON.parse(await readFile(filename, "utf8"));
@@ -413,8 +362,8 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   }, "the browser downloads an experiment JSON file");
   assert.deepEqual(exported, {
     manifest: local.manifest, lifecycle: local.lifecycle, status: "Complete",
-    aggregate: { ...total, win, meanHp, meanFloors: total.total_floors / total.count, chunksCompleted: 2, chunksTotal: 2, simsPerSec: 0 },
-    perPeer: [{ peerId, chunks: 2 }], parity: { matchedChunks: null, mismatches: 0, status: "Not checked" },
+    aggregate: { ...total, win, meanHp, chunksCompleted: 2, chunksTotal: 2, simsPerSec: 0 },
+    perPeer: [{ peerId, chunks: 2 }],
     chunks: ordered(local.results),
   });
 
@@ -427,25 +376,16 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     await waitFor(() => evaluate(recovered, `(() => {
       const error = document.querySelector("#run-inspector [role=alert]");
       if (error) throw new Error(error.textContent);
-      return document.querySelector("#inspector-verification")?.textContent === "Verified against chunk digest";
-    })()`), "the inspector verifies the campaign seed");
+      return document.querySelector("#inspector-verification")?.textContent === "Replayed from recorded actions";
+    })()`), "the inspector replays the Tactical seed");
     assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-hp").textContent'),
       `${result.summary.hp}/10`);
     assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-decisions").textContent'),
       String(result.summary.decisions));
     assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-summary").dataset.outcome'),
       result.summary.wins ? "won" : result.summary.losses ? "lost" : "capped");
-    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-acts").textContent'),
-      String(1 + result.summary.act_ii + result.summary.act_iii));
-    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-timeline").textContent.includes("Offered")'), true);
-    await evaluate(recovered, 'document.querySelector("#inspector-timeline .combat-trace summary").click()');
-    await waitFor(() => evaluate(recovered, `(() => {
-      const turn = document.querySelector("#inspector-timeline .combat-turn");
-      const actions = [...(turn?.querySelectorAll(".combat-actions li") ?? [])].map(({textContent}) => textContent);
-      const playedCards = actions.some((action) => action.startsWith("Play "));
-      return playedCards && (${index} !== 0 || (actions.includes("End Turn") &&
-        turn.querySelector(".enemy-resources")?.textContent.includes("Block")));
-    })()`), "the expanded combat shows the seed's turn log", 15_000);
+    await waitFor(() => evaluate(recovered, 'Boolean(document.querySelector("#run-inspector .combat-turn"))'),
+      "the Tactical combat turn log renders");
     await evaluate(recovered, 'document.querySelector("#run-inspector button").click()');
     await waitFor(() => evaluate(recovered, '!document.querySelector("#run-inspector")'), "the inspector closes");
   }
@@ -468,23 +408,9 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.deepEqual(empty.experiments, []);
   assert.equal(empty.selectedId, undefined);
   await devtools.close(recovered);
-  storageProbe.unavailableStatus = 404;
   const cleared = await devtools.open(recoveryUrl.href, undefined, mobile);
   const [afterClear] = await until([cleared], "room reconnects without cached records", ([view]) => view.joined);
   assert.equal(afterClear.experiments.length, 0);
-  assert.equal(storageProbe.writeAttempts, 0, "No durable writes are attempted while the store returns 501");
-
-  await launchCombatReference(devtools, cleared);
-  const [queuedOffline] = await until([cleared], "admin launches while HTTP storage is unavailable",
-    ([view]) => view.manifest && !view.busy);
-  assert.notEqual(queuedOffline.manifest.id, withoutStorage.manifest.id);
-  storageProbe.enabled = true;
-  const index = new URL("/rooms/main/index", origin);
-  index.searchParams.set("admin", defaultInvite.searchParams.get("admin"));
-  await waitFor(async () => {
-    const entries = await (await fetch(index)).json();
-    return entries[`${queuedOffline.manifest.id}/manifest`];
-  }, "the queued admin write reaches storage once it is available");
   await devtools.close(cleared);
 
   const draft = await devtools.open(`${origin}/control.html?room=draft-phone`, `(() => {
@@ -499,7 +425,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
 
   const phone = await devtools.open(`${origin}/control.html?room=phone`, undefined, mobile);
   await until([phone], "reopening the room restores its key and deployed engine",
-    ([view]) => view.joined && view.canSign && view.engineVersion === reference.manifest.engine_version);
+    ([view]) => view.joined && view.canSign && view.engineVersion === engineVersion);
   assert.equal(await evaluate(phone, "window.swarmStatus().publicKey"), initialPin);
   assert.equal(await evaluate(phone, 'document.querySelector("#debug")'), null);
   const chartPainted = `(() => {
@@ -538,10 +464,10 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(invite.hash, "");
   assert.equal(await evaluate(phone, "window.copiedText"), invite.href);
   await click(phone, "show-experiments");
-  await launchCombatReference(devtools, phone);
+  await launchTactical(devtools, phone);
   const [queued] = await until([phone], "signed manifest queued before workers connect", ([view]) =>
     view.manifest && view.activeWorkers === 0 && view.lifecycle.status === "active");
-  assert.equal(queued.manifest.engine_version, reference.manifest.engine_version);
+  assert.equal(queued.manifest.engine_version, engineVersion);
   await waitFor(() => evaluate(phone, '/^Queued/.test(document.querySelector("#lifecycle")?.textContent)'),
     "queued lifecycle renders");
   const workerSetup = `(${instrumentWorker.toString()})()`;
@@ -552,17 +478,16 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const tabs = [phone, first, second];
   await until(tabs, "phone and both compute peers in full mesh", ([view, a, b]) =>
     view.source === "live" && view.activeWorkers === 4 &&
-    [a, b].every(({ connected, manifest, claimsIssued, recoveredChunks }) => connected === 2 &&
-      manifest?.id === queued.manifest.id && claimsIssued > 0 && recoveredChunks.length === 0)).catch(async (error) => {
+    [a, b].every(({ connected, manifest, claimsIssued, locallyRecoveredChunks }) => connected === 2 &&
+      manifest?.id === queued.manifest.id && claimsIssued > 0 && locallyRecoveredChunks.length === 0)).catch(async (error) => {
     const states = await reports(devtools, tabs);
     throw new Error(`${error.message}: ${JSON.stringify(states.map(({ experiments, ...report }) => report))}`, { cause: error });
   });
   assert.equal(await evaluate(first, 'document.querySelector("#launch, #pause, #cancel") === null'), true);
 
   // Send through negotiated DataChannels from the worker's page, including its own unrelated signing key.
-  const candidate = { ...reference.manifest, id: "unauthorized" };
-  delete candidate.type;
-  delete candidate.protocol_version;
+  const { type, protocol_version, room, signature, ...body } = queued.manifest;
+  const candidate = { ...body, id: "unauthorized:1", series_id: "unauthorized" };
   await evaluate(first, `window.sendInvalidAdmin("manifest", ${JSON.stringify(candidate)})`);
   await until([phone, second], "unsigned and wrong-key publications rejected", (snapshots) =>
     snapshots.every((report) => report.rejected >= 2 && report.manifest?.id === queued.manifest.id));
@@ -572,10 +497,10 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
 
   await Promise.all([first, second].map((tab) => evaluate(tab, "window.releaseChunks()")));
   const [running] = await until(tabs, "live partial progress and measured throughput", ([view, a, b]) =>
-    view.manifest && view.results.length > 0 && view.results.length < 25 && view.simsPerSec > 0 &&
+    view.manifest && view.results.length > 0 && view.results.length < view.manifest.chunk_count && view.simsPerSec > 0 &&
     view.compute.every((peer) => peer.slotSimsPerSec.some((value) => value > 0)) &&
     [a, b].every(({ manifest }) => manifest?.id === view.manifest.id));
-  assert.equal(running.manifest.chunk_count, 32);
+  assert.equal(running.manifest.chunk_count, 17);
   assert.equal(running.runtime, "control_plane");
   assert.equal(running.workers, 0);
   for (const status of ["paused", "canceled"]) {
@@ -587,7 +512,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
       lifecycle.status === "active" && lifecycle.revision === 0));
 
   await evaluate(phone, selectExperiment(running.manifest.id));
-  await waitFor(() => evaluate(phone, 'document.querySelector("table[aria-label] tbody tr")?.cells.length === 7'),
+  await waitFor(() => evaluate(phone, 'document.querySelector("table[aria-label] tbody tr")?.cells.length === 6'),
     "experiment detail renders attributed chunk results");
   await click(phone, "show-experiments");
 
@@ -597,7 +522,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await delay(1500);
   const [pausedPhone, laterA, laterB] = await reports(devtools, tabs);
   assert.deepEqual([laterA.claimsIssued, laterB.claimsIssued], [pausedA.claimsIssued, pausedB.claimsIssued]);
-  assert.ok(pausedPhone.results.length > 0 && pausedPhone.results.length < 32);
+  assert.ok(pausedPhone.results.length > 0 && pausedPhone.results.length < running.manifest.chunk_count);
 
   await click(phone, "resume");
   await until(tabs, "signed resume applied", (views) =>
@@ -605,30 +530,24 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const replay = await evaluate(phone, "window.signedCommands.find(({ status }) => status === 'paused')");
   assert.ok(replay.signature);
   await evaluate(first, `window.sendAsWorker(${JSON.stringify(replay)})`);
-  const completed = await until(tabs, "32 results on each peer and all 32 durable", ([view, a, b]) =>
-    view.durableChunks.length === 32 && [view, a, b].every(({ results }) => results.length === 32));
+  const completed = await until(tabs, "the completed chunks reach every peer", (views) =>
+    views.every(({ done }) => done));
   for (const report of completed) {
-    exactParity(report, reference);
+    assert.deepEqual(ordered(report.results), ordered(completed[0].results));
     assert.equal(report.lifecycle.revision, 2);
   }
-  assert.ok(completed.slice(1).every(({ locallyExecuted, matchedChunks }) => locallyExecuted > 0 && matchedChunks === 32));
+  assert.ok(completed.slice(1).every(({ locallyExecuted }) => locallyExecuted > 0));
 
-  await launchCombatReference(devtools, phone);
+  await launchTactical(devtools, phone);
   const [newRun] = await until(tabs, "second experiment running", ([view, a, b]) =>
-    view.manifest?.id !== running.manifest.id && view.results.length > 0 && view.results.length < 25 &&
-    [a, b].every((worker) => worker.results.some(({ manifest_id }) => manifest_id === running.manifest.id)));
-  const progress = progressData([...newRun.experiments].reverse(), "combat", "wins");
-  assert.deepEqual(progress.labels, [
-    `#1 · ${shortExperiment(running.manifest.id)}`, `#2 · ${shortExperiment(newRun.manifest.id)}`,
-  ]);
-  assert.equal(progress.series.length, 1);
-  assert.equal(progress.series[0].data[0], 100 * reference.results.reduce((sum, { wins }) => sum + wins, 0) / (32 * 64));
+    view.manifest?.id !== running.manifest.id && view.results.length > 0 && view.results.length < view.manifest.chunk_count &&
+    [a, b].every((worker) => worker.experiments.some(({ manifest }) => manifest.id === view.manifest.id)));
   const select = selectExperiment(newRun.manifest.id);
   await Promise.all([first, second].map((tab) =>
     waitFor(() => evaluate(tab, select), "worker opens the second experiment")));
   await click(phone, "cancel");
-  const [, canceledA, canceledB] = await until(tabs, "signed cancel and durable partial results", (views) =>
-    views[0].durableChunks.length > 0 &&
+  const [, canceledA, canceledB] = await until(tabs, "signed cancel and partial results", (views) =>
+    views[0].results.length > 0 &&
     views.every(({ lifecycle, manifest }) => lifecycle?.status === "canceled" &&
       lifecycle.revision === 1 && manifest.id === newRun.manifest.id));
   await delay(1500);
@@ -637,27 +556,23 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await Promise.all([first, second].map((tab) => devtools.close(tab)));
 
   const [disconnected] = await until([phone], "phone shows stale/store-only", ([view]) =>
-    view.source === "stale/store-only" && view.activeWorkers === 0 && view.durableChunks.length > 0);
-  assert.ok(disconnected.durableChunks.length < 32);
+    view.source === "stale/store-only" && view.activeWorkers === 0 && view.results.length > 0);
+  assert.ok(disconnected.results.length < newRun.manifest.chunk_count);
   assert.equal(await evaluate(phone, `workerBoots === 0 &&
     !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"))`), true);
   await devtools.close(phone);
   invite.pathname = "/control.html";
   invite.searchParams.delete("mode");
-  const { browserContextId } = await devtools.call("Target.createBrowserContext");
-  const reader = await devtools.open(invite.href, undefined, { ...mobile, browserContextId });
-  await waitFor(() => evaluate(reader, select), "fresh PWA restores the canceled manifest");
-  const [restored] = await until([reader], "fresh observer reads canceled run from store", ([view]) =>
-    view.joined && view.connected === 0 && view.lifecycle?.status === "canceled" && view.durableChunks.length > 0);
+  const reader = await devtools.open(invite.href, undefined, mobile);
+  await waitFor(() => evaluate(reader, select), "the reopened PWA restores the canceled manifest");
+  const [restored] = await until([reader], "observer reads the canceled round from IndexedDB", ([view]) =>
+    view.joined && view.connected === 0 && view.lifecycle?.status === "canceled" && view.locallyRecoveredChunks.length > 0);
   assert.equal(restored.source, "stale/store-only");
-  assert.equal(restored.canSign, false);
-  assert.ok(restored.durableChunks.length >= disconnected.durableChunks.length && restored.durableChunks.length < 32);
-  assert.equal(restored.results.length, restored.durableChunks.length);
+  assert.deepEqual(ordered(restored.results), ordered(disconnected.results));
   await waitFor(() => evaluate(reader, `document.querySelectorAll("table tbody tr").length === ${restored.results.length}`),
     "restored results render");
   await click(reader, "show-experiments");
   assert.equal(await evaluate(reader, 'document.querySelector("#source").textContent'), "Stale / store-only");
-  assert.equal(await evaluate(reader, '["launch", "pause", "resume", "cancel"].every(id => document.getElementById(id)?.disabled ?? true)'), true);
 
   assert.equal(await evaluate(reader, `(async () => {
     await navigator.serviceWorker.ready;
@@ -675,15 +590,11 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     input.dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
   await until([reader], "offline observer imports the admin backup", ([view]) => view.canSign);
-  await devtools.call("Target.disposeBrowserContext", { browserContextId });
+  await devtools.close(reader);
 
   const contributor = await devtools.open(`${origin}/?room=contributor`);
   await until([contributor], "contributor starts as a zero-worker admin", ([view]) =>
     view.joined && view.canSign && view.workers === 0);
-  storageProbe.enabled = false;
-  storageProbe.unavailableStatus = 501;
-  await until([contributor], "the contributor detects that remote storage is unavailable",
-    ([view]) => !view.storageEnabled);
   await click(contributor, "new-experiment");
   assert.deepEqual(await evaluate(contributor, `["rounds", "runs", "simulations", "starting"].map(id =>
     document.getElementById(id).value)`), ["3", "32", "4", "fresh"]);
@@ -725,13 +636,12 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     return document.querySelector("#inspector-verification")?.textContent === "Replayed from recorded actions";
   })()`), "the inspector replays the locally stored Tactical experience", 60_000);
   await evaluate(contributor, 'document.querySelector("#run-inspector button").click()');
-  await until([contributor], "Tactical training finishes with remote storage unavailable",
-    ([view]) => !view.storageEnabled && view.experiments[0].training && view.durableChunks.length === 0);
+  await until([contributor], "Tactical training finishes",
+    ([view]) => view.experiments[0].training);
   await devtools.close(contributor);
-  storageProbe.enabled = true;
   const enabled = await devtools.open(`${origin}/?room=contributor`);
-  const [learned] = await until([enabled], "a new session detects durable storage while Tactical stays peer-only",
-    ([view]) => view.storageEnabled && view.experiments[0]?.training && view.durableChunks.length === 0);
+  const [learned] = await until([enabled], "a new session restores the Tactical training report",
+    ([view]) => view.experiments[0]?.training);
   assert.equal(learned.learnedModels.length, 1);
   const contributorKeys = async () => (await cacheKeys(enabled))
     .map((keys) => keys.filter(([room]) => room === "contributor"));
@@ -749,7 +659,7 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     browser: browser.product, viewport: "390 × 844", unauthorizedMessagesRejectedPerRecipient: 6,
     computePeers: running.compute.length, activeWorkers: running.activeWorkers,
     observedSimsPerSec: running.simsPerSec, pausedAtReportedChunks: pausedPhone.results.length,
-    nativeParity: "32/32 on both workers and the phone", canceledAtDurableChunks: restored.durableChunks.length,
+    agreedChunks: completed[0].results.length, canceledAtCachedChunks: restored.locallyRecoveredChunks.length,
     defaultRoom: "main", workersAtLaunch: queued.activeWorkers, freshObserver: restored.source, controlWorkerBoots: 0,
     indexedDbRecoveredAndSynced: local.results.length, exportedChunks: exported.chunks.length,
     verifiedSeedReplays: 2,
@@ -758,24 +668,13 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
 
 const files = await loadSwarmAssets(options["skip-build"]);
 
-const reference = JSON.parse(files.get("/swarm-reference.json").raw);
+const { engine_version: engineVersion } = JSON.parse(files.get("/engine-version.json").raw);
 const directory = await mkdtemp(join(tmpdir(), "spire-control-store-"));
-const durable = localDurability(directory);
-const storageProbe = { enabled: false, unavailableStatus: 501, writeAttempts: 0 };
 let service;
 try {
-  service = await serve(files, {
-    attach: attachRelay,
-    handleRequest(request, response) {
-      if (storageProbe.enabled) return durable(request, response);
-      if (!durabilityPath(new URL(request.url, "http://localhost").pathname)) return false;
-      if (request.method === "PUT") storageProbe.writeAttempts++;
-      response.writeHead(storageProbe.unavailableStatus).end("Durability disabled");
-      return true;
-    },
-  });
+  service = await serve(files, { attach: attachRelay });
   await withChrome(options.chrome, (devtools, browser) =>
-    exercise(devtools, browser, service.origin, reference, storageProbe, directory));
+    exercise(devtools, browser, service.origin, engineVersion, directory));
 } finally {
   if (service) {
     for (const socket of service.relay.clients) socket.terminate();

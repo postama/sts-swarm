@@ -54,38 +54,36 @@ export class ReplayWorker {
     }
 
     const evaluation = phase === "eval";
-    let args = ["trace", workload, seed, start, count, digest, ascension];
-    if (workload === "tactical_self_play" || workload === "campaign_self_play") {
-      const bytes = await readBlob(digest);
-      if (await sha256(bytes) !== digest) throw new Error("Experience SHA-256 mismatch.");
-      signal.throwIfAborted();
-      if (workload === "tactical_self_play") {
-        const episode = this.#tacticalEpisode(bytes, manifest, index, start, seed);
-        if (mode === "verify") {
-          await this.#configureModel(manifest, readBlob, signal);
-          args = ["trace", workload, seed, manifest.simulations, JSON.stringify(episode), ascension, evaluation];
-        } else {
-          const [, hp, decisions, value, payload] = episode;
-          const selected = value === null ? payload : payload[1].map((row) => row[2]);
-          args = ["playback", workload, seed, JSON.stringify([selected, { hp, decisions, value }]), ascension];
-        }
+    let args;
+    const bytes = await readBlob(digest);
+    if (await sha256(bytes) !== digest) throw new Error("Experience SHA-256 mismatch.");
+    signal.throwIfAborted();
+    if (workload === "tactical_self_play") {
+      const episode = this.#tacticalEpisode(bytes, manifest, index, start, seed);
+      if (mode === "verify") {
+        await this.#configureModel(manifest, readBlob, signal);
+        args = ["trace", workload, seed, manifest.simulations, JSON.stringify(episode), ascension, evaluation];
       } else {
-        const episode = await readCampaignExperience(bytes, manifest, result);
-        if (mode === "verify") {
-          const expected = await sha256(new TextEncoder().encode(episode.raw));
-          await this.#configureModel(manifest, readBlob, signal);
-          const { trace } = await runCampaign(seed, manifest.simulations, {
-            digest: expected, signal, onFloor, schema: this.#schema, ascension, evaluation, character,
-          });
-          if (trace.error) throw new Error(trace.error);
-          return trace;
-        }
-        const strategic = episode.summary.truncated ? episode.strategic : episode.strategic.map((row) => row[1]);
-        const combats = episode.tactical.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
-        args = ["playback", workload, seed, JSON.stringify([strategic, combats, episode.summary]), ascension, character];
+        const [, hp, decisions, value, payload] = episode;
+        const selected = value === null ? payload : payload[1].map((row) => row[2]);
+        args = ["playback", workload, seed, JSON.stringify([selected, { hp, decisions, value }]), ascension];
       }
-      if (mode !== "verify") onFloor = undefined;
+    } else {
+      const episode = await readCampaignExperience(bytes, manifest, result);
+      if (mode === "verify") {
+        const expected = await sha256(new TextEncoder().encode(episode.raw));
+        await this.#configureModel(manifest, readBlob, signal);
+        const { trace } = await runCampaign(seed, manifest.simulations, {
+          digest: expected, signal, onFloor, schema: this.#schema, ascension, evaluation, character,
+        });
+        if (trace.error) throw new Error(trace.error);
+        return trace;
+      }
+      const strategic = episode.summary.truncated ? episode.strategic : episode.strategic.map((row) => row[1]);
+      const combats = episode.tactical.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
+      args = ["playback", workload, seed, JSON.stringify([strategic, combats, episode.summary]), ascension, character];
     }
+    if (mode !== "verify") onFloor = undefined;
     let delivered = 0;
     const attempt = () => {
       let seen = 0;

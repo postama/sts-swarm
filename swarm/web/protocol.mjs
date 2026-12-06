@@ -27,11 +27,9 @@ const learningFields = [
 ];
 const optionalLearningFields = ["eval_start_seed", "label"];
 const summaryFields = ["count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii"];
-const runSummaryFields = [...summaryFields, "total_floors"];
 const campaignSummaryFields = [
-  ...runSummaryFields, "combats", "combat_wins", "combat_hp", "combat_deck_size", "card_claims", "card_skips",
+  ...summaryFields, "total_floors", "combats", "combat_wins", "combat_hp", "combat_deck_size", "card_claims", "card_skips",
 ];
-export const learnedWorkload = (workload) => ["tactical_self_play", "campaign_self_play"].includes(workload);
 const identifier = (value) => typeof value === "string" && /^[A-Za-z0-9_.:-]{1,128}(?![\s\S])/.test(value);
 const nonnegative = (value) => Number.isSafeInteger(value) && value >= 0;
 export const validRoom = (value) => typeof value === "string" && /^[A-Za-z0-9_-]{1,64}(?![\s\S])/.test(value);
@@ -85,16 +83,12 @@ const validFields = {
 };
 
 function validSummary(summary) {
-  const keys = summary?.combats !== undefined ? campaignSummaryFields :
-    summary?.total_floors !== undefined ? runSummaryFields : summaryFields;
+  const keys = summary?.combats !== undefined ? campaignSummaryFields : summaryFields;
   return hasFields(summary, keys) && keys.every((key) => nonnegative(summary[key]));
 }
 
 function validWorkload(m) {
-  if (!learnedWorkload(m.workload)) {
-    return ["combat", "run"].includes(m.workload) &&
-      (!Object.hasOwn(m, "ascension") || integerIn(m.ascension, 0, 13));
-  }
+  if (!["tactical_self_play", "campaign_self_play"].includes(m.workload)) return false;
   if (m.workload === "campaign_self_play" &&
       (m.character !== "all" && !campaignCharacters.includes(m.character) ||
         m.strategic_replay_rounds !== 1 || m.tactical_replay_rounds !== 3 || m.chunk_size !== 1)) return false;
@@ -158,10 +152,8 @@ export function validate(message) {
   const authFields = admin ? ["room", "signature"] : [];
   let extra = [];
   if (type === "manifest") {
-    extra = learnedWorkload(message.workload)
-      ? [...tacticalFields, ...learningFields, ...optionalLearningFields.filter((key) => Object.hasOwn(message, key)),
-        ...(message.workload === "campaign_self_play" ? campaignFields : [])]
-      : ["ascension"].filter((key) => Object.hasOwn(message, key));
+    extra = [...tacticalFields, ...learningFields, ...optionalLearningFields.filter((key) => Object.hasOwn(message, key)),
+        ...(message.workload === "campaign_self_play" ? campaignFields : [])];
   }
   if (type === "training" && Object.hasOwn(message, "strategic_epochs")) extra = strategicReportFields;
   if (!message || message.protocol_version !== protocolVersion || typeof type !== "string" || !Object.hasOwn(fields, type) ||
@@ -199,7 +191,7 @@ export async function pinAuthority(room, publicHex) {
 export async function signAdmin(type, body, room, privateKey) {
   if (!adminTypes.includes(type)) throw new Error("invalid_admin_message");
   const timestamp = type === "training" ? { completed_at: Date.now() } :
-    type === "manifest" && learnedWorkload(body.workload) ? { created_at: Date.now() } : {};
+    type === "manifest" ? { created_at: Date.now() } : {};
   const message = wireMessage(type, { ...body, ...timestamp, room, signature: "0".repeat(128) });
   const signature = await crypto.subtle.sign("Ed25519", privateKey, canonical(message));
   return { ...message, signature: toHex(signature) };

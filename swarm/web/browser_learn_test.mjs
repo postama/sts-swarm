@@ -136,7 +136,7 @@ async function verifyCachedModel(devtools, tab, manifest, digest, pending = fals
 async function learn(devtools, browser, origin) {
   const init = `(${instrument.toString()})()`;
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
-  const admin = await devtools.open(`${origin}/?room=${room}&storage=off&workers=2`, undefined, { init });
+  const admin = await devtools.open(`${origin}/?room=${room}&workers=2`, undefined, { init });
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
   try {
     const workerInvite = await waitFor(async () => {
@@ -153,8 +153,8 @@ async function learn(devtools, browser, origin) {
     await evaluate(admin, 'document.querySelector("#start-contributing").click()');
     await waitFor(async () => {
       const statuses = await reports(devtools, tabs);
-      return statuses.every(({ activeWorkers, connected, storageEnabled }) =>
-        activeWorkers === 4 && connected === 1 && !storageEnabled);
+      return statuses.every(({ activeWorkers, connected }) =>
+        activeWorkers === 4 && connected === 1);
     }, "both Chrome peers are ready to contribute");
 
     await evaluate(admin, 'document.querySelector("#show-experiments").click()');
@@ -308,7 +308,7 @@ async function learn(devtools, browser, origin) {
 
     const learningWall = Math.round(performance.now() - started);
     await devtools.close(admin);
-    const returning = await devtools.open(`${origin}/?room=${room}&storage=off`, undefined, { init });
+    const returning = await devtools.open(`${origin}/?room=${room}`, undefined, { init });
     await waitFor(async () => {
       const [status] = await reports(devtools, [returning]);
       return status.joined && status.canSign && status.learnedModels.length === 2;

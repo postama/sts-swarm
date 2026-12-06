@@ -11,7 +11,7 @@ const dist = values["out-dir"] ? resolve(values["out-dir"]) : join(web, "../dist
 
 if (!values["skip-build"]) {
   mix("popcorn.cook", "--out-dir", "web/out");
-  mix("spire_swarm.reference", "web/swarm-reference.json");
+  mix("spire_swarm.engine_version", "web/engine-version.json");
 }
 
 for (const asset of await cookedAssets()) await access(join(web, asset));
@@ -24,7 +24,7 @@ try {
   if (ui.error) throw ui.error;
   if (ui.status !== 0) throw new Error("Vite build failed. Install UI dependencies with npm ci --prefix ui.");
 
-  for (const asset of ["worker_pool.mjs", "replay.mjs", "protocol.mjs", "swarm-reference.json", ...tacticalAssets]) {
+  for (const asset of ["worker_pool.mjs", "replay.mjs", "protocol.mjs", "engine-version.json", ...tacticalAssets]) {
     await copyFile(join(web, asset), join(staging, asset));
   }
   await cp(join(web, "out"), join(staging, "out"), { recursive: true });
@@ -34,8 +34,7 @@ try {
 `);
 
   const shellAssets = (await readdir(join(staging, "assets"))).filter((asset) => asset.startsWith("index-"));
-  const { manifest } = JSON.parse(await readFile(join(staging, "swarm-reference.json"), "utf8"));
-  const engineVersion = manifest.engine_version;
+  const { engine_version: engineVersion } = JSON.parse(await readFile(join(staging, "engine-version.json"), "utf8"));
   await writeFile(join(staging, "control-sw.js"), controlServiceWorker(shellAssets, engineVersion));
   await rm(dist, { recursive: true, force: true });
   await rename(staging, dist);

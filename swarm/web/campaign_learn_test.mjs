@@ -215,7 +215,7 @@ async function checkTrendsConcurrency(devtools, origin, { manifest, training }) 
   }));
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
   try {
-    const tab = await devtools.open(`${origin}/?room=${fixtureRoom}&admin=${pin}&storage=off`, `(async () => {
+    const tab = await devtools.open(`${origin}/?room=${fixtureRoom}&admin=${pin}`, `(async () => {
       const { LocalStore } = await import("/test-local-store.mjs");
       const store = new LocalStore(${JSON.stringify({ room: fixtureRoom, publicHex: pin, engineVersion: manifest.engine_version })});
       const fixtures = ${JSON.stringify(fixtures)};
@@ -264,7 +264,7 @@ async function checkTrends(devtools, origin, pin, rounds) {
   const scratch = await mkdtemp(join(tmpdir(), "spire-trends-"));
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
   try {
-    const url = `${origin}/control.html?room=${room}&admin=${pin}&storage=off`;
+    const url = `${origin}/control.html?room=${room}&admin=${pin}`;
     const phone = await devtools.open(url, undefined, {
       browserContextId, mobile: true, init: `(${instrument.toString()})(true)`,
     });
@@ -358,7 +358,7 @@ async function verify(devtools, browser, origin) {
   const launchTime = performance.now();
   const init = `(${instrument.toString()})()`;
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
-  const admin = await devtools.open(`${origin}/?room=${room}&storage=off&workers=2`, undefined, { init });
+  const admin = await devtools.open(`${origin}/?room=${room}&workers=2`, undefined, { init });
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
   try {
     const invite = await waitFor(async () => {
@@ -373,8 +373,8 @@ async function verify(devtools, browser, origin) {
     const tabs = [admin, peer];
     await evaluate(admin, 'document.querySelector("#show-contribute").click()');
     await evaluate(admin, 'document.querySelector("#start-contributing").click()');
-    await waitFor(async () => (await reports(devtools, tabs)).every(({ activeWorkers, connected, storageEnabled }) =>
-      activeWorkers === 4 && connected === 1 && !storageEnabled), "two compute peers");
+    await waitFor(async () => (await reports(devtools, tabs)).every(({ activeWorkers, connected }) =>
+      activeWorkers === 4 && connected === 1), "two compute peers");
 
     await evaluate(admin, 'document.querySelector("#show-experiments").click()');
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');

@@ -6,7 +6,7 @@ test("an engine-only rebuild changes the service worker cache name", () => {
   const assets = ["index-ui.js", "index-style.css"];
   const cacheName = (version) => {
     const source = controlServiceWorker(assets, version);
-    assert.match(source, /"\/swarm-reference\.json"/);
+    assert.match(source, /"\/engine-version\.json"/);
     return JSON.parse(/^const cacheName = (.+);$/m.exec(source)[1]);
   };
 

@@ -29,11 +29,9 @@ test("learned manifests validate signed settings and the entire training seed sp
     assert(!sameManifest(manifest, { ...manifest, ...change }));
   }
 
-  const heuristic = await signAdmin("manifest", {
-    id: "benchmark", workload: "run", start_seed: 0, chunk_size: 1, chunk_count: 1, engine_version: "test",
-  }, room, privateKey);
-  assert.equal(validate({ ...heuristic, ascension: 13 }).ascension, 13);
-  assert.throws(() => validate({ ...heuristic, ascension: -1 }), /invalid_message/);
+  for (const workload of ["combat", "run"]) {
+    assert.throws(() => validate({ ...manifest, workload }), /invalid_message/);
+  }
 });
 
 test("signed evaluation manifests and report timestamps survive reconciliation", async () => {

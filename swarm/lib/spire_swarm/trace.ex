@@ -32,36 +32,6 @@ defmodule SpireSwarm.Trace do
   @acts %{exordium: 1, city: 2, beyond: 3, ending: 4}
   @outcomes %{wins: :won, losses: :lost, truncated: :capped}
 
-  def run(kind, seed, ascension \\ 0) do
-    {_, trace} = Rollout.replay(kind, seed, __MODULE__, ascension)
-    trace
-  end
-
-  def verified(kind, seed, start, count, digest, ascension \\ 0)
-
-  def verified(kind, seed, start, count, digest, ascension)
-      when is_integer(start) and is_integer(count) and count > 0 and seed >= start and
-             seed - start < count do
-    {record, trace} = Rollout.replay(kind, seed, __MODULE__, ascension)
-
-    before =
-      if seed == start, do: [], else: Rollout.outcomes(kind, start, seed - start, ascension)
-
-    after_count = start + count - seed - 1
-
-    later =
-      if after_count == 0, do: [], else: Rollout.outcomes(kind, seed + 1, after_count, ascension)
-
-    if Rollout.summarize_chunk(kind, before ++ [record | later]).digest == digest do
-      Map.put(trace, :verification, :chunk_digest)
-    else
-      %{error: "Replay did not match the reported chunk digest."}
-    end
-  end
-
-  def verified(_kind, _seed, _start, _count, _digest, _ascension),
-    do: %{error: "Seed is outside this chunk."}
-
   def tactical(seed, guide, options, expected) do
     ascension = Keyword.get(options, :ascension, 0)
     {game, initial} = tactical_start(seed, ascension)
@@ -107,7 +77,7 @@ defmodule SpireSwarm.Trace do
     %{combat: combat, deck: deck, relics: relics, encounter: encounter} =
       game = Rollout.tactical_case(seed, ascension)
 
-    {game, start(combat, deck, relics, encounter)}
+    {game, start_combat(combat, deck, relics, encounter)}
   end
 
   defp tactical_step(capture, before, reference) do
@@ -189,7 +159,7 @@ defmodule SpireSwarm.Trace do
   @doc false
   def start(%Run{} = run, _deck, _relics, nil), do: campaign_start(run, true)
 
-  def start(%Combat{} = combat, copies, relics, encounter) do
+  defp start_combat(%Combat{} = combat, copies, relics, encounter) do
     %{
       deck: cards(combat, copies),
       relics: Enum.map(relics, &entity/1),
@@ -287,7 +257,7 @@ defmodule SpireSwarm.Trace do
   end
 
   @doc false
-  def finish(trace, %Run{} = run, seed, kind, outcome) do
+  defp finish(trace, %Run{} = run, seed, kind, outcome) do
     trace =
       if trace.battle do
         update_floor(
@@ -317,7 +287,7 @@ defmodule SpireSwarm.Trace do
     }
   end
 
-  def finish(trace, %Combat{} = combat, seed, kind, {status, _, _, _, _} = outcome) do
+  defp finish(trace, %Combat{} = combat, seed, kind, {status, _, _, _, _} = outcome) do
     %{
       summary:
         summary(

@@ -1,5 +1,5 @@
 export const workloadNames = {
-  combat: "Combat", run: "Campaign", tactical_self_play: "Tactical Self-Play",
+  tactical_self_play: "Tactical Self-Play",
   campaign_self_play: "Full-Run Self-Play",
 };
 
@@ -69,11 +69,7 @@ export function gameplayStats(total, workload) {
   return [
     ["Win %", percent(total.win)],
     ["Mean HP", decimal(total.meanHp)],
-    ...(workload === "run" ? [
-      ["Mean Floors", decimal(total.meanFloors)],
-      ["Act II %", percent(mean(100 * total.act_ii))],
-      ["Act III %", percent(mean(100 * total.act_iii))],
-    ] : [["Mean Decisions", decimal(mean(total.decisions))]]),
+    ["Mean Decisions", decimal(mean(total.decisions))],
   ];
 }
 
@@ -115,7 +111,6 @@ export function metricsFor(workload, rounds = false) {
     return ["total_floors", "act_ii", "act_iii", "wins", "combat_hp", "combat_deck_size",
       ...(rounds ? ["strategic_loss", "tactical_loss"] : [])];
   }
-  if (workload === "run") return ["act_ii", "act_iii", "wins", "hp"];
   return rounds && workload === "tactical_self_play" ? ["wins", "hp", "loss"] : ["wins", "hp"];
 }
 
@@ -135,34 +130,14 @@ function experimentSeries(metric, data) {
   return [{ id: metric, label: chartMetrics[metric].label, data, borderColor: color(0), backgroundColor: color(0) }];
 }
 
-export function progressData(experiments, workload, metric, ascension = 0) {
-  // Legacy IDs carry no creation time. Keep their replica order ahead of timestamped IDs.
-  const runs = filterExperiments(experiments, workload, ascension)
-    .toSorted(({ manifest: a }, { manifest: b }) => {
-      const aTime = timeOrderedId.test(a.id);
-      const bTime = timeOrderedId.test(b.id);
-      if (aTime && bTime) return a.id.localeCompare(b.id);
-      return Number(aTime) - Number(bTime);
-    });
-  const labels = runs.map(({ manifest }, index) => `#${index + 1} · ${shortExperiment(manifest.id)}`);
-  const totals = runs.map(({ results }) => summary(results));
-  const series = experimentSeries(metric, totals.map((total) => metricValue(total.count, total[metric], metric)));
-  const details = runs.map(({ manifest }, index) => [
-    `Experiment: ${manifest.id}`,
-    `Workload: ${workloadNames[manifest.workload]}`,
-    runProgress(manifest, totals[index].count),
-  ]);
-  return { labels, series, details };
-}
-
-const ascensionOf = (manifest) => manifest.ascension ?? 0;
+const ascensionOf = (manifest) => manifest.ascension;
 
 export function ascensionsFor(experiments, workload) {
   const launches = experiments.filter(({ manifest }) =>
-    manifest.workload === workload && (manifest.round ?? 1) === 1 && manifest.phase !== "eval");
+    manifest.workload === workload && manifest.round === 1 && manifest.phase !== "eval");
   const launchedAt = ({ manifest }) => {
-    const id = manifest.series_id ?? manifest.id;
-    return timeOrderedId.test(id) ? parseInt(id.slice(0, 13).replace("-", ""), 16) : manifest.created_at ?? 0;
+    const id = manifest.series_id;
+    return timeOrderedId.test(id) ? parseInt(id.slice(0, 13).replace("-", ""), 16) : manifest.created_at;
   };
   const levels = launches.toReversed().sort((a, b) => launchedAt(b) - launchedAt(a))
     .map(({ manifest }) => ascensionOf(manifest));
@@ -183,7 +158,7 @@ const hasEval = (round) => round?.evaluation && isComplete(round.evaluation);
 export function groupSeries(experiments) {
   const groups = new Map();
   for (const run of experiments) {
-    const { id, series_id = id, round = 1, phase } = run.manifest;
+    const { series_id, round, phase } = run.manifest;
     if (!groups.has(series_id)) groups.set(series_id, new Map());
     const rounds = groups.get(series_id);
     if (!rounds.has(round)) rounds.set(round, { round });
@@ -272,7 +247,7 @@ function seriesStatus(latest, evaluation, roundsCompleted, roundsTotal, peers) {
   if (!isComplete(run) || run.lifecycle.status === "paused") {
     return run.lifecycle.status === "paused" ? "Paused" : runStatus(run, peers);
   }
-  if (run.manifest.round && !run.training) return "Training";
+  if (!run.training) return "Training";
   if (evaluation && !hasEval(evaluation)) {
     return evaluation.evaluation ? `Eval ${runStatus(evaluation.evaluation, peers).toLowerCase()}` : "Awaiting eval";
   }
@@ -286,9 +261,8 @@ export function comparisonData(groups, workload, ascension, peers) {
     const trained = rounds.findLast(({ run }) => run?.training);
     const evalRound = manifest.eval_runs ? trained : undefined;
     const total = hasEval(evalRound) ? summary(evalRound.evaluation.results) : null;
-    const roundsCompleted = manifest.round ? rounds.filter(({ run }) => run?.training).length :
-      Number(isComplete(latest.run));
-    const roundsTotal = manifest.rounds ?? 1;
+    const roundsCompleted = rounds.filter(({ run }) => run?.training).length;
+    const roundsTotal = manifest.rounds;
     const evalMetrics = total ? {
       winPercent: total.win,
       ...(workload === "campaign_self_play" ? {
@@ -306,7 +280,7 @@ export function comparisonData(groups, workload, ascension, peers) {
       },
       roundsCompleted, roundsTotal, runsCompleted: latest.runs,
       runsTotal: manifest.phase === "eval" ? null : plannedRuns(manifest) * roundsTotal,
-      elapsedSeconds: manifest.round ? trained?.elapsedSeconds ?? null : latest.run.elapsedSeconds ?? null,
+      elapsedSeconds: trained?.elapsedSeconds ?? null,
       evalRound: evalRound?.round ?? null, evalMetrics,
       losses: trainingLosses(trained?.run.training),
       status: seriesStatus(latest, evalRound, roundsCompleted, roundsTotal, peers),
