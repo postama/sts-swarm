@@ -1,5 +1,5 @@
-import { strategicSchema } from "./strategic_schema.mjs";
-import { tacticalSchema } from "./tactical_schema.mjs";
+import { campaignSchemaFor } from "./campaign_model.mjs";
+import { defaultArchitecture } from "./tactical_schema.mjs";
 import { createWorker } from "./worker_pool.mjs";
 
 export function watchCampaignFloors(vm, signal, onFloor) {
@@ -10,7 +10,9 @@ export function watchCampaignFloors(vm, signal, onFloor) {
 
 // WASM BEAM retains allocator carriers across successive campaign steps.
 // Resume the exact local engine, search RNGs, and collectors on a fresh VM.
-export async function runCampaign(seed, simulations, digest = "", signal, onFloor) {
+export async function runCampaign(seed, simulations, {
+  digest = "", signal, onFloor, schema = campaignSchemaFor(defaultArchitecture), ascension = 0, evaluation = false,
+} = {}) {
   let checkpoint = "";
   do {
     signal?.throwIfAborted();
@@ -21,9 +23,9 @@ export async function runCampaign(seed, simulations, digest = "", signal, onFloo
     try {
       signal?.throwIfAborted();
       await vm.boot();
-      await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify({ ...tacticalSchema, strategic: strategicSchema })]);
+      await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify(schema)]);
       const segment = JSON.parse(await vm.call("spire_swarm_worker",
-        ["campaign_segment", seed, simulations, checkpoint, digest], { timeoutMs: 180_000 }));
+        ["campaign_segment", seed, simulations, checkpoint, digest, ascension, evaluation], { timeoutMs: 180_000 }));
       checkpoint = segment.checkpoint;
       if (!checkpoint) return segment;
     } catch (error) {

@@ -61,6 +61,12 @@ defmodule SpireSwarm.Protocol do
         do: ["model_revision", "simulations" | keys],
         else: keys
 
+    keys =
+      if type == "manifest" and message["workload"] in ["combat", "run"] and
+           Map.has_key?(message, "ascension"),
+         do: ["ascension" | keys],
+         else: keys
+
     if map_size(message) == length(keys) and Enum.all?(keys, &Map.has_key?(message, &1)) and
          valid_fields?(type, message),
        do: :ok,
@@ -335,7 +341,8 @@ defmodule SpireSwarm.Protocol do
       message["chunk_size"] in 1..4//1
   end
 
-  defp valid_workload?(message), do: message["workload"] in ["combat", "run"]
+  defp valid_workload?(message),
+    do: message["workload"] in ["combat", "run"] and Map.get(message, "ascension", 0) in 0..13
 
   defp admin_fields?(%{"room" => room, "signature" => signature}) do
     is_binary(room) and room =~ ~r/\A[A-Za-z0-9_-]{1,64}\z/ and

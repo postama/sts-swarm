@@ -1,20 +1,20 @@
-import { strategicSchema } from "./strategic_schema.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { runCampaign } from "./campaign_rollout.mjs";
-import { configureCampaignPredictor } from "./campaign_model.mjs";
+import { campaignSchemaFor, configureCampaignPredictor } from "./campaign_model.mjs";
 import { createBrowserPredictor } from "./browser_model.mjs";
-import { tacticalSchema } from "./tactical_schema.mjs";
+import { tacticalSchemaFor } from "./tactical_schema.mjs";
 import { createWorker } from "./worker_pool.mjs";
 
 let loadedRevision;
+let schema;
 
-async function episode(seed, simulations) {
+async function episode(seed, simulations, ascension, evaluation) {
   const { vm, diagnostics } = await createWorker();
 
   try {
     await vm.boot();
-    await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify({ ...tacticalSchema, strategic: strategicSchema })]);
-    return await vm.call("spire_swarm_worker", ["tactical_experience", seed, simulations], { timeoutMs: 180_000 });
+    await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify(schema)]);
+    return await vm.call("spire_swarm_worker", ["tactical_experience", seed, simulations, ascension, evaluation], { timeoutMs: 180_000 });
   } catch (error) {
     throw new Error(`Self-play seed ${seed}: ${error}${diagnostics()}`, { cause: error });
   } finally {
@@ -39,15 +39,18 @@ function summarize(episodes) {
 
 self.onmessage = async ({ data: { manifest, index, modelBytes } }) => {
   try {
-    const { id, model_revision: revision, start_seed: seed, chunk_size: count, simulations } = manifest;
+    const { id, model_revision: revision, start_seed: seed, chunk_size: count, simulations, ascension, phase } = manifest;
     const campaign = manifest.workload === "campaign_self_play";
-    if (loadedRevision !== revision) {
-      if (campaign) configureCampaignPredictor(modelBytes);
-      else globalThis.spireTacticalPredict = createBrowserPredictor(modelBytes);
+    const evaluation = phase === "eval";
+    if (loadedRevision !== revision || schema.width !== manifest.width ||
+        schema.heads !== manifest.heads || schema.layers !== manifest.layers) {
+      schema = campaign ? campaignSchemaFor(manifest) : tacticalSchemaFor(manifest);
+      if (campaign) configureCampaignPredictor(modelBytes, schema);
+      else globalThis.spireTacticalPredict = createBrowserPredictor(modelBytes, schema);
       loadedRevision = revision;
     }
     if (campaign) {
-      const { episode, summary } = await runCampaign(seed + index, simulations);
+      const { episode, summary } = await runCampaign(seed + index, simulations, { schema, ascension, evaluation });
       const bytes = encodeCampaignExperience(manifest, index, episode);
       self.postMessage({ bytes, summary }, [bytes.buffer]);
       return;
@@ -55,7 +58,7 @@ self.onmessage = async ({ data: { manifest, index, modelBytes } }) => {
 
     const episodes = [];
     for (let offset = 0; offset < count; offset++) {
-      episodes.push(await episode(seed + index * count + offset, simulations));
+      episodes.push(await episode(seed + index * count + offset, simulations, ascension, evaluation));
     }
 
     // Preserve the canonical numeric encodings emitted by BEAM.

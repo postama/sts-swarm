@@ -88,7 +88,7 @@ async function browserBenchmark(skipCampaign) {
       const raw = await new Response(new Blob([bytes]).stream()
         .pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
       const experience_sha256 = new Uint8Array(await crypto.subtle.digest("SHA-256", raw)).toHex();
-      const { trace } = await runCampaign(seed, 4, experience_sha256);
+      const { trace } = await runCampaign(seed, 4, { digest: experience_sha256 });
       if (trace.verification !== "experience_record") throw new Error("Unverified campaign replay");
       const [, recordedSummary, strategic, combats] = JSON.parse(new TextDecoder().decode(raw));
       const strategicActions = recordedSummary.truncated ? strategic : strategic.map((row) => row[1]);

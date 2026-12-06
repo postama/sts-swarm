@@ -30,14 +30,14 @@ export function decodeBrowserModel(bytes, schema) {
   if (buffer.byteLength < headerBytes || header.getUint32(0, true) !== magic ||
       header.getUint32(4, true) !== 0 || (buffer.byteLength - headerBytes) % 12 !== 0 ||
       dimensions(schema).some((dimension, i) => header.getUint32(8 + 4 * i, true) !== dimension)) {
-    throw new Error("Invalid browser Tactical model");
+    throw new Error("Invalid browser model");
   }
   const length = (buffer.byteLength - headerBytes) / 3;
   const weights = readWeights(buffer.slice(headerBytes, headerBytes + length), schema);
   const first = new Float32Array(buffer.slice(headerBytes + length, headerBytes + length * 2));
   const second = new Float32Array(buffer.slice(headerBytes + length * 2));
   if (!first.every(Number.isFinite) || !second.every((value) => Number.isFinite(value) && value >= 0)) {
-    throw new Error("Invalid browser Tactical Adam state");
+    throw new Error("Invalid browser Adam state");
   }
   return { weights, optimizer: { step: header.getUint32(24, true), first, second } };
 }

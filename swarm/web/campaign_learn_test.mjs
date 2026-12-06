@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
-import { pinAuthority, verifyAdmin } from "./protocol.mjs";
+import { evalId, pinAuthority, verifyAdmin } from "./protocol.mjs";
 import { inspectorPlayback, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
@@ -12,6 +12,14 @@ if (!options.headless) throw new Error("Run with --headless");
 
 const room = "campaign-learn";
 const runs = 2;
+
+function splitPhases({ experiments, ...status }) {
+  return {
+    ...status,
+    experiments: experiments.filter(({ manifest }) => manifest.phase === "train"),
+    evaluations: experiments.filter(({ manifest }) => manifest.phase === "eval"),
+  };
+}
 
 function instrument() {
   window.campaignEvidence = { sent: {}, workers: 0, epochs: [], chartText: [] };
@@ -88,6 +96,69 @@ async function inspectCache(evaluate, tab, pin, run, digest, examples) {
   })()`);
 }
 
+async function checkWideCampaign(evaluate, tab) {
+  return evaluate(tab, `(async () => {
+    const { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } = await import("/campaign_model.mjs");
+    const { readCampaignExperience } = await import("/campaign_experience.mjs");
+    const { TacticalExperience } = await import("/tactical_experience.mjs");
+    const { ReplayWorker } = await import("/replay.mjs");
+    const { sha256 } = await import("/blobs.mjs");
+    const manifest = {
+      id: "wide:1", series_id: "wide", round: 1, phase: "train", workload: "campaign_self_play",
+      width: 32, heads: 4, layers: 2, learning_rate: 0.001, ascension: 13,
+      start_seed: 101, chunk_size: 1, chunk_count: 1, simulations: 4, tactical_replay_rounds: 3,
+    };
+    const schema = campaignSchemaFor(manifest);
+    const model = freshCampaignModel(manifest.start_seed, schema);
+    manifest.model_revision = await sha256(model);
+    const experience = new TacticalExperience();
+    const inspector = new ReplayWorker();
+    const trainer = new Worker("/train_worker.mjs", { type: "module" });
+    try {
+      const { bytes, summary } = await experience.run(0, manifest, 0, model);
+      const result = { chunk_index: 0, digest: await sha256(bytes), summary };
+      const trained = await new Promise((resolve, reject) => {
+        trainer.onerror = (event) => reject(new Error(event.message));
+        trainer.onmessage = ({ data }) => {
+          if (data.error) reject(new Error(data.error));
+          else if (data.bytes) resolve(data);
+        };
+        trainer.postMessage({ model, chunks: [{ bytes, manifest, result }], seed: manifest.start_seed, manifest });
+      });
+      const revision = decodeCampaignModel(trained.bytes, schema);
+      const evaluation = {
+        ...manifest, id: "wide:1:eval", phase: "eval", start_seed: 1_000_000, model_revision: await sha256(trained.bytes),
+      };
+      const first = await experience.run(0, evaluation, 0, trained.bytes);
+      const other = freshCampaignModel(101);
+      await experience.run(0, {
+        ...evaluation, id: "default:1:eval", series_id: "default", width: 16, heads: 2, layers: 1,
+        ascension: 0, model_revision: await sha256(other),
+      }, 0, other);
+      const second = await experience.run(0, evaluation, 0, trained.bytes);
+      const digest = await sha256(first.bytes);
+      if (digest !== await sha256(second.bytes)) throw new Error("Wide campaign evaluation was not deterministic");
+      const blobs = new Map([[digest, first.bytes], [evaluation.model_revision, trained.bytes]]);
+      const completed = { chunk_index: 0, digest, summary: first.summary };
+      const episode = await readCampaignExperience(first.bytes, evaluation, completed);
+      const greedy = !episode.summary.truncated && episode.strategic.every((row) => row[2] === 1) &&
+        episode.tactical.every(({ frames }) => frames.every(([, policy, selected]) =>
+          policy[selected] === Math.max(...policy)));
+      const read = async (key) => blobs.get(key);
+      const playback = await inspector.inspect(evaluation, completed, evaluation.start_seed, read);
+      const audit = await inspector.inspect(evaluation, completed, evaluation.start_seed, read, { mode: "verify" });
+      return {
+        playback, audit, greedy,
+        strategicStep: revision.strategic.optimizer.step, tacticalStep: revision.tactical.optimizer.step,
+      };
+    } finally {
+      inspector.close();
+      trainer.terminate();
+      experience.close();
+    }
+  })()`);
+}
+
 async function verify(devtools, browser, origin) {
   const launchTime = performance.now();
   const init = `(${instrument.toString()})()`;
@@ -132,8 +203,10 @@ async function verify(devtools, browser, origin) {
       for (const { experiments } of states) for (const run of experiments) {
         if (run.trainingError) throw new Error(run.trainingError);
       }
-      return states.every(({ experiments }) => experiments.length === 2 && experiments.every(
-        ({ results, training }) => results.length === runs && training)) && states;
+      return states.every(({ experiments }) => experiments.length === 4 &&
+        experiments.every(({ manifest, results, training }) => manifest.phase === "eval"
+          ? results.length === manifest.eval_runs && !training
+          : results.length === runs && training)) && states.map(splitPhases);
     }, "two completed campaign rounds and both learning reports", 290_000);
     const learnMs = performance.now() - started;
     assert.equal(a.rejected + b.rejected, 0);
@@ -150,6 +223,21 @@ async function verify(devtools, browser, origin) {
     assert.equal(previous.strategic.step + previous.tactical.step, 0);
     const roundReports = [];
 
+    assert.equal(a.evaluations.length, 2);
+    for (const { manifest, results } of a.evaluations) {
+      const train = a.experiments.find((run) => run.manifest.round === manifest.round);
+      const peer = b.evaluations.find((run) => run.manifest.id === manifest.id);
+      assert.equal(manifest.id, evalId(train.manifest.series_id, train.manifest.round));
+      assert.equal(manifest.model_revision, train.training.model_revision);
+      assert.equal(manifest.start_seed, 1_000_000);
+      assert.equal(manifest.eval_runs, 8);
+      assert(manifest.created_at >= train.training.completed_at);
+      assert(train.training.completed_at >= train.manifest.created_at);
+      assert.deepEqual(manifest, peer.manifest);
+      assert.deepEqual(sorted(results), sorted(peer.results));
+      await verifyAdmin(manifest, authority);
+    }
+
     for (const [i, run] of a.experiments.entries()) {
       const { manifest, training, results } = run;
       assert.equal(manifest.workload, "campaign_self_play");
@@ -160,7 +248,6 @@ async function verify(devtools, browser, origin) {
       assert.deepEqual(manifest, b.experiments[i].manifest);
       assert.deepEqual(training, b.experiments[i].training);
       assert.deepEqual(sorted(results), sorted(b.experiments[i].results));
-      assert.deepEqual(new Set(results.map(({ peer_id }) => peer_id)), new Set([a.peerId, b.peerId]));
       await verifyAdmin(manifest, authority);
       await verifyAdmin(training, authority);
       const revision = await inspectCache(evaluate, admin, pin, run, training.model_revision, true);
@@ -218,7 +305,9 @@ async function verify(devtools, browser, origin) {
     assert.equal(originEvidence.epochs.length, 12);
     assert(originEvidence.sent[second.manifest.id] > 0);
     assert(originEvidence.sent[second.manifest.model_revision] > 1);
-    assert(a.experiments.every(({ results }) => results.some(({ digest }) => peerEvidence.sent[digest] > 0)));
+    const trainingResults = a.experiments.flatMap(({ results }) => results);
+    assert.deepEqual(new Set(trainingResults.map(({ peer_id }) => peer_id)), new Set([a.peerId, b.peerId]));
+    assert(trainingResults.some(({ digest }) => peerEvidence.sent[digest] > 0));
 
     assert(second.elapsedSeconds > 0);
     await evaluate(admin, selectExperiment(second.manifest.id));
@@ -338,6 +427,13 @@ async function verify(devtools, browser, origin) {
     }, "launch from a selected dual-brain revision");
     await verifyAdmin(continuation, authority);
     assert.equal(continuation.model_revision, first.training.model_revision);
+
+    const { playback, audit, greedy, strategicStep, tacticalStep } = await checkWideCampaign(evaluate, inspector);
+    assert.equal(playback.verification, "recorded_actions");
+    assert.equal(audit.verification, "experience_record");
+    assert.deepEqual(playback, { ...audit, verification: "recorded_actions" });
+    assert(greedy);
+    assert(strategicStep > 0 && tacticalStep > 0);
 
     return {
       browser: browser.product, peers: 2, runsPerRound: runs, simulations: 4, rounds: roundReports,

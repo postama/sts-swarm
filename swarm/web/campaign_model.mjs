@@ -1,6 +1,6 @@
 import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
-import { strategicSchema } from "./strategic_schema.mjs";
-import { tacticalSchema } from "./tactical_schema.mjs";
+import { strategicSchemaFor } from "./strategic_schema.mjs";
+import { defaultArchitecture, tacticalSchemaFor } from "./tactical_schema.mjs";
 import { createArrayTacticalModel, freshWeights } from "./tactical_trainer.mjs";
 
 const magic = 0x32435753; // SWC2
@@ -16,29 +16,35 @@ export function encodeCampaignModel(strategic, tactical) {
   return bytes;
 }
 
-export function decodeCampaignModel(bytes) {
+export function campaignSchemaFor(architecture) {
+  return { ...tacticalSchemaFor(architecture), strategic: strategicSchemaFor(architecture) };
+}
+
+const defaultSchema = campaignSchemaFor(defaultArchitecture);
+
+export function decodeCampaignModel(bytes, schema = defaultSchema) {
   const raw = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes;
   if (raw.byteLength < headerBytes) throw new Error("Invalid campaign model");
   const header = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
   const split = headerBytes + header.getUint32(4, true);
   if (header.getUint32(0, true) !== magic || split >= raw.byteLength) throw new Error("Invalid campaign model");
   return {
-    strategic: decodeBrowserModel(raw.subarray(headerBytes, split), strategicSchema),
-    tactical: decodeBrowserModel(raw.subarray(split), tacticalSchema),
+    strategic: decodeBrowserModel(raw.subarray(headerBytes, split), schema.strategic),
+    tactical: decodeBrowserModel(raw.subarray(split), schema),
   };
 }
 
-export function freshCampaignModel(seed) {
+export function freshCampaignModel(seed, schema = defaultSchema) {
   return encodeCampaignModel(
-    encodeBrowserModel(freshWeights(strategicSchema, seed), undefined, strategicSchema),
-    encodeBrowserModel(freshWeights(tacticalSchema, seed ^ 0x7e1268a5)),
+    encodeBrowserModel(freshWeights(schema.strategic, seed), undefined, schema.strategic),
+    encodeBrowserModel(freshWeights(schema, seed ^ 0x7e1268a5), undefined, schema),
   );
 }
 
-export function configureCampaignPredictor(bytes) {
-  const { strategic, tactical } = decodeCampaignModel(bytes);
-  const run = createArrayTacticalModel(strategic.weights, strategicSchema);
-  const combat = createArrayTacticalModel(tactical.weights, tacticalSchema);
+export function configureCampaignPredictor(bytes, schema = defaultSchema) {
+  const { strategic, tactical } = decodeCampaignModel(bytes, schema);
+  const run = createArrayTacticalModel(strategic.weights, schema.strategic);
+  const combat = createArrayTacticalModel(tactical.weights, schema);
   globalThis.spireStrategicPredict = (packed) => JSON.stringify(run.predict(packed, true));
   globalThis.spireTacticalPredict = (packed) => JSON.stringify(combat.predict(packed, true));
 }

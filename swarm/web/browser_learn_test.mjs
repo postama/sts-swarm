@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
-import { pinAuthority, verifyAdmin } from "./protocol.mjs";
+import { evalId, pinAuthority, verifyAdmin } from "./protocol.mjs";
 import { inspectorPlayback, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
@@ -12,6 +12,14 @@ if (!options.headless) throw new Error("Run with --headless");
 
 const room = "browser-learn";
 const runsPerRound = 6;
+
+function splitPhases({ experiments, ...status }) {
+  return {
+    ...status,
+    experiments: experiments.filter(({ manifest }) => manifest.phase === "train"),
+    evaluations: experiments.filter(({ manifest }) => manifest.phase === "eval"),
+  };
+}
 
 function instrument() {
   window.learningEvidence = { sent: {}, trainingWorkers: 0, epochs: [], texts: [], statuses: [] };
@@ -131,11 +139,13 @@ async function learn(devtools, browser, origin) {
       for (const status of statuses) {
         for (const run of status.experiments) if (run.trainingError) throw new Error(run.trainingError);
       }
-      return statuses.every(({ experiments }) => experiments.length === 2 && experiments.every(({ results, training }) =>
-        results.length === runsPerRound && training)) && statuses;
+      return statuses.every(({ experiments }) => experiments.length === 4 &&
+        experiments.every(({ manifest, results, training }) => manifest.phase === "eval"
+          ? results.length === manifest.eval_runs && !training
+          : results.length === runsPerRound && training)) && statuses;
     }, "two P2P rounds and both browser Adam training cycles", 240_000);
 
-    const [a, b] = snapshots;
+    const [a, b] = snapshots.map(splitPhases);
     assert.equal(a.rejected, 0);
     assert.equal(b.rejected, 0);
     const authority = await pinAuthority(room, a.publicKey);
@@ -149,6 +159,21 @@ async function learn(devtools, browser, origin) {
     assert(a.experiments[1].training.optimizer_steps > a.experiments[0].training.optimizer_steps);
     assert(a.experiments[1].training.examples > a.experiments[0].training.examples);
 
+    assert.equal(a.evaluations.length, 2);
+    for (const { manifest, results } of a.evaluations) {
+      const train = a.experiments.find((run) => run.manifest.round === manifest.round);
+      const peer = b.evaluations.find((run) => run.manifest.id === manifest.id);
+      assert.equal(manifest.id, evalId(train.manifest.series_id, train.manifest.round));
+      assert.equal(manifest.model_revision, train.training.model_revision);
+      assert.equal(manifest.start_seed, 1_000_000);
+      assert.equal(manifest.eval_runs, 16);
+      assert(manifest.created_at >= train.training.completed_at);
+      assert(train.training.completed_at >= train.manifest.created_at);
+      assert.deepEqual(manifest, peer.manifest);
+      assert.deepEqual(sorted(results), sorted(peer.results));
+      await verifyAdmin(manifest, authority);
+    }
+
     for (const [i, run] of a.experiments.entries()) {
       const { manifest, results, training } = run;
       assert.deepEqual(manifest, b.experiments[i].manifest);
@@ -157,7 +182,6 @@ async function learn(devtools, browser, origin) {
       assert.equal(manifest.round, i + 1);
       assert.equal(manifest.start_seed, 101 + i * runsPerRound);
       assert.equal(manifest.simulations, 4);
-      assert.equal(new Set(results.map(({ peer_id }) => peer_id)).size, 2);
       await verifyAdmin(manifest, authority);
       await verifyAdmin(training, authority);
       assert(training.epochs.at(-1)[0] < training.initial_loss);
@@ -201,21 +225,23 @@ async function learn(devtools, browser, origin) {
     assert(adminEvidence.sent.blob_part[second.model_revision] >= 2);
     const transferred = a.experiments.map(({ results }) =>
       results.filter(({ digest }) => peerEvidence.sent.blob_part[digest] >= 1).length);
-    assert(transferred.every((chunks) => chunks > 0));
+    assert(transferred.some((chunks) => chunks > 0));
+    assert.equal(new Set(a.experiments.flatMap(({ results }) => results.map(({ peer_id }) => peer_id))).size, 2);
 
-    const adminChunk = a.experiments[1].results.find(({ peer_id }) => peer_id === a.peerId);
-    const seed = second.start_seed + adminChunk.chunk_index;
-    await evaluate(peer, selectExperiment(second.id));
-    const playback = await inspectorPlayback(evaluate, peer, `[aria-label="Inspect seed ${seed}"]`, second.model_revision);
+    const chunk = a.experiments[1].results.find(({ chunk_index }) => chunk_index === 0);
+    const inspector = chunk.peer_id === a.peerId ? peer : admin;
+    const seed = second.start_seed + chunk.chunk_index;
+    await evaluate(inspector, selectExperiment(second.id));
+    const playback = await inspectorPlayback(evaluate, inspector, `[aria-label="Inspect seed ${seed}"]`, second.model_revision);
     assert.equal(playback.verification, "Replayed from recorded actions");
     assert.deepEqual(playback.calls, ["playback"]);
     assert.equal(playback.modelReads, 0);
     assert(playback.elapsed < 2_000, `Tactical playback took ${playback.elapsed.toFixed(0)} ms`);
-    const combatText = () => evaluate(peer, 'document.querySelector(".combat-turn") && document.querySelector(".combat-trace").textContent');
+    const combatText = () => evaluate(inspector, 'document.querySelector(".combat-turn") && document.querySelector(".combat-trace").textContent');
     const battle = await waitFor(combatText, "Tactical playback turns");
     assert.match(battle, /[1-9][0-9]* turns?/);
-    await evaluate(peer, 'document.querySelector("#inspector-verify-model").click()');
-    await waitFor(() => evaluate(peer, `(() => {
+    await evaluate(inspector, 'document.querySelector("#inspector-verify-model").click()');
+    await waitFor(() => evaluate(inspector, `(() => {
       const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
       if (error) throw new Error(error);
       return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience";

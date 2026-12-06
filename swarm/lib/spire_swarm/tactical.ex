@@ -28,7 +28,7 @@ defmodule SpireSwarm.Tactical do
   end
 
   def experience(seed, predict, options) do
-    game = Rollout.tactical_case(seed)
+    game = Rollout.tactical_case(seed, Keyword.get(options, :ascension, 0))
 
     game
     |> Trajectory.collect(predict, options, Keyword.fetch!(options, :limit))

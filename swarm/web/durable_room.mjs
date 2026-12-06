@@ -1,5 +1,5 @@
 import { readBlob, sha256 } from "./blobs.mjs";
-import { decode, encode } from "./protocol.mjs";
+import { encode, validate } from "./protocol.mjs";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -8,10 +8,11 @@ export class DurableRoom {
   #blobs = new Map();
   #unavailable = false;
 
-  constructor(signaling, authority) {
+  constructor(signaling, authority, engineVersion) {
     this.base = new URL(signaling);
     this.base.protocol = signaling.protocol === "wss:" ? "https:" : "http:";
     this.authority = authority;
+    this.engineVersion = engineVersion;
     this.index = `${this.base.pathname}/index`;
   }
 
@@ -41,13 +42,15 @@ export class DurableRoom {
     for (const hash of this.#blobs.keys()) {
       if (!current.has(hash)) this.#blobs.delete(hash);
     }
-    return messages;
+    return messages.filter(Boolean);
   }
 
   async #loadBlob(hash) {
     if (this.#blobs.has(hash)) return this.#blobs.get(hash);
     const bytes = await readBlob(this.base, hash);
-    const message = decode(decoder.decode(bytes));
+    const value = JSON.parse(decoder.decode(bytes));
+    const stale = value?.type === "manifest" && this.engineVersion && value.engine_version !== this.engineVersion;
+    const message = stale ? null : validate(value);
     this.#blobs.set(hash, message);
     return message;
   }

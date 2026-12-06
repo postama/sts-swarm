@@ -4,7 +4,7 @@
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
   import { experimentExport, experimentMarkdown } from "./experiment_export.js";
-  import { archivedTactical, chartMetrics, convergenceData, gameplayStats, metricsFor, progressData, runProgress, runStatus,
+  import { chartMetrics, convergenceData, gameplayStats, metricsFor, progressData, runProgress, runStatus,
     seedRange, short, shortExperiment, summary, trainingLosses, workloadNames } from "./metrics.js";
 
   let { report, session, detail, openDetail, closeDetail } = $props();
@@ -20,7 +20,7 @@
   let detailMetric = $derived(detailChoices[detailWorkload] ?? metricsFor(detailWorkload)[0]);
   let convergence = $derived(convergenceData(selected?.manifest, selected?.results ?? [], detailMetric));
   let active = $derived(report.experiments.filter(({ manifest, lifecycle, results }) =>
-    !archivedTactical(manifest) && lifecycle.status === "active" && results.length < manifest.chunk_count).length);
+    lifecycle.status === "active" && results.length < manifest.chunk_count).length);
   let dialog;
   let form;
   let heuristic = $state(false);
@@ -135,7 +135,7 @@
   {@const id = run.manifest.id}
   {@const selectedRun = id === report.selectedId}
   {@const enabled = !report.busy && !report.initializing && run.results.length < run.manifest.chunk_count && run.lifecycle.status !== "canceled"}
-  {#if report.canSign && !archivedTactical(run.manifest)}
+  {#if report.canSign}
     <div class="flex flex-wrap gap-2">
       {#if run.lifecycle.status === "paused"}
         <button id={selectedRun ? "resume" : undefined} disabled={!enabled}
@@ -161,7 +161,7 @@
   <header class="page-head">
     <div>
       <h1>{workloadNames[manifest.workload]} experiment</h1>
-      {#if manifest.round}<p>Round {manifest.round} / {manifest.rounds}</p>{/if}
+      {#if manifest.round}<p>Round {manifest.round} / {manifest.rounds}{manifest.phase === "eval" ? " · Evaluation" : ""}</p>{/if}
       <p class="break-all font-mono text-sm muted">{manifest.id}</p>
       <p class="flex flex-wrap items-center gap-2">
         <span class="badge">{runStatus(selected, report.compute)}</span>
@@ -221,11 +221,8 @@
               {@const durable = selected.durableChunks.includes(result.chunk_index)}
               <tr>
                 <td>
-                  {#if archivedTactical(manifest)}{seeds}
-                  {:else}
-                    <button type="button" class="text-button" aria-label={`Inspect ${seeds.toLowerCase()}`}
-                      onclick={() => { inspected = { manifest, chunk: result.chunk_index }; }}>{seeds}</button>
-                  {/if}
+                  <button type="button" class="text-button" aria-label={`Inspect ${seeds.toLowerCase()}`}
+                    onclick={() => { inspected = { manifest, chunk: result.chunk_index }; }}>{seeds}</button>
                 </td>
                 <td class="font-mono" title={result.peer_id}>{short(result.peer_id)}</td>
                 {#each gameplayStats(stats, manifest.workload) as [, value]}
@@ -290,7 +287,7 @@
             onclick={() => openDetail(manifest.id)}>{workloadNames[manifest.workload]} <span class="muted font-mono text-xs">{shortExperiment(manifest.id)}</span></button>
           <div class="mt-1 flex flex-wrap items-center gap-2">
             <span id={manifest.id === report.selectedId ? "lifecycle" : undefined} class="badge" class:positive={["Active", "Complete"].includes(status)}>{status}</span>
-            {#if manifest.round}<span class="text-xs">Round {manifest.round} / {manifest.rounds}</span>{/if}
+            {#if manifest.round}<span class="text-xs">Round {manifest.round} / {manifest.rounds}{manifest.phase === "eval" ? " · Evaluation" : ""}</span>{/if}
             {#if manifest.model_revision}
               <span class="muted font-mono text-xs" title={manifest.model_revision}>Model {short(manifest.model_revision)}</span>
             {/if}

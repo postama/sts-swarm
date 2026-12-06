@@ -35,27 +35,30 @@ defmodule SpireSwarm.TacticalWorker do
     %{results: results, timings: times}
   end
 
-  def experience(seed, simulations, %{schema: schema, metadata: metadata}) do
+  def experience(seed, simulations, options, %{schema: schema, metadata: metadata}) do
     Tactical.experience(
       seed,
       guide(schema),
-      Tactical.options(metadata, simulations, Tactical.experience_limit())
+      Keyword.merge(Tactical.options(metadata, simulations, Tactical.experience_limit()), options)
     )
   end
 
-  def trace(seed, simulations, episode, %{schema: schema, metadata: metadata}) do
+  def trace(seed, simulations, episode, options, %{schema: schema, metadata: metadata}) do
     Trace.tactical(
       seed,
       guide(schema),
-      Tactical.options(metadata, simulations, Tactical.experience_limit()),
+      Keyword.merge(
+        Tactical.options(metadata, simulations, Tactical.experience_limit()),
+        options
+      ),
       JSON.decode!(episode)
     )
   end
 
-  def campaign(seed, simulations, checkpoint, digest, state) do
+  def campaign(seed, simulations, checkpoint, digest, options, state) do
     %{schema: schema, strategic: strategic, metadata: metadata} = state
     :erlang.process_flag(:fullsweep_after, 0)
-    options = Keyword.put(Tactical.options(metadata, simulations, 150), :slice, 32)
+    options = Keyword.merge(Tactical.options(metadata, simulations, 150), [slice: 32] ++ options)
     observer = if digest != "", do: Trace
 
     # Checkpoints only cross the local worker bridge. The browser never loads a

@@ -65,7 +65,7 @@ export class WorkerPool {
 
   warm(kind) {
     return Promise.all(this.workers.map(async (_, slot) =>
-      JSON.parse(await this.#rollouts(slot, kind, 1, 2))));
+      JSON.parse(await this.#rollouts(slot, kind, 1, 2, 0))));
   }
 
   async #call(slot, args, timeoutMs = 120_000) {
@@ -87,23 +87,23 @@ export class WorkerPool {
     }
   }
 
-  async #rollouts(slot, kind, start, count, partial = false) {
+  async #rollouts(slot, kind, start, count, ascension, partial = false) {
     const cost = count / rolloutBudgets[kind];
     if (this.workers[slot]?.used + cost > 1) this.#retire(slot);
-    const args = partial ? ["rollout_outcomes", kind, start, count] : [kind, start, count];
+    const args = partial ? ["rollout_outcomes", kind, start, count, ascension] : [kind, start, count, ascension];
     const result = await this.#call(slot, args);
     if (this.workers[slot]) this.workers[slot].used += cost;
     return result;
   }
 
-  async run(slot, kind, start, count) {
+  async run(slot, kind, start, count, ascension = 0) {
     const budget = rolloutBudgets[kind];
-    if (count <= budget) return JSON.parse(await this.#rollouts(slot, kind, start, count));
+    if (count <= budget) return JSON.parse(await this.#rollouts(slot, kind, start, count, ascension));
 
     // Older manifests can specify larger chunks. Preserve their original digest.
     const parts = [];
     for (let offset = 0; offset < count; offset += budget) {
-      parts.push(await this.#rollouts(slot, kind, start + offset, Math.min(budget, count - offset), true));
+      parts.push(await this.#rollouts(slot, kind, start + offset, Math.min(budget, count - offset), ascension, true));
     }
     return JSON.parse(await this.#call(slot, ["rollout_summary", kind, JSON.stringify(parts)]));
   }

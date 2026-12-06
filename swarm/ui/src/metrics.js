@@ -83,14 +83,11 @@ export function runProgress(manifest, completed) {
 }
 
 export function runStatus({ manifest, lifecycle, results }, peers) {
-  if (archivedTactical(manifest)) return "Archived";
   if (results.length === manifest.chunk_count) return "Complete";
   if (lifecycle.status === "paused") return "Paused";
   if (lifecycle.status === "canceled") return "Canceled";
   return peers.some(({ engineVersion }) => engineVersion === manifest.engine_version) ? "Active" : "Queued";
 }
-
-export const archivedTactical = (manifest) => manifest.workload === "tactical_self_play" && !manifest.round;
 
 const colors = ["#55dfba", "#a5a0ff", "#f7b66d", "#73baff", "#fa96b7", "#d8d882"];
 const color = (index) => colors[index % colors.length];
@@ -136,7 +133,7 @@ function experimentSeries(metric, data) {
 
 export function progressData(experiments, workload, metric) {
   // Legacy IDs carry no creation time. Keep their replica order ahead of timestamped IDs.
-  const runs = experiments.filter(({ manifest }) => manifest.workload === workload)
+  const runs = experiments.filter(({ manifest }) => manifest.workload === workload && manifest.phase !== "eval")
     .toSorted(({ manifest: a }, { manifest: b }) => {
       const aTime = timeOrderedId.test(a.series_id ?? a.id);
       const bTime = timeOrderedId.test(b.series_id ?? b.id);

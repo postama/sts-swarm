@@ -1,12 +1,12 @@
-import { decodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
+import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
 import { DurableRoom } from "../../web/durable_room.mjs";
 import { decodeBrowserModel, encodeBrowserModel } from "../../web/browser_model.mjs";
 import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { freshWeights } from "../../web/tactical_trainer.mjs";
-import { tacticalSchema } from "../../web/tactical_schema.mjs";
+import { defaultArchitecture, tacticalSchemaFor } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
-import { ManifestState, learnedWorkload, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
+import { evalId, ManifestState, learnedWorkload, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
@@ -168,11 +168,11 @@ export function createSession(onChange) {
       const run = {
         state, start: performance.now(), observedLive, executed: [], duplicates: 0, mismatches: 0, claimsIssued: 0,
         durable: new Set(), recovered: new Set(), locallyRecovered: new Set(),
-        matchingReference: !learnedWorkload(message.workload) && reference &&
+        matchingReference: !learnedWorkload(message.workload) && (message.ascension ?? 0) === 0 && reference &&
           Object.keys(reference.manifest).every((key) => key === "id" || reference.manifest[key] === message[key]),
       };
       runs.set(message.id, run);
-      if (message.round) offeredBlobs.add(message.model_revision);
+      if (learnedWorkload(message.workload)) offeredBlobs.add(message.model_revision);
       selectedId ??= message.id;
       if (computeEngine && !source) save(message);
       if (source !== "local") await remember(message, run);
@@ -185,11 +185,13 @@ export function createSession(onChange) {
       message.type === "training" ? await run.state.acceptTraining(message) : accept(run, message);
     if (applied) {
       if (message.type === "result" && !observedLive) run.observedLive = false;
-      if (run.state.manifest.round && message.type === "result") offeredBlobs.add(message.digest);
+      if (learnedWorkload(run.state.manifest.workload) && message.type === "result") offeredBlobs.add(message.digest);
       if (message.type === "training") {
-        const { series_id: series, round, workload } = run.state.manifest;
+        const { series_id: series, round, workload, width, heads, layers } = run.state.manifest;
         const { model_revision: digest, optimizer_steps: step } = message;
-        const candidate = { digest, step, series, round, workload, strategicStep: message.strategic_optimizer_steps };
+        const candidate = {
+          digest, step, series, round, workload, width, heads, layers, strategicStep: message.strategic_optimizer_steps,
+        };
         const previous = learnedModels.get(digest);
         offeredBlobs.add(digest);
         if (!previous || newestFirst(candidate, previous) < 0) learnedModels.set(digest, candidate);
@@ -380,7 +382,7 @@ export function createSession(onChange) {
       if (input.signaling !== defaults.originSignaling) page.searchParams.set("signaling", input.signaling);
       else page.searchParams.delete("signaling");
       history.replaceState(null, "", page);
-      store = new DurableRoom(resolved.url, authority);
+      store = new DurableRoom(resolved.url, authority, loadedReference.manifest.engine_version);
       localStore = new LocalStore({ ...authority, engineVersion: loadedReference.manifest.engine_version });
       peerBlobs = createPeerBlobs();
       if (params.get("storage") === "off") storageStatus = "Peer storage only.";
@@ -471,7 +473,7 @@ export function createSession(onChange) {
         if (!await apply(message)) return;
         channel.broadcast(message);
         save(message);
-        if (message.type === "manifest" && !(message.round > 1)) selectedId = message.id;
+        if (message.type === "manifest" && message.phase !== "eval" && !(message.round > 1)) selectedId = message.id;
       });
       void refreshStore();
       return true;
@@ -489,17 +491,28 @@ export function createSession(onChange) {
     if (!engine_version || launching || busy || clearingCache) return;
     lastLaunch = Math.max(Date.now(), lastLaunch + 1);
     const id = experimentId(lastLaunch);
-    if (!rounds) return publish("manifest", { id, engine_version, ...fields });
+    if (!learnedWorkload(fields.workload)) return publish("manifest", { id, engine_version, ...fields });
     launching = true;
     error = "";
     notify();
     try {
       const campaign = fields.workload === "campaign_self_play";
       const replay = campaign ? { strategic_replay_rounds: 1, tactical_replay_rounds: 3 } : {};
+      let architecture = {
+        width: fields.width ?? defaultArchitecture.width,
+        heads: fields.heads ?? defaultArchitecture.heads,
+        layers: fields.layers ?? defaultArchitecture.layers,
+      };
+      const settings = {
+        ascension: 0, learning_rate: 0.003, eval_runs: campaign ? 8 : 16, eval_start_seed: 1_000_000,
+        ...fields, ...replay,
+      };
+      if (Object.hasOwn(settings, "label")) settings.label = settings.label.trim();
       let model_revision;
       if (starting === "fresh") {
-        const bytes = campaign ? freshCampaignModel(fields.start_seed) :
-          encodeBrowserModel(freshWeights(tacticalSchema, fields.start_seed));
+        const schema = campaign ? campaignSchemaFor(architecture) : tacticalSchemaFor(architecture);
+        const bytes = campaign ? freshCampaignModel(fields.start_seed, schema) :
+          encodeBrowserModel(freshWeights(schema, fields.start_seed), undefined, schema);
         model_revision = await localStore.putBlob(bytes);
       } else {
         const revision = starting === "latest" ? revisions().find(({ workload }) => workload === fields.workload) :
@@ -507,9 +520,12 @@ export function createSession(onChange) {
         if (revision?.workload !== fields.workload) throw new Error("Choose a learned revision for this workload.");
         await loadLearnedModel(revision);
         model_revision = revision.digest;
+        const { width, heads, layers } = revision;
+        architecture = { width, heads, layers };
       }
       return await publish("manifest", {
-        ...fields, ...replay, id: roundId(id, 1), engine_version, round: 1, rounds, series_id: id, model_revision,
+        ...settings, ...architecture, id: roundId(id, 1), engine_version, round: 1, rounds, series_id: id,
+        phase: "train", model_revision,
       });
     } catch (reason) {
       error = reason.message;
@@ -520,10 +536,11 @@ export function createSession(onChange) {
     }
   }
 
-  async function loadLearnedModel({ digest, step, strategicStep, workload }) {
+  async function loadLearnedModel(revision) {
+    const { digest, step, strategicStep, workload } = revision;
     const bytes = await peerBlobs.get(digest);
-    const model = workload === "campaign_self_play" ? decodeCampaignModel(bytes) :
-      { tactical: decodeBrowserModel(bytes, tacticalSchema) };
+    const model = workload === "campaign_self_play" ? decodeCampaignModel(bytes, campaignSchemaFor(revision)) :
+      { tactical: decodeBrowserModel(bytes, tacticalSchemaFor(revision)) };
     if (model.tactical.optimizer.step !== step || model.strategic?.optimizer.step !== strategicStep) {
       throw new Error("Model Adam state differs from the signed training report.");
     }
@@ -587,8 +604,8 @@ export function createSession(onChange) {
 
   async function advance(run) {
     const { state } = run;
-    const { id, series_id, round, rounds, start_seed, chunk_count, chunk_size, workload, engine_version, simulations } = state.manifest;
-    const { strategic_replay_rounds, tactical_replay_rounds = 3 } = state.manifest;
+    const { id, series_id, round, rounds, start_seed, chunk_count, chunk_size, eval_runs, eval_start_seed,
+      tactical_replay_rounds = 3 } = state.manifest;
     const current = () => !closed && !clearingCache && runs.get(id) === run;
     learning = { run, status: `Gathering experience for Round ${round}…` };
     notify();
@@ -617,12 +634,18 @@ export function createSession(onChange) {
         if (!current()) return;
         if (!await publish("training", { manifest_id: id, model_revision, ...report })) return;
       }
-      if (current() && round < rounds) {
+      const { type, protocol_version, room, signature, created_at, ...fields } = state.manifest;
+      const next = { ...fields, model_revision: state.training.model_revision };
+      const evaluation = evalId(series_id, round);
+      if (current() && eval_runs && !runs.has(evaluation)) {
+        if (!await publish("manifest", {
+          ...next, id: evaluation, phase: "eval", start_seed: eval_start_seed, chunk_size: 1, chunk_count: eval_runs,
+        })) return;
+      }
+      const nextRound = roundId(series_id, round + 1);
+      if (current() && round < rounds && !runs.has(nextRound)) {
         await publish("manifest", {
-          id: roundId(series_id, round + 1), series_id, round: round + 1, rounds,
-          engine_version, workload, simulations, start_seed: start_seed + chunk_count * chunk_size,
-          chunk_count, chunk_size, model_revision: state.training.model_revision,
-          ...(workload === "campaign_self_play" ? { strategic_replay_rounds, tactical_replay_rounds } : {}),
+          ...next, id: nextRound, round: round + 1, start_seed: start_seed + chunk_count * chunk_size,
         });
       }
     } catch (reason) {
@@ -638,18 +661,21 @@ export function createSession(onChange) {
     cacheLatestRevision();
     for (const run of runs.values()) {
       const { manifest, lifecycle, training } = run.state;
-      if (!manifest.round || lifecycle.status === "canceled") continue;
-      if (!run.end || (!training && credentials)) prepareModel(run);
-      if (!closed && credentials && !busy && !launching && !initializing && !learning && run.end && !run.trainingError &&
-          (!training ? run.modelBytes : (manifest.round < manifest.rounds &&
-            !runs.has(roundId(manifest.series_id, manifest.round + 1))))) void advance(run);
+      if (!learnedWorkload(manifest.workload) || lifecycle.status === "canceled") continue;
+      if (!run.end || (manifest.phase === "train" && !training && credentials)) prepareModel(run);
+      if (manifest.phase !== "train" || closed || !credentials ||
+          busy || launching || initializing || learning || !run.end || run.trainingError) continue;
+
+      const { series_id, round, rounds, eval_runs } = manifest;
+      const pendingEvaluation = eval_runs && !runs.has(evalId(series_id, round));
+      const pendingRound = round < rounds && !runs.has(roundId(series_id, round + 1));
+      if (training ? pendingEvaluation || pendingRound : run.modelBytes) void advance(run);
     }
   }
 
   function lifecycle(id, status) {
     const run = runs.get(id);
     if (!run || run.end || run.state.lifecycle.status === "canceled") return;
-    if (run.state.manifest.workload === "tactical_self_play" && !run.state.manifest.round) return;
     return publish("lifecycle", { manifest_id: id, status, revision: run.state.lifecycle.revision + 1 });
   }
 
@@ -709,9 +735,6 @@ export function createSession(onChange) {
       const state = runs.get(manifestId)?.state;
       const result = state?.results.get(chunkIndex);
       if (!result) throw new Error("This chunk has no verified result.");
-      if (state.manifest.workload === "tactical_self_play" && !state.manifest.round) {
-        throw new Error("Replay is unavailable for archived Tactical experiments.");
-      }
       if (!replay) {
         const moduleUrl = "/replay.mjs";
         const { ReplayWorker } = await import(/* @vite-ignore */ moduleUrl);

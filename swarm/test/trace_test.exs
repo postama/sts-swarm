@@ -3,6 +3,7 @@ defmodule SpireSwarm.TraceTest do
 
   alias Spire.Content.BoardGame.Potions
   alias SpireML.Strategic.Runner
+  alias SpireML.Tactical.{Position, Search}
   alias SpireSwarm.{CampaignSelfPlay, Experience, Rollout, Tactical, Trace, Worker}
 
   test "combat trace has the exact terminal record and ordered actions" do
@@ -75,6 +76,68 @@ defmodule SpireSwarm.TraceTest do
     assert %{error: "Seed is outside this chunk."} = Trace.verified(:run, 100, start, 3, digest)
   end
 
+  test "Ascension 13 heuristic campaigns replay the matching chunk" do
+    seed = 101
+    high = Rollout.run_chunk(:run, seed, 2, 13)
+    assert high == Rollout.run_chunk(:run, seed, 2, 13)
+    refute high.digest == Rollout.run_chunk(:run, seed, 2, 0).digest
+    assert %{verification: :chunk_digest} = Trace.verified(:run, seed, seed, 2, high.digest, 13)
+    assert %{error: _} = Trace.verified(:run, seed, seed, 2, high.digest)
+  end
+
+  test "Tactical evaluation records noiseless search and always selects a highest-visit action" do
+    seed = 101
+    options = [simulations: 8, limit: 120, depth: 4, ascension: 13, evaluation: true]
+
+    guide = fn frame ->
+      %{
+        policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
+        value: [0.5, 0.5]
+      }
+    end
+
+    %{combat: combat, deck: deck, rng: rng, encounter: encounter} =
+      Rollout.tactical_case(seed, 13)
+
+    assert encounter.ascension == 13
+    assert Rollout.tactical_case(seed, 0).encounter.ascension == 0
+
+    assert [^seed, hp, decisions, value, [_, frames]] =
+             episode = Tactical.experience(seed, guide, options)
+
+    assert episode == Tactical.experience(seed, guide, options)
+    refute episode == Tactical.experience(seed, guide, Keyword.put(options, :evaluation, false))
+
+    root = Position.frame(combat)
+
+    {root_search, _} =
+      Search.run(
+        combat,
+        deck,
+        rng,
+        guide,
+        Keyword.merge(options, root_frame: root, root_noise: false)
+      )
+
+    assert [[_, policy, selected] | _] = frames
+    assert policy == root_search.policy
+    assert Enum.at(root.actions, selected) == root_search.action
+
+    assert Enum.all?(frames, fn [_, policy, index] ->
+             Enum.at(policy, index) == Enum.max(policy)
+           end)
+
+    trace = Trace.tactical(seed, guide, options, episode)
+    assert trace.verification == :experience_record
+    selected = Enum.map(frames, &List.last/1)
+    expected = %{hp: hp, decisions: decisions, value: value}
+
+    assert Trace.tactical_playback(seed, selected, expected, 13) == %{
+             trace
+             | verification: :recorded_actions
+           }
+  end
+
   test "Tactical inspector verifies the sampled episode and reports an experience mismatch" do
     guide = fn frame ->
       %{
@@ -106,7 +169,7 @@ defmodule SpireSwarm.TraceTest do
 
     assert {:reply, json, nil} =
              Worker.handle_call(
-               ["playback", "tactical_self_play", seed, JSON.encode!([selected, expected])],
+               ["playback", "tactical_self_play", seed, JSON.encode!([selected, expected]), 0],
                self(),
                nil
              )
@@ -157,7 +220,8 @@ defmodule SpireSwarm.TraceTest do
                  "playback",
                  "campaign_self_play",
                  seed,
-                 JSON.encode!([strategic, selected, summary])
+                 JSON.encode!([strategic, selected, summary]),
+                 0
                ],
                self(),
                nil

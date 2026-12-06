@@ -27,25 +27,27 @@ defmodule SpireSwarm.Rollout do
   Runs consecutive seeds in ascending order. The digest is SHA-256 over an ETF
   v1 record containing the workload type and each seed's terminal outcome.
   """
-  def run_chunk(kind, start_seed, count)
+  def run_chunk(kind, start_seed, count, ascension \\ 0)
       when kind in [:combat, :run] and is_integer(start_seed) and is_integer(count) and count > 0 do
-    summarize_chunk(kind, outcomes(kind, start_seed, count))
+    summarize_chunk(kind, outcomes(kind, start_seed, count, ascension))
   end
 
-  def outcomes(kind, start_seed, count) do
+  def outcomes(kind, start_seed, count, ascension \\ 0) do
     deck = starting_deck(kind)
 
-    for seed <- start_seed..(start_seed + count - 1), do: elem(replay(kind, seed, deck, nil), 0)
+    for seed <- start_seed..(start_seed + count - 1),
+        do: elem(replay(kind, seed, deck, nil, ascension), 0)
   end
 
   @doc false
-  def replay(kind, seed, observer \\ nil), do: replay(kind, seed, starting_deck(kind), observer)
+  def replay(kind, seed, observer \\ nil, ascension \\ 0),
+    do: replay(kind, seed, starting_deck(kind), observer, ascension)
 
-  defp replay(kind, seed, {_, copies} = deck, observer) do
+  defp replay(kind, seed, {_, copies} = deck, observer, ascension) do
     {scenario_seed, rng} = RNG.next53(RNG.new(seed))
     {engine_seed, rng} = RNG.next53(rng)
     {policy_seed, _rng} = RNG.next53(rng)
-    {initial, encounter} = setup(kind, deck, scenario_seed, engine_seed)
+    {initial, encounter} = setup(kind, deck, scenario_seed, engine_seed, ascension)
     trace = if observer, do: observer.start(initial, copies, @relics, encounter)
     {state, outcome, trace} = play(initial, RNG.new(policy_seed), 0, 0, observer, trace)
     {{seed, outcome}, if(observer, do: observer.finish(trace, state, seed, kind, outcome))}
@@ -82,12 +84,12 @@ defmodule SpireSwarm.Rollout do
     Map.merge(stats, %{count: length(records), digest: digest})
   end
 
-  def tactical_case(seed) do
+  def tactical_case(seed, ascension \\ 0) do
     {scenario_seed, rng} = RNG.next53(RNG.new(seed))
     {engine_seed, rng} = RNG.next53(rng)
     {search_seed, _rng} = RNG.next53(rng)
     {_, deck} = starting = starting_deck(:combat)
-    {combat, encounter} = setup(:combat, starting, scenario_seed, engine_seed)
+    {combat, encounter} = setup(:combat, starting, scenario_seed, engine_seed, ascension)
 
     %{
       combat: combat,
@@ -98,11 +100,11 @@ defmodule SpireSwarm.Rollout do
     }
   end
 
-  def campaign_case(seed) do
+  def campaign_case(seed, ascension \\ 0) do
     {scenario_seed, rng} = RNG.next53(RNG.new(seed))
     {engine_seed, rng} = RNG.next53(rng)
     {policy_seed, _} = RNG.next53(rng)
-    {run, nil} = setup(:run, starting_deck(:combat), scenario_seed, engine_seed)
+    {run, nil} = setup(:run, starting_deck(:combat), scenario_seed, engine_seed, ascension)
     {run, RNG.new(policy_seed)}
   end
 
@@ -116,11 +118,11 @@ defmodule SpireSwarm.Rollout do
     {Catalog.new(definitions, Map.new(copies)), Enum.map(copies, &elem(&1, 0))}
   end
 
-  defp setup(:combat, {catalog, deck}, scenario_seed, engine_seed) do
+  defp setup(:combat, {catalog, deck}, scenario_seed, engine_seed, ascension) do
     rng = RNG.new(scenario_seed)
     {index, rng} = RNG.next53(rng)
     key = elem(@encounters, rem(index, tuple_size(@encounters)))
-    {encounter, _pools, rng} = Encounters.prepare(key, 0, %{}, rng)
+    {encounter, _pools, rng} = Encounters.prepare(key, ascension, %{}, rng)
     {deck, _rng} = RNG.shuffle(rng, deck)
     state = State.put_zones(player_state(engine_seed), @player, Zones.new(draw: deck))
 
@@ -132,9 +134,13 @@ defmodule SpireSwarm.Rollout do
     {combat, encounter}
   end
 
-  defp setup(:run, {catalog, deck}, scenario_seed, engine_seed) do
+  defp setup(:run, {catalog, deck}, scenario_seed, engine_seed, ascension) do
     items = RunItems.new(player_state(engine_seed), @player, catalog, deck)
-    {Run.board_game(items, Maps.generate(scenario_seed), :ironclad, seed: engine_seed), nil}
+
+    {Run.board_game(items, Maps.generate(scenario_seed), :ironclad,
+       seed: engine_seed,
+       ascension: ascension
+     ), nil}
   end
 
   defp player_state(seed), do: State.new(%{@player => Actor.new(:player, 10, 10)}, seed)

@@ -32,18 +32,25 @@ defmodule SpireSwarm.Trace do
   @acts %{exordium: 1, city: 2, beyond: 3, ending: 4}
   @outcomes %{wins: :won, losses: :lost, truncated: :capped}
 
-  def run(kind, seed) do
-    {_, trace} = Rollout.replay(kind, seed, __MODULE__)
+  def run(kind, seed, ascension \\ 0) do
+    {_, trace} = Rollout.replay(kind, seed, __MODULE__, ascension)
     trace
   end
 
-  def verified(kind, seed, start, count, digest)
+  def verified(kind, seed, start, count, digest, ascension \\ 0)
+
+  def verified(kind, seed, start, count, digest, ascension)
       when is_integer(start) and is_integer(count) and count > 0 and seed >= start and
              seed - start < count do
-    {record, trace} = Rollout.replay(kind, seed, __MODULE__)
-    before = if seed == start, do: [], else: Rollout.outcomes(kind, start, seed - start)
+    {record, trace} = Rollout.replay(kind, seed, __MODULE__, ascension)
+
+    before =
+      if seed == start, do: [], else: Rollout.outcomes(kind, start, seed - start, ascension)
+
     after_count = start + count - seed - 1
-    later = if after_count == 0, do: [], else: Rollout.outcomes(kind, seed + 1, after_count)
+
+    later =
+      if after_count == 0, do: [], else: Rollout.outcomes(kind, seed + 1, after_count, ascension)
 
     if Rollout.summarize_chunk(kind, before ++ [record | later]).digest == digest do
       Map.put(trace, :verification, :chunk_digest)
@@ -52,10 +59,12 @@ defmodule SpireSwarm.Trace do
     end
   end
 
-  def verified(_kind, _seed, _start, _count, _digest), do: %{error: "Seed is outside this chunk."}
+  def verified(_kind, _seed, _start, _count, _digest, _ascension),
+    do: %{error: "Seed is outside this chunk."}
 
   def tactical(seed, guide, options, expected) do
-    {game, initial} = tactical_start(seed)
+    ascension = Keyword.get(options, :ascension, 0)
+    {game, initial} = tactical_start(seed, ascension)
 
     {episode, final, trace} =
       Tactical.trace(game, seed, guide, options, initial, &tactical_step/3)
@@ -69,8 +78,8 @@ defmodule SpireSwarm.Trace do
     end
   end
 
-  def tactical_playback(seed, selected, expected) do
-    {game, initial} = tactical_start(seed)
+  def tactical_playback(seed, selected, expected, ascension \\ 0) do
+    {game, initial} = tactical_start(seed, ascension)
     limit = Tactical.experience_limit()
 
     case Trajectory.replay_actions(game.combat, selected, limit, initial, &tactical_step/3) do
@@ -94,9 +103,9 @@ defmodule SpireSwarm.Trace do
     end
   end
 
-  defp tactical_start(seed) do
+  defp tactical_start(seed, ascension) do
     %{combat: combat, deck: deck, relics: relics, encounter: encounter} =
-      game = Rollout.tactical_case(seed)
+      game = Rollout.tactical_case(seed, ascension)
 
     {game, start(combat, deck, relics, encounter)}
   end
@@ -118,8 +127,12 @@ defmodule SpireSwarm.Trace do
     finish(trace, final, seed, :tactical_self_play, {status, nil, decisions, 1, nil})
   end
 
-  def campaign_playback(seed, strategic, combats, expected) do
-    options = [observer: __MODULE__, initialize_capture: &campaign_start(&1, false)]
+  def campaign_playback(seed, strategic, combats, expected, ascension \\ 0) do
+    options = [
+      ascension: ascension,
+      observer: __MODULE__,
+      initialize_capture: &campaign_start(&1, false)
+    ]
 
     case CampaignSelfPlay.replay(seed, strategic, combats, options) do
       {:ok, result} ->

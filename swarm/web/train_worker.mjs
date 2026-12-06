@@ -1,10 +1,9 @@
 import { frameInputs, numbers } from "./experience_inputs.mjs";
 import { readCampaignExperience, validActionIndex } from "./campaign_experience.mjs";
-import { decodeCampaignModel, encodeCampaignModel } from "./campaign_model.mjs";
-import { strategicSchema } from "./strategic_schema.mjs";
+import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel } from "./campaign_model.mjs";
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
 import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
-import { tacticalSchema as schema } from "./tactical_schema.mjs";
+import { tacticalSchemaFor } from "./tactical_schema.mjs";
 import { TacticalTrainer } from "./tactical_trainer.mjs";
 
 const decoder = new TextDecoder();
@@ -56,7 +55,7 @@ function collect({ bytes, manifest, result }, schema) {
   return examples;
 }
 
-async function campaignExamples(chunks, current, strategicTrainer) {
+async function campaignExamples(chunks, current, schema, strategicTrainer) {
   const strategic = [];
   const tactical = [];
   const seen = new Set();
@@ -82,7 +81,7 @@ async function campaignExamples(chunks, current, strategicTrainer) {
     }
     if (!onPolicy || episode.summary.truncated) continue;
     const rows = episode.strategic.map(([frame, selected, behavior, progress, win, done], i, frames) => {
-      const inputs = frameInputs(frame, strategicSchema, episode.dictionary);
+      const inputs = frameInputs(frame, schema.strategic, episode.dictionary);
       if (!Number.isInteger(selected) || selected < 0 || selected >= inputs.actions ||
           !(behavior > 0 && behavior <= 1) || !(progress >= 0 && progress <= 1) ||
           ![0, 1].includes(win) || done !== (i === frames.length - 1) || (!done && win !== 0)) {
@@ -112,26 +111,32 @@ function fit(trainer, examples, seed, brain) {
 
 self.onmessage = async ({ data: { model, chunks, seed, manifest } }) => {
   try {
-    if (manifest?.workload === "campaign_self_play") {
-      const { strategic, tactical } = decodeCampaignModel(model);
-      const strategicTrainer = new StrategicTrainer(strategicSchema, strategic.weights, strategic.optimizer);
-      const tacticalTrainer = new TacticalTrainer(schema, tactical.weights, tactical.optimizer);
-      const examples = await campaignExamples(chunks, manifest, strategicTrainer);
+    if (manifest.phase !== "train" || chunks.some((chunk) => chunk.manifest.phase !== "train")) {
+      throw new Error("Training requires train-phase experience");
+    }
+    const { learning_rate: learningRate } = manifest;
+    if (manifest.workload === "campaign_self_play") {
+      const schema = campaignSchemaFor(manifest);
+      const { strategic, tactical } = decodeCampaignModel(model, schema);
+      const strategicTrainer = new StrategicTrainer(schema.strategic, strategic.weights, strategic.optimizer, learningRate);
+      const tacticalTrainer = new TacticalTrainer(schema, tactical.weights, tactical.optimizer, learningRate);
+      const examples = await campaignExamples(chunks, manifest, schema, strategicTrainer);
       const runReport = fit(strategicTrainer, examples.strategic, seed, "Strategic");
       const combatReport = fit(tacticalTrainer, examples.tactical, seed, "Tactical");
       const bytes = encodeCampaignModel(
-        encodeBrowserModel(strategic.weights, strategic.optimizer, strategicSchema),
-        encodeBrowserModel(tactical.weights, tactical.optimizer),
+        encodeBrowserModel(strategic.weights, strategic.optimizer, schema.strategic),
+        encodeBrowserModel(tactical.weights, tactical.optimizer, schema),
       );
       const strategicReport = Object.fromEntries(Object.entries(runReport).map(([key, value]) =>
         [`strategic_${key}`, value]));
       self.postMessage({ bytes, ...combatReport, ...strategicReport }, [bytes]);
       return;
     }
+    const schema = tacticalSchemaFor(manifest);
     const { weights, optimizer } = decodeBrowserModel(model, schema);
-    const trainer = new TacticalTrainer(schema, weights, optimizer);
+    const trainer = new TacticalTrainer(schema, weights, optimizer, learningRate);
     const report = fit(trainer, chunks.flatMap((chunk) => collect(chunk, schema)), seed, "Tactical");
-    const bytes = encodeBrowserModel(weights, optimizer);
+    const bytes = encodeBrowserModel(weights, optimizer, schema);
     self.postMessage({ bytes, ...report }, [bytes]);
   } catch (error) {
     self.postMessage({ error: error.message });

@@ -40,7 +40,7 @@ defmodule SpireSwarm.CampaignSelfPlay do
       Experience.with_dictionary(dictionary, fn ->
         case checkpoint do
           nil ->
-            {run, rng} = Rollout.campaign_case(seed)
+            {run, rng} = Rollout.campaign_case(seed, Keyword.get(options, :ascension, 0))
             Runner.play(run, rng, strategy, tactical, search, @limit, settings)
 
           checkpoint ->
@@ -55,7 +55,7 @@ defmodule SpireSwarm.CampaignSelfPlay do
   end
 
   def replay(seed, strategic, combats, options) do
-    {run, _rng} = Rollout.campaign_case(seed)
+    {run, _rng} = Rollout.campaign_case(seed, Keyword.get(options, :ascension, 0))
 
     Runner.replay_actions(
       run,

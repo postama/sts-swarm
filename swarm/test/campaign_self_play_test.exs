@@ -1,9 +1,9 @@
 defmodule SpireSwarm.CampaignSelfPlayTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Codec, ModelObservation}
+  alias Spire.{Codec, ModelObservation, State}
   alias SpireML.Strategic.Runner
-  alias SpireSwarm.{CampaignSelfPlay, Experience, Tensor, Trace}
+  alias SpireSwarm.{CampaignSelfPlay, Experience, Rollout, Tensor, Trace}
   alias SpireTactical.Features
 
   @fixture Path.join(__DIR__, "fixtures/strategic_exla/parity.json.gz")
@@ -36,6 +36,51 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
       assert entities == length(prepared.entities)
       assert actions == length(prepared.actions)
     end
+  end
+
+  test "campaign evaluation uses the Ascension run rules and greedy decisions" do
+    seed = 101
+    {base, _} = Rollout.campaign_case(seed)
+    {high, _} = Rollout.campaign_case(seed, 13)
+    assert base.ascension == 0
+    assert high.ascension == 13
+    assert State.actor!(base.items.state, base.items.owner).hp == 10
+    assert State.actor!(high.items.state, high.items.owner).hp == 8
+
+    guide = fn frame ->
+      %{
+        policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
+        value: [0.5, 0.5]
+      }
+    end
+
+    strategic_guide = fn frame ->
+      %{policy: [0.75 | List.duplicate(0.25 / length(frame.actions), length(frame.actions) - 1)]}
+    end
+
+    options = [simulations: 4, exploration: 1.4, ascension: 13, evaluation: true]
+
+    {_, [^seed, summary, strategic, combats, _] = episode} =
+      CampaignSelfPlay.play(seed, strategic_guide, guide, options)
+
+    assert summary.truncated == 0
+    assert Enum.all?(strategic, fn [_, index | _] -> index == 0 end)
+    assert Enum.any?(combats, &(&1.frames != []))
+
+    assert Enum.all?(combats, fn combat ->
+             Enum.all?(combat.frames, fn [_, policy, index] ->
+               Enum.at(policy, index) == Enum.max(policy)
+             end)
+           end)
+
+    digest = Experience.digest(CampaignSelfPlay.encode_episode(episode))
+    trace = Trace.campaign(seed, strategic_guide, guide, options, digest)
+    assert trace.verification == :experience_record
+    strategic = Enum.map(strategic, &Enum.at(&1, 1))
+    selected = Enum.map(combats, fn combat -> Enum.map(combat.frames, &List.last/1) end)
+
+    assert Trace.campaign_playback(seed, strategic, selected, summary, 13) ==
+             %{trace | verification: :recorded_actions}
   end
 
   test "runs a seeded campaign deterministically and verifies its inspected experience" do

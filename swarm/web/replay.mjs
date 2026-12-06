@@ -1,10 +1,9 @@
-import { strategicSchema } from "./strategic_schema.mjs";
 import { sha256 } from "./blobs.mjs";
 import { readCampaignExperience, validActionIndex } from "./campaign_experience.mjs";
 import { runCampaign, watchCampaignFloors } from "./campaign_rollout.mjs";
-import { configureCampaignPredictor } from "./campaign_model.mjs";
+import { campaignSchemaFor, configureCampaignPredictor } from "./campaign_model.mjs";
 import { createBrowserPredictor } from "./browser_model.mjs";
-import { tacticalSchema } from "./tactical_schema.mjs";
+import { tacticalSchemaFor } from "./tactical_schema.mjs";
 import { createWorker } from "./worker_pool.mjs";
 
 class ReplayWorkerExited extends Error {}
@@ -13,6 +12,7 @@ export class ReplayWorker {
   #worker;
   #modelRevision;
   #configured = false;
+  #schema;
   #abort = new AbortController();
 
   async #call(args, signal, onFloor) {
@@ -46,14 +46,15 @@ export class ReplayWorker {
   async inspect(manifest, result, seed, readBlob, { mode = "playback", signal, onFloor } = {}) {
     signal = AbortSignal.any([this.#abort.signal, ...(signal ? [signal] : [])]);
     signal.throwIfAborted();
-    const { chunk_size: count, start_seed, workload } = manifest;
+    const { chunk_size: count, start_seed, workload, ascension = 0, phase } = manifest;
     const { chunk_index: index, digest } = result;
     const start = start_seed + index * count;
     if (!Number.isSafeInteger(seed) || seed < start || seed - start >= count) {
       throw new Error("Choose a seed in this chunk.");
     }
 
-    let args = ["trace", workload, seed, start, count, digest];
+    const evaluation = phase === "eval";
+    let args = ["trace", workload, seed, start, count, digest, ascension];
     if (workload === "tactical_self_play" || workload === "campaign_self_play") {
       const bytes = await readBlob(digest);
       if (await sha256(bytes) !== digest) throw new Error("Experience SHA-256 mismatch.");
@@ -62,24 +63,26 @@ export class ReplayWorker {
         const episode = this.#tacticalEpisode(bytes, manifest, index, start, seed);
         if (mode === "verify") {
           await this.#configureModel(manifest, readBlob, signal);
-          args = ["trace", workload, seed, manifest.simulations, JSON.stringify(episode)];
+          args = ["trace", workload, seed, manifest.simulations, JSON.stringify(episode), ascension, evaluation];
         } else {
           const [, hp, decisions, value, payload] = episode;
           const selected = value === null ? payload : payload[1].map((row) => row[2]);
-          args = ["playback", workload, seed, JSON.stringify([selected, { hp, decisions, value }])];
+          args = ["playback", workload, seed, JSON.stringify([selected, { hp, decisions, value }]), ascension];
         }
       } else {
         const episode = await readCampaignExperience(bytes, manifest, result);
         if (mode === "verify") {
           const expected = await sha256(new TextEncoder().encode(episode.raw));
           await this.#configureModel(manifest, readBlob, signal);
-          const { trace } = await runCampaign(seed, manifest.simulations, expected, signal, onFloor);
+          const { trace } = await runCampaign(seed, manifest.simulations, {
+            digest: expected, signal, onFloor, schema: this.#schema, ascension, evaluation,
+          });
           if (trace.error) throw new Error(trace.error);
           return trace;
         }
         const strategic = episode.summary.truncated ? episode.strategic : episode.strategic.map((row) => row[1]);
         const combats = episode.tactical.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
-        args = ["playback", workload, seed, JSON.stringify([strategic, combats, episode.summary])];
+        args = ["playback", workload, seed, JSON.stringify([strategic, combats, episode.summary]), ascension];
       }
       if (mode !== "verify") onFloor = undefined;
     }
@@ -110,7 +113,7 @@ export class ReplayWorker {
 
   async #replay(args, signal, onFloor) {
     if (args[0] === "trace" && args[1] === "tactical_self_play" && !this.#configured) {
-      await this.#call(["tactical_configure", JSON.stringify({ ...tacticalSchema, strategic: strategicSchema })], signal);
+      await this.#call(["tactical_configure", JSON.stringify(this.#schema)], signal);
       this.#configured = true;
     }
     return this.#call(args, signal, onFloor);
@@ -137,13 +140,19 @@ export class ReplayWorker {
     return episode;
   }
 
-  async #configureModel({ model_revision: revision, workload }, readBlob, signal) {
+  async #configureModel(manifest, readBlob, signal) {
+    const { model_revision: revision, workload, width, heads, layers } = manifest;
     signal.throwIfAborted();
-    if (this.#modelRevision === revision) return;
+    if (this.#modelRevision === revision && this.#schema.width === width &&
+        this.#schema.heads === heads && this.#schema.layers === layers) return;
     const bytes = await readBlob(revision);
     signal.throwIfAborted();
-    if (workload === "campaign_self_play") configureCampaignPredictor(bytes);
-    else globalThis.spireTacticalPredict = createBrowserPredictor(bytes);
+    const campaign = workload === "campaign_self_play";
+    const schema = campaign ? campaignSchemaFor(manifest) : tacticalSchemaFor(manifest);
+    if (campaign) configureCampaignPredictor(bytes, schema);
+    else globalThis.spireTacticalPredict = createBrowserPredictor(bytes, schema);
+    this.#schema = schema;
+    this.#configured = false;
     this.#modelRevision = revision;
   }
 
