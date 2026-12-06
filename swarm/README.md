@@ -12,17 +12,18 @@ mode starts with zero compute workers and makes no Popcorn asset requests.
 (`/?mode=worker&admin=…`) starts local compute automatically. Legacy
 `/swarm.html` invites still work.
 
-Use **Experiments** to launch combat, campaign, or Tactical self-play, even
-while no workers are online. Open an experiment to see seed ranges, peer
-attribution, summary metrics, and durable chunk results. Each completed chunk
+Use **Experiments** to launch heuristic combat and campaigns, Tactical
+Self-Play, or Full-Run Self-Play, even while no workers are online. Open an
+experiment to see seed ranges, peer attribution, summary metrics, and
+durable chunk results. Each completed chunk
 has an **Inspect** control to replay an individual seed, including campaign
 room decisions and the cards played turn by turn. The inspector starts one
 Popcorn worker on demand, reuses it across seeds, and replaces it if the
 VM exits. Traces stay in the open view. Combat and
-campaign replays verify the chunk digest using terminal records from the other
-seeds. Tactical replays load the pinned model and check the selected episode
-against its content-addressed experience blob. A capped Tactical episode
-only records the cap and decision count.
+campaign benchmark replays verify the chunk digest using terminal records
+from the other seeds. Learned experiments replay recorded public actions
+and check the outcome summary. The separate model audit loads the pinned
+revision and verifies the full experience record.
 
 **Workers** charts
 aggregate and per-peer rates over the latest 60 one-second samples.
@@ -542,13 +543,13 @@ initialized deterministically from the start seed. Once the room has signed
 training reports, the launch form defaults to continuing from the latest
 revision and offers specific earlier revisions and fresh initialization.
 Continuing keeps the selected revision's Adam state. Each subsequent round
-uses the next contiguous seed range. Historical Tactical manifests without
-browser learning rounds remain visible as archived experiments.
+uses the next contiguous seed range. Browser experiments are scoped to the
+engine version that created them.
 
 Keep a browser with the room's admin key connected through training. It gathers
 verified trajectories over WebRTC and trains for three epochs in a Web Worker
-on terminal decisions from the most recent three rounds. Each published model
-revision addresses 103,948 bytes in STW2, including the model dimensions, Float32
+on terminal decisions from the most recent three rounds. A default Tactical
+revision takes 103,948 bytes in STW2, including the model dimensions, Float32
 weights, both Adam moments, and step count. Compute peers fetch and verify each revision over WebRTC and
 cache it in IndexedDB. The latest learned revision is also replicated to
 connected peers after the final round. Signed training reports populate the
@@ -609,11 +610,42 @@ All four Chrome seeds ended in Act I. The native EXLA fixture separately
 covers decisions from all three printed boards, and the Swarm tests check
 resumed execution against an uninterrupted replay.
 
+## Milestone G1: Browser experiment series
+
+A learned series fixes Ascension (0–13), model width (even, 8–128),
+attention heads (1–8 and a divisor of width), board layers (1–4), and Adam
+learning rate (0.00001–0.1). Full-Run Self-Play applies the same settings to
+both models. Continuing from a learned revision uses the architecture in
+its checkpoint and carries forward the Adam state. The launch dialog uses
+Ascension 0, width 16, two heads, one layer, and a learning rate of 0.003 for
+fresh experiments.
+
+The admin signs a training report when a round has learned from its
+completed chunks. It then publishes a held-out evaluation manifest for
+that round using the newly trained revision and queues the next training
+round if requested. Each evaluation in a series uses the same held-out
+seed range, disjoint from every training round. The defaults are 16
+Tactical combats or eight full campaigns, starting at seed 1,000,000.
+Evaluation uses the highest-visit Tactical action with root noise disabled
+and greedy Strategic actions. Evaluation results appear in their own
+inspectable experiment rows. The signed manifest creation and report
+completion times replicate with the series. Result digests still cover
+deterministic outcomes and experience.
+
+Each compute peer schedules the runnable series with the fewest local
+slots in use, rotating through ties. A ready evaluation takes priority
+within its series. A manifest becomes runnable when it is active, has an
+available chunk, and has loaded any required model bytes. Heuristic manifests
+can also specify Ascension. The fixed Tactical encounters use the
+simulator's encounter rules at the selected level. Their current lineups
+have no Ascension variants. Full runs also exercise Ascension rules for
+run setup and progression.
+
 ## Board-once browser model
 
-Tactical uses width 16, two heads, and one board block. Strategic uses width
-12, two heads, and one board block. Both use pre-RMSNorm board attention and
-a separate value head.
+Both models use pre-RMSNorm board attention and a separate value head. The
+standalone CPU EXLA parity fixtures use width 16 for Tactical and width 12
+for Strategic, with two heads and one board block each.
 
 STW2 stores seven little-endian uint32 fields in order: magic, flags, width,
 heads, layers, vocabulary size, and Adam step. Its Float32 weights and two
