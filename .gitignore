@@ -9,3 +9,4 @@ elixir/erl_crash.dump
 assets/board_game_mod/resources/images/
 assets/card-art/
 assets/**/*.pdf
+docs/rules/*.pdf
