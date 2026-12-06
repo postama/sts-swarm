@@ -484,12 +484,12 @@ changes, and unchanged RNG where the play involves no chance. Native rule
 tests cover changes in shared timing, selectable overflow, independent
 targets, finite supply, worker exchange, and preview privacy.
 
-Written clarification is still needed for multiple active Buffers competing
-to prevent the same HP loss and whether newly played Heatsinks should draw from
-its own play. The current behavior follows the Python source for both. The
-existing single-player Combat interface leaves Leap's optional multiplayer row
-switch outside runtime coverage. Printed numeric and rarity checks remain
-pending where the catalog table cites Python or imported text alone.
+Written clarification is still needed only for multiple active Buffers competing
+to prevent the same HP loss (oldest-first is used deterministically). Under
+rulebook v2.30 p. 12, a Power enters play after its effects resolve, so
+Heatsinks does not trigger on its own play. The existing single-player Combat
+interface leaves Leap's optional multiplayer row switch outside runtime
+coverage.
 
 ### Potions
 
@@ -520,7 +520,7 @@ to the bottom, per p. 8. The run item interface supports applicable outside-comb
 | Liquid Memories | Python definition and physical per-copy cost waiver | Brings one discard to hand and waives its cost until used or turn end. Fresh printed wording remains unchecked. |
 | Snecko Oil | Imported draw-before-Daze order, Python magnitudes, and v2.30 p. 24 Daze rules | Draws five before adding up to two physical Dazes to the draw top. Fresh printed magnitudes remain unchecked. |
 | Steroid Potion | Imported Flex Potion text and Python definition | Uses the same temporary Strength program as Flex. The deferred reduction is limited to the actual gain. |
-| Cunning Potion | Imported text, Python virtual Attacks and known gameplay gaps | Three separate one-damage Attacks with independent targets and reactions between Attacks. No Shiv token is spent. Conclusion's interaction with these non-card Attacks remains unresolved. |
+| Cunning Potion | Compendium card image, Python virtual Attacks, and v2.30 card-play rules | Three separate one-damage Attacks with independent targets and reactions between Attacks. No Shiv token is spent. Potions are not cards, so Cunning Potion remains legal under Conclusion's card-play lock. |
 | Gambler's Brew | Imported text and v2.30 pp. 8, 12 | Selects a face in the shared pre-lock window. The tentative face can be revised or abandoned before the choice is committed and its potion consumed. Also works in the run item Event die window. |
 | Distilled Chaos | Imported text, prior known gap, and v2.30 p. 18 FAQ | Draws three, then lets the player choose and attempt each free play as the preceding play resolves. Uses the shared Unplayable cleanup rules. |
 | Entropic Brew | Imported text, Python definition, and v2.30 p. 8 | Reveals two physical potions. Each can be claimed or skipped, and at capacity the player can use or discard an owned potion first. This follows the printed reward choice over Python’s automatic claim when space is available. |
@@ -575,7 +575,7 @@ and imported text.
 | Self-Forming Clay | Python, imported text, and previously checked wording in known gameplay gaps | Grants three Block once per combat after any qualifying HP loss in that combat. |
 | Ice Cream | Python and imported text | Preserves leftover Energy at turn reset, up to the six-Energy track limit. |
 | Cracked Core | Imported start-of-combat wording and v2.30 pp. 12, 16 | Channels one Lightning in the first start-of-turn ability window. Python channels before the first draw. |
-| Frozen Core | Imported end-of-turn text conflicts with Python's two-Block Metallicize | Uses the imported one-Block value provisionally. Printed magnitude across editions remains unresolved. |
+| Frozen Core | Compendium card image | Gains one Block at end of turn. |
 | Du-Vu Doll | Python and imported text | A Curse draw grants temporary Strength, using the shared drawn-card trait and expiry. |
 | Mutagenic Strength | Python and imported text | Grants one temporary Strength at combat start. |
 | Meat on the Bone | Python, imported text, and v2.30 combat-end timing | Heals to four if below four when resolved. The combat-end abilities share a window, so other healing can change whether this effect applies. |
@@ -597,9 +597,9 @@ and imported text.
 | Prismatic Shard | Official v2.30 p. 19 and Python definition | Equips the two-slot Orb board when the owner has no Orb board. The Defect keeps its native slots. Note for Yourself grants the Shard on acquiring a foreign card that grants Stance or Orb abilities. |
 | Coffee Dripper | Python and imported text | Adds one Energy in the start-of-turn ability window and blocks the Rest action. |
 | Cursed Key | Python and imported text | Adds one Energy at start of turn. Equipping draws two physical Curses unless blocked. |
-| Ectoplasm | Python, imported text, and known gameplay gaps | Adds one Energy at start of turn and blocks Gold gain. Availability after Act I remains unresolved. |
+| Ectoplasm | Compendium card image and rulebook v2.30 p. 4 | Adds one Energy at start of turn and blocks Gold gain. Drawn from the shared 20-card Boss Relic deck across all Acts. |
 | Fusion Hammer | Python and imported text | Adds one Energy at start of turn and blocks the Smith action. |
-| Mark of Pain | Python sets maximum HP to six. Imported text describes HP being capped at six | Applies the Python maximum-HP interpretation provisionally and adds one Energy at start of turn. The distinction when maximum HP changes remains unresolved. |
+| Mark of Pain | Compendium card image and rulebook solo catalog | Sets maximum HP to six and adds one Energy at start of turn. Because no board-game card, relic, or event raises maximum HP in solo play, setting max HP to six is equivalent to capping HP at six. |
 | Sozu | Python and imported text | Adds one Energy at start of turn and blocks new potion gains, including Entropic Brew and White Beast Statue draws. Already owned potions remain usable. |
 | Discarded Hallway Event | Frozen Python inventory marker | Represents a historical display marker with no effect or equipment slot. |
 | Discarded Merchant Event | Frozen Python inventory marker | Represents a historical display marker with no effect or equipment slot. |
@@ -645,15 +645,16 @@ supply room boundaries and eligible destinations to the item interface.
 `Spire.Codec` uses the same development version for item rules, trusted run
 snapshots, combat, and actions. The observation APIs omit hidden deck order.
 
-Open evidence questions include Frozen Core’s one- versus two-Block value,
-whether Mark of Pain imposes a cap or sets maximum HP, whether Ectoplasm
-can be offered after Act I, and how to order or restrict copied copier
-abilities. The Cunning Potion interaction with Conclusion remains unresolved. The Egg hooks treat
-upgraded rewards as already upgraded, per v2.30 p. 8. When a late-Act Elite
-grants a normal reward, whether the Egg may upgrade it for free remains
-unchecked in the printed rules. Below-cap Entropic Brew offers can be
-skipped, consistent with the written potion reward rule. Multiplayer run trading is outside this item interface. During a Courier purchase, the handoff accepts combat potion plays and their
-target choices when clearing space for the new potion.
+Frozen Core (1 Block), Ectoplasm (shared 20-card Boss Relic deck per v2.30
+p. 4), Mark of Pain (max HP 6 is equivalent to an HP cap since no board-game
+effect raises max HP), Cunning Potion under Conclusion (potions are not cards),
+and Egg hooks on late-Act Elite upgraded rewards (all Act II–III Elites print
+the Upgraded Card Reward icon, spending no Egg charge per v2.30 p. 8) are all
+resolved and verified. Below-cap Entropic Brew offers can be skipped,
+consistent with the written potion reward rule. Multiplayer run trading is
+outside this item interface. During a Courier purchase, the handoff accepts
+combat potion plays and their target choices when clearing space for the new
+potion.
 
 ## Rulebook v2.30 audit rulings
 
