@@ -444,7 +444,7 @@ export function createSession(onChange) {
   }
 
   function createPeerBlobs() {
-    return new PeerBlobs(localStore, (message) => mesh?.broadcast(message), (digest) => offeredBlobs.has(digest));
+    return new PeerBlobs(localStore, () => mesh?.blobPeers() ?? [], (digest) => offeredBlobs.has(digest));
   }
 
   async function connect(input) {

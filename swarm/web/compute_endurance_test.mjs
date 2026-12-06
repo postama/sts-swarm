@@ -16,31 +16,44 @@ const room = "compute-endurance";
 const hash = (text) => createHash("sha256").update(text).digest("hex");
 
 // This fixture controls which valid, content-addressed payloads the admin can fetch.
-async function installPeer(scope) {
+async function installPeer(scope, id = "fixture") {
   const { MeshRoom } = await import("/mesh_room.mjs");
   const { PeerBlobs } = await import("/peer_blobs.mjs");
   const { LocalStore } = await import("/local_store.mjs");
   const store = new LocalStore(scope);
   const known = new Set();
   let mesh;
-  const blobs = new PeerBlobs(store, (message) => mesh.broadcast(message), (digest) => known.has(digest));
+  const blobs = new PeerBlobs(store, () => mesh.blobPeers().sort((a, b) => a.remoteId.localeCompare(b.remoteId)),
+    (digest) => known.has(digest));
+  const requests = [];
   window.fixture = {
+    requests,
     join(peer_id) {
       mesh?.close();
       mesh = new MeshRoom({
         url: location.origin.replace(/^http/, "ws") + "/rooms/" + scope.room, getIceServers: async () => [],
         hello: { peer_id, engine_version: scope.engineVersion, runtime: "control_plane", workers: 0 },
         replica: new Map(), apply: () => false, persistSync() {}, rates: () => [], onChange() {},
-        onError: (error) => { throw error; }, blobs,
+        onError: (error) => { throw error; },
+        blobs: {
+          receive(peer, message) {
+            if (message.type === "blob_request") requests.push({ digest: message.digest, at: Date.now() });
+            blobs.receive(peer, message);
+          },
+          disconnect: (peer) => blobs.disconnect(peer),
+        },
       });
     },
     ready: () => mesh.ready.size,
+    sources: () => mesh.blobPeers().map(({ remoteId }) => remoteId).sort(),
+    disconnectSource: (id) => mesh.rtc.disconnect(mesh.ready.get(id)),
+    async fetch(digest) { return new TextDecoder().decode(await blobs.get(digest)); },
     send(messages) { for (const message of messages) mesh.broadcast(message); },
     async seed(strings) {
       for (const text of strings) known.add(await store.putBlob(new TextEncoder().encode(text)));
     },
   };
-  window.fixture.join("fixture");
+  window.fixture.join(id);
 }
 
 // Keep the real admin session and its trainer input collection. A stubbed trainer
@@ -177,6 +190,46 @@ async function scenario(devtools, origin) {
   return { pruned: ["old experience", "superseded model"], retained: ["replay window", "latest model", "all analytics"], concurrent: "both series trained" };
 }
 
+async function transferRotation(devtools, origin) {
+  const scope = { room: "transfer-rotation", publicHex: "a".repeat(64), engineVersion: "transfer-engine" };
+  const payload = "part".repeat(8192);
+  const digest = hash(payload);
+  const tabs = [];
+  const contexts = [];
+  const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
+  try {
+    for (const id of ["reader", "source-a", "source-b", "source-c"]) {
+      const { browserContextId } = await devtools.call("Target.createBrowserContext");
+      contexts.push(browserContextId);
+      const tab = await devtools.open(`${origin}/fixture.html`, undefined, { browserContextId });
+      tabs.push(tab);
+      await evaluate(tab, `(${installPeer})(${JSON.stringify(scope)}, ${JSON.stringify(id)})`);
+    }
+    const [reader, a, b, c] = tabs;
+    await evaluate(c, `fixture.seed([${JSON.stringify(payload)}])`);
+    await waitFor(async () => (await evaluate(reader, "fixture.sources()")).length === 3, "three synced blob sources");
+    await evaluate(reader, `void (fixture.download = fixture.fetch(${JSON.stringify(digest)}))`);
+    const latest = (tab) => evaluate(tab, "fixture.requests.at(-1)");
+    const first = await waitFor(() => latest(a), "only the first source receives the request");
+    assert.equal(first.digest, digest);
+    assert.equal(await latest(b), undefined);
+    assert.equal(await latest(c), undefined);
+
+    const stalled = await waitFor(() => latest(b), "request rotates after a silent source stalls");
+    assert.equal(stalled.digest, digest);
+    assert.equal(await latest(c), undefined);
+    const disconnectedAt = await evaluate(reader, 'fixture.disconnectSource("source-b"); Date.now()');
+    const last = await waitFor(() => latest(c), "request rotates immediately on disconnect");
+    assert.equal(last.digest, digest);
+    assert(stalled.at - first.at >= 1900);
+    assert(last.at - disconnectedAt < 1500);
+    assert.equal(await evaluate(reader, "fixture.download"), payload);
+    assert.deepEqual(await Promise.all([a, b, c].map((tab) => evaluate(tab, "fixture.requests.length"))), [1, 1, 1]);
+  } finally {
+    for (const browserContextId of contexts) await devtools.call("Target.disposeBrowserContext", { browserContextId });
+  }
+}
+
 const files = await loadSwarmAssets(options["skip-build"]);
 files.set("/fixture.html", { type: "text/html", raw: Buffer.from("<!doctype html><script>window.swarmStatus = () => ({})</script>") });
 for (const name of ["local_store", "mesh_room", "peer_blobs", "rtc_room"]) {
@@ -184,7 +237,11 @@ for (const name of ["local_store", "mesh_room", "peer_blobs", "rtc_room"]) {
 }
 const { origin, server, relay } = await serve(files, { attach: attachRelay });
 try {
-  await withChrome(options.chrome, async (devtools) => console.log("Compute endurance", await scenario(devtools, origin)));
+  await withChrome(options.chrome, async (devtools) => {
+    console.log("Compute endurance", await scenario(devtools, origin));
+    await transferRotation(devtools, origin);
+    console.log("Blob transfers rotated on stall and disconnect");
+  });
 } finally {
   for (const socket of relay.clients) socket.terminate();
   relay.close();

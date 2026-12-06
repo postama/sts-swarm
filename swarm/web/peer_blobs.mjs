@@ -2,15 +2,16 @@ import { sha256 } from "./blobs.mjs";
 import { blobPartBytes, encode, maxBlobParts, wireMessage } from "./protocol.mjs";
 
 const transferTimeout = 60_000;
+const stallTimeout = 2000;
 
 export class PeerBlobs {
   #pending = new Map();
   #sending = new Map();
   #closed = false;
 
-  constructor(local, broadcast, known) {
+  constructor(local, peers, known) {
     this.local = local;
-    this.broadcast = broadcast;
+    this.peers = peers;
     this.known = known;
   }
 
@@ -40,22 +41,39 @@ export class PeerBlobs {
   }
 
   #request(digest) {
-    const request = { ...Promise.withResolvers(), streams: new Map(), waiting: 0, onStart: new Set() };
-    const send = () => {
-      try {
-        this.broadcast(wireMessage("blob_request", { digest }));
-      } catch (error) {
-        request.reject(error);
-      }
-    };
-    request.retry = setInterval(send, 2000);
+    const request = { ...Promise.withResolvers(), tried: new Set(), waiting: 0, onStart: new Set() };
     request.promise = request.promise.finally(() => {
-      clearInterval(request.retry);
+      clearTimeout(request.retry);
       this.#pending.delete(digest);
     });
     this.#pending.set(digest, request);
-    send();
+    this.#rotate(request, digest);
     return request;
+  }
+
+  #waitForPart(request, digest) {
+    clearTimeout(request.retry);
+    request.retry = setTimeout(() => this.#rotate(request, digest), stallTimeout);
+  }
+
+  #rotate(request, digest) {
+    const peers = [...this.peers()].filter(({ channel }) => channel.readyState === "open");
+    let peer = peers.find((candidate) => !request.tried.has(candidate));
+    if (!peer) {
+      request.tried.clear();
+      [peer] = peers;
+    }
+    request.peer = peer;
+    request.stream = [];
+    this.#waitForPart(request, digest);
+    if (!peer) return;
+    request.tried.add(peer);
+    try {
+      peer.channel.send(encode(wireMessage("blob_request", { digest })));
+    } catch (error) {
+      // The channel may close or fill between selection and send.
+      if (error.name !== "InvalidStateError" && error.name !== "OperationError") request.reject(error);
+    }
   }
 
   receive(peer, message) {
@@ -73,9 +91,9 @@ export class PeerBlobs {
 
     const { digest, index, parts, data } = message;
     const request = this.#pending.get(digest);
-    if (!request || request.completing) return;
-    const stream = request.streams.get(peer) ?? [];
-    // Reliable ordered transport permits one sequential stream per sender.
+    if (!request || request.peer !== peer || request.completing) return;
+    const stream = request.stream;
+    // The selected peer sends one sequential stream over its ordered channel.
     if (index !== stream.length) return;
     if (index && parts !== stream.parts) return;
     const bytes = Uint8Array.fromBase64(data, { lastChunkHandling: "strict" });
@@ -87,17 +105,26 @@ export class PeerBlobs {
     }
     stream.parts = parts;
     stream.push(bytes);
-    request.streams.set(peer, stream);
-    if (stream.length !== parts) return;
-    request.streams.delete(peer);
+    if (stream.length !== parts) {
+      this.#waitForPart(request, digest);
+      return;
+    }
+    clearTimeout(request.retry);
+    request.completing = true;
+    request.stream = [];
     void this.#complete(request, digest, stream).catch((error) => request.reject(error));
   }
 
   async #complete(request, digest, parts) {
     const bytes = new Uint8Array((parts.length - 1) * blobPartBytes + parts.at(-1).length);
     for (const [index, part] of parts.entries()) bytes.set(part, index * blobPartBytes);
-    if (await sha256(bytes) !== digest || request.completing || this.#pending.get(digest) !== request) return;
-    request.completing = true;
+    const actual = await sha256(bytes);
+    if (this.#pending.get(digest) !== request) return;
+    if (actual !== digest) {
+      request.completing = false;
+      this.#waitForPart(request, digest);
+      return;
+    }
     if (this.known(digest)) await this.local.putBlob(bytes);
     request.resolve(bytes);
   }
@@ -120,7 +147,11 @@ export class PeerBlobs {
 
   disconnect(peer) {
     this.#sending.delete(peer);
-    for (const request of this.#pending.values()) request.streams.delete(peer);
+    if (this.#closed) return;
+    for (const [digest, request] of this.#pending) {
+      request.tried.delete(peer);
+      if (request.peer === peer && !request.completing) this.#rotate(request, digest);
+    }
   }
 
   close() {

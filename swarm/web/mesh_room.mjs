@@ -182,6 +182,10 @@ export class MeshRoom {
     return this.#applyingSync;
   }
 
+  blobPeers() {
+    return [...this.ready.values()].filter((peer) => peer.sentDelta);
+  }
+
   enqueue(operation, { notify = true } = {}) {
     const response = this.#queue.then(operation);
     this.#queue = response.catch(() => {});
