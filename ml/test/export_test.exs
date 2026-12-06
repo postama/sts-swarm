@@ -4,7 +4,7 @@ defmodule SpireML.ExportTest do
   alias SpireML.{Artifact, Export}
   alias SpireML.Tactical.{Benchmark, Model, Position}
 
-  test "publishes deterministic ONNX and preserves checkpoint metadata and fixture inputs" do
+  test "publishes deterministic weights and schema and preserves checkpoint metadata and fixture inputs" do
     root = Path.join(System.tmp_dir!(), "spire-export-test-#{System.unique_integer([:positive])}")
     on_exit(fn -> File.rm_rf!(root) end)
     config = %{"width" => 8, "heads" => 2, "layers" => 2}
@@ -36,7 +36,11 @@ defmodule SpireML.ExportTest do
     assert first ==
              Export.run(checkpoint, Path.join(root, "one"), root: root, compiler: "evaluator")
 
-    for file <- ~w(descriptor.txt model.onnx schema.json parity_fixtures.json weights.bin) do
+    files = ~w(descriptor.txt parity_fixtures.json schema.json weights.bin)
+    assert Enum.sort(File.ls!(first.path)) == files
+    assert Enum.sort(File.ls!(second.path)) == files
+
+    for file <- files do
       assert File.read!(Path.join(first.path, file)) == File.read!(Path.join(second.path, file))
     end
 
@@ -54,8 +58,6 @@ defmodule SpireML.ExportTest do
              Map.new(schema.vocabulary, fn {key, index} ->
                {SpireTactical.Features.category_key(key), index}
              end)
-
-    assert metadata["opset"] >= 17
 
     assert File.stat!(Path.join(first.path, "weights.bin")).size ==
              Enum.sum(Enum.map(metadata["weights"], &(4 * Enum.product(&1["shape"]))))

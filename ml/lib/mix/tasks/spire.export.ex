@@ -1,6 +1,6 @@
 defmodule Mix.Tasks.Spire.Export do
   use Mix.Task
-  @shortdoc "Export immutable Tactical ONNX and training weights with CPU EXLA fixtures"
+  @shortdoc "Export immutable Tactical weights and schema with CPU EXLA fixtures"
 
   @impl Mix.Task
   def run(args) do

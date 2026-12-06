@@ -3,11 +3,11 @@ defmodule SpireML.Export do
 
   alias Spire.Codec
   alias SpireML.{Artifact, Trainer}
-  alias SpireML.Export.{Graph, ONNX}
+  alias SpireML.Export.Graph
   alias SpireML.Tactical.{Benchmark, Model, Position}
   alias SpireTactical.Features
 
-  @files ~w(model.onnx schema.json parity_fixtures.json weights.bin)
+  @files ~w(schema.json parity_fixtures.json weights.bin)
 
   def run(checkpoint_id, out, options \\ []) do
     root = Keyword.get(options, :root, "artifacts")
@@ -32,7 +32,6 @@ defmodule SpireML.Export do
         heads: heads,
         layers: layers,
         vocab_size: elem(Nx.shape(parameters.data["mechanics_tags"]["kernel"]), 0),
-        opset: ONNX.opset(),
         checkpoint_sha256: checkpoint_id,
         experiment_sha256: checkpoint.experiment,
         source_provenance: experiment.provenance,
@@ -54,7 +53,6 @@ defmodule SpireML.Export do
     fixtures = fixtures(predict, parameters, schema, network, compiler_options)
 
     contents = [
-      Graph.encode(tensors, width, heads, layers),
       canonical_json(metadata),
       canonical_json(fixtures),
       Enum.map(tensors, &elem(&1, 3))

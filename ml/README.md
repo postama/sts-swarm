@@ -154,12 +154,11 @@ MIX_OS_CONCURRENCY_LOCK=0 mix spire.export --checkpoint CHECKPOINT_SHA256 --out 
 
 The task uses CPU EXLA for its reference predictions. It writes a directory
 named by the SHA-256 of the ordered file names and file digests. The bundle
-contains the dynamic opset-18 graph, its schema and checkpoint provenance,
-and `weights.bin` with Float32 parameters concatenated in schema order.
+contains `schema.json` with checkpoint provenance and ordered parameter shapes,
+`weights.bin` with Float32 parameters in that order, and `parity_fixtures.json`.
 The four seeded Act I combats provide single-frame and mixed-batch references.
 The Adam fixture reuses those batch inputs and records the labels, losses,
-every parameter gradient, and updated predictions from one CPU EXLA step starting with zero Adam moments.
-The graph exposes masked policy logits and the two sigmoid value components.
-Consumers normalize the logits over the legal actions. Schema vocabulary
-keys use `atom/name` for atoms and `kind/name` for two-atom categories.
+parameter gradients, and updated predictions from one CPU EXLA step starting
+with zero Adam moments. Schema vocabulary keys use `atom/name` for atoms and
+`kind/name` for two-atom categories.
 The `portable/` Elixir sources are compiled by both ML and Popcorn.

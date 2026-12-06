@@ -1,6 +1,6 @@
 # Strategic browser parity
 
-Regenerate the fixture and ONNX graph from `ml/`.
+Regenerate the fixture from `ml/`.
 
 ```sh
 MIX_OS_CONCURRENCY_LOCK=0 mix spire.export_strategic /tmp/spire-strategic-export

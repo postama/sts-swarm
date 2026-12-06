@@ -97,7 +97,6 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
       gae: gae_fixture()
     }
 
-    File.write!(Path.join(out, "model.onnx"), Graph.encode(weights, width, heads, layers))
     File.write!(Path.join(out, "parity.json.gz"), :zlib.gzip(JSON.encode!(fixture)))
   end
 

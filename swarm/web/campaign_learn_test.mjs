@@ -692,7 +692,7 @@ const blocked = [];
 const service = await serve(assets, {
   attach: attachRelay,
   handleRequest(request, response) {
-    if (!/^\/(?:blobs|rooms|models|ort)\//.test(request.url) && !/\.(?:bin|onnx)(?:\?|$)/.test(request.url)) return false;
+    if (!/^\/(?:blobs|rooms|models)\//.test(request.url) && !/\.bin(?:\?|$)/.test(request.url)) return false;
     blocked.push([request.method, request.url]);
     response.writeHead(404).end();
     return true;
