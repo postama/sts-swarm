@@ -107,10 +107,9 @@ Preserve the interface between the simulator and the model so they can evolve
 independently. Keep the `:spire` simulator package zero-dependency, placing
 training and any future distributed runtime in separate packages that depend on
 it. Build local Elixir training first while preserving clean, deterministic
-boundaries for future distributed workers (see
-[docs/decentralized-compute-swarm.md](docs/decentralized-compute-swarm.md)). The
-choice of Elixir machine learning libraries and how the trained model is served
-remain open decisions.
+boundaries for distributed browser workers (see
+[swarm/README.md](swarm/README.md)). The choice of Elixir machine learning
+libraries and how the trained model is served remain open decisions.
 
 The experimental swarm keeps deterministic rollout execution independent of
 the browser that launched it. Peers replicate manifests, lifecycle revisions,
