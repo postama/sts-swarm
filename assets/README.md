@@ -10,9 +10,11 @@ ascension variants). They are **not** normalized mechanics definitions. Some
 descriptions contain the mod's markup and dynamic placeholders. The Java implementations were deliberately omitted. The Elixir simulator uses
 its own structured definitions.
 
-The image files are preserved for visual reference and are not used by the
-simulator or encoder. Upstream images may include material derived from the
-commercial game; review asset rights before redistributing them separately.
+The image files under `board_game_mod/resources/images/` (and any local art
+under `assets/card-art/`) are gitignored and not committed to the public repo;
+they are not used by the simulator, encoder, or browser UI. Upstream images may
+include material derived from the commercial game; review asset rights before
+redistributing them separately.
 The mod source has only eight files under `images/cards` (mostly shared card
 frames), so this import does not contain individual artwork for every card.
 Catalog counts include internal/helper entries and should not be interpreted

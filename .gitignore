@@ -1,3 +1,5 @@
 elixir/_build/
 elixir/deps/
 elixir/erl_crash.dump
+assets/board_game_mod/resources/images/
+assets/card-art/
