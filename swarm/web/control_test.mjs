@@ -48,6 +48,37 @@ function instrumentControl() {
   };
 }
 
+async function holdLearnedChunk() {
+  const { maxLeaseMs } = await import("/protocol.mjs");
+  const { TacticalExperience } = await import("/tactical_experience.mjs");
+  const run = TacticalExperience.prototype.run;
+  const held = Promise.withResolvers();
+  window.releaseLearnedChunk = held.resolve;
+  TacticalExperience.prototype.run = async function (...args) {
+    window.learnedChunkHeld = true;
+    await held.promise;
+    return run.apply(this, args);
+  };
+  const interval = window.setInterval;
+  window.setInterval = (callback, ms, ...args) => {
+    if (ms === maxLeaseMs / 3) {
+      window.resumeLeaseTimer = () => {
+        const now = Date.now;
+        Date.now = () => now() + maxLeaseMs + 1;
+        try {
+          const expired = swarmStatus().leases.length === 0;
+          callback(...args);
+          const { leases, claimsIssued } = swarmStatus();
+          return { expired, renewed: leases.length === 1, claimsIssued };
+        } finally {
+          Date.now = now;
+        }
+      };
+    }
+    return interval(callback, ms, ...args);
+  };
+}
+
 async function instrumentWorker() {
   const { WorkerPool } = await import("./worker_pool.mjs");
   const run = WorkerPool.prototype.run;
@@ -658,8 +689,15 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const noWasm = `!performance.getEntriesByType("resource").some(({ name }) =>
     new URL(name).pathname.startsWith("/out/"))`;
   assert.equal(await evaluate(contributor, noWasm), true);
+  await evaluate(contributor, `(${holdLearnedChunk.toString()})()`);
   await selectOption(contributor, "worker-count", "2");
   await click(contributor, "start-contributing");
+  await waitFor(() => evaluate(contributor, "window.learnedChunkHeld"), "the running chunk holds its first lease");
+  const previousClaims = await evaluate(contributor, "swarmStatus().claimsIssued");
+  assert.deepEqual(await evaluate(contributor, "window.resumeLeaseTimer()"), {
+    expired: true, renewed: true, claimsIssued: previousClaims + 1,
+  });
+  await evaluate(contributor, "window.releaseLearnedChunk()");
   await until([contributor], "local compute completes the queued chunk", ([view]) =>
     view.joined && view.workers === 2 && view.results.length === 1 && view.locallyExecuted === 1);
   assert.equal(await evaluate(contributor, noWasm), false);

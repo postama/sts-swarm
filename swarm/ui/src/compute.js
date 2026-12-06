@@ -133,7 +133,9 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
     const current = () => !closed && runs.get(id) === run;
     const renewal = isLearning ? setInterval(() => {
       const lease = run.state.leases(Date.now()).find(({ chunk_index }) => chunk_index === index);
-      if (current() && room() && lease?.peer_id === peerId) claimChunk(run, index);
+      if (current() && room() && !run.state.results.has(index) && (!lease || lease.peer_id === peerId)) {
+        claimChunk(run, index);
+      }
     }, maxLeaseMs / 3) : undefined;
     renewals.add(renewal);
     try {
