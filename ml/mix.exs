@@ -25,10 +25,9 @@ defmodule SpireML.MixProject do
         "spire.tactical": :accelerated,
         "spire.strategic": :accelerated,
         "spire.export": :accelerated,
-        "spire.export_strategic": :accelerated,
-        "spire.swarm_learn": :accelerated
+        "spire.export_strategic": :accelerated
       ]
     ]
 
-  def application, do: [extra_applications: [:crypto, :inets, :logger, :public_key, :ssl]]
+  def application, do: [extra_applications: [:crypto, :logger]]
 end
