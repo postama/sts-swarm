@@ -65,8 +65,10 @@ const validFields = {
   training: (m) => identifier(m.manifest_id) && hex(m.model_revision, 32) &&
     positive(m.completed_at) && loss(m.initial_loss) && positive(m.examples) && positive(m.optimizer_steps) &&
     epochs(m.epochs, loss) && (!Object.hasOwn(m, "strategic_epochs") ||
-      (hex(m.analytics_revision, 32) && Number.isFinite(m.strategic_initial_loss) && positive(m.strategic_examples) &&
-        positive(m.strategic_optimizer_steps) && epochs(m.strategic_epochs, Number.isFinite))),
+      (hex(m.analytics_revision, 32) && Number.isFinite(m.strategic_initial_loss) && nonnegative(m.strategic_examples) &&
+        nonnegative(m.strategic_optimizer_steps) && (m.strategic_examples === 0
+          ? Array.isArray(m.strategic_epochs) && m.strategic_epochs.length === 0
+          : epochs(m.strategic_epochs, Number.isFinite)))),
   blob_request: (m) => hex(m.digest, 32),
   blob_part: (m) => hex(m.digest, 32) && positive(m.parts) && m.parts <= maxBlobParts &&
     nonnegative(m.index) && m.index < m.parts && typeof m.data === "string" &&

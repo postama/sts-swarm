@@ -122,7 +122,7 @@ export function metricsFor(workload, rounds = false) {
 export function trainingLosses(training) {
   if (!training) return [];
   return training.strategic_epochs ? [
-    ["Strategic loss", training.strategic_epochs.at(-1)[0]],
+    ["Strategic loss", training.strategic_epochs.at(-1)?.[0] ?? null],
     ["Tactical loss", training.epochs.at(-1)[0]],
   ] : [["Training loss", training.epochs.at(-1)[0]]];
 }
@@ -256,7 +256,7 @@ export function overlayData(groups, metric, source, axis) {
           `${runs} cumulative training runs · ${formatElapsed(elapsedSeconds)}`,
           evalSeedText(manifest.eval_start_seed, manifest.eval_runs),
           ...(manifest.eval_runs ? [`Eval ${evaluation ? runCount(evaluation) : 0}/${manifest.eval_runs} runs`] : []),
-          ...losses.map(([label, value]) => `${label} ${value.toFixed(4)}`),
+          ...losses.map(([label, value]) => `${label} ${value?.toFixed(4) ?? "—"}`),
         ],
       }];
     });

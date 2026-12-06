@@ -125,7 +125,9 @@ self.onmessage = async ({ data: { model, chunks, seed, manifest } }) => {
       const strategicTrainer = new StrategicTrainer(schema.strategic, strategic.weights, strategic.optimizer, learningRate);
       const tacticalTrainer = new TacticalTrainer(schema, tactical.weights, tactical.optimizer, learningRate);
       const examples = await campaignExamples(chunks, manifest, schema, strategicTrainer);
-      const runReport = fit(strategicTrainer, examples.strategic, seed, "Strategic");
+      const runReport = examples.strategic.length
+        ? fit(strategicTrainer, examples.strategic, seed, "Strategic")
+        : { initial_loss: 0, epochs: [], examples: 0, optimizer_steps: strategic.optimizer.step };
       const combatReport = fit(tacticalTrainer, examples.tactical, seed, "Tactical");
       const bytes = encodeCampaignModel(
         encodeBrowserModel(strategic.weights, strategic.optimizer, schema.strategic),

@@ -193,7 +193,7 @@
       <div><dt>{label}</dt><dd>{value}</dd></div>
     {/each}
     {#each trainingLosses(training) as [label, value]}
-      <div><dt>{label}</dt><dd>{value.toFixed(4)}</dd></div>
+      <div><dt>{label}</dt><dd>{value?.toFixed(4) ?? "—"}</dd></div>
     {/each}
   </dl>
 {/snippet}

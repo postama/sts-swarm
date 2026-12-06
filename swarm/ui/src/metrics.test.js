@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   ascensionsFor, comparisonData, evalAvailable, filterExperiments, formatElapsed, groupSeries, overlayData, progressData,
+  trainingLosses,
 } from "./metrics.js";
 
 function round(series, number, {
@@ -26,6 +27,21 @@ function round(series, number, {
     },
   };
 }
+
+test("a skipped Strategic phase leaves the Tactical loss visible and chartable", () => {
+  const workload = "campaign_self_play";
+  const first = round("campaign", 1, { workload, completedAt: 2000 });
+  const second = round("campaign", 2, { workload, completedAt: 3000 });
+  second.training.strategic_epochs = [];
+
+  assert.deepEqual(trainingLosses(second.training), [["Strategic loss", null], ["Tactical loss", 0.2]]);
+  const groups = groupSeries([first, second]);
+  const tactical = overlayData(groups, "tactical_loss", "training", "runs");
+  assert.deepEqual(tactical[0].data.map(({ y }) => y), [0.2, 0.2]);
+  assert(tactical[0].data.at(-1).details.includes("Strategic loss —"));
+  const strategic = overlayData(groups, "strategic_loss", "training", "runs");
+  assert.deepEqual(strategic[0].data.map(({ y }) => y), [-0.1]);
+});
 
 test("Ascension defaults to the most recent launch and isolates workloads and legacy A0 benchmarks", () => {
   const legacy = { manifest: { id: "old", workload: "combat", chunk_size: 1, chunk_count: 1 }, results: [] };
