@@ -1,6 +1,49 @@
 import { learnedWorkload, maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
 import { rollingThroughput } from "./rolling_throughput.js";
 
+const seriesFor = (run) => run.state.manifest.series_id ?? run.state.manifest.id;
+
+export function nextRunnableChunk(runs, busySlots, { engineVersion, rank, peers, now, elapsed, lastSeries }) {
+  const busyBySeries = new Map();
+  const busyByRun = new Map();
+  for (const { run, index } of busySlots.values()) {
+    const series = seriesFor(run);
+    busyBySeries.set(series, (busyBySeries.get(series) ?? 0) + 1);
+    if (!busyByRun.has(run)) busyByRun.set(run, new Set());
+    busyByRun.get(run).add(index);
+  }
+
+  const ready = new Map();
+  for (const run of runs.values()) {
+    const { manifest, lifecycle } = run.state;
+    if (manifest.engine_version !== engineVersion || run.end != null || lifecycle.status !== "active" ||
+        (learnedWorkload(manifest.workload) && !run.modelBytes)) continue;
+    const series = seriesFor(run);
+    const incumbent = ready.get(series);
+    const evaluation = manifest.phase === "eval";
+    if (incumbent?.evaluation && !evaluation) continue;
+
+    let job;
+    for (let index = 0; index < manifest.chunk_count; index++) {
+      if (busyByRun.get(run)?.has(index) || !run.state.available(index, now)) continue;
+      if (index % peers === rank) {
+        job = { run, index, evaluation, preferred: true };
+        break;
+      }
+      if (!manifest.round || elapsed - run.start > 3000) {
+        job ??= { run, index, evaluation, preferred: false };
+      }
+    }
+    if (job && (!incumbent || (evaluation && !incumbent.evaluation) ||
+        (evaluation === incumbent.evaluation && job.preferred && !incumbent.preferred))) ready.set(series, job);
+  }
+
+  const ordered = [...ready.keys()].sort();
+  const fewest = Math.min(...ordered.map((series) => busyBySeries.get(series) ?? 0));
+  const tied = ordered.filter((series) => (busyBySeries.get(series) ?? 0) === fewest);
+  return ready.get(tied.find((series) => lastSeries === undefined || series > lastSeries) ?? tied[0]);
+}
+
 export function createCompute({ count, peerId, runs, room, localStore, reference, acceptResult, onChange, onError }) {
   // These modules stay outside the UI bundle so Popcorn can load its cooked assets
   // by their original URLs. Import them only after the user opts in.
@@ -13,6 +56,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
   let closed = false;
   let timer;
   const busySlots = new Map();
+  let lastSeries;
   const renewals = new Set();
   const { complete, rates } = rollingThroughput(count);
 
@@ -44,21 +88,10 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
 
   function nextChunk() {
     const peers = [peerId, ...room().computePeers().map(({ peerId }) => peerId)].sort();
-    const rank = peers.indexOf(peerId);
-    let fallback;
-    for (const run of runs.values()) {
-      if (run.state.manifest.engine_version !== engineVersion || run.end != null || run.state.lifecycle.status !== "active") continue;
-      const { workload, round } = run.state.manifest;
-      if (learnedWorkload(workload) && (!round || !run.modelBytes)) continue;
-      const now = Date.now();
-      for (let index = 0; index < run.state.manifest.chunk_count; index++) {
-        if (!run.state.available(index, now) || [...busySlots.values()].some((job) =>
-          job.run === run && job.index === index)) continue;
-        if (index % peers.length === rank) return { run, index };
-        if (!round || performance.now() - run.start > 3000) fallback ??= { run, index };
-      }
-    }
-    return fallback;
+    return nextRunnableChunk(runs, busySlots, {
+      engineVersion, rank: peers.indexOf(peerId), peers: peers.length, now: Date.now(),
+      elapsed: performance.now(), lastSeries,
+    });
   }
 
   function schedule() {
@@ -70,6 +103,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
         if (!job) break;
         const { run, index } = job;
         if (!claimChunk(run, index)) continue;
+        lastSeries = seriesFor(run);
         busySlots.set(slot, job);
         void execute(slot, run, index);
       }
@@ -108,10 +142,10 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
         outcome = { digest: await localStore.putBlob(bytes), ...summary };
       } else {
         try {
-          outcome = await pool.run(slot, workload, start, chunk_size);
+          outcome = await pool.run(slot, workload, start, chunk_size, manifest.ascension);
         } catch (reason) {
           if (!(reason instanceof WorkerCallError)) throw reason;
-          outcome = await pool.run(slot, workload, start, chunk_size);
+          outcome = await pool.run(slot, workload, start, chunk_size, manifest.ascension);
         }
       }
       const { digest, ...summary } = outcome;
