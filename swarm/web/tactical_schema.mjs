@@ -1,4 +1,6 @@
-// Category indices match the CPU EXLA Tactical reference. 0 is padding and 1 is unknown.
+import { playableVocabulary } from "./playable_categories.mjs";
+
+// Keep the CPU EXLA Tactical reference indices. 0 is padding and 1 is unknown.
 const categories = [
   "atom/bag", "atom/number", "atom/probability", "atom/sequence",
   "atom/set", "actor_ref/self", "enum/actor", "enum/add",
@@ -124,9 +126,10 @@ export function modelWeights({ width, layers, vocab_size }, valueName) {
 
 export const defaultArchitecture = Object.freeze({ width: 16, heads: 2, layers: 1 });
 
+const vocabulary = playableVocabulary(categories);
 const structure = {
   version: 3,
-  vocab_size: categories.length + 2,
+  vocab_size: Object.keys(vocabulary).length + 2,
   scales: {"block": 20, "count": 8, "damage": 8, "die_step": 6, "energy": 6, "gold": 70, "hp": 20, "max_hp": 20, "miracles": 5, "poison_delta": 8, "strength": 8, "turns": 8, "vulnerable": 4, "weak": 4},
   search: {"depth": 32, "exploration": 1.4, "simulations": 8},
   inputs: {
@@ -149,7 +152,7 @@ const structure = {
     combat_value: {"shape": ["batch", 2], "type": "float32"},
     policy_logits: {"shape": ["batch", "actions"], "type": "float32"},
   },
-  vocabulary: Object.fromEntries(categories.map((key, i) => [key, i + 2])),
+  vocabulary,
 };
 export function tacticalSchemaFor({ width, heads, layers }) {
   const schema = { ...structure, width, heads, layers };

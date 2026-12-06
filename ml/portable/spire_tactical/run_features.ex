@@ -252,14 +252,15 @@ defmodule SpireTactical.RunFeatures do
     ]
   end
 
-  defp run_card(%{upgrade: _} = card) do
+  @doc false
+  def run_card(%{upgrade: _} = card) do
     card
     |> Map.put(:upgrade_mechanics, card.upgrade)
     |> Map.put(:removal_mechanics, card.on_master_deck_remove)
     |> Map.put(:card_rarity, card.rarity)
   end
 
-  defp run_card(item), do: item
+  def run_card(item), do: item
 
   defp offer_entities(_key, nil), do: []
 

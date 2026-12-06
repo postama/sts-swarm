@@ -1,4 +1,6 @@
-// Index order from the Strategic EXLA parity fixture. 0 is padding and 1 is unknown.
+import { playableVocabulary } from "./playable_categories.mjs";
+
+// Keep the CPU EXLA Strategic reference indices. 0 is padding and 1 is unknown.
 const categories = [
   "atom/bag", "atom/number", "atom/probability", "atom/sequence",
   "atom/set", "enum/activate_item", "enum/add", "enum/adjust",
@@ -114,4 +116,4 @@ const categories = [
   "scope/yes",
 ];
 
-export const strategicVocabulary = Object.fromEntries(categories.map((key, i) => [key, i + 2]));
+export const strategicVocabulary = playableVocabulary(categories);

@@ -13,18 +13,18 @@ if (!options["skip-build"]) mix("popcorn.cook", "--out-dir", "web/out");
 
 async function browserBenchmark(skipCampaign) {
   const { createWorker } = await import("/worker_pool.mjs");
-  const { tacticalSchema } = await import("/tactical_schema.mjs");
   const { readWeights } = await import("/tactical_trainer.mjs");
   const { createBrowserPredictor, encodeBrowserModel } = await import("/browser_model.mjs");
   const { configureCampaignPredictor, freshCampaignModel } = await import("/campaign_model.mjs");
   const { runCampaign } = await import("/campaign_rollout.mjs");
-  const [{ frames, batch }, weights] = await Promise.all([
+  const [{ frames, batch }, weights, tacticalSchema] = await Promise.all([
     fetch("/parity_fixtures.json").then((r) => r.json()),
     fetch("/weights.bin").then((r) => r.arrayBuffer()),
+    fetch("/schema.json").then((r) => r.json()),
   ]);
 
-  const tactical = encodeBrowserModel(readWeights(weights, tacticalSchema));
-  globalThis.spireTacticalPredict = createBrowserPredictor(tactical);
+  const tactical = encodeBrowserModel(readWeights(weights, tacticalSchema), undefined, tacticalSchema);
+  globalThis.spireTacticalPredict = createBrowserPredictor(tactical, tacticalSchema);
 
   async function onWorker(work) {
     const { vm, diagnostics } = await createWorker();
@@ -116,7 +116,7 @@ async function browserBenchmark(skipCampaign) {
 
 const files = await loadAssets([...tacticalAssets, "worker_pool.mjs", "protocol.mjs"], "tactical_schema.mjs");
 const fixture = join(import.meta.dirname, "../test/fixtures/tactical_exla");
-for (const [name, type] of [["weights.bin", "application/octet-stream"], ["parity_fixtures.json", "application/json"]]) {
+for (const [name, type] of [["weights.bin", "application/octet-stream"], ["parity_fixtures.json", "application/json"], ["schema.json", "application/json"]]) {
   files.set("/" + name, { raw: await readFile(join(fixture, name)), type });
 }
 const html = `<!doctype html><meta charset="utf-8"><script type="module">

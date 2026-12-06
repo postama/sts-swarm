@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
-import { tacticalSchema as schema, tacticalSchemaFor } from "./tactical_schema.mjs";
+import { tacticalSchema, tacticalSchemaFor } from "./tactical_schema.mjs";
 import { createArrayTacticalModel, freshWeights, prepareInputs, readWeights, TacticalTrainer } from "./tactical_trainer.mjs";
 
 const bundle = new URL("../test/fixtures/tactical_exla/", import.meta.url);
-const [nativeSchema, fixture, bytes] = await Promise.all([
+const [schema, fixture, bytes] = await Promise.all([
   readFile(new URL("schema.json", bundle), "utf8").then(JSON.parse),
   readFile(new URL("parity_fixtures.json", bundle), "utf8").then(JSON.parse),
   readFile(new URL("weights.bin", bundle)),
@@ -25,8 +25,15 @@ function compare(predictions, reference) {
 }
 
 test("Float32 inference agrees with native EXLA for individual frames and the padded batch", async (t) => {
-  assert.equal(nativeSchema.reference_compiler, "exla");
-  for (const [key, value] of Object.entries(schema)) assert.deepEqual(value, nativeSchema[key], key);
+  assert.equal(schema.reference_compiler, "exla");
+  assert(tacticalSchema.vocab_size > schema.vocab_size);
+  for (const [key, index] of Object.entries(schema.vocabulary)) {
+    assert.equal(tacticalSchema.vocabulary[key], index, key);
+  }
+  for (const key of ["version", "width", "heads", "layers", "scales", "search", "inputs", "outputs"]) {
+    assert.deepEqual(tacticalSchema[key], schema[key], key);
+  }
+  assert.deepEqual(tacticalSchema.weights.slice(1), schema.weights.slice(1));
   const runtime = createArrayTacticalModel(readWeights(bytes, schema), schema);
   const errors = [];
   for (const expected of [...fixture.frames, fixture.batch]) {

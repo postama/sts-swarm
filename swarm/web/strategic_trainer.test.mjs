@@ -3,14 +3,17 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { frameInputs } from "./experience_inputs.mjs";
-import { strategicSchema as schema } from "./strategic_schema.mjs";
+import { strategicSchema } from "./strategic_schema.mjs";
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
 import { prepareInputs, readWeights } from "./tactical_trainer.mjs";
 
 const fixture = JSON.parse(gunzipSync(await readFile(new URL(
   "../test/fixtures/strategic_exla/parity.json.gz", import.meta.url))));
+const { vocabulary, vocab_size, weights } = fixture;
+const schema = { ...strategicSchema, vocabulary, vocab_size, weights };
 const inputs = prepareInputs(fixture.inputs, schema);
 const trainer = () => new StrategicTrainer(schema, readWeights(Buffer.from(fixture.weight_data, "base64"), schema));
+
 const threshold = 1e-4;
 
 function predictionError(actual, expected) {
@@ -22,10 +25,13 @@ function predictionError(actual, expected) {
 
 test("Strategic PPO inference, loss, gradients and Adam agree with CPU EXLA", (t) => {
   assert.equal(fixture.reference_compiler, "exla");
-  assert.deepEqual(schema.vocabulary, fixture.vocabulary);
-  assert.deepEqual(schema.weights, fixture.weights);
-  for (const name of ["width", "heads", "layers", "version", "vocab_size"]) {
-    assert.equal(schema[name], fixture[name], name);
+  assert(strategicSchema.vocab_size > vocab_size);
+  for (const [key, index] of Object.entries(vocabulary)) {
+    assert.equal(strategicSchema.vocabulary[key], index, key);
+  }
+  assert.deepEqual(strategicSchema.weights.slice(1), weights.slice(1));
+  for (const name of ["width", "heads", "layers", "version"]) {
+    assert.equal(strategicSchema[name], fixture[name], name);
   }
   assert.deepEqual(new Set(fixture.frames.map(({ act }) => act)), new Set(["exordium", "city", "beyond"]));
   const learner = trainer();

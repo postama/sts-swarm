@@ -12,3 +12,8 @@ to exercise a fresh bundle from `mix spire.export`.
 
 `strategic_exla/` contains the width-12 reference for six decisions across the
 three printed Acts, including compact experience, PPO gradients, Adam, and GAE.
+
+Each fixture uses its original embedding table. The browser vocabularies
+preserve both fixture index prefixes and append playable catalog categories.
+Regenerate the browser additions from `swarm/` with
+`MIX_OS_CONCURRENCY_LOCK=0 mix spire_swarm.vocabulary`.

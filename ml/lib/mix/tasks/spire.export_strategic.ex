@@ -25,7 +25,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
   @kinds [:neow, :path, :reward, :campfire, :shop, :event]
 
   @impl true
-  def run([out | vocabulary_file]) when length(vocabulary_file) <= 1 do
+  def run([out]) do
     Mix.Task.run("app.start")
     File.mkdir_p!(out)
 
@@ -99,25 +99,6 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
 
     File.write!(Path.join(out, "model.onnx"), Graph.encode(weights, width, heads, layers))
     File.write!(Path.join(out, "parity.json.gz"), :zlib.gzip(JSON.encode!(fixture)))
-
-    for path <- vocabulary_file do
-      rows =
-        fixture.vocabulary
-        |> Enum.sort_by(&elem(&1, 1))
-        |> Enum.map(&elem(&1, 0))
-        |> Enum.chunk_every(4)
-        |> Enum.map_join(fn keys ->
-          "  " <> Enum.map_join(keys, ", ", &JSON.encode!/1) <> ",\n"
-        end)
-
-      File.write!(path, """
-      // Index order from the Strategic EXLA parity fixture. 0 is padding and 1 is unknown.
-      const categories = [
-      #{rows}];
-
-      export const strategicVocabulary = Object.fromEntries(categories.map((key, i) => [key, i + 2]));
-      """)
-    end
   end
 
   defp frames(config) do

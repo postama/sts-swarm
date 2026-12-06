@@ -10,7 +10,7 @@ defmodule SpireSwarm.EngineVersion do
     "swarm/web/{protocol,replay,worker_pool}.mjs",
     # Browser compute assets listed in web/hosting.mjs.
     "swarm/web/{blobs,tactical_experience,tactical_experience_worker,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
-    "swarm/web/{campaign_experience,campaign_model,campaign_rollout,strategic_schema,strategic_trainer,strategic_vocabulary,experience_inputs}.mjs"
+    "swarm/web/{campaign_experience,campaign_model,campaign_rollout,strategic_schema,strategic_trainer,strategic_vocabulary,playable_categories,experience_inputs}.mjs"
   ]
   @globs Enum.map(@patterns, &Path.join(@root, &1))
   @paths Enum.flat_map(@globs, &Path.wildcard/1) |> Enum.sort()

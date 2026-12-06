@@ -1,9 +1,9 @@
 # Strategic browser parity
 
-Regenerate the fixture, ONNX graph, and vocabulary from `ml/`.
+Regenerate the fixture and ONNX graph from `ml/`.
 
 ```sh
-MIX_OS_CONCURRENCY_LOCK=0 mix spire.export_strategic /tmp/spire-strategic-export ../swarm/web/strategic_vocabulary.mjs
+MIX_OS_CONCURRENCY_LOCK=0 mix spire.export_strategic /tmp/spire-strategic-export
 cp /tmp/spire-strategic-export/parity.json.gz ../swarm/test/fixtures/strategic_exla/
 ```
 
