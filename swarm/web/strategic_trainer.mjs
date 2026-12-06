@@ -31,11 +31,13 @@ function ppo(target, actions, indices, logits, policy, logTotal) {
   const selected = indices.findIndex((index) => target[index] === 1);
   const behavior = Math.max(target[actions], 1e-8);
   const advantage = target[actions + 3];
-  const ratio = Math.exp(logits[selected] - logTotal) / behavior;
+  const logRatio = logits[selected] - logTotal - Math.log(behavior);
+  const maxLogRatio = Math.log(10);
+  const ratio = Math.exp(Math.min(logRatio, maxLogRatio));
   const clipped = Math.min(1.2, Math.max(0.8, ratio));
   const logPolicy = Array.from(logits, (logit) => logit - logTotal);
   const meanLog = logPolicy.reduce((sum, log, i) => sum + policy[i] * log, 0);
-  const active = ratio * advantage <= clipped * advantage;
+  const active = logRatio <= maxLogRatio && ratio * advantage <= clipped * advantage;
   const gradient = policy.map((p, i) =>
     (active ? -advantage * ratio * ((i === selected ? 1 : 0) - p) : 0) +
     0.01 * p * (logPolicy[i] - meanLog));

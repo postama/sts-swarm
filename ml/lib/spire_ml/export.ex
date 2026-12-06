@@ -121,7 +121,7 @@ defmodule SpireML.Export do
       end)
 
     {inputs, labels} = batch = Model.batch(examples, schema)
-    optimizer = Polaris.Optimizers.adam(learning_rate: 0.003, eps_root: 0.0)
+    optimizer = Trainer.adam(0.003, eps_root: 0.0)
     {init, update} = Axon.Loop.train_step(network, &Model.loss/2, optimizer)
     state = Nx.Defn.jit(init, compiler).(batch, parameters)
     updated = Nx.Defn.jit(update, compiler).(batch, state).model_state

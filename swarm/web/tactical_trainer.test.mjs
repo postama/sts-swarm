@@ -166,3 +166,30 @@ test("the same trainer and container accept width 32 and two board blocks", () =
   assert.equal(trained.optimizer.step, 1);
   assert.deepEqual(trained.weights, model.weights);
 });
+
+test("Adam moments receive the globally clipped minibatch gradient", () => {
+  const model = bundled();
+  model.layers.mechanics_tags.kernelGrad[0] = 60;
+  model.layers.policy_logits.kernelGrad[0] = 80;
+  model.step(0.5);
+  const { first, second } = model.optimizer;
+  const norm = Math.sqrt(first.reduce((sum, moment) => sum + (moment / 0.1) ** 2, 0));
+  assert(Math.abs(norm - 5) < 1e-6);
+  const indices = Array.from(first.keys()).filter((i) => first[i] !== 0);
+  assert.deepEqual(indices.map((i) => Math.round(second[i] * 1000)), [9, 16]);
+});
+
+test("non-finite input or output leaves the Adam step uncommitted", () => {
+  for (const corrupt of [
+    (model) => { model.gradient[model.gradient.length - 1] = NaN; },
+    (model) => { model.weights[model.weights.length - 1] = Infinity; },
+    (model) => { model.learningRate = Number.MAX_VALUE; },
+  ]) {
+    const model = bundled();
+    model.gradient[0] = 1;
+    corrupt(model);
+    const before = structuredClone({ weights: model.weights, optimizer: model.optimizer });
+    assert.throws(() => model.step(), /Non-finite/);
+    assert.deepEqual({ weights: model.weights, optimizer: model.optimizer }, before);
+  }
+});

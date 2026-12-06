@@ -56,7 +56,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
         options
       ).(parameters)
 
-    adam = Polaris.Optimizers.adam(learning_rate: 0.003, eps_root: 0.0)
+    adam = Trainer.adam(0.003, eps_root: 0.0)
     {init_step, update} = Axon.Loop.train_step(network, &Model.loss/2, adam)
     batch = {inputs, labels}
     state = Nx.Defn.jit(init_step, options).(batch, parameters)

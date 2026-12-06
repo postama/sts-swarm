@@ -591,15 +591,33 @@ export class TacticalTrainer {
   step(scale = 1) {
     const { optimizer, weights, gradient } = this;
     const { first, second, step } = optimizer;
+    const maxNorm = 5;
+    let squaredNorm = 0;
+    for (const grad of gradient) squaredNorm += grad * grad;
+    const norm = Math.sqrt(squaredNorm) * Math.abs(scale);
+    if (!Number.isFinite(norm)) throw new Error("Non-finite training gradient");
+    if (norm > maxNorm) scale *= maxNorm / norm;
+
     const b1 = 0.9, b2 = 0.999;
     const firstCorrection = 1 - b1 ** (step + 1);
     const secondCorrection = 1 - b2 ** (step + 1);
+    // Stage the whole update so a non-finite value cannot partially mutate Adam.
+    const nextWeights = new Float32Array(weights.length);
+    const nextFirst = new Float32Array(weights.length);
+    const nextSecond = new Float32Array(weights.length);
     for (let i = 0; i < weights.length; i++) {
       const grad = gradient[i] * scale;
-      first[i] = b1 * first[i] + (1 - b1) * grad;
-      second[i] = b2 * second[i] + (1 - b2) * grad * grad;
-      weights[i] -= this.learningRate * (first[i] / firstCorrection) / (Math.sqrt(second[i] / secondCorrection) + 1e-8);
+      nextFirst[i] = b1 * first[i] + (1 - b1) * grad;
+      nextSecond[i] = b2 * second[i] + (1 - b2) * grad * grad;
+      nextWeights[i] = weights[i] - this.learningRate * (nextFirst[i] / firstCorrection) /
+        (Math.sqrt(nextSecond[i] / secondCorrection) + 1e-8);
+      if (!(Number.isFinite(nextWeights[i]) && Number.isFinite(nextFirst[i]) && Number.isFinite(nextSecond[i]))) {
+        throw new Error("Non-finite Adam update");
+      }
     }
+    weights.set(nextWeights);
+    first.set(nextFirst);
+    second.set(nextSecond);
     optimizer.step++;
     gradient.fill(0);
   }

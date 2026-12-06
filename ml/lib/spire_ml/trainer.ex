@@ -39,8 +39,20 @@ defmodule SpireML.Trainer do
   end
 
   defp train_step(model, network, config) do
-    optimizer = Polaris.Optimizers.adam(learning_rate: config["learning_rate"])
-    Axon.Loop.train_step(network, &model.loss/2, optimizer, seed: config["seed"])
+    Axon.Loop.train_step(network, &model.loss/2, adam(config["learning_rate"]),
+      seed: config["seed"]
+    )
+  end
+
+  def adam(learning_rate, opts \\ []) do
+    {init, update} = Polaris.Optimizers.adam(Keyword.put(opts, :learning_rate, learning_rate))
+    {_, clip} = Polaris.Updates.clip_by_global_norm(max_norm: 5.0)
+
+    {init,
+     fn gradients, state, params ->
+       {gradients, _} = clip.(gradients, {}, params)
+       update.(gradients, state, params)
+     end}
   end
 
   defp initialize_state(init, batch, compiler) do

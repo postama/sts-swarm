@@ -5,6 +5,7 @@ defmodule SpireML.Strategic.Model do
 
   @progress_weight 0.75
   @win_weight 0.25
+  @max_log_ratio :math.log(10)
 
   def prepare(%{observation: observation, actions: actions, previews: previews}),
     do: Encoder.prepare_run_frame(observation, actions, previews)
@@ -92,7 +93,8 @@ defmodule SpireML.Strategic.Model do
 
     log_policy = Axon.Activations.log_softmax(logits, axis: 1)
     chosen = Nx.sum(selection * log_policy, axes: [1])
-    ratio = Nx.exp(chosen - Nx.log(Nx.max(behavior, 1.0e-8)))
+    log_ratio = chosen - Nx.log(Nx.max(behavior, 1.0e-8))
+    ratio = Nx.exp(Nx.min(log_ratio, @max_log_ratio))
     clipped = Nx.clip(ratio, 0.8, 1.2)
     difference = targets - values
     monte_carlo = Nx.sum(difference * Nx.tensor([@progress_weight, @win_weight]), axes: [1])

@@ -15,8 +15,21 @@ defmodule SpireML.TacticalModelTest do
     State
   }
 
-  alias SpireML.{Encoder, Scenario}
+  alias SpireML.{Encoder, Scenario, Trainer}
   alias SpireML.Tactical.{Benchmark, Model, Position}
+
+  test "native Adam clips the global gradient before accumulating moments" do
+    {init, update} = Trainer.adam(0.003)
+    params = %{first: Nx.tensor([0.0]), second: Nx.tensor([0.0])}
+    gradient = %{first: Nx.tensor([60.0]), second: Nx.tensor([80.0])}
+    step = Nx.Defn.jit(fn gradient, params -> update.(gradient, init.(params), params) end)
+
+    {_, {_, %{mu: mu, nu: nu}}} = step.(gradient, params)
+    assert_in_delta Nx.to_number(mu.first[0]), 0.3, 1.0e-6
+    assert_in_delta Nx.to_number(mu.second[0]), 0.4, 1.0e-6
+    assert_in_delta Nx.to_number(nu.first[0]), 0.009, 1.0e-6
+    assert_in_delta Nx.to_number(nu.second[0]), 0.016, 1.0e-6
+  end
 
   test "scores exactly the legal actions, masks padding, and learns from a terminal target" do
     [test_case | _] = Benchmark.cases(:lethal, 1..1)

@@ -100,3 +100,25 @@ test("GAE matches native undiscounted targets across terminal boundaries", () =>
   const [first] = computeGAE([menu, menu, clear], Array.from({ length: 3 }, () => [0, 0]));
   assert(Math.abs(first.value[0] - 0.5 * 0.95 ** 2) < 1e-12);
 });
+
+test("PPO caps the negative-advantage surrogate at tiny behavior probability", () => {
+  const learner = trainer();
+  const labels = fixture.labels.map((label, i) => {
+    const row = label.slice();
+    row[inputs.actions] = i === 0 ? 1e-8 : 0.5;
+    row[inputs.actions + 3] = i === 0 ? -1 : 1;
+    return row;
+  });
+  const { loss } = learner.forward(inputs, labels, true);
+  assert(Number.isFinite(loss) && loss > 0 && loss < 10, loss);
+  assert(learner.gradient.every((value) => Number.isFinite(value) && Math.abs(value) < 10));
+
+  const kernel = learner.layers.policy_logits.kernel;
+  const original = kernel[0];
+  kernel[0] = original + 0.001;
+  const upper = kernel[0], plus = learner.forward(inputs, labels).loss;
+  kernel[0] = original - 0.001;
+  const lower = kernel[0], minus = learner.forward(inputs, labels).loss;
+  const numerical = (plus - minus) / (upper - lower);
+  assert(Math.abs(numerical - learner.layers.policy_logits.kernelGrad[0]) < 1e-4);
+});

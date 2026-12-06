@@ -66,6 +66,18 @@ defmodule SpireML.StrategicModelTest do
     assert lower_win == 0.25 and higher_win == 0.25
   end
 
+  test "caps the negative-advantage surrogate for a vanishing behavior probability" do
+    labels = Nx.tensor([[1, 0, 1.0e-8, 0.5, 0.5, -1, 1], [0, 1, 0.5, 0.5, 0.5, 1, 1]])
+    predictions = Nx.tensor([[0.0, 0.0, 0.5, 0.5], [0.0, 0.0, 0.5, 0.5]])
+
+    assert_in_delta Nx.to_number(Model.loss(labels, predictions)),
+                    4.5 - 0.01 * :math.log(2),
+                    1.0e-6
+
+    assert [[0.0, 0.0, 0.0, 0.0], [0.25, -0.25, 0.0, 0.0]] ==
+             Nx.to_list(gradient(labels, predictions))
+  end
+
   test "clipping stops policy gradients past both trust region boundaries" do
     # Uniform logits give a chosen probability of 0.5 and zero entropy gradient.
     # The higher-return row has ratio 2.0 and the lower-return row has ratio 0.5.
