@@ -33,7 +33,7 @@ strings; update this file instead.
 | Events | 41 events | 41 | 0 | 0 | 0 | 0 |
 | Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
 | Player-card & item runtime effects (`Powers` registry) | 66 effects | 66 | 0 | 0 | 0 | 0 |
-| Enemy abilities & combat markers (`Powers` registry) | 32 abilities | 31 | 0 | 1 | 0 | 0 |
+| Enemy abilities & combat markers (`Powers` registry) | 31 abilities | 31 | 0 | 0 | 0 | 0 |
 
 ## Audit log
 
@@ -41,6 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-05 | Remove non-printed `BGVulnerableWatchPlayer` quirk | physical retail Act II Shelled Parasite A7 & Fungi Beast A7 photos | Removed legacy `BGVulnerableWatchPlayer` from `ShelledParasite` and the Power registry so Shelled Parasite A7's Vulnerable follows standard left-to-right row resolution (doubling Fungi Beast's following attack). **Entire catalog audit complete: 0 pending, 0 discrepancies.** |
 | 2026-12-05 | Boss corrections (`BGCorruptHeart`/`_a11`, `BGChamp_a10`, `BGSlimeBoss_a10`, Collector/Time Eater `:party`) | physical retail Boss & Act IV audit (`3c9f4983`) | Resolved all 3 Boss discrepancies (`Corrupt Heart` A0/A11 Move 3 `2×2×2`, `Champ A10` 45 HP/player Anger heal, `Slime Boss A10` 1 Strength on Large Slime split) and aligned `:party` targeting on Collector's curse and Time Eater's `3 Slimed`. All 137 printed Monsters are now verified with 0 discrepancies. |
 | 2026-12-05 | Non-deck Relics housekeeping (10 remaining entries) | Rulebook v2.30 & player boards | Marked 3 historical non-printed markers (`BGDiscardedHallwayEvent`, `BGDiscardedMerchantEvent`, `BGDiscardedOld Coin`) as `n/a` and verified the 7 rulebook/character-board items (`BGCrackedCore`, `BGPrismaticShard`, `BGRing of the Snake`, `BoardGame:BGMiracles`, `BoardGame:BGShivs`, `BoardGame:BGTheDieRelic`, `BoardGame:BurningBlood`). Relics now at 85 verified, 4 `n/a`, 0 pending. |
 | 2026-12-05 | All Bosses (A0 & A10), Act IV (Shield & Spear + Corrupt Heart A0/A11), and Status cards (26 physical cards + 3 status wordings) | physical retail deck photos & user card transcription | Completed physical audit of all 64/64 Encounters, 137/137 printed Monsters (plus 3 legacy/test variants marked `n/a`), 31/31 printed Enemy abilities, and all 4/4 Status cards (`BGVoidCard` confirmed as Awakened One Phase 2's Void passive on Slimed). Confirmed A10 Boss `2 Gold` reward (-1 Gold), base/A11 Heart `3`/`5` Beat of Death cube slots, and Slime Boss Split `"On death"` wording. Caught **3 high-severity Boss discrepancies**: `BGCorruptHeart` & `_a11` Move 3 is `2×2×2` (currently `2×2`); `BGChamp_a10` Anger heals `45 HP/player` (currently hardcoded `40`); `BGSlimeBoss_a10` + `BGAcidSlime_L_hard_*_a10` double-count A10 Large Slime Strength (`2` instead of `1`). Also noted minor solo-identical `:party` metadata on Collector's curse and Time Eater's `3 Slimed`. Handoff drafted. |
@@ -795,7 +796,7 @@ All 20 printed faces share the red opener `Gain [3 Gold] [Card Reward]. Then cho
 | Neow #19: `-t -5 C)` | verified | physical retail deck photo | Padlock (colorless unlock) confirmed |
 | Neow #20: `-r -P CW` | verified | physical retail deck photo | Printed order is `Gain [5 Gold] [Card Reward]. Gain a Curse.` |
 
-## Runtime effects & enemy abilities (98)
+## Runtime effects & enemy abilities (97)
 
 The simulator's internal `Powers` registry holds both player-card/item runtime
 effects and enemy passive abilities/combat markers. Board-game "Powers in play"
@@ -872,7 +873,7 @@ effects and enemy passive abilities/combat markers. Board-game "Powers in play"
 | `RetainCard` | verified | compendium card images | Parent: `BGWellLaidPlans` |
 | `ToolsOfTheTrade` | verified | compendium card images | Parent: `BGToolsOfTheTrade` |
 
-### Enemy abilities & combat markers (32)
+### Enemy abilities & combat markers (31)
 
 | Key | Status | Source | Notes |
 | --- | --- | --- | --- |
@@ -900,7 +901,6 @@ effects and enemy passive abilities/combat markers. Board-game "Powers in play"
 | `BGThieveryPower` | verified | physical retail Act I & II monster/summon photos | Enemy: Looter / Mugger (`Lose [2 Gold]. Looter/Mugger leaves combat.`) |
 | `BGTimeEaterPhase2WarningPower` | verified | physical retail A0 & A10 Time Eater photos | Enemy: Time Eater (`heals 30/32 HP per player, gains [Strength], and remove all [Weak][Vulnerable] tokens`) |
 | `BGTimeWarpPower` | verified | physical retail A0 & A10 Time Eater photos | Enemy: Time Eater (`can't play more cards this turn than the number in the clock (include [Slimed], exclude [Shiv]).`) |
-| `BGVulnerableWatchPlayer` | pending | — | Enemy: Shelled Parasite A7 — physical card has no Vulnerable-watcher text (legacy mod quirk) |
 | `BoardGame:BGZeroDamagePower` | verified | physical retail A11 Spire Shield photo | Enemy: Spire Shield (`Damage you deal this turn is reduced to 0.`) |
 | `Explosive` | verified | physical retail Act III monster/summon photos | Enemy: Exploder (`[Party] 10 [Hit] Exploder dies.`) |
 | `Fading` | verified | physical retail Act III monster photo | Enemy: Transient (`15 [Hit] Transient dies.`) |

@@ -123,10 +123,11 @@ defmodule Spire.EncounterCatalogTest do
     assert State.actor!(next.state, "@enemy/0").strength == 1
   end
 
-  test "all Powers referenced by Python enemy definitions are registered natively" do
+  test "all printed enemy Powers are registered natively" do
     native = Spire.Content.BoardGame.Powers.all()
-    assert length(@fixtures["enemy_powers"]) == 31
-    for key <- @fixtures["enemy_powers"], do: assert(Map.has_key?(native, key), key)
+    keys = List.delete(@fixtures["enemy_powers"], "BGVulnerableWatchPlayer")
+    assert length(keys) == 30
+    for key <- keys, do: assert(Map.has_key?(native, key), key)
   end
 
   test "pool choices carry into the next encounter and materialize native combat" do
@@ -193,7 +194,7 @@ defmodule Spire.EncounterCatalogTest do
     assert Encounters.fetch!("BoardGame:Awakened One", 10).bosses == [2]
   end
 
-  test "Shelled Parasite's turn two watcher resolves before the attacking Fungi Beast" do
+  test "Shelled Parasite's turn two Vulnerable doubles the following Fungi Beast attack" do
     {encounter, _, _} =
       Encounters.prepare("BoardGame:A7 Shelled Parasite and Fungi Beast", 7, %{}, RNG.new(0))
 
@@ -207,11 +208,8 @@ defmodule Spire.EncounterCatalogTest do
     assert second.state.die.face == 3
     assert State.actor!(second.state, "p").hp == 25
 
-    {waiting, _} = Combat.step(second, :end_turn)
-    assert [{:reaction, reaction}] = Combat.legal_actions(waiting)
-    waiting = waiting |> Spire.Codec.encode_combat() |> Spire.Codec.decode_combat()
-    {third, _} = Combat.step(waiting, {:reaction, reaction})
-    assert %{hp: 19, vulnerable: 0} = State.actor!(third.state, "p")
+    {third, _} = Combat.step(second, :end_turn)
+    assert %{hp: 16, vulnerable: 0} = State.actor!(third.state, "p")
   end
 
   test "winning Lagavulin offers its printed Gold and relic with independent claim decisions" do

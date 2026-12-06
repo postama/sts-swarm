@@ -57,8 +57,7 @@ defmodule Spire.EnemyPowersTest do
     SharpHide,
     Slow,
     SpikerThorns,
-    SporeCloud,
-    VulnerableWatch
+    SporeCloud
   }
 
   test "Spiker Thorns scale with their owner's stacks and cap at five" do
@@ -105,39 +104,6 @@ defmodule Spire.EnemyPowersTest do
 
     {defeated, _} = Program.run(blocked, hit.(4))
     assert Reactions.available(defeated) == []
-  end
-
-  test "the Vulnerable watcher resolves only for an attacking owner before its action" do
-    state =
-      State.new(%{
-        "e" => Actor.new(:enemy, 6, 6),
-        "other" => Actor.new(:enemy, 6, 6),
-        "p" => Actor.new(:player, 10, 10, vulnerable: 2)
-      })
-
-    {state, _} =
-      PowerChange.resolve(
-        state,
-        PowerChange.new(:apply_power, "e", VulnerableWatch.definition(), count(1))
-      )
-
-    state = %{state | enemy_intents: %{"e" => Program.sequence([])}}
-    state = Reactions.record(state, Event.new(:enemy_turn_start, "e", count(1)))
-    assert Reactions.available(state) == []
-
-    attack = Program.hits("e", ["p"], [Quantity.literal(:damage, 2)])
-    state = %{state | enemy_intents: %{"e" => attack}}
-    state = Reactions.record(state, Event.new(:enemy_turn_start, "other", count(1)))
-    assert Reactions.available(state) == []
-
-    state = Reactions.record(state, Event.new(:enemy_turn_start, "e", count(1)))
-    state = state |> Codec.encode_state() |> Codec.decode_state()
-    [reaction] = Reactions.available(state)
-    {state, _} = Reactions.resolve(state, reaction)
-    assert State.actor!(state, "p").vulnerable == 1
-
-    {state, _, []} = PowerChange.tick_enemy_action(state, "e")
-    assert PowerChange.sources(state, "e") == []
   end
 
   test "Mode Shift keeps leftover Block for the branch and clears it after the action" do
