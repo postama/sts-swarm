@@ -3,7 +3,7 @@ defmodule Spire.ModelObservation do
   Public, structured model input. References are for joining entities or acting on a frame.
   Collections marked unordered have no positions. A bag retains duplicate mechanics.
   """
-  alias Spire.{Actor, Combat, Poison, Relic, Run, RunEvent, Shivs, State}
+  alias Spire.{Actor, Combat, Poison, Relic, Run, RunEvent, RunRewards, Shivs, State}
   alias Spire.Content.BoardGame.Relics
 
   def observe(%State{} = state), do: state |> State.observe() |> project_state()
@@ -75,8 +75,9 @@ defmodule Spire.ModelObservation do
   end
 
   def engine_action(%Run{} = run, {:claim_reward, :upgrade, {:choose_run_cards, copies}}) do
-    {:claim_reward, :upgrade,
-     {:choose_run_cards, selection_order(run.items.pending.candidates, copies)}}
+    candidates = RunRewards.upgrade_candidates(run.rewards, run.items)
+
+    {:claim_reward, :upgrade, {:choose_run_cards, selection_order(candidates, copies)}}
   end
 
   def engine_action(%Run{combat: combat}, {:combat, action}),

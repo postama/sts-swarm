@@ -19,12 +19,25 @@ export async function createWorker() {
 
 export class WorkerCallError extends Error {}
 
+export async function engineVersion(workerFactory = createWorker) {
+  const { vm, diagnostics } = await workerFactory();
+  try {
+    await vm.boot();
+    return await vm.call("spire_swarm_worker", ["engine_version"], { timeoutMs: 10_000 });
+  } catch (error) {
+    throw new Error(`Checking Popcorn engine version: ${error}${diagnostics()}`, { cause: error });
+  } finally {
+    vm.deinit();
+  }
+}
+
 export class WorkerPool {
   replacementBoots = 0;
   #closed = false;
 
   constructor(count, workerFactory = createWorker) {
-    this.workers = Array(count).fill(null);
+    // Untouched slots are undefined. Retired slots are null.
+    this.workers = Array(count).fill(undefined);
     this.workerFactory = workerFactory;
   }
 
@@ -56,20 +69,13 @@ export class WorkerPool {
     }));
   }
 
-  async engineVersion() {
-    const versions = await Promise.all(this.workers.map((_, slot) =>
-      this.#call(slot, ["engine_version"], 10_000)));
-    if (new Set(versions).size !== 1) throw new Error("Worker engine versions differ");
-    return versions[0];
-  }
-
   warm(kind) {
     return Promise.all(this.workers.map(async (_, slot) =>
       JSON.parse(await this.#rollouts(slot, kind, 1, 2, 0))));
   }
 
   async #call(slot, args, timeoutMs = 120_000) {
-    if (!this.workers[slot]) await this.#bootSlot(slot, true);
+    if (!this.workers[slot]) await this.#bootSlot(slot, this.workers[slot] === null);
     const { vm, diagnostics } = this.workers[slot];
     try {
       return await vm.call("spire_swarm_worker", args, { timeoutMs });

@@ -72,12 +72,10 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
     WorkerCallError = worker.WorkerCallError;
     pool = new worker.WorkerPool(count);
     tactical = new experience.TacticalExperience();
-    await pool.boot();
+    engineVersion = await worker.engineVersion();
     if (closed) return;
-    engineVersion = await pool.engineVersion();
     if (reference.manifest.engine_version !== engineVersion) throw new Error("Native reference engine differs");
-    await pool.warm(reference.manifest.workload);
-    if (!closed) timer = setInterval(schedule, 250);
+    timer = setInterval(schedule, 250);
     return engineVersion;
   }
 

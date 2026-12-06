@@ -30,6 +30,7 @@ function instrument(injectFailure = false) {
     } },
   });
   const evidence = window.learningEvidence;
+  evidence.popcorn = { started: 0, terminated: 0 };
   new MutationObserver(() => {
     const status = document.querySelector("#training-status")?.textContent;
     if (status && !evidence.statuses.includes(status)) evidence.statuses.push(status);
@@ -39,6 +40,8 @@ function instrument(injectFailure = false) {
   window.Worker = class extends Worker {
     constructor(url, options) {
       super(url, options);
+      this.popcorn = String(url).endsWith("/out/worker.mjs");
+      if (this.popcorn) evidence.popcorn.started++;
       if (String(url).endsWith("/tactical_experience_worker.mjs")) this.experienceId = ++experienceWorkers;
       if (String(url).endsWith("/train_worker.mjs")) {
         evidence.trainingWorkers++;
@@ -46,6 +49,11 @@ function instrument(injectFailure = false) {
           if (data.epoch) evidence.epochs.push([data.epoch, data.loss]);
         });
       }
+    }
+
+    terminate() {
+      if (this.popcorn) evidence.popcorn.terminated++;
+      return super.terminate();
     }
 
     postMessage(data, ...options) {
@@ -177,6 +185,11 @@ async function learn(devtools, browser, origin) {
           ? results.length === manifest.eval_runs && !training
           : results.length === runsPerRound && training)) && statuses;
     }, "two P2P rounds and both browser Adam training cycles", 240_000);
+
+    for (const tab of tabs) {
+      assert.deepEqual(await evaluate(tab, "learningEvidence.popcorn"), { started: 1, terminated: 1 },
+        "self-play uses a single temporary main-thread Popcorn VM for the engine check");
+    }
 
     const [first, ...subsequent] = await evaluate(peer, "learningEvidence.experienceAttempts");
     assert(subsequent.some(({ id, index, worker }) => id === first.id && index === first.index && worker !== first.worker),

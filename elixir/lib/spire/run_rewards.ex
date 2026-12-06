@@ -49,6 +49,14 @@ defmodule Spire.RunRewards do
   def available?(rewards, kind),
     do: Map.has_key?(rewards.hidden, kind) or Map.has_key?(rewards.revealed, kind)
 
+  @doc false
+  def upgrade_candidates(rewards, items) do
+    case available_offer(rewards.revealed[:upgrade], items) do
+      %{candidates: candidates} -> candidates
+      _ -> []
+    end
+  end
+
   def legal_actions(rewards, items) do
     in_hand =
       rewards.revealed

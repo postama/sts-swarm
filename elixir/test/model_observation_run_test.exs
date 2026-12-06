@@ -239,6 +239,30 @@ defmodule Spire.ModelObservationRunTest do
     assert_round_trips(original)
   end
 
+  test "a revealed upgrade reward translates sorted model copies back to deck order" do
+    run = build_run("starter")
+    card = Catalog.card!(run.items.catalog, "deck-copy")
+    items = RunItems.obtain_card(run.items, card)
+    run = %{run | items: items, rewards: RunRewards.new(upgrade: 2), phase: :room}
+    reference = {:claim_reward, :upgrade, {:choose_run_cards, Enum.sort(items.deck)}}
+
+    assert ModelObservation.engine_action(run, reference) == reference
+
+    run = Run.step(run, {:reveal_reward, :upgrade})
+    assert run.items.pending == nil
+    assert items.deck != Enum.sort(items.deck)
+    assert reference in ModelObservation.observe(run).legal_actions.items
+
+    assert ModelObservation.engine_action(run, reference) ==
+             {:claim_reward, :upgrade, {:choose_run_cards, items.deck}}
+
+    next = model_step(run, reference)
+
+    assert Enum.all?(next.items.deck, fn copy ->
+             Catalog.card!(next.items.catalog, next.items.state, copy) == card.upgrade
+           end)
+  end
+
   test "run item die actions use the same slots as the projected state" do
     run = build_run("original")
     potion = Potions.GamblersBrew.definition()

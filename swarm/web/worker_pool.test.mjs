@@ -1,6 +1,43 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { WorkerPool } from "./worker_pool.mjs";
+import { engineVersion, WorkerPool } from "./worker_pool.mjs";
+
+test("an engine probe closes its VM and only used rollout slots boot", async () => {
+  const events = [];
+  let id = 0;
+  let fail = false;
+  const factory = () => {
+    const worker = ++id;
+    return {
+      diagnostics: () => "",
+      vm: {
+        boot: async () => events.push([worker, "boot"]),
+        deinit: () => events.push([worker, "deinit"]),
+        call: async (_target, [command]) => {
+          events.push([worker, command]);
+          if (fail) throw new Error("call failed");
+          return command === "engine_version" ? "version" : "{}";
+        },
+      },
+    };
+  };
+  const pool = new WorkerPool(3, factory);
+  try {
+    assert.deepEqual(events, []);
+    assert.equal(await engineVersion(factory), "version");
+    assert.deepEqual(events.splice(0), [[1, "boot"], [1, "engine_version"], [1, "deinit"]]);
+    await pool.run(2, "combat", 0, 1);
+    await pool.run(2, "run", 0, 1);
+    assert.deepEqual(events.splice(0), [[2, "boot"], [2, "combat"], [2, "run"]]);
+    assert.equal(pool.replacementBoots, 0);
+    fail = true;
+    await assert.rejects(engineVersion(factory), /call failed/);
+    assert.deepEqual(events.splice(0), [[3, "boot"], [3, "engine_version"], [3, "deinit"]]);
+  } finally {
+    pool.close();
+  }
+  assert.deepEqual(events, [[2, "deinit"]]);
+});
 
 test("rollout budget includes warmups and a crashed slot is rebooted", async () => {
   const calls = [];
