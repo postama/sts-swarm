@@ -86,6 +86,13 @@ defmodule SpireSwarm.CampaignSelfPlay do
 
   def encode_episode(episode), do: JSON.encode!(episode, &encode_json/2)
   defp encode_json({:json_frame, raw}, _encoder), do: raw
+
+  defp encode_json(value, encoder) when is_map(value) and not is_struct(value) do
+    value
+    |> Enum.sort_by(fn {key, _} -> to_string(key) end)
+    |> :json.encode_key_value_list(encoder)
+  end
+
   defp encode_json(value, encoder), do: JSON.protocol_encode(value, encoder)
 
   def summary(result) do

@@ -8,6 +8,19 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
 
   @fixture Path.join(__DIR__, "fixtures/strategic_exla/parity.json.gz")
 
+  test "episode JSON orders a large analytics map by JSON key and preserves raw frames" do
+    pairs = Enum.map(1..40, &{"card-#{&1}", [0, 1, 2]})
+    cards = Map.new(pairs)
+    sorted = pairs |> Enum.sort() |> Enum.map_join(",", fn {key, _} -> ~s("#{key}":[0,1,2]) end)
+    raw_frame = ~s({"z":1,"a":2})
+    episode = [%{10 => true, 2 => false, :cards => cards}, {:json_frame, raw_frame}]
+    expected = ~s([{"10":true,"2":false,"cards":{#{sorted}}},#{raw_frame}])
+
+    encoded = CampaignSelfPlay.encode_episode(episode)
+    assert encoded == expected
+    assert Experience.digest(encoded) == Experience.digest(expected)
+  end
+
   test "matches six compact CPU EXLA frames spanning the three printed acts" do
     fixture = @fixture |> File.read!() |> :zlib.gunzip() |> JSON.decode!()
 
