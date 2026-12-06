@@ -60,6 +60,22 @@ export function inspectorPlayback(evaluate, tab, selector, modelRevision) {
   })()`);
 }
 
+export function mobileInspectorLayout(evaluate, tab) {
+  return evaluate(tab, `(() => {
+    const inspector = document.querySelector("#run-inspector");
+    const bounds = inspector.getBoundingClientRect();
+    const hud = inspector.querySelector('[aria-label="Run HUD"]');
+    const drawer = hud.querySelector("details");
+    drawer.querySelector("summary").click();
+    return {
+      viewport: [window.innerWidth, window.innerHeight],
+      bounds: [bounds.x, bounds.y, bounds.width, bounds.height],
+      overflow: Math.max(inspector.scrollWidth, document.documentElement.scrollWidth) > bounds.width,
+      deckVisible: drawer.open && drawer.querySelector("ul").getBoundingClientRect().height > 0,
+    };
+  })()`);
+}
+
 class DevTools {
   #id = 0;
   #pending = new Map();
@@ -99,12 +115,7 @@ class DevTools {
       await this.call("Page.enable", {}, sessionId);
       await this.call("Page.addScriptToEvaluateOnNewDocument", { source: init }, sessionId);
     }
-    if (mobile) {
-      await this.call("Emulation.setDeviceMetricsOverride", {
-        width: 390, height: 844, deviceScaleFactor: 3, mobile: true,
-      }, sessionId);
-      await this.call("Emulation.setTouchEmulationEnabled", { enabled: true }, sessionId);
-    }
+    if (mobile) await this.setMobileViewport({ sessionId }, true);
     if (beforeJoin) {
       const manual = new URL(url);
       manual.searchParams.set("manual", "1");
@@ -122,6 +133,17 @@ class DevTools {
       })()`);
     }
     return { sessionId, targetId };
+  }
+
+  async setMobileViewport({ sessionId }, enabled) {
+    if (enabled) {
+      await this.call("Emulation.setDeviceMetricsOverride", {
+        width: 390, height: 844, deviceScaleFactor: 3, mobile: true,
+      }, sessionId);
+    } else {
+      await this.call("Emulation.clearDeviceMetricsOverride", {}, sessionId);
+    }
+    await this.call("Emulation.setTouchEmulationEnabled", { enabled }, sessionId);
   }
 
   close({ targetId }) {

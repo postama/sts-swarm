@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aggregateTrends, formatCatalogKey, matchingRounds, trendsJson, trendsMarkdown } from "./trends.js";
+import { aggregateTrends, matchingRounds, trendsJson, trendsMarkdown } from "./trends.js";
 
 const card = "BGBodySlam";
 const relic = "BoardGame:BurningBlood";
@@ -119,12 +119,6 @@ test("pending rollups and result sync are represented without inventing observat
 });
 
 test("catalog names and exports use the filtered, sorted dashboard view", () => {
-  for (const [key, name] of [
-    ["BoardGame:BGFlameBarrier_R", "Flame Barrier"], ["BGDefend_G", "Defend"], ["BGZap_B", "Zap"],
-    ["BGVigilance_P", "Vigilance"], ["BGStrike_W", "Strike"], ["BoardGame:HPBoost", "HP Boost"],
-    ["BoardGame:2 Louse", "2 Louse"],
-  ]) assert.equal(formatCatalogKey(key), name);
-
   const filtered = view({ series: "alpha", character: "ironclad", minOffers: 5 });
   const markdown = trendsMarkdown(filtered);
   assert.match(markdown, /- Ascension: 0\n- Series: alpha\n- Character: Ironclad\n- Min offers: 5/);

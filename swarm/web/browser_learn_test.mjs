@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { evalId, pinAuthority, verifyAdmin } from "./protocol.mjs";
-import { inspectorPlayback, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { inspectorPlayback, mobileInspectorLayout, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({ options: {
@@ -300,13 +300,31 @@ async function learn(devtools, browser, origin) {
     const combatText = () => evaluate(inspector, 'document.querySelector(".combat-turn") && document.querySelector(".combat-trace").textContent');
     const battle = await waitFor(combatText, "Tactical playback turns");
     assert.match(battle, /[1-9][0-9]* turns?/);
-    await evaluate(inspector, 'document.querySelector("#inspector-verify-model").click()');
-    await waitFor(() => evaluate(inspector, `(() => {
-      const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
-      if (error) throw new Error(error);
-      return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience";
-    })()`), "peer verifies a Round 2 seed using the learned model", 60_000);
-    assert.equal(await waitFor(combatText, "model-verified Tactical turns"), battle);
+    async function verifyTactical() {
+      await evaluate(inspector, 'document.querySelector("#inspector-verify-model").click()');
+      await waitFor(() => evaluate(inspector, `(() => {
+        const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
+        if (error) throw new Error(error);
+        return document.querySelector("#inspector-verification")?.textContent === "Verified against Tactical experience";
+      })()`), "peer verifies a Round 2 seed using the learned model", 60_000);
+      assert.equal(await waitFor(combatText, "model-verified Tactical turns"), battle);
+    }
+    await verifyTactical();
+
+    await evaluate(inspector, 'document.querySelector("#run-inspector button").click()');
+    await devtools.setMobileViewport(inspector, true);
+    const mobilePlayback = await inspectorPlayback(evaluate, inspector, `[aria-label="Inspect seed ${seed}"]`, second.model_revision);
+    assert.equal(mobilePlayback.verification, "Replayed from recorded actions");
+    assert.deepEqual(mobilePlayback.calls, ["playback"]);
+    assert.equal(mobilePlayback.modelReads, 0);
+    assert.deepEqual(await mobileInspectorLayout(evaluate, inspector), {
+      viewport: [390, 844], bounds: [0, 0, 390, 844], overflow: false, deckVisible: true,
+    });
+    await evaluate(inspector, 'document.querySelector("#inspector-step-forward").click()');
+    assert.equal(await evaluate(inspector, 'document.querySelector("#inspector-step-back").disabled'), false);
+    await verifyTactical();
+    await evaluate(inspector, 'document.querySelector("#run-inspector button").click()');
+    await devtools.setMobileViewport(inspector, false);
 
     const learningWall = Math.round(performance.now() - started);
     await devtools.close(admin);

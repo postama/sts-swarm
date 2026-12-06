@@ -2,11 +2,12 @@
   import { tick } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { defaultArchitecture } from "../../web/tactical_schema.mjs";
+  import { characterBadges } from "./entity_meta.js";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
   import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown, downloadJson,
     experimentExport, experimentMarkdown } from "./experiment_export.js";
-  import { ascensionsFor, characterNames, chartMetrics, comparisonData, convergenceData, evalAvailable, filterExperiments,
+  import { ascensionsFor, chartMetrics, comparisonData, convergenceData, evalAvailable, filterExperiments,
     formatElapsed, gameplayStats, groupSeries, latestEvaluation, metricsFor, overlayData, runProgress, runStatus,
     seedRange, seriesLifecycleRuns, short, shortExperiment, statusTone, summary, trainingLosses, workloadNames } from "./metrics.js";
 
@@ -184,7 +185,7 @@
 {#snippet configBadges(manifest)}
   <span class="badge">A{manifest.ascension ?? 0}</span>
   {#if manifest.workload === "campaign_self_play"}
-    <span class="badge">{characterNames[manifest.character]}</span>
+    <span class="badge">{characterBadges[manifest.character].name}</span>
   {/if}
   <span class="badge">W{manifest.width}·D{manifest.layers}·H{manifest.heads}</span>
   <span class="badge">lr {manifest.learning_rate}</span>
@@ -537,7 +538,7 @@
       {#if workload === "campaign_self_play"}
         <label>Character
           <select id="character" name="character" value="all">
-            {#each Object.entries(characterNames) as [key, name]}
+            {#each Object.entries(characterBadges) as [key, { name }]}
               <option value={key}>{name}</option>
             {/each}
           </select>

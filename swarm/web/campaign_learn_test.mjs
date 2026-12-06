@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { evalId, pinAuthority, signAdmin, toHex, verifyAdmin } from "./protocol.mjs";
-import { inspectorPlayback, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { inspectorPlayback, mobileInspectorLayout, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({ options: {
@@ -572,21 +572,24 @@ async function verify(devtools, browser, origin) {
     await evaluate(inspector, selectExperiment(second.manifest.id));
     const selector = `[aria-label="Inspect seed ${seed}"]`;
     const cold = await inspectorPlayback(evaluate, inspector, selector, second.manifest.model_revision);
+    await evaluate(inspector, '[...document.querySelectorAll(".inspector-floor button")].at(-1).click()');
     const warm = await inspectorPlayback(evaluate, inspector, '#run-inspector button[type="submit"]', second.manifest.model_revision);
     for (const playback of [cold, warm]) {
       assert.equal(playback.verification, "Replayed from recorded actions");
-      assert.deepEqual(playback.calls, ["playback"]);
       assert.equal(playback.modelReads, 0);
     }
+    assert.deepEqual(cold.calls, ["playback"]);
+    assert.deepEqual(warm.calls, [], "restarting the same seed reuses its verified recorded trace");
+    assert.equal(await evaluate(inspector, 'document.querySelector(".inspector-floor button").getAttribute("aria-current")'), "step");
     assert(cold.elapsed <= 1_000, `Cold campaign playback took ${cold.elapsed.toFixed(0)} ms (${cold.workerMs.toFixed(0)} ms in the worker)`);
     assert(warm.elapsed <= 300, `Warm campaign playback took ${warm.elapsed.toFixed(0)} ms (${warm.workerMs.toFixed(0)} ms in the worker)`);
 
     const played = await evaluate(inspector, `(() => {
       const readFloors = window.readInspectorFloors = () =>
         [...document.querySelectorAll(".inspector-floor")].map((card) => ({
-          heading: card.querySelector("h3").textContent,
+          heading: card.querySelector("button span span").textContent,
           text: card.textContent,
-          combat: card.querySelector(".combat-trace summary")?.textContent.trim() ?? null,
+          combat: card.querySelector("[data-floor-combat]")?.textContent.trim() ?? null,
         }));
       const readSummary = window.readInspectorSummary = () => ({
         floors: readFloors(),
@@ -594,7 +597,8 @@ async function verify(devtools, browser, origin) {
         hp: Number(document.querySelector("#inspector-hp").textContent.split("/")[0]),
         decisions: Number(document.querySelector("#inspector-decisions").textContent),
         acts: Number(document.querySelector("#inspector-acts").textContent),
-        inventory: [...document.querySelectorAll("#inspector-summary details")].map(item => item.textContent.trim()),
+        deck: document.querySelector('[aria-label="Run HUD"] summary').textContent.trim(),
+        relics: [...document.querySelectorAll('ul[aria-label="Final relics"] li')].map(item => item.textContent),
       });
       return readSummary();
     })()`);
@@ -612,6 +616,8 @@ async function verify(devtools, browser, origin) {
       "closing the inspector cancels live model verification", 60_000);
     const reopened = await inspectorPlayback(evaluate, inspector, selector, second.manifest.model_revision);
     assert.equal(reopened.verification, "Replayed from recorded actions");
+    assert.deepEqual(reopened.calls, ["playback"], "reopening the workspace performs a fresh worker replay");
+    assert.equal(reopened.modelReads, 0);
     await evaluate(inspector, `(() => {
       const updates = window.inspectorUpdates = [];
       const observer = new MutationObserver(() => {
@@ -636,7 +642,7 @@ async function verify(devtools, browser, origin) {
     assert.deepEqual(verified, played);
     assert(replay.updates.length >= 2, "multiple floor updates render before the verified summary");
     assert(replay.updates.some(({ progress, floors }) =>
-      progress.startsWith(`Replaying seed ${seed} · Act `) &&
+      progress.startsWith(`Auditing seed ${seed} · Act `) &&
         floors.some(({ combat }) => /[1-9][0-9]* turns?$/.test(combat ?? ""))),
       "live floor updates include progress and combat turns");
     for (const { floors } of replay.updates) assert.deepEqual(floors, replay.floors.slice(0, floors.length));
@@ -644,10 +650,42 @@ async function verify(devtools, browser, origin) {
       chunk.summary.wins ? "won" : chunk.summary.losses ? "lost" : "capped",
       chunk.summary.hp, chunk.summary.decisions, 1 + chunk.summary.act_ii + chunk.summary.act_iii,
     ]);
-    assert.match(replay.inventory[0], /Final deck · [1-9][0-9]*/);
-    assert.match(replay.inventory[1], /Relics · \d+/);
+    assert.match(replay.deck, /Deck · [1-9][0-9]*/);
+    assert(replay.relics.length > 0);
 
     await evaluate(inspector, 'document.querySelector("#run-inspector button").click()');
+    await devtools.setMobileViewport(inspector, true);
+    const mobile = await inspectorPlayback(evaluate, inspector, selector, second.manifest.model_revision);
+    assert.equal(mobile.verification, "Replayed from recorded actions");
+    assert.deepEqual(mobile.calls, ["playback"]);
+    assert.equal(mobile.modelReads, 0);
+    assert.deepEqual(await mobileInspectorLayout(evaluate, inspector), {
+      viewport: [390, 844], bounds: [0, 0, 390, 844], overflow: false, deckVisible: true,
+    });
+    await evaluate(inspector, `(() => {
+      document.querySelector('[aria-label="Run HUD"] summary').click();
+      const act = document.querySelector("#inspector-act");
+      act.value = "1";
+      act.dispatchEvent(new Event("change", { bubbles: true }));
+    })()`);
+    const initialFloor = await evaluate(inspector, 'document.querySelector("#inspector-location").textContent');
+    assert.match(initialFloor, /^I \/ /);
+    await evaluate(inspector, `(() => {
+      const scrubber = document.querySelector("#inspector-scrubber");
+      scrubber.value = scrubber.max;
+      scrubber.dispatchEvent(new Event("input", { bubbles: true }));
+    })()`);
+    assert.notEqual(await evaluate(inspector, 'document.querySelector("#inspector-location").textContent'), initialFloor);
+    await evaluate(inspector, 'document.querySelector("#inspector-verify-model").click()');
+    await waitFor(() => evaluate(inspector, `(() => {
+      const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
+      if (error) throw new Error(error);
+      return document.querySelector("#inspector-verification")?.textContent === "Verified against campaign experience";
+    })()`), "model audit completes in the mobile Run Inspector", 60_000);
+    assert.deepEqual(await evaluate(inspector, "window.readInspectorSummary()"), played);
+
+    await evaluate(inspector, 'document.querySelector("#run-inspector button").click()');
+    await devtools.setMobileViewport(inspector, false);
     if (inspector === admin) {
       await evaluate(admin, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
     }
@@ -689,7 +727,7 @@ async function verify(devtools, browser, origin) {
 
     return {
       browser: browser.product, peers: 2, runsPerRound: runs, simulations: 4, rounds: roundReports, trends,
-      learnMs: Math.round(learnMs), totalMs: Math.round(performance.now() - launchTime), verifiedReplay: seed, playbackMs: { cold: Math.round(cold.elapsed), warm: Math.round(warm.elapsed) }, continuationStep: [first.training.strategic_optimizer_steps, first.training.optimizer_steps],
+      learnMs: Math.round(learnMs), totalMs: Math.round(performance.now() - launchTime), verifiedReplay: seed, playbackMs: { cold: Math.round(cold.elapsed), warm: Math.round(warm.elapsed), reopened: Math.round(reopened.elapsed), reopenedWorker: Math.round(reopened.workerMs) }, continuationStep: [first.training.strategic_optimizer_steps, first.training.optimizer_steps],
     };
   } finally {
     await devtools.call("Target.disposeBrowserContext", { browserContextId });

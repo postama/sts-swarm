@@ -3,10 +3,6 @@ export const workloadNames = {
   campaign_self_play: "Full-Run Self-Play",
 };
 
-export const characterNames = {
-  all: "All (4 characters)", ironclad: "Ironclad", silent: "Silent", defect: "Defect", watcher: "Watcher",
-};
-
 export const short = (value) => value?.slice(0, 8) ?? "—";
 export const rate = (peer) => peer.slotSimsPerSec.reduce((total, value) => total + value, 0);
 export const formatThroughput = (value) => value.toFixed(value > 0 && value < 0.1 ? 2 : 1);

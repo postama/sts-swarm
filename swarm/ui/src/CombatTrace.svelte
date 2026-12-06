@@ -1,42 +1,48 @@
 <script>
-  let { battle, initiallyOpen = false } = $props();
-  let expanded = $state(false);
+  import { entityName, entityTags } from "./entity_meta.js";
+
+  let { battle, playback } = $props();
+  const turn = $derived(playback.activeTurn);
 </script>
 
-<details class="combat-trace mt-3 rounded-lg border border-slate-600/60"
-  open={initiallyOpen} ontoggle={(event) => { expanded = event.currentTarget.open; }}>
-  <summary class="cursor-pointer px-3 py-2 text-sm font-semibold">
-    {battle.encounter ?? "Combat"} · {battle.outcome} · {battle.turns.length} {battle.turns.length === 1 ? "turn" : "turns"}
-  </summary>
-  {#if expanded}
-    <div class="grid gap-2 border-t border-slate-600/60 p-2">
-      {#each battle.turns as turn, index (turn.number)}
-        <details class="combat-turn rounded-md bg-slate-900/50" open={index === 0}>
-          <summary class="cursor-pointer px-3 py-2 text-sm font-medium">
-            Turn {turn.number}{turn.die ? ` · Die ${turn.die}` : ""}
-          </summary>
-          <div class="grid gap-2 px-3 pb-3 text-sm">
-            <p><strong>Hand</strong> <span class="muted">{turn.hand.map(({ name }) => name).join(", ") || "Empty"}</span></p>
-            {#if turn.enemies.length}
-              <ul class="muted grid gap-1">
-                {#each turn.enemies as enemy (enemy.id)}
-                  <li><strong>{enemy.name}</strong> · {enemy.hp}/{enemy.max_hp} HP · {enemy.block} Block · {enemy.intent}</li>
-                {/each}
-              </ul>
-            {/if}
-            <ol class="combat-actions list-decimal space-y-0.5 pl-5">
-              {#each turn.actions as action}
-                <li>{action.label}</li>
-              {/each}
-            </ol>
-            {#if turn.enemy_before && turn.enemy_after}
-              <p class="enemy-resources muted">
-                Enemy turn · HP {turn.enemy_before.hp} → {turn.enemy_after.hp} · Block {turn.enemy_before.block} → {turn.enemy_after.block}
-              </p>
-            {/if}
-          </div>
-        </details>
-      {/each}
+<section class="combat-trace mt-3 grid gap-3 border-t border-slate-700 pt-3 text-sm" aria-label="Combat trace">
+  <div class="flex flex-wrap items-end justify-between gap-2">
+    <p class="font-semibold">{battle.encounter ?? "Combat"} · {battle.outcome} · {battle.turns.length} {battle.turns.length === 1 ? "turn" : "turns"}</p>
+    {#if turn}
+      <label class="gap-1 text-xs">Combat turn
+        <select id="inspector-turn" class="min-h-11" value={playback.activeTurnIndex}
+          onchange={(event) => playback.jumpToTurn(Number(event.currentTarget.value))}>
+          {#each battle.turns as entry, index (entry.number)}
+            <option value={index}>Turn {entry.number}{entry.die ? ` · Die ${entry.die}` : ""}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+  </div>
+  {#if turn}
+    <div class="combat-turn grid gap-3">
+      <p><strong style:color={entityTags.card.color}>Opening hand</strong> <span class="muted">{turn.hand.map(entityName).join(", ") || "Empty"}</span></p>
+      {#if turn.enemies.length}
+        <div>
+          <h3 class="font-medium" style:color={entityTags.enemy.color}>Enemies at turn start</h3>
+          <ul class="muted mt-1 grid gap-1">
+            {#each turn.enemies as enemy (enemy.id)}
+              <li><strong>{entityName(enemy)}</strong> · {enemy.hp}/{enemy.max_hp} HP · {enemy.block} Block · {enemy.intent}</li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
+      <ol class="combat-actions list-decimal space-y-0.5 pl-6">
+        {#each turn.actions as action, index}
+          {@const current = index === playback.activeActionIndex}
+          <li class="rounded-md px-2 py-1.5" class:bg-emerald-950={current} aria-current={current ? "step" : undefined}>{action.label}</li>
+        {/each}
+      </ol>
+      {#if turn.enemy_before && turn.enemy_after}
+        <p class="enemy-resources muted">
+          Enemy turn · HP {turn.enemy_before.hp} → {turn.enemy_after.hp} · Block {turn.enemy_before.block} → {turn.enemy_after.block}
+        </p>
+      {/if}
     </div>
   {/if}
-</details>
+</section>

@@ -1,7 +1,8 @@
 <script>
   import { untrack } from "svelte";
   import { downloadJson } from "./experiment_export.js";
-  import { ascensionsFor, characterNames, shortExperiment } from "./metrics.js";
+  import { characterBadges, entityTags } from "./entity_meta.js";
+  import { ascensionsFor, shortExperiment } from "./metrics.js";
   import { aggregateTrends, campaignRounds, cardColumns, matchingRounds, mixMetrics, relicColumns,
     runEnderColumns, trendsJson, trendsMarkdown } from "./trends.js";
 
@@ -117,7 +118,7 @@
     </label>
     <label>Character
       <select id="trends-character" bind:value={character}>
-        {#each Object.entries(characterNames) as [key, name]}
+        {#each Object.entries(characterBadges) as [key, { name }]}
           <option value={key}>{name}</option>
         {/each}
       </select>
@@ -144,7 +145,7 @@
   </div>
 </section>
 
-{#snippet dataTable(id, title, columns, rows, empty, sorting, sort)}
+{#snippet dataTable(id, title, type, columns, rows, empty, sorting, sort)}
   {#if rows.length}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable table needs keyboard access.) -->
     <div class="table-scroll" role="region" aria-labelledby={id} tabindex="0">
@@ -166,7 +167,9 @@
             <tr>
               {#each columns as [key, , format]}
                 {#if key === "name"}
-                  <th scope="row" class="text-slate-100" title={entry.key}>{entry.name}</th>
+                  <th scope="row" class="text-slate-100" title={entry.key}>
+                    <span class="dot" aria-hidden="true" style:background={entityTags[type].color}></span>{entry.name}
+                  </th>
                 {:else}
                   <td class="text-right">{format(entry[key])}</td>
                 {/if}
@@ -203,13 +206,13 @@
         </label>
       </div>
     </div>
-    {@render dataTable("trends-cards", "Cards", cardColumns, searchRows(view.cards),
+    {@render dataTable("trends-cards", "Cards", "card", cardColumns, searchRows(view.cards),
       query ? "No matching cards." : "No cards meet the minimum offer count.", { key: sortBy, direction }, sortCards)}
   </section>
 
   <section class="panel" aria-labelledby="trends-relics">
     <div class="panel-heading"><h2 id="trends-relics">Relics</h2></div>
-    {@render dataTable("trends-relics", "Relics", relicColumns, searchRows(view.relics),
+    {@render dataTable("trends-relics", "Relics", "relic", relicColumns, searchRows(view.relics),
       query ? "No matching relics." : "No relics acquired in these rounds.",
       relicSort ?? { key: "acquired", direction: "desc" },
       (key) => { relicSort = nextSort(relicSort ?? { key: "acquired", direction: "desc" }, key); })}
@@ -217,7 +220,7 @@
 
   <section class="panel" aria-labelledby="trends-run-enders">
     <div class="panel-heading"><h2 id="trends-run-enders">Top Run-Enders</h2></div>
-    {@render dataTable("trends-run-enders", "Top Run-Enders", runEnderColumns, view.runEnders, "No encounters ended a run in these rounds.",
+    {@render dataTable("trends-run-enders", "Top Run-Enders", "enemy", runEnderColumns, view.runEnders, "No encounters ended a run in these rounds.",
       runEnderSort ?? { key: "deaths", direction: "desc" },
       (key) => { runEnderSort = nextSort(runEnderSort ?? { key: "deaths", direction: "desc" }, key); })}
   </section>

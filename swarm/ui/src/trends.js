@@ -1,6 +1,6 @@
 import { campaignCharacters } from "../../web/protocol.mjs";
 import { escapeMarkdown } from "./experiment_export.js";
-import { characterNames } from "./metrics.js";
+import { campaignCharacter, characterBadges, formatCatalogKey } from "./entity_meta.js";
 
 const ratio = (part, total) => total ? part / total : null;
 const integer = (value) => String(value);
@@ -29,14 +29,7 @@ export const runEnderColumns = [
   ["name", "Encounter"], ["deaths", "Deaths", integer], ["lossShare", "% of losses", percent],
 ];
 
-export function formatCatalogKey(key) {
-  return key.replace(/^BoardGame:/, "").replace(/^BG/, "").replace(/_[RGBPW](?=\+?$)/, "")
-    .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").replace(/([a-z0-9])([A-Z])/g, "$1 $2");
-}
-
 const workload = "campaign_self_play";
-const resolvedCharacter = (manifest, index) => manifest.character === "all"
-  ? campaignCharacters[(manifest.start_seed + index) % campaignCharacters.length] : manifest.character;
 
 export function campaignRounds(experiments) {
   return experiments.filter(({ manifest, training }) =>
@@ -47,7 +40,7 @@ export function matchingRounds(experiments, { ascension, series = "all", charact
   return campaignRounds(experiments).filter(({ manifest }) =>
     manifest.ascension === ascension && (series === "all" || manifest.series_id === series) &&
     (character === "all" || Array.from({ length: Math.min(manifest.chunk_count, campaignCharacters.length) },
-      (_, index) => resolvedCharacter(manifest, index)).includes(character)))
+      (_, index) => campaignCharacter(manifest.character, manifest.start_seed + index)).includes(character)))
     .sort((a, b) => a.manifest.created_at - b.manifest.created_at ||
       a.manifest.round - b.manifest.round || a.manifest.id.localeCompare(b.manifest.id));
 }
@@ -69,7 +62,7 @@ function compareRows(a, b, sortBy, direction) {
 
 function roundLosses({ manifest, results }, character) {
   return results.reduce((total, { chunk_index, summary }) =>
-    total + (character === "all" || resolvedCharacter(manifest, chunk_index) === character ? summary.losses : 0), 0);
+    total + (character === "all" || campaignCharacter(manifest.character, manifest.start_seed + chunk_index) === character ? summary.losses : 0), 0);
 }
 
 function pickRateDelta(rounds) {
@@ -171,7 +164,7 @@ export function trendsMarkdown(view) {
     "## Campaign Trends", "",
     `- Ascension: ${filters.ascension}`,
     `- Series: ${filters.series === "all" ? "All series" : escapeMarkdown(filters.series)}`,
-    `- Character: ${characterNames[filters.character]}`,
+    `- Character: ${characterBadges[filters.character].name}`,
     `- Min offers: ${filters.minOffers}`,
     `- Rounds loaded: ${roundsLoaded}/${roundsTotal}`,
     "", "### Decision & Pathing Mix", "",
