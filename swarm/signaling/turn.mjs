@@ -1,5 +1,7 @@
 import { publicApiHeaders } from "./durability.mjs";
 
+const ttl = 86_400;
+
 export async function handleTurnCredentials(request, env, fetchCredentials = fetch) {
   const headers = { ...publicApiHeaders, "Access-Control-Allow-Methods": "GET, OPTIONS" };
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
@@ -15,7 +17,7 @@ export async function handleTurnCredentials(request, env, fetchCredentials = fet
       {
         method: "POST",
         headers: { Authorization: `Bearer ${env.TURN_KEY_API_TOKEN}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ ttl: 3600 }),
+        body: JSON.stringify({ ttl }),
         signal: AbortSignal.timeout(4000),
         redirect: "manual",
       },
@@ -23,7 +25,7 @@ export async function handleTurnCredentials(request, env, fetchCredentials = fet
     if (response.ok) {
       const { iceServers } = await response.json();
       if (Array.isArray(iceServers) && iceServers.length) {
-        return Response.json({ iceServers }, { headers });
+        return Response.json({ iceServers, ttl }, { headers });
       }
     }
   } catch {

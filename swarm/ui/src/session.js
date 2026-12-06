@@ -361,7 +361,7 @@ export function createSession(onChange) {
       if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the room name.");
       const loadedReference = await referencePromise;
       if (!loadedReference) throw new Error("The native reference is unavailable.");
-      const resolved = await roomSettings(input.signaling, target, input.ice, defaults);
+      const resolved = roomSettings(input.signaling, target, input.ice, defaults);
       const publicKey = input.admin.trim();
       let access;
       if (workerInvite) {

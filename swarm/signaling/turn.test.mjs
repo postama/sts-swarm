@@ -20,7 +20,7 @@ test("unconfigured TURN and CORS preflight never contact the provider", async ()
   assert.equal((await handleTurnCredentials(request("PUT"), env, unexpectedFetch)).status, 405);
 });
 
-test("requests one-hour credentials and returns only the ICE-server list", async () => {
+test("requests 24-hour credentials and returns the ICE servers and TTL", async () => {
   const iceServers = [
     { urls: ["stun:stun.example:3478"] },
     { urls: ["turns:turn.example:443"], username: "temporary-user", credential: "temporary-password" },
@@ -30,7 +30,7 @@ test("requests one-hour credentials and returns only the ICE-server list", async
     assert.equal(options.method, "POST");
     assert.equal(options.headers.Authorization, "Bearer test-secret");
     assert.equal(options.headers["Content-Type"], "application/json");
-    assert.deepEqual(JSON.parse(options.body), { ttl: 3600 });
+    assert.deepEqual(JSON.parse(options.body), { ttl: 86_400 });
     assert.equal(options.redirect, "manual");
     return Response.json({ iceServers, unrelated: "hidden" }, { status: 201 });
   });
@@ -38,7 +38,7 @@ test("requests one-hour credentials and returns only the ICE-server list", async
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
   assert.equal(response.headers.get("Cross-Origin-Resource-Policy"), "cross-origin");
   assert.equal(response.headers.get("Cache-Control"), "no-store");
-  assert.deepEqual(await response.json(), { iceServers });
+  assert.deepEqual(await response.json(), { iceServers, ttl: 86_400 });
 });
 
 test("handles invalid, failed and unreachable provider responses", async () => {
@@ -59,15 +59,15 @@ test("handles invalid, failed and unreachable provider responses", async () => {
 
 test("automatic ICE uses the signaling host and respects local and manual connections", async (t) => {
   const iceServers = [{ urls: "turns:turn.example:443", username: "user", credential: "temporary" }];
-  let response = () => Response.json({ iceServers });
+  let response = () => Response.json({ iceServers, ttl: 86_400 });
   const fetch = t.mock.method(globalThis, "fetch", async () => response());
   const local = roomDefaults(new URL("http://127.0.0.1:8080"));
-  assert.deepEqual((await roomSettings(local.signaling, "practice", "", local)).iceServers, []);
+  assert.deepEqual(await roomSettings(local.signaling, "practice", "", local).getIceServers(), []);
   const hosted = roomDefaults(new URL("https://swarm.example"), "wss://signal.example");
-  assert.deepEqual((await roomSettings(hosted.signaling, "practice", "[]", hosted)).iceServers, []);
+  assert.deepEqual(await roomSettings(hosted.signaling, "practice", "[]", hosted).getIceServers(), []);
   assert.equal(fetch.mock.callCount(), 0);
 
-  assert.deepEqual((await roomSettings(hosted.signaling, "practice", "", hosted)).iceServers, iceServers);
+  assert.deepEqual(await roomSettings(hosted.signaling, "practice", "", hosted).getIceServers(), iceServers);
   assert.equal(fetch.mock.calls[0].arguments[0].href, "https://signal.example/turn-credentials");
   assert.equal(fetch.mock.calls[0].arguments[1].cache, "no-store");
 
@@ -78,6 +78,27 @@ test("automatic ICE uses the signaling host and respects local and manual connec
     () => { throw new Error("offline"); },
   ]) {
     response = missing;
-    assert.deepEqual((await roomSettings(hosted.signaling, "practice", "", hosted)).iceServers, fallback);
+    assert.deepEqual(await roomSettings(hosted.signaling, "practice", "", hosted).getIceServers(), fallback);
   }
+});
+
+test("refreshes after half the TTL and shares concurrent refreshes", async (t) => {
+  let now = 0;
+  let calls = 0;
+  t.mock.method(performance, "now", () => now);
+  t.mock.method(globalThis, "fetch", async () => calls++ === 2 ? new Response(null, { status: 502 }) :
+    Response.json({
+      ttl: 86_400, iceServers: [{ urls: "turns:turn.example", username: String(calls), credential: "temporary" }],
+    }));
+  const { getIceServers } = roomSettings("wss://signal.example", "main", "", { hosted: true });
+  const first = await getIceServers();
+  now = 43_199_999;
+  assert.equal(await getIceServers(), first);
+  now++;
+  const [second, concurrent] = await Promise.all([getIceServers(), getIceServers()]);
+  assert.equal(second[0].username, "2");
+  assert.equal(second, concurrent);
+  now *= 2;
+  assert.deepEqual(await getIceServers(), [{ urls: "stun:stun.cloudflare.com:3478" }]);
+  assert.equal(calls, 3);
 });

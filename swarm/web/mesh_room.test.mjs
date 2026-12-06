@@ -40,12 +40,13 @@ test("rejects mismatched engine hellos before sending a sync inventory", async (
     for (const [remote, version] of [["control_plane", "old"], ["popcorn", "old"], ["control_plane", null]]) {
       sent.length = 0;
       const mesh = new MeshRoom({
-        url: "ws://localhost/rooms/main", iceServers: [], replica: new Map(),
+        url: "ws://localhost/rooms/main", getIceServers: async () => [], replica: new Map(),
         hello: hello("local", local, "current"), rates: () => [], onChange() {},
         apply: () => assert.fail("Incompatible peers must never apply messages"), onError: assert.fail,
       });
       try {
         mesh.rtc.socket.onmessage({ data: JSON.stringify({ type: "peers", peers: ["remote"] }) });
+        await new Promise(setImmediate);
         const body = hello("remote", remote, version);
         const data = version ? encode(wireMessage("hello", body)) :
           JSON.stringify({ ...body, type: "hello", protocol_version: protocolVersion });

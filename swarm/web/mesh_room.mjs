@@ -31,7 +31,7 @@ export function rememberRoomPin(origin, authority) {
   localStorage.setItem(roomPinKey(origin, authority.room), authority.publicHex);
 }
 
-export async function roomSettings(signaling, room, ice, { hosted }) {
+export function roomSettings(signaling, room, ice, { hosted }) {
   const url = new URL(signaling);
   if (!["ws:", "wss:"].includes(url.protocol) || url.username || url.password) {
     throw new Error("Use a ws:// or wss:// signaling URL");
@@ -39,31 +39,50 @@ export async function roomSettings(signaling, room, ice, { hosted }) {
   url.pathname = `/rooms/${room}`;
   url.search = "";
   url.hash = "";
-  const iceServers = ice.trim() ? JSON.parse(ice) : hosted ? await hostedIceServers(url) : [];
+  const iceServers = ice.trim() ? JSON.parse(ice) : [];
   if (!Array.isArray(iceServers)) throw new Error("ICE servers must be a JSON array");
-  return { url, iceServers };
+  return { url, getIceServers: !ice.trim() && hosted ? hostedIceServers(url) : async () => iceServers };
 }
 
-async function hostedIceServers(signaling) {
+function hostedIceServers(signaling) {
   const stun = [{ urls: "stun:stun.cloudflare.com:3478" }];
-  if (signaling.protocol !== "wss:") return stun;
+  if (signaling.protocol !== "wss:") return async () => stun;
   const url = new URL("/turn-credentials", signaling);
   url.protocol = "https:";
-  try {
-    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) });
-    if (response.ok) {
-      const { iceServers } = await response.json();
-      if (Array.isArray(iceServers) && iceServers.length && iceServers.every((server) => {
-        const urls = [server?.urls].flat();
-        return urls.length && urls.every((url) => typeof url === "string" && /^(stun|stuns|turn|turns):/.test(url)) &&
-          (!urls.some((url) => /^turns?:/.test(url)) ||
-            (typeof server.username === "string" && typeof server.credential === "string"));
-      })) return iceServers;
+  let cached;
+  let pending;
+  let retryAt = 0;
+  return async () => {
+    const now = performance.now();
+    if (cached && now < cached.expiresAt - cached.ttl / 2) return cached.iceServers;
+    if (now < retryAt) return stun;
+    return pending ??= refresh(now).finally(() => { pending = undefined; });
+  };
+
+  async function refresh(now) {
+    try {
+      const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+      if (response.ok) {
+        const { iceServers, ttl } = await response.json();
+        if (Number.isSafeInteger(ttl) && ttl > 0 && Array.isArray(iceServers) &&
+            iceServers.length && iceServers.every(validIceServer)) {
+          cached = { iceServers, ttl: ttl * 1000, expiresAt: now + ttl * 1000 };
+          return iceServers;
+        }
+      }
+    } catch {
+      // An unreachable TURN endpoint still permits direct ICE and STUN.
     }
-  } catch {
-    // A missing or unreachable TURN endpoint still permits direct ICE and STUN.
+    retryAt = performance.now() + 5000;
+    return stun;
   }
-  return stun;
+}
+
+function validIceServer(server) {
+  const urls = [server?.urls].flat();
+  return urls.length && urls.every((url) => typeof url === "string" && /^(stun|stuns|turn|turns):/.test(url)) &&
+    (!urls.some((url) => /^turns?:/.test(url)) ||
+      (typeof server.username === "string" && typeof server.credential === "string"));
 }
 
 export class MeshRoom {
@@ -76,7 +95,7 @@ export class MeshRoom {
   engineMismatch = false;
   sync = { requests: 0, sentManifests: 0, sentResults: 0 };
 
-  constructor({ url, iceServers, hello, replica, apply, rates, onChange, onError, blobs }) {
+  constructor({ url, getIceServers, hello, replica, apply, rates, onChange, onError, blobs }) {
     this.hello = wireMessage("hello", hello);
     this.replica = replica;
     this.apply = apply;
@@ -84,7 +103,7 @@ export class MeshRoom {
     this.onChange = onChange;
     this.blobs = blobs;
     this.rtc = new RtcRoom({
-      url, iceServers, peerId: hello.peer_id, onJoined: onChange, onError,
+      url, getIceServers, peerId: hello.peer_id, onJoined: onChange, onError,
       onOpen: (peer) => {
         this.#peers.add(peer);
         peer.syncTimeout = setTimeout(() => peer.connection.close(), 15_000);

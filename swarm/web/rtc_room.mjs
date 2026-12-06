@@ -4,9 +4,9 @@ export class RtcRoom {
   #closed = false;
   #reconnect;
 
-  constructor({ url, peerId, iceServers, onJoined, onOpen, onMessage, onClose, onError }) {
+  constructor({ url, peerId, getIceServers, onJoined, onOpen, onMessage, onClose, onError }) {
     this.peerId = peerId;
-    this.iceServers = iceServers;
+    this.getIceServers = getIceServers;
     this.onOpen = onOpen;
     this.onMessage = onMessage;
     this.onClose = onClose;
@@ -62,24 +62,28 @@ export class RtcRoom {
   }
 
   #enqueue(remoteId, operation, initiate = false) {
-    let peer;
-    try {
-      peer = this.#peers.get(remoteId) ?? this.#connect(remoteId, initiate);
-    } catch (error) {
-      this.onError(error);
-      return;
-    }
-    peer.signaling = peer.signaling.then(() => operation(peer)).catch((error) => {
-      if (this.#peers.get(peer.remoteId) !== peer) return;
+    const peer = this.#peers.get(remoteId) ?? this.#connect(remoteId, initiate);
+    peer.signaling = peer.signaling.then(() => {
+      if (this.#peers.get(remoteId) === peer) return operation(peer);
+    }).catch((error) => {
+      if (this.#peers.get(remoteId) !== peer) return;
       console.warn("WebRTC negotiation failed", error);
       this.#drop(peer);
     });
   }
 
   #connect(remoteId, initiate) {
-    const connection = new RTCPeerConnection({ iceServers: this.iceServers });
-    const peer = { remoteId, connection, pendingIce: [], signaling: Promise.resolve() };
+    const peer = { remoteId, pendingIce: [] };
     this.#peers.set(remoteId, peer);
+    peer.signaling = this.#openConnection(peer, initiate);
+    return peer;
+  }
+
+  async #openConnection(peer, initiate) {
+    const iceServers = await this.getIceServers();
+    const { remoteId } = peer;
+    if (this.#peers.get(remoteId) !== peer) return;
+    const connection = peer.connection = new RTCPeerConnection({ iceServers });
     connection.onicecandidate = ({ candidate }) => {
       if (candidate) this.#signal(remoteId, { candidate: candidate.toJSON() });
     };
@@ -88,7 +92,6 @@ export class RtcRoom {
     };
     connection.ondatachannel = ({ channel }) => this.#bind(peer, channel);
     if (initiate) this.#bind(peer, connection.createDataChannel("spire-swarm-v3"));
-    return peer;
   }
 
   #bind(peer, channel) {
@@ -122,7 +125,7 @@ export class RtcRoom {
   #drop(peer, retry = true) {
     if (this.#peers.get(peer.remoteId) !== peer) return;
     this.#peers.delete(peer.remoteId);
-    peer.connection.close();
+    peer.connection?.close();
     this.onClose(peer);
     if (retry && this.peerId < peer.remoteId) {
       setTimeout(() => {
@@ -135,8 +138,8 @@ export class RtcRoom {
 
   connections() {
     return [...this.#peers.values()].map(({ remoteId, connection, channel }) => ({
-      peer: remoteId, ice: connection.iceConnectionState, rtc: connection.connectionState,
-      channel: channel?.readyState, signaling: connection.signalingState,
+      peer: remoteId, ice: connection?.iceConnectionState, rtc: connection?.connectionState,
+      channel: channel?.readyState, signaling: connection?.signalingState,
     }));
   }
 
