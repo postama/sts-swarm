@@ -4,8 +4,10 @@
   import { defaultArchitecture } from "../../web/tactical_schema.mjs";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
-  import { experimentExport, experimentMarkdown } from "./experiment_export.js";
-  import { chartMetrics, convergenceData, gameplayStats, metricsFor, progressData, runProgress, runStatus,
+  import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown,
+    experimentExport, experimentMarkdown } from "./experiment_export.js";
+  import { ascensionsFor, chartMetrics, comparisonData, convergenceData, evalAvailable, filterExperiments,
+    formatElapsed, gameplayStats, groupSeries, metricsFor, overlayData, progressData, runProgress, runStatus,
     seedRange, short, shortExperiment, summary, trainingLosses, workloadNames } from "./metrics.js";
 
   let { report, session, detail, openDetail, closeDetail } = $props();
@@ -13,17 +15,33 @@
   let inspected = $state();
   let workloadFilter = $state("");
   let chartWorkload = $derived(workloadFilter || report.experiments[0]?.manifest.workload || "tactical_self_play");
+  let ascensionChoices = $state({});
+  let ascensions = $derived(ascensionsFor(report.experiments, chartWorkload));
+  let chartAscension = $derived(ascensions.includes(ascensionChoices[chartWorkload])
+    ? ascensionChoices[chartWorkload] : ascensions[0] ?? 0);
+  let filtered = $derived(filterExperiments(report.experiments, chartWorkload, chartAscension));
+  let groups = $derived(groupSeries(filtered));
+  let chartLearned = $derived(learnedWorkload(chartWorkload));
+  let sourceChoices = $state({});
+  let filterKey = $derived(`${chartWorkload}:${chartAscension}`);
+  let chartSource = $derived(sourceChoices[filterKey] ?? (evalAvailable(groups) ? "eval" : "training"));
+  let chartAxis = $state("runs");
   let overviewChoices = $state({});
   let detailChoices = $state({});
-  let overviewMetric = $derived(overviewChoices[chartWorkload] ?? metricsFor(chartWorkload, true)[0]);
-  let chart = $derived(progressData(report.experiments, chartWorkload, overviewMetric));
+  let includeLoss = $derived(chartLearned && chartSource === "training");
+  let metricKey = $derived(`${chartWorkload}:${chartSource}`);
+  let overviewMetric = $derived(overviewChoices[metricKey] ?? metricsFor(chartWorkload, includeLoss)[0]);
+  let chart = $derived(chartLearned ? { series: overlayData(groups, overviewMetric, chartSource, chartAxis) } :
+    progressData(report.experiments, chartWorkload, overviewMetric, chartAscension));
+  let comparison = $derived(comparisonData(groups, chartWorkload, chartAscension, report.compute));
+  let comparisonNotice = $state();
   let detailWorkload = $derived(selected?.manifest.workload);
   let detailMetric = $derived(detailChoices[detailWorkload] ?? metricsFor(detailWorkload)[0]);
   let convergence = $derived(convergenceData(selected?.manifest, selected?.results ?? [], detailMetric));
   let active = $derived(report.experiments.filter(({ manifest, lifecycle, results }) =>
     lifecycle.status === "active" && results.length < manifest.chunk_count).length);
   let dialog;
-  let form;
+  let launchForm = $state(0);
   let heuristic = $state(false);
   let benchmark = $state("combat");
   let selfPlay = $state("tactical_self_play");
@@ -44,10 +62,8 @@
     benchmark = "combat";
     selfPlay = "tactical_self_play";
     startingChoice = undefined;
+    launchForm++;
     await tick();
-    form.reset();
-    form.elements.starting.value = starting;
-    for (const section of form.querySelectorAll("details")) section.open = false;
     launchError = "";
     dialog.showModal();
   }
@@ -78,12 +94,30 @@
   function downloadExperiment() {
     const data = exportData();
     const { id, workload } = data.manifest;
-    const href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }));
+    downloadJson(`${workload}-${shortExperiment(id)}.json`, JSON.stringify(data, null, 2) + "\n");
+  }
+
+  function downloadJson(filename, json) {
+    const href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = href;
-    link.download = `${workload}-${shortExperiment(id)}.json`;
+    link.download = filename;
     link.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
+  }
+
+  async function copyComparison() {
+    const key = filterKey;
+    try {
+      await navigator.clipboard.writeText(comparisonMarkdown(comparison));
+      comparisonNotice = { key, text: "Comparison copied." };
+    } catch {
+      comparisonNotice = { key, text: "Could not copy the comparison. Check your clipboard permissions." };
+    }
+  }
+
+  function downloadComparison() {
+    downloadJson(`${chartWorkload}-a${chartAscension}-comparison.json`, comparisonJson(comparison));
   }
 
   async function launch(event) {
@@ -126,7 +160,7 @@
       learning = {
         width, layers, heads, rounds, starting: fields.get("starting"),
         simulations: Number(fields.get("simulations")), learning_rate: Number(fields.get("learning_rate")),
-        eval_runs: evalRuns, ...(evalRuns ? { eval_start_seed: evalSeed } : {}), ...(label ? { label } : {}),
+        eval_runs: evalRuns, eval_start_seed: evalSeed, ...(label ? { label } : {}),
       };
     }
     launchError = "";
@@ -293,10 +327,10 @@
     <div><dt>Aggregate sims/s</dt><dd>{report.simsPerSec.toFixed(1)}</dd></div>
     <div><dt>Active / total experiments</dt><dd>{active} <span class="muted">/</span> {report.experiments.length}</dd></div>
   </dl>
-  <section class="panel">
+  <section class="panel" aria-labelledby="progress-title">
     <div class="panel-heading">
-      <h2>Progress Across Runs</h2>
-      <div class="grid grid-cols-2 gap-2">
+      <h2 id="progress-title">Progress Across Runs</h2>
+      <div class="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         <label class="gap-1 text-xs">Workload
           <select id="chart-workload" value={chartWorkload} class="py-1.5 text-sm"
             onchange={(event) => { workloadFilter = event.currentTarget.value; }}>
@@ -305,12 +339,75 @@
             {/each}
           </select>
         </label>
+        <label class="gap-1 text-xs">Ascension
+          <select id="chart-ascension" value={chartAscension} class="py-1.5 text-sm"
+            onchange={(event) => { ascensionChoices[chartWorkload] = Number(event.currentTarget.value); }}>
+            {#each ascensions.length ? ascensions : [0] as level}
+              <option value={level}>A{level}</option>
+            {/each}
+          </select>
+        </label>
+        {#if chartLearned}
+          <label class="gap-1 text-xs">Source
+            <select id="chart-source" value={chartSource} class="py-1.5 text-sm"
+              onchange={(event) => { sourceChoices[filterKey] = event.currentTarget.value; }}>
+              <option value="eval">Held-out Eval</option>
+              <option value="training">Training Self-Play</option>
+            </select>
+          </label>
+          <label class="gap-1 text-xs">X-axis
+            <select id="chart-axis" bind:value={chartAxis} class="py-1.5 text-sm">
+              <option value="runs">Cumulative Runs</option>
+              <option value="elapsed">Elapsed Time</option>
+            </select>
+          </label>
+        {/if}
         {@render metricControl("chart-metric", chartWorkload, overviewMetric,
-          (event) => { overviewChoices[chartWorkload] = event.currentTarget.value; }, true)}
+          (event) => { overviewChoices[metricKey] = event.currentTarget.value; }, includeLoss)}
       </div>
     </div>
-    <LineChart label="Progress Across Runs" labels={chart.labels} series={chart.series}
-      metric={chartMetrics[overviewMetric]} xTitle="Run / Round #" details={chart.details} />
+    {#key chartLearned}
+      <LineChart label="Progress Across Runs" labels={chart.labels} series={chart.series}
+        metric={chartMetrics[overviewMetric]} linear={chartLearned}
+        xTitle={chartLearned ? (chartAxis === "elapsed" ? "Elapsed Time" : "Cumulative Runs") : "Run / Round #"}
+        xFormat={chartLearned && chartAxis === "elapsed" ? formatElapsed : undefined} details={chart.details} />
+    {/key}
+    {#if chartLearned && !chart.series.length}
+      <p class="empty">{chartSource === "eval" ? "No completed held-out evaluations at this Ascension." : "No training results for this selection."}</p>
+    {/if}
+  </section>
+  <section class="panel" aria-labelledby="comparison-title">
+    <div class="panel-heading">
+      <h2 id="comparison-title">Experiment Comparison</h2>
+      <div class="flex flex-wrap gap-2">
+        <button id="copy-comparison" class="text-sm" onclick={copyComparison}>Copy Markdown</button>
+        <button id="export-comparison" class="text-sm" onclick={downloadComparison}>Export JSON</button>
+      </div>
+      <span class="muted text-sm empty:hidden" role="status">{comparisonNotice?.key === filterKey ? comparisonNotice.text : ""}</span>
+    </div>
+    {#if comparison.rows.length}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users can scroll the comparison table.) -->
+      <div class="overflow-x-auto" role="region" aria-label="Experiment Comparison table" tabindex="0">
+        <table aria-labelledby="comparison-title" class="text-xs">
+          <thead><tr>{#each comparisonColumns as column}<th scope="col">{column}</th>{/each}</tr></thead>
+          <tbody>
+            {#each comparison.rows as row (row.seriesId)}
+              <tr data-series={row.seriesId} class="align-top">
+                <th scope="row" class="whitespace-normal">
+                  <button class="text-button min-w-28 max-w-52 text-left break-words" title={row.seriesId}
+                    onclick={() => openDetail(row.latestRound)}>{row.label}</button>
+                </th>
+                {#each comparisonCells(row).slice(1) as cell}
+                  <td>{#each [cell].flat() as line}<div>{line}</div>{/each}</td>
+                {/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {:else}
+      <p class="empty">No series for this workload and Ascension.</p>
+    {/if}
   </section>
   <section class="panel">
     <div class="panel-heading"><h2>Experiment list</h2><span class="muted text-sm">{report.experiments.length} total</span></div>
@@ -321,7 +418,7 @@
       {@const progress = runProgress(manifest, metrics.count)}
       <article class="experiment-row">
         <div class="min-w-0">
-          <button class="text-button" data-experiment={manifest.id}
+          <button class="text-button max-w-full break-words" data-experiment={manifest.id}
             onclick={() => openDetail(manifest.id)}>{manifest.label || workloadNames[manifest.workload]} <span class="muted font-mono text-xs">{shortExperiment(manifest.id)}</span></button>
           <div class="mt-1 flex flex-wrap items-center gap-2">
             <span id={manifest.id === report.selectedId ? "lifecycle" : undefined} class="badge" class:positive={["Active", "Complete"].includes(status)}>{status}</span>
@@ -361,7 +458,8 @@
 
 <dialog bind:this={dialog} aria-labelledby="new-title">
   <div class="panel-heading"><h2 id="new-title">{workloadNames[workload]}</h2><button aria-label="Close new experiment" onclick={() => dialog.close()}>Close</button></div>
-  <form id="experiment" bind:this={form} class="grid grid-cols-2 gap-3" onsubmit={launch} oninput={() => { launchError = ""; }}>
+  {#key launchForm}
+  <form id="experiment" class="grid grid-cols-2 gap-3" onsubmit={launch} oninput={() => { launchError = ""; }}>
     {#if !heuristic}
       <label class="col-span-2">Self-play workload
         <select id="self-play-workload" bind:value={selfPlay} onchange={() => { startingChoice = undefined; }}>
@@ -428,4 +526,5 @@
     {#if launchError || report.error}<p class="error col-span-2" role="alert">{launchError || report.error}</p>{/if}
     <button id="launch" class="primary col-span-2" disabled={!report.canSign || report.busy || report.initializing || !report.engineVersion}>Launch experiment</button>
   </form>
+  {/key}
 </dialog>

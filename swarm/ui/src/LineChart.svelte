@@ -7,7 +7,7 @@
 
   Chart.register(CategoryScale, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip);
 
-  let { label, labels, series, metric, xTitle, details } = $props();
+  let { label, labels = [], series, metric, xTitle, details, linear = false, xFormat } = $props();
   let canvas;
   let chart = $state.raw();
 
@@ -24,19 +24,23 @@
         animation: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { display: !xTitle, position: "bottom", labels: { color: tickColor, usePointStyle: true, boxWidth: 8 } },
+          legend: { position: "bottom", labels: { color: tickColor, usePointStyle: true, boxWidth: 8 } },
           tooltip: {
             callbacks: {
-              label: ({ dataset, parsed }) =>
-                `${dataset.label}: ${metric ? parsed.y : formatThroughput(parsed.y)}${metric?.percent ? "%" : ""}`,
-              afterBody: ([point]) => details?.[point.dataIndex],
+              title: ([point]) => linear ? point.dataset.label : point.label,
+              label: ({ dataset, parsed }) => {
+                const value = metric ? (linear ? Number(parsed.y.toFixed(4)) : parsed.y) : formatThroughput(parsed.y);
+                return `${linear ? metric.label : dataset.label}: ${value}${metric?.percent ? "%" : ""}`;
+              },
+              afterBody: ([point]) => linear ? point.raw.details : details?.[point.dataIndex],
             },
           },
         },
         scales: {
           x: {
+            ...(linear ? { type: "linear", beginAtZero: true } : {}),
             ticks: { color: tickColor, maxTicksLimit: 6, maxRotation: 0 }, grid: { display: false },
-            title: { display: Boolean(xTitle), text: xTitle, color: tickColor },
+            title: { color: tickColor },
           },
           y: { beginAtZero: true, grid, ticks: { color: tickColor } },
         },
@@ -47,6 +51,15 @@
 
   $effect(() => {
     if (!chart) return;
+    const x = chart.options.scales.x;
+    if (linear) {
+      x.ticks.callback = xFormat ?? ((value) => value);
+      x.ticks.precision = xFormat ? undefined : 0;
+    }
+    x.title.text = xTitle;
+    x.title.display = Boolean(xTitle);
+    chart.options.interaction.mode = linear ? "nearest" : "index";
+    chart.options.plugins.legend.display = linear || !xTitle;
     if (metric) {
       const y = chart.options.scales.y;
       y.max = metric.percent ? 100 : undefined;

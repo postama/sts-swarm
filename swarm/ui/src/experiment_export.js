@@ -1,4 +1,4 @@
-import { runStatus, summary, trainingLosses, workloadNames } from "./metrics.js";
+import { evalSeedText, formatElapsed, runStatus, summary, trainingLosses, workloadNames } from "./metrics.js";
 
 const percent = (part, total) => total ? 100 * part / total : null;
 const decimal = (value, places = 1) => value?.toFixed(places) ?? "—";
@@ -77,4 +77,52 @@ export function experimentMarkdown({ manifest, aggregate, status, perPeer, parit
     ...(perPeer.length ? perPeer.map(({ peerId, chunks }) => `- \`${peerId}\`: ${chunks}`) : ["No results yet."]),
     "",
   ].join("\n");
+}
+
+export const comparisonColumns = [
+  "Series", "Config", "Rounds / Runs", "Elapsed Time", "Held-out Eval", "Latest Loss", "Status",
+];
+
+export function comparisonCells(row) {
+  const { config, evalMetrics } = row;
+  const architecture = config.width == null ? "—" : [
+    `${config.width}×${config.layers}×${config.heads}`,
+    `lr ${config.learningRate} · ${config.simulations} sims`,
+    evalSeedText(config.evalStartSeed, config.evalRuns),
+  ];
+  const evaluation = !evalMetrics ? "—" : [
+    `Round ${row.evalRound}`,
+    ...(Object.hasOwn(evalMetrics, "meanFloors") ? [
+      `Mean Floors ${decimal(evalMetrics.meanFloors)}`,
+      `Act II ${percentText(evalMetrics.actIIPercent)} · Act III ${percentText(evalMetrics.actIIIPercent)}`,
+      `Win ${percentText(evalMetrics.winPercent)}`,
+    ] : [`Win ${percentText(evalMetrics.winPercent)} · Mean HP ${decimal(evalMetrics.meanHp)}`]),
+  ];
+  return [
+    row.label, architecture,
+    [`${row.roundsCompleted}/${row.roundsTotal} rounds`, `${row.runsCompleted}/${row.runsTotal ?? "—"} runs`],
+    formatElapsed(row.elapsedSeconds), evaluation,
+    row.losses.length ? row.losses.map(([label, loss]) => `${label} ${decimal(loss, 4)}`) : "—",
+    row.status,
+  ];
+}
+
+export function comparisonMarkdown({ workload, ascension, rows }) {
+  const escapeCell = (value) => value.replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char])
+    .replace(/[\\|`*_\[\]~]/g, "\\$&").replace(/\r?\n|\r/g, " ");
+  const tableRow = (cells) => `| ${cells.join(" | ")} |`;
+  return [
+    `## Experiment Comparison · ${workloadNames[workload]} · Ascension ${ascension}`, "",
+    tableRow(comparisonColumns), tableRow(comparisonColumns.map(() => "---")),
+    ...rows.map((row) => {
+      const cells = comparisonCells(row);
+      cells[0] = [row.label, row.seriesId];
+      return tableRow(cells.map((cell) => [cell].flat().map(escapeCell).join("<br>")));
+    }),
+    "",
+  ].join("\n");
+}
+
+export function comparisonJson(comparison) {
+  return JSON.stringify(comparison, null, 2) + "\n";
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { experimentExport, experimentMarkdown } from "./experiment_export.js";
+import { comparisonJson, comparisonMarkdown, experimentExport, experimentMarkdown } from "./experiment_export.js";
 
 const run = {
   manifest: {
@@ -47,4 +47,27 @@ test("Full-Run Self-Play uses empty values when observations are unavailable", (
     "strategicLoss", "tacticalLoss", "elapsedSeconds", "simsPerSec",
   ]) assert.equal(data.aggregate[key], null, key);
   assert.match(experimentMarkdown(data), /^- Elapsed sims\/s: —$/m);
+});
+
+test("comparison exports preserve workload, Ascension, and every row, escaping Markdown labels", () => {
+  const row = {
+    seriesId: "series-one", label: "A | B <C> *test*",
+    config: { width: 24, layers: 2, heads: 4, learningRate: 0.003, simulations: 6, evalRuns: 8, evalStartSeed: 1_000_000 },
+    roundsCompleted: 1, roundsTotal: 2, runsCompleted: 10, runsTotal: 20, elapsedSeconds: 90,
+    evalRound: 1, evalMetrics: { meanFloors: 10.125, actIIPercent: 75, actIIIPercent: 25, winPercent: 12.5 },
+    losses: [["Strategic loss", -0.125], ["Tactical loss", 0.5]], status: "Active",
+  };
+  const data = {
+    workload: "campaign_self_play", ascension: 6,
+    rows: [row, { ...row, seriesId: "series-two", label: "Pending", evalMetrics: null, losses: [], status: "Eval queued" }],
+  };
+  assert.deepEqual(JSON.parse(comparisonJson(data)), data);
+  const markdown = comparisonMarkdown(data);
+  assert.equal(markdown.split("\n").filter((line) => line.startsWith("|")).length, 4);
+  for (const text of [
+    "Full-Run Self-Play · Ascension 6", "A \\| B &lt;C&gt; \\*test\\*<br>series-one",
+    "24×2×4<br>lr 0.003 · 6 sims<br>Eval seeds 1000000–1000007", "1/2 rounds<br>10/20 runs",
+    "1.5 min", "Mean Floors 10.1<br>Act II 75.0% · Act III 25.0%<br>Win 12.5%",
+    "Strategic loss -0.1250<br>Tactical loss 0.5000", "Pending<br>series-two", "| — | — | Eval queued |",
+  ]) assert.ok(markdown.includes(text), text);
 });
