@@ -40,7 +40,9 @@ defmodule SpireML.Tactical.Baseline do
 
     offense =
       Enum.sum(
-        for {id, %{delta: delta, alive: alive}} <- preview.actors, id != player, delta do
+        for {id, %{delta: delta, alive: alive}} <- Enum.sort(preview.actors),
+            id != player,
+            delta do
           -delta.hp - 0.35 * delta.block + 0.4 * delta.vulnerable + if(alive, do: 0, else: 2)
         end
       )

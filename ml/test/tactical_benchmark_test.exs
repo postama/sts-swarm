@@ -53,6 +53,36 @@ defmodule SpireML.TacticalBenchmarkTest do
     end
   end
 
+  test "the greedy baseline sums actor deltas in actor ID order before resolving ties" do
+    delta = %{hp: 0, block: 0, vulnerable: 0, strength: 0, energy: 0}
+
+    # Use enough actors to exercise hash-map enumeration. In ID order the three
+    # nonzero contributions are 0.4, 1.0, and -1.4, which sum to exactly zero.
+    actors =
+      Map.new(0..33, fn id ->
+        delta =
+          case id do
+            2 -> %{delta | vulnerable: 1}
+            3 -> %{delta | hp: -1}
+            4 -> %{delta | block: 4}
+            _ -> delta
+          end
+
+        {id, %{delta: delta, alive: true}}
+      end)
+
+    frame = %{
+      observation: %{player: 0},
+      actions: [:end_turn, :play],
+      previews: [
+        %{end_turn: %{net_hp_loss_if_end_turn: 0}},
+        %{actors: actors, known_cards_drawn_count: 0}
+      ]
+    }
+
+    assert Baseline.greedy_action(frame) == :end_turn
+  end
+
   test "expanded Act I includes elites with the drafted deck" do
     cases = Benchmark.cases(:act_one, 1..1, :expanded)
     assert length(cases) == 7
