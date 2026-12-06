@@ -257,11 +257,10 @@ npx wrangler secret put TURN_KEY_API_TOKEN --config signaling/wrangler.toml
 npx wrangler deploy --config signaling/wrangler.toml
 ```
 
-Reload both devices after enabling TURN. Each connection requests a new
-one-hour credential. The Worker keeps the service secret server-side. The
-credential endpoint has the same public CORS policy as the blob API, so
-anyone who can reach it can request credentials. Apply access or rate
-limits if exposing it beyond trusted testing. To supply your own ICE
+Reload both devices after enabling TURN. The Worker keeps the service secret
+server-side and issues 24-hour credentials to same-origin browser requests.
+Automatic ICE falls back to Cloudflare STUN when the signaling origin differs
+from the page origin. To supply your own ICE
 configuration, open **Debug / Advanced → Edit connection settings** and enter
 the JSON array before reconnecting.
 

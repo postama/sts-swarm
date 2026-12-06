@@ -3,20 +3,38 @@ import { test } from "node:test";
 import { roomDefaults, roomSettings } from "../web/mesh_room.mjs";
 import { handleTurnCredentials } from "./turn.mjs";
 
-const request = (method = "GET") => new Request("https://swarm.example/turn-credentials", { method });
+const origin = "https://swarm.example";
+const request = (method = "GET", headers = { "Sec-Fetch-Site": "same-origin" }) =>
+  new Request(`${origin}/turn-credentials`, { method, headers });
 const env = { TURN_KEY_ID: "test-key", TURN_KEY_API_TOKEN: "test-secret" };
 
-test("unconfigured TURN and CORS preflight never contact the provider", async () => {
+test("cross-origin TURN requests never contact the provider", async () => {
+  const unexpectedFetch = () => assert.fail("Unexpected credential request");
+  for (const [method, headers] of [
+    ["GET", {}],
+    ["GET", { "Sec-Fetch-Site": "cross-site" }],
+    ["GET", { "Sec-Fetch-Site": "same-site" }],
+    ["GET", { Origin: "null" }],
+    ["GET", { Origin: "https://third-party.example", "Sec-Fetch-Site": "same-origin" }],
+    ["OPTIONS", { Origin: "https://third-party.example" }],
+  ]) {
+    const response = await handleTurnCredentials(request(method, headers), env, unexpectedFetch);
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+  }
+});
+
+test("unconfigured TURN and unsupported methods never contact the provider", async () => {
   const unexpectedFetch = () => assert.fail("Unexpected credential request");
   for (const config of [{}, { TURN_KEY_ID: env.TURN_KEY_ID }, { TURN_KEY_API_TOKEN: env.TURN_KEY_API_TOKEN }]) {
     const response = await handleTurnCredentials(request(), config, unexpectedFetch);
     assert.equal(response.status, 501);
-    assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
     assert.equal(response.headers.get("Cache-Control"), "no-store");
   }
   const preflight = await handleTurnCredentials(request("OPTIONS"), env, unexpectedFetch);
-  assert.equal(preflight.status, 204);
-  assert.equal(preflight.headers.get("Access-Control-Allow-Methods"), "GET, OPTIONS");
+  assert.equal(preflight.status, 405);
   assert.equal((await handleTurnCredentials(request("PUT"), env, unexpectedFetch)).status, 405);
 });
 
@@ -25,7 +43,7 @@ test("requests 24-hour credentials and returns the ICE servers and TTL", async (
     { urls: ["stun:stun.example:3478"] },
     { urls: ["turns:turn.example:443"], username: "temporary-user", credential: "temporary-password" },
   ];
-  const response = await handleTurnCredentials(request(), env, async (url, options) => {
+  const response = await handleTurnCredentials(request("GET", { Origin: origin }), env, async (url, options) => {
     assert.equal(url, "https://rtc.live.cloudflare.com/v1/turn/keys/test-key/credentials/generate-ice-servers");
     assert.equal(options.method, "POST");
     assert.equal(options.headers.Authorization, "Bearer test-secret");
@@ -35,8 +53,8 @@ test("requests 24-hour credentials and returns the ICE servers and TTL", async (
     return Response.json({ iceServers, unrelated: "hidden" }, { status: 201 });
   });
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
-  assert.equal(response.headers.get("Cross-Origin-Resource-Policy"), "cross-origin");
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+  assert.equal(response.headers.get("Cross-Origin-Resource-Policy"), "same-origin");
   assert.equal(response.headers.get("Cache-Control"), "no-store");
   assert.deepEqual(await response.json(), { iceServers, ttl: 86_400 });
 });
