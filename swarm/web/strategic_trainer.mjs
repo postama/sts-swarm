@@ -76,10 +76,13 @@ export class StrategicTrainer extends TacticalTrainer {
       const j = Math.floor(next() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    for (let i = 0; i < order.length; i += batchSize) {
-      const batch = order.slice(i, i + batchSize);
+    const mergeTail = order.length > 1 && order.length % batchSize === 1;
+    for (let i = 0; i < order.length;) {
+      const end = i + batchSize;
+      const batch = order.slice(i, mergeTail && end === order.length - 1 ? end + 1 : end);
       this.#minibatch(batch, true);
       this.step(1 / batch.length);
+      i += batch.length;
     }
     return this.meanLoss(examples, batchSize);
   }

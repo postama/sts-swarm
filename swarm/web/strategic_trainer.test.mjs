@@ -107,6 +107,24 @@ test("GAE matches native undiscounted targets across terminal boundaries", () =>
   assert(Math.abs(first.value[0] - 0.5 * 0.95 ** 2) < 1e-12);
 });
 
+test("Strategic epochs merge a singleton tail into the preceding minibatch", () => {
+  const learner = trainer();
+  const examples = fixture.frames.slice(0, 5).map(({ compact }, i) => {
+    const inputs = frameInputs(compact, schema);
+    return { inputs, selected: 0, behavior: 1 / inputs.actions, value: [0.5, 0], advantage: i };
+  });
+  const scales = [];
+  const step = learner.step.bind(learner);
+  learner.step = (scale) => {
+    scales.push(scale);
+    step(scale);
+  };
+
+  assert(Number.isFinite(learner.epoch(examples, 101, 2)));
+  assert.deepEqual(scales, [1 / 2, 1 / 3]);
+  assert.equal(learner.optimizer.step, 2);
+});
+
 test("PPO caps the negative-advantage surrogate at tiny behavior probability", () => {
   const learner = trainer();
   const labels = fixture.labels.map((label, i) => {
