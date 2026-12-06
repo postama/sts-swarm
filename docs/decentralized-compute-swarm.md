@@ -180,7 +180,7 @@ Build locally in Elixir before introducing Popcorn or WebRTC:
 - **Milestone F — Continuous Distributed Learning:** Connect browser rollout workers to continuous learning (starting with the hybrid native BEAM learner baseline, publishing immutable model revisions, then optionally comparing decentralized gossip/ES approaches).
 - **Milestone G — Multiple Simultaneous Experiments:** Schedule independent model experiments (e.g., 100K vs. 1M parameters) across shared workers with dynamic resource allocation and optional trajectory sharing.
   - *Empirical Comparison Lab Requirements:*
-    - Tag explicit model hyperparameters (`width`, `depth`, `heads`, `learning_rate`, `rollout_weight`) in each experiment manifest so concurrent configs are directly comparable.
+    - Tag explicit model hyperparameters (`width`, `depth`, `heads`, `learning_rate`) in each experiment manifest so concurrent configs are directly comparable.
     - Support paired held-out evaluation seeds (disjoint from training seeds) for apples-to-apples comparisons across concurrent experiment series.
     - Overlay multiple experiment series on **Progress Across Runs** with an X-axis toggle between **Cumulative Runs** (sample efficiency) and **Elapsed Compute Time** (compute efficiency).
     - Provide an exportable **Experiment Comparison Table** summarizing runs, hyperparameters, wall-clock time, and held-out results side-by-side.
