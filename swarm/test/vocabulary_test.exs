@@ -2,7 +2,7 @@ defmodule SpireSwarm.VocabularyTest do
   use ExUnit.Case, async: true
 
   alias Mix.Tasks.SpireSwarm.Vocabulary
-  alias Spire.{Combat, Run, RunItems}
+  alias Spire.{Combat, Run, RunItems, RunRewards}
   alias Spire.Content.BoardGame.{Cards, Encounters}
   alias SpireML.Strategic.Runner
   alias SpireML.Tactical.Position
@@ -29,6 +29,23 @@ defmodule SpireSwarm.VocabularyTest do
       end)
 
     %{schemas: schemas}
+  end
+
+  test "an upgraded draft reward from a later-act elite packs without an unknown tag", ctx do
+    {run, _} = Rollout.campaign_case(201, 13)
+    run = Run.step(run, {:item, :skip_run_reward})
+    {items, rewards} = RunRewards.encounter(run.items, :elite, :city)
+    run = %{run | items: items, rewards: rewards}
+
+    for run <- [run, Run.step(run, {:reveal_reward, :upgraded_normal})] do
+      categories =
+        run
+        |> Runner.frame()
+        |> CampaignSelfPlay.prepare()
+        |> assert_known(ctx.schemas["strategic"])
+
+      assert "enum/upgraded_normal" in categories
+    end
   end
 
   test "both schemas include the playable catalog and Ascension 0–13 encounter mechanics", ctx do

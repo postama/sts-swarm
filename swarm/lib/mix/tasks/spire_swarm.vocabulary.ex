@@ -18,6 +18,7 @@ defmodule Mix.Tasks.SpireSwarm.Vocabulary do
     Run,
     RunEventDefinition,
     RunItems,
+    RunRewards,
     State,
     Stance
   }
@@ -109,7 +110,7 @@ defmodule Mix.Tasks.SpireSwarm.Vocabulary do
        powers ++
        stances ++
        orb_rules ++
-       runtime_mechanics())
+       runtime_mechanics(run.items))
     |> Enum.uniq()
     |> Enum.reduce(MapSet.new(), fn mechanics, categories ->
       {entities, _} =
@@ -127,7 +128,7 @@ defmodule Mix.Tasks.SpireSwarm.Vocabulary do
 
   # Decision and preview categories also come from engine state, independently
   # of which mechanics appear in a given run or on a card definition.
-  defp runtime_mechanics do
+  defp runtime_mechanics(items) do
     actions = ~w(
       activate_power activate_relic advance_region begin_combat buy_item buy_shop_item
       choose_cards choose_enemy choose_option choose_player
@@ -151,6 +152,15 @@ defmodule Mix.Tasks.SpireSwarm.Vocabulary do
       rest_hook reward_reveal roll_die run_item run_resolution
     )a
 
+    regions = [:exordium, :city, :beyond, :ending]
+    items = %{items | encounter_items: EncounterReward.item_kinds(), encounter_gold: 1}
+
+    rewards =
+      for region <- regions, room <- [:boss, :elite, :combat], uniq: true do
+        {_, rewards} = RunRewards.encounter(items, room, region)
+        %{offer: %{reward_kind: RunRewards.observe(rewards).unrevealed, upgraded: true}}
+      end
+
     [
       %{action_kind: actions, phase: Combat.phases()},
       %{
@@ -158,13 +168,18 @@ defmodule Mix.Tasks.SpireSwarm.Vocabulary do
           :boss_defeated,
           :entry,
           :event_combat,
+          :event_entry,
           :opening_start,
           :opening_choice,
           :room,
           :travel
         ]
       },
-      %{region: [:exordium, :city, :beyond, :ending], act_keys: [:ruby, :sapphire, :emerald]},
+      %{region: regions, act_keys: [:ruby, :sapphire, :emerald]},
+      %{offer: %{kind: :purchase_deck, decks: RunItems.foreign_deck_kinds()}},
+      %{
+        offer: %{kind: ~w(boss cards colorless event_die gold normal purchase rare relic rooms)a}
+      },
       %{action_detail: RunItems.foreign_deck_kinds()},
       %{action_source: Poison.mechanics(Poison.proc()), counts: %{poison: 1}},
       %{boundary: %{kind: boundary_kinds}},
@@ -174,7 +189,7 @@ defmodule Mix.Tasks.SpireSwarm.Vocabulary do
           outcomes: [%{face: 1}]
         }
       }
-    ] ++ Enum.map(boundary_ops, &%{boundary: %{op: &1}})
+    ] ++ rewards ++ Enum.map(boundary_ops, &%{boundary: %{op: &1}})
   end
 
   defp frame_categories do
