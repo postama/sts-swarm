@@ -14,9 +14,8 @@ import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
 
 const prefetchLimit = 3;
-const prefetchTimeout = 15_000;
+const prefetchStartTimeout = 15_000;
 const modelRetryMs = 5000;
-const trainingTimeout = 300_000;
 
 const params = new URLSearchParams(location.search);
 export const workerInvite = params.get("mode") === "worker" || location.pathname === "/swarm.html";
@@ -127,7 +126,8 @@ export function createSession(onChange) {
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      trainingStatus: learning?.run === run ? learning?.status : run?.advanceStatus,
+      trainingStatus: learning && runs.get(learning.run.state.manifest.id) === learning.run
+        ? learning.status : run?.advanceStatus,
       learnedModels: revisions(),
       experiments: [...runs.values()].map(({ state, durable, matchingReference, mismatches, modelBytes, trainingError,
         observedLive, start, end }) => ({
@@ -671,7 +671,7 @@ export function createSession(onChange) {
       pendingPrefetch.delete(digest);
       if (!offeredBlobs.has(digest)) continue;
       active.add(digest);
-      void peerBlobs.get(digest, { timeoutMs: prefetchTimeout }).then(() => {
+      void peerBlobs.get(digest, { startTimeoutMs: prefetchStartTimeout }).then(() => {
         if (prefetching !== active || closed) return;
         for (const run of runs.values()) {
           if (run.waitingForExperience === digest) resetAdvance(run);
@@ -708,18 +708,12 @@ export function createSession(onChange) {
   function train(model, chunks, manifest) {
     const { start_seed: seed, round, workload } = manifest;
     const worker = new Worker("/train_worker.mjs", { type: "module" });
-    let timeout;
     return new Promise((resolve, reject) => {
       cancelTraining = reject;
-      const expectProgress = () => {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => reject(new Error("Self-play training timed out")), trainingTimeout);
-      };
-      expectProgress();
       worker.onerror = (event) => reject(new Error(event.message));
+      worker.onmessageerror = () => reject(new Error("Invalid self-play training response"));
       worker.onmessage = ({ data }) => {
         if (data.epoch) {
-          expectProgress();
           const brain = workload === "campaign_self_play" ? `${data.brain} ` : "";
           learning.status = `Training Round ${round} → ${brain}epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`;
           notify();
@@ -734,7 +728,6 @@ export function createSession(onChange) {
         modelCopy, ...chunks.map(({ bytes }) => bytes.buffer),
       ]);
     }).finally(() => {
-      clearTimeout(timeout);
       worker.terminate();
       cancelTraining = undefined;
     });
@@ -809,7 +802,7 @@ export function createSession(onChange) {
   }
 
   function tickLearning() {
-    if (clearingCache) return;
+    if (clearingCache || mesh?.applyingSync) return;
     cacheLatestRevision();
     pumpPrefetch();
     const now = Date.now();

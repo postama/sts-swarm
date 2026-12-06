@@ -1,6 +1,8 @@
 import { sha256 } from "./blobs.mjs";
 import { blobPartBytes, encode, maxBlobParts, wireMessage } from "./protocol.mjs";
 
+const transferTimeout = 60_000;
+
 export class PeerBlobs {
   #pending = new Map();
   #sending = new Map();
@@ -12,24 +14,48 @@ export class PeerBlobs {
     this.known = known;
   }
 
-  async get(digest, { timeoutMs = 60_000 } = {}) {
+  async get(digest, { startTimeoutMs = transferTimeout } = {}) {
     const cached = await this.local.getBlob(digest);
     if (this.#closed) throw new Error("Peer transfers closed");
     if (cached) return cached;
-    if (this.#pending.has(digest)) return this.#pending.get(digest).promise;
+    const request = this.#pending.get(digest) ?? this.#request(digest);
+    const expired = new Error(`Waiting for peer blob ${digest.slice(0, 8)}`);
+    const deadline = Promise.withResolvers();
+    const expire = () => deadline.reject(expired);
+    let timer = setTimeout(expire, request.started ? transferTimeout : startTimeoutMs);
+    const started = () => {
+      clearTimeout(timer);
+      timer = setTimeout(expire, transferTimeout);
+    };
+    if (!request.started && startTimeoutMs < transferTimeout) request.onStart.add(started);
+    request.waiting++;
+    try {
+      return await Promise.race([request.promise, deadline.promise]);
+    } finally {
+      clearTimeout(timer);
+      request.onStart.delete(started);
+      request.waiting--;
+      if (!request.waiting && this.#pending.get(digest) === request) request.reject(expired);
+    }
+  }
 
-    const request = { ...Promise.withResolvers(), streams: new Map() };
-    const send = () => this.broadcast(wireMessage("blob_request", { digest }));
+  #request(digest) {
+    const request = { ...Promise.withResolvers(), streams: new Map(), waiting: 0, onStart: new Set() };
+    const send = () => {
+      try {
+        this.broadcast(wireMessage("blob_request", { digest }));
+      } catch (error) {
+        request.reject(error);
+      }
+    };
     request.retry = setInterval(send, 2000);
-    request.timeout = setTimeout(() => request.reject(new Error(`Waiting for peer blob ${digest.slice(0, 8)}`)), timeoutMs);
     request.promise = request.promise.finally(() => {
       clearInterval(request.retry);
-      clearTimeout(request.timeout);
       this.#pending.delete(digest);
     });
     this.#pending.set(digest, request);
     send();
-    return request.promise;
+    return request;
   }
 
   receive(peer, message) {
@@ -54,6 +80,11 @@ export class PeerBlobs {
     if (index && parts !== stream.parts) return;
     const bytes = Uint8Array.fromBase64(data, { lastChunkHandling: "strict" });
     if (index < parts - 1 ? bytes.length !== blobPartBytes : !bytes.length || bytes.length > blobPartBytes) return;
+    if (!request.started) {
+      request.started = true;
+      for (const started of request.onStart) started();
+      request.onStart.clear();
+    }
     stream.parts = parts;
     stream.push(bytes);
     request.streams.set(peer, stream);
