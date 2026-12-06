@@ -41,8 +41,6 @@ async function browserBenchmark(skipCampaign) {
     }
   }
 
-  const bridge = await onWorker((call) =>
-    call("tensor_bridge_probe", JSON.stringify([frames[0].combat])));
   const bridgedParity = await onWorker(async (call) => {
     const comparisons = [];
     for (const reference of frames) {
@@ -110,7 +108,7 @@ async function browserBenchmark(skipCampaign) {
         experience_sha256, verification, playback: playbackVerification, summary });
     }
   }
-  return { bridge, bridgedParity, combat, times, campaign,
+  return { bridgedParity, combat, times, campaign,
     stw2_bytes: tactical.byteLength, swc2_bytes: revision.byteLength };
 }
 
@@ -135,7 +133,6 @@ try {
   });
   await writeFile(options.out ?? join(import.meta.dirname, "board-once-report.json"), JSON.stringify(report, null, 2) + "\n");
   console.table(report.times);
-  console.table(report.bridge);
   console.table(report.campaign.map(({ summary, ...row }) => row));
   console.log({ browser: report.browser, bridgedParity: report.bridgedParity,
     stw2_bytes: report.stw2_bytes, swc2_bytes: report.swc2_bytes });

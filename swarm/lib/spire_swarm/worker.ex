@@ -92,17 +92,6 @@ defmodule SpireSwarm.Worker do
     {:reply, JSON.encode!(result), state}
   end
 
-  def handle_call(["tactical_run_batch", json, simulations, limit], _from, state)
-      when is_map(state) do
-    result =
-      Task.await(
-        Task.async(fn -> TacticalWorker.run_batch(json, simulations, limit, state) end),
-        :infinity
-      )
-
-    {:reply, JSON.encode!(result), state}
-  end
-
   def handle_call(["tactical_experience", seed, simulations, ascension, evaluation], _from, state)
       when is_map(state) do
     result =
@@ -119,9 +108,6 @@ defmodule SpireSwarm.Worker do
   def handle_call(["tactical_frames", json], _from, state) when is_map(state) do
     {:reply, JSON.encode!(TacticalWorker.frames(json, state)), state}
   end
-
-  def handle_call(["tensor_bridge_probe", json], _from, state) when is_map(state),
-    do: task_reply(fn -> JSON.encode!(TacticalWorker.bridge_probe(json, state)) end, state)
 
   defp playback(:tactical, seed, {:ok, [selected, summary]}, ascension),
     do: Trace.tactical_playback(seed, selected, summary, ascension)

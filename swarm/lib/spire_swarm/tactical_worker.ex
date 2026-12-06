@@ -25,16 +25,6 @@ defmodule SpireSwarm.TacticalWorker do
     Map.put(result, :timings, times)
   end
 
-  def run_batch(json, simulations, limit, %{schema: schema, metadata: metadata}) do
-    cases = json |> JSON.decode!() |> Enum.map(&Tactical.decode_case/1)
-    options = Tactical.options(metadata, simulations, limit)
-
-    {results, times} =
-      Timing.capture(fn -> Tactical.run_batch(cases, &predict(&1, schema), options) end)
-
-    %{results: results, timings: times}
-  end
-
   def experience(seed, simulations, options, %{schema: schema, metadata: metadata}) do
     :erlang.process_flag(:fullsweep_after, 0)
 
@@ -108,43 +98,6 @@ defmodule SpireSwarm.TacticalWorker do
       json |> JSON.decode!() |> Enum.map(&(&1 |> Codec.decode_combat() |> Position.frame()))
 
     predict(frames, schema)
-  end
-
-  def bridge_probe(json, %{schema: schema}) do
-    frames =
-      json |> JSON.decode!() |> Enum.map(&(&1 |> Codec.decode_combat() |> Position.frame()))
-
-    binary = frames |> Enum.map(&Tactical.prepare/1) |> Tensor.pack(schema)
-    digest = SpireSwarm.Experience.digest(binary)
-
-    callback = """
-    async ({packed, base64}) => {
-      const bytes = base64 ? Uint8Array.fromBase64(packed) :
-        typeof packed === "string" ? new TextEncoder().encode(packed) : new Uint8Array(packed);
-      const hash = await crypto.subtle.digest("SHA-256", bytes);
-      return new Uint8Array(hash).toHex();
-    }
-    """
-
-    for base64 <- [true, false], into: %{} do
-      started = System.monotonic_time(:microsecond)
-
-      replies =
-        for _ <- 1..20 do
-          data = if base64, do: Base.encode64(binary), else: binary
-          Popcorn.JS.run(callback, %{packed: data, base64: base64}, timeout: 2_000)
-        end
-
-      elapsed = System.monotonic_time(:microsecond) - started
-
-      {if(base64, do: "base64", else: "raw"),
-       %{
-         bytes: byte_size(binary),
-         samples: length(replies),
-         mean_ms: elapsed / 20_000,
-         exact: Enum.count(replies, &(&1 == {:ok, digest}))
-       }}
-    end
   end
 
   defp guide(schema) do

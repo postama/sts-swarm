@@ -15,8 +15,8 @@ control mode** by default (`/` or `/control.html`), joining room `main` with a
 browser-local Ed25519 admin keypair:
 
 - **Experiments & Empirical Comparison Lab:** Launch concurrent Tactical
-  Self-Play, Full-Run Self-Play (`All` 4 characters or a specific character),
-  or heuristic benchmarks at Ascension `0..13`. Configure model `width`
+  Self-Play and Full-Run Self-Play (`All` 4 characters or a specific character)
+  at Ascension `0..13`. Configure model `width`
   (`8..128`), `depth` (`1..4`), `heads` (`1..8`), `learning_rate`, optional
   `label`, and disjoint paired **Held-out Eval** seeds (run deterministically
   with noise disabled and highest-visit/greedy selection after each round).
@@ -73,7 +73,9 @@ npx wrangler deploy --config signaling/wrangler.toml
 This deploys the static PWA (with `COOP`/`COEP` headers and an
 `engine_version`-keyed Service Worker cache) alongside the hibernatable
 SQLite-backed `SignalingRoom` Durable Object for peer discovery and WebRTC
-SDP/ICE signaling.
+SDP/ICE signaling. The build writes `/engine-version.json` with the compiled
+simulator and browser compute fingerprint. The PWA reads it at startup, and
+compute peers check it against their WASM runtime before claiming chunks.
 
 ### Automatic Same-Origin TURN
 
@@ -93,11 +95,10 @@ unavailable).
 
 ### Optional Cloudflare R2 Storage
 
-By default, no R2 bucket is bound (the Worker returns HTTP 501 for remote
-storage and browsers run purely on IndexedDB + WebRTC peer transfers). To
-enable optional remote persistence for heuristic workloads, bind `SWARM_BLOBS`
-in `signaling/wrangler.toml` and gate `PUT /blobs/:hash` appropriately before
-public exposure.
+Browser self-play uses IndexedDB and WebRTC peer transfers. The standalone
+HTTP blob and index endpoints return HTTP 501 by default. To enable them,
+bind `SWARM_BLOBS` in `signaling/wrangler.toml` and gate `PUT /blobs/:hash`
+appropriately before public exposure.
 
 ## Protocol, Persistence & Browser Model
 
@@ -177,6 +178,6 @@ node web/campaign_learn_test.mjs --headless --skip-build
 - **Optional R2 `PUT /blobs/:hash` auth:** Keep `SWARM_BLOBS` unbound unless
   needed; gate `PUT /blobs/:hash` with Cloudflare WAF/Access or signed upload
   tokens before enabling publicly.
-- **Cross-runtime float/libm & gzip:** Browser-only runs are identical across
-  devices; keep native↔WASM parity expectations scoped to heuristic benchmarks
-  (`swarm-reference.json`) and EXLA parity fixtures.
+- **Cross-runtime float/libm & gzip:** Compare browser inference and training
+  numerics against the EXLA parity fixtures. Peers compare content hashes for
+  repeated browser self-play.

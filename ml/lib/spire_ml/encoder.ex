@@ -43,7 +43,6 @@ defmodule SpireML.Encoder do
   end
 
   defdelegate input_shapes(), to: Features
-  defdelegate prepare_tactical(observation, reference, preview), to: Features
   defdelegate prepare_tactical_frame(observation, references, previews), to: Features
 
   defdelegate prepare_run_frame(observation, references, previews), to: SpireTactical.RunFeatures

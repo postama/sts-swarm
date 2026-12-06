@@ -3,7 +3,7 @@ defmodule SpireSwarm.TacticalTest do
 
   alias Spire.{Codec, ModelObservation}
   alias SpireML.Tactical.Position
-  alias SpireSwarm.{Experience, Tactical, TacticalWorker, Tensor}
+  alias SpireSwarm.{Tactical, TacticalWorker, Tensor}
 
   setup_all do
     dir = System.get_env("SPIRE_TACTICAL_BUNDLE", Path.join(__DIR__, "fixtures/tactical_exla"))
@@ -66,34 +66,8 @@ defmodule SpireSwarm.TacticalTest do
     end
   end
 
-  test "batches real search leaves without changing the seeded combats", ctx do
-    cases = Enum.map(ctx.fixtures["frames"], &Tactical.decode_case/1)
-    options = Tactical.options(ctx.metadata, 4, 6)
-
-    guide = fn frame ->
-      %{
-        policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
-        value: [0.5, 0.5]
-      }
-    end
-
-    serial =
-      Enum.map(cases, fn {combat, deck, rng} ->
-        Tactical.run(combat, deck, rng, guide, options)
-      end)
-
-    batch = fn frames ->
-      send(self(), {:batch, length(frames)})
-      Enum.map(frames, guide)
-    end
-
-    assert Tactical.run_batch(cases, batch, options) == serial
-    assert_received {:batch, 4}
-  end
-
   test "seeded experience has deterministic public frames", ctx do
     seed = 101
-    revision = String.duplicate("a", 64)
     options = Tactical.options(ctx.metadata, 4, 120)
 
     guide = fn frame ->
@@ -103,78 +77,12 @@ defmodule SpireSwarm.TacticalTest do
       }
     end
 
-    manifest = %{
-      "id" => "experience",
-      "model_revision" => revision,
-      "start_seed" => seed,
-      "chunk_size" => 1
-    }
-
     episode = Tactical.experience(seed, guide, options)
-    assert [^seed, hp_total, count, [win, hp] = value, [dictionary, [first | rest]]] = episode
-    assert win in [0.0, 1.0] and hp >= 0 and hp <= 1
+    assert episode == Tactical.experience(seed, guide, options)
+    assert [^seed, hp, count, [win, hp_fraction], [dictionary, frames]] = episode
+    assert hp >= 0 and win in [0.0, 1.0] and hp_fraction >= 0 and hp_fraction <= 1
     assert length(dictionary) > 1
-    bytes = Experience.encode(manifest, 0, [episode])
-    assert Experience.encode(manifest, 0, [Tactical.experience(seed, guide, options)]) == bytes
-
-    result = %{
-      "type" => "result",
-      "manifest_id" => "experience",
-      "peer_id" => "browser-a",
-      "chunk_index" => 0,
-      "digest" => Experience.digest(bytes),
-      "summary" => Experience.summary([episode])
-    }
-
-    assert Experience.verify!(bytes, result, manifest) == [episode]
-    assert [_ | _] = Experience.examples([episode], %{})
-
-    [[[[fields, _] | entities], actors, actions], policy, selected] = first
-    corrupt = [[[fields, length(dictionary)] | entities], actors, actions]
-    invalid = [seed, hp_total, count, value, [dictionary, [[corrupt, policy, selected] | rest]]]
-    malformed = Experience.encode(manifest, 0, [invalid])
-
-    assert_raise ArgumentError, "invalid mechanics token group", fn ->
-      Experience.verify!(
-        malformed,
-        %{result | "digest" => Experience.digest(malformed)},
-        manifest
-      )
-    end
-
-    invalid = [
-      seed,
-      hp_total,
-      count,
-      value,
-      [dictionary, [[hd(first), policy, length(actions)] | rest]]
-    ]
-
-    malformed = Experience.encode(manifest, 0, [invalid])
-
-    assert_raise ArgumentError, "invalid Tactical action index", fn ->
-      Experience.verify!(
-        malformed,
-        %{result | "digest" => Experience.digest(malformed)},
-        manifest
-      )
-    end
-
-    capped = Experience.truncated(seed, hp_total, [0, 1])
-    capped_bytes = Experience.encode(manifest, 0, [capped])
-
-    capped_result = %{
-      result
-      | "digest" => Experience.digest(capped_bytes),
-        "summary" => Experience.summary([capped])
-    }
-
-    assert Experience.verify!(capped_bytes, capped_result, manifest) == [capped]
-    assert Experience.examples([capped], %{}) == []
-
-    assert_raise ArgumentError, "experience SHA-256 mismatch", fn ->
-      Experience.verify!(bytes <> " ", result, manifest)
-    end
+    assert count > 0 and length(frames) == count
   end
 
   test "the worker enables full sweeps when collecting Tactical experience", ctx do

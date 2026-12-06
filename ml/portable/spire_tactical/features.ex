@@ -1,6 +1,5 @@
 defmodule SpireTactical.Features do
   @moduledoc "Pure tactical mechanics preparation and shared array packing for BEAM and browser inference."
-  alias Spire.Action
 
   @version 3
   @roles [:context, :player, :enemy, :card, :relic, :power]
@@ -87,12 +86,6 @@ defmodule SpireTactical.Features do
       "legal_mask" => {nil, nil}
     }
   end
-
-  def prepare(observation, {:play, %Action{}} = reference),
-    do: prepare_tactical_frame(observation, [reference], [%{}])
-
-  def prepare_tactical(observation, reference, preview),
-    do: prepare_tactical_frame(observation, [reference], [preview])
 
   def prepare_tactical_frame(observation, references, previews) do
     validate_actions!(observation, references, previews)

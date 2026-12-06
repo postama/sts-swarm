@@ -286,7 +286,7 @@ defmodule SpireML.TacticalModelTest do
 
     for {{action, preview}, candidate} <-
           Enum.zip(Enum.zip(frame.actions, frame.previews), prepared.actions) do
-      single = Encoder.prepare_tactical(frame.observation, action, preview)
+      single = Encoder.prepare_tactical_frame(frame.observation, [action], [preview])
       assert single.entities == prepared.entities
       assert single.actors == prepared.actors
       assert single.actions == [candidate]
@@ -486,7 +486,10 @@ defmodule SpireML.TacticalModelTest do
 
   defp candidate(frame, action) do
     index = Enum.find_index(frame.actions, &(&1 == action))
-    Encoder.prepare_tactical(frame.observation, action, Enum.fetch!(frame.previews, index))
+
+    Encoder.prepare_tactical_frame(frame.observation, [action], [
+      Enum.fetch!(frame.previews, index)
+    ])
   end
 
   defp tokens(candidate, field, type \\ nil) do

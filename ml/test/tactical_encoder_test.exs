@@ -140,7 +140,7 @@ defmodule SpireML.TacticalEncoderTest do
   end
 
   defp encode(frame, action, preview),
-    do: Encoder.prepare_tactical(frame.observation, action, preview)
+    do: Encoder.prepare_tactical_frame(frame.observation, [action], [preview])
 
   defp combat(character, cards, encounter \\ "BGCultist") do
     {combat, _} =
