@@ -9,8 +9,14 @@ import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, sav
 import { evalId, ManifestState, learnedWorkload, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import { modelRetentionRounds, obsoleteBlobs, tacticalReplayRounds } from "./blob_retention.js";
+import { deferAdvance, resetAdvance } from "./learning_retry.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
+
+const prefetchLimit = 3;
+const prefetchTimeout = 15_000;
+const modelRetryMs = 5000;
+const trainingTimeout = 300_000;
 
 const params = new URLSearchParams(location.search);
 export const workerInvite = params.get("mode") === "worker" || location.pathname === "/swarm.html";
@@ -42,8 +48,12 @@ export function createSession(onChange) {
   let pruneAt = Infinity;
   let pruning = false;
   let latestRequest;
+  let nextLatestAt = 0;
+  const pendingPrefetch = new Set();
+  let prefetching = new Set();
+  let nextPrefetchAt = 0;
   let learning;
-  let trainingWorker;
+  let cancelTraining;
   const cachedManifests = new Set();
   let localStorageStatus = "Connect to a room to use its browser cache.";
   let clearingCache = false;
@@ -117,7 +127,7 @@ export function createSession(onChange) {
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      trainingStatus: learning && runs.get(learning.run.state.manifest.id) === learning.run ? learning.status : undefined,
+      trainingStatus: learning?.run === run ? learning?.status : run?.advanceStatus,
       learnedModels: revisions(),
       experiments: [...runs.values()].map(({ state, durable, matchingReference, mismatches, modelBytes, trainingError,
         observedLive, start, end }) => ({
@@ -193,11 +203,14 @@ export function createSession(onChange) {
     if (message.type === "result" && learnedWorkload(run.state.manifest.workload)) {
       if (applied || !source) offeredBlobs.add(message.digest);
       considerPruning(run.state.manifest);
+      if (applied && message.peer_id !== peerId) queuePrefetch(message.digest);
     }
     if (applied) {
       if (message.type === "result" && !observedLive) run.observedLive = false;
       if (message.type === "training") {
         rememberTraining(run.state.manifest);
+        resetAdvance(run);
+        run.trainingError = undefined;
         const { series_id: series, round, workload, width, heads, layers } = run.state.manifest;
         const { model_revision: digest, optimizer_steps: step } = message;
         const candidate = {
@@ -287,8 +300,13 @@ export function createSession(onChange) {
     try {
       await mesh.enqueue(async () => {
         peerBlobs.close();
+        cancelTraining?.(new Error("Browser cache cleared"));
         latestRequest = undefined;
+        nextLatestAt = 0;
         latestCached.clear();
+        pendingPrefetch.clear();
+        prefetching = new Set();
+        nextPrefetchAt = 0;
         replica.clear();
         runs.clear();
         pending.clear();
@@ -408,6 +426,13 @@ export function createSession(onChange) {
       },
       onChange: () => { notify(); compute?.schedule(); },
       onError: (reason) => { error = reason.message; notify(); },
+      onPeerReady: () => {
+        for (const run of runs.values()) {
+          resetAdvance(run);
+          run.nextModelAt = 0;
+        }
+        pumpPrefetch();
+      },
     });
     notify();
   }
@@ -615,7 +640,7 @@ export function createSession(onChange) {
   }
 
   function cacheLatestRevision() {
-    if (!mesh?.ready.size || latestRequest || clearingCache) return;
+    if (!mesh?.ready.size || latestRequest || clearingCache || Date.now() < nextLatestAt) return;
     const latest = new Map();
     for (const revision of revisions()) {
       if (!latest.has(revision.workload)) latest.set(revision.workload, revision);
@@ -626,31 +651,75 @@ export function createSession(onChange) {
       await loadLearnedModel(revision);
       if (latestRequest === request && offeredBlobs.has(revision.digest)) latestCached.add(revision.digest);
     })).finally(() => {
-      if (latestRequest === request) latestRequest = undefined;
+      if (latestRequest === request) {
+        latestRequest = undefined;
+        nextLatestAt = Date.now() + modelRetryMs;
+      }
     });
     latestRequest = request;
   }
 
+  function queuePrefetch(digest) {
+    if (credentials && !prefetching.has(digest)) pendingPrefetch.add(digest);
+  }
+
+  function pumpPrefetch() {
+    if (!mesh?.ready.size || clearingCache || closed || !credentials || pruning || Date.now() < nextPrefetchAt) return;
+    const active = prefetching;
+    while (active.size < prefetchLimit && pendingPrefetch.size) {
+      const digest = pendingPrefetch.values().next().value;
+      pendingPrefetch.delete(digest);
+      if (!offeredBlobs.has(digest)) continue;
+      active.add(digest);
+      void peerBlobs.get(digest, { timeoutMs: prefetchTimeout }).then(() => {
+        if (prefetching !== active || closed) return;
+        for (const run of runs.values()) {
+          if (run.waitingForExperience === digest) resetAdvance(run);
+        }
+      }).catch((reason) => {
+        if (prefetching !== active || closed) return;
+        if (reason.name === "QuotaExceededError") {
+          pendingPrefetch.add(digest);
+          nextPrefetchAt = Date.now() + modelRetryMs;
+          localStorageStatus = reason.message;
+          notify();
+        }
+      }).finally(() => {
+        active.delete(digest);
+        if (prefetching === active) pumpPrefetch();
+      });
+    }
+  }
+
   function prepareModel(run) {
-    if (run.modelBytes || run.loadingModel) return;
+    if (run.modelBytes || run.loadingModel || Date.now() < (run.nextModelAt ?? 0)) return;
     run.loadingModel = peerBlobs.get(run.state.manifest.model_revision).then((bytes) => {
       run.modelBytes = bytes;
       notify();
       compute?.schedule();
-    }).catch((reason) => console.warn("Self-play model pending", reason)).finally(() => {
+    }).catch((reason) => {
+      run.nextModelAt = Date.now() + modelRetryMs;
+      console.warn("Self-play model pending", reason);
+    }).finally(() => {
       run.loadingModel = undefined;
     });
   }
 
   function train(model, chunks, manifest) {
     const { start_seed: seed, round, workload } = manifest;
+    const worker = new Worker("/train_worker.mjs", { type: "module" });
+    let timeout;
     return new Promise((resolve, reject) => {
-      const url = "/train_worker.mjs";
-      const worker = new Worker(url, { type: "module" });
-      trainingWorker = worker;
+      cancelTraining = reject;
+      const expectProgress = () => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => reject(new Error("Self-play training timed out")), trainingTimeout);
+      };
+      expectProgress();
       worker.onerror = (event) => reject(new Error(event.message));
       worker.onmessage = ({ data }) => {
         if (data.epoch) {
+          expectProgress();
           const brain = workload === "campaign_self_play" ? `${data.brain} ` : "";
           learning.status = `Training Round ${round} → ${brain}epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`;
           notify();
@@ -665,8 +734,9 @@ export function createSession(onChange) {
         modelCopy, ...chunks.map(({ bytes }) => bytes.buffer),
       ]);
     }).finally(() => {
-      trainingWorker?.terminate();
-      trainingWorker = undefined;
+      clearTimeout(timeout);
+      worker.terminate();
+      cancelTraining = undefined;
     });
   }
 
@@ -675,16 +745,28 @@ export function createSession(onChange) {
     const { id, series_id, round, rounds, start_seed, chunk_count, chunk_size, eval_runs, eval_start_seed } = state.manifest;
     const current = () => !closed && !clearingCache && runs.get(id) === run;
     learning = { run, status: `Gathering experience for Round ${round}…` };
+    run.trainingError = undefined;
+    run.waitingForExperience = undefined;
     notify();
     try {
       if (!state.training) {
         const chunks = [];
         for (let number = Math.max(1, round - tacticalReplayRounds(state.manifest) + 1); number <= round; number++) {
           const previous = runs.get(roundId(series_id, number))?.state;
-          if (!previous || previous.results.size !== previous.manifest.chunk_count) return;
+          if (!previous || previous.results.size !== previous.manifest.chunk_count) {
+            deferAdvance(run, Date.now(), `Waiting for Round ${number} results`);
+            return;
+          }
           for (const result of [...previous.results.values()].sort((a, b) => a.chunk_index - b.chunk_index)) {
-            const bytes = await peerBlobs.get(result.digest);
+            const bytes = await localStore.getBlob(result.digest);
             if (!current()) return;
+            if (!bytes) {
+              run.waitingForExperience = result.digest;
+              deferAdvance(run, Date.now(), `Waiting for experience ${result.digest.slice(0, 8)}`);
+              queuePrefetch(result.digest);
+              pumpPrefetch();
+              return;
+            }
             const copy = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes.slice();
             chunks.push({ bytes: copy, manifest: previous.manifest, result });
           }
@@ -692,15 +774,12 @@ export function createSession(onChange) {
         if (!current()) return;
         learning.status = `Training Round ${round} → epoch 1/3`;
         notify();
-        const { bytes, analyticsBytes, ...report } = await train(run.modelBytes, chunks, state.manifest).catch((reason) => {
-          run.trainingError = reason.message;
-          throw reason;
-        });
+        const { bytes, analyticsBytes, ...report } = await train(run.modelBytes, chunks, state.manifest);
         if (!current()) return;
         const model_revision = await localStore.putBlob(bytes);
         if (analyticsBytes) report.analytics_revision = await localStore.putBlob(analyticsBytes);
         if (!current()) return;
-        if (!await publish("training", { manifest_id: id, model_revision, ...report })) return;
+        if (!await publish("training", { manifest_id: id, model_revision, ...report })) throw new Error(error || "Training report pending");
       }
       const { type, protocol_version, room, signature, created_at, ...fields } = state.manifest;
       const next = { ...fields, model_revision: state.training.model_revision };
@@ -708,16 +787,21 @@ export function createSession(onChange) {
       if (current() && eval_runs && !runs.has(evaluation)) {
         if (!await publish("manifest", {
           ...next, id: evaluation, phase: "eval", start_seed: eval_start_seed, chunk_size: 1, chunk_count: eval_runs,
-        })) return;
+        })) throw new Error(error || "Evaluation manifest pending");
       }
       const nextRound = roundId(series_id, round + 1);
       if (current() && round < rounds && !runs.has(nextRound)) {
-        await publish("manifest", {
+        if (!await publish("manifest", {
           ...next, id: nextRound, round: round + 1, start_seed: start_seed + chunk_count * chunk_size,
-        });
+        })) throw new Error(error || "Next round manifest pending");
       }
+      if (current()) resetAdvance(run);
     } catch (reason) {
-      console.warn(`Self-play Round ${round}`, reason);
+      if (current()) {
+        run.trainingError = reason.message;
+        deferAdvance(run, Date.now(), `Round ${round} will retry`);
+        console.warn(`Self-play Round ${round}`, reason);
+      }
     } finally {
       learning = undefined;
       notify();
@@ -727,12 +811,15 @@ export function createSession(onChange) {
   function tickLearning() {
     if (clearingCache) return;
     cacheLatestRevision();
+    pumpPrefetch();
+    const now = Date.now();
     for (const run of runs.values()) {
       const { manifest, lifecycle, training } = run.state;
       if (!learnedWorkload(manifest.workload) || lifecycle.status === "canceled") continue;
-      if (!run.end || (manifest.phase === "train" && !training && credentials)) prepareModel(run);
-      if (manifest.phase !== "train" || closed || !credentials ||
-          busy || launching || initializing || learning || !run.end || run.trainingError) continue;
+      const superseded = manifest.round < (trainedRounds.get(manifest.series_id) ?? 0);
+      if (!run.end || (manifest.phase === "train" && !training && credentials && !superseded)) prepareModel(run);
+      if (manifest.phase !== "train" || superseded || closed || !credentials ||
+          busy || launching || initializing || learning || !run.end || now < (run.nextAdvanceAt ?? 0)) continue;
 
       const { series_id, round, rounds, eval_runs } = manifest;
       const pendingEvaluation = eval_runs && !runs.has(evalId(series_id, round));
@@ -770,6 +857,13 @@ export function createSession(onChange) {
       }
       localStorage.setItem(keyStorage(settings.url.origin, pin.room), JSON.stringify(await exportBackup(imported)));
       credentials = imported;
+      for (const run of runs.values()) {
+        if (!learnedWorkload(run.state.manifest.workload)) continue;
+        for (const { digest } of run.state.results.values()) {
+          if (offeredBlobs.has(digest)) queuePrefetch(digest);
+        }
+      }
+      pumpPrefetch();
       error = "";
     } catch (reason) {
       error = reason.message;
@@ -820,7 +914,7 @@ export function createSession(onChange) {
     if (event.persisted) return;
     closed = true;
     replay?.close();
-    trainingWorker?.terminate();
+    cancelTraining?.(new Error("Swarm session closed"));
     peerBlobs?.close();
     clearInterval(timer);
     compute?.close();

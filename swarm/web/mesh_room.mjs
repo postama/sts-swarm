@@ -98,13 +98,14 @@ export class MeshRoom {
   engineMismatch = false;
   sync = { requests: 0, sentManifests: 0, sentResults: 0 };
 
-  constructor({ url, getIceServers, hello, replica, apply, persistSync, rates, onChange, onError, blobs }) {
+  constructor({ url, getIceServers, hello, replica, apply, persistSync, rates, onChange, onError, onPeerReady, blobs }) {
     this.hello = wireMessage("hello", hello);
     this.replica = replica;
     this.apply = apply;
     this.persistSync = persistSync;
     this.rates = rates;
     this.onChange = onChange;
+    this.onPeerReady = onPeerReady;
     this.blobs = blobs;
     this.rtc = new RtcRoom({
       url, getIceServers, peerId: hello.peer_id, onJoined: onChange,
@@ -306,6 +307,7 @@ export class MeshRoom {
       peer.rates = Array(peer.hello.workers).fill(0);
       peer.lastSeen = Date.now();
       this.ready.set(peer.remoteId, peer);
+      this.onPeerReady?.();
     } else if (peer.pendingSync) {
       // A full replica can contain up to 1,024 results per manifest.
       if (peer.pendingSync.length >= maxSyncMessages) {

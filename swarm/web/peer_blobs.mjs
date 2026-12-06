@@ -12,7 +12,7 @@ export class PeerBlobs {
     this.known = known;
   }
 
-  async get(digest) {
+  async get(digest, { timeoutMs = 60_000 } = {}) {
     const cached = await this.local.getBlob(digest);
     if (this.#closed) throw new Error("Peer transfers closed");
     if (cached) return cached;
@@ -21,7 +21,7 @@ export class PeerBlobs {
     const request = { ...Promise.withResolvers(), streams: new Map() };
     const send = () => this.broadcast(wireMessage("blob_request", { digest }));
     request.retry = setInterval(send, 2000);
-    request.timeout = setTimeout(() => request.reject(new Error(`Waiting for peer blob ${digest.slice(0, 8)}`)), 60_000);
+    request.timeout = setTimeout(() => request.reject(new Error(`Waiting for peer blob ${digest.slice(0, 8)}`)), timeoutMs);
     request.promise = request.promise.finally(() => {
       clearInterval(request.retry);
       clearTimeout(request.timeout);
