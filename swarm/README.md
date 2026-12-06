@@ -52,7 +52,7 @@ MIX_OS_CONCURRENCY_LOCK=0 mix deps.get
 npm ci --prefix ui
 npm ci --prefix signaling
 node web/build_deploy.mjs
-node web/swarm_bench.mjs --skip-build --port 8787
+node web/dev_server.mjs --skip-build --port 8787
 ```
 
 Open the printed URL for full local WebRTC testing. For UI hot reload, keep

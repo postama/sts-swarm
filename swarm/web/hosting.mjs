@@ -65,10 +65,9 @@ export async function cookedAssets() {
   ];
 }
 
-export async function loadAssets(pageFiles, index) {
+export async function loadAssets(pageFiles) {
   const cooked = await cookedAssets();
   const files = new Map();
-  const sizes = [];
   for (const path of [...cooked, ...pageFiles]) {
     const raw = await readFile(join(web, path));
     const gzip = cooked.includes(path) && path !== manifestPath
@@ -77,35 +76,12 @@ export async function loadAssets(pageFiles, index) {
     const extension = path.split(".").at(-1);
     const type = contentTypes[extension];
     files.set(`/${path}`, { type, raw, gzip });
-    if (cooked.includes(path)) {
-      sizes.push({ path, rawBytes: raw.length, gzipBytes: gzip.length });
-    }
   }
-
-  const bundle = {
-    rawBytes: sizes.reduce((total, asset) => total + asset.rawBytes, 0),
-    gzipBytes: sizes.reduce((total, asset) => total + asset.gzipBytes, 0),
-    assets: sizes,
-  };
-  const raw = Buffer.from(JSON.stringify(bundle));
-  files.set("/bundle.json", { type: "application/json", raw, gzip: gzipSync(raw) });
-  files.set("/", files.get(`/${index}`));
   return files;
 }
 
-async function readReport(request) {
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > 64 * 1024) throw new Error("Browser report exceeds 64 KiB");
-    chunks.push(chunk);
-  }
-  return JSON.parse(Buffer.concat(chunks));
-}
-
 export async function serve(files, {
-  receiveReport, host = "127.0.0.1", port = 0, attach, handleRequest,
+  host = "127.0.0.1", port = 0, attach, handleRequest,
 } = {}) {
   let origin;
   const server = createServer(async (request, response) => {
@@ -114,18 +90,6 @@ export async function serve(files, {
 
     if (await handleRequest?.(request, response)) return;
     const path = new URL(request.url, origin).pathname;
-    if (receiveReport && path === "/report" && request.method === "POST" &&
-        request.headers.origin === origin) {
-      try {
-        const report = await readReport(request);
-        response.writeHead(204).end();
-        receiveReport(report);
-      } catch (error) {
-        response.writeHead(400).end(String(error));
-      }
-      return;
-    }
-
     const asset = files.get(path);
     if (request.method !== "GET" || !asset) {
       response.writeHead(404).end();

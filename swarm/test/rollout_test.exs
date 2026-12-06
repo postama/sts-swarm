@@ -1,7 +1,7 @@
 defmodule SpireSwarm.RolloutTest do
   use ExUnit.Case, async: true
 
-  alias SpireSwarm.{Benchmark, Rollout}
+  alias SpireSwarm.Rollout
 
   test "both workloads produce repeatable, seed-specific digests and terminal counts" do
     for kind <- [:combat, :run] do
@@ -17,14 +17,5 @@ defmodule SpireSwarm.RolloutTest do
 
   test "campaign benchmark seeds exercise Act III" do
     assert Rollout.run_chunk(:run, 101, 32).act_iii > 0
-  end
-
-  test "native throughput uses identical chunks at each concurrency" do
-    for {_kind, workload} <- Benchmark.run(4) do
-      assert Enum.map(workload.native, & &1.workers) == [1, 2, 4]
-      assert hd(workload.native).scaling == 1.0
-      assert Enum.all?(workload.native, &(&1.sims_per_sec > 0))
-      assert length(workload.chunks) == 4
-    end
   end
 end
