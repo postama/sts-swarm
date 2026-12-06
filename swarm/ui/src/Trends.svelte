@@ -5,7 +5,8 @@
   import { aggregateTrends, campaignRounds, cardColumns, matchingRounds, mixMetrics, relicColumns,
     runEnderColumns, trendsJson, trendsMarkdown } from "./trends.js";
 
-  let { report, session, analytics } = $props();
+  const maxAnalyticsRequests = 4;
+  let { report, session, analytics, analyticsRequests } = $props();
   let ascensionChoice = $state();
   let seriesChoice = $state("all");
   let character = $state("all");
@@ -28,21 +29,27 @@
 
   function load(digest) {
     const request = {};
+    analyticsRequests.add(request);
     analytics.set(digest, request);
     void session.loadAnalytics(digest).then((rollup) => {
       if (rollup?.version !== 1 || !rollup.by_character) throw new Error("Invalid campaign rollup");
       if (analytics.get(digest) === request) analytics.set(digest, rollup);
     }).catch(() => {
       if (analytics.get(digest) === request) analytics.set(digest, "unavailable");
-    });
+    }).finally(() => analyticsRequests.delete(request));
   }
 
   $effect(() => {
-    if (!report.clearingCache) {
-      for (const digest of digests) {
-        if (!untrack(() => analytics.has(digest))) load(digest);
-      }
-    }
+    if (report.clearingCache) return;
+    const slots = maxAnalyticsRequests - analyticsRequests.size;
+    if (slots <= 0) return;
+    const queued = digests.filter((digest) => !analytics.has(digest)).slice(0, slots);
+    untrack(() => queued.forEach(load));
+  });
+
+  $effect(() => {
+    filters;
+    notice = "";
   });
 
   function sort(key) {
@@ -84,7 +91,10 @@
       {/key}
     </label>
     <label class="col-span-2 row-start-2 sm:col-span-1 sm:row-auto">Series
-      <select id="trends-series" value={series} onchange={(event) => { seriesChoice = event.currentTarget.value; }}>
+      <select id="trends-series" value={series} onchange={(event) => {
+        ascensionChoice = ascension;
+        seriesChoice = event.currentTarget.value;
+      }}>
         <option value="all">All series</option>
         {#each seriesOptions as [id, name] (id)}
           <option value={id}>{name ? `${name} · ${shortExperiment(id)}` : shortExperiment(id)}</option>
@@ -110,7 +120,7 @@
       {/if}
     </p>
     {#if failed.length}
-      <button onclick={() => failed.forEach(load)}>Retry</button>
+      <button onclick={() => failed.forEach((digest) => analytics.delete(digest))}>Retry</button>
     {/if}
     {#if notice}<p role="status">{notice}</p>{/if}
   </div>

@@ -1,6 +1,6 @@
 <script>
   import { onMount, tick } from "svelte";
-  import { SvelteMap } from "svelte/reactivity";
+  import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import Experiments from "./Experiments.svelte";
   import LineChart from "./LineChart.svelte";
   import Trends from "./Trends.svelte";
@@ -19,6 +19,7 @@
   const session = createSession(() => { report = session.snapshot(); });
   report = session.snapshot();
   const analytics = new SvelteMap();
+  const analyticsRequests = new SvelteSet();
   $effect(() => { if (report.clearingCache) analytics.clear(); });
   let chart = $derived(throughputData(samples));
   let recentPeers = $derived([...new Map(samples.flatMap(({ workers }) =>
@@ -146,7 +147,7 @@
           closeDetail={() => { detail = undefined; }} />
       </div>
     {:else if page === "trends"}
-      <Trends {report} {session} {analytics} />
+      <Trends {report} {session} {analytics} {analyticsRequests} />
     {:else if page === "workers"}
       <div id="worker-view">
         <header class="page-head">

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
-import { evalId, pinAuthority, verifyAdmin } from "./protocol.mjs";
+import { evalId, pinAuthority, signAdmin, toHex, verifyAdmin } from "./protocol.mjs";
 import { inspectorPlayback, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
@@ -194,6 +195,71 @@ async function checkWideCampaign(evaluate, tab) {
   })()`);
 }
 
+async function checkTrendsConcurrency(devtools, origin, { manifest, training }) {
+  const fixtureRoom = "trends-backlog";
+  const count = 50;
+  const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const pin = toHex(await crypto.subtle.exportKey("raw", keys.publicKey));
+  const fixtures = await Promise.all(Array.from({ length: count }, async (_, index) => {
+    const series_id = `backlog-${index}`;
+    const id = `${series_id}:1`;
+    const rollup = JSON.stringify({ version: 1, by_character: {}, testIndex: index });
+    const analytics_revision = createHash("sha256").update(rollup).digest("hex");
+    return {
+      rollup,
+      messages: [
+        await signAdmin("manifest", { ...manifest, id, series_id, rounds: 1 }, fixtureRoom, keys.privateKey),
+        await signAdmin("training", { ...training, manifest_id: id, analytics_revision }, fixtureRoom, keys.privateKey),
+      ],
+    };
+  }));
+  const { browserContextId } = await devtools.call("Target.createBrowserContext");
+  try {
+    const tab = await devtools.open(`${origin}/?room=${fixtureRoom}&admin=${pin}&storage=off`, `(async () => {
+      const { LocalStore } = await import("/test-local-store.mjs");
+      const store = new LocalStore(${JSON.stringify({ room: fixtureRoom, publicHex: pin, engineVersion: manifest.engine_version })});
+      const fixtures = ${JSON.stringify(fixtures)};
+      const encoder = new TextEncoder();
+      for (const { rollup } of fixtures) await store.putBlob(encoder.encode(rollup));
+      await store.persist(fixtures.flatMap(({ messages }) => messages));
+
+      // Hold only analytics reads, after IndexedDB has returned the bytes.
+      const digest = SubtleCrypto.prototype.digest;
+      const held = Promise.withResolvers();
+      const calls = window.analyticsCalls = { started: 0, active: 0, peak: 0 };
+      window.releaseAnalytics = held.resolve;
+      SubtleCrypto.prototype.digest = async function (algorithm, bytes) {
+        if (bytes.byteLength > 100 || !new TextDecoder().decode(bytes).includes('"testIndex":')) {
+          return digest.call(this, algorithm, bytes);
+        }
+        calls.started++;
+        calls.peak = Math.max(calls.peak, ++calls.active);
+        try {
+          await held.promise;
+          return await digest.call(this, algorithm, bytes);
+        } finally {
+          calls.active--;
+        }
+      };
+    })()`, { browserContextId });
+    const evaluate = (expression) => devtools.evaluate(tab.sessionId, expression);
+    await waitFor(() => evaluate(`swarmStatus().joined && swarmStatus().experiments.length === ${count}`),
+      "the control peer restores the analytics backlog");
+    await evaluate('document.querySelector("#show-trends").click()');
+    await waitFor(() => evaluate("analyticsCalls.started >= 4"), "the first four analytics requests start");
+    assert.deepEqual(await evaluate("analyticsCalls"), { started: 4, active: 4, peak: 4 });
+    await evaluate('document.querySelector("#show-workers").click()');
+    await evaluate('document.querySelector("#show-trends").click()');
+    assert.deepEqual(await evaluate("analyticsCalls"), { started: 4, active: 4, peak: 4 });
+    await evaluate("releaseAnalytics()");
+    await waitFor(() => evaluate(`document.querySelector("#trends-status")?.textContent.includes("${count}/${count} rounds loaded")`),
+      "Trends drains the analytics backlog");
+    assert.deepEqual(await evaluate("analyticsCalls"), { started: count, active: 0, peak: 4 });
+  } finally {
+    await devtools.call("Target.disposeBrowserContext", { browserContextId });
+  }
+}
+
 async function checkTrends(devtools, origin, pin, rounds) {
   const scratch = await mkdtemp(join(tmpdir(), "spire-trends-"));
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
@@ -271,6 +337,9 @@ async function checkTrends(devtools, origin, pin, rounds) {
     assert.equal(json.mix.runs, 4);
     assert(json.cards.length > 0 && json.cards[0].offered >= json.cards.at(-1).offered);
     assert(json.runEnders.length > 0 && json.runEnders[0].lossShare > 0);
+    assert.equal(await evaluate('document.querySelector("#trends-status").parentElement.textContent.includes("Trends copied.")'), true);
+    await choose("trends-character", "ironclad");
+    assert.equal(await evaluate('document.querySelector("#trends-status").parentElement.textContent.includes("Trends copied.")'), false);
 
     await click("show-workers");
     await click("show-trends");
@@ -351,6 +420,7 @@ async function verify(devtools, browser, origin) {
       .sort((left, right) => left.chunk_index - right.chunk_index);
     const [first, second] = a.experiments;
     const trends = await checkTrends(devtools, origin, pin, [first, second]);
+    await checkTrendsConcurrency(devtools, origin, first);
     assert.equal(second.manifest.model_revision, first.training.model_revision);
     let tacticalReplay = 0;
     let previous = await inspectCache(evaluate, admin, pin, first, first.manifest.model_revision, false);
@@ -615,6 +685,9 @@ async function verify(devtools, browser, origin) {
 }
 
 const assets = await loadSwarmAssets(options["skip-build"]);
+assets.set("/test-local-store.mjs", {
+  raw: await readFile(new URL("./local_store.mjs", import.meta.url)), type: "text/javascript",
+});
 const blocked = [];
 const service = await serve(assets, {
   attach: attachRelay,
