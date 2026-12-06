@@ -198,7 +198,8 @@ async function learn(devtools, browser, origin) {
     assert(a.experiments[1].training.examples > a.experiments[0].training.examples);
 
     assert.equal(a.evaluations.length, 2);
-    for (const { manifest, results } of a.evaluations) {
+    for (const { manifest, results, modelReady } of a.evaluations) {
+      assert.equal(modelReady, false, "completed evaluation releases its input model");
       const train = a.experiments.find((run) => run.manifest.round === manifest.round);
       const peer = b.evaluations.find((run) => run.manifest.id === manifest.id);
       assert.equal(manifest.id, evalId(train.manifest.series_id, train.manifest.round));

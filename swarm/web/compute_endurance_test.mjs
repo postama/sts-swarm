@@ -139,6 +139,7 @@ async function scenario(devtools, origin) {
   const contains = (...texts) => evaluate(admin, `(${cacheContains})(${JSON.stringify(scope)}, ${JSON.stringify(texts.map(hash))})`);
   await send([blocked, makeResult(blocked, hash("missing experience"))]);
   await waitFor(async () => (await status()).trainingStatus?.includes("Waiting for experience"), "missing series enters backoff");
+  assert.equal((await status()).experiments.find(({ manifest }) => manifest.id === blocked.id).modelReady, true);
   await send([...history, ...done, ...history.map((manifest, i) => makeResult(manifest, hash(`history experience ${i + 1}`)))]);
   await waitFor(async () => (await contains("history experience 1", "history experience 4")).every(Boolean),
     "admin eagerly cached experience before Round 4 completed");
@@ -150,6 +151,7 @@ async function scenario(devtools, origin) {
     const snapshot = await status();
     return snapshot.experiments.find(({ manifest }) => manifest.id === "history:4")?.training && snapshot;
   }, "another series trains while the first series lacks a blob", 12_000);
+  assert.equal(advanced.experiments.find(({ manifest }) => manifest.id === "history:4").modelReady, false);
   assert.equal(advanced.experiments.find(({ manifest }) => manifest.id === blocked.id).training, undefined);
   assert.deepEqual(await evaluate(admin, "trained"), [{ id: "history:4", chunks: [[2, 0], [3, 0], [4, 0], [4, 1]] }]);
   await waitFor(async () => (await contains("history model 0", "history experience 1")).every((present) => !present),
@@ -162,6 +164,16 @@ async function scenario(devtools, origin) {
   await evaluate(peer, 'fixture.join("fixture-reconnected")');
   await waitFor(async () => (await status()).experiments.find(({ manifest }) => manifest.id === blocked.id)?.training,
     "the blocked series resumes after a peer reconnects", 12_000);
+  assert.equal((await status()).experiments.find(({ manifest }) => manifest.id === blocked.id).modelReady, false);
+  assert.deepEqual(await contains("blocked input"), [true]);
+
+  const canceled = await signedManifest("canceled", 1, 1, "blocked input");
+  await send([canceled]);
+  const canceledRun = async () => (await status()).experiments.find(({ manifest }) => manifest.id === canceled.id);
+  await waitFor(async () => (await canceledRun())?.modelReady, "active round loads its input model");
+  await send([await signAdmin("lifecycle", { manifest_id: canceled.id, status: "canceled", revision: 1 }, room, key)]);
+  await waitFor(async () => (await canceledRun())?.lifecycle.status === "canceled", "canceled lifecycle applied");
+  assert.equal((await canceledRun()).modelReady, false);
   return { pruned: ["old experience", "superseded model"], retained: ["replay window", "latest model", "all analytics"], concurrent: "both series trained" };
 }
 

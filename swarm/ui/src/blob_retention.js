@@ -3,6 +3,11 @@ import { learnedWorkload } from "../../web/protocol.mjs";
 export const modelRetentionRounds = 3;
 export const tacticalReplayRounds = (manifest) => manifest.tactical_replay_rounds ?? 3;
 
+export function needsModelBytes({ state, end }) {
+  return state.lifecycle.status !== "canceled" &&
+    (end == null || (state.manifest.phase === "train" && !state.training));
+}
+
 export function obsoleteBlobs(runs, trainedRounds) {
   const keep = new Set();
   const obsolete = new Set();

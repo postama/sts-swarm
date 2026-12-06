@@ -8,7 +8,7 @@ import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
 import { evalId, ManifestState, learnedWorkload, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
-import { modelRetentionRounds, obsoleteBlobs, tacticalReplayRounds } from "./blob_retention.js";
+import { modelRetentionRounds, needsModelBytes, obsoleteBlobs, tacticalReplayRounds } from "./blob_retention.js";
 import { deferAdvance, resetAdvance } from "./learning_retry.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
@@ -206,6 +206,7 @@ export function createSession(onChange) {
       if (applied && message.peer_id !== peerId) queuePrefetch(message.digest);
     }
     if (applied) {
+      if (!needsModelBytes(run)) run.modelBytes = undefined;
       if (message.type === "result" && !observedLive) run.observedLive = false;
       if (message.type === "training") {
         rememberTraining(run.state.manifest);
@@ -694,6 +695,7 @@ export function createSession(onChange) {
   function prepareModel(run) {
     if (run.modelBytes || run.loadingModel || Date.now() < (run.nextModelAt ?? 0)) return;
     run.loadingModel = peerBlobs.get(run.state.manifest.model_revision).then((bytes) => {
+      if (closed || runs.get(run.state.manifest.id) !== run || !needsModelBytes(run)) return;
       run.modelBytes = bytes;
       notify();
       compute?.schedule();
@@ -810,7 +812,7 @@ export function createSession(onChange) {
       const { manifest, lifecycle, training } = run.state;
       if (!learnedWorkload(manifest.workload) || lifecycle.status === "canceled") continue;
       const superseded = manifest.round < (trainedRounds.get(manifest.series_id) ?? 0);
-      if (!run.end || (manifest.phase === "train" && !training && credentials && !superseded)) prepareModel(run);
+      if (needsModelBytes(run) && (run.end == null || (credentials && !superseded))) prepareModel(run);
       if (manifest.phase !== "train" || superseded || closed || !credentials ||
           busy || launching || initializing || learning || !run.end || now < (run.nextAdvanceAt ?? 0)) continue;
 

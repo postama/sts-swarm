@@ -1,6 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { obsoleteBlobs } from "./blob_retention.js";
+import { needsModelBytes, obsoleteBlobs } from "./blob_retention.js";
+
+test("only unfinished or untrained rounds retain their input model in memory", () => {
+  const round = run("a", 1, { trained: false });
+  round.state.lifecycle = { status: "active" };
+  round.state.manifest.phase = "train";
+  assert.equal(needsModelBytes(round), true);
+
+  round.end = 0;
+  assert.equal(needsModelBytes(round), true);
+  round.state.training = {};
+  assert.equal(needsModelBytes(round), false);
+  round.state.manifest.phase = "eval";
+  round.state.training = undefined;
+  assert.equal(needsModelBytes(round), false);
+
+  round.end = undefined;
+  round.state.lifecycle.status = "paused";
+  assert.equal(needsModelBytes(round), true);
+  round.state.lifecycle.status = "canceled";
+  assert.equal(needsModelBytes(round), false);
+});
 
 function run(series_id, round, { input, output, digests, trained = true, workload = "campaign_self_play" } = {}) {
   return {
