@@ -2,6 +2,42 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { RtcRoom } from "./rtc_room.mjs";
 
+test("pongs keep signaling alive and a missed pong reconnects with the same token", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  t.mock.property(globalThis, "WebSocket", class {
+    static OPEN = 1;
+    readyState = 1;
+    sent = [];
+    send(data) { this.sent.push(data); }
+    close() { this.readyState = 2; }
+  });
+  const room = new RtcRoom({
+    url: "ws://localhost/rooms/main", peerId: "b",
+    onJoined() {}, onOpen() {}, onClose() {},
+  });
+  t.after(() => room.close());
+  const first = room.socket;
+  first.onopen();
+  const join = JSON.parse(first.sent[0]);
+  assert.match(join.reconnect_token, /^[0-9a-f-]{36}$/);
+  first.onmessage({ data: '{"type":"peers","peers":[]}' });
+
+  t.mock.timers.tick(20_000);
+  assert.equal(first.sent.at(-1), "ping");
+  first.onmessage({ data: "pong" });
+  t.mock.timers.tick(20_000);
+  assert.equal(first.sent.length, 3);
+  assert.equal(room.joined, true);
+  t.mock.timers.tick(20_000);
+  assert.equal(first.readyState, 2);
+  assert.equal(room.joined, false);
+
+  t.mock.timers.tick(1000);
+  assert.notEqual(room.socket, first);
+  room.socket.onopen();
+  assert.deepEqual(JSON.parse(room.socket.sent[0]), join);
+});
+
 test("drops stalled offers and reconciles only from the lower peer ID", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   const sent = [];

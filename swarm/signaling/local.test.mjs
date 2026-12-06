@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { WebSocket } from "ws";
 import { attachRelay } from "./local.mjs";
 
-test("discovers room peers, relays only signaling, and reports departures", { timeout: 5000 }, async (t) => {
+async function relayUrl(t) {
   const server = createServer();
   const relay = attachRelay(server);
   t.after(() => {
@@ -15,22 +15,30 @@ test("discovers room peers, relays only signaling, and reports departures", { ti
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
-  const url = `ws://127.0.0.1:${server.address().port}/rooms/`;
+  return `ws://127.0.0.1:${server.address().port}/rooms/`;
+}
 
-  async function join(room, peer_id, peers) {
-    const socket = new WebSocket(url + room);
-    await once(socket, "open");
-    const response = message(socket);
-    socket.send(JSON.stringify({ type: "join", peer_id }));
-    assert.deepEqual(await response, { type: "peers", peers });
-    return socket;
-  }
+async function connect(url) {
+  const socket = new WebSocket(url);
+  await once(socket, "open");
+  return socket;
+}
 
-  const first = await join("test", "first", []);
+async function join(url, peer_id, peers, reconnect_token = crypto.randomUUID()) {
+  const socket = await connect(url);
+  const response = message(socket);
+  socket.send(JSON.stringify({ type: "join", peer_id, reconnect_token }));
+  assert.deepEqual(await response, { type: "peers", peers });
+  return socket;
+}
+
+test("discovers room peers, relays only signaling, and reports departures", { timeout: 5000 }, async (t) => {
+  const url = await relayUrl(t);
+  const first = await join(url + "test", "first", []);
   const joined = message(first);
-  const second = await join("test", "second", ["first"]);
+  const second = await join(url + "test", "second", ["first"]);
   assert.deepEqual(await joined, { type: "peer_joined", peer_id: "second" });
-  const outsider = await join("other", "outsider", []);
+  const outsider = await join(url + "other", "outsider", []);
   const received = message(first);
   const signal = { description: { type: "offer", sdp: "test-sdp" } };
   outsider.send(JSON.stringify({ type: "signal", to: "first", signal }));
@@ -42,6 +50,43 @@ test("discovers room peers, relays only signaling, and reports departures", { ti
   second.send(JSON.stringify({ type: "manifest", to: "first" }));
   assert.equal((await closed)[0], 1008);
   assert.deepEqual(await departed, { type: "peer_left", peer_id: "second" });
+});
+
+test("a matching reconnect token replaces the old socket without a false departure", { timeout: 5000 }, async (t) => {
+  const url = await relayUrl(t) + "test";
+  const observer = await join(url, "observer", []);
+  const events = [];
+  observer.on("message", (data) => events.push(JSON.parse(data)));
+  const token = crypto.randomUUID();
+  const previous = await join(url, "returning", ["observer"], token);
+
+  const duplicate = await connect(url);
+  const rejected = once(duplicate, "close");
+  duplicate.send(JSON.stringify({ type: "join", peer_id: "returning", reconnect_token: crypto.randomUUID() }));
+  const [code, reason] = await rejected;
+  assert.equal(code, 1008);
+  assert.equal(reason.toString(), "Peer ID in use");
+
+  const pong = once(previous, "message");
+  previous.send("ping");
+  assert.equal((await pong)[0].toString(), "pong");
+
+  const evicted = once(previous, "close");
+  const replacement = await join(url, "returning", ["observer"], token);
+  assert.equal((await evicted)[0], 4001);
+  const received = message(replacement);
+  const signal = { description: { type: "offer", sdp: "test-sdp" } };
+  observer.send(JSON.stringify({ type: "signal", to: "returning", signal }));
+  assert.deepEqual(await received, { type: "signal", from: "observer", signal });
+
+  const departed = message(observer);
+  replacement.close();
+  assert.deepEqual(await departed, { type: "peer_left", peer_id: "returning" });
+  assert.deepEqual(events, [
+    { type: "peer_joined", peer_id: "returning" },
+    { type: "peer_joined", peer_id: "returning" },
+    { type: "peer_left", peer_id: "returning" },
+  ]);
 });
 
 async function message(socket) {

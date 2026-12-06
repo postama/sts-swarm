@@ -1,8 +1,12 @@
+const heartbeatInterval = 20_000;
+
 export class RtcRoom {
   #peers = new Map();
   #present = new Set();
   #closed = false;
   #reconnect;
+  #reconnectToken = crypto.randomUUID();
+  #heartbeat;
   #reconcileTimer;
 
   constructor({ url, peerId, getIceServers, onJoined, onOpen, onMessage, onClose }) {
@@ -15,9 +19,27 @@ export class RtcRoom {
   }
 
   #join(url, onJoined) {
-    this.socket = new WebSocket(url);
-    this.socket.onopen = () => this.socket.send(JSON.stringify({ type: "join", peer_id: this.peerId }));
-    this.socket.onmessage = ({ data }) => {
+    const socket = this.socket = new WebSocket(url);
+    let awaitingPong = false;
+    socket.onopen = () => {
+      socket.send(JSON.stringify({
+        type: "join", peer_id: this.peerId, reconnect_token: this.#reconnectToken,
+      }));
+      this.#heartbeat = setInterval(() => {
+        if (awaitingPong) {
+          disconnected();
+          socket.close(4000, "Signaling heartbeat timed out");
+        } else if (socket.readyState === WebSocket.OPEN) {
+          awaitingPong = true;
+          socket.send("ping");
+        }
+      }, heartbeatInterval);
+    };
+    socket.onmessage = ({ data }) => {
+      if (data === "pong") {
+        awaitingPong = false;
+        return;
+      }
       const message = JSON.parse(data);
       if (message.type === "peers") {
         this.joined = true;
@@ -39,8 +61,11 @@ export class RtcRoom {
         if (peer && peer.channel?.readyState !== "open") this.#drop(peer);
       }
     };
-    this.socket.onclose = () => {
+    const disconnected = socket.onclose = () => {
+      socket.onmessage = null;
+      socket.onclose = null;
       this.joined = false;
+      clearInterval(this.#heartbeat);
       this.#stopReconcile();
       for (const peer of this.#peers.values()) {
         if (!peer.announced) this.#drop(peer);
@@ -173,7 +198,9 @@ export class RtcRoom {
     this.#closed = true;
     this.joined = false;
     clearTimeout(this.#reconnect);
+    clearInterval(this.#heartbeat);
     this.#stopReconcile();
+    this.socket.onopen = null;
     this.socket.onmessage = null;
     this.socket.onclose = null;
     this.socket.close();

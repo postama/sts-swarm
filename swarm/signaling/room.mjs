@@ -1,4 +1,4 @@
-// One room is a set of open sockets, with peer IDs attached to the sockets.
+// One room is a set of open sockets, with peer sessions attached to the sockets.
 const id = (value) => typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
 export const maxSignalBytes = 32 * 1024;
 
@@ -10,8 +10,12 @@ function send(socket, message) {
   if (socket.readyState === 1) socket.send(JSON.stringify(message));
 }
 
-export function receive(socket, text, sockets, peerId, attach) {
+export function receive(socket, text, sockets, session, attach) {
   if (typeof text !== "string") return socket.close(1003, "Text required");
+  if (text === "ping") {
+    if (socket.readyState === 1) socket.send("pong");
+    return;
+  }
   if (new TextEncoder().encode(text).length > maxSignalBytes) {
     return socket.close(1009, "Message too large");
   }
@@ -22,14 +26,23 @@ export function receive(socket, text, sockets, peerId, attach) {
     return socket.close(1008, "Invalid JSON");
   }
 
+  const peerId = (peer) => session(peer)?.peerId;
   const sender = peerId(socket);
   const peers = sockets.filter((peer) => peer !== socket && peer.readyState === 1 && peerId(peer));
 
-  if (!sender && message?.type === "join" && id(message.peer_id)) {
-    if (peers.some((peer) => peerId(peer) === message.peer_id)) {
-      return socket.close(1008, "Peer ID in use");
+  if (!sender && message?.type === "join" && id(message.peer_id) && id(message.reconnect_token)) {
+    const stale = peers.findIndex((peer) => peerId(peer) === message.peer_id);
+    if (stale !== -1) {
+      const previous = peers[stale];
+      if (session(previous).token !== message.reconnect_token) {
+        return socket.close(1008, "Peer ID in use");
+      }
+      // Detach first so the old socket's eventual close cannot announce a departure.
+      attach(previous, null);
+      previous.close(4001, "Signaling socket replaced");
+      peers.splice(stale, 1);
     }
-    attach(socket, message.peer_id);
+    attach(socket, { peerId: message.peer_id, token: message.reconnect_token });
     send(socket, { type: "peers", peers: peers.map(peerId) });
     for (const peer of peers) send(peer, { type: "peer_joined", peer_id: message.peer_id });
     return;
@@ -53,10 +66,10 @@ function validSignal(signal) {
   return !description && typeof candidate?.candidate === "string";
 }
 
-export function leave(socket, sockets, peerId) {
-  const sender = peerId(socket);
+export function leave(socket, sockets, session) {
+  const sender = session(socket)?.peerId;
   if (!sender) return;
-  for (const peer of sockets) {
-    if (peer !== socket && peerId(peer)) send(peer, { type: "peer_left", peer_id: sender });
-  }
+  const peers = [...sockets].filter((peer) => peer !== socket && peer.readyState === 1 && session(peer));
+  if (peers.some((peer) => session(peer).peerId === sender)) return;
+  for (const peer of peers) send(peer, { type: "peer_left", peer_id: sender });
 }

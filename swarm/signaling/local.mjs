@@ -8,9 +8,9 @@ import { leave, maxSignalBytes, receive, roomName } from "./room.mjs";
 export function attachRelay(server) {
   const relay = new WebSocketServer({ noServer: true, maxPayload: maxSignalBytes });
   const rooms = new Map();
-  const ids = new WeakMap();
-  const peerId = (socket) => ids.get(socket);
-  const attach = (socket, id) => ids.set(socket, id);
+  const sessions = new WeakMap();
+  const session = (socket) => sessions.get(socket);
+  const attach = (socket, value) => sessions.set(socket, value);
 
   server.on("upgrade", (request, socket, head) => {
     const room = roomName(new URL(request.url, "http://localhost").pathname);
@@ -24,12 +24,12 @@ export function attachRelay(server) {
       const sockets = rooms.get(room);
       sockets.add(peer);
       peer.on("message", (data, binary) => {
-        receive(peer, binary ? data : data.toString(), [...sockets], peerId, attach);
+        receive(peer, binary ? data : data.toString(), [...sockets], session, attach);
       });
       peer.on("error", () => peer.terminate());
       peer.on("close", () => {
         sockets.delete(peer);
-        leave(peer, sockets, peerId);
+        leave(peer, sockets, session);
         if (sockets.size === 0) rooms.delete(room);
       });
     });
