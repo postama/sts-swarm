@@ -21,7 +21,7 @@ function splitPhases({ experiments, ...status }) {
   };
 }
 
-function instrument() {
+function instrument(injectFailure = false) {
   window.learningEvidence = { sent: {}, trainingWorkers: 0, epochs: [], texts: [], statuses: [] };
   Object.defineProperty(navigator, "clipboard", {
     value: { writeText: async (text) => {
@@ -34,15 +34,29 @@ function instrument() {
     const status = document.querySelector("#training-status")?.textContent;
     if (status && !evidence.statuses.includes(status)) evidence.statuses.push(status);
   }).observe(document, { subtree: true, childList: true, characterData: true });
+  let experienceWorkers = 0;
+  const attempts = evidence.experienceAttempts = [];
   window.Worker = class extends Worker {
     constructor(url, options) {
       super(url, options);
+      if (String(url).endsWith("/tactical_experience_worker.mjs")) this.experienceId = ++experienceWorkers;
       if (String(url).endsWith("/train_worker.mjs")) {
         evidence.trainingWorkers++;
         this.addEventListener("message", ({ data }) => {
           if (data.epoch) evidence.epochs.push([data.epoch, data.loss]);
         });
       }
+    }
+
+    postMessage(data, ...options) {
+      if (this.experienceId) {
+        attempts.push({ id: data.manifest.id, index: data.index, worker: this.experienceId });
+        if (injectFailure && attempts.length === 1) {
+          queueMicrotask(() => this.dispatchEvent(new MessageEvent("message", { data: { error: "Injected WASM failure" } })));
+          return;
+        }
+      }
+      return super.postMessage(data, ...options);
     }
   };
   const send = RTCDataChannel.prototype.send;
@@ -125,7 +139,7 @@ async function learn(devtools, browser, origin) {
     }, "admin opens a peer-only invite");
     const peerUrl = new URL(workerInvite);
     peerUrl.searchParams.set("workers", "2");
-    const peer = await devtools.open(peerUrl.href, undefined, { browserContextId, init });
+    const peer = await devtools.open(peerUrl.href, undefined, { browserContextId, init: `(${instrument})(true)` });
     const tabs = [admin, peer];
     await evaluate(admin, 'document.querySelector("#show-contribute").click()');
     await evaluate(admin, 'document.querySelector("#start-contributing").click()');
@@ -163,6 +177,11 @@ async function learn(devtools, browser, origin) {
           ? results.length === manifest.eval_runs && !training
           : results.length === runsPerRound && training)) && statuses;
     }, "two P2P rounds and both browser Adam training cycles", 240_000);
+
+    const [first, ...subsequent] = await evaluate(peer, "learningEvidence.experienceAttempts");
+    assert(subsequent.some(({ id, index, worker }) => id === first.id && index === first.index && worker !== first.worker),
+      "The failed chunk retried in a replacement worker");
+    assert(snapshots[1].workers > 0 && snapshots[1].replacementBoots >= 1);
 
     const [a, b] = snapshots.map(splitPhases);
     assert.equal(a.rejected, 0);

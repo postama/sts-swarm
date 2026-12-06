@@ -674,6 +674,9 @@ Run the verification suites from `swarm/`.
 node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
 node web/build_deploy.mjs
 node web/control_test.mjs --headless --skip-build
+node web/resilience_test.mjs --headless --skip-build
+node web/mesh_endurance_test.mjs --headless
+node web/compute_endurance_test.mjs --headless --skip-build
 node web/browser_learn_test.mjs --headless --skip-build
 node web/campaign_learn_test.mjs --headless --skip-build
 ```
