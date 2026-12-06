@@ -154,7 +154,7 @@ export function createSession(onChange) {
     return true;
   }
 
-  async function apply(message, source) {
+  async function apply(message, source, cache) {
     const observedLive = !source && !mesh?.applyingSync;
     if (message.type === "manifest") {
       if (message.engine_version !== reference.manifest.engine_version) throw new Error("engine_version_mismatch");
@@ -175,7 +175,7 @@ export function createSession(onChange) {
       if (learnedWorkload(message.workload)) offeredBlobs.add(message.model_revision);
       selectedId ??= message.id;
       if (computeEngine && !source) save(message);
-      if (source !== "local") await remember(message, run);
+      if (source !== "local") await remember(message, run, cache);
       return true;
     }
     const run = runs.get(message.manifest_id);
@@ -198,20 +198,31 @@ export function createSession(onChange) {
         if (!previous || newestFirst(candidate, previous) < 0) learnedModels.set(digest, candidate);
       }
       if (computeEngine && !source) save(message);
-      if (source !== "local") await remember(message, run);
+      if (source !== "local") await remember(message, run, cache);
     }
     return applied;
   }
 
-  async function remember(message, { state }) {
-    const messages = [message];
-    if (message.type !== "manifest" && !cachedManifests.has(state.manifest.id)) {
-      messages.unshift(state.manifest);
+  async function remember(message, { state }, cache) {
+    const messages = cache?.messages ?? [];
+    const id = state.manifest.id;
+    if (message.type !== "manifest" && !cachedManifests.has(id) && !cache?.manifests.has(id)) {
+      messages.push(state.manifest);
+      cache?.manifests.add(id);
       if (message.type === "result" && state.lifecycle.revision > 0) messages.push(state.lifecycle);
     }
+    if (message.type === "manifest") cache?.manifests.add(id);
+    messages.push(message);
+    if (!cache) await persistCached(messages);
+  }
+
+  async function persistCached(messages) {
+    if (!messages.length) return;
     try {
-      await localStore.persist(...messages);
-      cachedManifests.add(state.manifest.id);
+      await localStore.persist(messages);
+      for (const message of messages) {
+        if (message.type === "manifest") cachedManifests.add(message.id);
+      }
       localStorageStatus = "Browser cache active for this room, public key, and engine.";
     } catch (reason) {
       localStorageStatus = `Browser cache write failed: ${reason.message}`;
@@ -336,7 +347,8 @@ export function createSession(onChange) {
 
   function openMesh() {
     mesh = new MeshRoom({
-      ...settings, replica, apply, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
+      ...settings, replica, apply: (message, cache) => apply(message, undefined, cache),
+      persistSync: persistCached, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
         runtime: computeEngine ? "popcorn" : "control_plane", engine_version: reference.manifest.engine_version,

@@ -5,6 +5,9 @@ export const defaultRoom = "main";
 
 const presenceInterval = 2000;
 const presenceTimeout = 7000;
+const syncTimeout = 15_000;
+const syncBufferLimit = 256 * 1024;
+const maxSyncMessages = 65_536;
 
 export function roomDefaults(location, signalingOverride = null) {
   const hostname = location.hostname.replace(/\.$/, "");
@@ -95,10 +98,11 @@ export class MeshRoom {
   engineMismatch = false;
   sync = { requests: 0, sentManifests: 0, sentResults: 0 };
 
-  constructor({ url, getIceServers, hello, replica, apply, rates, onChange, onError, blobs }) {
+  constructor({ url, getIceServers, hello, replica, apply, persistSync, rates, onChange, onError, blobs }) {
     this.hello = wireMessage("hello", hello);
     this.replica = replica;
     this.apply = apply;
+    this.persistSync = persistSync;
     this.rates = rates;
     this.onChange = onChange;
     this.blobs = blobs;
@@ -106,26 +110,44 @@ export class MeshRoom {
       url, getIceServers, peerId: hello.peer_id, onJoined: onChange,
       onOpen: (peer) => {
         this.#peers.add(peer);
-        peer.syncTimeout = setTimeout(() => peer.connection.close(), 15_000);
+        peer.syncAbort = new AbortController();
+        this.#expectSync(peer);
         this.#send(peer, this.hello);
       },
-      onMessage: (peer, data) => this.enqueue(async () => {
+      onMessage: (peer, data) => {
         if (!this.#peers.has(peer)) return;
+        let message;
         try {
-          const message = JSON.parse(data);
+          message = JSON.parse(data);
           if (message?.type === "hello" && message.engine_version !== this.hello.engine_version) {
             this.engineMismatch = true;
             this.rejected++;
             this.rtc.reject(peer);
             return;
           }
-          await this.#receive(peer, validate(message));
+          validate(message);
         } catch (error) {
           this.#reject(error);
+          return;
         }
-      }).catch(onError),
+        if (message.type === "sync_done") {
+          peer.receivedSyncDone = true;
+          clearTimeout(peer.syncTimeout);
+        } else if (!peer.receivedSyncDone) {
+          this.#expectSync(peer);
+        }
+        return this.enqueue(async () => {
+          if (!this.#peers.has(peer)) return;
+          try {
+            await this.#receive(peer, message);
+          } catch (error) {
+            this.#reject(error);
+          }
+        }).catch(onError);
+      },
       onClose: (peer) => {
         clearTimeout(peer.syncTimeout);
+        peer.syncAbort?.abort();
         this.#peers.delete(peer);
         if (this.ready.get(peer.remoteId) === peer) this.ready.delete(peer.remoteId);
         this.blobs?.disconnect(peer);
@@ -169,7 +191,12 @@ export class MeshRoom {
 
   broadcast(message, source) {
     for (const peer of this.#peers) {
-      if (peer !== source && peer.sentDelta) this.#send(peer, message);
+      if (peer === source) continue;
+      if (peer.sentDelta) this.#send(peer, message);
+      else if (peer.outgoingSync) {
+        if (peer.outgoingSync.length >= maxSyncMessages) this.rtc.disconnect(peer);
+        else peer.outgoingSync.push(message);
+      }
     }
   }
 
@@ -196,6 +223,50 @@ export class MeshRoom {
     console.warn("Rejected swarm message", String(error));
   }
 
+  #expectSync(peer) {
+    clearTimeout(peer.syncTimeout);
+    peer.syncTimeout = setTimeout(() => this.rtc.disconnect(peer), syncTimeout);
+  }
+
+  async #sendSync(peer, inventory) {
+    const { channel } = peer;
+    channel.bufferedAmountLowThreshold = syncBufferLimit;
+    const send = async (message) => {
+      if (channel.bufferedAmount > syncBufferLimit) {
+        const signal = AbortSignal.any([peer.syncAbort.signal, AbortSignal.timeout(syncTimeout)]);
+        signal.throwIfAborted();
+        await new Promise((resolve, reject) => {
+          const drained = () => {
+            signal.removeEventListener("abort", aborted);
+            resolve();
+          };
+          const aborted = () => {
+            channel.removeEventListener("bufferedamountlow", drained);
+            reject(signal.reason);
+          };
+          channel.addEventListener("bufferedamountlow", drained, { once: true });
+          signal.addEventListener("abort", aborted, { once: true });
+        });
+      }
+      peer.syncAbort.signal.throwIfAborted();
+      this.#send(peer, message);
+    };
+
+    for (const message of delta(this.replica, inventory)) {
+      await send(message);
+      if (message.type === "manifest") this.sync.sentManifests++;
+      if (message.type === "result") this.sync.sentResults++;
+    }
+    for (const state of this.replica.values()) {
+      for (const claim of state.leases(Date.now())) await send(claim);
+    }
+    await send(wireMessage("sync_done", {}));
+    await send(this.#presence());
+    for (const message of peer.outgoingSync) await send(message);
+    peer.outgoingSync = null;
+    peer.sentDelta = true;
+  }
+
   async #receive(peer, message) {
     if (message.type === "hello") {
       if (message.peer_id !== peer.remoteId || peer.hello) throw new Error("Unexpected hello");
@@ -203,38 +274,37 @@ export class MeshRoom {
       peer.pendingSync = [];
       this.#send(peer, inventory(this.replica));
     } else if (message.type === "sync") {
-      if (!peer.hello || peer.sentDelta) throw new Error("Unexpected sync inventory");
+      if (!peer.hello || peer.outgoingSync || peer.sentDelta) throw new Error("Unexpected sync inventory");
       this.sync.requests++;
-      for (const response of delta(this.replica, message)) {
-        if (response.type === "manifest") this.sync.sentManifests++;
-        if (response.type === "result") this.sync.sentResults++;
-        this.#send(peer, response);
-      }
-      for (const state of this.replica.values()) {
-        for (const claim of state.leases(Date.now())) this.#send(peer, claim);
-      }
-      this.#send(peer, wireMessage("sync_done", {}));
-      this.#send(peer, this.#presence());
-      peer.sentDelta = true;
+      peer.outgoingSync = [];
+      void this.#sendSync(peer, message).catch((error) => {
+        if (!this.#peers.has(peer)) return;
+        this.#reject(error);
+        this.rtc.disconnect(peer);
+      });
     } else if (message.type === "sync_done") {
-      if (!peer.pendingSync || !peer.sentDelta) throw new Error("Unexpected sync completion");
+      if (!peer.pendingSync || (!peer.outgoingSync && !peer.sentDelta)) {
+        this.rtc.disconnect(peer);
+        throw new Error("Unexpected sync completion");
+      }
       const messages = peer.pendingSync;
       peer.pendingSync = null;
+      const cache = { messages: [], manifests: new Set() };
       this.#applyingSync = true;
       try {
-        for (const item of messages) await this.#receiveLive(peer, item);
+        for (const item of messages) await this.#receiveLive(peer, item, cache);
+        await this.persistSync(cache.messages);
       } finally {
         this.#applyingSync = false;
       }
       if (!this.#peers.has(peer)) return;
-      clearTimeout(peer.syncTimeout);
       peer.rates = Array(peer.hello.workers).fill(0);
       peer.lastSeen = Date.now();
       this.ready.set(peer.remoteId, peer);
     } else if (peer.pendingSync) {
       // A full replica can contain up to 1,024 results per manifest.
-      if (peer.pendingSync.length >= 65_536) {
-        peer.connection.close();
+      if (peer.pendingSync.length >= maxSyncMessages) {
+        this.rtc.disconnect(peer);
         throw new Error("Sync batch too large");
       }
       peer.pendingSync.push(message);
@@ -244,7 +314,7 @@ export class MeshRoom {
     }
   }
 
-  async #receiveLive(peer, message) {
+  async #receiveLive(peer, message, cache) {
     try {
       if (message.type === "blob_request" || message.type === "blob_part") {
         this.blobs?.receive(peer, message);
@@ -254,7 +324,7 @@ export class MeshRoom {
         }
         peer.rates = message.slot_sims_per_sec_milli;
         peer.lastSeen = Date.now();
-      } else if (await this.apply(message)) {
+      } else if (await this.apply(message, cache)) {
         this.broadcast(message, peer);
       }
     } catch (error) {

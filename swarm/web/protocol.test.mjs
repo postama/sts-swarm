@@ -66,5 +66,12 @@ test("signed evaluation manifests and report timestamps survive reconciliation",
   const replica = await ManifestState.create(incomingTrain, authority);
   await replica.acceptTraining(incomingReport);
   assert.deepEqual(replica.training, report);
+  const sender = new Map([[manifest.id, trainState]]);
+  const receiver = new Map([[manifest.id, replica]]);
+  assert.equal(inventory(receiver).manifests[manifest.id].trained, true);
+  assert.deepEqual(delta(sender, inventory(receiver)), []);
+  const untrained = new Map([[manifest.id, await ManifestState.create(manifest, authority)]]);
+  assert.equal(inventory(untrained).manifests[manifest.id].trained, false);
+  assert.deepEqual(delta(sender, inventory(untrained)), [report]);
   assert.deepEqual((await ManifestState.create(incomingEval, authority)).manifest, evaluation);
 });

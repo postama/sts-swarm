@@ -76,7 +76,8 @@ const validFields = {
   sync_done: () => true,
   sync: (m) => m.manifests !== null && typeof m.manifests === "object" && !Array.isArray(m.manifests) &&
     Object.entries(m.manifests).every(([id, entry]) => identifier(id) &&
-      hasFields(entry, ["status", "revision", "completed"]) && validLifecycle(entry) &&
+      hasFields(entry, ["status", "revision", "completed", "trained"]) && validLifecycle(entry) &&
+      typeof entry.trained === "boolean" &&
       typeof entry.completed === "string" && entry.completed.length <= maxChunks / 4 &&
       /^(?:[0-9a-f]{2})+(?![\s\S])/.test(entry.completed)),
 };
@@ -321,7 +322,7 @@ export function inventory(replica) {
       const bits = new Uint8Array(Math.ceil(state.manifest.chunk_count / 8));
       for (const index of state.results.keys()) bits[index >> 3] |= 1 << (index % 8);
       const { status, revision } = state.lifecycle;
-      return [id, { status, revision, completed: Array.from(bits, (byte) => byte.toString(16).padStart(2, "0")).join("") }];
+      return [id, { status, revision, trained: Boolean(state.training), completed: toHex(bits) }];
     })),
   });
 }
@@ -339,7 +340,7 @@ export function delta(replica, sync) {
       const byte = Number.parseInt(known?.completed.slice(offset, offset + 2), 16);
       if (!(byte & (1 << (index % 8)))) messages.push(result);
     }
-    if (state.training) messages.push(state.training);
+    if (state.training && !known?.trained) messages.push(state.training);
   }
   return messages;
 }

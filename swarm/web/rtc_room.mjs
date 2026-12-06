@@ -160,6 +160,10 @@ export class RtcRoom {
     }));
   }
 
+  disconnect(peer) {
+    this.#drop(peer);
+  }
+
   reject(peer) {
     this.#present.delete(peer.remoteId);
     this.#drop(peer);

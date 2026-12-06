@@ -65,3 +65,85 @@ test("rejects mismatched engine hellos before sending a sync inventory", async (
     }
   }
 });
+
+test("sync pauses above the channel buffer limit and disarms its timeout before the batch write", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  const remote = "remote";
+  const local = "local";
+  const sent = [];
+  const channel = Object.assign(new EventTarget(), {
+    readyState: "open",
+    bufferedAmount: 0,
+    send(data) {
+      const message = JSON.parse(data);
+      sent.push(message.type);
+      if (message.type === "result") this.bufferedAmount = 256 * 1024 + 1;
+    },
+  });
+  t.mock.property(globalThis, "WebSocket", class {
+    static OPEN = 1;
+    readyState = 1;
+    send() {}
+    close() {}
+  });
+  const connection = {
+    createDataChannel: () => channel, async createOffer() {}, async setLocalDescription() {},
+    close() { this.closed = true; },
+  };
+  globalThis.RTCPeerConnection = class { constructor() { return connection; } };
+  globalThis.addEventListener = globalThis.removeEventListener = () => {};
+  t.after(() => {
+    delete globalThis.RTCPeerConnection;
+    delete globalThis.addEventListener;
+    delete globalThis.removeEventListener;
+  });
+
+  const results = new Map([0, 1].map((chunk_index) => [chunk_index, wireMessage("result", {
+    manifest_id: "test", chunk_index, peer_id: remote, digest: "a".repeat(64),
+    summary: { count: 1, wins: 1, losses: 0, truncated: 0, hp: 1, decisions: 1, act_ii: 0, act_iii: 0 },
+  })]));
+  const replica = new Map([["test", {
+    manifest: { type: "manifest", id: "test", chunk_count: 2 },
+    lifecycle: { status: "active", revision: 0 }, results, leases: () => [],
+  }]]);
+  const write = Promise.withResolvers();
+  const writes = [];
+  const mesh = new MeshRoom({
+    url: "ws://localhost/rooms/main", getIceServers: async () => [], replica,
+    hello: hello(local, "control_plane", "test"), rates: () => [], onChange() {}, onError: assert.fail,
+    apply(message, cache) { cache.messages.push(message); },
+    persistSync(messages) { writes.push(messages); return write.promise; },
+  });
+  const receive = (message) => channel.onmessage({ data: encode(message) });
+  try {
+    mesh.rtc.socket.onmessage({ data: JSON.stringify({ type: "peers", peers: [remote] }) });
+    await new Promise(setImmediate);
+    await receive(wireMessage("hello", hello(remote, "control_plane", "test")));
+    await receive(wireMessage("sync", { manifests: { test: { status: "active", revision: 0, completed: "00", trained: false } } }));
+    assert.deepEqual(sent, ["hello", "sync", "result"]);
+
+    for (const lastType of ["result", "presence"]) {
+      channel.bufferedAmount = 0;
+      channel.dispatchEvent(new Event("bufferedamountlow"));
+      await new Promise(setImmediate);
+      assert.equal(sent.at(-1), lastType);
+    }
+    assert.deepEqual(sent, ["hello", "sync", "result", "result", "sync_done", "presence"]);
+    await receive(results.get(0));
+    await receive(results.get(1));
+    const syncing = receive(wireMessage("sync_done", {}));
+    await new Promise(setImmediate);
+    assert.deepEqual(writes, [[...results.values()]]);
+    assert.equal(mesh.applyingSync, true);
+    t.mock.timers.tick(16_000);
+    assert.equal(connection.closed, undefined);
+    assert.equal(mesh.ready.size, 0);
+    write.resolve();
+    await syncing;
+    assert.equal(mesh.ready.size, 1);
+    assert.equal(mesh.applyingSync, false);
+  } finally {
+    write.resolve();
+    mesh.close();
+  }
+});

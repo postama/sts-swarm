@@ -329,11 +329,12 @@ drops. Connections that reopen repeat the inventory exchange.
   can claim an expired chunk, and either execution may complete it. Restored
   sessions start with no leases.
 - **Anti-entropy.** The `sync` message carries known manifest IDs,
-  lifecycle revisions and statuses, and a compact hexadecimal completion
+  lifecycle revisions and statuses, training report presence, and a compact hexadecimal completion
   bitset per manifest. Bit zero of the first byte represents chunk zero.
   Each side sends unknown manifests, newer lifecycle messages, and missing
-  chunks, followed by relevant live leases and a sync completion marker.
-  The receiver applies the catch-up batch before scheduling from it.
+  chunks and training reports, followed by relevant live leases and a sync
+  completion marker. The receiver persists accepted records in one IndexedDB
+  transaction before scheduling from the catch-up batch.
 
 The UI counts a chunk as reported when the tab accepts a result, and as
 durable when remote HTTP storage acknowledges both the blob and its index entry.

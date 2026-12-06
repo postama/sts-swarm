@@ -237,6 +237,7 @@ defmodule SpireSwarm.Protocol do
 
         {id,
          Map.merge(%{"status" => state.status, "revision" => state.revision}, %{
+           "trained" => false,
            "completed" => Base.encode16(<<bits::little-size(bytes * 8)>>, case: :lower)
          })}
       end)
@@ -320,7 +321,8 @@ defmodule SpireSwarm.Protocol do
   defp valid_fields?("sync", %{"manifests" => manifests}) do
     is_map(manifests) and
       Enum.all?(manifests, fn {id, entry} ->
-        identifier?(id) and is_map(entry) and map_size(entry) == 3 and lifecycle_fields?(entry) and
+        identifier?(id) and is_map(entry) and map_size(entry) == 4 and lifecycle_fields?(entry) and
+          is_boolean(entry["trained"]) and
           is_binary(entry["completed"]) and
           byte_size(entry["completed"]) <= div(@max_chunks, 4) and
           entry["completed"] =~ ~r/\A(?:[0-9a-f]{2})+\z/
