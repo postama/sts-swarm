@@ -515,8 +515,8 @@ async function verify(devtools, browser, origin) {
       previous = revision;
     }
 
-    await evaluate(peer, 'document.querySelector("#show-experiments").click()');
-    for (const tab of tabs) {
+    assert.equal(await evaluate(peer, '!!document.querySelector("#contributor-view")'), true);
+    for (const tab of [admin]) {
       assert.equal(await evaluate(tab, 'document.querySelector("#chart-workload").value'), "campaign_self_play");
       assert.equal(await evaluate(tab, 'document.querySelector("#chart-source").value'), "eval");
       assert.match(await evaluate(tab, 'document.querySelector("[data-series]").textContent'), /Mean Floors.*Act II.*Act III.*Win/s);
@@ -567,9 +567,10 @@ async function verify(devtools, browser, origin) {
     await evaluate(admin, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
 
     const chunk = second.results.find(({ chunk_index }) => chunk_index === 0);
-    const inspector = chunk.peer_id === a.peerId ? peer : admin;
+    peerUrl.searchParams.delete("mode");
+    const inspector = chunk.peer_id === a.peerId ? await devtools.open(peerUrl.href, undefined, { browserContextId }) : admin;
     const seed = second.manifest.start_seed + chunk.chunk_index;
-    await evaluate(inspector, selectExperiment(second.manifest.id));
+    await waitFor(() => evaluate(inspector, selectExperiment(second.manifest.id)), "inspector can open the completed campaign round");
     const selector = `[aria-label="Inspect seed ${seed}"]`;
     const cold = await inspectorPlayback(evaluate, inspector, selector, second.manifest.model_revision);
     await evaluate(inspector, '[...document.querySelectorAll(".inspector-floor button")].at(-1).click()');

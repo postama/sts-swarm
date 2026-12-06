@@ -37,8 +37,10 @@ browser-local Ed25519 admin keypair:
   per-peer throughput chart.
 - **Contribute:** Opt in to running local Popcorn Web Workers (`N - 1`
   RAM-aware auto-sized slots) or share a **Worker Invite**
-  (`/?mode=worker&room=…&admin=…`) that pins the room's public key and starts
-  compute automatically.
+  (`/?mode=worker&room=…&admin=…&invite=…`) that pins the room's public key and
+  starts compute automatically. Contributors see connection and throughput
+  stats, their session's runs and chunks, running experiments, and controls to
+  pause or change local worker slots.
 - **Settings:** Room/relay/ICE configuration, engine version display, Ed25519
   key backup/import, and **Clear local cache**.
 
@@ -76,6 +78,26 @@ SQLite-backed `SignalingRoom` Durable Object for peer discovery and WebRTC
 SDP/ICE signaling. The build writes `/engine-version.json` with the compiled
 simulator and browser compute fingerprint. The PWA reads it at startup, and
 compute peers check it against their WASM runtime before claiming chunks.
+
+### Private Swarm Access
+
+In the admin browser, copy the 64-hex **Ed25519 public key** from **Settings**
+and back up the admin keypair. Configure the public key in Cloudflare:
+
+```sh
+npx wrangler secret put ALLOWED_ADMIN_KEY --config signaling/wrangler.toml
+```
+
+For local Wrangler development, set `ALLOWED_ADMIN_KEY` in
+`signaling/.dev.vars` using the same public key. Leave the variable unset to
+keep room signaling and same-origin TURN open.
+
+With the key configured, the Worker requires a signed invite for each room
+upgrade and same-origin TURN request. Admin browsers sign their own tokens.
+Use **Copy Worker Invite** to share a 30-day link for a room. Treat the link as
+a bearer credential. The contributor browser saves it for that relay and room
+and can reuse it on reload. After it expires, use a fresh link to reconnect.
+Changing the configured key invalidates older links for subsequent requests.
 
 ### Automatic Same-Origin TURN
 

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
+import { lockedMessage, roomAdmission } from "../signaling/invite.mjs";
 import { attachRelay } from "../signaling/local.mjs";
+import { roomName } from "../signaling/room.mjs";
 import { evalId, pinAuthority, verifyAdmin } from "./protocol.mjs";
 import { inspectorPlayback, mobileInspectorLayout, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
@@ -12,6 +14,9 @@ if (!options.headless) throw new Error("Run with --headless");
 
 const room = "browser-learn";
 const runsPerRound = 6;
+const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+const publicKey = Buffer.from(await crypto.subtle.exportKey("raw", keys.publicKey)).toString("hex");
+const privateKey = Buffer.from(await crypto.subtle.exportKey("pkcs8", keys.privateKey)).toString("hex");
 
 function splitPhases({ experiments, ...status }) {
   return {
@@ -134,11 +139,26 @@ async function verifyCachedModel(devtools, tab, manifest, digest, pending = fals
 }
 
 async function learn(devtools, browser, origin) {
-  const init = `(${instrument.toString()})()`;
+  const storageKey = `spire-admin:${origin.replace(/^http/, "ws")}/${room}`;
+  const init = `localStorage.setItem(${JSON.stringify(storageKey)}, ${JSON.stringify(JSON.stringify({ room, publicKey, privateKey }))});
+    (${instrument.toString()})();`;
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
   const admin = await devtools.open(`${origin}/?room=${room}&workers=2`, undefined, { init });
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
   try {
+    const denied = await devtools.open(`${origin}/?room=${room}&admin=${publicKey}&mode=worker`, undefined, {
+      browserContextId,
+      init: `window.upgrades = 0; window.WebSocket = class extends WebSocket {
+        constructor(url) { super(url); window.upgrades++; }
+      };`,
+    });
+    await waitFor(() => evaluate(denied, `document.querySelector("#status")?.textContent === ${JSON.stringify(lockedMessage)}`),
+      "uninvited Chrome client displays the private swarm message");
+    assert.equal(await evaluate(denied, `fetch("/rooms/${room}").then(({ status }) => status)`), 403);
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    assert.equal(await evaluate(denied, "window.upgrades"), 1);
+    await devtools.close(denied);
+
     const workerInvite = await waitFor(async () => {
       const [status] = await reports(devtools, [admin]);
       if (!status.joined || !status.canSign) return false;
@@ -146,9 +166,32 @@ async function learn(devtools, browser, origin) {
       return evaluate(admin, 'document.querySelector("#invite-url")?.value');
     }, "admin opens a peer-only invite");
     const peerUrl = new URL(workerInvite);
+    assert.ok(peerUrl.searchParams.get("invite"));
     peerUrl.searchParams.set("workers", "2");
+    const signedPeer = await devtools.open(peerUrl.href, undefined, { browserContextId });
+    await waitFor(async () => (await reports(devtools, [signedPeer]))[0].joined, "signed contributor joins the private relay");
+    await devtools.close(signedPeer);
+    peerUrl.searchParams.delete("invite");
     const peer = await devtools.open(peerUrl.href, undefined, { browserContextId, init: `(${instrument})(true)` });
     const tabs = [admin, peer];
+    await waitFor(async () => (await reports(devtools, [peer]))[0].workers === 2, "saved invite reconnects and starts two slots");
+    assert.equal(await evaluate(peer, `!!document.querySelector("#contributor-view canvas") &&
+      !document.querySelector("#show-experiments, #show-trends, #show-workers, #show-settings")`), true);
+    const resize = (count) => waitFor(() => evaluate(peer, `(() => {
+      const picker = document.querySelector("#worker-count:enabled");
+      if (!picker) return false;
+      picker.value = "${count}";
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    })()`), "the contributor slot selector is enabled");
+    await resize(1);
+    await waitFor(() => evaluate(peer, `document.querySelector("#worker-count:enabled")?.value === "1" &&
+      document.querySelector("#stop-contributing:enabled") &&
+      swarmStatus().then(({ workers }) => workers === 1)`), "contributor resizes to one slot", 15_000);
+    await evaluate(peer, 'document.querySelector("#stop-contributing").click()');
+    await waitFor(() => evaluate(peer, '!!document.querySelector("#start-contributing:enabled")'), "contributor pauses compute");
+    await resize(2);
+    await evaluate(peer, 'document.querySelector("#start-contributing").click()');
     await evaluate(admin, 'document.querySelector("#show-contribute").click()');
     await evaluate(admin, 'document.querySelector("#start-contributing").click()');
     await waitFor(async () => {
@@ -186,9 +229,9 @@ async function learn(devtools, browser, origin) {
           : results.length === runsPerRound && training)) && statuses;
     }, "two P2P rounds and both browser Adam training cycles", 240_000);
 
-    for (const tab of tabs) {
-      assert.deepEqual(await evaluate(tab, "learningEvidence.popcorn"), { started: 1, terminated: 1 },
-        "self-play uses a single temporary main-thread Popcorn VM for the engine check");
+    for (const [tab, boots] of [[admin, 1], [peer, 3]]) {
+      assert.deepEqual(await evaluate(tab, "learningEvidence.popcorn"), { started: boots, terminated: boots },
+        "each start or resize releases its temporary main-thread Popcorn VM after the engine check");
     }
 
     const [first, ...subsequent] = await evaluate(peer, "learningEvidence.experienceAttempts");
@@ -254,8 +297,8 @@ async function learn(devtools, browser, origin) {
       "the peer keeps the final learned revision after the series");
     assert.deepEqual(peerFinalModel, finalModel);
 
-    await evaluate(peer, 'document.querySelector("#show-experiments").click()');
-    for (const tab of tabs) {
+    assert.match(await evaluate(peer, 'document.querySelector("#contribution-totals").textContent'), /^[1-9]\d* \/ [1-9]\d*$/);
+    for (const tab of [admin]) {
       assert.equal(await evaluate(tab, 'document.querySelector("#chart-source").value'), "eval");
       await evaluate(tab, `(() => {
         const select = document.querySelector("#chart-source");
@@ -289,9 +332,10 @@ async function learn(devtools, browser, origin) {
     assert.equal(new Set(a.experiments.flatMap(({ results }) => results.map(({ peer_id }) => peer_id))).size, 2);
 
     const chunk = a.experiments[1].results.find(({ chunk_index }) => chunk_index === 0);
-    const inspector = chunk.peer_id === a.peerId ? peer : admin;
+    peerUrl.searchParams.delete("mode");
+    const inspector = chunk.peer_id === a.peerId ? await devtools.open(peerUrl.href, undefined, { browserContextId }) : admin;
     const seed = second.start_seed + chunk.chunk_index;
-    await evaluate(inspector, selectExperiment(second.id));
+    await waitFor(() => evaluate(inspector, selectExperiment(second.id)), "inspector can open the completed round");
     const playback = await inspectorPlayback(evaluate, inspector, `[aria-label="Inspect seed ${seed}"]`, second.model_revision);
     assert.equal(playback.verification, "Replayed from recorded actions");
     assert.deepEqual(playback.calls, ["playback"]);
@@ -325,6 +369,7 @@ async function learn(devtools, browser, origin) {
     await verifyTactical();
     await evaluate(inspector, 'document.querySelector("#run-inspector button").click()');
     await devtools.setMobileViewport(inspector, false);
+    if (inspector !== admin) await devtools.close(inspector);
 
     const learningWall = Math.round(performance.now() - started);
     await devtools.close(admin);
@@ -451,8 +496,15 @@ async function learn(devtools, browser, origin) {
 const files = await loadSwarmAssets(options["skip-build"]);
 const forbiddenRequests = [];
 const service = await serve(files, {
-  attach: attachRelay,
-  handleRequest(request, response) {
+  attach: (server) => attachRelay(server, { adminKey: publicKey }),
+  async handleRequest(request, response) {
+    const url = new URL(request.url, "http://localhost");
+    const room = roomName(url.pathname);
+    if (room) {
+      const result = await roomAdmission(url, room, publicKey, request.headers.upgrade);
+      response.writeHead(result.status, Object.fromEntries(result.headers)).end(await result.text());
+      return true;
+    }
     if (!/^\/(?:blobs|rooms|models|ort)\//.test(request.url)) return false;
     forbiddenRequests.push([request.method, request.url]);
     response.writeHead(404).end();

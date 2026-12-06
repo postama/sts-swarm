@@ -120,3 +120,15 @@ test("refreshes after half the TTL and shares concurrent refreshes", async (t) =
   assert.deepEqual(await getIceServers(), [{ urls: "stun:stun.cloudflare.com:3478" }]);
   assert.equal(calls, 3);
 });
+
+test("automatic same-origin TURN forwards the current invite and reports a denial", async (t) => {
+  let invite = "initial.token";
+  const hosted = roomDefaults(new URL(origin));
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 403 }));
+  const { getIceServers } = roomSettings(hosted.signaling, "practice", "", hosted, () => invite);
+  assert.equal(await getIceServers(), null);
+  invite = "updated.token";
+  assert.equal(await getIceServers(), null);
+  assert.deepEqual(fetch.mock.calls.map(({ arguments: [url] }) => [url.pathname, url.searchParams.get("invite")]),
+    [["/turn-credentials", "initial.token"], ["/turn-credentials", "updated.token"]]);
+});

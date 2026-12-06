@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { durabilityPath, handleDurability, r2Store } from "./durability.mjs";
+import { roomAdmission } from "./invite.mjs";
 import { leave, receive, roomName } from "./room.mjs";
 import { handleTurnCredentials } from "./turn.mjs";
 
@@ -7,7 +8,7 @@ const session = (socket) => socket.deserializeAttachment();
 const attach = (socket, value) => socket.serializeAttachment(value);
 
 export default {
-  fetch(request, env) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === "/turn-credentials") return handleTurnCredentials(request, env);
@@ -20,10 +21,8 @@ export default {
       }
       return env.ASSETS.fetch(request);
     }
-    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
-      return new Response("WebSocket required", { status: 426 });
-    }
-    return env.ROOMS.getByName(room).fetch(request);
+    const denied = await roomAdmission(url, room, env.ALLOWED_ADMIN_KEY, request.headers.get("Upgrade"));
+    return denied ?? env.ROOMS.getByName(room).fetch(request);
   },
 };
 

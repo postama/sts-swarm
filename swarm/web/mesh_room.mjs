@@ -34,7 +34,7 @@ export function rememberRoomPin(origin, authority) {
   localStorage.setItem(roomPinKey(origin, authority.room), authority.publicHex);
 }
 
-export function roomSettings(signaling, room, ice, { hosted }) {
+export function roomSettings(signaling, room, ice, { hosted, originSignaling }, getInvite) {
   const url = new URL(signaling);
   if (!["ws:", "wss:"].includes(url.protocol) || url.username || url.password) {
     throw new Error("Use a ws:// or wss:// signaling URL");
@@ -44,14 +44,15 @@ export function roomSettings(signaling, room, ice, { hosted }) {
   url.hash = "";
   const iceServers = ice.trim() ? JSON.parse(ice) : [];
   if (!Array.isArray(iceServers)) throw new Error("ICE servers must be a JSON array");
-  return { url, getIceServers: !ice.trim() && hosted ? hostedIceServers(url) : async () => iceServers };
+  return {
+    url, getInvite,
+    getIceServers: !ice.trim() && hosted ? hostedIceServers(url, originSignaling, getInvite) : async () => iceServers,
+  };
 }
 
-function hostedIceServers(signaling) {
+function hostedIceServers(signaling, originSignaling = signaling.origin, getInvite) {
   const stun = [{ urls: "stun:stun.cloudflare.com:3478" }];
   if (signaling.protocol !== "wss:") return async () => stun;
-  const url = new URL("/turn-credentials", signaling);
-  url.protocol = "https:";
   let cached;
   let pending;
   let retryAt = 0;
@@ -64,7 +65,12 @@ function hostedIceServers(signaling) {
 
   async function refresh(now) {
     try {
+      const url = new URL("/turn-credentials", signaling);
+      url.protocol = "https:";
+      const invite = await getInvite?.();
+      if (invite) url.searchParams.set("invite", invite);
       const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+      if (response.status === 403 && signaling.origin === originSignaling) return null;
       if (response.ok) {
         const { iceServers, ttl } = await response.json();
         if (Number.isSafeInteger(ttl) && ttl > 0 && Array.isArray(iceServers) &&
@@ -98,7 +104,7 @@ export class MeshRoom {
   engineMismatch = false;
   sync = { requests: 0, sentManifests: 0, sentResults: 0 };
 
-  constructor({ url, getIceServers, hello, replica, apply, persistSync, rates, onChange, onError, onPeerReady, blobs }) {
+  constructor({ url, getInvite, getIceServers, hello, replica, apply, persistSync, rates, onChange, onError, onLocked, onPeerReady, blobs }) {
     this.hello = wireMessage("hello", hello);
     this.replica = replica;
     this.apply = apply;
@@ -108,7 +114,7 @@ export class MeshRoom {
     this.onPeerReady = onPeerReady;
     this.blobs = blobs;
     this.rtc = new RtcRoom({
-      url, getIceServers, peerId: hello.peer_id, onJoined: onChange,
+      url, getInvite, getIceServers, peerId: hello.peer_id, onJoined: onChange, onError, onLocked,
       onOpen: (peer) => {
         this.#peers.add(peer);
         peer.syncAbort = new AbortController();

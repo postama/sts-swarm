@@ -4,6 +4,8 @@
   import Experiments from "./Experiments.svelte";
   import LineChart from "./LineChart.svelte";
   import Trends from "./Trends.svelte";
+  import WorkerView from "./WorkerView.svelte";
+  import { lockedMessage } from "../../signaling/invite.mjs";
   import { formatThroughput, rate, short, throughputData } from "./metrics.js";
   import { createSession, initialSettings, initialWorkerSlots, manual, workerInvite } from "./session.js";
 
@@ -15,7 +17,7 @@
   let inviteUrl = $state("");
   let copyStatus = $state("");
   let mismatchDismissed = $state(false);
-  let connection = $derived(report.joined ? "Connected" : report.connecting ? "Connecting" : "Offline");
+  let connection = $derived(report.locked ? "Locked" : report.joined ? "Connected" : report.connecting ? "Connecting" : "Offline");
   $effect(() => { if (!report.engineMismatch) mismatchDismissed = false; });
   let inviteField = $state();
   let report = $state.raw();
@@ -46,8 +48,9 @@
   }
 
   function capture() {
-    samples = [...samples.slice(-59), {
-      at: Date.now(), workers: report.compute, aggregate: report.simsPerSec,
+    const at = Date.now();
+    samples = [...samples.filter((sample) => at - sample.at < 60_000).slice(-59), {
+      at, workers: report.compute, aggregate: report.simsPerSec,
       peers: Object.fromEntries(report.compute.map((peer) => [peer.peerId, rate(peer)])),
     }];
   }
@@ -65,7 +68,13 @@
   });
 
   async function copyInvite() {
-    inviteUrl = session.invite();
+    try {
+      inviteUrl = await session.invite();
+    } catch {
+      inviteUrl = "";
+      copyStatus = "Could not sign a Worker Invite.";
+      return;
+    }
     if (!inviteUrl) return;
     try {
       await navigator.clipboard.writeText(inviteUrl);
@@ -105,6 +114,7 @@
     if (form.admin.trim()) url.searchParams.set("admin", form.admin.trim());
     else if (form.room === report.room && form.signaling === initialSettings.signaling) url.searchParams.set("admin", report.publicKey);
     else url.searchParams.delete("admin");
+    if (form.room !== report.room || form.signaling !== initialSettings.signaling) url.searchParams.delete("invite");
     url.searchParams.delete("manual");
     location.assign(url);
   }
@@ -120,9 +130,12 @@
 {/snippet}
 
 {#snippet inviteButton()}
-  <button id="invite" disabled={!report.publicKey} onclick={copyInvite}><span class="md:hidden">Copy invite</span><span class="hidden md:inline">Copy Worker Invite</span></button>
+  <button id="invite" disabled={!report.canSign} onclick={copyInvite}><span class="md:hidden">Copy invite</span><span class="hidden md:inline">Copy Worker Invite</span></button>
 {/snippet}
 
+{#if workerInvite && !report.canSign}
+  <WorkerView {report} {session} {samples} {connectionStatus} {lockedMessage} maxSlots={initialWorkerSlots.max} bind:count />
+{:else}
 <div class="layout">
   <aside class="sidebar">
     <div class="brand"><span class="brand-icon" aria-hidden="true">∴</span><span>Spire Swarm</span></div>
@@ -147,12 +160,14 @@
         <div class="notice-line">{copyStatus}
           <button class="text-button" aria-label="Dismiss invite notice" onclick={() => { copyStatus = ""; }}>Dismiss</button>
         </div>
-        {#if copyStatus !== "Worker invite copied."}
+        {#if inviteUrl && copyStatus !== "Worker invite copied."}
           <input bind:this={inviteField} id="invite-url" aria-label="Worker invite URL" readonly value={inviteUrl} onclick={(event) => event.currentTarget.select()} />
         {/if}
       </div>
     {/if}
-    {#if report.error}
+    {#if report.locked}
+      <div class="notice error" role="alert">{lockedMessage}</div>
+    {:else if report.error}
       <div class="notice notice-line error" role="alert">{report.error}
         <button class="text-button" aria-label="Dismiss error" onclick={session.dismissError}>Dismiss</button>
       </div>
@@ -293,3 +308,4 @@
     {/if}
   </main>
 </div>
+{/if}

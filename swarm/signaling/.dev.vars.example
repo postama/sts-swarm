@@ -2,3 +2,6 @@
 # Copy to `.dev.vars` (gitignored) and populate from Cloudflare Dashboard -> Realtime -> TURN Server.
 TURN_KEY_ID=your-turn-key-id
 TURN_KEY_API_TOKEN=your-turn-key-api-token
+
+# Optional. Uncomment and use the admin's 64-hex Ed25519 public key to require signed invites.
+# ALLOWED_ADMIN_KEY=your-admin-public-key

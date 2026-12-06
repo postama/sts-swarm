@@ -1,11 +1,13 @@
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
+import { inviteLifetimeMs, lockedMessage, signInvite } from "../../signaling/invite.mjs";
 import { decodeBrowserModel, encodeBrowserModel } from "../../web/browser_model.mjs";
 import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { freshWeights } from "../../web/tactical_trainer.mjs";
 import { defaultArchitecture, tacticalSchemaFor } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
-import { evalId, ManifestState, pinAuthority, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
+import { evalId, ManifestState, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
+import { roomForbidden } from "../../web/rtc_room.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import { modelRetentionRounds, needsModelBytes, obsoleteBlobs, tacticalReplayRounds } from "./blob_retention.js";
 import { deferAdvance, resetAdvance } from "./learning_retry.js";
@@ -23,6 +25,7 @@ export const initialWorkerSlots = workerSlots(navigator, params.get("workers"));
 const defaults = roomDefaults(location, params.get("signaling"));
 const room = params.get("room") ?? defaultRoom;
 const iceKey = (signaling, room) => `spire-ice:${new URL(signaling).origin}/${room}`;
+const inviteKey = (origin, room) => `spire-worker-invite:${origin}/${room}`;
 
 export const initialSettings = {
   room, signaling: defaults.signaling, admin: params.get("admin") ?? "",
@@ -56,6 +59,10 @@ export function createSession(onChange) {
   let clearingCache = false;
   let authority;
   let credentials;
+  let workerToken;
+  let adminToken;
+  let autoStart = workerInvite;
+  let locked = false;
   let engineVersion;
   let compute;
   let computeEngine;
@@ -109,9 +116,11 @@ export function createSession(onChange) {
     });
     const byPeer = Object.fromEntries([peerId, ...(mesh?.ready.keys() ?? [])].map((id) => [id, 0]));
     const chunkCounts = {};
+    let contributedRuns = 0;
     for (const entry of runs.values()) {
       for (const result of entry.state.results.values()) {
         chunkCounts[result.peer_id] = (chunkCounts[result.peer_id] ?? 0) + 1;
+        if (result.peer_id === peerId) contributedRuns += result.summary.count;
       }
     }
     for (const result of results) byPeer[result.peer_id] = (byPeer[result.peer_id] ?? 0) + 1;
@@ -120,20 +129,21 @@ export function createSession(onChange) {
     return {
       peerId, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
       joined: mesh?.joined ?? false,
-      connecting: connecting || mesh?.rtc.socket.readyState === WebSocket.CONNECTING, connected: mesh?.ready.size ?? 0,
-      runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error,
-      canSign: Boolean(mesh && credentials), hasBackup: Boolean(credentials), selectedId,
+      connecting: !locked && Boolean(connecting || (mesh && (!mesh.rtc.socket || mesh.rtc.socket.readyState === WebSocket.CONNECTING))),
+      connected: mesh?.ready.size ?? 0,
+      runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error, locked,
+      canSign: Boolean(credentials && !locked), hasBackup: Boolean(credentials), selectedId,
       engineVersion, engineMismatch: mesh?.engineMismatch,
-      source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts,
+      source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
       trainingStatus: learning && runs.get(learning.run.state.manifest.id) === learning.run
         ? learning.status : run?.advanceStatus,
       learnedModels: revisions(),
       experiments: [...runs.values()].map(({ state, modelBytes, trainingError,
-        observedLive, start, end }) => ({
+        observedLive, start, end, claimsIssued }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
-        training: state.training, modelReady: Boolean(modelBytes), trainingError,
+        training: state.training, modelReady: Boolean(modelBytes), trainingError, claimsIssued,
         elapsedSeconds: observedLive ? ((end ?? now) - start) / 1000 : null,
       })),
       manifest: run?.state.manifest, lifecycle: run?.state.lifecycle, results, byPeer, seconds,
@@ -278,7 +288,7 @@ export function createSession(onChange) {
   }
 
   function canClearLocalCache() {
-    return Boolean(mesh && !busy && !launching && !initializing && !clearingCache && !learning);
+    return Boolean(mesh && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
   }
 
   async function clearLocalCache() {
@@ -351,8 +361,22 @@ export function createSession(onChange) {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
         runtime: computeEngine ? "popcorn" : "control_plane", engine_version: engineVersion,
       },
-      onChange: () => { notify(); compute?.schedule(); },
+      onChange: () => {
+        notify();
+        if (autoStart && mesh?.joined) {
+          autoStart = false;
+          void start(initialWorkerSlots.count);
+        }
+        compute?.schedule();
+      },
       onError: (reason) => { error = reason.message; notify(); },
+      onLocked: () => {
+        locked = true;
+        compute?.close();
+        compute = undefined;
+        computeEngine = undefined;
+        notify();
+      },
       onPeerReady: () => {
         for (const run of runs.values()) {
           resetAdvance(run);
@@ -368,18 +392,33 @@ export function createSession(onChange) {
     return new PeerBlobs(localStore, () => mesh?.blobPeers() ?? [], (digest) => offeredBlobs.has(digest));
   }
 
+  function admissionToken() {
+    if (!credentials) return workerToken;
+    const now = Date.now();
+    if (!adminToken || adminToken.exp <= now + 60_000) {
+      const exp = now + inviteLifetimeMs;
+      adminToken = { exp, token: signInvite({ room: authority.room, exp }, credentials.privateKey) };
+    }
+    return adminToken.token;
+  }
+
   async function connect(input) {
     if (busy || authority) return;
     busy = true;
     connecting = true;
     error = "";
+    locked = false;
     notify();
     try {
       const target = input.room || defaultRoom;
       if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the swarm channel.");
       const loadedVersion = await engineVersionPromise;
       if (!loadedVersion) throw new Error("Engine version metadata is unavailable.");
-      const resolved = roomSettings(input.signaling, target, input.ice, defaults);
+      const resolved = roomSettings(input.signaling, target, input.ice, defaults, admissionToken);
+      const tokenKey = inviteKey(resolved.url.origin, target);
+      const sharedToken = target === room && resolved.url.origin === new URL(defaults.signaling).origin
+        ? params.get("invite") : null;
+      workerToken = sharedToken ?? localStorage.getItem(tokenKey);
       const publicKey = input.admin.trim();
       if (publicKey && !/^[0-9a-f]{64}$/.test(publicKey)) {
         throw new Error("Enter the swarm’s Ed25519 public key (64 lowercase hex digits).");
@@ -387,20 +426,26 @@ export function createSession(onChange) {
       let access;
       if (workerInvite) {
         const pin = publicKey || savedRoomPin(resolved.url.origin, target);
-        if (!pin) throw new Error("Open a worker invite to connect to the swarm.");
-        access = { pin: await pinAuthority(target, pin) };
+        if (!pin) {
+          locked = await roomForbidden(resolved.url);
+          if (locked) return;
+          throw new Error("Open a worker invite to connect to the swarm.");
+        }
+        access = await roomCredentials(resolved.url.origin, target, pin);
       } else {
         access = await roomCredentials(resolved.url.origin, target, publicKey);
       }
       settings = resolved;
       authority = access.pin;
       credentials = access.privateKey ? access : undefined;
+      if (sharedToken) localStorage.setItem(tokenKey, sharedToken);
       rememberRoomPin(resolved.url.origin, authority);
       localStorage.setItem(iceKey(input.signaling, target), input.ice);
       const page = new URL(location.href);
       page.searchParams.set("room", target);
       page.searchParams.set("admin", authority.publicHex);
       page.searchParams.delete("manual");
+      if (!sharedToken) page.searchParams.delete("invite");
       if (input.signaling !== defaults.originSignaling) page.searchParams.set("signaling", input.signaling);
       else page.searchParams.delete("signaling");
       history.replaceState(null, "", page);
@@ -414,7 +459,6 @@ export function createSession(onChange) {
       } catch (reason) {
         localStorageStatus = `Browser cache unavailable: ${reason.message}`;
       }
-      if (workerInvite) await start(initialWorkerSlots.count);
       if (!mesh) openMesh();
       timer = setInterval(() => {
         void pruneBlobs();
@@ -430,7 +474,7 @@ export function createSession(onChange) {
   }
 
   async function start(count) {
-    if (initializing || compute || !settings || clearingCache || (busy && !workerInvite)) return;
+    if (initializing || compute || !settings || locked || clearingCache || (busy && !workerInvite)) return;
     if (!Number.isInteger(count) || count < 1 || count > initialWorkerSlots.max) return;
     error = "";
     initializing = true;
@@ -441,7 +485,7 @@ export function createSession(onChange) {
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required.");
       const { createCompute } = await import("./compute.js");
       const runner = createCompute({
-        count, peerId, runs, room: () => computeEngine && !clearingCache ? mesh : undefined,
+        count, peerId, runs, room: () => computeEngine && !locked && !clearingCache ? mesh : undefined,
         localStore,
         expectedEngineVersion: loadedVersion,
         acceptResult: (message) => mesh?.enqueue(async () => {
@@ -452,6 +496,7 @@ export function createSession(onChange) {
       });
       compute = runner;
       const version = await runner.boot();
+      if (closed || locked) return;
       await drainMesh();
       computeEngine = version;
       openMesh();
@@ -475,7 +520,7 @@ export function createSession(onChange) {
   }
 
   async function publish(type, body) {
-    if (!mesh || !credentials || busy || initializing || clearingCache) return false;
+    if (!mesh || !credentials || locked || busy || initializing || clearingCache) return false;
     busy = true;
     error = "";
     notify();
@@ -499,7 +544,7 @@ export function createSession(onChange) {
 
   async function launch({ rounds, starting, ...fields }) {
     const engine_version = snapshot().engineVersion;
-    if (!engine_version || launching || busy || clearingCache) return;
+    if (!engine_version || !mesh || !credentials || locked || launching || busy || clearingCache) return;
     lastLaunch = Math.max(Date.now(), lastLaunch + 1);
     const id = experimentId(lastLaunch);
     launching = true;
@@ -729,7 +774,7 @@ export function createSession(onChange) {
       if (lifecycle.status === "canceled") continue;
       const superseded = manifest.round < (trainedRounds.get(manifest.series_id) ?? 0);
       if (needsModelBytes(run) && (run.end == null || (credentials && !superseded))) prepareModel(run);
-      if (manifest.phase !== "train" || superseded || closed || !credentials ||
+      if (manifest.phase !== "train" || superseded || closed || locked || !credentials ||
           busy || launching || initializing || learning || !run.end || now < (run.nextAdvanceAt ?? 0)) continue;
 
       const { series_id, round, rounds, eval_runs } = manifest;
@@ -745,8 +790,8 @@ export function createSession(onChange) {
     return publish("lifecycle", { manifest_id: id, status, revision: run.state.lifecycle.revision + 1 });
   }
 
-  function invite() {
-    if (!authority) return "";
+  async function invite() {
+    if (!credentials) return "";
     const link = new URL("/", location.origin);
     link.searchParams.set("mode", "worker");
     link.searchParams.set("room", authority.room);
@@ -754,6 +799,9 @@ export function createSession(onChange) {
     if (!defaults.hosted || settings.url.origin !== defaults.originSignaling) {
       link.searchParams.set("signaling", settings.url.origin);
     }
+    link.searchParams.set("invite", await signInvite(
+      { room: authority.room, exp: Date.now() + inviteLifetimeMs }, credentials.privateKey,
+    ));
     return link.href;
   }
 
@@ -762,11 +810,22 @@ export function createSession(onChange) {
       if (!file || file.size > 4096) throw new Error("Invalid admin key backup.");
       const imported = await importBackup(JSON.parse(await file.text()));
       const { pin } = imported;
+      if ((!authority || locked) && pin.room === (authority?.room ?? initialSettings.room)) {
+        const origin = settings?.url.origin ?? new URL(initialSettings.signaling).origin;
+        localStorage.setItem(keyStorage(origin, pin.room), JSON.stringify(await exportBackup(imported)));
+        const page = new URL(location.href);
+        page.searchParams.set("admin", pin.publicHex);
+        page.searchParams.delete("invite");
+        page.searchParams.delete("manual");
+        location.replace(page);
+        return;
+      }
       if (!authority || pin.room !== authority.room || pin.publicHex !== authority.publicHex) {
         throw new Error("The backup does not match this swarm’s admin key.");
       }
       localStorage.setItem(keyStorage(settings.url.origin, pin.room), JSON.stringify(await exportBackup(imported)));
       credentials = imported;
+      adminToken = undefined;
       for (const run of runs.values()) {
         for (const { digest } of run.state.results.values()) {
           if (offeredBlobs.has(digest)) queuePrefetch(digest);

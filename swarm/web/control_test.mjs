@@ -259,7 +259,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await seriesAction(main, launched.manifest.series_id, "resume");
   await until([main], "signed resume saved", ([view]) => !view.busy && view.lifecycle.revision === 2);
   await click(main, "invite");
-  const defaultInvite = new URL(await evaluate(main, "window.copiedText"));
+  const defaultInvite = new URL(await waitFor(() => evaluate(main, "window.copiedText"), "signed invite copied"));
   assert.equal(defaultInvite.searchParams.get("room"), "main");
   const workerBrowser = { browserContextId: workerContextId };
   const workerUrl = new URL(defaultInvite);
@@ -267,6 +267,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   const invited = await devtools.open(workerUrl.href, undefined, workerBrowser);
   await until([invited], "the invite auto-connects the worker",
     ([view]) => view.joined && view.room === "main" && view.connected === 1);
+  assert.equal(await evaluate(invited, `!!document.querySelector("#contributor-view") &&
+    !document.querySelector("#show-experiments, #show-trends, #show-workers, #show-settings")`), true);
   assert.ok((await cacheKeys(invited)).flat().every(([room]) => room !== legacyScope[0]),
     "Opening v3 drops records from both legacy stores");
   assert.equal(await evaluate(invited, 'Object.keys(localStorage).some((key) => key.startsWith("spire-admin:"))'), false);
@@ -499,9 +501,9 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     }
   })()`);
   await click(phone, "invite");
-  const invite = new URL(await evaluate(phone, "window.copiedText"));
+  const invite = new URL(await waitFor(() => evaluate(phone, "window.copiedText"), "signed invite copied"));
   assert.equal(invite.pathname, "/");
-  assert.deepEqual([...invite.searchParams.keys()].sort(), ["admin", "mode", "room", "signaling"]);
+  assert.deepEqual([...invite.searchParams.keys()].sort(), ["admin", "invite", "mode", "room", "signaling"]);
   assert.match(invite.searchParams.get("admin"), /^[0-9a-f]{64}$/);
   assert.equal(invite.hash, "");
   assert.equal(await evaluate(phone, "window.copiedText"), invite.href);
@@ -515,8 +517,9 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   const workerSetup = `(${instrumentWorker.toString()})()`;
   const workerInvite = new URL(invite);
   workerInvite.searchParams.set("workers", "2");
-  const first = await devtools.open(workerInvite.href, workerSetup);
-  const second = await devtools.open(workerInvite.href, workerSetup);
+  const { browserContextId: phoneWorkers } = await devtools.call("Target.createBrowserContext");
+  const first = await devtools.open(workerInvite.href, undefined, { browserContextId: phoneWorkers, init: workerSetup });
+  const second = await devtools.open(workerInvite.href, undefined, { browserContextId: phoneWorkers, init: workerSetup });
   const tabs = [phone, first, second];
   await until(tabs, "phone and both compute peers in full mesh", ([view, a, b]) =>
     view.source === "live" && view.activeWorkers === 4 &&
@@ -526,6 +529,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     throw new Error(`${error.message}: ${JSON.stringify(states.map(({ experiments, ...report }) => report))}`, { cause: error });
   });
   assert.equal(await evaluate(first, 'document.querySelector("#launch, [data-series-action], #pause, #cancel") === null'), true);
+  await waitFor(() => evaluate(first, `[...document.querySelectorAll("#contributor-view li")].some((item) =>
+    item.textContent.includes("Tactical Self-Play") && item.textContent.includes("Round 1/"))`), "active contributor work renders");
 
   // Send through negotiated DataChannels from the worker's page, including its own unrelated signing key.
   const { type, protocol_version, room, signature, ...body } = queued.manifest;
@@ -592,16 +597,15 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     view.manifest?.id !== running.manifest.id && view.results.length > 0 && view.results.length < view.manifest.chunk_count &&
     [a, b].every((worker) => worker.experiments.some(({ manifest }) => manifest.id === view.manifest.id)));
   const select = selectExperiment(newRun.manifest.id);
-  await Promise.all([first, second].map((tab) =>
-    waitFor(() => evaluate(tab, select), "worker opens the second experiment")));
   await seriesAction(phone, newRun.manifest.series_id, "cancel");
   const [, canceledA, canceledB] = await until(tabs, "signed cancel and partial results", (views) =>
     views[0].results.length > 0 &&
-    views.every(({ lifecycle, manifest }) => lifecycle?.status === "canceled" &&
-      lifecycle.revision === 1 && manifest.id === newRun.manifest.id));
+    views.every(({ experiments }) => experiments.some(({ lifecycle, manifest }) => lifecycle.status === "canceled" &&
+      lifecycle.revision === 1 && manifest.id === newRun.manifest.id)));
   await delay(1500);
   const [, finalA, finalB] = await reports(devtools, tabs);
-  assert.deepEqual([finalA.claimsIssued, finalB.claimsIssued], [canceledA.claimsIssued, canceledB.claimsIssued]);
+  const secondRunClaims = (view) => view.experiments.find(({ manifest }) => manifest.id === newRun.manifest.id).claimsIssued;
+  assert.deepEqual([finalA, finalB].map(secondRunClaims), [canceledA, canceledB].map(secondRunClaims));
   await Promise.all([first, second].map((tab) => devtools.close(tab)));
 
   const [disconnected] = await until([phone], "phone shows stale/store-only", ([view]) =>
@@ -612,7 +616,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await devtools.close(phone);
   invite.pathname = "/control.html";
   invite.searchParams.delete("mode");
-  const reader = await devtools.open(invite.href, undefined, mobile);
+  const reader = await devtools.open(invite.href, undefined, { ...mobile, browserContextId: phoneWorkers });
   await waitFor(() => evaluate(reader, select), "the reopened PWA restores the canceled manifest");
   const [restored] = await until([reader], "observer reads the canceled round from IndexedDB", ([view]) =>
     view.joined && view.connected === 0 && view.lifecycle?.status === "canceled" && view.locallyRecoveredChunks.length > 0);
@@ -640,6 +644,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   })()`);
   await until([reader], "offline observer imports the admin backup", ([view]) => view.canSign);
   await devtools.close(reader);
+  await devtools.call("Target.disposeBrowserContext", { browserContextId: phoneWorkers });
 
   const contributor = await devtools.open(`${origin}/?room=contributor`);
   await until([contributor], "contributor starts as a zero-worker admin", ([view]) =>

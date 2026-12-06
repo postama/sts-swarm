@@ -1,12 +1,17 @@
+import { allowInvite } from "./invite.mjs";
+
 const ttl = 86_400;
 
 export async function handleTurnCredentials(request, env, fetchCredentials = fetch) {
   const headers = { "Cache-Control": "no-store", "Cross-Origin-Resource-Policy": "same-origin" };
+  const url = new URL(request.url);
   const origin = request.headers.get("Origin");
   const sameOrigin = origin === null
     ? request.headers.get("Sec-Fetch-Site") === "same-origin"
-    : origin === new URL(request.url).origin;
-  if (!sameOrigin) return new Response("Forbidden", { status: 403, headers });
+    : origin === url.origin;
+  if (!sameOrigin || !await allowInvite(url, env.ALLOWED_ADMIN_KEY)) {
+    return new Response("Forbidden", { status: 403, headers });
+  }
   if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers });
   if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) {
     return new Response("TURN unavailable", { status: 501, headers });

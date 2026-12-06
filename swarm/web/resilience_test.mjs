@@ -71,11 +71,14 @@ async function inRoom(devtools, origin, name, run) {
   const invite = new URL(workerUrl);
   invite.searchParams.set("workers", "2");
   const live = new Set([admin]);
-  const contexts = [];
+  const { browserContextId: sharedWorkerContext } = await devtools.call("Target.createBrowserContext");
+  const contexts = [sharedWorkerContext];
   const open = async (holdCount = 0, isolated = false) => {
-    const { browserContextId } = isolated ? await devtools.call("Target.createBrowserContext") : {};
-    if (browserContextId) contexts.push(browserContextId);
-    const tab = await devtools.open(invite.href, `(${injectFault.toString()})(${holdCount})`, { browserContextId });
+    const { browserContextId } = isolated ? await devtools.call("Target.createBrowserContext") : { browserContextId: sharedWorkerContext };
+    if (isolated) contexts.push(browserContextId);
+    const tab = await devtools.open(invite.href, undefined, {
+      browserContextId, init: `(${injectFault.toString()})(${holdCount})`,
+    });
     live.add(tab);
     return tab;
   };
@@ -84,8 +87,12 @@ async function inRoom(devtools, origin, name, run) {
     live.delete(tab);
   };
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
-  const click = (tab, id) => id === "launch" ? launchTactical(devtools, tab) :
-    evaluate(tab, `document.getElementById("${id}").click()`);
+  const click = (tab, action) => action === "launch" ? launchTactical(devtools, tab) :
+    waitFor(() => evaluate(tab, `(() => {
+      const button = document.querySelector('[data-series-action="${action}"]:enabled');
+      button?.click();
+      return Boolean(button);
+    })()`), `experiment can ${action}`);
   const until = (tabs, label, condition, timeout) => waitFor(async () => {
     const snapshots = await reports(devtools, tabs);
     return condition(snapshots) ? snapshots : null;
@@ -153,7 +160,8 @@ async function reconnectAndReplay(devtools, origin) {
     const late = afterJoin[2];
     assert.ok(late.results.length >= 2 && !late.done, "Late tab restored partial peer state mid-run");
     assert.equal(late.locallyRecoveredChunks.length, 0);
-    assert.ok(afterJoin[0].sync.sentResults + afterJoin[1].sync.sentResults >= 2);
+    const [control] = await until([admin], "the control peer reports its sync inventory", ([report]) => report.connected === 3);
+    assert.ok([control, ...afterJoin.slice(0, 2)].reduce((sent, report) => sent + report.sync.sentResults, 0) >= 2);
 
     // Keep the stalled chunk unclaimed while peers renegotiate or reopen.
     await click(admin, "pause");

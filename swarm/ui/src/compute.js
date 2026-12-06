@@ -172,6 +172,7 @@ export function createCompute({ count, peerId, runs, room, localStore, expectedE
       slots: rates().map((rate, slot) => ({
         rate: rate / 1000,
         status: busySlots.has(slot) ? "Running" : timer ? "Ready" : "Booting",
+        manifestId: busySlots.get(slot)?.run.state.manifest.id,
       })),
     }),
   };
