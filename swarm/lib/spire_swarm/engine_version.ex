@@ -11,11 +11,12 @@ defmodule SpireSwarm.EngineVersion do
     "swarm/web/{blobs,tactical_experience,tactical_experience_worker,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
     "swarm/web/{campaign_experience,campaign_model,campaign_rollout,strategic_schema,strategic_trainer,strategic_vocabulary,experience_inputs}.mjs"
   ]
-  @paths Enum.flat_map(@patterns, &Path.wildcard(&1, cd: @root)) |> Enum.sort()
-  for path <- @paths, do: @external_resource(Path.join(@root, path))
+  @globs Enum.map(@patterns, &Path.join(@root, &1))
+  @paths Enum.flat_map(@globs, &Path.wildcard/1) |> Enum.sort()
+  for path <- @paths, do: @external_resource(path)
 
   @version @paths
-           |> Enum.map(fn path -> {path, File.read!(Path.join(@root, path))} end)
+           |> Enum.map(fn path -> {Path.relative_to(path, @root), File.read!(path)} end)
            |> :erlang.term_to_binary([:deterministic, {:minor_version, 2}])
            |> then(&:crypto.hash(:sha256, &1))
            |> Base.encode16(case: :lower)
@@ -23,6 +24,6 @@ defmodule SpireSwarm.EngineVersion do
   def version, do: @version
 
   def __mix_recompile__? do
-    Enum.sort(Enum.flat_map(@patterns, &Path.wildcard(&1, cd: @root))) != @paths
+    Enum.sort(Enum.flat_map(@globs, &Path.wildcard/1)) != @paths
   end
 end
