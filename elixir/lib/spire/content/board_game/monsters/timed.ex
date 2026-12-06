@@ -79,7 +79,7 @@ defmodule Spire.Content.BoardGame.Monsters.Timed do
           Shuffle.new(party)
         ]),
         move([hit([5], :party)]),
-        move([hit([2, 2], :party)]),
+        move([hit([2, 2, 2], :party)]),
         move([strength(2), power(beat, gain), power(invincible, 1, :remove_power)])
       ]
 

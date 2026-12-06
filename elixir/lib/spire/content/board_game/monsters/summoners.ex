@@ -149,9 +149,9 @@ defmodule Spire.Content.BoardGame.Monsters.Summoners do
 
       curse =
         move([
-          weak(2),
-          status(Dazed.base(), 2, :draw_top, :row),
-          status(Burn.base(), burn, :discard, :row)
+          weak(2, :party),
+          status(Dazed.base(), 2, :draw_top, :party),
+          status(Burn.base(), burn, :discard, :party)
         ])
 
       EnemyDefinition.new(

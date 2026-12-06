@@ -26,13 +26,12 @@ defmodule Spire.Content.BoardGame.Monsters.SlimeBoss do
     large = roster(monsters, "BGAcidSlime_L_hard_", ["4SW", "SW4", "W4S", "W4S"], suffix)
     acid = roster(monsters, "BGAcidSlime_M_", ["CAL", "LCA", "ALC", "LAC"], "")
     spike = roster(monsters, "BGSpikeSlime_M_", ["2DV", "V2D", "DV2", "VD2"], "")
-    extra = if suffix == "_a10", do: strength(1)
     self = Target.relative(:self)
 
     Power.new("Split", [],
       max_stacks: 1,
       death_arrival: [
-        Summon.new(self, large, count(1), pool: "large_acid_slime", on_arrival: extra),
+        Summon.new(self, large, count(1), pool: "large_acid_slime"),
         Summon.new(self, acid, count(1), pool: "acid_slime_medium"),
         Summon.new(self, spike, count(1), pool: "spike_slime_medium")
       ]

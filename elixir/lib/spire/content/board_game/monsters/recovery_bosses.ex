@@ -25,7 +25,7 @@ defmodule Spire.Content.BoardGame.Monsters.RecoveryBosses do
         move([strength(fury)], next_index: 4)
       ]
 
-      setup = apply_power(self, ChampAnger.definition(), 1)
+      setup = apply_power(self, ChampAnger.definition(hp), 1)
       EnemyDefinition.new("BGChamp" <> suffix, hp, EnemyPattern.new(script: script, setup: setup))
     end
   end
@@ -41,7 +41,7 @@ defmodule Spire.Content.BoardGame.Monsters.RecoveryBosses do
         ] do
       script = [
         move([hit([hit, hit], :party), warp.(4)]),
-        move([status(Slimed.base(), 3, :discard, :row), warp.(3)]),
+        move([status(Slimed.base(), 3, :discard, :party), warp.(3)]),
         move([hit([6], :party)] ++ daze ++ [strength(1), warp.(5)])
       ]
 

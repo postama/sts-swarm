@@ -28,7 +28,7 @@ strings; update this file instead.
 | Colorless, curses, statuses & internal cards | 46 cards | 58 | 0 | 0 | 0 | 34 |
 | Relics | 89 relics | 85 | 0 | 0 | 0 | 4 |
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
-| Monsters | 140 monsters | 130 | 0 | 0 | 7 | 3 |
+| Monsters | 140 monsters | 137 | 0 | 0 | 0 | 3 |
 | Encounters | 64 encounters | 64 | 0 | 0 | 0 | 0 |
 | Events | 41 events | 41 | 0 | 0 | 0 | 0 |
 | Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
@@ -41,6 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-05 | Boss corrections (`BGCorruptHeart`/`_a11`, `BGChamp_a10`, `BGSlimeBoss_a10`, Collector/Time Eater `:party`) | physical retail Boss & Act IV audit (`3c9f4983`) | Resolved all 3 Boss discrepancies (`Corrupt Heart` A0/A11 Move 3 `2×2×2`, `Champ A10` 45 HP/player Anger heal, `Slime Boss A10` 1 Strength on Large Slime split) and aligned `:party` targeting on Collector's curse and Time Eater's `3 Slimed`. All 137 printed Monsters are now verified with 0 discrepancies. |
 | 2026-12-05 | Non-deck Relics housekeeping (10 remaining entries) | Rulebook v2.30 & player boards | Marked 3 historical non-printed markers (`BGDiscardedHallwayEvent`, `BGDiscardedMerchantEvent`, `BGDiscardedOld Coin`) as `n/a` and verified the 7 rulebook/character-board items (`BGCrackedCore`, `BGPrismaticShard`, `BGRing of the Snake`, `BoardGame:BGMiracles`, `BoardGame:BGShivs`, `BoardGame:BGTheDieRelic`, `BoardGame:BurningBlood`). Relics now at 85 verified, 4 `n/a`, 0 pending. |
 | 2026-12-05 | All Bosses (A0 & A10), Act IV (Shield & Spear + Corrupt Heart A0/A11), and Status cards (26 physical cards + 3 status wordings) | physical retail deck photos & user card transcription | Completed physical audit of all 64/64 Encounters, 137/137 printed Monsters (plus 3 legacy/test variants marked `n/a`), 31/31 printed Enemy abilities, and all 4/4 Status cards (`BGVoidCard` confirmed as Awakened One Phase 2's Void passive on Slimed). Confirmed A10 Boss `2 Gold` reward (-1 Gold), base/A11 Heart `3`/`5` Beat of Death cube slots, and Slime Boss Split `"On death"` wording. Caught **3 high-severity Boss discrepancies**: `BGCorruptHeart` & `_a11` Move 3 is `2×2×2` (currently `2×2`); `BGChamp_a10` Anger heals `45 HP/player` (currently hardcoded `40`); `BGSlimeBoss_a10` + `BGAcidSlime_L_hard_*_a10` double-count A10 Large Slime Strength (`2` instead of `1`). Also noted minor solo-identical `:party` metadata on Collector's curse and Time Eater's `3 Slimed`. Handoff drafted. |
 | 2026-12-05 | Act III Darkling correction | physical retail deck audit (`a785d6f7`) | Restored the 2 HP self-heal after the 3-damage hit on all three retail Darklings. Combat coverage verifies damage, self-targeting, and the 8 HP cap. The Monster audit has 108 verified entries and 0 discrepancies. |
@@ -514,11 +515,11 @@ Record each verification session here (newest first).
 | `BGAcidSlime_L` | verified | physical retail Act I monster photo |  |
 | `BGAcidSlime_L_a7` | verified | physical retail Act I monster photo | A7 badge confirmed |
 | `BGAcidSlime_L_hard_4SW` | verified | physical retail Act I summon photo | 12 HP track confirmed |
-| `BGAcidSlime_L_hard_4SW_a10` | discrepancy | physical retail A10 Slime Boss photo | Double-counted A10 Strength (`setup: strength(1)` + `on_arrival: strength(1)` = 2 instead of printed 1) |
+| `BGAcidSlime_L_hard_4SW_a10` | verified | physical retail A10 Slime Boss photo | Fixed A10 Slime Boss split to grant 1 Strength total (removed duplicate `on_arrival`) |
 | `BGAcidSlime_L_hard_SW4` | verified | physical retail Act I summon photo | 12 HP track confirmed |
-| `BGAcidSlime_L_hard_SW4_a10` | discrepancy | physical retail A10 Slime Boss photo | Double-counted A10 Strength (`setup: strength(1)` + `on_arrival: strength(1)` = 2 instead of printed 1) |
+| `BGAcidSlime_L_hard_SW4_a10` | verified | physical retail A10 Slime Boss photo | Fixed A10 Slime Boss split to grant 1 Strength total (removed duplicate `on_arrival`) |
 | `BGAcidSlime_L_hard_W4S` | verified | physical retail Act I summon photo | 12 HP track confirmed (2 physical copies) |
-| `BGAcidSlime_L_hard_W4S_a10` | discrepancy | physical retail A10 Slime Boss photo | Double-counted A10 Strength (`setup: strength(1)` + `on_arrival: strength(1)` = 2 instead of printed 1) |
+| `BGAcidSlime_L_hard_W4S_a10` | verified | physical retail A10 Slime Boss photo | Fixed A10 Slime Boss split to grant 1 Strength total (removed duplicate `on_arrival`) |
 | `BGAcidSlime_M_ALC` | verified | physical retail Act I summon photo |  |
 | `BGAcidSlime_M_CAL` | verified | physical retail Act I summon photo |  |
 | `BGAcidSlime_M_LAC` | verified | physical retail Act I summon photo |  |
@@ -545,11 +546,11 @@ Record each verification session here (newest first).
 | `BGCenturion_3B` | verified | physical retail Act II monster photo |  |
 | `BGCenturion_B3` | verified | physical retail Act II monster photo |  |
 | `BGChamp` | verified | physical retail A0 Boss photo |  |
-| `BGChamp_a10` | discrepancy | physical retail A10 Boss photo | A10 badge & 2 Gold reward confirmed; printed Anger heals `45 HP per player` (simulator hardcodes `40`) |
+| `BGChamp_a10` | verified | physical retail A10 Boss photo | A10 badge, 2 Gold reward, and 45 HP/player Anger heal verified |
 | `BGChosen` | verified | physical retail Act II monster photo |  |
 | `BGChosen_hp16` | verified | physical retail Act II monster photo |  |
-| `BGCorruptHeart` | discrepancy | physical retail A0 Boss photo | 3 Beat of Death cube slots confirmed; printed Move 3 is `[Party] 2 [Hit] 2 [Hit] 2 [Hit]` (simulator has `2 [Hit] 2 [Hit]`) |
-| `BGCorruptHeart_a11` | discrepancy | physical retail A11 Boss photo | A11 badge & 5 Beat of Death cube slots confirmed; printed Move 3 is `[Party] 2 [Hit] 2 [Hit] 2 [Hit]` (simulator has `2 [Hit] 2 [Hit]`) |
+| `BGCorruptHeart` | verified | physical retail A0 Boss photo | 3 Beat of Death cube slots and Move 3 `[Party] 2 [Hit] 2 [Hit] 2 [Hit]` verified |
+| `BGCorruptHeart_a11` | verified | physical retail A11 Boss photo | A11 badge, 5 Beat of Death cube slots, and Move 3 `[Party] 2 [Hit] 2 [Hit] 2 [Hit]` verified |
 | `BGCultist` | verified | physical retail Act I monster photo |  |
 | `BGDarkling_----` | n/a | physical retail Act III monster audit | Frozen legacy Python alternating variant; not a printed retail card |
 | `BGDarkling_2S3` | verified | physical retail Act III monster photo | Printed `[5][6]` is `3 [Hit] Heals 2 HP.` |
@@ -625,7 +626,7 @@ Record each verification session here (newest first).
 | `BGSlaverBoss_a1` | verified | physical retail Act II elite photo | A1 badge; 15 solo HP; Grey is `[Party] 1 [Hit]`; Red loops `[Party] 2 [Hit] [1 Daze] [Strength]` |
 | `BGSlaverBoss_a12` | verified | physical retail Act II elite photo | A12 badge; Red is `[Party] 1 [Hit] [1 Daze] [Strength]` |
 | `BGSlimeBoss` | verified | physical retail A0 Boss photo | Split `"On death"` wording confirmed |
-| `BGSlimeBoss_a10` | discrepancy | physical retail A10 Boss photo | A10 badge & 2 Gold reward confirmed; printed Split grants `1 Strength` to Large Slimes (simulator double-counts to `2` via `setup` + `on_arrival`) |
+| `BGSlimeBoss_a10` | verified | physical retail A10 Boss photo | A10 badge, 2 Gold reward, and 1 Strength Large Slime split verified |
 | `BGSnakeDagger` | verified | physical retail Act III summon photo | Printed as `Dagger` (5 HP, 8 physical copies) |
 | `BGSnakePlant` | verified | physical retail Act II monster photo | 17 HP confirmed |
 | `BGSnakePlant_A7` | verified | physical retail Act II monster photo | A7 badge, 17 HP confirmed |
@@ -642,12 +643,12 @@ Record each verification session here (newest first).
 | `BGSpireSpear` | verified | physical retail A11 Act IV photo | A11 badge confirmed |
 | `BGTestLouse_1W2` | n/a | physical retail Act I monster audit | Frozen fixture-only test Louse variant; not a printed retail card |
 | `BGTestLouse_21W` | n/a | physical retail Act I monster audit | Frozen fixture-only test Louse variant; not a printed retail card |
-| `BGTheCollector` | verified | physical retail A0 Boss photo | Solo note: Grey curse move prints `[Party]` icon (simulator uses `:row`) |
-| `BGTheCollector_a10` | verified | physical retail A10 Boss photo | A10 badge & 2 Gold reward confirmed; solo note: Grey curse move prints `[Party]` icon |
+| `BGTheCollector` | verified | physical retail A0 Boss photo | Grey curse move `:party` targeting aligned |
+| `BGTheCollector_a10` | verified | physical retail A10 Boss photo | A10 badge, 2 Gold reward, and `:party` targeting verified |
 | `BGTheGuardian` | verified | physical retail A0 Boss photo |  |
 | `BGTheGuardian_a10` | verified | physical retail A10 Boss photo | A10 badge & 2 Gold reward confirmed |
-| `BGTimeEater` | verified | physical retail A0 Boss photo | Clock `5/4/3` confirmed; solo note: `3 Slimed` prints `[Party]` icon (simulator uses `:row`) |
-| `BGTimeEater_a10` | verified | physical retail A10 Boss photo | A10 badge, 64 HP, 32 HP Haste heal confirmed; solo note: `3 Slimed` prints `[Party]` icon |
+| `BGTimeEater` | verified | physical retail A0 Boss photo | Clock `5/4/3` and `3 Slimed` `:party` targeting verified |
+| `BGTimeEater_a10` | verified | physical retail A10 Boss photo | A10 badge, 64 HP, 32 HP Haste heal, and `:party` targeting verified |
 | `BGTorchHead` | verified | physical retail Act II summon photo | 9 HP confirmed (8 physical copies) |
 | `BGTransient` | verified | physical retail Act III monster photo | 99 HP confirmed |
 | `BGWrithingMass` | verified | physical retail Act III monster photo | 27 HP and all 6 die faces confirmed |
@@ -677,7 +678,7 @@ Record each verification session here (newest first).
 | `BoardGame:Book of Stabbing` | verified | physical retail Act II elite photo | Base, A1, and A12 verified |
 | `BoardGame:Centurion A` | verified | physical retail Act II monster photo |  |
 | `BoardGame:Centurion B` | verified | physical retail Act II monster photo |  |
-| `BoardGame:Champ` | verified | physical retail A0 & A10 Boss photos | Lineup/rewards verified; `BGChamp_a10` Anger heal discrepancy tracked under Monsters |
+| `BoardGame:Champ` | verified | physical retail A0 & A10 Boss photos |  |
 | `BoardGame:Chosen and Byrd` | verified | physical retail Act II monster photo |  |
 | `BoardGame:Chosen and Cultist` | verified | physical retail Act II monster photo |  |
 | `BoardGame:Collector` | verified | physical retail A0 & A10 Boss photos |  |
@@ -708,14 +709,14 @@ Record each verification session here (newest first).
 | `BoardGame:Shelled Parasite` | verified | physical retail Act II monster photo |  |
 | `BoardGame:Shield and Spear` | verified | physical retail A11 Act IV photo |  |
 | `BoardGame:Slime Trio` | verified | physical retail Act I monster photo |  |
-| `BoardGame:SlimeBoss` | verified | physical retail A0 & A10 Boss photos | Lineup/rewards verified; `BGSlimeBoss_a10` split Strength discrepancy tracked under Monsters |
+| `BoardGame:SlimeBoss` | verified | physical retail A0 & A10 Boss photos |  |
 | `BoardGame:SnakePlant` | verified | physical retail Act II monster photo | Base and A7 verified |
 | `BoardGame:Sneaky Gremlin Team` | verified | physical retail Act I monster photo |  |
 | `BoardGame:Snecko` | verified | physical retail Act II monster photo |  |
 | `BoardGame:SphericGuardian` | verified | physical retail Act II monster photo |  |
 | `BoardGame:Spire Growth` | verified | physical retail Act III monster photo |  |
 | `BoardGame:Taskmaster` | verified | physical retail Act II elite photo | Lineup and rewards verified; Taskmaster variants and Blue Slaver summon moves verified under Monsters |
-| `BoardGame:The Heart` | verified | physical retail A0 & A11 Boss photos | Lineup/rewards verified; `BGCorruptHeart` / `_a11` Move 3 discrepancy tracked under Monsters |
+| `BoardGame:The Heart` | verified | physical retail A0 & A11 Boss photos |  |
 | `BoardGame:TheGuardian` | verified | physical retail A0 & A10 Boss photos |  |
 | `BoardGame:Time Eater` | verified | physical retail A0 & A10 Boss photos |  |
 | `BoardGame:Transient` | verified | physical retail Act III monster photo |  |
@@ -878,7 +879,7 @@ effects and enemy passive abilities/combat markers. Board-game "Powers in play"
 | `Angry` | verified | physical retail Act I monster/summon photos | Enemy: Mad Gremlin (`Whenever this enemy takes damage from [Hit], [Strength].`) |
 | `BGAnger` | verified | physical retail Act I elite photo | Enemy: Gremlin Nob (`Enraged: After you play a Skill, you take 1 damage.`) |
 | `BGBeatOfDeathPower` | verified | physical retail A0 & A11 Heart photos | Enemy: Corrupt Heart (3 red cube slots on A0, 5 on A11) |
-| `BGChampPhase2WarningPower` | verified | physical retail A0 & A10 Champ photos | Enemy: The Champ (40 HP/player on A0, 45 HP/player on A10 — A10 fix tracked under `BGChamp_a10`) |
+| `BGChampPhase2WarningPower` | verified | physical retail A0 & A10 Champ photos | Enemy: The Champ (40 HP/player on A0, 45 HP/player on A10) |
 | `BGConfusion` | verified | physical retail Act II monster photo | Enemy: Snecko (`Start of turn: If Snecko is in your row, the first card you play this turn costs the Confused value.`) |
 | `BGCuriosityPower` | verified | physical retail A0 & A10 Awakened One photos | Enemy: Awakened One (`Each [Hit] deals extra damage to you equal to how many Powers you have in play.`) |
 | `BGCurl Up` | verified | physical retail Act I monster/summon photos | Enemy: Green / Red Louse (`The first time Louse takes damage, it gets 2 [Block].`) |

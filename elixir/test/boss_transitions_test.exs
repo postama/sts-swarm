@@ -146,7 +146,7 @@ defmodule Spire.BossTransitionsTest do
   end
 
   test "Slime Boss reserves Large, Acid and Spike summons in order on defeat" do
-    for {key, large_strength} <- [{"BGSlimeBoss", 0}, {"BGSlimeBoss_a10", 2}] do
+    for {key, large_strength} <- [{"BGSlimeBoss", 0}, {"BGSlimeBoss_a10", 1}] do
       enemy = Monsters.fetch!(key)
       lineup = Encounter.new("Slime Boss", [{enemy, 0}], boss: 0)
 
@@ -169,6 +169,54 @@ defmodule Spire.BossTransitionsTest do
       assert Enum.map(ids, &State.actor!(split.state, &1).hp) == [12, 5, 5]
       assert Enum.map(ids, &State.actor!(split.state, &1).strength) == [large_strength, 0, 0]
       assert Enum.all?(ids, &(split.enemy_tracks[&1].turns_taken == 0))
+    end
+  end
+
+  test "The Champ heals 40 HP per player on A0 and 45 HP per player on A10 on first defeat" do
+    for {key, expected_heal} <- [{"BGChamp", 40}, {"BGChamp_a10", 45}] do
+      enemy = Monsters.fetch!(key)
+      lineup = Encounter.new("The Champ", [{enemy, 0}], boss: 0)
+
+      state =
+        State.new(%{"p" => Actor.new(:player, 50, 50)}, 1) |> State.put_zones("p", Zones.new())
+
+      initial = Encounter.combat(lineup, state, Catalog.new([], %{}), "p")
+      {started, _} = Combat.start(initial)
+
+      {recovered, _} =
+        Program.run(started.state, Effect.damage("@enemy/0", Quantity.literal(:damage, 100)))
+
+      assert State.actor!(recovered, "@enemy/0").hp == expected_heal
+    end
+  end
+
+  test "Corrupt Heart A0 and A11 deal three hits of 2 on Move 3" do
+    for key <- ["BGCorruptHeart", "BGCorruptHeart_a11"] do
+      enemy = Monsters.fetch!(key)
+      move3 = Enum.at(enemy.pattern.script, 2)
+      assert [%{op: :hits, arguments: [_, target, hits, _, _]}] = move3.body.arguments
+      assert length(hits) == 3
+      assert target == [binding: :all_players]
+    end
+  end
+
+  test "The Collector curse and Time Eater Slimed moves target all players" do
+    party = Spire.Target.relative(:all_players)
+
+    for key <- ["BGTheCollector", "BGTheCollector_a10"] do
+      [weak, dazed, burn] =
+        Monsters.fetch!(key).pattern.script |> Enum.at(3) |> then(& &1.body.arguments)
+
+      assert weak.target == party
+      assert dazed.owner == party
+      assert burn.owner == party
+    end
+
+    for key <- ["BGTimeEater", "BGTimeEater_a10"] do
+      [slimed | _] =
+        Monsters.fetch!(key).pattern.script |> Enum.at(1) |> then(& &1.body.arguments)
+
+      assert slimed.owner == party
     end
   end
 end
