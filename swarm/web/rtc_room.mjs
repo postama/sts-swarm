@@ -52,7 +52,18 @@ export class RtcRoom {
         this.#reconcile();
       } else if (message.type === "signal") {
         const peer = this.#peers.get(message.from);
-        if (peer?.announced && message.signal.description?.type === "offer") this.#drop(peer);
+        const type = message.signal.description?.type;
+        if (peer && type === "offer") {
+          if (!peer.announced && peer.offering && this.peerId < message.from) {
+            peer.ignoringOffer = true;
+            return;
+          }
+          if (peer.announced || peer.offering) this.#drop(peer);
+        }
+        if (peer?.ignoringOffer) {
+          if (!type) return;
+          peer.ignoringOffer = false;
+        }
         this.#enqueue(message.from, (remote) => this.#receiveSignal(remote, message.signal));
       } else if (message.type === "peer_left") {
         this.#present.delete(message.peer_id);
@@ -113,7 +124,7 @@ export class RtcRoom {
   }
 
   #connect(remoteId, initiate) {
-    const peer = { remoteId, pendingIce: [] };
+    const peer = { remoteId, pendingIce: [], offering: initiate };
     this.#peers.set(remoteId, peer);
     peer.negotiationTimeout = setTimeout(() => this.#drop(peer), 18_000);
     peer.signaling = this.#openConnection(peer, initiate);
@@ -158,6 +169,7 @@ export class RtcRoom {
     const { connection, pendingIce } = peer;
     if (description) {
       await connection.setRemoteDescription(description);
+      peer.offering = false;
       for (const ice of pendingIce.splice(0)) await connection.addIceCandidate(ice);
       if (description.type === "offer") {
         await connection.setLocalDescription(await connection.createAnswer());

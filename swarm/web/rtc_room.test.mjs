@@ -96,3 +96,52 @@ test("drops stalled offers and reconciles only from the lower peer ID", async (t
   assert.deepEqual(sent.map(({ to }) => to), ["c", "c"]);
   assert.equal(room.connections().length, 1);
 });
+
+test("the lower peer keeps its queued offer during glare while the higher peer answers", async (t) => {
+  t.mock.property(globalThis, "WebSocket", class {
+    static OPEN = 1;
+    readyState = 1;
+    sent = [];
+    send(data) { this.sent.push(JSON.parse(data).signal); }
+    close() {}
+  });
+  globalThis.RTCPeerConnection = class {
+    ice = [];
+    createDataChannel() { return { readyState: "connecting" }; }
+    async createOffer() { return { type: "offer", sdp: "local offer" }; }
+    async createAnswer() { return { type: "answer", sdp: "local answer" }; }
+    async setLocalDescription(description) { this.localDescription = description; }
+    async setRemoteDescription(description) { this.remoteDescription = description; }
+    async addIceCandidate(candidate) { this.ice.push(candidate); }
+    close() {}
+  };
+  t.after(() => { delete globalThis.RTCPeerConnection; });
+  const peers = {};
+  const openRoom = (peerId, from) => {
+    const room = new RtcRoom({
+      url: "ws://localhost/rooms/main", peerId, getIceServers: async () => [],
+      onJoined() {}, onOpen() {}, onClose: (peer) => { peers[peerId] = peer; },
+    });
+    t.after(() => room.close());
+    const receive = (message) => room.socket.onmessage({ data: JSON.stringify(message) });
+    receive({ type: "peers", peers: [from] });
+    return { room, signal: (signal) => receive({ type: "signal", from, signal }) };
+  };
+  const lower = openRoom("a", "b");
+  const higher = openRoom("b", "a");
+  lower.signal({ description: { type: "offer", sdp: "colliding offer" } });
+  lower.signal({ candidate: { candidate: "colliding candidate" } });
+  await new Promise(setImmediate);
+  assert.deepEqual(lower.room.socket.sent, [{ description: { type: "offer", sdp: "local offer" } }]);
+  assert.deepEqual(higher.room.socket.sent, []);
+
+  higher.signal(lower.room.socket.sent[0]);
+  await new Promise(setImmediate);
+  assert.deepEqual(higher.room.socket.sent, [{ description: { type: "answer", sdp: "local answer" } }]);
+  lower.signal(higher.room.socket.sent[0]);
+  lower.signal({ candidate: { candidate: "answer candidate" } });
+  await new Promise(setImmediate);
+  lower.room.close();
+  assert.deepEqual(peers.a.connection.remoteDescription, { type: "answer", sdp: "local answer" });
+  assert.deepEqual(peers.a.connection.ice, [{ candidate: "answer candidate" }]);
+});
