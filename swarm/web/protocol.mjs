@@ -7,7 +7,7 @@ const statuses = ["active", "paused", "canceled"];
 const fields = {
   hello: ["peer_id", "runtime", "workers", "engine_version"],
   manifest: ["id", "workload", "start_seed", "chunk_size", "chunk_count", "engine_version"],
-  claim: ["manifest_id", "chunk_index", "peer_id", "expires_at"],
+  claim: ["manifest_id", "chunk_index", "peer_id", "ttl_ms"],
   result: ["manifest_id", "chunk_index", "peer_id", "digest", "summary"],
   lifecycle: ["manifest_id", "status", "revision"],
   training: ["manifest_id", "model_revision", "initial_loss", "epochs", "examples", "optimizer_steps", "completed_at"],
@@ -58,7 +58,7 @@ const validFields = {
     nonnegative(m.start_seed) && positive(m.chunk_size) && positive(m.chunk_count) && m.chunk_count <= maxChunks &&
     identifier(m.engine_version) && BigInt(m.start_seed) + BigInt(m.chunk_size) * BigInt(m.chunk_count) - 1n <=
       BigInt(Number.MAX_SAFE_INTEGER),
-  claim: (m) => validChunkFields(m) && positive(m.expires_at),
+  claim: (m) => validChunkFields(m) && integerIn(m.ttl_ms, 1, maxLeaseMs),
   result: (m) => validChunkFields(m) && typeof m.digest === "string" && /^[0-9a-f]{64}(?![\s\S])/.test(m.digest) &&
     validSummary(m.summary),
   lifecycle: (m) => identifier(m.manifest_id) && validLifecycle(m) && positive(m.revision),
@@ -287,10 +287,10 @@ export class ManifestState {
 
   claim(message, now) {
     const index = this.#chunk(message, "claim");
-    if (this.#lifecycle.status !== "active" || this.results.has(index) || message.expires_at <= now ||
-        message.expires_at > now + maxLeaseMs ||
-        message.expires_at <= (this.#leases.get(index)?.expires_at ?? 0)) return false;
-    this.#leases.set(index, Object.freeze(message));
+    const expires_at = now + message.ttl_ms;
+    if (this.#lifecycle.status !== "active" || this.results.has(index) ||
+        expires_at <= (this.#leases.get(index)?.expires_at ?? -Infinity)) return false;
+    this.#leases.set(index, Object.freeze({ ...message, expires_at }));
     return true;
   }
 

@@ -31,7 +31,7 @@ defmodule SpireSwarm.ProtocolTest do
     "manifest_id" => "rollouts",
     "chunk_index" => 0,
     "peer_id" => "browser-a",
-    "expires_at" => 1200
+    "ttl_ms" => 200
   }
   @result %{
     "type" => "result",
@@ -68,7 +68,7 @@ defmodule SpireSwarm.ProtocolTest do
     end
 
     assert Protocol.decode("{") == {:error, :invalid_json}
-    assert Protocol.encode(Map.delete(@claim, "expires_at")) == {:error, :invalid_message}
+    assert Protocol.encode(Map.delete(@claim, "ttl_ms")) == {:error, :invalid_message}
 
     assert Protocol.encode(%{@claim | "chunk_index" => 9_007_199_254_740_992}) ==
              {:error, :invalid_message}
@@ -128,9 +128,20 @@ defmodule SpireSwarm.ProtocolTest do
     assert {:ok, state} = Protocol.new(signed(@manifest), @authority)
     assert {:ok, state} = Protocol.claim(state, @claim, 1000)
     next_claim = %{@claim | "peer_id" => "browser-b"}
-    assert Protocol.claim(state, next_claim, 1199) == {:error, :leased}
-    assert Protocol.claim(state, next_claim, 1200) == {:error, :expired}
-    assert {:ok, state} = Protocol.claim(state, %{next_claim | "expires_at" => 1400}, 1200)
+    assert state.leases[0]["expires_at"] == 1200
+    assert Protocol.claim(state, %{next_claim | "ttl_ms" => 1}, 1199) == {:error, :leased}
+    assert {:ok, state} = Protocol.claim(state, next_claim, 1200)
+    assert state.leases[0]["expires_at"] == 1400
+
+    assert {:ok, skewed} = Protocol.new(signed(@manifest), @authority)
+    assert {:ok, skewed} = Protocol.claim(skewed, @claim, 1_000_000)
+    assert skewed.leases[0]["expires_at"] == 1_000_200
+
+    for ttl <- [0, 15_001, 1.5] do
+      assert Protocol.claim(state, %{@claim | "ttl_ms" => ttl}, 1200) ==
+               {:error, :invalid_message}
+    end
+
     assert {:ok, :accepted, state} = Protocol.accept_result(state, @result)
     assert state.leases == %{}
     assert Protocol.claim(state, next_claim, 0) == {:error, :completed}

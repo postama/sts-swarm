@@ -1,4 +1,4 @@
-import { delta, encode, inventory, validate, wireMessage } from "./protocol.mjs";
+import { delta, encode, inventory, maxLeaseMs, validate, wireMessage } from "./protocol.mjs";
 import { RtcRoom } from "./rtc_room.mjs";
 
 export const defaultRoom = "main";
@@ -136,10 +136,11 @@ export class MeshRoom {
         } else if (!peer.receivedSyncDone) {
           this.#expectSync(peer);
         }
+        const receivedAt = message.type === "claim" ? Date.now() : undefined;
         return this.enqueue(async () => {
           if (!this.#peers.has(peer)) return;
           try {
-            await this.#receive(peer, message);
+            await this.#receive(peer, message, receivedAt);
           } catch (error) {
             this.#reject(error);
           }
@@ -195,7 +196,7 @@ export class MeshRoom {
       if (peer.sentDelta) this.#send(peer, message);
       else if (peer.outgoingSync) {
         if (peer.outgoingSync.length >= maxSyncMessages) this.rtc.disconnect(peer);
-        else peer.outgoingSync.push(message);
+        else peer.outgoingSync.push({ message, expiresAt: message.type === "claim" ? Date.now() + message.ttl_ms : undefined });
       }
     }
   }
@@ -231,7 +232,7 @@ export class MeshRoom {
   async #sendSync(peer, inventory) {
     const { channel } = peer;
     channel.bufferedAmountLowThreshold = syncBufferLimit;
-    const send = async (message) => {
+    const send = async (message, expiresAt) => {
       if (channel.bufferedAmount > syncBufferLimit) {
         const signal = AbortSignal.any([peer.syncAbort.signal, AbortSignal.timeout(syncTimeout)]);
         signal.throwIfAborted();
@@ -249,7 +250,11 @@ export class MeshRoom {
         });
       }
       peer.syncAbort.signal.throwIfAborted();
-      this.#send(peer, message);
+      if (expiresAt === undefined) this.#send(peer, message);
+      else {
+        const ttl_ms = Math.min(maxLeaseMs, expiresAt - Date.now());
+        if (ttl_ms > 0) this.#send(peer, { ...message, ttl_ms });
+      }
     };
 
     for (const message of delta(this.replica, inventory)) {
@@ -258,16 +263,16 @@ export class MeshRoom {
       if (message.type === "result") this.sync.sentResults++;
     }
     for (const state of this.replica.values()) {
-      for (const claim of state.leases(Date.now())) await send(claim);
+      for (const { expires_at, ...claim } of state.leases(Date.now())) await send(claim, expires_at);
     }
     await send(wireMessage("sync_done", {}));
     await send(this.#presence());
-    for (const message of peer.outgoingSync) await send(message);
+    for (const { message, expiresAt } of peer.outgoingSync) await send(message, expiresAt);
     peer.outgoingSync = null;
     peer.sentDelta = true;
   }
 
-  async #receive(peer, message) {
+  async #receive(peer, message, receivedAt) {
     if (message.type === "hello") {
       if (message.peer_id !== peer.remoteId || peer.hello) throw new Error("Unexpected hello");
       peer.hello = message;
@@ -292,7 +297,7 @@ export class MeshRoom {
       const cache = { messages: [], manifests: new Set() };
       this.#applyingSync = true;
       try {
-        for (const item of messages) await this.#receiveLive(peer, item, cache);
+        for (const item of messages) await this.#receiveLive(peer, item.message, cache, item.receivedAt);
         await this.persistSync(cache.messages);
       } finally {
         this.#applyingSync = false;
@@ -307,14 +312,14 @@ export class MeshRoom {
         this.rtc.disconnect(peer);
         throw new Error("Sync batch too large");
       }
-      peer.pendingSync.push(message);
+      peer.pendingSync.push({ message, receivedAt });
     } else {
       if (this.ready.get(peer.remoteId) !== peer) throw new Error("Expected sync inventory");
-      await this.#receiveLive(peer, message);
+      await this.#receiveLive(peer, message, undefined, receivedAt);
     }
   }
 
-  async #receiveLive(peer, message, cache) {
+  async #receiveLive(peer, message, cache, receivedAt) {
     try {
       if (message.type === "blob_request" || message.type === "blob_part") {
         this.blobs?.receive(peer, message);
@@ -324,8 +329,10 @@ export class MeshRoom {
         }
         peer.rates = message.slot_sims_per_sec_milli;
         peer.lastSeen = Date.now();
-      } else if (await this.apply(message, cache)) {
-        this.broadcast(message, peer);
+      } else {
+        const applied = await this.apply(message, cache, receivedAt);
+        // Relaying a relative TTL around the mesh can continually renew a lease.
+        if (applied && message.type !== "claim") this.broadcast(message, peer);
       }
     } catch (error) {
       this.#reject(error);

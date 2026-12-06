@@ -324,8 +324,8 @@ drops. Connections that reopen repeat the inventory exchange.
   above the current revision. Pausing or canceling stops
   scheduling new chunks while in-flight results can still be accepted.
 - **Ephemeral state.** Connected peers and chunk leases are scheduling hints.
-  Claims carry an absolute Unix-millisecond expiration and use a 15-second
-  TTL. Roughly synchronized clocks reduce duplicate work. A surviving peer
+  Claims carry a relative TTL of up to 15 seconds. Each receiver computes
+  the expiration using its local clock. Sync sends the remaining TTL. A surviving peer
   can claim an expired chunk, and either execution may complete it. Restored
   sessions start with no leases.
 - **Anti-entropy.** The `sync` message carries known manifest IDs,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { delta, evalId, inventory, ManifestState, pinAuthority, sameManifest, signAdmin, toHex, validate } from "./protocol.mjs";
+import { delta, evalId, inventory, ManifestState, maxLeaseMs, pinAuthority, sameManifest, signAdmin, toHex, validate, wireMessage } from "./protocol.mjs";
 
 const room = "experiments";
 const revision = "a".repeat(64);
@@ -74,4 +74,21 @@ test("signed evaluation manifests and report timestamps survive reconciliation",
   assert.equal(inventory(untrained).manifests[manifest.id].trained, false);
   assert.deepEqual(delta(sender, inventory(untrained)), [report]);
   assert.deepEqual((await ManifestState.create(incomingEval, authority)).manifest, evaluation);
+});
+
+test("claim TTL gives skewed peers the same lease duration on their local clocks", async () => {
+  const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const authority = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", keys.publicKey)));
+  const manifest = await signAdmin("manifest", train, room, keys.privateKey);
+  const claim = wireMessage("claim", { manifest_id: manifest.id, chunk_index: 0, peer_id: "worker", ttl_ms: maxLeaseMs });
+  for (const now of [1000, 7_201_000]) {
+    const state = await ManifestState.create(manifest, authority);
+    assert(state.claim(claim, now));
+    assert.equal(state.leases(now)[0].expires_at, now + maxLeaseMs);
+    assert.equal(state.available(0, now + maxLeaseMs - 1), false);
+    assert.equal(state.available(0, now + maxLeaseMs), true);
+  }
+  for (const ttl_ms of [0, maxLeaseMs + 1, 1.5]) assert.throws(() => validate({ ...claim, ttl_ms }), /invalid_message/);
+  const { ttl_ms, ...oldClaim } = claim;
+  assert.throws(() => validate({ ...oldClaim, expires_at: 1000 + ttl_ms }), /invalid_message/);
 });

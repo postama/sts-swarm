@@ -16,7 +16,7 @@ defmodule SpireSwarm.Protocol do
   @fields %{
     "hello" => ~w(peer_id runtime workers engine_version),
     "manifest" => ~w(id workload start_seed chunk_size chunk_count engine_version),
-    "claim" => ~w(manifest_id chunk_index peer_id expires_at),
+    "claim" => ~w(manifest_id chunk_index peer_id ttl_ms),
     "result" => ~w(manifest_id chunk_index peer_id digest summary),
     "lifecycle" => ~w(manifest_id status revision),
     "presence" => ~w(peer_id slot_sims_per_sec_milli),
@@ -123,6 +123,8 @@ defmodule SpireSwarm.Protocol do
   def claim(state, %{"type" => "claim"} = message, now_ms) do
     with :ok <- validate_chunk(state, message) do
       index = message["chunk_index"]
+      expires_at = now_ms + message["ttl_ms"]
+      prior = state.leases[index]
 
       cond do
         state.status != "active" ->
@@ -131,17 +133,11 @@ defmodule SpireSwarm.Protocol do
         Map.has_key?(state.results, index) ->
           {:error, :completed}
 
-        message["expires_at"] <= now_ms ->
-          {:error, :expired}
-
-        message["expires_at"] > now_ms + @max_lease_ms ->
-          {:error, :invalid_expiry}
-
-        (get_in(state.leases, [index, "expires_at"]) || 0) >= message["expires_at"] ->
+        prior && prior["expires_at"] >= expires_at ->
           {:error, :leased}
 
         true ->
-          {:ok, put_in(state.leases[index], message)}
+          {:ok, put_in(state.leases[index], Map.put(message, "expires_at", expires_at))}
       end
     end
   end
@@ -333,7 +329,7 @@ defmodule SpireSwarm.Protocol do
     identifier?(message["manifest_id"]) and nonnegative?(message["chunk_index"]) and
       identifier?(message["peer_id"]) and
       case type do
-        "claim" -> positive?(message["expires_at"])
+        "claim" -> message["ttl_ms"] in 1..@max_lease_ms
         "result" -> digest?(message["digest"]) and summary?(message["summary"])
       end
   end

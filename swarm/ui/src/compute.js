@@ -115,7 +115,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
   function claimChunk(run, index) {
     const now = Date.now();
     const claim = wireMessage("claim", {
-      manifest_id: run.state.manifest.id, chunk_index: index, peer_id: peerId, expires_at: now + maxLeaseMs,
+      manifest_id: run.state.manifest.id, chunk_index: index, peer_id: peerId, ttl_ms: maxLeaseMs,
     });
     if (!run.state.claim(claim, now)) return false;
     run.claimsIssued++;

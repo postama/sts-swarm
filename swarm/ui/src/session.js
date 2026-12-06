@@ -154,7 +154,7 @@ export function createSession(onChange) {
     return true;
   }
 
-  async function apply(message, source, cache) {
+  async function apply(message, source, cache, receivedAt = Date.now()) {
     const observedLive = !source && !mesh?.applyingSync;
     if (message.type === "manifest") {
       if (message.engine_version !== reference.manifest.engine_version) throw new Error("engine_version_mismatch");
@@ -180,7 +180,7 @@ export function createSession(onChange) {
     }
     const run = runs.get(message.manifest_id);
     if (!run) return false;
-    if (message.type === "claim") return run.state.claim(message, Date.now());
+    if (message.type === "claim") return run.state.claim(message, receivedAt);
     const applied = message.type === "lifecycle" ? await run.state.updateLifecycle(message) :
       message.type === "training" ? await run.state.acceptTraining(message) : accept(run, message);
     if (applied) {
@@ -347,7 +347,7 @@ export function createSession(onChange) {
 
   function openMesh() {
     mesh = new MeshRoom({
-      ...settings, replica, apply: (message, cache) => apply(message, undefined, cache),
+      ...settings, replica, apply: (message, cache, receivedAt) => apply(message, undefined, cache, receivedAt),
       persistSync: persistCached, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
