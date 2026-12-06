@@ -3,6 +3,8 @@
 .env.*
 *.pem
 *.key
+/.local/
+*-admin-key.json
 elixir/_build/
 elixir/deps/
 elixir/erl_crash.dump
