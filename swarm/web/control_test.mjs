@@ -451,10 +451,20 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   }
   assert.equal(await evaluate(recovered, "window.workerBoots"), 1, "Both inspections reuse one Popcorn worker");
 
+  await evaluate(recovered, `(async () => {
+    const { ReplayWorker } = await import("/replay.mjs");
+    const close = ReplayWorker.prototype.close;
+    window.replayClosures = 0;
+    ReplayWorker.prototype.close = function () {
+      window.replayClosures++;
+      return close.call(this);
+    };
+  })()`);
   await click(recovered, "show-settings");
   await click(recovered, "clear-local-cache");
   const [empty] = await until([recovered], "Settings confirms the cache was cleared",
-    ([view]) => view.localStorageStatus.startsWith("Browser cache cleared"));
+    ([view]) => view.joined && view.localStorageStatus.startsWith("Browser cache cleared"));
+  assert.equal(await evaluate(recovered, "window.replayClosures"), 1);
   assert.deepEqual(empty.experiments, []);
   assert.equal(empty.selectedId, undefined);
   await devtools.close(recovered);

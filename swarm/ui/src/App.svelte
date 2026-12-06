@@ -260,7 +260,7 @@
       <section class="panel padded">
         <div class="panel-heading"><h2>Experiment storage</h2></div>
         <p class="mb-3" id="local-storage-status" role="status">{report.localStorageStatus}</p>
-        <button id="clear-local-cache" disabled={!report.publicKey || report.busy || report.initializing || report.clearingCache}
+        <button id="clear-local-cache" disabled={!report.canClearCache}
           onclick={session.clearLocalCache}>Clear local cache</button>
         <p class="footer-note">Remote HTTP/R2 · {report.storageStatus}</p>
       </section>

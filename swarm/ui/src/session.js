@@ -144,6 +144,7 @@ export function createSession(onChange) {
       })),
       manifest: run?.state.manifest, lifecycle: run?.state.lifecycle, results, byPeer, seconds,
       leases: run?.state.leases(Date.now()) ?? [], storageStatus, storageEnabled, localStorageStatus, clearingCache,
+      canClearCache: canClearLocalCache(),
       durableChunks: [...(run?.durable ?? [])], recoveredChunks: [...(run?.recovered ?? [])],
       locallyRecoveredChunks: [...(run?.locallyRecovered ?? [])],
       durableManifest: run?.storedManifest ?? false,
@@ -299,14 +300,19 @@ export function createSession(onChange) {
     }
   }
 
+  function canClearLocalCache() {
+    return Boolean(mesh && !busy && !launching && !initializing && !clearingCache && !learning && !refreshing);
+  }
+
   async function clearLocalCache() {
-    if (!mesh || busy || launching || initializing || clearingCache) return;
+    if (!canClearLocalCache()) return;
     clearingCache = true;
     notify();
     try {
+      replay?.close();
+      replay = undefined;
       await mesh.enqueue(async () => {
         peerBlobs.close();
-        cancelTraining?.(new Error("Browser cache cleared"));
         latestRequest = undefined;
         nextLatestAt = 0;
         latestCached.clear();
@@ -321,7 +327,6 @@ export function createSession(onChange) {
         trainedRounds.clear();
         pruneAt = Infinity;
         selectedId = undefined;
-        peerBlobs = mesh.blobs = createPeerBlobs();
         await localStore.clear();
         cachedManifests.clear();
         localStorageStatus = "Browser cache cleared for this room, public key, and engine.";
@@ -329,8 +334,10 @@ export function createSession(onChange) {
     } catch (reason) {
       localStorageStatus = `Browser cache could not be cleared: ${reason.message}`;
     } finally {
+      await drainMesh();
+      peerBlobs = createPeerBlobs();
       clearingCache = false;
-      notify();
+      if (!closed) openMesh();
     }
   }
 
@@ -371,6 +378,7 @@ export function createSession(onChange) {
   async function refreshStore(initial = false) {
     if (!store || store.unavailable || refreshing || clearingCache || params.get("storage") === "off") return;
     refreshing = true;
+    notify();
     try {
       const messages = await store.load().catch((reason) => {
         storageEnabled = false;
@@ -424,7 +432,8 @@ export function createSession(onChange) {
 
   function openMesh() {
     mesh = new MeshRoom({
-      ...settings, replica, apply: (message, cache, receivedAt) => apply(message, undefined, cache, receivedAt),
+      ...settings, replica,
+      apply: (message, cache, receivedAt) => !clearingCache && apply(message, undefined, cache, receivedAt),
       persistSync: persistCached, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
@@ -522,9 +531,9 @@ export function createSession(onChange) {
         count, peerId, runs, room: () => computeEngine && !clearingCache ? mesh : undefined,
         localStore,
         reference: loadedReference,
-        acceptResult: async (message) => {
-          if (await apply(message)) void refreshStore();
-        },
+        acceptResult: (message) => mesh?.enqueue(async () => {
+          if (!clearingCache && await apply(message)) void refreshStore();
+        }),
         onChange: notify,
         onError: (reason) => { void stop().then(() => { error = reason.message; notify(); }); },
       });
@@ -893,7 +902,7 @@ export function createSession(onChange) {
 
     const operation = replays.then(async () => {
       signal.throwIfAborted();
-      if (closed || !store) throw new Error("The room is unavailable.");
+      if (closed || !store || clearingCache) throw new Error("The room is unavailable.");
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required for replay.");
       const state = runs.get(manifestId)?.state;
       const result = state?.results.get(chunkIndex);
@@ -901,7 +910,7 @@ export function createSession(onChange) {
       if (!replay) {
         const moduleUrl = "/replay.mjs";
         const { ReplayWorker } = await import(/* @vite-ignore */ moduleUrl);
-        if (closed) throw new Error("The room is unavailable.");
+        if (closed || clearingCache || runs.get(manifestId)?.state !== state) throw new Error("The room is unavailable.");
         replay = new ReplayWorker();
       }
       return replay.inspect(state.manifest, result, seed, readBlob, { mode, signal, onFloor });
