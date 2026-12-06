@@ -107,9 +107,10 @@ export function comparisonCells(row) {
   ];
 }
 
-export function comparisonMarkdown({ workload, ascension, rows }) {
-  const escapeCell = (value) => value.replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char])
+export const escapeMarkdown = (value) => value.replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char])
     .replace(/[\\|`*_\[\]~]/g, "\\$&").replace(/\r?\n|\r/g, " ");
+
+export function comparisonMarkdown({ workload, ascension, rows }) {
   const tableRow = (cells) => `| ${cells.join(" | ")} |`;
   return [
     `## Experiment Comparison · ${workloadNames[workload]} · Ascension ${ascension}`, "",
@@ -117,7 +118,7 @@ export function comparisonMarkdown({ workload, ascension, rows }) {
     ...rows.map((row) => {
       const cells = comparisonCells(row);
       cells[0] = [row.label, row.seriesId];
-      return tableRow(cells.map((cell) => [cell].flat().map(escapeCell).join("<br>")));
+      return tableRow(cells.map((cell) => [cell].flat().map(escapeMarkdown).join("<br>")));
     }),
     "",
   ].join("\n");
@@ -125,4 +126,13 @@ export function comparisonMarkdown({ workload, ascension, rows }) {
 
 export function comparisonJson(comparison) {
   return JSON.stringify(comparison, null, 2) + "\n";
+}
+
+export function downloadJson(filename, json) {
+  const href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
 }

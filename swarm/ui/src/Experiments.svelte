@@ -4,9 +4,9 @@
   import { defaultArchitecture } from "../../web/tactical_schema.mjs";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
-  import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown,
+  import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown, downloadJson,
     experimentExport, experimentMarkdown } from "./experiment_export.js";
-  import { ascensionsFor, chartMetrics, comparisonData, convergenceData, evalAvailable, filterExperiments,
+  import { ascensionsFor, characterNames, chartMetrics, comparisonData, convergenceData, evalAvailable, filterExperiments,
     formatElapsed, gameplayStats, groupSeries, metricsFor, overlayData, progressData, runProgress, runStatus,
     seedRange, short, shortExperiment, summary, trainingLosses, workloadNames } from "./metrics.js";
 
@@ -55,9 +55,6 @@
   let launchError = $state("");
   const defaultRuns = { combat: 512, run: 128, tactical_self_play: 32, campaign_self_play: 8 };
   const batchSizes = { combat: 64, run: 16, tactical_self_play: 4, campaign_self_play: 1 };
-  const characterNames = {
-    all: "All (4 characters)", ironclad: "Ironclad", silent: "Silent", defect: "Defect", watcher: "Watcher",
-  };
   const maxChunks = 1024;
 
   async function openLaunch() {
@@ -98,15 +95,6 @@
     const data = exportData();
     const { id, workload } = data.manifest;
     downloadJson(`${workload}-${shortExperiment(id)}.json`, JSON.stringify(data, null, 2) + "\n");
-  }
-
-  function downloadJson(filename, json) {
-    const href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = href;
-    link.download = filename;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
 
   async function copyComparison() {
