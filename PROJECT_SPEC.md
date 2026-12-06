@@ -128,14 +128,19 @@ optimizer state over WebRTC. A campaign revision binds both models and their
 optimizer states. Campaign PPO uses decisions from the current Strategic
 policy. Tactical learning can reuse search targets from recent campaigns.
 Experiment manifests fix model hyperparameters (`width`, `layers`, `heads`,
-`learning_rate`), `ascension` (`0..13`), and optional disjoint paired held-out
-evaluation seeds run in deterministic evaluation mode (noise disabled,
-highest-visit/greedy selection) after each round. Concurrent active series
-share worker slots fairly so independent configurations can be compared by
-cumulative runs and elapsed compute time within the same Ascension level.
-Administrators sign new rounds, evaluation manifests, and training reports.
-The browser can run a complete series using IndexedDB and peer transfers, with
-no remote artifact store or native learner.
+`learning_rate`), `ascension` (`0..13`), campaign `character` (`all` or a
+specific character), and optional disjoint paired held-out evaluation seeds
+run in deterministic evaluation mode (noise disabled, highest-visit/greedy
+selection) after each round. Concurrent active series share worker slots
+fairly so independent configurations can be compared by cumulative runs and
+elapsed compute time within the same Ascension level. Each signed campaign
+training report pins a content-addressed per-round analytics rollup
+(`analytics_revision`) aggregating per-character card offers/picks/upgrades,
+relics, campfire/elite/shop mix, and run-ending encounters in `O(catalog)`
+space rather than per-run Tier-1 sync. Administrators sign new rounds,
+evaluation manifests, and training reports. The browser can run a complete
+series using IndexedDB and peer transfers, with no remote artifact store or
+native learner.
 Each swarm session pins a public key for manifest publication and lifecycle
 commands. Compute invites convey the public pin, and administration requires
 the private signing key. A mobile control peer can observe and administer

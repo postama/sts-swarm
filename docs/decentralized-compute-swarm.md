@@ -185,6 +185,12 @@ Build locally in Elixir before introducing Popcorn or WebRTC:
     - Overlay multiple experiment series on **Progress Across Runs** with an X-axis toggle between **Cumulative Runs** (sample efficiency) and **Elapsed Compute Time** (compute efficiency).
     - Provide an exportable **Experiment Comparison Table** summarizing runs, hyperparameters, wall-clock time, and held-out results side-by-side.
     - Support selecting **Ascension (`0..13`)** in experiment manifests/UI, and filter/group all progress charts and comparison tables by Ascension so runs at different difficulty levels are never mixed on the same curve.
+- **Milestone H — Multi-Character Campaigns & Round-Rollup Trends:**
+  - Support selectable `character` (`all`, `ironclad`, `silent`, `defect`, `watcher`) on Full-Run Self-Play manifests.
+  - Record compact per-episode analytics inside campaign experience blobs and fold them into a content-addressed per-round rollup (`analytics_revision`, `O(catalog)` size) pinned on each signed training report.
+  - Provide a **Trends** dashboard filtered by Ascension, Series, and Character (card pick rates `picked / offered`, upgrades, floor/win lift, early→late round deltas, relics, campfire/elite/shop mix, and top run-enders).
+- **Milestone I — Cooperative Multiplayer (2–4 Players, Future):**
+  - Extend simulator, unified parameter-shared Tactical/Strategic models, and swarm self-play/inspector workloads to cooperative 2–4 player board-game runs (where one unified model controls any seat and coordinates across teammates' mechanics).
 
 ---
 
