@@ -21,6 +21,7 @@ defmodule SpireML.Strategic.Analytics do
       analytics
       |> count_rewards(run.rewards.revealed, next.rewards.revealed)
       |> count_choice(run, action)
+      |> count_upgrades(run.items, next.items)
 
     analytics =
       if run.items.pending != next.items.pending,
@@ -78,10 +79,27 @@ defmodule SpireML.Strategic.Analytics do
   defp count_choice(analytics, run, {:shop, {:buy_shop_item, index}}),
     do: count_card(analytics, Enum.fetch!(run.shop.stock, index).item, 1)
 
-  defp count_choice(analytics, run, {:smith, copy}),
-    do: count_card(analytics, Catalog.card!(run.items.catalog, run.items.state, copy), 2)
-
   defp count_choice(analytics, _run, _action), do: analytics
+
+  defp count_upgrades(
+         analytics,
+         %{catalog: %{copies: copies}, state: %{card_instances: instances}},
+         %{catalog: %{copies: copies}, state: %{card_instances: instances}}
+       ),
+       do: analytics
+
+  defp count_upgrades(analytics, before, next) do
+    next_deck = MapSet.new(next.deck)
+
+    Enum.reduce(before.deck, analytics, fn copy, acc ->
+      card = Catalog.card!(before.catalog, before.state, copy)
+
+      if card.upgrade && MapSet.member?(next_deck, copy) &&
+           Catalog.card!(next.catalog, next.state, copy) == card.upgrade,
+         do: count_card(acc, card, 2),
+         else: acc
+    end)
+  end
 
   defp count_card(analytics, %Card{key: key}, index) do
     base = Map.get(@base_keys, key, key)

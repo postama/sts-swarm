@@ -1,10 +1,11 @@
 defmodule SpireML.StrategicRunnerTest do
   use ExUnit.Case, async: true
   alias Spire.{Card, Catalog, EnemySelection, PotionInventory, Program, Quantity, RNG}
-  alias Spire.{Codec, Run, RunEventDefinition, RunItems, RunMap, RunRewards, State, Target}
-  alias Spire.Content.BoardGame.{Cards, Potions, Relics}
+  alias Spire.{Codec, Neow, Run, RunEvent, RunEventDefinition, RunItems, RunMap, RunRewards}
+  alias Spire.{State, Target}
+  alias Spire.Content.BoardGame.{Cards, Events, Potions, Relics}
   alias SpireML.Scenario
-  alias SpireML.Strategic.{Model, Runner}
+  alias SpireML.Strategic.{Analytics, Model, Runner}
 
   @acts ~w(exordium city beyond)
   @search [simulations: 1, depth: 2]
@@ -110,6 +111,40 @@ defmodule SpireML.StrategicRunnerTest do
 
     assert result.analytics.elites == [1, 1]
     assert result.analytics.killed_by == nil
+  end
+
+  test "analytics counts upgrades from events, Neow, relics and encounter rewards" do
+    run = reward_menu()
+    strike = Cards.fetch!("BGStrike_R")
+    items = RunItems.obtain_card(run.items, strike)
+    local_copy = List.last(items.deck)
+    choice = {:item, {:choose_run_cards, [local_copy]}}
+
+    {event, _} = RunEvent.reveal(Events.fetch!("BGUpgrade Shrine"), items, run.rng)
+    {opening, _} = RunEvent.reveal(Neow.definition("-u -r DX"), items, run.rng)
+    whetstone = RunItems.equip(items, Relics.fetch!("BGWhetstone"))
+
+    for {initial, actions, count} <- [
+          {%{run | items: items, event: event, phase: :event}, [{:event, "sacrifice"}], 2},
+          {%{run | items: items, opening: opening, phase: :opening_choice},
+           [{:neow, "1"}, choice], 1},
+          {%{run | items: whetstone}, [{:activate_relic, "BGWhetstone"}, choice], 2},
+          {%{run | items: items, rewards: RunRewards.new(upgrade: 1)},
+           [
+             {:reveal_reward, :upgrade},
+             {:claim_reward, :upgrade, {:choose_run_cards, [local_copy]}}
+           ], 1}
+        ] do
+      {_next, analytics} =
+        Enum.reduce(actions, {initial, Analytics.start(initial)}, fn action,
+                                                                     {before, analytics} ->
+          assert action in Run.legal_actions(before)
+          next = Run.step(before, action)
+          {next, Analytics.record(analytics, before, action, next)}
+        end)
+
+      assert analytics.cards == %{strike.key => [0, 0, count]}
+    end
   end
 
   test "a chosen Event die face commits without reopening the tentative face menu" do
