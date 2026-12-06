@@ -1,4 +1,4 @@
-import { decode, delta, encode, inventory, wireMessage } from "./protocol.mjs";
+import { delta, encode, inventory, validate, wireMessage } from "./protocol.mjs";
 import { RtcRoom } from "./rtc_room.mjs";
 
 export const defaultRoom = "main";
@@ -73,6 +73,7 @@ export class MeshRoom {
   #timer;
   ready = new Map();
   rejected = 0;
+  engineMismatch = false;
   sync = { requests: 0, sentManifests: 0, sentResults: 0 };
 
   constructor({ url, iceServers, hello, replica, apply, rates, onChange, onError, blobs }) {
@@ -92,7 +93,14 @@ export class MeshRoom {
       onMessage: (peer, data) => this.enqueue(async () => {
         if (!this.#peers.has(peer)) return;
         try {
-          await this.#receive(peer, decode(data));
+          const message = JSON.parse(data);
+          if (message?.type === "hello" && message.engine_version !== this.hello.engine_version) {
+            this.engineMismatch = true;
+            this.rejected++;
+            this.rtc.reject(peer);
+            return;
+          }
+          await this.#receive(peer, validate(message));
         } catch (error) {
           this.#reject(error);
         }
@@ -172,11 +180,6 @@ export class MeshRoom {
   async #receive(peer, message) {
     if (message.type === "hello") {
       if (message.peer_id !== peer.remoteId || peer.hello) throw new Error("Unexpected hello");
-      if (message.workers > 0 && this.hello.workers > 0 &&
-          message.engine_version !== this.hello.engine_version) {
-        peer.connection.close();
-        return;
-      }
       peer.hello = message;
       peer.pendingSync = [];
       this.#send(peer, inventory(this.replica));

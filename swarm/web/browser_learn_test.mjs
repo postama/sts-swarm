@@ -65,8 +65,8 @@ async function verifyCachedModel(devtools, tab, manifest, digest, pending = fals
     try {
       const { publicKey } = await window.swarmStatus();
       const store = db.transaction("experience").objectStore("experience");
-      const key = [${JSON.stringify(manifest.room)}, publicKey, ${JSON.stringify(digest)}];
-      const lookup = store.get(key);
+      const lookup = store.get([${JSON.stringify(manifest.room)}, publicKey,
+        ${JSON.stringify(manifest.engine_version)}, ${JSON.stringify(digest)}]);
       const bytes = await new Promise((resolve, reject) => {
         lookup.onsuccess = () => resolve(lookup.result?.bytes);
         lookup.onerror = () => reject(lookup.error);

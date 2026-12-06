@@ -4,6 +4,7 @@ import { decode, encode } from "./protocol.mjs";
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const tierOne = new Set(["manifest", "lifecycle", "result", "training"]);
+const stores = ["tier1", "experience"];
 
 function committed(transaction) {
   return new Promise((resolve, reject) => {
@@ -17,16 +18,16 @@ export class LocalStore {
   #scope;
   #writes = Promise.resolve();
 
-  constructor({ room, publicHex }) {
-    this.#scope = [room, publicHex];
+  constructor({ room, publicHex, engineVersion }) {
+    this.#scope = [room, publicHex, engineVersion];
   }
 
   #open() {
     return this.#database ??= new Promise((resolve, reject) => {
-      const request = indexedDB.open("spire-swarm", 2);
+      const request = indexedDB.open("spire-swarm", 3);
       request.onupgradeneeded = () => {
-        for (const name of ["tier1", "experience"]) {
-          if (request.result.objectStoreNames.contains(name)) continue;
+        for (const name of stores) {
+          if (request.result.objectStoreNames.contains(name)) request.result.deleteObjectStore(name);
           const records = request.result.createObjectStore(name, { keyPath: "key" });
           records.createIndex("scope", "scope");
         }
@@ -55,15 +56,15 @@ export class LocalStore {
     return bytes;
   }
 
-  async putBlob(bytes) {
-    const hash = await sha256(bytes);
-    await this.#write(async () => {
+  putBlob(bytes) {
+    return this.#write(async () => {
+      const hash = await sha256(bytes);
       const db = await this.#open();
       const transaction = db.transaction("experience", "readwrite");
       transaction.objectStore("experience").put({ key: [...this.#scope, hash], scope: this.#scope, bytes });
       await committed(transaction);
+      return hash;
     });
-    return hash;
   }
 
   async load() {
@@ -116,16 +117,27 @@ export class LocalStore {
   }
 
   clear() {
+    return this.#deleteRecords(this.#scope, () => true);
+  }
+
+  prune() {
+    const [room, publicHex, engineVersion] = this.#scope;
+    // IndexedDB sorts string engine versions before the array key type.
+    const range = IDBKeyRange.bound([room, publicHex], [room, publicHex, []]);
+    return this.#deleteRecords(range, (scope) => scope[2] !== engineVersion);
+  }
+
+  #deleteRecords(scope, shouldDelete) {
     return this.#write(async () => {
       const db = await this.#open();
-      const transaction = db.transaction(["tier1", "experience"], "readwrite");
-      for (const name of transaction.objectStoreNames) {
+      const transaction = db.transaction(stores, "readwrite");
+      for (const name of stores) {
         const records = transaction.objectStore(name);
-        const request = records.index("scope").openKeyCursor(this.#scope);
+        const request = records.index("scope").openKeyCursor(scope);
         request.onsuccess = () => {
           const cursor = request.result;
           if (!cursor) return;
-          records.delete(cursor.primaryKey);
+          if (shouldDelete(cursor.key)) records.delete(cursor.primaryKey);
           cursor.continue();
         };
       }

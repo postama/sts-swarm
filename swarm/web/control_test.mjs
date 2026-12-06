@@ -91,6 +91,36 @@ async function instrumentWorker() {
   };
 }
 
+async function cacheRecords(version, records) {
+  const db = await new Promise((resolve, reject) => {
+    const request = indexedDB.open("spire-swarm", version);
+    request.onupgradeneeded = () => {
+      for (const name of ["tier1", "experience"]) {
+        const store = request.result.createObjectStore(name, { keyPath: "key" });
+        store.createIndex("scope", "scope");
+      }
+    };
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+  });
+  try {
+    const transaction = db.transaction(["tier1", "experience"], records.length ? "readwrite" : "readonly");
+    const done = new Promise((resolve, reject) => {
+      transaction.oncomplete = resolve;
+      transaction.onabort = () => reject(transaction.error);
+    });
+    const requests = [...transaction.objectStoreNames].map((name) => {
+      const store = transaction.objectStore(name);
+      for (const record of records) store.put(record);
+      return store.getAllKeys();
+    });
+    await done;
+    return requests.map(({ result }) => result);
+  } finally {
+    db.close();
+  }
+}
+
 function exactParity(report, reference) {
   assert.equal(report.results.length, 32);
   for (const { digest, summary, chunk_index } of report.results) {
@@ -100,6 +130,10 @@ function exactParity(report, reference) {
 
 async function exercise(devtools, browser, origin, reference, storageProbe, downloadPath) {
   const evaluate = (tab, script) => devtools.evaluate(tab.sessionId, script);
+  const cacheKeys = (tab, version = 3, scopes = []) =>
+    evaluate(tab, `(${cacheRecords.toString()})(${version}, ${JSON.stringify(
+      scopes.map((scope) => ({ scope, key: [...scope, "test-record"] })),
+    )})`);
   const click = (tab, id) => evaluate(tab, `document.getElementById(${JSON.stringify(id)}).click()`);
   const selectOption = (tab, id, value) => evaluate(tab, `(() => {
     const select = document.getElementById(${JSON.stringify(id)});
@@ -123,6 +157,10 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     "a fresh worker requires a trusted pin");
   assert.equal(await evaluate(unpinned, "window.workerBoots"), 0);
   assert.equal(await evaluate(unpinned, "window.swarmStatus().then(({ joined }) => joined)"), false);
+  const legacyScope = ["legacy-room", "legacy-pin"];
+  assert.deepEqual(await cacheKeys(unpinned, 2, [legacyScope]), [
+    [[...legacyScope, "test-record"]], [[...legacyScope, "test-record"]],
+  ]);
   await devtools.close(unpinned);
 
   const main = await devtools.open(origin, undefined, mobile);
@@ -157,6 +195,8 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   const invited = await devtools.open(defaultInvite.href, undefined, workerBrowser);
   await until([invited], "the invite auto-connects the worker",
     ([view]) => view.joined && view.room === "main" && view.connected === 1);
+  assert.ok((await cacheKeys(invited)).flat().every(([room]) => room !== legacyScope[0]),
+    "Opening v3 drops records from both legacy stores");
   assert.equal(await evaluate(invited, 'Object.keys(localStorage).some((key) => key.startsWith("spire-admin:"))'), false);
   const [finished] = await until([main], "the signed run completes without durable storage",
     ([view]) => view.results.length === 2 && view.storageStatus.startsWith("Durable storage unavailable."));
@@ -168,6 +208,10 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
     ([view]) => view.joined && view.room === "main" && view.connected === 1);
   await devtools.close(cached);
   await devtools.call("Target.disposeBrowserContext", { browserContextId: workerContextId });
+  const oldEngine = "0".repeat(64);
+  const oldScope = ["main", finished.publicKey, oldEngine];
+  const otherScopes = [["main", "f".repeat(64), oldEngine], ["other-room", finished.publicKey, oldEngine]];
+  await cacheKeys(main, 3, [oldScope, ...otherScopes]);
   await devtools.close(main);
 
   const recoveryUrl = new URL(defaultInvite);
@@ -181,6 +225,10 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.ok(local.manifest.signature && local.lifecycle.signature);
   const ordered = (results) => results.toSorted((a, b) => a.chunk_index - b.chunk_index);
   assert.deepEqual(ordered(local.results), ordered(finished.results));
+  for (const keys of await cacheKeys(recovered)) {
+    assert.deepEqual(keys.filter((key) => key[2] === oldEngine),
+      otherScopes.map((scope) => [...scope, "test-record"]), "Startup prunes only the old engine in this room and pin");
+  }
   assert.equal(local.storageEnabled, false);
   assert.equal(local.durableChunks.length, 0);
   assert.equal(await evaluate(recovered, 'document.querySelector("#chart-workload").value'), "run");
@@ -206,6 +254,27 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   assert.equal(await evaluate(recovered, 'document.querySelector("#chart-metric").value'), "wins");
 
   const { browserContextId: syncContextId } = await devtools.call("Target.createBrowserContext");
+  const older = await devtools.open(recoveryUrl.href, undefined, {
+    ...mobile, browserContextId: syncContextId,
+    init: `${mobile.init}; (() => {
+      const fetch = window.fetch;
+      window.fetch = async (url, options) => {
+        const response = await fetch(url, options);
+        if (url !== "/swarm-reference.json") return response;
+        const reference = await response.json();
+        reference.manifest.engine_version = ${JSON.stringify(oldEngine)};
+        return Response.json(reference);
+      };
+    })()`,
+  });
+  const [current, incompatible] = await until([recovered, older], "different-engine tabs reject the handshake",
+    ([a, b]) => b.joined && (a.engineMismatch || b.engineMismatch));
+  assert.equal(current.connected, 0);
+  assert.equal(incompatible.connected, 0);
+  assert.deepEqual(incompatible.experiments, []);
+  assert.equal(await evaluate(current.engineMismatch ? recovered : older,
+    'document.querySelector("#engine-mismatch").textContent'), "Peer on different engine — reload that tab");
+  await devtools.close(older);
   const freshPeer = await devtools.open(recoveryUrl.href, undefined, { ...mobile, browserContextId: syncContextId });
   const [sender, recipient] = await until([recovered, freshPeer], "the cached replica syncs to an empty browser context",
     ([a, b]) => a.connected === 1 && b.connected === 1 && b.results.length === 2);
@@ -304,8 +373,10 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
 
   await click(recovered, "show-settings");
   await click(recovered, "clear-local-cache");
-  await until([recovered], "Settings confirms the cache was cleared",
+  const [empty] = await until([recovered], "Settings confirms the cache was cleared",
     ([view]) => view.localStorageStatus.startsWith("Browser cache cleared"));
+  assert.deepEqual(empty.experiments, []);
+  assert.equal(empty.selectedId, undefined);
   await devtools.close(recovered);
   storageProbe.unavailableStatus = 404;
   const cleared = await devtools.open(recoveryUrl.href, undefined, mobile);
@@ -558,8 +629,19 @@ async function exercise(devtools, browser, origin, reference, storageProbe, down
   await devtools.close(contributor);
   storageProbe.enabled = true;
   const enabled = await devtools.open(`${origin}/?room=contributor`);
-  await until([enabled], "a new session detects durable storage while Tactical stays peer-only",
+  const [learned] = await until([enabled], "a new session detects durable storage while Tactical stays peer-only",
     ([view]) => view.storageEnabled && view.experiments[0]?.training && view.durableChunks.length === 0);
+  assert.equal(learned.learnedModels.length, 1);
+  const contributorKeys = async () => (await cacheKeys(enabled))
+    .map((keys) => keys.filter(([room]) => room === "contributor"));
+  assert.ok((await contributorKeys()).every((keys) => keys.length > 0));
+  await click(enabled, "show-settings");
+  await click(enabled, "clear-local-cache");
+  await until([enabled], "clearing a learned run drops its in-memory state",
+    ([view]) => view.localStorageStatus.startsWith("Browser cache cleared") &&
+      !view.experiments.length && !view.learnedModels.length && !view.selectedId);
+  await delay(1200);
+  assert.deepEqual(await contributorKeys(), [[], []], "Learning tick leaves both IndexedDB stores clear");
   await devtools.close(enabled);
 
   console.log(JSON.stringify({

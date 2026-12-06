@@ -56,7 +56,7 @@ async function inspectCache(evaluate, tab, pin, run, digest, examples) {
     try {
       const read = (hash) => new Promise((resolve, reject) => {
         const request = db.transaction("experience").objectStore("experience")
-          .get(${JSON.stringify([room, pin])}.concat(hash));
+          .get(${JSON.stringify([room, pin, run.manifest.engine_version])}.concat(hash));
         request.onsuccess = () => resolve(request.result?.bytes);
         request.onerror = () => reject(request.error);
       });

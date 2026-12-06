@@ -47,8 +47,7 @@ function hasFields(value, keys) {
 
 const validFields = {
   hello: (m) => identifier(m.peer_id) && identifier(m.runtime) && nonnegative(m.workers) && m.workers <= 64 &&
-    (m.runtime === "control_plane" ? m.workers === 0 && m.engine_version === null :
-      positive(m.workers) && identifier(m.engine_version)),
+    identifier(m.engine_version) && (m.runtime === "control_plane" ? m.workers === 0 : positive(m.workers)),
   manifest: (m) => identifier(m.id) && ![".", ".."].includes(m.id) && validWorkload(m) &&
     nonnegative(m.start_seed) && positive(m.chunk_size) && positive(m.chunk_count) && m.chunk_count <= maxChunks &&
     identifier(m.engine_version) && BigInt(m.start_seed) + BigInt(m.chunk_size) * BigInt(m.chunk_count) - 1n <=
@@ -113,7 +112,7 @@ function validChunkFields(m) {
   return identifier(m.manifest_id) && nonnegative(m.chunk_index) && identifier(m.peer_id);
 }
 
-function validate(message) {
+export function validate(message) {
   if (message && Object.hasOwn(message, "protocol_version") &&
       message.protocol_version !== protocolVersion) {
     throw new Error("version_mismatch");

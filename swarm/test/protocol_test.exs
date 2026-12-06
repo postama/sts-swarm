@@ -75,9 +75,10 @@ defmodule SpireSwarm.ProtocolTest do
   end
 
   test "represents control peers without workers and compute presence with per-slot rates" do
-    hello = %{@hello | "runtime" => "control_plane", "workers" => 0, "engine_version" => nil}
+    hello = %{@hello | "runtime" => "control_plane", "workers" => 0}
     assert {:ok, json} = Protocol.encode(hello)
     assert Protocol.decode(json) == {:ok, hello}
+    assert Protocol.validate(%{hello | "engine_version" => nil}) == {:error, :invalid_message}
     assert Protocol.validate(%{hello | "workers" => 1}) == {:error, :invalid_message}
     assert Protocol.validate(%{@hello | "workers" => 0}) == {:error, :invalid_message}
     assert Protocol.validate(%{@hello | "workers" => 65}) == {:error, :invalid_message}

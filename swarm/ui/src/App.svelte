@@ -133,6 +133,7 @@
       </div>
     {/if}
     {#if report.error}<p class="notice error" role="alert">{report.error}</p>{/if}
+    {#if report.engineMismatch}<p id="engine-mismatch" class="notice" role="status">Peer on different engine — reload that tab</p>{/if}
 
     {#if page === "experiments"}
       <div id="experiments">
@@ -251,7 +252,7 @@
       <section class="panel padded">
         <div class="panel-heading"><h2>Experiment storage</h2></div>
         <p class="mb-3" id="local-storage-status" role="status">{report.localStorageStatus}</p>
-        <button id="clear-local-cache" disabled={!report.publicKey || report.busy || report.clearingCache}
+        <button id="clear-local-cache" disabled={!report.publicKey || report.busy || report.initializing || report.clearingCache}
           onclick={session.clearLocalCache}>Clear local cache</button>
         <p class="footer-note">Remote HTTP/R2 · {report.storageStatus}</p>
       </section>

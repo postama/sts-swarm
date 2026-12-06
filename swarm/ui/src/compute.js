@@ -93,16 +93,19 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
     const manifest = run.state.manifest;
     const { id, workload, start_seed, chunk_size } = manifest;
     const isLearning = learnedWorkload(workload);
+    const current = () => !closed && runs.get(id) === run;
     const renewal = isLearning ? setInterval(() => {
       const lease = run.state.leases(Date.now()).find(({ chunk_index }) => chunk_index === index);
-      if (!closed && lease?.peer_id === peerId) claimChunk(run, index);
+      if (current() && room() && lease?.peer_id === peerId) claimChunk(run, index);
     }, maxLeaseMs / 3) : undefined;
     renewals.add(renewal);
     try {
       const start = start_seed + index * chunk_size;
       let outcome;
       if (isLearning) {
-        outcome = await tactical.run(slot, localStore, manifest, index, run.modelBytes);
+        const { bytes, summary } = await tactical.run(slot, manifest, index, run.modelBytes);
+        if (!current()) return;
+        outcome = { digest: await localStore.putBlob(bytes), ...summary };
       } else {
         try {
           outcome = await pool.run(slot, workload, start, chunk_size);
@@ -112,15 +115,15 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
         }
       }
       const { digest, ...summary } = outcome;
-      if (closed) return;
+      if (!current()) return;
       complete(slot, summary.count);
       run.executed.push(index);
       const result = wireMessage("result", { manifest_id: id, chunk_index: index, peer_id: peerId, digest, summary });
       await acceptResult(result);
-      if (closed) return;
+      if (!current()) return;
       // Matching retries are useful evidence of duplicate execution on other peers.
-      room().broadcast(result);
-      room().publishPresence();
+      room()?.broadcast(result);
+      room()?.publishPresence();
       onChange();
     } catch (reason) {
       if (!closed) onError(reason);

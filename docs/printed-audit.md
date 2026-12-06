@@ -26,7 +26,7 @@ strings; update this file instead.
 | Defect cards (base + upgrade faces) | 62 cards | 124 | 0 | 0 | 0 | 0 |
 | Watcher cards (base + upgrade faces) | 64 cards | 128 | 0 | 0 | 0 | 0 |
 | Colorless, curses, statuses & internal cards | 46 cards | 58 | 0 | 0 | 0 | 34 |
-| Relics | 89 relics | 78 | 0 | 10 | 0 | 1 |
+| Relics | 89 relics | 85 | 0 | 0 | 0 | 4 |
 | Potions | 21 potions | 21 | 0 | 0 | 0 | 0 |
 | Monsters | 140 monsters | 130 | 0 | 0 | 7 | 3 |
 | Encounters | 64 encounters | 64 | 0 | 0 | 0 | 0 |
@@ -41,6 +41,7 @@ Record each verification session here (newest first).
 
 | Date | Scope | Source | Summary |
 | --- | --- | --- | --- |
+| 2026-12-05 | Non-deck Relics housekeeping (10 remaining entries) | Rulebook v2.30 & player boards | Marked 3 historical non-printed markers (`BGDiscardedHallwayEvent`, `BGDiscardedMerchantEvent`, `BGDiscardedOld Coin`) as `n/a` and verified the 7 rulebook/character-board items (`BGCrackedCore`, `BGPrismaticShard`, `BGRing of the Snake`, `BoardGame:BGMiracles`, `BoardGame:BGShivs`, `BoardGame:BGTheDieRelic`, `BoardGame:BurningBlood`). Relics now at 85 verified, 4 `n/a`, 0 pending. |
 | 2026-12-05 | All Bosses (A0 & A10), Act IV (Shield & Spear + Corrupt Heart A0/A11), and Status cards (26 physical cards + 3 status wordings) | physical retail deck photos & user card transcription | Completed physical audit of all 64/64 Encounters, 137/137 printed Monsters (plus 3 legacy/test variants marked `n/a`), 31/31 printed Enemy abilities, and all 4/4 Status cards (`BGVoidCard` confirmed as Awakened One Phase 2's Void passive on Slimed). Confirmed A10 Boss `2 Gold` reward (-1 Gold), base/A11 Heart `3`/`5` Beat of Death cube slots, and Slime Boss Split `"On death"` wording. Caught **3 high-severity Boss discrepancies**: `BGCorruptHeart` & `_a11` Move 3 is `2×2×2` (currently `2×2`); `BGChamp_a10` Anger heals `45 HP/player` (currently hardcoded `40`); `BGSlimeBoss_a10` + `BGAcidSlime_L_hard_*_a10` double-count A10 Large Slime Strength (`2` instead of `1`). Also noted minor solo-identical `:party` metadata on Collector's curse and Time Eater's `3 Slimed`. Handoff drafted. |
 | 2026-12-05 | Act III Darkling correction | physical retail deck audit (`a785d6f7`) | Restored the 2 HP self-heal after the 3-damage hit on all three retail Darklings. Combat coverage verifies damage, self-targeting, and the 8 HP cap. The Monster audit has 108 verified entries and 0 discrepancies. |
 | 2026-12-05 | Act III Regular/A7 Encounters, Elites (Base/A1/A12), and Summons (43 physical cards) | physical retail deck photos | Verified all 15 Act III non-Boss Encounters (12 Regular/A7, 3 Elites), 25 Monsters/Summons (closing Maw base 6 / A7 8 Slam, Spiker 5-slot Thorns cap, and Writhing Mass Reactive wording), and 9 enemy abilities (`BGIntangibleEnemy`, `BGOrbWalkerPower`, `BGReactivePower`, `BGRegrowPower`, `BGShiftingPower`, `BGSlowPower`, `BGSpiker`, `Explosive`, `Fading`). Caught **1 high-severity Monster discrepancy** across all 3 Darklings (`BGDarkling_2S3`, `32S`, `S32`): the `3 [Hit]` face prints `3 [Hit] Heals 2 HP.`, missing `heal(2)` in `CohortsAndThieves`. Handoff drafted. |
@@ -404,12 +405,12 @@ Record each verification session here (newest first).
 | `BGCentennialPuzzle` | verified | compendium card images | |
 | `BGCharonsAshes` | verified | compendium card images | |
 | `BGCoffee Dripper` | verified | compendium card images | |
-| `BGCrackedCore` | pending | — |  |
+| `BGCrackedCore` | verified | rulebook v2.30 p.16 + Defect player board | Start of combat: Channel 1 Lightning |
 | `BGCursed Key` | verified | compendium card images | |
 | `BGDead Branch` | verified | compendium card images | |
-| `BGDiscardedHallwayEvent` | pending | — |  |
-| `BGDiscardedMerchantEvent` | pending | — |  |
-| `BGDiscardedOld Coin` | pending | — |  |
+| `BGDiscardedHallwayEvent` | n/a | frozen Python inventory | Historical non-printed display marker; absent from playable supplies |
+| `BGDiscardedMerchantEvent` | n/a | frozen Python inventory | Historical non-printed display marker; absent from playable supplies |
+| `BGDiscardedOld Coin` | n/a | frozen Python inventory | Historical non-printed Merchant discard marker; physical rule redraws |
 | `BGDollysMirror` | verified | compendium card images | Solo note: targeting — Die [1]: "Trigger a die relic ability. Its owner gains the effect." (can target any player's die relic in multiplayer, with its owner gaining the effect) |
 | `BGDu-Vu Doll` | verified | compendium card images | |
 | `BGDuality` | verified | compendium card images | |
@@ -447,12 +448,12 @@ Record each verification session here (newest first).
 | `BGPeace Pipe` | verified | compendium card images | |
 | `BGPen Nib` | verified | compendium card images | |
 | `BGPocketwatch` | verified | compendium card images | |
-| `BGPrismaticShard` | pending | — |  |
+| `BGPrismaticShard` | verified | rulebook v2.30 p.19 | Equips 2-slot Orb board when owner has none |
 | `BGRed Skull` | verified | compendium card images | Fixed price 8 -> 9 Gold (`9632156e`) and activatable once-per-combat after shuffle (`064e3987`) |
 | `BGRedMask` | verified | compendium card images | |
 | `BGRegal Pillow` | verified | compendium card images | |
 | `BGRing of the Serpent` | verified | compendium card images | Fixed to `:turn_start` draw trigger (`9632156e`) |
-| `BGRing of the Snake` | pending | — |  |
+| `BGRing of the Snake` | verified | rulebook v2.30 pp.3, 5 + Silent player board | Turn 1: Draw 2 cards |
 | `BGRunic Pyramid` | verified | compendium card images | |
 | `BGSecretPortalRelic` | n/a | physical retail Act III event photo | Event-granted virtual helper for `BGSecretPortal` (`Secret Portal`), not a printed relic card |
 | `BGSelf Forming Clay` | verified | compendium card images | |
@@ -475,10 +476,10 @@ Record each verification session here (newest first).
 | `BGWhite Beast Statue` | verified | compendium card images | |
 | `BGWingedGreaves` | verified | compendium card images | |
 | `BGWristBlade` | verified | compendium card images | |
-| `BoardGame:BGMiracles` | pending | — |  |
-| `BoardGame:BGShivs` | pending | — |  |
-| `BoardGame:BGTheDieRelic` | pending | — |  |
-| `BoardGame:BurningBlood` | pending | — |  |
+| `BoardGame:BGMiracles` | verified | rulebook v2.30 pp.16–17 + Watcher player board | Watcher Miracle board; starts combat with 1 Miracle |
+| `BoardGame:BGShivs` | verified | rulebook v2.30 pp.16–17 + Silent player board | Silent Shiv board reference |
+| `BoardGame:BGTheDieRelic` | verified | rulebook v2.30 pp.5, 7 | Solo Loaded Die (4–5: 1 Block; 6: copy a die relic ability) |
+| `BoardGame:BurningBlood` | verified | rulebook v2.30 pp.3, 5 + Ironclad player board | End of combat: Heal 1 HP |
 
 ## Potions (21)
 

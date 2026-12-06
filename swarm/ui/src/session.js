@@ -40,7 +40,7 @@ export function createSession(onChange) {
   let latestRequest;
   let learning;
   let trainingWorker;
-  let cachedManifests = new Set();
+  const cachedManifests = new Set();
   let localStorageStatus = "Connect to a room to use its browser cache.";
   let clearingCache = false;
   let storageEnabled = false;
@@ -65,7 +65,11 @@ export function createSession(onChange) {
 
   const referencePromise = fetch("/swarm-reference.json").then(async (response) => {
     if (!response.ok) throw new Error(`Native reference returned HTTP ${response.status}`);
-    reference = await response.json();
+    const loaded = await response.json();
+    if (!/^[a-f0-9]{64}$/.test(loaded?.manifest?.engine_version)) {
+      throw new Error("The native reference has no valid engine version.");
+    }
+    reference = loaded;
     notify();
     return reference;
   }).catch((reason) => { error = reason.message; notify(); });
@@ -105,11 +109,12 @@ export function createSession(onChange) {
       joined: mesh?.joined ?? false, connected: mesh?.ready.size ?? 0,
       runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error,
       canSign: Boolean(mesh && credentials), hasBackup: Boolean(credentials), selectedId,
-      engineVersion: reference?.manifest.engine_version ?? peers[0]?.engineVersion,
+      engineVersion: reference?.manifest.engine_version, engineMismatch: mesh?.engineMismatch,
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      trainingStatus: learning?.status, learnedModels: revisions(),
+      trainingStatus: learning && runs.get(learning.run.state.manifest.id) === learning.run ? learning.status : undefined,
+      learnedModels: revisions(),
       experiments: [...runs.values()].map(({ state, durable, matchingReference, mismatches, modelBytes, trainingError,
         observedLive, start, end }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
@@ -152,6 +157,7 @@ export function createSession(onChange) {
   async function apply(message, source) {
     const observedLive = !source && !mesh?.applyingSync;
     if (message.type === "manifest") {
+      if (message.engine_version !== reference.manifest.engine_version) throw new Error("engine_version_mismatch");
       const state = await ManifestState.create(message, authority);
       const previous = replica.get(message.id);
       if (previous) {
@@ -195,30 +201,40 @@ export function createSession(onChange) {
   }
 
   async function remember(message, { state }) {
-    const cached = cachedManifests;
     const messages = [message];
-    if (message.type !== "manifest" && !cached.has(state.manifest.id)) {
+    if (message.type !== "manifest" && !cachedManifests.has(state.manifest.id)) {
       messages.unshift(state.manifest);
       if (message.type === "result" && state.lifecycle.revision > 0) messages.push(state.lifecycle);
     }
     try {
       await localStore.persist(...messages);
-      cached.add(state.manifest.id);
-      if (cached === cachedManifests) localStorageStatus = "Browser cache active for this room and public key.";
+      cachedManifests.add(state.manifest.id);
+      localStorageStatus = "Browser cache active for this room, public key, and engine.";
     } catch (reason) {
-      if (cached === cachedManifests) localStorageStatus = `Browser cache write failed: ${reason.message}`;
+      localStorageStatus = `Browser cache write failed: ${reason.message}`;
     }
   }
 
   async function clearLocalCache() {
-    if (!localStore || busy || launching || clearingCache) return;
+    if (!mesh || busy || launching || initializing || clearingCache) return;
     clearingCache = true;
-    cachedManifests = new Set();
     notify();
     try {
-      await localStore.clear();
-      latestCached.clear();
-      localStorageStatus = "Browser cache cleared for this room and public key.";
+      await mesh.enqueue(async () => {
+        peerBlobs.close();
+        latestRequest = undefined;
+        latestCached.clear();
+        replica.clear();
+        runs.clear();
+        pending.clear();
+        learnedModels.clear();
+        offeredBlobs.clear();
+        selectedId = undefined;
+        peerBlobs = mesh.blobs = createPeerBlobs();
+        await localStore.clear();
+        cachedManifests.clear();
+        localStorageStatus = "Browser cache cleared for this room, public key, and engine.";
+      });
     } catch (reason) {
       localStorageStatus = `Browser cache could not be cleared: ${reason.message}`;
     } finally {
@@ -235,7 +251,8 @@ export function createSession(onChange) {
   }
 
   async function restore(messages, source, initial = false) {
-    const ordered = [...messages.filter(({ type }) => type === "manifest"),
+    const ordered = [...messages.filter(({ type, engine_version }) =>
+      type === "manifest" && engine_version === reference.manifest.engine_version),
       ...messages.filter(({ type }) => type !== "manifest")];
     for (const message of ordered) {
       const run = runs.get(message.manifest_id);
@@ -261,7 +278,7 @@ export function createSession(onChange) {
   }
 
   async function refreshStore(initial = false) {
-    if (!store || store.unavailable || refreshing || params.get("storage") === "off") return;
+    if (!store || store.unavailable || refreshing || clearingCache || params.get("storage") === "off") return;
     refreshing = true;
     try {
       const messages = await store.load().catch((reason) => {
@@ -277,6 +294,7 @@ export function createSession(onChange) {
       else await restore(messages, "remote", initial);
       for (const [key, message] of [...pending]) {
         const run = runs.get(message.id ?? message.manifest_id);
+        if (!run) continue;
         const saved = message.type === "manifest" ? run.storedManifest :
           message.type === "result" ? run.durable.has(message.chunk_index) :
             run.storedLifecycle >= message.revision;
@@ -318,12 +336,16 @@ export function createSession(onChange) {
       ...settings, replica, apply, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
-        runtime: computeEngine ? "popcorn" : "control_plane", engine_version: computeEngine ?? null,
+        runtime: computeEngine ? "popcorn" : "control_plane", engine_version: reference.manifest.engine_version,
       },
       onChange: () => { notify(); compute?.schedule(); },
       onError: (reason) => { error = reason.message; notify(); },
     });
     notify();
+  }
+
+  function createPeerBlobs() {
+    return new PeerBlobs(localStore, (message) => mesh?.broadcast(message), (digest) => offeredBlobs.has(digest));
   }
 
   async function connect(input) {
@@ -334,6 +356,8 @@ export function createSession(onChange) {
     try {
       const target = input.room || defaultRoom;
       if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the room name.");
+      const loadedReference = await referencePromise;
+      if (!loadedReference) throw new Error("The native reference is unavailable.");
       const resolved = await roomSettings(input.signaling, target, input.ice, defaults);
       const publicKey = input.admin.trim();
       let access;
@@ -357,13 +381,13 @@ export function createSession(onChange) {
       else page.searchParams.delete("signaling");
       history.replaceState(null, "", page);
       store = new DurableRoom(resolved.url, authority);
-      localStore = new LocalStore(authority);
-      peerBlobs = new PeerBlobs(localStore, (message) => mesh?.broadcast(message), (digest) => offeredBlobs.has(digest));
+      localStore = new LocalStore({ ...authority, engineVersion: loadedReference.manifest.engine_version });
+      peerBlobs = createPeerBlobs();
       if (params.get("storage") === "off") storageStatus = "Peer storage only.";
-      await referencePromise;
       try {
+        await localStore.prune();
         await restore(await localStore.load(), "local");
-        localStorageStatus = "Browser cache active for this room and public key.";
+        localStorageStatus = "Browser cache active for this room, public key, and engine.";
       } catch (reason) {
         localStorageStatus = `Browser cache unavailable: ${reason.message}`;
       }
@@ -383,7 +407,7 @@ export function createSession(onChange) {
   }
 
   async function start(count) {
-    if (initializing || compute || !settings || (busy && !workerInvite)) return;
+    if (initializing || compute || !settings || clearingCache || (busy && !workerInvite)) return;
     if (!Number.isInteger(count) || count < 1 || count > initialWorkerSlots.max) return;
     error = "";
     initializing = true;
@@ -394,7 +418,7 @@ export function createSession(onChange) {
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required.");
       const { createCompute } = await import("./compute.js");
       const runner = createCompute({
-        count, peerId, runs, room: () => computeEngine ? mesh : undefined,
+        count, peerId, runs, room: () => computeEngine && !clearingCache ? mesh : undefined,
         localStore,
         reference: loadedReference,
         acceptResult: async (message) => {
@@ -427,7 +451,7 @@ export function createSession(onChange) {
   }
 
   async function stop() {
-    if (initializing || !compute) return;
+    if (initializing || clearingCache || !compute) return;
     compute.close();
     compute = undefined;
     computeEngine = undefined;
@@ -436,7 +460,7 @@ export function createSession(onChange) {
   }
 
   async function publish(type, body) {
-    if (!mesh || !credentials || busy || initializing) return false;
+    if (!mesh || !credentials || busy || initializing || clearingCache) return false;
     busy = true;
     error = "";
     notify();
@@ -462,7 +486,7 @@ export function createSession(onChange) {
 
   async function launch({ rounds, starting, ...fields }) {
     const engine_version = snapshot().engineVersion;
-    if (!engine_version || launching || busy) return;
+    if (!engine_version || launching || busy || clearingCache) return;
     lastLaunch = Math.max(Date.now(), lastLaunch + 1);
     const id = experimentId(lastLaunch);
     if (!rounds) return publish("manifest", { id, engine_version, ...fields });
@@ -513,12 +537,13 @@ export function createSession(onChange) {
     }
     const missing = [...latest.values()].filter(({ digest }) => !latestCached.has(digest));
     if (!missing.length) return;
-    latestRequest = Promise.allSettled(missing.map(async (revision) => {
+    const request = Promise.allSettled(missing.map(async (revision) => {
       await loadLearnedModel(revision);
-      latestCached.add(revision.digest);
+      if (latestRequest === request) latestCached.add(revision.digest);
     })).finally(() => {
-      latestRequest = undefined;
+      if (latestRequest === request) latestRequest = undefined;
     });
+    latestRequest = request;
   }
 
   function prepareModel(run) {
@@ -564,7 +589,8 @@ export function createSession(onChange) {
     const { state } = run;
     const { id, series_id, round, rounds, start_seed, chunk_count, chunk_size, workload, engine_version, simulations } = state.manifest;
     const { strategic_replay_rounds, tactical_replay_rounds = 3 } = state.manifest;
-    learning = { status: `Gathering experience for Round ${round}…` };
+    const current = () => !closed && !clearingCache && runs.get(id) === run;
+    learning = { run, status: `Gathering experience for Round ${round}…` };
     notify();
     try {
       if (!state.training) {
@@ -574,22 +600,24 @@ export function createSession(onChange) {
           if (!previous || previous.results.size !== previous.manifest.chunk_count) return;
           for (const result of [...previous.results.values()].sort((a, b) => a.chunk_index - b.chunk_index)) {
             const bytes = await peerBlobs.get(result.digest);
+            if (!current()) return;
             const copy = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes.slice();
             chunks.push({ bytes: copy, manifest: previous.manifest, result });
           }
         }
-        if (closed) return;
+        if (!current()) return;
         learning.status = `Training Round ${round} → epoch 1/3`;
         notify();
         const { bytes, ...report } = await train(run.modelBytes, chunks, state.manifest).catch((reason) => {
           run.trainingError = reason.message;
           throw reason;
         });
-        if (closed) return;
+        if (!current()) return;
         const model_revision = await localStore.putBlob(bytes);
+        if (!current()) return;
         if (!await publish("training", { manifest_id: id, model_revision, ...report })) return;
       }
-      if (round < rounds) {
+      if (current() && round < rounds) {
         await publish("manifest", {
           id: roundId(series_id, round + 1), series_id, round: round + 1, rounds,
           engine_version, workload, simulations, start_seed: start_seed + chunk_count * chunk_size,
@@ -606,6 +634,7 @@ export function createSession(onChange) {
   }
 
   function tickLearning() {
+    if (clearingCache) return;
     cacheLatestRevision();
     for (const run of runs.values()) {
       const { manifest, lifecycle, training } = run.state;

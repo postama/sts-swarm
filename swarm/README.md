@@ -53,6 +53,13 @@ reference, and builds and assembles `dist/`. Use `--skip-build` to reuse
 the cooked bundle and reference while rebuilding the UI. The deployed PWA
 caches the shell and native reference. Compute assets load on demand.
 
+Each tab uses the engine version in `/swarm-reference.json`. The version
+covers simulator rules, portable encoding and search, replay traces, and
+browser learning code and schemas. UI and signaling updates keep the same
+version. Both control and compute peers advertise it in `hello` and close
+connections with a different version before exchanging inventories. The
+app prompts you to reload the mismatched tab.
+
 ## Toolchain
 
 The Hex lock selects Popcorn **1.0.2** from the `~> 1.0` constraint. The matching
@@ -330,16 +337,20 @@ drops. Connections that reopen repeat the inventory exchange.
 The UI counts a chunk as reported when the tab accepts a result, and as
 durable when remote HTTP storage acknowledges both the blob and its index entry.
 Before joining the mesh or scheduling work, a tab restores cached metadata
-from IndexedDB and checks any configured HTTP store. The browser cache is
-scoped to the room and admin public key. It retains signed manifests, signed
-lifecycle updates, and chunk summaries. Restored records pass integrity checks
-and the same protocol validation as live records. When peers connect, they
-receive missing records through the same inventory exchange.
+from IndexedDB and checks any configured HTTP store. The browser cache scopes
+both metadata and experience blobs to the room, admin public key, and engine
+version. IndexedDB v3 clears the legacy stores on upgrade. On startup, the
+tab prunes older engine versions for the current room and key before
+restoring signed manifests, lifecycle updates, training reports, and chunk
+summaries. Restored records pass integrity checks and the same protocol
+validation as live records. When compatible peers connect, they exchange
+missing records.
 
-Use **Settings → Clear local cache** to remove the browser's saved records for
-the current room and key. The browser may refill the cache as it accepts new
-records. Tactical trajectories and learned weights use peer transfers and the
-browser cache.
+Use **Settings → Clear local cache** to discard local experiments and learned
+models from memory and delete the browser's saved records for the current
+room, key, and engine. Compatible records received later from peers or the
+HTTP store can refill the cache. Tactical trajectories and learned weights
+use peer transfers and the browser cache.
 
 The HTTP API exposes `PUT /blobs/<sha256>` and `GET /blobs/<sha256>`. The
 SHA-256 address covers the stored bytes. Blobs support up to 16 MiB and
@@ -378,7 +389,7 @@ Run from `swarm/`.
 
 ```sh
 node web/resilience_test.mjs --headless
-node --test signaling/local.test.mjs signaling/storage.test.mjs signaling/turn.test.mjs
+node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
 MIX_OS_CONCURRENCY_LOCK=0 mix test
 MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
 node web/build_deploy.mjs
@@ -432,8 +443,7 @@ when its HTTP endpoint is reachable.
    remain disconnected while you launch.
 3. Use **Experiments** to launch and monitor shared runs. The deployed
    native reference provides the engine version while workers are absent.
-   If connected workers advertise a different version, the next launch can
-   use it. A queued experiment reaches later workers over WebRTC, including
+   A queued experiment reaches compatible workers over WebRTC, including
    after the control page reopens and restores it from the browser cache.
    The default launch uses 32 chunks of 64 combat rollouts starting at seed
    101. Reported progress counts distinct accepted results. Durable progress
@@ -495,8 +505,9 @@ automatic admin key recovery, default-room startup, and worker invite
 copying. With the HTTP store disabled, it closes all swarm tabs and verifies
 that the reopened tab restores the signed run and shares its results with an
 empty browser context. It checks the copied Markdown and downloaded JSON
-against the exact chunk summaries, then verifies that Settings clears the
-local cache. The harness checks every reference
+against the exact chunk summaries. It exercises the IndexedDB v3 upgrade,
+startup pruning, and clearing a learned run from memory and both stores.
+The harness checks every reference
 chunk digest and aggregate field against native BEAM and checks the control
 PWA for zero compute worker boots. Use `--skip-build` to reuse the cooked
 bundle and reference from the same build.
@@ -602,7 +613,7 @@ resumed execution against an uninterrupted replay.
 
 Tactical uses width 16, two heads, and one board block. Strategic uses width
 12, two heads, and one board block. Both use pre-RMSNorm board attention and
-a separate value head. Tactical search uses rollout weight 0.3.
+a separate value head.
 
 STW2 stores seven little-endian uint32 fields in order: magic, flags, width,
 heads, layers, vocabulary size, and Adam step. Its Float32 weights and two

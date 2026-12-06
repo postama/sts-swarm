@@ -4,6 +4,7 @@ import { blobPartBytes, encode, maxBlobParts, wireMessage } from "./protocol.mjs
 export class PeerBlobs {
   #pending = new Map();
   #sending = new Map();
+  #closed = false;
 
   constructor(local, broadcast, known) {
     this.local = local;
@@ -13,6 +14,7 @@ export class PeerBlobs {
 
   async get(digest) {
     const cached = await this.local.getBlob(digest);
+    if (this.#closed) throw new Error("Peer transfers closed");
     if (cached) return cached;
     if (this.#pending.has(digest)) return this.#pending.get(digest).promise;
 
@@ -91,6 +93,8 @@ export class PeerBlobs {
   }
 
   close() {
+    this.#closed = true;
     for (const request of this.#pending.values()) request.reject(new Error("Peer transfers closed"));
+    this.#pending.clear();
   }
 }

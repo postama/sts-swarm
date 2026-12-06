@@ -140,6 +140,10 @@ export class RtcRoom {
     }));
   }
 
+  reject(peer) {
+    this.#drop(peer, false);
+  }
+
   close() {
     this.#closed = true;
     this.joined = false;
