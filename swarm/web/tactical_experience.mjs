@@ -1,24 +1,66 @@
+const timeoutPerEpisode = 300_000;
+
 export class TacticalExperience {
-  #workers = new Map();
+  #slots = new Map();
+  #closed = false;
+  replacementBoots = 0;
 
-  run(slot, manifest, index, modelBytes) {
-    const worker = this.#workers.get(slot) ??
-      new Worker("./tactical_experience_worker.mjs", { type: "module" });
-    this.#workers.set(slot, worker);
+  async run(slot, manifest, index, modelBytes) {
+    for (let attempt = 0; ; attempt++) {
+      if (this.#closed) throw new Error("Experience workers closed");
+      try {
+        return await this.#run(slot, manifest, index, modelBytes);
+      } catch (error) {
+        if (attempt || this.#closed) throw error;
+        this.replacementBoots++;
+      }
+    }
+  }
 
+  #run(slot, manifest, index, modelBytes) {
+    const entry = this.#slots.get(slot) ?? {
+      worker: new Worker("./tactical_experience_worker.mjs", { type: "module" }),
+    };
+    this.#slots.set(slot, entry);
+    const { worker } = entry;
     return new Promise((resolve, reject) => {
-      worker.onmessage = ({ data }) => data.error ? reject(new Error(data.error)) : resolve(data);
-      worker.onerror = (event) => {
-        worker.terminate();
-        this.#workers.delete(slot);
-        reject(new Error(event.message));
+      const cleanup = () => {
+        clearTimeout(timeout);
+        worker.onmessage = worker.onerror = worker.onmessageerror = null;
+        entry.fail = undefined;
       };
-      worker.postMessage({ manifest, index, modelBytes });
+      const fail = (error) => {
+        cleanup();
+        this.#slots.delete(slot);
+        worker.terminate();
+        reject(error);
+      };
+      const timeout = setTimeout(() => fail(new Error("Self-play worker timed out")), manifest.chunk_size * timeoutPerEpisode);
+      entry.fail = fail;
+      worker.onerror = (event) => fail(new Error(event.message || "Self-play worker failed"));
+      worker.onmessageerror = () => fail(new Error("Invalid self-play worker response"));
+      worker.onmessage = ({ data }) => {
+        if (data.error) {
+          fail(new Error(data.error));
+        } else {
+          cleanup();
+          resolve(data);
+        }
+      };
+      try {
+        worker.postMessage({ manifest, index, modelBytes });
+      } catch (error) {
+        fail(error);
+      }
     });
   }
 
   close() {
-    for (const worker of this.#workers.values()) worker.terminate();
-    this.#workers.clear();
+    this.#closed = true;
+    for (const { worker, fail } of this.#slots.values()) {
+      if (fail) fail(new Error("Experience workers closed"));
+      else worker.terminate();
+    }
+    this.#slots.clear();
   }
 }

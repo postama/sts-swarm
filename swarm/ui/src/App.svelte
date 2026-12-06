@@ -211,6 +211,7 @@
             </span>
           {/if}
         </div>
+        {#if report.chunkWarning}<p class="muted" role="status">{report.chunkWarning}</p>{/if}
         <ul class="divide-y divide-slate-800">
           {#each report.slots ?? [] as slot, index}
             <li class="flex flex-wrap justify-between gap-3 py-3">

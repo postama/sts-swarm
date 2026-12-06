@@ -50,3 +50,12 @@ test("another peer's unclaimed chunks become eligible after the lease grace peri
   assert.equal(nextRunnableChunk(runs, new Map(), options), undefined);
   assert.equal(nextRunnableChunk(runs, new Map(), { ...options, elapsed: 3001 }).index, 1);
 });
+
+test("a backed-off chunk leaves its slots available for other chunks and becomes eligible again", () => {
+  const candidate = run("a", "train", 16);
+  candidate.chunkRetryAt = new Map([[0, 20_000]]);
+  const runs = new Map([[candidate.state.manifest.id, candidate]]);
+  const options = { engineVersion: "test", rank: 0, peers: 1, now: 19_999, elapsed: 0 };
+  assert.equal(nextRunnableChunk(runs, new Map(), options).index, 1);
+  assert.equal(nextRunnableChunk(runs, new Map(), { ...options, now: 20_000 }).index, 0);
+});

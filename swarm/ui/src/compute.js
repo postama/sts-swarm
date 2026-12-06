@@ -1,6 +1,8 @@
 import { learnedWorkload, maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
 import { rollingThroughput } from "./rolling_throughput.js";
 
+const chunkBackoffMs = 20_000;
+
 const seriesFor = (run) => run.state.manifest.series_id ?? run.state.manifest.id;
 
 export function nextRunnableChunk(runs, busySlots, { engineVersion, rank, peers, now, elapsed, lastSeries }) {
@@ -25,7 +27,8 @@ export function nextRunnableChunk(runs, busySlots, { engineVersion, rank, peers,
 
     let job;
     for (let index = 0; index < manifest.chunk_count; index++) {
-      if (busyByRun.get(run)?.has(index) || !run.state.available(index, now)) continue;
+      if (busyByRun.get(run)?.has(index) || (run.chunkRetryAt?.get(index) ?? 0) > now ||
+          !run.state.available(index, now)) continue;
       if (index % peers === rank) {
         job = { run, index, evaluation, preferred: true };
         break;
@@ -57,6 +60,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
   let timer;
   const busySlots = new Map();
   let lastSeries;
+  let chunkWarning;
   const renewals = new Set();
   const { complete, rates } = rollingThroughput(count);
 
@@ -103,6 +107,7 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
         if (!job) break;
         const { run, index } = job;
         if (!claimChunk(run, index)) continue;
+        run.chunkRetryAt?.delete(index);
         lastSeries = seriesFor(run);
         busySlots.set(slot, job);
         void execute(slot, run, index);
@@ -155,12 +160,19 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
       const result = wireMessage("result", { manifest_id: id, chunk_index: index, peer_id: peerId, digest, summary });
       await acceptResult(result);
       if (!current()) return;
+      if (chunkWarning?.run === run && chunkWarning.index === index) chunkWarning = undefined;
       // Matching retries are useful evidence of duplicate execution on other peers.
       room()?.broadcast(result);
       room()?.publishPresence();
       onChange();
     } catch (reason) {
-      if (!closed) onError(reason);
+      if (current()) {
+        const retryAt = Date.now() + chunkBackoffMs;
+        (run.chunkRetryAt ??= new Map()).set(index, retryAt);
+        chunkWarning = { run, index, message: `Chunk ${index + 1} of ${id} will retry: ${reason.message}` };
+        console.warn(chunkWarning.message, reason);
+        onChange();
+      }
     } finally {
       clearInterval(renewal);
       renewals.delete(renewal);
@@ -172,7 +184,9 @@ export function createCompute({ count, peerId, runs, room, localStore, reference
   return {
     boot, close, schedule, rates, count,
     status: () => ({
-      replacementBoots: pool?.replacementBoots ?? 0,
+      replacementBoots: (pool?.replacementBoots ?? 0) + (tactical?.replacementBoots ?? 0),
+      chunkWarning: chunkWarning && runs.get(chunkWarning.run.state.manifest.id) === chunkWarning.run &&
+        !chunkWarning.run.state.results.has(chunkWarning.index) ? chunkWarning.message : undefined,
       slots: rates().map((rate, slot) => ({
         rate: rate / 1000,
         status: busySlots.has(slot) ? "Running" : timer ? "Ready" : "Booting",
