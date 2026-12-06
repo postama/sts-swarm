@@ -224,3 +224,9 @@ When initiating the Track 1 design pass, produce a technical plan focused concre
 - **Prune unexercised code paths:** Clean up dead or superseded code paths (e.g., native-only local runner paths if superseded by browser-side learning, or retired prototype harnesses).
 - **Public repo hygiene:** Verify no local secrets, Wrangler tokens, or private/copyrighted reference assets (`assets/`) are committed before pushing publicly to GitHub.
 - **Visual Run Playthrough (UI Enhancement):** Upgrade the instant Run Inspector with visual playthrough rendering using original vectorized/simplified SVG art assets (map graph and chosen route highlight, character/enemy/intent visuals, card/relic/potion/status icons, and HP/Block bars) so users can visually watch a run unfold and step through turns.
+
+### Future Scaling & Ops Notes
+
+- **`train_worker.mjs` peak RAM at Act II–III + large rounds:** Once policies consistently reach Acts II–III at 32+ campaigns/round, holding all 3 Tactical replay rounds in memory can peak at ~750 MB–1.2 GB (the worker terminates cleanly after each round today). If scaling to 64–128+ campaigns/round, stream or chunk Tactical replay decoding by round.
+- **Optional R2 `PUT /blobs/:hash` auth:** Keep `SWARM_BLOBS` unbound when unused; if enabling optional Cloudflare R2 publicly, gate `PUT /blobs/:hash` with Cloudflare WAF/Access or signed upload tokens to prevent arbitrary 16 MiB writes.
+- **Cross-runtime float/libm & gzip:** Browser-only runs are identical across devices; keep native↔WASM parity expectations scoped to heuristic benchmarks (`swarm-reference.json`) and EXLA parity fixtures.
