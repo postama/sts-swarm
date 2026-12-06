@@ -98,7 +98,13 @@ defmodule SpireSwarm.CampaignSelfPlay do
   def summary(result) do
     run = result.final_run
     act = Map.fetch!(@acts, run.region)
-    hp = State.actor!(run.items.state, run.items.owner).hp
+
+    hp =
+      case run.combat do
+        nil -> State.actor!(run.items.state, run.items.owner).hp
+        combat -> State.actor!(combat.state, combat.player).hp
+      end
+
     combats = result.combats
 
     %{

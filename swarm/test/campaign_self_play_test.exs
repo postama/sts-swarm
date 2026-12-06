@@ -21,6 +21,26 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
     assert Experience.digest(encoded) == Experience.digest(expected)
   end
 
+  test "a campaign truncated in combat reports live player HP" do
+    {run, _rng} = Rollout.campaign_case(101, 0, "ironclad")
+    %{combat: combat} = Rollout.tactical_case(101)
+    actor = State.actor!(combat.state, combat.player)
+    combat = %{combat | state: State.put_actor(combat.state, combat.player, %{actor | hp: 2})}
+    run = %{run | phase: :combat, combat: combat}
+
+    result = %{
+      final_run: run,
+      status: :combat_limit,
+      won: false,
+      combats: [],
+      steps: 10,
+      floors: 0,
+      decision_mix: %{}
+    }
+
+    assert %{hp: 2, truncated: 1, combats: 0} = CampaignSelfPlay.summary(result)
+  end
+
   test "matches six compact CPU EXLA frames spanning the three printed acts" do
     fixture = @fixture |> File.read!() |> :zlib.gunzip() |> JSON.decode!()
 
