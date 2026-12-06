@@ -692,8 +692,26 @@ episodes and older Tactical replay rounds stay outside the rollup.
 
 Tier-1 result summaries keep their existing shape. The rollup is stored
 as a content-addressed blob in IndexedDB and peers can request it over
-WebRTC via `session.loadAnalytics(digest)`. The Trends Dashboard is
-scheduled for Milestone H2.
+WebRTC via `session.loadAnalytics(digest)`.
+
+## Milestone H2: Campaign Trends
+
+Open **Trends** on the control peer to inspect Full-Run Self-Play training
+rounds. Select one Ascension, all series or a single series, and all
+characters or a single character. The view fetches the matching signed
+reports' analytics blobs on demand over WebRTC and caches the decoded data
+for the browser session. It needs only those rollups and the ordinary
+replicated summaries, and starts zero WASM workers.
+
+**Decision & Pathing Mix** covers runs, wins, floors, campfires, elites,
+and shop activity. Sort the **Cards** table by any column and set
+**Min offers** to focus on cards with enough observations. **Early → Late Δ**
+shows the change in offer-weighted pick rate in percentage points. Rounds
+that offered the card are ordered by launch time and split at the midpoint,
+with an odd round assigned to the early half. At least two offering rounds
+are needed for a delta. **Top Run-Enders** uses actual losses for its
+denominator, including losses outside encounters and excluding capped runs. **Copy Markdown**
+and **Export JSON** capture the selected filters and loaded table rows.
 
 ## Board-once browser model
 

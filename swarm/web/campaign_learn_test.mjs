@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { evalId, pinAuthority, verifyAdmin } from "./protocol.mjs";
@@ -21,11 +24,13 @@ function splitPhases({ experiments, ...status }) {
   };
 }
 
-function instrument() {
-  window.campaignEvidence = { sent: {}, workers: 0, epochs: [], chartText: [] };
+function instrument(control = false) {
+  window.campaignEvidence = { sent: {}, requested: {}, workerBoots: 0, workers: 0, epochs: [], chartText: [] };
   const evidence = window.campaignEvidence;
   window.Worker = class extends Worker {
     constructor(url, options) {
+      evidence.workerBoots++;
+      if (control) throw new Error("The Trends control peer attempted to start a worker");
       super(url, options);
       if (String(url).endsWith("/train_worker.mjs")) {
         evidence.workers++;
@@ -64,6 +69,9 @@ function instrument() {
   RTCDataChannel.prototype.send = function (text) {
     channels.add(this);
     const message = JSON.parse(text);
+    if (message.type === "blob_request") {
+      evidence.requested[message.digest] = (evidence.requested[message.digest] ?? 0) + 1;
+    }
     const key = message.type === "blob_part" ? message.digest : message.type === "manifest" ? message.id : null;
     if (key) evidence.sent[key] = (evidence.sent[key] ?? 0) + 1;
     return send.call(this, text);
@@ -186,6 +194,97 @@ async function checkWideCampaign(evaluate, tab) {
   })()`);
 }
 
+async function checkTrends(devtools, origin, pin, rounds) {
+  const scratch = await mkdtemp(join(tmpdir(), "spire-trends-"));
+  const { browserContextId } = await devtools.call("Target.createBrowserContext");
+  try {
+    const url = `${origin}/control.html?room=${room}&admin=${pin}&storage=off`;
+    const phone = await devtools.open(url, undefined, {
+      browserContextId, mobile: true, init: `(${instrument.toString()})(true)`,
+    });
+    const evaluate = (expression) => devtools.evaluate(phone.sessionId, expression);
+    const click = (id) => evaluate(`document.querySelector("#${id}").click()`);
+    const choose = (id, value, event = "change") => evaluate(`(() => {
+      const input = document.querySelector("#${id}");
+      input.value = ${JSON.stringify(value)};
+      input.dispatchEvent(new Event("${event}", { bubbles: true }));
+    })()`);
+    const digests = rounds.map(({ training }) => training.analytics_revision);
+    const analyticsRequests = () => evaluate(`Object.fromEntries(Object.entries(campaignEvidence.requested)
+      .filter(([digest]) => ${JSON.stringify(digests)}.includes(digest)))`);
+    await waitFor(async () => {
+      const [status] = await reports(devtools, [phone]);
+      const trained = status.experiments.filter(({ training }) => training);
+      return status.connected === 2 && trained.length === 2 &&
+        trained.every(({ manifest, results }) => results.length === manifest.chunk_count);
+    }, "the mobile control peer receives both signed training reports");
+    assert.deepEqual(await analyticsRequests(), {});
+
+    await click("show-trends");
+    await waitFor(() => evaluate(`document.querySelector("#trends-status")?.textContent.includes("2/2 rounds loaded") &&
+      document.querySelector('table[aria-label="Cards"] tbody th[title]')?.textContent &&
+      document.querySelector('table[aria-label="Top Run-Enders"] tbody th[title]')?.textContent`), "Trends completes both rollup transfers");
+    assert.equal(await evaluate(`document.querySelector('[data-trend="runs"]').textContent`), "4");
+    assert.equal(await evaluate(`(() => {
+      const table = document.querySelector('table[aria-label="Cards"]');
+      return window.innerWidth === 390 && document.documentElement.scrollWidth === 390 &&
+        table.parentElement.scrollWidth > table.parentElement.clientWidth;
+    })()`), true);
+    const requests = await analyticsRequests();
+    assert.deepEqual(Object.keys(requests).sort(), digests.toSorted());
+    assert(digests.every((digest) => requests[digest] > 0));
+
+    await choose("trends-series", rounds[0].manifest.series_id);
+    await choose("trends-character", "ironclad");
+    assert.equal(await evaluate(`document.querySelector('[data-trend="runs"]').textContent`), "1");
+    await choose("trends-character", "all");
+    await choose("trends-min-offers", "999", "input");
+    assert.equal(await evaluate(`document.querySelector('table[aria-label="Cards"]') === null`), true);
+    await choose("trends-min-offers", "1", "input");
+    await evaluate(`[...document.querySelectorAll('table[aria-label="Cards"] th button')]
+      .find((button) => button.textContent.trim() === "Offered").click()`);
+    assert.match(await evaluate(`document.querySelector('table[aria-label="Cards"] th[aria-sort="descending"]').textContent`), /Offered/);
+    assert.deepEqual(await analyticsRequests(), requests);
+    const markdown = await evaluate(`(async () => {
+      const copied = Promise.withResolvers();
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => copied.resolve(text) } });
+      document.querySelector("#trends-copy").click();
+      return await copied.promise;
+    })()`);
+    assert.match(markdown, /### Decision & Pathing Mix[\s\S]+- Total Runs: 4/);
+    assert.match(markdown, /### Cards[\s\S]+\| Card \| Pick Rate/);
+    assert.match(markdown, /### Top Run-Enders[\s\S]+\| Encounter \| Deaths \| % of losses/);
+
+    await devtools.call("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: scratch, browserContextId });
+    await click("trends-export");
+    const json = await waitFor(async () => {
+      try {
+        return JSON.parse(await readFile(join(scratch, "campaign-trends-a0.json"), "utf8"));
+      } catch (error) {
+        if (error.code === "ENOENT") return false;
+        throw error;
+      }
+    }, "the phone downloads the filtered Trends JSON");
+    assert.equal(json.filters.series, rounds[0].manifest.series_id);
+    assert.equal(json.filters.sortBy, "offered");
+    assert.equal(json.roundsLoaded, 2);
+    assert.equal(json.mix.runs, 4);
+    assert(json.cards.length > 0 && json.cards[0].offered >= json.cards.at(-1).offered);
+    assert(json.runEnders.length > 0 && json.runEnders[0].lossShare > 0);
+
+    await click("show-workers");
+    await click("show-trends");
+    assert.match(await evaluate('document.querySelector("#trends-status").textContent'), /2\/2 rounds loaded/);
+    assert.deepEqual(await analyticsRequests(), requests);
+    assert.equal(await evaluate(`campaignEvidence.workerBoots === 0 && swarmStatus().workers === 0 &&
+      performance.getEntriesByType("resource").every(({ name }) => !new URL(name).pathname.startsWith("/out/"))`), true);
+    return { rounds: json.roundsLoaded, runs: json.mix.runs, rollupRequests: Object.keys(requests).length, workerBoots: 0 };
+  } finally {
+    await devtools.call("Target.disposeBrowserContext", { browserContextId });
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
+
 async function verify(devtools, browser, origin) {
   const launchTime = performance.now();
   const init = `(${instrument.toString()})()`;
@@ -250,6 +349,7 @@ async function verify(devtools, browser, origin) {
     const sorted = (results) => results.map(({ peer_id: _, ...result }) => result)
       .sort((left, right) => left.chunk_index - right.chunk_index);
     const [first, second] = a.experiments;
+    const trends = await checkTrends(devtools, origin, pin, [first, second]);
     assert.equal(second.manifest.model_revision, first.training.model_revision);
     let tacticalReplay = 0;
     let previous = await inspectCache(evaluate, admin, pin, first, first.manifest.model_revision, false);
@@ -499,7 +599,7 @@ async function verify(devtools, browser, origin) {
     assert(strategicStep > 0 && tacticalStep > 0);
 
     return {
-      browser: browser.product, peers: 2, runsPerRound: runs, simulations: 4, rounds: roundReports,
+      browser: browser.product, peers: 2, runsPerRound: runs, simulations: 4, rounds: roundReports, trends,
       learnMs: Math.round(learnMs), totalMs: Math.round(performance.now() - launchTime), verifiedReplay: seed, playbackMs: { cold: Math.round(cold.elapsed), warm: Math.round(warm.elapsed) }, continuationStep: [first.training.strategic_optimizer_steps, first.training.optimizer_steps],
     };
   } finally {

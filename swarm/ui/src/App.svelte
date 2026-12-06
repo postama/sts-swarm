@@ -1,7 +1,9 @@
 <script>
   import { onMount, tick } from "svelte";
+  import { SvelteMap } from "svelte/reactivity";
   import Experiments from "./Experiments.svelte";
   import LineChart from "./LineChart.svelte";
+  import Trends from "./Trends.svelte";
   import { formatThroughput, rate, short, throughputData } from "./metrics.js";
   import { createSession, initialSettings, initialWorkerSlots, manual, workerInvite } from "./session.js";
 
@@ -16,6 +18,8 @@
   let report = $state.raw();
   const session = createSession(() => { report = session.snapshot(); });
   report = session.snapshot();
+  const analytics = new SvelteMap();
+  $effect(() => { if (report.clearingCache) analytics.clear(); });
   let chart = $derived(throughputData(samples));
   let recentPeers = $derived([...new Map(samples.flatMap(({ workers }) =>
     workers.map((peer) => [peer.peerId, peer]))).values()]);
@@ -26,6 +30,7 @@
 
   const navigation = [
     { id: "experiments", label: "Experiments", icon: "▤" },
+    { id: "trends", label: "Trends", icon: "↗" },
     { id: "workers", label: "Workers", icon: "⌁" },
     { id: "contribute", label: "Contribute", icon: "◉" },
     { id: "settings", label: "Settings", icon: "⚙" },
@@ -140,6 +145,8 @@
         <Experiments {report} {session} {detail} openDetail={(id) => { detail = id; session.select(id); }}
           closeDetail={() => { detail = undefined; }} />
       </div>
+    {:else if page === "trends"}
+      <Trends {report} {session} {analytics} />
     {:else if page === "workers"}
       <div id="worker-view">
         <header class="page-head">

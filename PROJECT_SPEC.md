@@ -144,7 +144,9 @@ native learner.
 Each swarm session pins a public key for manifest publication and lifecycle
 commands. Compute invites convey the public pin, and administration requires
 the private signing key. A mobile control peer can observe and administer
-experiments without running the simulator.
+experiments without running the simulator. The Trends Dashboard uses the signed
+round analytics and replicated result summaries to compare campaign decisions
+and outcomes at a selected Ascension, across series and characters.
 
 Browsers replay learned workloads from recorded public action indices in the
 deterministic simulator. The Run Inspector checks the episode summary during
