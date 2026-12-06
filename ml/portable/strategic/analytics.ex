@@ -12,7 +12,7 @@ defmodule SpireML.Strategic.Analytics do
   def start(run) do
     %{cards: %{}, elites: [0, 0], killed_by: nil}
     |> count_offers(run.items.pending)
-    |> count_shop(run.shop)
+    |> count_shop([], shop_stock(run.shop))
     |> count_rewards(%{}, run.rewards.revealed)
   end
 
@@ -29,12 +29,15 @@ defmodule SpireML.Strategic.Analytics do
         else: analytics
 
     analytics =
-      if is_nil(run.shop), do: count_shop(analytics, next.shop), else: analytics
+      if next.shop != run.shop,
+        do: count_shop(analytics, shop_stock(run.shop), shop_stock(next.shop)),
+        else: analytics
 
     analytics = count_elite(analytics, run, action, next)
 
-    case {next.phase, run.active_encounter} do
-      {:lost, {_, key}} -> %{analytics | killed_by: key}
+    case {next.phase, run.active_encounter, run.combat, run.event} do
+      {:lost, {_, key}, _, _} -> %{analytics | killed_by: key}
+      {:lost, nil, nil, %{definition: %{key: key}}} -> %{analytics | killed_by: key}
       _ -> analytics
     end
   end
@@ -58,10 +61,11 @@ defmodule SpireML.Strategic.Analytics do
     end)
   end
 
-  defp count_shop(analytics, nil), do: analytics
+  defp shop_stock(nil), do: []
+  defp shop_stock(shop), do: shop.stock
 
-  defp count_shop(analytics, shop) do
-    Enum.reduce(shop.stock, analytics, fn %{item: item}, acc -> count_card(acc, item, 0) end)
+  defp count_shop(analytics, before, next) do
+    Enum.reduce(next -- before, analytics, fn %{item: item}, acc -> count_card(acc, item, 0) end)
   end
 
   defp count_offers(analytics, %{cards: cards}),

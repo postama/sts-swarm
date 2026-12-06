@@ -113,6 +113,29 @@ defmodule SpireML.StrategicRunnerTest do
     assert result.analytics.killed_by == nil
   end
 
+  test "analytics counts new copies on restock and preserves existing offer counts" do
+    run = reward_menu()
+    card = Cards.fetch!("BGAnger")
+    offer = %{source: :normal, item: card, price: 2}
+    state = run.items.state
+    actor = %{State.actor!(state, run.items.owner) | gold: 4}
+    run = put_in(run.items.state, State.put_actor(state, run.items.owner, actor))
+    run = %{run | phase: :room, shop: %Spire.Merchant{stock: [offer]}}
+    restocked = put_in(run.shop.stock, [offer, offer])
+    analytics = Analytics.record(Analytics.start(run), run, :restock, restocked)
+    assert analytics.cards == %{card.key => [2, 0, 0]}
+
+    buy = {:shop, {:buy_shop_item, 0}}
+
+    {_, analytics} =
+      Enum.reduce(1..2, {restocked, analytics}, fn _, {before, analytics} ->
+        next = Run.step(before, buy)
+        {next, Analytics.record(analytics, before, buy, next)}
+      end)
+
+    assert analytics.cards == %{card.key => [2, 2, 0]}
+  end
+
   test "analytics counts upgrades from events, Neow, relics and encounter rewards" do
     run = reward_menu()
     strike = Cards.fetch!("BGStrike_R")
@@ -308,6 +331,20 @@ defmodule SpireML.StrategicRunnerTest do
     result = Runner.play(run, rng, :heuristic, &fixture_guide/1, search(), 400)
     assert result.status == :lost
     assert result.analytics.killed_by == Enum.at(keys, trunc(draw * length(keys)))
+  end
+
+  test "analytics attributes a non-combat loss to the event that caused it" do
+    run = reward_menu()
+    lose_hp = RunEventDefinition.rule(:lose_hp, 99)
+    option = RunEventDefinition.option("pay_hp", [lose_hp])
+    definition = RunEventDefinition.new("lethal_event", [option])
+    {event, rng} = RunEvent.reveal(definition, run.items, run.rng)
+    run = %{run | event: event, rng: rng, phase: :event}
+    action = {:event, "pay_hp"}
+    next = Run.step(run, action)
+
+    assert %{phase: :lost, event: nil, combat: nil, active_encounter: nil} = next
+    assert Analytics.record(Analytics.start(run), run, action, next).killed_by == definition.key
   end
 
   test "retains completed combats at a run limit without labeling an unfinished run a loss" do
