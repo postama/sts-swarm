@@ -17,7 +17,7 @@ defmodule SpireML.Tactical.Trajectory do
       deck,
       rng,
       guide,
-      Keyword.put(search, :root_noise, true),
+      Keyword.put(search, :root_noise, not Keyword.get(search, :evaluation, false)),
       limit,
       [],
       captured,
@@ -80,8 +80,12 @@ defmodule SpireML.Tactical.Trajectory do
               {result, rng} =
                 Search.run(combat, deck, rng, guide, Keyword.put(search, :root_frame, frame))
 
-              {draw, rng} = RNG.random(rng)
-              {sample(actions, result.policy, draw), result.policy, rng}
+              if Keyword.get(search, :evaluation, false) do
+                {result.action, result.policy, rng}
+              else
+                {draw, rng} = RNG.random(rng)
+                {sample(actions, result.policy, draw), result.policy, rng}
+              end
           end
 
         selected = Enum.find_index(frame.actions, &(&1 == action))
