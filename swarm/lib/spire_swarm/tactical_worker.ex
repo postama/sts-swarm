@@ -36,6 +36,8 @@ defmodule SpireSwarm.TacticalWorker do
   end
 
   def experience(seed, simulations, options, %{schema: schema, metadata: metadata}) do
+    :erlang.process_flag(:fullsweep_after, 0)
+
     Tactical.experience(
       seed,
       guide(schema),

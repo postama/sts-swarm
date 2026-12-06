@@ -3,7 +3,7 @@ defmodule SpireSwarm.TacticalTest do
 
   alias Spire.{Codec, ModelObservation}
   alias SpireML.Tactical.Position
-  alias SpireSwarm.{Experience, Protocol, Tactical, Tensor}
+  alias SpireSwarm.{Experience, Protocol, Tactical, TacticalWorker, Tensor}
 
   setup_all do
     dir = System.get_env("SPIRE_TACTICAL_BUNDLE", Path.join(__DIR__, "fixtures/tactical_exla"))
@@ -201,6 +201,17 @@ defmodule SpireSwarm.TacticalTest do
              Protocol.accept_result(replica, %{result | "peer_id" => "browser-b"})
 
     assert map_size(replica.results) == 1
+  end
+
+  test "the worker enables full sweeps when collecting Tactical experience", ctx do
+    Task.async(fn ->
+      :erlang.process_flag(:fullsweep_after, 100)
+
+      # A zero-decision episode exercises the worker entry point without a JS bridge.
+      assert [101, _hp, 0, nil, []] = TacticalWorker.experience(101, 0, [limit: 0], ctx)
+      assert :erlang.process_flag(:fullsweep_after, 100) == 0
+    end)
+    |> Task.await()
   end
 
   defp flush_predictions do
