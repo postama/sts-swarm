@@ -78,3 +78,14 @@ node web/dev_server.mjs --skip-build --port 8787
 - [Catalog Evidence & Rulings](docs/catalog.md) and [Printed Component Audit](docs/printed-audit.md)
 - [Worker Checkpoint Contract](docs/worker-checkpoints.md) — `Spire.Codec` v1 specification
 - [Reference Assets & Licensing](assets/README.md)
+
+## Disclaimer & License
+
+This is an independent, non-commercial research and learning project and is not
+affiliated with, endorsed by, or associated with Mega Crit Games or Contention
+Games. *Slay the Spire* and *Slay the Spire: The Board Game* are trademarks and
+intellectual property of their respective owners.
+
+Project source code is released under the [MIT License](LICENSE). Third-party
+reference localization files under `assets/board_game_mod/` retain their
+upstream MIT license (see [assets/README.md](assets/README.md)).

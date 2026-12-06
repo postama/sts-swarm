@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  elixir-simulator:
+    name: Elixir Simulator (elixir/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.18"
+          otp-version: "27"
+      - name: Format check & tests
+        working-directory: elixir
+        run: |
+          mix format --check-formatted
+          mix test
+
+  ml-pipeline:
+    name: ML Pipeline (ml/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.18"
+          otp-version: "27"
+      - name: Fetch dependencies
+        working-directory: ml
+        run: MIX_OS_CONCURRENCY_LOCK=0 mix deps.get
+      - name: Format check & tests
+        working-directory: ml
+        run: |
+          MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
+          MIX_OS_CONCURRENCY_LOCK=0 mix test
+
+  swarm-js-ui:
+    name: Swarm JS & UI (swarm/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install npm dependencies
+        working-directory: swarm
+        run: |
+          npm ci --prefix ui
+          npm ci --prefix signaling
+      - name: Run Node tests & UI build
+        working-directory: swarm
+        run: |
+          node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
+          npm run build --prefix ui

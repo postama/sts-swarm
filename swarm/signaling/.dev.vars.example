@@ -1,0 +1,4 @@
+# Local Wrangler development secrets for Cloudflare Realtime TURN.
+# Copy to `.dev.vars` (gitignored) and populate from Cloudflare Dashboard -> Realtime -> TURN Server.
+TURN_KEY_ID=your-turn-key-id
+TURN_KEY_API_TOKEN=your-turn-key-api-token
