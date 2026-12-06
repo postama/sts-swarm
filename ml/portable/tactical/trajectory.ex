@@ -1,6 +1,7 @@
 defmodule SpireML.Tactical.Trajectory do
   @moduledoc "Seeded solo self-play with public visit targets and terminal combat outcomes."
   alias Spire.RNG
+  alias SpireML.Sampling
   alias SpireML.Tactical.{Position, Search}
 
   def collect(game, guide, search, limit) do
@@ -106,9 +107,6 @@ defmodule SpireML.Tactical.Trajectory do
     end
   end
 
-  defp sample([last], [_], _draw), do: last
-  defp sample([action | _], [probability | _], draw) when draw < probability, do: action
-
-  defp sample([_ | actions], [probability | rest], draw),
-    do: sample(actions, rest, draw - probability)
+  @doc false
+  def sample(actions, weights, draw), do: Enum.fetch!(actions, Sampling.index(weights, draw))
 end

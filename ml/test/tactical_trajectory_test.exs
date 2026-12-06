@@ -3,6 +3,15 @@ defmodule SpireML.TacticalTrajectoryTest do
   alias SpireML.Strategic.Policy
   alias SpireML.Tactical.{Benchmark, Position, Search, Trajectory}
 
+  test "visit sampling skips zero weights and falls back to the last positive action" do
+    actions = [:unvisited, :first, :last, :tail]
+    weights = [0.0, 0.25, 0.7499999403953552, 0.0]
+
+    assert Trajectory.sample(actions, weights, 0.0) == :first
+    assert Trajectory.sample(actions, weights, 0.99999999) == :last
+    assert Trajectory.sample(actions, weights, 1.0) == :last
+  end
+
   test "late combat uses noisy search and samples the visits" do
     [game | _] = Benchmark.cases(:lethal, 3..3)
     combat = %{game.combat | turn: 10}

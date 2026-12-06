@@ -1,6 +1,7 @@
 defmodule SpireML.Strategic.Policy do
   @moduledoc "Public run baselines and seeded policy sampling."
   alias Spire.RNG
+  alias SpireML.Sampling
 
   def choose(:random, frame, rng) do
     probability = 1 / length(frame.actions)
@@ -21,17 +22,13 @@ defmodule SpireML.Strategic.Policy do
 
   def sample(weights, rng) do
     {number, rng} = RNG.random(rng)
-    {weighted_index(weights, number, 0), rng}
+    {Sampling.index(weights, number), rng}
   end
 
   defp draw(weights, rng) do
     {index, rng} = sample(weights, rng)
     {index, Enum.fetch!(weights, index), rng}
   end
-
-  defp weighted_index([_], _draw, index), do: index
-  defp weighted_index([p | _], draw, index) when draw < p, do: index
-  defp weighted_index([p | rest], draw, index), do: weighted_index(rest, draw - p, index + 1)
 
   defp best(scores, rng) do
     top = Enum.max(scores)

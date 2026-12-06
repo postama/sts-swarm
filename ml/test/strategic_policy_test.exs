@@ -6,6 +6,15 @@ defmodule SpireML.StrategicPolicyTest do
   alias Spire.RunMap.Room
   alias SpireML.Strategic.{Policy, Runner}
 
+  test "a seeded draw above the Float32 policy sum still samples a positive weight" do
+    weights = [0.25, 0.7499999403953552, 0.0, 0.0]
+    rng = RNG.new(0x31628AF67B2131AB)
+    {draw, next_rng} = RNG.random(rng)
+
+    assert draw > Enum.sum(weights)
+    assert Policy.sample(weights, rng) == {1, next_rng}
+  end
+
   test "heuristic prefers removing a Curse to removing a non-Curse" do
     frame =
       %{"strike" => "BGStrike_R", "injury" => "BGInjury"}
