@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.SpireSwarm.Reference do
   use Mix.Task
 
-  alias SpireSwarm.{EngineVersion, Protocol, Rollout}
+  alias SpireSwarm.{EngineVersion, Rollout}
 
   @shortdoc "Exports native results for the 32-chunk browser swarm manifest"
 
@@ -11,7 +11,7 @@ defmodule Mix.Tasks.SpireSwarm.Reference do
 
     manifest = %{
       "type" => "manifest",
-      "protocol_version" => Protocol.version(),
+      "protocol_version" => 3,
       "id" => "combat-101-64-32-#{EngineVersion.version()}",
       "workload" => "combat",
       "start_seed" => 101,

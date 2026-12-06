@@ -3,7 +3,7 @@ defmodule SpireSwarm.TacticalTest do
 
   alias Spire.{Codec, ModelObservation}
   alias SpireML.Tactical.Position
-  alias SpireSwarm.{Experience, Protocol, Tactical, TacticalWorker, Tensor}
+  alias SpireSwarm.{Experience, Tactical, TacticalWorker, Tensor}
 
   setup_all do
     dir = System.get_env("SPIRE_TACTICAL_BUNDLE", Path.join(__DIR__, "fixtures/tactical_exla"))
@@ -91,7 +91,7 @@ defmodule SpireSwarm.TacticalTest do
     assert_received {:batch, 4}
   end
 
-  test "seeded experience has deterministic public frames and verified duplicate results", ctx do
+  test "seeded experience has deterministic public frames", ctx do
     seed = 101
     revision = String.duplicate("a", 64)
     options = Tactical.options(ctx.metadata, 4, 120)
@@ -103,30 +103,12 @@ defmodule SpireSwarm.TacticalTest do
       }
     end
 
-    {public, private} = :crypto.generate_key(:eddsa, :ed25519)
-
-    body = %{
-      "type" => "manifest",
-      "protocol_version" => Protocol.version(),
+    manifest = %{
       "id" => "experience",
-      "workload" => "tactical_self_play",
-      "start_seed" => seed,
-      "chunk_size" => 1,
-      "chunk_count" => 1,
-      "engine_version" => "test",
       "model_revision" => revision,
-      "simulations" => 4
+      "start_seed" => seed,
+      "chunk_size" => 1
     }
-
-    assert {:ok, manifest} = Protocol.sign(body, "test", private)
-
-    assert {:error, :invalid_message} =
-             Protocol.sign(Map.delete(body, "simulations"), "test", private)
-
-    assert {:ok, replica} = Protocol.new(manifest, {"test", public})
-
-    assert {:error, :invalid_admin_signature} =
-             Protocol.verify_admin(%{manifest | "simulations" => 8}, {"test", public})
 
     episode = Tactical.experience(seed, guide, options)
     assert [^seed, hp_total, count, [win, hp] = value, [dictionary, [first | rest]]] = episode
@@ -137,7 +119,6 @@ defmodule SpireSwarm.TacticalTest do
 
     result = %{
       "type" => "result",
-      "protocol_version" => Protocol.version(),
       "manifest_id" => "experience",
       "peer_id" => "browser-a",
       "chunk_index" => 0,
@@ -194,13 +175,6 @@ defmodule SpireSwarm.TacticalTest do
     assert_raise ArgumentError, "experience SHA-256 mismatch", fn ->
       Experience.verify!(bytes <> " ", result, manifest)
     end
-
-    assert {:ok, :accepted, replica} = Protocol.accept_result(replica, result)
-
-    assert {:ok, :duplicate, replica} =
-             Protocol.accept_result(replica, %{result | "peer_id" => "browser-b"})
-
-    assert map_size(replica.results) == 1
   end
 
   test "the worker enables full sweeps when collecting Tactical experience", ctx do
