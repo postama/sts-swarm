@@ -1,8 +1,8 @@
 defmodule SpireML.StrategicRunnerTest do
   use ExUnit.Case, async: true
   alias Spire.{Card, Catalog, EnemySelection, PotionInventory, Program, Quantity, RNG}
-  alias Spire.{Run, RunItems, RunRewards, Target}
-  alias Spire.Content.BoardGame.{Potions, Relics}
+  alias Spire.{Codec, Run, RunEventDefinition, RunItems, RunMap, RunRewards, State, Target}
+  alias Spire.Content.BoardGame.{Cards, Potions, Relics}
   alias SpireML.Scenario
   alias SpireML.Strategic.{Model, Runner}
 
@@ -41,6 +41,75 @@ defmodule SpireML.StrategicRunnerTest do
     actions = Runner.frame(run).actions
     assert {:item, {:claim_run_reward, 0}} in actions
     assert {:item, :skip_run_reward} in actions
+  end
+
+  test "analytics counts upgraded card offers once and keeps consumed relic acquisitions" do
+    run = reward_menu()
+    strike = Cards.fetch!("BGStrike_R")
+    defend = Cards.fetch!("BGDefend_R")
+    old_coin = Relics.fetch!("BGOld Coin")
+    items = %{run.items | decks: %{normal: [strike.upgrade, defend, strike], relic: [old_coin]}}
+
+    run = %{run | items: items, rewards: RunRewards.new(upgraded_normal: 1, relic: 1)}
+
+    result =
+      run_analytics(run, 4, fn
+        _, {:claim_reward, _, {:claim_run_reward, 0}} -> 2
+        _, _ -> 1
+      end)
+
+    assert result.analytics.cards == %{strike.key => [2, 1, 0], defend.key => [1, 0, 0]}
+    assert result.analytics.relics == [old_coin.key]
+    refute old_coin.key in result.final_run.items.order
+
+    assert result.final_run.items ==
+             result.final_run.items |> Codec.encode_run_items() |> Codec.decode_run_items()
+
+    assert result.analytics.killed_by == nil
+  end
+
+  test "analytics counts shop stock, a purchase and removal, and both campfire choices" do
+    run = reward_menu()
+    card = Cards.fetch!("BGAnger")
+
+    rooms =
+      for {key, row, kind} <- [
+            {"start", 0, :combat},
+            {"shop", 1, :shop},
+            {"smith", 2, :campfire},
+            {"rest", 3, :campfire}
+          ],
+          do: %RunMap.Room{key: key, row: row, kind: kind}
+
+    map = RunMap.new(rooms, [{"start", "shop"}, {"shop", "smith"}, {"smith", "rest"}], "start")
+    state = run.items.state
+    actor = %{State.actor!(state, run.items.owner) | gold: 5, hp: 1}
+    state = State.put_actor(%{state | potion_deck: []}, run.items.owner, actor)
+    items = %{run.items | state: state, decks: %{normal: [card], relic: []}}
+    run = %{run | items: items, maps: Map.put(run.maps, :exordium, map)}
+
+    result =
+      run_analytics(run, 9, fn
+        _, {:shop, {:buy_shop_item, _}} -> 4
+        _, {:shop, {:shop_remove, _}} -> 3
+        %{position: "rest"}, {:smith, _} -> 0
+        _, {:smith, _} -> 2
+        _, _ -> 1
+      end)
+
+    assert result.analytics.cards == %{card.key => [1, 1, 0], "BGStrike_R" => [0, 0, 1]}
+    assert result.analytics.shops == [1, 1]
+    assert result.analytics.campfire == [1, 1]
+    assert result.analytics.relics == []
+  end
+
+  test "analytics counts elite visits and wins from the settled combat" do
+    {run, rng} = fast_campaign()
+    run = put_in(run.maps.exordium.rooms["start"].kind, :elite)
+    result = Runner.play(run, rng, :heuristic, &fixture_guide/1, search(), 400)
+
+    assert result.analytics.elites == [1, 1]
+    assert result.analytics.killed_by == nil
   end
 
   test "a chosen Event die face commits without reopening the tentative face menu" do
@@ -172,6 +241,7 @@ defmodule SpireML.StrategicRunnerTest do
     assert result.status == :lost
     assert [%{floor: 1, outcome: %{won: false}}] = result.combats
     assert result.floors == 0
+    assert result.analytics.killed_by == hd(run.encounter_decks.exordium.first)
 
     assert %{
              floors: 0,
@@ -183,12 +253,35 @@ defmodule SpireML.StrategicRunnerTest do
            } = List.last(result.strategic)
   end
 
+  test "analytics attributes a loss to the randomly selected event encounter" do
+    {run, rng} = campaign("BGInjury")
+    keys = ["BoardGame:TheGuardian", "BoardGame:Hexaghost", "BoardGame:SlimeBoss"]
+    option = RunEventDefinition.option("fight_boss", [], encounter: keys)
+
+    run = %{
+      run
+      | phase: :event_combat,
+        position: "start",
+        floor: 1,
+        opening: nil,
+        event_encounter: option
+    }
+
+    run = put_in(run.items.pending, nil)
+
+    {draw, _} = RNG.random(run.rng)
+    result = Runner.play(run, rng, :heuristic, &fixture_guide/1, search(), 400)
+    assert result.status == :lost
+    assert result.analytics.killed_by == Enum.at(keys, trunc(draw * length(keys)))
+  end
+
   test "retains completed combats at a run limit without labeling an unfinished run a loss" do
     {run, rng} = fast_campaign()
     limit = 30
     result = Runner.play(run, rng, :heuristic, &fixture_guide/1, search(), limit)
 
     assert result.status == :decision_limit
+    assert result.analytics.killed_by == nil
     assert result.strategic == []
     assert result.combats != []
     assert result.floors > 0
@@ -218,6 +311,16 @@ defmodule SpireML.StrategicRunnerTest do
 
   defp search,
     do: Keyword.put(@search, :potion_pool, Spire.Content.BoardGame.Potions.shuffled_deck(0))
+
+  defp run_analytics(run, limit, score) do
+    strategy =
+      {:greedy,
+       fn frame ->
+         %{policy: Enum.map(frame.actions, &score.(frame.observation, &1))}
+       end}
+
+    Runner.play(run, RNG.new(0), strategy, &fixture_guide/1, search(), limit)
+  end
 
   defp reward_menu do
     {run, _rng} = campaign("BGStrike_R")

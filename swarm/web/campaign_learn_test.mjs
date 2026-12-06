@@ -35,8 +35,34 @@ function instrument() {
       }
     }
   };
+  const channels = new Set();
   const send = RTCDataChannel.prototype.send;
+  evidence.fetchAnalytics = async (digest) => {
+    const { wireMessage } = await import("/protocol.mjs");
+    const { sha256 } = await import("/blobs.mjs");
+    const channel = [...channels].find((channel) => channel.readyState === "open");
+    const parts = [];
+    const { promise, resolve } = Promise.withResolvers();
+    const received = ({ data }) => {
+      const message = JSON.parse(data);
+      if (message.type !== "blob_part" || message.digest !== digest) return;
+      parts.push(Uint8Array.fromBase64(message.data));
+      if (parts.length === message.parts) resolve();
+    };
+    channel.addEventListener("message", received);
+    try {
+      channel.send(JSON.stringify(wireMessage("blob_request", { digest })));
+      await Promise.race([promise, new Promise((_, reject) => {
+        setTimeout(() => reject(new Error("Timed out fetching campaign analytics over WebRTC")), 10_000);
+      })]);
+      const bytes = await new Blob(parts).arrayBuffer();
+      return { hash: await sha256(bytes), rollup: JSON.parse(new TextDecoder().decode(bytes)) };
+    } finally {
+      channel.removeEventListener("message", received);
+    }
+  };
   RTCDataChannel.prototype.send = function (text) {
+    channels.add(this);
     const message = JSON.parse(text);
     const key = message.type === "blob_part" ? message.digest : message.type === "manifest" ? message.id : null;
     if (key) evidence.sent[key] = (evidence.sent[key] ?? 0) + 1;
@@ -193,6 +219,11 @@ async function verify(devtools, browser, origin) {
     const fields = '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)';
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh"]);
     assert.equal(await evaluate(admin, 'document.querySelector("#eval-runs").valueAsNumber'), 8);
+    assert.deepEqual(await evaluate(admin, `Array.from(document.querySelector("#character").options,
+      ({ value, text }) => [value, text])`), [
+      ["all", "All (4 characters)"], ["ironclad", "Ironclad"], ["silent", "Silent"], ["defect", "Defect"], ["watcher", "Watcher"],
+    ]);
+    assert.equal(await evaluate(admin, 'document.querySelector("#character").value'), "all");
     const started = performance.now();
     await evaluate(admin, `(() => {
       document.querySelector("#rounds").value = 2;
@@ -245,6 +276,7 @@ async function verify(devtools, browser, origin) {
       assert.equal(manifest.workload, "campaign_self_play");
       assert.equal(manifest.round, i + 1);
       assert.equal(manifest.simulations, 4);
+      assert.equal(manifest.character, "all");
       assert.equal(manifest.strategic_replay_rounds, 1);
       assert.equal(manifest.tactical_replay_rounds, 3);
       assert.deepEqual(manifest, b.experiments[i].manifest);
@@ -252,6 +284,25 @@ async function verify(devtools, browser, origin) {
       assert.deepEqual(sorted(results), sorted(b.experiments[i].results));
       await verifyAdmin(manifest, authority);
       await verifyAdmin(training, authority);
+      assert.match(training.analytics_revision, /^[0-9a-f]{64}$/);
+      await assert.rejects(verifyAdmin({
+        ...training, analytics_revision: training.analytics_revision.replace(/^./, (digit) => digit === "0" ? "1" : "0"),
+      }, authority), /invalid_admin_signature/);
+      const { hash, rollup } = await evaluate(peer,
+        `window.campaignEvidence.fetchAnalytics(${JSON.stringify(training.analytics_revision)})`);
+      assert.equal(hash, training.analytics_revision);
+      assert.equal(rollup.version, 1);
+      const expected = {};
+      for (const { chunk_index, summary } of results) {
+        const character = ["ironclad", "silent", "defect", "watcher"][(manifest.start_seed + chunk_index) % 4];
+        const counts = expected[character] ??= { runs: 0, wins: 0, floors: 0 };
+        counts.runs++;
+        counts.wins += summary.wins;
+        counts.floors += summary.total_floors;
+      }
+      assert.deepEqual(Object.fromEntries(Object.entries(rollup.by_character).map(([character, { runs, wins, floors }]) =>
+        [character, { runs, wins, floors }])), expected);
+      assert((await evaluate(admin, "window.campaignEvidence.sent"))[training.analytics_revision] > 0);
       const revision = await inspectCache(evaluate, admin, pin, run, training.model_revision, true);
       const replica = await waitFor(() => inspectCache(
         evaluate, peer, pin, run, training.model_revision, false), "dual-brain revision in peer IndexedDB");
@@ -429,6 +480,7 @@ async function verify(devtools, browser, origin) {
       document.querySelector("#rounds").value = 1;
       document.querySelector("#runs").value = 1;
       document.querySelector("#seed").value = 105;
+      document.querySelector("#character").value = "watcher";
       document.querySelector("#experiment").requestSubmit();
     })()`);
     const continuation = await waitFor(async () => {
@@ -436,6 +488,7 @@ async function verify(devtools, browser, origin) {
       return state.experiments.find(({ manifest }) => manifest.series_id !== first.manifest.series_id)?.manifest;
     }, "launch from a selected dual-brain revision");
     await verifyAdmin(continuation, authority);
+    assert.equal(continuation.character, "watcher");
     assert.equal(continuation.model_revision, first.training.model_revision);
 
     const { playback, audit, greedy, strategicStep, tacticalStep } = await checkWideCampaign(evaluate, inspector);

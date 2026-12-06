@@ -1,7 +1,7 @@
 defmodule SpireML.Strategic.Runner do
   @moduledoc "Plays seeded Acts I–III campaigns and records both levels of public decisions."
   alias Spire.{Consequence, ModelObservation, RNG, Run, RunMap}
-  alias SpireML.Strategic.Policy
+  alias SpireML.Strategic.{Analytics, Policy}
   alias SpireML.Tactical.{Baseline, Belief, Position, Search}
 
   @acts [:exordium, :city, :beyond]
@@ -57,6 +57,8 @@ defmodule SpireML.Strategic.Runner do
       cleared: MapSet.new(),
       bosses: MapSet.new(),
       decision_mix: %{},
+      analytics: Analytics.start(run),
+      initial_relics: run.items.relic_history,
       preview_fallbacks: 0,
       handoff_decisions: 0
     }
@@ -215,7 +217,8 @@ defmodule SpireML.Strategic.Runner do
     campaign = %{campaign | capture: capture, steps: campaign.steps + 1}
     campaign = credit(campaign, run, next)
     mix = count_decision(campaign.decision_mix, run, action, next)
-    campaign = %{campaign | decision_mix: mix}
+    analytics = Analytics.record(campaign.analytics, run, action, next)
+    campaign = %{campaign | decision_mix: mix, analytics: analytics}
 
     campaign =
       if next.phase == :combat and run.phase != :combat do
@@ -507,6 +510,8 @@ defmodule SpireML.Strategic.Runner do
       pending_combat: if(run.phase == :combat, do: selected(campaign.combat_decisions)),
       combats: Enum.reverse(campaign.combats),
       decision_mix: campaign.decision_mix,
+      analytics:
+        Analytics.finish(campaign.analytics, run, campaign.initial_relics, campaign.decision_mix),
       preview_fallbacks: campaign.preview_fallbacks,
       handoff_decisions: campaign.handoff_decisions
     }

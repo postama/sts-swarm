@@ -866,7 +866,8 @@ defmodule Spire.Run do
 
   defp draw_encounter(%{event_encounter: %{encounter: keys}} = run) when is_list(keys) do
     {value, rng} = RNG.random(run.rng)
-    {Enum.fetch!(keys, trunc(value * length(keys))), %{run | rng: rng}}
+    key = Enum.fetch!(keys, trunc(value * length(keys)))
+    {key, %{run | rng: rng, active_encounter: {:event, key}}}
   end
 
   defp draw_encounter(run) do
@@ -874,12 +875,14 @@ defmodule Spire.Run do
     [key | remaining] = get_in(run.encounter_decks, [run.region, kind])
     remaining = if kind == :boss, do: Enum.reject(remaining, &(&1 == key)), else: remaining
     run = put_in(run.encounter_decks[run.region][kind], remaining)
-    active = if kind in [:combat, :elite, :boss], do: {kind, key}
-    {key, %{run | active_encounter: active}}
+    {key, %{run | active_encounter: {kind, key}}}
   end
 
   defp return_encounter(%{active_encounter: nil} = run), do: run
-  defp return_encounter(%{active_encounter: {:boss, _}} = run), do: %{run | active_encounter: nil}
+
+  defp return_encounter(%{active_encounter: {kind, _}} = run)
+       when kind in [:boss, :first, :event],
+       do: %{run | active_encounter: nil}
 
   defp return_encounter(%{active_encounter: {kind, key}} = run) do
     run = update_in(run.encounter_decks[run.region][kind], &(&1 ++ [key]))

@@ -62,13 +62,14 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
 
       assert run.items.order == starter["relics"]
 
-      for selection <- [character, "all"] do
+      for {selection, seed} <- [{character, seed + 1}, {"all", seed}] do
         options = Keyword.put(options, :character, selection)
 
-        {result, [^seed, summary, strategic, combats, _] = episode} =
+        {result, [^seed, summary, strategic, combats, _, analytics] = episode} =
           CampaignSelfPlay.play(seed, guide, guide, options)
 
         assert result.final_run.character == run.character
+        assert analytics.character == character
         digest = Experience.digest(CampaignSelfPlay.encode_episode(episode))
         trace = Trace.campaign(seed, guide, guide, options, digest)
         assert trace.verification == :experience_record
@@ -116,9 +117,10 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
       character: "ironclad"
     ]
 
-    {_, [^seed, summary, strategic, combats, _] = episode} =
+    {_, [^seed, summary, strategic, combats, _, analytics] = episode} =
       CampaignSelfPlay.play(seed, strategic_guide, guide, options)
 
+    assert analytics.character == "ironclad"
     assert summary.truncated == 0
     assert Enum.all?(strategic, fn [_, index | _] -> index == 0 end)
     assert Enum.any?(combats, &(&1.frames != []))
@@ -153,7 +155,7 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
 
     options = [simulations: 4, exploration: 1.4]
 
-    {result, [101, summary, strategic, tactical, dictionary] = episode} =
+    {result, [101, summary, strategic, tactical, dictionary, analytics] = episode} =
       Stream.repeatedly(fn -> nil end)
       |> Enum.reduce_while(nil, fn _, checkpoint ->
         case CampaignSelfPlay.segment(
@@ -179,6 +181,7 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
     assert strategic != []
     assert tactical != []
     assert length(dictionary) > 1
+    assert analytics == result.analytics
 
     assert Enum.map(strategic, &List.last/1) ==
              List.duplicate(false, length(strategic) - 1) ++ [true]

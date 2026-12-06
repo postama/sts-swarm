@@ -135,7 +135,7 @@ defmodule SpireSwarm.CampaignSelfPlay do
         do: tactical ++ [%{selected: result.pending_combat}],
         else: tactical
 
-    [seed, summary(result), strategic, tactical, dictionary]
+    [seed, summary(result), strategic, tactical, dictionary, result.analytics]
   end
 
   defp flag(true), do: 1

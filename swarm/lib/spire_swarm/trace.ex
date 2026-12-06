@@ -162,7 +162,7 @@ defmodule SpireSwarm.Trace do
 
   def verify_campaign(seed, result, episode, expected) do
     if Experience.digest(CampaignSelfPlay.encode_episode(episode)) == expected do
-      [^seed, stats, _, _, _] = episode
+      [^seed, stats, _, _, _, _] = episode
 
       finish_campaign(seed, result, stats, :experience_record)
     else
@@ -384,18 +384,13 @@ defmodule SpireSwarm.Trace do
 
   # The combat struct retains physical slots and mechanics, but drops the
   # definition keys. Recover the exact lineup from the pre-encounter RNG.
-  defp run_encounter(%{event_encounter: %{encounter: keys}} = before, _next) when is_list(keys) do
-    {value, rng} = RNG.random(before.rng)
-    prepare_encounter(before, Enum.fetch!(keys, trunc(value * length(keys))), rng)
+  defp run_encounter(before, %{active_encounter: {:event, key}}) do
+    {_, rng} = RNG.random(before.rng)
+    prepare_encounter(before, key, rng)
   end
 
   defp run_encounter(before, %{active_encounter: {_, key}}),
     do: prepare_encounter(before, key, before.rng)
-
-  defp run_encounter(%{region: :exordium, floor: 1} = before, _next) do
-    [key | _] = before.encounter_decks.exordium.first
-    prepare_encounter(before, key, before.rng)
-  end
 
   defp prepare_encounter(run, key, rng) do
     {encounter, _, _} = Encounters.prepare(key, run.ascension, run.enemy_pools, rng)

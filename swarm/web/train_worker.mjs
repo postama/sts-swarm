@@ -1,5 +1,5 @@
 import { frameInputs, numbers } from "./experience_inputs.mjs";
-import { readCampaignExperience, validActionIndex } from "./campaign_experience.mjs";
+import { addCampaignAnalytics, encodeCampaignRollup, readCampaignExperience, validActionIndex } from "./campaign_experience.mjs";
 import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel } from "./campaign_model.mjs";
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
 import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
@@ -58,6 +58,7 @@ function collect({ bytes, manifest, result }, schema) {
 async function campaignExamples(chunks, current, schema, strategicTrainer) {
   const strategic = [];
   const tactical = [];
+  const rollup = { version: 1, by_character: {} };
   const seen = new Set();
   let currentChunks = 0;
   for (const { bytes, manifest, result } of chunks) {
@@ -70,8 +71,11 @@ async function campaignExamples(chunks, current, schema, strategicTrainer) {
     }
     seen.add(key);
     const onPolicy = manifest.id === current.id;
-    if (onPolicy) currentChunks++;
     const episode = await readCampaignExperience(bytes, manifest, result);
+    if (onPolicy) {
+      currentChunks++;
+      addCampaignAnalytics(rollup, episode);
+    }
     for (const { value, frames } of episode.tactical.slice(0, episode.summary.combats)) {
       const [win, hp] = numbers(value, 2);
       if (![0, 1].includes(win) || hp < 0 || hp > 1 || !Array.isArray(frames)) {
@@ -93,7 +97,7 @@ async function campaignExamples(chunks, current, schema, strategicTrainer) {
     strategic.push(...computeGAE(rows, values));
   }
   if (currentChunks !== current.chunk_count) throw new Error("Missing current-round campaign experience");
-  return { strategic, tactical };
+  return { strategic, tactical, analyticsBytes: encodeCampaignRollup(rollup) };
 }
 
 function fit(trainer, examples, seed, brain) {
@@ -129,7 +133,8 @@ self.onmessage = async ({ data: { model, chunks, seed, manifest } }) => {
       );
       const strategicReport = Object.fromEntries(Object.entries(runReport).map(([key, value]) =>
         [`strategic_${key}`, value]));
-      self.postMessage({ bytes, ...combatReport, ...strategicReport }, [bytes]);
+      const { analyticsBytes } = examples;
+      self.postMessage({ bytes, analyticsBytes, ...combatReport, ...strategicReport }, [bytes, analyticsBytes]);
       return;
     }
     const schema = tacticalSchemaFor(manifest);

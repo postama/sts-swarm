@@ -199,9 +199,10 @@ defmodule SpireSwarm.TraceTest do
 
     options = [simulations: 2, exploration: 1.2]
 
-    {_, [^seed, summary, strategic, combats, _] = episode} =
+    {_, [^seed, summary, strategic, combats, _, analytics] = episode} =
       CampaignSelfPlay.play(seed, strategic_guide, tactical_guide, options)
 
+    assert analytics.character == "silent"
     assert summary.losses + summary.wins == 1
     assert summary.combats > 0
 

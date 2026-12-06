@@ -673,6 +673,28 @@ node web/browser_learn_test.mjs --headless --skip-build
 node web/campaign_learn_test.mjs --headless --skip-build
 ```
 
+## Milestone H1: Campaign characters and round analytics
+
+Full-Run Self-Play defaults to **All (4 characters)**. Seeds cycle through
+Ironclad, Silent, Defect, and Watcher in that order using the seed modulo
+four. Choose a specific character to use that starter deck and starting
+HP for every seed. Training rounds, held-out evaluations, and both Run
+Inspector replay modes use the signed manifest's character setting.
+
+Campaign episodes carry analytics alongside the recorded decisions. Each
+signed training report pins an `analytics_revision`, the SHA-256 of a
+sorted-key JSON rollup for that round's self-play episodes, including capped
+runs. The rollup records runs, wins, floors cleared, card offers, picks and
+smiths, relic acquisitions, campfire and shop actions, elite encounters,
+and the encounters that ended runs. Card outcome totals are weighted by
+the number of times the card was picked or bought in each run. Evaluation
+episodes and older Tactical replay rounds stay outside the rollup.
+
+Tier-1 result summaries keep their existing shape. The rollup is stored
+as a content-addressed blob in IndexedDB and peers can request it over
+WebRTC via `session.loadAnalytics(digest)`. The Trends Dashboard is
+scheduled for Milestone H2.
+
 ## Board-once browser model
 
 Both models use pre-RMSNorm board attention and a separate value head. The

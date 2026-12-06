@@ -20,7 +20,7 @@ const fields = {
 const tacticalFields = ["model_revision", "simulations"];
 export const campaignCharacters = ["ironclad", "silent", "defect", "watcher"];
 const campaignFields = ["character", "strategic_replay_rounds", "tactical_replay_rounds"];
-const strategicReportFields = ["strategic_initial_loss", "strategic_epochs", "strategic_examples", "strategic_optimizer_steps"];
+const strategicReportFields = ["strategic_initial_loss", "strategic_epochs", "strategic_examples", "strategic_optimizer_steps", "analytics_revision"];
 const learningFields = [
   "series_id", "round", "rounds", "ascension", "width", "layers", "heads", "learning_rate",
   "phase", "eval_runs", "created_at",
@@ -65,7 +65,7 @@ const validFields = {
   training: (m) => identifier(m.manifest_id) && hex(m.model_revision, 32) &&
     positive(m.completed_at) && loss(m.initial_loss) && positive(m.examples) && positive(m.optimizer_steps) &&
     epochs(m.epochs, loss) && (!Object.hasOwn(m, "strategic_epochs") ||
-      (Number.isFinite(m.strategic_initial_loss) && positive(m.strategic_examples) &&
+      (hex(m.analytics_revision, 32) && Number.isFinite(m.strategic_initial_loss) && positive(m.strategic_examples) &&
         positive(m.strategic_optimizer_steps) && epochs(m.strategic_epochs, Number.isFinite))),
   blob_request: (m) => hex(m.digest, 32),
   blob_part: (m) => hex(m.digest, 32) && positive(m.parts) && m.parts <= maxBlobParts &&

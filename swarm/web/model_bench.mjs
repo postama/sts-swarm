@@ -114,7 +114,7 @@ async function browserBenchmark(skipCampaign) {
     stw2_bytes: tactical.byteLength, swc2_bytes: revision.byteLength };
 }
 
-const files = await loadAssets([...tacticalAssets, "worker_pool.mjs"], "tactical_schema.mjs");
+const files = await loadAssets([...tacticalAssets, "worker_pool.mjs", "protocol.mjs"], "tactical_schema.mjs");
 const fixture = join(import.meta.dirname, "../test/fixtures/tactical_exla");
 for (const [name, type] of [["weights.bin", "application/octet-stream"], ["parity_fixtures.json", "application/json"]]) {
   files.set("/" + name, { raw: await readFile(join(fixture, name)), type });

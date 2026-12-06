@@ -50,6 +50,7 @@ defmodule Spire.RunItems do
     encounter_items: [],
     bottled: [],
     relics: %{},
+    relic_history: MapSet.new(),
     order: [],
     decks: %{},
     queue: [],
@@ -615,6 +616,7 @@ defmodule Spire.RunItems do
         raise ArgumentError, "relic already owned"
 
       true ->
+        run = %{run | relic_history: MapSet.put(run.relic_history, relic.key)}
         rules = hooks(relic, :equip) ++ hooks(relic, :after_relic_offers)
 
         if relic.consume_on == :equip do

@@ -218,12 +218,18 @@ defmodule Spire.Codec do
       combat_item: if(run.combat_item, do: worker_data(run.combat_item))
     }
 
+    data =
+      if run.relic_history == MapSet.new(run.order),
+        do: data,
+        else: Map.put(data, :relic_history, Enum.sort(run.relic_history))
+
     encode("run_items", data)
   end
 
   def decode_run_items(json) do
     node =
       envelope!(json, "run_items")
+      |> then(&Map.put_new(&1, "relic_history", &1["order"]))
       |> Map.put_new("active_encounter", :null)
       |> Map.put_new("encounter_sequence", 0)
       |> Map.put_new("encounter_gold", 0)
@@ -238,6 +244,7 @@ defmodule Spire.Codec do
       "bottled",
       "relics",
       "order",
+      "relic_history",
       "decks",
       "pending",
       "queue",
@@ -288,6 +295,7 @@ defmodule Spire.Codec do
       bottled: node["bottled"],
       relics: relics,
       order: node["order"],
+      relic_history: node["relic_history"] |> run_strings!() |> MapSet.new(),
       decks: decks,
       pending: run_offer!(node["pending"]),
       queue: Enum.map(node["queue"], &run_queue_rule!/1),
@@ -617,7 +625,7 @@ defmodule Spire.Codec do
   defp run_active_encounter!(nil), do: nil
 
   defp run_active_encounter!([kind, key]),
-    do: {enum!(kind, [:combat, :elite, :boss]), run_string!(key)}
+    do: {enum!(kind, [:first, :combat, :elite, :boss, :event]), run_string!(key)}
 
   defp run_encounter_decks!(decks) do
     Map.new(decks, fn {region, deck} ->

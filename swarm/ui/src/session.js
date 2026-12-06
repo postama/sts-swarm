@@ -194,6 +194,7 @@ export function createSession(onChange) {
         };
         const previous = learnedModels.get(digest);
         offeredBlobs.add(digest);
+        if (message.analytics_revision) offeredBlobs.add(message.analytics_revision);
         if (!previous || newestFirst(candidate, previous) < 0) learnedModels.set(digest, candidate);
       }
       if (computeEngine && !source) save(message);
@@ -625,12 +626,13 @@ export function createSession(onChange) {
         if (!current()) return;
         learning.status = `Training Round ${round} → epoch 1/3`;
         notify();
-        const { bytes, ...report } = await train(run.modelBytes, chunks, state.manifest).catch((reason) => {
+        const { bytes, analyticsBytes, ...report } = await train(run.modelBytes, chunks, state.manifest).catch((reason) => {
           run.trainingError = reason.message;
           throw reason;
         });
         if (!current()) return;
         const model_revision = await localStore.putBlob(bytes);
+        if (analyticsBytes) report.analytics_revision = await localStore.putBlob(analyticsBytes);
         if (!current()) return;
         if (!await publish("training", { manifest_id: id, model_revision, ...report })) return;
       }
@@ -760,6 +762,7 @@ export function createSession(onChange) {
 
   return {
     snapshot, connect, start, stop, launch, lifecycle, invite, select, inspect, importKey, clearLocalCache,
+    loadAnalytics: async (digest) => JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest))),
     backup: () => exportBackup(credentials),
     diagnostics: async () => ({
       ...snapshot(), paths: await mesh?.rtc.paths() ?? [], connections: mesh?.rtc.connections() ?? [],
