@@ -49,13 +49,33 @@ defmodule SpireSwarm.Worker do
           state
         )
 
-  def handle_call(["playback", kind, seed, json, ascension], _from, state)
-      when kind in ["tactical_self_play", "campaign_self_play"] and is_integer(seed) and
-             is_binary(json),
-      do: trace_reply(fn -> playback(kind, seed, JSON.decode(json), ascension) end, state)
+  def handle_call(["playback", "tactical_self_play", seed, json, ascension], _from, state)
+      when is_integer(seed) and is_binary(json),
+      do: trace_reply(fn -> playback(:tactical, seed, JSON.decode(json), ascension) end, state)
 
   def handle_call(
-        ["campaign_segment", seed, simulations, checkpoint, digest, ascension, evaluation],
+        ["playback", "campaign_self_play", seed, json, ascension, character],
+        _from,
+        state
+      )
+      when is_integer(seed) and is_binary(json),
+      do:
+        trace_reply(
+          fn -> playback({:campaign, character}, seed, JSON.decode(json), ascension) end,
+          state
+        )
+
+  def handle_call(
+        [
+          "campaign_segment",
+          seed,
+          simulations,
+          checkpoint,
+          digest,
+          ascension,
+          evaluation,
+          character
+        ],
         _from,
         state
       )
@@ -68,7 +88,7 @@ defmodule SpireSwarm.Worker do
               simulations,
               checkpoint,
               digest,
-              settings(ascension, evaluation),
+              [character: character] ++ settings(ascension, evaluation),
               state
             )
           end,
@@ -153,11 +173,11 @@ defmodule SpireSwarm.Worker do
     {:reply, JSON.encode!(result), state}
   end
 
-  defp playback("tactical_self_play", seed, {:ok, [selected, summary]}, ascension),
+  defp playback(:tactical, seed, {:ok, [selected, summary]}, ascension),
     do: Trace.tactical_playback(seed, selected, summary, ascension)
 
-  defp playback("campaign_self_play", seed, {:ok, [strategic, combats, summary]}, ascension),
-    do: Trace.campaign_playback(seed, strategic, combats, summary, ascension)
+  defp playback({:campaign, character}, seed, {:ok, [strategic, combats, summary]}, ascension),
+    do: Trace.campaign_playback(seed, strategic, combats, summary, ascension, character)
 
   defp playback(_kind, _seed, _payload, _ascension),
     do: %{error: "Invalid recorded playback payload."}

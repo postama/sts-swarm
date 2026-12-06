@@ -497,7 +497,7 @@ export function createSession(onChange) {
     notify();
     try {
       const campaign = fields.workload === "campaign_self_play";
-      const replay = campaign ? { strategic_replay_rounds: 1, tactical_replay_rounds: 3 } : {};
+      const campaignSettings = campaign ? { character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3 } : {};
       let architecture = {
         width: fields.width ?? defaultArchitecture.width,
         heads: fields.heads ?? defaultArchitecture.heads,
@@ -505,7 +505,7 @@ export function createSession(onChange) {
       };
       const settings = {
         ascension: 0, learning_rate: 0.003, eval_runs: campaign ? 8 : 16, eval_start_seed: 1_000_000,
-        ...fields, ...replay,
+        ...campaignSettings, ...fields,
       };
       if (Object.hasOwn(settings, "label")) settings.label = settings.label.trim();
       let model_revision;

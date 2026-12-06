@@ -221,7 +221,8 @@ defmodule SpireSwarm.TraceTest do
                  "campaign_self_play",
                  seed,
                  JSON.encode!([strategic, selected, summary]),
-                 0
+                 0,
+                 "all"
                ],
                self(),
                nil

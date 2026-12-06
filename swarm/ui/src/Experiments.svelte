@@ -55,6 +55,9 @@
   let launchError = $state("");
   const defaultRuns = { combat: 512, run: 128, tactical_self_play: 32, campaign_self_play: 8 };
   const batchSizes = { combat: 64, run: 16, tactical_self_play: 4, campaign_self_play: 1 };
+  const characterNames = {
+    all: "All (4 characters)", ironclad: "Ironclad", silent: "Silent", defect: "Defect", watcher: "Watcher",
+  };
   const maxChunks = 1024;
 
   async function openLaunch() {
@@ -165,7 +168,9 @@
     }
     launchError = "";
     const published = await session.launch({
-      workload, ...learning, ascension: Number(fields.get("ascension")),
+      workload, ...learning,
+      ...(workload === "campaign_self_play" ? { character: fields.get("character") } : {}),
+      ascension: Number(fields.get("ascension")),
       start_seed: seed, chunk_size: size, chunk_count: runs / size,
     });
     if (published) dialog.close();
@@ -174,6 +179,9 @@
 
 {#snippet configBadges(manifest)}
   <span class="badge">A{manifest.ascension ?? 0}</span>
+  {#if manifest.workload === "campaign_self_play"}
+    <span class="badge">{characterNames[manifest.character]}</span>
+  {/if}
   {#if manifest.round}
     <span class="badge">W{manifest.width}·D{manifest.layers}·H{manifest.heads}</span>
     <span class="badge">lr {manifest.learning_rate}</span>
@@ -465,6 +473,15 @@
         <select id="self-play-workload" bind:value={selfPlay} onchange={() => { startingChoice = undefined; }}>
           <option value="tactical_self_play">Tactical Self-Play</option>
           <option value="campaign_self_play">Full-Run Self-Play</option>
+        </select>
+      </label>
+    {/if}
+    {#if workload === "campaign_self_play"}
+      <label>Character
+        <select id="character" name="character" value="all">
+          {#each Object.entries(characterNames) as [key, name]}
+            <option value={key}>{name}</option>
+          {/each}
         </select>
       </label>
     {/if}

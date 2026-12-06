@@ -94,7 +94,7 @@ async function browserBenchmark(skipCampaign) {
       const strategicActions = recordedSummary.truncated ? strategic : strategic.map((row) => row[1]);
       const combatActions = combats.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
       const playback = await onWorker((call) => call("playback", "campaign_self_play", seed,
-        JSON.stringify([strategicActions, combatActions, recordedSummary])));
+        JSON.stringify([strategicActions, combatActions, recordedSummary]), 0, "all"));
       const { verification: playbackVerification, ...played } = playback;
       const { verification, ...audited } = trace;
       if (playbackVerification !== "recorded_actions") throw new Error("Unverified campaign playback: " + playback.error);

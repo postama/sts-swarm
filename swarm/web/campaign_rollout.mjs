@@ -11,7 +11,7 @@ export function watchCampaignFloors(vm, signal, onFloor) {
 // WASM BEAM retains allocator carriers across successive campaign steps.
 // Resume the exact local engine, search RNGs, and collectors on a fresh VM.
 export async function runCampaign(seed, simulations, {
-  digest = "", signal, onFloor, schema = campaignSchemaFor(defaultArchitecture), ascension = 0, evaluation = false,
+  digest = "", signal, onFloor, schema = campaignSchemaFor(defaultArchitecture), ascension = 0, evaluation = false, character = "all",
 } = {}) {
   let checkpoint = "";
   do {
@@ -25,7 +25,7 @@ export async function runCampaign(seed, simulations, {
       await vm.boot();
       await vm.call("spire_swarm_worker", ["tactical_configure", JSON.stringify(schema)]);
       const segment = JSON.parse(await vm.call("spire_swarm_worker",
-        ["campaign_segment", seed, simulations, checkpoint, digest, ascension, evaluation], { timeoutMs: 180_000 }));
+        ["campaign_segment", seed, simulations, checkpoint, digest, ascension, evaluation, character], { timeoutMs: 180_000 }));
       checkpoint = segment.checkpoint;
       if (!checkpoint) return segment;
     } catch (error) {

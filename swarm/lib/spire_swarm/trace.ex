@@ -127,9 +127,10 @@ defmodule SpireSwarm.Trace do
     finish(trace, final, seed, :tactical_self_play, {status, nil, decisions, 1, nil})
   end
 
-  def campaign_playback(seed, strategic, combats, expected, ascension \\ 0) do
+  def campaign_playback(seed, strategic, combats, expected, ascension \\ 0, character \\ "all") do
     options = [
       ascension: ascension,
+      character: character,
       observer: __MODULE__,
       initialize_capture: &campaign_start(&1, false)
     ]

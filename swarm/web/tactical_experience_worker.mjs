@@ -39,7 +39,7 @@ function summarize(episodes) {
 
 self.onmessage = async ({ data: { manifest, index, modelBytes } }) => {
   try {
-    const { id, model_revision: revision, start_seed: seed, chunk_size: count, simulations, ascension, phase } = manifest;
+    const { id, model_revision: revision, start_seed: seed, chunk_size: count, simulations, ascension, phase, character } = manifest;
     const campaign = manifest.workload === "campaign_self_play";
     const evaluation = phase === "eval";
     if (loadedRevision !== revision || schema.width !== manifest.width ||
@@ -50,7 +50,7 @@ self.onmessage = async ({ data: { manifest, index, modelBytes } }) => {
       loadedRevision = revision;
     }
     if (campaign) {
-      const { episode, summary } = await runCampaign(seed + index, simulations, { schema, ascension, evaluation });
+      const { episode, summary } = await runCampaign(seed + index, simulations, { schema, ascension, evaluation, character });
       const bytes = encodeCampaignExperience(manifest, index, episode);
       self.postMessage({ bytes, summary }, [bytes.buffer]);
       return;

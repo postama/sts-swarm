@@ -5,7 +5,7 @@ defmodule SpireSwarm.Rollout do
   alias Spire.Content.BoardGame.{Cards, Encounters, Maps, Relics}
 
   @player "player"
-  @starter List.duplicate("BGStrike_R", 5) ++ List.duplicate("BGDefend_R", 4) ++ ["BGBash"]
+  @characters {:ironclad, :silent, :defect, :watcher}
   @draft [
     "BGInflame+",
     "BGDemon Form+",
@@ -100,16 +100,26 @@ defmodule SpireSwarm.Rollout do
     }
   end
 
-  def campaign_case(seed, ascension \\ 0) do
+  def campaign_case(seed, ascension \\ 0, character \\ "all") do
     {scenario_seed, rng} = RNG.next53(RNG.new(seed))
     {engine_seed, rng} = RNG.next53(rng)
     {policy_seed, _} = RNG.next53(rng)
-    {run, nil} = setup(:run, starting_deck(:combat), scenario_seed, engine_seed, ascension)
+    character = campaign_character(seed, character)
+    %{"cards" => cards, "max_hp" => hp} = SpireML.Character.combat_starter(to_string(character))
+    run = setup_run(deck(cards), scenario_seed, engine_seed, ascension, character, hp)
     {run, RNG.new(policy_seed)}
   end
 
-  defp starting_deck(kind) do
-    keys = if kind == :combat, do: @starter, else: @draft
+  defp campaign_character(seed, "all"), do: elem(@characters, rem(seed, tuple_size(@characters)))
+
+  for character <- Tuple.to_list(@characters) do
+    defp campaign_character(_seed, unquote(Atom.to_string(character))), do: unquote(character)
+  end
+
+  defp starting_deck(:combat), do: deck(SpireML.Character.combat_starter("ironclad")["cards"])
+  defp starting_deck(:run), do: deck(@draft)
+
+  defp deck(keys) do
     catalog = Cards.all()
     base = keys |> Enum.uniq() |> Enum.map(&Map.fetch!(catalog, &1))
     definitions = Enum.uniq_by(base ++ Enum.flat_map(base, &List.wrap(&1.upgrade)), & &1.key)
@@ -134,16 +144,19 @@ defmodule SpireSwarm.Rollout do
     {combat, encounter}
   end
 
-  defp setup(:run, {catalog, deck}, scenario_seed, engine_seed, ascension) do
-    items = RunItems.new(player_state(engine_seed), @player, catalog, deck)
+  defp setup(:run, deck, scenario_seed, engine_seed, ascension),
+    do: {setup_run(deck, scenario_seed, engine_seed, ascension, :ironclad, 10), nil}
 
-    {Run.board_game(items, Maps.generate(scenario_seed), :ironclad,
-       seed: engine_seed,
-       ascension: ascension
-     ), nil}
+  defp setup_run({catalog, deck}, scenario_seed, engine_seed, ascension, character, hp) do
+    items = RunItems.new(player_state(engine_seed, hp), @player, catalog, deck)
+
+    Run.board_game(items, Maps.generate(scenario_seed), character,
+      seed: engine_seed,
+      ascension: ascension
+    )
   end
 
-  defp player_state(seed), do: State.new(%{@player => Actor.new(:player, 10, 10)}, seed)
+  defp player_state(seed, hp \\ 10), do: State.new(%{@player => Actor.new(:player, hp, hp)}, seed)
 
   defp play(%{phase: phase} = state, _rng, decisions, prior_floors, _observer, trace)
        when phase in [:won, :lost],

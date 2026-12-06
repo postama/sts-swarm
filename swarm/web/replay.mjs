@@ -46,7 +46,7 @@ export class ReplayWorker {
   async inspect(manifest, result, seed, readBlob, { mode = "playback", signal, onFloor } = {}) {
     signal = AbortSignal.any([this.#abort.signal, ...(signal ? [signal] : [])]);
     signal.throwIfAborted();
-    const { chunk_size: count, start_seed, workload, ascension = 0, phase } = manifest;
+    const { chunk_size: count, start_seed, workload, ascension = 0, phase, character } = manifest;
     const { chunk_index: index, digest } = result;
     const start = start_seed + index * count;
     if (!Number.isSafeInteger(seed) || seed < start || seed - start >= count) {
@@ -75,14 +75,14 @@ export class ReplayWorker {
           const expected = await sha256(new TextEncoder().encode(episode.raw));
           await this.#configureModel(manifest, readBlob, signal);
           const { trace } = await runCampaign(seed, manifest.simulations, {
-            digest: expected, signal, onFloor, schema: this.#schema, ascension, evaluation,
+            digest: expected, signal, onFloor, schema: this.#schema, ascension, evaluation, character,
           });
           if (trace.error) throw new Error(trace.error);
           return trace;
         }
         const strategic = episode.summary.truncated ? episode.strategic : episode.strategic.map((row) => row[1]);
         const combats = episode.tactical.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
-        args = ["playback", workload, seed, JSON.stringify([strategic, combats, episode.summary]), ascension];
+        args = ["playback", workload, seed, JSON.stringify([strategic, combats, episode.summary]), ascension, character];
       }
       if (mode !== "verify") onFloor = undefined;
     }

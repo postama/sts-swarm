@@ -18,7 +18,8 @@ const fields = {
   sync_done: [],
 };
 const tacticalFields = ["model_revision", "simulations"];
-const campaignFields = ["strategic_replay_rounds", "tactical_replay_rounds"];
+export const campaignCharacters = ["ironclad", "silent", "defect", "watcher"];
+const campaignFields = ["character", "strategic_replay_rounds", "tactical_replay_rounds"];
 const strategicReportFields = ["strategic_initial_loss", "strategic_epochs", "strategic_examples", "strategic_optimizer_steps"];
 const learningFields = [
   "series_id", "round", "rounds", "ascension", "width", "layers", "heads", "learning_rate",
@@ -92,7 +93,8 @@ function validWorkload(m) {
       (!Object.hasOwn(m, "ascension") || integerIn(m.ascension, 0, 13));
   }
   if (m.workload === "campaign_self_play" &&
-      (m.strategic_replay_rounds !== 1 || m.tactical_replay_rounds !== 3 || m.chunk_size !== 1)) return false;
+      (m.character !== "all" && !campaignCharacters.includes(m.character) ||
+        m.strategic_replay_rounds !== 1 || m.tactical_replay_rounds !== 3 || m.chunk_size !== 1)) return false;
   return hex(m.model_revision, 32) && integerIn(m.simulations, 1, 64) && integerIn(m.chunk_size, 1, 4) &&
     integerIn(m.chunk_count, 1, maxChunks) && nonnegative(m.start_seed) &&
     identifier(m.series_id) && integerIn(m.rounds, 1, 20) && integerIn(m.round, 1, m.rounds) &&

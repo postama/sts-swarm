@@ -105,7 +105,7 @@ async function checkWideCampaign(evaluate, tab) {
     const { ReplayWorker } = await import("/replay.mjs");
     const { sha256 } = await import("/blobs.mjs");
     const manifest = {
-      id: "wide:1", series_id: "wide", round: 1, phase: "train", workload: "campaign_self_play",
+      id: "wide:1", series_id: "wide", round: 1, phase: "train", workload: "campaign_self_play", character: "all",
       width: 32, heads: 4, layers: 2, learning_rate: 0.001, ascension: 13,
       start_seed: 101, chunk_size: 1, chunk_count: 1, simulations: 4, tactical_replay_rounds: 3,
     };

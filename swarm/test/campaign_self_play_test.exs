@@ -1,7 +1,7 @@
 defmodule SpireSwarm.CampaignSelfPlayTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Codec, ModelObservation, State}
+  alias Spire.{Catalog, Codec, ModelObservation, State}
   alias SpireML.Strategic.Runner
   alias SpireSwarm.{CampaignSelfPlay, Experience, Rollout, Tensor, Trace}
   alias SpireTactical.Features
@@ -38,10 +38,60 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
     end
   end
 
+  test "campaign character is deterministic from the manifest and seed through both replay modes" do
+    guide = fn frame ->
+      %{
+        policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
+        value: [0.5, 0.5]
+      }
+    end
+
+    options = [simulations: 1, exploration: 1.4, evaluation: true]
+
+    for {character, seed} <- Enum.with_index(~w(ironclad silent defect watcher), 100) do
+      {run, _rng} = fixed = Rollout.campaign_case(seed, 0, character)
+      assert fixed == Rollout.campaign_case(seed, 0, "all")
+      assert elem(Rollout.campaign_case(seed + 4, 0, "all"), 0).character == run.character
+      assert Atom.to_string(run.character) == character
+
+      starter = SpireML.Character.combat_starter(character)
+      assert State.actor!(run.items.state, run.items.owner).hp == starter["max_hp"]
+
+      assert Enum.map(run.items.deck, &Catalog.card!(run.items.catalog, run.items.state, &1).key) ==
+               starter["cards"]
+
+      assert run.items.order == starter["relics"]
+
+      for selection <- [character, "all"] do
+        options = Keyword.put(options, :character, selection)
+
+        {result, [^seed, summary, strategic, combats, _] = episode} =
+          CampaignSelfPlay.play(seed, guide, guide, options)
+
+        assert result.final_run.character == run.character
+        digest = Experience.digest(CampaignSelfPlay.encode_episode(episode))
+        trace = Trace.campaign(seed, guide, guide, options, digest)
+        assert trace.verification == :experience_record
+
+        strategic =
+          if summary.truncated == 1, do: strategic, else: Enum.map(strategic, &Enum.at(&1, 1))
+
+        selected =
+          Enum.map(combats, fn
+            %{selected: selected} -> selected
+            %{frames: frames} -> Enum.map(frames, &List.last/1)
+          end)
+
+        assert Trace.campaign_playback(seed, strategic, selected, summary, 0, selection) ==
+                 %{trace | verification: :recorded_actions}
+      end
+    end
+  end
+
   test "campaign evaluation uses the Ascension run rules and greedy decisions" do
     seed = 101
-    {base, _} = Rollout.campaign_case(seed)
-    {high, _} = Rollout.campaign_case(seed, 13)
+    {base, _} = Rollout.campaign_case(seed, 0, "ironclad")
+    {high, _} = Rollout.campaign_case(seed, 13, "ironclad")
     assert base.ascension == 0
     assert high.ascension == 13
     assert State.actor!(base.items.state, base.items.owner).hp == 10
@@ -58,7 +108,13 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
       %{policy: [0.75 | List.duplicate(0.25 / length(frame.actions), length(frame.actions) - 1)]}
     end
 
-    options = [simulations: 4, exploration: 1.4, ascension: 13, evaluation: true]
+    options = [
+      simulations: 4,
+      exploration: 1.4,
+      ascension: 13,
+      evaluation: true,
+      character: "ironclad"
+    ]
 
     {_, [^seed, summary, strategic, combats, _] = episode} =
       CampaignSelfPlay.play(seed, strategic_guide, guide, options)
@@ -79,7 +135,7 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
     strategic = Enum.map(strategic, &Enum.at(&1, 1))
     selected = Enum.map(combats, fn combat -> Enum.map(combat.frames, &List.last/1) end)
 
-    assert Trace.campaign_playback(seed, strategic, selected, summary, 13) ==
+    assert Trace.campaign_playback(seed, strategic, selected, summary, 13, "ironclad") ==
              %{trace | verification: :recorded_actions}
   end
 
