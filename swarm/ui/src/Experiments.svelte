@@ -5,7 +5,7 @@
   import { characterBadges } from "./entity_meta.js";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
-  import { maxSeriesRounds } from "./session.js";
+  import { maxSeriesRounds } from "../../web/protocol.mjs";
   import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown, downloadJson,
     experimentExport, experimentMarkdown } from "./experiment_export.js";
   import { ascensionsFor, chartMetrics, comparisonData, convergenceData, evalAvailable, filterExperiments,

@@ -4,7 +4,7 @@ import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { defaultArchitecture } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
-import { evalId, ManifestState, roundId, sameManifest, signAdmin, validRoom, wireMessage } from "../../web/protocol.mjs";
+import { evalId, ManifestState, maxSeriesRounds, roundId, sameManifest, signAdmin, validRoom, wireMessage } from "../../web/protocol.mjs";
 import { roomForbidden } from "../../web/rtc_room.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import { modelRetentionRounds, needsModelBytes, obsoleteBlobs } from "./blob_retention.js";
@@ -15,7 +15,6 @@ import { workerSlots } from "./worker_slots.js";
 const prefetchLimit = 3;
 const prefetchStartTimeout = 15_000;
 const modelRetryMs = 5000;
-export const maxSeriesRounds = 20;
 
 const params = new URLSearchParams(location.search);
 export const workerInvite = params.get("mode") === "worker" || location.pathname === "/swarm.html";

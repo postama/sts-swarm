@@ -25,11 +25,17 @@ defmodule SpireSwarm.TacticalWorker do
     Map.put(result, :timings, times)
   end
 
-  def campaign(seed, simulations, checkpoint, digest, options, state) do
+  def campaign(seed, simulations, checkpoint, audit, options, state) do
     %{schema: schema, strategic: strategic, metadata: metadata} = state
     :erlang.process_flag(:fullsweep_after, 0)
-    options = Keyword.merge(Tactical.options(metadata, simulations, 150), [slice: 32] ++ options)
-    observer = if digest != "", do: Trace
+
+    options =
+      Keyword.merge(
+        Tactical.options(metadata, simulations, 150),
+        Keyword.put(options, :slice, max(4, div(128, simulations)))
+      )
+
+    observer = if audit, do: Trace
 
     # Checkpoints only cross the local worker bridge. The browser never loads a
     # checkpoint from a peer and discards it when the episode finishes.
@@ -37,27 +43,19 @@ defmodule SpireSwarm.TacticalWorker do
       if checkpoint != "",
         do: checkpoint |> Base.decode64!() |> :erlang.binary_to_term()
 
-    case CampaignSelfPlay.segment(
-           seed,
-           checkpoint,
-           strategic_guide(strategic),
-           guide(schema),
-           options,
-           observer
-         ) do
-      {:continue, state} ->
-        %{checkpoint: state |> :erlang.term_to_binary([:compressed]) |> Base.encode64()}
+    segment =
+      CampaignSelfPlay.segment(
+        seed,
+        checkpoint,
+        strategic_guide(strategic),
+        guide(schema),
+        options,
+        observer
+      )
 
-      {result, episode} when observer == Trace ->
-        %{trace: Trace.verify_campaign(seed, result, episode, digest)}
-
-      {_, [_, summary | _] = episode} ->
-        %{
-          episode:
-            episode |> CampaignSelfPlay.encode_episode() |> :zlib.gzip() |> Base.encode64(),
-          summary: summary
-        }
-    end
+    Map.update(segment, :checkpoint, "", fn state ->
+      state |> :erlang.term_to_binary([:compressed]) |> Base.encode64()
+    end)
   end
 
   defp strategic_guide(schema) do

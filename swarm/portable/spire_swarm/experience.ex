@@ -11,10 +11,13 @@ defmodule SpireSwarm.Experience do
   # Campaign continuations carry this table with their private checkpoints.
   # A decision only retains compact references after it leaves the collector.
   def with_dictionary(dictionary, work) do
-    previous = Process.put(@dictionary_key, dictionary || %{[] => 0})
+    previous =
+      Process.put(@dictionary_key, if(dictionary, do: {dictionary, []}, else: {%{[] => 0}, [[]]}))
 
     try do
-      {work.(), Process.get(@dictionary_key)}
+      result = work.()
+      {dictionary, added} = Process.get(@dictionary_key)
+      {result, dictionary, Enum.map(Enum.reverse(added), &encode_tokens/1)}
     after
       if previous,
         do: Process.put(@dictionary_key, previous),
@@ -22,17 +25,11 @@ defmodule SpireSwarm.Experience do
     end
   end
 
-  def dictionary_entries(dictionary) do
-    dictionary
-    |> Enum.sort_by(&elem(&1, 1))
-    |> Enum.map(fn {tokens, _} -> encode_tokens(tokens) end)
-  end
-
   def encode_frame(prepared), do: encode_frame(prepared, &encode_tokens/1)
   def encode_shared_frame(prepared), do: encode_frame(prepared, &token_group/1)
 
   defp token_group(tokens) do
-    groups = Process.get(@dictionary_key)
+    {groups, added} = Process.get(@dictionary_key)
 
     case groups do
       %{^tokens => group} ->
@@ -40,7 +37,7 @@ defmodule SpireSwarm.Experience do
 
       _ ->
         next = map_size(groups)
-        Process.put(@dictionary_key, Map.put(groups, tokens, next))
+        Process.put(@dictionary_key, {Map.put(groups, tokens, next), [tokens | added]})
         next
     end
   end

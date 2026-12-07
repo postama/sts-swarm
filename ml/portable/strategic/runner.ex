@@ -81,6 +81,16 @@ defmodule SpireML.Strategic.Runner do
     )
   end
 
+  @doc "Extracts completed records from a continuation in playback order."
+  def drain({run, campaign, left, course_floors}) do
+    records = %{
+      strategic: Enum.reverse(campaign.decisions),
+      combats: Enum.reverse(campaign.combats)
+    }
+
+    {records, {run, %{campaign | decisions: [], combats: []}, left, course_floors}}
+  end
+
   defp settings(strategy, guide, search, limit, options, steps) do
     %{
       slice_end: if(slice = Keyword.get(options, :slice), do: steps + slice),
@@ -136,26 +146,26 @@ defmodule SpireML.Strategic.Runner do
     [if(won, do: 1.0, else: progress(floors, boss_clears, course_floors)), win]
   end
 
-  defp progress(floors, boss_clears, course_floors) do
-    min(
-      (floors + @boss_credit * boss_clears) / (course_floors + @boss_credit * length(@acts)),
-      1.0
-    )
-  end
+  def progress_units(floors, boss_clears), do: floors + @boss_credit * boss_clears
 
-  defp play(%{phase: phase} = run, campaign, _settings, _left, course_floors)
+  def progress_scale(course_floors), do: progress_units(course_floors, length(@acts))
+
+  defp progress(floors, boss_clears, course_floors),
+    do: min(progress_units(floors, boss_clears) / progress_scale(course_floors), 1.0)
+
+  defp play(%{phase: phase} = run, campaign, settings, _left, course_floors)
        when phase in [:won, :lost],
-       do: finish(campaign, run, phase, course_floors)
+       do: finish(campaign, run, phase, course_floors, settings)
 
-  defp play(run, campaign, _settings, 0, course_floors),
-    do: finish(campaign, run, :decision_limit, course_floors)
+  defp play(run, campaign, settings, 0, course_floors),
+    do: finish(campaign, run, :decision_limit, course_floors, settings)
 
   defp play(run, %{steps: steps} = campaign, %{slice_end: steps}, left, course_floors),
     do: {:continue, {run, campaign, left, course_floors}}
 
   defp play(%{phase: :combat} = run, campaign, settings, left, course_floors) do
     case combat_step(run, campaign, settings) do
-      {:halt, reason} -> finish(campaign, run, reason, course_floors)
+      {:halt, reason} -> finish(campaign, run, reason, course_floors, settings)
       {action, campaign} -> advance(run, action, campaign, settings, left, course_floors)
     end
   end
@@ -165,7 +175,7 @@ defmodule SpireML.Strategic.Runner do
     # shared for both policy decisions and recorded playback.
     case run |> Run.legal_actions() |> Enum.sort() |> decision_actions() do
       [] ->
-        finish(campaign, run, :no_run_actions, course_floors)
+        finish(campaign, run, :no_run_actions, course_floors, settings)
 
       [action] ->
         advance(run, action, campaign, settings, left, course_floors)
@@ -479,7 +489,7 @@ defmodule SpireML.Strategic.Runner do
   defp decision_kind({:shop, {:shop_remove, _}}, _), do: :shop_removals
   defp decision_kind(_, _), do: nil
 
-  defp finish(campaign, run, phase, course_floors) do
+  defp finish(campaign, run, phase, course_floors, settings) do
     if campaign.replay && campaign.replay != %{strategic: [], combats: [], active: []},
       do: throw({:recorded_actions, "Unused recorded actions at the end of the campaign."})
 
@@ -490,10 +500,10 @@ defmodule SpireML.Strategic.Runner do
     [_, win] = value = value(floors, bosses, won, course_floors)
 
     strategic =
-      if complete do
-        label_decisions(campaign.decisions, floors, bosses, course_floors, win)
-      else
-        []
+      cond do
+        settings.slice_end -> Enum.reverse(campaign.decisions)
+        complete -> label_decisions(campaign.decisions, floors, bosses, course_floors, win)
+        true -> []
       end
 
     %{
@@ -503,10 +513,12 @@ defmodule SpireML.Strategic.Runner do
       steps: campaign.steps,
       won: won,
       floors: floors,
+      course_floors: course_floors,
       boss_clears: Map.new(@acts, &{&1, &1 in campaign.bosses}),
       value: value,
       strategic: strategic,
-      capped_strategic: if(not complete, do: selected(campaign.decisions)),
+      capped_strategic:
+        if(not complete and is_nil(settings.slice_end), do: selected(campaign.decisions)),
       pending_combat: if(run.phase == :combat, do: selected(campaign.combat_decisions)),
       combats: Enum.reverse(campaign.combats),
       decision_mix: campaign.decision_mix,

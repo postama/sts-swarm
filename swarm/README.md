@@ -19,7 +19,7 @@ browser-local Ed25519 admin keypair:
   Full-Run Self-Play experiments (`All` 4 characters or a specific character)
   at Ascension `0..13`. Configure model `width`
   (`8..128`), `depth` (`layers`, `1..4`), `heads` (`1..8`), `learning_rate`, optional
-  `label`, and disjoint paired **Held-out Eval** seeds (run deterministically
+  `label`, up to 200 rounds per series, and disjoint paired **Held-out Eval** seeds (run deterministically
   with noise disabled and highest-visit/greedy selection after each round).
   Filter concurrent series by Ascension in **Progress Across Runs**, switch
   between **Held-out Eval** and **Training Self-Play**, and plot **Cumulative Runs**
@@ -132,8 +132,14 @@ appropriately before public exposure.
   signaling. Peers reject mismatched `engine_version` handshakes before sync,
   and IndexedDB `v3` (`spire-swarm`) scopes records by
   `[room, publicHex, engine_version]` and prunes superseded engines on load.
-  Switching to the campaign-only workload changes this fingerprint, starting
-  a new scope for browser peers and cached experiments.
+  Changes to slicing, search, or manifest validation start a new scope for
+  browser peers and cached experiments.
+- **Bounded WASM campaign slices:** Each fresh VM advances at most
+  `max(4, div(128, simulations))` steps. The private checkpoint keeps live
+  game state, in-progress combat, counters, and the dictionary lookup.
+  Completed combats, strategic rows, new dictionary entries, and settled
+  audit floors accumulate in JavaScript. The final episode is assembled and
+  gzipped there, and the Run Inspector audits the exact uncompressed record.
 - **Leaderless WebRTC mesh & signed authority:** Protocol v3 signs manifests,
   lifecycle revisions (`active` / `paused` / `canceled`), and training reports
   with Ed25519 over canonical sorted-key JSON. Chunk claims use relative

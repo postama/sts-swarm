@@ -35,6 +35,14 @@ test("learned manifests validate signed settings and the entire training seed sp
   }
 });
 
+test("signed series can reach round 200", async () => {
+  const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const fields = { ...train, id: "series:200", round: 200, rounds: 200, start_seed: 1095 };
+  const manifest = await signAdmin("manifest", fields, room, privateKey);
+  assert.equal(validate(manifest).round, 200);
+  assert.throws(() => validate({ ...manifest, rounds: 201 }), /invalid_message/);
+});
+
 test("signed evaluation manifests and report timestamps survive reconciliation", async () => {
   const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
   const authority = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", keys.publicKey)));

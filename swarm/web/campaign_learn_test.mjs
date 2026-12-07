@@ -181,6 +181,17 @@ async function checkWideCampaign(evaluate, tab) {
         ...evaluation, id: "default:1:eval", series_id: "default", width: 16, heads: 2, layers: 1,
         ascension: 0, model_revision: await sha256(other),
       }, 0, other);
+      const highSims = {
+        ...evaluation, id: "high-sims:1:eval", start_seed: 1_000_007, simulations: 16,
+        width: 16, heads: 2, layers: 1, ascension: 0, model_revision: await sha256(other),
+      };
+      const high = await experience.run(0, highSims, 0, other);
+      const highDigest = await sha256(high.bytes);
+      const highResult = { chunk_index: 0, digest: highDigest, summary: high.summary };
+      const highBlobs = new Map([[highDigest, high.bytes], [highSims.model_revision, other]]);
+      const highRead = async (key) => highBlobs.get(key);
+      const highPlayback = await inspector.inspect(highSims, highResult, highSims.start_seed, highRead);
+      const highAudit = await inspector.inspect(highSims, highResult, highSims.start_seed, highRead, { mode: "verify" });
       const second = await experience.run(0, evaluation, 0, trained.bytes);
       const digest = await sha256(first.bytes);
       if (digest !== await sha256(second.bytes)) throw new Error("Wide campaign evaluation was not deterministic");
@@ -194,7 +205,7 @@ async function checkWideCampaign(evaluate, tab) {
       const playback = await inspector.inspect(evaluation, completed, evaluation.start_seed, read);
       const audit = await inspector.inspect(evaluation, completed, evaluation.start_seed, read, { mode: "verify" });
       return {
-        playback, audit, greedy,
+        playback, audit, greedy, highPlayback, highAudit, highSummary: high.summary,
         strategicStep: revision.strategic.optimizer.step, tacticalStep: revision.tactical.optimizer.step,
       };
     } finally {
@@ -401,6 +412,7 @@ async function verify(devtools, browser, origin) {
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
     const fields = '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)';
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh"]);
+    assert.equal(await evaluate(admin, 'document.querySelector("#rounds").max'), "200");
     assert.equal(await evaluate(admin, 'document.querySelector("#eval-runs").valueAsNumber'), 8);
     assert.deepEqual(await evaluate(admin, `Array.from(document.querySelector("#character").options,
       ({ value, text }) => [value, text])`), [
@@ -761,15 +773,37 @@ async function verify(devtools, browser, origin) {
     await waitFor(() => evaluate(admin, 'document.querySelector("dialog[open]") === null'),
       "the continuation closes the experiment dialog");
 
-    const { playback, audit, greedy, strategicStep, tacticalStep } = await checkWideCampaign(evaluate, inspector);
+    const { playback, audit, greedy, strategicStep, tacticalStep, highPlayback, highAudit, highSummary } =
+      await checkWideCampaign(evaluate, inspector);
+    assert.equal(highSummary.truncated, 0);
+    assert(highSummary.combats > 0);
+    assert(highSummary.decisions > 8);
+    assert.equal(highAudit.verification, "experience_record");
+    assert.deepEqual(highPlayback, { ...highAudit, verification: "recorded_actions" });
     assert.equal(playback.verification, "recorded_actions");
     assert.equal(audit.verification, "experience_record");
     assert.deepEqual(playback, { ...audit, verification: "recorded_actions" });
     assert(greedy);
     assert(strategicStep > 0 && tacticalStep > 0);
 
+    await evaluate(admin, `(() => {
+      const form = [...document.querySelectorAll("[data-experiment-series] [data-extend-series]")]
+        .find((form) => form.dataset.extendSeries === ${JSON.stringify(second.manifest.series_id)});
+      if (form.elements.extraRounds.max !== "197") throw new Error("Wrong Add Rounds limit");
+      form.elements.extraRounds.value = "197";
+      form.requestSubmit();
+    })()`);
+    const fourthId = `${second.manifest.series_id}:4`;
+    const extended = await waitFor(async () => {
+      const [state] = await reports(devtools, [admin]);
+      return state.experiments.find(({ manifest }) => manifest.id === fourthId)?.manifest;
+    }, "Add Rounds signs an extension through Round 200");
+    assert.equal(extended.rounds, 200);
+
     return {
       browser: browser.product, peers: 2, runsPerRound: runs, simulations: 4, rounds: roundReports, trends,
+      highSimulationCampaign: { seed: 1_000_007, simulations: 16, combats: highSummary.combats, decisions: highSummary.decisions },
+      extendedToRound: extended.rounds,
       learnMs: Math.round(learnMs), totalMs: Math.round(performance.now() - launchTime), verifiedReplay: seed, playbackMs: { cold: Math.round(cold.elapsed), warm: Math.round(warm.elapsed), reopened: Math.round(reopened.elapsed), reopenedWorker: Math.round(reopened.workerMs) }, continuationStep: [first.training.strategic_optimizer_steps, first.training.optimizer_steps],
     };
   } finally {

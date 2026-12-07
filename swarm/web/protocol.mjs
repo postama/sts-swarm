@@ -1,3 +1,5 @@
+export const maxSeriesRounds = 200;
+
 export const protocolVersion = 3;
 export const maxLeaseMs = 15_000;
 const maxChunks = 1024;
@@ -90,7 +92,7 @@ function validCampaign(m) {
     m.strategic_replay_rounds === 1 && m.tactical_replay_rounds === 3 &&
     hex(m.model_revision, 32) && integerIn(m.simulations, 1, 64) &&
     integerIn(m.chunk_count, 1, maxChunks) && nonnegative(m.start_seed) &&
-    identifier(m.series_id) && integerIn(m.rounds, 1, 20) && integerIn(m.round, 1, m.rounds) &&
+    identifier(m.series_id) && integerIn(m.rounds, 1, maxSeriesRounds) && integerIn(m.round, 1, m.rounds) &&
     integerIn(m.ascension, 0, 13) && integerIn(m.width, 8, 128) && m.width % 2 === 0 &&
     integerIn(m.layers, 1, 4) && integerIn(m.heads, 1, 8) && m.width % m.heads === 0 &&
     Number.isFinite(m.learning_rate) && m.learning_rate >= 1e-5 && m.learning_rate <= 0.1 &&

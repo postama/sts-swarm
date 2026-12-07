@@ -5,8 +5,6 @@ const decoder = new TextDecoder();
 const maximumDecodedBytes = 64 * 1024 * 1024;
 
 export function encodeCampaignExperience(manifest, index, episode) {
-  // The simulator emits the compressed bytes so duplicate work has the same
-  // content address even when browser gzip implementations differ.
   return encoder.encode(JSON.stringify([5, manifest.id, manifest.model_revision, index, episode]));
 }
 

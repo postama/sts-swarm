@@ -35,8 +35,7 @@ defmodule SpireSwarm.Trace do
     options = [
       ascension: ascension,
       character: character,
-      observer: __MODULE__,
-      initialize_capture: &campaign_start(&1, false)
+      observer: __MODULE__
     ]
 
     case CampaignSelfPlay.replay(seed, strategic, combats, options) do
@@ -68,11 +67,14 @@ defmodule SpireSwarm.Trace do
     if Experience.digest(CampaignSelfPlay.encode_episode(episode)) == expected do
       [^seed, stats, _, _, _, _] = episode
 
-      finish_campaign(seed, result, stats, :experience_record)
+      campaign_trace(seed, result, stats)
     else
       %{error: "Replay did not match the recorded campaign experience."}
     end
   end
+
+  def campaign_trace(seed, result, stats),
+    do: finish_campaign(seed, result, stats, :experience_record)
 
   defp finish_campaign(seed, result, stats, verification) do
     status =
@@ -91,10 +93,12 @@ defmodule SpireSwarm.Trace do
   end
 
   @doc false
-  def start(%Run{} = run, _deck, _relics, nil), do: campaign_start(run, true)
+  def start(%Run{} = run, _deck, _relics, nil),
+    do: %{floors: [floor(run, :neow, run)], battle: nil}
 
-  defp campaign_start(run, stream),
-    do: %{floors: [floor(run, :neow, run)], battle: nil, stream: stream}
+  def drain_campaign(%{floors: [current | settled]} = trace) do
+    {settled |> Enum.reverse() |> Enum.map(&finish_floor/1), %{trace | floors: [current]}}
+  end
 
   @doc false
   def record(trace, %Run{} = before, {:combat, action}, %Run{} = next) do
@@ -117,8 +121,6 @@ defmodule SpireSwarm.Trace do
     trace =
       if next.position && {next.region, next.position} != {before.region, before.position} do
         room = RunMap.room!(next.maps[next.region], next.position)
-        # Leaving a room settles its trace, including rewards and exit decisions.
-        if trace.stream, do: stream_floor(hd(trace.floors))
         %{trace | floors: [floor(next, room.kind, before) | trace.floors]}
       else
         trace
@@ -194,7 +196,6 @@ defmodule SpireSwarm.Trace do
         trace
       end
 
-    if trace.stream, do: stream_floor(hd(trace.floors))
     floors = Enum.reverse(trace.floors)
     cleared = Enum.count(floors, &(&1.floor > 0 and &1.cleared))
 
@@ -245,12 +246,6 @@ defmodule SpireSwarm.Trace do
     do: %{trace | floors: [update.(floor) | rest]}
 
   defp finish_floor(floor), do: %{floor | decisions: Enum.reverse(floor.decisions)}
-
-  defp stream_floor(floor) do
-    if Popcorn.JS.available?() do
-      Popcorn.JS.send(%{"replayFloor" => floor |> finish_floor() |> JSON.encode!()})
-    end
-  end
 
   defp battle(encounter) do
     slots =

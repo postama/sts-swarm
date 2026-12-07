@@ -181,7 +181,8 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
              %{trace | verification: :recorded_actions}
   end
 
-  test "runs a seeded campaign deterministically and verifies its inspected experience" do
+  @tag :tmp_dir
+  test "flushed slices match uninterrupted experience and both replay modes", %{tmp_dir: tmp} do
     guide = fn frame ->
       %{
         policy: List.duplicate(1.0 / length(frame.actions), length(frame.actions)),
@@ -196,41 +197,84 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
     options = [simulations: 4, exploration: 1.4]
 
     {result, [101, summary, strategic, tactical, dictionary, analytics] = episode} =
-      Stream.repeatedly(fn -> nil end)
-      |> Enum.reduce_while(nil, fn _, checkpoint ->
-        case CampaignSelfPlay.segment(
-               101,
-               checkpoint,
-               strategic_guide,
-               guide,
-               Keyword.put(options, :slice, 32),
-               nil
-             ) do
-          {:continue, state} ->
-            restored = state |> :erlang.term_to_binary([:compressed]) |> :erlang.binary_to_term()
-            {:cont, restored}
+      CampaignSelfPlay.play(101, strategic_guide, guide, options, Trace)
 
-          finished ->
-            {:halt, finished}
-        end
+    slices =
+      Stream.unfold({nil, 0}, fn
+        nil ->
+          nil
+
+        {checkpoint, flushed} ->
+          slice =
+            CampaignSelfPlay.segment(
+              101,
+              checkpoint,
+              strategic_guide,
+              guide,
+              Keyword.put(options, :slice, 8),
+              Trace
+            )
+
+          flushed = flushed + length(JSON.decode!(slice.tactical))
+          {checkpoint, wire} = Map.pop(slice, :checkpoint)
+
+          if checkpoint do
+            {{_run, campaign, _left, _course}, lookup, totals} = checkpoint
+            assert campaign.decisions == []
+            assert campaign.combats == []
+            assert length(campaign.capture.floors) == 1
+            assert totals.combats == flushed
+            assert map_size(lookup) >= length(JSON.decode!(wire.dictionary))
+
+            restored =
+              checkpoint |> :erlang.term_to_binary([:compressed]) |> :erlang.binary_to_term()
+
+            {wire, {restored, flushed}}
+          else
+            {wire, nil}
+          end
       end)
+      |> Enum.to_list()
 
-    assert Map.keys(result.final_run.maps) |> Enum.sort() == [:beyond, :city, :exordium]
-    assert summary.wins + summary.losses + summary.truncated == 1
-    assert summary.combats > 0
-    assert strategic != []
-    assert tactical != []
+    assert length(slices) > 2
+    assert Enum.any?(Enum.drop(slices, -1), &(&1.tactical != "[]"))
+    assert Enum.count(slices, &(&1.strategic != [])) > 1
+    assert Enum.count(slices, &(&1.dictionary != "[]")) > 1
+    assert summary.combats > 1
     assert length(dictionary) > 1
     assert analytics == result.analytics
 
-    assert Enum.map(strategic, &List.last/1) ==
-             List.duplicate(false, length(strategic) - 1) ++ [true]
+    input = Path.join(tmp, "slices.json")
+    File.write!(input, JSON.encode!(slices))
+    on_exit(fn -> File.rm!(input) end)
 
-    digest = Experience.digest(CampaignSelfPlay.encode_episode(episode))
+    {encoded, 0} =
+      System.cmd("node", [
+        "--input-type=module",
+        "-e",
+        """
+        import { readFileSync } from 'node:fs';
+        import { assembleCampaign } from './web/campaign_rollout.mjs';
+        process.stdout.write(assembleCampaign(101, JSON.parse(readFileSync(process.argv[1]))));
+        """,
+        input
+      ])
+
+    assert encoded == CampaignSelfPlay.encode_episode(episode)
+    assert summary == CampaignSelfPlay.summary(result)
+
+    digest = Experience.digest(encoded)
     trace = Trace.campaign(101, strategic_guide, guide, options, digest)
     assert trace.verification == :experience_record
-    assert trace.summary.floors_cleared == summary.total_floors
-    assert trace.summary.hp == summary.hp
-    assert Enum.any?(trace.floors, & &1.combat)
+
+    last = List.last(slices)
+    floors = Enum.flat_map(Enum.drop(slices, -1), & &1.floors) ++ last.trace.floors
+    assert %{last.trace | floors: floors} == trace
+
+    selected = Enum.map(strategic, &Enum.at(&1, 1))
+    combats = Enum.map(tactical, fn combat -> Enum.map(combat.frames, &List.last/1) end)
+
+    assert Trace.campaign_playback(101, selected, combats, summary) ==
+             %{trace | verification: :recorded_actions}
   end
 end

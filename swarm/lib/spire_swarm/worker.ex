@@ -31,7 +31,7 @@ defmodule SpireSwarm.Worker do
           seed,
           simulations,
           checkpoint,
-          digest,
+          audit,
           ascension,
           evaluation,
           character
@@ -39,7 +39,7 @@ defmodule SpireSwarm.Worker do
         _from,
         state
       )
-      when is_map(state) and is_integer(seed) and simulations in 1..64,
+      when is_map(state) and is_integer(seed) and simulations in 1..64 and is_boolean(audit),
       do:
         trace_reply(
           fn ->
@@ -47,7 +47,7 @@ defmodule SpireSwarm.Worker do
               seed,
               simulations,
               checkpoint,
-              digest,
+              audit,
               [character: character] ++ settings(ascension, evaluation),
               state
             )
