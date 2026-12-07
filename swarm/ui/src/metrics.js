@@ -148,17 +148,21 @@ export function groupSeries(experiments) {
   }
   return [...groups].map(([id, entries]) => {
     const rounds = [...entries.values()].sort((a, b) => a.round - b.round);
-    const manifest = (rounds.find(({ run }) => run)?.run ?? rounds[0].evaluation).manifest;
-    const start = entries.get(1)?.run?.manifest.created_at;
+    const latest = rounds.at(-1);
+    const manifest = (latest.run ?? latest.evaluation).manifest;
     let runs = 0;
     let next = 1;
+    let elapsedSeconds = 0;
     for (const round of rounds) {
       runs += round.run ? runCount(round.run) : 0;
       round.runs = runs;
       round.hasPriorRuns = round.round === next;
       if (round.hasPriorRuns && round.run && isComplete(round.run)) next++;
+      const start = round.run?.manifest.created_at;
       const completed = round.run?.training?.completed_at;
-      round.elapsedSeconds = start != null && completed >= start ? (completed - start) / 1000 : null;
+      elapsedSeconds = round.hasPriorRuns && elapsedSeconds != null && start != null && completed != null
+        ? elapsedSeconds + Math.max(0, completed - start) / 1000 : null;
+      round.elapsedSeconds = elapsedSeconds;
     }
     return { id, manifest, rounds };
   });
@@ -240,6 +244,7 @@ export function comparisonData(groups, ascension, peers) {
   const rows = groups.map(({ id, manifest, rounds }) => {
     const latest = rounds.at(-1);
     const latestRound = (latest.run ?? latest.evaluation).manifest.id;
+    const latestTrain = rounds.findLast(({ run }) => run)?.run.manifest;
     const trained = rounds.findLast(({ run }) => run?.training);
     const evalRound = manifest.eval_runs ? trained : undefined;
     const total = hasEval(evalRound) ? summary(evalRound.evaluation.results) : null;
@@ -259,7 +264,7 @@ export function comparisonData(groups, ascension, peers) {
         evalRuns: manifest.eval_runs ?? 0, evalStartSeed: manifest.eval_runs ? manifest.eval_start_seed : null,
       },
       roundsCompleted, roundsTotal, runsCompleted: latest.runs,
-      runsTotal: manifest.phase === "eval" ? null : plannedRuns(manifest) * roundsTotal,
+      runsTotal: latestTrain ? plannedRuns(latestTrain) * roundsTotal : null,
       elapsedSeconds: trained?.elapsedSeconds ?? null,
       evalRound: evalRound?.round ?? null, evalMetrics,
       losses: trainingLosses(trained?.run.training),

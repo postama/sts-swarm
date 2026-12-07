@@ -85,6 +85,16 @@ function instrument(control = false) {
     }
     return fill.call(this, text, ...args);
   };
+  const clear = CanvasRenderingContext2D.prototype.clearRect;
+  CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+    if (this.canvas.getAttribute("aria-label") === "Progress Across Runs") evidence.chartPoints = new Set();
+    return clear.apply(this, args);
+  };
+  const arc = CanvasRenderingContext2D.prototype.arc;
+  CanvasRenderingContext2D.prototype.arc = function (x, ...args) {
+    if (this.canvas.getAttribute("aria-label") === "Progress Across Runs") evidence.chartPoints?.add(x);
+    return arc.call(this, x, ...args);
+  };
 }
 
 async function inspectCache(evaluate, tab, pin, run, digest, examples) {
@@ -556,7 +566,52 @@ async function verify(devtools, browser, origin) {
     })()`);
     assert(copiedSummary.includes(`- Elapsed sims/s: ${(runs / second.elapsedSeconds).toPrecision(3)}\n`));
     assert(copiedSummary.includes(`- Strategic loss: ${second.training.strategic_epochs.at(-1)[0].toFixed(4)}\n`));
+    assert(await evaluate(admin, 'document.querySelector("header [data-extend-series]") !== null'));
     await evaluate(admin, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
+
+    await evaluate(admin, `(() => {
+      const source = document.querySelector("#chart-source");
+      source.value = "eval";
+      source.dispatchEvent(new Event("change", { bubbles: true }));
+      const form = document.querySelector("[data-experiment-series] [data-extend-series]");
+      form.elements.extraRounds.value = "1";
+      form.requestSubmit();
+    })()`);
+    const thirdId = `${second.manifest.series_id}:3`;
+    const [[third, thirdEval], [peerThird, peerThirdEval]] = await waitFor(async () => {
+      const states = await reports(devtools, tabs);
+      const extension = states.map(({ experiments }) => [
+        experiments.find(({ manifest }) => manifest.id === thirdId),
+        experiments.find(({ manifest }) => manifest.id === evalId(second.manifest.series_id, 3)),
+      ]);
+      for (const [train] of extension) if (train?.trainingError) throw new Error(train.trainingError);
+      const error = await evaluate(admin, 'document.querySelector("[data-extend-series] + [role=alert]")?.textContent');
+      if (error) throw new Error(error);
+      return extension.every(([train, evaluation]) => train?.training &&
+        evaluation?.results.length === evaluation?.manifest.eval_runs && evaluation) && extension;
+    }, "Round 3 trains and evaluates on both peers", 290_000);
+    const { signature: _previousSignature, created_at: _previousTime, ...secondSettings } = second.manifest;
+    const { signature: _signature, created_at: _time, ...thirdSettings } = third.manifest;
+    assert.deepEqual(thirdSettings, {
+      ...secondSettings, id: thirdId, round: 3, rounds: 3, start_seed: second.manifest.start_seed + runs,
+      model_revision: second.training.model_revision,
+    });
+    assert.equal(third.results.length, runs);
+    assert(third.training.optimizer_steps > second.training.optimizer_steps);
+    assert.equal(thirdEval.manifest.model_revision, third.training.model_revision);
+    assert.equal(thirdEval.manifest.start_seed, second.manifest.eval_start_seed);
+    assert.deepEqual(peerThird.training, third.training);
+    assert.deepEqual(sorted(peerThirdEval.results), sorted(thirdEval.results));
+    await verifyAdmin(third.manifest, authority);
+    await verifyAdmin(third.training, authority);
+    await verifyAdmin(thirdEval.manifest, authority);
+    await waitFor(() => evaluate(admin, `
+      document.querySelectorAll("[data-experiment-series]").length === 1 &&
+      document.querySelector(".series-progress").max === 3 &&
+      document.querySelector(".series-progress").value === 3 &&
+      document.querySelector(".series-summary").textContent.includes("Eval R3") &&
+      campaignEvidence.chartPoints?.size === 3
+    `), "all three held-out eval points on the same series chart");
 
     const chunk = second.results.find(({ chunk_index }) => chunk_index === 0);
     peerUrl.searchParams.delete("mode");
@@ -685,7 +740,7 @@ async function verify(devtools, browser, origin) {
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "latest"]);
     assert.deepEqual(await evaluate(admin, '[...document.querySelector("#starting").options].map(option => option.value)'),
-      ["fresh", "latest", second.training.model_revision, first.training.model_revision]);
+      ["fresh", "latest", third.training.model_revision, second.training.model_revision, first.training.model_revision]);
 
     await evaluate(admin, `(() => {
       document.querySelector("#starting").value = ${JSON.stringify(first.training.model_revision)};

@@ -7,12 +7,12 @@ import {
 
 function round(series, number, {
   ascension = 2, phase = "train", createdAt = 1000, completedAt,
-  chunkCount = 2, wins = 1, hp = 8, label, pending = false, evalRuns = 2,
+  chunkCount = 2, wins = 1, hp = 8, label, pending = false, evalRuns = 2, rounds = 2,
 } = {}) {
   const isEval = phase === "eval";
   return {
     manifest: {
-      id: `${series}:${number}${isEval ? ":eval" : ""}`, series_id: series, round: number, rounds: 2,
+      id: `${series}:${number}${isEval ? ":eval" : ""}`, series_id: series, round: number, rounds,
       workload: "campaign_self_play", phase, ascension, created_at: createdAt, label, width: 20, layers: 2, heads: 4,
       learning_rate: 0.002, simulations: 1, eval_runs: evalRuns, eval_start_seed: 1000,
       chunk_size: 1, chunk_count: chunkCount,
@@ -71,11 +71,11 @@ test("overlays keep per-series cumulative training runs and signed elapsed times
     data.map(({ x, y }) => [x, y]));
   assert.equal(evalAvailable(groups), true);
   assert.deepEqual(points("wins", "training", "runs"), [[[2, 50], [4, 50]], [[3, 100 / 3]]]);
-  assert.deepEqual(points("wins", "training", "elapsed"), [[[1.5, 50], [4, 50]], [[10, 100 / 3]]]);
+  assert.deepEqual(points("wins", "training", "elapsed"), [[[1.5, 50], [2.5, 50]], [[10, 100 / 3]]]);
   assert.deepEqual(points("wins", "eval", "runs"), [[[2, 100]]]);
   assert.deepEqual(points("wins", "eval", "elapsed"), [[[1.5, 100]]]);
   assert.deepEqual(points("tactical_loss", "eval", "elapsed"), []);
-  assert.deepEqual(points("tactical_loss", "training", "elapsed"), [[[1.5, 0.2], [4, 0.2]], [[10, 0.2]]]);
+  assert.deepEqual(points("tactical_loss", "training", "elapsed"), [[[1.5, 0.2], [2.5, 0.2]], [[10, 0.2]]]);
   const [fast, slow] = overlayData(groups, "wins", "training", "runs");
   assert.equal(fast.label, "Smaller");
   assert.equal(slow.label, "20×2×4 · lr 0.002 · slow");
@@ -102,11 +102,35 @@ test("comparison aggregates by series and shows metrics only when the latest tra
   });
   assert.equal(pending.evalMetrics, null);
   assert.equal(pending.evalRound, 2);
-  assert.equal(pending.elapsedSeconds, 10);
+  assert.equal(pending.elapsedSeconds, 12.1);
   assert.equal(pending.status, "Eval queued");
   assert.equal(disabled.evalMetrics, null);
   assert.equal(disabled.config.evalStartSeed, null);
 
+});
+
+test("an extension updates series totals and accumulates only active training time", () => {
+  const first = round("extended", 1, { createdAt: 1000, completedAt: 3000 });
+  const second = round("extended", 2, { createdAt: 3000, completedAt: 4500 });
+  const third = round("extended", 3, { rounds: 4, createdAt: 60_000, pending: true });
+  const queued = groupSeries([third, first, second]);
+  const [row] = comparisonData(queued, 2, []).rows;
+  assert.equal(queued[0].manifest.rounds, 4);
+  assert.equal(row.roundsCompleted, 2);
+  assert.equal(row.roundsTotal, 4);
+  assert.equal(row.runsTotal, 8);
+  assert.equal(row.elapsedSeconds, 3.5);
+
+  const groups = groupSeries([
+    first, second, round("extended", 3, { rounds: 4, createdAt: 60_000, completedAt: 61_000 }),
+    round("extended", 4, { rounds: 4, createdAt: 62_000, completedAt: 61_999 }),
+    round("extended", 3, { rounds: 4, phase: "eval" }),
+  ]);
+  const [curve] = overlayData(groups, "wins", "training", "elapsed");
+  assert.equal(curve.id, "extended");
+  assert.deepEqual(curve.data.map(({ x }) => x), [2, 3.5, 4.5, 4.5]);
+  assert.match(curve.data[0].details[0], /Round 1\/4/);
+  assert.equal(overlayData(groups, "wins", "eval", "elapsed")[0].data[0].x, 4.5);
 });
 
 test("elapsed overlays wait for timestamps and a matching training round", () => {

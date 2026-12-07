@@ -78,6 +78,18 @@ test("signed evaluation manifests and report timestamps survive reconciliation",
   assert.deepEqual((await ManifestState.create(incomingEval, authority)).manifest, evaluation);
 });
 
+test("extending a signed manifest checks the entire expanded seed plan", async () => {
+  const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const original = { ...train, rounds: 2, eval_runs: 8, eval_start_seed: 115 };
+  const extension = { ...original, id: "series:3", round: 3, rounds: 3, start_seed: 110 };
+  await signAdmin("manifest", original, room, privateKey);
+  await signAdmin("manifest", extension, room, privateKey);
+  await signAdmin("manifest", { ...extension, eval_start_seed: 92 }, room, privateKey);
+  await assert.rejects(signAdmin("manifest", { ...extension, rounds: 4 }, room, privateKey), /invalid_message/);
+  await assert.rejects(signAdmin("manifest", { ...extension, eval_start_seed: 114 }, room, privateKey), /invalid_message/);
+  await assert.rejects(signAdmin("manifest", { ...extension, eval_start_seed: 93 }, room, privateKey), /invalid_message/);
+});
+
 test("claim TTL gives skewed peers the same lease duration on their local clocks", async () => {
   const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
   const authority = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", keys.publicKey)));

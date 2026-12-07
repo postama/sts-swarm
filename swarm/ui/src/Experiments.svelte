@@ -5,6 +5,7 @@
   import { characterBadges } from "./entity_meta.js";
   import LineChart from "./LineChart.svelte";
   import RunInspector from "./RunInspector.svelte";
+  import { maxSeriesRounds } from "./session.js";
   import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown, downloadJson,
     experimentExport, experimentMarkdown } from "./experiment_export.js";
   import { ascensionsFor, chartMetrics, comparisonData, convergenceData, evalAvailable, filterExperiments,
@@ -31,6 +32,13 @@
   let comparison = $derived(comparisonData(groups, chartAscension, report.compute));
   let comparisonNotice = $state();
   let seriesCards = $derived(groups.map((group, index) => ({ ...group, row: comparison.rows[index] })).reverse());
+  let detailSeries = $derived.by(() => {
+    if (!selected) return;
+    const { series_id, ascension } = selected.manifest;
+    const [group] = groupSeries(report.experiments.filter(({ manifest }) => manifest.series_id === series_id));
+    return { ...group, row: comparisonData([group], ascension, report.compute).rows[0] };
+  });
+  let extensionError = $state();
   const expanded = new SvelteSet();
   let updatingSeries = $state(false);
   let dismissedTrainingError = $state();
@@ -72,6 +80,24 @@
       }
     } finally {
       updatingSeries = false;
+    }
+  }
+
+  function canExtend({ rounds, row }) {
+    return report.canSign && row.status === "Complete" && row.roundsTotal < maxSeriesRounds &&
+      rounds.every(({ run, evaluation }) => run?.lifecycle.status !== "canceled" &&
+        (!run?.manifest.eval_runs || (evaluation && evaluation.lifecycle.status !== "canceled" &&
+          evaluation.results.length === evaluation.manifest.chunk_count)));
+  }
+
+  async function addRounds(event, seriesId) {
+    event.preventDefault();
+    extensionError = undefined;
+    const rounds = event.currentTarget.elements.extraRounds.valueAsNumber;
+    try {
+      await session.extendSeries(seriesId, rounds);
+    } catch (reason) {
+      extensionError = { seriesId, message: reason.message };
     }
   }
 
@@ -215,6 +241,19 @@
   </div>
 {/if}
 
+{#snippet addRoundsControl(seriesId, roundsTotal)}
+  <div>
+    <form class="flex flex-wrap items-center gap-2" data-extend-series={seriesId} onsubmit={(event) => addRounds(event, seriesId)}>
+      <input name="extraRounds" type="number" aria-label="Additional rounds" class="w-18"
+        min="1" max={maxSeriesRounds - roundsTotal} value={Math.min(5, maxSeriesRounds - roundsTotal)} required />
+      <button disabled={!canLaunch}>+ Add Rounds</button>
+    </form>
+    {#if extensionError?.seriesId === seriesId}
+      <p class="error mt-1 text-sm" role="alert">{extensionError.message}</p>
+    {/if}
+  </div>
+{/snippet}
+
 {#if selected}
   {@const metrics = summary(selected.results)}
   {@const manifest = selected.manifest}
@@ -233,6 +272,9 @@
       </p>
     </div>
     {@render actions(selected)}
+    {#if detailSeries && canExtend(detailSeries)}
+      {@render addRoundsControl(detailSeries.id, detailSeries.row.roundsTotal)}
+    {/if}
   </header>
   <div class="mb-4 flex flex-wrap items-center gap-2">
     <button id="copy-summary" class="text-sm" onclick={copySummary}>Copy Summary</button>
@@ -380,6 +422,9 @@
                 onclick={() => updateSeries(controls, "canceled")}>Cancel</button>
             </div>
           {/if}
+          {#if canExtend({ rounds, row })}
+            {@render addRoundsControl(id, row.roundsTotal)}
+          {/if}
         </div>
         <ul id={`rounds-${id}`} class="series-rounds" hidden={!isOpen}>
           {#if isOpen}
@@ -504,7 +549,7 @@
       </label>
       <label>Runs per round<input id="runs" name="runs" type="number" min="1" max={maxChunks} value="8" required /></label>
       <label>Ascension<input id="ascension" name="ascension" type="number" min="0" max="13" value="0" required /></label>
-      <label>Rounds<input id="rounds" name="rounds" type="number" min="1" max="20" value="3" required /></label>
+      <label>Rounds<input id="rounds" name="rounds" type="number" min="1" max={maxSeriesRounds} value="3" required /></label>
       <label>Simulations<input id="simulations" name="simulations" type="number" min="1" max="64" value="4" required /></label>
       <label class="col-span-2">Starting weights
         {#key availableModels.map(({ digest }) => digest).join(",")}

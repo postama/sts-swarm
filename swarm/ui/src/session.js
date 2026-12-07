@@ -4,7 +4,7 @@ import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { defaultArchitecture } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
-import { evalId, ManifestState, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
+import { evalId, ManifestState, roundId, sameManifest, signAdmin, validRoom, wireMessage } from "../../web/protocol.mjs";
 import { roomForbidden } from "../../web/rtc_room.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import { modelRetentionRounds, needsModelBytes, obsoleteBlobs } from "./blob_retention.js";
@@ -15,6 +15,7 @@ import { workerSlots } from "./worker_slots.js";
 const prefetchLimit = 3;
 const prefetchStartTimeout = 15_000;
 const modelRetryMs = 5000;
+export const maxSeriesRounds = 20;
 
 const params = new URLSearchParams(location.search);
 export const workerInvite = params.get("mode") === "worker" || location.pathname === "/swarm.html";
@@ -517,7 +518,7 @@ export function createSession(onChange) {
     openMesh();
   }
 
-  async function publish(type, body) {
+  async function publish(type, body, check) {
     if (!mesh || !credentials || locked || busy || initializing || clearingCache) return false;
     busy = true;
     error = "";
@@ -525,6 +526,7 @@ export function createSession(onChange) {
     try {
       const channel = mesh;
       await channel.enqueue(async () => {
+        check?.();
         const message = await signAdmin(type, body, authority.room, credentials.privateKey);
         if (!await apply(message)) return;
         channel.broadcast(message);
@@ -586,9 +588,73 @@ export function createSession(onChange) {
     }
   }
 
-  async function loadLearnedModel(revision) {
+  function completedSeries(seriesId) {
+    const series = [...runs.values()].filter(({ state }) => state.manifest.series_id === seriesId);
+    if (series.some(({ state }) => state.lifecycle.status === "canceled")) {
+      throw new Error("This series was canceled.");
+    }
+    const training = series.filter(({ state }) => state.manifest.phase === "train")
+      .sort((a, b) => a.state.manifest.round - b.state.manifest.round);
+    const last = training.at(-1);
+    if (!last || training.length !== last.state.manifest.rounds || training.some(({ state, end }, index) => {
+      const { round, eval_runs } = state.manifest;
+      return round !== index + 1 || end == null || !state.training ||
+        (eval_runs && runs.get(evalId(seriesId, round))?.end == null);
+    }) || series.some(({ end }) => end == null)) {
+      throw new Error("Wait for this series to finish training and evaluation.");
+    }
+    return last;
+  }
+
+  async function extendSeries(seriesId, extraRounds) {
+    if (!credentials || locked) throw new Error("Only the swarm admin can add rounds.");
+    if (closed || !mesh || busy || launching || initializing || clearingCache) {
+      throw new Error("The swarm is busy. Try again in a moment.");
+    }
+    if (!Number.isSafeInteger(extraRounds) || extraRounds < 1) {
+      throw new Error("Enter a positive whole number of rounds.");
+    }
+    const last = completedSeries(seriesId);
+    const { type, protocol_version, room, signature, created_at, ...fields } = last.state.manifest;
+    const { round, start_seed, chunk_count, width, layers, heads } = fields;
+    const rounds = round + extraRounds;
+    if (rounds > maxSeriesRounds) throw new Error(`A series can have at most ${maxSeriesRounds} rounds.`);
+    const { model_revision, optimizer_steps, strategic_optimizer_steps } = last.state.training;
+    const next = {
+      ...fields, id: roundId(seriesId, round + 1), round: round + 1, rounds,
+      start_seed: start_seed + chunk_count, model_revision,
+    };
+    try {
+      wireMessage("manifest", { ...next, room, signature, created_at });
+    } catch {
+      throw new Error("The extended training seeds must stay in range and disjoint from the evaluation seeds.");
+    }
+
+    const store = localStore;
+    launching = true;
+    notify();
+    try {
+      try {
+        await loadLearnedModel({
+          digest: model_revision, width, layers, heads, step: optimizer_steps, strategicStep: strategic_optimizer_steps,
+        }, { startTimeoutMs: mesh.ready.size ? prefetchStartTimeout : 0 });
+      } catch (reason) {
+        throw new Error(`The trained model is unavailable. ${reason.message}`);
+      }
+      if (store !== localStore || closed) throw new Error("The swarm session changed. Try again.");
+      const published = await publish("manifest", next, () => {
+        if (completedSeries(seriesId) !== last) throw new Error("This series has already advanced.");
+      });
+      if (!published) throw new Error(error || "The swarm is busy. Try again in a moment.");
+    } finally {
+      launching = false;
+      notify();
+    }
+  }
+
+  async function loadLearnedModel(revision, options) {
     const { digest, step, strategicStep } = revision;
-    const bytes = await peerBlobs.get(digest);
+    const bytes = await peerBlobs.get(digest, options);
     const model = decodeCampaignModel(bytes, campaignSchemaFor(revision));
     if (model.tactical.optimizer.step !== step || model.strategic.optimizer.step !== strategicStep) {
       throw new Error("Model Adam state differs from the signed training report.");
@@ -881,7 +947,7 @@ export function createSession(onChange) {
   });
 
   return {
-    snapshot, connect, start, stop, launch, lifecycle, invite, select, inspect, importKey, clearLocalCache,
+    snapshot, connect, start, stop, launch, extendSeries, lifecycle, invite, select, inspect, importKey, clearLocalCache,
     dismissError: () => { error = ""; notify(); },
     loadAnalytics: async (digest) => JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest))),
     backup: () => exportBackup(credentials),
