@@ -14,12 +14,12 @@ test("a timed-out slot retries on a fresh worker while the other slot keeps its 
   t.after(() => { delete globalThis.Worker; });
   const pool = new TacticalExperience();
   t.after(() => pool.close());
-  const manifest = { chunk_size: 1 };
+  const manifest = { workload: "campaign_self_play", chunk_size: 1, simulations: 1, eval_runs: 0 };
   const first = pool.run(0, manifest, 4);
   const other = pool.run(1, manifest, 8);
   workers[1].reply({ summary: "other" });
   assert.deepEqual(await other, { summary: "other" });
-  t.mock.timers.tick(300_000);
+  t.mock.timers.tick(30 * 60_000);
   await Promise.resolve();
   assert.equal(workers[0].terminated, true);
   assert.equal(workers[1].terminated, undefined);

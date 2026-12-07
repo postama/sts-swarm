@@ -1,7 +1,7 @@
 defmodule SpireSwarm.CampaignSelfPlayTest do
   use ExUnit.Case, async: true
 
-  alias Spire.{Catalog, Codec, ModelObservation, State}
+  alias Spire.{Catalog, Codec, ModelObservation, Run, State}
   alias SpireML.Strategic.Runner
   alias SpireSwarm.{CampaignSelfPlay, Experience, Rollout, Tensor, Trace}
   alias SpireTactical.Features
@@ -23,10 +23,17 @@ defmodule SpireSwarm.CampaignSelfPlayTest do
 
   test "a campaign truncated in combat reports live player HP" do
     {run, _rng} = Rollout.campaign_case(101, 0, "ironclad")
-    %{combat: combat} = Rollout.tactical_case(101)
+
+    run =
+      run
+      |> Stream.iterate(fn run -> Run.step(run, hd(Run.legal_actions(run))) end)
+      |> Stream.take(20)
+      |> Enum.find(&(&1.phase == :combat))
+
+    combat = run.combat
     actor = State.actor!(combat.state, combat.player)
     combat = %{combat | state: State.put_actor(combat.state, combat.player, %{actor | hp: 2})}
-    run = %{run | phase: :combat, combat: combat}
+    run = %{run | combat: combat}
 
     result = %{
       final_run: run,

@@ -114,10 +114,6 @@ export async function handleDurability(request, store) {
             } else {
               if (message.chunk_index !== Number(entry)) throw new Error("wrong_chunk");
               state.acceptResult(message);
-              if (state.manifest.workload === "tactical_self_play" &&
-                  !await store.has(`blobs/${message.digest}`)) {
-                return respond("Experience blob missing", 409);
-              }
               key = `${prefix}${id}/chunks/${entry}`;
             }
           }

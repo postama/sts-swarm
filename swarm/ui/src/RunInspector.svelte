@@ -2,18 +2,14 @@
   import { onMount, tick } from "svelte";
   import CombatTrace from "./CombatTrace.svelte";
   import { campaignCharacter, characterBadges, entityName, entityTags } from "./entity_meta.js";
-  import { seedRange, workloadNames } from "./metrics.js";
+  import { seedLabel, workloadName } from "./metrics.js";
   import { RunPlayback } from "./run_playback.svelte.js";
 
   let { session, manifest, chunk, close } = $props();
   const playback = new RunPlayback();
-  const start = $derived(manifest.start_seed + chunk * manifest.chunk_size);
-  const end = $derived(start + (manifest.chunk_size - 1));
-  const campaign = $derived(manifest.workload === "campaign_self_play");
+  const seed = $derived(manifest.start_seed + chunk);
   let dialog;
   let workspace;
-  let input = $state();
-  let seed = $state();
   let trace = $state.raw();
   let inventorySummary = $state.raw();
   let deckOpen = $state(false);
@@ -29,11 +25,11 @@
     neow: "Neow", combat: "Combat", elite: "Elite", boss: "Boss", event: "Event",
     shop: "Shop", campfire: "Campfire", treasure: "Treasure",
   };
-  const verification = $derived({
-    experience_record: campaign ? "Verified against campaign experience" : "Verified against Tactical experience",
+  const verification = {
+    experience_record: "Verified against campaign experience",
     recorded_actions: "Replayed from recorded actions",
-  });
-  const character = $derived(characterBadges[campaign ? campaignCharacter(manifest.character, seed) : "ironclad"]);
+  };
+  const character = $derived(characterBadges[campaignCharacter(manifest.character, seed)]);
   const floor = $derived(playback.activeFloor);
   const latest = $derived(playback.floors.at(-1));
   const availableActs = $derived([...new Set(playback.floors.map(({ act }) => act).filter(Boolean))]);
@@ -44,7 +40,7 @@
 
   onMount(() => {
     dialog.showModal();
-    void replay(start);
+    void replay();
     return () => request?.abort();
   });
 
@@ -55,17 +51,10 @@
     close();
   }
 
-  function traceFloors(completed) {
-    return completed.floors ?? [{ kind: "combat", combat: completed.combat }];
-  }
-
-  async function replay(value, mode = "playback") {
-    if (!Number.isSafeInteger(value) || value < start || value > end) return;
+  async function replay(mode = "playback") {
     request?.abort();
     const { signal } = request = new AbortController();
     const previousTrace = mode === "verify" ? trace : undefined;
-    input = value;
-    seed = value;
     trace = undefined;
     inventorySummary = previousTrace?.summary;
     deckOpen = false;
@@ -77,10 +66,10 @@
     try {
       // Recorded actions and their verified trace are immutable for this inspector's chunk.
       // Keep one seed so replaying it can reset the cursor without rerunning the worker.
-      const cached = mode === "playback" && recordedTrace?.summary.seed === value ? recordedTrace : undefined;
+      const cached = mode === "playback" ? recordedTrace : undefined;
       const completed = cached
         ? await tick().then(() => cached)
-        : await session.inspect(manifest.id, chunk, value, {
+        : await session.inspect(manifest.id, chunk, seed, {
           mode,
           signal,
           onFloor: (entry) => {
@@ -89,13 +78,13 @@
         });
       if (signal.aborted) return;
       if (mode === "playback") recordedTrace = completed;
-      playback.complete(traceFloors(completed));
+      playback.complete(completed.floors);
       inventorySummary = completed.summary;
       trace = completed;
     } catch (reason) {
       if (!signal.aborted) {
         playback.reset();
-        if (previousTrace) playback.complete(traceFloors(previousTrace));
+        if (previousTrace) playback.complete(previousTrace.floors);
         actFilter = 0;
         trace = previousTrace;
         error = reason.message;
@@ -136,48 +125,37 @@
     <div class="flex items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-3">
       <div>
         <h2 id="inspector-title" class="text-lg sm:text-xl">Run Inspector</h2>
-        <p class="muted text-xs">{workloadNames[manifest.workload]} · {seedRange(manifest, chunk)}</p>
+        <p class="muted text-xs">{workloadName} · {seedLabel(manifest, chunk)}</p>
       </div>
       <button onclick={dismiss}>Close</button>
     </div>
 
-    <div class="grid gap-2 px-4 pb-3 sm:grid-cols-2 sm:gap-4 sm:px-6">
-      <form class="flex flex-wrap items-end gap-2 min-[350px]:flex-nowrap" onsubmit={(event) => { event.preventDefault(); void replay(input); }}>
-        <label class="flex-1 min-w-28 gap-1 text-xs">Seed
-          <input id="inspector-seed" class="min-h-11" type="number" min={start} max={end} step="1" bind:value={input} required />
+    <div class="grid grid-cols-[auto_1fr] items-end gap-3 px-4 pb-3 sm:px-6">
+      <button id="inspector-replay" class="primary min-h-11" disabled={Boolean(pending)} onclick={() => replay()}>Replay</button>
+      <div class="flex items-end gap-3">
+        <label class="shrink-0 gap-1 text-xs">Act
+          <select id="inspector-act" class="min-h-11" value={actFilter} disabled={!availableActs.length}
+            onchange={(event) => filterAct(Number(event.currentTarget.value))}>
+            <option value={0}>All acts</option>
+            {#each availableActs as act (act)}
+              <option value={act}>Act {acts[act]}</option>
+            {/each}
+          </select>
         </label>
-        <button type="button" aria-label="Previous seed" disabled={seed <= start}
-          onclick={() => replay(seed - 1)}>←</button>
-        <button type="button" aria-label="Next seed" disabled={seed >= end}
-          onclick={() => replay(seed + 1)}>→</button>
-        <button type="submit" class="primary" disabled={input == null || (pending && input === seed)}>Replay</button>
-      </form>
-      {#if campaign}
-        <div class="flex items-end gap-3">
-          <label class="shrink-0 gap-1 text-xs">Act
-            <select id="inspector-act" class="min-h-11" value={actFilter} disabled={!availableActs.length}
-              onchange={(event) => filterAct(Number(event.currentTarget.value))}>
-              <option value={0}>All acts</option>
-              {#each availableActs as act (act)}
-                <option value={act}>Act {acts[act]}</option>
-              {/each}
-            </select>
-          </label>
-          <label class="flex-1 gap-1 text-xs">
-            <span>Floor scrubber{visibleFloors.length ? ` · ${scrubberIndex + 1} / ${visibleFloors.length}` : ""}</span>
-            <input id="inspector-scrubber" class="h-11 cursor-pointer border-0 bg-transparent p-0 accent-emerald-300"
-              type="range" min="0" max={Math.max(0, visibleFloors.length - 1)} value={Math.max(0, scrubberIndex)}
-              aria-valuetext={floor && floorTitle(floor)} disabled={visibleFloors.length < 2}
-              oninput={(event) => playback.jumpToFloor(visibleFloors[event.currentTarget.valueAsNumber].index)} />
-          </label>
-        </div>
-      {/if}
+        <label class="flex-1 gap-1 text-xs">
+          <span>Floor scrubber{visibleFloors.length ? ` · ${scrubberIndex + 1} / ${visibleFloors.length}` : ""}</span>
+          <input id="inspector-scrubber" class="h-11 cursor-pointer border-0 bg-transparent p-0 accent-emerald-300"
+            type="range" min="0" max={Math.max(0, visibleFloors.length - 1)} value={Math.max(0, scrubberIndex)}
+            aria-valuetext={floor && floorTitle(floor)} disabled={visibleFloors.length < 2}
+            oninput={(event) => playback.jumpToFloor(visibleFloors[event.currentTarget.valueAsNumber].index)} />
+        </label>
+      </div>
     </div>
 
     <section aria-label="Run HUD" class="relative border-t border-slate-700 bg-slate-950/35 px-4 py-2 sm:px-6">
       <div class="flex items-center justify-between gap-2 sm:justify-start sm:gap-8">
         <dl class="flex flex-1 flex-wrap gap-x-4 gap-y-2 sm:flex-none sm:gap-x-7">
-          <div><dt>{campaign ? "HP" : "Final HP"}</dt><dd class="mt-0 text-sm" id="inspector-current-hp">{floor?.before?.hp ?? inventorySummary?.hp ?? "—"}{inventorySummary ? `/${inventorySummary.max_hp}` : ""}</dd></div>
+          <div><dt>HP</dt><dd class="mt-0 text-sm" id="inspector-current-hp">{floor?.before?.hp ?? inventorySummary?.hp ?? "—"}{inventorySummary ? `/${inventorySummary.max_hp}` : ""}</dd></div>
           <div><dt>Gold</dt><dd class="mt-0 text-sm" id="inspector-gold">{floor?.before?.gold ?? "—"}</dd></div>
           <div><dt>Act / Floor</dt><dd class="mt-0 text-sm" id="inspector-location">{floor?.act ? `${acts[floor.act]} / ${floor.floor}` : "—"}</dd></div>
         </dl>
@@ -239,16 +217,14 @@
         </div>
         <dl class="flex flex-wrap gap-x-5 gap-y-2">
           <div><dt>Final HP</dt><dd id="inspector-hp">{summary.hp}/{summary.max_hp}</dd></div>
-          {#if campaign}
-            <div><dt>Acts reached</dt><dd id="inspector-acts">{summary.acts_reached}</dd></div>
-            <div><dt>Floors cleared</dt><dd>{summary.floors_cleared}</dd></div>
-          {/if}
+          <div><dt>Acts reached</dt><dd id="inspector-acts">{summary.acts_reached}</dd></div>
+          <div><dt>Floors cleared</dt><dd>{summary.floors_cleared}</dd></div>
           <div><dt>Decisions</dt><dd id="inspector-decisions">{summary.decisions}</dd></div>
         </dl>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p id="inspector-verification" class="muted text-sm">{verification[trace.verification]}</p>
           {#if trace.verification === "recorded_actions"}
-            <button id="inspector-verify-model" onclick={() => replay(seed, "verify")}>Verify with model</button>
+            <button id="inspector-verify-model" onclick={() => replay("verify")}>Verify with model</button>
           {/if}
         </div>
       </section>
@@ -287,29 +263,27 @@
             </ol>
           {/if}
         </section>
-        {#if campaign}
-          <section id="inspector-timeline" class="panel padded min-w-0 lg:col-start-1 lg:row-start-1" aria-labelledby="inspector-timeline-title">
-            <h2 id="inspector-timeline-title" class="mb-2">Floor Timeline</h2>
-            <ol class="grid gap-1.5">
-              {#each visibleFloors as { entry, index } (index)}
-                <li class="inspector-floor">
-                  <button type="button" class="w-full justify-start text-left aria-[current=step]:border-emerald-400/60"
-                    aria-current={index === playback.activeFloorIndex ? "step" : undefined}
-                    onclick={() => playback.jumpToFloor(index)}>
-                    <span class="min-w-0">
-                      <span class="block">{floorTitle(entry)}</span>
-                      {#if entry.combat}
-                        <span class="muted block text-xs font-normal" data-floor-combat>
-                          {entry.combat.encounter} · {entry.combat.turns.length} {entry.combat.turns.length === 1 ? "turn" : "turns"}
-                        </span>
-                      {/if}
-                    </span>
-                  </button>
-                </li>
-              {/each}
-            </ol>
-          </section>
-        {/if}
+        <section id="inspector-timeline" class="panel padded min-w-0 lg:col-start-1 lg:row-start-1" aria-labelledby="inspector-timeline-title">
+          <h2 id="inspector-timeline-title" class="mb-2">Floor Timeline</h2>
+          <ol class="grid gap-1.5">
+            {#each visibleFloors as { entry, index } (index)}
+              <li class="inspector-floor">
+                <button type="button" class="w-full justify-start text-left aria-[current=step]:border-emerald-400/60"
+                  aria-current={index === playback.activeFloorIndex ? "step" : undefined}
+                  onclick={() => playback.jumpToFloor(index)}>
+                  <span class="min-w-0">
+                    <span class="block">{floorTitle(entry)}</span>
+                    {#if entry.combat}
+                      <span class="muted block text-xs font-normal" data-floor-combat>
+                        {entry.combat.encounter} · {entry.combat.turns.length} {entry.combat.turns.length === 1 ? "turn" : "turns"}
+                      </span>
+                    {/if}
+                  </span>
+                </button>
+              </li>
+            {/each}
+          </ol>
+        </section>
       </div>
     {/if}
   </div>

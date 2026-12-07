@@ -25,28 +25,6 @@ defmodule SpireSwarm.TacticalWorker do
     Map.put(result, :timings, times)
   end
 
-  def experience(seed, simulations, options, %{schema: schema, metadata: metadata}) do
-    :erlang.process_flag(:fullsweep_after, 0)
-
-    Tactical.experience(
-      seed,
-      guide(schema),
-      Keyword.merge(Tactical.options(metadata, simulations, Tactical.experience_limit()), options)
-    )
-  end
-
-  def trace(seed, simulations, episode, options, %{schema: schema, metadata: metadata}) do
-    Trace.tactical(
-      seed,
-      guide(schema),
-      Keyword.merge(
-        Tactical.options(metadata, simulations, Tactical.experience_limit()),
-        options
-      ),
-      JSON.decode!(episode)
-    )
-  end
-
   def campaign(seed, simulations, checkpoint, digest, options, state) do
     %{schema: schema, strategic: strategic, metadata: metadata} = state
     :erlang.process_flag(:fullsweep_after, 0)

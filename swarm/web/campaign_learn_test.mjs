@@ -389,13 +389,6 @@ async function verify(devtools, browser, origin) {
 
     await evaluate(admin, 'document.querySelector("#show-experiments").click()');
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
-    const pickWorkload = (workload) => `(() => {
-      const select = document.querySelector("#self-play-workload");
-      select.value = ${JSON.stringify(workload)};
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    })()`;
-    const pickCampaign = pickWorkload("campaign_self_play");
-    await evaluate(admin, pickCampaign);
     const fields = '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)';
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh"]);
     assert.equal(await evaluate(admin, 'document.querySelector("#eval-runs").valueAsNumber'), 8);
@@ -517,7 +510,6 @@ async function verify(devtools, browser, origin) {
 
     assert.equal(await evaluate(peer, '!!document.querySelector("#contributor-view")'), true);
     for (const tab of [admin]) {
-      assert.equal(await evaluate(tab, 'document.querySelector("#chart-workload").value'), "campaign_self_play");
       assert.equal(await evaluate(tab, 'document.querySelector("#chart-source").value'), "eval");
       assert.match(await evaluate(tab, 'document.querySelector("[data-series]").textContent'), /Mean Floors.*Act II.*Act III.*Win/s);
       await evaluate(tab, `(() => {
@@ -574,7 +566,7 @@ async function verify(devtools, browser, origin) {
     const selector = `[aria-label="Inspect seed ${seed}"]`;
     const cold = await inspectorPlayback(evaluate, inspector, selector, second.manifest.model_revision);
     await evaluate(inspector, '[...document.querySelectorAll(".inspector-floor button")].at(-1).click()');
-    const warm = await inspectorPlayback(evaluate, inspector, '#run-inspector button[type="submit"]', second.manifest.model_revision);
+    const warm = await inspectorPlayback(evaluate, inspector, "#inspector-replay", second.manifest.model_revision);
     for (const playback of [cold, warm]) {
       assert.equal(playback.verification, "Replayed from recorded actions");
       assert.equal(playback.modelReads, 0);
@@ -691,14 +683,9 @@ async function verify(devtools, browser, origin) {
       await evaluate(admin, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
     }
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
-    await evaluate(admin, pickCampaign);
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "latest"]);
     assert.deepEqual(await evaluate(admin, '[...document.querySelector("#starting").options].map(option => option.value)'),
       ["fresh", "latest", second.training.model_revision, first.training.model_revision]);
-    await evaluate(admin, pickWorkload("tactical_self_play"));
-    assert.deepEqual(await evaluate(admin, fields), ["3", "32", "4", "fresh"]);
-    await evaluate(admin, pickCampaign);
-    assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "latest"]);
 
     await evaluate(admin, `(() => {
       document.querySelector("#starting").value = ${JSON.stringify(first.training.model_revision)};
@@ -717,7 +704,7 @@ async function verify(devtools, browser, origin) {
     assert.equal(continuation.character, "watcher");
     assert.equal(continuation.model_revision, first.training.model_revision);
     await waitFor(() => evaluate(admin, 'document.querySelector("dialog[open]") === null'),
-      "the workload switch and launch close the experiment dialog");
+      "the continuation closes the experiment dialog");
 
     const { playback, audit, greedy, strategicStep, tacticalStep } = await checkWideCampaign(evaluate, inspector);
     assert.equal(playback.verification, "recorded_actions");

@@ -74,11 +74,9 @@ function instrumentTraining() {
             const report = {
               bytes: encode("model " + manifest.id),
               initial_loss: 1, epochs: [[1, 1], [1, 1], [1, 1]], examples: 1, optimizer_steps: 1,
-              ...(manifest.workload === "campaign_self_play" ? {
-                analyticsBytes: encode("analytics " + manifest.id),
-                strategic_initial_loss: 1, strategic_epochs: [[1, 1], [1, 1], [1, 1]],
-                strategic_examples: 1, strategic_optimizer_steps: 1,
-              } : {}),
+              analyticsBytes: encode("analytics " + manifest.id),
+              strategic_initial_loss: 1, strategic_epochs: [[1, 1], [1, 1], [1, 1]],
+              strategic_examples: 1, strategic_optimizer_steps: 1,
             };
             worker.onmessage({ data: report });
           });
@@ -101,9 +99,7 @@ function makeResult(manifest, digest, chunk_index = 0) {
     manifest_id: manifest.id, chunk_index, peer_id: "fixture", digest,
     summary: {
       count: 1, wins: 0, losses: 1, truncated: 0, hp: 0, decisions: 1, act_ii: 0, act_iii: 0,
-      ...(manifest.workload === "campaign_self_play" ? {
-        total_floors: 1, combats: 1, combat_wins: 0, combat_hp: 0, combat_deck_size: 10, card_claims: 0, card_skips: 0,
-      } : {}),
+      total_floors: 1, combats: 1, combat_wins: 0, combat_hp: 0, combat_deck_size: 10, card_claims: 0, card_skips: 0,
     },
   });
 }
@@ -131,11 +127,7 @@ async function scenario(devtools, origin) {
     simulations: 1, ascension: 0, width: 8, heads: 1, layers: 1, learning_rate: 0.001, eval_runs: 0, character: "ironclad",
     tactical_replay_rounds: 3, strategic_replay_rounds: 1,
   }, room, key);
-  const blocked = await signAdmin("manifest", {
-    id: "blocked:1", series_id: "blocked", round: 1, rounds: 1, phase: "train", workload: "tactical_self_play",
-    start_seed: 100, chunk_size: 1, chunk_count: 1, engine_version: scope.engineVersion, model_revision: hash("blocked input"),
-    simulations: 1, ascension: 0, width: 8, heads: 1, layers: 1, learning_rate: 0.001, eval_runs: 0,
-  }, room, key);
+  const blocked = await signedManifest("blocked", 1, 1, "blocked input");
   const history = await Promise.all([1, 2, 3, 4].map((r) => signedManifest("history", r, 4, `history model ${r - 1}`, r === 4 ? 2 : 1)));
   const done = await Promise.all([1, 2, 3].map((r) => signAdmin("training", {
     manifest_id: `history:${r}`, model_revision: hash(`history model ${r}`), analytics_revision: hash(`history analytics ${r}`),

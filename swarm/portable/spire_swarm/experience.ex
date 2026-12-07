@@ -1,27 +1,12 @@
 defmodule SpireSwarm.Experience do
   @moduledoc """
-  Wire format for Tactical experience. Frames carry the structured public
+  Compact frame encoding for campaign experience. Frames carry the structured public
   feature projection, in legal-action order, with frame-local entity sharing.
   """
 
   alias SpireTactical.Features
 
   @dictionary_key {__MODULE__, :token_groups}
-
-  def episode(seed, outcome, decisions) do
-    value = [if(outcome.won, do: 1.0, else: 0.0), outcome.hp_fraction]
-
-    {frames, dictionary} =
-      with_dictionary(nil, fn ->
-        Enum.map(decisions, fn {prepared, policy, selected} ->
-          [encode_shared_frame(prepared), policy, selected]
-        end)
-      end)
-
-    [seed, outcome.hp, length(frames), value, [dictionary_entries(dictionary), frames]]
-  end
-
-  def truncated(seed, hp, selected), do: [seed, hp, length(selected), nil, selected]
 
   # Campaign continuations carry this table with their private checkpoints.
   # A decision only retains compact references after it leaves the collector.

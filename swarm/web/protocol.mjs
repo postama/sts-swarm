@@ -17,18 +17,17 @@ const fields = {
   sync: ["manifests"],
   sync_done: [],
 };
-const tacticalFields = ["model_revision", "simulations"];
 export const campaignCharacters = ["ironclad", "silent", "defect", "watcher"];
-const campaignFields = ["character", "strategic_replay_rounds", "tactical_replay_rounds"];
+const campaignFields = ["model_revision", "simulations", "character", "strategic_replay_rounds", "tactical_replay_rounds"];
 const strategicReportFields = ["strategic_initial_loss", "strategic_epochs", "strategic_examples", "strategic_optimizer_steps", "analytics_revision"];
 const learningFields = [
   "series_id", "round", "rounds", "ascension", "width", "layers", "heads", "learning_rate",
   "phase", "eval_runs", "created_at",
 ];
 const optionalLearningFields = ["eval_start_seed", "label"];
-const summaryFields = ["count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii"];
-const campaignSummaryFields = [
-  ...summaryFields, "total_floors", "combats", "combat_wins", "combat_hp", "combat_deck_size", "card_claims", "card_skips",
+const summaryFields = [
+  "count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii",
+  "total_floors", "combats", "combat_wins", "combat_hp", "combat_deck_size", "card_claims", "card_skips",
 ];
 const identifier = (value) => typeof value === "string" && /^[A-Za-z0-9_.:-]{1,128}(?![\s\S])/.test(value);
 const nonnegative = (value) => Number.isSafeInteger(value) && value >= 0;
@@ -52,21 +51,18 @@ function hasFields(value, keys) {
 const validFields = {
   hello: (m) => identifier(m.peer_id) && identifier(m.runtime) && nonnegative(m.workers) && m.workers <= 64 &&
     identifier(m.engine_version) && (m.runtime === "control_plane" ? m.workers === 0 : positive(m.workers)),
-  manifest: (m) => identifier(m.id) && ![".", ".."].includes(m.id) && validWorkload(m) &&
-    nonnegative(m.start_seed) && positive(m.chunk_size) && positive(m.chunk_count) && m.chunk_count <= maxChunks &&
-    identifier(m.engine_version) && BigInt(m.start_seed) + BigInt(m.chunk_size) * BigInt(m.chunk_count) - 1n <=
-      BigInt(Number.MAX_SAFE_INTEGER),
+  manifest: (m) => identifier(m.id) && ![".", ".."].includes(m.id) && identifier(m.engine_version) && validCampaign(m),
   claim: (m) => validChunkFields(m) && integerIn(m.ttl_ms, 1, maxLeaseMs),
   result: (m) => validChunkFields(m) && typeof m.digest === "string" && /^[0-9a-f]{64}(?![\s\S])/.test(m.digest) &&
     validSummary(m.summary),
   lifecycle: (m) => identifier(m.manifest_id) && validLifecycle(m) && positive(m.revision),
   training: (m) => identifier(m.manifest_id) && hex(m.model_revision, 32) &&
     positive(m.completed_at) && loss(m.initial_loss) && positive(m.examples) && positive(m.optimizer_steps) &&
-    epochs(m.epochs, loss) && (!Object.hasOwn(m, "strategic_epochs") ||
-      (hex(m.analytics_revision, 32) && Number.isFinite(m.strategic_initial_loss) && nonnegative(m.strategic_examples) &&
-        nonnegative(m.strategic_optimizer_steps) && (m.strategic_examples === 0
-          ? Array.isArray(m.strategic_epochs) && m.strategic_epochs.length === 0
-          : epochs(m.strategic_epochs, Number.isFinite)))),
+    epochs(m.epochs, loss) && hex(m.analytics_revision, 32) && Number.isFinite(m.strategic_initial_loss) &&
+    nonnegative(m.strategic_examples) && nonnegative(m.strategic_optimizer_steps) &&
+    (m.strategic_examples === 0
+      ? Array.isArray(m.strategic_epochs) && m.strategic_epochs.length === 0
+      : epochs(m.strategic_epochs, Number.isFinite)),
   blob_request: (m) => hex(m.digest, 32),
   blob_part: (m) => hex(m.digest, 32) && positive(m.parts) && m.parts <= maxBlobParts &&
     nonnegative(m.index) && m.index < m.parts && typeof m.data === "string" &&
@@ -83,16 +79,16 @@ const validFields = {
 };
 
 function validSummary(summary) {
-  const keys = summary?.combats !== undefined ? campaignSummaryFields : summaryFields;
-  return hasFields(summary, keys) && keys.every((key) => nonnegative(summary[key]));
+  return hasFields(summary, summaryFields) && summaryFields.every((key) => nonnegative(summary[key])) &&
+    summary.count === 1 && summary.wins + summary.losses + summary.truncated === summary.count &&
+    summary.act_iii <= summary.act_ii && summary.act_ii <= summary.count && summary.combat_wins <= summary.combats;
 }
 
-function validWorkload(m) {
-  if (!["tactical_self_play", "campaign_self_play"].includes(m.workload)) return false;
-  if (m.workload === "campaign_self_play" &&
-      (m.character !== "all" && !campaignCharacters.includes(m.character) ||
-        m.strategic_replay_rounds !== 1 || m.tactical_replay_rounds !== 3 || m.chunk_size !== 1)) return false;
-  return hex(m.model_revision, 32) && integerIn(m.simulations, 1, 64) && integerIn(m.chunk_size, 1, 4) &&
+function validCampaign(m) {
+  return m.workload === "campaign_self_play" && m.chunk_size === 1 &&
+    (m.character === "all" || campaignCharacters.includes(m.character)) &&
+    m.strategic_replay_rounds === 1 && m.tactical_replay_rounds === 3 &&
+    hex(m.model_revision, 32) && integerIn(m.simulations, 1, 64) &&
     integerIn(m.chunk_count, 1, maxChunks) && nonnegative(m.start_seed) &&
     identifier(m.series_id) && integerIn(m.rounds, 1, 20) && integerIn(m.round, 1, m.rounds) &&
     integerIn(m.ascension, 0, 13) && integerIn(m.width, 8, 128) && m.width % 2 === 0 &&
@@ -112,7 +108,7 @@ function validSeedPlan(m) {
   const evalStart = BigInt(m.eval_start_seed ?? 0);
   const evalEnd = evalStart + BigInt(m.eval_runs);
   if (evalEnd > seedLimit) return false;
-  const roundSize = BigInt(m.chunk_size) * BigInt(m.chunk_count);
+  const roundSize = BigInt(m.chunk_count);
   if (m.phase === "eval") {
     return m.id === evalId(m.series_id, m.round) && m.eval_runs > 0 &&
       m.start_seed === m.eval_start_seed && roundSize === BigInt(m.eval_runs);
@@ -130,12 +126,12 @@ function validLifecycle(message) {
 }
 
 export function sameManifest(left, right) {
-  return [...fields.manifest, ...tacticalFields, ...learningFields, ...optionalLearningFields, ...campaignFields, "room", "type", "protocol_version"]
+  return [...fields.manifest, ...learningFields, ...optionalLearningFields, ...campaignFields, "room", "type", "protocol_version"]
     .every((key) => left[key] === right[key]);
 }
 
 export function sameSummary(left, right) {
-  return campaignSummaryFields.every((key) => left[key] === right[key]);
+  return summaryFields.every((key) => left[key] === right[key]);
 }
 
 function validChunkFields(m) {
@@ -152,10 +148,10 @@ export function validate(message) {
   const authFields = admin ? ["room", "signature"] : [];
   let extra = [];
   if (type === "manifest") {
-    extra = [...tacticalFields, ...learningFields, ...optionalLearningFields.filter((key) => Object.hasOwn(message, key)),
-        ...(message.workload === "campaign_self_play" ? campaignFields : [])];
+    extra = [...learningFields, ...campaignFields,
+      ...optionalLearningFields.filter((key) => Object.hasOwn(message, key))];
   }
-  if (type === "training" && Object.hasOwn(message, "strategic_epochs")) extra = strategicReportFields;
+  if (type === "training") extra = strategicReportFields;
   if (!message || message.protocol_version !== protocolVersion || typeof type !== "string" || !Object.hasOwn(fields, type) ||
       !hasFields(message, ["type", "protocol_version", ...fields[type], ...extra, ...authFields]) || !validFields[type](message) ||
       (admin && (!validRoom(message.room) || !hex(message.signature, 64)))) {
@@ -245,9 +241,7 @@ export class ManifestState {
 
   async acceptTraining(message) {
     await verifyAdmin(message, this.#authority);
-    const campaign = this.manifest.workload === "campaign_self_play";
-    if (message.type !== "training" || message.manifest_id !== this.manifest.id || this.manifest.phase !== "train" ||
-        campaign !== Object.hasOwn(message, "strategic_epochs")) {
+    if (message.type !== "training" || message.manifest_id !== this.manifest.id || this.manifest.phase !== "train") {
       throw new Error("Unexpected training report");
     }
     if (this.#training) {
@@ -256,7 +250,7 @@ export class ManifestState {
     }
     this.#training = Object.freeze({
       ...message, epochs: Object.freeze(message.epochs.map(Object.freeze)),
-      ...(campaign ? { strategic_epochs: Object.freeze(message.strategic_epochs.map(Object.freeze)) } : {}),
+      strategic_epochs: Object.freeze(message.strategic_epochs.map(Object.freeze)),
     });
     return true;
   }
@@ -295,13 +289,6 @@ export class ManifestState {
       if (prior.digest !== message.digest) throw new Error("digest_conflict");
       if (!sameSummary(prior.summary, message.summary)) throw new Error("summary_conflict");
       return "duplicate";
-    }
-    const { summary } = message;
-    const campaign = this.manifest.workload === "campaign_self_play";
-    if (summary.count !== this.manifest.chunk_size || campaign !== Object.hasOwn(summary, "combats") ||
-        (campaign && (summary.wins + summary.losses + summary.truncated !== summary.count ||
-          summary.act_iii > summary.act_ii || summary.act_ii > summary.count || summary.combat_wins > summary.combats))) {
-      throw new Error("invalid_summary");
     }
     Object.freeze(message.summary);
     this.results.set(index, Object.freeze(message));

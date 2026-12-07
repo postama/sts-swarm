@@ -2,10 +2,9 @@ defmodule SpireSwarm.Trace do
   @moduledoc "Projects one deterministic replay into a browser-local play-by-play."
 
   alias Spire.{Action, Card, Catalog, Combat, EnemyIntent, EnemyMove, EnemyPattern}
-  alias Spire.{ModelObservation, Program, RNG, Run, RunItems, RunMap, State}
+  alias Spire.{Program, RNG, Run, RunItems, RunMap, State}
   alias Spire.Content.BoardGame.Encounters
-  alias SpireML.Tactical.{Position, Trajectory}
-  alias SpireSwarm.{CampaignSelfPlay, Experience, Rollout, Tactical}
+  alias SpireSwarm.{CampaignSelfPlay, Experience}
 
   @localization Path.expand(
                   "../../../assets/board_game_mod/resources/localization/eng",
@@ -31,71 +30,6 @@ defmodule SpireSwarm.Trace do
 
   @acts %{exordium: 1, city: 2, beyond: 3, ending: 4}
   @outcomes %{wins: :won, losses: :lost, truncated: :capped}
-
-  def tactical(seed, guide, options, expected) do
-    ascension = Keyword.get(options, :ascension, 0)
-    {game, initial} = tactical_start(seed, ascension)
-
-    {episode, final, trace} =
-      Tactical.trace(game, seed, guide, options, initial, &tactical_step/3)
-
-    if is_nil(expected) or episode == expected do
-      [^seed, _, decisions, value, _] = episode
-      trace = finish_tactical(trace, final, seed, decisions, value)
-      if expected, do: Map.put(trace, :verification, :experience_record), else: trace
-    else
-      %{error: "Replay did not match the recorded Tactical experience."}
-    end
-  end
-
-  def tactical_playback(seed, selected, expected, ascension \\ 0) do
-    {game, initial} = tactical_start(seed, ascension)
-    limit = Tactical.experience_limit()
-
-    case Trajectory.replay_actions(game.combat, selected, limit, initial, &tactical_step/3) do
-      {:ok, {final, left, trace}} ->
-        outcome = Position.outcome(final)
-
-        value =
-          if Position.terminal?(final), do: [if(outcome.won, do: 1, else: 0), outcome.hp_fraction]
-
-        decisions = limit - left
-
-        if matches_summary?(%{hp: outcome.hp, decisions: decisions, value: value}, expected) do
-          finish_tactical(trace, final, seed, decisions, value)
-          |> Map.put(:verification, :recorded_actions)
-        else
-          %{error: "Playback did not match the recorded Tactical summary."}
-        end
-
-      {:error, reason} ->
-        %{error: reason}
-    end
-  end
-
-  defp tactical_start(seed, ascension) do
-    %{combat: combat, deck: deck, relics: relics, encounter: encounter} =
-      game = Rollout.tactical_case(seed, ascension)
-
-    {game, start_combat(combat, deck, relics, encounter)}
-  end
-
-  defp tactical_step(capture, before, reference) do
-    action = ModelObservation.engine_action(before, reference)
-    {next, effects} = Combat.step(before, action)
-    {record(capture, before, action, next, effects), next}
-  end
-
-  defp finish_tactical(trace, final, seed, decisions, value) do
-    status =
-      case value do
-        nil -> :truncated
-        [win, _] when win == 1 -> :wins
-        _ -> :losses
-      end
-
-    finish(trace, final, seed, :tactical_self_play, {status, nil, decisions, 1, nil})
-  end
 
   def campaign_playback(seed, strategic, combats, expected, ascension \\ 0, character \\ "all") do
     options = [
@@ -148,24 +82,16 @@ defmodule SpireSwarm.Trace do
         true -> :truncated
       end
 
-    outcome = {status, stats.hp, stats.decisions, @acts[result.final_run.region], nil}
+    outcome = {status, stats.decisions, @acts[result.final_run.region]}
 
     result.capture
-    |> finish(result.final_run, seed, :campaign_self_play, outcome)
+    |> finish(result.final_run, seed, outcome)
     |> put_in([:summary, :floors_cleared], stats.total_floors)
     |> Map.put(:verification, verification)
   end
 
   @doc false
   def start(%Run{} = run, _deck, _relics, nil), do: campaign_start(run, true)
-
-  defp start_combat(%Combat{} = combat, copies, relics, encounter) do
-    %{
-      deck: cards(combat, copies),
-      relics: Enum.map(relics, &entity/1),
-      battle: battle(encounter)
-    }
-  end
 
   defp campaign_start(run, stream),
     do: %{floors: [floor(run, :neow, run)], battle: nil, stream: stream}
@@ -257,7 +183,7 @@ defmodule SpireSwarm.Trace do
   end
 
   @doc false
-  defp finish(trace, %Run{} = run, seed, kind, outcome) do
+  defp finish(trace, %Run{} = run, seed, outcome) do
     trace =
       if trace.battle do
         update_floor(
@@ -276,7 +202,6 @@ defmodule SpireSwarm.Trace do
       summary:
         summary(
           seed,
-          kind,
           outcome,
           player(run),
           cleared,
@@ -287,25 +212,9 @@ defmodule SpireSwarm.Trace do
     }
   end
 
-  defp finish(trace, %Combat{} = combat, seed, kind, {status, _, _, _, _} = outcome) do
+  defp summary(seed, {status, decisions, act}, actor, floors, deck, relics) do
     %{
-      summary:
-        summary(
-          seed,
-          kind,
-          outcome,
-          player(combat),
-          if(status == :wins, do: 1, else: 0),
-          trace.deck,
-          trace.relics
-        ),
-      combat: finish_battle(trace.battle, combat)
-    }
-  end
-
-  defp summary(seed, workload, {status, _, decisions, act, _}, actor, floors, deck, relics) do
-    %{
-      workload: workload,
+      workload: :campaign_self_play,
       seed: seed,
       outcome: Map.fetch!(@outcomes, status),
       hp: actor.hp,

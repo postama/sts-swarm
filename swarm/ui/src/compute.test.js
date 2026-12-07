@@ -8,7 +8,7 @@ function run(series, phase, width, ready = true) {
     start: 0,
     state: {
       manifest: {
-        id: `${series}:1:${phase}`, series_id: series, phase, width, workload: "tactical_self_play",
+        id: `${series}:1:${phase}`, series_id: series, phase, width, workload: "campaign_self_play", simulations: 1, eval_runs: 0, character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3,
         engine_version: "test", round: 1, chunk_count: 4,
       },
       lifecycle: { status: "active" },

@@ -10,15 +10,17 @@ import { encode, signAdmin, toHex, wireMessage } from "../web/protocol.mjs";
 const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
 const admin = toHex(await crypto.subtle.exportKey("raw", keys.publicKey));
 const manifest = await signAdmin("manifest", {
-  id: "work:1", series_id: "work", round: 1, rounds: 1, phase: "train", workload: "tactical_self_play",
+  id: "work:1", series_id: "work", round: 1, rounds: 1, phase: "train", workload: "campaign_self_play",
   engine_version: "engine", start_seed: 1, chunk_size: 1, chunk_count: 2, model_revision: "b".repeat(64),
   simulations: 1, ascension: 0, width: 8, heads: 1, layers: 1, learning_rate: 0.001, eval_runs: 0,
+  character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3,
 }, "test", keys.privateKey);
 const experience = ["first experience", "conflicting experience"];
 const [digest, conflictDigest] = await Promise.all(experience.map((text) => sha256(new TextEncoder().encode(text))));
 const result = wireMessage("result", {
   manifest_id: manifest.id, chunk_index: 0, peer_id: "one", digest,
-  summary: { count: 1, wins: 1, losses: 0, truncated: 0, hp: 8, decisions: 15, act_ii: 0, act_iii: 0 },
+  summary: { count: 1, wins: 1, losses: 0, truncated: 0, hp: 8, decisions: 15, act_ii: 0, act_iii: 0,
+          total_floors: 2, combats: 1, combat_wins: 1, combat_hp: 1, combat_deck_size: 10, card_claims: 0, card_skips: 0 },
 });
 
 test("hash checks, room isolation, and concurrent write-once indexes survive reopening the disk store", async (t) => {

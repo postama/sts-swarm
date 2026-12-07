@@ -1,7 +1,4 @@
-export const workloadNames = {
-  tactical_self_play: "Tactical Self-Play",
-  campaign_self_play: "Full-Run Self-Play",
-};
+export const workloadName = "Full-Run Self-Play";
 
 export const short = (value) => value?.slice(0, 8) ?? "—";
 export const rate = (peer) => peer.slotSimsPerSec.reduce((total, value) => total + value, 0);
@@ -17,65 +14,45 @@ export function experimentId(timestamp) {
 }
 
 export function summary(results) {
-  const total = { count: 0, wins: 0, losses: 0, truncated: 0, hp: 0, decisions: 0, act_ii: 0, act_iii: 0 };
-  const campaign = { combats: 0, combat_wins: 0, combat_hp: 0, combat_deck_size: 0, card_claims: 0, card_skips: 0 };
-  let hasCampaign = false;
-  let floors = 0;
-  let floorRuns = 0;
+  const total = {
+    count: 0, wins: 0, losses: 0, truncated: 0, hp: 0, decisions: 0, act_ii: 0, act_iii: 0,
+    combats: 0, combat_wins: 0, combat_hp: 0, combat_deck_size: 0, card_claims: 0, card_skips: 0, total_floors: 0,
+  };
   for (const { summary } of results) {
-    for (const key of Object.keys(total)) total[key] += summary[key] ?? 0;
-    if (summary.combats != null) {
-      hasCampaign = true;
-      for (const key of Object.keys(campaign)) campaign[key] += summary[key];
-    }
-    if (summary.total_floors != null) {
-      floors += summary.total_floors;
-      floorRuns += summary.count;
-    }
+    for (const key of Object.keys(total)) total[key] += summary[key];
   }
-  const cardOffers = campaign.card_claims + campaign.card_skips;
+  const cardOffers = total.card_claims + total.card_skips;
   return {
     ...total,
-    ...(hasCampaign ? {
-      ...campaign,
-      meanCombatHp: campaign.combats ? campaign.combat_hp / campaign.combats : null,
-      meanDeckSize: campaign.combats ? campaign.combat_deck_size / campaign.combats : null,
-      cardClaimRate: cardOffers ? campaign.card_claims / cardOffers : null,
-    } : {}),
-    ...(floorRuns ? { total_floors: floors, meanFloors: floors / floorRuns } : {}),
+    meanCombatHp: total.combats ? total.combat_hp / total.combats : null,
+    meanDeckSize: total.combats ? total.combat_deck_size / total.combats : null,
+    cardClaimRate: cardOffers ? total.card_claims / cardOffers : null,
+    meanFloors: total.count ? total.total_floors / total.count : null,
     win: total.count ? 100 * total.wins / total.count : null,
     meanHp: total.count ? total.hp / total.count : null,
   };
 }
 
-export function gameplayStats(total, workload) {
+export function gameplayStats(total) {
   const mean = (sum) => total.count ? sum / total.count : null;
   const decimal = (value) => value?.toFixed(1) ?? "—";
   const percent = (value) => value == null ? "—" : `${decimal(value)}%`;
-  if (workload === "campaign_self_play") {
-    return [
-      ["Mean Floors", decimal(total.meanFloors)],
-      ["Act II %", percent(mean(100 * total.act_ii))],
-      ["Act III %", percent(mean(100 * total.act_iii))],
-      ["Win %", percent(total.win)],
-      ["Mean Combat HP", decimal(total.meanCombatHp)],
-      ["Mean Deck Size", decimal(total.meanDeckSize)],
-    ];
-  }
   return [
+    ["Mean Floors", decimal(total.meanFloors)],
+    ["Act II %", percent(mean(100 * total.act_ii))],
+    ["Act III %", percent(mean(100 * total.act_iii))],
     ["Win %", percent(total.win)],
-    ["Mean HP", decimal(total.meanHp)],
-    ["Mean Decisions", decimal(mean(total.decisions))],
+    ["Mean Combat HP", decimal(total.meanCombatHp)],
+    ["Mean Deck Size", decimal(total.meanDeckSize)],
   ];
 }
 
-export function seedRange(manifest, index) {
-  const start = manifest.start_seed + index * manifest.chunk_size;
-  return manifest.chunk_size === 1 ? `Seed ${start}` : `Seeds ${start}–${start + (manifest.chunk_size - 1)}`;
+export function seedLabel(manifest, index) {
+  return `Seed ${manifest.start_seed + index}`;
 }
 
 export function runProgress(manifest, completed) {
-  return `${completed} / ${manifest.chunk_count * manifest.chunk_size} runs`;
+  return `${completed} / ${manifest.chunk_count} runs`;
 }
 
 export function runStatus({ manifest, lifecycle, results }, peers) {
@@ -102,8 +79,6 @@ export const chartMetrics = {
   act_ii: { label: "Act II %", percent: true },
   act_iii: { label: "Act III %", percent: true },
   wins: { label: "Win %", percent: true },
-  hp: { label: "Mean HP", percent: false },
-  loss: { label: "Training loss", percent: false },
   total_floors: { label: "Mean Floors", percent: false },
   combat_hp: { label: "Mean Combat HP", percent: false, denominator: "combats" },
   combat_deck_size: { label: "Mean Deck Size", percent: false, denominator: "combats" },
@@ -111,20 +86,17 @@ export const chartMetrics = {
   tactical_loss: { label: "Tactical loss", percent: false },
 };
 
-export function metricsFor(workload, rounds = false) {
-  if (workload === "campaign_self_play") {
-    return ["total_floors", "act_ii", "act_iii", "wins", "combat_hp", "combat_deck_size",
-      ...(rounds ? ["strategic_loss", "tactical_loss"] : [])];
-  }
-  return rounds && workload === "tactical_self_play" ? ["wins", "hp", "loss"] : ["wins", "hp"];
+export function metricsFor(rounds = false) {
+  return ["total_floors", "act_ii", "act_iii", "wins", "combat_hp", "combat_deck_size",
+    ...(rounds ? ["strategic_loss", "tactical_loss"] : [])];
 }
 
 export function trainingLosses(training) {
   if (!training) return [];
-  return training.strategic_epochs ? [
+  return [
     ["Strategic loss", training.strategic_epochs.at(-1)?.[0] ?? null],
     ["Tactical loss", training.epochs.at(-1)[0]],
-  ] : [["Training loss", training.epochs.at(-1)[0]]];
+  ];
 }
 
 function metricValue(count, total, metric) {
@@ -137,9 +109,9 @@ function experimentSeries(metric, data) {
 
 const ascensionOf = (manifest) => manifest.ascension;
 
-export function ascensionsFor(experiments, workload) {
+export function ascensionsFor(experiments) {
   const launches = experiments.filter(({ manifest }) =>
-    manifest.workload === workload && manifest.round === 1 && manifest.phase !== "eval");
+    manifest.round === 1 && manifest.phase !== "eval");
   const launchedAt = ({ manifest }) => {
     const id = manifest.series_id;
     return timeOrderedId.test(id) ? parseInt(id.slice(0, 13).replace("-", ""), 16) : manifest.created_at;
@@ -147,16 +119,15 @@ export function ascensionsFor(experiments, workload) {
   const levels = launches.toReversed().sort((a, b) => launchedAt(b) - launchedAt(a))
     .map(({ manifest }) => ascensionOf(manifest));
   // A peer can receive later rounds before it receives the launch.
-  return [...new Set([...levels, ...experiments.filter(({ manifest }) => manifest.workload === workload)
-    .map(({ manifest }) => ascensionOf(manifest))])];
+  return [...new Set([...levels, ...experiments.map(({ manifest }) => ascensionOf(manifest))])];
 }
 
-export function filterExperiments(experiments, workload, ascension) {
-  return experiments.filter(({ manifest }) => manifest.workload === workload && ascensionOf(manifest) === ascension);
+export function filterExperiments(experiments, ascension) {
+  return experiments.filter(({ manifest }) => ascensionOf(manifest) === ascension);
 }
 
 const runCount = (run) => run.results.reduce((count, { summary }) => count + summary.count, 0);
-const plannedRuns = (manifest) => manifest.chunk_size * manifest.chunk_count;
+const plannedRuns = (manifest) => manifest.chunk_count;
 const isComplete = ({ manifest, results }) => results.length === manifest.chunk_count;
 const hasEval = (round) => round?.evaluation && isComplete(round.evaluation);
 export const latestEvaluation = (rounds) => rounds.findLast(hasEval);
@@ -265,7 +236,7 @@ function seriesStatus(latest, evaluation, roundsCompleted, roundsTotal, peers) {
   return roundsCompleted === roundsTotal ? "Complete" : "Queued";
 }
 
-export function comparisonData(groups, workload, ascension, peers) {
+export function comparisonData(groups, ascension, peers) {
   const rows = groups.map(({ id, manifest, rounds }) => {
     const latest = rounds.at(-1);
     const latestRound = (latest.run ?? latest.evaluation).manifest.id;
@@ -276,11 +247,9 @@ export function comparisonData(groups, workload, ascension, peers) {
     const roundsTotal = manifest.rounds;
     const evalMetrics = total ? {
       winPercent: total.win,
-      ...(workload === "campaign_self_play" ? {
-        meanFloors: total.meanFloors ?? null,
-        actIIPercent: metricValue(total.count, total.act_ii, "act_ii"),
-        actIIIPercent: metricValue(total.count, total.act_iii, "act_iii"),
-      } : { meanHp: total.meanHp }),
+      meanFloors: total.meanFloors,
+      actIIPercent: metricValue(total.count, total.act_ii, "act_ii"),
+      actIIIPercent: metricValue(total.count, total.act_iii, "act_iii"),
     } : null;
     return {
       seriesId: id, label: seriesLabel(id, manifest), latestRound,
@@ -297,7 +266,7 @@ export function comparisonData(groups, workload, ascension, peers) {
       status: seriesStatus(latest, evalRound, roundsCompleted, roundsTotal, peers),
     };
   });
-  return { workload, ascension, rows };
+  return { workload: "campaign_self_play", ascension, rows };
 }
 
 export function convergenceData(manifest, results, metric) {
@@ -310,7 +279,7 @@ export function convergenceData(manifest, results, metric) {
     return metricValue(count, total, metric);
   });
   return {
-    labels: chunks.map(({ chunk_index }) => seedRange(manifest, chunk_index)),
+    labels: chunks.map(({ chunk_index }) => seedLabel(manifest, chunk_index)),
     series: experimentSeries(metric, values),
   };
 }

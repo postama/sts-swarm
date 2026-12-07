@@ -33,7 +33,6 @@ const second = round("alpha", 2, { outcomes: ["wins"] });
 const third = round("beta", 1, { created_at: 3, character: "silent" });
 const higher = round("alpha", 3, { ascension: 4 });
 const evalRound = round("alpha", 4, { phase: "eval" });
-const tactical = round("other", 2, { workload: "tactical_self_play" });
 const untrained = { ...round("alpha", 5), training: null };
 const rollup = (by_character) => ({ version: 1, by_character });
 const rollups = new Map([
@@ -53,7 +52,7 @@ const rollups = new Map([
   ["alpha:3", rollup({ ironclad: totals({ floors: 100 }) })],
   ["beta:1", rollup({ silent: totals({ killed_by: { [secondKiller]: 1 } }) })],
 ]);
-const experiments = [third, higher, second, tactical, first, evalRound, untrained];
+const experiments = [third, higher, second, first, evalRound, untrained];
 const view = (overrides = {}) => aggregateTrends(experiments, rollups, { ascension: 0, ...overrides });
 
 test("trends merges campaign rounds and character buckets within the selected Ascension", () => {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
-import { launchTactical, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
+import { launchCampaign, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
@@ -57,7 +57,7 @@ async function injectFault(holdCount) {
 
 function resultContents(report) {
   assert.equal(report.results.length, report.manifest.chunk_count);
-  assert.equal(report.manifest.workload, "tactical_self_play");
+  assert.equal(report.manifest.workload, "campaign_self_play");
   return report.results.map(({ chunk_index, digest, summary }) => [chunk_index, digest, summary])
     .sort(([a], [b]) => a - b);
 }
@@ -87,7 +87,7 @@ async function inRoom(devtools, origin, name, run) {
     live.delete(tab);
   };
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
-  const click = (tab, action) => action === "launch" ? launchTactical(devtools, tab) :
+  const click = (tab, action) => action === "launch" ? launchCampaign(devtools, tab, 9) :
     waitFor(() => evaluate(tab, `(() => {
       const button = document.querySelector('[data-series-action="${action}"]:enabled');
       button?.click();

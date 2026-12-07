@@ -29,11 +29,9 @@ export const runEnderColumns = [
   ["name", "Encounter"], ["deaths", "Deaths", integer], ["lossShare", "% of losses", percent],
 ];
 
-const workload = "campaign_self_play";
-
 export function campaignRounds(experiments) {
   return experiments.filter(({ manifest, training }) =>
-    manifest.workload === workload && manifest.phase === "train" && training?.analytics_revision);
+    manifest.phase === "train" && training?.analytics_revision);
 }
 
 export function matchingRounds(experiments, { ascension, series = "all", character = "all" }) {

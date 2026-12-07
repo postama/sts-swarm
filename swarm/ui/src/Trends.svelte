@@ -21,7 +21,7 @@
   let notice = $state("");
 
   let rounds = $derived(campaignRounds(report.experiments));
-  let ascensions = $derived(ascensionsFor(rounds, "campaign_self_play"));
+  let ascensions = $derived(ascensionsFor(rounds));
   let ascension = $derived(ascensions.includes(ascensionChoice) ? ascensionChoice : ascensions[0] ?? 0);
   let seriesOptions = $derived(new Map(rounds.filter(({ manifest }) => manifest.ascension === ascension)
     .map(({ manifest }) => [manifest.series_id, manifest.label])));

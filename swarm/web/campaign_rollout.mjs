@@ -2,7 +2,7 @@ import { campaignSchemaFor } from "./campaign_model.mjs";
 import { defaultArchitecture } from "./tactical_schema.mjs";
 import { createWorker } from "./worker_pool.mjs";
 
-export function watchCampaignFloors(vm, signal, onFloor) {
+function watchCampaignFloors(vm, signal, onFloor) {
   return onFloor && vm.onEvent(({ replayFloor }) => {
     if (replayFloor !== undefined && !signal.aborted) onFloor(JSON.parse(replayFloor));
   });

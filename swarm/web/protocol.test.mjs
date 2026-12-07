@@ -5,22 +5,23 @@ import { delta, evalId, inventory, ManifestState, maxLeaseMs, pinAuthority, same
 const room = "experiments";
 const revision = "a".repeat(64);
 const train = {
-  id: "series:2", series_id: "series", round: 2, rounds: 3, phase: "train", workload: "tactical_self_play",
-  start_seed: 110, chunk_size: 2, chunk_count: 5, engine_version: "test", model_revision: revision, simulations: 4,
-  ascension: 13, width: 32, heads: 4, layers: 2, learning_rate: 0.001, eval_runs: 8, eval_start_seed: 130,
+  id: "series:2", series_id: "series", round: 2, rounds: 3, phase: "train", workload: "campaign_self_play",
+  start_seed: 105, chunk_size: 1, chunk_count: 5, engine_version: "test", model_revision: revision, simulations: 1,
+  ascension: 13, width: 32, heads: 4, layers: 2, learning_rate: 0.001, eval_runs: 0,
+  character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3,
   label: "Wide model",
 };
 
 test("learned manifests validate signed settings and the entire training seed span", async () => {
   const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
-  const manifest = await signAdmin("manifest", train, room, privateKey);
+  const manifest = await signAdmin("manifest", { ...train, eval_runs: 8, eval_start_seed: 115 }, room, privateKey);
   assert(manifest.created_at > 0);
   assert.equal(validate({ ...manifest, eval_start_seed: 92 }).eval_runs, 8);
   const { eval_start_seed, ...withoutSeed } = manifest;
   assert.throws(() => validate(withoutSeed), /invalid_message/);
   assert.equal(validate({ ...withoutSeed, eval_runs: 0 }).eval_runs, 0);
   for (const change of [
-    { eval_start_seed: 93 }, { eval_start_seed: 100 }, { eval_start_seed: 129 },
+    { eval_start_seed: 93 }, { eval_start_seed: 100 }, { eval_start_seed: 114 }, { chunk_size: 2 },
     { eval_start_seed: Number.MAX_SAFE_INTEGER }, { eval_runs: 257 }, { start_seed: 0 },
     { width: 31 }, { heads: 3 }, { layers: 5 }, { learning_rate: Infinity }, { ascension: 14 },
     { label: " untrimmed" }, { created_at: 0 }, { phase: "eval" },
@@ -40,11 +41,14 @@ test("signed evaluation manifests and report timestamps survive reconciliation",
   const manifest = await signAdmin("manifest", train, room, keys.privateKey);
   const report = await signAdmin("training", {
     manifest_id: train.id, model_revision: "b".repeat(64), initial_loss: 1, examples: 3, optimizer_steps: 3,
-    epochs: [[1, 1], [0.9, 1], [0.8, 1]],
+    epochs: [[1, 1], [0.9, 1], [0.8, 1]], analytics_revision: "c".repeat(64),
+    strategic_initial_loss: 0, strategic_epochs: [], strategic_examples: 0, strategic_optimizer_steps: 0,
   }, room, keys.privateKey);
+  const { analytics_revision, ...withoutAnalytics } = report;
+  assert.throws(() => validate(withoutAnalytics), /invalid_message/);
   const evaluation = await signAdmin("manifest", {
-    ...train, id: evalId(train.series_id, train.round), phase: "eval", model_revision: report.model_revision,
-    start_seed: train.eval_start_seed, chunk_size: 1, chunk_count: train.eval_runs,
+    ...train, eval_runs: 8, eval_start_seed: 115, id: evalId(train.series_id, train.round), phase: "eval", model_revision: report.model_revision,
+    start_seed: 115, chunk_count: 8,
   }, room, keys.privateKey);
   assert.throws(() => validate({ ...evaluation, start_seed: evaluation.start_seed + 1 }), /invalid_message/);
   assert.throws(() => validate({ ...evaluation, chunk_count: evaluation.chunk_count + 1 }), /invalid_message/);
@@ -89,4 +93,19 @@ test("claim TTL gives skewed peers the same lease duration on their local clocks
   for (const ttl_ms of [0, maxLeaseMs + 1, 1.5]) assert.throws(() => validate({ ...claim, ttl_ms }), /invalid_message/);
   const { ttl_ms, ...oldClaim } = claim;
   assert.throws(() => validate({ ...oldClaim, expires_at: 1000 + ttl_ms }), /invalid_message/);
+});
+
+test("a result requires a consistent single-campaign summary", () => {
+  const summary = {
+    count: 1, wins: 0, losses: 1, truncated: 0, hp: 0, decisions: 25, act_ii: 0, act_iii: 0,
+    total_floors: 3, combats: 2, combat_wins: 1, combat_hp: 5, combat_deck_size: 20, card_claims: 1, card_skips: 0,
+  };
+  const result = wireMessage("result", {
+    manifest_id: train.id, chunk_index: 0, peer_id: "worker", digest: revision, summary,
+  });
+  const { total_floors, ...incomplete } = summary;
+  for (const invalid of [incomplete, { ...summary, count: 2 }, { ...summary, truncated: 1 },
+    { ...summary, act_iii: 1 }, { ...summary, combat_wins: 3 }]) {
+    assert.throws(() => validate({ ...result, summary: invalid }), /invalid_message/);
+  }
 });

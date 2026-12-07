@@ -3,8 +3,9 @@
 A 100% browser-native, peer-to-peer compute and reinforcement-learning swarm
 for `:spire`. Browsers run the same deterministic Elixir simulator in
 WebAssembly (Popcorn 1.0.2), exchange manifests, chunks, models, and
-experience blobs over WebRTC DataChannels, and train both Tactical (combat
-MCTS) and Strategic (full-run PPO-Clip + GAE) models in Web Workers using pure
+experience blobs over WebRTC DataChannels. Full-Run Self-Play is the sole
+browser workload and trains Tactical (combat MCTS) and Strategic (full-run
+PPO-Clip + GAE) models in Web Workers using pure
 `Float32Array` autograd and Adam—with no required native learner or cloud
 artifact store.
 
@@ -14,17 +15,17 @@ The Svelte 5 + Vite + Tailwind + Chart.js app in `ui/` opens in **zero-WASM
 control mode** by default (`/` or `/control.html`), joining room `main` with a
 browser-local Ed25519 admin keypair:
 
-- **Experiments & Empirical Comparison Lab:** Launch concurrent Tactical
-  Self-Play and Full-Run Self-Play (`All` 4 characters or a specific character)
+- **Experiments & Empirical Comparison Lab:** Launch concurrent
+  Full-Run Self-Play experiments (`All` 4 characters or a specific character)
   at Ascension `0..13`. Configure model `width`
   (`8..128`), `depth` (`layers`, `1..4`), `heads` (`1..8`), `learning_rate`, optional
   `label`, and disjoint paired **Held-out Eval** seeds (run deterministically
   with noise disabled and highest-visit/greedy selection after each round).
-  Compare concurrent series on **Progress Across Runs** (filtered by Workload
-  and Ascension, toggling **Held-out Eval** vs. **Training Self-Play** and
-  **Cumulative Runs** vs. **Elapsed Time**) and export the side-by-side
+  Filter concurrent series by Ascension in **Progress Across Runs**, switch
+  between **Held-out Eval** and **Training Self-Play**, and plot **Cumulative Runs**
+  or **Elapsed Time**. Export the side-by-side
   **Experiment Comparison** table as Markdown or JSON.
-- **Instant Run Inspector:** Click any seed range on a completed chunk to
+- **Instant Run Inspector:** Click any seed on a completed chunk to
   replay decisions and combat turns directly from recorded public action
   indices (~283 ms), with an optional full model audit that re-runs self-play
   with the pinned model and verifies the exact experience record.
@@ -131,6 +132,8 @@ appropriately before public exposure.
   signaling. Peers reject mismatched `engine_version` handshakes before sync,
   and IndexedDB `v3` (`spire-swarm`) scopes records by
   `[room, publicHex, engine_version]` and prunes superseded engines on load.
+  Switching to the campaign-only workload changes this fingerprint, starting
+  a new scope for browser peers and cached experiments.
 - **Leaderless WebRTC mesh & signed authority:** Protocol v3 signs manifests,
   lifecycle revisions (`active` / `paused` / `canceled`), and training reports
   with Ed25519 over canonical sorted-key JSON. Chunk claims use relative
@@ -145,7 +148,7 @@ appropriately before public exposure.
   retaining recent models and all compact `analytics_revision` rollups. The
   admin eagerly prefetches experience blobs as results arrive and uses
   per-series backoff to prevent head-of-line blocking.
-- **Encode-Board-Once Float32 model (`STW2` / `SWC2`):** Both Tactical and
+- **Encode-Board-Once Float32 campaign model (`SWC2`):** Both Tactical and
   Strategic models use pre-RMSNorm board attention, catalog-generated 4-character
   vocabularies, sparse action joins (`STI2`), and dynamic `(width, heads, layers,
   learning_rate)` parameters. Tactical uses pure AlphaZero MCTS; Strategic uses
@@ -182,7 +185,6 @@ node web/control_test.mjs --headless --skip-build
 node web/resilience_test.mjs --headless --skip-build
 node web/mesh_endurance_test.mjs --headless
 node web/compute_endurance_test.mjs --headless --skip-build
-node web/browser_learn_test.mjs --headless --skip-build
 node web/campaign_learn_test.mjs --headless --skip-build
 ```
 

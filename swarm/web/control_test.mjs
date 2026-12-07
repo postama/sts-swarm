@@ -6,7 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { convergenceData, shortExperiment } from "../ui/src/metrics.js";
-import { launchTactical, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { launchCampaign, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
@@ -232,27 +232,27 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     document.querySelector("#new-title").textContent,
     document.querySelector("#runs").valueAsNumber,
     document.querySelector("#simulations").valueAsNumber,
-    document.querySelector("#workload") === null,
+    document.querySelector("#self-play-workload") === null,
     document.querySelector("#starting").value,
-  ]`), ["Tactical Self-Play", 32, 4, true, "fresh"]);
+  ]`), ["Full-Run Self-Play", 8, 4, true, "fresh"]);
   assert.deepEqual(await evaluate(main, `["ascension", "width", "layers", "heads", "learning-rate", "eval-runs", "eval-start-seed"]
-    .map(id => document.getElementById(id).valueAsNumber)`), [0, 16, 1, 2, 0.003, 16, 1_000_000]);
+    .map(id => document.getElementById(id).valueAsNumber)`), [0, 16, 1, 2, 0.003, 8, 1_000_000]);
   assert.equal(await evaluate(main, 'document.querySelector("#experiment-label").maxLength'), 48);
   await evaluate(main, 'document.querySelector("#heads").value = 3');
   await click(main, "launch");
   assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /Heads must divide Width/);
   await evaluate(main, `
     document.querySelector("#heads").value = 2;
-    document.querySelector("#eval-start-seed").value = 196;
+    document.querySelector("#eval-start-seed").value = 124;
   `);
   await click(main, "launch");
-  assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /outside the training range \(101–196\)/);
+  assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /outside the training range \(101–124\)/);
   assert.equal(await evaluate(main, 'window.swarmStatus().experiments.length'), 0);
   await evaluate(main, `for (const [id, value] of Object.entries({
     runs: 2, rounds: 1, simulations: 1, ascension: 1, "eval-runs": 0, width: 8, heads: 1,
   })) document.getElementById(id).value = value`);
   await click(main, "launch");
-  const [launched] = await until([main], "signed Tactical launch", ([view]) => view.manifest);
+  const [launched] = await until([main], "signed campaign launch", ([view]) => view.manifest);
   assert.equal(launched.manifest.ascension, 1);
   await seriesAction(main, launched.manifest.series_id, "pause");
   await until([main], "signed pause saved", ([view]) => !view.busy && view.lifecycle.status === "paused");
@@ -272,7 +272,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.ok((await cacheKeys(invited)).flat().every(([room]) => room !== legacyScope[0]),
     "Opening v3 drops records from both legacy stores");
   assert.equal(await evaluate(invited, 'Object.keys(localStorage).some((key) => key.startsWith("spire-admin:"))'), false);
-  const [finished] = await until([main], "the Tactical round completes and trains",
+  const [finished] = await until([main], "the campaign round completes and trains",
     ([view]) => view.results.length === 2 && view.experiments[0]?.training);
   await devtools.close(invited);
   const cached = await devtools.open(`${origin}/swarm.html`, undefined, workerBrowser);
@@ -302,30 +302,30 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
       otherScopes.map((scope) => [...scope, "test-record"]), "Startup prunes only the old engine in this room and pin");
   }
   await waitFor(() => evaluate(recovered, 'document.querySelector("#chart-ascension")?.value === "1" && ' +
-    'Boolean(document.querySelector("[data-series]"))'), "the restored Tactical series renders at Ascension 1");
+    'Boolean(document.querySelector("[data-series]"))'), "the restored campaign series renders at Ascension 1");
   await click(recovered, "copy-comparison");
   const comparison = await evaluate(recovered, "window.copiedText");
-  assert.match(comparison, /Tactical Self-Play · Ascension 1/);
+  assert.match(comparison, /Full-Run Self-Play · Ascension 1/);
   assert.ok(comparison.includes(local.manifest.series_id));
   await devtools.call("Browser.setDownloadBehavior", { behavior: "allow", downloadPath });
   await click(recovered, "export-comparison");
   const table = await waitFor(async () => {
     try {
-      return JSON.parse(await readFile(join(downloadPath, "tactical_self_play-a1-comparison.json"), "utf8"));
+      return JSON.parse(await readFile(join(downloadPath, "campaign_self_play-a1-comparison.json"), "utf8"));
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
   }, "the browser downloads the filtered comparison JSON");
-  assert.deepEqual([table.workload, table.ascension, table.rows.length], ["tactical_self_play", 1, 1]);
+  assert.deepEqual([table.workload, table.ascension, table.rows.length], ["campaign_self_play", 1, 1]);
   assert.deepEqual([table.rows[0].seriesId, table.rows[0].runsCompleted, table.rows[0].status],
     [local.manifest.series_id, 2, "Complete"]);
   await evaluate(recovered, 'document.querySelector("[data-series] button").click()');
   assert.ok(await evaluate(recovered, 'Boolean(document.querySelector("#copy-summary"))'));
   await evaluate(recovered, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
-  await selectOption(recovered, "chart-workload", "tactical_self_play");
+  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-workload") === null'), true);
   assert.deepEqual(await evaluate(recovered, '[...document.querySelector("#chart-metric").options].map(({text}) => text)'),
-    ["Win %", "Mean HP", "Training loss"]);
-  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-metric").value'), "wins");
+    ["Mean Floors", "Act II %", "Act III %", "Win %", "Mean Combat HP", "Mean Deck Size", "Strategic loss", "Tactical loss"]);
+  assert.equal(await evaluate(recovered, 'document.querySelector("#chart-metric").value'), "total_floors");
 
   const { browserContextId: syncContextId } = await devtools.call("Target.createBrowserContext");
   const older = await devtools.open(recoveryUrl.href, undefined, {
@@ -361,12 +361,12 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(recipient.locallyExecuted, 0);
   await devtools.call("Target.disposeBrowserContext", { browserContextId: syncContextId });
 
-  await waitFor(() => evaluate(recovered, selectExperiment(local.manifest.id)), "the cached Tactical round opens");
-  await chartText(recovered, "Convergence", "Seed range");
+  await waitFor(() => evaluate(recovered, selectExperiment(local.manifest.id)), "the cached campaign round opens");
+  await chartText(recovered, "Convergence", "Seed");
   await chartText(recovered, "Convergence", "Seed 101");
   await chartText(recovered, "Convergence", "Seed 102");
-  await selectOption(recovered, "convergence-metric", "hp");
-  await chartText(recovered, "Convergence", "Mean HP");
+  await selectOption(recovered, "convergence-metric", "combat_hp");
+  await chartText(recovered, "Convergence", "Mean Combat HP");
   const convergence = convergenceData(local.manifest, ordered(local.results).reverse(), "wins");
   assert.deepEqual(convergence.labels, ["Seed 101", "Seed 102"]);
   const wins = local.results.reduce((sum, { summary }) => sum + summary.wins, 0);
@@ -380,15 +380,15 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   const meanHp = total.hp / total.count;
   const peerId = local.results[0].peer_id;
   for (const line of [
-    "## Tactical Self-Play experiment", `- Experiment ID: \`${local.manifest.id}\``,
+    "## Full-Run Self-Play experiment", `- Experiment ID: \`${local.manifest.id}\``,
     "- Seeds: 101–102", "- Chunks completed: 2/2", "- Status: Complete", "- Rollouts: 2",
     `- Win rate: ${win.toFixed(1)}%`, `- Mean terminal HP: ${meanHp.toFixed(1)}`,
-    "- Aggregate sims/s: 0.0",
+    `- Mean Floors: ${(total.total_floors / total.count).toFixed(1)}`,
   ]) assert.ok(markdown.split("\n").includes(line), `Missing Markdown line ${line}`);
 
   await devtools.call("Browser.setDownloadBehavior", { behavior: "allow", downloadPath });
   await click(recovered, "export-json");
-  const filename = join(downloadPath, `tactical_self_play-${shortExperiment(local.manifest.id)}.json`);
+  const filename = join(downloadPath, `campaign_self_play-${shortExperiment(local.manifest.id)}.json`);
   const exported = await waitFor(async () => {
     try {
       return JSON.parse(await readFile(filename, "utf8"));
@@ -396,9 +396,11 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
       if (error.code !== "ENOENT") throw error;
     }
   }, "the browser downloads an experiment JSON file");
-  assert.deepEqual(exported, {
+  assert.deepEqual(Object.fromEntries(Object.keys(total).map((key) => [key, exported.aggregate[key]])), total);
+  assert.deepEqual([exported.aggregate.win, exported.aggregate.meanHp, exported.aggregate.chunksCompleted], [win, meanHp, 2]);
+  const { aggregate, ...exportedRun } = exported;
+  assert.deepEqual(exportedRun, {
     manifest: local.manifest, lifecycle: local.lifecycle, status: "Complete",
-    aggregate: { ...total, win, meanHp, chunksCompleted: 2, chunksTotal: 2, simsPerSec: 0 },
     perPeer: [{ peerId, chunks: 2 }],
     chunks: ordered(local.results),
   });
@@ -408,20 +410,21 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await evaluate(recovered, "window.allowReplayWorker = true");
   for (const [index, result] of ordered(local.results).entries()) {
     await evaluate(recovered, `document.querySelectorAll('button[aria-label^="Inspect seed"]')[${index}].click()`);
-    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-seed").valueAsNumber'), 101 + index);
+    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-title + p").textContent'), `Full-Run Self-Play · Seed ${101 + index}`);
     await waitFor(() => evaluate(recovered, `(() => {
       const error = document.querySelector("#run-inspector [role=alert]");
       if (error) throw new Error(error.textContent);
       return document.querySelector("#inspector-verification")?.textContent === "Replayed from recorded actions";
-    })()`), "the inspector replays the Tactical seed");
-    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-hp").textContent'),
-      `${result.summary.hp}/10`);
+    })()`), "the inspector replays the campaign seed");
+    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-hp").textContent.split("/")[0]'),
+      String(result.summary.hp));
     assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-decisions").textContent'),
       String(result.summary.decisions));
     assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-summary").dataset.outcome'),
       result.summary.wins ? "won" : result.summary.losses ? "lost" : "capped");
+    await evaluate(recovered, 'document.querySelector("[data-floor-combat]").closest("button").click()');
     await waitFor(() => evaluate(recovered, 'Boolean(document.querySelector("#run-inspector .combat-turn"))'),
-      "the Tactical combat turn log renders");
+      "the campaign combat turn log renders");
     await evaluate(recovered, 'document.querySelector("#run-inspector button").click()');
     await waitFor(() => evaluate(recovered, '!document.querySelector("#run-inspector")'), "the inspector closes");
   }
@@ -508,7 +511,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(invite.hash, "");
   assert.equal(await evaluate(phone, "window.copiedText"), invite.href);
   await click(phone, "show-experiments");
-  await launchTactical(devtools, phone);
+  await launchCampaign(devtools, phone, 9);
   const [queued] = await until([phone], "signed manifest queued before workers connect", ([view]) =>
     view.manifest && view.activeWorkers === 0 && view.lifecycle.status === "active");
   assert.equal(queued.manifest.engine_version, engineVersion);
@@ -530,7 +533,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   });
   assert.equal(await evaluate(first, 'document.querySelector("#launch, [data-series-action], #pause, #cancel") === null'), true);
   await waitFor(() => evaluate(first, `[...document.querySelectorAll("#contributor-view li")].some((item) =>
-    item.textContent.includes("Tactical Self-Play") && item.textContent.includes("Round 1/"))`), "active contributor work renders");
+    item.textContent.includes("Full-Run Self-Play") && item.textContent.includes("Round 1/"))`), "active contributor work renders");
 
   // Send through negotiated DataChannels from the worker's page, including its own unrelated signing key.
   const { type, protocol_version, room, signature, ...body } = queued.manifest;
@@ -547,7 +550,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     view.manifest && view.results.length > 0 && view.results.length < view.manifest.chunk_count && view.simsPerSec > 0 &&
     view.compute.every((peer) => peer.slotSimsPerSec.some((value) => value > 0)) &&
     [a, b].every(({ manifest }) => manifest?.id === view.manifest.id));
-  assert.equal(running.manifest.chunk_count, 17);
+  assert.equal(running.manifest.chunk_count, 9);
   assert.equal(running.runtime, "control_plane");
   assert.equal(running.workers, 0);
   for (const status of ["paused", "canceled"]) {
@@ -559,7 +562,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
       lifecycle.status === "active" && lifecycle.revision === 0));
 
   await evaluate(phone, selectExperiment(running.manifest.id));
-  await waitFor(() => evaluate(phone, 'document.querySelector("table[aria-label] tbody tr")?.cells.length === 6'),
+  await waitFor(() => evaluate(phone, 'document.querySelector("table[aria-label] tbody tr")?.cells.length === 9'),
     "experiment detail renders attributed chunk results");
   assert.equal(await evaluate(phone, `(() => {
     const table = document.querySelector('[aria-label="Experiment results"]');
@@ -592,7 +595,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   }
   assert.ok(completed.slice(1).every(({ locallyExecuted }) => locallyExecuted > 0));
 
-  await launchTactical(devtools, phone);
+  await launchCampaign(devtools, phone, 9);
   const [newRun] = await until(tabs, "second experiment running", ([view, a, b]) =>
     view.manifest?.id !== running.manifest.id && view.results.length > 0 && view.results.length < view.manifest.chunk_count &&
     [a, b].every((worker) => worker.experiments.some(({ manifest }) => manifest.id === view.manifest.id)));
@@ -651,15 +654,17 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     view.joined && view.canSign && view.workers === 0);
   await click(contributor, "new-experiment");
   assert.deepEqual(await evaluate(contributor, `["rounds", "runs", "simulations", "starting"].map(id =>
-    document.getElementById(id).value)`), ["3", "32", "4", "fresh"]);
+    document.getElementById(id).value)`), ["3", "8", "4", "fresh"]);
   await evaluate(contributor, `document.querySelector("#runs").value = 1;
-    document.querySelector("#rounds").value = 1`);
+    document.querySelector("#rounds").value = 1;
+    document.querySelector("#simulations").value = 1;
+    document.querySelector("#eval-runs").value = 0`);
   await click(contributor, "launch");
-  const [tactical] = await until([contributor], "default Tactical experiment queues", ([view]) => view.manifest && view.workers === 0);
-  assert.match(tactical.manifest.model_revision, /^[0-9a-f]{64}$/);
-  assert.equal(tactical.manifest.round, 1);
-  assert.equal(tactical.manifest.simulations, 4);
-  assert.equal(tactical.manifest.workload, "tactical_self_play");
+  const [campaign] = await until([contributor], "default campaign experiment queues", ([view]) => view.manifest && view.workers === 0);
+  assert.match(campaign.manifest.model_revision, /^[0-9a-f]{64}$/);
+  assert.equal(campaign.manifest.round, 1);
+  assert.equal(campaign.manifest.simulations, 1);
+  assert.equal(campaign.manifest.workload, "campaign_self_play");
   await click(contributor, "show-contribute");
   const noWasm = `!performance.getEntriesByType("resource").some(({ name }) =>
     new URL(name).pathname.startsWith("/out/"))`;
@@ -680,7 +685,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await until([contributor], "stopping returns to control and preserves the result", ([view]) =>
     view.joined && view.canSign && view.runtime === "control_plane" && view.workers === 0 && view.results.length === 1);
   await click(contributor, "show-experiments");
-  await waitFor(() => evaluate(contributor, selectExperiment(tactical.manifest.id)), "contributor opens the Tactical run");
+  await waitFor(() => evaluate(contributor, selectExperiment(campaign.manifest.id)), "contributor opens the campaign run");
   await waitFor(() => evaluate(contributor, `Boolean(document.querySelector('button[aria-label="Inspect seed 101"]'))`),
     "inspect action renders");
   await evaluate(contributor, `document.querySelector('button[aria-label="Inspect seed 101"]').click()`);
@@ -688,13 +693,13 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     const error = document.querySelector("#run-inspector [role=alert]");
     if (error) throw new Error(error.textContent);
     return document.querySelector("#inspector-verification")?.textContent === "Replayed from recorded actions";
-  })()`), "the inspector replays the locally stored Tactical experience", 60_000);
+  })()`), "the inspector replays the locally stored campaign experience", 60_000);
   await evaluate(contributor, 'document.querySelector("#run-inspector button").click()');
-  await until([contributor], "Tactical training finishes",
+  await until([contributor], "campaign training finishes",
     ([view]) => view.experiments[0].training);
   await devtools.close(contributor);
   const enabled = await devtools.open(`${origin}/?room=contributor`);
-  const [learned] = await until([enabled], "a new session restores the Tactical training report",
+  const [learned] = await until([enabled], "a new session restores the campaign training report",
     ([view]) => view.experiments[0]?.training);
   assert.equal(learned.learnedModels.length, 1);
   const contributorKeys = async () => (await cacheKeys(enabled))

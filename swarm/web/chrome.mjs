@@ -241,7 +241,7 @@ export async function openAdmin(devtools, origin, room) {
   }
 }
 
-export async function launchTactical(devtools, tab, runs = 17) {
+export async function launchCampaign(devtools, tab, runs) {
   await waitFor(() => devtools.evaluate(tab.sessionId, `(() => {
     const launch = document.querySelector("#new-experiment:enabled");
     if (!launch) return false;
@@ -268,13 +268,11 @@ export function selectExperiment(id) {
     const { experiments } = await window.swarmStatus();
     const manifest = experiments.find(({ manifest }) => manifest.id === wanted)?.manifest;
     if (!manifest) return false;
-    for (const [field, value] of [["chart-workload", manifest.workload], ["chart-ascension", manifest.ascension]]) {
-      const input = document.getElementById(field);
-      if (input.value !== String(value)) {
-        input.value = value;
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-        await Promise.resolve();
-      }
+    const ascension = document.getElementById("chart-ascension");
+    if (ascension.value !== String(manifest.ascension)) {
+      ascension.value = manifest.ascension;
+      ascension.dispatchEvent(new Event("change", { bubbles: true }));
+      await Promise.resolve();
     }
     const card = [...document.querySelectorAll("[data-experiment-series]")]
       .find(({ dataset }) => dataset.experimentSeries === manifest.series_id);

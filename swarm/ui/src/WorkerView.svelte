@@ -1,6 +1,6 @@
 <script>
   import LineChart from "./LineChart.svelte";
-  import { formatThroughput, rate, shortExperiment, throughputData, workloadNames } from "./metrics.js";
+  import { formatThroughput, rate, shortExperiment, throughputData, workloadName } from "./metrics.js";
 
   let { report, session, samples, connectionStatus, lockedMessage, maxSlots, count = $bindable() } = $props();
   let changingSlots = $state(false);
@@ -118,7 +118,7 @@
           {#each activeWork as { manifest, results } (manifest.id)}
             <li class="py-2">
               <p class="break-words">{manifest.label || shortExperiment(manifest.series_id)}</p>
-              <p class="muted text-sm">{workloadNames[manifest.workload]} · Round {manifest.round}/{manifest.rounds}
+              <p class="muted text-sm">{workloadName} · Round {manifest.round}/{manifest.rounds}
                 {manifest.phase === "eval" ? " · Evaluation" : ""}</p>
               <p class="muted text-sm">{results.length}/{manifest.chunk_count} chunks complete</p>
             </li>

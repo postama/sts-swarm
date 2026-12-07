@@ -3,7 +3,7 @@ defmodule SpireSwarm.TacticalTest do
 
   alias Spire.{Codec, ModelObservation}
   alias SpireML.Tactical.Position
-  alias SpireSwarm.{Tactical, TacticalWorker, Tensor}
+  alias SpireSwarm.{Tactical, Tensor}
 
   setup_all do
     dir = System.get_env("SPIRE_TACTICAL_BUNDLE", Path.join(__DIR__, "fixtures/tactical_exla"))
@@ -64,36 +64,6 @@ defmodule SpireSwarm.TacticalTest do
       assert_received :prediction
       flush_predictions()
     end
-  end
-
-  test "seeded experience has deterministic public frames", ctx do
-    seed = 101
-    options = Tactical.options(ctx.metadata, 4, 120)
-
-    guide = fn frame ->
-      %{
-        policy: List.duplicate(1 / length(frame.actions), length(frame.actions)),
-        value: [0.5, 0.5]
-      }
-    end
-
-    episode = Tactical.experience(seed, guide, options)
-    assert episode == Tactical.experience(seed, guide, options)
-    assert [^seed, hp, count, [win, hp_fraction], [dictionary, frames]] = episode
-    assert hp >= 0 and win in [0.0, 1.0] and hp_fraction >= 0 and hp_fraction <= 1
-    assert length(dictionary) > 1
-    assert count > 0 and length(frames) == count
-  end
-
-  test "the worker enables full sweeps when collecting Tactical experience", ctx do
-    Task.async(fn ->
-      :erlang.process_flag(:fullsweep_after, 100)
-
-      # A zero-decision episode exercises the worker entry point without a JS bridge.
-      assert [101, _hp, 0, nil, []] = TacticalWorker.experience(101, 0, [limit: 0], ctx)
-      assert :erlang.process_flag(:fullsweep_after, 100) == 0
-    end)
-    |> Task.await()
   end
 
   defp flush_predictions do

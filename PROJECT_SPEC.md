@@ -96,10 +96,10 @@ deterministic.
 ## Deployment
 
 Elixir is required for the deployed simulator and native training pipeline.
-The browser swarm supports Tactical policy/value training and full-run
-Strategic and Tactical co-training in Web Workers while running the same
-deterministic Elixir simulator and search. Verify simulator
-behavior with deterministic replays that cover legal actions, state transitions,
+Full-Run Self-Play is the browser swarm’s sole workload. It co-trains the
+Strategic and Tactical models in Web Workers using the same deterministic
+Elixir simulator and search. Verify simulator behavior with deterministic
+replays that cover legal actions, state transitions,
 and player-visible observations. Record rule corrections and known gameplay gaps
 in the catalog evidence.
 

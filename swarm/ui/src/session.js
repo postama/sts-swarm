@@ -1,15 +1,13 @@
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
 import { inviteLifetimeMs, lockedMessage, signInvite } from "../../signaling/invite.mjs";
-import { decodeBrowserModel, encodeBrowserModel } from "../../web/browser_model.mjs";
 import { PeerBlobs } from "../../web/peer_blobs.mjs";
-import { freshWeights } from "../../web/tactical_trainer.mjs";
-import { defaultArchitecture, tacticalSchemaFor } from "../../web/tactical_schema.mjs";
+import { defaultArchitecture } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
 import { evalId, ManifestState, roundId, sameManifest, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { roomForbidden } from "../../web/rtc_room.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
-import { modelRetentionRounds, needsModelBytes, obsoleteBlobs, tacticalReplayRounds } from "./blob_retention.js";
+import { modelRetentionRounds, needsModelBytes, obsoleteBlobs } from "./blob_retention.js";
 import { deferAdvance, resetAdvance } from "./learning_retry.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
@@ -206,14 +204,14 @@ export function createSession(onChange) {
         rememberTraining(run.state.manifest);
         resetAdvance(run);
         run.trainingError = undefined;
-        const { series_id: series, round, workload, width, heads, layers } = run.state.manifest;
+        const { series_id: series, round, width, heads, layers } = run.state.manifest;
         const { model_revision: digest, optimizer_steps: step } = message;
         const candidate = {
-          digest, step, series, round, workload, width, heads, layers, strategicStep: message.strategic_optimizer_steps,
+          digest, step, series, round, width, heads, layers, strategicStep: message.strategic_optimizer_steps,
         };
         const previous = learnedModels.get(digest);
         offeredBlobs.add(digest);
-        if (message.analytics_revision) offeredBlobs.add(message.analytics_revision);
+        offeredBlobs.add(message.analytics_revision);
         if (!previous || newestFirst(candidate, previous) < 0) learnedModels.set(digest, candidate);
       }
       if (source !== "local") await remember(message, run, cache);
@@ -249,7 +247,7 @@ export function createSession(onChange) {
 
   function considerPruning(manifest) {
     const latest = trainedRounds.get(manifest.series_id) ?? 0;
-    if (manifest.round <= latest - Math.min(modelRetentionRounds, tacticalReplayRounds(manifest))) {
+    if (manifest.round <= latest - Math.min(modelRetentionRounds, manifest.tactical_replay_rounds)) {
       pruneAt = Math.min(pruneAt, Date.now());
     }
   }
@@ -551,28 +549,25 @@ export function createSession(onChange) {
     error = "";
     notify();
     try {
-      const campaign = fields.workload === "campaign_self_play";
-      const campaignSettings = campaign ? { character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3 } : {};
       let architecture = {
         width: fields.width ?? defaultArchitecture.width,
         heads: fields.heads ?? defaultArchitecture.heads,
         layers: fields.layers ?? defaultArchitecture.layers,
       };
       const settings = {
-        ascension: 0, learning_rate: 0.003, eval_runs: campaign ? 8 : 16, eval_start_seed: 1_000_000,
-        ...campaignSettings, ...fields,
+        ascension: 0, learning_rate: 0.003, eval_runs: 8, eval_start_seed: 1_000_000,
+        character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3,
+        ...fields, workload: "campaign_self_play", chunk_size: 1,
       };
       if (Object.hasOwn(settings, "label")) settings.label = settings.label.trim();
       let model_revision;
       if (starting === "fresh") {
-        const schema = campaign ? campaignSchemaFor(architecture) : tacticalSchemaFor(architecture);
-        const bytes = campaign ? freshCampaignModel(fields.start_seed, schema) :
-          encodeBrowserModel(freshWeights(schema, fields.start_seed), undefined, schema);
+        const bytes = freshCampaignModel(fields.start_seed, campaignSchemaFor(architecture));
         model_revision = await localStore.putBlob(bytes);
       } else {
-        const revision = starting === "latest" ? revisions().find(({ workload }) => workload === fields.workload) :
+        const revision = starting === "latest" ? revisions()[0] :
           learnedModels.get(starting);
-        if (revision?.workload !== fields.workload) throw new Error("Choose a learned revision for this workload.");
+        if (!revision) throw new Error("Choose a learned revision.");
         await loadLearnedModel(revision);
         model_revision = revision.digest;
         const { width, heads, layers } = revision;
@@ -592,27 +587,23 @@ export function createSession(onChange) {
   }
 
   async function loadLearnedModel(revision) {
-    const { digest, step, strategicStep, workload } = revision;
+    const { digest, step, strategicStep } = revision;
     const bytes = await peerBlobs.get(digest);
-    const model = workload === "campaign_self_play" ? decodeCampaignModel(bytes, campaignSchemaFor(revision)) :
-      { tactical: decodeBrowserModel(bytes, tacticalSchemaFor(revision)) };
-    if (model.tactical.optimizer.step !== step || model.strategic?.optimizer.step !== strategicStep) {
+    const model = decodeCampaignModel(bytes, campaignSchemaFor(revision));
+    if (model.tactical.optimizer.step !== step || model.strategic.optimizer.step !== strategicStep) {
       throw new Error("Model Adam state differs from the signed training report.");
     }
   }
 
   function cacheLatestRevision() {
     if (!mesh?.ready.size || latestRequest || clearingCache || Date.now() < nextLatestAt) return;
-    const latest = new Map();
-    for (const revision of revisions()) {
-      if (!latest.has(revision.workload)) latest.set(revision.workload, revision);
-    }
-    const missing = [...latest.values()].filter(({ digest }) => !latestCached.has(digest));
-    if (!missing.length) return;
-    const request = Promise.allSettled(missing.map(async (revision) => {
-      await loadLearnedModel(revision);
+    const revision = revisions()[0];
+    if (!revision || latestCached.has(revision.digest)) return;
+    const request = loadLearnedModel(revision).then(() => {
       if (latestRequest === request && offeredBlobs.has(revision.digest)) latestCached.add(revision.digest);
-    })).finally(() => {
+    }).catch(() => {
+      // Retry when the latest revision becomes available.
+    }).finally(() => {
       if (latestRequest === request) {
         latestRequest = undefined;
         nextLatestAt = Date.now() + modelRetryMs;
@@ -669,7 +660,7 @@ export function createSession(onChange) {
   }
 
   function train(model, chunks, manifest) {
-    const { start_seed: seed, round, workload } = manifest;
+    const { start_seed: seed, round } = manifest;
     const worker = new Worker("/train_worker.mjs", { type: "module" });
     return new Promise((resolve, reject) => {
       cancelTraining = reject;
@@ -677,8 +668,7 @@ export function createSession(onChange) {
       worker.onmessageerror = () => reject(new Error("Invalid self-play training response"));
       worker.onmessage = ({ data }) => {
         if (data.epoch) {
-          const brain = workload === "campaign_self_play" ? `${data.brain} ` : "";
-          learning.status = `Training Round ${round} → ${brain}epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`;
+          learning.status = `Training Round ${round} → ${data.brain} epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`;
           notify();
         } else if (data.error) {
           reject(new Error(data.error));
@@ -698,7 +688,7 @@ export function createSession(onChange) {
 
   async function advance(run) {
     const { state } = run;
-    const { id, series_id, round, rounds, start_seed, chunk_count, chunk_size, eval_runs, eval_start_seed } = state.manifest;
+    const { id, series_id, round, rounds, start_seed, chunk_count, eval_runs, eval_start_seed } = state.manifest;
     const current = () => !closed && !clearingCache && runs.get(id) === run;
     learning = { run, status: `Gathering experience for Round ${round}…` };
     run.trainingError = undefined;
@@ -707,7 +697,7 @@ export function createSession(onChange) {
     try {
       if (!state.training) {
         const chunks = [];
-        for (let number = Math.max(1, round - tacticalReplayRounds(state.manifest) + 1); number <= round; number++) {
+        for (let number = Math.max(1, round - state.manifest.tactical_replay_rounds + 1); number <= round; number++) {
           const previous = runs.get(roundId(series_id, number))?.state;
           if (!previous || previous.results.size !== previous.manifest.chunk_count) {
             deferAdvance(run, Date.now(), `Waiting for Round ${number} results`);
@@ -733,7 +723,7 @@ export function createSession(onChange) {
         const { bytes, analyticsBytes, ...report } = await train(run.modelBytes, chunks, state.manifest);
         if (!current()) return;
         const model_revision = await localStore.putBlob(bytes);
-        if (analyticsBytes) report.analytics_revision = await localStore.putBlob(analyticsBytes);
+        report.analytics_revision = await localStore.putBlob(analyticsBytes);
         if (!current()) return;
         if (!await publish("training", { manifest_id: id, model_revision, ...report })) throw new Error(error || "Training report pending");
       }
@@ -742,13 +732,13 @@ export function createSession(onChange) {
       const evaluation = evalId(series_id, round);
       if (current() && eval_runs && !runs.has(evaluation)) {
         if (!await publish("manifest", {
-          ...next, id: evaluation, phase: "eval", start_seed: eval_start_seed, chunk_size: 1, chunk_count: eval_runs,
+          ...next, id: evaluation, phase: "eval", start_seed: eval_start_seed, chunk_count: eval_runs,
         })) throw new Error(error || "Evaluation manifest pending");
       }
       const nextRound = roundId(series_id, round + 1);
       if (current() && round < rounds && !runs.has(nextRound)) {
         if (!await publish("manifest", {
-          ...next, id: nextRound, round: round + 1, start_seed: start_seed + chunk_count * chunk_size,
+          ...next, id: nextRound, round: round + 1, start_seed: start_seed + chunk_count,
         })) throw new Error(error || "Next round manifest pending");
       }
       if (current()) resetAdvance(run);

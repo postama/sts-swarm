@@ -1,4 +1,3 @@
-const tacticalEpisodeTimeout = 300_000;
 const campaignTimeout = 30 * 60_000;
 
 export class TacticalExperience {
@@ -37,8 +36,7 @@ export class TacticalExperience {
         reject(error);
       };
       // A campaign can span many WASM calls, each with its own shorter deadline.
-      const budget = manifest.workload === "campaign_self_play" ? campaignTimeout : manifest.chunk_size * tacticalEpisodeTimeout;
-      const timeout = setTimeout(() => fail(new Error("Self-play worker timed out")), budget);
+      const timeout = setTimeout(() => fail(new Error("Self-play worker timed out")), campaignTimeout);
       entry.fail = fail;
       worker.onerror = (event) => fail(new Error(event.message || "Self-play worker failed"));
       worker.onmessageerror = () => fail(new Error("Invalid self-play worker response"));

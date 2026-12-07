@@ -1,5 +1,4 @@
 export const modelRetentionRounds = 3;
-export const tacticalReplayRounds = (manifest) => manifest.tactical_replay_rounds ?? 3;
 
 export function needsModelBytes({ state, end }) {
   return state.lifecycle.status !== "canceled" &&
@@ -12,14 +11,14 @@ export function obsoleteBlobs(runs, trainedRounds) {
   for (const { state, end } of runs) {
     const { manifest, training, results } = state;
     const latest = trainedRounds.get(manifest.series_id) ?? 0;
-    const keepExperience = manifest.round > latest - tacticalReplayRounds(manifest);
+    const keepExperience = manifest.round > latest - manifest.tactical_replay_rounds;
     for (const { digest } of results.values()) (keepExperience ? keep : obsolete).add(digest);
 
     const keepRecentModel = manifest.round > latest - modelRetentionRounds;
     (keepRecentModel || end == null ? keep : obsolete).add(manifest.model_revision);
     if (training) {
       (keepRecentModel ? keep : obsolete).add(training.model_revision);
-      if (training.analytics_revision) keep.add(training.analytics_revision);
+      keep.add(training.analytics_revision);
     }
   }
   return [...obsolete].filter((digest) => !keep.has(digest));

@@ -23,11 +23,11 @@ test("only unfinished or untrained rounds retain their input model in memory", (
   assert.equal(needsModelBytes(round), false);
 });
 
-function run(series_id, round, { input, output, digests, trained = true, workload = "campaign_self_play" } = {}) {
+function run(series_id, round, { input, output, digests, trained = true } = {}) {
   return {
     end: trained ? 1 : undefined,
     state: {
-      manifest: { series_id, round, workload, model_revision: input ?? `${series_id}-model-${round - 1}` },
+      manifest: { series_id, round, tactical_replay_rounds: 3, model_revision: input ?? `${series_id}-model-${round - 1}` },
       training: trained ? {
         model_revision: output ?? `${series_id}-model-${round}`, analytics_revision: `${series_id}-analytics-${round}`,
       } : undefined,

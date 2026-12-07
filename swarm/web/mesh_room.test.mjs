@@ -100,7 +100,8 @@ test("sync pauses above the channel buffer limit and disarms its timeout before 
 
   const results = new Map([0, 1].map((chunk_index) => [chunk_index, wireMessage("result", {
     manifest_id: "test", chunk_index, peer_id: remote, digest: "a".repeat(64),
-    summary: { count: 1, wins: 1, losses: 0, truncated: 0, hp: 1, decisions: 1, act_ii: 0, act_iii: 0 },
+    summary: { count: 1, wins: 1, losses: 0, truncated: 0, hp: 1, decisions: 1, act_ii: 0, act_iii: 0,
+          total_floors: 2, combats: 1, combat_wins: 1, combat_hp: 1, combat_deck_size: 10, card_claims: 0, card_skips: 0 },
   })]));
   const replica = new Map([["test", {
     manifest: { type: "manifest", id: "test", chunk_count: 2 },
