@@ -2,12 +2,21 @@
 
 use std::collections::BTreeMap;
 
-use serde::{de, Deserialize, Deserializer};
+use serde::{de, ser, Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::catalog::{Card, EnemyDefinition, Power};
 
+fn deserialize_null_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    T: Default + Deserialize<'de>,
+    D: Deserializer<'de>,
+{
+    let opt = Option::<T>::deserialize(deserializer)?;
+    Ok(opt.unwrap_or_default())
+}
+
 /// Helper wrapper for Elixir tuples encoded as `{"$tuple": [...]}`.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tuple<T> {
     #[serde(rename = "$tuple")]
@@ -15,11 +24,27 @@ pub struct Tuple<T> {
 }
 
 /// Target actor reference: concrete actor ID string, `{:binding, name}`, or `{:event, name}`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Target {
     Id(String),
     Binding(String),
     Event(String),
+}
+
+impl Serialize for Target {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Id(id) => id.serialize(serializer),
+            Self::Binding(name) => Tuple {
+                items: ("binding", name.as_str()),
+            }
+            .serialize(serializer),
+            Self::Event(name) => Tuple {
+                items: ("event", name.as_str()),
+            }
+            .serialize(serializer),
+        }
+    }
 }
 
 impl<'de> Deserialize<'de> for Target {
@@ -45,10 +70,22 @@ impl<'de> Deserialize<'de> for Target {
 }
 
 /// Physical card copy reference: concrete copy ID string or `{:card_binding, name}`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum CardRef {
     Copy(String),
     Binding(String),
+}
+
+impl Serialize for CardRef {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Copy(copy) => copy.serialize(serializer),
+            Self::Binding(name) => Tuple {
+                items: ("card_binding", name.as_str()),
+            }
+            .serialize(serializer),
+        }
+    }
 }
 
 impl<'de> Deserialize<'de> for CardRef {
@@ -73,7 +110,7 @@ impl<'de> Deserialize<'de> for CardRef {
 }
 
 /// Typed numerical quantity with unit and expression AST (`Spire.Quantity`).
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Quantity {
     #[serde(rename = "$struct")]
@@ -82,11 +119,21 @@ pub struct Quantity {
     pub expression: QuantityExpr,
 }
 
+impl Quantity {
+    pub fn literal(unit: impl Into<String>, value: i64) -> Self {
+        Self {
+            struct_tag: StructTag::default(),
+            unit: unit.into(),
+            expression: QuantityExpr::Literal(value),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct QuantityTag;
 
 /// Zero-sized marker asserting a `"$struct"` tag matches a specific Elixir module name.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct StructTag<T>(std::marker::PhantomData<T>);
 
 impl<T> Default for StructTag<T> {
@@ -101,6 +148,12 @@ pub trait ExpectedStruct {
 
 impl ExpectedStruct for QuantityTag {
     const NAME: &'static str = "Spire.Quantity";
+}
+
+impl<T: ExpectedStruct> Serialize for StructTag<T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(T::NAME)
+    }
 }
 
 impl<'de, T: ExpectedStruct> Deserialize<'de> for StructTag<T> {
@@ -119,7 +172,7 @@ impl<'de, T: ExpectedStruct> Deserialize<'de> for StructTag<T> {
 
 macro_rules! struct_tag {
     ($name:ident, $elixir:literal) => {
-        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
         pub struct $name;
         impl ExpectedStruct for $name {
             const NAME: &'static str = $elixir;
@@ -168,6 +221,86 @@ pub enum QuantityExpr {
     Power(String),
     CardBonus(Target, serde_json::Value, bool),
     CardCount(Target, String, Box<CardFilter>),
+}
+
+impl Serialize for QuantityExpr {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let val = |v: Result<serde_json::Value, serde_json::Error>| v.map_err(ser::Error::custom);
+        let items: Vec<serde_json::Value> = match self {
+            Self::Literal(n) => vec![serde_json::json!("literal"), serde_json::json!(n)],
+            Self::Resource(target, name) => vec![
+                serde_json::json!("resource"),
+                val(serde_json::to_value(target))?,
+                serde_json::json!(name),
+            ],
+            Self::As(q) => vec![serde_json::json!("as"), val(serde_json::to_value(q))?],
+            Self::Add(l, r) => vec![
+                serde_json::json!("add"),
+                val(serde_json::to_value(l))?,
+                val(serde_json::to_value(r))?,
+            ],
+            Self::Subtract(l, r) => vec![
+                serde_json::json!("subtract"),
+                val(serde_json::to_value(l))?,
+                val(serde_json::to_value(r))?,
+            ],
+            Self::Multiply(l, r) => vec![
+                serde_json::json!("multiply"),
+                val(serde_json::to_value(l))?,
+                val(serde_json::to_value(r))?,
+            ],
+            Self::Scale(q, factor) => vec![
+                serde_json::json!("scale"),
+                val(serde_json::to_value(q))?,
+                serde_json::json!(factor),
+            ],
+            Self::Conditional(c, y, n) => vec![
+                serde_json::json!("conditional"),
+                val(serde_json::to_value(c))?,
+                val(serde_json::to_value(y))?,
+                val(serde_json::to_value(n))?,
+            ],
+            Self::EventAmount => vec![serde_json::json!("event_amount")],
+            Self::Saved => vec![serde_json::json!("saved")],
+            Self::SelectionCount => vec![serde_json::json!("selection_count")],
+            Self::TurnStat(target, field) => vec![
+                serde_json::json!("turn_stat"),
+                val(serde_json::to_value(target))?,
+                serde_json::json!(field),
+            ],
+            Self::CombatStat(target, field) => vec![
+                serde_json::json!("combat_stat"),
+                val(serde_json::to_value(target))?,
+                serde_json::json!(field),
+            ],
+            Self::Shared(name) => vec![serde_json::json!("shared"), serde_json::json!(name)],
+            Self::IntendedHits(target) => vec![
+                serde_json::json!("intended_hits"),
+                val(serde_json::to_value(target))?,
+            ],
+            Self::LivingSummons(target) => vec![
+                serde_json::json!("living_summons"),
+                val(serde_json::to_value(target))?,
+            ],
+            Self::PlayedCard(name) => {
+                vec![serde_json::json!("played_card"), serde_json::json!(name)]
+            }
+            Self::Power(name) => vec![serde_json::json!("power"), serde_json::json!(name)],
+            Self::CardBonus(target, traits, fixed_zero) => vec![
+                serde_json::json!("card_bonus"),
+                val(serde_json::to_value(target))?,
+                traits.clone(),
+                serde_json::json!(fixed_zero),
+            ],
+            Self::CardCount(target, zone, filter) => vec![
+                serde_json::json!("card_count"),
+                val(serde_json::to_value(target))?,
+                serde_json::json!(zone),
+                val(serde_json::to_value(filter))?,
+            ],
+        };
+        Tuple { items }.serialize(serializer)
+    }
 }
 
 impl<'de> Deserialize<'de> for QuantityExpr {
@@ -262,7 +395,7 @@ impl<'de> Deserialize<'de> for QuantityExpr {
 }
 
 /// Card predicate AST (`Spire.CardFilter`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum CardFilter {
     All(Vec<CardFilter>),
     Any(Vec<CardFilter>),
@@ -271,6 +404,51 @@ pub enum CardFilter {
     Kind(String),
     Rarity(String),
     Tag(String),
+}
+
+impl Serialize for CardFilter {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        #[derive(Serialize)]
+        struct Raw {
+            #[serde(rename = "$struct")]
+            tag: StructTag<CardFilterTag>,
+            op: &'static str,
+            arguments: Vec<serde_json::Value>,
+        }
+
+        let val = |v: Result<serde_json::Value, serde_json::Error>| v.map_err(ser::Error::custom);
+        let (op, arguments) = match self {
+            Self::All(filters) => (
+                "all",
+                filters
+                    .iter()
+                    .map(|f| val(serde_json::to_value(f)))
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            Self::Any(filters) => (
+                "any",
+                filters
+                    .iter()
+                    .map(|f| val(serde_json::to_value(f)))
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            Self::Not(inner) => ("not", vec![val(serde_json::to_value(inner))?]),
+            Self::Flag(flag, value) => (
+                "flag",
+                vec![serde_json::json!(flag), serde_json::json!(value)],
+            ),
+            Self::Kind(kind) => ("kind", vec![serde_json::json!(kind)]),
+            Self::Rarity(rarity) => ("rarity", vec![serde_json::json!(rarity)]),
+            Self::Tag(tag) => ("tag", vec![serde_json::json!(tag)]),
+        };
+
+        Raw {
+            tag: StructTag::default(),
+            op,
+            arguments,
+        }
+        .serialize(serializer)
+    }
 }
 
 impl<'de> Deserialize<'de> for CardFilter {
@@ -328,7 +506,7 @@ impl<'de> Deserialize<'de> for CardFilter {
 }
 
 /// Enemy selection descriptor (`Spire.EnemySelection`).
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemySelection {
     #[serde(rename = "$struct")]
@@ -356,6 +534,99 @@ pub enum Condition {
     StanceIs(Target, String),
     CardIn(Target, CardRef, String),
     CardRetentionGranted(Target, CardRef),
+}
+
+impl Condition {
+    pub fn always() -> Self {
+        Self::All(Vec::new())
+    }
+}
+
+impl Serialize for Condition {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        #[derive(Serialize)]
+        struct Raw {
+            #[serde(rename = "$struct")]
+            tag: StructTag<ConditionTag>,
+            op: &'static str,
+            arguments: Vec<serde_json::Value>,
+        }
+
+        let val = |v: Result<serde_json::Value, serde_json::Error>| v.map_err(ser::Error::custom);
+        let (op, arguments) = match self {
+            Self::All(conds) => (
+                "all",
+                conds
+                    .iter()
+                    .map(|c| val(serde_json::to_value(c)))
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            Self::Any(conds) => (
+                "any",
+                conds
+                    .iter()
+                    .map(|c| val(serde_json::to_value(c)))
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            Self::Not(c) => ("not", vec![val(serde_json::to_value(c))?]),
+            Self::Eq(l, r) => (
+                "eq",
+                vec![val(serde_json::to_value(l))?, val(serde_json::to_value(r))?],
+            ),
+            Self::Lt(l, r) => (
+                "lt",
+                vec![val(serde_json::to_value(l))?, val(serde_json::to_value(r))?],
+            ),
+            Self::Lte(l, r) => (
+                "lte",
+                vec![val(serde_json::to_value(l))?, val(serde_json::to_value(r))?],
+            ),
+            Self::Gt(l, r) => (
+                "gt",
+                vec![val(serde_json::to_value(l))?, val(serde_json::to_value(r))?],
+            ),
+            Self::Gte(l, r) => (
+                "gte",
+                vec![val(serde_json::to_value(l))?, val(serde_json::to_value(r))?],
+            ),
+            Self::DieRolled => ("die_rolled", Vec::new()),
+            Self::DefeatedAlly(sel) => ("defeated_ally", vec![val(serde_json::to_value(sel))?]),
+            Self::HistoryMatch(owner, cost, card) => (
+                "history_match",
+                vec![
+                    val(serde_json::to_value(owner))?,
+                    val(serde_json::to_value(cost))?,
+                    val(serde_json::to_value(card))?,
+                ],
+            ),
+            Self::StanceIs(owner, stance) => (
+                "stance_is",
+                vec![val(serde_json::to_value(owner))?, serde_json::json!(stance)],
+            ),
+            Self::CardIn(owner, card, zone) => (
+                "card_in",
+                vec![
+                    val(serde_json::to_value(owner))?,
+                    val(serde_json::to_value(card))?,
+                    serde_json::json!(zone),
+                ],
+            ),
+            Self::CardRetentionGranted(owner, card) => (
+                "card_retention_granted",
+                vec![
+                    val(serde_json::to_value(owner))?,
+                    val(serde_json::to_value(card))?,
+                ],
+            ),
+        };
+
+        Raw {
+            tag: StructTag::default(),
+            op,
+            arguments,
+        }
+        .serialize(serializer)
+    }
 }
 
 impl<'de> Deserialize<'de> for Condition {
@@ -423,7 +694,7 @@ impl<'de> Deserialize<'de> for Condition {
 }
 
 /// Trigger definition (`Spire.Trigger`).
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Trigger {
     #[serde(rename = "$struct")]
@@ -441,7 +712,7 @@ pub struct Trigger {
 }
 
 /// Hit targets inside `Spire.Program` `:hits` (`%EnemySelection{}` or `[Target]`).
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum HitTargets {
     Selection(EnemySelection),
@@ -485,6 +756,100 @@ pub enum Program {
         count: Quantity,
         kind: String,
     },
+}
+
+impl Program {
+    fn serialize_fields<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        #[derive(Serialize)]
+        struct Raw {
+            #[serde(rename = "$struct")]
+            tag: &'static str,
+            op: &'static str,
+            arguments: Vec<serde_json::Value>,
+        }
+
+        let val = |v: Result<serde_json::Value, serde_json::Error>| v.map_err(ser::Error::custom);
+        let (op, arguments) = match self {
+            Self::Sequence(rules) => (
+                "sequence",
+                rules
+                    .iter()
+                    .map(|r| val(serde_json::to_value(r)))
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            Self::Conditional { condition, yes, no } => (
+                "conditional",
+                vec![
+                    val(serde_json::to_value(condition))?,
+                    val(serde_json::to_value(yes))?,
+                    val(serde_json::to_value(no))?,
+                ],
+            ),
+            Self::EachEnemy { selection, body } => (
+                "each_enemy",
+                vec![
+                    val(serde_json::to_value(selection))?,
+                    val(serde_json::to_value(body))?,
+                ],
+            ),
+            Self::Repeat { count, body } => (
+                "repeat",
+                vec![
+                    val(serde_json::to_value(count))?,
+                    val(serde_json::to_value(body))?,
+                ],
+            ),
+            Self::Snapshot { quantity, body } => (
+                "snapshot",
+                vec![
+                    val(serde_json::to_value(quantity))?,
+                    val(serde_json::to_value(body))?,
+                ],
+            ),
+            Self::TransferAll {
+                owner,
+                from,
+                to,
+                reason,
+                filter,
+                order_by,
+            } => (
+                "transfer_all",
+                vec![
+                    val(serde_json::to_value(owner))?,
+                    serde_json::json!(from),
+                    serde_json::json!(to),
+                    serde_json::json!(reason),
+                    val(serde_json::to_value(filter))?,
+                    serde_json::json!(order_by),
+                ],
+            ),
+            Self::ReactionCheckpoint => ("reaction_checkpoint", Vec::new()),
+            Self::Hits {
+                source,
+                targets,
+                amounts,
+                count,
+                kind,
+            } => (
+                "hits",
+                vec![
+                    val(serde_json::to_value(source))?,
+                    val(serde_json::to_value(targets))?,
+                    val(serde_json::to_value(amounts))?,
+                    val(serde_json::to_value(count))?,
+                    serde_json::json!(kind),
+                ],
+            ),
+        };
+
+        Raw {
+            tag: "Spire.Program",
+            op,
+            arguments,
+        }
+        .serialize(serializer)
+    }
 }
 
 fn deserialize_program_fields<'de, D: Deserializer<'de>>(
@@ -545,6 +910,10 @@ fn deserialize_program_fields<'de, D: Deserializer<'de>>(
 }
 
 /// Complete tagged union of all executable rule AST structs in `:spire`.
+///
+/// Note: `Rule::Runtime` is never produced by catalog deserialization (`board_game_catalog.json`
+/// rejects the 6 runtime-only `$struct` tags strictly), allowing runtime sequences/triggers/choices
+/// to compose `RuntimeRule` values cleanly without duplicating all container structs.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Rule {
     Program(Program),
@@ -582,6 +951,79 @@ pub enum Rule {
     Summon(Summon),
     TimedPower(TimedPower),
     VirtualAttack(VirtualAttack),
+    Runtime(Box<RuntimeRule>),
+}
+
+impl Rule {
+    pub fn empty_sequence() -> Self {
+        Self::Program(Program::Sequence(Vec::new()))
+    }
+
+    pub fn into_runtime(self) -> RuntimeRule {
+        match self {
+            Self::Runtime(inner) => *inner,
+            other => RuntimeRule::Ast(other),
+        }
+    }
+}
+
+impl Serialize for Rule {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        fn serialize_tagged<T: Serialize, S: Serializer>(
+            tag: &'static str,
+            value: &T,
+            serializer: S,
+        ) -> Result<S::Ok, S::Error> {
+            let mut map = match serde_json::to_value(value).map_err(ser::Error::custom)? {
+                serde_json::Value::Object(m) => m,
+                _ => return Err(ser::Error::custom("Rule variant did not serialize to map")),
+            };
+            map.insert(
+                "$struct".to_owned(),
+                serde_json::Value::String(tag.to_owned()),
+            );
+            map.serialize(serializer)
+        }
+
+        match self {
+            Self::Program(p) => p.serialize_fields(serializer),
+            Self::Effect(v) => serialize_tagged("Spire.Effect", v, serializer),
+            Self::Autoplay(v) => serialize_tagged("Spire.Autoplay", v, serializer),
+            Self::CardAttachment(v) => serialize_tagged("Spire.CardAttachment", v, serializer),
+            Self::CardCostGrant(v) => serialize_tagged("Spire.CardCostGrant", v, serializer),
+            Self::CardEconomy(v) => serialize_tagged("Spire.CardEconomy", v, serializer),
+            Self::CardMove(v) => serialize_tagged("Spire.CardMove", v, serializer),
+            Self::CardRetention(v) => serialize_tagged("Spire.CardRetention", v, serializer),
+            Self::CardSupply(v) => serialize_tagged("Spire.CardSupply", v, serializer),
+            Self::ChooseCards(v) => serialize_tagged("Spire.ChooseCards", v, serializer),
+            Self::ChooseEnemy(v) => serialize_tagged("Spire.ChooseEnemy", v, serializer),
+            Self::ChooseOption(v) => serialize_tagged("Spire.ChooseOption", v, serializer),
+            Self::ChoosePlayer(v) => serialize_tagged("Spire.ChoosePlayer", v, serializer),
+            Self::DefeatBonus(v) => serialize_tagged("Spire.DefeatBonus", v, serializer),
+            Self::Deferred(v) => serialize_tagged("Spire.Deferred", v, serializer),
+            Self::DieAbilityCopy(v) => serialize_tagged("Spire.DieAbilityCopy", v, serializer),
+            Self::DrawAndPlay(v) => serialize_tagged("Spire.DrawAndPlay", v, serializer),
+            Self::DrawBranch(v) => serialize_tagged("Spire.DrawBranch", v, serializer),
+            Self::DrawControl(v) => serialize_tagged("Spire.DrawControl", v, serializer),
+            Self::EnemyEscape(v) => serialize_tagged("Spire.EnemyEscape", v, serializer),
+            Self::HistoryCopy(v) => serialize_tagged("Spire.HistoryCopy", v, serializer),
+            Self::HpLossGuard(v) => serialize_tagged("Spire.HpLossGuard", v, serializer),
+            Self::Orbs(v) => serialize_tagged("Spire.Orbs", v, serializer),
+            Self::PotionReward(v) => serialize_tagged("Spire.PotionReward", v, serializer),
+            Self::PowerChange(v) => serialize_tagged("Spire.PowerChange", v, serializer),
+            Self::RunItemEffect(v) => v.serialize(serializer),
+            Self::RunItemHandoff(v) => serialize_tagged("Spire.RunItemHandoff", v, serializer),
+            Self::Scry(v) => serialize_tagged("Spire.Scry", v, serializer),
+            Self::SelectedHits(v) => serialize_tagged("Spire.SelectedHits", v, serializer),
+            Self::Shivs(v) => serialize_tagged("Spire.Shivs", v, serializer),
+            Self::Shuffle(v) => serialize_tagged("Spire.Shuffle", v, serializer),
+            Self::StanceChange(v) => serialize_tagged("Spire.StanceChange", v, serializer),
+            Self::Summon(v) => serialize_tagged("Spire.Summon", v, serializer),
+            Self::TimedPower(v) => serialize_tagged("Spire.TimedPower", v, serializer),
+            Self::VirtualAttack(v) => serialize_tagged("Spire.VirtualAttack", v, serializer),
+            Self::Runtime(r) => r.serialize(serializer),
+        }
+    }
 }
 
 impl<'de> Deserialize<'de> for Rule {
@@ -664,15 +1106,125 @@ impl<'de> Deserialize<'de> for Rule {
     }
 }
 
+// --- Six runtime-only rule structs (`Program.rule!/1`) & RuntimeRule ---
+
+/// `Spire.Poison` (`:proc_poison`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Poison {}
+
+/// `Spire.CardCopy` (`:play_card_copy` | `:play_history_card_copy` | `:finish_card_copy`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CardCopy {
+    pub op: String,
+    pub owner: Target,
+    pub source: Option<CardRef>,
+    pub target: Option<Target>,
+    pub copy: Option<CardRef>,
+    pub kind: Option<String>,
+    pub x_energy: Option<Quantity>,
+    pub retained_last_turn: Option<Quantity>,
+    pub eligibility: Option<CardFilter>,
+    pub history: Option<i64>,
+}
+
+/// `Spire.CardHistory` (`:record_card_body_start`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CardHistory {
+    pub owner: Target,
+    pub card: CardRef,
+}
+
+/// `Spire.CardReplay` (`:resume_original_card`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CardReplay {
+    pub owner: Target,
+    pub card: CardRef,
+    pub target: Option<Target>,
+    pub body: Box<RuntimeRule>,
+    pub x_energy: i64,
+    pub retained_last_turn: i64,
+    pub manual_play: i64,
+}
+
+/// `Spire.FinishScry` (`:finish_scry_discards`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FinishScry {
+    pub owner: Target,
+    pub cards: Vec<CardRef>,
+}
+
+/// `Spire.FinishCard` (`:finish_card`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FinishCard {
+    pub owner: Target,
+    pub card: CardRef,
+    pub kind: String,
+    pub destination: String,
+    pub force_destination: bool,
+}
+
+/// Unified runtime rule covering all 40 executable `Program` rules (`34` AST rules + `6` runtime-only structs).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum RuntimeRule {
+    Ast(Rule),
+    Poison(Poison),
+    CardCopy(CardCopy),
+    CardHistory(CardHistory),
+    CardReplay(CardReplay),
+    FinishScry(FinishScry),
+    FinishCard(FinishCard),
+}
+
+impl RuntimeRule {
+    pub fn empty_sequence() -> Self {
+        Self::Ast(Rule::empty_sequence())
+    }
+
+    pub fn sequence(rules: Vec<RuntimeRule>) -> Self {
+        Self::Ast(Rule::Program(Program::Sequence(
+            rules.into_iter().map(Rule::from).collect(),
+        )))
+    }
+
+    pub fn into_rule(self) -> Rule {
+        Rule::from(self)
+    }
+}
+
+impl From<Rule> for RuntimeRule {
+    fn from(rule: Rule) -> Self {
+        match rule {
+            Rule::Runtime(inner) => *inner,
+            other => Self::Ast(other),
+        }
+    }
+}
+
+impl From<RuntimeRule> for Rule {
+    fn from(rule: RuntimeRule) -> Self {
+        match rule {
+            RuntimeRule::Ast(Rule::Runtime(inner)) => Rule::from(*inner),
+            RuntimeRule::Ast(other) => other,
+            other => Self::Runtime(Box::new(other)),
+        }
+    }
+}
+
 /// Target for `Spire.Effect` (actor target or enemy selection).
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum EffectTarget {
     Selection(EnemySelection),
     Target(Target),
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Effect {
     pub op: String,
@@ -681,7 +1233,7 @@ pub struct Effect {
     pub source: Option<Target>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Autoplay {
     pub owner: Target,
@@ -694,7 +1246,7 @@ pub struct Autoplay {
     pub copies: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardAttachment {
     pub op: String,
@@ -705,7 +1257,7 @@ pub struct CardAttachment {
     pub damage: Option<Quantity>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardCostGrant {
     pub owner: Target,
@@ -714,7 +1266,7 @@ pub struct CardCostGrant {
     pub scope: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardEconomy {
     pub op: String,
@@ -725,7 +1277,7 @@ pub struct CardEconomy {
     pub otherwise: Option<Box<Rule>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardMove {
     pub owner: Target,
@@ -735,14 +1287,14 @@ pub struct CardMove {
     pub reason: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardRetention {
     pub owner: Target,
     pub card: CardRef,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardSupply {
     pub owner: Target,
@@ -751,7 +1303,7 @@ pub struct CardSupply {
     pub count: Quantity,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChooseCards {
     pub owner: Target,
@@ -766,7 +1318,7 @@ pub struct ChooseCards {
     pub after_selection: Option<Box<Rule>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChooseEnemy {
     pub owner: Target,
@@ -777,14 +1329,14 @@ pub struct ChooseEnemy {
     pub if_none: Box<Rule>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChooseOption {
     pub owner: Target,
     pub options: Vec<Rule>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChoosePlayer {
     pub owner: Target,
@@ -793,7 +1345,7 @@ pub struct ChoosePlayer {
     pub body: Box<Rule>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DefeatBonus {
     pub hit: Box<Rule>,
@@ -801,13 +1353,13 @@ pub struct DefeatBonus {
     pub bonus: Box<Rule>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Deferred {
     pub trigger: Box<Trigger>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DieAbilityCopy {
     pub owner: Target,
@@ -815,7 +1367,7 @@ pub struct DieAbilityCopy {
     pub fallback: Box<Rule>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DrawAndPlay {
     pub owner: Target,
@@ -823,7 +1375,7 @@ pub struct DrawAndPlay {
     pub drawn: Option<Vec<String>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DrawBranch {
     pub owner: Target,
@@ -832,21 +1384,21 @@ pub struct DrawBranch {
     pub unmatched: Box<Rule>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DrawControl {
     pub owner: Target,
     pub blocked: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyEscape {
     pub owner: Target,
     pub row_player: Target,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HistoryCopy {
     pub owner: Target,
@@ -854,7 +1406,7 @@ pub struct HistoryCopy {
     pub target: Option<Target>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HpLossGuard {
     pub owner: Target,
@@ -862,7 +1414,7 @@ pub struct HpLossGuard {
     pub count: Quantity,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Orbs {
     pub op: String,
@@ -872,14 +1424,14 @@ pub struct Orbs {
     pub count: Quantity,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PotionReward {
     pub owner: Target,
     pub count: Quantity,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PowerChange {
     pub op: String,
@@ -888,7 +1440,7 @@ pub struct PowerChange {
     pub amount: Quantity,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunItemEffect {
     #[serde(rename = "$struct")]
@@ -899,7 +1451,7 @@ pub struct RunItemEffect {
     pub minimum: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunItemHandoff {
     pub owner: Target,
@@ -907,26 +1459,37 @@ pub struct RunItemHandoff {
     pub suspended_frames: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Scry {
     pub owner: Target,
     pub count: Quantity,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SelectedHitsModifiers {
+    pub strength: i64,
+    pub weak: bool,
+    pub stance_bonus: i64,
+    pub power_bonus: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SelectedHits {
     pub op: String,
     pub source: Target,
-    pub target: Target,
+    pub target: Option<Target>,
     pub amounts: Vec<Quantity>,
-    pub damage_totals: Option<BTreeMap<String, i64>>,
-    pub modifiers: Option<BTreeMap<String, serde_json::Value>>,
-    pub vulnerability: Option<BTreeMap<String, serde_json::Value>>,
+    #[serde(default, deserialize_with = "deserialize_null_default")]
+    pub damage_totals: BTreeMap<String, i64>,
+    pub modifiers: Option<SelectedHitsModifiers>,
+    #[serde(default, deserialize_with = "deserialize_null_default")]
+    pub vulnerability: BTreeMap<String, bool>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Shivs {
     pub op: String,
@@ -936,20 +1499,20 @@ pub struct Shivs {
     pub bonus_damage: Option<Quantity>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Shuffle {
     pub owner: Target,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StanceChange {
     pub owner: Target,
     pub stance: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Summon {
     pub owner: Target,
@@ -964,7 +1527,7 @@ pub struct Summon {
     pub on_arrival: Option<Box<Rule>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TimedPower {
     pub owner: Target,
@@ -974,7 +1537,7 @@ pub struct TimedPower {
     pub expiry: Option<Box<Rule>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VirtualAttack {
     pub op: String,
@@ -985,7 +1548,7 @@ pub struct VirtualAttack {
 
 // --- Modifier / descriptor structs embedded on Card, Power, Relic, Potion, Enemy ---
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardCost {
     #[serde(rename = "$struct")]
@@ -995,14 +1558,14 @@ pub struct CardCost {
     pub waived: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CardCostSpec {
     XCost(CardCost),
     Fixed(Quantity),
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardBonus {
     #[serde(rename = "$struct")]
@@ -1012,21 +1575,21 @@ pub struct CardBonus {
     pub cost_requirement: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CardPlayRuleCost {
     Keyword(String),
     Quantity(Quantity),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CardPlayRuleConsume {
     Count(i64),
     Keyword(String),
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardPlayRule {
     #[serde(rename = "$struct")]
@@ -1038,7 +1601,7 @@ pub struct CardPlayRule {
     pub copies: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HitBonus {
     #[serde(rename = "$struct")]
@@ -1049,7 +1612,7 @@ pub struct HitBonus {
     pub binding: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OrbModifier {
     #[serde(rename = "$struct")]
@@ -1060,7 +1623,7 @@ pub struct OrbModifier {
     pub amount: Option<Quantity>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HpLossCap {
     #[serde(rename = "$struct")]
@@ -1068,7 +1631,7 @@ pub struct HpLossCap {
     pub limit: Quantity,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AttackRetaliation {
     #[serde(rename = "$struct")]
@@ -1076,7 +1639,7 @@ pub struct AttackRetaliation {
     pub damage: Quantity,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PowerRestriction {
     #[serde(rename = "$struct")]
@@ -1087,7 +1650,7 @@ pub struct PowerRestriction {
     pub exempt_tags: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DieControl {
     #[serde(rename = "$struct")]
@@ -1098,7 +1661,7 @@ pub struct DieControl {
     pub condition: Condition,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyRecovery {
     #[serde(rename = "$struct")]
@@ -1109,7 +1672,7 @@ pub struct EnemyRecovery {
     pub clear: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyRegrowth {
     #[serde(rename = "$struct")]
@@ -1118,7 +1681,7 @@ pub struct EnemyRegrowth {
     pub hp: Quantity,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunItemHook {
     #[serde(rename = "$struct")]

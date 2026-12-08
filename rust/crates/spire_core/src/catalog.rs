@@ -1,14 +1,16 @@
-//! Typed board-game content catalog deserialized from `board_game_catalog.json`.
+//! Typed board-game content catalog deserialized from `board_game_catalog.json`
+//! and runtime `Catalog` card registry matching `Spire.Catalog`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::ast::{
-    AttackRetaliation, CardBonus, CardCostSpec, CardPlayRule, Condition, DieControl, EnemyRecovery,
-    EnemyRegrowth, ExpectedStruct, HitBonus, HpLossCap, OrbModifier, PowerRestriction, Quantity,
-    Rule, RunItemHook, StructTag, Trigger, Tuple,
+    AttackRetaliation, CardBonus, CardCostSpec, CardPlayRule, CardRef, Condition, DieControl,
+    EnemyRecovery, EnemyRegrowth, ExpectedStruct, HitBonus, HpLossCap, OrbModifier,
+    PowerRestriction, Quantity, QuantityExpr, Rule, RunItemHook, StructTag, Target, Trigger, Tuple,
 };
+use crate::state::State;
 
 macro_rules! catalog_tag {
     ($name:ident, $elixir:literal) => {
@@ -37,7 +39,7 @@ catalog_tag!(RunMapTag, "Spire.RunMap");
 catalog_tag!(RunMapRoomTag, "Spire.RunMap.Room");
 
 /// Complete canonical board-game content catalog.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BoardGameCatalog {
     pub version: u32,
@@ -63,9 +65,237 @@ impl BoardGameCatalog {
     pub fn from_json(json: &str) -> Result<Self, serde_json::Error> {
         serde_json::from_str(json)
     }
+
+    pub fn card(&self, key: &str) -> Option<&Card> {
+        self.cards.get(key)
+    }
+
+    pub fn power(&self, key: &str) -> Option<&Power> {
+        self.powers.get(key)
+    }
+
+    pub fn potion(&self, key: &str) -> Option<&Potion> {
+        self.potions.get(key)
+    }
+
+    pub fn relic(&self, key: &str) -> Option<&Relic> {
+        self.relics.get(key)
+    }
+
+    pub fn monster(&self, key: &str) -> Option<&EnemyDefinition> {
+        self.monsters.get(key)
+    }
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+/// Runtime card definition registry and physical-copy mapping (`Spire.Catalog`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Catalog {
+    pub definitions: BTreeMap<String, Card>,
+    pub copies: BTreeMap<String, String>,
+}
+
+impl Catalog {
+    pub fn new(definitions: Vec<Card>, copies: BTreeMap<String, String>) -> Result<Self, String> {
+        let mut registry = BTreeMap::new();
+        for card in definitions {
+            Self::validate_card(&card)?;
+            if registry.contains_key(&card.key) {
+                return Err("duplicate card definition".to_owned());
+            }
+            registry.insert(card.key.clone(), card);
+        }
+
+        for card in registry.values() {
+            if let Some(upgrade) = &card.upgrade {
+                if let Some(existing) = registry.get(&upgrade.key) {
+                    if existing != upgrade.as_ref() {
+                        return Err("registered upgrade differs from its definition".to_owned());
+                    }
+                }
+            }
+        }
+
+        for (copy, key) in &copies {
+            if copy.is_empty() || !registry.contains_key(key) {
+                return Err("unknown definition or invalid physical-copy ID".to_owned());
+            }
+        }
+
+        Ok(Self {
+            definitions: registry,
+            copies,
+        })
+    }
+
+    pub fn card(&self, copy: &str) -> Result<&Card, String> {
+        let key = self
+            .copies
+            .get(copy)
+            .ok_or_else(|| format!("unknown physical card copy: {copy}"))?;
+        self.definitions
+            .get(key)
+            .ok_or_else(|| format!("unknown card definition: {key}"))
+    }
+
+    /// Resolves a state-local instance before falling back to the immutable catalog.
+    pub fn card_in_state<'a>(&'a self, state: &'a State, copy: &str) -> Result<&'a Card, String> {
+        if let Some(card) = state.card_instances.get(copy) {
+            if self.copies.contains_key(copy) {
+                return Err("local card instance shadows a catalog copy".to_owned());
+            }
+            Ok(card)
+        } else {
+            self.card(copy)
+        }
+    }
+
+    pub fn put_instance(&self, state: &mut State, copy: String, card: Card) -> Result<(), String> {
+        if self.copies.contains_key(&copy) || state.card_instances.contains_key(&copy) {
+            return Err("card instance ID is already registered".to_owned());
+        }
+        Self::validate_card(&card)?;
+        state.card_instances.insert(copy, card);
+        Ok(())
+    }
+
+    /// Allocates a deterministic, collision-free `@instance/<n>` ID without advancing RNG.
+    pub fn instantiate(&self, state: &mut State, card: Card) -> Result<String, String> {
+        Self::validate_instances(state, Some(self))?;
+        let mut index = state.next_card_instance;
+        loop {
+            let copy = format!("@instance/{index}");
+            if !self.copies.contains_key(&copy) && !state.card_instances.contains_key(&copy) {
+                self.put_instance(state, copy.clone(), card)?;
+                state.next_card_instance = index + 1;
+                return Ok(copy);
+            }
+            index += 1;
+        }
+    }
+
+    pub fn validate_instances(state: &State, catalog: Option<&Catalog>) -> Result<(), String> {
+        if state.next_card_instance <= 0 {
+            return Err("invalid local card instance storage".to_owned());
+        }
+        for (copy, card) in &state.card_instances {
+            if copy.is_empty() {
+                return Err("invalid card instance ID".to_owned());
+            }
+            if let Some(cat) = catalog {
+                if cat.copies.contains_key(copy) {
+                    return Err("local card instance shadows a catalog copy".to_owned());
+                }
+            }
+            Self::validate_card(card)?;
+        }
+        Ok(())
+    }
+
+    pub fn validate_card(card: &Card) -> Result<(), String> {
+        if card.key.is_empty() {
+            return Err("invalid card key".to_owned());
+        }
+        if let Some(printed) = &card.printed_cost {
+            let valid = match printed {
+                CardCostSpec::Fixed(q) => {
+                    q.unit == "energy" && matches!(q.expression, QuantityExpr::Literal(n) if n >= 0)
+                }
+                CardCostSpec::XCost(c) => {
+                    !c.waived
+                        && c.minimum.unit == "energy"
+                        && matches!(c.minimum.expression, QuantityExpr::Literal(n) if n >= 0)
+                }
+            };
+            if !valid {
+                return Err("invalid card printed_cost".to_owned());
+            }
+        }
+        if !matches!(
+            card.kind.as_str(),
+            "attack" | "skill" | "power" | "status" | "curse"
+        ) || !matches!(card.target.as_str(), "none" | "enemy")
+            || !matches!(
+                card.destination.as_str(),
+                "discard" | "exhaust" | "powers" | "draw"
+            )
+            || !matches!(card.unplayable_destination.as_str(), "discard" | "exhaust")
+            || !matches!(card.exhaust_destination.as_str(), "exhaust" | "supply")
+            || (card.kind == "power") != (card.destination == "powers")
+        {
+            return Err("invalid card definition".to_owned());
+        }
+        if let Some(rarity) = &card.rarity {
+            if !matches!(
+                rarity.as_str(),
+                "basic" | "common" | "uncommon" | "rare" | "special" | "curse"
+            ) {
+                return Err("invalid card rarity".to_owned());
+            }
+        }
+        if let Some(ch) = &card.character {
+            if !matches!(ch.as_str(), "ironclad" | "silent" | "defect" | "watcher") {
+                return Err("invalid card character".to_owned());
+            }
+        }
+        let mut sorted_tags = card.tags.clone();
+        sorted_tags.sort();
+        sorted_tags.dedup();
+        if sorted_tags != card.tags {
+            return Err("card tags must be sorted and unique".to_owned());
+        }
+        let allowed_tags: BTreeSet<&str> = [
+            "starter_strike",
+            "claw_2",
+            "starter_defend",
+            "board_game_status",
+            "shared_status_supply",
+            "shiv",
+        ]
+        .into_iter()
+        .collect();
+        if !card.tags.iter().all(|t| allowed_tags.contains(t.as_str())) {
+            return Err("invalid card tag".to_owned());
+        }
+        if let Some(upgrade) = &card.upgrade {
+            if upgrade.key == card.key || upgrade.upgrade.is_some() {
+                return Err("invalid card upgrade".to_owned());
+            }
+            Self::validate_card(upgrade)?;
+        }
+        for trigger in &card.intrinsic {
+            if !matches!(
+                trigger.event.as_str(),
+                "card_drawn"
+                    | "card_exhausted"
+                    | "manual_card_discarded"
+                    | "card_turn_end"
+                    | "scry_discarded"
+            ) || trigger.actor != Some(Target::Binding("self".to_owned()))
+                || trigger.card != Some(CardRef::Binding("source".to_owned()))
+            {
+                return Err("intrinsic abilities must watch their own copy".to_owned());
+            }
+        }
+        Ok(())
+    }
+
+    pub fn upgrade_copy(&mut self, copy: &str) -> Result<(), String> {
+        let upgraded = self
+            .card(copy)?
+            .upgrade
+            .as_ref()
+            .ok_or_else(|| "card has no further upgrade".to_owned())?
+            .as_ref()
+            .clone();
+        if self.definitions.get(&upgraded.key) != Some(&upgraded) {
+            return Err("upgrade definition is not registered".to_owned());
+        }
+        self.copies.insert(copy.to_owned(), upgraded.key);
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Card {
     #[serde(rename = "$struct")]
@@ -99,14 +329,14 @@ pub struct Card {
     pub purgeable: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum ResetRetention {
     Resource(String),
     Quantity(Quantity),
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Power {
     #[serde(rename = "$struct")]
@@ -127,7 +357,7 @@ pub struct Power {
     pub incoming_hit_bonus: Option<Quantity>,
     pub block_after_damage: Option<Quantity>,
     pub reset_retention: Vec<ResetRetention>,
-    pub turn_bonuses: Vec<Rule>,
+    pub turn_bonuses: Vec<Quantity>,
     pub blocked_gains: Vec<String>,
     pub skip_end_turn_discard: bool,
     pub lethal_revival: Option<Quantity>,
@@ -144,7 +374,7 @@ pub struct Power {
     pub restriction: Option<PowerRestriction>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Potion {
     #[serde(rename = "$struct")]
@@ -157,7 +387,7 @@ pub struct Potion {
     pub outside_combat: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Relic {
     #[serde(rename = "$struct")]
@@ -175,14 +405,14 @@ pub struct Relic {
     pub inventory_marker: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RelicDecks {
     pub shared: Vec<String>,
     pub boss: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyDefinition {
     #[serde(rename = "$struct")]
@@ -193,7 +423,7 @@ pub struct EnemyDefinition {
     pub traits: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyPattern {
     #[serde(rename = "$struct")]
@@ -204,7 +434,7 @@ pub struct EnemyPattern {
     pub setup: Box<Rule>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyMove {
     #[serde(rename = "$struct")]
@@ -219,7 +449,7 @@ pub struct EnemyMove {
     pub acts_last: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EncounterReward {
     #[serde(rename = "$struct")]
@@ -232,7 +462,7 @@ pub struct EncounterReward {
     pub card_reward: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EncounterLineup {
     #[serde(rename = "$struct")]
@@ -244,7 +474,7 @@ pub struct EncounterLineup {
     pub ascension: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyPool {
     #[serde(rename = "$struct")]
@@ -253,7 +483,7 @@ pub struct EnemyPool {
     pub variants: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EncounterDeckPool {
     pub weak: Vec<String>,
@@ -264,14 +494,14 @@ pub struct EncounterDeckPool {
     pub boss: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum OptionEncounter {
     Kind(String),
     Explicit(Vec<String>),
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunEventRule {
     #[serde(rename = "$struct")]
@@ -286,7 +516,7 @@ pub struct RunEventRule {
     pub rarities: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunEventOption {
     #[serde(rename = "$struct")]
@@ -314,7 +544,7 @@ pub struct RunEventOption {
     pub opens_shop: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunEventDefinition {
     #[serde(rename = "$struct")]
@@ -328,7 +558,7 @@ pub struct RunEventDefinition {
     pub first_floor_skip: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NeowCatalog {
     pub pool_base: Vec<String>,
@@ -336,7 +566,7 @@ pub struct NeowCatalog {
     pub definitions: BTreeMap<String, RunEventDefinition>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunMapRoom {
     #[serde(rename = "$struct")]
@@ -349,7 +579,7 @@ pub struct RunMapRoom {
     pub burning: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunMap {
     #[serde(rename = "$struct")]
@@ -359,7 +589,7 @@ pub struct RunMap {
     pub paths: Vec<Tuple<(String, String)>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MapLayout {
     pub start: String,
@@ -367,14 +597,14 @@ pub struct MapLayout {
     pub paths: Vec<Tuple<(String, String)>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MapTokenPools {
     pub dark: Vec<String>,
     pub light: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MapsCatalog {
     pub standard_layouts: BTreeMap<String, Vec<MapLayout>>,
@@ -382,7 +612,7 @@ pub struct MapsCatalog {
     pub ending: BTreeMap<String, RunMap>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunDeckPools {
     pub common: BTreeMap<String, Vec<String>>,
@@ -394,7 +624,10 @@ pub struct RunDeckPools {
 
 #[cfg(test)]
 mod tests {
-    use super::BoardGameCatalog;
+    use super::{BoardGameCatalog, Catalog};
+    use crate::state::State;
+    use crate::types::{Actor, ActorRole};
+    use std::collections::BTreeMap;
 
     #[test]
     fn loads_entire_exported_board_game_catalog_with_strict_schema() {
@@ -424,5 +657,33 @@ mod tests {
         assert!(strike.upgrade.is_some());
         assert!(catalog.relics.contains_key("BoardGame:BurningBlood"));
         assert!(catalog.monsters.contains_key("BGAwakenedOne_a10"));
+    }
+
+    #[test]
+    fn runtime_catalog_instantiate_and_upgrade() {
+        let bg = BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
+            .unwrap();
+        let strike = bg.cards["BGStrike_R"].clone();
+        let strike_up = strike.upgrade.as_ref().unwrap().as_ref().clone();
+
+        let mut copies = BTreeMap::new();
+        copies.insert("c1".to_owned(), strike.key.clone());
+        let mut catalog = Catalog::new(vec![strike.clone(), strike_up.clone()], copies).unwrap();
+
+        assert_eq!(catalog.card("c1").unwrap().key, "BGStrike_R");
+        catalog.upgrade_copy("c1").unwrap();
+        assert_eq!(catalog.card("c1").unwrap().key, strike_up.key);
+
+        let mut actors = BTreeMap::new();
+        actors.insert(
+            "p".to_owned(),
+            Actor::new(ActorRole::Player, 10, 10).unwrap(),
+        );
+        let mut state = State::new(actors, 0).unwrap();
+        let inst_id = catalog.instantiate(&mut state, strike.clone()).unwrap();
+        assert_eq!(inst_id, "@instance/1");
+        assert_eq!(state.next_card_instance, 2);
+        assert_eq!(catalog.card_in_state(&state, &inst_id).unwrap(), &strike);
+        Catalog::validate_instances(&state, Some(&catalog)).unwrap();
     }
 }

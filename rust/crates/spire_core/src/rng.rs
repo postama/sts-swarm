@@ -1,7 +1,9 @@
 //! Immutable SplitMix64 stream, bit-for-bit compatible with `Spire.RNG`.
 
+use serde::{Deserialize, Serialize};
+
 /// Deterministic 64-bit SplitMix64 RNG state.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Rng {
     state: u64,
 }
