@@ -8,7 +8,7 @@ defmodule SpireML.MixProject do
       elixir: "~> 1.18",
       elixirc_paths: ["lib", "portable", Path.expand("../swarm/portable", __DIR__)],
       deps: [
-        {:spire, path: "../elixir"},
+        {:spire, path: "../sim"},
         {:nx, "== 1.0.0"},
         {:axon, "== 0.9.0"},
         {:polaris, "== 0.2.0"},

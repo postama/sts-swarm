@@ -8,7 +8,7 @@ representations, pure-AlphaZero self-play, and peer-to-peer browser compute.
 
 The repository is organized into three sibling packages with strict boundaries:
 
-- **[`elixir/`](elixir/README.md) — Zero-dependency deterministic simulator (`:spire`):**
+- **[`sim/`](sim/README.md) — Zero-dependency deterministic simulator (`:spire`):**
   Complete solo board-game rules engine across all four characters (Ironclad,
   Silent, Defect, Watcher) and Ascension `0..13`, including bundled printed
   Acts I–III map layouts, Defect Orbs, row combat, Potions, Relics, Merchant,
@@ -34,12 +34,12 @@ The repository is organized into three sibling packages with strict boundaries:
 
 ## Quick Start & Verification
 
-### Simulator (`elixir/`)
+### Simulator (`sim/`)
 
 Requires Elixir 1.18+ and OTP 27+ (zero third-party dependencies):
 
 ```sh
-cd elixir
+cd sim
 mix test
 mix format --check-formatted
 ```
@@ -72,7 +72,7 @@ node web/dev_server.mjs --skip-build --port 8787
 ## Documentation
 
 - [Project Specification](PROJECT_SPEC.md) — Durable design principles and architectural boundaries
-- [Elixir Simulator & API](elixir/README.md) — Rules engine, public observations, and consequence previews
+- [Simulator & API](sim/README.md) — Rules engine, public observations, and consequence previews
 - [ML Pipeline & Experiments](ml/README.md) — Encoder, native EXLA training, and [Tactical](ml/experiments/tactical-results.md) / [Strategic](ml/experiments/strategic-results.md) logs
 - [Browser Compute Swarm](swarm/README.md) — P2P WebRTC protocol, Cloudflare deployment, Comparison Lab, Trends, and Roadmap
 - [Catalog Evidence & Rulings](docs/catalog.md) and [Printed Component Audit](docs/printed-audit.md)

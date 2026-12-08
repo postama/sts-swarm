@@ -1,4 +1,4 @@
-# Elixir simulator
+# Simulator
 
 The simulator supports solo board-game combat and campaigns for all four
 characters, including Defect Orbs, row combat, Potions and Relics, physical

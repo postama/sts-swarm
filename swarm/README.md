@@ -126,7 +126,7 @@ appropriately before public exposure.
 ## Protocol, Persistence & Browser Model
 
 - **Strict `engine_version` isolation:** A compile-time SHA-256 fingerprint
-  ([engine_version.ex](lib/spire_swarm/engine_version.ex)) covers `elixir/lib`,
+  ([engine_version.ex](lib/spire_swarm/engine_version.ex)) covers `sim/lib`,
   `ml/portable`, core `swarm/` simulator/replay modules, and all browser
   model/schema/trainer/experience `.mjs` files—excluding Svelte UI and
   signaling. Peers reject mismatched `engine_version` handshakes before sync,

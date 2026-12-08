@@ -856,4 +856,4 @@ Rulebook p. 22 places the Sapphire Key on Elite and Treasure relic rewards.
 The three discarded-event and Old Coin marker definitions remain available for
 historical codec and catalog lookups. They are absent from playable supplies.
 
-Verify from `elixir` using `mix test` and `mix format --check-formatted`.
+Verify from `sim` using `mix test` and `mix format --check-formatted`.

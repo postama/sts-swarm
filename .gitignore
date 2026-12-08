@@ -5,9 +5,9 @@
 *.key
 /.local/
 *-admin-key.json
-elixir/_build/
-elixir/deps/
-elixir/erl_crash.dump
+sim/_build/
+sim/deps/
+sim/erl_crash.dump
 assets/board_game_mod/resources/images/
 assets/card-art/
 assets/**/*.pdf

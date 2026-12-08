@@ -7,7 +7,7 @@ defmodule SpireSwarm.MixProject do
       version: "0.1.0",
       elixir: "~> 1.19",
       elixirc_paths: ["lib", "portable", Path.expand("../ml/portable", __DIR__)],
-      deps: [{:spire, path: "../elixir"}, {:popcorn, "~> 1.0"}]
+      deps: [{:spire, path: "../sim"}, {:popcorn, "~> 1.0"}]
     ]
   end
 

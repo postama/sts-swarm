@@ -6,8 +6,8 @@ on:
   pull_request:
 
 jobs:
-  elixir-simulator:
-    name: Elixir Simulator (elixir/)
+  simulator:
+    name: Simulator (sim/)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +16,7 @@ jobs:
           elixir-version: "1.18"
           otp-version: "27"
       - name: Format check & tests
-        working-directory: elixir
+        working-directory: sim
         run: |
           mix format --check-formatted
           mix test

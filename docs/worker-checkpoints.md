@@ -36,7 +36,7 @@ execution order where applicable. Identity maps use string keys.
   64-bit RNG states. Preserve array order, physical copy IDs and exact
   enum/operation tags through a decode and re-encode.
 - `Spire.Codec` and the validated constructors define the full payload
-  grammar. The [checked-in examples](../elixir/test/fixtures/codec_v1.json)
+  grammar. The [checked-in examples](../sim/test/fixtures/codec_v1.json)
   freeze representative documents for all 16 kinds. Codec and worker replay
   tests cover typed payload fields, ordered state, exact version and document
   kind, and composed checkpoints through mid-action suspension. The decoder

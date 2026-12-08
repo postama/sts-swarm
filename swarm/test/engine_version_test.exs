@@ -13,7 +13,7 @@ defmodule SpireSwarm.EngineVersionTest do
       |> Enum.map(&Path.relative_to(&1, root))
 
     for path <- [
-          "elixir/lib/spire/resolver.ex",
+          "sim/lib/spire/resolver.ex",
           "ml/portable/tactical/search.ex",
           "swarm/lib/spire_swarm/trace.ex",
           "swarm/web/browser_model.mjs",

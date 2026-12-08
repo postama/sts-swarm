@@ -3,7 +3,7 @@ defmodule SpireSwarm.EngineVersion do
 
   @root Path.expand("../../..", __DIR__)
   @patterns [
-    "elixir/lib/**/*.{ex,exs}",
+    "sim/lib/**/*.{ex,exs}",
     "ml/portable/**/*.{ex,exs}",
     "swarm/lib/spire_swarm/{campaign_self_play,rollout,tactical,tactical_worker,tensor,trace,worker}.ex",
     "swarm/portable/**/*.{ex,exs}",

@@ -4,7 +4,7 @@ defmodule SpireML.Manifest do
 
   def provenance do
     {revision, 0} = System.cmd("git", ["rev-parse", "HEAD"])
-    simulator = Path.expand("../../../elixir", __DIR__)
+    simulator = Path.expand("../../../sim", __DIR__)
 
     source_digest =
       [Path.join(simulator, "mix.exs") | Path.wildcard(Path.join(simulator, "lib/**/*.ex"))]
