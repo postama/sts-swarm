@@ -3,11 +3,13 @@
   import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import Experiments from "./Experiments.svelte";
   import LineChart from "./LineChart.svelte";
+  import Screensaver from "./Screensaver.svelte";
   import Trends from "./Trends.svelte";
   import WorkerView from "./WorkerView.svelte";
   import { lockedMessage } from "../../signaling/invite.mjs";
   import { formatThroughput, rate, short, throughputData } from "./metrics.js";
   import { createSession, initialSettings, initialWorkerSlots, manual, workerInvite } from "./session.js";
+  import { createWakeLockController, shouldHoldWakeLock, wakeLockLabels } from "./wake_lock.js";
 
   let page = $state(manual ? "settings" : workerInvite ? "contribute" : "experiments");
   let detail = $state();
@@ -23,6 +25,12 @@
   let report = $state.raw();
   const session = createSession(() => { report = session.snapshot(); });
   report = session.snapshot();
+  let wakeLockStatus = $state("idle");
+  let working = $derived(shouldHoldWakeLock(report));
+  let wakeLock = $state.raw();
+  let screensaver = $state();
+  let fullscreenError = $state("");
+  $effect(() => { void wakeLock?.sync(working); });
   const analytics = new SvelteMap();
   const analyticsRequests = new SvelteSet();
   $effect(() => { if (report.clearingCache) analytics.clear(); });
@@ -56,6 +64,8 @@
   }
 
   onMount(() => {
+    wakeLock = createWakeLockController({ navigator, document, onChange: (status) => { wakeLockStatus = status; } });
+    wakeLockStatus = wakeLock.status();
     window.swarmStatus = workerInvite ? session.diagnostics : session.snapshot;
     capture();
     const timer = setInterval(capture, 1000);
@@ -64,8 +74,20 @@
       void navigator.serviceWorker.register("/control-sw.js").catch((reason) =>
         console.warn("Swarm shell cache unavailable", reason));
     }
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      void wakeLock.destroy();
+    };
   });
+
+  async function enterScreensaver() {
+    fullscreenError = "";
+    try {
+      await screensaver.enter();
+    } catch {
+      fullscreenError = "Could not enter fullscreen.";
+    }
+  }
 
   async function copyInvite() {
     try {
@@ -133,8 +155,19 @@
   <button id="invite" disabled={!report.canSign} onclick={copyInvite}><span class="md:hidden">Copy invite</span><span class="hidden md:inline">Copy Worker Invite</span></button>
 {/snippet}
 
+{#snippet screensaverControls()}
+  <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+    <button onclick={enterScreensaver}>Fullscreen screensaver</button>
+    <p class="muted text-sm" role="status">{wakeLockLabels[wakeLockStatus]}</p>
+  </div>
+  {#if fullscreenError}<p class="muted mt-2 text-sm" role="status">{fullscreenError}</p>{/if}
+{/snippet}
+
+<Screensaver {report} {working} {wakeLockStatus} bind:this={screensaver} />
+
 {#if workerInvite && !report.canSign}
-  <WorkerView {report} {session} {samples} {connectionStatus} {lockedMessage} maxSlots={initialWorkerSlots.max} bind:count />
+  <WorkerView {report} {session} {samples} {connectionStatus} {lockedMessage} {screensaverControls}
+    maxSlots={initialWorkerSlots.max} bind:count />
 {:else}
 <div class="layout">
   <aside class="sidebar">
@@ -246,6 +279,7 @@
               onclick={() => session.start(count)}>Start contributing</button>
           {/if}
         </div>
+        {@render screensaverControls()}
       </section>
       <section class="panel padded" aria-label="Local worker slots">
         <div class="panel-heading">

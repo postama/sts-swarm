@@ -124,6 +124,8 @@ export function createSession(onChange) {
     for (const result of results) byPeer[result.peer_id] = (byPeer[result.peer_id] ?? 0) + 1;
     const seconds = run ? ((run.end ?? now) - run.start) / 1000 : 0;
     const totalSims = results.reduce((sum, { summary }) => sum + summary.count, 0);
+    const trainingRun = learning && runs.get(learning.run.state.manifest.id) === learning.run ? learning.run : undefined;
+    const trainingStatus = trainingRun ? learning.status : run?.advanceStatus;
     return {
       peerId, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
       joined: mesh?.joined ?? false,
@@ -135,8 +137,7 @@ export function createSession(onChange) {
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      trainingStatus: learning && runs.get(learning.run.state.manifest.id) === learning.run
-        ? learning.status : run?.advanceStatus,
+      trainingStatus, trainingManifestId: trainingStatus ? (trainingRun ?? run)?.state.manifest.id : undefined,
       learnedModels: revisions(),
       experiments: [...runs.values()].map(({ state, modelBytes, trainingError,
         observedLive, start, end, claimsIssued }) => ({

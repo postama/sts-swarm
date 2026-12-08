@@ -46,6 +46,37 @@
 }
 
 @layer components {
+  .screensaver {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: #000000;
+    color: #4b5563;
+    cursor: none;
+    user-select: none;
+  }
+  .screensaver::backdrop { background: #000000; }
+  .screensaver-readout {
+    @apply absolute grid gap-1 text-sm;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
+    width: max-content;
+    max-width: min(80%, 22rem);
+    max-height: 80%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
   .layout { @apply min-h-dvh md:grid md:grid-cols-[12.5rem_minmax(0,1fr)]; }
   .sidebar {
     @apply fixed inset-x-0 bottom-0 z-10 border-t md:sticky md:inset-auto md:top-0 md:flex md:h-dvh md:flex-col md:border-t-0 md:border-r;

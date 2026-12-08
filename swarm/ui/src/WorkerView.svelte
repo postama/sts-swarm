@@ -2,7 +2,7 @@
   import LineChart from "./LineChart.svelte";
   import { formatThroughput, rate, shortExperiment, throughputData, workloadName } from "./metrics.js";
 
-  let { report, session, samples, connectionStatus, lockedMessage, maxSlots, count = $bindable() } = $props();
+  let { report, session, samples, connectionStatus, lockedMessage, screensaverControls, maxSlots, count = $bindable() } = $props();
   let changingSlots = $state(false);
   let device = $derived(report.compute.find(({ peerId }) => peerId === report.peerId));
   let deviceRate = $derived(device ? rate(device) : 0);
@@ -91,6 +91,7 @@
             onclick={() => session.start(count)}>Resume Contributing</button>
         {/if}
       </div>
+      {@render screensaverControls()}
     </section>
 
     <section class="panel">
