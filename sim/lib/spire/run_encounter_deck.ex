@@ -81,6 +81,9 @@ defmodule Spire.RunEncounterDeck do
     {%{first: first, combat: combat, elite: elite, boss: boss}, rng}
   end
 
+  @doc false
+  def pools, do: %{exordium: @exordium, city: @city, beyond: @beyond}
+
   defp pool(:exordium), do: @exordium
   defp pool(:city), do: @city
   defp pool(:beyond), do: @beyond

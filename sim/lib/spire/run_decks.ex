@@ -357,6 +357,17 @@ defmodule Spire.RunDecks do
     {decks, Potions.shuffled_deck(potion_seed, owned_potions)}
   end
 
+  @doc false
+  def pools do
+    %{
+      common: @common,
+      uncommon: @uncommon,
+      rare: @rare,
+      colorless: @colorless,
+      curse: @curse
+    }
+  end
+
   def shuffle_normal(decks, rng) do
     {normal, rng} = RNG.shuffle(rng, Map.get(decks, :normal, []))
     {Map.put(decks, :normal, normal), rng}

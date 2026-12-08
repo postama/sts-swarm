@@ -105,5 +105,8 @@ defmodule Spire.Content.BoardGame.Potions do
          %{potion | price: Spire.Quantity.literal(:gold, Map.fetch!(@prices, potion.key))}}
       end)
 
+  @doc false
+  def physical_copies, do: @physical_copies
+
   def fetch!(key), do: Map.fetch!(all(), key)
 end

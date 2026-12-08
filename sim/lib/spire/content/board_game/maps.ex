@@ -15,6 +15,9 @@ defmodule Spire.Content.BoardGame.Maps do
   @dark [:combat, :combat, :combat, :elite, :elite, :elite, :event, :event]
   @light [:campfire, :campfire, :campfire, :combat, :event, :shop, :shop]
 
+  @doc false
+  def token_pools, do: %{dark: @dark, light: @light}
+
   @doc "Returns the verified printed Act I–III map layouts (two Act I faces, Act II, Act III)."
   def standard_layouts do
     %{

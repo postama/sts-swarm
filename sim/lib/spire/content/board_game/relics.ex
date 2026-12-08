@@ -261,5 +261,9 @@ defmodule Spire.Content.BoardGame.Relics do
     end)
   end
 
+  @doc false
+  def deck_keys(:shared), do: @shared_deck
+  def deck_keys(:boss), do: @boss_deck
+
   def fetch!(key), do: Map.fetch!(all(), key)
 end
