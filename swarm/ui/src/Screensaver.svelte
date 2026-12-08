@@ -15,7 +15,7 @@
   const positions = [[12, 16], [75, 67], [74, 15], [18, 73], [45, 42]];
   let position = $state(positions.length - 1);
 
-  const training = $derived(working && report.canSign && report.trainingStatus);
+  const training = $derived(working && report.canSign && report.trainingActive);
   const device = $derived(report.compute.find(({ peerId }) => peerId === report.peerId));
   const work = $derived.by(() => {
     if (!working) return;
@@ -39,8 +39,9 @@
   function show() {
     if (!isFullscreen() || visible) return;
     clearTimeout(idleTimer);
+    pointer = undefined;
     move();
-    overlay.showModal();
+    if (!overlay.open) overlay.showModal();
     visible = true;
     moveTimer = setInterval(move, interval);
   }
@@ -63,6 +64,7 @@
   }
 
   function fullscreenChanged() {
+    pointer = undefined;
     if (!isFullscreen()) hide();
     arm();
   }
@@ -113,7 +115,7 @@
   {#if visible}
     <div class="screensaver-readout" style:--x={`${positions[position][0]}%`} style:--y={`${positions[position][1]}%`}>
       {#if training}
-        <p>{work ? `Training Round ${work.manifest.round}/${work.manifest.rounds}` : training}</p>
+        <p>{work ? `Training Round ${work.manifest.round}/${work.manifest.rounds}` : report.trainingStatus}</p>
       {:else if working && (report.workers > 0 || report.initializing)}
         <p>Contributing · {formatThroughput(device ? rate(device) : 0)} sims/s</p>
       {:else if working}

@@ -56,16 +56,26 @@ test("wake lock follows the peer's role and local worker activity", () => {
   const experiments = [experiment()];
   const slots = [{ status: "Running" }];
   assert.equal(shouldHoldWakeLock({ canSign: true, experiments }), true);
-  assert.equal(shouldHoldWakeLock({ canSign: true, trainingStatus: "Training Round 1" }), true);
+  assert.equal(shouldHoldWakeLock({ canSign: true, trainingActive: true }), true);
   assert.equal(shouldHoldWakeLock({ workers: 2, slots }), true);
   assert.equal(shouldHoldWakeLock({ initializing: true, experiments }), true);
   assert.equal(shouldHoldWakeLock({ workers: 2, slots: [{ status: "Ready" }, { status: "Booting" }] }), false);
-  assert.equal(shouldHoldWakeLock({ workers: 0, slots, experiments, trainingStatus: "Training Round 1" }), false);
+  assert.equal(shouldHoldWakeLock({ workers: 0, slots, experiments, trainingActive: true }), false);
   assert.equal(shouldHoldWakeLock({ canSign: true, workers: 0, experiments }), true);
 });
 
+test("stale training retry text lets admins sleep after a series pauses or is canceled", () => {
+  for (const status of ["paused", "canceled"]) {
+    const report = {
+      canSign: true, trainingActive: false, trainingStatus: "Round 1 will retry",
+      experiments: [experiment({ status, chunks: 2, rounds: 2 })],
+    };
+    assert.equal(shouldHoldWakeLock(report), false);
+  }
+});
+
 test("locked, clearing and missing reports never request a wake lock", () => {
-  const working = { canSign: true, trainingStatus: "Training Round 1", workers: 1, experiments: [experiment()] };
+  const working = { canSign: true, trainingActive: true, workers: 1, experiments: [experiment()] };
   assert.equal(shouldHoldWakeLock({ ...working, locked: true }), false);
   assert.equal(shouldHoldWakeLock({ ...working, clearingCache: true }), false);
   assert.equal(shouldHoldWakeLock(), false);
@@ -104,6 +114,26 @@ test("acquires, releases and reports status transitions", async () => {
   await controller.sync(false);
   assert.equal(sentinel.released, true);
   assert.deepEqual(changes, ["active", "idle"]);
+});
+
+test("recovers from a rejected release and ignores late events from the old sentinel", async () => {
+  const first = new Sentinel();
+  first.release = async () => { throw new Error("Release failed"); };
+  const second = new Sentinel();
+  const sentinels = [first, second];
+  const { controller, requests, changes } = browser(async () => sentinels.shift());
+
+  await controller.sync(true);
+  await controller.sync(false);
+  assert.equal(controller.status(), "idle");
+  await controller.sync(true);
+  first.dispatchEvent(new Event("release"));
+  assert.equal(controller.status(), "active");
+  await controller.sync(false);
+
+  assert.equal(second.released, true);
+  assert.deepEqual(requests, ["screen", "screen"]);
+  assert.deepEqual(changes, ["active", "idle", "active", "idle"]);
 });
 
 test("shares an in-flight request across repeated updates", async () => {

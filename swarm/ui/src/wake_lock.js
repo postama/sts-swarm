@@ -40,7 +40,7 @@ function hasActiveLocalSlot(slots = []) {
 
 export function shouldHoldWakeLock(report) {
   if (!report || report.locked || report.clearingCache) return false;
-  if (report.canSign && report.trainingStatus) return true;
+  if (report.canSign && report.trainingActive) return true;
   const contributing = report.workers > 0 || report.initializing;
   if (contributing && hasActiveLocalSlot(report.slots)) return true;
   return Boolean(report.canSign || contributing) && hasInProgressSeries(report.experiments);
@@ -80,7 +80,7 @@ export function createWakeLockController({ navigator, document, onChange }) {
         try {
           await lock.release();
         } catch {
-          return;
+          // Discard the sentinel if the browser rejects the release.
         }
         // The browser may dispatch release before the promise settles.
         if (sentinel === lock) {
