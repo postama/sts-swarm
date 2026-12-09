@@ -99,11 +99,36 @@ enum TrackSource {
     Choice,
 }
 
+#[inline(never)]
 fn take_state(slot: &mut State) -> State {
     std::mem::replace(
         slot,
         State::new(BTreeMap::new(), 0).expect("empty placeholder state"),
     )
+}
+
+#[inline(never)]
+fn init_combat_state(
+    mut state: State,
+    catalog: &Catalog,
+    player: &str,
+    turn: usize,
+    options: &CombatOptions,
+) -> Result<State, String> {
+    let host = m2b_host();
+    if let Some(deck) = &options.potion_deck {
+        state = PotionInventoryOps::put_deck(state, deck.clone());
+    }
+    for relic in &options.relics {
+        state = RelicOps::install(state, player, relic, &host)?;
+    }
+    if state.actor(player)?.role != ActorRole::Player {
+        return Err("combat rounds belong to a player".to_owned());
+    }
+    let mut stats = state.combat_stats.get(player).cloned().unwrap_or_default();
+    stats.rounds_started = i64::try_from(turn).map_err(|_| "invalid combat turn".to_owned())?;
+    state.combat_stats.insert(player.to_owned(), stats);
+    CardAbilitiesOps::sync(state, catalog, player)
 }
 
 impl Combat {
@@ -133,28 +158,15 @@ impl Combat {
 
     /// Constructs and validates a single-player `Combat` matching `Spire.Combat.new/6`.
     pub fn new(
-        mut state: State,
+        state: State,
         catalog: Catalog,
         player: String,
         enemy_order: Vec<String>,
         enemy_rules: BTreeMap<String, EnemyPattern>,
         options: CombatOptions,
     ) -> Result<Self, String> {
-        let host = m2b_host();
-        if let Some(deck) = options.potion_deck {
-            state = PotionInventoryOps::put_deck(state, deck);
-        }
-        for relic in &options.relics {
-            state = RelicOps::install(state, &player, relic, &host)?;
-        }
         let turn = options.turn.unwrap_or(0);
-        if state.actor(&player)?.role != ActorRole::Player {
-            return Err("combat rounds belong to a player".to_owned());
-        }
-        let mut stats = state.combat_stats.get(&player).cloned().unwrap_or_default();
-        stats.rounds_started = i64::try_from(turn).map_err(|_| "invalid combat turn".to_owned())?;
-        state.combat_stats.insert(player.clone(), stats);
-        state = CardAbilitiesOps::sync(state, &catalog, &player)?;
+        let state = init_combat_state(state, &catalog, &player, turn, &options)?;
 
         for pattern in enemy_rules.values() {
             EnemyPatternOps::validate_pattern(pattern)?;
@@ -691,308 +703,459 @@ fn act_mut(
     mode: Mode,
     trace: &mut Vec<TraceEvent>,
 ) -> Result<Option<BlockedEffect>, String> {
-    let host = m2b_host();
     match action {
-        CombatAction::Play(card_action) => {
-            let state = take_state(&mut combat.state);
-            let res = match mode {
-                Mode::Execute => {
-                    let (next_state, effects) = CardPlayOps::play(
-                        state,
-                        &combat.catalog,
-                        &combat.player,
-                        card_action,
-                        &host,
-                    )?;
-                    TransitionResult::Ok {
-                        state: next_state,
-                        trace: effects,
-                    }
-                }
-                Mode::Preview => CardPlayOps::preview_transition(
-                    state,
-                    &combat.catalog,
-                    &combat.player,
-                    card_action,
-                    &host,
-                )?,
-            };
-            wrap_mut(combat, res, trace)
-        }
+        CombatAction::Play(card_action) => act_play(combat, card_action, mode, trace),
         CombatAction::DiscardPotion(_)
         | CombatAction::SkipPotionOffer(_)
-        | CombatAction::ClaimPotionOffer(_) => {
-            let state = take_state(&mut combat.state);
-            let (next_state, tr) =
-                PotionInventoryOps::resolve_reward(state, &combat.player, action)?;
-            combat.state = next_state;
-            trace.push(tr);
-            Ok(None)
+        | CombatAction::ClaimPotionOffer(_) => act_potion_reward(combat, action, trace),
+        CombatAction::UsePotion(index) => act_use_potion(combat, *index, mode, trace),
+        CombatAction::ActivatePower(key) => {
+            act_activate_power(combat, key, "turn_end", mode, trace)
         }
-        CombatAction::UsePotion(index) => {
-            let opts = RunOptions {
-                combat: combat.phase != CombatPhase::Won,
-                catalog: Some(&combat.catalog),
-            };
-            let state = take_state(&mut combat.state);
-            let res = PotionInventoryOps::use_potion(
-                state,
-                &combat.player,
-                *index,
-                mode == Mode::Preview,
-                opts,
-                &host,
-            )?;
-            wrap_mut(combat, res, trace)
+        CombatAction::UseRelic(key) => {
+            act_activate_power(combat, key, "activate_item", mode, trace)
         }
-        CombatAction::ActivatePower(key) | CombatAction::UseRelic(key) => {
-            let timing = if matches!(action, CombatAction::UseRelic(_)) {
-                "activate_item"
-            } else {
-                "turn_end"
-            };
-            let opts = RunOptions {
-                combat: true,
-                catalog: Some(&combat.catalog),
-            };
-            let state = take_state(&mut combat.state);
-            let res = match mode {
-                Mode::Execute => {
-                    ActivePowerOps::activate(state, &combat.player, key, timing, opts, &host)?
-                }
-                Mode::Preview => ActivePowerOps::preview_transition(
-                    state,
-                    &combat.player,
-                    key,
-                    timing,
-                    opts,
-                    &host,
-                )?,
-            };
-            wrap_mut(combat, res, trace)
-        }
-        CombatAction::Reaction(id) => {
-            let opts = RunOptions {
-                combat: !matches!(combat.phase, CombatPhase::CombatEnd | CombatPhase::Won),
-                catalog: Some(&combat.catalog),
-            };
-            let old_pending_choice_ethereal = combat
-                .state
-                .pending_choice
-                .as_ref()
-                .is_some_and(|pc| pc.ethereal);
-            let old_ids: BTreeSet<u64> = combat
-                .state
-                .reactions
-                .pending
-                .iter()
-                .map(|r| r.id)
-                .collect();
-            let state = take_state(&mut combat.state);
-            let res = match mode {
-                Mode::Execute => Reactions::resolve(state, *id, opts, &host)?,
-                Mode::Preview => Reactions::preview_transition(state, *id, opts, &host)?,
-            };
-            track_end_turn(
-                combat,
-                TrackSource::Reaction(*id),
-                old_pending_choice_ethereal,
-                &old_ids,
-                res,
-                trace,
-            )
-        }
-        CombatAction::FaceRow(row) => {
-            let mut rules = Vec::new();
-            for (id, mv) in facing_moves(combat)? {
-                if combat.state.enemy_layout.row(&id)? == *row {
-                    let facing = mv
-                        .facing
-                        .as_ref()
-                        .ok_or_else(|| "facing move missing facing body".to_owned())?;
-                    rules.push(bind_rule_targets(
-                        &RuntimeRule::from((**facing).clone()),
-                        &EnemyIntentOps::bindings(&id, &combat.player),
-                    )?);
-                }
-            }
-            let rule = RuntimeRule::sequence(rules);
-            let state = take_state(&mut combat.state);
-            let state = EnemyLayoutOps::put_player_row(state, &combat.player, *row)?;
-            let opts = RunOptions {
-                combat: true,
-                catalog: Some(&combat.catalog),
-            };
-            let res = match mode {
-                Mode::Execute => run(state, &rule, opts, &host)?,
-                Mode::Preview => preview_transition(state, &rule, opts, &host)?,
-            };
-            combat.phase = CombatPhase::Play;
-            wrap_mut(combat, res, trace)
-        }
-        CombatAction::UseMiracle => {
-            let rule = RuntimeRule::sequence(vec![
-                RuntimeRule::Ast(Rule::Effect(Effect {
-                    op: "spend_miracles".to_owned(),
-                    target: EffectTarget::Target(Target::Id(combat.player.clone())),
-                    amount: Quantity::literal("count", 1),
-                    source: None,
-                })),
-                RuntimeRule::Ast(Rule::Effect(Effect {
-                    op: "gain_energy".to_owned(),
-                    target: EffectTarget::Target(Target::Id(combat.player.clone())),
-                    amount: Quantity::literal("energy", 1),
-                    source: None,
-                })),
-            ]);
-            let opts = RunOptions {
-                combat: true,
-                catalog: Some(&combat.catalog),
-            };
-            let state = take_state(&mut combat.state);
-            let res = match mode {
-                Mode::Execute => run(state, &rule, opts, &host)?,
-                Mode::Preview => preview_transition(state, &rule, opts, &host)?,
-            };
-            wrap_mut(combat, res, trace)
-        }
-        CombatAction::UseShiv(target) => {
-            let rule = RuntimeRule::Ast(Rule::Shivs(crate::ast::Shivs {
-                op: "use_shiv".to_owned(),
-                owner: Target::Id(combat.player.clone()),
-                target: Some(Target::Id(target.clone())),
-                count: None,
-                bonus_damage: Some(Quantity::literal("damage", 0)),
-            }));
-            let opts = RunOptions {
-                combat: true,
-                catalog: Some(&combat.catalog),
-            };
-            let state = take_state(&mut combat.state);
-            let res = match mode {
-                Mode::Execute => run(state, &rule, opts, &host)?,
-                Mode::Preview => preview_transition(state, &rule, opts, &host)?,
-            };
-            wrap_mut(combat, res, trace)
-        }
+        CombatAction::Reaction(id) => act_reaction(combat, *id, mode, trace),
+        CombatAction::FaceRow(row) => act_face_row(combat, *row, mode, trace),
+        CombatAction::UseMiracle => act_use_miracle(combat, mode, trace),
+        CombatAction::UseShiv(target) => act_use_shiv(combat, target, mode, trace),
         CombatAction::ChooseCards(_)
         | CombatAction::ChooseEnemy(_)
         | CombatAction::ChoosePlayer(_)
         | CombatAction::ChooseOption(_)
         | CombatAction::ChooseScryDiscards(_)
-        | CombatAction::ChooseShivOverflow(_) => {
-            let opts = RunOptions {
-                combat: !matches!(combat.phase, CombatPhase::CombatEnd | CombatPhase::Won),
-                catalog: Some(&combat.catalog),
-            };
-            let old_pending_choice_ethereal = combat
-                .state
-                .pending_choice
-                .as_ref()
-                .is_some_and(|pc| pc.ethereal);
-            let old_ids: BTreeSet<u64> = combat
-                .state
-                .reactions
-                .pending
-                .iter()
-                .map(|r| r.id)
-                .collect();
-            let state = take_state(&mut combat.state);
-            let res = match mode {
-                Mode::Execute => Choices::resolve(state, action, opts, &host)?,
-                Mode::Preview => Choices::preview_transition(state, action, opts, &host)?,
-            };
-            track_end_turn(
-                combat,
-                TrackSource::Choice,
-                old_pending_choice_ethereal,
-                &old_ids,
-                res,
-                trace,
-            )
-        }
-        CombatAction::EndTurn => {
-            let cards = combat.state.zones(&combat.player)?.hand.clone();
-            let mut events = Vec::with_capacity(1 + cards.len());
-            events.push(Event::count(EventType::TurnEnd, &combat.player, 1)?);
-            for copy in cards {
-                events.push(Event::new(
-                    EventType::CardTurnEnd,
-                    &combat.player,
-                    Quantity::literal("count", 1),
-                    Some(copy),
-                    None,
-                )?);
-            }
-            let state = take_state(&mut combat.state);
-            let state = OrbsOps::queue_passives(state, &combat.player)?;
-            let state = queue_stance_damage(state, &combat.player)?;
-            let state = Reactions::record_window(state, &events, &host)?;
-
-            combat.state = state;
-            combat.phase = CombatPhase::Discard;
-            combat.end_protected.clear();
-            combat.ethereal_reactions.clear();
-            let mut tr = TraceEvent::new("end_turn");
-            tr.metadata = Some(json!({ "turn": combat.turn }));
-            trace.push(tr);
-            Ok(None)
-        }
-        CombatAction::Discard(copy) => {
-            let mv = crate::ast::CardMove {
-                owner: Target::Id(combat.player.clone()),
-                card: crate::ast::CardRef::Copy(copy.clone()),
-                from: "hand".to_owned(),
-                to: "discard".to_owned(),
-                reason: "end_turn".to_owned(),
-            };
-            let state = take_state(&mut combat.state);
-            let (state, movement) = CardMoveOps::resolve(state, &mv, Some(&combat.catalog), &host)?;
-            combat.state = state;
-            let mut tr = TraceEvent::new("discard");
-            tr.card = Some(copy.clone());
-            tr.metadata = serde_json::to_value(&movement)
-                .ok()
-                .map(|m| json!({ "movement": m }));
-            trace.push(tr);
-            Ok(None)
-        }
+        | CombatAction::ChooseShivOverflow(_) => act_choice(combat, action, mode, trace),
+        CombatAction::EndTurn => act_end_turn(combat, trace),
+        CombatAction::Discard(copy) => act_discard(combat, copy, trace),
         CombatAction::DieControl { id, choice } => {
-            let state = take_state(&mut combat.state);
-            match DieControlOps::use_control(
-                state,
-                &combat.player,
-                id,
-                *choice,
-                mode == Mode::Preview,
-                &host,
-            )? {
-                TransitionResult::Ok {
-                    state,
-                    trace: effects,
-                } => {
-                    combat.state = state;
-                    combat.enemy_tracks = select_tracks(combat)?;
-                    trace.extend(effects);
-                    Ok(None)
-                }
-                TransitionResult::Chance {
-                    state,
-                    trace: effects,
-                    blocked_effect,
-                } => {
-                    combat.state = state;
-                    combat.enemy_tracks = select_tracks(combat)?;
-                    sync_summons_mut(combat)?;
-                    trace.extend(effects);
-                    Ok(Some(blocked_effect))
-                }
-            }
+            act_die_control(combat, id, *choice, mode, trace)
         }
         CombatAction::LockDie => {
             combat.phase = CombatPhase::DieLock;
             Ok(None)
         }
+    }
+}
+
+#[inline(never)]
+fn act_play(
+    combat: &mut Combat,
+    card_action: &crate::types::Action,
+    mode: Mode,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    if mode == Mode::Execute {
+        act_play_execute(combat, card_action, trace)?;
+        Ok(None)
+    } else {
+        act_play_preview(combat, card_action, trace)
+    }
+}
+
+#[inline(never)]
+fn act_play_execute(
+    combat: &mut Combat,
+    card_action: &crate::types::Action,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
+    let (next_state, effects) =
+        CardPlayOps::play(state, &combat.catalog, &combat.player, card_action, &host)?;
+    combat.state = next_state;
+    trace.extend(effects);
+    Ok(())
+}
+
+#[inline(never)]
+fn act_play_preview(
+    combat: &mut Combat,
+    card_action: &crate::types::Action,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
+    let res = CardPlayOps::preview_transition(
+        state,
+        &combat.catalog,
+        &combat.player,
+        card_action,
+        &host,
+    )?;
+    apply_transition_result(combat, res, trace)
+}
+
+#[inline(never)]
+fn act_potion_reward(
+    combat: &mut Combat,
+    action: &CombatAction,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let state = take_state(&mut combat.state);
+    let (next_state, tr) = PotionInventoryOps::resolve_reward(state, &combat.player, action)?;
+    combat.state = next_state;
+    trace.push(tr);
+    Ok(None)
+}
+
+#[inline(never)]
+fn act_use_potion(
+    combat: &mut Combat,
+    index: usize,
+    mode: Mode,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let host = m2b_host();
+    let opts = RunOptions {
+        combat: combat.phase != CombatPhase::Won,
+        catalog: Some(&combat.catalog),
+    };
+    let state = take_state(&mut combat.state);
+    let res = PotionInventoryOps::use_potion(
+        state,
+        &combat.player,
+        index,
+        mode == Mode::Preview,
+        opts,
+        &host,
+    )?;
+    apply_transition_result(combat, res, trace)
+}
+
+#[inline(never)]
+fn act_activate_power(
+    combat: &mut Combat,
+    key: &str,
+    timing: &str,
+    mode: Mode,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let res = act_activate_power_inner(combat, key, timing, mode)?;
+    apply_transition_result(combat, res, trace)
+}
+
+#[inline(never)]
+fn act_activate_power_inner(
+    combat: &mut Combat,
+    key: &str,
+    timing: &str,
+    mode: Mode,
+) -> Result<TransitionResult, String> {
+    let host = m2b_host();
+    let opts = RunOptions {
+        combat: true,
+        catalog: Some(&combat.catalog),
+    };
+    let state = take_state(&mut combat.state);
+    if mode == Mode::Execute {
+        ActivePowerOps::activate(state, &combat.player, key, timing, opts, &host)
+    } else {
+        ActivePowerOps::preview_transition(state, &combat.player, key, timing, opts, &host)
+    }
+}
+
+#[inline(never)]
+fn act_reaction(
+    combat: &mut Combat,
+    id: u64,
+    mode: Mode,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let old_pending_choice_ethereal = combat
+        .state
+        .pending_choice
+        .as_ref()
+        .is_some_and(|pc| pc.ethereal);
+    let old_ids: BTreeSet<u64> = combat
+        .state
+        .reactions
+        .pending
+        .iter()
+        .map(|r| r.id)
+        .collect();
+    let res = act_reaction_inner(combat, id, mode)?;
+    track_end_turn(
+        combat,
+        TrackSource::Reaction(id),
+        old_pending_choice_ethereal,
+        &old_ids,
+        res,
+        trace,
+    )
+}
+
+#[inline(never)]
+fn act_reaction_inner(
+    combat: &mut Combat,
+    id: u64,
+    mode: Mode,
+) -> Result<TransitionResult, String> {
+    let host = m2b_host();
+    let opts = RunOptions {
+        combat: !matches!(combat.phase, CombatPhase::CombatEnd | CombatPhase::Won),
+        catalog: Some(&combat.catalog),
+    };
+    let state = take_state(&mut combat.state);
+    if mode == Mode::Execute {
+        Reactions::resolve(state, id, opts, &host)
+    } else {
+        Reactions::preview_transition(state, id, opts, &host)
+    }
+}
+
+#[inline(never)]
+fn act_face_row(
+    combat: &mut Combat,
+    row: usize,
+    mode: Mode,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let mut rules = Vec::new();
+    for (id, mv) in facing_moves(combat)? {
+        if combat.state.enemy_layout.row(&id)? == row {
+            let facing = mv
+                .facing
+                .as_ref()
+                .ok_or_else(|| "facing move missing facing body".to_owned())?;
+            rules.push(bind_rule_targets(
+                &RuntimeRule::from((**facing).clone()),
+                &EnemyIntentOps::bindings(&id, &combat.player),
+            )?);
+        }
+    }
+    let rule = RuntimeRule::sequence(rules);
+    let state = take_state(&mut combat.state);
+    combat.state = EnemyLayoutOps::put_player_row(state, &combat.player, row)?;
+    combat.phase = CombatPhase::Play;
+    run_mode(combat, &rule, true, trace, mode)
+}
+
+#[inline(never)]
+fn act_use_miracle(
+    combat: &mut Combat,
+    mode: Mode,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let rule = RuntimeRule::sequence(vec![
+        RuntimeRule::Ast(Rule::Effect(Effect {
+            op: "spend_miracles".to_owned(),
+            target: EffectTarget::Target(Target::Id(combat.player.clone())),
+            amount: Quantity::literal("count", 1),
+            source: None,
+        })),
+        RuntimeRule::Ast(Rule::Effect(Effect {
+            op: "gain_energy".to_owned(),
+            target: EffectTarget::Target(Target::Id(combat.player.clone())),
+            amount: Quantity::literal("energy", 1),
+            source: None,
+        })),
+    ]);
+    run_mode(combat, &rule, true, trace, mode)
+}
+
+#[inline(never)]
+fn act_use_shiv(
+    combat: &mut Combat,
+    target: &str,
+    mode: Mode,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let rule = RuntimeRule::Ast(Rule::Shivs(crate::ast::Shivs {
+        op: "use_shiv".to_owned(),
+        owner: Target::Id(combat.player.clone()),
+        target: Some(Target::Id(target.to_owned())),
+        count: None,
+        bonus_damage: Some(Quantity::literal("damage", 0)),
+    }));
+    run_mode(combat, &rule, true, trace, mode)
+}
+
+#[inline(never)]
+fn act_choice(
+    combat: &mut Combat,
+    action: &CombatAction,
+    mode: Mode,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let old_pending_choice_ethereal = combat
+        .state
+        .pending_choice
+        .as_ref()
+        .is_some_and(|pc| pc.ethereal);
+    let old_ids: BTreeSet<u64> = combat
+        .state
+        .reactions
+        .pending
+        .iter()
+        .map(|r| r.id)
+        .collect();
+    let res = act_choice_inner(combat, action, mode)?;
+    track_end_turn(
+        combat,
+        TrackSource::Choice,
+        old_pending_choice_ethereal,
+        &old_ids,
+        res,
+        trace,
+    )
+}
+
+#[inline(never)]
+fn act_choice_inner(
+    combat: &mut Combat,
+    action: &CombatAction,
+    mode: Mode,
+) -> Result<TransitionResult, String> {
+    let host = m2b_host();
+    let opts = RunOptions {
+        combat: !matches!(combat.phase, CombatPhase::CombatEnd | CombatPhase::Won),
+        catalog: Some(&combat.catalog),
+    };
+    let state = take_state(&mut combat.state);
+    if mode == Mode::Execute {
+        Choices::resolve(state, action, opts, &host)
+    } else {
+        Choices::preview_transition(state, action, opts, &host)
+    }
+}
+
+#[inline(never)]
+fn act_end_turn(
+    combat: &mut Combat,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let cards = combat.state.zones(&combat.player)?.hand.clone();
+    let mut events = Vec::with_capacity(1 + cards.len());
+    events.push(Event::count(EventType::TurnEnd, &combat.player, 1)?);
+    for copy in cards {
+        events.push(Event::new(
+            EventType::CardTurnEnd,
+            &combat.player,
+            Quantity::literal("count", 1),
+            Some(copy),
+            None,
+        )?);
+    }
+    let state = take_state(&mut combat.state);
+    combat.state = finish_end_turn_state(state, &combat.player, &events)?;
+    combat.phase = CombatPhase::Discard;
+    combat.end_protected.clear();
+    combat.ethereal_reactions.clear();
+    let mut tr = TraceEvent::new("end_turn");
+    tr.metadata = Some(json!({ "turn": combat.turn }));
+    trace.push(tr);
+    Ok(None)
+}
+
+#[inline(never)]
+fn queue_end_turn_passives(state: State, player: &str) -> Result<State, String> {
+    let state = OrbsOps::queue_passives(state, player)?;
+    queue_stance_damage(state, player)
+}
+
+#[inline(never)]
+fn finish_end_turn_state(state: State, player: &str, events: &[Event]) -> Result<State, String> {
+    let host = m2b_host();
+    let state = queue_end_turn_passives(state, player)?;
+    Reactions::record_window(state, events, &host)
+}
+
+#[inline(never)]
+fn act_discard(
+    combat: &mut Combat,
+    copy: &str,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let host = m2b_host();
+    let mv = crate::ast::CardMove {
+        owner: Target::Id(combat.player.clone()),
+        card: crate::ast::CardRef::Copy(copy.to_owned()),
+        from: "hand".to_owned(),
+        to: "discard".to_owned(),
+        reason: "end_turn".to_owned(),
+    };
+    let state = take_state(&mut combat.state);
+    let (state, movement) = CardMoveOps::resolve(state, &mv, Some(&combat.catalog), &host)?;
+    combat.state = state;
+    let mut tr = TraceEvent::new("discard");
+    tr.card = Some(copy.to_owned());
+    tr.metadata = serde_json::to_value(&movement)
+        .ok()
+        .map(|m| json!({ "movement": m }));
+    trace.push(tr);
+    Ok(None)
+}
+
+#[inline(never)]
+fn act_die_control(
+    combat: &mut Combat,
+    id: &str,
+    choice: Option<i64>,
+    mode: Mode,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<Option<BlockedEffect>, String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
+    match DieControlOps::use_control(
+        state,
+        &combat.player,
+        id,
+        choice,
+        mode == Mode::Preview,
+        &host,
+    )? {
+        TransitionResult::Ok {
+            state,
+            trace: effects,
+        } => {
+            combat.state = state;
+            combat.enemy_tracks = select_tracks(combat)?;
+            trace.extend(effects);
+            Ok(None)
+        }
+        TransitionResult::Chance {
+            state,
+            trace: effects,
+            blocked_effect,
+        } => {
+            combat.state = state;
+            combat.enemy_tracks = select_tracks(combat)?;
+            sync_summons_mut(combat)?;
+            trace.extend(effects);
+            Ok(Some(blocked_effect))
+        }
+    }
+}
+
+#[inline(never)]
+fn run_mode(
+    combat: &mut Combat,
+    rule: &RuntimeRule,
+    opts_combat: bool,
+    trace: &mut Vec<TraceEvent>,
+    mode: Mode,
+) -> Result<Option<BlockedEffect>, String> {
+    let res = run_mode_inner(combat, rule, opts_combat, mode)?;
+    apply_transition_result(combat, res, trace)
+}
+
+#[inline(never)]
+fn run_mode_inner(
+    combat: &mut Combat,
+    rule: &RuntimeRule,
+    opts_combat: bool,
+    mode: Mode,
+) -> Result<TransitionResult, String> {
+    let host = m2b_host();
+    let opts = RunOptions {
+        combat: opts_combat,
+        catalog: Some(&combat.catalog),
+    };
+    let state = take_state(&mut combat.state);
+    if mode == Mode::Execute {
+        run(state, rule, opts, &host)
+    } else {
+        preview_transition(state, rule, opts, &host)
     }
 }
 
@@ -1057,12 +1220,7 @@ fn settle_mut(
         if combat.phase == CombatPhase::Discard
             && PowerChangeOps::expiring_after_end_turn(&combat.state, &combat.player)
         {
-            let host = m2b_host();
-            let state = take_state(&mut combat.state);
-            let (state, expiry) =
-                PowerChangeOps::expire_after_end_turn(state, &combat.player, &host)?;
-            combat.state = state;
-            trace.extend(expiry);
+            expire_discard_powers_mut(combat, trace)?;
             continue;
         }
         if combat.phase == CombatPhase::Discard && !discardable(combat)?.is_empty() {
@@ -1072,6 +1230,19 @@ fn settle_mut(
             return Ok(Some(blocked));
         }
     }
+}
+
+#[inline(never)]
+fn expire_discard_powers_mut(
+    combat: &mut Combat,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
+    let (state, expiry) = PowerChangeOps::expire_after_end_turn(state, &combat.player, &host)?;
+    combat.state = state;
+    trace.extend(expiry);
+    Ok(())
 }
 
 #[inline(never)]
@@ -1111,6 +1282,7 @@ fn begin_combat_end_mut(combat: &mut Combat, trace: &mut Vec<TraceEvent>) -> Res
     Ok(())
 }
 
+#[inline(never)]
 fn queue_stance_damage(mut state: State, player: &str) -> Result<State, String> {
     let amount = state.stance(player)?.end_turn_damage();
     if amount > 0 {
@@ -1143,23 +1315,13 @@ fn finish_end_damage_mut(
     if amount == 0 {
         Ok(None)
     } else {
-        let host = m2b_host();
         let rule = RuntimeRule::Ast(Rule::Effect(Effect {
             op: "damage".to_owned(),
             target: EffectTarget::Target(Target::Id(combat.player.clone())),
             amount: Quantity::literal("damage", amount),
             source: None,
         }));
-        let opts = RunOptions {
-            combat: true,
-            catalog: Some(&combat.catalog),
-        };
-        let state = take_state(&mut combat.state);
-        let res = match mode {
-            Mode::Execute => run(state, &rule, opts, &host)?,
-            Mode::Preview => preview_transition(state, &rule, opts, &host)?,
-        };
-        apply_transition_result(combat, res, trace)
+        run_mode(combat, &rule, true, trace, mode)
     }
 }
 
@@ -1215,7 +1377,6 @@ fn advance_setup(
     trace: &mut Vec<TraceEvent>,
     mode: Mode,
 ) -> Result<Option<BlockedEffect>, String> {
-    let host = m2b_host();
     let mut state = take_state(&mut combat.state);
     state.put_stance(&combat.player, Stance::Neutral)?;
     let mut state = OrbsOps::setup(state, &combat.player)?;
@@ -1236,6 +1397,7 @@ fn advance_setup(
     zones.known_top.clear();
     state.rng = rng;
     state.put_zones(&combat.player, zones)?;
+    combat.state = state;
 
     let mut setups = Vec::with_capacity(combat.enemy_order.len());
     for id in &combat.enemy_order {
@@ -1246,17 +1408,9 @@ fn advance_setup(
         setups.push(bound);
     }
     let setup = RuntimeRule::sequence(setups);
-    let opts = RunOptions {
-        combat: true,
-        catalog: Some(&combat.catalog),
-    };
-    let res = match mode {
-        Mode::Execute => run(state, &setup, opts, &host)?,
-        Mode::Preview => preview_transition(state, &setup, opts, &host)?,
-    };
     combat.phase = CombatPhase::StartTurn;
     trace.push(TraceEvent::new("combat_setup"));
-    apply_transition_result(combat, res, trace)
+    run_mode(combat, &setup, true, trace, mode)
 }
 
 #[inline(never)]
@@ -1265,118 +1419,157 @@ fn advance_start_turn(
     trace: &mut Vec<TraceEvent>,
     mode: Mode,
 ) -> Result<Option<BlockedEffect>, String> {
-    let host = m2b_host();
     if !combat.state.death_arrivals.is_empty() {
-        let owner = combat
-            .enemy_order
-            .iter()
-            .find(|id| combat.state.death_arrivals.contains_key(*id))
-            .cloned()
-            .ok_or_else(|| "death_arrival owner missing from enemy_order".to_owned())?;
-        let rules = combat
-            .state
-            .death_arrivals
-            .get(&owner)
-            .cloned()
-            .ok_or_else(|| "missing death_arrivals entry".to_owned())?;
-        let rule = RuntimeRule::sequence(rules);
-        let opts = RunOptions {
-            combat: true,
-            catalog: Some(&combat.catalog),
-        };
-        let state = take_state(&mut combat.state);
-        let res = match mode {
-            Mode::Execute => run(state, &rule, opts, &host)?,
-            Mode::Preview => preview_transition(state, &rule, opts, &host)?,
-        };
-        return match res {
-            TransitionResult::Ok {
-                mut state,
-                trace: effects,
-            } => {
-                state.death_arrivals.remove(&owner);
-                apply_transition_result(
-                    combat,
-                    TransitionResult::Ok {
-                        state,
-                        trace: effects,
-                    },
-                    trace,
-                )
-            }
-            chance @ TransitionResult::Chance { .. } => {
-                apply_transition_result(combat, chance, trace)
-            }
-        };
+        return advance_start_turn_death_arrivals(combat, trace, mode);
     }
-
     if !combat.state.regrowing.is_empty() {
-        let state = take_state(&mut combat.state);
-        let (effects, state) = EnemyRegrowthOps::restore(state, &host)?;
-        for tr in &effects {
-            if let Some(owner) = &tr.owner {
-                combat
-                    .enemy_tracks
-                    .insert(owner.clone(), EnemyTrack::default());
-            }
-        }
-        combat.state = state;
-        trace.extend(effects);
+        advance_start_turn_regrowth(combat, trace)?;
         return Ok(None);
     }
+    advance_start_turn_reset(combat, trace)?;
+    Ok(None)
+}
 
-    EnemyLayoutOps::validate_distinct_rows(&combat.state)?;
+#[inline(never)]
+fn advance_start_turn_death_arrivals(
+    combat: &mut Combat,
+    trace: &mut Vec<TraceEvent>,
+    mode: Mode,
+) -> Result<Option<BlockedEffect>, String> {
+    let owner = combat
+        .enemy_order
+        .iter()
+        .find(|id| combat.state.death_arrivals.contains_key(*id))
+        .cloned()
+        .ok_or_else(|| "death_arrival owner missing from enemy_order".to_owned())?;
+    let rules = combat
+        .state
+        .death_arrivals
+        .get(&owner)
+        .cloned()
+        .ok_or_else(|| "missing death_arrivals entry".to_owned())?;
+    let rule = RuntimeRule::sequence(rules);
+    let blocked = run_mode(combat, &rule, true, trace, mode)?;
+    if blocked.is_none() {
+        combat.state.death_arrivals.remove(&owner);
+    }
+    Ok(blocked)
+}
+
+#[inline(never)]
+fn advance_start_turn_regrowth(
+    combat: &mut Combat,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
     let state = take_state(&mut combat.state);
-    let state = Reactions::reset_turn(state)?;
-    let (mut state, expiry) =
-        PowerChangeOps::expire_before_turn_start(state, &combat.player, &host)?;
-    let actor = state.actor(&combat.player)?.clone();
+    let (effects, state) = EnemyRegrowthOps::restore(state, &host)?;
+    for tr in &effects {
+        if let Some(owner) = &tr.owner {
+            combat
+                .enemy_tracks
+                .insert(owner.clone(), EnemyTrack::default());
+        }
+    }
+    combat.state = state;
+    trace.extend(effects);
+    Ok(())
+}
 
-    let block = PowerOps::retained_on_reset(&state, &combat.player, "block", &host)?;
-    let carryover = PowerOps::retained_on_reset(&state, &combat.player, "energy", &host)?;
-    let bonus = PowerOps::turn_bonus(&state, &combat.player, "energy", &host)?;
+#[inline(never)]
+fn start_turn_reset_reactions(combat: &mut Combat) -> Result<(), String> {
+    let state = take_state(&mut combat.state);
+    combat.state = Reactions::reset_turn(state)?;
+    Ok(())
+}
+
+#[inline(never)]
+fn start_turn_expire_before(
+    combat: &mut Combat,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
+    let (state, expiry) = PowerChangeOps::expire_before_turn_start(state, &combat.player, &host)?;
+    combat.state = state;
+    trace.extend(expiry);
+    Ok(())
+}
+
+#[inline(never)]
+fn start_turn_actor_reset(combat: &mut Combat, trace: &mut Vec<TraceEvent>) -> Result<(), String> {
+    let host = m2b_host();
+    let actor = combat.state.actor(&combat.player)?.clone();
+
+    let block = PowerOps::retained_on_reset(&combat.state, &combat.player, "block", &host)?;
+    let carryover = PowerOps::retained_on_reset(&combat.state, &combat.player, "energy", &host)?;
+    let bonus = PowerOps::turn_bonus(&combat.state, &combat.player, "energy", &host)?;
     let energy = 6.min(carryover + combat.energy_per_turn + bonus);
     let mut next_actor = actor.clone();
     next_actor.energy = energy;
     next_actor.block = block;
     next_actor.hp_lost_this_turn = 0;
 
-    state.die = Die::default();
-    state.put_actor(&combat.player, next_actor.clone())?;
+    combat.state.die = Die::default();
+    combat.state.put_actor(&combat.player, next_actor.clone())?;
     let leftover_block = (actor.block - block).max(0);
     if leftover_block > 0 {
-        state
+        combat
+            .state
             .turn_stats
             .entry(combat.player.clone())
             .or_default()
             .leftover_block = leftover_block;
     }
 
+    let mut reset = TraceEvent::new("turn_reset");
+    reset.owner = Some(combat.player.clone());
+    reset.before_actor = Some(Box::new(actor));
+    reset.after_actor = Some(Box::new(next_actor));
+    trace.push(reset);
+    Ok(())
+}
+
+#[inline(never)]
+fn start_turn_expire_after(combat: &mut Combat, trace: &mut Vec<TraceEvent>) -> Result<(), String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
     let (mut state, after_reset) =
         PowerChangeOps::expire_after_turn_reset(state, &combat.player, &host)?;
     let mut zones = state.zones(&combat.player)?.clone();
     zones.draw_blocked = false;
     state.put_zones(&combat.player, zones)?;
+    combat.state = state;
+    trace.extend(after_reset);
+    Ok(())
+}
 
-    let mut reset = TraceEvent::new("turn_reset");
-    reset.owner = Some(combat.player.clone());
-    reset.before_actor = Some(Box::new(actor));
-    reset.after_actor = Some(Box::new(next_actor));
+#[inline(never)]
+fn start_turn_record_before_draw(combat: &mut Combat) -> Result<(), String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
+    let ev = Event::count(EventType::TurnStartBeforeDraw, &combat.player, 1)?;
+    combat.state = Reactions::record(state, &ev, &host)?;
+    Ok(())
+}
 
+#[inline(never)]
+fn advance_start_turn_reset(
+    combat: &mut Combat,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    EnemyLayoutOps::validate_distinct_rows(&combat.state)?;
+    start_turn_reset_reactions(combat)?;
+    start_turn_expire_before(combat, trace)?;
+    start_turn_actor_reset(combat, trace)?;
+    start_turn_expire_after(combat, trace)?;
+    start_turn_record_before_draw(combat)?;
     for track in combat.enemy_tracks.values_mut() {
         track.selection = None;
     }
-
-    let ev = Event::count(EventType::TurnStartBeforeDraw, &combat.player, 1)?;
-    state = Reactions::record(state, &ev, &host)?;
-
-    combat.state = state;
     combat.turn += 1;
     combat.phase = CombatPhase::Draw;
-    trace.extend(expiry);
-    trace.push(reset);
-    trace.extend(after_reset);
-    Ok(None)
+    Ok(())
 }
 
 #[inline(never)]
@@ -1386,25 +1579,16 @@ fn advance_draw(
     mode: Mode,
 ) -> Result<Option<BlockedEffect>, String> {
     let host = m2b_host();
-    let state = take_state(&mut combat.state);
     combat.phase = CombatPhase::Roll;
-    let draw_count =
-        (combat.hand_size as i64) + PowerOps::turn_bonus(&state, &combat.player, "count", &host)?;
+    let draw_count = (combat.hand_size as i64)
+        + PowerOps::turn_bonus(&combat.state, &combat.player, "count", &host)?;
     let draw = RuntimeRule::Ast(Rule::Effect(Effect {
         op: "draw".to_owned(),
         target: EffectTarget::Target(Target::Id(combat.player.clone())),
         amount: Quantity::literal("count", draw_count),
         source: None,
     }));
-    let opts = RunOptions {
-        combat: true,
-        catalog: Some(&combat.catalog),
-    };
-    let res = match mode {
-        Mode::Preview => preview_transition(state, &draw, opts, &host)?,
-        Mode::Execute => run(state, &draw, opts, &host)?,
-    };
-    apply_transition_result(combat, res, trace)
+    run_mode(combat, &draw, true, trace, mode)
 }
 
 #[inline(never)]
@@ -1413,7 +1597,6 @@ fn advance_roll(
     trace: &mut Vec<TraceEvent>,
     mode: Mode,
 ) -> Result<Option<BlockedEffect>, String> {
-    let host = m2b_host();
     let effect = Effect {
         op: "roll_die".to_owned(),
         target: EffectTarget::Target(Target::Id(combat.player.clone())),
@@ -1423,20 +1606,71 @@ fn advance_roll(
     if mode == Mode::Preview {
         Ok(Some(Resolver::chance(&effect)))
     } else {
-        let state = take_state(&mut combat.state);
-        let (state, result) = Resolver::resolve(state, &effect, Some(&combat.catalog), &host)?;
-        let state = PotionInventoryOps::register_die_controls(state, &combat.player)?;
-        let phase = if DieControlOps::available(&state, &host)?.is_empty() {
-            CombatPhase::DieLock
-        } else {
-            CombatPhase::DieModify
-        };
-        combat.state = state;
-        combat.enemy_tracks = select_tracks(combat)?;
-        combat.phase = phase;
-        trace.push(result);
+        advance_roll_execute(combat, &effect, trace)?;
         Ok(None)
     }
+}
+
+#[inline(never)]
+fn roll_die_step(
+    combat: &mut Combat,
+    effect: &Effect,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
+    let (state, result) = Resolver::resolve(state, effect, Some(&combat.catalog), &host)?;
+    combat.state = state;
+    trace.push(result);
+    Ok(())
+}
+
+#[inline(never)]
+fn register_die_controls_step(combat: &mut Combat) -> Result<(), String> {
+    let state = take_state(&mut combat.state);
+    combat.state = PotionInventoryOps::register_die_controls(state, &combat.player)?;
+    Ok(())
+}
+
+#[inline(never)]
+fn advance_roll_execute(
+    combat: &mut Combat,
+    effect: &Effect,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
+    roll_die_step(combat, effect, trace)?;
+    register_die_controls_step(combat)?;
+    let phase = if DieControlOps::available(&combat.state, &host)?.is_empty() {
+        CombatPhase::DieLock
+    } else {
+        CombatPhase::DieModify
+    };
+    combat.enemy_tracks = select_tracks(combat)?;
+    combat.phase = phase;
+    Ok(())
+}
+
+#[inline(never)]
+fn commit_die_control_step(combat: &mut Combat, trace: &mut Vec<TraceEvent>) -> Result<(), String> {
+    let state = take_state(&mut combat.state);
+    let (state, control_trace) = DieControlOps::commit(state)?;
+    combat.state = state;
+    trace.extend(control_trace);
+    Ok(())
+}
+
+#[inline(never)]
+fn commit_potion_die_control_step(
+    combat: &mut Combat,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let state = take_state(&mut combat.state);
+    let (mut state, potion_trace) = PotionInventoryOps::commit_die_control(state, &combat.player)?;
+    state.die = DieOps::lock(&state.die)?;
+    combat.state = state;
+    trace.extend(potion_trace);
+    Ok(())
 }
 
 #[inline(never)]
@@ -1444,19 +1678,14 @@ fn advance_die_lock(
     combat: &mut Combat,
     trace: &mut Vec<TraceEvent>,
 ) -> Result<Option<BlockedEffect>, String> {
-    let state = take_state(&mut combat.state);
-    let (state, control_trace) = DieControlOps::commit(state)?;
-    let (mut state, potion_trace) = PotionInventoryOps::commit_die_control(state, &combat.player)?;
-    state.die = DieOps::lock(&state.die)?;
-    let face = state.die.face;
+    commit_die_control_step(combat, trace)?;
+    commit_potion_die_control_step(combat, trace)?;
+    let face = combat.state.die.face;
 
-    combat.state = state;
     combat.enemy_tracks = select_tracks(combat)?;
     combat.pending_intents = combat.enemy_order.clone();
     combat.phase = CombatPhase::IntentEffects;
 
-    trace.extend(control_trace);
-    trace.extend(potion_trace);
     let mut locked_tr = TraceEvent::new("die_locked");
     locked_tr.face = face;
     trace.push(locked_tr);
@@ -1469,7 +1698,6 @@ fn advance_intent_effects(
     trace: &mut Vec<TraceEvent>,
     mode: Mode,
 ) -> Result<Option<BlockedEffect>, String> {
-    let host = m2b_host();
     if combat.pending_intents.is_empty() {
         combat.phase = CombatPhase::StartWindow;
         Ok(None)
@@ -1484,16 +1712,7 @@ fn advance_intent_effects(
                 &RuntimeRule::from((*mv.intent).clone()),
                 &EnemyIntentOps::bindings(&id, &combat.player),
             )?;
-            let opts = RunOptions {
-                combat: true,
-                catalog: Some(&combat.catalog),
-            };
-            let state = take_state(&mut combat.state);
-            let res = match mode {
-                Mode::Execute => run(state, &rule, opts, &host)?,
-                Mode::Preview => preview_transition(state, &rule, opts, &host)?,
-            };
-            apply_transition_result(combat, res, trace)
+            run_mode(combat, &rule, true, trace, mode)
         }
     }
 }
@@ -1584,29 +1803,65 @@ fn advance_discard(
 }
 
 #[inline(never)]
+fn reset_single_enemy_expire_before(
+    combat: &mut Combat,
+    id: &str,
+    reset_trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
+    let (s1, before_reset) = PowerChangeOps::expire_before_turn_start(state, id, &host)?;
+    combat.state = s1;
+    reset_trace.extend(before_reset);
+    Ok(())
+}
+
+#[inline(never)]
+fn reset_single_enemy_lose_block(
+    combat: &mut Combat,
+    id: &str,
+    reset_trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
+    let remaining = PowerOps::retained_on_reset(&combat.state, id, "block", &host)?;
+    let amount = combat.state.actor(id)?.block - remaining;
+    let lose_block = Effect {
+        op: "lose_block".to_owned(),
+        target: EffectTarget::Target(Target::Id(id.to_owned())),
+        amount: Quantity::literal("block", amount),
+        source: None,
+    };
+    let s1 = take_state(&mut combat.state);
+    let (s2, result) = Resolver::resolve(s1, &lose_block, None, &host)?;
+    combat.state = s2;
+    reset_trace.push(result);
+    Ok(())
+}
+
+#[inline(never)]
+fn reset_single_enemy_after(
+    combat: &mut Combat,
+    id: &str,
+    reset_trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
+    let s2 = take_state(&mut combat.state);
+    let (s3, after_reset) = PowerChangeOps::expire_after_turn_reset(s2, id, &host)?;
+    combat.state = s3;
+    reset_trace.extend(after_reset);
+    Ok(())
+}
+
+#[inline(never)]
 fn advance_enemy_reset(
     combat: &mut Combat,
     trace: &mut Vec<TraceEvent>,
 ) -> Result<Option<BlockedEffect>, String> {
-    let host = m2b_host();
-    let mut state = take_state(&mut combat.state);
     let mut reset_trace = Vec::new();
-    for id in &combat.enemy_order {
-        let (s1, before_reset) = PowerChangeOps::expire_before_turn_start(state, id, &host)?;
-        let remaining = PowerOps::retained_on_reset(&s1, id, "block", &host)?;
-        let amount = s1.actor(id)?.block - remaining;
-        let lose_block = Effect {
-            op: "lose_block".to_owned(),
-            target: EffectTarget::Target(Target::Id(id.clone())),
-            amount: Quantity::literal("block", amount),
-            source: None,
-        };
-        let (s2, result) = Resolver::resolve(s1, &lose_block, None, &host)?;
-        let (s3, after_reset) = PowerChangeOps::expire_after_turn_reset(s2, id, &host)?;
-        state = s3;
-        reset_trace.extend(before_reset);
-        reset_trace.push(result);
-        reset_trace.extend(after_reset);
+    for id in combat.enemy_order.clone() {
+        reset_single_enemy_expire_before(combat, &id, &mut reset_trace)?;
+        reset_single_enemy_lose_block(combat, &id, &mut reset_trace)?;
+        reset_single_enemy_after(combat, &id, &mut reset_trace)?;
     }
 
     let mut acts_last_map = BTreeMap::new();
@@ -1614,11 +1869,13 @@ fn advance_enemy_reset(
         let mv = EnemyPatternOps::move_for(&combat.enemy_rules[id], &combat.enemy_tracks[id])?;
         acts_last_map.insert(id.clone(), mv.acts_last);
     }
-    let remaining_enemies = state.enemy_layout.action_order(&combat.enemy_order, |id| {
-        acts_last_map.get(id).copied().unwrap_or(false)
-    });
+    let remaining_enemies = combat
+        .state
+        .enemy_layout
+        .action_order(&combat.enemy_order, |id| {
+            acts_last_map.get(id).copied().unwrap_or(false)
+        });
 
-    combat.state = state;
     combat.phase = CombatPhase::EnemyNext;
     combat.remaining_enemies = remaining_enemies;
     trace.extend(reset_trace);
@@ -1673,17 +1930,8 @@ fn advance_enemy_body(
             tr.kind = Some(status.to_owned());
             trace.push(tr);
         }
-        let opts = RunOptions {
-            combat: true,
-            catalog: Some(&combat.catalog),
-        };
-        let state = take_state(&mut combat.state);
-        let res = match mode {
-            Mode::Execute => run(state, &rule, opts, &host)?,
-            Mode::Preview => preview_transition(state, &rule, opts, &host)?,
-        };
         combat.phase = CombatPhase::EnemyAfter;
-        apply_transition_result(combat, res, trace)
+        run_mode(combat, &rule, true, trace, mode)
     }
 }
 
@@ -1716,36 +1964,52 @@ fn advance_enemy_after(combat: &mut Combat) -> Result<Option<BlockedEffect>, Str
 }
 
 #[inline(never)]
+fn expire_enemy_after_end_turn(
+    combat: &mut Combat,
+    id: &str,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<(), String> {
+    let host = m2b_host();
+    let state = take_state(&mut combat.state);
+    let (state, expiry) = PowerChangeOps::expire_after_end_turn(state, id, &host)?;
+    combat.state = state;
+    trace.extend(expiry);
+    Ok(())
+}
+
+#[inline(never)]
+fn tick_enemy_expiry(
+    combat: &mut Combat,
+    id: &str,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<RuntimeRule, String> {
+    let host = m2b_host();
+    expire_enemy_after_end_turn(combat, id, trace)?;
+    let state = take_state(&mut combat.state);
+    let (state, effects, mut bodies) = PowerChangeOps::tick_enemy_action(state, id, &host)?;
+    combat.state = state;
+    bodies.reverse();
+    trace.extend(effects);
+    Ok(RuntimeRule::sequence(bodies))
+}
+
+#[inline(never)]
 fn advance_enemy_expiry(
     combat: &mut Combat,
     trace: &mut Vec<TraceEvent>,
     mode: Mode,
 ) -> Result<Option<BlockedEffect>, String> {
-    let host = m2b_host();
     let id = combat
         .acting_enemy
         .as_ref()
         .ok_or_else(|| "missing acting_enemy".to_owned())?
         .clone();
-    let state = take_state(&mut combat.state);
-    let (state, expiry) = PowerChangeOps::expire_after_end_turn(state, &id, &host)?;
-    let (state, effects, mut bodies) = PowerChangeOps::tick_enemy_action(state, &id, &host)?;
-    bodies.reverse();
-    let rule = RuntimeRule::sequence(bodies);
-    let opts = RunOptions {
-        combat: true,
-        catalog: Some(&combat.catalog),
-    };
-    let res = match mode {
-        Mode::Execute => run(state, &rule, opts, &host)?,
-        Mode::Preview => preview_transition(state, &rule, opts, &host)?,
-    };
+    let rule = tick_enemy_expiry(combat, &id, trace)?;
     combat.phase = CombatPhase::EnemyNext;
-    trace.extend(expiry);
-    trace.extend(effects);
-    apply_transition_result(combat, res, trace)
+    run_mode(combat, &rule, true, trace, mode)
 }
 
+#[inline(never)]
 fn select_tracks(combat: &Combat) -> Result<BTreeMap<String, EnemyTrack>, String> {
     let mut tracks = BTreeMap::new();
     for (id, pattern) in &combat.enemy_rules {
@@ -1821,6 +2085,7 @@ fn ordinary_discards(combat: &Combat) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+#[inline(never)]
 fn track_end_turn(
     combat: &mut Combat,
     source: TrackSource,
@@ -1830,7 +2095,7 @@ fn track_end_turn(
     trace: &mut Vec<TraceEvent>,
 ) -> Result<Option<BlockedEffect>, String> {
     if combat.phase != CombatPhase::Discard {
-        return wrap_mut(combat, result, trace);
+        return apply_transition_result(combat, result, trace);
     }
 
     let (mut state, effects, blocked_effect) = match result {
@@ -1898,52 +2163,12 @@ fn track_end_turn(
     combat.end_protected = protected;
     combat.ethereal_reactions = descendants;
 
-    match blocked_effect {
-        None => wrap_mut(
-            combat,
-            TransitionResult::Ok {
-                state,
-                trace: effects,
-            },
-            trace,
-        ),
-        Some(be) => wrap_mut(
-            combat,
-            TransitionResult::Chance {
-                state,
-                trace: effects,
-                blocked_effect: be,
-            },
-            trace,
-        ),
+    combat.state = state;
+    if blocked_effect.is_some() {
+        sync_summons_mut(combat)?;
     }
-}
-
-fn wrap_mut(
-    combat: &mut Combat,
-    result: TransitionResult,
-    trace: &mut Vec<TraceEvent>,
-) -> Result<Option<BlockedEffect>, String> {
-    match result {
-        TransitionResult::Ok {
-            state,
-            trace: effects,
-        } => {
-            combat.state = state;
-            trace.extend(effects);
-            Ok(None)
-        }
-        TransitionResult::Chance {
-            state,
-            trace: effects,
-            blocked_effect,
-        } => {
-            combat.state = state;
-            sync_summons_mut(combat)?;
-            trace.extend(effects);
-            Ok(Some(blocked_effect))
-        }
-    }
+    trace.extend(effects);
+    Ok(blocked_effect)
 }
 
 #[inline(never)]
