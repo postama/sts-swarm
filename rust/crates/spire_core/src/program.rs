@@ -426,25 +426,123 @@ struct ExecutionMode<'a> {
     catalog: Option<&'a Catalog>,
 }
 
-enum ExecFlow {
-    Done {
-        state: State,
-        trace: Vec<TraceEvent>,
-    },
-    Reactions {
-        state: State,
-        trace: Vec<TraceEvent>,
-        rest: Vec<RuntimeRule>,
-    },
-    Chance {
-        state: State,
-        trace: Vec<TraceEvent>,
-        blocked_effect: BlockedEffect,
-    },
+enum ExecSignal {
+    Done,
+    Reactions { rest: Vec<RuntimeRule> },
+    Chance { blocked_effect: Box<BlockedEffect> },
+}
+
+enum HostAction {
+    Done,
+    Expand(Box<RuntimeRule>),
+    Reactions(Vec<RuntimeRule>),
+    Chance(Box<BlockedEffect>),
+}
+
+#[inline(never)]
+fn take_state(state: &mut State) -> State {
+    let empty = State::new(std::collections::BTreeMap::new(), 0)
+        .expect("empty state construction must succeed");
+    std::mem::replace(state, empty)
+}
+
+#[inline(never)]
+fn apply_host_outcome(
+    outcome: HostRuleOutcome,
+    state: &mut State,
+    trace: &mut Vec<TraceEvent>,
+) -> HostAction {
+    match outcome {
+        HostRuleOutcome::Done {
+            state: next,
+            trace: more,
+        } => {
+            *state = next;
+            trace.extend(more);
+            HostAction::Done
+        }
+        HostRuleOutcome::Expand {
+            state: next,
+            trace: more,
+            body,
+        } => {
+            *state = next;
+            trace.extend(more);
+            HostAction::Expand(Box::new(body))
+        }
+        HostRuleOutcome::Reactions {
+            state: next,
+            trace: more,
+            rest,
+        } => {
+            *state = next;
+            trace.extend(more);
+            HostAction::Reactions(rest)
+        }
+        HostRuleOutcome::Chance {
+            state: next,
+            trace: more,
+            blocked_effect,
+        } => {
+            *state = next;
+            trace.extend(more);
+            HostAction::Chance(Box::new(blocked_effect))
+        }
+    }
+}
+
+#[inline(never)]
+fn run_host_call(
+    state: &mut State,
+    trace: &mut Vec<TraceEvent>,
+    f: impl FnOnce(State) -> Result<HostRuleOutcome, String>,
+) -> Result<HostAction, String> {
+    let outcome = f(take_state(state))?;
+    Ok(apply_host_outcome(outcome, state, trace))
+}
+
+#[inline(never)]
+fn run_state_trace_call(
+    state: &mut State,
+    trace: &mut Vec<TraceEvent>,
+    f: impl FnOnce(State) -> Result<(State, TraceEvent), String>,
+) -> Result<(), String> {
+    let (next, ev) = f(take_state(state))?;
+    *state = next;
+    trace.push(ev);
+    Ok(())
+}
+
+#[inline(never)]
+fn run_state_traces_call(
+    state: &mut State,
+    trace: &mut Vec<TraceEvent>,
+    f: impl FnOnce(State) -> Result<(State, Vec<TraceEvent>), String>,
+) -> Result<(), String> {
+    let (next, evs) = f(take_state(state))?;
+    *state = next;
+    trace.extend(evs);
+    Ok(())
+}
+
+#[inline(never)]
+fn finish_host_action(
+    action: HostAction,
+    state: &mut State,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    match action {
+        HostAction::Done => Ok(ExecSignal::Done),
+        HostAction::Expand(body) => execute(state, &body, trace, mode, host),
+        HostAction::Reactions(rest) => Ok(ExecSignal::Reactions { rest }),
+        HostAction::Chance(blocked_effect) => Ok(ExecSignal::Chance { blocked_effect }),
+    }
 }
 
 pub fn run(
-    state: State,
+    mut state: State,
     rule: &RuntimeRule,
     options: RunOptions<'_>,
     host: &dyn RuleHost,
@@ -457,8 +555,9 @@ pub fn run(
         preview: false,
         catalog: options.catalog,
     };
-    let flow = execute(state, rule, Vec::new(), mode, host)?;
-    Ok(finalize_execution(flow, mode))
+    let mut trace = Vec::new();
+    let signal = execute(&mut state, rule, &mut trace, mode, host)?;
+    Ok(finalize_execution(state, trace, signal, mode))
 }
 
 pub fn preview(
@@ -482,7 +581,7 @@ pub fn preview(
 }
 
 pub fn preview_transition(
-    state: State,
+    mut state: State,
     rule: &RuntimeRule,
     options: RunOptions<'_>,
     host: &dyn RuleHost,
@@ -495,38 +594,78 @@ pub fn preview_transition(
         preview: true,
         catalog: options.catalog,
     };
-    let flow = execute(state, rule, Vec::new(), mode, host)?;
-    Ok(finalize_execution(flow, mode))
+    let mut trace = Vec::new();
+    let signal = execute(&mut state, rule, &mut trace, mode, host)?;
+    Ok(finalize_execution(state, trace, signal, mode))
 }
 
-fn finalize_execution(flow: ExecFlow, mode: ExecutionMode<'_>) -> TransitionResult {
-    match flow {
-        ExecFlow::Reactions {
-            mut state,
-            trace,
-            rest,
-        } => {
-            let frame = ReactionContinuation {
-                body: RuntimeRule::sequence(rest),
-                combat: mode.combat,
-                catalog: mode.catalog.cloned(),
-            };
-            state.reaction_continuations.insert(0, frame);
-            if let Some(req) = &mut state.run_item_request {
-                req.suspended_frames = state.reaction_continuations.len() as i64;
-            }
+fn push_reaction_frame(state: &mut State, rest: Vec<RuntimeRule>, mode: ExecutionMode<'_>) {
+    let frame = ReactionContinuation {
+        body: RuntimeRule::sequence(rest),
+        combat: mode.combat,
+        catalog: mode.catalog.cloned(),
+    };
+    state.reaction_continuations.insert(0, frame);
+    if let Some(req) = &mut state.run_item_request {
+        req.suspended_frames = state.reaction_continuations.len() as i64;
+    }
+}
+
+fn finalize_execution(
+    mut state: State,
+    trace: Vec<TraceEvent>,
+    signal: ExecSignal,
+    mode: ExecutionMode<'_>,
+) -> TransitionResult {
+    match signal {
+        ExecSignal::Reactions { rest } => {
+            push_reaction_frame(&mut state, rest, mode);
             TransitionResult::Ok { state, trace }
         }
-        ExecFlow::Done { state, trace } => TransitionResult::Ok { state, trace },
-        ExecFlow::Chance {
+        ExecSignal::Done => TransitionResult::Ok { state, trace },
+        ExecSignal::Chance { blocked_effect } => TransitionResult::Chance {
             state,
             trace,
-            blocked_effect,
-        } => TransitionResult::Chance {
-            state,
-            trace,
-            blocked_effect,
+            blocked_effect: *blocked_effect,
         },
+    }
+}
+
+#[inline(never)]
+fn resume_reactions_loop(
+    state: &mut State,
+    trace: &mut Vec<TraceEvent>,
+    options: RunOptions<'_>,
+    preview_mode: bool,
+    host: &dyn RuleHost,
+) -> Result<Option<Box<BlockedEffect>>, String> {
+    loop {
+        if state.run_item_request.is_some() {
+            return Ok(None);
+        }
+        let Some(first) = state.reaction_continuations.first() else {
+            return Ok(None);
+        };
+        let terminal = first.combat && state.outcome() != Outcome::Ongoing;
+        if !(state.pending_choice.is_none() && (state.reactions.pending.is_empty() || terminal)) {
+            return Ok(None);
+        }
+        let frame = state.reaction_continuations.remove(0);
+        let frame_catalog = frame.catalog;
+        let mode = ExecutionMode {
+            combat: frame.combat,
+            preview: preview_mode,
+            catalog: frame_catalog.as_ref().or(options.catalog),
+        };
+        match execute(state, &frame.body, trace, mode, host)? {
+            ExecSignal::Done => {}
+            ExecSignal::Reactions { rest } => {
+                push_reaction_frame(state, rest, mode);
+            }
+            ExecSignal::Chance { blocked_effect } => {
+                return Ok(Some(blocked_effect));
+            }
+        }
     }
 }
 
@@ -536,36 +675,14 @@ pub fn resume_after_reactions(
     preview_mode: bool,
     host: &dyn RuleHost,
 ) -> Result<TransitionResult, String> {
-    if state.run_item_request.is_some() {
-        return Ok(TransitionResult::Ok {
+    let mut trace = Vec::new();
+    match resume_reactions_loop(&mut state, &mut trace, options, preview_mode, host)? {
+        Some(blocked_effect) => Ok(TransitionResult::Chance {
             state,
-            trace: Vec::new(),
-        });
-    }
-    let Some(frame) = state.reaction_continuations.first().cloned() else {
-        return Ok(TransitionResult::Ok {
-            state,
-            trace: Vec::new(),
-        });
-    };
-    let terminal = frame.combat && state.outcome() != Outcome::Ongoing;
-    if state.pending_choice.is_none() && (state.reactions.pending.is_empty() || terminal) {
-        state.reaction_continuations.remove(0);
-        let run_opts = RunOptions {
-            combat: frame.combat,
-            catalog: frame.catalog.as_ref().or(options.catalog),
-        };
-        let result = if preview_mode {
-            preview_transition(state, &frame.body, run_opts, host)?
-        } else {
-            run(state, &frame.body, run_opts, host)?
-        };
-        after_result(result, options, preview_mode, host)
-    } else {
-        Ok(TransitionResult::Ok {
-            state,
-            trace: Vec::new(),
-        })
+            trace,
+            blocked_effect: *blocked_effect,
+        }),
+        None => Ok(TransitionResult::Ok { state, trace }),
     }
 }
 
@@ -577,29 +694,17 @@ pub fn after_result(
 ) -> Result<TransitionResult, String> {
     match result {
         TransitionResult::Chance { .. } => Ok(result),
-        TransitionResult::Ok { state, mut trace } => {
-            match resume_after_reactions(state, options, preview_mode, host)? {
-                TransitionResult::Ok {
-                    state: done,
-                    trace: more,
-                } => {
-                    trace.extend(more);
-                    Ok(TransitionResult::Ok { state: done, trace })
-                }
-                TransitionResult::Chance {
-                    state: done,
-                    trace: more,
-                    blocked_effect,
-                } => {
-                    trace.extend(more);
-                    Ok(TransitionResult::Chance {
-                        state: done,
-                        trace,
-                        blocked_effect,
-                    })
-                }
-            }
-        }
+        TransitionResult::Ok {
+            mut state,
+            mut trace,
+        } => match resume_reactions_loop(&mut state, &mut trace, options, preview_mode, host)? {
+            Some(blocked_effect) => Ok(TransitionResult::Chance {
+                state,
+                trace,
+                blocked_effect: *blocked_effect,
+            }),
+            None => Ok(TransitionResult::Ok { state, trace }),
+        },
     }
 }
 
@@ -632,52 +737,33 @@ fn bypasses_lethal_termination(rule: &RuntimeRule) -> bool {
 
 #[inline(never)]
 fn execute(
-    state: State,
+    state: &mut State,
     rule: &RuntimeRule,
-    trace: Vec<TraceEvent>,
+    trace: &mut Vec<TraceEvent>,
     mode: ExecutionMode<'_>,
     host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
+) -> Result<ExecSignal, String> {
     if mode.combat && state.outcome() != Outcome::Ongoing && !bypasses_lethal_termination(rule) {
-        return Ok(ExecFlow::Done { state, trace });
+        return Ok(ExecSignal::Done);
     }
     execute_rule(state, rule, trace, mode, host)
 }
 
 #[inline(never)]
 fn execute_rule(
-    state: State,
+    state: &mut State,
     rule: &RuntimeRule,
-    trace: Vec<TraceEvent>,
+    trace: &mut Vec<TraceEvent>,
     mode: ExecutionMode<'_>,
     host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
+) -> Result<ExecSignal, String> {
     match rule {
-        RuntimeRule::Poison(_) => finish_host(host.execute_poison(state)?, trace, mode, host),
-        RuntimeRule::CardCopy(c) => finish_host(
-            host.execute_card_copy(state, c, mode.preview, mode.catalog)?,
-            trace,
-            mode,
-            host,
-        ),
-        RuntimeRule::CardHistory(ch) => {
-            finish_host(host.execute_card_history(state, ch)?, trace, mode, host)
-        }
-        RuntimeRule::CardReplay(cr) => finish_host(
-            host.execute_card_replay(state, cr, mode.catalog)?,
-            trace,
-            mode,
-            host,
-        ),
-        RuntimeRule::FinishScry(fs) => {
-            finish_host(host.execute_finish_scry(state, fs)?, trace, mode, host)
-        }
-        RuntimeRule::FinishCard(fc) => finish_host(
-            host.execute_finish_card(state, fc, mode.catalog)?,
-            trace,
-            mode,
-            host,
-        ),
+        RuntimeRule::Poison(_)
+        | RuntimeRule::CardCopy(_)
+        | RuntimeRule::CardHistory(_)
+        | RuntimeRule::CardReplay(_)
+        | RuntimeRule::FinishScry(_)
+        | RuntimeRule::FinishCard(_) => execute_host_runtime_op(state, rule, trace, mode, host),
         RuntimeRule::Ast(Rule::Runtime(inner)) => execute_rule(state, inner, trace, mode, host),
         RuntimeRule::Ast(Rule::RunItemEffect(_)) => {
             Err("RunItemEffect cannot be executed directly outside RunItemHandoff".to_owned())
@@ -715,89 +801,68 @@ fn execute_rule(
 }
 
 #[inline(never)]
-fn execute_program_op(
-    state: State,
-    prog: &Program,
-    mut trace: Vec<TraceEvent>,
+fn execute_host_runtime_op(
+    state: &mut State,
+    rule: &RuntimeRule,
+    trace: &mut Vec<TraceEvent>,
     mode: ExecutionMode<'_>,
     host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
+) -> Result<ExecSignal, String> {
+    let action = dispatch_host_runtime_op(state, rule, trace, mode, host)?;
+    finish_host_action(action, state, trace, mode, host)
+}
+
+#[inline(never)]
+fn dispatch_host_runtime_op(
+    state: &mut State,
+    rule: &RuntimeRule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<HostAction, String> {
+    match rule {
+        RuntimeRule::Poison(_) => run_host_call(state, trace, |s| host.execute_poison(s)),
+        RuntimeRule::CardCopy(c) => run_host_call(state, trace, |s| {
+            host.execute_card_copy(s, c, mode.preview, mode.catalog)
+        }),
+        RuntimeRule::CardHistory(ch) => {
+            run_host_call(state, trace, |s| host.execute_card_history(s, ch))
+        }
+        RuntimeRule::CardReplay(cr) => run_host_call(state, trace, |s| {
+            host.execute_card_replay(s, cr, mode.catalog)
+        }),
+        RuntimeRule::FinishScry(fs) => {
+            run_host_call(state, trace, |s| host.execute_finish_scry(s, fs))
+        }
+        RuntimeRule::FinishCard(fc) => run_host_call(state, trace, |s| {
+            host.execute_finish_card(s, fc, mode.catalog)
+        }),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn execute_program_op(
+    state: &mut State,
+    prog: &Program,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
     match prog {
-        Program::ReactionCheckpoint => {
-            let waiting = !state.reactions.pending.is_empty();
-            let mut marker = TraceEvent::new("reaction_checkpoint");
-            marker.waiting = Some(waiting);
-            trace.push(marker);
-            if waiting {
-                Ok(ExecFlow::Reactions {
-                    state,
-                    trace,
-                    rest: Vec::new(),
-                })
-            } else {
-                Ok(ExecFlow::Done { state, trace })
-            }
-        }
-        Program::Sequence(rules) => {
-            let rt_rules: Vec<RuntimeRule> = rules.iter().cloned().map(RuntimeRule::from).collect();
-            execute_sequence(state, &rt_rules, trace, mode, host)
-        }
+        Program::ReactionCheckpoint => exec_reaction_checkpoint(state, trace),
+        Program::Sequence(rules) => exec_program_sequence(state, rules, trace, mode, host),
         Program::Conditional { condition, yes, no } => {
-            let chosen = if eval_condition(condition, &state, mode.catalog, host)? {
-                RuntimeRule::from((**yes).clone())
-            } else {
-                RuntimeRule::from((**no).clone())
-            };
-            execute(state, &chosen, trace, mode, host)
+            exec_program_conditional(state, condition, yes, no, trace, mode, host)
         }
         Program::EachEnemy { selection, body } => {
-            let targets = resolve_enemy_selection(&state, selection, host)?;
-            let mut rules = Vec::with_capacity(targets.len());
-            for id in targets {
-                let alive = Condition::Gt(
-                    Quantity {
-                        struct_tag: Default::default(),
-                        unit: "hp".to_owned(),
-                        expression: QuantityExpr::Resource(Target::Id(id.clone()), "hp".to_owned()),
-                    },
-                    Quantity::literal("hp", 0),
-                );
-                let bound_body = bind_rule_targets(
-                    &RuntimeRule::from((**body).clone()),
-                    &Bindings {
-                        chosen_enemy: Some(Target::Id(id)),
-                        ..Bindings::default()
-                    },
-                )?;
-                rules.push(RuntimeRule::Ast(Rule::Program(Program::Conditional {
-                    condition: alive,
-                    yes: Box::new(Rule::from(bound_body)),
-                    no: Box::new(Rule::empty_sequence()),
-                })));
-            }
-            execute_sequence(state, &rules, trace, mode, host)
+            exec_program_each_enemy(state, selection, body, trace, mode, host)
         }
         Program::Repeat { count, body } => {
-            let n = eval_quantity(count, &state, mode.catalog, host)?;
-            if n <= 0 {
-                Ok(ExecFlow::Done { state, trace })
-            } else {
-                let rt_body = RuntimeRule::from((**body).clone());
-                let rules = vec![rt_body; n as usize];
-                execute_sequence(state, &rules, trace, mode, host)
-            }
+            exec_program_repeat(state, count, body, trace, mode, host)
         }
         Program::Snapshot { quantity, body } => {
-            let val = eval_quantity(quantity, &state, mode.catalog, host)?;
-            let saved = Quantity::literal(&quantity.unit, val);
-            let bound = bind_rule_context(
-                &RuntimeRule::from((**body).clone()),
-                &PlayContext {
-                    saved_quantity: Some(saved),
-                    ..PlayContext::default()
-                },
-            )?;
-            execute(state, &bound, trace, mode, host)
+            exec_program_snapshot(state, quantity, body, trace, mode, host)
         }
         Program::TransferAll {
             owner,
@@ -806,538 +871,875 @@ fn execute_program_op(
             reason,
             filter,
             order_by,
-        } => {
-            let empty_filter = matches!(filter, CardFilter::All(v) if v.is_empty());
-            if !empty_filter && mode.catalog.is_none() {
-                return Err("filtered bulk transfers require catalog context".to_owned());
-            }
-            let owner_id = resolve_target_id(owner)?;
-            let zones = state.zones(owner_id)?;
-            if mode.preview
-                && from == "draw"
-                && zones.draw.iter().any(|c| !zones.known_top.contains(c))
-            {
-                return Ok(ExecFlow::Chance {
-                    state,
-                    trace,
-                    blocked_effect: BlockedEffect {
-                        op: "transfer_all".to_owned(),
-                        target: Some(owner_id.to_owned()),
-                        unknown_source: true,
-                        ..BlockedEffect::default()
-                    },
-                });
-            }
-            let mut copies = zones.zone(from)?.clone();
-            if from == "draw" {
-                copies.reverse();
-            }
-            if !empty_filter {
-                let cat = mode.catalog.expect("checked above");
-                let mut filtered = Vec::new();
-                for copy in copies {
-                    let card = cat.card_in_state(&state, &copy)?;
-                    if eval_card_filter(filter, card)? {
-                        filtered.push(copy);
-                    }
-                }
-                copies = filtered;
-            }
-            if order_by == "energy_desc" {
-                let cat = mode
-                    .catalog
-                    .ok_or_else(|| "ordered transfers require a catalog".to_owned())?;
-                copies = host.order_card_copies(&state, cat, owner_id, &copies)?;
-            }
-            let moves: Vec<CardMove> = copies
-                .into_iter()
-                .map(|copy| CardMove {
-                    owner: Target::Id(owner_id.to_owned()),
-                    card: CardRef::Copy(copy),
-                    from: from.clone(),
-                    to: to.clone(),
-                    reason: reason.clone(),
-                })
-                .collect();
-            let (next, results) = host.move_card_batch(state, &moves, mode.catalog)?;
-            trace.extend(results);
-            Ok(ExecFlow::Done { state: next, trace })
-        }
+        } => exec_program_transfer_all(
+            state, owner, from, to, reason, filter, order_by, trace, mode, host,
+        ),
         Program::Hits {
             source,
             targets,
             amounts,
             count,
             kind,
-        } => {
-            let source_id = resolve_target_id(source)?;
-            let (next, hit_trace) = Hits::resolve(
-                state,
-                source_id,
-                targets,
-                amounts,
-                count,
-                HitsOptions {
-                    combat: mode.combat,
-                    kind,
-                    cleanup: true,
-                    catalog: mode.catalog,
-                    modifiers: None,
-                    vulnerability: None,
-                },
-                host,
-            )?;
-            trace.extend(hit_trace);
-            Ok(ExecFlow::Done { state: next, trace })
-        }
+        } => exec_program_hits(
+            state, source, targets, amounts, count, kind, trace, mode, host,
+        ),
     }
+}
+
+#[inline(never)]
+fn exec_reaction_checkpoint(
+    state: &State,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<ExecSignal, String> {
+    let waiting = !state.reactions.pending.is_empty();
+    let mut marker = TraceEvent::new("reaction_checkpoint");
+    marker.waiting = Some(waiting);
+    trace.push(marker);
+    if waiting {
+        Ok(ExecSignal::Reactions { rest: Vec::new() })
+    } else {
+        Ok(ExecSignal::Done)
+    }
+}
+
+#[inline(never)]
+fn exec_program_sequence(
+    state: &mut State,
+    rules: &[Rule],
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    let rt_rules: Vec<RuntimeRule> = rules.iter().cloned().map(RuntimeRule::from).collect();
+    execute_sequence(state, &rt_rules, trace, mode, host)
+}
+
+#[inline(never)]
+fn exec_program_conditional(
+    state: &mut State,
+    condition: &Condition,
+    yes: &Rule,
+    no: &Rule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    let chosen = if eval_condition(condition, state, mode.catalog, host)? {
+        RuntimeRule::from(yes.clone())
+    } else {
+        RuntimeRule::from(no.clone())
+    };
+    execute(state, &chosen, trace, mode, host)
+}
+
+#[inline(never)]
+fn build_each_enemy_rules(
+    state: &State,
+    selection: &crate::ast::EnemySelection,
+    body: &Rule,
+    host: &dyn RuleHost,
+) -> Result<Vec<RuntimeRule>, String> {
+    let targets = resolve_enemy_selection(state, selection, host)?;
+    let body_rt = RuntimeRule::from(body.clone());
+    let mut rules = Vec::with_capacity(targets.len());
+    for id in targets {
+        let alive = Condition::Gt(
+            Quantity {
+                struct_tag: Default::default(),
+                unit: "hp".to_owned(),
+                expression: QuantityExpr::Resource(Target::Id(id.clone()), "hp".to_owned()),
+            },
+            Quantity::literal("hp", 0),
+        );
+        let bound_body = bind_rule_targets(
+            &body_rt,
+            &Bindings {
+                chosen_enemy: Some(Target::Id(id)),
+                ..Bindings::default()
+            },
+        )?;
+        rules.push(RuntimeRule::Ast(Rule::Program(Program::Conditional {
+            condition: alive,
+            yes: Box::new(Rule::from(bound_body)),
+            no: Box::new(Rule::empty_sequence()),
+        })));
+    }
+    Ok(rules)
+}
+
+#[inline(never)]
+fn exec_program_each_enemy(
+    state: &mut State,
+    selection: &crate::ast::EnemySelection,
+    body: &Rule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    let rules = build_each_enemy_rules(state, selection, body, host)?;
+    execute_sequence(state, &rules, trace, mode, host)
+}
+
+#[inline(never)]
+fn exec_program_repeat(
+    state: &mut State,
+    count: &Quantity,
+    body: &Rule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    let n = eval_quantity(count, state, mode.catalog, host)?;
+    if n <= 0 {
+        Ok(ExecSignal::Done)
+    } else {
+        let rt_body = RuntimeRule::from(body.clone());
+        let rules = vec![rt_body; n as usize];
+        execute_sequence(state, &rules, trace, mode, host)
+    }
+}
+
+#[inline(never)]
+fn build_snapshot_body(
+    state: &State,
+    quantity: &Quantity,
+    body: &Rule,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<RuntimeRule, String> {
+    let val = eval_quantity(quantity, state, mode.catalog, host)?;
+    let saved = Quantity::literal(&quantity.unit, val);
+    bind_rule_context(
+        &RuntimeRule::from(body.clone()),
+        &PlayContext {
+            saved_quantity: Some(saved),
+            ..PlayContext::default()
+        },
+    )
+}
+
+#[inline(never)]
+fn exec_program_snapshot(
+    state: &mut State,
+    quantity: &Quantity,
+    body: &Rule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    let bound = build_snapshot_body(state, quantity, body, mode, host)?;
+    execute(state, &bound, trace, mode, host)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[inline(never)]
+fn exec_program_transfer_all(
+    state: &mut State,
+    owner: &Target,
+    from: &str,
+    to: &str,
+    reason: &str,
+    filter: &CardFilter,
+    order_by: &str,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    let empty_filter = matches!(filter, CardFilter::All(v) if v.is_empty());
+    if !empty_filter && mode.catalog.is_none() {
+        return Err("filtered bulk transfers require catalog context".to_owned());
+    }
+    let owner_id = resolve_target_id(owner)?;
+    let zones = state.zones(owner_id)?;
+    if mode.preview && from == "draw" && zones.draw.iter().any(|c| !zones.known_top.contains(c)) {
+        return Ok(ExecSignal::Chance {
+            blocked_effect: Box::new(BlockedEffect {
+                op: "transfer_all".to_owned(),
+                target: Some(owner_id.to_owned()),
+                unknown_source: true,
+                ..BlockedEffect::default()
+            }),
+        });
+    }
+    let mut copies = zones.zone(from)?.clone();
+    if from == "draw" {
+        copies.reverse();
+    }
+    if !empty_filter {
+        let cat = mode.catalog.expect("checked above");
+        let mut filtered = Vec::new();
+        for copy in copies {
+            let card = cat.card_in_state(state, &copy)?;
+            if eval_card_filter(filter, card)? {
+                filtered.push(copy);
+            }
+        }
+        copies = filtered;
+    }
+    if order_by == "energy_desc" {
+        let cat = mode
+            .catalog
+            .ok_or_else(|| "ordered transfers require a catalog".to_owned())?;
+        copies = host.order_card_copies(state, cat, owner_id, &copies)?;
+    }
+    let moves: Vec<CardMove> = copies
+        .into_iter()
+        .map(|copy| CardMove {
+            owner: Target::Id(owner_id.to_owned()),
+            card: CardRef::Copy(copy),
+            from: from.to_owned(),
+            to: to.to_owned(),
+            reason: reason.to_owned(),
+        })
+        .collect();
+    run_state_traces_call(state, trace, |s| {
+        host.move_card_batch(s, &moves, mode.catalog)
+    })?;
+    Ok(ExecSignal::Done)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[inline(never)]
+fn exec_program_hits(
+    state: &mut State,
+    source: &Target,
+    targets: &HitTargets,
+    amounts: &[Quantity],
+    count: &Quantity,
+    kind: &str,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    let source_id = resolve_target_id(source)?;
+    run_state_traces_call(state, trace, |s| {
+        Hits::resolve(
+            s,
+            source_id,
+            targets,
+            amounts,
+            count,
+            HitsOptions {
+                combat: mode.combat,
+                kind,
+                cleanup: true,
+                catalog: mode.catalog,
+                modifiers: None,
+                vulnerability: None,
+            },
+            host,
+        )
+    })?;
+    Ok(ExecSignal::Done)
 }
 
 #[inline(never)]
 fn execute_effect_op(
-    state: State,
+    state: &mut State,
     effect: &Effect,
-    mut trace: Vec<TraceEvent>,
+    trace: &mut Vec<TraceEvent>,
     mode: ExecutionMode<'_>,
     host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
+) -> Result<ExecSignal, String> {
     let mut bound = effect.clone();
-    bound.amount = bind_quantity_counts(&effect.amount, &state, mode.catalog, host)?;
+    bound.amount = bind_quantity_counts(&effect.amount, state, mode.catalog, host)?;
     match &bound.target {
         EffectTarget::Selection(sel) => {
-            if bound.op == "apply_poison" {
-                if mode.preview && host.poison_selection_uncertain(&state, &bound)? {
-                    let blocked = host.poison_selection_chance(&state, &bound)?;
-                    Ok(ExecFlow::Chance {
-                        state,
-                        trace,
-                        blocked_effect: blocked,
-                    })
-                } else {
-                    let (next, results) = host.resolve_poison_selection(state, &bound)?;
-                    trace.extend(results);
-                    Ok(ExecFlow::Done { state: next, trace })
-                }
-            } else {
-                let target_ids = resolve_enemy_selection(&state, sel, host)?;
-                let amount_val = eval_quantity(&bound.amount, &state, mode.catalog, host)?;
-                let lit = Quantity::literal(&bound.amount.unit, amount_val);
-                let effects: Vec<Effect> = target_ids
-                    .into_iter()
-                    .map(|id| Effect {
-                        op: bound.op.clone(),
-                        target: EffectTarget::Target(Target::Id(id)),
-                        amount: lit.clone(),
-                        source: bound.source.clone(),
-                    })
-                    .collect();
-                let (next, results) = Resolver::resolve_batch(state, &effects, host)?;
-                trace.extend(results);
-                Ok(ExecFlow::Done { state: next, trace })
-            }
+            exec_effect_selection(state, &bound, sel, trace, mode, host)
         }
-        EffectTarget::Target(_) => {
-            if mode.preview && bound.op == "draw" {
-                match host.preview_draw_transition(state, &bound, mode.catalog)? {
-                    TransitionResult::Ok {
-                        state: next,
-                        trace: res,
-                    } => {
-                        trace.extend(res);
-                        Ok(ExecFlow::Done { state: next, trace })
-                    }
-                    TransitionResult::Chance {
-                        state: next,
-                        trace: res,
-                        blocked_effect,
-                    } => {
-                        trace.extend(res);
-                        Ok(ExecFlow::Chance {
-                            state: next,
-                            trace,
-                            blocked_effect,
-                        })
-                    }
-                }
-            } else if mode.preview && Resolver::uncertain(&state, &bound, host)? {
-                Ok(ExecFlow::Chance {
-                    state,
-                    trace,
-                    blocked_effect: Resolver::chance(&bound),
-                })
-            } else {
-                let (next, res) = Resolver::resolve(state, &bound, mode.catalog, host)?;
-                trace.push(res);
-                Ok(ExecFlow::Done { state: next, trace })
-            }
-        }
+        EffectTarget::Target(_) => exec_effect_target(state, &bound, trace, mode, host),
     }
 }
 
 #[inline(never)]
-fn execute_m2a_rule(
-    state: State,
-    rule: &RuntimeRule,
-    mut trace: Vec<TraceEvent>,
+fn exec_effect_selection(
+    state: &mut State,
+    bound: &Effect,
+    sel: &crate::ast::EnemySelection,
+    trace: &mut Vec<TraceEvent>,
     mode: ExecutionMode<'_>,
     host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
-    match rule {
-        RuntimeRule::Ast(Rule::DefeatBonus(db)) => {
-            let (next, results) =
-                DefeatBonusOps::resolve(state, db, mode.combat, mode.catalog, host)?;
-            trace.extend(results);
-            Ok(ExecFlow::Done { state: next, trace })
+) -> Result<ExecSignal, String> {
+    if bound.op == "apply_poison" {
+        if mode.preview && host.poison_selection_uncertain(state, bound)? {
+            let blocked = host.poison_selection_chance(state, bound)?;
+            Ok(ExecSignal::Chance {
+                blocked_effect: Box::new(blocked),
+            })
+        } else {
+            run_state_traces_call(state, trace, |s| host.resolve_poison_selection(s, bound))?;
+            Ok(ExecSignal::Done)
         }
-        RuntimeRule::Ast(Rule::HpLossGuard(guard)) => {
-            let (next, result) = HpLossGuardOps::install(state, guard, mode.catalog, host)?;
-            trace.push(result);
-            Ok(ExecFlow::Done { state: next, trace })
-        }
-        RuntimeRule::Ast(Rule::SelectedHits(sh)) => match sh.op.as_str() {
-            "selected_hits" => {
-                let started = SelectedHitsOps::start(&state, sh, mode.catalog, host)?;
-                execute(
-                    state,
-                    &RuntimeRule::Ast(Rule::SelectedHits(started)),
-                    trace,
-                    mode,
-                    host,
-                )
-            }
-            "selected_hit" => {
-                let (next, results, continuation) =
-                    SelectedHitsOps::step(state, sh, mode.combat, mode.catalog, host)?;
-                trace.extend(results);
-                execute(next, &continuation, trace, mode, host)
-            }
-            "finish_selected_hits" => {
-                let (next, results) = SelectedHitsOps::finish(state, sh, host)?;
-                trace.extend(results);
-                Ok(ExecFlow::Done { state: next, trace })
-            }
-            other => Err(format!("unknown SelectedHits op: {other}")),
-        },
-        RuntimeRule::Ast(Rule::Deferred(def)) => {
-            let (next, result) = resolve_deferred(state, def)?;
-            trace.push(result);
-            Ok(ExecFlow::Done { state: next, trace })
-        }
-        RuntimeRule::Ast(Rule::VirtualAttack(va)) => match va.op.as_str() {
-            "virtual_attack" => {
-                let owner = resolve_target_id(&va.owner)?.to_owned();
-                let (next, body) = VirtualAttackOps::start(state, va, host)?;
-                let mut marker = TraceEvent::new("virtual_attack_started");
-                marker.owner = Some(owner);
-                trace.push(marker);
-                execute(next, &body, trace, mode, host)
-            }
-            "finish_virtual_attack" => {
-                let (next, result) = VirtualAttackOps::complete(state, va, host)?;
-                trace.push(result);
-                Ok(ExecFlow::Done { state: next, trace })
-            }
-            other => Err(format!("unknown VirtualAttack op: {other}")),
-        },
-        _ => unreachable!(),
+    } else {
+        let target_ids = resolve_enemy_selection(state, sel, host)?;
+        let amount_val = eval_quantity(&bound.amount, state, mode.catalog, host)?;
+        let lit = Quantity::literal(&bound.amount.unit, amount_val);
+        let effects: Vec<Effect> = target_ids
+            .into_iter()
+            .map(|id| Effect {
+                op: bound.op.clone(),
+                target: EffectTarget::Target(Target::Id(id)),
+                amount: lit.clone(),
+                source: bound.source.clone(),
+            })
+            .collect();
+        run_state_traces_call(state, trace, |s| Resolver::resolve_batch(s, &effects, host))?;
+        Ok(ExecSignal::Done)
     }
 }
 
 #[inline(never)]
-fn execute_choice_op(
-    state: State,
-    rule: &RuntimeRule,
-    mut trace: Vec<TraceEvent>,
-    mode: ExecutionMode<'_>,
+fn exec_preview_draw(
+    state: &mut State,
+    bound: &Effect,
+    trace: &mut Vec<TraceEvent>,
+    catalog: Option<&Catalog>,
     host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
-    match rule {
-        RuntimeRule::Ast(Rule::ChooseCards(choice)) => {
-            if mode.preview && Choices::choose_cards_uncertain(&state, choice)? {
-                let owner = resolve_target_id(&choice.owner)?.to_owned();
-                Ok(ExecFlow::Chance {
-                    state,
-                    trace,
-                    blocked_effect: BlockedEffect {
-                        op: "choose_cards".to_owned(),
-                        target: Some(owner),
-                        unknown_contents: true,
-                        ..BlockedEffect::default()
-                    },
-                })
-            } else {
-                let (next, res) = Choices::suspend_choose_cards(state, choice, mode.catalog, host)?;
-                trace.push(res);
-                if next.pending_choice.is_some() {
-                    Ok(ExecFlow::Done { state: next, trace })
-                } else {
-                    let after_sel = choice
-                        .after_selection
-                        .as_ref()
-                        .map(|r| RuntimeRule::from((**r).clone()))
-                        .unwrap_or_else(RuntimeRule::empty_sequence);
-                    let bound = bind_rule_context(
-                        &after_sel,
-                        &PlayContext {
-                            selection_count: Some(0),
-                            ..PlayContext::default()
-                        },
-                    )?;
-                    execute(next, &bound, trace, mode, host)
-                }
-            }
-        }
-        RuntimeRule::Ast(Rule::ChooseOption(co)) => {
-            let (next, res) = Choices::suspend_choose_option(state, co, mode.catalog)?;
-            trace.push(res);
-            Ok(ExecFlow::Done { state: next, trace })
-        }
-        RuntimeRule::Ast(Rule::ChoosePlayer(cp)) => {
-            if cp.all {
-                let candidates = Choices::choose_player_candidates(&state, cp)?;
-                let body_rt = RuntimeRule::from((*cp.body).clone());
-                let mut bodies = Vec::with_capacity(candidates.len());
-                for owner in candidates {
-                    bodies.push(bind_rule_targets(
-                        &body_rt,
-                        &Bindings {
-                            chosen_player: Some(Target::Id(owner)),
-                            ..Bindings::default()
-                        },
-                    )?);
-                }
-                execute_sequence(state, &bodies, trace, mode, host)
-            } else {
-                let candidates = Choices::choose_player_candidates(&state, cp)?;
-                if cp.auto_single && candidates.len() == 1 {
-                    let target = candidates[0].clone();
-                    let owner = resolve_target_id(&cp.owner)?.to_owned();
-                    let body = bind_rule_targets(
-                        &RuntimeRule::from((*cp.body).clone()),
-                        &Bindings {
-                            chosen_player: Some(Target::Id(target.clone())),
-                            ..Bindings::default()
-                        },
-                    )?;
-                    let mut marker = TraceEvent::new("player_chosen");
-                    marker.owner = Some(owner);
-                    marker.target = Some(target);
-                    marker.automatic = Some(true);
-                    trace.push(marker);
-                    execute(state, &body, trace, mode, host)
-                } else {
-                    let (next, res) = Choices::suspend_choose_player(state, cp, mode.catalog)?;
-                    trace.push(res);
-                    Ok(ExecFlow::Done { state: next, trace })
-                }
-            }
-        }
-        RuntimeRule::Ast(Rule::ChooseEnemy(ce)) => {
-            let (next, res) = Choices::suspend_choose_enemy(state, ce, mode.catalog, host)?;
-            trace.push(res);
-            if next.pending_choice.is_none() {
-                let if_none = RuntimeRule::from((*ce.if_none).clone());
-                execute(next, &if_none, trace, mode, host)
-            } else {
-                Ok(ExecFlow::Done { state: next, trace })
-            }
-        }
-        RuntimeRule::Ast(Rule::Scry(scry)) => {
-            if mode.preview && host.scry_uncertain(&state, scry)? {
-                let owner = resolve_target_id(&scry.owner)?.to_owned();
-                Ok(ExecFlow::Chance {
-                    state,
-                    trace,
-                    blocked_effect: BlockedEffect {
-                        op: "scry".to_owned(),
-                        target: Some(owner),
-                        ..BlockedEffect::default()
-                    },
-                })
-            } else {
-                let (next, res) = host.scry_suspend(state, scry, mode.catalog)?;
-                trace.push(res);
-                Ok(ExecFlow::Done { state: next, trace })
-            }
-        }
-        _ => unreachable!(),
-    }
-}
-
-#[inline(never)]
-fn execute_host_card_op(
-    state: State,
-    rule: &RuntimeRule,
-    trace: Vec<TraceEvent>,
-    mode: ExecutionMode<'_>,
-    host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
-    let outcome = dispatch_host_card_op(state, rule, mode, host)?;
-    finish_host(outcome, trace, mode, host)
-}
-
-#[inline(never)]
-fn dispatch_host_card_op(
-    state: State,
-    rule: &RuntimeRule,
-    mode: ExecutionMode<'_>,
-    host: &dyn RuleHost,
-) -> Result<HostRuleOutcome, String> {
-    match rule {
-        RuntimeRule::Ast(Rule::Autoplay(r)) => {
-            host.execute_autoplay(state, r, mode.preview, mode.catalog)
-        }
-        RuntimeRule::Ast(Rule::CardAttachment(r)) => host.execute_card_attachment(state, r),
-        RuntimeRule::Ast(Rule::CardCostGrant(r)) => {
-            host.execute_card_cost_grant(state, r, mode.catalog)
-        }
-        RuntimeRule::Ast(Rule::CardEconomy(r)) => host.execute_card_economy(state, r, mode.catalog),
-        RuntimeRule::Ast(Rule::CardMove(r)) => {
-            host.execute_card_move(state, r, mode.preview, mode.catalog)
-        }
-        RuntimeRule::Ast(Rule::CardRetention(r)) => host.execute_card_retention(state, r),
-        RuntimeRule::Ast(Rule::CardSupply(r)) => host.execute_card_supply(state, r, mode.catalog),
-        RuntimeRule::Ast(Rule::HistoryCopy(r)) => host.execute_history_copy(state, r, mode.catalog),
-        _ => unreachable!(),
-    }
-}
-
-#[inline(never)]
-fn execute_host_subsystem_op(
-    state: State,
-    rule: &RuntimeRule,
-    trace: Vec<TraceEvent>,
-    mode: ExecutionMode<'_>,
-    host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
-    let outcome = dispatch_host_subsystem_op(state, rule, mode, host)?;
-    finish_host(outcome, trace, mode, host)
-}
-
-#[inline(never)]
-fn dispatch_host_subsystem_op(
-    state: State,
-    rule: &RuntimeRule,
-    mode: ExecutionMode<'_>,
-    host: &dyn RuleHost,
-) -> Result<HostRuleOutcome, String> {
-    match rule {
-        RuntimeRule::Ast(Rule::PowerChange(r)) => host.execute_power_change(state, r),
-        RuntimeRule::Ast(Rule::TimedPower(r)) => host.execute_timed_power(state, r),
-        RuntimeRule::Ast(Rule::DieAbilityCopy(r)) => host.execute_die_ability_copy(state, r),
-        RuntimeRule::Ast(Rule::RunItemHandoff(r)) => host.execute_run_item_handoff(state, r),
-        RuntimeRule::Ast(Rule::Orbs(r)) => host.execute_orbs(state, r, mode.catalog),
-        RuntimeRule::Ast(Rule::Shivs(r)) => host.execute_shivs(state, r, mode.catalog),
-        RuntimeRule::Ast(Rule::StanceChange(r)) => host.execute_stance_change(state, r),
-        RuntimeRule::Ast(Rule::DrawAndPlay(r)) => {
-            host.execute_draw_and_play(state, r, mode.preview, mode.catalog)
-        }
-        RuntimeRule::Ast(Rule::DrawBranch(r)) => {
-            host.execute_draw_branch(state, r, mode.preview, mode.catalog)
-        }
-        RuntimeRule::Ast(Rule::DrawControl(r)) => host.execute_draw_control(state, r),
-        RuntimeRule::Ast(Rule::Shuffle(r)) => host.execute_shuffle(state, r, mode.preview),
-        RuntimeRule::Ast(Rule::PotionReward(r)) => {
-            host.execute_potion_reward(state, r, mode.preview, mode.catalog)
-        }
-        RuntimeRule::Ast(Rule::Summon(r)) => host.execute_summon(state, r, mode.preview),
-        RuntimeRule::Ast(Rule::EnemyEscape(r)) => host.execute_enemy_escape(state, r),
-        _ => unreachable!(),
-    }
-}
-
-#[inline(never)]
-fn finish_host(
-    outcome: HostRuleOutcome,
-    mut trace: Vec<TraceEvent>,
-    mode: ExecutionMode<'_>,
-    host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
-    match outcome {
-        HostRuleOutcome::Done { state, trace: more } => {
-            trace.extend(more);
-            Ok(ExecFlow::Done { state, trace })
-        }
-        HostRuleOutcome::Expand {
-            state,
-            trace: more,
-            body,
+) -> Result<ExecSignal, String> {
+    match host.preview_draw_transition(take_state(state), bound, catalog)? {
+        TransitionResult::Ok {
+            state: next,
+            trace: res,
         } => {
-            trace.extend(more);
-            execute(state, &body, trace, mode, host)
+            *state = next;
+            trace.extend(res);
+            Ok(ExecSignal::Done)
         }
-        HostRuleOutcome::Reactions {
-            state,
-            trace: more,
-            rest,
-        } => {
-            trace.extend(more);
-            Ok(ExecFlow::Reactions { state, trace, rest })
-        }
-        HostRuleOutcome::Chance {
-            state,
-            trace: more,
+        TransitionResult::Chance {
+            state: next,
+            trace: res,
             blocked_effect,
         } => {
-            trace.extend(more);
-            Ok(ExecFlow::Chance {
-                state,
-                trace,
-                blocked_effect,
+            *state = next;
+            trace.extend(res);
+            Ok(ExecSignal::Chance {
+                blocked_effect: Box::new(blocked_effect),
             })
         }
     }
 }
 
 #[inline(never)]
-fn execute_sequence(
-    mut state: State,
-    rules: &[RuntimeRule],
-    mut trace: Vec<TraceEvent>,
+fn exec_effect_target(
+    state: &mut State,
+    bound: &Effect,
+    trace: &mut Vec<TraceEvent>,
     mode: ExecutionMode<'_>,
     host: &dyn RuleHost,
-) -> Result<ExecFlow, String> {
+) -> Result<ExecSignal, String> {
+    if mode.preview && bound.op == "draw" {
+        exec_preview_draw(state, bound, trace, mode.catalog, host)
+    } else if mode.preview && Resolver::uncertain(state, bound, host)? {
+        Ok(ExecSignal::Chance {
+            blocked_effect: Box::new(Resolver::chance(bound)),
+        })
+    } else {
+        run_state_trace_call(state, trace, |s| {
+            Resolver::resolve(s, bound, mode.catalog, host)
+        })?;
+        Ok(ExecSignal::Done)
+    }
+}
+
+#[inline(never)]
+fn execute_m2a_rule(
+    state: &mut State,
+    rule: &RuntimeRule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    match rule {
+        RuntimeRule::Ast(Rule::DefeatBonus(db)) => exec_defeat_bonus(state, db, trace, mode, host),
+        RuntimeRule::Ast(Rule::HpLossGuard(guard)) => {
+            exec_hp_loss_guard(state, guard, trace, mode, host)
+        }
+        RuntimeRule::Ast(Rule::SelectedHits(sh)) => {
+            exec_selected_hits(state, sh, trace, mode, host)
+        }
+        RuntimeRule::Ast(Rule::Deferred(def)) => exec_deferred(state, def, trace),
+        RuntimeRule::Ast(Rule::VirtualAttack(va)) => {
+            exec_virtual_attack(state, va, trace, mode, host)
+        }
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn exec_defeat_bonus(
+    state: &mut State,
+    db: &crate::ast::DefeatBonus,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    run_state_traces_call(state, trace, |s| {
+        DefeatBonusOps::resolve(s, db, mode.combat, mode.catalog, host)
+    })?;
+    Ok(ExecSignal::Done)
+}
+
+#[inline(never)]
+fn exec_hp_loss_guard(
+    state: &mut State,
+    guard: &crate::ast::HpLossGuard,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    run_state_trace_call(state, trace, |s| {
+        HpLossGuardOps::install(s, guard, mode.catalog, host)
+    })?;
+    Ok(ExecSignal::Done)
+}
+
+#[inline(never)]
+fn exec_deferred(
+    state: &mut State,
+    def: &crate::ast::Deferred,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<ExecSignal, String> {
+    run_state_trace_call(state, trace, |s| resolve_deferred(s, def))?;
+    Ok(ExecSignal::Done)
+}
+
+#[inline(never)]
+fn step_selected_hit(
+    state: &mut State,
+    sh: &crate::ast::SelectedHits,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<RuntimeRule, String> {
+    let (next, results, continuation) =
+        SelectedHitsOps::step(take_state(state), sh, mode.combat, mode.catalog, host)?;
+    *state = next;
+    trace.extend(results);
+    Ok(continuation)
+}
+
+#[inline(never)]
+fn exec_selected_hits(
+    state: &mut State,
+    sh: &crate::ast::SelectedHits,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    match sh.op.as_str() {
+        "selected_hits" => {
+            let started = RuntimeRule::Ast(Rule::SelectedHits(SelectedHitsOps::start(
+                state,
+                sh,
+                mode.catalog,
+                host,
+            )?));
+            execute(state, &started, trace, mode, host)
+        }
+        "selected_hit" => {
+            let continuation = step_selected_hit(state, sh, trace, mode, host)?;
+            execute(state, &continuation, trace, mode, host)
+        }
+        "finish_selected_hits" => {
+            run_state_traces_call(state, trace, |s| SelectedHitsOps::finish(s, sh, host))?;
+            Ok(ExecSignal::Done)
+        }
+        other => Err(format!("unknown SelectedHits op: {other}")),
+    }
+}
+
+#[inline(never)]
+fn start_virtual_attack(
+    state: &mut State,
+    va: &crate::ast::VirtualAttack,
+    trace: &mut Vec<TraceEvent>,
+    host: &dyn RuleHost,
+) -> Result<RuntimeRule, String> {
+    let owner = resolve_target_id(&va.owner)?.to_owned();
+    let (next, body) = VirtualAttackOps::start(take_state(state), va, host)?;
+    *state = next;
+    let mut marker = TraceEvent::new("virtual_attack_started");
+    marker.owner = Some(owner);
+    trace.push(marker);
+    Ok(body)
+}
+
+#[inline(never)]
+fn exec_virtual_attack(
+    state: &mut State,
+    va: &crate::ast::VirtualAttack,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    match va.op.as_str() {
+        "virtual_attack" => {
+            let body = start_virtual_attack(state, va, trace, host)?;
+            execute(state, &body, trace, mode, host)
+        }
+        "finish_virtual_attack" => {
+            run_state_trace_call(state, trace, |s| VirtualAttackOps::complete(s, va, host))?;
+            Ok(ExecSignal::Done)
+        }
+        other => Err(format!("unknown VirtualAttack op: {other}")),
+    }
+}
+
+#[inline(never)]
+fn execute_choice_op(
+    state: &mut State,
+    rule: &RuntimeRule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    match rule {
+        RuntimeRule::Ast(Rule::ChooseCards(choice)) => {
+            exec_choose_cards(state, choice, trace, mode, host)
+        }
+        RuntimeRule::Ast(Rule::ChooseOption(co)) => exec_choose_option(state, co, trace, mode),
+        RuntimeRule::Ast(Rule::ChoosePlayer(cp)) => {
+            exec_choose_player(state, cp, trace, mode, host)
+        }
+        RuntimeRule::Ast(Rule::ChooseEnemy(ce)) => exec_choose_enemy(state, ce, trace, mode, host),
+        RuntimeRule::Ast(Rule::Scry(scry)) => exec_scry(state, scry, trace, mode, host),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn suspend_choose_cards_step(
+    state: &mut State,
+    choice: &ChooseCards,
+    trace: &mut Vec<TraceEvent>,
+    catalog: Option<&Catalog>,
+    host: &dyn RuleHost,
+) -> Result<Option<RuntimeRule>, String> {
+    let (next, res) = Choices::suspend_choose_cards(take_state(state), choice, catalog, host)?;
+    *state = next;
+    trace.push(res);
+    if state.pending_choice.is_some() {
+        Ok(None)
+    } else {
+        let after_sel = choice
+            .after_selection
+            .as_ref()
+            .map(|r| RuntimeRule::from((**r).clone()))
+            .unwrap_or_else(RuntimeRule::empty_sequence);
+        let bound = bind_rule_context(
+            &after_sel,
+            &PlayContext {
+                selection_count: Some(0),
+                ..PlayContext::default()
+            },
+        )?;
+        Ok(Some(bound))
+    }
+}
+
+#[inline(never)]
+fn exec_choose_cards(
+    state: &mut State,
+    choice: &ChooseCards,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    if mode.preview && Choices::choose_cards_uncertain(state, choice)? {
+        let owner = resolve_target_id(&choice.owner)?.to_owned();
+        Ok(ExecSignal::Chance {
+            blocked_effect: Box::new(BlockedEffect {
+                op: "choose_cards".to_owned(),
+                target: Some(owner),
+                unknown_contents: true,
+                ..BlockedEffect::default()
+            }),
+        })
+    } else if let Some(bound) = suspend_choose_cards_step(state, choice, trace, mode.catalog, host)?
+    {
+        execute(state, &bound, trace, mode, host)
+    } else {
+        Ok(ExecSignal::Done)
+    }
+}
+
+#[inline(never)]
+fn exec_choose_option(
+    state: &mut State,
+    co: &ChooseOption,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+) -> Result<ExecSignal, String> {
+    run_state_trace_call(state, trace, |s| {
+        Choices::suspend_choose_option(s, co, mode.catalog)
+    })?;
+    Ok(ExecSignal::Done)
+}
+
+#[inline(never)]
+fn build_choose_player_all(state: &State, cp: &ChoosePlayer) -> Result<Vec<RuntimeRule>, String> {
+    let candidates = Choices::choose_player_candidates(state, cp)?;
+    let body_rt = RuntimeRule::from((*cp.body).clone());
+    let mut bodies = Vec::with_capacity(candidates.len());
+    for owner in candidates {
+        bodies.push(bind_rule_targets(
+            &body_rt,
+            &Bindings {
+                chosen_player: Some(Target::Id(owner)),
+                ..Bindings::default()
+            },
+        )?);
+    }
+    Ok(bodies)
+}
+
+#[inline(never)]
+fn prepare_choose_player_auto(
+    cp: &ChoosePlayer,
+    target: String,
+    trace: &mut Vec<TraceEvent>,
+) -> Result<RuntimeRule, String> {
+    let owner = resolve_target_id(&cp.owner)?.to_owned();
+    let body = bind_rule_targets(
+        &RuntimeRule::from((*cp.body).clone()),
+        &Bindings {
+            chosen_player: Some(Target::Id(target.clone())),
+            ..Bindings::default()
+        },
+    )?;
+    let mut marker = TraceEvent::new("player_chosen");
+    marker.owner = Some(owner);
+    marker.target = Some(target);
+    marker.automatic = Some(true);
+    trace.push(marker);
+    Ok(body)
+}
+
+#[inline(never)]
+fn exec_choose_player(
+    state: &mut State,
+    cp: &ChoosePlayer,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    if cp.all {
+        let bodies = build_choose_player_all(state, cp)?;
+        execute_sequence(state, &bodies, trace, mode, host)
+    } else {
+        let candidates = Choices::choose_player_candidates(state, cp)?;
+        if cp.auto_single && candidates.len() == 1 {
+            let body = prepare_choose_player_auto(cp, candidates[0].clone(), trace)?;
+            execute(state, &body, trace, mode, host)
+        } else {
+            run_state_trace_call(state, trace, |s| {
+                Choices::suspend_choose_player(s, cp, mode.catalog)
+            })?;
+            Ok(ExecSignal::Done)
+        }
+    }
+}
+
+#[inline(never)]
+fn suspend_choose_enemy_step(
+    state: &mut State,
+    ce: &ChooseEnemy,
+    trace: &mut Vec<TraceEvent>,
+    catalog: Option<&Catalog>,
+    host: &dyn RuleHost,
+) -> Result<Option<RuntimeRule>, String> {
+    let (next, res) = Choices::suspend_choose_enemy(take_state(state), ce, catalog, host)?;
+    *state = next;
+    trace.push(res);
+    if state.pending_choice.is_none() {
+        Ok(Some(RuntimeRule::from((*ce.if_none).clone())))
+    } else {
+        Ok(None)
+    }
+}
+
+#[inline(never)]
+fn exec_choose_enemy(
+    state: &mut State,
+    ce: &ChooseEnemy,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    if let Some(if_none) = suspend_choose_enemy_step(state, ce, trace, mode.catalog, host)? {
+        execute(state, &if_none, trace, mode, host)
+    } else {
+        Ok(ExecSignal::Done)
+    }
+}
+
+#[inline(never)]
+fn exec_scry(
+    state: &mut State,
+    scry: &Scry,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    if mode.preview && host.scry_uncertain(state, scry)? {
+        let owner = resolve_target_id(&scry.owner)?.to_owned();
+        Ok(ExecSignal::Chance {
+            blocked_effect: Box::new(BlockedEffect {
+                op: "scry".to_owned(),
+                target: Some(owner),
+                ..BlockedEffect::default()
+            }),
+        })
+    } else {
+        run_state_trace_call(state, trace, |s| host.scry_suspend(s, scry, mode.catalog))?;
+        Ok(ExecSignal::Done)
+    }
+}
+
+#[inline(never)]
+fn execute_host_card_op(
+    state: &mut State,
+    rule: &RuntimeRule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    let action = dispatch_host_card_op(state, rule, trace, mode, host)?;
+    finish_host_action(action, state, trace, mode, host)
+}
+
+#[inline(never)]
+fn dispatch_host_card_op(
+    state: &mut State,
+    rule: &RuntimeRule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<HostAction, String> {
+    match rule {
+        RuntimeRule::Ast(Rule::Autoplay(r)) => run_host_call(state, trace, |s| {
+            host.execute_autoplay(s, r, mode.preview, mode.catalog)
+        }),
+        RuntimeRule::Ast(Rule::CardAttachment(r)) => {
+            run_host_call(state, trace, |s| host.execute_card_attachment(s, r))
+        }
+        RuntimeRule::Ast(Rule::CardCostGrant(r)) => run_host_call(state, trace, |s| {
+            host.execute_card_cost_grant(s, r, mode.catalog)
+        }),
+        RuntimeRule::Ast(Rule::CardEconomy(r)) => run_host_call(state, trace, |s| {
+            host.execute_card_economy(s, r, mode.catalog)
+        }),
+        RuntimeRule::Ast(Rule::CardMove(r)) => run_host_call(state, trace, |s| {
+            host.execute_card_move(s, r, mode.preview, mode.catalog)
+        }),
+        RuntimeRule::Ast(Rule::CardRetention(r)) => {
+            run_host_call(state, trace, |s| host.execute_card_retention(s, r))
+        }
+        RuntimeRule::Ast(Rule::CardSupply(r)) => run_host_call(state, trace, |s| {
+            host.execute_card_supply(s, r, mode.catalog)
+        }),
+        RuntimeRule::Ast(Rule::HistoryCopy(r)) => run_host_call(state, trace, |s| {
+            host.execute_history_copy(s, r, mode.catalog)
+        }),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn execute_host_subsystem_op(
+    state: &mut State,
+    rule: &RuntimeRule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
+    let action = dispatch_host_subsystem_op(state, rule, trace, mode, host)?;
+    finish_host_action(action, state, trace, mode, host)
+}
+
+#[inline(never)]
+fn dispatch_host_subsystem_op(
+    state: &mut State,
+    rule: &RuntimeRule,
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<HostAction, String> {
+    match rule {
+        RuntimeRule::Ast(Rule::PowerChange(r)) => {
+            run_host_call(state, trace, |s| host.execute_power_change(s, r))
+        }
+        RuntimeRule::Ast(Rule::TimedPower(r)) => {
+            run_host_call(state, trace, |s| host.execute_timed_power(s, r))
+        }
+        RuntimeRule::Ast(Rule::DieAbilityCopy(r)) => {
+            run_host_call(state, trace, |s| host.execute_die_ability_copy(s, r))
+        }
+        RuntimeRule::Ast(Rule::RunItemHandoff(r)) => {
+            run_host_call(state, trace, |s| host.execute_run_item_handoff(s, r))
+        }
+        RuntimeRule::Ast(Rule::Orbs(r)) => {
+            run_host_call(state, trace, |s| host.execute_orbs(s, r, mode.catalog))
+        }
+        RuntimeRule::Ast(Rule::Shivs(r)) => {
+            run_host_call(state, trace, |s| host.execute_shivs(s, r, mode.catalog))
+        }
+        RuntimeRule::Ast(Rule::StanceChange(r)) => {
+            run_host_call(state, trace, |s| host.execute_stance_change(s, r))
+        }
+        RuntimeRule::Ast(Rule::DrawAndPlay(r)) => run_host_call(state, trace, |s| {
+            host.execute_draw_and_play(s, r, mode.preview, mode.catalog)
+        }),
+        RuntimeRule::Ast(Rule::DrawBranch(r)) => run_host_call(state, trace, |s| {
+            host.execute_draw_branch(s, r, mode.preview, mode.catalog)
+        }),
+        RuntimeRule::Ast(Rule::DrawControl(r)) => {
+            run_host_call(state, trace, |s| host.execute_draw_control(s, r))
+        }
+        RuntimeRule::Ast(Rule::Shuffle(r)) => {
+            run_host_call(state, trace, |s| host.execute_shuffle(s, r, mode.preview))
+        }
+        RuntimeRule::Ast(Rule::PotionReward(r)) => run_host_call(state, trace, |s| {
+            host.execute_potion_reward(s, r, mode.preview, mode.catalog)
+        }),
+        RuntimeRule::Ast(Rule::Summon(r)) => {
+            run_host_call(state, trace, |s| host.execute_summon(s, r, mode.preview))
+        }
+        RuntimeRule::Ast(Rule::EnemyEscape(r)) => {
+            run_host_call(state, trace, |s| host.execute_enemy_escape(s, r))
+        }
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn execute_sequence(
+    state: &mut State,
+    rules: &[RuntimeRule],
+    trace: &mut Vec<TraceEvent>,
+    mode: ExecutionMode<'_>,
+    host: &dyn RuleHost,
+) -> Result<ExecSignal, String> {
     for (idx, rule) in rules.iter().enumerate() {
         match execute(state, rule, trace, mode, host)? {
-            ExecFlow::Reactions {
-                state: next,
-                trace: next_trace,
-                mut rest,
-            } => {
+            ExecSignal::Reactions { mut rest } => {
                 rest.extend(rules[idx + 1..].iter().cloned());
-                return Ok(ExecFlow::Reactions {
-                    state: next,
-                    trace: next_trace,
-                    rest,
-                });
+                return Ok(ExecSignal::Reactions { rest });
             }
-            ExecFlow::Chance {
-                state: next,
-                trace: next_trace,
-                blocked_effect,
-            } => {
-                return Ok(ExecFlow::Chance {
-                    state: next,
-                    trace: next_trace,
-                    blocked_effect,
-                });
+            ExecSignal::Chance { blocked_effect } => {
+                return Ok(ExecSignal::Chance { blocked_effect });
             }
-            ExecFlow::Done {
-                state: next,
-                trace: next_trace,
-            } => {
-                state = next;
-                trace = next_trace;
+            ExecSignal::Done => {
                 if let Some(pending) = state.pending_choice.as_mut() {
                     pending
                         .continuation
                         .extend(rules[idx + 1..].iter().cloned());
-                    return Ok(ExecFlow::Done { state, trace });
+                    return Ok(ExecSignal::Done);
                 }
             }
         }
     }
-    Ok(ExecFlow::Done { state, trace })
+    Ok(ExecSignal::Done)
 }
 
 // --- Target, event-amount, and play-context binding across all 40 RuntimeRule variants ---
@@ -1381,398 +1783,523 @@ pub fn bind_rule_targets(rule: &RuntimeRule, bindings: &Bindings) -> Result<Runt
     }
 }
 
+#[inline(never)]
+fn bind_boxed_rule_targets(rule: &Rule, bindings: &Bindings) -> Result<Box<Rule>, String> {
+    let rt = RuntimeRule::from(rule.clone());
+    Ok(Box::new(Rule::from(bind_rule_targets(&rt, bindings)?)))
+}
+
+#[inline(never)]
+fn bind_rule_vec_targets(rules: &[Rule], bindings: &Bindings) -> Result<Vec<Rule>, String> {
+    rules
+        .iter()
+        .map(|r| {
+            let rt = RuntimeRule::from(r.clone());
+            Ok(Rule::from(bind_rule_targets(&rt, bindings)?))
+        })
+        .collect()
+}
+
+#[inline(never)]
 fn bind_ast_targets(ast: &Rule, bindings: &Bindings) -> Result<RuntimeRule, String> {
-    let wrapped = match ast {
-        Rule::Runtime(inner) => return bind_rule_targets(inner, bindings),
-        Rule::RunItemEffect(e) => Rule::RunItemEffect(e.clone()),
-        Rule::Program(prog) => Rule::Program(match prog {
-            Program::ReactionCheckpoint => Program::ReactionCheckpoint,
-            Program::Sequence(rules) => Program::Sequence(
-                rules
-                    .iter()
-                    .map(|r| {
-                        Ok(Rule::from(bind_rule_targets(
-                            &RuntimeRule::from(r.clone()),
-                            bindings,
-                        )?))
-                    })
-                    .collect::<Result<Vec<_>, String>>()?,
-            ),
-            Program::Conditional { condition, yes, no } => Program::Conditional {
-                condition: bind_condition_targets(condition, bindings)?,
-                yes: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((**yes).clone()),
-                    bindings,
-                )?)),
-                no: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((**no).clone()),
-                    bindings,
-                )?)),
-            },
-            Program::EachEnemy { selection, body } => {
-                let mut nested = bindings.clone();
-                nested.chosen_enemy = Some(Target::Binding("chosen_enemy".to_owned()));
-                Program::EachEnemy {
-                    selection: bind_enemy_selection_targets(selection, bindings)?,
-                    body: Box::new(Rule::from(bind_rule_targets(
-                        &RuntimeRule::from((**body).clone()),
-                        &nested,
-                    )?)),
-                }
-            }
-            Program::Repeat { count, body } => Program::Repeat {
-                count: bind_quantity_targets(count, bindings)?,
-                body: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((**body).clone()),
-                    bindings,
-                )?)),
-            },
-            Program::Snapshot { quantity, body } => Program::Snapshot {
-                quantity: bind_quantity_targets(quantity, bindings)?,
-                body: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((**body).clone()),
-                    bindings,
-                )?)),
-            },
-            Program::TransferAll {
-                owner,
-                from,
-                to,
-                reason,
-                filter,
-                order_by,
-            } => Program::TransferAll {
-                owner: bind_target(owner, bindings)?,
-                from: from.clone(),
-                to: to.clone(),
-                reason: reason.clone(),
-                filter: filter.clone(),
-                order_by: order_by.clone(),
-            },
-            Program::Hits {
-                source,
-                targets,
-                amounts,
-                count,
-                kind,
-            } => Program::Hits {
-                source: bind_target(source, bindings)?,
-                targets: match targets {
-                    HitTargets::Selection(sel) => {
-                        HitTargets::Selection(bind_enemy_selection_targets(sel, bindings)?)
-                    }
-                    HitTargets::Targets(ts) => HitTargets::Targets(
-                        ts.iter()
-                            .map(|t| bind_target(t, bindings))
-                            .collect::<Result<Vec<_>, _>>()?,
-                    ),
-                },
-                amounts: amounts
-                    .iter()
-                    .map(|a| bind_quantity_targets(a, bindings))
-                    .collect::<Result<Vec<_>, _>>()?,
-                count: bind_quantity_targets(count, bindings)?,
-                kind: kind.clone(),
-            },
-        }),
-        Rule::Effect(e) => Rule::Effect(Effect {
-            op: e.op.clone(),
-            target: match &e.target {
-                EffectTarget::Selection(sel) => {
-                    EffectTarget::Selection(bind_enemy_selection_targets(sel, bindings)?)
-                }
-                EffectTarget::Target(t) => EffectTarget::Target(bind_target(t, bindings)?),
-            },
-            amount: bind_quantity_targets(&e.amount, bindings)?,
-            source: match &e.source {
-                Some(s) => Some(bind_target(s, bindings)?),
-                None => None,
-            },
-        }),
-        Rule::Autoplay(r) => Rule::Autoplay(Autoplay {
-            owner: bind_target(&r.owner, bindings)?,
-            from: r.from.clone(),
-            card: bind_card_ref(&r.card, bindings)?,
-            target: match &r.target {
-                Some(t) => Some(bind_target(t, bindings)?),
-                None => None,
-            },
-            body: r.body.clone(),
-            cleanup: r.cleanup.clone(),
-            on_skip: r.on_skip.clone(),
-            copies: r.copies,
-        }),
-        Rule::CardAttachment(r) => Rule::CardAttachment(CardAttachment {
-            op: r.op.clone(),
-            owner: bind_target(&r.owner, bindings)?,
-            card: bind_card_ref(&r.card, bindings)?,
-            target: match &r.target {
-                Some(t) => Some(bind_target(t, bindings)?),
-                None => None,
-            },
-            power: r.power.clone(),
-            damage: match &r.damage {
-                Some(d) => Some(bind_quantity_targets(d, bindings)?),
-                None => None,
-            },
-        }),
-        Rule::CardCostGrant(r) => Rule::CardCostGrant(CardCostGrant {
-            owner: bind_target(&r.owner, bindings)?,
-            card: match &r.card {
-                Some(c) => Some(bind_card_ref(c, bindings)?),
-                None => None,
-            },
-            amount: match &r.amount {
-                Some(a) => Some(bind_quantity_targets(a, bindings)?),
-                None => None,
-            },
-            scope: r.scope.clone(),
-        }),
-        Rule::CardEconomy(r) => {
-            let mut nested = bindings.clone();
-            nested.chosen_card = Some(CardRef::Binding("chosen".to_owned()));
-            Rule::CardEconomy(CardEconomy {
-                op: r.op.clone(),
-                owner: bind_target(&r.owner, bindings)?,
-                card: match &r.card {
-                    Some(c) => Some(bind_card_ref(c, bindings)?),
-                    None => None,
-                },
-                cost: match &r.cost {
-                    Some(c) => Some(bind_quantity_targets(c, bindings)?),
-                    None => None,
-                },
-                body: match &r.body {
-                    Some(b) => Some(Box::new(Rule::from(bind_rule_targets(
-                        &RuntimeRule::from((**b).clone()),
-                        &nested,
-                    )?))),
-                    None => None,
-                },
-                otherwise: match &r.otherwise {
-                    Some(o) => Some(Box::new(Rule::from(bind_rule_targets(
-                        &RuntimeRule::from((**o).clone()),
-                        bindings,
-                    )?))),
-                    None => None,
-                },
-            })
+    match ast {
+        Rule::Runtime(inner) => bind_rule_targets(inner, bindings),
+        Rule::RunItemEffect(e) => Ok(RuntimeRule::Ast(Rule::RunItemEffect(e.clone()))),
+        Rule::Program(prog) => Ok(RuntimeRule::Ast(Rule::Program(bind_program_targets(
+            prog, bindings,
+        )?))),
+        Rule::Effect(_)
+        | Rule::DefeatBonus(_)
+        | Rule::Deferred(_)
+        | Rule::HpLossGuard(_)
+        | Rule::SelectedHits(_)
+        | Rule::VirtualAttack(_) => bind_ast_targets_combat(ast, bindings),
+        Rule::Autoplay(_)
+        | Rule::CardAttachment(_)
+        | Rule::CardCostGrant(_)
+        | Rule::CardEconomy(_)
+        | Rule::CardMove(_)
+        | Rule::CardRetention(_)
+        | Rule::CardSupply(_)
+        | Rule::HistoryCopy(_) => bind_ast_targets_cards(ast, bindings),
+        Rule::ChooseCards(_)
+        | Rule::ChooseEnemy(_)
+        | Rule::ChooseOption(_)
+        | Rule::ChoosePlayer(_)
+        | Rule::DrawAndPlay(_)
+        | Rule::DrawBranch(_)
+        | Rule::DrawControl(_)
+        | Rule::Scry(_)
+        | Rule::Shuffle(_) => bind_ast_targets_choices_draw(ast, bindings),
+        Rule::DieAbilityCopy(_)
+        | Rule::EnemyEscape(_)
+        | Rule::Orbs(_)
+        | Rule::PotionReward(_)
+        | Rule::PowerChange(_)
+        | Rule::RunItemHandoff(_)
+        | Rule::Shivs(_)
+        | Rule::StanceChange(_)
+        | Rule::Summon(_)
+        | Rule::TimedPower(_) => bind_ast_targets_subsystems(ast, bindings),
+    }
+}
+
+#[inline(never)]
+fn bind_program_targets(prog: &Program, bindings: &Bindings) -> Result<Program, String> {
+    match prog {
+        Program::ReactionCheckpoint => Ok(Program::ReactionCheckpoint),
+        Program::Sequence(rules) => Ok(Program::Sequence(bind_rule_vec_targets(rules, bindings)?)),
+        Program::Conditional { condition, yes, no } => {
+            bind_program_conditional_targets(condition, yes, no, bindings)
         }
-        Rule::CardMove(r) => Rule::CardMove(CardMove {
+        Program::EachEnemy { selection, body } => {
+            bind_program_each_enemy_targets(selection, body, bindings)
+        }
+        Program::Repeat { count, body } => Ok(Program::Repeat {
+            count: bind_quantity_targets(count, bindings)?,
+            body: bind_boxed_rule_targets(body, bindings)?,
+        }),
+        Program::Snapshot { quantity, body } => Ok(Program::Snapshot {
+            quantity: bind_quantity_targets(quantity, bindings)?,
+            body: bind_boxed_rule_targets(body, bindings)?,
+        }),
+        Program::TransferAll {
+            owner,
+            from,
+            to,
+            reason,
+            filter,
+            order_by,
+        } => Ok(Program::TransferAll {
+            owner: bind_target(owner, bindings)?,
+            from: from.clone(),
+            to: to.clone(),
+            reason: reason.clone(),
+            filter: filter.clone(),
+            order_by: order_by.clone(),
+        }),
+        Program::Hits {
+            source,
+            targets,
+            amounts,
+            count,
+            kind,
+        } => bind_program_hits_targets(source, targets, amounts, count, kind, bindings),
+    }
+}
+
+#[inline(never)]
+fn bind_program_conditional_targets(
+    condition: &Condition,
+    yes: &Rule,
+    no: &Rule,
+    bindings: &Bindings,
+) -> Result<Program, String> {
+    Ok(Program::Conditional {
+        condition: bind_condition_targets(condition, bindings)?,
+        yes: bind_boxed_rule_targets(yes, bindings)?,
+        no: bind_boxed_rule_targets(no, bindings)?,
+    })
+}
+
+#[inline(never)]
+fn bind_program_each_enemy_targets(
+    selection: &crate::ast::EnemySelection,
+    body: &Rule,
+    bindings: &Bindings,
+) -> Result<Program, String> {
+    let mut nested = bindings.clone();
+    nested.chosen_enemy = Some(Target::Binding("chosen_enemy".to_owned()));
+    Ok(Program::EachEnemy {
+        selection: bind_enemy_selection_targets(selection, bindings)?,
+        body: bind_boxed_rule_targets(body, &nested)?,
+    })
+}
+
+#[inline(never)]
+fn bind_program_hits_targets(
+    source: &Target,
+    targets: &HitTargets,
+    amounts: &[Quantity],
+    count: &Quantity,
+    kind: &str,
+    bindings: &Bindings,
+) -> Result<Program, String> {
+    Ok(Program::Hits {
+        source: bind_target(source, bindings)?,
+        targets: match targets {
+            HitTargets::Selection(sel) => {
+                HitTargets::Selection(bind_enemy_selection_targets(sel, bindings)?)
+            }
+            HitTargets::Targets(ts) => HitTargets::Targets(
+                ts.iter()
+                    .map(|t| bind_target(t, bindings))
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+        },
+        amounts: amounts
+            .iter()
+            .map(|a| bind_quantity_targets(a, bindings))
+            .collect::<Result<Vec<_>, _>>()?,
+        count: bind_quantity_targets(count, bindings)?,
+        kind: kind.to_owned(),
+    })
+}
+
+#[inline(never)]
+fn bind_ast_targets_combat(ast: &Rule, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::Effect(e) => bind_effect_targets(e, bindings),
+        Rule::DefeatBonus(r) => Ok(RuntimeRule::Ast(Rule::DefeatBonus(
+            DefeatBonusOps::bind_targets(r, bindings)?,
+        ))),
+        Rule::Deferred(r) => Ok(RuntimeRule::Ast(Rule::Deferred(bind_deferred_targets(
+            r, bindings,
+        )?))),
+        Rule::HpLossGuard(r) => Ok(RuntimeRule::Ast(Rule::HpLossGuard(
+            HpLossGuardOps::bind_targets(r, bindings)?,
+        ))),
+        Rule::SelectedHits(r) => Ok(RuntimeRule::Ast(Rule::SelectedHits(
+            SelectedHitsOps::bind_targets(r, bindings)?,
+        ))),
+        Rule::VirtualAttack(r) => Ok(RuntimeRule::Ast(Rule::VirtualAttack(
+            VirtualAttackOps::bind_targets(r, bindings)?,
+        ))),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_effect_targets(e: &Effect, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::Effect(Effect {
+        op: e.op.clone(),
+        target: match &e.target {
+            EffectTarget::Selection(sel) => {
+                EffectTarget::Selection(bind_enemy_selection_targets(sel, bindings)?)
+            }
+            EffectTarget::Target(t) => EffectTarget::Target(bind_target(t, bindings)?),
+        },
+        amount: bind_quantity_targets(&e.amount, bindings)?,
+        source: match &e.source {
+            Some(s) => Some(bind_target(s, bindings)?),
+            None => None,
+        },
+    })))
+}
+
+#[inline(never)]
+fn bind_ast_targets_cards(ast: &Rule, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::Autoplay(r) => bind_autoplay_targets(r, bindings),
+        Rule::CardAttachment(r) => bind_card_attachment_targets(r, bindings),
+        Rule::CardCostGrant(r) => bind_card_cost_grant_targets(r, bindings),
+        Rule::CardEconomy(r) => bind_card_economy_targets(r, bindings),
+        Rule::CardMove(r) => Ok(RuntimeRule::Ast(Rule::CardMove(CardMove {
             owner: bind_target(&r.owner, bindings)?,
             card: bind_card_ref(&r.card, bindings)?,
             from: r.from.clone(),
             to: r.to.clone(),
             reason: r.reason.clone(),
-        }),
-        Rule::CardRetention(r) => Rule::CardRetention(CardRetention {
+        }))),
+        Rule::CardRetention(r) => Ok(RuntimeRule::Ast(Rule::CardRetention(CardRetention {
             owner: bind_target(&r.owner, bindings)?,
             card: bind_card_ref(&r.card, bindings)?,
-        }),
-        Rule::CardSupply(r) => Rule::CardSupply(CardSupply {
+        }))),
+        Rule::CardSupply(r) => Ok(RuntimeRule::Ast(Rule::CardSupply(CardSupply {
             owner: bind_target(&r.owner, bindings)?,
             template: r.template.clone(),
             destination: r.destination.clone(),
             count: bind_quantity_targets(&r.count, bindings)?,
-        }),
-        Rule::ChooseCards(r) => {
-            let mut nested = bindings.clone();
-            nested.chosen_card = Some(CardRef::Binding("chosen".to_owned()));
-            Rule::ChooseCards(ChooseCards {
-                owner: bind_target(&r.owner, bindings)?,
-                zone: r.zone.clone(),
-                filter: r.filter.clone(),
-                minimum: bind_quantity_targets(&r.minimum, bindings)?,
-                maximum: bind_quantity_targets(&r.maximum, bindings)?,
-                order_by: r.order_by.clone(),
-                timing: r.timing.clone(),
-                condition: bind_condition_targets(&r.condition, &nested)?,
-                body: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((*r.body).clone()),
-                    &nested,
-                )?)),
-                after_selection: match &r.after_selection {
-                    Some(a) => Some(Box::new(Rule::from(bind_rule_targets(
-                        &RuntimeRule::from((**a).clone()),
-                        bindings,
-                    )?))),
-                    None => None,
-                },
-            })
-        }
-        Rule::ChooseEnemy(r) => {
-            let mut nested = bindings.clone();
-            nested.chosen_enemy = Some(Target::Binding("chosen_enemy".to_owned()));
-            Rule::ChooseEnemy(ChooseEnemy {
-                owner: bind_target(&r.owner, bindings)?,
-                scope: r.scope.clone(),
-                exclude: r
-                    .exclude
-                    .iter()
-                    .map(|t| bind_target(t, bindings))
-                    .collect::<Result<Vec<_>, _>>()?,
-                optional: r.optional,
-                body: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((*r.body).clone()),
-                    &nested,
-                )?)),
-                if_none: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((*r.if_none).clone()),
-                    bindings,
-                )?)),
-            })
-        }
-        Rule::ChooseOption(r) => Rule::ChooseOption(ChooseOption {
+        }))),
+        Rule::HistoryCopy(r) => bind_history_copy_targets(r, bindings),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_autoplay_targets(r: &Autoplay, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::Autoplay(Autoplay {
+        owner: bind_target(&r.owner, bindings)?,
+        from: r.from.clone(),
+        card: bind_card_ref(&r.card, bindings)?,
+        target: match &r.target {
+            Some(t) => Some(bind_target(t, bindings)?),
+            None => None,
+        },
+        body: r.body.clone(),
+        cleanup: r.cleanup.clone(),
+        on_skip: r.on_skip.clone(),
+        copies: r.copies,
+    })))
+}
+
+#[inline(never)]
+fn bind_card_attachment_targets(
+    r: &CardAttachment,
+    bindings: &Bindings,
+) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::CardAttachment(CardAttachment {
+        op: r.op.clone(),
+        owner: bind_target(&r.owner, bindings)?,
+        card: bind_card_ref(&r.card, bindings)?,
+        target: match &r.target {
+            Some(t) => Some(bind_target(t, bindings)?),
+            None => None,
+        },
+        power: r.power.clone(),
+        damage: match &r.damage {
+            Some(d) => Some(bind_quantity_targets(d, bindings)?),
+            None => None,
+        },
+    })))
+}
+
+#[inline(never)]
+fn bind_card_cost_grant_targets(
+    r: &CardCostGrant,
+    bindings: &Bindings,
+) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::CardCostGrant(CardCostGrant {
+        owner: bind_target(&r.owner, bindings)?,
+        card: match &r.card {
+            Some(c) => Some(bind_card_ref(c, bindings)?),
+            None => None,
+        },
+        amount: match &r.amount {
+            Some(a) => Some(bind_quantity_targets(a, bindings)?),
+            None => None,
+        },
+        scope: r.scope.clone(),
+    })))
+}
+
+#[inline(never)]
+fn bind_card_economy_targets(r: &CardEconomy, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    let mut nested = bindings.clone();
+    nested.chosen_card = Some(CardRef::Binding("chosen".to_owned()));
+    Ok(RuntimeRule::Ast(Rule::CardEconomy(CardEconomy {
+        op: r.op.clone(),
+        owner: bind_target(&r.owner, bindings)?,
+        card: match &r.card {
+            Some(c) => Some(bind_card_ref(c, bindings)?),
+            None => None,
+        },
+        cost: match &r.cost {
+            Some(c) => Some(bind_quantity_targets(c, bindings)?),
+            None => None,
+        },
+        body: match &r.body {
+            Some(b) => Some(bind_boxed_rule_targets(b, &nested)?),
+            None => None,
+        },
+        otherwise: match &r.otherwise {
+            Some(o) => Some(bind_boxed_rule_targets(o, bindings)?),
+            None => None,
+        },
+    })))
+}
+
+#[inline(never)]
+fn bind_history_copy_targets(r: &HistoryCopy, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::HistoryCopy(HistoryCopy {
+        owner: bind_target(&r.owner, bindings)?,
+        cost: bind_quantity_targets(&r.cost, bindings)?,
+        target: match &r.target {
+            Some(t) => Some(bind_target(t, bindings)?),
+            None => None,
+        },
+    })))
+}
+
+#[inline(never)]
+fn bind_ast_targets_choices_draw(ast: &Rule, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::ChooseCards(r) => bind_choose_cards_targets(r, bindings),
+        Rule::ChooseEnemy(r) => bind_choose_enemy_targets(r, bindings),
+        Rule::ChooseOption(r) => Ok(RuntimeRule::Ast(Rule::ChooseOption(ChooseOption {
             owner: bind_target(&r.owner, bindings)?,
-            options: r
-                .options
-                .iter()
-                .map(|o| {
-                    Ok(Rule::from(bind_rule_targets(
-                        &RuntimeRule::from(o.clone()),
-                        bindings,
-                    )?))
-                })
-                .collect::<Result<Vec<_>, String>>()?,
-        }),
-        Rule::ChoosePlayer(r) => {
-            let mut nested = bindings.clone();
-            nested.chosen_player = Some(Target::Binding("chosen_player".to_owned()));
-            Rule::ChoosePlayer(ChoosePlayer {
-                owner: bind_target(&r.owner, bindings)?,
-                all: r.all,
-                auto_single: r.auto_single,
-                body: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((*r.body).clone()),
-                    &nested,
-                )?)),
-            })
-        }
-        Rule::DefeatBonus(r) => Rule::DefeatBonus(DefeatBonusOps::bind_targets(r, bindings)?),
-        Rule::Deferred(r) => Rule::Deferred(bind_deferred_targets(r, bindings)?),
-        Rule::DieAbilityCopy(r) => Rule::DieAbilityCopy(DieAbilityCopy {
-            owner: bind_target(&r.owner, bindings)?,
-            faces: r.faces.clone(),
-            fallback: Box::new(Rule::from(bind_rule_targets(
-                &RuntimeRule::from((*r.fallback).clone()),
-                bindings,
-            )?)),
-        }),
-        Rule::DrawAndPlay(r) => Rule::DrawAndPlay(DrawAndPlay {
+            options: bind_rule_vec_targets(&r.options, bindings)?,
+        }))),
+        Rule::ChoosePlayer(r) => bind_choose_player_targets(r, bindings),
+        Rule::DrawAndPlay(r) => Ok(RuntimeRule::Ast(Rule::DrawAndPlay(DrawAndPlay {
             owner: bind_target(&r.owner, bindings)?,
             count: bind_quantity_targets(&r.count, bindings)?,
             drawn: r.drawn.clone(),
-        }),
-        Rule::DrawBranch(r) => {
-            let mut nested = bindings.clone();
-            nested.drawn_card = Some(CardRef::Binding("drawn".to_owned()));
-            Rule::DrawBranch(DrawBranch {
-                owner: bind_target(&r.owner, bindings)?,
-                filter: r.filter.clone(),
-                matched: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((*r.matched).clone()),
-                    &nested,
-                )?)),
-                unmatched: Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((*r.unmatched).clone()),
-                    bindings,
-                )?)),
-            })
-        }
-        Rule::DrawControl(r) => Rule::DrawControl(DrawControl {
+        }))),
+        Rule::DrawBranch(r) => bind_draw_branch_targets(r, bindings),
+        Rule::DrawControl(r) => Ok(RuntimeRule::Ast(Rule::DrawControl(DrawControl {
             owner: bind_target(&r.owner, bindings)?,
             blocked: r.blocked,
-        }),
-        Rule::EnemyEscape(r) => Rule::EnemyEscape(EnemyEscape {
+        }))),
+        Rule::Scry(r) => Ok(RuntimeRule::Ast(Rule::Scry(Scry {
+            owner: bind_target(&r.owner, bindings)?,
+            count: bind_quantity_targets(&r.count, bindings)?,
+        }))),
+        Rule::Shuffle(r) => Ok(RuntimeRule::Ast(Rule::Shuffle(Shuffle {
+            owner: bind_target(&r.owner, bindings)?,
+        }))),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_choose_cards_targets(r: &ChooseCards, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    let mut nested = bindings.clone();
+    nested.chosen_card = Some(CardRef::Binding("chosen".to_owned()));
+    Ok(RuntimeRule::Ast(Rule::ChooseCards(ChooseCards {
+        owner: bind_target(&r.owner, bindings)?,
+        zone: r.zone.clone(),
+        filter: r.filter.clone(),
+        minimum: bind_quantity_targets(&r.minimum, bindings)?,
+        maximum: bind_quantity_targets(&r.maximum, bindings)?,
+        order_by: r.order_by.clone(),
+        timing: r.timing.clone(),
+        condition: bind_condition_targets(&r.condition, &nested)?,
+        body: bind_boxed_rule_targets(&r.body, &nested)?,
+        after_selection: match &r.after_selection {
+            Some(a) => Some(bind_boxed_rule_targets(a, bindings)?),
+            None => None,
+        },
+    })))
+}
+
+#[inline(never)]
+fn bind_choose_enemy_targets(r: &ChooseEnemy, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    let mut nested = bindings.clone();
+    nested.chosen_enemy = Some(Target::Binding("chosen_enemy".to_owned()));
+    Ok(RuntimeRule::Ast(Rule::ChooseEnemy(ChooseEnemy {
+        owner: bind_target(&r.owner, bindings)?,
+        scope: r.scope.clone(),
+        exclude: r
+            .exclude
+            .iter()
+            .map(|t| bind_target(t, bindings))
+            .collect::<Result<Vec<_>, _>>()?,
+        optional: r.optional,
+        body: bind_boxed_rule_targets(&r.body, &nested)?,
+        if_none: bind_boxed_rule_targets(&r.if_none, bindings)?,
+    })))
+}
+
+#[inline(never)]
+fn bind_choose_player_targets(
+    r: &ChoosePlayer,
+    bindings: &Bindings,
+) -> Result<RuntimeRule, String> {
+    let mut nested = bindings.clone();
+    nested.chosen_player = Some(Target::Binding("chosen_player".to_owned()));
+    Ok(RuntimeRule::Ast(Rule::ChoosePlayer(ChoosePlayer {
+        owner: bind_target(&r.owner, bindings)?,
+        all: r.all,
+        auto_single: r.auto_single,
+        body: bind_boxed_rule_targets(&r.body, &nested)?,
+    })))
+}
+
+#[inline(never)]
+fn bind_draw_branch_targets(r: &DrawBranch, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    let mut nested = bindings.clone();
+    nested.drawn_card = Some(CardRef::Binding("drawn".to_owned()));
+    Ok(RuntimeRule::Ast(Rule::DrawBranch(DrawBranch {
+        owner: bind_target(&r.owner, bindings)?,
+        filter: r.filter.clone(),
+        matched: bind_boxed_rule_targets(&r.matched, &nested)?,
+        unmatched: bind_boxed_rule_targets(&r.unmatched, bindings)?,
+    })))
+}
+
+#[inline(never)]
+fn bind_ast_targets_subsystems(ast: &Rule, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::DieAbilityCopy(r) => Ok(RuntimeRule::Ast(Rule::DieAbilityCopy(DieAbilityCopy {
+            owner: bind_target(&r.owner, bindings)?,
+            faces: r.faces.clone(),
+            fallback: bind_boxed_rule_targets(&r.fallback, bindings)?,
+        }))),
+        Rule::EnemyEscape(r) => Ok(RuntimeRule::Ast(Rule::EnemyEscape(EnemyEscape {
             owner: bind_target(&r.owner, bindings)?,
             row_player: bind_target(&r.row_player, bindings)?,
-        }),
-        Rule::HistoryCopy(r) => Rule::HistoryCopy(HistoryCopy {
-            owner: bind_target(&r.owner, bindings)?,
-            cost: bind_quantity_targets(&r.cost, bindings)?,
-            target: match &r.target {
-                Some(t) => Some(bind_target(t, bindings)?),
-                None => None,
-            },
-        }),
-        Rule::HpLossGuard(r) => Rule::HpLossGuard(HpLossGuardOps::bind_targets(r, bindings)?),
-        Rule::Orbs(r) => Rule::Orbs(Orbs {
+        }))),
+        Rule::Orbs(r) => Ok(RuntimeRule::Ast(Rule::Orbs(Orbs {
             op: r.op.clone(),
             owner: bind_target(&r.owner, bindings)?,
             orb_type: r.orb_type.clone(),
             count: bind_quantity_targets(&r.count, bindings)?,
-        }),
-        Rule::PotionReward(r) => Rule::PotionReward(PotionReward {
+        }))),
+        Rule::PotionReward(r) => Ok(RuntimeRule::Ast(Rule::PotionReward(PotionReward {
             owner: bind_target(&r.owner, bindings)?,
             count: bind_quantity_targets(&r.count, bindings)?,
-        }),
-        Rule::PowerChange(r) => Rule::PowerChange(PowerChange {
+        }))),
+        Rule::PowerChange(r) => Ok(RuntimeRule::Ast(Rule::PowerChange(PowerChange {
             op: r.op.clone(),
             owner: bind_target(&r.owner, bindings)?,
             power: r.power.clone(),
             amount: bind_quantity_targets(&r.amount, bindings)?,
-        }),
-        Rule::RunItemHandoff(r) => Rule::RunItemHandoff(RunItemHandoff {
+        }))),
+        Rule::RunItemHandoff(r) => Ok(RuntimeRule::Ast(Rule::RunItemHandoff(RunItemHandoff {
             owner: bind_target(&r.owner, bindings)?,
             effect: r.effect.clone(),
             suspended_frames: r.suspended_frames,
-        }),
-        Rule::Scry(r) => Rule::Scry(Scry {
-            owner: bind_target(&r.owner, bindings)?,
-            count: bind_quantity_targets(&r.count, bindings)?,
-        }),
-        Rule::SelectedHits(r) => Rule::SelectedHits(SelectedHitsOps::bind_targets(r, bindings)?),
-        Rule::Shivs(r) => Rule::Shivs(Shivs {
-            op: r.op.clone(),
-            owner: bind_target(&r.owner, bindings)?,
-            target: match &r.target {
-                Some(t) => Some(bind_target(t, bindings)?),
-                None => None,
-            },
-            count: match &r.count {
-                Some(c) => Some(bind_quantity_targets(c, bindings)?),
-                None => None,
-            },
-            bonus_damage: match &r.bonus_damage {
-                Some(b) => Some(bind_quantity_targets(b, bindings)?),
-                None => None,
-            },
-        }),
-        Rule::Shuffle(r) => Rule::Shuffle(Shuffle {
-            owner: bind_target(&r.owner, bindings)?,
-        }),
-        Rule::StanceChange(r) => Rule::StanceChange(StanceChange {
+        }))),
+        Rule::Shivs(r) => bind_shivs_targets(r, bindings),
+        Rule::StanceChange(r) => Ok(RuntimeRule::Ast(Rule::StanceChange(StanceChange {
             owner: bind_target(&r.owner, bindings)?,
             stance: r.stance.clone(),
-        }),
-        Rule::Summon(r) => Rule::Summon(Summon {
-            owner: bind_target(&r.owner, bindings)?,
-            roster: r.roster.clone(),
-            count: bind_quantity_targets(&r.count, bindings)?,
-            limit: r.limit,
-            group: r.group.clone(),
-            pool: r.pool.clone(),
-            placement: r.placement.clone(),
-            hidden_roster: r.hidden_roster,
-            inherit_boss: r.inherit_boss,
-            on_arrival: r.on_arrival.clone(),
-        }),
-        Rule::TimedPower(r) => Rule::TimedPower(TimedPower {
-            owner: bind_target(&r.owner, bindings)?,
-            power: r.power.clone(),
-            remaining: bind_quantity_targets(&r.remaining, bindings)?,
-            activation: r.activation.clone(),
-            expiry: match &r.expiry {
-                Some(e) => Some(Box::new(Rule::from(bind_rule_targets(
-                    &RuntimeRule::from((**e).clone()),
-                    bindings,
-                )?))),
-                None => None,
-            },
-        }),
-        Rule::VirtualAttack(r) => Rule::VirtualAttack(VirtualAttackOps::bind_targets(r, bindings)?),
-    };
-    Ok(RuntimeRule::Ast(wrapped))
+        }))),
+        Rule::Summon(r) => bind_summon_targets(r, bindings),
+        Rule::TimedPower(r) => bind_timed_power_targets(r, bindings),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_shivs_targets(r: &Shivs, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::Shivs(Shivs {
+        op: r.op.clone(),
+        owner: bind_target(&r.owner, bindings)?,
+        target: match &r.target {
+            Some(t) => Some(bind_target(t, bindings)?),
+            None => None,
+        },
+        count: match &r.count {
+            Some(c) => Some(bind_quantity_targets(c, bindings)?),
+            None => None,
+        },
+        bonus_damage: match &r.bonus_damage {
+            Some(b) => Some(bind_quantity_targets(b, bindings)?),
+            None => None,
+        },
+    })))
+}
+
+#[inline(never)]
+fn bind_summon_targets(r: &Summon, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::Summon(Summon {
+        owner: bind_target(&r.owner, bindings)?,
+        roster: r.roster.clone(),
+        count: bind_quantity_targets(&r.count, bindings)?,
+        limit: r.limit,
+        group: r.group.clone(),
+        pool: r.pool.clone(),
+        placement: r.placement.clone(),
+        hidden_roster: r.hidden_roster,
+        inherit_boss: r.inherit_boss,
+        on_arrival: r.on_arrival.clone(),
+    })))
+}
+
+#[inline(never)]
+fn bind_timed_power_targets(r: &TimedPower, bindings: &Bindings) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::TimedPower(TimedPower {
+        owner: bind_target(&r.owner, bindings)?,
+        power: r.power.clone(),
+        remaining: bind_quantity_targets(&r.remaining, bindings)?,
+        activation: r.activation.clone(),
+        expiry: match &r.expiry {
+            Some(e) => Some(bind_boxed_rule_targets(e, bindings)?),
+            None => None,
+        },
+    })))
 }
 
 fn bind_card_copy_targets(c: &CardCopy, bindings: &Bindings) -> Result<CardCopy, String> {
@@ -1862,228 +2389,257 @@ pub fn bind_rule_event(rule: &RuntimeRule, amount: &Quantity) -> Result<RuntimeR
     }
 }
 
+#[inline(never)]
+fn bind_boxed_rule_event(rule: &Rule, amount: &Quantity) -> Result<Box<Rule>, String> {
+    let rt = RuntimeRule::from(rule.clone());
+    Ok(Box::new(Rule::from(bind_rule_event(&rt, amount)?)))
+}
+
+#[inline(never)]
+fn bind_rule_vec_event(rules: &[Rule], amount: &Quantity) -> Result<Vec<Rule>, String> {
+    rules
+        .iter()
+        .map(|r| {
+            let rt = RuntimeRule::from(r.clone());
+            Ok(Rule::from(bind_rule_event(&rt, amount)?))
+        })
+        .collect()
+}
+
+#[inline(never)]
 fn bind_ast_event(ast: &Rule, amount: &Quantity) -> Result<RuntimeRule, String> {
-    let wrapped = match ast {
-        Rule::Runtime(inner) => return bind_rule_event(inner, amount),
-        Rule::Program(prog) => Rule::Program(match prog {
-            Program::ReactionCheckpoint => Program::ReactionCheckpoint,
-            Program::TransferAll { .. } => prog.clone(),
-            Program::Sequence(rules) => Program::Sequence(
-                rules
-                    .iter()
-                    .map(|r| {
-                        Ok(Rule::from(bind_rule_event(
-                            &RuntimeRule::from(r.clone()),
-                            amount,
-                        )?))
-                    })
-                    .collect::<Result<Vec<_>, String>>()?,
-            ),
-            Program::Conditional { condition, yes, no } => Program::Conditional {
-                condition: bind_condition_event(condition, amount)?,
-                yes: Box::new(Rule::from(bind_rule_event(
-                    &RuntimeRule::from((**yes).clone()),
-                    amount,
-                )?)),
-                no: Box::new(Rule::from(bind_rule_event(
-                    &RuntimeRule::from((**no).clone()),
-                    amount,
-                )?)),
-            },
-            Program::EachEnemy { selection, body } => Program::EachEnemy {
-                selection: selection.clone(),
-                body: Box::new(Rule::from(bind_rule_event(
-                    &RuntimeRule::from((**body).clone()),
-                    amount,
-                )?)),
-            },
-            Program::Repeat { count, body } => Program::Repeat {
-                count: bind_quantity_event(count, amount)?,
-                body: Box::new(Rule::from(bind_rule_event(
-                    &RuntimeRule::from((**body).clone()),
-                    amount,
-                )?)),
-            },
-            Program::Snapshot { quantity, body } => Program::Snapshot {
-                quantity: bind_quantity_event(quantity, amount)?,
-                body: Box::new(Rule::from(bind_rule_event(
-                    &RuntimeRule::from((**body).clone()),
-                    amount,
-                )?)),
-            },
-            Program::Hits {
-                source,
-                targets,
-                amounts,
-                count,
-                kind,
-            } => Program::Hits {
-                source: source.clone(),
-                targets: targets.clone(),
-                amounts: amounts
-                    .iter()
-                    .map(|a| bind_quantity_event(a, amount))
-                    .collect::<Result<Vec<_>, _>>()?,
-                count: bind_quantity_event(count, amount)?,
-                kind: kind.clone(),
-            },
+    match ast {
+        Rule::Runtime(inner) => bind_rule_event(inner, amount),
+        Rule::Program(prog) => Ok(RuntimeRule::Ast(Rule::Program(bind_program_event(
+            prog, amount,
+        )?))),
+        Rule::Effect(_)
+        | Rule::DefeatBonus(_)
+        | Rule::HpLossGuard(_)
+        | Rule::SelectedHits(_)
+        | Rule::VirtualAttack(_) => bind_ast_event_combat(ast, amount),
+        Rule::Autoplay(_)
+        | Rule::CardAttachment(_)
+        | Rule::CardCostGrant(_)
+        | Rule::CardEconomy(_)
+        | Rule::CardSupply(_)
+        | Rule::HistoryCopy(_) => bind_ast_event_cards(ast, amount),
+        Rule::ChooseCards(_)
+        | Rule::ChooseEnemy(_)
+        | Rule::ChooseOption(_)
+        | Rule::ChoosePlayer(_)
+        | Rule::DrawAndPlay(_)
+        | Rule::DrawBranch(_)
+        | Rule::Scry(_) => bind_ast_event_choices_draw(ast, amount),
+        Rule::DieAbilityCopy(_)
+        | Rule::Orbs(_)
+        | Rule::PotionReward(_)
+        | Rule::PowerChange(_)
+        | Rule::Shivs(_)
+        | Rule::Summon(_)
+        | Rule::TimedPower(_) => bind_ast_event_subsystems(ast, amount),
+        other => Ok(RuntimeRule::Ast(other.clone())),
+    }
+}
+
+#[inline(never)]
+fn bind_program_event(prog: &Program, amount: &Quantity) -> Result<Program, String> {
+    match prog {
+        Program::ReactionCheckpoint => Ok(Program::ReactionCheckpoint),
+        Program::TransferAll { .. } => Ok(prog.clone()),
+        Program::Sequence(rules) => Ok(Program::Sequence(bind_rule_vec_event(rules, amount)?)),
+        Program::Conditional { condition, yes, no } => Ok(Program::Conditional {
+            condition: bind_condition_event(condition, amount)?,
+            yes: bind_boxed_rule_event(yes, amount)?,
+            no: bind_boxed_rule_event(no, amount)?,
         }),
-        Rule::Effect(e) => Rule::Effect(Effect {
+        Program::EachEnemy { selection, body } => Ok(Program::EachEnemy {
+            selection: selection.clone(),
+            body: bind_boxed_rule_event(body, amount)?,
+        }),
+        Program::Repeat { count, body } => Ok(Program::Repeat {
+            count: bind_quantity_event(count, amount)?,
+            body: bind_boxed_rule_event(body, amount)?,
+        }),
+        Program::Snapshot { quantity, body } => Ok(Program::Snapshot {
+            quantity: bind_quantity_event(quantity, amount)?,
+            body: bind_boxed_rule_event(body, amount)?,
+        }),
+        Program::Hits {
+            source,
+            targets,
+            amounts,
+            count,
+            kind,
+        } => Ok(Program::Hits {
+            source: source.clone(),
+            targets: targets.clone(),
+            amounts: amounts
+                .iter()
+                .map(|a| bind_quantity_event(a, amount))
+                .collect::<Result<Vec<_>, _>>()?,
+            count: bind_quantity_event(count, amount)?,
+            kind: kind.clone(),
+        }),
+    }
+}
+
+#[inline(never)]
+fn bind_ast_event_combat(ast: &Rule, amount: &Quantity) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::Effect(e) => Ok(RuntimeRule::Ast(Rule::Effect(Effect {
             op: e.op.clone(),
             target: e.target.clone(),
             amount: bind_quantity_event(&e.amount, amount)?,
             source: e.source.clone(),
-        }),
-        Rule::Autoplay(r) => Rule::Autoplay(Autoplay {
+        }))),
+        Rule::DefeatBonus(r) => Ok(RuntimeRule::Ast(Rule::DefeatBonus(
+            DefeatBonusOps::bind_event(r, amount)?,
+        ))),
+        Rule::HpLossGuard(r) => Ok(RuntimeRule::Ast(Rule::HpLossGuard(
+            HpLossGuardOps::bind_event(r, amount)?,
+        ))),
+        Rule::SelectedHits(r) => Ok(RuntimeRule::Ast(Rule::SelectedHits(
+            SelectedHitsOps::bind_event(r, amount)?,
+        ))),
+        Rule::VirtualAttack(r) => Ok(RuntimeRule::Ast(Rule::VirtualAttack(
+            VirtualAttackOps::bind_event(r, amount)?,
+        ))),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_ast_event_cards(ast: &Rule, amount: &Quantity) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::Autoplay(r) => Ok(RuntimeRule::Ast(Rule::Autoplay(Autoplay {
             body: match &r.body {
-                Some(b) => Some(Box::new(Rule::from(bind_rule_event(
-                    &RuntimeRule::from((**b).clone()),
-                    amount,
-                )?))),
+                Some(b) => Some(bind_boxed_rule_event(b, amount)?),
                 None => None,
             },
             ..r.clone()
-        }),
+        }))),
         Rule::CardAttachment(r) => {
             if r.op == "release_card_attachment" {
-                Rule::CardAttachment(r.clone())
+                Ok(RuntimeRule::Ast(Rule::CardAttachment(r.clone())))
             } else {
-                Rule::CardAttachment(CardAttachment {
+                Ok(RuntimeRule::Ast(Rule::CardAttachment(CardAttachment {
                     damage: match &r.damage {
                         Some(d) => Some(bind_quantity_event(d, amount)?),
                         None => None,
                     },
                     ..r.clone()
-                })
+                })))
             }
         }
-        Rule::CardCostGrant(r) => Rule::CardCostGrant(CardCostGrant {
+        Rule::CardCostGrant(r) => Ok(RuntimeRule::Ast(Rule::CardCostGrant(CardCostGrant {
             amount: match &r.amount {
                 Some(a) => Some(bind_quantity_event(a, amount)?),
                 None => None,
             },
             ..r.clone()
-        }),
-        Rule::CardEconomy(r) => Rule::CardEconomy(CardEconomy {
-            cost: match &r.cost {
-                Some(c) => Some(bind_quantity_event(c, amount)?),
-                None => None,
-            },
-            body: match &r.body {
-                Some(b) => Some(Box::new(Rule::from(bind_rule_event(
-                    &RuntimeRule::from((**b).clone()),
-                    amount,
-                )?))),
-                None => None,
-            },
-            otherwise: match &r.otherwise {
-                Some(o) => Some(Box::new(Rule::from(bind_rule_event(
-                    &RuntimeRule::from((**o).clone()),
-                    amount,
-                )?))),
-                None => None,
-            },
-            ..r.clone()
-        }),
-        Rule::CardSupply(r) => Rule::CardSupply(CardSupply {
+        }))),
+        Rule::CardEconomy(r) => bind_card_economy_event(r, amount),
+        Rule::CardSupply(r) => Ok(RuntimeRule::Ast(Rule::CardSupply(CardSupply {
             count: bind_quantity_event(&r.count, amount)?,
             ..r.clone()
-        }),
-        Rule::ChooseCards(r) => Rule::ChooseCards(ChooseCards {
-            minimum: bind_quantity_event(&r.minimum, amount)?,
-            maximum: bind_quantity_event(&r.maximum, amount)?,
-            condition: bind_condition_event(&r.condition, amount)?,
-            body: Box::new(Rule::from(bind_rule_event(
-                &RuntimeRule::from((*r.body).clone()),
-                amount,
-            )?)),
-            after_selection: match &r.after_selection {
-                Some(a) => Some(Box::new(Rule::from(bind_rule_event(
-                    &RuntimeRule::from((**a).clone()),
-                    amount,
-                )?))),
-                None => None,
-            },
-            ..r.clone()
-        }),
-        Rule::ChooseEnemy(r) => Rule::ChooseEnemy(ChooseEnemy {
-            body: Box::new(Rule::from(bind_rule_event(
-                &RuntimeRule::from((*r.body).clone()),
-                amount,
-            )?)),
-            if_none: Box::new(Rule::from(bind_rule_event(
-                &RuntimeRule::from((*r.if_none).clone()),
-                amount,
-            )?)),
-            ..r.clone()
-        }),
-        Rule::ChooseOption(r) => Rule::ChooseOption(ChooseOption {
-            owner: r.owner.clone(),
-            options: r
-                .options
-                .iter()
-                .map(|o| {
-                    Ok(Rule::from(bind_rule_event(
-                        &RuntimeRule::from(o.clone()),
-                        amount,
-                    )?))
-                })
-                .collect::<Result<Vec<_>, String>>()?,
-        }),
-        Rule::ChoosePlayer(r) => Rule::ChoosePlayer(ChoosePlayer {
-            body: Box::new(Rule::from(bind_rule_event(
-                &RuntimeRule::from((*r.body).clone()),
-                amount,
-            )?)),
-            ..r.clone()
-        }),
-        Rule::DefeatBonus(r) => Rule::DefeatBonus(DefeatBonusOps::bind_event(r, amount)?),
-        Rule::Deferred(r) => Rule::Deferred(r.clone()),
-        Rule::DieAbilityCopy(r) => Rule::DieAbilityCopy(DieAbilityCopy {
-            fallback: Box::new(Rule::from(bind_rule_event(
-                &RuntimeRule::from((*r.fallback).clone()),
-                amount,
-            )?)),
-            ..r.clone()
-        }),
-        Rule::DrawAndPlay(r) => Rule::DrawAndPlay(DrawAndPlay {
-            count: bind_quantity_event(&r.count, amount)?,
-            ..r.clone()
-        }),
-        Rule::DrawBranch(r) => Rule::DrawBranch(DrawBranch {
-            matched: Box::new(Rule::from(bind_rule_event(
-                &RuntimeRule::from((*r.matched).clone()),
-                amount,
-            )?)),
-            unmatched: Box::new(Rule::from(bind_rule_event(
-                &RuntimeRule::from((*r.unmatched).clone()),
-                amount,
-            )?)),
-            ..r.clone()
-        }),
-        Rule::HistoryCopy(r) => Rule::HistoryCopy(HistoryCopy {
+        }))),
+        Rule::HistoryCopy(r) => Ok(RuntimeRule::Ast(Rule::HistoryCopy(HistoryCopy {
             cost: bind_quantity_event(&r.cost, amount)?,
             ..r.clone()
-        }),
-        Rule::HpLossGuard(r) => Rule::HpLossGuard(HpLossGuardOps::bind_event(r, amount)?),
-        Rule::Orbs(r) => Rule::Orbs(Orbs {
+        }))),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_card_economy_event(r: &CardEconomy, amount: &Quantity) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::CardEconomy(CardEconomy {
+        cost: match &r.cost {
+            Some(c) => Some(bind_quantity_event(c, amount)?),
+            None => None,
+        },
+        body: match &r.body {
+            Some(b) => Some(bind_boxed_rule_event(b, amount)?),
+            None => None,
+        },
+        otherwise: match &r.otherwise {
+            Some(o) => Some(bind_boxed_rule_event(o, amount)?),
+            None => None,
+        },
+        ..r.clone()
+    })))
+}
+
+#[inline(never)]
+fn bind_ast_event_choices_draw(ast: &Rule, amount: &Quantity) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::ChooseCards(r) => bind_choose_cards_event(r, amount),
+        Rule::ChooseEnemy(r) => Ok(RuntimeRule::Ast(Rule::ChooseEnemy(ChooseEnemy {
+            body: bind_boxed_rule_event(&r.body, amount)?,
+            if_none: bind_boxed_rule_event(&r.if_none, amount)?,
+            ..r.clone()
+        }))),
+        Rule::ChooseOption(r) => Ok(RuntimeRule::Ast(Rule::ChooseOption(ChooseOption {
+            owner: r.owner.clone(),
+            options: bind_rule_vec_event(&r.options, amount)?,
+        }))),
+        Rule::ChoosePlayer(r) => Ok(RuntimeRule::Ast(Rule::ChoosePlayer(ChoosePlayer {
+            body: bind_boxed_rule_event(&r.body, amount)?,
+            ..r.clone()
+        }))),
+        Rule::DrawAndPlay(r) => Ok(RuntimeRule::Ast(Rule::DrawAndPlay(DrawAndPlay {
             count: bind_quantity_event(&r.count, amount)?,
             ..r.clone()
-        }),
-        Rule::PotionReward(r) => Rule::PotionReward(PotionReward {
+        }))),
+        Rule::DrawBranch(r) => Ok(RuntimeRule::Ast(Rule::DrawBranch(DrawBranch {
+            matched: bind_boxed_rule_event(&r.matched, amount)?,
+            unmatched: bind_boxed_rule_event(&r.unmatched, amount)?,
+            ..r.clone()
+        }))),
+        Rule::Scry(r) => Ok(RuntimeRule::Ast(Rule::Scry(Scry {
             count: bind_quantity_event(&r.count, amount)?,
             ..r.clone()
-        }),
-        Rule::PowerChange(r) => Rule::PowerChange(PowerChange {
+        }))),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_choose_cards_event(r: &ChooseCards, amount: &Quantity) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::ChooseCards(ChooseCards {
+        minimum: bind_quantity_event(&r.minimum, amount)?,
+        maximum: bind_quantity_event(&r.maximum, amount)?,
+        condition: bind_condition_event(&r.condition, amount)?,
+        body: bind_boxed_rule_event(&r.body, amount)?,
+        after_selection: match &r.after_selection {
+            Some(a) => Some(bind_boxed_rule_event(a, amount)?),
+            None => None,
+        },
+        ..r.clone()
+    })))
+}
+
+#[inline(never)]
+fn bind_ast_event_subsystems(ast: &Rule, amount: &Quantity) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::DieAbilityCopy(r) => Ok(RuntimeRule::Ast(Rule::DieAbilityCopy(DieAbilityCopy {
+            fallback: bind_boxed_rule_event(&r.fallback, amount)?,
+            ..r.clone()
+        }))),
+        Rule::Orbs(r) => Ok(RuntimeRule::Ast(Rule::Orbs(Orbs {
+            count: bind_quantity_event(&r.count, amount)?,
+            ..r.clone()
+        }))),
+        Rule::PotionReward(r) => Ok(RuntimeRule::Ast(Rule::PotionReward(PotionReward {
+            count: bind_quantity_event(&r.count, amount)?,
+            ..r.clone()
+        }))),
+        Rule::PowerChange(r) => Ok(RuntimeRule::Ast(Rule::PowerChange(PowerChange {
             amount: bind_quantity_event(&r.amount, amount)?,
             ..r.clone()
-        }),
-        Rule::Scry(r) => Rule::Scry(Scry {
-            count: bind_quantity_event(&r.count, amount)?,
-            ..r.clone()
-        }),
-        Rule::SelectedHits(r) => Rule::SelectedHits(SelectedHitsOps::bind_event(r, amount)?),
-        Rule::Shivs(r) => Rule::Shivs(Shivs {
+        }))),
+        Rule::Shivs(r) => Ok(RuntimeRule::Ast(Rule::Shivs(Shivs {
             count: match &r.count {
                 Some(c) => Some(bind_quantity_event(c, amount)?),
                 None => None,
@@ -2093,19 +2649,17 @@ fn bind_ast_event(ast: &Rule, amount: &Quantity) -> Result<RuntimeRule, String> 
                 None => None,
             },
             ..r.clone()
-        }),
-        Rule::Summon(r) => Rule::Summon(Summon {
+        }))),
+        Rule::Summon(r) => Ok(RuntimeRule::Ast(Rule::Summon(Summon {
             count: bind_quantity_event(&r.count, amount)?,
             ..r.clone()
-        }),
-        Rule::TimedPower(r) => Rule::TimedPower(TimedPower {
+        }))),
+        Rule::TimedPower(r) => Ok(RuntimeRule::Ast(Rule::TimedPower(TimedPower {
             remaining: bind_quantity_event(&r.remaining, amount)?,
             ..r.clone()
-        }),
-        Rule::VirtualAttack(r) => Rule::VirtualAttack(VirtualAttackOps::bind_event(r, amount)?),
-        other => other.clone(),
-    };
-    Ok(RuntimeRule::Ast(wrapped))
+        }))),
+        _ => unreachable!(),
+    }
 }
 
 pub fn bind_rule_context(rule: &RuntimeRule, ctx: &PlayContext) -> Result<RuntimeRule, String> {
@@ -2136,235 +2690,266 @@ pub fn bind_rule_context(rule: &RuntimeRule, ctx: &PlayContext) -> Result<Runtim
     }
 }
 
+#[inline(never)]
+fn bind_boxed_rule_context(rule: &Rule, ctx: &PlayContext) -> Result<Box<Rule>, String> {
+    let rt = RuntimeRule::from(rule.clone());
+    Ok(Box::new(Rule::from(bind_rule_context(&rt, ctx)?)))
+}
+
+#[inline(never)]
+fn bind_rule_vec_context(rules: &[Rule], ctx: &PlayContext) -> Result<Vec<Rule>, String> {
+    rules
+        .iter()
+        .map(|r| {
+            let rt = RuntimeRule::from(r.clone());
+            Ok(Rule::from(bind_rule_context(&rt, ctx)?))
+        })
+        .collect()
+}
+
+#[inline(never)]
 fn bind_ast_context(ast: &Rule, ctx: &PlayContext) -> Result<RuntimeRule, String> {
-    let wrapped = match ast {
-        Rule::Runtime(inner) => return bind_rule_context(inner, ctx),
-        Rule::Program(prog) => Rule::Program(match prog {
-            Program::ReactionCheckpoint => Program::ReactionCheckpoint,
-            Program::TransferAll { .. } => prog.clone(),
-            Program::Sequence(rules) => Program::Sequence(
-                rules
-                    .iter()
-                    .map(|r| {
-                        Ok(Rule::from(bind_rule_context(
-                            &RuntimeRule::from(r.clone()),
-                            ctx,
-                        )?))
-                    })
-                    .collect::<Result<Vec<_>, String>>()?,
-            ),
-            Program::Conditional { condition, yes, no } => Program::Conditional {
-                condition: bind_condition_play(condition, ctx)?,
-                yes: Box::new(Rule::from(bind_rule_context(
-                    &RuntimeRule::from((**yes).clone()),
-                    ctx,
-                )?)),
-                no: Box::new(Rule::from(bind_rule_context(
-                    &RuntimeRule::from((**no).clone()),
-                    ctx,
-                )?)),
-            },
-            Program::EachEnemy { selection, body } => Program::EachEnemy {
-                selection: selection.clone(),
-                body: Box::new(Rule::from(bind_rule_context(
-                    &RuntimeRule::from((**body).clone()),
-                    ctx,
-                )?)),
-            },
-            Program::Repeat { count, body } => Program::Repeat {
-                count: bind_quantity_play(count, ctx)?,
-                body: Box::new(Rule::from(bind_rule_context(
-                    &RuntimeRule::from((**body).clone()),
-                    ctx,
-                )?)),
-            },
-            Program::Snapshot { quantity, body } => {
-                let mut nested = ctx.clone();
-                nested.saved_quantity = None;
-                Program::Snapshot {
-                    quantity: bind_quantity_play(quantity, ctx)?,
-                    body: Box::new(Rule::from(bind_rule_context(
-                        &RuntimeRule::from((**body).clone()),
-                        &nested,
-                    )?)),
-                }
-            }
-            Program::Hits {
-                source,
-                targets,
-                amounts,
-                count,
-                kind,
-            } => Program::Hits {
-                source: source.clone(),
-                targets: targets.clone(),
-                amounts: bind_card_hit_amounts(source, amounts, kind, ctx)?,
-                count: bind_quantity_play(count, ctx)?,
-                kind: kind.clone(),
-            },
+    match ast {
+        Rule::Runtime(inner) => bind_rule_context(inner, ctx),
+        Rule::Program(prog) => Ok(RuntimeRule::Ast(Rule::Program(bind_program_context(
+            prog, ctx,
+        )?))),
+        Rule::Effect(_)
+        | Rule::DefeatBonus(_)
+        | Rule::Deferred(_)
+        | Rule::HpLossGuard(_)
+        | Rule::SelectedHits(_)
+        | Rule::VirtualAttack(_) => bind_ast_context_combat(ast, ctx),
+        Rule::Autoplay(_)
+        | Rule::CardAttachment(_)
+        | Rule::CardCostGrant(_)
+        | Rule::CardEconomy(_)
+        | Rule::CardSupply(_)
+        | Rule::HistoryCopy(_) => bind_ast_context_cards(ast, ctx),
+        Rule::ChooseCards(_)
+        | Rule::ChooseEnemy(_)
+        | Rule::ChooseOption(_)
+        | Rule::ChoosePlayer(_)
+        | Rule::DrawAndPlay(_)
+        | Rule::DrawBranch(_)
+        | Rule::Scry(_) => bind_ast_context_choices_draw(ast, ctx),
+        Rule::DieAbilityCopy(_)
+        | Rule::Orbs(_)
+        | Rule::PotionReward(_)
+        | Rule::PowerChange(_)
+        | Rule::Shivs(_)
+        | Rule::Summon(_)
+        | Rule::TimedPower(_) => bind_ast_context_subsystems(ast, ctx),
+        other => Ok(RuntimeRule::Ast(other.clone())),
+    }
+}
+
+#[inline(never)]
+fn bind_program_context(prog: &Program, ctx: &PlayContext) -> Result<Program, String> {
+    match prog {
+        Program::ReactionCheckpoint => Ok(Program::ReactionCheckpoint),
+        Program::TransferAll { .. } => Ok(prog.clone()),
+        Program::Sequence(rules) => Ok(Program::Sequence(bind_rule_vec_context(rules, ctx)?)),
+        Program::Conditional { condition, yes, no } => Ok(Program::Conditional {
+            condition: bind_condition_play(condition, ctx)?,
+            yes: bind_boxed_rule_context(yes, ctx)?,
+            no: bind_boxed_rule_context(no, ctx)?,
         }),
-        Rule::Effect(e) => Rule::Effect(Effect {
+        Program::EachEnemy { selection, body } => Ok(Program::EachEnemy {
+            selection: selection.clone(),
+            body: bind_boxed_rule_context(body, ctx)?,
+        }),
+        Program::Repeat { count, body } => Ok(Program::Repeat {
+            count: bind_quantity_play(count, ctx)?,
+            body: bind_boxed_rule_context(body, ctx)?,
+        }),
+        Program::Snapshot { quantity, body } => {
+            let mut nested = ctx.clone();
+            nested.saved_quantity = None;
+            Ok(Program::Snapshot {
+                quantity: bind_quantity_play(quantity, ctx)?,
+                body: bind_boxed_rule_context(body, &nested)?,
+            })
+        }
+        Program::Hits {
+            source,
+            targets,
+            amounts,
+            count,
+            kind,
+        } => Ok(Program::Hits {
+            source: source.clone(),
+            targets: targets.clone(),
+            amounts: bind_card_hit_amounts(source, amounts, kind, ctx)?,
+            count: bind_quantity_play(count, ctx)?,
+            kind: kind.clone(),
+        }),
+    }
+}
+
+#[inline(never)]
+fn bind_ast_context_combat(ast: &Rule, ctx: &PlayContext) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::Effect(e) => Ok(RuntimeRule::Ast(Rule::Effect(Effect {
             amount: bind_quantity_play(&e.amount, ctx)?,
             ..e.clone()
-        }),
+        }))),
+        Rule::DefeatBonus(r) => Ok(RuntimeRule::Ast(Rule::DefeatBonus(
+            DefeatBonusOps::bind_context(r, ctx)?,
+        ))),
+        Rule::Deferred(r) => Ok(RuntimeRule::Ast(Rule::Deferred(bind_deferred_context(
+            r, ctx,
+        )?))),
+        Rule::HpLossGuard(r) => Ok(RuntimeRule::Ast(Rule::HpLossGuard(
+            HpLossGuardOps::bind_context(r, ctx)?,
+        ))),
+        Rule::SelectedHits(r) => Ok(RuntimeRule::Ast(Rule::SelectedHits(
+            SelectedHitsOps::bind_context(r, ctx)?,
+        ))),
+        Rule::VirtualAttack(r) => Ok(RuntimeRule::Ast(Rule::VirtualAttack(
+            VirtualAttackOps::bind_context(r, ctx)?,
+        ))),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_ast_context_cards(ast: &Rule, ctx: &PlayContext) -> Result<RuntimeRule, String> {
+    match ast {
         Rule::Autoplay(r) => {
             let mut nested = ctx.clone();
             nested.defer_card_context = true;
-            Rule::Autoplay(Autoplay {
+            Ok(RuntimeRule::Ast(Rule::Autoplay(Autoplay {
                 body: match &r.body {
-                    Some(b) => Some(Box::new(Rule::from(bind_rule_context(
-                        &RuntimeRule::from((**b).clone()),
-                        &nested,
-                    )?))),
+                    Some(b) => Some(bind_boxed_rule_context(b, &nested)?),
                     None => None,
                 },
                 ..r.clone()
-            })
+            })))
         }
         Rule::CardAttachment(r) => {
             if r.op == "release_card_attachment" {
-                Rule::CardAttachment(r.clone())
+                Ok(RuntimeRule::Ast(Rule::CardAttachment(r.clone())))
             } else {
-                Rule::CardAttachment(CardAttachment {
+                Ok(RuntimeRule::Ast(Rule::CardAttachment(CardAttachment {
                     damage: match &r.damage {
                         Some(d) => Some(bind_quantity_play(d, ctx)?),
                         None => None,
                     },
                     ..r.clone()
-                })
+                })))
             }
         }
-        Rule::CardCostGrant(r) => Rule::CardCostGrant(CardCostGrant {
+        Rule::CardCostGrant(r) => Ok(RuntimeRule::Ast(Rule::CardCostGrant(CardCostGrant {
             amount: match &r.amount {
                 Some(a) => Some(bind_quantity_play(a, ctx)?),
                 None => None,
             },
             ..r.clone()
-        }),
-        Rule::CardEconomy(r) => Rule::CardEconomy(CardEconomy {
-            cost: match &r.cost {
-                Some(c) => Some(bind_quantity_play(c, ctx)?),
-                None => None,
-            },
-            body: match &r.body {
-                Some(b) => Some(Box::new(Rule::from(bind_rule_context(
-                    &RuntimeRule::from((**b).clone()),
-                    ctx,
-                )?))),
-                None => None,
-            },
-            otherwise: match &r.otherwise {
-                Some(o) => Some(Box::new(Rule::from(bind_rule_context(
-                    &RuntimeRule::from((**o).clone()),
-                    ctx,
-                )?))),
-                None => None,
-            },
-            ..r.clone()
-        }),
-        Rule::CardSupply(r) => Rule::CardSupply(CardSupply {
+        }))),
+        Rule::CardEconomy(r) => bind_card_economy_context(r, ctx),
+        Rule::CardSupply(r) => Ok(RuntimeRule::Ast(Rule::CardSupply(CardSupply {
             count: bind_quantity_play(&r.count, ctx)?,
             ..r.clone()
-        }),
-        Rule::ChooseCards(r) => {
-            let mut nested = ctx.clone();
-            nested.selection_count = None;
-            Rule::ChooseCards(ChooseCards {
-                minimum: bind_quantity_play(&r.minimum, ctx)?,
-                maximum: bind_quantity_play(&r.maximum, ctx)?,
-                condition: bind_condition_play(&r.condition, ctx)?,
-                body: Box::new(Rule::from(bind_rule_context(
-                    &RuntimeRule::from((*r.body).clone()),
-                    &nested,
-                )?)),
-                after_selection: match &r.after_selection {
-                    Some(a) => Some(Box::new(Rule::from(bind_rule_context(
-                        &RuntimeRule::from((**a).clone()),
-                        &nested,
-                    )?))),
-                    None => None,
-                },
-                ..r.clone()
-            })
-        }
-        Rule::ChooseEnemy(r) => Rule::ChooseEnemy(ChooseEnemy {
-            body: Box::new(Rule::from(bind_rule_context(
-                &RuntimeRule::from((*r.body).clone()),
-                ctx,
-            )?)),
-            if_none: Box::new(Rule::from(bind_rule_context(
-                &RuntimeRule::from((*r.if_none).clone()),
-                ctx,
-            )?)),
-            ..r.clone()
-        }),
-        Rule::ChooseOption(r) => Rule::ChooseOption(ChooseOption {
-            owner: r.owner.clone(),
-            options: r
-                .options
-                .iter()
-                .map(|o| {
-                    Ok(Rule::from(bind_rule_context(
-                        &RuntimeRule::from(o.clone()),
-                        ctx,
-                    )?))
-                })
-                .collect::<Result<Vec<_>, String>>()?,
-        }),
-        Rule::ChoosePlayer(r) => Rule::ChoosePlayer(ChoosePlayer {
-            body: Box::new(Rule::from(bind_rule_context(
-                &RuntimeRule::from((*r.body).clone()),
-                ctx,
-            )?)),
-            ..r.clone()
-        }),
-        Rule::DefeatBonus(r) => Rule::DefeatBonus(DefeatBonusOps::bind_context(r, ctx)?),
-        Rule::Deferred(r) => Rule::Deferred(bind_deferred_context(r, ctx)?),
-        Rule::DieAbilityCopy(r) => Rule::DieAbilityCopy(DieAbilityCopy {
-            fallback: Box::new(Rule::from(bind_rule_context(
-                &RuntimeRule::from((*r.fallback).clone()),
-                ctx,
-            )?)),
-            ..r.clone()
-        }),
-        Rule::DrawAndPlay(r) => Rule::DrawAndPlay(DrawAndPlay {
-            count: bind_quantity_play(&r.count, ctx)?,
-            ..r.clone()
-        }),
-        Rule::DrawBranch(r) => Rule::DrawBranch(DrawBranch {
-            matched: Box::new(Rule::from(bind_rule_context(
-                &RuntimeRule::from((*r.matched).clone()),
-                ctx,
-            )?)),
-            unmatched: Box::new(Rule::from(bind_rule_context(
-                &RuntimeRule::from((*r.unmatched).clone()),
-                ctx,
-            )?)),
-            ..r.clone()
-        }),
-        Rule::HistoryCopy(r) => Rule::HistoryCopy(HistoryCopy {
+        }))),
+        Rule::HistoryCopy(r) => Ok(RuntimeRule::Ast(Rule::HistoryCopy(HistoryCopy {
             cost: bind_quantity_play(&r.cost, ctx)?,
             ..r.clone()
-        }),
-        Rule::HpLossGuard(r) => Rule::HpLossGuard(HpLossGuardOps::bind_context(r, ctx)?),
-        Rule::Orbs(r) => Rule::Orbs(Orbs {
+        }))),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_card_economy_context(r: &CardEconomy, ctx: &PlayContext) -> Result<RuntimeRule, String> {
+    Ok(RuntimeRule::Ast(Rule::CardEconomy(CardEconomy {
+        cost: match &r.cost {
+            Some(c) => Some(bind_quantity_play(c, ctx)?),
+            None => None,
+        },
+        body: match &r.body {
+            Some(b) => Some(bind_boxed_rule_context(b, ctx)?),
+            None => None,
+        },
+        otherwise: match &r.otherwise {
+            Some(o) => Some(bind_boxed_rule_context(o, ctx)?),
+            None => None,
+        },
+        ..r.clone()
+    })))
+}
+
+#[inline(never)]
+fn bind_ast_context_choices_draw(ast: &Rule, ctx: &PlayContext) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::ChooseCards(r) => bind_choose_cards_context(r, ctx),
+        Rule::ChooseEnemy(r) => Ok(RuntimeRule::Ast(Rule::ChooseEnemy(ChooseEnemy {
+            body: bind_boxed_rule_context(&r.body, ctx)?,
+            if_none: bind_boxed_rule_context(&r.if_none, ctx)?,
+            ..r.clone()
+        }))),
+        Rule::ChooseOption(r) => Ok(RuntimeRule::Ast(Rule::ChooseOption(ChooseOption {
+            owner: r.owner.clone(),
+            options: bind_rule_vec_context(&r.options, ctx)?,
+        }))),
+        Rule::ChoosePlayer(r) => Ok(RuntimeRule::Ast(Rule::ChoosePlayer(ChoosePlayer {
+            body: bind_boxed_rule_context(&r.body, ctx)?,
+            ..r.clone()
+        }))),
+        Rule::DrawAndPlay(r) => Ok(RuntimeRule::Ast(Rule::DrawAndPlay(DrawAndPlay {
             count: bind_quantity_play(&r.count, ctx)?,
             ..r.clone()
-        }),
-        Rule::PotionReward(r) => Rule::PotionReward(PotionReward {
+        }))),
+        Rule::DrawBranch(r) => Ok(RuntimeRule::Ast(Rule::DrawBranch(DrawBranch {
+            matched: bind_boxed_rule_context(&r.matched, ctx)?,
+            unmatched: bind_boxed_rule_context(&r.unmatched, ctx)?,
+            ..r.clone()
+        }))),
+        Rule::Scry(r) => Ok(RuntimeRule::Ast(Rule::Scry(Scry {
             count: bind_quantity_play(&r.count, ctx)?,
             ..r.clone()
-        }),
-        Rule::PowerChange(r) => Rule::PowerChange(PowerChange {
+        }))),
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn bind_choose_cards_context(r: &ChooseCards, ctx: &PlayContext) -> Result<RuntimeRule, String> {
+    let mut nested = ctx.clone();
+    nested.selection_count = None;
+    Ok(RuntimeRule::Ast(Rule::ChooseCards(ChooseCards {
+        minimum: bind_quantity_play(&r.minimum, ctx)?,
+        maximum: bind_quantity_play(&r.maximum, ctx)?,
+        condition: bind_condition_play(&r.condition, ctx)?,
+        body: bind_boxed_rule_context(&r.body, &nested)?,
+        after_selection: match &r.after_selection {
+            Some(a) => Some(bind_boxed_rule_context(a, &nested)?),
+            None => None,
+        },
+        ..r.clone()
+    })))
+}
+
+#[inline(never)]
+fn bind_ast_context_subsystems(ast: &Rule, ctx: &PlayContext) -> Result<RuntimeRule, String> {
+    match ast {
+        Rule::DieAbilityCopy(r) => Ok(RuntimeRule::Ast(Rule::DieAbilityCopy(DieAbilityCopy {
+            fallback: bind_boxed_rule_context(&r.fallback, ctx)?,
+            ..r.clone()
+        }))),
+        Rule::Orbs(r) => Ok(RuntimeRule::Ast(Rule::Orbs(Orbs {
+            count: bind_quantity_play(&r.count, ctx)?,
+            ..r.clone()
+        }))),
+        Rule::PotionReward(r) => Ok(RuntimeRule::Ast(Rule::PotionReward(PotionReward {
+            count: bind_quantity_play(&r.count, ctx)?,
+            ..r.clone()
+        }))),
+        Rule::PowerChange(r) => Ok(RuntimeRule::Ast(Rule::PowerChange(PowerChange {
             amount: bind_quantity_play(&r.amount, ctx)?,
             ..r.clone()
-        }),
-        Rule::Scry(r) => Rule::Scry(Scry {
-            count: bind_quantity_play(&r.count, ctx)?,
-            ..r.clone()
-        }),
-        Rule::SelectedHits(r) => Rule::SelectedHits(SelectedHitsOps::bind_context(r, ctx)?),
-        Rule::Shivs(r) => Rule::Shivs(Shivs {
+        }))),
+        Rule::Shivs(r) => Ok(RuntimeRule::Ast(Rule::Shivs(Shivs {
             count: match &r.count {
                 Some(c) => Some(bind_quantity_play(c, ctx)?),
                 None => None,
@@ -2374,26 +2959,21 @@ fn bind_ast_context(ast: &Rule, ctx: &PlayContext) -> Result<RuntimeRule, String
                 None => None,
             },
             ..r.clone()
-        }),
-        Rule::Summon(r) => Rule::Summon(Summon {
+        }))),
+        Rule::Summon(r) => Ok(RuntimeRule::Ast(Rule::Summon(Summon {
             count: bind_quantity_play(&r.count, ctx)?,
             ..r.clone()
-        }),
-        Rule::TimedPower(r) => Rule::TimedPower(TimedPower {
+        }))),
+        Rule::TimedPower(r) => Ok(RuntimeRule::Ast(Rule::TimedPower(TimedPower {
             remaining: bind_quantity_play(&r.remaining, ctx)?,
             expiry: match &r.expiry {
-                Some(e) => Some(Box::new(Rule::from(bind_rule_context(
-                    &RuntimeRule::from((**e).clone()),
-                    ctx,
-                )?))),
+                Some(e) => Some(bind_boxed_rule_context(e, ctx)?),
                 None => None,
             },
             ..r.clone()
-        }),
-        Rule::VirtualAttack(r) => Rule::VirtualAttack(VirtualAttackOps::bind_context(r, ctx)?),
-        other => other.clone(),
-    };
-    Ok(RuntimeRule::Ast(wrapped))
+        }))),
+        _ => unreachable!(),
+    }
 }
 
 pub fn bind_card_hit_amounts(
