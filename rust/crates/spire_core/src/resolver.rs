@@ -805,19 +805,12 @@ fn finish_hp_change_with_poison(
     after_actor: &mut Actor,
 ) -> BTreeMap<String, i64> {
     let (block, strength, weak, vulnerable) = after_actor.finish_hp_change(before.hp);
-    let mut cleared = BTreeMap::new();
-    if block > 0 {
-        cleared.insert("block".to_owned(), block);
-    }
-    if strength > 0 {
-        cleared.insert("strength".to_owned(), strength);
-    }
-    if weak > 0 {
-        cleared.insert("weak".to_owned(), weak);
-    }
-    if vulnerable > 0 {
-        cleared.insert("vulnerable".to_owned(), vulnerable);
-    }
+    let mut cleared = BTreeMap::from([
+        ("block".to_owned(), block),
+        ("strength".to_owned(), strength),
+        ("weak".to_owned(), weak),
+        ("vulnerable".to_owned(), vulnerable),
+    ]);
     if after_actor.hp == 0 {
         let poison_n = state.poison.get(target).copied().unwrap_or(0);
         if poison_n > 0 {
@@ -2019,5 +2012,87 @@ mod tests {
         assert!(finish.target.is_none());
         let (s3, _) = SelectedHitsOps::finish(s2, &finish, &host).unwrap();
         assert_eq!(s3.actor("e1").unwrap().hp, 15);
+    }
+
+    #[test]
+    fn tokens_cleared_always_emits_all_base_keys_and_gates_poison_on_defeat() {
+        let host = MockRuleHost::default();
+        let mut state = combat_state();
+        state.actor_mut("e1").unwrap().strength = 2;
+        state.actor_mut("e1").unwrap().weak = 1;
+        state.poison.insert("e1".to_owned(), 4);
+
+        // Non-lethal damage on an enemy with tokens and poison: all 4 base keys are 0, no poison.
+        let non_lethal = Effect {
+            op: "damage".to_owned(),
+            target: EffectTarget::Target(Target::Id("e1".to_owned())),
+            amount: Quantity::literal("damage", 5),
+            source: None,
+        };
+        let (s1, res1) = Resolver::resolve(state, &non_lethal, None, &host).unwrap();
+        assert_eq!(
+            res1.tokens_cleared,
+            BTreeMap::from([
+                ("block".to_owned(), 0),
+                ("strength".to_owned(), 0),
+                ("vulnerable".to_owned(), 0),
+                ("weak".to_owned(), 0),
+            ])
+        );
+
+        // Non-lethal player damage: all 4 base keys are 0.
+        let player_dmg = Effect {
+            op: "lose_hp".to_owned(),
+            target: EffectTarget::Target(Target::Id("p".to_owned())),
+            amount: Quantity::literal("hp", 3),
+            source: None,
+        };
+        let (s2, res2) = Resolver::resolve(s1, &player_dmg, None, &host).unwrap();
+        assert_eq!(
+            res2.tokens_cleared,
+            BTreeMap::from([
+                ("block".to_owned(), 0),
+                ("strength".to_owned(), 0),
+                ("vulnerable".to_owned(), 0),
+                ("weak".to_owned(), 0),
+            ])
+        );
+
+        // Lethal enemy defeat via lose_hp: all 4 base keys emitted (including 0s) + poison.
+        let lethal = Effect {
+            op: "lose_hp".to_owned(),
+            target: EffectTarget::Target(Target::Id("e1".to_owned())),
+            amount: Quantity::literal("hp", 15),
+            source: None,
+        };
+        let (s3, res3) = Resolver::resolve(s2, &lethal, None, &host).unwrap();
+        assert_eq!(
+            res3.tokens_cleared,
+            BTreeMap::from([
+                ("block".to_owned(), 0),
+                ("poison".to_owned(), 4),
+                ("strength".to_owned(), 2),
+                ("vulnerable".to_owned(), 0),
+                ("weak".to_owned(), 1),
+            ])
+        );
+
+        // Lethal enemy defeat without poison: all 4 base keys emitted (all 0s), no poison key.
+        let lethal_e2 = Effect {
+            op: "defeat_if_hp_at_most".to_owned(),
+            target: EffectTarget::Target(Target::Id("e2".to_owned())),
+            amount: Quantity::literal("hp", 15),
+            source: None,
+        };
+        let (_s4, res4) = Resolver::resolve(s3, &lethal_e2, None, &host).unwrap();
+        assert_eq!(
+            res4.tokens_cleared,
+            BTreeMap::from([
+                ("block".to_owned(), 0),
+                ("strength".to_owned(), 0),
+                ("vulnerable".to_owned(), 0),
+                ("weak".to_owned(), 0),
+            ])
+        );
     }
 }
