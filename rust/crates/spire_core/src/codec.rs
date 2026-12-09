@@ -3236,9 +3236,68 @@ fn encode_shivs_val(s: &Shivs) -> Result<Value, String> {
     }
 }
 
+#[inline(never)]
 fn decode_runtime_rule(val: &Value) -> Result<RuntimeRule, String> {
     let obj = as_object(val)?;
     let op = as_str(obj.get("op").ok_or("rule missing op")?)?;
+    match op {
+        "sequence"
+        | "reaction_checkpoint"
+        | "evoke_orb"
+        | "remove_orb"
+        | "orb_evoke"
+        | "channel_orb"
+        | "place_orb"
+        | "gain_orb_slots"
+        | "remove_all_orbs"
+        | "recurse_orb"
+        | "repeat_orb_passive"
+        | "orb_passive"
+        | "on_discard_top_cost"
+        | "recover_discard_cost"
+        | "exhaust_for_energy"
+        | "guard_hp_loss"
+        | "change_stance"
+        | "defer"
+        | "selected_hits"
+        | "selected_hit"
+        | "finish_selected_hits" => decode_runtime_rule_1(op, obj),
+        "on_hit_defeat"
+        | "run_item_handoff"
+        | "offer_potions"
+        | "copy_die_relic_ability"
+        | "draw_and_play"
+        | "draw_branch"
+        | "timed_power"
+        | "proc_poison"
+        | "virtual_attack"
+        | "finish_virtual_attack"
+        | "gain_shivs"
+        | "shiv_overflow"
+        | "use_shiv"
+        | "use_excess_shiv" => decode_runtime_rule_2(op, obj, val),
+        "resume_original_card"
+        | "attach_card"
+        | "release_card_attachment"
+        | "gain_card_from_supply"
+        | "enemy_escape"
+        | "summon_enemy" => decode_runtime_rule_3(op, obj),
+        "record_card_body_start"
+        | "copy_last_matching_history"
+        | "play_history_card_copy"
+        | "play_card_copy"
+        | "finish_card_copy"
+        | "autoplay_card"
+        | "finish_scry_discards" => decode_runtime_rule_4(op, obj),
+        "finish_card" | "scry" | "waive_card_cost" | "discount_card_cost" | "retain_card"
+        | "set_draw_blocked" | "conditional" | "repeat" | "snapshot" | "each_enemy"
+        | "transfer_all" => decode_runtime_rule_5(op, obj),
+        _ => decode_runtime_rule_6(op, obj),
+    }
+}
+
+#[inline(never)]
+fn decode_runtime_rule_1(op: &str, obj: &Map<String, Value>) -> Result<RuntimeRule, String> {
     match op {
         "sequence" => {
             require_keys(obj, &["op", "effects"])?;
@@ -3422,6 +3481,17 @@ fn decode_runtime_rule(val: &Value) -> Result<RuntimeRule, String> {
                 vulnerability,
             })))
         }
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn decode_runtime_rule_2(
+    op: &str,
+    obj: &Map<String, Value>,
+    val: &Value,
+) -> Result<RuntimeRule, String> {
+    match op {
         "on_hit_defeat" => {
             require_keys(
                 obj,
@@ -3664,6 +3734,13 @@ fn decode_runtime_rule(val: &Value) -> Result<RuntimeRule, String> {
             }
             Ok(rule)
         }
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn decode_runtime_rule_3(op: &str, obj: &Map<String, Value>) -> Result<RuntimeRule, String> {
+    match op {
         "resume_original_card" => {
             require_keys(
                 obj,
@@ -3855,6 +3932,13 @@ fn decode_runtime_rule(val: &Value) -> Result<RuntimeRule, String> {
                 },
             })))
         }
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn decode_runtime_rule_4(op: &str, obj: &Map<String, Value>) -> Result<RuntimeRule, String> {
+    match op {
         "record_card_body_start" => {
             require_keys(obj, &["op", "owner", "card"])?;
             Ok(RuntimeRule::CardHistory(CardHistory {
@@ -4054,6 +4138,13 @@ fn decode_runtime_rule(val: &Value) -> Result<RuntimeRule, String> {
                     .collect::<Result<Vec<_>, _>>()?,
             }))
         }
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn decode_runtime_rule_5(op: &str, obj: &Map<String, Value>) -> Result<RuntimeRule, String> {
+    match op {
         "finish_card" => {
             require_keys(
                 obj,
@@ -4247,6 +4338,13 @@ fn decode_runtime_rule(val: &Value) -> Result<RuntimeRule, String> {
                 order_by: ensure_enum(as_str(&obj["order_by"])?, &["source", "energy_desc"])?,
             })))
         }
+        _ => unreachable!(),
+    }
+}
+
+#[inline(never)]
+fn decode_runtime_rule_6(op: &str, obj: &Map<String, Value>) -> Result<RuntimeRule, String> {
+    match op {
         "hits" => {
             require_keys(
                 obj,
