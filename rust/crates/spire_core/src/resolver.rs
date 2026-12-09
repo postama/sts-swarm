@@ -246,10 +246,20 @@ pub struct StatusOps;
 
 impl StatusOps {
     pub fn resolve(
-        state: State,
+        mut state: State,
         effect: &Effect,
         host: &dyn RuleHost,
     ) -> Result<(State, TraceEvent), String> {
+        let trace = Self::resolve_mut(&mut state, effect, host)?;
+        Ok((state, *trace))
+    }
+
+    #[inline(never)]
+    fn resolve_mut(
+        state: &mut State,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<Box<TraceEvent>, String> {
         let (resource, direction) = match effect.op.as_str() {
             "gain_strength" => ("strength", 1i64),
             "lose_strength" => ("strength", -1i64),
@@ -264,7 +274,7 @@ impl StatusOps {
         }
         let target_id = resolve_effect_target(&effect.target)?;
         let before = state.actor(target_id)?.clone();
-        let amount = eval_quantity(&effect.amount, &state, None, host)?;
+        let amount = eval_quantity(&effect.amount, state, None, host)?;
         let old = match resource {
             "strength" => before.strength,
             "weak" => before.weak,
@@ -273,7 +283,7 @@ impl StatusOps {
         };
         let ignored = before.hp == 0 && direction > 0;
         let blocked =
-            resource == "weak" && direction > 0 && host.blocks_gain(&state, target_id, "weak")?;
+            resource == "weak" && direction > 0 && host.blocks_gain(state, target_id, "weak")?;
         let cap = Status::cap(resource)?;
         let value = if ignored || blocked {
             old
@@ -289,10 +299,9 @@ impl StatusOps {
             _ => unreachable!(),
         }
 
-        let mut next = state;
-        next.put_actor(target_id, after_actor.clone())?;
+        state.put_actor(target_id, after_actor.clone())?;
 
-        let mut trace = TraceEvent::new(&effect.op);
+        let mut trace = Box::new(TraceEvent::new(&effect.op));
         trace.target = Some(target_id.to_owned());
         trace.resource = Some(resource.to_owned());
         trace.amount = Some(amount);
@@ -300,7 +309,195 @@ impl StatusOps {
         trace.ignored_defeated_target = Some(ignored);
         trace.before_actor = Some(Box::new(before));
         trace.after_actor = Some(Box::new(after_actor));
-        Ok((next, trace))
+        Ok(trace)
+    }
+}
+
+#[inline(never)]
+fn host_resolve_draw(
+    state: Box<State>,
+    effect: &Effect,
+    catalog: Option<&Catalog>,
+    host: &dyn RuleHost,
+) -> Result<(Box<State>, Box<TraceEvent>), String> {
+    match host.resolve_draw(*state, effect, catalog) {
+        Ok((next, trace)) => Ok((Box::new(next), Box::new(trace))),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_apply_poison(
+    state: Box<State>,
+    effect: &Effect,
+    host: &dyn RuleHost,
+) -> Result<(Box<State>, Box<TraceEvent>), String> {
+    match host.apply_poison(*state, effect) {
+        Ok((next, trace)) => Ok((Box::new(next), Box::new(trace))),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_enemy_arrival_reserve(
+    state: Box<State>,
+    consequence: &TraceEvent,
+    host: &dyn RuleHost,
+) -> Result<Box<State>, String> {
+    match host.enemy_arrival_reserve(*state, consequence) {
+        Ok(next) => Ok(Box::new(next)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_enemy_regrowth_reserve(
+    state: Box<State>,
+    consequence: &TraceEvent,
+    host: &dyn RuleHost,
+) -> Result<Box<State>, String> {
+    match host.enemy_regrowth_reserve(*state, consequence) {
+        Ok(next) => Ok(Box::new(next)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_retire_defeated(
+    state: Box<State>,
+    consequence: &TraceEvent,
+    host: &dyn RuleHost,
+) -> Result<Box<State>, String> {
+    match host.retire_defeated(*state, consequence) {
+        Ok(next) => Ok(Box::new(next)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_enemy_recovery_attempt(
+    state: Box<State>,
+    target: &str,
+    actor: Actor,
+    host: &dyn RuleHost,
+) -> Result<(Box<State>, Actor, Option<EnemyRecoveryTrace>), String> {
+    match host.enemy_recovery_attempt(*state, target, actor) {
+        Ok((next, after, recovery)) => Ok((Box::new(next), after, recovery)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_revive(
+    state: Box<State>,
+    target: &str,
+    host: &dyn RuleHost,
+) -> Result<(Box<State>, Option<LethalRevival>), String> {
+    match host.revive(*state, target) {
+        Ok((next, revival)) => Ok((Box::new(next), revival)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_remove_power(
+    state: Box<State>,
+    target: &str,
+    power: &crate::catalog::Power,
+    stacks: i64,
+    host: &dyn RuleHost,
+) -> Result<(Box<State>, Box<TraceEvent>), String> {
+    match host.remove_power(*state, target, power, stacks) {
+        Ok((next, trace)) => Ok((Box::new(next), Box::new(trace))),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_reselect_die(state: Box<State>, host: &dyn RuleHost) -> Result<Box<State>, String> {
+    match host.reselect_die(*state) {
+        Ok(next) => Ok(Box::new(next)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_move_card(
+    state: Box<State>,
+    owner: &str,
+    copy: &str,
+    from: &str,
+    to: &str,
+    reason: &str,
+    catalog: Option<&Catalog>,
+    host: &dyn RuleHost,
+) -> Result<(Box<State>, Box<TraceEvent>), String> {
+    match host.move_card(*state, owner, copy, from, to, reason, catalog) {
+        Ok((next, trace)) => Ok((Box::new(next), Box::new(trace))),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn host_card_history_record(
+    state: Box<State>,
+    owner: &str,
+    copy: Option<&str>,
+    card: &crate::catalog::Card,
+    energy_paid: i64,
+    fixed_zero: bool,
+    host: &dyn RuleHost,
+) -> Result<Box<State>, String> {
+    match host.card_history_record(*state, owner, copy, card, energy_paid, fixed_zero) {
+        Ok(next) => Ok(Box::new(next)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn reactions_record_all(
+    state: Box<State>,
+    events: &[Event],
+    host: &dyn RuleHost,
+) -> Result<Box<State>, String> {
+    match Reactions::record_all(*state, events, host) {
+        Ok(next) => Ok(Box::new(next)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn reactions_record_window(
+    state: Box<State>,
+    events: &[Event],
+    host: &dyn RuleHost,
+) -> Result<Box<State>, String> {
+    match Reactions::record_window(*state, events, host) {
+        Ok(next) => Ok(Box::new(next)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn reactions_record(
+    state: Box<State>,
+    event: &Event,
+    host: &dyn RuleHost,
+) -> Result<Box<State>, String> {
+    match Reactions::record(*state, event, host) {
+        Ok(next) => Ok(Box::new(next)),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline(never)]
+fn reactions_schedule(
+    state: Box<State>,
+    trigger: crate::ast::Trigger,
+) -> Result<Box<State>, String> {
+    match Reactions::schedule(*state, trigger) {
+        Ok((next, _)) => Ok(Box::new(next)),
+        Err(e) => Err(e),
     }
 }
 
@@ -314,25 +511,46 @@ impl Resolver {
         catalog: Option<&Catalog>,
         host: &dyn RuleHost,
     ) -> Result<(State, TraceEvent), String> {
+        let (next, consequence) = Self::resolve_boxed(Box::new(state), effect, catalog, host)?;
+        Ok((*next, *consequence))
+    }
+
+    #[inline(never)]
+    fn resolve_boxed(
+        state: Box<State>,
+        effect: &Effect,
+        catalog: Option<&Catalog>,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Box<TraceEvent>), String> {
         let (mut next, consequence) = if effect.op == "draw" {
-            host.resolve_draw(state, effect, catalog)?
+            host_resolve_draw(state, effect, catalog, host)?
         } else {
-            Self::apply_effect(state, effect, host)?
+            Self::apply_effect_boxed(state, effect, host)?
         };
 
-        next = host.enemy_arrival_reserve(next, &consequence)?;
-        next = host.enemy_regrowth_reserve(next, &consequence)?;
+        next = host_enemy_arrival_reserve(next, &consequence, host)?;
+        next = host_enemy_regrowth_reserve(next, &consequence, host)?;
         let events = Event::from_consequence(&consequence)?;
-        next = Reactions::record_all(next, &events, host)?;
-        next = host.retire_defeated(next, &consequence)?;
+        next = reactions_record_all(next, &events, host)?;
+        next = host_retire_defeated(next, &consequence, host)?;
         Ok((next, consequence))
     }
 
     pub fn resolve_batch(
-        mut state: State,
+        state: State,
         effects: &[Effect],
         host: &dyn RuleHost,
     ) -> Result<(State, Vec<TraceEvent>), String> {
+        let (next, results) = Self::resolve_batch_boxed(Box::new(state), effects, host)?;
+        Ok((*next, results))
+    }
+
+    #[inline(never)]
+    fn resolve_batch_boxed(
+        mut state: Box<State>,
+        effects: &[Effect],
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Vec<TraceEvent>), String> {
         for effect in effects {
             if matches!(effect.op.as_str(), "draw" | "roll_die" | "reroll_enemy_die") {
                 return Err("resource batches cannot contain draw or random effects".to_owned());
@@ -341,11 +559,11 @@ impl Resolver {
 
         let mut results = Vec::with_capacity(effects.len());
         for effect in effects {
-            let (after_effect, result) = Self::apply_effect(state, effect, host)?;
-            let mut next = host.enemy_arrival_reserve(after_effect, &result)?;
-            next = host.enemy_regrowth_reserve(next, &result)?;
+            let (after_effect, result) = Self::apply_effect_boxed(state, effect, host)?;
+            let mut next = host_enemy_arrival_reserve(after_effect, &result, host)?;
+            next = host_enemy_regrowth_reserve(next, &result, host)?;
             state = next;
-            results.push(result);
+            results.push(*result);
         }
 
         let mut events = Vec::new();
@@ -353,10 +571,10 @@ impl Resolver {
             events.extend(Event::from_consequence(res)?);
         }
         if !events.is_empty() {
-            state = Reactions::record_window(state, &events, host)?;
+            state = reactions_record_window(state, &events, host)?;
         }
         for res in &results {
-            state = host.retire_defeated(state, res)?;
+            state = host_retire_defeated(state, res, host)?;
         }
         Ok((state, results))
     }
@@ -401,333 +619,437 @@ impl Resolver {
         blocked
     }
 
-    fn apply_effect(
-        mut state: State,
+    #[inline(never)]
+    fn apply_effect_boxed(
+        mut state: Box<State>,
         effect: &Effect,
         host: &dyn RuleHost,
-    ) -> Result<(State, TraceEvent), String> {
+    ) -> Result<(Box<State>, Box<TraceEvent>), String> {
         match effect.op.as_str() {
-            "damage" => {
-                if effect.amount.unit != "damage" {
-                    return Err("damage effect requires damage unit".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let before = state.actor(target_id)?.clone();
-                let mut amount = eval_quantity(&effect.amount, &state, None, host)?;
-                if let Some(source) = &effect.source {
-                    let source_id = resolve_target_id(source)?;
-                    amount = host.limit_outgoing_damage(&state, source_id, amount)?;
-                }
-                let blocked = before.block.min(amount);
-                let (next_state, mut after_actor, hp_lost, prevention) =
-                    Self::lose_hp(state, target_id, &before, amount - blocked, host)?;
-                state = next_state;
-                after_actor.block = before.block - blocked;
-                let cleared =
-                    finish_hp_change_with_poison(&state, target_id, &before, &mut after_actor);
-                state.put_actor(target_id, after_actor.clone())?;
-
-                let mut consequence = TraceEvent::new("damage");
-                consequence.target = Some(target_id.to_owned());
-                if let Some(source) = &effect.source {
-                    consequence.source = Some(resolve_target_id(source)?.to_owned());
-                }
-                consequence.amount = Some(amount);
-                consequence.block_consumed = Some(blocked);
-                consequence.tokens_cleared = cleared;
-                consequence.hp_lost = Some(hp_lost);
-                consequence.defeated = Some(before.hp > 0 && after_actor.hp == 0);
-                consequence.before_actor = Some(Box::new(before));
-                consequence.after_actor = Some(Box::new(after_actor));
-
-                let (state_after_resp, consequence) =
-                    Self::block_after_damage(state, consequence, host)?;
-                let consequence = add_hp_loss_response(consequence, prevention);
-                Ok((state_after_resp, consequence))
-            }
-            "apply_poison" => {
-                if effect.amount.unit != "poison" {
-                    return Err("apply_poison requires poison unit".to_owned());
-                }
-                host.apply_poison(state, effect)
-            }
-            "defeat_if_hp_at_most" => {
-                if effect.amount.unit != "hp" {
-                    return Err("defeat_if_hp_at_most requires hp unit".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let before = state.actor(target_id)?.clone();
-                if before.role != ActorRole::Enemy {
-                    return Err("threshold defeat targets enemies".to_owned());
-                }
-                let threshold = eval_quantity(&effect.amount, &state, None, host)?;
-                let lethal = before.hp > 0 && before.hp <= threshold;
-                let (mut next_state, mut after_actor, recovery) = if lethal {
-                    let mut at_zero = before.clone();
-                    at_zero.hp = 0;
-                    host.enemy_recovery_attempt(state, target_id, at_zero)?
-                } else {
-                    (state, before.clone(), None)
-                };
-                let cleared =
-                    finish_hp_change_with_poison(&next_state, target_id, &before, &mut after_actor);
-                next_state.put_actor(target_id, after_actor.clone())?;
-
-                let mut result = TraceEvent::new("defeat_if_hp_at_most");
-                result.target = Some(target_id.to_owned());
-                result.threshold = Some(threshold);
-                result.defeated = Some(lethal && after_actor.hp == 0);
-                result.hp_removed = Some(if lethal { before.hp } else { 0 });
-                result.hp_lost = Some(0);
-                result.block_consumed = Some(0);
-                result.tokens_cleared = cleared;
-                result.before_actor = Some(Box::new(before));
-                result.after_actor = Some(Box::new(after_actor));
-                let result =
-                    add_hp_loss_response(result, recovery.map(HpLossPrevention::Recovered));
-                Ok((next_state, result))
-            }
+            "damage" => Self::apply_damage(state, effect, host),
+            "apply_poison" => Self::apply_poison_effect(state, effect, host),
+            "defeat_if_hp_at_most" => Self::apply_defeat_if_hp_at_most(state, effect, host),
             "gain_block" => {
-                if effect.amount.unit != "block" {
-                    return Err("gain_block requires block unit".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let before = state.actor(target_id)?.clone();
-                let amount = eval_quantity(&effect.amount, &state, None, host)?;
-                let ignored = before.role == ActorRole::Enemy && before.hp == 0;
-                let block = if ignored {
-                    before.block
-                } else if before.role == ActorRole::Player {
-                    Actor::PLAYER_BLOCK_CAP.min(before.block + amount)
-                } else {
-                    before.block + amount
-                };
-                let mut after_actor = before.clone();
-                after_actor.block = block;
-                state.put_actor(target_id, after_actor.clone())?;
-
-                let mut trace = TraceEvent::new("gain_block");
-                trace.target = Some(target_id.to_owned());
-                trace.amount = Some(amount);
-                trace.block_gained = Some(block - before.block);
-                trace.ignored_defeated_target = Some(ignored);
-                trace.before_actor = Some(Box::new(before));
-                trace.after_actor = Some(Box::new(after_actor));
+                let trace = Self::apply_gain_block(&mut state, effect, host)?;
                 Ok((state, trace))
             }
             "lose_block" => {
-                if effect.amount.unit != "block" {
-                    return Err("lose_block requires block unit".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let before = state.actor(target_id)?.clone();
-                let amount = eval_quantity(&effect.amount, &state, None, host)?;
-                let lost = before.block.min(amount);
-                let mut after_actor = before.clone();
-                after_actor.block = before.block - lost;
-                state.put_actor(target_id, after_actor.clone())?;
-
-                let mut trace = TraceEvent::new("lose_block");
-                trace.target = Some(target_id.to_owned());
-                trace.amount = Some(amount);
-                trace.block_lost = Some(lost);
-                trace.before_actor = Some(Box::new(before));
-                trace.after_actor = Some(Box::new(after_actor));
+                let trace = Self::apply_lose_block(&mut state, effect, host)?;
                 Ok((state, trace))
             }
-            "lose_hp" => {
-                if effect.amount.unit != "hp" {
-                    return Err("lose_hp requires hp unit".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let before = state.actor(target_id)?.clone();
-                let amount = eval_quantity(&effect.amount, &state, None, host)?;
-                let (mut next_state, mut after_actor, hp_lost, prevention) =
-                    Self::lose_hp(state, target_id, &before, amount, host)?;
-                let cleared =
-                    finish_hp_change_with_poison(&next_state, target_id, &before, &mut after_actor);
-                next_state.put_actor(target_id, after_actor.clone())?;
-
-                let mut consequence = TraceEvent::new("lose_hp");
-                consequence.target = Some(target_id.to_owned());
-                consequence.amount = Some(amount);
-                consequence.hp_lost = Some(hp_lost);
-                consequence.block_consumed = Some(0);
-                consequence.tokens_cleared = cleared;
-                consequence.defeated = Some(before.hp > 0 && after_actor.hp == 0);
-                consequence.before_actor = Some(Box::new(before));
-                consequence.after_actor = Some(Box::new(after_actor));
-                let consequence = add_hp_loss_response(consequence, prevention);
-                Ok((next_state, consequence))
-            }
+            "lose_hp" => Self::apply_lose_hp(state, effect, host),
             "gain_gold" | "lose_gold" => {
-                if effect.amount.unit != "gold" {
-                    return Err("gold effect requires gold unit".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let before = state.actor(target_id)?.clone();
-                if before.role != ActorRole::Player {
-                    return Err("only players can gain Gold".to_owned());
-                }
-                let requested = eval_quantity(&effect.amount, &state, None, host)?;
-                let delta = if effect.op == "gain_gold" {
-                    if host.blocks_gain(&state, target_id, "gold")? {
-                        0
-                    } else {
-                        (Actor::GOLD_CAP - before.gold).min(requested)
-                    }
-                } else {
-                    -before.gold.min(requested)
-                };
-                let mut after_actor = before.clone();
-                after_actor.gold = before.gold + delta;
-                state.put_actor(target_id, after_actor.clone())?;
-
-                let mut trace = TraceEvent::new(&effect.op);
-                trace.target = Some(target_id.to_owned());
-                trace.amount = Some(requested);
-                trace.gold_change = Some(delta);
-                trace.before_actor = Some(Box::new(before));
-                trace.after_actor = Some(Box::new(after_actor));
+                let trace = Self::apply_gold(&mut state, effect, host)?;
                 Ok((state, trace))
             }
             "heal" => {
-                if effect.amount.unit != "hp" {
-                    return Err("heal requires hp unit".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let before = state.actor(target_id)?.clone();
-                let amount = eval_quantity(&effect.amount, &state, None, host)?;
-                let hp = before.max_hp.min(before.hp + amount);
-                let mut after_actor = before.clone();
-                after_actor.hp = hp;
-                state.put_actor(target_id, after_actor.clone())?;
-
-                let mut trace = TraceEvent::new("heal");
-                trace.target = Some(target_id.to_owned());
-                trace.amount = Some(amount);
-                trace.hp_gained = Some(hp - before.hp);
-                trace.before_actor = Some(Box::new(before));
-                trace.after_actor = Some(Box::new(after_actor));
+                let trace = Self::apply_heal(&mut state, effect, host)?;
                 Ok((state, trace))
             }
             "gain_miracles" | "spend_miracles" => {
-                if effect.amount.unit != "count" {
-                    return Err("miracles effect requires count unit".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let before = state.actor(target_id)?.clone();
-                if before.role != ActorRole::Player {
-                    return Err("only players hold Miracles".to_owned());
-                }
-                let amount = eval_quantity(&effect.amount, &state, None, host)?;
-                let count = if effect.op == "gain_miracles" {
-                    Actor::MIRACLE_CAP.min(before.miracles + amount)
-                } else if amount <= before.miracles {
-                    before.miracles - amount
-                } else {
-                    return Err("insufficient Miracles".to_owned());
-                };
-                let mut after_actor = before.clone();
-                after_actor.miracles = count;
-                state.put_actor(target_id, after_actor.clone())?;
-
-                let mut trace = TraceEvent::new(&effect.op);
-                trace.target = Some(target_id.to_owned());
-                trace.amount = Some(amount);
-                trace.change = Some(count - before.miracles);
-                trace.before_actor = Some(Box::new(before));
-                trace.after_actor = Some(Box::new(after_actor));
+                let trace = Self::apply_miracles(&mut state, effect, host)?;
                 Ok((state, trace))
             }
             "gain_energy" | "spend_energy" | "lose_energy" => {
-                if effect.amount.unit != "energy" {
-                    return Err("energy effect requires energy unit".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let before = state.actor(target_id)?.clone();
-                let amount = eval_quantity(&effect.amount, &state, None, host)?;
-                let energy = match effect.op.as_str() {
-                    "gain_energy" => Actor::ENERGY_CAP.min(before.energy + amount),
-                    "lose_energy" => (before.energy - amount).max(0),
-                    "spend_energy" if before.energy >= amount => before.energy - amount,
-                    "spend_energy" => return Err("insufficient Energy for payment".to_owned()),
-                    _ => unreachable!(),
-                };
-                let mut after_actor = before.clone();
-                after_actor.energy = energy;
-                state.put_actor(target_id, after_actor.clone())?;
-
-                let mut trace = TraceEvent::new(&effect.op);
-                trace.target = Some(target_id.to_owned());
-                trace.amount = Some(amount);
-                trace.energy_change = Some(energy - before.energy);
-                trace.before_actor = Some(Box::new(before));
-                trace.after_actor = Some(Box::new(after_actor));
+                let trace = Self::apply_energy(&mut state, effect, host)?;
                 Ok((state, trace))
             }
             "gain_strength" | "lose_strength" | "apply_weak" | "remove_weak"
-            | "apply_vulnerable" | "remove_vulnerable" => StatusOps::resolve(state, effect, host),
+            | "apply_vulnerable" | "remove_vulnerable" => {
+                let trace = StatusOps::resolve_mut(&mut state, effect, host)?;
+                Ok((state, trace))
+            }
             "roll_die" => {
-                if !matches!(effect.amount.expression, QuantityExpr::Literal(6)) {
-                    return Err("roll_die requires literal 6".to_owned());
-                }
-                let target_id = resolve_effect_target(&effect.target)?;
-                let _ = state.actor(target_id)?;
-                if state.die.locked {
-                    return Err("the round die is locked".to_owned());
-                }
-                let (die, rng) = DieOps::roll(state.rng);
-                let face = die.face;
-                state.die = die;
-                state.rng = rng;
-
-                let mut trace = TraceEvent::new("roll_die");
-                trace.target = Some(target_id.to_owned());
-                trace.face = face;
+                let trace = Self::apply_roll_die(&mut state, effect)?;
                 Ok((state, trace))
             }
-            "reroll_enemy_die" => {
-                let target_id = resolve_effect_target(&effect.target)?;
-                let _ = state.actor(target_id)?;
-                if !state.die.locked {
-                    return Err("enemy die reroll requires a locked round die".to_owned());
-                }
-                let prev_face = state.die.face;
-                let (rolled, rng) = DieOps::roll(state.rng);
-                state.die.face = rolled.face;
-                state.rng = rng;
-                state = host.reselect_die(state)?;
-
-                let mut trace = TraceEvent::new("reroll_enemy_die");
-                trace.target = Some(target_id.to_owned());
-                trace.previous_face = prev_face;
-                trace.face = state.die.face;
-                Ok((state, trace))
-            }
+            "reroll_enemy_die" => Self::apply_reroll_enemy_die(state, effect, host),
             other => Err(format!("unknown effect op: {other}")),
         }
     }
 
-    fn lose_hp(
-        state: State,
+    #[inline(never)]
+    fn apply_damage(
+        mut state: Box<State>,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Box<TraceEvent>), String> {
+        if effect.amount.unit != "damage" {
+            return Err("damage effect requires damage unit".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let before = state.actor(target_id)?.clone();
+        let mut amount = eval_quantity(&effect.amount, &state, None, host)?;
+        if let Some(source) = &effect.source {
+            let source_id = resolve_target_id(source)?;
+            amount = host.limit_outgoing_damage(&state, source_id, amount)?;
+        }
+        let blocked = before.block.min(amount);
+        let (next_state, mut after_actor, hp_lost, prevention) =
+            Self::lose_hp_boxed(state, target_id, &before, amount - blocked, host)?;
+        state = next_state;
+        after_actor.block = before.block - blocked;
+        let cleared = finish_hp_change_with_poison(&state, target_id, &before, &mut after_actor);
+        state.put_actor(target_id, after_actor.clone())?;
+
+        let mut consequence = Box::new(TraceEvent::new("damage"));
+        consequence.target = Some(target_id.to_owned());
+        if let Some(source) = &effect.source {
+            consequence.source = Some(resolve_target_id(source)?.to_owned());
+        }
+        consequence.amount = Some(amount);
+        consequence.block_consumed = Some(blocked);
+        consequence.tokens_cleared = cleared;
+        consequence.hp_lost = Some(hp_lost);
+        consequence.defeated = Some(before.hp > 0 && after_actor.hp == 0);
+        consequence.before_actor = Some(Box::new(before));
+        consequence.after_actor = Some(Box::new(after_actor));
+
+        let (state_after_resp, mut consequence) =
+            Self::block_after_damage_boxed(state, consequence, host)?;
+        add_hp_loss_response(&mut consequence, prevention);
+        Ok((state_after_resp, consequence))
+    }
+
+    #[inline(never)]
+    fn apply_poison_effect(
+        state: Box<State>,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Box<TraceEvent>), String> {
+        if effect.amount.unit != "poison" {
+            return Err("apply_poison requires poison unit".to_owned());
+        }
+        host_apply_poison(state, effect, host)
+    }
+
+    #[inline(never)]
+    fn apply_defeat_if_hp_at_most(
+        state: Box<State>,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Box<TraceEvent>), String> {
+        if effect.amount.unit != "hp" {
+            return Err("defeat_if_hp_at_most requires hp unit".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let before = state.actor(target_id)?.clone();
+        if before.role != ActorRole::Enemy {
+            return Err("threshold defeat targets enemies".to_owned());
+        }
+        let threshold = eval_quantity(&effect.amount, &state, None, host)?;
+        let lethal = before.hp > 0 && before.hp <= threshold;
+        let (mut next_state, mut after_actor, recovery) = if lethal {
+            let mut at_zero = before.clone();
+            at_zero.hp = 0;
+            host_enemy_recovery_attempt(state, target_id, at_zero, host)?
+        } else {
+            (state, before.clone(), None)
+        };
+        let cleared =
+            finish_hp_change_with_poison(&next_state, target_id, &before, &mut after_actor);
+        next_state.put_actor(target_id, after_actor.clone())?;
+
+        let mut result = Box::new(TraceEvent::new("defeat_if_hp_at_most"));
+        result.target = Some(target_id.to_owned());
+        result.threshold = Some(threshold);
+        result.defeated = Some(lethal && after_actor.hp == 0);
+        result.hp_removed = Some(if lethal { before.hp } else { 0 });
+        result.hp_lost = Some(0);
+        result.block_consumed = Some(0);
+        result.tokens_cleared = cleared;
+        result.before_actor = Some(Box::new(before));
+        result.after_actor = Some(Box::new(after_actor));
+        add_hp_loss_response(&mut result, recovery.map(HpLossPrevention::Recovered));
+        Ok((next_state, result))
+    }
+
+    #[inline(never)]
+    fn apply_gain_block(
+        state: &mut State,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<Box<TraceEvent>, String> {
+        if effect.amount.unit != "block" {
+            return Err("gain_block requires block unit".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let before = state.actor(target_id)?.clone();
+        let amount = eval_quantity(&effect.amount, state, None, host)?;
+        let ignored = before.role == ActorRole::Enemy && before.hp == 0;
+        let block = if ignored {
+            before.block
+        } else if before.role == ActorRole::Player {
+            Actor::PLAYER_BLOCK_CAP.min(before.block + amount)
+        } else {
+            before.block + amount
+        };
+        let mut after_actor = before.clone();
+        after_actor.block = block;
+        state.put_actor(target_id, after_actor.clone())?;
+
+        let mut trace = Box::new(TraceEvent::new("gain_block"));
+        trace.target = Some(target_id.to_owned());
+        trace.amount = Some(amount);
+        trace.block_gained = Some(block - before.block);
+        trace.ignored_defeated_target = Some(ignored);
+        trace.before_actor = Some(Box::new(before));
+        trace.after_actor = Some(Box::new(after_actor));
+        Ok(trace)
+    }
+
+    #[inline(never)]
+    fn apply_lose_block(
+        state: &mut State,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<Box<TraceEvent>, String> {
+        if effect.amount.unit != "block" {
+            return Err("lose_block requires block unit".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let before = state.actor(target_id)?.clone();
+        let amount = eval_quantity(&effect.amount, state, None, host)?;
+        let lost = before.block.min(amount);
+        let mut after_actor = before.clone();
+        after_actor.block = before.block - lost;
+        state.put_actor(target_id, after_actor.clone())?;
+
+        let mut trace = Box::new(TraceEvent::new("lose_block"));
+        trace.target = Some(target_id.to_owned());
+        trace.amount = Some(amount);
+        trace.block_lost = Some(lost);
+        trace.before_actor = Some(Box::new(before));
+        trace.after_actor = Some(Box::new(after_actor));
+        Ok(trace)
+    }
+
+    #[inline(never)]
+    fn apply_lose_hp(
+        state: Box<State>,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Box<TraceEvent>), String> {
+        if effect.amount.unit != "hp" {
+            return Err("lose_hp requires hp unit".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let before = state.actor(target_id)?.clone();
+        let amount = eval_quantity(&effect.amount, &state, None, host)?;
+        let (mut next_state, mut after_actor, hp_lost, prevention) =
+            Self::lose_hp_boxed(state, target_id, &before, amount, host)?;
+        let cleared =
+            finish_hp_change_with_poison(&next_state, target_id, &before, &mut after_actor);
+        next_state.put_actor(target_id, after_actor.clone())?;
+
+        let mut consequence = Box::new(TraceEvent::new("lose_hp"));
+        consequence.target = Some(target_id.to_owned());
+        consequence.amount = Some(amount);
+        consequence.hp_lost = Some(hp_lost);
+        consequence.block_consumed = Some(0);
+        consequence.tokens_cleared = cleared;
+        consequence.defeated = Some(before.hp > 0 && after_actor.hp == 0);
+        consequence.before_actor = Some(Box::new(before));
+        consequence.after_actor = Some(Box::new(after_actor));
+        add_hp_loss_response(&mut consequence, prevention);
+        Ok((next_state, consequence))
+    }
+
+    #[inline(never)]
+    fn apply_gold(
+        state: &mut State,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<Box<TraceEvent>, String> {
+        if effect.amount.unit != "gold" {
+            return Err("gold effect requires gold unit".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let before = state.actor(target_id)?.clone();
+        if before.role != ActorRole::Player {
+            return Err("only players can gain Gold".to_owned());
+        }
+        let requested = eval_quantity(&effect.amount, state, None, host)?;
+        let delta = if effect.op == "gain_gold" {
+            if host.blocks_gain(state, target_id, "gold")? {
+                0
+            } else {
+                (Actor::GOLD_CAP - before.gold).min(requested)
+            }
+        } else {
+            -before.gold.min(requested)
+        };
+        let mut after_actor = before.clone();
+        after_actor.gold = before.gold + delta;
+        state.put_actor(target_id, after_actor.clone())?;
+
+        let mut trace = Box::new(TraceEvent::new(&effect.op));
+        trace.target = Some(target_id.to_owned());
+        trace.amount = Some(requested);
+        trace.gold_change = Some(delta);
+        trace.before_actor = Some(Box::new(before));
+        trace.after_actor = Some(Box::new(after_actor));
+        Ok(trace)
+    }
+
+    #[inline(never)]
+    fn apply_heal(
+        state: &mut State,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<Box<TraceEvent>, String> {
+        if effect.amount.unit != "hp" {
+            return Err("heal requires hp unit".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let before = state.actor(target_id)?.clone();
+        let amount = eval_quantity(&effect.amount, state, None, host)?;
+        let hp = before.max_hp.min(before.hp + amount);
+        let mut after_actor = before.clone();
+        after_actor.hp = hp;
+        state.put_actor(target_id, after_actor.clone())?;
+
+        let mut trace = Box::new(TraceEvent::new("heal"));
+        trace.target = Some(target_id.to_owned());
+        trace.amount = Some(amount);
+        trace.hp_gained = Some(hp - before.hp);
+        trace.before_actor = Some(Box::new(before));
+        trace.after_actor = Some(Box::new(after_actor));
+        Ok(trace)
+    }
+
+    #[inline(never)]
+    fn apply_miracles(
+        state: &mut State,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<Box<TraceEvent>, String> {
+        if effect.amount.unit != "count" {
+            return Err("miracles effect requires count unit".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let before = state.actor(target_id)?.clone();
+        if before.role != ActorRole::Player {
+            return Err("only players hold Miracles".to_owned());
+        }
+        let amount = eval_quantity(&effect.amount, state, None, host)?;
+        let count = if effect.op == "gain_miracles" {
+            Actor::MIRACLE_CAP.min(before.miracles + amount)
+        } else if amount <= before.miracles {
+            before.miracles - amount
+        } else {
+            return Err("insufficient Miracles".to_owned());
+        };
+        let mut after_actor = before.clone();
+        after_actor.miracles = count;
+        state.put_actor(target_id, after_actor.clone())?;
+
+        let mut trace = Box::new(TraceEvent::new(&effect.op));
+        trace.target = Some(target_id.to_owned());
+        trace.amount = Some(amount);
+        trace.change = Some(count - before.miracles);
+        trace.before_actor = Some(Box::new(before));
+        trace.after_actor = Some(Box::new(after_actor));
+        Ok(trace)
+    }
+
+    #[inline(never)]
+    fn apply_energy(
+        state: &mut State,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<Box<TraceEvent>, String> {
+        if effect.amount.unit != "energy" {
+            return Err("energy effect requires energy unit".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let before = state.actor(target_id)?.clone();
+        let amount = eval_quantity(&effect.amount, state, None, host)?;
+        let energy = match effect.op.as_str() {
+            "gain_energy" => Actor::ENERGY_CAP.min(before.energy + amount),
+            "lose_energy" => (before.energy - amount).max(0),
+            "spend_energy" if before.energy >= amount => before.energy - amount,
+            "spend_energy" => return Err("insufficient Energy for payment".to_owned()),
+            _ => unreachable!(),
+        };
+        let mut after_actor = before.clone();
+        after_actor.energy = energy;
+        state.put_actor(target_id, after_actor.clone())?;
+
+        let mut trace = Box::new(TraceEvent::new(&effect.op));
+        trace.target = Some(target_id.to_owned());
+        trace.amount = Some(amount);
+        trace.energy_change = Some(energy - before.energy);
+        trace.before_actor = Some(Box::new(before));
+        trace.after_actor = Some(Box::new(after_actor));
+        Ok(trace)
+    }
+
+    #[inline(never)]
+    fn apply_roll_die(state: &mut State, effect: &Effect) -> Result<Box<TraceEvent>, String> {
+        if !matches!(effect.amount.expression, QuantityExpr::Literal(6)) {
+            return Err("roll_die requires literal 6".to_owned());
+        }
+        let target_id = resolve_effect_target(&effect.target)?;
+        let _ = state.actor(target_id)?;
+        if state.die.locked {
+            return Err("the round die is locked".to_owned());
+        }
+        let (die, rng) = DieOps::roll(state.rng);
+        let face = die.face;
+        state.die = die;
+        state.rng = rng;
+
+        let mut trace = Box::new(TraceEvent::new("roll_die"));
+        trace.target = Some(target_id.to_owned());
+        trace.face = face;
+        Ok(trace)
+    }
+
+    #[inline(never)]
+    fn apply_reroll_enemy_die(
+        mut state: Box<State>,
+        effect: &Effect,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Box<TraceEvent>), String> {
+        let target_id = resolve_effect_target(&effect.target)?;
+        let _ = state.actor(target_id)?;
+        if !state.die.locked {
+            return Err("enemy die reroll requires a locked round die".to_owned());
+        }
+        let prev_face = state.die.face;
+        let (rolled, rng) = DieOps::roll(state.rng);
+        state.die.face = rolled.face;
+        state.rng = rng;
+        state = host_reselect_die(state, host)?;
+
+        let mut trace = Box::new(TraceEvent::new("reroll_enemy_die"));
+        trace.target = Some(target_id.to_owned());
+        trace.previous_face = prev_face;
+        trace.face = state.die.face;
+        Ok((state, trace))
+    }
+
+    #[inline(never)]
+    fn lose_hp_boxed(
+        state: Box<State>,
         target: &str,
         before: &Actor,
         amount: i64,
         host: &dyn RuleHost,
-    ) -> Result<(State, Actor, i64, Option<HpLossPrevention>), String> {
+    ) -> Result<(Box<State>, Actor, i64, Option<HpLossPrevention>), String> {
         let floor = host.hp_floor(&state, target)?;
         let allowed = amount.min((before.hp - floor).max(0));
         let mut after_actor = before.clone();
         let lost = after_actor.lose_hp(allowed)?;
-        let (state, guard_prevention) = HpLossGuardOps::prevent(state, target, lost, host)?;
+        let (state, guard_prevention) = HpLossGuardOps::prevent_boxed(state, target, lost, host)?;
 
         if let Some(guard) = guard_prevention {
             return Ok((state, before.clone(), 0, Some(guard)));
         }
 
         if before.role == ActorRole::Player && lost > 0 && after_actor.hp == 0 {
-            let (next, revival) = host.revive(state, target)?;
+            let (next, revival) = host_revive(state, target, host)?;
             if let Some(revival) = revival {
                 after_actor.hp = revival.restored_hp;
                 return Ok((
@@ -742,7 +1064,7 @@ impl Resolver {
 
         if before.role == ActorRole::Enemy && lost > 0 && after_actor.hp == 0 {
             let (next, actor, recovery) =
-                host.enemy_recovery_attempt(state, target, after_actor)?;
+                host_enemy_recovery_attempt(state, target, after_actor, host)?;
             return Ok((next, actor, lost, recovery.map(HpLossPrevention::Recovered)));
         }
 
@@ -754,11 +1076,12 @@ impl Resolver {
         Ok((state, after_actor, lost, floor_prevention))
     }
 
-    fn block_after_damage(
-        mut state: State,
-        mut damage: TraceEvent,
+    #[inline(never)]
+    fn block_after_damage_boxed(
+        mut state: Box<State>,
+        mut damage: Box<TraceEvent>,
         host: &dyn RuleHost,
-    ) -> Result<(State, TraceEvent), String> {
+    ) -> Result<(Box<State>, Box<TraceEvent>), String> {
         let lost = damage.hp_lost.unwrap_or(0);
         let after_hp = damage.after_actor.as_ref().map_or(0, |a| a.hp);
         if lost <= 0 || after_hp <= 0 {
@@ -771,18 +1094,18 @@ impl Resolver {
             .to_owned();
         let responses = host.damage_block_responses(&state, &target_id)?;
         for (power, stacks, block_qty) in responses {
-            let (s1, consumed) = host.remove_power(state, &target_id, &power, stacks)?;
+            let (s1, consumed) = host_remove_power(state, &target_id, &power, stacks, host)?;
             let gain_block = Effect {
                 op: "gain_block".to_owned(),
                 target: EffectTarget::Target(Target::Id(target_id.clone())),
                 amount: block_qty,
                 source: None,
             };
-            let (s2, gained) = Self::apply_effect(s1, &gain_block, host)?;
+            let (s2, gained) = Self::apply_effect_boxed(s1, &gain_block, host)?;
             state = s2;
             damage.damage_responses.push(DamageResponseTrace {
-                consumed: Box::new(consumed),
-                block: Box::new(gained),
+                consumed,
+                block: gained,
             });
         }
         Ok((state, damage))
@@ -820,14 +1143,10 @@ fn finish_hp_change_with_poison(
     cleared
 }
 
-fn add_hp_loss_response(
-    mut consequence: TraceEvent,
-    prevention: Option<HpLossPrevention>,
-) -> TraceEvent {
+fn add_hp_loss_response(consequence: &mut TraceEvent, prevention: Option<HpLossPrevention>) {
     if let Some(prev) = prevention {
         consequence.hp_loss_prevention = Some(Box::new(prev));
     }
-    consequence
 }
 
 /// Applies `Spire.HpLossCap` to a player (`Spire.HpLossCap.apply/4`).
@@ -921,11 +1240,22 @@ impl HpLossGuardOps {
     }
 
     pub fn prevent(
-        mut state: State,
+        state: State,
         owner: &str,
         loss: i64,
         host: &dyn RuleHost,
     ) -> Result<(State, Option<HpLossPrevention>), String> {
+        let (next, prev) = Self::prevent_boxed(Box::new(state), owner, loss, host)?;
+        Ok((*next, prev))
+    }
+
+    #[inline(never)]
+    fn prevent_boxed(
+        mut state: Box<State>,
+        owner: &str,
+        loss: i64,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Option<HpLossPrevention>), String> {
         if loss == 0 {
             return Ok((state, None));
         }
@@ -945,15 +1275,23 @@ impl HpLossGuardOps {
             } else {
                 "powers"
             };
-            let (next, movement) =
-                host.move_card(state, owner, &guard.card, from, "exhaust", "effect", None)?;
+            let (next, movement) = host_move_card(
+                state,
+                owner,
+                &guard.card,
+                from,
+                "exhaust",
+                "effect",
+                None,
+                host,
+            )?;
             Ok((
                 next,
                 Some(HpLossPrevention::Guard {
                     card: guard.card,
                     prevented: loss,
                     remaining: 0,
-                    movement: Some(Box::new(movement)),
+                    movement: Some(movement),
                 }),
             ))
         } else {
@@ -999,6 +1337,16 @@ impl AttackPlay {
         copy: Option<String>,
         kind: impl Into<String>,
     ) -> State {
+        Self::enter_mut(&mut state, owner, copy, kind);
+        state
+    }
+
+    fn enter_mut(
+        state: &mut State,
+        owner: impl Into<String>,
+        copy: Option<String>,
+        kind: impl Into<String>,
+    ) {
         let entry = PlayStackEntry {
             owner: owner.into(),
             copy,
@@ -1006,15 +1354,25 @@ impl AttackPlay {
             retaliations: BTreeMap::new(),
         };
         state.play_stack.insert(0, entry);
-        state
     }
 
     pub fn leave(
-        mut state: State,
+        state: State,
         owner: &str,
         copy: Option<&str>,
         host: &dyn RuleHost,
     ) -> Result<State, String> {
+        let next = Self::leave_boxed(Box::new(state), owner, copy, host)?;
+        Ok(*next)
+    }
+
+    #[inline(never)]
+    fn leave_boxed(
+        mut state: Box<State>,
+        owner: &str,
+        copy: Option<&str>,
+        host: &dyn RuleHost,
+    ) -> Result<Box<State>, String> {
         if state.play_stack.is_empty() {
             return Ok(state);
         }
@@ -1037,8 +1395,7 @@ impl AttackPlay {
                     Some(Target::Id(owner.to_owned())),
                     copy.map(|c| CardRef::Copy(c.to_owned())),
                 );
-                let (next, _) = Reactions::schedule(state, trigger)?;
-                state = next;
+                state = reactions_schedule(state, trigger)?;
             }
         }
         let _ = host;
@@ -1058,15 +1415,26 @@ impl AttackPlay {
         targets: &[String],
         host: &dyn RuleHost,
     ) -> Result<State, String> {
-        let is_active = Self::active(&state, owner);
+        Self::target_mut(&mut state, owner, targets, host)?;
+        Ok(state)
+    }
+
+    #[inline(never)]
+    fn target_mut(
+        state: &mut State,
+        owner: &str,
+        targets: &[String],
+        host: &dyn RuleHost,
+    ) -> Result<(), String> {
+        let is_active = Self::active(state, owner);
         if !is_active {
-            return Ok(state);
+            return Ok(());
         }
         let mut to_record = Vec::new();
         for id in targets {
             if let Ok(actor) = state.actor(id) {
                 if actor.role == ActorRole::Enemy && actor.hp > 0 {
-                    let amount = host.attack_retaliation(&state, id)?;
+                    let amount = host.attack_retaliation(state, id)?;
                     if amount > 0 {
                         to_record.push((id.clone(), amount));
                     }
@@ -1078,7 +1446,7 @@ impl AttackPlay {
                 entry.retaliations.entry(id).or_insert(amount);
             }
         }
-        Ok(state)
+        Ok(())
     }
 }
 
@@ -1134,7 +1502,7 @@ impl Hits {
     }
 
     pub fn resolve(
-        mut state: State,
+        state: State,
         source: &str,
         targets: &HitTargets,
         amounts: &[Quantity],
@@ -1142,6 +1510,28 @@ impl Hits {
         options: HitsOptions<'_>,
         host: &dyn RuleHost,
     ) -> Result<(State, Vec<TraceEvent>), String> {
+        let (next, trace) = Self::resolve_boxed(
+            Box::new(state),
+            source,
+            targets,
+            amounts,
+            count,
+            options,
+            host,
+        )?;
+        Ok((*next, trace))
+    }
+
+    #[inline(never)]
+    fn resolve_boxed(
+        mut state: Box<State>,
+        source: &str,
+        targets: &HitTargets,
+        amounts: &[Quantity],
+        count: &Quantity,
+        options: HitsOptions<'_>,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Vec<TraceEvent>), String> {
         let (area, target_ids): (bool, Vec<String>) = match targets {
             HitTargets::Selection(sel) => (true, resolve_enemy_selection(&state, sel, host)?),
             HitTargets::Targets(ts) => (
@@ -1152,12 +1542,11 @@ impl Hits {
             ),
         };
 
-        let attacker = state.actor(source)?.clone();
-        if attacker.hp == 0 {
+        if state.actor(source)?.hp == 0 {
             return Err("a dead actor cannot attack".to_owned());
         }
         let attack = AttackPlay::active(&state, source);
-        state = AttackPlay::target(state, source, &target_ids, host)?;
+        AttackPlay::target_mut(&mut state, source, &target_ids, host)?;
 
         let modifiers = match options.modifiers {
             Some(m) => m.clone(),
@@ -1203,92 +1592,26 @@ impl Hits {
                     if options.combat && state.outcome() != Outcome::Ongoing {
                         break 'outer;
                     }
-                    let living: Vec<String> = wave
-                        .iter()
-                        .filter(|id| state.actor(id).is_ok_and(|a| a.hp > 0))
-                        .cloned()
-                        .collect();
-                    if living.is_empty() {
-                        continue;
-                    }
-
-                    let mut target_power_bonuses = BTreeMap::new();
-                    for t in &living {
-                        target_power_bonuses.insert(
-                            t.clone(),
-                            host.hit_bonus(&state, source, options.kind, Some(t))?,
-                        );
-                    }
-
-                    let mut effects = Vec::with_capacity(living.len());
-                    for target in &living {
-                        let target_bonus = host.incoming_hit_bonus(&state, target)?;
-                        let tpb = target_power_bonuses[target];
-                        let raw = base
-                            + modifiers.strength
-                            + modifiers.stance_bonus
-                            + modifiers.power_bonus
-                            + target_bonus
-                            + tpb;
-                        let vuln = *vulnerability
-                            .get(target)
-                            .ok_or_else(|| format!("missing vulnerability flag for {target}"))?;
-                        let mod_dmg = Self::modified(raw, modifiers.weak, vuln);
-                        let limited = host.limit_hit(&state, target, mod_dmg)?;
-                        effects.push(Effect {
-                            op: "damage".to_owned(),
-                            target: EffectTarget::Target(Target::Id(target.clone())),
-                            amount: Quantity::literal("damage", limited),
-                            source: Some(Target::Id(source.to_owned())),
-                        });
-                    }
-
-                    let (next_state, mut results) = if area {
-                        Resolver::resolve_batch(state, &effects, host)?
-                    } else {
-                        let (s, mut res) =
-                            Resolver::resolve(state, &effects[0], options.catalog, host)?;
-                        res.reason = Some("hit_group".to_owned());
-                        (s, vec![res])
-                    };
-                    state = next_state;
-
-                    let mut hit_events = Vec::new();
-                    for res in &results {
-                        let t = res.target.as_deref().unwrap_or("");
-                        let amt = res.amount.unwrap_or(0);
-                        let lost = res.hp_lost.unwrap_or(0);
-                        hit_events.extend(Event::from_hit(source, t, amt, lost)?);
-                        if attack {
-                            hit_events.extend(Event::from_attack_hit(source, t, lost)?);
-                        }
-                    }
-                    state = Reactions::record_window(state, &hit_events, host)?;
-
-                    for res in &mut results {
-                        let t = res.target.as_deref().unwrap_or("");
-                        let tpb = target_power_bonuses.get(t).copied().unwrap_or(0);
-                        res.op = "hit".to_owned();
-                        res.kind = Some(options.kind.to_owned());
-                        res.source = Some(source.to_owned());
-                        res.base_amount = Some(base);
-                        res.strength_bonus = Some(modifiers.strength);
-                        res.stance_bonus = Some(modifiers.stance_bonus);
-                        res.power_bonus = Some(modifiers.power_bonus + tpb);
-                        res.attacker_weak = Some(modifiers.weak);
-                        res.target_vulnerable = vulnerability.get(t).copied();
-                    }
-
-                    trace.extend(results);
-                    for id in living {
-                        affected.insert(id);
-                    }
+                    state = Self::resolve_wave(
+                        state,
+                        source,
+                        wave,
+                        base,
+                        area,
+                        attack,
+                        &modifiers,
+                        &vulnerability,
+                        options,
+                        host,
+                        &mut trace,
+                        &mut affected,
+                    )?;
                 }
             }
         }
 
         let (next_state, cleanup) = if options.cleanup {
-            Self::cleanup(
+            Self::cleanup_boxed(
                 state,
                 source,
                 modifiers.weak,
@@ -1303,11 +1626,109 @@ impl Hits {
 
         if options.cleanup {
             let totals = Self::damage_totals(&trace, BTreeMap::new());
-            state = Self::record_attack_damage(state, source, &totals, host)?;
+            state = Self::record_attack_damage_boxed(state, source, &totals, host)?;
         }
 
         trace.extend(cleanup);
         Ok((state, trace))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    #[inline(never)]
+    fn resolve_wave(
+        mut state: Box<State>,
+        source: &str,
+        wave: &[String],
+        base: i64,
+        area: bool,
+        attack: bool,
+        modifiers: &SelectedHitsModifiers,
+        vulnerability: &BTreeMap<String, bool>,
+        options: HitsOptions<'_>,
+        host: &dyn RuleHost,
+        trace: &mut Vec<TraceEvent>,
+        affected: &mut BTreeSet<String>,
+    ) -> Result<Box<State>, String> {
+        let living: Vec<String> = wave
+            .iter()
+            .filter(|id| state.actor(id).is_ok_and(|a| a.hp > 0))
+            .cloned()
+            .collect();
+        if living.is_empty() {
+            return Ok(state);
+        }
+
+        let mut target_power_bonuses = BTreeMap::new();
+        for t in &living {
+            target_power_bonuses.insert(
+                t.clone(),
+                host.hit_bonus(&state, source, options.kind, Some(t))?,
+            );
+        }
+
+        let mut effects = Vec::with_capacity(living.len());
+        for target in &living {
+            let target_bonus = host.incoming_hit_bonus(&state, target)?;
+            let tpb = target_power_bonuses[target];
+            let raw = base
+                + modifiers.strength
+                + modifiers.stance_bonus
+                + modifiers.power_bonus
+                + target_bonus
+                + tpb;
+            let vuln = *vulnerability
+                .get(target)
+                .ok_or_else(|| format!("missing vulnerability flag for {target}"))?;
+            let mod_dmg = Self::modified(raw, modifiers.weak, vuln);
+            let limited = host.limit_hit(&state, target, mod_dmg)?;
+            effects.push(Effect {
+                op: "damage".to_owned(),
+                target: EffectTarget::Target(Target::Id(target.clone())),
+                amount: Quantity::literal("damage", limited),
+                source: Some(Target::Id(source.to_owned())),
+            });
+        }
+
+        let (next_state, mut results) = if area {
+            Resolver::resolve_batch_boxed(state, &effects, host)?
+        } else {
+            let (s, mut res) = Resolver::resolve_boxed(state, &effects[0], options.catalog, host)?;
+            res.reason = Some("hit_group".to_owned());
+            (s, vec![*res])
+        };
+        state = next_state;
+
+        let mut hit_events = Vec::new();
+        for res in &results {
+            let t = res.target.as_deref().unwrap_or("");
+            let amt = res.amount.unwrap_or(0);
+            let lost = res.hp_lost.unwrap_or(0);
+            hit_events.extend(Event::from_hit(source, t, amt, lost)?);
+            if attack {
+                hit_events.extend(Event::from_attack_hit(source, t, lost)?);
+            }
+        }
+        state = reactions_record_window(state, &hit_events, host)?;
+
+        for res in &mut results {
+            let t = res.target.as_deref().unwrap_or("");
+            let tpb = target_power_bonuses.get(t).copied().unwrap_or(0);
+            res.op = "hit".to_owned();
+            res.kind = Some(options.kind.to_owned());
+            res.source = Some(source.to_owned());
+            res.base_amount = Some(base);
+            res.strength_bonus = Some(modifiers.strength);
+            res.stance_bonus = Some(modifiers.stance_bonus);
+            res.power_bonus = Some(modifiers.power_bonus + tpb);
+            res.attacker_weak = Some(modifiers.weak);
+            res.target_vulnerable = vulnerability.get(t).copied();
+        }
+
+        trace.extend(results);
+        for id in living {
+            affected.insert(id);
+        }
+        Ok(state)
     }
 
     pub fn damage_totals(
@@ -1333,6 +1754,17 @@ impl Hits {
         totals: &BTreeMap<String, i64>,
         host: &dyn RuleHost,
     ) -> Result<State, String> {
+        let next = Self::record_attack_damage_boxed(Box::new(state), source, totals, host)?;
+        Ok(*next)
+    }
+
+    #[inline(never)]
+    fn record_attack_damage_boxed(
+        state: Box<State>,
+        source: &str,
+        totals: &BTreeMap<String, i64>,
+        host: &dyn RuleHost,
+    ) -> Result<Box<State>, String> {
         if totals.is_empty() {
             return Ok(state);
         }
@@ -1346,7 +1778,7 @@ impl Hits {
                 Some(target.clone()),
             )?);
         }
-        Reactions::record_window(state, &events, host)
+        reactions_record_window(state, &events, host)
     }
 
     /// Weak (-1) and Vulnerable (*2) cancel (`*1`, `-0`) when both apply on the same hit.
@@ -1367,13 +1799,27 @@ impl Hits {
     }
 
     pub fn cleanup(
-        mut state: State,
+        state: State,
         source: &str,
         weak: bool,
         vulnerability: &BTreeMap<String, bool>,
         affected: &BTreeSet<String>,
         host: &dyn RuleHost,
     ) -> Result<(State, Vec<TraceEvent>), String> {
+        let (next, trace) =
+            Self::cleanup_boxed(Box::new(state), source, weak, vulnerability, affected, host)?;
+        Ok((*next, trace))
+    }
+
+    #[inline(never)]
+    fn cleanup_boxed(
+        mut state: Box<State>,
+        source: &str,
+        weak: bool,
+        vulnerability: &BTreeMap<String, bool>,
+        affected: &BTreeSet<String>,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Vec<TraceEvent>), String> {
         if affected.is_empty() {
             return Ok((state, Vec::new()));
         }
@@ -1385,10 +1831,10 @@ impl Hits {
                 amount: Quantity::literal("weak", 1),
                 source: None,
             };
-            let (next, mut res) = Resolver::resolve(state, &effect, None, host)?;
+            let (next, mut res) = Resolver::resolve_boxed(state, &effect, None, host)?;
             state = next;
             res.reason = Some("hit_group".to_owned());
-            trace.push(res);
+            trace.push(*res);
         }
 
         for target in affected {
@@ -1399,10 +1845,10 @@ impl Hits {
                     amount: Quantity::literal("vulnerable", 1),
                     source: None,
                 };
-                let (next, mut res) = Resolver::resolve(state, &effect, None, host)?;
+                let (next, mut res) = Resolver::resolve_boxed(state, &effect, None, host)?;
                 state = next;
                 res.reason = Some("hit_group".to_owned());
-                trace.push(res);
+                trace.push(*res);
             }
         }
         Ok((state, trace))
@@ -1507,6 +1953,19 @@ impl SelectedHitsOps {
         catalog: Option<&Catalog>,
         host: &dyn RuleHost,
     ) -> Result<(State, Vec<TraceEvent>, RuntimeRule), String> {
+        let (next, trace, next_rule) =
+            Self::step_boxed(Box::new(state), rule, combat, catalog, host)?;
+        Ok((*next, trace, next_rule))
+    }
+
+    #[inline(never)]
+    fn step_boxed(
+        state: Box<State>,
+        rule: &SelectedHits,
+        combat: bool,
+        catalog: Option<&Catalog>,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Vec<TraceEvent>, RuntimeRule), String> {
         let source_id = resolve_target_id(&rule.source)?;
         let target_ref = rule
             .target
@@ -1532,7 +1991,7 @@ impl SelectedHitsOps {
             .as_ref()
             .ok_or_else(|| "selected_hit missing modifiers".to_owned())?;
 
-        let (state, trace) = Hits::resolve(
+        let (state, trace) = Hits::resolve_boxed(
             state,
             source_id,
             &HitTargets::Targets(vec![Target::Id(target_id.to_owned())]),
@@ -1591,13 +2050,23 @@ impl SelectedHitsOps {
         rule: &SelectedHits,
         host: &dyn RuleHost,
     ) -> Result<(State, Vec<TraceEvent>), String> {
+        let (next, trace) = Self::finish_boxed(Box::new(state), rule, host)?;
+        Ok((*next, trace))
+    }
+
+    #[inline(never)]
+    fn finish_boxed(
+        state: Box<State>,
+        rule: &SelectedHits,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Vec<TraceEvent>), String> {
         let source_id = resolve_target_id(&rule.source)?;
         let modifiers = rule
             .modifiers
             .as_ref()
             .ok_or_else(|| "finish_selected_hits missing modifiers".to_owned())?;
         let affected: BTreeSet<String> = rule.vulnerability.keys().cloned().collect();
-        let (state, trace) = Hits::cleanup(
+        let (state, trace) = Hits::cleanup_boxed(
             state,
             source_id,
             modifiers.weak,
@@ -1605,7 +2074,7 @@ impl SelectedHitsOps {
             &affected,
             host,
         )?;
-        let state = Hits::record_attack_damage(state, source_id, &rule.damage_totals, host)?;
+        let state = Hits::record_attack_damage_boxed(state, source_id, &rule.damage_totals, host)?;
         Ok((state, trace))
     }
 }
@@ -1651,6 +2120,18 @@ impl DefeatBonusOps {
         catalog: Option<&Catalog>,
         host: &dyn RuleHost,
     ) -> Result<(State, Vec<TraceEvent>), String> {
+        let (next, trace) = Self::resolve_boxed(Box::new(state), rule, combat, catalog, host)?;
+        Ok((*next, trace))
+    }
+
+    #[inline(never)]
+    fn resolve_boxed(
+        state: Box<State>,
+        rule: &DefeatBonus,
+        combat: bool,
+        catalog: Option<&Catalog>,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Vec<TraceEvent>), String> {
         let Rule::Program(Program::Hits {
             source,
             targets: HitTargets::Targets(targets),
@@ -1673,7 +2154,7 @@ impl DefeatBonusOps {
         }
 
         let eligible = eval_condition(&rule.condition, &state, catalog, host)?;
-        let (next, mut trace) = Hits::resolve(
+        let (next, mut trace) = Hits::resolve_boxed(
             state,
             source_id,
             &HitTargets::Targets(targets.clone()),
@@ -1706,8 +2187,8 @@ impl DefeatBonusOps {
                 return Err("defeat bonus requires an Effect bonus".to_owned());
             };
             bonus.amount = bind_quantity_counts(&bonus.amount, &next, catalog, host)?;
-            let (done, result) = Resolver::resolve(next, &bonus, catalog, host)?;
-            trace.push(result);
+            let (done, result) = Resolver::resolve_boxed(next, &bonus, catalog, host)?;
+            trace.push(*result);
             Ok((done, trace))
         } else {
             Ok((next, trace))
@@ -1772,19 +2253,30 @@ impl VirtualAttackOps {
     }
 
     pub fn start(
-        mut state: State,
+        state: State,
         rule: &VirtualAttack,
         host: &dyn RuleHost,
     ) -> Result<(State, RuntimeRule), String> {
+        let (next, expanded) = Self::start_boxed(Box::new(state), rule, host)?;
+        Ok((*next, expanded))
+    }
+
+    #[inline(never)]
+    fn start_boxed(
+        mut state: Box<State>,
+        rule: &VirtualAttack,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, RuntimeRule), String> {
         let owner = resolve_target_id(&rule.owner)?;
         if let Some(history_card) = &rule.history {
             let fixed_zero = matches!(
                 &history_card.cost,
                 crate::ast::CardCostSpec::Fixed(q) if q.unit == "energy" && q.expression == QuantityExpr::Literal(0)
             );
-            state = host.card_history_record(state, owner, None, history_card, 0, fixed_zero)?;
+            state =
+                host_card_history_record(state, owner, None, history_card, 0, fixed_zero, host)?;
         }
-        state = AttackPlay::enter(state, owner, None, "attack");
+        AttackPlay::enter_mut(&mut state, owner, None, "attack");
         let expanded = Self::expand(rule)?;
         Ok((state, expanded))
     }
@@ -1825,11 +2317,21 @@ impl VirtualAttackOps {
         rule: &VirtualAttack,
         host: &dyn RuleHost,
     ) -> Result<(State, TraceEvent), String> {
+        let (next, trace) = Self::complete_boxed(Box::new(state), rule, host)?;
+        Ok((*next, *trace))
+    }
+
+    #[inline(never)]
+    fn complete_boxed(
+        state: Box<State>,
+        rule: &VirtualAttack,
+        host: &dyn RuleHost,
+    ) -> Result<(Box<State>, Box<TraceEvent>), String> {
         let owner = resolve_target_id(&rule.owner)?;
-        let state = AttackPlay::leave(state, owner, None, host)?;
+        let state = AttackPlay::leave_boxed(state, owner, None, host)?;
         let event = Event::count(EventType::AttackPlayed, owner, 1)?;
-        let state = Reactions::record(state, &event, host)?;
-        let mut trace = TraceEvent::new("virtual_attack_finished");
+        let state = reactions_record(state, &event, host)?;
+        let mut trace = Box::new(TraceEvent::new("virtual_attack_finished"));
         trace.owner = Some(owner.to_owned());
         Ok((state, trace))
     }
