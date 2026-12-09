@@ -237,11 +237,25 @@ impl ElixirOracle {
         resp.legal_actions
     }
 
+    pub fn start(&mut self, combat: &Value) -> StepResult {
+        self.call(&json!({
+            "op": "start",
+            "combat": combat,
+        }))
+    }
+
     pub fn step(&mut self, combat: &Value, action: &Value) -> StepResult {
         self.call(&json!({
             "op": "step",
             "combat": combat,
             "action": action,
+        }))
+    }
+
+    pub fn resume_run_item(&mut self, combat: &Value) -> StepResult {
+        self.call(&json!({
+            "op": "resume_run_item",
+            "combat": combat,
         }))
     }
 

@@ -297,10 +297,26 @@ defmodule SpireCoreOracle do
     %{legal_actions: encode_legal_actions(combat)}
   end
 
+  defp handle(%{"op" => "start", "combat" => combat_doc}) do
+    combat = combat_doc |> doc_to_json() |> Codec.decode_combat()
+    {next, trace} = Combat.start(combat)
+
+    combat_summary(next)
+    |> Map.put(:trace_ops, Enum.map(trace, &Atom.to_string(&1.op)))
+  end
+
   defp handle(%{"op" => "step", "combat" => combat_doc, "action" => action_doc}) do
     combat = combat_doc |> doc_to_json() |> Codec.decode_combat()
     action = action_doc |> doc_to_json() |> Codec.decode_combat_action()
     {next, trace} = Combat.step(combat, action)
+
+    combat_summary(next)
+    |> Map.put(:trace_ops, Enum.map(trace, &Atom.to_string(&1.op)))
+  end
+
+  defp handle(%{"op" => "resume_run_item", "combat" => combat_doc}) do
+    combat = combat_doc |> doc_to_json() |> Codec.decode_combat()
+    {next, trace} = Combat.resume_run_item(combat)
 
     combat_summary(next)
     |> Map.put(:trace_ops, Enum.map(trace, &Atom.to_string(&1.op)))
