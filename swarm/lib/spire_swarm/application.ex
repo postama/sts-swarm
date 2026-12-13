@@ -4,7 +4,10 @@ defmodule SpireSwarm.Application do
 
   @impl true
   def start(_type, _args) do
-    children = if Popcorn.JS.available?(), do: [SpireSwarm.Worker], else: []
-    Supervisor.start_link(children, strategy: :one_for_one)
+    children = [
+      SpireSwarm.Control
+    ]
+
+    Supervisor.start_link(children, strategy: :one_for_one, name: SpireSwarm.Supervisor)
   end
 end

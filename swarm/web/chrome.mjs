@@ -17,26 +17,14 @@ export async function waitFor(read, label, timeout = 120_000) {
 
 export function inspectorPlayback(evaluate, tab, selector, modelRevision) {
   return evaluate(tab, `(async () => {
-    const { Popcorn } = await import("/out/index.mjs");
     const calls = [];
     let workerMs = 0;
     let modelReads = 0;
-    const call = Popcorn.prototype.call;
     const prevHook = globalThis.__spireRustEngineHook;
     const get = IDBObjectStore.prototype.get;
     globalThis.__spireRustEngineHook = (name, ms) => {
       calls.push(name);
       workerMs += ms;
-    };
-    Popcorn.prototype.call = async function (worker, args, options) {
-      if (worker !== "spire_swarm_worker") return call.call(this, worker, args, options);
-      calls.push(args[0]);
-      const start = performance.now();
-      try {
-        return await call.call(this, worker, args, options);
-      } finally {
-        workerMs += performance.now() - start;
-      }
     };
     IDBObjectStore.prototype.get = function (key) {
       if (Array.isArray(key) && key.at(-1) === ${JSON.stringify(modelRevision)}) modelReads++;
@@ -59,7 +47,6 @@ export function inspectorPlayback(evaluate, tab, selector, modelRevision) {
     } finally {
       clearTimeout(timeout);
       observer.disconnect();
-      Popcorn.prototype.call = call;
       globalThis.__spireRustEngineHook = prevHook;
       IDBObjectStore.prototype.get = get;
     }

@@ -37,7 +37,7 @@ try {
   if (ui.status !== 0) throw new Error("Vite build failed. Install UI dependencies with npm ci --prefix ui.");
 
   const { engine_version: engineVersion } = JSON.parse(await readFile(join(web, "engine-version.json"), "utf8"));
-  const runtimeAssets = ["worker_pool.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
+  const runtimeAssets = ["control_vm.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
   for (const asset of ["engine-version.json", ...runtimeAssets]) {
     const dest = join(staging, asset);
     await mkdir(dirname(dest), { recursive: true });
