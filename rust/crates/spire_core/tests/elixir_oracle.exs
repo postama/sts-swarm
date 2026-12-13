@@ -1,4 +1,4 @@
-# Differential Conformance Oracle for `spire_core` (Phase 2)
+# Differential Conformance Oracle for `spire_core` (Phases 2–3)
 #
 # Invoked from `sim/` without modifying any `:spire` source or test files:
 #   cd sim && MIX_OS_CONCURRENCY_LOCK=0 mix run ../rust/crates/spire_core/tests/elixir_oracle.exs
@@ -23,12 +23,34 @@ defmodule SpireCoreOracle do
     Quantity,
     Reactions,
     RNG,
+    Run,
+    RunItems,
     State,
     Target,
     Zones
   }
 
-  alias Spire.Content.BoardGame.{Cards, Encounters, Potions, Relics}
+  alias Spire.Content.BoardGame.{Cards, Encounters, Maps, Potions, Relics}
+
+  @characters %{
+    "ironclad" => :ironclad,
+    "silent" => :silent,
+    "defect" => :defect,
+    "watcher" => :watcher
+  }
+
+  @act_keys %{
+    "ruby" => :ruby,
+    "sapphire" => :sapphire,
+    "emerald" => :emerald
+  }
+
+  @regions %{
+    "exordium" => :exordium,
+    "city" => :city,
+    "beyond" => :beyond,
+    "ending" => :ending
+  }
 
   @combat_starters %{
     "ironclad" => {10, "R", 5, 4, ["BGBash"], "BoardGame:BurningBlood"},
@@ -89,6 +111,10 @@ defmodule SpireCoreOracle do
         "state" -> roundtrip(json, &Codec.decode_state/1, &Codec.encode_state/1)
         "potion" -> roundtrip(json, &Codec.decode_potion/1, &Codec.encode_potion/1)
         "relic" -> roundtrip(json, &Codec.decode_relic/1, &Codec.encode_relic/1)
+        "run_item_action" -> roundtrip(json, &Codec.decode_run_item_action/1, &Codec.encode_run_item_action/1)
+        "run_action" -> roundtrip(json, &Codec.decode_run_action/1, &Codec.encode_run_action/1)
+        "run_items" -> roundtrip(json, &Codec.decode_run_items/1, &Codec.encode_run_items/1)
+        "run" -> roundtrip(json, &Codec.decode_run/1, &Codec.encode_run/1)
         other -> raise ArgumentError, "unsupported codec kind: #{other}"
       end
 
@@ -432,9 +458,464 @@ defmodule SpireCoreOracle do
     }
   end
 
+  # ============================================================================
+  # Phase 3 Run-Level Oracle Operations
+  # ============================================================================
+
+  defp handle(%{"op" => "build_board_game_run"} = req) do
+    run = build_board_game_run_struct(req)
+    run_summary(run, true)
+  end
+
+  defp handle(%{"op" => "run_observe", "run" => run_doc}) do
+    run = run_doc |> doc_to_json() |> Codec.decode_run()
+    %{observe: serialize_run_observe(Run.observe(run))}
+  end
+
+  defp handle(%{"op" => "run_step", "run" => run_doc, "action" => action_doc}) do
+    run = run_doc |> doc_to_json() |> Codec.decode_run()
+    action = action_doc |> doc_to_json() |> Codec.decode_run_action()
+    next = Run.step(run, action)
+    run_summary(next, true)
+  end
+
+  defp handle(%{"op" => "run_consequence_preview", "run" => run_doc, "action" => action_doc}) do
+    run = run_doc |> doc_to_json() |> Codec.decode_run()
+    action = action_doc |> doc_to_json() |> Codec.decode_run_action()
+
+    %{
+      consequence: serialize_consequence(Consequence.preview(run, action)),
+      preview: serialize_run_preview(Run.preview(run, action))
+    }
+  end
+
+  defp handle(%{"op" => "run_step_trace"} = req) do
+    run =
+      case req do
+        %{"run" => run_doc} when not is_nil(run_doc) ->
+          run_doc |> doc_to_json() |> Codec.decode_run()
+
+        %{"spec" => spec} when is_map(spec) ->
+          build_board_game_run_struct(spec)
+
+        _ ->
+          build_board_game_run_struct(req)
+      end
+
+    include_consequence = Map.get(req, "include_consequence", false)
+    include_preview = Map.get(req, "include_preview", false)
+    include_preview_transition = Map.get(req, "include_preview_transition", false)
+    include_encoded_run = Map.get(req, "include_encoded_run", true)
+
+    initial = run_summary(run, include_encoded_run)
+
+    {steps, final_run} =
+      case Map.get(req, "actions") do
+        actions when is_list(actions) ->
+          do_run_scripted_trace(
+            run,
+            actions,
+            include_consequence,
+            include_preview,
+            include_preview_transition,
+            include_encoded_run,
+            []
+          )
+
+        nil ->
+          max_steps = Map.get(req, "max_steps", 64)
+          policy = Map.get(req, "policy", "first")
+          seed = Map.get(req, "seed", 0)
+
+          do_run_policy_trace(
+            run,
+            max_steps,
+            policy,
+            RNG.new(seed),
+            include_consequence,
+            include_preview,
+            include_preview_transition,
+            include_encoded_run,
+            []
+          )
+      end
+
+    %{
+      initial: initial,
+      steps: steps,
+      final: run_summary(final_run, true)
+    }
+  end
+
   defp handle(%{"op" => other}) do
     raise ArgumentError, "unknown oracle op: #{other}"
   end
+
+  defp build_board_game_run_struct(req) do
+    character_str = Map.get(req, "character", "ironclad")
+    character = Map.fetch!(@characters, character_str)
+    seed = Map.get(req, "seed", 0)
+    map_seed = Map.get(req, "map_seed", seed)
+    ascension = Map.get(req, "ascension", 0)
+    act_four_unlocked = Map.get(req, "act_four_unlocked", false)
+    act_key_strs = Map.get(req, "act_keys", [])
+    colorless_unlocked = Map.get(req, "colorless_unlocked", false)
+    claw_pack_count = Map.get(req, "claw_pack_count", Map.get(req, "claw", 0))
+    target_region_str = Map.get(req, "region")
+    neow = Map.get(req, "neow", target_region_str in [nil, "exordium"])
+    extra_cards = Map.get(req, "extra_cards", [])
+    extra_relics = Map.get(req, "extra_relics", [])
+    potion_keys = Map.get(req, "potions", [])
+    hp_override = Map.get(req, "hp")
+    event_seed = Map.get(req, "event_seed")
+
+    unless is_integer(ascension) and ascension in 0..13 do
+      raise ArgumentError, "ascension must be in 0..13"
+    end
+
+    act_keys = Enum.map(act_key_strs, &Map.fetch!(@act_keys, &1))
+
+    {base_max_hp, color, strikes, defends, unique, starter_relic} =
+      Map.fetch!(@combat_starters, character_str)
+
+    hp =
+      case hp_override do
+        nil -> base_max_hp
+        v when is_integer(v) -> min(v, base_max_hp)
+      end
+
+    if hp < 1, do: raise(ArgumentError, "starting HP must be positive")
+
+    card_defs = Cards.all()
+    relic_defs = Relics.all()
+    potion_defs = Potions.all()
+
+    starter_keys =
+      List.duplicate("BGStrike_" <> color, strikes) ++
+        List.duplicate("BGDefend_" <> color, defends) ++
+        unique ++
+        extra_cards
+
+    {deck_copies, definitions_map} =
+      starter_keys
+      |> Enum.with_index()
+      |> Enum.reduce({[], %{}}, fn {key, idx}, {copies, defs} ->
+        card = Map.fetch!(card_defs, key)
+        copy_id = "card/#{idx}"
+        {[copy_id | copies], Map.put(defs, key, card)}
+      end)
+
+    deck_copies = Enum.reverse(deck_copies)
+    copy_map = Enum.zip(deck_copies, starter_keys) |> Map.new()
+    catalog = Catalog.new(Map.values(definitions_map), copy_map)
+
+    player = Actor.new(:player, hp, base_max_hp)
+    potions = Enum.map(potion_keys, &Map.fetch!(potion_defs, &1))
+
+    state =
+      State.new(%{"player" => player})
+      |> PotionInventory.put("player", PotionInventory.for_ascension(potions, ascension))
+
+    items = RunItems.new(state, "player", catalog, deck_copies)
+
+    items =
+      if extra_relics == [] do
+        items
+      else
+        Enum.reduce(
+          Enum.uniq([starter_relic, "BoardGame:BGTheDieRelic" | extra_relics]),
+          items,
+          fn key, acc ->
+            RunItems.equip(acc, Map.fetch!(relic_defs, key))
+          end
+        )
+      end
+
+    maps = Maps.generate(map_seed)
+
+    opts =
+      [
+        seed: seed,
+        ascension: ascension,
+        act_four_unlocked: act_four_unlocked,
+        act_keys: act_keys,
+        colorless_unlocked: colorless_unlocked,
+        claw_pack_count: claw_pack_count,
+        neow: neow
+      ] ++ if(event_seed != nil, do: [event_seed: event_seed], else: [])
+
+    run = Run.board_game(items, maps, character, opts)
+
+    case target_region_str do
+      nil ->
+        run
+
+      region_str ->
+        target_region = Map.fetch!(@regions, region_str)
+        advance_to_region(run, target_region)
+    end
+  end
+
+  defp advance_to_region(%{region: target} = run, target), do: run
+
+  defp advance_to_region(run, target_region) do
+    unless RunItems.settled?(run.items) do
+      raise ArgumentError, "cannot advance region while run items are unsettled"
+    end
+
+    steps =
+      case {run.region, target_region} do
+        {:exordium, :city} -> 1
+        {:exordium, :beyond} -> 2
+        {:exordium, :ending} -> 3
+        {:city, :beyond} -> 1
+        {:city, :ending} -> 2
+        {:beyond, :ending} -> 1
+        _ -> raise ArgumentError, "cannot advance backwards to #{target_region}"
+      end
+
+    Enum.reduce(1..steps, run, fn _, acc ->
+      acc
+      |> Map.put(:phase, :boss_defeated)
+      |> Map.put(:opening, nil)
+      |> Run.step(:advance_region)
+    end)
+  end
+
+  defp do_run_scripted_trace(
+         run,
+         [],
+         _inc_cons,
+         _inc_prev,
+         _inc_pt,
+         _inc_enc,
+         acc
+       ),
+       do: {Enum.reverse(acc), run}
+
+  defp do_run_scripted_trace(
+         run,
+         [action_doc | rest],
+         inc_cons,
+         inc_prev,
+         inc_pt,
+         inc_enc,
+         acc
+       ) do
+    action = action_doc |> doc_to_json() |> Codec.decode_run_action()
+    {entry, next} = execute_run_trace_step(run, action, inc_cons, inc_prev, inc_pt, inc_enc)
+    do_run_scripted_trace(next, rest, inc_cons, inc_prev, inc_pt, inc_enc, [entry | acc])
+  end
+
+  defp do_run_policy_trace(
+         run,
+         0,
+         _policy,
+         _rng,
+         _inc_cons,
+         _inc_prev,
+         _inc_pt,
+         _inc_enc,
+         acc
+       ),
+       do: {Enum.reverse(acc), run}
+
+  defp do_run_policy_trace(
+         run,
+         remaining,
+         policy,
+         rng,
+         inc_cons,
+         inc_prev,
+         inc_pt,
+         inc_enc,
+         acc
+       ) do
+    actions = Run.legal_actions(run)
+
+    if actions == [] do
+      {Enum.reverse(acc), run}
+    else
+      {action, rng} = pick_action(actions, policy, rng)
+      {entry, next} = execute_run_trace_step(run, action, inc_cons, inc_prev, inc_pt, inc_enc)
+
+      do_run_policy_trace(
+        next,
+        remaining - 1,
+        policy,
+        rng,
+        inc_cons,
+        inc_prev,
+        inc_pt,
+        inc_enc,
+        [entry | acc]
+      )
+    end
+  end
+
+  defp execute_run_trace_step(run, action, inc_cons, inc_prev, inc_pt, inc_enc) do
+    action_json = JSON.decode!(Codec.encode_run_action(action))
+
+    consequence =
+      if inc_cons do
+        serialize_consequence(Consequence.preview(run, action))
+      else
+        nil
+      end
+
+    preview =
+      if inc_prev do
+        serialize_run_preview(Run.preview(run, action))
+      else
+        nil
+      end
+
+    preview_transition =
+      if inc_pt do
+        serialize_run_preview_transition(Run.preview_transition(run, action))
+      else
+        nil
+      end
+
+    next = Run.step(run, action)
+
+    entry = %{
+      action: action_json,
+      observe: serialize_run_observe(Run.observe(next)),
+      legal_actions: encode_run_legal_actions(next),
+      encoded_run: if(inc_enc, do: JSON.decode!(Codec.encode_run(next)), else: nil),
+      phase: Atom.to_string(next.phase),
+      region: Atom.to_string(next.region),
+      floor: next.floor,
+      rng_state: next.rng.state,
+      state_rng_state: next.items.state.rng.state,
+      consequence: consequence,
+      preview: preview,
+      preview_transition: preview_transition
+    }
+
+    {entry, next}
+  end
+
+  defp run_summary(run, include_encoded_run) do
+    %{
+      run: if(include_encoded_run, do: JSON.decode!(Codec.encode_run(run)), else: nil),
+      observe: serialize_run_observe(Run.observe(run)),
+      legal_actions: encode_run_legal_actions(run),
+      phase: Atom.to_string(run.phase),
+      region: Atom.to_string(run.region),
+      floor: run.floor,
+      rng_state: run.rng.state,
+      state_rng_state: run.items.state.rng.state
+    }
+  end
+
+  defp encode_run_legal_actions(run) do
+    run
+    |> Run.legal_actions()
+    |> Enum.map(fn action ->
+      JSON.decode!(Codec.encode_run_action(action))
+    end)
+  end
+
+  defp serialize_run_observe(obs) do
+    obs
+    |> Map.update!(:map, fn map ->
+      Map.update!(map, :paths, fn paths ->
+        Enum.map(paths, fn {from, to} -> [from, to] end)
+      end)
+    end)
+    |> Map.update!(:items, &serialize_run_items_observe/1)
+    |> Map.update!(:combat, fn
+      nil -> nil
+      combat -> serialize_combat_observe(combat)
+    end)
+    |> Map.update!(:legal_actions, fn actions ->
+      Enum.map(actions, &(Codec.encode_run_action(&1) |> JSON.decode!()))
+    end)
+    |> serialize_observe_term()
+  end
+
+  defp serialize_run_items_observe(items_obs) do
+    items_obs
+    |> Map.update!(:deck, fn deck ->
+      Enum.map(deck, fn {copy, card} -> [copy, serialize_observe_term(card)] end)
+    end)
+    |> Map.update!(:legal_actions, fn actions ->
+      Enum.map(actions, &(Codec.encode_run_item_action(&1) |> JSON.decode!()))
+    end)
+  end
+
+  defp serialize_combat_observe(combat_obs) do
+    combat_obs
+    |> Map.update!(:legal_actions, fn actions ->
+      Enum.map(actions, &(Codec.encode_combat_action(&1) |> JSON.decode!()))
+    end)
+    |> serialize_observe_term()
+  end
+
+  defp serialize_run_preview(%{scope: :run} = preview) do
+    preview
+    |> Map.update!(:observation, &serialize_run_observe/1)
+    |> serialize_term()
+  end
+
+  defp serialize_run_preview(%{scope: :combat} = preview) do
+    preview
+    |> Map.update!(:observation, &serialize_combat_observe/1)
+    |> serialize_term()
+  end
+
+  defp serialize_run_preview_transition(%{scope: :combat, combat: combat} = pt) do
+    %{
+      scope: "combat",
+      status: Atom.to_string(Map.get(pt, :status, :resolved)),
+      blocked_effect: serialize_term(Map.get(pt, :blocked_effect)),
+      combat: JSON.decode!(Codec.encode_combat(combat)),
+      trace_ops: Enum.map(pt.trace, &Atom.to_string(&1.op))
+    }
+  end
+
+  defp serialize_run_preview_transition(%{scope: :run, run: next} = pt) do
+    %{
+      scope: "run",
+      status: Atom.to_string(Map.get(pt, :status, :resolved)),
+      blocked_effect: serialize_term(Map.get(pt, :blocked_effect)),
+      run: JSON.decode!(Codec.encode_run(next)),
+      trace: serialize_term(pt.trace)
+    }
+  end
+
+  defp serialize_observe_term(%MapSet{} = set) do
+    set
+    |> Enum.map(&serialize_observe_term/1)
+    |> Enum.sort_by(&encode_canonical/1)
+  end
+
+  defp serialize_observe_term(%_{} = struct) do
+    struct
+    |> Map.from_struct()
+    |> serialize_observe_term()
+  end
+
+  defp serialize_observe_term(map) when is_map(map) do
+    Map.new(map, fn {k, v} ->
+      {key_to_string(k), serialize_observe_term(v)}
+    end)
+  end
+
+  defp serialize_observe_term(list) when is_list(list) do
+    Enum.map(list, &serialize_observe_term/1)
+  end
+
+  defp serialize_observe_term(tuple) when is_tuple(tuple) do
+    tuple |> Tuple.to_list() |> Enum.map(&serialize_observe_term/1)
+  end
+
+  defp serialize_observe_term(nil), do: nil
+  defp serialize_observe_term(bool) when is_boolean(bool), do: bool
+  defp serialize_observe_term(atom) when is_atom(atom), do: Atom.to_string(atom)
+  defp serialize_observe_term(other), do: other
 
   defp do_rollout(combat, 0, _policy, _rng, _inc, acc), do: {Enum.reverse(acc), combat}
 
