@@ -10,14 +10,13 @@ use std::collections::HashMap;
 
 use crate::baseline;
 use crate::belief::{self, KnownDeck};
-use crate::features::prepare_combat_frame_direct;
+use crate::features::prepare_combat_fast_frame;
 use crate::model_observation::{
     combat_obs_key, CombatActionRef, CombatObsKey, StaticObservationCache,
 };
-use crate::nn::{Prediction, Stw2Model};
+use crate::nn::{FastInferenceContext, Prediction, Stw2Model};
 use crate::position::{self, ActionPreview, DirectPositionFrame, FrameOptions, PositionFrame};
 use crate::rng::Rng;
-use crate::tensor::tactical_vocab;
 use crate::types::Combat;
 
 /// Default MCTS search depth (`@depth` in `CampaignSelfPlay`).
@@ -123,7 +122,7 @@ pub fn run_search_with_model(
     config: &SearchConfig,
     cache: &StaticObservationCache,
 ) -> Result<SearchResult, String> {
-    let vocab = tactical_vocab();
+    let mut ctx = FastInferenceContext::new();
     let root_direct = root_frame.map(|f| DirectPositionFrame {
         actions: f.actions.clone(),
         previews: f.previews.clone(),
@@ -132,8 +131,8 @@ pub fn run_search_with_model(
                      actions: &[CombatActionRef],
                      previews: &[ActionPreview]|
      -> Result<SearchGuideOutput, String> {
-        let prepared = prepare_combat_frame_direct(c, actions, previews, cache)?;
-        let pred = model.try_predict_frame(&prepared, vocab)?;
+        let prepared = prepare_combat_fast_frame(c, actions, previews, cache)?;
+        let pred = model.predict_fast_frame(&prepared, &mut ctx)?;
         Ok(SearchGuideOutput::from(pred))
     };
     run_search_direct(

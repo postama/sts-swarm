@@ -11,13 +11,15 @@ use crate::baseline;
 use crate::belief::{self, KnownDeck};
 use crate::catalog::Potion;
 use crate::consequence::{Consequence, RunConsequence, RunOrCombatConsequence};
-use crate::features::{prepare_combat_frame_direct, prepare_position_frame, ElixirTerm};
+use crate::features::{
+    prepare_combat_fast_frame, prepare_combat_frame_direct, prepare_position_frame, ElixirTerm,
+};
 use crate::merchant::ShopAction;
 use crate::model_observation::{
     engine_combat_action_with_cache, engine_run_action, observe_run_with_cache, CombatActionRef,
     EventPaymentRef, RewardActionRef, RunActionRef, RunItemActionRef, StaticObservationCache,
 };
-use crate::nn::CampaignModel;
+use crate::nn::{CampaignModel, FastInferenceContext};
 use crate::policy::{self, PolicyMode, PolicySelection};
 use crate::position::{self, ActionPreview, FrameOptions, PositionFrame, PositionOutcome};
 use crate::rng::Rng;
@@ -227,11 +229,15 @@ pub trait CampaignDriver {
 /// storing [`PreparedFrame`] records.
 pub struct ModelCampaignDriver<'a> {
     model: &'a CampaignModel,
+    tactical_ctx: FastInferenceContext,
 }
 
 impl<'a> ModelCampaignDriver<'a> {
     pub fn new(model: &'a CampaignModel) -> Self {
-        Self { model }
+        Self {
+            model,
+            tactical_ctx: FastInferenceContext::new(),
+        }
     }
 }
 
@@ -276,11 +282,11 @@ impl CampaignDriver for ModelCampaignDriver<'_> {
         previews: &[ActionPreview],
         cache: &StaticObservationCache,
     ) -> Result<SearchGuideOutput, String> {
-        let prepared = prepare_combat_frame_direct(combat, actions, previews, cache)?;
+        let prepared = prepare_combat_fast_frame(combat, actions, previews, cache)?;
         let pred = self
             .model
             .tactical
-            .try_predict_frame(&prepared, tactical_vocab())?;
+            .predict_fast_frame(&prepared, &mut self.tactical_ctx)?;
         Ok(SearchGuideOutput::from(pred))
     }
 

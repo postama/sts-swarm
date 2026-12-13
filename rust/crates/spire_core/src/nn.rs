@@ -1,9 +1,11 @@
 //! Float32 Encode-Board-Once Transformer inference and STW2/SWC2 model codecs.
 
+use std::collections::HashMap;
+
 use crate::tensor::{
-    prepare_batch, strategic_vocab, tactical_vocab, unpack_sti2, PreparedFrame, Sti2Batch, Vocab,
-    ACTION_SCALAR_WIDTH, ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH, TOKEN_NUMBER_WIDTH,
-    UNKNOWN_TOKEN_ID,
+    prepare_batch, strategic_vocab, tactical_vocab, unpack_sti2, EncodedToken, FastPreparedFrame,
+    PreparedFrame, Sti2Batch, Vocab, ACTION_SCALAR_WIDTH, ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH,
+    JOIN_CHANNELS, MAX_ACTORS, TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
 };
 
 pub const STW2_MAGIC: u32 = 0x3257_5453; // "STW2" little-endian
@@ -283,6 +285,286 @@ impl Stw2Model {
     ) -> Result<Prediction, String> {
         let batch = prepare_batch(std::slice::from_ref(frame), vocab)?;
         Ok(self.predict_batch(&batch).pop().unwrap())
+    }
+
+    /// Zero-batch-packing `B=1` Float32 inference directly on a pre-tokenized [`FastPreparedFrame`],
+    /// reusing scratch buffers and memoizing pooled embeddings for immutable static entities.
+    ///
+    /// Produces bit-for-bit identical Float32 outputs to `try_predict_frame` on the equivalent
+    /// `PreparedFrame`.
+    pub fn predict_fast_frame(
+        &self,
+        frame: &FastPreparedFrame,
+        ctx: &mut FastInferenceContext,
+    ) -> Result<Prediction, String> {
+        let entity_count = frame.entities.len();
+        let action_count = frame.actions.len();
+        let actor_count = frame.actors.len();
+        if entity_count == 0 || action_count == 0 || actor_count > MAX_ACTORS {
+            return Err(format!(
+                "Invalid fast frame dimensions: entities={entity_count}, actions={action_count}, actors={actor_count}"
+            ));
+        }
+
+        let width = self.config.width;
+        let heads = self.config.heads;
+        let token_width = self.token_width;
+        let entity_width = token_width + ENTITY_FIELD_WIDTH;
+        let actor_width = width + ACTOR_DELTA_WIDTH;
+        let action_width = 6 * width + token_width + ACTION_SCALAR_WIDTH;
+
+        let scratch = &mut ctx.scratch;
+        scratch.fields.clear();
+        scratch.fields.resize(entity_count * entity_width, 0.0);
+
+        for (e, entity) in frame.entities.iter().enumerate() {
+            let dst = e * entity_width;
+            if let Some(key) = entity.dedup_key {
+                if let Some(cached_vec) = ctx.pooled_static.get(&key) {
+                    scratch.fields[dst..dst + token_width].copy_from_slice(cached_vec);
+                } else {
+                    self.pool_single_tokens(
+                        &entity.tokens,
+                        &mut scratch.mech_features,
+                        &mut scratch.mech_tokens,
+                        &mut scratch.mech_scores,
+                        &mut scratch.fields[dst..dst + token_width],
+                    );
+                    ctx.pooled_static
+                        .insert(key, scratch.fields[dst..dst + token_width].to_vec());
+                }
+            } else {
+                self.pool_single_tokens(
+                    &entity.tokens,
+                    &mut scratch.mech_features,
+                    &mut scratch.mech_tokens,
+                    &mut scratch.mech_scores,
+                    &mut scratch.fields[dst..dst + token_width],
+                );
+            }
+            scratch.fields[dst + token_width..dst + entity_width].copy_from_slice(&entity.fields);
+        }
+
+        dense(&self.entities, &scratch.fields, &mut scratch.hidden, true);
+
+        for block in &self.blocks {
+            rms_norm(
+                &block.attention_norm_gamma,
+                &scratch.hidden,
+                width,
+                &mut scratch.normalized,
+            );
+            dense(&block.query, &scratch.normalized, &mut scratch.q, false);
+            dense(&block.key, &scratch.normalized, &mut scratch.k, false);
+            dense(&block.value, &scratch.normalized, &mut scratch.v, false);
+            attention(
+                &scratch.q,
+                &scratch.k,
+                &scratch.v,
+                width,
+                heads,
+                &mut scratch.attended,
+                &mut scratch.attn_scores,
+            );
+            dense(&block.output, &scratch.attended, &mut scratch.proj, false);
+            add_slices(&scratch.hidden, &scratch.proj, &mut scratch.residual);
+
+            rms_norm(
+                &block.ffn_norm_gamma,
+                &scratch.residual,
+                width,
+                &mut scratch.normalized,
+            );
+            dense(&block.ffn, &scratch.normalized, &mut scratch.proj, true);
+            add_slices(&scratch.residual, &scratch.proj, &mut scratch.hidden);
+        }
+
+        scratch.board.clear();
+        scratch.board.resize(2 * width, 0.0);
+        for entity in 0..entity_count {
+            let src = entity * width;
+            for j in 0..width {
+                scratch.board[j] += scratch.hidden[src + j];
+            }
+        }
+        let denom = entity_count.max(1) as f32;
+        for j in 0..width {
+            scratch.board[j] /= denom;
+        }
+        scratch.board[width..2 * width].copy_from_slice(&scratch.hidden[0..width]);
+
+        dense(
+            &self.value_hidden,
+            &scratch.board,
+            &mut scratch.value_hidden,
+            true,
+        );
+        dense(
+            &self.value,
+            &scratch.value_hidden,
+            &mut scratch.value_logits,
+            false,
+        );
+        let value = [
+            1.0 / (1.0 + (-scratch.value_logits[0]).exp()),
+            1.0 / (1.0 + (-scratch.value_logits[1]).exp()),
+        ];
+
+        scratch.action_features.clear();
+        scratch
+            .action_features
+            .resize(action_count * action_width, 0.0);
+        scratch.effect_actions.clear();
+        scratch.effect_actors.clear();
+        scratch.effect_slots.clear();
+
+        for (a, action) in frame.actions.iter().enumerate() {
+            if action.deltas.len() > actor_count || action.affected.len() > actor_count {
+                return Err(format!(
+                    "Action actor data exceeds actors={actor_count}: deltas={}, affected={}",
+                    action.deltas.len(),
+                    action.affected.len()
+                ));
+            }
+            let offset = a * action_width;
+            scratch.action_features[offset..offset + 2 * width].copy_from_slice(&scratch.board);
+            self.pool_single_tokens(
+                &action.tokens,
+                &mut scratch.mech_features,
+                &mut scratch.mech_tokens,
+                &mut scratch.mech_scores,
+                &mut scratch.action_features[offset + 6 * width..offset + 6 * width + token_width],
+            );
+            scratch.action_features[offset + 6 * width + token_width..offset + action_width]
+                .copy_from_slice(&action.scalars);
+
+            for join in &action.joins {
+                if join.weight == 0.0 {
+                    continue;
+                }
+                if join.channel < 0 || join.channel >= JOIN_CHANNELS as i32 || join.slot < 0 {
+                    return Err(format!(
+                        "Invalid action join: slot={}, channel={}",
+                        join.slot, join.channel
+                    ));
+                }
+                let slot = join.slot as usize * width;
+                let to = offset + (2 + join.channel as usize) * width;
+                let weight = join.weight;
+                for j in 0..width {
+                    scratch.action_features[to + j] += scratch.hidden[slot + j] * weight;
+                }
+            }
+
+            for (m, &aff) in action.affected.iter().enumerate() {
+                if aff != 0.0 {
+                    scratch.effect_actions.push(a);
+                    scratch.effect_actors.push(m);
+                    scratch.effect_slots.push(frame.actors[m] as usize);
+                }
+            }
+        }
+
+        if !scratch.effect_actions.is_empty() {
+            let effect_count = scratch.effect_actions.len();
+            scratch.actor_inputs.clear();
+            scratch.actor_inputs.resize(effect_count * actor_width, 0.0);
+            for i in 0..effect_count {
+                let slot = scratch.effect_slots[i] * width;
+                let dst = i * actor_width;
+                scratch.actor_inputs[dst..dst + width]
+                    .copy_from_slice(&scratch.hidden[slot..slot + width]);
+                let a = scratch.effect_actions[i];
+                let m = scratch.effect_actors[i];
+                scratch.actor_inputs[dst + width..dst + actor_width]
+                    .copy_from_slice(&frame.actions[a].deltas[m]);
+            }
+            dense(
+                &self.actor_effects,
+                &scratch.actor_inputs,
+                &mut scratch.effects,
+                true,
+            );
+            for i in 0..effect_count {
+                let action = scratch.effect_actions[i];
+                let offset = action * action_width + 5 * width;
+                let e_src = i * width;
+                for j in 0..width {
+                    scratch.action_features[offset + j] += scratch.effects[e_src + j];
+                }
+            }
+        }
+
+        dense(
+            &self.action_features,
+            &scratch.action_features,
+            &mut scratch.queries,
+            true,
+        );
+        dense(
+            &self.policy_logits,
+            &scratch.queries,
+            &mut scratch.logits,
+            false,
+        );
+        softmax_in_place(&mut scratch.logits);
+
+        Ok(Prediction {
+            policy: scratch.logits.clone(),
+            value,
+        })
+    }
+
+    fn pool_single_tokens(
+        &self,
+        tokens: &[EncodedToken],
+        features: &mut Vec<f32>,
+        mech_tokens: &mut Vec<f32>,
+        scores: &mut Vec<f32>,
+        out: &mut [f32],
+    ) {
+        out.fill(0.0);
+        let count = tokens.len();
+        if count == 0 {
+            return;
+        }
+        features.clear();
+        features.resize(count * MECHANICS_FEATURE_WIDTH, 0.0);
+        let fallback_tag = (UNKNOWN_TOKEN_ID as usize).min(self.config.vocab_size - 1);
+        for (row, tok) in tokens.iter().enumerate() {
+            let dst_row = row * MECHANICS_FEATURE_WIDTH;
+            for i in 0..3 {
+                let raw_tag = tok.ids[i];
+                let tag = if raw_tag >= 0 && (raw_tag as usize) < self.config.vocab_size {
+                    raw_tag as usize
+                } else {
+                    fallback_tag
+                };
+                let emb_start = tag * TAG_WIDTH;
+                features[dst_row + i * TAG_WIDTH..dst_row + (i + 1) * TAG_WIDTH]
+                    .copy_from_slice(&self.mechanics_tags[emb_start..emb_start + TAG_WIDTH]);
+            }
+            let live = tok.live as usize;
+            features[dst_row + 3 * TAG_WIDTH..dst_row + 3 * TAG_WIDTH + live]
+                .copy_from_slice(&tok.numbers[..live]);
+        }
+
+        dense(&self.mechanics_tokens, features, mech_tokens, true);
+        dense(&self.mechanics_scores, mech_tokens, scores, false);
+
+        let mut total = 0.0f32;
+        for i in 0..count {
+            let weight = scores[i].clamp(-10.0, 10.0).exp();
+            total += weight;
+            let src = i * self.token_width;
+            for j in 0..self.token_width {
+                out[j] += weight * mech_tokens[src + j];
+            }
+        }
+        let denom = total.max(1e-9);
+        for v in out.iter_mut() {
+            *v /= denom;
+        }
     }
 
     /// Unpack `STI2` bytes and run Float32 batch inference.
@@ -601,7 +883,33 @@ impl CampaignModel {
     }
 }
 
+/// Reusable inference scratch buffers and per-model pooled static-entity cache.
+///
+/// Must only be reused across calls against the **same** immutable [`Stw2Model`].
+pub struct FastInferenceContext {
+    scratch: ForwardScratch,
+    pooled_static: HashMap<u64, Vec<f32>>,
+}
+
+impl Default for FastInferenceContext {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl FastInferenceContext {
+    pub fn new() -> Self {
+        Self {
+            scratch: ForwardScratch::new(),
+            pooled_static: HashMap::new(),
+        }
+    }
+}
+
 struct ForwardScratch {
+    mech_features: Vec<f32>,
+    mech_tokens: Vec<f32>,
+    mech_scores: Vec<f32>,
     fields: Vec<f32>,
     hidden: Vec<f32>,
     normalized: Vec<f32>,
@@ -617,6 +925,8 @@ struct ForwardScratch {
     value_logits: Vec<f32>,
     action_features: Vec<f32>,
     effect_rows: Vec<usize>,
+    effect_actions: Vec<usize>,
+    effect_actors: Vec<usize>,
     effect_slots: Vec<usize>,
     actor_inputs: Vec<f32>,
     effects: Vec<f32>,
@@ -627,6 +937,9 @@ struct ForwardScratch {
 impl ForwardScratch {
     fn new() -> Self {
         Self {
+            mech_features: Vec::new(),
+            mech_tokens: Vec::new(),
+            mech_scores: Vec::new(),
             fields: Vec::new(),
             hidden: Vec::new(),
             normalized: Vec::new(),
@@ -642,6 +955,8 @@ impl ForwardScratch {
             value_logits: Vec::new(),
             action_features: Vec::new(),
             effect_rows: Vec::new(),
+            effect_actions: Vec::new(),
+            effect_actors: Vec::new(),
             effect_slots: Vec::new(),
             actor_inputs: Vec::new(),
             effects: Vec::new(),

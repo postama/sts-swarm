@@ -9,9 +9,11 @@ use serde_json::{json, Value};
 
 use crate::catalog::{BoardGameCatalog, Potion};
 use crate::experience::TokenDictionary;
-use crate::features::{prepare_combat_frame_direct, prepare_position_frame};
+use crate::features::{
+    prepare_combat_fast_frame, prepare_combat_frame_direct, prepare_position_frame,
+};
 use crate::model_observation::{canonical_json, CombatActionRef, StaticObservationCache};
-use crate::nn::CampaignModel;
+use crate::nn::{CampaignModel, FastInferenceContext};
 use crate::policy::{self, PolicyMode, PolicySelection};
 use crate::position::{ActionPreview, PositionFrame};
 use crate::rng::Rng;
@@ -325,6 +327,7 @@ fn encode_episode_json(
 struct SelfPlayDriver<'a> {
     model: &'a CampaignModel,
     dictionary: TokenDictionary,
+    tactical_ctx: FastInferenceContext,
 }
 
 impl<'a> SelfPlayDriver<'a> {
@@ -332,6 +335,7 @@ impl<'a> SelfPlayDriver<'a> {
         Self {
             model,
             dictionary: TokenDictionary::new(),
+            tactical_ctx: FastInferenceContext::new(),
         }
     }
 }
@@ -383,11 +387,11 @@ impl CampaignDriver for SelfPlayDriver<'_> {
         previews: &[ActionPreview],
         cache: &StaticObservationCache,
     ) -> Result<SearchGuideOutput, String> {
-        let prepared = prepare_combat_frame_direct(combat, actions, previews, cache)?;
+        let prepared = prepare_combat_fast_frame(combat, actions, previews, cache)?;
         let pred = self
             .model
             .tactical
-            .try_predict_frame(&prepared, tactical_vocab())?;
+            .predict_fast_frame(&prepared, &mut self.tactical_ctx)?;
         Ok(SearchGuideOutput::from(pred))
     }
 
