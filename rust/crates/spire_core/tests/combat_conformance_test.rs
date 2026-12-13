@@ -547,7 +547,7 @@ fn combat_test_parity_victory_combat_end_window_and_choose_option() {
         base.catalog.clone(),
         base.player.clone(),
         base.enemy_order.clone(),
-        base.enemy_rules.clone(),
+        (*base.enemy_rules).clone(),
         CombatOptions {
             phase: Some(CombatPhase::Play),
             turn: Some(1),
@@ -923,8 +923,9 @@ fn combat_test_parity_end_turn_chance_boundary_block_reset_and_enemy_start_kill(
     );
     state = Reactions::register(state, "interrupt".to_owned(), kill_trig).unwrap();
 
-    let mut rules = base.enemy_rules.clone();
-    rules.insert("second".to_owned(), rules["enemy"].clone());
+    let mut rules = (*base.enemy_rules).clone();
+    let enemy_rule = rules["enemy"].clone();
+    rules.insert("second".to_owned(), enemy_rule);
 
     let combat2 = Combat::new(
         state,

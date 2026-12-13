@@ -57,3 +57,22 @@ jobs:
         run: |
           node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
           npm run build --prefix ui
+
+  rust-engine:
+    name: Rust Engine (rust/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.18"
+          otp-version: "27"
+      - name: Format check & Rust workspace tests
+        run: |
+          cargo fmt --manifest-path rust/Cargo.toml --check
+          cargo test --manifest-path rust/Cargo.toml
+          cargo check --manifest-path rust/Cargo.toml -p spire_wasm --target wasm32-unknown-unknown
