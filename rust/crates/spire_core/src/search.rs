@@ -12,7 +12,7 @@ use crate::baseline;
 use crate::belief::{self, KnownDeck};
 use crate::features::prepare_combat_fast_frame;
 use crate::model_observation::{
-    combat_obs_key, CombatActionRef, CombatObsKey, StaticObservationCache,
+    combat_obs_key, CombatActionRef, CombatObsKey, StaticObservationCache, TriggerMemo,
 };
 use crate::nn::{FastInferenceContext, Prediction, Stw2Model};
 use crate::position::{self, ActionPreview, DirectPositionFrame, FrameOptions, PositionFrame};
@@ -310,6 +310,13 @@ where
     let root_node = tree
         .get(&root_key)
         .ok_or_else(|| "search tree missing root observation".to_owned())?;
+    let total_visits: usize = root_node.edges.iter().map(|e| e.visits).sum();
+    if total_visits != config.simulations {
+        return Err(format!(
+            "search root visits ({total_visits}) disagreed with simulation budget ({})",
+            config.simulations
+        ));
+    }
 
     // First-wins argmax on `(edge.visits, edge.total)`, matching Elixir `Enum.max_by`.
     let mut best_edge = &root_node.edges[0];
@@ -345,8 +352,6 @@ where
         policy,
     })
 }
-
-type TriggerMemo = HashMap<(usize, Vec<String>, Vec<(String, i64)>, Vec<(String, i64)>), String>;
 
 #[allow(clippy::too_many_arguments)]
 fn visit_direct<F>(
@@ -492,4 +497,112 @@ fn make_node(
 fn outcome_value(combat: &Combat) -> Result<[f64; 2], String> {
     let out = position::outcome(combat)?;
     Ok([if out.won { 1.0 } else { 0.0 }, out.hp_fraction])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::catalog::BoardGameCatalog;
+    use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
+    use crate::run_decks::Character;
+    use std::sync::Arc;
+
+    #[test]
+    fn standalone_run_search_with_uncached_pattern_and_potion_sums_to_budget() {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("data")
+            .join("board_game_catalog.json");
+        let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
+        let cat = Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
+
+        let mut run = Run::board_game_seeded(
+            Arc::clone(&cat),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 7,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .expect("board_game_seeded");
+        for _ in 0..10 {
+            if run.phase == RunPhase::Combat {
+                break;
+            }
+            let actions = run.legal_actions().expect("legal_actions");
+            let chosen = actions
+                .iter()
+                .find(|a| matches!(a, RunAction::EnterRoom { .. }))
+                .unwrap_or(&actions[0])
+                .clone();
+            run = run.step(&chosen).expect("step");
+        }
+        let mut combat = run.combat.expect("combat");
+        let mut custom_potion = cat.potions.values().next().unwrap().clone();
+        custom_potion.key = "uncached_search_potion".to_owned();
+        combat
+            .state
+            .potions
+            .entry(combat.player.clone())
+            .or_default()
+            .items
+            .push(custom_potion.clone());
+        if let Some(enemy_id) = combat.enemy_order.first().cloned() {
+            let mut rules = (*combat.enemy_rules).clone();
+            if let Some(pattern) = rules.get_mut(&enemy_id) {
+                if let Some(mv) = pattern.script.first_mut() {
+                    mv.next_index = Some(0);
+                }
+            }
+            combat.enemy_rules = crate::types::SharedEnemyRules::new(rules);
+        }
+
+        let z = &combat.state.zones[&combat.player];
+        let mut deck = Vec::new();
+        deck.extend(z.draw.iter().cloned());
+        deck.extend(z.hand.iter().cloned());
+        deck.extend(z.discard.iter().cloned());
+        let mut potion_pool = combat
+            .state
+            .potion_deck
+            .as_deref()
+            .cloned()
+            .unwrap_or_default();
+        if let Some(inv) = combat.state.potions.get(&combat.player) {
+            potion_pool.extend(inv.items.iter().cloned());
+        }
+        let known = KnownDeck::with_potion_pool(deck, potion_pool);
+        let config = SearchConfig {
+            simulations: 6,
+            depth: 8,
+            ..SearchConfig::default()
+        };
+        let mut rng = Rng::new(123);
+        let mut guide = |frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
+            let n = frame.actions.len().max(1);
+            Ok(SearchGuideOutput {
+                policy: vec![1.0 / n as f64; frame.actions.len()],
+                value: [0.5, 0.5],
+            })
+        };
+        // Exercise run_search_with_cache with an explicitly empty cache to test cache-miss stability.
+        let empty_cache = StaticObservationCache::new();
+        let result = run_search_with_cache(
+            &combat,
+            &known,
+            None,
+            &mut rng,
+            &mut guide,
+            &config,
+            &empty_cache,
+        )
+        .expect("run_search_with_cache");
+        let total_visits: usize = result.visits.iter().map(|(_, v)| *v).sum();
+        assert_eq!(total_visits, 6);
+        assert!(result.policy.iter().sum::<f64>() > 0.99);
+    }
 }

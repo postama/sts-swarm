@@ -1054,3 +1054,89 @@ fn prepare_tactical_frame_validation_errors() {
     let err = prepare_tactical_frame(&pf.observation, &pf.actions, &[]).unwrap_err();
     assert!(err.contains("preview"), "unexpected err: {err}");
 }
+
+#[test]
+fn direct_frame_merges_mechanically_equivalent_relics() {
+    let cat = board_game_catalog();
+    let cache = StaticObservationCache::get_or_init_global(&cat).expect("cache");
+    let mut run = Run::board_game_seeded(
+        Arc::clone(&cat),
+        Character::Silent,
+        BoardGameOptions {
+            seed: 42,
+            ascension: 0,
+            ..Default::default()
+        },
+    )
+    .expect("board_game_seeded");
+
+    // Silent starts with Ring of the Snake (draw 2 at start of combat).
+    // Add Bag of Preparation, which has identical normalized combat mechanics.
+    let bag = cat
+        .relics
+        .get("BGBag of Preparation")
+        .expect("BGBag of Preparation relic")
+        .clone();
+
+    for _ in 0..10 {
+        if run.phase == RunPhase::Combat {
+            break;
+        }
+        let actions = run.legal_actions().expect("legal_actions");
+        let chosen = actions
+            .iter()
+            .find(|a| matches!(a, RunAction::EnterRoom { .. }))
+            .unwrap_or(&actions[0])
+            .clone();
+        run = run.step(&chosen).expect("step");
+    }
+    let mut combat = run.combat.expect("combat");
+    let player = combat.player.clone();
+    combat.state = spire_core::powers::RelicOps::install(
+        combat.state,
+        &player,
+        &bag,
+        &spire_core::eval::NoopEvalHost,
+    )
+    .expect("install BGBag of Preparation");
+    let player_powers = combat
+        .state
+        .powers
+        .get(&combat.player)
+        .expect("player powers");
+    let relic_power_count = player_powers
+        .keys()
+        .filter(|k| k.starts_with("@relic/"))
+        .count();
+    assert!(
+        relic_power_count >= 3,
+        "expected Ring of the Snake, The Die Relic, and Bag of Preparation in combat, got {:?}",
+        player_powers.keys().collect::<Vec<_>>()
+    );
+    let pos_frame = position::frame_with_cache(&combat, cache, position::FrameOptions::default())
+        .expect("frame_with_cache");
+    let canonical = spire_core::features::prepare_position_frame(&pos_frame).expect("canonical");
+    let direct = spire_core::features::prepare_combat_frame_direct(
+        &combat,
+        &pos_frame.actions,
+        &pos_frame.previews,
+        cache,
+    )
+    .expect("direct");
+
+    assert_eq!(
+        direct, canonical,
+        "Silent with Ring of the Snake + Bag of Preparation must match canonical frame"
+    );
+    // ROLES = ["context", "player", "enemy", "card", "relic", "power"] => index 4 is relic.
+    let relic_entities: Vec<_> = direct
+        .entities
+        .iter()
+        .filter(|e| (e.fields[4] - 1.0).abs() < 1e-6)
+        .collect();
+    assert_eq!(
+        relic_entities.len(),
+        relic_power_count - 1,
+        "Ring of the Snake and Bag of Preparation must collapse into one relic entity"
+    );
+}

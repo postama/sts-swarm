@@ -7,8 +7,7 @@
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::sync::atomic::{AtomicU32, Ordering as AtomicOrdering};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -141,6 +140,18 @@ pub(crate) struct CombatObsKey {
     encounter_reward_json: Option<String>,
 }
 
+/// Memo table for serialized reaction-trigger signatures keyed by `(Arc pointer, one_shots,
+/// turn_uses, combat_uses)`. Each entry retains a clone of `Shared<BTreeMap<String, Trigger>>`
+/// so the map's `Arc` strong count stays `>= 2` (forcing copy-on-write to a new address on
+/// mutation and preventing address reuse across rollouts for the search's lifetime).
+pub(crate) type TriggerMemo = HashMap<
+    (usize, Vec<String>, Vec<(String, i64)>, Vec<(String, i64)>),
+    (
+        crate::types::Shared<BTreeMap<String, crate::ast::Trigger>>,
+        String,
+    ),
+>;
+
 /// Builds a typed `CombatObsKey` directly from `combat` without building `serde_json::Value`.
 ///
 /// `trigger_memo` caches serialized trigger-bag signatures keyed by the `Arc` pointer of
@@ -149,10 +160,7 @@ pub(crate) struct CombatObsKey {
 pub(crate) fn combat_obs_key(
     combat: &Combat,
     cache: &StaticObservationCache,
-    trigger_memo: &mut HashMap<
-        (usize, Vec<String>, Vec<(String, i64)>, Vec<(String, i64)>),
-        String,
-    >,
+    trigger_memo: &mut TriggerMemo,
 ) -> Result<(CombatObsKey, Vec<CombatActionRef>), String> {
     let state = &combat.state;
     let legal = combat.legal_actions()?;
@@ -440,11 +448,11 @@ pub(crate) fn combat_obs_key(
                 .map(|(k, &v)| (k.clone(), v))
                 .collect(),
         );
-        if let Some(sig) = trigger_memo.get(&memo_key) {
+        if let Some((_, sig)) = trigger_memo.get(&memo_key) {
             sig.clone()
         } else {
             let sig = serialize_visible_triggers(state, &hslots)?;
-            trigger_memo.insert(memo_key, sig.clone());
+            trigger_memo.insert(memo_key, (state.reactions.triggers.clone(), sig.clone()));
             sig
         }
     } else {
@@ -822,10 +830,39 @@ pub(crate) struct CachedEnemyPattern {
     pub die_move_tokens: Vec<PrewalkedEnemyMove>,
 }
 
-static NEXT_DYNAMIC_CACHE_ID: AtomicU32 = AtomicU32::new(0x8000_0001);
+const SEMANTIC_KIND_CARD: u8 = 1;
+const SEMANTIC_KIND_POWER: u8 = 2;
+const SEMANTIC_KIND_POTION: u8 = 3;
+const SEMANTIC_KIND_PATTERN: u8 = 4;
 
-fn next_dynamic_id() -> u32 {
-    NEXT_DYNAMIC_CACHE_ID.fetch_add(1, AtomicOrdering::Relaxed)
+const DYNAMIC_CACHE_LIMIT: usize = 1024;
+
+#[derive(Default)]
+struct SemanticInterner {
+    next_id: u32,
+    ids: HashMap<(u8, String), u32>,
+}
+
+/// Process-wide semantic interner mapping `(entity_kind, canonical_json(normalized))` to a
+/// stable `u32` ID. Guarantees that:
+/// - Mechanically equivalent entities (e.g. Ring of the Snake & Bag of Preparation) share one ID.
+/// - Cache misses on uncached potions/patterns/cards/powers always map to the same ID across
+///   determinized MCTS rollouts and independent `StaticObservationCache` instances.
+fn intern_semantic_id(kind: u8, normalized: &Value) -> u32 {
+    static INTERNER: OnceLock<Mutex<SemanticInterner>> = OnceLock::new();
+    let mutex = INTERNER.get_or_init(|| Mutex::new(SemanticInterner::default()));
+    let key = (kind, canonical_json(normalized));
+    let mut guard = mutex.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(&id) = guard.ids.get(&key) {
+        return id;
+    }
+    guard.next_id = guard
+        .next_id
+        .checked_add(1)
+        .expect("semantic interner ID overflow");
+    let id = guard.next_id;
+    guard.ids.insert(key, id);
+    id
 }
 
 /// Pre-normalized static catalog cache for immutable board-game mechanics.
@@ -835,7 +872,6 @@ fn next_dynamic_id() -> u32 {
 /// on every `observe_combat` / `observe_run` / MCTS expansion call.
 #[derive(Debug, Default)]
 pub struct StaticObservationCache {
-    next_id: u32,
     cards: HashMap<String, Vec<(Card, Arc<CachedCard>)>>,
     powers: HashMap<String, Vec<(Power, Arc<CachedPower>)>>,
     potions: HashMap<String, Vec<(Potion, Arc<CachedPotion>)>>,
@@ -942,13 +978,9 @@ impl StaticObservationCache {
         GLOBAL_CACHE.get()
     }
 
-    fn alloc_id(&mut self) -> u32 {
-        self.next_id += 1;
-        self.next_id
-    }
-
-    fn build_cached_card(id: u32, card: &Card) -> Result<Arc<CachedCard>, String> {
+    fn build_cached_card(card: &Card) -> Result<Arc<CachedCard>, String> {
         let normalized = Arc::new(mechanics(raw_card_mechanics(card)?));
+        let id = intern_semantic_id(SEMANTIC_KIND_CARD, &normalized);
         let tokens = prewalk_value(&normalized, "card", &["entity"], 1);
         Ok(Arc::new(CachedCard {
             id,
@@ -957,8 +989,9 @@ impl StaticObservationCache {
         }))
     }
 
-    fn build_cached_power(id: u32, power: &Power) -> Result<Arc<CachedPower>, String> {
+    fn build_cached_power(power: &Power) -> Result<Arc<CachedPower>, String> {
         let normalized = Arc::new(mechanics(raw_power_mechanics(power)?));
+        let id = intern_semantic_id(SEMANTIC_KIND_POWER, &normalized);
         let tokens = prewalk_value(&normalized, "definition", &["entity", "installed"], 2);
         let term = Arc::new(canonical_term(&normalized));
         Ok(Arc::new(CachedPower {
@@ -969,8 +1002,9 @@ impl StaticObservationCache {
         }))
     }
 
-    fn build_cached_potion(id: u32, potion: &Potion) -> Result<Arc<CachedPotion>, String> {
+    fn build_cached_potion(potion: &Potion) -> Result<Arc<CachedPotion>, String> {
         let normalized = Arc::new(mechanics(raw_potion_mechanics(potion)?));
+        let id = intern_semantic_id(SEMANTIC_KIND_POTION, &normalized);
         let potion_tokens = prewalk_value(&normalized, "potion", &["entity"], 1);
         let offer_tokens = prewalk_value(&normalized, "potion_offer", &["entity"], 1);
         Ok(Arc::new(CachedPotion {
@@ -982,10 +1016,10 @@ impl StaticObservationCache {
     }
 
     fn build_cached_enemy_pattern(
-        id: u32,
         pattern: &EnemyPattern,
     ) -> Result<Arc<CachedEnemyPattern>, String> {
         let normalized = Arc::new(mechanics(raw_enemy_pattern_mechanics(pattern)?));
+        let id = intern_semantic_id(SEMANTIC_KIND_PATTERN, &normalized);
         let pattern_tokens = prewalk_value(&normalized, "pattern", &["entity"], 1);
         let mut script_moves = Vec::with_capacity(pattern.script.len());
         let mut script_move_tokens = Vec::with_capacity(pattern.script.len());
@@ -1019,8 +1053,7 @@ impl StaticObservationCache {
                 return Ok(Arc::clone(existing));
             }
         }
-        let id = self.alloc_id();
-        let entry = Self::build_cached_card(id, card)?;
+        let entry = Self::build_cached_card(card)?;
         self.cards
             .entry(card.key.clone())
             .or_default()
@@ -1034,8 +1067,7 @@ impl StaticObservationCache {
                 return Ok(Arc::clone(existing));
             }
         }
-        let id = self.alloc_id();
-        let entry = Self::build_cached_power(id, power)?;
+        let entry = Self::build_cached_power(power)?;
         self.powers
             .entry(power.key.clone())
             .or_default()
@@ -1049,8 +1081,7 @@ impl StaticObservationCache {
                 return Ok(Arc::clone(existing));
             }
         }
-        let id = self.alloc_id();
-        let entry = Self::build_cached_potion(id, potion)?;
+        let entry = Self::build_cached_potion(potion)?;
         self.potions
             .entry(potion.key.clone())
             .or_default()
@@ -1089,8 +1120,7 @@ impl StaticObservationCache {
                 return Ok(());
             }
         }
-        let id = self.alloc_id();
-        let entry = Self::build_cached_enemy_pattern(id, pattern)?;
+        let entry = Self::build_cached_enemy_pattern(pattern)?;
         self.enemy_patterns.entry(key).or_default().push(entry);
         Ok(())
     }
@@ -1113,7 +1143,10 @@ impl StaticObservationCache {
                     return Ok(Arc::clone(entry));
                 }
             }
-            let entry = Self::build_cached_card(next_dynamic_id(), card)?;
+            let entry = Self::build_cached_card(card)?;
+            if cache.len() >= DYNAMIC_CACHE_LIMIT {
+                cache.clear();
+            }
             cache
                 .entry(card.key.clone())
                 .or_default()
@@ -1145,7 +1178,10 @@ impl StaticObservationCache {
                     return Ok(Arc::clone(entry));
                 }
             }
-            let entry = Self::build_cached_power(next_dynamic_id(), power)?;
+            let entry = Self::build_cached_power(power)?;
+            if cache.len() >= DYNAMIC_CACHE_LIMIT {
+                cache.clear();
+            }
             cache
                 .entry(power.key.clone())
                 .or_default()
@@ -1167,7 +1203,27 @@ impl StaticObservationCache {
                 return Ok(Arc::clone(entry));
             }
         }
-        Self::build_cached_potion(next_dynamic_id(), potion)
+        thread_local! {
+            static DYNAMIC_POTION_CACHE: std::cell::RefCell<HashMap<String, Vec<(Potion, Arc<CachedPotion>)>>> =
+                std::cell::RefCell::new(HashMap::new());
+        }
+        DYNAMIC_POTION_CACHE.with(|cell| {
+            let mut cache = cell.borrow_mut();
+            if let Some(bucket) = cache.get(&potion.key) {
+                if let Some((_, entry)) = bucket.iter().find(|(p, _)| p == potion) {
+                    return Ok(Arc::clone(entry));
+                }
+            }
+            let entry = Self::build_cached_potion(potion)?;
+            if cache.len() >= DYNAMIC_CACHE_LIMIT {
+                cache.clear();
+            }
+            cache
+                .entry(potion.key.clone())
+                .or_default()
+                .push((potion.clone(), Arc::clone(&entry)));
+            Ok(entry)
+        })
     }
 
     /// Looks up a pre-normalized potion, falling back to on-the-fly normalization on miss.
@@ -1215,7 +1271,25 @@ impl StaticObservationCache {
                 return Ok(Arc::clone(entry));
             }
         }
-        Self::build_cached_enemy_pattern(next_dynamic_id(), pattern)
+        thread_local! {
+            static DYNAMIC_PATTERN_CACHE: std::cell::RefCell<
+                HashMap<(usize, usize, Option<i64>), Vec<Arc<CachedEnemyPattern>>>,
+            > = std::cell::RefCell::new(HashMap::new());
+        }
+        DYNAMIC_PATTERN_CACHE.with(|cell| {
+            let mut cache = cell.borrow_mut();
+            if let Some(bucket) = cache.get(&key) {
+                if let Some(entry) = bucket.iter().find(|e| &e.source == pattern) {
+                    return Ok(Arc::clone(entry));
+                }
+            }
+            let entry = Self::build_cached_enemy_pattern(pattern)?;
+            if cache.len() >= DYNAMIC_CACHE_LIMIT {
+                cache.clear();
+            }
+            cache.entry(key).or_default().push(Arc::clone(&entry));
+            Ok(entry)
+        })
     }
 
     /// Looks up a pre-normalized enemy pattern.
@@ -4625,3 +4699,140 @@ fn bag_from_val(v: Value) -> Value {
 // Keep unused import check clean if DieControl is only referenced via mechanics
 #[allow(dead_code)]
 fn _assert_die_control_ref(_: &DieControl) {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
+    use crate::run_decks::Character;
+
+    fn load_test_catalog() -> Arc<BoardGameCatalog> {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("data")
+            .join("board_game_catalog.json");
+        let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
+        Arc::new(BoardGameCatalog::from_json(&raw).expect("parse board_game_catalog.json"))
+    }
+
+    fn start_ironclad_combat(cat: Arc<BoardGameCatalog>, seed: i64) -> Combat {
+        let mut run = Run::board_game_seeded(
+            cat,
+            Character::Ironclad,
+            BoardGameOptions {
+                seed,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .expect("board_game_seeded");
+        for _ in 0..10 {
+            if run.phase == RunPhase::Combat {
+                break;
+            }
+            let actions = run.legal_actions().expect("legal_actions");
+            let chosen = actions
+                .iter()
+                .find(|a| matches!(a, RunAction::EnterRoom { .. }))
+                .unwrap_or(&actions[0])
+                .clone();
+            run = run.step(&chosen).expect("step");
+        }
+        run.combat.expect("combat")
+    }
+
+    #[test]
+    fn combat_obs_key_matches_canonical_for_uncached_entities_and_trigger_mutations() {
+        let cat = load_test_catalog();
+        let empty_cache = StaticObservationCache::new();
+        let mut trigger_memo = TriggerMemo::new();
+
+        let mut base = start_ironclad_combat(Arc::clone(&cat), 42);
+        // Install an uncached custom potion and custom enemy pattern (mutating a cloned one).
+        let mut custom_potion = cat.potions.values().next().unwrap().clone();
+        custom_potion.key = "custom_review_potion".to_owned();
+        base.state
+            .potions
+            .entry(base.player.clone())
+            .or_default()
+            .items
+            .push(custom_potion);
+        if let Some(enemy_id) = base.enemy_order.first().cloned() {
+            let mut rules = (*base.enemy_rules).clone();
+            if let Some(pattern) = rules.get_mut(&enemy_id) {
+                pattern.loop_start = Some(0);
+                if let Some(mv) = pattern.script.first_mut() {
+                    mv.next_index = Some(0);
+                }
+            }
+            base.enemy_rules = crate::types::SharedEnemyRules::new(rules);
+        }
+
+        // 1. Two states differing only in hidden draw pile order and RNG must produce identical
+        //    typed keys and identical canonical observation keys, even with an empty cache.
+        let mut hidden_variant = base.clone();
+        if let Some(z) = hidden_variant.state.zones.get_mut(&base.player) {
+            z.draw.reverse();
+        }
+        hidden_variant.state.rng = crate::rng::Rng::new(9999);
+
+        let (k1, _) = combat_obs_key(&base, &empty_cache, &mut trigger_memo).unwrap();
+        let (k2, _) = combat_obs_key(&hidden_variant, &empty_cache, &mut trigger_memo).unwrap();
+        assert_eq!(
+            k1, k2,
+            "uncached potion/pattern must have stable semantic ID"
+        );
+        assert_eq!(
+            observation_key(&observe_combat_with_cache(&base, &empty_cache).unwrap()),
+            observation_key(&observe_combat_with_cache(&hidden_variant, &empty_cache).unwrap()),
+        );
+
+        // 2. Installing and removing a trigger (such as @poison/proc) in state.reactions.triggers:
+        //    TriggerMemo must retain the Arc so copy-on-write allocates a new address and
+        //    never serves a stale trigger signature.
+        let mut poisoned = base.clone();
+        // Force a unique Arc (strong_count == 1) before inserting into trigger_memo.
+        let _ = &mut *poisoned.state.reactions.triggers;
+        let (k_before, _) = combat_obs_key(&poisoned, &empty_cache, &mut trigger_memo).unwrap();
+        let obs_before =
+            observation_key(&observe_combat_with_cache(&poisoned, &empty_cache).unwrap());
+
+        // Mutate triggers in place via Shared::insert (DerefMut -> Arc::make_mut).
+        let sample_trigger = poisoned
+            .state
+            .reactions
+            .triggers
+            .values()
+            .next()
+            .cloned()
+            .expect("combat has at least one trigger");
+        poisoned
+            .state
+            .reactions
+            .triggers
+            .insert("@poison/proc".to_owned(), sample_trigger);
+        let (k_after, _) = combat_obs_key(&poisoned, &empty_cache, &mut trigger_memo).unwrap();
+        let obs_after =
+            observation_key(&observe_combat_with_cache(&poisoned, &empty_cache).unwrap());
+
+        assert_ne!(obs_before, obs_after);
+        assert_ne!(
+            k_before, k_after,
+            "TriggerMemo must not return stale signature after trigger is installed"
+        );
+        assert_ne!(
+            k_before.triggers_sig, k_after.triggers_sig,
+            "triggers_sig must reflect newly installed trigger"
+        );
+
+        poisoned.state.reactions.triggers.remove("@poison/proc");
+        let (k_cleared, _) = combat_obs_key(&poisoned, &empty_cache, &mut trigger_memo).unwrap();
+        assert_eq!(
+            k_cleared.triggers_sig, k_before.triggers_sig,
+            "triggers_sig must return to original after trigger is removed"
+        );
+    }
+}
