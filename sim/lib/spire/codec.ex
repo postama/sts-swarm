@@ -505,7 +505,7 @@ defmodule Spire.Codec do
 
   defp run_action_data({op, value})
        when op in @run_index_actions or op in @run_string_actions or
-              op in [:reveal_reward, :skip_reward, :claim_reward],
+              op in [:reveal_reward, :skip_reward, :claim_reward, :event],
        do: %{op: op, value: value}
 
   defp run_action_data(op) when op in @run_simple_actions, do: %{op: op}

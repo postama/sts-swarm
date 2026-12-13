@@ -298,4 +298,9 @@ defmodule Spire.CodecTest do
       Codec.decode_combat_action(:json.encode(bad) |> IO.iodata_to_binary())
     end
   end
+
+  test "encode_run_action and decode_run_action round-trip 2-tuple event actions" do
+    encoded = Codec.encode_run_action({:event, "accept"})
+    assert Codec.decode_run_action(encoded) == {:event, "accept"}
+  end
 end
