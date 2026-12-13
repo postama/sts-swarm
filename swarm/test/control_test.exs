@@ -3,6 +3,8 @@ defmodule SpireSwarm.ControlTest do
 
   alias SpireSwarm.Control
   alias SpireSwarm.EngineVersion
+  alias SpireSwarm.Protocol
+  alias SpireSwarm.Replica
   alias SpireSwarm.Transport
 
   defmodule TestTransport do
@@ -46,6 +48,65 @@ defmodule SpireSwarm.ControlTest do
     assert is_pid(GenServer.whereis(:spire_swarm_control))
     assert GenServer.call(:spire_swarm_control, :ping) == :pong
     assert GenServer.call(:spire_swarm_control, :engine_version) == EngineVersion.version()
+
+    assert %{"engine_version" => _, "otp_release" => _} =
+             GenServer.call(:spire_swarm_control, :status)
+  end
+
+  test "control process bridges replica configuration, message apply, and inventory/delta" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    pub_hex = Base.encode16(pub, case: :lower)
+
+    assert %{"ok" => true} =
+             GenServer.call(ctrl, ["configure_replica", "main", pub_hex, "eng-1"])
+
+    {:ok, manifest} =
+      Protocol.sign_admin(
+        "manifest",
+        %{
+          "id" => "series:1",
+          "series_id" => "series",
+          "round" => 1,
+          "rounds" => 1,
+          "phase" => "train",
+          "workload" => "campaign_self_play",
+          "start_seed" => 100,
+          "chunk_size" => 1,
+          "chunk_count" => 2,
+          "engine_version" => "eng-1",
+          "model_revision" => String.duplicate("a", 64),
+          "simulations" => 1,
+          "ascension" => 0,
+          "width" => 16,
+          "heads" => 2,
+          "layers" => 1,
+          "learning_rate" => 0.001,
+          "eval_runs" => 0,
+          "character" => "all",
+          "strategic_replay_rounds" => 1,
+          "tactical_replay_rounds" => 3
+        },
+        "main",
+        priv,
+        1_000
+      )
+
+    assert %{"ok" => true, "outcome" => "applied"} =
+             GenServer.call(ctrl, ["apply_message", manifest, 1_000])
+
+    inv = GenServer.call(ctrl, ["inventory"])
+    assert Map.has_key?(inv["manifests"], "series:1")
+
+    {:ok, empty_sync} = Protocol.wire_message("sync", %{"manifests" => %{}})
+
+    assert %{"ok" => true, "messages" => [^manifest]} =
+             GenServer.call(ctrl, ["delta", empty_sync])
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
   end
 
   test "control process emits events through configured Transport" do

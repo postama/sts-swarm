@@ -25,7 +25,8 @@ function instrumentControl() {
   });
   window.Worker = class extends window.Worker {
     constructor(...args) {
-      if (!String(args[0]).endsWith("/train_worker.mjs")) {
+      const target = String(args[0]);
+      if (!target.endsWith("/train_worker.mjs") && !target.endsWith("/out/worker.mjs")) {
         window.workerBoots++;
         if (!window.allowReplayWorker) throw new Error("The phone control plane attempted to boot a compute worker");
       }
@@ -205,7 +206,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await devtools.call("Input.dispatchMouseEvent", { type: "mousePressed", x: 10, y: 10, button: "left", clickCount: 1 }, desktop.sessionId);
   await devtools.call("Input.dispatchMouseEvent", { type: "mouseReleased", x: 10, y: 10, button: "left", clickCount: 1 }, desktop.sessionId);
   assert.equal(await evaluate(desktop, `!document.querySelector("dialog[open]") && workerBoots === 0 &&
-    performance.getEntriesByType("resource").every(({ name }) => !new URL(name).pathname.startsWith("/out/"))`), true);
+    swarmStatus().otpReady === true &&
+    performance.getEntriesByType("resource").every(({ name }) => !new URL(name).pathname.includes("/rust_wasm/"))`), true);
   await devtools.close(desktop);
 
   const main = await devtools.open(origin, undefined, mobile);
@@ -405,11 +407,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     chunks: ordered(local.results),
   });
 
-  assert.equal(await evaluate(recovered, `workerBoots === 0 &&
-    !performance.getEntriesByType("resource").some(({ name }) => {
-      const p = new URL(name).pathname;
-      return p.startsWith("/out/") || p.includes("/rust_wasm/");
-    })`), true);
+  assert.equal(await evaluate(recovered, `workerBoots === 0 && swarmStatus().otpReady === true &&
+    !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.includes("/rust_wasm/"))`), true);
   await evaluate(recovered, "window.allowReplayWorker = true");
   for (const [index, result] of ordered(local.results).entries()) {
     await evaluate(recovered, `document.querySelectorAll('button[aria-label^="Inspect seed"]')[${index}].click()`);
@@ -618,8 +617,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   const [disconnected] = await until([phone], "phone shows stale/store-only", ([view]) =>
     view.source === "stale/store-only" && view.activeWorkers === 0 && view.results.length > 0);
   assert.ok(disconnected.results.length < newRun.manifest.chunk_count);
-  assert.equal(await evaluate(phone, `workerBoots === 0 &&
-    !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"))`), true);
+  assert.equal(await evaluate(phone, `workerBoots === 0 && swarmStatus().otpReady === true &&
+    !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.includes("/rust_wasm/"))`), true);
   await devtools.close(phone);
   invite.pathname = "/control.html";
   invite.searchParams.delete("mode");
@@ -639,7 +638,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     const manifest = await (await fetch("./manifest.webmanifest")).json();
     return manifest.display === "standalone" && manifest.icons.length === 2 &&
       document.documentElement.scrollWidth <= innerWidth && workerBoots === 0 &&
-      !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"));
+      swarmStatus().otpReady === true &&
+      !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.includes("/rust_wasm/"));
   })()`), true);
   await click(reader, "show-settings");
   await evaluate(reader, `(() => {

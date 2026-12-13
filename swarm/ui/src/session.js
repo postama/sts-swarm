@@ -65,6 +65,8 @@ export function createSession(onChange) {
   let rustWasmSha256;
   let compute;
   let computeEngine;
+  let controlVm;
+  let otpStatus;
   let replay;
   let replays = Promise.resolve();
   let closed = false;
@@ -136,6 +138,7 @@ export function createSession(onChange) {
       runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error, locked,
       canSign: Boolean(credentials && !locked), hasBackup: Boolean(credentials), selectedId,
       engineVersion, engineMismatch: mesh?.engineMismatch,
+      otpReady: Boolean(controlVm && otpStatus), otpRelease: otpStatus?.otp_release,
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
@@ -189,13 +192,19 @@ export function createSession(onChange) {
       considerPruning(message);
       selectedId ??= message.id;
       if (source !== "local") await remember(message, run, cache);
+      if (controlVm) void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
       return true;
     }
     const run = runs.get(message.manifest_id);
     if (!run) return false;
-    if (message.type === "claim") return run.state.claim(message, receivedAt);
+    if (message.type === "claim") {
+      const claimed = run.state.claim(message, receivedAt);
+      if (claimed && controlVm) void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
+      return claimed;
+    }
     const applied = message.type === "lifecycle" ? await run.state.updateLifecycle(message) :
       message.type === "training" ? await run.state.acceptTraining(message) : accept(run, message);
+    if (applied && controlVm) void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
     if (message.type === "result") {
       if (applied || !source) offeredBlobs.add(message.digest);
       considerPruning(run.state.manifest);
@@ -317,6 +326,9 @@ export function createSession(onChange) {
         selectedId = undefined;
         await localStore.clear();
         cachedManifests.clear();
+        if (controlVm && authority && engineVersion) {
+          await controlVm.controlCall(["configure_replica", authority.room, authority.publicHex, engineVersion]);
+        }
         localStorageStatus = "Browser cache cleared.";
       });
     } catch (reason) {
@@ -453,6 +465,27 @@ export function createSession(onChange) {
       history.replaceState(null, "", page);
       localStore = new LocalStore({ ...authority, engineVersion: loadedVersion });
       peerBlobs = createPeerBlobs();
+      if (crossOriginIsolated && !controlVm) {
+        const controlVmUrl = "/control_vm.mjs";
+        const { bootControlVm } = await import(/* @vite-ignore */ controlVmUrl);
+        if (closed) return;
+        const vm = await bootControlVm();
+        if (closed) {
+          vm.deinit();
+          return;
+        }
+        const status = await vm.controlCall(vm.atom("status"), { timeoutMs: 10_000 });
+        const configured = await vm.controlCall(
+          ["configure_replica", authority.room, authority.publicHex, loadedVersion],
+          { timeoutMs: 10_000 },
+        );
+        if (!configured?.ok) {
+          vm.deinit();
+          throw new Error(`Popcorn replica configuration failed: ${configured?.error ?? "unknown"}`);
+        }
+        controlVm = vm;
+        otpStatus = status;
+      }
       try {
         await localStore.prune();
         await restore(await localStore.load());
@@ -940,6 +973,7 @@ export function createSession(onChange) {
     clearInterval(timer);
     compute?.close();
     mesh?.close();
+    controlVm?.deinit();
   });
 
   return {
