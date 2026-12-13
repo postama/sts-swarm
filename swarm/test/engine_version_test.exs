@@ -3,7 +3,7 @@ defmodule SpireSwarm.EngineVersionTest do
 
   alias SpireSwarm.EngineVersion
 
-  test "tracks simulator, portable search, traces, and browser learning from the Swarm project" do
+  test "tracks Rust simulator, Popcorn worker shell, and browser learning from the Swarm project" do
     root = Path.expand("../..", __DIR__)
 
     resources =
@@ -13,9 +13,10 @@ defmodule SpireSwarm.EngineVersionTest do
       |> Enum.map(&Path.relative_to(&1, root))
 
     for path <- [
-          "sim/lib/spire/resolver.ex",
-          "ml/portable/tactical/search.ex",
-          "swarm/lib/spire_swarm/trace.ex",
+          "rust/crates/spire_core/src/resolver.rs",
+          "rust/crates/spire_core/src/search.rs",
+          "rust/crates/spire_wasm/src/lib.rs",
+          "swarm/lib/spire_swarm/worker.ex",
           "swarm/web/browser_model.mjs",
           "swarm/web/campaign_experience.mjs",
           "swarm/web/strategic_schema.mjs",

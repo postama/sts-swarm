@@ -8,10 +8,7 @@ defmodule SpireSwarm.EngineVersion do
     "rust/crates/{spire_core,spire_wasm}/Cargo.toml",
     "rust/crates/{spire_core,spire_wasm}/src/**/*.rs",
     "rust/data/board_game_catalog.json",
-    "sim/lib/**/*.{ex,exs}",
-    "ml/portable/**/*.{ex,exs}",
-    "swarm/lib/spire_swarm/{campaign_self_play,rollout,tactical,tactical_worker,tensor,trace,worker}.ex",
-    "swarm/portable/**/*.{ex,exs}",
+    "swarm/lib/spire_swarm/{application,worker}.ex",
     "swarm/web/{protocol,replay,replay_worker,worker_pool,rust_engine}.mjs",
     "swarm/web/rust_wasm/{spire_wasm.js,spire_wasm_bg.wasm}",
     # Browser compute assets listed in web/hosting.mjs.
