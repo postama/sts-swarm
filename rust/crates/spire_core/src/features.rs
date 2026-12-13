@@ -110,11 +110,22 @@ impl ElixirTerm {
     }
 }
 
+#[inline]
+fn normalize_f64(f: f64) -> f64 {
+    if f == 0.0 {
+        0.0
+    } else {
+        f
+    }
+}
+
 impl PartialEq for ElixirTerm {
     fn eq(&self, other: &Self) -> bool {
         match (self.deref_term(), other.deref_term()) {
             (Self::Int(a), Self::Int(b)) => a == b,
-            (Self::Float(a), Self::Float(b)) => a == b,
+            (Self::Float(a), Self::Float(b)) => {
+                normalize_f64(*a).to_bits() == normalize_f64(*b).to_bits()
+            }
             (Self::Atom(a), Self::Atom(b)) => a == b,
             (Self::Tuple(a), Self::Tuple(b)) => a == b,
             (Self::List(a), Self::List(b)) => a == b,
@@ -173,9 +184,13 @@ impl Ord for ElixirTerm {
         }
         match (a, b) {
             (Self::Int(a), Self::Int(b)) => a.cmp(b),
-            (Self::Int(a), Self::Float(b)) => (*a as f64).total_cmp(b),
-            (Self::Float(a), Self::Int(b)) => a.total_cmp(&(*b as f64)),
-            (Self::Float(a), Self::Float(b)) => a.total_cmp(b),
+            (Self::Int(a), Self::Float(b)) => (*a as f64)
+                .total_cmp(&normalize_f64(*b))
+                .then(Ordering::Less),
+            (Self::Float(a), Self::Int(b)) => normalize_f64(*a)
+                .total_cmp(&(*b as f64))
+                .then(Ordering::Greater),
+            (Self::Float(a), Self::Float(b)) => normalize_f64(*a).total_cmp(&normalize_f64(*b)),
             (Self::Atom(a), Self::Atom(b)) => a.cmp(b),
             (Self::Tuple(a), Self::Tuple(b)) => a.len().cmp(&b.len()).then_with(|| a.cmp(b)),
             (Self::List(a), Self::List(b)) => a.cmp(b),
@@ -196,14 +211,13 @@ impl std::hash::Hash for ElixirTerm {
         let t = self.deref_term();
         t.type_rank().hash(state);
         match t {
-            Self::Int(n) => n.hash(state),
+            Self::Int(n) => {
+                0u8.hash(state);
+                n.hash(state);
+            }
             Self::Float(f) => {
-                let bits = if *f == 0.0 {
-                    0.0f64.to_bits()
-                } else {
-                    f.to_bits()
-                };
-                bits.hash(state);
+                1u8.hash(state);
+                normalize_f64(*f).to_bits().hash(state);
             }
             Self::Atom(s) | Self::Str(s) => s.hash(state),
             Self::Tuple(v) | Self::List(v) => v.hash(state),
@@ -3031,6 +3045,7 @@ fn emit_direct_entity_tokens<S: TokenSink>(
             (out, None)
         }
         DirectEntityKind::Potion { cached, is_offer } => {
+            // Canonical ordered_entities encodes potions without live actor_roles substitution.
             let pre = if *is_offer {
                 &cached.offer_tokens
             } else {
@@ -3038,15 +3053,9 @@ fn emit_direct_entity_tokens<S: TokenSink>(
             };
             let mut out = S::new_vec(pre.specs.len() + 1);
             sink.push_raw(&mut out, "entity", "node/record", &p0, 0, 0.0);
-            if pre.can_reuse(actor_roles) {
-                sink.push_prewalked(&mut out, pre);
-                let tag = if *is_offer { 5u64 } else { 4u64 };
-                (out, Some((tag << 56) | u64::from(cached.id)))
-            } else {
-                let field = if *is_offer { "potion_offer" } else { "potion" };
-                sink.push_walked_value(&mut out, &cached.normalized, field, &p1, 1, actor_roles);
-                (out, None)
-            }
+            sink.push_prewalked(&mut out, pre);
+            let tag = if *is_offer { 5u64 } else { 4u64 };
+            (out, Some((tag << 56) | u64::from(cached.id)))
         }
     }
 }

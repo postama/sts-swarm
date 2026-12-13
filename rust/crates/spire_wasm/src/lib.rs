@@ -7,10 +7,11 @@ use serde_json::{json, Value};
 use spire_core::campaign_self_play::{play_campaign, CampaignConfig};
 use spire_core::catalog::BoardGameCatalog;
 use spire_core::model_observation::StaticObservationCache;
-use spire_core::nn::CampaignModel;
+use spire_core::nn::{CampaignModel, Stw2Model};
 use spire_core::rng::Rng;
 use spire_core::rollout::CharacterSelection;
 use spire_core::search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
+use spire_core::tensor::{strategic_vocab, tactical_vocab};
 use spire_core::trace::campaign_playback_json;
 use wasm_bindgen::prelude::*;
 
@@ -58,6 +59,52 @@ struct WasmCampaignConfig {
     depth: Option<usize>,
     #[serde(default)]
     max_decisions: Option<usize>,
+    #[serde(default)]
+    width: Option<usize>,
+    #[serde(default)]
+    heads: Option<usize>,
+    #[serde(default)]
+    layers: Option<usize>,
+}
+
+fn validate_model_against_config(
+    role: &str,
+    model: &Stw2Model,
+    expected_vocab_size: usize,
+    cfg: &WasmCampaignConfig,
+) -> Result<(), String> {
+    let mc = model.config();
+    if mc.vocab_size != expected_vocab_size {
+        return Err(format!(
+            "{role} model vocab_size mismatch: got {}, expected {expected_vocab_size}",
+            mc.vocab_size
+        ));
+    }
+    if let Some(w) = cfg.width {
+        if mc.width != w {
+            return Err(format!(
+                "{role} model width mismatch: got {}, expected {w}",
+                mc.width
+            ));
+        }
+    }
+    if let Some(h) = cfg.heads {
+        if mc.heads != h {
+            return Err(format!(
+                "{role} model heads mismatch: got {}, expected {h}",
+                mc.heads
+            ));
+        }
+    }
+    if let Some(l) = cfg.layers {
+        if mc.layers != l {
+            return Err(format!(
+                "{role} model layers mismatch: got {}, expected {l}",
+                mc.layers
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn default_character() -> String {
@@ -87,6 +134,20 @@ pub fn run_campaign(config_json: &str, model_bytes: &[u8]) -> Result<String, JsV
     let character = parse_character(&raw_cfg.character).map_err(JsValue::from)?;
     let catalog = cached_catalog().map_err(JsValue::from)?;
     let model = CampaignModel::from_swc2_bytes(model_bytes).map_err(JsValue::from)?;
+    validate_model_against_config(
+        "strategic",
+        &model.strategic,
+        strategic_vocab().vocab_size(),
+        &raw_cfg,
+    )
+    .map_err(JsValue::from)?;
+    validate_model_against_config(
+        "tactical",
+        &model.tactical,
+        tactical_vocab().vocab_size(),
+        &raw_cfg,
+    )
+    .map_err(JsValue::from)?;
 
     let config = CampaignConfig {
         seed: raw_cfg.seed,

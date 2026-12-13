@@ -1,6 +1,7 @@
 //! Float32 Encode-Board-Once Transformer inference and STW2/SWC2 model codecs.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use crate::tensor::{
     prepare_batch, strategic_vocab, tactical_vocab, unpack_sti2, EncodedToken, FastPreparedFrame,
@@ -51,8 +52,11 @@ struct BoardBlock {
     ffn: DenseLayer,
 }
 
+static NEXT_MODEL_ID: AtomicU64 = AtomicU64::new(1);
+
 #[derive(Debug, Clone)]
 pub struct Stw2Model {
+    model_id: u64,
     config: ModelConfig,
     token_width: usize,
     mechanics_tags: Vec<f32>,
@@ -73,22 +77,44 @@ pub struct CampaignModel {
     pub tactical: Stw2Model,
 }
 
+/// Checked expected number of `f32` weight parameters for an architecture matching
+/// `modelWeights` in `swarm/web/tactical_schema.mjs` and `strategic_schema.mjs`.
+pub fn checked_expected_weight_count(
+    width: usize,
+    layers: usize,
+    vocab_size: usize,
+) -> Option<usize> {
+    let token_width = width / 2;
+    let dense = |input: usize, output: usize| -> Option<usize> {
+        output.checked_add(input.checked_mul(output)?)
+    };
+    let ww = dense(width, width)?;
+    let block = width
+        .checked_add(4usize.checked_mul(ww)?)?
+        .checked_add(width)?
+        .checked_add(ww)?;
+    let mut total = vocab_size.checked_mul(TAG_WIDTH)?;
+    total = total.checked_add(dense(MECHANICS_FEATURE_WIDTH, token_width)?)?;
+    total = total.checked_add(dense(token_width, 1)?)?;
+    total = total.checked_add(dense(token_width.checked_add(ENTITY_FIELD_WIDTH)?, width)?)?;
+    total = total.checked_add(layers.checked_mul(block)?)?;
+    total = total.checked_add(dense(width.checked_add(ACTOR_DELTA_WIDTH)?, width)?)?;
+    let action_in = 6usize
+        .checked_mul(width)?
+        .checked_add(token_width)?
+        .checked_add(ACTION_SCALAR_WIDTH)?;
+    total = total.checked_add(dense(action_in, width)?)?;
+    total = total.checked_add(dense(width, 1)?)?;
+    total = total.checked_add(dense(2usize.checked_mul(width)?, width)?)?;
+    total = total.checked_add(dense(width, 2)?)?;
+    Some(total)
+}
+
 /// Expected number of `f32` weight parameters for an architecture matching
 /// `modelWeights` in `swarm/web/tactical_schema.mjs` and `strategic_schema.mjs`.
 pub fn expected_weight_count(width: usize, layers: usize, vocab_size: usize) -> usize {
-    let token_width = width / 2;
-    let dense = |input: usize, output: usize| output + input * output;
-    let block = width + 4 * dense(width, width) + width + dense(width, width);
-    vocab_size * TAG_WIDTH
-        + dense(MECHANICS_FEATURE_WIDTH, token_width)
-        + dense(token_width, 1)
-        + dense(token_width + ENTITY_FIELD_WIDTH, width)
-        + layers * block
-        + dense(width + ACTOR_DELTA_WIDTH, width)
-        + dense(6 * width + token_width + ACTION_SCALAR_WIDTH, width)
-        + dense(width, 1)
-        + dense(2 * width, width)
-        + dense(width, 2)
+    checked_expected_weight_count(width, layers, vocab_size)
+        .expect("model architecture weight count overflow")
 }
 
 impl Stw2Model {
@@ -119,7 +145,11 @@ impl Stw2Model {
         }
 
         let weight_count = body_bytes / 12;
-        let expected = expected_weight_count(width, layers, vocab_size);
+        let expected = checked_expected_weight_count(width, layers, vocab_size).ok_or_else(|| {
+            format!(
+                "Model dimensions overflow weight count: width={width}, layers={layers}, vocab_size={vocab_size}"
+            )
+        })?;
         if weight_count != expected {
             return Err(format!(
                 "Invalid Tactical weights length: got {weight_count} floats, expected {expected}"
@@ -173,7 +203,11 @@ impl Stw2Model {
         if width == 0 || heads == 0 || width % heads != 0 || width < 2 || vocab_size < 2 {
             return Err("Invalid model dimensions".to_string());
         }
-        let expected = expected_weight_count(width, layers, vocab_size);
+        let expected = checked_expected_weight_count(width, layers, vocab_size).ok_or_else(|| {
+            format!(
+                "Model dimensions overflow weight count: width={width}, layers={layers}, vocab_size={vocab_size}"
+            )
+        })?;
         if weights.len() != expected {
             return Err(format!(
                 "Invalid weights length: got {}, expected {expected}",
@@ -241,6 +275,7 @@ impl Stw2Model {
         debug_assert_eq!(cursor, weights.len());
 
         Ok(Self {
+            model_id: NEXT_MODEL_ID.fetch_add(1, AtomicOrdering::Relaxed),
             config,
             token_width,
             mechanics_tags,
@@ -305,6 +340,17 @@ impl Stw2Model {
                 "Invalid fast frame dimensions: entities={entity_count}, actions={action_count}, actors={actor_count}"
             ));
         }
+        for (m, &slot) in frame.actors.iter().enumerate() {
+            if slot < 0 || (slot as usize) >= entity_count {
+                return Err(format!(
+                    "Invalid fast frame actor[{m}] entity index {slot} for entities={entity_count}"
+                ));
+            }
+        }
+        if ctx.model_id != Some(self.model_id) {
+            ctx.pooled_static.clear();
+            ctx.model_id = Some(self.model_id);
+        }
 
         let width = self.config.width;
         let heads = self.config.heads;
@@ -329,7 +375,7 @@ impl Stw2Model {
                         &mut scratch.mech_tokens,
                         &mut scratch.mech_scores,
                         &mut scratch.fields[dst..dst + token_width],
-                    );
+                    )?;
                     ctx.pooled_static
                         .insert(key, scratch.fields[dst..dst + token_width].to_vec());
                 }
@@ -340,7 +386,7 @@ impl Stw2Model {
                     &mut scratch.mech_tokens,
                     &mut scratch.mech_scores,
                     &mut scratch.fields[dst..dst + token_width],
-                );
+                )?;
             }
             scratch.fields[dst + token_width..dst + entity_width].copy_from_slice(&entity.fields);
         }
@@ -434,7 +480,7 @@ impl Stw2Model {
                 &mut scratch.mech_tokens,
                 &mut scratch.mech_scores,
                 &mut scratch.action_features[offset + 6 * width..offset + 6 * width + token_width],
-            );
+            )?;
             scratch.action_features[offset + 6 * width + token_width..offset + action_width]
                 .copy_from_slice(&action.scalars);
 
@@ -442,9 +488,13 @@ impl Stw2Model {
                 if join.weight == 0.0 {
                     continue;
                 }
-                if join.channel < 0 || join.channel >= JOIN_CHANNELS as i32 || join.slot < 0 {
+                if join.channel < 0
+                    || join.channel >= JOIN_CHANNELS as i32
+                    || join.slot < 0
+                    || (join.slot as usize) >= entity_count
+                {
                     return Err(format!(
-                        "Invalid action join: slot={}, channel={}",
+                        "Invalid action join: slot={}, channel={} for entities={entity_count}",
                         join.slot, join.channel
                     ));
                 }
@@ -458,6 +508,12 @@ impl Stw2Model {
 
             for (m, &aff) in action.affected.iter().enumerate() {
                 if aff != 0.0 {
+                    if m >= action.deltas.len() {
+                        return Err(format!(
+                            "Action[{a}] affected actor {m} missing delta (deltas={})",
+                            action.deltas.len()
+                        ));
+                    }
                     scratch.effect_actions.push(a);
                     scratch.effect_actors.push(m);
                     scratch.effect_slots.push(frame.actors[m] as usize);
@@ -509,6 +565,13 @@ impl Stw2Model {
         );
         softmax_in_place(&mut scratch.logits);
 
+        if !value[0].is_finite()
+            || !value[1].is_finite()
+            || scratch.logits.iter().any(|p| !p.is_finite())
+        {
+            return Err("Non-finite prediction output from Stw2Model".to_string());
+        }
+
         Ok(Prediction {
             policy: scratch.logits.clone(),
             value,
@@ -522,16 +585,22 @@ impl Stw2Model {
         mech_tokens: &mut Vec<f32>,
         scores: &mut Vec<f32>,
         out: &mut [f32],
-    ) {
+    ) -> Result<(), String> {
         out.fill(0.0);
         let count = tokens.len();
         if count == 0 {
-            return;
+            return Ok(());
         }
         features.clear();
         features.resize(count * MECHANICS_FEATURE_WIDTH, 0.0);
         let fallback_tag = (UNKNOWN_TOKEN_ID as usize).min(self.config.vocab_size - 1);
         for (row, tok) in tokens.iter().enumerate() {
+            let live = tok.live as usize;
+            if live > TOKEN_NUMBER_WIDTH {
+                return Err(format!(
+                    "Invalid encoded token live width {live} > {TOKEN_NUMBER_WIDTH}"
+                ));
+            }
             let dst_row = row * MECHANICS_FEATURE_WIDTH;
             for i in 0..3 {
                 let raw_tag = tok.ids[i];
@@ -544,7 +613,6 @@ impl Stw2Model {
                 features[dst_row + i * TAG_WIDTH..dst_row + (i + 1) * TAG_WIDTH]
                     .copy_from_slice(&self.mechanics_tags[emb_start..emb_start + TAG_WIDTH]);
             }
-            let live = tok.live as usize;
             features[dst_row + 3 * TAG_WIDTH..dst_row + 3 * TAG_WIDTH + live]
                 .copy_from_slice(&tok.numbers[..live]);
         }
@@ -565,6 +633,7 @@ impl Stw2Model {
         for v in out.iter_mut() {
             *v /= denom;
         }
+        Ok(())
     }
 
     /// Unpack `STI2` bytes and run Float32 batch inference.
@@ -887,6 +956,7 @@ impl CampaignModel {
 ///
 /// Must only be reused across calls against the **same** immutable [`Stw2Model`].
 pub struct FastInferenceContext {
+    model_id: Option<u64>,
     scratch: ForwardScratch,
     pooled_static: HashMap<u64, Vec<f32>>,
 }
@@ -900,6 +970,7 @@ impl Default for FastInferenceContext {
 impl FastInferenceContext {
     pub fn new() -> Self {
         Self {
+            model_id: None,
             scratch: ForwardScratch::new(),
             pooled_static: HashMap::new(),
         }
@@ -1101,5 +1172,102 @@ fn attention(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tensor::{ActionJoin, EncodedToken, FastPreparedAction, FastPreparedEntity};
+
+    fn make_nonuniform_model(width: usize, heads: usize, layers: usize, seed: f32) -> Stw2Model {
+        let vocab_size = crate::tensor::tactical_vocab().vocab_size();
+        let count = expected_weight_count(width, layers, vocab_size);
+        let weights: Vec<f32> = (0..count)
+            .map(|i| (((i as f32) * 0.013 + seed).sin()) * 0.15)
+            .collect();
+        Stw2Model::from_weights(
+            ModelConfig {
+                width,
+                heads,
+                layers,
+                vocab_size,
+                adam_step: 0,
+            },
+            &weights,
+        )
+        .expect("valid model")
+    }
+
+    #[test]
+    fn checked_weight_count_detects_overflow() {
+        assert!(checked_expected_weight_count(usize::MAX, 1, 10).is_none());
+        assert!(checked_expected_weight_count(16, usize::MAX, 10).is_none());
+    }
+
+    #[test]
+    fn fast_context_scopes_cache_per_model_and_validates_bounds() {
+        let m1 = make_nonuniform_model(16, 2, 1, 0.5);
+        let m2 = make_nonuniform_model(16, 2, 1, 2.3);
+        let tok = EncodedToken {
+            ids: [2, 3, 4],
+            numbers: [0.0; TOKEN_NUMBER_WIDTH],
+            live: 3,
+        };
+        let frame = FastPreparedFrame {
+            entities: vec![
+                FastPreparedEntity {
+                    fields: [0.1; ENTITY_FIELD_WIDTH],
+                    tokens: vec![tok],
+                    dedup_key: Some(42),
+                },
+                FastPreparedEntity {
+                    fields: [0.2; ENTITY_FIELD_WIDTH],
+                    tokens: vec![tok],
+                    dedup_key: Some(42),
+                },
+            ],
+            actors: vec![0],
+            actions: vec![FastPreparedAction {
+                tokens: vec![tok],
+                scalars: [0.0; ACTION_SCALAR_WIDTH],
+                joins: vec![ActionJoin {
+                    slot: 1,
+                    channel: 0,
+                    weight: 1.0,
+                }],
+                deltas: vec![[0.0; ACTOR_DELTA_WIDTH]],
+                affected: vec![1.0],
+            }],
+        };
+
+        let mut shared_ctx = FastInferenceContext::new();
+        let p1_shared = m1.predict_fast_frame(&frame, &mut shared_ctx).unwrap();
+        let p2_shared = m2.predict_fast_frame(&frame, &mut shared_ctx).unwrap();
+
+        let mut fresh_ctx = FastInferenceContext::new();
+        let p2_fresh = m2.predict_fast_frame(&frame, &mut fresh_ctx).unwrap();
+        assert_eq!(
+            p2_shared.policy, p2_fresh.policy,
+            "reusing FastInferenceContext across models must not serve stale pooled embeddings"
+        );
+        assert_eq!(p2_shared.value, p2_fresh.value);
+        assert_ne!(p1_shared.value, p2_shared.value);
+
+        // Out-of-bounds actor index
+        let mut bad_actor = frame.clone();
+        bad_actor.actors = vec![99];
+        assert!(m1.predict_fast_frame(&bad_actor, &mut shared_ctx).is_err());
+
+        // Out-of-bounds join slot
+        let mut bad_join = frame.clone();
+        bad_join.actions[0].joins[0].slot = 99;
+        assert!(m1.predict_fast_frame(&bad_join, &mut shared_ctx).is_err());
+
+        // Out-of-bounds token live width
+        let mut bad_tok = frame.clone();
+        bad_tok.entities[0].dedup_key = None;
+        bad_tok.entities[0].tokens[0].live = (TOKEN_NUMBER_WIDTH + 1) as u8;
+        assert!(m1.predict_fast_frame(&bad_tok, &mut shared_ctx).is_err());
     }
 }

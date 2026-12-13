@@ -704,3 +704,112 @@ fn codecs_reject_invalid_inputs() {
     assert!(CampaignModel::from_swc2_bytes(&[]).is_err());
     assert!(CampaignModel::from_swc2_bytes(&[0u8; 16]).is_err());
 }
+
+#[test]
+fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
+    use spire_core::catalog::BoardGameCatalog;
+    use spire_core::run::{BoardGameOptions, Run, RunAction, RunPhase};
+    use spire_core::run_decks::Character;
+    use std::sync::Arc;
+
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("data")
+        .join("board_game_catalog.json");
+    let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
+    let cat = Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
+    let cache =
+        spire_core::model_observation::StaticObservationCache::get_or_init_global(&cat).unwrap();
+    let vocab = tactical_vocab();
+    let count = spire_core::nn::expected_weight_count(16, 1, vocab.vocab_size());
+    let weights: Vec<f32> = (0..count)
+        .map(|i| (((i as f32) * 0.037).sin()) * 0.2)
+        .collect();
+    let model = Stw2Model::from_weights(
+        spire_core::nn::ModelConfig {
+            width: 16,
+            heads: 2,
+            layers: 1,
+            vocab_size: vocab.vocab_size(),
+            adam_step: 5,
+        },
+        &weights,
+    )
+    .expect("nonuniform model");
+
+    let mut ctx = spire_core::nn::FastInferenceContext::new();
+    for &character in &[
+        Character::Ironclad,
+        Character::Silent,
+        Character::Defect,
+        Character::Watcher,
+    ] {
+        let mut run = Run::board_game_seeded(
+            Arc::clone(&cat),
+            character,
+            BoardGameOptions {
+                seed: 77,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .expect("board_game_seeded");
+        for _ in 0..10 {
+            if run.phase == RunPhase::Combat {
+                break;
+            }
+            let actions = run.legal_actions().expect("legal_actions");
+            let chosen = actions
+                .iter()
+                .find(|a| matches!(a, RunAction::EnterRoom(_)))
+                .unwrap_or(&actions[0])
+                .clone();
+            run = run.step(&chosen).expect("step");
+        }
+        let combat = run.combat.expect("combat");
+        let pos = spire_core::position::frame_with_cache(
+            &combat,
+            cache,
+            spire_core::position::FrameOptions::default(),
+        )
+        .expect("position frame");
+        let canonical = spire_core::features::prepare_position_frame(&pos).expect("canonical");
+        let fast = spire_core::features::prepare_combat_fast_frame(
+            &combat,
+            &pos.actions,
+            &pos.previews,
+            cache,
+        )
+        .expect("fast frame");
+
+        let p_canonical = model
+            .try_predict_frame(&canonical, vocab)
+            .expect("canonical");
+        let p_fast_cold = model
+            .predict_fast_frame(&fast, &mut ctx)
+            .expect("fast cold");
+        let p_fast_warm = model
+            .predict_fast_frame(&fast, &mut ctx)
+            .expect("fast warm");
+
+        assert_eq!(
+            p_fast_cold.policy, p_canonical.policy,
+            "[{character:?}] cold fast policy != canonical"
+        );
+        assert_eq!(
+            p_fast_cold.value, p_canonical.value,
+            "[{character:?}] cold fast value != canonical"
+        );
+        assert_eq!(
+            p_fast_warm.policy, p_canonical.policy,
+            "[{character:?}] warm fast policy != canonical"
+        );
+        assert_eq!(
+            p_fast_warm.value, p_canonical.value,
+            "[{character:?}] warm fast value != canonical"
+        );
+    }
+}

@@ -1474,6 +1474,9 @@ fn advance_start_turn_regrowth(
         }
     }
     combat.state = state;
+    if !effects.is_empty() {
+        EnemyIntentOps::sync(combat)?;
+    }
     trace.extend(effects);
     Ok(())
 }

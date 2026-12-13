@@ -64,7 +64,7 @@ pub struct FastPreparedEntity {
     pub fields: [f32; ENTITY_FIELD_WIDTH],
     pub tokens: Vec<EncodedToken>,
     /// Optional O(1) deduplication key for static/identical entities (e.g. duplicate cards).
-    pub dedup_key: Option<u64>,
+    pub(crate) dedup_key: Option<u64>,
 }
 
 /// Pre-tokenized action for zero-JSON, zero-String-lookup `B=1` tactical inference.
@@ -565,6 +565,17 @@ pub fn unpack_sti2(bytes: &[u8]) -> Result<Sti2Batch, String> {
     let actor_affected = take_f32(&mut offset, deltas)?;
     let legal_mask = take_f32(&mut offset, choices)?;
 
+    for i in 0..actor_count {
+        if actor_mask[i] != 0.0 {
+            let idx = actor_entity_idx[i];
+            if idx < 0 || (idx as usize) >= entities {
+                return Err(format!(
+                    "Invalid STI2 actor_entity_idx[{i}]={idx} for entities={entities}"
+                ));
+            }
+        }
+    }
+
     let join_bytes = nnz
         .checked_mul(16)
         .ok_or_else(|| "STI2 joins size overflow".to_string())?;
@@ -574,11 +585,26 @@ pub fn unpack_sti2(bytes: &[u8]) -> Result<Sti2Batch, String> {
     let mut joins = Vec::with_capacity(nnz);
     for i in 0..nnz {
         let base = offset + i * 16;
+        let row = read_i32(base);
+        let slot = read_i32(base + 4);
+        let channel = read_i32(base + 8);
+        let weight = read_f32(base + 12);
+        if row < 0
+            || (row as usize) >= choices
+            || slot < 0
+            || (slot as usize) >= entities
+            || channel < 0
+            || (channel as usize) >= JOIN_CHANNELS
+        {
+            return Err(format!(
+                "Invalid STI2 sparse join[{i}]: row={row}, slot={slot}, channel={channel}"
+            ));
+        }
         joins.push(SparseJoin {
-            row: read_i32(base),
-            slot: read_i32(base + 4),
-            channel: read_i32(base + 8),
-            weight: read_f32(base + 12),
+            row,
+            slot,
+            channel,
+            weight,
         });
     }
     offset += join_bytes;

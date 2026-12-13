@@ -6030,7 +6030,7 @@ fn decode_combat_val(val: &Value) -> Result<Combat, String> {
         Some(n)
     };
 
-    Ok(Combat {
+    let combat = Combat {
         state,
         catalog,
         player: as_str(&obj["player"])?.to_owned(),
@@ -6054,7 +6054,9 @@ fn decode_combat_val(val: &Value) -> Result<Combat, String> {
         ethereal_reactions: serde_json::from_value(obj["ethereal_reactions"].clone())
             .map_err(|e| format!("ethereal_reactions: {e}"))?,
         wrath_end_pending: as_bool(&obj["wrath_end_pending"])?,
-    })
+    };
+    combat.validate()?;
+    Ok(combat)
 }
 
 // --- Run, RunItems, RunAction, RunItemAction ---
@@ -7992,5 +7994,51 @@ mod tests {
             let d = decode_run_action(&s).unwrap();
             assert_eq!(d, action);
         }
+    }
+
+    #[test]
+    fn decode_combat_rejects_missing_living_enemy_track() {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("data")
+            .join("board_game_catalog.json");
+        let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
+        let cat = std::sync::Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
+        let mut run = crate::run::Run::board_game_seeded(
+            cat,
+            crate::run_decks::Character::Ironclad,
+            crate::run::BoardGameOptions {
+                seed: 11,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .expect("board_game_seeded");
+        for _ in 0..10 {
+            if run.phase == crate::run::RunPhase::Combat {
+                break;
+            }
+            let actions = run.legal_actions().expect("legal_actions");
+            let chosen = actions
+                .iter()
+                .find(|a| matches!(a, RunAction::EnterRoom(_)))
+                .unwrap_or(&actions[0])
+                .clone();
+            run = run.step(&chosen).expect("step");
+        }
+        let combat = run.combat.expect("combat");
+        let mut doc: Value = serde_json::from_str(&encode_combat(&combat).unwrap()).unwrap();
+        doc["payload"]["enemy_tracks"]
+            .as_object_mut()
+            .expect("enemy_tracks object")
+            .clear();
+        let res = decode_combat(&serde_json::to_string(&doc).unwrap());
+        assert!(
+            res.is_err(),
+            "decode_combat must reject checkpoint missing living enemy tracks"
+        );
     }
 }

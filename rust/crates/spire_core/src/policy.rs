@@ -74,6 +74,9 @@ pub fn best_index(scores: &[f64], rng: &mut Rng) -> Result<usize, String> {
     if scores.is_empty() {
         return Err("cannot select best index from empty scores".to_owned());
     }
+    if scores.iter().any(|s| !s.is_finite()) {
+        return Err("cannot select best index from non-finite scores".to_owned());
+    }
 
     let mut top = scores[0];
     for &s in scores.iter().skip(1) {
@@ -87,6 +90,9 @@ pub fn best_index(scores: &[f64], rng: &mut Rng) -> Result<usize, String> {
         .enumerate()
         .filter_map(|(idx, &s)| if s == top { Some(idx) } else { None })
         .collect();
+    if ties.is_empty() {
+        return Err("cannot select best index: no tied maximum found".to_owned());
+    }
 
     let draw = rng.random();
     let pick = (draw * (ties.len() as f64)) as usize;
@@ -357,5 +363,19 @@ fn actor_quantity(actor: &Value, field: &str) -> i64 {
         Some(Value::Number(n)) => n.as_i64().unwrap_or(0),
         Some(Value::Object(m)) => m.get("value").and_then(Value::as_i64).unwrap_or(0),
         _ => 0,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn best_index_rejects_non_finite_scores() {
+        let mut rng = Rng::new(1);
+        assert!(best_index(&[f64::NAN, 1.0], &mut rng).is_err());
+        assert!(best_index(&[1.0, f64::INFINITY], &mut rng).is_err());
+        assert!(best_index(&[f64::NEG_INFINITY, 0.0], &mut rng).is_err());
+        assert_eq!(best_index(&[0.2, 0.9, 0.5], &mut rng).unwrap(), 1);
     }
 }
