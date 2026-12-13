@@ -561,7 +561,7 @@ fn belief_accounted_and_sample_conformance() {
 
     // Case B: Empty potion_deck (Some([])), no potion_pool option.
     let mut combat_empty_potions = combat_no_potions.clone();
-    combat_empty_potions.state.potion_deck = Some(Vec::new());
+    combat_empty_potions.state.potion_deck = Some(Vec::new().into());
     verify_belief_parity(&combat_empty_potions, &deck, None, 54321, 3);
 
     // Case C: Concealed potion_deck with physical potion pool, owned potion, and potion offer.
@@ -581,7 +581,7 @@ fn belief_accounted_and_sample_conformance() {
         .state
         .potion_offers
         .insert(combat_with_potions.player.clone(), vec![pool[1].clone()]);
-    combat_with_potions.state.potion_deck = Some(pool[2..6].to_vec());
+    combat_with_potions.state.potion_deck = Some(pool[2..6].to_vec().into());
 
     // Without a potion_pool, prepare must fail.
     let err = belief::prepare(&combat_with_potions, &KnownDeck::new(deck.clone()))
