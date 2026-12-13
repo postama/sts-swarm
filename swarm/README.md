@@ -1,11 +1,11 @@
 # Spire Swarm
 
-A 100% browser-native, peer-to-peer compute and reinforcement-learning swarm
-for `:spire`. Browsers run the same deterministic Elixir simulator in
-WebAssembly (Popcorn 1.0.2), exchange manifests, chunks, models, and
-experience blobs over WebRTC DataChannels. Full-Run Self-Play is the sole
-browser workload and trains Tactical (combat MCTS) and Strategic (full-run
-PPO-Clip + GAE) models in Web Workers using pure
+A 100% browser-native, peer-to-peer compute and reinforcement-learning swarm.
+Browsers run the deterministic Rust simulator (`spire_wasm`) in Web Workers,
+exchange manifests, chunks, models, and experience blobs over WebRTC
+DataChannels, and retain the Elixir/OTP/Popcorn (`:spire_swarm`) runtime shell.
+Full-Run Self-Play is the sole browser workload and trains Tactical (combat
+MCTS) and Strategic (full-run PPO-Clip + GAE) models in Web Workers using pure
 `Float32Array` autograd and Adam—with no required native learner or cloud
 artifact store.
 
@@ -127,9 +127,10 @@ appropriately before public exposure.
 ## Protocol, Persistence & Browser Model
 
 - **Strict `engine_version` isolation:** A compile-time SHA-256 fingerprint
-  ([engine_version.ex](lib/spire_swarm/engine_version.ex)) covers `sim/lib`,
-  `ml/portable`, core `swarm/` simulator/replay modules, and all browser
-  model/schema/trainer/experience `.mjs` files—excluding Svelte UI and
+  ([engine_version.ex](lib/spire_swarm/engine_version.ex)) covers `rust/`
+  (`spire_core`, `spire_wasm`, `board_game_catalog.json`), the Popcorn worker
+  shell (`swarm/lib/spire_swarm/{application,worker}.ex`), and all browser
+  model/schema/trainer/experience `.mjs`/`.wasm` files—excluding Svelte UI and
   signaling. Peers reject mismatched `engine_version` handshakes before sync,
   and IndexedDB `v3` (`spire-swarm`) scopes records by
   `[room, publicHex, engine_version]` and prunes superseded engines on load.

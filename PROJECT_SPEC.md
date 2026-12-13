@@ -95,17 +95,14 @@ deterministic.
 
 ## Deployment
 
-Rust (`rust/`) is the target runtime for the deterministic game loop—simulator,
+Rust (`rust/`) is the runtime for the deterministic game loop—simulator,
 structured mechanics resolution, single-step consequence previews, public
 observations/feature encoding, and MCTS search—compiling ahead of time to
-WebAssembly (`wasm32`) for browser Web Workers and as a native NIF for the
-Elixir training pipeline (`ml/`). Elixir/OTP/Popcorn owns distributed swarm
-coordination, control/orchestration, and native `ml/` (`Nx`, `Axon`, `Polaris`,
-and `EXLA`). During migration, the existing zero-dependency Elixir `:spire`
-simulator (`sim/`) serves as the differential conformance oracle to verify
-exact legal actions, state transitions, consequence previews, and
-player-visible observations against deterministic replays before retiring the
-Elixir engine.
+WebAssembly (`wasm32`, `spire_wasm`) for browser Web Workers and as a native
+NIF (`spire_nif`) for the Elixir training pipeline (`ml/`). Elixir/OTP/Popcorn
+owns distributed swarm coordination, control/orchestration, and native `ml/`
+(`Nx`, `Axon`, `Polaris`, and `EXLA`). The legacy Elixir `:spire` simulator
+(`sim/`) has been retired.
 
 Full-Run Self-Play is the browser swarm’s sole workload. It co-trains the
 Strategic and Tactical models in Web Workers using the same deterministic
@@ -113,7 +110,7 @@ simulator and search. Record rule corrections and known gameplay gaps in the
 catalog evidence.
 
 Preserve the interface between the simulator and the model so they can evolve
-independently, keeping `rust/`, `sim/`, `ml/`, and `swarm/` in sibling packages
+independently, keeping `rust/`, `ml/`, and `swarm/` in sibling packages
 with explicit wire contracts.
 
 The browser swarm executes deterministic rollouts, self-play, and model

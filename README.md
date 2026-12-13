@@ -8,40 +8,34 @@ representations, pure-AlphaZero self-play, and peer-to-peer browser compute.
 
 The repository is organized into three sibling packages with strict boundaries:
 
-- **[`sim/`](sim/README.md) — Zero-dependency deterministic simulator (`:spire`):**
+- **`rust/` — Deterministic simulator, features, and MCTS (`spire_core`, `spire_wasm`, `spire_nif`):**
   Complete solo board-game rules engine across all four characters (Ironclad,
   Silent, Defect, Watcher) and Ascension `0..13`, including bundled printed
   Acts I–III map layouts, Defect Orbs, row combat, Potions, Relics, Merchant,
-  Events, structured mechanics, player-visible observations (`Spire.ModelObservation`),
-  deterministic single-step consequence previews (`Spire.Consequence`), and
-  versioned worker checkpoints (`Spire.Codec`).
+  Events, structured mechanics, player-visible observations, deterministic
+  single-step consequence previews, versioned worker checkpoints (`Spire.Codec`
+  v1), and pure-AlphaZero MCTS. Compiles to `wasm32` (`spire_wasm`) for browser
+  Web Workers and as a native Rustler NIF (`spire_nif`) for `ml/`.
 - **[`ml/`](ml/README.md) — Unified 4-character Transformer + Pure AlphaZero & Strategic PPO (`:spire_ml`):**
   Shared Encode-Board-Once pre-RMSNorm Transformer over structured mechanics
   (no opaque card/relic ID memorization) with sparse action joins and pooled
-  per-actor simulator deltas. Pairs pure-AlphaZero combat MCTS (zero search
-  heuristics, zero-initialized policy logits, root Dirichlet noise, visit
-  sampling) with Strategic PPO-Clip (`ε = 0.2`) and undiscounted GAE
-  (`γ = 1.0, λ = 0.95`) for closed-loop full-run co-training.
-- **[`swarm/`](swarm/README.md) — 100% browser-native P2P compute & learning swarm (`:spire_swarm`):**
-  Compiles `:spire` and the portable search/encoder to WebAssembly via
-  Popcorn 1.0, connects browsers directly over WebRTC DataChannels (with a
-  minimal Cloudflare Workers + SQLite Durable Object signaling relay and
-  same-origin TURN), and runs pure `Float32Array` autograd + Adam directly in
-  Web Workers (`< 1e-4` CPU EXLA parity). Includes a zero-WASM Svelte 5 PWA
-  control plane with Ed25519 signed admin commands, strict `engine_version`
-  isolation, a Multi-Experiment Comparison Lab, a multi-character Trends
-  dashboard, and an instant streaming Run Inspector.
+  per-actor simulator deltas. Calls `spire_core` via `spire_nif` for rollouts
+  and MCTS, and trains with `Nx`, `Axon`, `Polaris`, and `EXLA`.
+- **[`swarm/`](swarm/README.md) — Browser-native P2P compute & learning swarm (`:spire_swarm`):**
+  Pairs `spire_wasm` Web Workers (simulation, MCTS, and Float32 inference) with
+  pure `Float32Array` autograd + Adam in Web Workers (`< 1e-4` CPU EXLA parity),
+  Elixir/OTP/Popcorn (`:spire_swarm`), and a Svelte 5 PWA control plane over
+  WebRTC DataChannels with a Cloudflare Workers + SQLite Durable Object
+  signaling relay and same-origin TURN.
 
 ## Quick Start & Verification
 
-### Simulator (`sim/`)
+### Simulator (`rust/`)
 
-Requires Elixir 1.18+ and OTP 27+ (zero third-party dependencies):
+Requires Rust (with `wasm32-unknown-unknown` target and `wasm-pack` for browser builds):
 
 ```sh
-cd sim
-mix test
-mix format --check-formatted
+cargo test --manifest-path rust/Cargo.toml -p spire_core
 ```
 
 ### Native ML Pipeline (`ml/`)
@@ -72,8 +66,7 @@ node web/dev_server.mjs --skip-build --port 8787
 ## Documentation
 
 - [Project Specification](PROJECT_SPEC.md) — Durable design principles and architectural boundaries
-- [Simulator & API](sim/README.md) — Rules engine, public observations, and consequence previews
-- [ML Pipeline & Experiments](ml/README.md) — Encoder, native EXLA training, and [Tactical](ml/experiments/tactical-results.md) / [Strategic](ml/experiments/strategic-results.md) logs
+- [ML Pipeline & Experiments](ml/README.md) — Encoder, `spire_nif`, native EXLA training, and [Tactical](ml/experiments/tactical-results.md) / [Strategic](ml/experiments/strategic-results.md) logs
 - [Browser Compute Swarm](swarm/README.md) — P2P WebRTC protocol, Cloudflare deployment, Comparison Lab, Trends, and Roadmap
 - [Catalog Evidence & Rulings](docs/catalog.md) and [Printed Component Audit](docs/printed-audit.md)
 - [Worker Checkpoint Contract](docs/worker-checkpoints.md) — `Spire.Codec` v1 specification
