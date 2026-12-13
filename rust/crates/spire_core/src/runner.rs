@@ -87,11 +87,12 @@ pub struct DecisionMix {
     pub elites_entered: u64,
 }
 
-/// Strategic decision frame (`observation`, sorted `actions`, and `previews`).
+/// Strategic decision frame (`observation`, sorted `actions`, resolved `engine_actions`, and `previews`).
 #[derive(Debug, Clone)]
 pub struct StrategicFrame {
     pub observation: Value,
     pub actions: Vec<RunActionRef>,
+    pub engine_actions: Vec<RunAction>,
     pub previews: Vec<RunConsequence>,
 }
 
@@ -178,6 +179,14 @@ pub trait CampaignDriver {
     type StrategicRecord;
     type TacticalRecord;
 
+    fn on_strategic_frame(
+        &mut self,
+        _run: &Run,
+        _frame: &StrategicFrame,
+    ) -> Result<(), String> {
+        Ok(())
+    }
+
     fn choose_strategic(
         &mut self,
         frame: &StrategicFrame,
@@ -244,6 +253,14 @@ impl<'a> ModelCampaignDriver<'a> {
 impl CampaignDriver for ModelCampaignDriver<'_> {
     type StrategicRecord = PreparedFrame;
     type TacticalRecord = PreparedFrame;
+
+    fn on_strategic_frame(
+        &mut self,
+        _run: &Run,
+        _frame: &StrategicFrame,
+    ) -> Result<(), String> {
+        Ok(())
+    }
 
     fn choose_strategic(
         &mut self,
@@ -417,6 +434,14 @@ struct NoopDriver;
 impl CampaignDriver for NoopDriver {
     type StrategicRecord = ();
     type TacticalRecord = ();
+
+    fn on_strategic_frame(
+        &mut self,
+        _run: &Run,
+        _frame: &StrategicFrame,
+    ) -> Result<(), String> {
+        Ok(())
+    }
 
     fn choose_strategic(
         &mut self,
@@ -732,6 +757,7 @@ fn run_campaign_inner<D: CampaignDriver>(
                         let drv = driver
                             .as_deref_mut()
                             .ok_or_else(|| "campaign driver is required".to_owned())?;
+                        let mut engine_actions = Vec::with_capacity(actions.len());
                         let mut previews = Vec::with_capacity(actions.len());
                         for action_ref in &actions {
                             let engine_act = engine_run_action(&run, action_ref)?;
@@ -743,12 +769,15 @@ fn run_campaign_inner<D: CampaignDriver>(
                                     );
                                 }
                             }
+                            engine_actions.push(engine_act);
                         }
                         let frame = StrategicFrame {
                             observation,
                             actions: actions.clone(),
+                            engine_actions,
                             previews,
                         };
+                        drv.on_strategic_frame(&run, &frame)?;
                         let (selection, recorded) = drv.choose_strategic(
                             &frame,
                             policy_mode,

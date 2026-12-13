@@ -19,6 +19,7 @@ pub mod experience;
 pub mod features;
 pub mod mechanics;
 pub mod merchant;
+pub mod ml_runner;
 pub mod model_observation;
 pub mod neow;
 pub mod nn;
