@@ -122,8 +122,9 @@ engines automatically on load while preserving active runs across UI-only
 deploys). Experiment manifests pin model hyperparameters, Ascension, campaign
 character, and disjoint paired held-out evaluation seeds; concurrent series
 share compute slots fairly, and each signed campaign training report pins a
-compact content-addressed per-round analytics rollup. Mobile control peers
-observe, administer, inspect replays, and view trends without booting WASM.
+compact content-addressed per-round analytics rollup. Control peers run the
+lightweight Elixir/OTP/Popcorn control plane to observe, administer, inspect
+replays, and view trends without booting compute workers or the Rust simulator.
 Deployments can require time-limited Ed25519 invites for room signaling and
 same-origin TURN. Contributors without the admin key get a compute-only view.
 See [swarm/README.md](swarm/README.md) for protocol, persistence, and

@@ -11,9 +11,10 @@ artifact store.
 
 ## Unified Browser App (PWA)
 
-The Svelte 5 + Vite + Tailwind + Chart.js app in `ui/` opens in **zero-WASM
+The Svelte 5 + Vite + Tailwind + Chart.js app in `ui/` opens in **compute-free
 control mode** by default (`/` or `/control.html`), joining room `main` with a
-browser-local Ed25519 admin keypair:
+browser-local Ed25519 admin keypair without booting compute workers or the Rust
+simulator:
 
 - **Experiments & Empirical Comparison Lab:** Launch concurrent
   Full-Run Self-Play experiments (`All` 4 characters or a specific character)
@@ -33,7 +34,7 @@ browser-local Ed25519 admin keypair:
   Ascension, Series, and Character—Decision & Pathing Mix, sortable Cards
   table (Pick Rate %, Offered, Picked, Upgraded, Avg Floors, Win %, and
   offer-weighted Early → Late Δ), Relics, and Top Run-Enders—fetched on demand
-  over WebRTC with zero WASM boots on the control peer.
+  over WebRTC without booting compute workers or the Rust simulator.
 - **Workers:** Monitor live peer slots and a 60-second rolling aggregate +
   per-peer throughput chart.
 - **Contribute:** Opt in to running local Popcorn Web Workers (`N - 1`
