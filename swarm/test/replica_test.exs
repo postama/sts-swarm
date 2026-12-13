@@ -1,0 +1,286 @@
+defmodule SpireSwarm.ReplicaTest do
+  use ExUnit.Case, async: true
+
+  alias SpireSwarm.Protocol
+  alias SpireSwarm.Replica
+
+  @room "experiments"
+  @engine_version "test-engine"
+  @revision String.duplicate("a", 64)
+
+  defp setup_replica do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    pub_hex = Base.encode16(pub, case: :lower)
+    {:ok, authority} = Protocol.pin_authority(@room, pub_hex)
+
+    {:ok, pid} =
+      Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
+
+    {pid, authority, priv}
+  end
+
+  defp train_body(overrides \\ %{}) do
+    Map.merge(
+      %{
+        "id" => "series:2",
+        "series_id" => "series",
+        "round" => 2,
+        "rounds" => 3,
+        "phase" => "train",
+        "workload" => "campaign_self_play",
+        "start_seed" => 105,
+        "chunk_size" => 1,
+        "chunk_count" => 5,
+        "engine_version" => @engine_version,
+        "model_revision" => @revision,
+        "simulations" => 1,
+        "ascension" => 13,
+        "width" => 32,
+        "heads" => 4,
+        "layers" => 2,
+        "learning_rate" => 0.001,
+        "eval_runs" => 0,
+        "character" => "all",
+        "strategic_replay_rounds" => 1,
+        "tactical_replay_rounds" => 3,
+        "label" => "Wide model"
+      },
+      overrides
+    )
+  end
+
+  defp sample_summary(overrides \\ %{}) do
+    Map.merge(
+      %{
+        "count" => 1,
+        "wins" => 1,
+        "losses" => 0,
+        "truncated" => 0,
+        "hp" => 40,
+        "decisions" => 25,
+        "act_ii" => 1,
+        "act_iii" => 1,
+        "total_floors" => 15,
+        "combats" => 5,
+        "combat_wins" => 5,
+        "combat_hp" => 40,
+        "combat_deck_size" => 20,
+        "card_claims" => 4,
+        "card_skips" => 1
+      },
+      overrides
+    )
+  end
+
+  test "enforces engine version, Ed25519 signatures, and manifest conflict detection" do
+    {pid, _authority, priv} = setup_replica()
+
+    {:ok, manifest} = Protocol.sign_admin("manifest", train_body(), @room, priv, 1_000)
+    assert {:ok, :applied} = Replica.apply_message(pid, manifest)
+    assert {:ok, :duplicate} = Replica.apply_message(pid, manifest)
+
+    {:ok, wrong_engine} =
+      Protocol.sign_admin(
+        "manifest",
+        train_body(%{
+          "id" => "series:1",
+          "round" => 1,
+          "start_seed" => 100,
+          "engine_version" => "other"
+        }),
+        @room,
+        priv,
+        1_001
+      )
+
+    assert {:error, :engine_version_mismatch} = Replica.apply_message(pid, wrong_engine)
+
+    {:ok, conflicting} =
+      Protocol.sign_admin("manifest", train_body(%{"label" => "Different"}), @room, priv, 1_002)
+
+    assert {:error, :manifest_conflict} = Replica.apply_message(pid, conflicting)
+  end
+
+  test "relative-TTL leases work identically under skewed local clocks and clear on result" do
+    {pid, _authority, priv} = setup_replica()
+    {:ok, manifest} = Protocol.sign_admin("manifest", train_body(), @room, priv, 1_000)
+    assert {:ok, :applied} = Replica.apply_message(pid, manifest)
+
+    {:ok, claim} =
+      Protocol.wire_message("claim", %{
+        "manifest_id" => manifest["id"],
+        "chunk_index" => 0,
+        "peer_id" => "worker-a",
+        "ttl_ms" => Protocol.max_lease_ms()
+      })
+
+    now = 7_201_000
+    assert {:ok, :applied} = Replica.apply_message(pid, claim, now)
+    assert [lease] = Replica.leases(pid, manifest["id"], now)
+    assert lease["expires_at"] == now + Protocol.max_lease_ms()
+    refute Replica.available?(pid, manifest["id"], 0, now + Protocol.max_lease_ms() - 1)
+    assert Replica.available?(pid, manifest["id"], 0, now + Protocol.max_lease_ms())
+
+    # Shorter/older claim does not overwrite longer lease
+    {:ok, shorter} =
+      Protocol.wire_message("claim", %{
+        "manifest_id" => manifest["id"],
+        "chunk_index" => 0,
+        "peer_id" => "worker-b",
+        "ttl_ms" => 1_000
+      })
+
+    assert {:ok, :duplicate} = Replica.apply_message(pid, shorter, now)
+
+    # Accepting result clears lease and detects digest/summary conflicts
+    {:ok, result} =
+      Protocol.wire_message("result", %{
+        "manifest_id" => manifest["id"],
+        "chunk_index" => 0,
+        "peer_id" => "worker-a",
+        "digest" => @revision,
+        "summary" => sample_summary()
+      })
+
+    assert {:ok, :applied} = Replica.apply_message(pid, result, now + 100)
+    assert [] = Replica.leases(pid, manifest["id"], now + 100)
+    refute Replica.available?(pid, manifest["id"], 0, now + 100_000)
+    assert {:ok, :duplicate} = Replica.apply_message(pid, result, now + 200)
+
+    assert {:error, :digest_conflict} =
+             Replica.apply_message(pid, %{result | "digest" => String.duplicate("b", 64)})
+
+    assert {:error, :summary_conflict} =
+             Replica.apply_message(pid, %{result | "summary" => sample_summary(%{"hp" => 12})})
+  end
+
+  test "lifecycle revisions are monotonic and pause blocks new claims" do
+    {pid, _authority, priv} = setup_replica()
+    {:ok, manifest} = Protocol.sign_admin("manifest", train_body(), @room, priv, 1_000)
+    assert {:ok, :applied} = Replica.apply_message(pid, manifest)
+
+    {:ok, pause} =
+      Protocol.sign_admin(
+        "lifecycle",
+        %{"manifest_id" => manifest["id"], "status" => "paused", "revision" => 2},
+        @room,
+        priv
+      )
+
+    {:ok, stale} =
+      Protocol.sign_admin(
+        "lifecycle",
+        %{"manifest_id" => manifest["id"], "status" => "active", "revision" => 1},
+        @room,
+        priv
+      )
+
+    assert {:ok, :applied} = Replica.apply_message(pid, pause)
+    assert {:ok, :duplicate} = Replica.apply_message(pid, stale)
+
+    {:ok, claim} =
+      Protocol.wire_message("claim", %{
+        "manifest_id" => manifest["id"],
+        "chunk_index" => 1,
+        "peer_id" => "worker-a",
+        "ttl_ms" => 5_000
+      })
+
+    assert {:ok, :duplicate} = Replica.apply_message(pid, claim, 2_000)
+  end
+
+  test "anti-entropy inventory and delta synchronize manifests, lifecycles, results, and training" do
+    {sender, authority, priv} = setup_replica()
+
+    {:ok, receiver} =
+      Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
+
+    {:ok, manifest} = Protocol.sign_admin("manifest", train_body(), @room, priv, 1_000)
+
+    {:ok, report} =
+      Protocol.sign_admin(
+        "training",
+        %{
+          "manifest_id" => manifest["id"],
+          "model_revision" => String.duplicate("b", 64),
+          "initial_loss" => 1,
+          "examples" => 3,
+          "optimizer_steps" => 3,
+          "epochs" => [[1, 1], [0.9, 1], [0.8, 1]],
+          "analytics_revision" => String.duplicate("c", 64),
+          "strategic_initial_loss" => 0,
+          "strategic_epochs" => [],
+          "strategic_examples" => 0,
+          "strategic_optimizer_steps" => 0
+        },
+        @room,
+        priv,
+        2_000
+      )
+
+    {:ok, eval_manifest} =
+      Protocol.sign_admin(
+        "manifest",
+        train_body(%{
+          "id" => Protocol.eval_id("series", 2),
+          "phase" => "eval",
+          "eval_runs" => 8,
+          "eval_start_seed" => 115,
+          "start_seed" => 115,
+          "chunk_count" => 8,
+          "model_revision" => report["model_revision"]
+        }),
+        @room,
+        priv,
+        3_000
+      )
+
+    {:ok, result} =
+      Protocol.wire_message("result", %{
+        "manifest_id" => manifest["id"],
+        "chunk_index" => 2,
+        "peer_id" => "worker-a",
+        "digest" => @revision,
+        "summary" => sample_summary()
+      })
+
+    assert {:ok, :applied} = Replica.apply_message(sender, manifest)
+    assert {:ok, :applied} = Replica.apply_message(sender, result)
+    assert {:ok, :applied} = Replica.apply_message(sender, report)
+    assert {:ok, :applied} = Replica.apply_message(sender, eval_manifest)
+
+    # Reject training report on eval manifest
+    {:ok, bad_report} =
+      Protocol.sign_admin(
+        "training",
+        Map.put(
+          Map.drop(report, ["signature", "room", "type", "protocol_version"]),
+          "manifest_id",
+          eval_manifest["id"]
+        ),
+        @room,
+        priv,
+        3_100
+      )
+
+    assert {:error, :unexpected_training_report} = Replica.apply_message(sender, bad_report)
+
+    # Full catch-up from empty receiver
+    {:ok, missing} = Replica.delta(sender, Replica.inventory(receiver))
+    assert length(missing) == 4
+
+    for msg <- missing do
+      assert {:ok, :applied} = Replica.apply_message(receiver, msg)
+    end
+
+    assert {:ok, []} = Replica.delta(sender, Replica.inventory(receiver))
+
+    # Partial catch-up: receiver has manifest only -> gets only result + report
+    {:ok, partial} =
+      Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
+
+    assert {:ok, :applied} = Replica.apply_message(partial, manifest)
+    {:ok, partial_delta} = Replica.delta(sender, Replica.inventory(partial))
+    assert Enum.map(partial_delta, & &1["type"]) == ["result", "training", "manifest"]
+  end
+end
