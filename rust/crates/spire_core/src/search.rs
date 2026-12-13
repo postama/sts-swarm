@@ -311,9 +311,9 @@ where
         .get(&root_key)
         .ok_or_else(|| "search tree missing root observation".to_owned())?;
     let total_visits: usize = root_node.edges.iter().map(|e| e.visits).sum();
-    if total_visits < config.simulations {
+    if total_visits != config.simulations {
         return Err(format!(
-            "search root visits ({total_visits}) fell below simulation budget ({})",
+            "search root visits ({total_visits}) disagreed with simulation budget ({})",
             config.simulations
         ));
     }
@@ -407,7 +407,11 @@ where
             }
         }
 
-        let action = current.edges[best_idx].action.clone();
+        // Snapshot the node before recursing so that on unwind we write back our own
+        // single +1 update (matching Elixir's immutable Map.put/3 in SpireML.Tactical.Search).
+        // This guarantees a same-observation cycle never double-counts visits on the root.
+        let mut updated = current.clone();
+        let action = updated.edges[best_idx].action.clone();
         let next_combat = position::step_owned_with_cache(combat, &action, cache)?;
         let value = visit_direct(
             next_combat,
@@ -422,14 +426,12 @@ where
         )?;
         let score = utility(value);
 
-        let node = tree
-            .get_mut(&key)
-            .ok_or_else(|| "search tree lost visited node".to_owned())?;
-        let edge = &mut node.edges[best_idx];
+        let edge = &mut updated.edges[best_idx];
         edge.visits += 1;
         edge.total += score;
-        node.visits += 1;
-        node.total += score;
+        updated.visits += 1;
+        updated.total += score;
+        tree.insert(key, updated);
         Ok(value)
     } else {
         let frame = position::previews_with_cache(&combat, cache, frame_options)?;
@@ -604,5 +606,130 @@ mod tests {
         let total_visits: usize = result.visits.iter().map(|(_, v)| *v).sum();
         assert_eq!(total_visits, 6);
         assert!(result.policy.iter().sum::<f64>() > 0.99);
+    }
+
+    #[test]
+    fn root_revisit_cycle_counts_exactly_one_visit_per_simulation() {
+        use crate::ast::Rule;
+        use crate::model_observation::CombatActionRef;
+        use crate::types::PowerEntry;
+
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("data")
+            .join("board_game_catalog.json");
+        let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
+        let cat = Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
+
+        let mut run = Run::board_game_seeded(
+            Arc::clone(&cat),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 7,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .expect("board_game_seeded");
+        for _ in 0..10 {
+            if run.phase == RunPhase::Combat {
+                break;
+            }
+            let actions = run.legal_actions().expect("legal_actions");
+            let chosen = actions
+                .iter()
+                .find(|a| matches!(a, RunAction::EnterRoom(_)))
+                .unwrap_or(&actions[0])
+                .clone();
+            run = run.step(&chosen).expect("step");
+        }
+        let mut combat = run.combat.expect("combat");
+        // Clone an existing active relic power and make it an unlimited no-op so UseRelic
+        // returns to the exact same public observation (reproducing a depth-3 root cycle).
+        let mut noop_power = cat
+            .relics
+            .values()
+            .find(|r| r.abilities.active.is_some())
+            .expect("catalog has an active relic")
+            .abilities
+            .clone();
+        noop_power.key = "@relic/noop_cycle_test".to_owned();
+        if let Some(active) = noop_power.active.as_mut() {
+            *active.body = Rule::empty_sequence();
+            active.max_per_turn = None;
+            active.max_per_combat = None;
+            active.condition = crate::ast::Condition::always();
+            active.resolution_condition = crate::ast::Condition::always();
+        }
+        combat
+            .state
+            .powers
+            .entry(combat.player.clone())
+            .or_default()
+            .insert(
+                "@relic/noop_cycle_test".to_owned(),
+                PowerEntry {
+                    definition: crate::types::Shared::new(noop_power),
+                    stacks: 1,
+                },
+            );
+
+        let z = &combat.state.zones[&combat.player];
+        let mut deck = Vec::new();
+        deck.extend(z.draw.iter().cloned());
+        deck.extend(z.hand.iter().cloned());
+        deck.extend(z.discard.iter().cloned());
+        let mut potion_pool = combat
+            .state
+            .potion_deck
+            .as_deref()
+            .cloned()
+            .unwrap_or_default();
+        if let Some(inv) = combat.state.potions.get(&combat.player) {
+            potion_pool.extend(inv.items.iter().cloned());
+        }
+        let known = KnownDeck::with_potion_pool(deck, potion_pool);
+        let config = SearchConfig {
+            simulations: 1,
+            depth: 3,
+            dirichlet_noise: false,
+            ..SearchConfig::default()
+        };
+        let mut rng = Rng::new(42);
+        let mut guide = |frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
+            let mut policy = vec![0.01; frame.actions.len()];
+            if let Some(idx) = frame
+                .actions
+                .iter()
+                .position(|a| matches!(a, CombatActionRef::UseRelic(_)))
+            {
+                policy[idx] = 0.99;
+            }
+            let sum: f64 = policy.iter().sum();
+            for p in &mut policy {
+                *p /= sum;
+            }
+            Ok(SearchGuideOutput {
+                policy,
+                value: [0.5, 0.5],
+            })
+        };
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let result =
+            run_search_with_cache(&combat, &known, None, &mut rng, &mut guide, &config, cache)
+                .expect("cycle search must succeed");
+        let total_visits: usize = result.visits.iter().map(|(_, v)| *v).sum();
+        assert_eq!(
+            total_visits, 1,
+            "one simulation must credit exactly 1 root visit"
+        );
+        let policy_sum: f64 = result.policy.iter().sum();
+        assert!(
+            (policy_sum - 1.0).abs() < 1e-12,
+            "visit policy must sum to 1.0, got {policy_sum}"
+        );
     }
 }

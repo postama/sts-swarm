@@ -326,7 +326,8 @@ impl OrbsOps {
                     actor.orbs.len() < actor.orb_slots && Self::available(&state, orb_type);
                 if can_place {
                     let mut next_actor = actor;
-                    next_actor.orbs.push(orb_type);
+                    // Match Elixir `Spire.Orbs` (`[orb_type | actor.orbs]`).
+                    next_actor.orbs.insert(0, orb_type);
                     state.put_actor(&owner, next_actor)?;
                 }
                 let mut tr = TraceEvent::new("channel_orb");

@@ -603,7 +603,13 @@ pub(crate) fn combat_obs_key(
         actors: state
             .actors
             .iter()
-            .map(|(k, v)| (k.clone(), v.clone()))
+            .map(|(k, v)| {
+                let mut actor = v.clone();
+                if actor.orbs.len() > 1 {
+                    actor.orbs.sort();
+                }
+                (k.clone(), actor)
+            })
             .collect(),
         enemy_layout: state.enemy_layout.clone(),
         enemy_tracks,
@@ -837,23 +843,45 @@ const SEMANTIC_KIND_PATTERN: u8 = 4;
 
 const DYNAMIC_CACHE_LIMIT: usize = 1024;
 
+/// Deterministic 128-bit FNV-1a digest over `(kind, canonical_json)` so the interner never
+/// retains arbitrarily large canonical JSON strings in process-global memory.
+fn semantic_digest_128(kind: u8, s: &str) -> u128 {
+    const OFFSET: u128 = 0x6c62_272e_07bb_0142_62b8_2175_6295_c58d;
+    const PRIME: u128 = 0x0000_0000_0100_0000_0000_0000_0000_013b;
+    let mut h = OFFSET ^ u128::from(kind);
+    h = h.wrapping_mul(PRIME);
+    for &b in s.as_bytes() {
+        h ^= u128::from(b);
+        h = h.wrapping_mul(PRIME);
+    }
+    h
+}
+
 #[derive(Default)]
 struct SemanticInterner {
     next_id: u32,
-    ids: HashMap<(u8, String), u32>,
+    static_ids: HashMap<(u8, u128), u32>,
+    dynamic_ids: HashMap<(u8, u128), u32>,
 }
 
-/// Process-wide semantic interner mapping `(entity_kind, canonical_json(normalized))` to a
-/// stable `u32` ID. Guarantees that:
-/// - Mechanically equivalent entities (e.g. Ring of the Snake & Bag of Preparation) share one ID.
-/// - Cache misses on uncached potions/patterns/cards/powers always map to the same ID across
-///   determinized MCTS rollouts and independent `StaticObservationCache` instances.
-fn intern_semantic_id(kind: u8, normalized: &Value) -> u32 {
+/// Process-wide semantic interner mapping `(entity_kind, digest(canonical_json(normalized)))`
+/// to a stable `u32` ID.
+/// - Catalog-backed entries (`permanent = true`) stay pinned for the process lifetime.
+/// - Uncached dynamic entries (`permanent = false`) are bounded to `DYNAMIC_CACHE_LIMIT`
+///   entries (17-byte keys, zero retained canonical JSON strings).
+fn intern_semantic_id(kind: u8, normalized: &Value, permanent: bool) -> u32 {
     static INTERNER: OnceLock<Mutex<SemanticInterner>> = OnceLock::new();
     let mutex = INTERNER.get_or_init(|| Mutex::new(SemanticInterner::default()));
-    let key = (kind, canonical_json(normalized));
+    let key = (kind, semantic_digest_128(kind, &canonical_json(normalized)));
     let mut guard = mutex.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(&id) = guard.ids.get(&key) {
+    if let Some(&id) = guard.static_ids.get(&key) {
+        return id;
+    }
+    if let Some(&id) = guard.dynamic_ids.get(&key) {
+        if permanent {
+            guard.dynamic_ids.remove(&key);
+            guard.static_ids.insert(key, id);
+        }
         return id;
     }
     guard.next_id = guard
@@ -861,8 +889,45 @@ fn intern_semantic_id(kind: u8, normalized: &Value) -> u32 {
         .checked_add(1)
         .expect("semantic interner ID overflow");
     let id = guard.next_id;
-    guard.ids.insert(key, id);
+    if permanent {
+        guard.static_ids.insert(key, id);
+    } else {
+        if guard.dynamic_ids.len() >= DYNAMIC_CACHE_LIMIT {
+            guard.dynamic_ids.clear();
+        }
+        guard.dynamic_ids.insert(key, id);
+    }
     id
+}
+
+/// Thread-local bucketed cache bounded by total retained entries (not just outer map keys).
+struct BoundedBucketCache<K, V> {
+    map: HashMap<K, Vec<V>>,
+    total_entries: usize,
+}
+
+impl<K, V> Default for BoundedBucketCache<K, V> {
+    fn default() -> Self {
+        Self {
+            map: HashMap::new(),
+            total_entries: 0,
+        }
+    }
+}
+
+impl<K: Eq + std::hash::Hash, V> BoundedBucketCache<K, V> {
+    fn get(&self, key: &K) -> Option<&Vec<V>> {
+        self.map.get(key)
+    }
+
+    fn insert(&mut self, key: K, value: V) {
+        if self.total_entries >= DYNAMIC_CACHE_LIMIT {
+            self.map.clear();
+            self.total_entries = 0;
+        }
+        self.map.entry(key).or_default().push(value);
+        self.total_entries += 1;
+    }
 }
 
 /// Pre-normalized static catalog cache for immutable board-game mechanics.
@@ -978,9 +1043,9 @@ impl StaticObservationCache {
         GLOBAL_CACHE.get()
     }
 
-    fn build_cached_card(card: &Card) -> Result<Arc<CachedCard>, String> {
+    fn build_cached_card(card: &Card, permanent: bool) -> Result<Arc<CachedCard>, String> {
         let normalized = Arc::new(mechanics(raw_card_mechanics(card)?));
-        let id = intern_semantic_id(SEMANTIC_KIND_CARD, &normalized);
+        let id = intern_semantic_id(SEMANTIC_KIND_CARD, &normalized, permanent);
         let tokens = prewalk_value(&normalized, "card", &["entity"], 1);
         Ok(Arc::new(CachedCard {
             id,
@@ -989,9 +1054,9 @@ impl StaticObservationCache {
         }))
     }
 
-    fn build_cached_power(power: &Power) -> Result<Arc<CachedPower>, String> {
+    fn build_cached_power(power: &Power, permanent: bool) -> Result<Arc<CachedPower>, String> {
         let normalized = Arc::new(mechanics(raw_power_mechanics(power)?));
-        let id = intern_semantic_id(SEMANTIC_KIND_POWER, &normalized);
+        let id = intern_semantic_id(SEMANTIC_KIND_POWER, &normalized, permanent);
         let tokens = prewalk_value(&normalized, "definition", &["entity", "installed"], 2);
         let term = Arc::new(canonical_term(&normalized));
         Ok(Arc::new(CachedPower {
@@ -1002,9 +1067,9 @@ impl StaticObservationCache {
         }))
     }
 
-    fn build_cached_potion(potion: &Potion) -> Result<Arc<CachedPotion>, String> {
+    fn build_cached_potion(potion: &Potion, permanent: bool) -> Result<Arc<CachedPotion>, String> {
         let normalized = Arc::new(mechanics(raw_potion_mechanics(potion)?));
-        let id = intern_semantic_id(SEMANTIC_KIND_POTION, &normalized);
+        let id = intern_semantic_id(SEMANTIC_KIND_POTION, &normalized, permanent);
         let potion_tokens = prewalk_value(&normalized, "potion", &["entity"], 1);
         let offer_tokens = prewalk_value(&normalized, "potion_offer", &["entity"], 1);
         Ok(Arc::new(CachedPotion {
@@ -1017,9 +1082,10 @@ impl StaticObservationCache {
 
     fn build_cached_enemy_pattern(
         pattern: &EnemyPattern,
+        permanent: bool,
     ) -> Result<Arc<CachedEnemyPattern>, String> {
         let normalized = Arc::new(mechanics(raw_enemy_pattern_mechanics(pattern)?));
-        let id = intern_semantic_id(SEMANTIC_KIND_PATTERN, &normalized);
+        let id = intern_semantic_id(SEMANTIC_KIND_PATTERN, &normalized, permanent);
         let pattern_tokens = prewalk_value(&normalized, "pattern", &["entity"], 1);
         let mut script_moves = Vec::with_capacity(pattern.script.len());
         let mut script_move_tokens = Vec::with_capacity(pattern.script.len());
@@ -1053,7 +1119,7 @@ impl StaticObservationCache {
                 return Ok(Arc::clone(existing));
             }
         }
-        let entry = Self::build_cached_card(card)?;
+        let entry = Self::build_cached_card(card, true)?;
         self.cards
             .entry(card.key.clone())
             .or_default()
@@ -1067,7 +1133,7 @@ impl StaticObservationCache {
                 return Ok(Arc::clone(existing));
             }
         }
-        let entry = Self::build_cached_power(power)?;
+        let entry = Self::build_cached_power(power, true)?;
         self.powers
             .entry(power.key.clone())
             .or_default()
@@ -1081,7 +1147,7 @@ impl StaticObservationCache {
                 return Ok(Arc::clone(existing));
             }
         }
-        let entry = Self::build_cached_potion(potion)?;
+        let entry = Self::build_cached_potion(potion, true)?;
         self.potions
             .entry(potion.key.clone())
             .or_default()
@@ -1120,7 +1186,7 @@ impl StaticObservationCache {
                 return Ok(());
             }
         }
-        let entry = Self::build_cached_enemy_pattern(pattern)?;
+        let entry = Self::build_cached_enemy_pattern(pattern, true)?;
         self.enemy_patterns.entry(key).or_default().push(entry);
         Ok(())
     }
@@ -1133,8 +1199,8 @@ impl StaticObservationCache {
             }
         }
         thread_local! {
-            static DYNAMIC_CARD_CACHE: std::cell::RefCell<HashMap<String, Vec<(Card, Arc<CachedCard>)>>> =
-                std::cell::RefCell::new(HashMap::new());
+            static DYNAMIC_CARD_CACHE: std::cell::RefCell<BoundedBucketCache<String, (Card, Arc<CachedCard>)>> =
+                std::cell::RefCell::new(BoundedBucketCache::default());
         }
         DYNAMIC_CARD_CACHE.with(|cell| {
             let mut cache = cell.borrow_mut();
@@ -1143,14 +1209,8 @@ impl StaticObservationCache {
                     return Ok(Arc::clone(entry));
                 }
             }
-            let entry = Self::build_cached_card(card)?;
-            if cache.len() >= DYNAMIC_CACHE_LIMIT {
-                cache.clear();
-            }
-            cache
-                .entry(card.key.clone())
-                .or_default()
-                .push((card.clone(), Arc::clone(&entry)));
+            let entry = Self::build_cached_card(card, false)?;
+            cache.insert(card.key.clone(), (card.clone(), Arc::clone(&entry)));
             Ok(entry)
         })
     }
@@ -1168,8 +1228,8 @@ impl StaticObservationCache {
             }
         }
         thread_local! {
-            static DYNAMIC_POWER_CACHE: std::cell::RefCell<HashMap<String, Vec<(Power, Arc<CachedPower>)>>> =
-                std::cell::RefCell::new(HashMap::new());
+            static DYNAMIC_POWER_CACHE: std::cell::RefCell<BoundedBucketCache<String, (Power, Arc<CachedPower>)>> =
+                std::cell::RefCell::new(BoundedBucketCache::default());
         }
         DYNAMIC_POWER_CACHE.with(|cell| {
             let mut cache = cell.borrow_mut();
@@ -1178,14 +1238,8 @@ impl StaticObservationCache {
                     return Ok(Arc::clone(entry));
                 }
             }
-            let entry = Self::build_cached_power(power)?;
-            if cache.len() >= DYNAMIC_CACHE_LIMIT {
-                cache.clear();
-            }
-            cache
-                .entry(power.key.clone())
-                .or_default()
-                .push((power.clone(), Arc::clone(&entry)));
+            let entry = Self::build_cached_power(power, false)?;
+            cache.insert(power.key.clone(), (power.clone(), Arc::clone(&entry)));
             Ok(entry)
         })
     }
@@ -1204,8 +1258,8 @@ impl StaticObservationCache {
             }
         }
         thread_local! {
-            static DYNAMIC_POTION_CACHE: std::cell::RefCell<HashMap<String, Vec<(Potion, Arc<CachedPotion>)>>> =
-                std::cell::RefCell::new(HashMap::new());
+            static DYNAMIC_POTION_CACHE: std::cell::RefCell<BoundedBucketCache<String, (Potion, Arc<CachedPotion>)>> =
+                std::cell::RefCell::new(BoundedBucketCache::default());
         }
         DYNAMIC_POTION_CACHE.with(|cell| {
             let mut cache = cell.borrow_mut();
@@ -1214,14 +1268,8 @@ impl StaticObservationCache {
                     return Ok(Arc::clone(entry));
                 }
             }
-            let entry = Self::build_cached_potion(potion)?;
-            if cache.len() >= DYNAMIC_CACHE_LIMIT {
-                cache.clear();
-            }
-            cache
-                .entry(potion.key.clone())
-                .or_default()
-                .push((potion.clone(), Arc::clone(&entry)));
+            let entry = Self::build_cached_potion(potion, false)?;
+            cache.insert(potion.key.clone(), (potion.clone(), Arc::clone(&entry)));
             Ok(entry)
         })
     }
@@ -1273,8 +1321,8 @@ impl StaticObservationCache {
         }
         thread_local! {
             static DYNAMIC_PATTERN_CACHE: std::cell::RefCell<
-                HashMap<(usize, usize, Option<i64>), Vec<Arc<CachedEnemyPattern>>>,
-            > = std::cell::RefCell::new(HashMap::new());
+                BoundedBucketCache<(usize, usize, Option<i64>), Arc<CachedEnemyPattern>>,
+            > = std::cell::RefCell::new(BoundedBucketCache::default());
         }
         DYNAMIC_PATTERN_CACHE.with(|cell| {
             let mut cache = cell.borrow_mut();
@@ -1283,11 +1331,8 @@ impl StaticObservationCache {
                     return Ok(Arc::clone(entry));
                 }
             }
-            let entry = Self::build_cached_enemy_pattern(pattern)?;
-            if cache.len() >= DYNAMIC_CACHE_LIMIT {
-                cache.clear();
-            }
-            cache.entry(key).or_default().push(Arc::clone(&entry));
+            let entry = Self::build_cached_enemy_pattern(pattern, false)?;
+            cache.insert(key, Arc::clone(&entry));
             Ok(entry)
         })
     }
