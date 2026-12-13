@@ -15,28 +15,36 @@ export class PeerBlobs {
     this.known = known;
   }
 
-  async get(digest, { startTimeoutMs = transferTimeout } = {}) {
+  async get(digest, { startTimeoutMs = transferTimeout, signal } = {}) {
+    signal?.throwIfAborted();
     const cached = await this.local.getBlob(digest);
     if (this.#closed) throw new Error("Peer transfers closed");
+    signal?.throwIfAborted();
     if (cached) return cached;
     const request = this.#pending.get(digest) ?? this.#request(digest);
     const expired = new Error(`Waiting for peer blob ${digest.slice(0, 8)}`);
     const deadline = Promise.withResolvers();
     const expire = () => deadline.reject(expired);
+    const onAbort = () => deadline.reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
     let timer = setTimeout(expire, request.started ? transferTimeout : startTimeoutMs);
     const started = () => {
       clearTimeout(timer);
       timer = setTimeout(expire, transferTimeout);
     };
     if (!request.started && startTimeoutMs < transferTimeout) request.onStart.add(started);
+    signal?.addEventListener("abort", onAbort, { once: true });
     request.waiting++;
     try {
       return await Promise.race([request.promise, deadline.promise]);
     } finally {
       clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
       request.onStart.delete(started);
       request.waiting--;
-      if (!request.waiting && this.#pending.get(digest) === request) request.reject(expired);
+      if (!request.waiting && this.#pending.get(digest) === request) {
+        clearTimeout(request.retry);
+        request.reject(signal?.aborted ? (signal.reason ?? expired) : expired);
+      }
     }
   }
 

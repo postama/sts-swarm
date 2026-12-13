@@ -43,7 +43,7 @@ export default defineConfig({
     headers,
     proxy: {
       "^/(rooms/|blobs/|turn-credentials$)": { target: "http://127.0.0.1:8787", ws: true },
-      [`^/(out/|(?:${runtimeFiles.map((name) => name.replace(".", "\\.")).join("|")})$)`]:
+      [`^/(?:out/|engine/|rust_wasm/|(?:${runtimeFiles.map((name) => name.replace(".", "\\.")).join("|")})(?:\\?|$))`]:
         { target: "http://127.0.0.1:8787" },
     },
     fs: { allow: [searchForWorkspaceRoot(import.meta.dirname), web] },

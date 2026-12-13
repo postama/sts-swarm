@@ -408,7 +408,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(await evaluate(recovered, `workerBoots === 0 &&
     !performance.getEntriesByType("resource").some(({ name }) => {
       const p = new URL(name).pathname;
-      return p.startsWith("/out/") || p.startsWith("/rust_wasm/");
+      return p.startsWith("/out/") || p.includes("/rust_wasm/");
     })`), true);
   await evaluate(recovered, "window.allowReplayWorker = true");
   for (const [index, result] of ordered(local.results).entries()) {
@@ -671,7 +671,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(campaign.manifest.workload, "campaign_self_play");
   await click(contributor, "show-contribute");
   const noWasm = `!performance.getEntriesByType("resource").some(({ name }) =>
-    new URL(name).pathname.startsWith("/rust_wasm/"))`;
+    new URL(name).pathname.includes("/rust_wasm/"))`;
   assert.equal(await evaluate(contributor, noWasm), true);
   await evaluate(contributor, `(${holdLearnedChunk.toString()})()`);
   await selectOption(contributor, "worker-count", "2");

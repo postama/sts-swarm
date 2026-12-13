@@ -13,17 +13,15 @@ export class TacticalExperience {
   }
 
   #workerUrl() {
-    const query = this.#engineVersion ? `?v=${encodeURIComponent(this.#engineVersion)}` : "";
-    return `./tactical_experience_worker.mjs${query}`;
+    if (this.#engineVersion) {
+      return `/engine/${encodeURIComponent(this.#engineVersion)}/tactical_experience_worker.mjs`;
+    }
+    return "./tactical_experience_worker.mjs";
   }
 
   async attest() {
     if (this.#closed) throw new Error("Experience workers closed");
-    return this.#send(0, {
-      type: "attest",
-      engineVersion: this.#engineVersion,
-      expectedWasmSha256: this.#expectedWasmSha256,
-    });
+    return this.#send(0, { type: "attest" });
   }
 
   async run(slot, manifest, index, modelBytes) {
@@ -44,6 +42,11 @@ export class TacticalExperience {
     };
     this.#slots.set(slot, entry);
     const { worker } = entry;
+    const message = {
+      ...payload,
+      engineVersion: this.#engineVersion,
+      expectedWasmSha256: this.#expectedWasmSha256,
+    };
     return new Promise((resolve, reject) => {
       const cleanup = () => {
         clearTimeout(timeout);
@@ -70,7 +73,7 @@ export class TacticalExperience {
         }
       };
       try {
-        worker.postMessage(payload);
+        worker.postMessage(message);
       } catch (error) {
         fail(error);
       }

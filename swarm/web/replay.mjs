@@ -1,54 +1,62 @@
 import { sha256 } from "./blobs.mjs";
-import { readCampaignExperience } from "./campaign_experience.mjs";
 
 export class ReplayWorker {
   #worker;
   #nextId = 1;
+  #queue = Promise.resolve();
+  #engineVersion;
+  #expectedWasmSha256;
   #modelRevision;
   #modelBytes;
   #abort = new AbortController();
 
-  async inspect(manifest, result, seed, readBlob, { mode = "playback", signal, onFloor } = {}) {
-    signal = AbortSignal.any([this.#abort.signal, ...(signal ? [signal] : [])]);
+  constructor({ engineVersion, expectedWasmSha256 } = {}) {
+    this.#engineVersion = engineVersion;
+    this.#expectedWasmSha256 = expectedWasmSha256;
+  }
+
+  #workerUrl() {
+    if (this.#engineVersion) {
+      return `/engine/${encodeURIComponent(this.#engineVersion)}/replay_worker.mjs`;
+    }
+    return "./replay_worker.mjs";
+  }
+
+  inspect(manifest, result, seed, readBlob, { mode = "playback", signal, onFloor } = {}) {
+    const composed = AbortSignal.any([this.#abort.signal, ...(signal ? [signal] : [])]);
+    const run = this.#queue.then(() =>
+      this.#inspect(manifest, result, seed, readBlob, { mode, signal: composed, onFloor }),
+    );
+    this.#queue = run.catch(() => {});
+    return run;
+  }
+
+  async #inspect(manifest, result, seed, readBlob, { mode, signal, onFloor }) {
     signal.throwIfAborted();
-    const { start_seed, ascension = 0, phase, character, width, heads, layers } = manifest;
+    const { start_seed } = manifest;
     const { chunk_index: index, digest } = result;
     if (seed !== start_seed + index) {
       throw new Error("Choose a seed in this chunk.");
     }
 
-    const evaluation = phase === "eval";
-    const bytes = await readBlob(digest);
+    const bytes = await readBlob(digest, signal);
+    signal.throwIfAborted();
     if (await sha256(bytes) !== digest) throw new Error("Experience SHA-256 mismatch.");
     signal.throwIfAborted();
-    const episode = await readCampaignExperience(bytes, manifest, result);
+
+    let modelBytes;
     if (mode === "verify") {
-      const expected = await sha256(new TextEncoder().encode(episode.raw));
-      const modelBytes = await this.#loadModel(manifest, readBlob, signal);
-      const trace = await this.#runInWorker({
-        mode: "verify",
-        seed,
-        simulations: manifest.simulations,
-        digest: expected,
-        ascension,
-        evaluation,
-        character,
-        width,
-        heads,
-        layers,
-        modelBytes,
-      }, { signal, onFloor });
-      if (trace.error) throw new Error(trace.error);
-      return trace;
+      modelBytes = await this.#loadModel(manifest, readBlob, signal);
     }
-    const strategic = episode.summary.truncated ? episode.strategic : episode.strategic.map((row) => row[1]);
-    const combats = episode.tactical.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
     const trace = await this.#runInWorker({
-      mode: "playback",
+      mode,
+      bytes,
+      manifest,
+      result,
       seed,
-      character,
-      ascension,
-      payload: [strategic, combats, episode.summary],
+      modelBytes,
+      engineVersion: this.#engineVersion,
+      expectedWasmSha256: this.#expectedWasmSha256,
     }, { signal, onFloor });
     signal.throwIfAborted();
     if (trace.error) throw new Error(trace.error);
@@ -57,7 +65,7 @@ export class ReplayWorker {
 
   #runInWorker(message, { signal, onFloor }) {
     signal.throwIfAborted();
-    const worker = this.#worker ?? (this.#worker = new Worker("./replay_worker.mjs", { type: "module" }));
+    const worker = this.#worker ?? (this.#worker = new Worker(this.#workerUrl(), { type: "module" }));
     const id = this.#nextId++;
     return new Promise((resolve, reject) => {
       const cleanup = () => {
@@ -102,7 +110,7 @@ export class ReplayWorker {
     const { model_revision: revision } = manifest;
     signal.throwIfAborted();
     if (this.#modelRevision === revision && this.#modelBytes) return this.#modelBytes;
-    const bytes = await readBlob(revision);
+    const bytes = await readBlob(revision, signal);
     signal.throwIfAborted();
     this.#modelBytes = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes;
     this.#modelRevision = revision;

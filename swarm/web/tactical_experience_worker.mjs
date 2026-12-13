@@ -7,8 +7,8 @@ let cachedModelBytes;
 
 self.onmessage = async ({ data }) => {
   try {
+    const { engineVersion, expectedWasmSha256 } = data ?? {};
     if (data?.type === "attest") {
-      const { engineVersion, expectedWasmSha256 } = data;
       const { wasmSha256 } = await ensureRustEngine({ version: engineVersion, expectedWasmSha256 });
       self.postMessage({ engineVersion, wasmSha256 });
       return;
@@ -23,7 +23,8 @@ self.onmessage = async ({ data }) => {
       loadedRevision = revision;
     }
     const { episode, summary } = await runCampaign(seed + index, simulations, {
-      ascension, evaluation: phase === "eval", character, width, heads, layers, modelBytes: cachedModelBytes,
+      ascension, evaluation: phase === "eval", character, width, heads, layers,
+      engineVersion, expectedWasmSha256, modelBytes: cachedModelBytes,
     });
     const bytes = encodeCampaignExperience(manifest, index, episode);
     self.postMessage({ bytes, summary }, [bytes.buffer]);

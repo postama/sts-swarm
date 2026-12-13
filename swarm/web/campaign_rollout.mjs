@@ -5,17 +5,18 @@ import { playbackRustCampaign, runRustCampaign } from "./rust_engine.mjs";
 // Float32 inference (no Popcorn VM slicing or JS<->WASM boundary crossings).
 export async function runCampaign(seed, simulations, {
   digest = "", signal, onFloor, ascension = 0, evaluation = false, character = "all",
-  width, heads, layers,
+  width, heads, layers, engineVersion, expectedWasmSha256,
   modelBytes = globalThis.spireCampaignModelBytes,
 } = {}) {
   signal?.throwIfAborted();
+  const engineOptions = { version: engineVersion, expectedWasmSha256 };
   let result;
   try {
     const config = { seed, simulations, ascension, evaluation, character };
     if (width != null) config.width = width;
     if (heads != null) config.heads = heads;
     if (layers != null) config.layers = layers;
-    result = await runRustCampaign(config, modelBytes);
+    result = await runRustCampaign(config, modelBytes, engineOptions);
   } catch (error) {
     signal?.throwIfAborted();
     throw new Error(`Self-play seed ${seed}: ${error}`, { cause: error });
@@ -35,7 +36,7 @@ export async function runCampaign(seed, simulations, {
       character,
       ascension,
       payload: [strategicActions, combatActions, recordedSummary],
-    });
+    }, engineOptions);
     signal?.throwIfAborted();
     if (trace.error) return { trace };
     if (onFloor) {

@@ -36,19 +36,28 @@ try {
   if (ui.error) throw ui.error;
   if (ui.status !== 0) throw new Error("Vite build failed. Install UI dependencies with npm ci --prefix ui.");
 
-  for (const asset of ["worker_pool.mjs", "replay.mjs", "protocol.mjs", "engine-version.json", ...tacticalAssets]) {
+  const { engine_version: engineVersion } = JSON.parse(await readFile(join(web, "engine-version.json"), "utf8"));
+  const runtimeAssets = ["worker_pool.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
+  for (const asset of ["engine-version.json", ...runtimeAssets]) {
     const dest = join(staging, asset);
     await mkdir(dirname(dest), { recursive: true });
     await copyFile(join(web, asset), dest);
+  }
+  for (const asset of runtimeAssets) {
+    const versioned = join(staging, "engine", engineVersion, asset);
+    await mkdir(dirname(versioned), { recursive: true });
+    await copyFile(join(web, asset), versioned);
   }
   await cp(join(web, "out"), join(staging, "out"), { recursive: true });
   await writeFile(join(staging, "_headers"), `/*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
+
+/engine/*
+  Cache-Control: public, max-age=31536000, immutable
 `);
 
   const shellAssets = (await readdir(join(staging, "assets"))).filter((asset) => asset.startsWith("index-"));
-  const { engine_version: engineVersion } = JSON.parse(await readFile(join(staging, "engine-version.json"), "utf8"));
   await writeFile(join(staging, "control-sw.js"), controlServiceWorker(shellAssets, engineVersion));
   await rm(dist, { recursive: true, force: true });
   await rename(staging, dist);

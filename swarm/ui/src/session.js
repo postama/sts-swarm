@@ -62,6 +62,7 @@ export function createSession(onChange) {
   let autoStart = workerInvite;
   let locked = false;
   let engineVersion;
+  let rustWasmSha256;
   let compute;
   let computeEngine;
   let replay;
@@ -84,6 +85,7 @@ export function createSession(onChange) {
       throw new Error("Invalid engine version metadata.");
     }
     engineVersion = loaded.engine_version;
+    rustWasmSha256 = /^[a-f0-9]{64}$/.test(loaded?.rust_wasm_sha256) ? loaded.rust_wasm_sha256 : undefined;
     notify();
     return engineVersion;
   }).catch((reason) => { error = reason.message; notify(); });
@@ -903,17 +905,10 @@ export function createSession(onChange) {
   }
 
   function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor }) {
-    async function readBlob(digest) {
-      signal.throwIfAborted();
+    async function readBlob(digest, activeSignal = signal) {
+      activeSignal?.throwIfAborted();
       if (!offeredBlobs.has(digest)) throw new Error("This experience or model is outside the retained replay window.");
-      const canceled = Promise.withResolvers();
-      const abort = () => canceled.reject(signal.reason);
-      signal.addEventListener("abort", abort, { once: true });
-      try {
-        return await Promise.race([peerBlobs.get(digest), canceled.promise]);
-      } finally {
-        signal.removeEventListener("abort", abort);
-      }
+      return peerBlobs.get(digest, { signal: activeSignal });
     }
 
     const operation = replays.then(async () => {
@@ -927,7 +922,7 @@ export function createSession(onChange) {
         const moduleUrl = "/replay.mjs";
         const { ReplayWorker } = await import(/* @vite-ignore */ moduleUrl);
         if (closed || clearingCache || runs.get(manifestId)?.state !== state) throw new Error("The swarm is unavailable.");
-        replay = new ReplayWorker();
+        replay = new ReplayWorker({ engineVersion, expectedWasmSha256: rustWasmSha256 });
       }
       return replay.inspect(state.manifest, result, seed, readBlob, { mode, signal, onFloor });
     });
