@@ -1,25 +1,19 @@
 defmodule SpireML.Strategic.Model do
   @moduledoc "Masked policy over run decisions and a value predicting progress and victory."
   import Nx.Defn
-  alias SpireML.{Encoder, PolicyValue}
+  alias SpireML.{Native, PolicyValue}
 
   @progress_weight 0.75
   @win_weight 0.25
   @max_log_ratio :math.log(10)
 
-  def prepare(%{observation: observation, actions: actions, previews: previews}),
-    do: Encoder.prepare_run_frame(observation, actions, previews)
+  def schema, do: Native.schema(:strategic)
+  def schema(_prepared), do: schema()
 
-  defdelegate schema(prepared), to: PolicyValue
   defdelegate inputs(prepared, schema), to: PolicyValue
 
   def build(schema, config),
     do: PolicyValue.build(schema, config, "run_value", "run_outputs")
-
-  def prediction(predict, parameters, schema, frame) do
-    [result] = PolicyValue.predict_prepared(predict, parameters, schema, [prepare(frame)], 1)
-    result
-  end
 
   @doc "Computes fixed PPO advantages and TD(λ) targets in chronological replay order."
   def gae_targets(examples, values, gamma \\ 1.0, lambda \\ 0.95) do

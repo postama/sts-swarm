@@ -5,31 +5,48 @@ defmodule SpireML.StrategicModelTest do
   alias SpireML.Strategic.Model
 
   test "forces padding out of policy and bounds both value components" do
-    context = %{
-      fields: List.duplicate(0.0, elem(SpireML.Encoder.input_shapes()["entity_fields"], 2)),
-      tokens: []
-    }
+    entity = %{fields: List.duplicate(0.0, 28), tokens: []}
 
     action = %{
       tokens: [],
       scalars: List.duplicate(0.0, 24),
-      joins: [%{}, %{}, %{}],
+      joins: [],
       deltas: [],
       affected: []
     }
 
-    frame = %{entities: [context], actors: [], actions: [action]}
-    schema = Model.schema([frame])
+    one = %{
+      action_count: 1,
+      data: JSON.encode!(%{entities: [entity], actors: [], actions: [action]})
+    }
+
+    two = %{
+      action_count: 2,
+      data: JSON.encode!(%{entities: [entity], actors: [], actions: [action, action]})
+    }
+
+    schema = Model.schema()
 
     {inputs, labels} =
-      Model.batch([%{prepared: frame, selected: 0, behavior: 1.0, value: [0.25, 0.0]}], schema)
+      Model.batch(
+        [
+          %{prepared: one, selected: 0, behavior: 1.0, value: [0.25, 0.0]},
+          %{prepared: two, selected: 1, behavior: 0.5, value: [0.5, 0.0]}
+        ],
+        schema
+      )
 
-    assert Nx.to_list(inputs["legal_mask"]) == [[1.0, 0.0]]
-    assert Nx.to_list(labels) == [[1.0, 0.0, 1.0, 0.25, 0.0, 0.0, 0.0]]
+    assert Nx.to_list(inputs["legal_mask"]) == [[1.0, 0.0], [1.0, 1.0]]
+
+    assert Nx.to_list(labels) == [
+             [1.0, 0.0, 1.0, 0.25, 0.0, 0.0, 0.0],
+             [0.0, 1.0, 0.5, 0.5, 0.0, 0.0, 0.0]
+           ]
+
     network = Model.build(schema, %{"width" => 8, "heads" => 2})
     {init, predict} = Axon.build(network, seed: 41)
 
-    assert [[_legal, -1.0e9, progress, win]] =
+    assert [[_legal, -1.0e9, progress, win], [_a, _b, _, _]] =
              inputs |> init.(Axon.ModelState.empty()) |> predict.(inputs) |> Nx.to_list()
 
     assert progress > 0 and progress < 1

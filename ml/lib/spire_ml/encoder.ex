@@ -1,58 +1,33 @@
 defmodule SpireML.Encoder do
-  @moduledoc "Tensorizes public combat and run action candidates. References are used only while joining the frame."
-  alias SpireTactical.Features
+  @moduledoc "Tensorizes public combat and run frames through `SpireML.Native`."
 
-  def schema_from_prepared(prepared) do
-    vocabulary = prepared |> token_categories() |> Enum.with_index(2) |> Map.new()
+  alias SpireML.Native
 
-    %{
-      version: Features.version(),
-      vocabulary: vocabulary,
-      scales: Features.scales()
-    }
-  end
+  @index_inputs ~w(tokens token_owners entity_owners actor_entity_idx action_owners)
 
-  def replay_schema(prepared, nil) do
-    schema = schema_from_prepared(prepared)
-    Map.put(schema, :vocabulary_capacity, max(2048, 2 * (map_size(schema.vocabulary) + 2)))
-  end
+  @input_shapes %{
+    "tokens" => {nil, 3},
+    "token_numbers" => {nil, 21},
+    "token_owners" => {nil, 1},
+    "entity_owners" => {nil, nil},
+    "entity_fields" => {nil, nil, 28},
+    "entity_mask" => {nil, nil},
+    "actor_entity_idx" => {nil, nil},
+    "actor_mask" => {nil, nil},
+    "action_owners" => {nil, nil},
+    "action_scalars" => {nil, nil, 24},
+    "action_joins" => {nil, nil, nil, 3},
+    "actor_deltas" => {nil, nil, nil, 22},
+    "actor_affected" => {nil, nil, nil},
+    "legal_mask" => {nil, nil}
+  }
 
-  def replay_schema(prepared, %{vocabulary_capacity: capacity} = schema) do
-    first = map_size(schema.vocabulary) + 2
+  def input_shapes, do: @input_shapes
+  def index_input?(name), do: name in @index_inputs
 
-    new_entries =
-      prepared
-      |> token_categories()
-      |> Enum.reject(&Map.has_key?(schema.vocabulary, &1))
-      |> Enum.take(capacity - first)
-      |> Enum.with_index(first)
+  def schema(kind) when kind in [:tactical, :strategic], do: Native.schema(kind)
 
-    %{schema | vocabulary: Enum.into(new_entries, schema.vocabulary)}
-  end
+  def batch(prepared, %{kind: kind}), do: Native.pack_batch(kind, prepared)
 
-  # Standalone checkpoints allocate one embedding row per vocabulary index.
-  def replay_schema(_prepared, %{vocabulary: _} = schema), do: schema
-
-  defp token_categories(prepared) do
-    prepared
-    |> Stream.flat_map(&(&1.entities ++ &1.actions))
-    |> Stream.flat_map(& &1.tokens)
-    |> Stream.flat_map(fn {field, tag, parent, _numbers} -> [field, tag, parent] end)
-    |> Enum.uniq()
-    |> Enum.sort()
-  end
-
-  defdelegate input_shapes(), to: Features
-  defdelegate prepare_tactical_frame(observation, references, previews), to: Features
-
-  defdelegate prepare_run_frame(observation, references, previews), to: SpireTactical.RunFeatures
-
-  def batch(prepared, schema), do: prepared |> Features.pack(schema) |> tensors()
-
-  def tensors(arrays) do
-    Map.new(arrays, fn {name, array} ->
-      type = if Features.index_input?(name), do: :s32, else: :f32
-      {name, Nx.tensor(array, type: type)}
-    end)
-  end
+  def action_count(%{action_count: count}) when is_integer(count), do: count
 end

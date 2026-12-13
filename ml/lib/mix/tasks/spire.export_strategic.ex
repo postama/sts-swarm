@@ -2,27 +2,9 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
   @shortdoc "Regenerates the Strategic browser parity fixture with CPU EXLA"
   use Mix.Task
 
-  alias Spire.{Codec, ModelObservation}
-  alias SpireML.{Encoder, Export, PolicyValue, Scenario, Strategic, Trainer}
+  alias SpireML.{Export, Native, PolicyValue, Strategic, Trainer}
   alias SpireML.Export.Graph
-  alias SpireML.Strategic.{Model, Runner}
-  alias SpireML.Tactical.Inference
-  alias SpireSwarm.Experience
-  alias SpireTactical.Features
-
-  @cards [
-    "BGInflame+",
-    "BGDemon Form+",
-    "BGTwin Strike+",
-    "BGTwin Strike+",
-    "BGUppercut+",
-    "BGUppercut+",
-    "BGWhirlwind+",
-    "BGImpervious+",
-    "BGShrug It Off+",
-    "BGShrug It Off+"
-  ]
-  @kinds [:neow, :path, :reward, :campfire, :shop, :event]
+  alias SpireML.Strategic.Model
 
   @impl true
   def run([out]) do
@@ -37,7 +19,7 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
 
     frames = frames(models["tactical"])
     prepared = Enum.map(frames, & &1.prepared)
-    schema = Model.schema(prepared)
+    schema = Model.schema()
     options = Trainer.compiler_options("exla")
     config = models["strategic"]
 
@@ -67,12 +49,12 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
 
     fixture = %{
       reference_compiler: "exla",
-      version: Features.version(),
+      version: Native.feature_version(),
       width: width,
       heads: heads,
       layers: layers,
-      vocab_size: map_size(schema.vocabulary) + 2,
-      vocabulary: Map.new(schema.vocabulary, fn {key, i} -> {Features.category_key(key), i} end),
+      vocab_size: schema.vocabulary_capacity,
+      vocabulary: schema.vocabulary,
       weights: Enum.map(weights, fn {name, _, shape, _} -> %{name: name, shape: shape} end),
       weight_data: encode_weights(weights),
       gradient: encode_weights(Graph.parameters(gradient, "run_value")),
@@ -87,7 +69,6 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
         Enum.map(frames, fn frame ->
           frame
           |> Map.delete(:prepared)
-          |> Map.put(:compact, Experience.encode_frame(frame.prepared))
           |> Map.put(
             :before,
             hd(PolicyValue.predict_prepared(predict, parameters, schema, [frame.prepared], 1))
@@ -101,74 +82,29 @@ defmodule Mix.Tasks.Spire.ExportStrategic do
   end
 
   defp frames(config) do
-    recipe = %{"mode" => "run", "cards" => @cards, "copies" => 1}
-    {run, rng} = Scenario.build(recipe, 102)
-    run = update_in(run.items.state.actors["player"], &%{&1 | hp: 999, max_hp: 999})
-    key = make_ref()
+    tactical = Strategic.initialize_tactical(102, config)
 
-    visit = fn state, frame ->
-      kind = kind(frame)
-      captured = Process.get(key, %{})
+    {cfg_json, weights} =
+      Native.serialize_model(tactical.state.model_state, config, "combat_value")
 
-      if kind && not Map.has_key?(captured, kind) do
-        Process.put(
-          key,
-          Map.put(captured, kind, %{
-            kind: kind,
-            act: frame.observation.region,
-            run: Codec.encode_run(state),
-            actions:
-              Enum.map(frame.actions, fn action ->
-                inspect(ModelObservation.engine_action(state, action))
-              end),
-            prepared: Encoder.prepare_run_frame(frame.observation, frame.actions, frame.previews)
-          })
-        )
-      end
-    end
-
-    search = [
-      simulations: 4,
-      depth: 6,
-      potion_pool: Spire.Content.BoardGame.Potions.shuffled_deck(0)
-    ]
-
-    tactical = Strategic.initialize_tactical(recipe, 102, config)
-
-    Inference.with_guide(
-      {tactical.predict, tactical.state.model_state, tactical.schema},
-      1,
-      fn guide ->
-        Runner.play(run, rng, :heuristic, guide, search, 2_000, visit: visit)
-      end
-    )
-
-    captured = Process.delete(key)
-    Enum.map(@kinds, &Map.fetch!(captured, &1))
-  end
-
-  defp kind(%{observation: %{phase: :opening_start}}), do: :neow
-
-  defp kind(%{observation: %{region: :beyond, phase: :travel}, actions: [{:enter_room, _} | _]}),
-    do: :path
-
-  defp kind(%{observation: %{phase: :room, room: :campfire}}), do: :campfire
-
-  defp kind(%{observation: %{region: :city, room: :shop, shop: shop}}) when not is_nil(shop),
-    do: :shop
-
-  defp kind(%{observation: %{phase: :event}, actions: [{:event, _} | _]}), do: :event
-
-  defp kind(%{actions: actions}) do
-    if Enum.any?(actions, &match?({:claim_reward, :normal, {:claim_run_reward, _}}, &1)),
-      do: :reward
+    Native.strategic_export_frames_nif(cfg_json, weights)
+    |> Enum.map(fn f ->
+      %{
+        kind: String.to_existing_atom(f.kind),
+        act: String.to_existing_atom(f.act),
+        run: f.run_json,
+        actions: f.actions_debug,
+        compact: JSON.decode!(f.compact_json),
+        prepared: %{action_count: f.action_count, data: f.frame}
+      }
+    end)
   end
 
   defp examples(prepared, before) do
     prepared
     |> Enum.zip(before)
     |> Enum.with_index(fn {frame, %{policy: policy}}, i ->
-      selected = rem(i, length(frame.actions))
+      selected = rem(i, frame.action_count)
 
       %{
         prepared: frame,

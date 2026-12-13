@@ -2,11 +2,11 @@ defmodule SpireML.Model do
   @moduledoc "Shared token pooling and a board encoder with a factorized action head."
   import Nx.Defn
   alias Axon.Activations
-  alias SpireML.Encoder
+  alias SpireML.{Encoder, Native}
 
   @doc false
   def features(%{version: version} = schema, %{"width" => width, "heads" => heads} = config) do
-    unless version == SpireTactical.Features.version(),
+    unless version == Native.feature_version(),
       do: raise(ArgumentError, "model requires feature schema version 3")
 
     layers = Map.get(config, "layers", 1)

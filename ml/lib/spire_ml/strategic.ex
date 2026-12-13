@@ -1,14 +1,13 @@
 defmodule SpireML.Strategic do
   @moduledoc "Closed-loop campaign self-play, replay training, and paired-seed evaluation."
-  alias Spire.Content.BoardGame.Potions
-  alias SpireML.{Artifact, Encoder, Manifest, PolicyValue, Scenario, Trainer}
-  alias SpireML.Strategic.{Model, Runner}
+
+  alias SpireML.{Artifact, Manifest, Native, PolicyValue, Trainer}
+  alias SpireML.Strategic.Model
   alias SpireML.Tactical
-  alias SpireML.Tactical.Inference
 
   def run(spec, root, checkpoints \\ []) when is_list(checkpoints) do
     validate!(spec)
-    scenario = Scenario.prepare(spec["scenario"])
+    recipe_json = JSON.encode!(spec["scenario"])
     provenance = Map.put(Manifest.provenance(), :strategic_source, source_id())
 
     initial_strategic =
@@ -24,14 +23,13 @@ defmodule SpireML.Strategic do
         initial_tactical_checkpoint: checkpoint_id(initial_tactical)
       })
 
-    pool = Potions.shuffled_deck(0)
-    training_search = search_options(spec["training_search"], pool)
-    evaluation_search = search_options(spec["evaluation_search"], pool)
+    training_search = search_json(spec["training_search"])
+    evaluation_search = search_json(spec["evaluation_search"])
     [[first_seed, _] | _] = spec["training_seeds"]
 
     tactical =
       initial_tactical ||
-        initialize_tactical(scenario.recipe, first_seed, spec["models"]["tactical"])
+        initialize_tactical(first_seed, spec["models"]["tactical"])
 
     initial_round = {initial_strategic, tactical, []}
     strategic_depth = strategic_replay_rounds(spec)
@@ -42,12 +40,37 @@ defmodule SpireML.Strategic do
       spec["training_seeds"]
       |> Enum.with_index(1)
       |> Enum.map_reduce(initial_round, fn {seeds, round}, {strategic, tactical, replay} ->
-        strategy = if strategic, do: {:sample, predictor(strategic, Model)}, else: :random
+        {strategy_mode, strategy_payload} =
+          if strategic do
+            {"sample",
+             Native.serialize_model(
+               strategic.state.model_state,
+               spec["models"]["strategic"],
+               "run_value"
+             )}
+          else
+            {"random", {"{}", <<>>}}
+          end
+
+        tactical_payload =
+          Native.serialize_model(
+            tactical.state.model_state,
+            spec["models"]["tactical"],
+            "combat_value"
+          )
 
         episodes =
-          with_combat_guide(tactical, spec["workers"], fn guide ->
-            collect(scenario, seeds, strategy, guide, training_search, spec, true)
-          end)
+          collect(
+            recipe_json,
+            seeds,
+            strategy_mode,
+            strategy_payload,
+            tactical_payload,
+            training_search,
+            spec,
+            false,
+            true
+          )
 
         rounds = %{
           strategic: Enum.flat_map(episodes, & &1.run.strategic),
@@ -77,8 +100,8 @@ defmodule SpireML.Strategic do
           })
 
         new = %{
-          strategic: Enum.map(rounds.strategic, &prepare(&1, Model)),
-          tactical: Enum.map(rounds.tactical, &prepare(&1, Tactical.Model))
+          strategic: Enum.map(rounds.strategic, &to_example/1),
+          tactical: Enum.map(rounds.tactical, &to_example/1)
         }
 
         replay = Enum.take([{data_id, new} | replay], replay_depth)
@@ -120,28 +143,42 @@ defmodule SpireML.Strategic do
             "campaign training produced no usable examples for one or both policies (experiment #{experiment})"
     end
 
+    strategic_payload =
+      Native.serialize_model(
+        strategic.state.model_state,
+        spec["models"]["strategic"],
+        "run_value"
+      )
+
+    tactical_payload =
+      Native.serialize_model(
+        tactical.state.model_state,
+        spec["models"]["tactical"],
+        "combat_value"
+      )
+
     strategies = [
-      random: :random,
-      heuristic: :heuristic,
-      trained: {:greedy, predictor(strategic, Model)}
+      {:random, "random", {"{}", <<>>}},
+      {:heuristic, "heuristic", {"{}", <<>>}},
+      {:trained, "greedy", strategic_payload}
     ]
 
     evaluation =
-      with_combat_guide(tactical, spec["workers"], fn guide ->
-        Map.new(strategies, fn {name, strategy} ->
-          episodes =
-            collect(
-              scenario,
-              spec["evaluation_seeds"],
-              strategy,
-              guide,
-              evaluation_search,
-              spec,
-              false
-            )
+      Map.new(strategies, fn {name, mode, payload} ->
+        episodes =
+          collect(
+            recipe_json,
+            spec["evaluation_seeds"],
+            mode,
+            payload,
+            tactical_payload,
+            evaluation_search,
+            spec,
+            true,
+            false
+          )
 
-          {name, %{metrics: summarize(episodes), paired_runs: episodes}}
-        end)
+        {name, %{metrics: summarize(episodes), paired_runs: episodes}}
       end)
 
     payload = %{experiment: experiment, rounds: rounds, evaluation: evaluation}
@@ -155,24 +192,56 @@ defmodule SpireML.Strategic do
     }
   end
 
-  defp collect(scenario, [first, last], strategy, guide, search, spec, training?) do
+  defp collect(
+         recipe_json,
+         [first, last],
+         strategic_mode,
+         {s_cfg, s_weights},
+         {t_cfg, t_weights},
+         search_json,
+         spec,
+         evaluation?,
+         collect?
+       ) do
     first..last
     |> Task.async_stream(
       fn seed ->
-        {run, rng} = Scenario.build(scenario, seed)
-
-        result =
-          Runner.play(run, rng, strategy, guide, search, spec["decision_limit"],
-            collect: training?,
-            combat_limit: spec["combat_limit"]
+        raw =
+          Native.strategic_collect_episode_nif(
+            recipe_json,
+            seed,
+            strategic_mode,
+            s_cfg,
+            s_weights,
+            t_cfg,
+            t_weights,
+            search_json,
+            spec["decision_limit"],
+            spec["combat_limit"],
+            evaluation?,
+            collect?
           )
 
-        %{seed: seed, run: result}
+        %{seed: seed, run: normalize_run(raw)}
       end,
       max_concurrency: spec["workers"],
       timeout: :infinity
     )
     |> Enum.map(fn {:ok, episode} -> episode end)
+  end
+
+  defp normalize_run(raw) do
+    %{
+      raw
+      | status: String.to_existing_atom(raw.status),
+        boss_clears: Map.new(raw.boss_clears, fn {k, v} -> {String.to_existing_atom(k), v} end)
+    }
+  end
+
+  defp to_example(row) do
+    row
+    |> Map.put(:prepared, %{action_count: row.action_count, data: row.frame})
+    |> Map.delete(:frame)
   end
 
   @doc "Aggregates campaign outcomes and decision counts. Offer rates use settled claims and skips."
@@ -232,9 +301,6 @@ defmodule SpireML.Strategic do
   defp mean([], _fun), do: nil
   defp mean(items, fun), do: Enum.sum(Enum.map(items, fun)) / length(items)
 
-  defp prepare(row, model),
-    do: row |> Map.put(:prepared, model.prepare(row.frame)) |> Map.delete(:frame)
-
   defp checkpoint_id(nil), do: nil
   defp checkpoint_id(trained), do: trained.checkpoint
 
@@ -246,9 +312,7 @@ defmodule SpireML.Strategic do
     config = Map.fetch!(spec["models"], Atom.to_string(kind))
     compiler = Trainer.compiler_options(config["compiler"])
     {_, predict} = Axon.build(model.build(checkpoint.schema, config), compiler)
-
     state = Trainer.resume(checkpoint)
-
     %{checkpoint: id, schema: checkpoint.schema, state: state, predict: predict}
   end
 
@@ -262,11 +326,7 @@ defmodule SpireML.Strategic do
       config = Map.fetch!(spec["models"], Atom.to_string(kind))
       compiler = Trainer.compiler_options(config["compiler"])
       examples = training_targets(kind, previous, examples, config["batch_size"])
-
-      schema =
-        examples
-        |> Stream.map(& &1.prepared)
-        |> Encoder.replay_schema(previous && previous.schema)
+      schema = (previous && previous.schema) || model.schema()
 
       network = model.build(schema, config)
       {_, predict} = Axon.build(network, compiler)
@@ -326,43 +386,20 @@ defmodule SpireML.Strategic do
   defp model_kind(:strategic), do: {Model, :strategic_checkpoint}
   defp model_kind(:tactical), do: {Tactical.Model, :tactical_checkpoint}
 
-  defp predictor(trained, model),
-    do: &model.prediction(trained.predict, trained.state.model_state, trained.schema, &1)
-
   @doc false
-  def initialize_tactical(recipe, seed, config) do
-    combat_recipe =
-      recipe
-      |> Map.take(~w(cards copies))
-      |> Map.merge(%{
-        "mode" => "combat",
-        "character" => "ironclad",
-        "encounter" => "BoardGame:Jaw Worm (Easy)",
-        "start" => "setup"
-      })
-
-    {combat, _rng} = Scenario.build(combat_recipe, seed)
-    prepared = combat |> Tactical.Position.frame() |> Tactical.Model.prepare()
-    schema = Encoder.replay_schema([prepared], nil)
+  def initialize_tactical(seed, config) do
+    prepared = Native.tactical_init_frame(seed)
+    schema = Tactical.Model.schema()
     compiler = Trainer.compiler_options(config["compiler"])
     Tactical.Model.initialize(prepared, schema, config, compiler)
   end
 
-  defp with_combat_guide(trained, workers, work) do
-    Inference.with_guide(
-      {trained.predict, trained.state.model_state, trained.schema},
-      workers,
-      work
-    )
-  end
-
-  defp search_options(config, pool) do
-    [
+  defp search_json(config) do
+    JSON.encode!(%{
       simulations: config["simulations"],
       depth: config["depth"],
-      exploration: Map.get(config, "exploration", 1.4),
-      potion_pool: pool
-    ]
+      exploration: Map.get(config, "exploration", 1.4)
+    })
   end
 
   defp strategic_replay_rounds(spec),
@@ -430,9 +467,8 @@ defmodule SpireML.Strategic do
   defp source_id do
     paths =
       Path.wildcard(Path.join(__DIR__, "{strategic,tactical}/**/*.ex")) ++
-        Path.wildcard(Path.expand("../../portable/**/*.ex", __DIR__)) ++
         Enum.map(
-          ~w(strategic encoder model policy_value trainer),
+          ~w(strategic encoder model native policy_value trainer),
           &Path.join(__DIR__, &1 <> ".ex")
         )
 

@@ -1,9 +1,9 @@
 defmodule SpireML.Export.Graph do
   @moduledoc false
-  alias SpireTactical.Features
+  alias SpireML.Encoder
 
   def inputs do
-    for {name, shape} <- SpireML.Encoder.input_shapes(), into: %{} do
+    for {name, shape} <- Encoder.input_shapes(), into: %{} do
       axes =
         case name do
           name when name in ~w(tokens token_numbers token_owners) -> ["tokens"]
@@ -14,7 +14,7 @@ defmodule SpireML.Export.Graph do
           _ -> ["batch", "actions"]
         end
 
-      type = if Features.index_input?(name), do: "int32", else: "float32"
+      type = if Encoder.index_input?(name), do: "int32", else: "float32"
       {name, %{type: type, shape: axes ++ Enum.drop(Tuple.to_list(shape), length(axes))}}
     end
   end

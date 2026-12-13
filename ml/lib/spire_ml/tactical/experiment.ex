@@ -1,41 +1,36 @@
 defmodule SpireML.Tactical.Experiment do
   @moduledoc "Local combat self-play, accelerated policy/value training, and paired evaluation."
 
-  alias Spire.RNG
-  alias SpireML.{Artifact, Manifest, Trainer}
-  alias SpireML.Tactical.{Baseline, Benchmark, Inference, Model, Position, Search, Trajectory}
+  alias SpireML.{Artifact, Manifest, Native, Trainer}
+  alias SpireML.Tactical.{Benchmark, Model}
 
   def evaluate_checkpoint(spec, root, checkpoint_id, suites) do
     validate!(spec)
     checkpoint = Artifact.read(root, :tactical_checkpoint, checkpoint_id)
     model = spec["model"]
-    schema = checkpoint.schema
-
-    {_, predict} =
-      Axon.build(Model.build(schema, model), Trainer.compiler_options(model["compiler"]))
-
-    search = search_options(spec["search"])
-    test_cases = cases(spec["evaluation_seeds"], suites)
+    search_json = search_json(spec["search"])
+    seeds = spec["evaluation_seeds"]
     limit = spec["decision_limit"]
     workers = Map.get(spec, "workers", 1)
     parameters = Nx.deserialize(checkpoint.parameters)
+    payload = Native.serialize_model(parameters, model, "combat_value")
 
-    metrics =
-      Inference.with_guide({predict, parameters, schema}, workers, fn guide ->
-        %{
-          greedy: evaluate(:greedy, test_cases, fn _ -> &Baseline.greedy/2 end, limit, workers),
-          trained_policy:
-            evaluate(:trained_policy, test_cases, direct_policy(guide), limit, workers),
-          trained_mcts:
-            evaluate(
-              :trained_mcts,
-              test_cases,
-              search_policy(guide, search),
-              limit,
-              workers
-            )
-        }
-      end)
+    metrics = %{
+      greedy: evaluate(:greedy, suites, seeds, "greedy", nil, search_json, limit, workers),
+      trained_policy:
+        evaluate(
+          :trained_policy,
+          suites,
+          seeds,
+          "direct_policy",
+          payload,
+          search_json,
+          limit,
+          workers
+        ),
+      trained_mcts:
+        evaluate(:trained_mcts, suites, seeds, "mcts", payload, search_json, limit, workers)
+    }
 
     result = %{
       checkpoint: checkpoint_id,
@@ -52,35 +47,26 @@ defmodule SpireML.Tactical.Experiment do
     validate!(spec)
     model = spec["model"]
     compiler = Trainer.compiler_options(model["compiler"])
-    search = search_options(spec["search"])
+    search_json = search_json(spec["search"])
     limit = spec["decision_limit"]
     workers = Map.get(spec, "workers", 1)
     replay_rounds = Map.get(spec, "replay_rounds", 1)
-    test_cases = cases(spec["evaluation_seeds"], Benchmark.suites())
+    eval_seeds = spec["evaluation_seeds"]
 
     provenance = Map.put(Manifest.provenance(), :tactical_source, source_id())
     experiment = Artifact.write(root, :tactical_experiment, %{spec: spec, provenance: provenance})
 
-    training_cases = Enum.map(spec["training_seeds"], &cases(&1, [:act_one]))
-
-    prepared =
-      training_cases
-      |> hd()
-      |> Enum.map(&Model.prepare(Position.frame(&1.combat)))
-
-    schema = Model.schema(prepared)
-    initialized = Model.initialize(hd(prepared), schema, model, compiler)
+    schema = Model.schema()
+    init_frame = Native.tactical_init_frame(hd(hd(spec["training_seeds"])))
+    initialized = Model.initialize(init_frame, schema, model, compiler)
 
     rounds =
-      Enum.reduce(training_cases, [], fn cases, previous ->
+      Enum.reduce(spec["training_seeds"], [], fn [first, last], previous ->
         round = length(previous) + 1
         current = List.first(previous, initialized)
+        payload = Native.serialize_model(current.state.model_state, model, "combat_value")
 
-        {episodes, counts} =
-          Inference.with_guide(inference_model(current), workers, fn guide ->
-            collect(cases, guide, search, limit, workers)
-          end)
-
+        {episodes, counts} = collect(first..last, payload, search_json, limit, workers)
         rows = Enum.flat_map(episodes, & &1)
 
         IO.puts(
@@ -97,10 +83,13 @@ defmodule SpireML.Tactical.Experiment do
           })
 
         new_examples =
-          Enum.map(
-            rows,
-            &%{prepared: Model.prepare(&1.frame), policy: &1.policy, value: &1.value}
-          )
+          Enum.map(rows, fn row ->
+            %{
+              prepared: %{action_count: row.action_count, data: row.frame},
+              policy: row.policy,
+              value: row.value
+            }
+          end)
 
         replay = Enum.take(previous, replay_rounds - 1)
         examples = new_examples ++ Enum.flat_map(replay, & &1.examples)
@@ -156,33 +145,58 @@ defmodule SpireML.Tactical.Experiment do
       end)
 
     final = hd(rounds)
+    suites = Benchmark.suites()
+    init_payload = Native.serialize_model(initialized.state.model_state, model, "combat_value")
+    final_payload = Native.serialize_model(final.state.model_state, model, "combat_value")
 
     metrics = %{
-      random: evaluate(:random, test_cases, fn _ -> &Baseline.random/2 end, limit, workers),
-      greedy: evaluate(:greedy, test_cases, fn _ -> &Baseline.greedy/2 end, limit, workers)
+      random: evaluate(:random, suites, eval_seeds, "random", nil, search_json, limit, workers),
+      greedy: evaluate(:greedy, suites, eval_seeds, "greedy", nil, search_json, limit, workers),
+      initialized_policy:
+        evaluate(
+          :initialized_policy,
+          suites,
+          eval_seeds,
+          "direct_policy",
+          init_payload,
+          search_json,
+          limit,
+          workers
+        ),
+      initialized_mcts:
+        evaluate(
+          :initialized_mcts,
+          suites,
+          eval_seeds,
+          "mcts",
+          init_payload,
+          search_json,
+          limit,
+          workers
+        ),
+      trained_policy:
+        evaluate(
+          :trained_policy,
+          suites,
+          eval_seeds,
+          "direct_policy",
+          final_payload,
+          search_json,
+          limit,
+          workers
+        ),
+      trained_mcts:
+        evaluate(
+          :trained_mcts,
+          suites,
+          eval_seeds,
+          "mcts",
+          final_payload,
+          search_json,
+          limit,
+          workers
+        )
     }
-
-    metrics =
-      [
-        {initialized, :initialized_policy, :initialized_mcts},
-        {final, :trained_policy, :trained_mcts}
-      ]
-      |> Enum.reduce(metrics, fn {round, policy_name, search_name}, metrics ->
-        Inference.with_guide(inference_model(round), workers, fn guide ->
-          Map.merge(metrics, %{
-            policy_name =>
-              evaluate(policy_name, test_cases, direct_policy(guide), limit, workers),
-            search_name =>
-              evaluate(
-                search_name,
-                test_cases,
-                search_policy(guide, search),
-                limit,
-                workers
-              )
-          })
-        end)
-      end)
 
     rounds =
       rounds
@@ -193,75 +207,43 @@ defmodule SpireML.Tactical.Experiment do
     Map.put(result, :id, Artifact.write(root, :tactical_evaluation, result))
   end
 
-  defp collect(cases, guide, search, limit, workers) do
-    cases
-    |> Task.async_stream(&Trajectory.collect(&1, guide, search, limit),
+  defp collect(seeds, {cfg_json, weights}, search_json, limit, workers) do
+    seeds
+    |> Task.async_stream(
+      fn seed ->
+        Native.tactical_collect_seed_nif(seed, cfg_json, weights, search_json, limit)
+      end,
       max_concurrency: workers,
       timeout: :infinity
     )
-    |> Enum.reduce({[], %{completed: 0, wins: 0, truncated: 0}}, fn {:ok, episode},
-                                                                    {rows, counts} ->
-      case episode do
-        {:ok, episode, outcome} ->
-          counts = Map.update!(counts, :completed, &(&1 + 1))
-          counts = Map.update!(counts, :wins, &(&1 + if(outcome.won, do: 1, else: 0)))
-          {[episode | rows], counts}
-
-        {:truncated, _, _} ->
-          {rows, Map.update!(counts, :truncated, &(&1 + 1))}
+    |> Stream.flat_map(fn {:ok, eps} -> eps end)
+    |> Enum.reduce({[], %{completed: 0, wins: 0, truncated: 0}}, fn episode, {rows, counts} ->
+      if episode.completed do
+        counts = Map.update!(counts, :completed, &(&1 + 1))
+        counts = Map.update!(counts, :wins, &(&1 + if(episode.outcome.won, do: 1, else: 0)))
+        {[episode.decisions | rows], counts}
+      else
+        {rows, Map.update!(counts, :truncated, &(&1 + 1))}
       end
     end)
   end
 
-  defp evaluate(name, test_cases, policy, limit, workers) do
+  defp evaluate(name, suites, seeds, policy_mode, payload, search_json, limit, workers) do
     {elapsed, metrics} =
-      :timer.tc(fn -> Benchmark.evaluate(test_cases, policy, limit, workers) end)
+      :timer.tc(fn ->
+        Benchmark.evaluate(suites, seeds, policy_mode, payload, search_json, limit, workers)
+      end)
 
     IO.puts("#{name} evaluated in #{Float.round(elapsed / 1_000_000, 2)} s")
     metrics
   end
 
-  defp inference_model(round), do: {round.predict, round.state.model_state, round.schema}
-
-  defp direct_policy(guide) do
-    fn _ ->
-      fn combat, rng ->
-        frame = Position.frame(combat)
-        scores = guide.(frame).policy
-        best = Enum.max(scores)
-        ties = for {action, score} <- Enum.zip(frame.actions, scores), score == best, do: action
-
-        case ties do
-          [action] -> {action, rng}
-          _ -> rng |> RNG.shuffle(ties) |> then(fn {[action | _], rng} -> {action, rng} end)
-        end
-      end
-    end
-  end
-
-  defp search_policy(guide, options) do
-    fn test_case ->
-      fn combat, rng ->
-        case Position.observe(combat).actions do
-          [action] ->
-            {action, rng}
-
-          _ ->
-            {result, rng} = Search.run(combat, test_case.deck, rng, guide, options)
-            {result.action, rng}
-        end
-      end
-    end
-  end
-
-  defp cases([first, last], suites), do: Enum.flat_map(suites, &Benchmark.cases(&1, first..last))
-
-  defp search_options(config) do
-    [
+  defp search_json(config) do
+    JSON.encode!(%{
       simulations: config["simulations"],
       depth: config["depth"],
       exploration: Map.get(config, "exploration", 1.4)
-    ]
+    })
   end
 
   defp validate!(%{
@@ -285,15 +267,12 @@ defmodule SpireML.Tactical.Experiment do
 
   defp source_id do
     shared =
-      Enum.map(~w(encoder model policy_value trainer), &Path.expand("../#{&1}.ex", __DIR__))
+      Enum.map(
+        ~w(encoder model native policy_value trainer),
+        &Path.expand("../#{&1}.ex", __DIR__)
+      )
 
-    portable = Path.expand("../../../portable/tactical/*.ex", __DIR__)
-
-    (shared ++
-       Enum.sort_by(
-         Path.wildcard(Path.join(__DIR__, "*.ex")) ++ Path.wildcard(portable),
-         &Path.basename/1
-       ))
+    (shared ++ Enum.sort_by(Path.wildcard(Path.join(__DIR__, "*.ex")), &Path.basename/1))
     |> Enum.map(fn path -> {Path.basename(path), File.read!(path)} end)
     |> then(&Artifact.id({&1, Manifest.feature_source()}))
   end

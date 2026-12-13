@@ -1,16 +1,15 @@
 defmodule SpireML.ExportTest do
   use ExUnit.Case, async: true
 
-  alias SpireML.{Artifact, Export}
-  alias SpireML.Tactical.{Benchmark, Model, Position}
+  alias SpireML.{Artifact, Export, Native}
+  alias SpireML.Tactical.Model
 
   test "publishes deterministic weights and schema and preserves checkpoint metadata and fixture inputs" do
     root = Path.join(System.tmp_dir!(), "spire-export-test-#{System.unique_integer([:positive])}")
     on_exit(fn -> File.rm_rf!(root) end)
     config = %{"width" => 8, "heads" => 2, "layers" => 2}
-    [%{combat: combat} | _] = Benchmark.cases(:lethal, [1])
-    prepared = combat |> Position.frame() |> Model.prepare()
-    schema = Model.schema([prepared])
+    prepared = Native.tactical_init_frame(1)
+    schema = Model.schema()
     {init, _} = Axon.build(Model.build(schema, config), seed: 5)
     parameters = init.(Model.inputs([prepared], schema), Axon.ModelState.empty())
     provenance = %{git_revision: "test-source"}
@@ -53,11 +52,7 @@ defmodule SpireML.ExportTest do
     assert metadata["experiment_sha256"] == experiment
     assert metadata["source_provenance"] == %{"git_revision" => "test-source"}
     assert Map.take(metadata, ~w(width heads layers)) == config
-
-    assert metadata["vocabulary"] ==
-             Map.new(schema.vocabulary, fn {key, index} ->
-               {SpireTactical.Features.category_key(key), index}
-             end)
+    assert metadata["vocabulary"] == schema.vocabulary
 
     assert File.stat!(Path.join(first.path, "weights.bin")).size ==
              Enum.sum(Enum.map(metadata["weights"], &(4 * Enum.product(&1["shape"]))))

@@ -45,6 +45,21 @@ fn to_nif_err(err: String) -> NifError {
     NifError::Term(Box::new(err))
 }
 
+fn run_with_large_stack<T, F>(f: F) -> Result<T, String>
+where
+    T: Send + 'static,
+    F: FnOnce() -> Result<T, String> + Send + 'static,
+{
+    let handle = std::thread::Builder::new()
+        .name("spire_nif_worker".to_owned())
+        .stack_size(16 * 1024 * 1024)
+        .spawn(f)
+        .map_err(|e| format!("failed to spawn spire_nif worker thread: {e}"))?;
+    handle
+        .join()
+        .map_err(|_| "spire_nif worker thread panicked".to_owned())?
+}
+
 fn binary_from_bytes<'a>(env: Env<'a>, bytes: &[u8]) -> Binary<'a> {
     let mut bin = NewBinary::new(env, bytes.len());
     bin.as_mut_slice().copy_from_slice(bytes);
@@ -391,7 +406,24 @@ fn pack_batch_nif<'a>(
     let b = batch.batch;
     let e = batch.entities;
     let a = batch.actions;
-    let m = batch.actors;
+    let m = batch.actors.max(1);
+
+    let (actor_entity_idx_vec, actor_mask_vec, actor_deltas_vec, actor_affected_vec) =
+        if batch.actors == 0 {
+            (
+                vec![0i32; b * m],
+                vec![0.0f32; b * m],
+                vec![0.0f32; b * a * m * ACTOR_DELTA_WIDTH],
+                vec![0.0f32; b * a * m],
+            )
+        } else {
+            (
+                batch.actor_entity_idx,
+                batch.actor_mask,
+                batch.actor_deltas,
+                batch.actor_affected,
+            )
+        };
 
     let (t_len, tokens_vec, token_owners_vec, token_numbers_vec) = if batch.token_owners.is_empty()
     {
@@ -470,7 +502,7 @@ fn pack_batch_nif<'a>(
         (
             vec![b, m],
             "s32".to_owned(),
-            binary_from_i32s(env, &batch.actor_entity_idx)?,
+            binary_from_i32s(env, &actor_entity_idx_vec)?,
         ),
     );
     out.insert(
@@ -478,7 +510,7 @@ fn pack_batch_nif<'a>(
         (
             vec![b, m],
             "f32".to_owned(),
-            binary_from_f32s(env, &batch.actor_mask)?,
+            binary_from_f32s(env, &actor_mask_vec)?,
         ),
     );
     out.insert(
@@ -510,7 +542,7 @@ fn pack_batch_nif<'a>(
         (
             vec![b, a, m, ACTOR_DELTA_WIDTH],
             "f32".to_owned(),
-            binary_from_f32s(env, &batch.actor_deltas)?,
+            binary_from_f32s(env, &actor_deltas_vec)?,
         ),
     );
     out.insert(
@@ -518,7 +550,7 @@ fn pack_batch_nif<'a>(
         (
             vec![b, a, m],
             "f32".to_owned(),
-            binary_from_f32s(env, &batch.actor_affected)?,
+            binary_from_f32s(env, &actor_affected_vec)?,
         ),
     );
     out.insert(
@@ -569,15 +601,21 @@ fn tactical_collect_seed_nif<'a>(
     search_cfg_json: String,
     limit: usize,
 ) -> NifResult<Vec<TacticalEpisodeTerm<'a>>> {
-    let cat = catalog().map_err(to_nif_err)?;
     let model = parse_model(&model_cfg_json, &weights).map_err(to_nif_err)?;
     let search = parse_search(&search_cfg_json).map_err(to_nif_err)?;
-    let cases = tactical_cases(&cat, TacticalSuite::ActOne, &[seed]).map_err(to_nif_err)?;
+    let raw_episodes = run_with_large_stack(move || {
+        let cat = catalog()?;
+        let cases = tactical_cases(&cat, TacticalSuite::ActOne, &[seed])?;
+        let mut out = Vec::with_capacity(cases.len());
+        for test_case in &cases {
+            out.push(tactical_collect_episode(&cat, test_case, &model, &search, limit, false)?);
+        }
+        Ok(out)
+    })
+    .map_err(to_nif_err)?;
 
-    let mut episodes = Vec::with_capacity(cases.len());
-    for test_case in &cases {
-        let ep = tactical_collect_episode(&cat, test_case, &model, &search, limit, false)
-            .map_err(to_nif_err)?;
+    let mut episodes = Vec::with_capacity(raw_episodes.len());
+    for ep in raw_episodes {
         match ep {
             TacticalEpisodeResult::Completed { decisions, outcome } => {
                 let mut dec_terms = Vec::with_capacity(decisions.len());
@@ -631,10 +669,7 @@ fn tactical_evaluate_seed_nif<'a>(
     search_cfg_json: String,
     limit: usize,
 ) -> NifResult<Vec<TacticalEvalRowTerm>> {
-    let cat = catalog().map_err(to_nif_err)?;
     let parsed_suite = TacticalSuite::from_str(&suite).map_err(to_nif_err)?;
-    let cases = tactical_cases(&cat, parsed_suite, &[seed]).map_err(to_nif_err)?;
-
     let parsed_model = match policy_mode.as_str() {
         "direct_policy" | "mcts" => Some(parse_model(&model_cfg_json, &weights).map_err(to_nif_err)?),
         _ => None,
@@ -645,36 +680,41 @@ fn tactical_evaluate_seed_nif<'a>(
         None
     };
 
-    let policy = match policy_mode.as_str() {
-        "random" => TacticalEvalPolicy::Random,
-        "greedy" => TacticalEvalPolicy::Greedy,
-        "direct_policy" => TacticalEvalPolicy::DirectPolicy(parsed_model.as_ref().unwrap()),
-        "mcts" => TacticalEvalPolicy::Mcts {
-            model: parsed_model.as_ref().unwrap(),
-            search: parsed_search.unwrap(),
-        },
-        other => return Err(to_nif_err(format!("unknown tactical policy: {other}"))),
-    };
+    run_with_large_stack(move || {
+        let cat = catalog()?;
+        let cases = tactical_cases(&cat, parsed_suite, &[seed])?;
+        let policy = match policy_mode.as_str() {
+            "random" => TacticalEvalPolicy::Random,
+            "greedy" => TacticalEvalPolicy::Greedy,
+            "direct_policy" => TacticalEvalPolicy::DirectPolicy(parsed_model.as_ref().unwrap()),
+            "mcts" => TacticalEvalPolicy::Mcts {
+                model: parsed_model.as_ref().unwrap(),
+                search: parsed_search.unwrap(),
+            },
+            other => return Err(format!("unknown tactical policy: {other}")),
+        };
 
-    let mut rows = Vec::with_capacity(cases.len());
-    for test_case in &cases {
-        let r = tactical_evaluate_case(&cat, test_case, &policy, limit).map_err(to_nif_err)?;
-        rows.push(TacticalEvalRowTerm {
-            suite: r.suite.as_str().to_owned(),
-            character: r.character.map(|c| c.as_str().to_owned()),
-            variant: r.variant,
-            seed: r.seed,
-            won: r.won,
-            hp: r.hp,
-            hp_fraction: r.hp_fraction,
-            utility: r.utility,
-            hp_lost: r.hp_lost,
-            damage: r.damage,
-            success: r.success,
-            truncated: r.truncated,
-        });
-    }
-    Ok(rows)
+        let mut rows = Vec::with_capacity(cases.len());
+        for test_case in &cases {
+            let r = tactical_evaluate_case(&cat, test_case, &policy, limit)?;
+            rows.push(TacticalEvalRowTerm {
+                suite: r.suite.as_str().to_owned(),
+                character: r.character.map(|c| c.as_str().to_owned()),
+                variant: r.variant,
+                seed: r.seed,
+                won: r.won,
+                hp: r.hp,
+                hp_fraction: r.hp_fraction,
+                utility: r.utility,
+                hp_lost: r.hp_lost,
+                damage: r.damage,
+                success: r.success,
+                truncated: r.truncated,
+            });
+        }
+        Ok(rows)
+    })
+    .map_err(to_nif_err)
 }
 
 #[rustler::nif(schedule = "DirtyCpu")]
@@ -717,7 +757,6 @@ fn strategic_collect_episode_nif<'a>(
     evaluation: bool,
     collect: bool,
 ) -> NifResult<StrategicEpisodeTerm<'a>> {
-    let cat = catalog().map_err(to_nif_err)?;
     let recipe = parse_recipe(&recipe_json).map_err(to_nif_err)?;
     let tactical_model =
         parse_model(&tactical_cfg_json, &tactical_weights).map_err(to_nif_err)?;
@@ -728,20 +767,6 @@ fn strategic_collect_episode_nif<'a>(
             Some(parse_model(&strategic_cfg_json, &strategic_weights).map_err(to_nif_err)?)
         }
         _ => None,
-    };
-
-    let policy = match strategic_mode.as_str() {
-        "random" => StrategicPolicy::Random,
-        "heuristic" => StrategicPolicy::Heuristic,
-        "sample" => StrategicPolicy::Model {
-            model: strategic_model.as_ref().unwrap(),
-            mode: PolicyMode::Sample,
-        },
-        "greedy" => StrategicPolicy::Model {
-            model: strategic_model.as_ref().unwrap(),
-            mode: PolicyMode::Greedy,
-        },
-        other => return Err(to_nif_err(format!("unknown strategic mode: {other}"))),
     };
 
     let runner_cfg = RunnerConfig {
@@ -761,8 +786,24 @@ fn strategic_collect_episode_nif<'a>(
         potion_pool: None,
     };
 
-    let res = strategic_play_episode(cat, &recipe, seed, policy, &tactical_model, &runner_cfg)
-        .map_err(to_nif_err)?;
+    let res = run_with_large_stack(move || {
+        let cat = catalog()?;
+        let policy = match strategic_mode.as_str() {
+            "random" => StrategicPolicy::Random,
+            "heuristic" => StrategicPolicy::Heuristic,
+            "sample" => StrategicPolicy::Model {
+                model: strategic_model.as_ref().unwrap(),
+                mode: PolicyMode::Sample,
+            },
+            "greedy" => StrategicPolicy::Model {
+                model: strategic_model.as_ref().unwrap(),
+                mode: PolicyMode::Greedy,
+            },
+            other => return Err(format!("unknown strategic mode: {other}")),
+        };
+        strategic_play_episode(cat, &recipe, seed, policy, &tactical_model, &runner_cfg)
+    })
+    .map_err(to_nif_err)?;
 
     let mut strategic_terms = Vec::with_capacity(res.strategic.len());
     for row in res.strategic {
@@ -844,10 +885,13 @@ fn strategic_export_frames_nif<'a>(
     tactical_cfg_json: String,
     tactical_weights: Binary<'a>,
 ) -> NifResult<Vec<StrategicExportFrameTerm<'a>>> {
-    let cat = catalog().map_err(to_nif_err)?;
     let tactical_model =
         parse_model(&tactical_cfg_json, &tactical_weights).map_err(to_nif_err)?;
-    let frames = strategic_export_frames(cat, &tactical_model).map_err(to_nif_err)?;
+    let frames = run_with_large_stack(move || {
+        let cat = catalog()?;
+        strategic_export_frames(cat, &tactical_model)
+    })
+    .map_err(to_nif_err)?;
     let mut out = Vec::with_capacity(frames.len());
     for f in frames {
         let action_count = f.prepared.actions.len();

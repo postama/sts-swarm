@@ -3,8 +3,6 @@ defmodule SpireML.PolicyValue do
   import Nx.Defn
   alias SpireML.{Encoder, Model}
 
-  def schema(prepared), do: Encoder.schema_from_prepared(prepared)
-
   def inputs(prepared, schema),
     do: Encoder.batch(prepared, schema)
 
@@ -27,11 +25,15 @@ defmodule SpireML.PolicyValue do
   end
 
   def predict_prepared(predict, parameters, schema, prepared, capacity) do
-    padded = prepared ++ List.duplicate(nil, capacity - length(prepared))
+    pad_count = max(0, capacity - length(prepared))
+
+    padded =
+      if pad_count > 0, do: prepared ++ List.duplicate(hd(prepared), pad_count), else: prepared
+
     rows = predict.(parameters, inputs(padded, schema)) |> Nx.to_list()
 
-    Enum.zip_with(prepared, rows, fn actions, row ->
-      decode(row, length(actions.actions))
+    Enum.zip_with(prepared, rows, fn frame, row ->
+      decode(row, Encoder.action_count(frame))
     end)
   end
 

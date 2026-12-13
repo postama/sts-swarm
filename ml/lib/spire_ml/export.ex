@@ -1,11 +1,9 @@
 defmodule SpireML.Export do
   @moduledoc "Exports a Tactical checkpoint and native reference frames as one immutable bundle."
 
-  alias Spire.Codec
-  alias SpireML.{Artifact, Trainer}
+  alias SpireML.{Artifact, Native, Trainer}
   alias SpireML.Export.Graph
-  alias SpireML.Tactical.{Benchmark, Model, Position}
-  alias SpireTactical.Features
+  alias SpireML.Tactical.Model
 
   @files ~w(schema.json parity_fixtures.json weights.bin)
 
@@ -22,10 +20,7 @@ defmodule SpireML.Export do
 
     metadata =
       schema
-      |> Map.update!(
-        :vocabulary,
-        &Map.new(&1, fn {category, index} -> {Features.category_key(category), index} end)
-      )
+      |> Map.drop([:kind])
       |> Map.merge(%{
         bundle_version: 2,
         width: width,
@@ -62,34 +57,19 @@ defmodule SpireML.Export do
   end
 
   defp fixtures(predict, parameters, schema, network, compiler) do
-    cases =
-      Benchmark.cases(:act_one, [101])
-      |> Enum.group_by(& &1.character)
-      |> then(fn grouped ->
-        for {character, index} <- Enum.with_index([:ironclad, :silent, :defect, :watcher]),
-            do: Enum.at(grouped[character], index)
-      end)
-
     frames =
-      Enum.map(cases, fn test_case ->
-        combat = to_play(test_case.combat)
-        frame = Position.frame(combat)
-
+      Native.tactical_export_frames_nif()
+      |> Enum.map(fn f ->
         %{
-          character: test_case.character,
-          encounter: test_case.variant,
-          seed: test_case.seed,
-          search_seed: test_case.rng.state,
-          initial_combat: Codec.encode_combat(test_case.combat),
-          combat: Codec.encode_combat(combat),
-          deck: test_case.deck,
-          actions:
-            Enum.map(frame.actions, fn reference ->
-              combat
-              |> Spire.ModelObservation.engine_action(reference)
-              |> Codec.encode_combat_action()
-            end),
-          prepared: Model.prepare(frame)
+          character: String.to_existing_atom(f.character),
+          encounter: f.encounter,
+          seed: f.seed,
+          search_seed: f.search_seed,
+          initial_combat: f.initial_combat_json,
+          combat: f.combat_json,
+          deck: f.deck,
+          actions: f.actions_json,
+          prepared: %{action_count: f.action_count, data: f.frame}
         }
       end)
 
@@ -97,10 +77,10 @@ defmodule SpireML.Export do
 
     %{
       frames:
-        Enum.map(frames, fn %{prepared: items} = frame ->
+        Enum.map(frames, fn %{prepared: item} = frame ->
           frame
           |> Map.delete(:prepared)
-          |> Map.merge(reference(predict, parameters, schema, [items]))
+          |> Map.merge(reference(predict, parameters, schema, [item]))
         end),
       batch: reference(predict, parameters, schema, prepared),
       adam: adam_reference(predict, parameters, schema, prepared, network, compiler)
@@ -109,13 +89,13 @@ defmodule SpireML.Export do
 
   defp adam_reference(predict, parameters, schema, prepared, network, compiler) do
     examples =
-      Enum.with_index(prepared, fn actions, index ->
-        count = length(actions.actions)
+      Enum.with_index(prepared, fn frame, index ->
+        count = frame.action_count
 
         policy =
           for action <- 0..(count - 1), do: if(action == rem(index, count), do: 1.0, else: 0.0)
 
-        %{prepared: actions, policy: policy, value: [rem(index, 2), index / 4]}
+        %{prepared: frame, policy: policy, value: [rem(index, 2), index / 4]}
       end)
 
     {inputs, labels} = batch = Model.batch(examples, schema)
@@ -149,8 +129,6 @@ defmodule SpireML.Export do
 
   @doc false
   def adam_on_gradient({init, update}, parameters, gradient, compiler) do
-    # Materialize the shared input so the optimizer comparison is independent of
-    # forward/backward rounding near Adam's epsilon.
     step =
       Nx.Defn.jit(
         fn data, gradient ->
@@ -166,13 +144,6 @@ defmodule SpireML.Export do
   defp encode_weights(parameters),
     do: parameters |> Graph.parameters() |> Enum.map_join(&elem(&1, 3)) |> Base.encode64()
 
-  defp to_play(%{phase: :play} = combat), do: combat
-
-  defp to_play(combat) do
-    %{actions: [action | _]} = Position.observe(combat)
-    combat |> Position.step(action) |> to_play()
-  end
-
   defp reference(predict, parameters, schema, prepared) do
     inputs = Model.inputs(prepared, schema)
     predictions = Model.predict_prepared(predict, parameters, schema, prepared, length(prepared))
@@ -184,8 +155,6 @@ defmodule SpireML.Export do
     }
   end
 
-  # Map enumeration order can vary across BEAM invocations, including when keys
-  # and values are identical. Sort JSON object keys before hashing file bytes.
   defp canonical_json(map) when is_map(map) do
     entries =
       map

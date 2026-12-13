@@ -1,13 +1,11 @@
 defmodule SpireML.Tactical.Model do
   @moduledoc "Masked policy over public legal references and a two-component combat value."
   import Nx.Defn
-  alias SpireML.{Encoder, PolicyValue, Trainer}
+  alias SpireML.{Native, PolicyValue, Trainer}
 
-  def prepare(%{observation: observation, actions: actions, previews: previews}) do
-    Encoder.prepare_tactical_frame(observation, actions, previews)
-  end
+  def schema, do: Native.schema(:tactical)
+  def schema(_prepared), do: schema()
 
-  defdelegate schema(prepared), to: PolicyValue
   defdelegate inputs(prepared, schema), to: PolicyValue
   defdelegate predict_prepared(predict, parameters, schema, prepared, capacity), to: PolicyValue
 
@@ -34,15 +32,6 @@ defmodule SpireML.Tactical.Model do
     labels = Nx.broadcast(0.0, {1, Nx.axis_size(inputs["legal_mask"], 1) + 2})
     state = Trainer.initialize(__MODULE__, network, {inputs, labels}, config, compiler)
     %{network: network, predict: predict, state: state, schema: schema, checkpoint: nil}
-  end
-
-  def prediction(predict, parameters, schema, frame) do
-    [result] = predictions(predict, parameters, schema, [frame], 1)
-    result
-  end
-
-  def predictions(predict, parameters, schema, frames, capacity) do
-    predict_prepared(predict, parameters, schema, Enum.map(frames, &prepare/1), capacity)
   end
 
   defn loss(labels, predictions) do

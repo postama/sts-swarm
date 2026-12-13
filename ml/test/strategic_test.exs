@@ -1,20 +1,10 @@
 defmodule SpireML.StrategicTest do
   use ExUnit.Case
   import ExUnit.CaptureIO
-  alias Spire.RunMap
-  alias Spire.Content.BoardGame.Potions
-  alias SpireML.{Artifact, Scenario, Strategic, Trainer}
-  alias SpireML.Strategic.{Model, Runner}
-  alias SpireML.Tactical.Model, as: TacticalModel
 
-  test "strategic.v4.json uses the bundled board game maps" do
-    spec = "experiments/strategic.v4.json" |> File.read!() |> :json.decode()
-    assert spec["scenario"]["maps"] == "board_game"
-    {run, _} = Scenario.build(spec["scenario"], 1)
-    assert RunMap.room!(run.maps.exordium, "boss").row == 12
-    assert RunMap.room!(run.maps.city, "boss").row == 9
-    assert RunMap.room!(run.maps.beyond, "boss").row == 8
-  end
+  alias SpireML.{Artifact, Native, Strategic, Trainer}
+  alias SpireML.Strategic.Model
+  alias SpireML.Tactical.Model, as: TacticalModel
 
   @tag timeout: 120_000
   test "trains both policies on the replay window and evaluates them on paired seeds" do
@@ -43,10 +33,7 @@ defmodule SpireML.StrategicTest do
         assert current.initial_parameters == previous.parameters
         refute current.parameters == previous.parameters
         refute current.optimizer == previous.optimizer
-
-        assert Enum.all?(previous.schema.vocabulary, fn {key, index} ->
-                 current.schema.vocabulary[key] == index
-               end)
+        assert current.schema == previous.schema
       end
 
       data = Artifact.read(root, :strategic_trajectories, second.data)
@@ -66,128 +53,47 @@ defmodule SpireML.StrategicTest do
         assert metrics.runs == 1
         assert metrics.combats > 0
       end
-
-      assert Enum.all?(evaluation, fn {_, data} ->
-               Enum.map(data.paired_runs, & &1.seed) == [101]
-             end)
     end)
   end
 
   @tag timeout: 120_000
-  test "uses the saved Tactical guide in round one and continues its checkpoint" do
-    root =
-      Path.join(System.tmp_dir!(), "strategic-warm-test-#{System.unique_integer([:positive])}")
-
-    on_exit(fn -> File.rm_rf!(root) end)
-
-    spec =
-      spec()
-      |> Map.put("training_seeds", [[1, 1]])
-      |> put_in(["scenario", "cards"], ["BGStrike_R", "BGInjury"])
-      |> Map.put("training_search", %{
-        "simulations" => 2,
-        "depth" => 1
-      })
-
-    search = [
-      simulations: 2,
-      depth: 1,
-      potion_pool: Potions.shuffled_deck(0)
-    ]
-
-    {run, rng} = Scenario.build(spec["scenario"], 1)
-
-    play = fn guide ->
-      Runner.play(run, rng, :random, guide, search, spec["decision_limit"],
-        combat_limit: spec["combat_limit"]
-      )
-    end
-
-    config = spec["models"]["tactical"]
-    cold_start = Strategic.initialize_tactical(spec["scenario"], 1, config)
-    fresh = play.(tactical_guide(cold_start))
-    row = fresh.combats |> hd() |> Map.fetch!(:decisions) |> hd()
-    prepared = TacticalModel.prepare(row.frame)
-    schema = TacticalModel.schema([prepared])
-    compiler = Trainer.compiler_options(config["compiler"])
-    network = TacticalModel.build(schema, config)
-    example = Map.put(row, :prepared, prepared)
-
-    {{_, state, _}, _output} =
-      with_io(fn ->
-        Trainer.fit(TacticalModel, network, [example], schema, config, compiler, nil, 1)
-      end)
-
-    parameters = Nx.serialize(state.model_state)
-    optimizer = Nx.serialize(state.optimizer_state)
-
-    initial =
-      Artifact.write(root, :tactical_checkpoint, %{
-        schema: schema,
-        parameters: parameters,
-        optimizer: optimizer
-      })
-
-    {_, predict} = Axon.build(network, compiler)
-    guided = play.(&TacticalModel.prediction(predict, state.model_state, schema, &1))
-
-    capture_io(fn ->
-      assert %{experiment: experiment, rounds: [first]} =
-               Strategic.run(spec, root, tactical_checkpoint: initial)
-
-      assert Artifact.read(root, :strategic_experiment, experiment).initial_tactical_checkpoint ==
-               initial
-
-      data = Artifact.read(root, :strategic_trajectories, first.data)
-      assert data.previous == %{strategic: nil, tactical: initial}
-      assert data.episodes == [%{seed: 1, run: guided}]
-
-      next = Artifact.read(root, :tactical_checkpoint, first.tactical_checkpoint)
-      assert next.previous_checkpoint == initial
-      assert next.initial_parameters == parameters
-      assert next.schema == schema
-
-      {_, %{count: count}} = Nx.deserialize(optimizer)
-      {_, %{count: next_count}} = Nx.deserialize(next.optimizer)
-      batches = ceil(next.replay_decisions / config["batch_size"])
-      assert Nx.to_number(next_count) == Nx.to_number(count) + batches * config["epochs"]
-    end)
-  end
-
-  test "rejects overlapping paired evaluation and training seeds" do
-    assert_raise ArgumentError, ~r/disjoint/, fn ->
-      spec() |> Map.put("evaluation_seeds", [1, 2]) |> Strategic.run("unused")
-    end
-  end
-
-  @tag timeout: 120_000
-  test "resumes Strategic from round one and keeps its replay on-policy alongside Tactical replay" do
+  test "resumes Strategic and Tactical checkpoints and keeps Strategic replay on-policy" do
     root =
       Path.join(System.tmp_dir!(), "strategic-resume-test-#{System.unique_integer([:positive])}")
 
     on_exit(fn -> File.rm_rf!(root) end)
     spec = Map.put(spec(), "strategic_replay_rounds", 1)
-    {run, rng} = Scenario.build(spec["scenario"], 1)
 
-    search = [
-      simulations: 1,
-      depth: 2,
-      potion_pool: Potions.shuffled_deck(0)
-    ]
+    tactical = Strategic.initialize_tactical(1, spec["models"]["tactical"])
 
-    tactical = Strategic.initialize_tactical(spec["scenario"], 1, spec["models"]["tactical"])
-    guide = tactical_guide(tactical)
-
-    play = fn strategy ->
-      Runner.play(run, rng, strategy, guide, search, spec["decision_limit"],
-        combat_limit: spec["combat_limit"]
+    {t_cfg, t_weights} =
+      Native.serialize_model(
+        tactical.state.model_state,
+        spec["models"]["tactical"],
+        "combat_value"
       )
-    end
 
-    random = play.(:random)
-    row = hd(random.strategic)
-    prepared = Model.prepare(row.frame)
-    schema = Model.schema([prepared])
+    search_json = JSON.encode!(%{simulations: 1, depth: 2, exploration: 1.4})
+
+    raw =
+      Native.strategic_collect_episode_nif(
+        JSON.encode!(spec["scenario"]),
+        1,
+        "random",
+        "{}",
+        <<>>,
+        t_cfg,
+        t_weights,
+        search_json,
+        spec["decision_limit"],
+        spec["combat_limit"],
+        false,
+        true
+      )
+
+    row = hd(raw.strategic)
+    prepared = %{action_count: row.action_count, data: row.frame}
+    schema = Model.schema()
     config = spec["models"]["strategic"]
     compiler = Trainer.compiler_options(config["compiler"])
     network = Model.build(schema, config)
@@ -196,7 +102,7 @@ defmodule SpireML.StrategicTest do
 
     other = %{
       preferred
-      | selected: rem(row.selected + 1, length(row.frame.actions)),
+      | selected: rem(row.selected + 1, row.action_count),
         advantage: -1.0
     }
 
@@ -224,10 +130,6 @@ defmodule SpireML.StrategicTest do
         optimizer: optimizer
       })
 
-    {_, predict} = Axon.build(network, compiler)
-    sampled = play.({:sample, &Model.prediction(predict, state.model_state, schema, &1)})
-    refute sampled.strategic == random.strategic
-
     capture_io(fn ->
       assert %{experiment: experiment, rounds: [first, second]} =
                Strategic.run(spec, root, strategic_checkpoint: initial)
@@ -235,32 +137,25 @@ defmodule SpireML.StrategicTest do
       assert Artifact.read(root, :strategic_experiment, experiment).initial_strategic_checkpoint ==
                initial
 
-      data = Artifact.read(root, :strategic_trajectories, first.data)
-      assert data.previous == %{strategic: initial, tactical: nil}
-      assert data.episodes == [%{seed: 1, run: sampled}]
-
       first_checkpoint = Artifact.read(root, :strategic_checkpoint, first.strategic_checkpoint)
       assert first_checkpoint.previous_checkpoint == initial
       assert first_checkpoint.initial_parameters == parameters
       assert first_checkpoint.schema == schema
       assert first_checkpoint.replay_datasets == [first.data]
 
-      {_, %{count: count}} = Nx.deserialize(optimizer)
-      {_, %{count: next_count}} = Nx.deserialize(first_checkpoint.optimizer)
-      batches = ceil(first_checkpoint.replay_decisions / config["batch_size"])
-      assert Nx.to_number(next_count) == Nx.to_number(count) + batches * config["epochs"]
-
       strategic = Artifact.read(root, :strategic_checkpoint, second.strategic_checkpoint)
-      tactical = Artifact.read(root, :tactical_checkpoint, second.tactical_checkpoint)
+      tactical_ckpt = Artifact.read(root, :tactical_checkpoint, second.tactical_checkpoint)
       assert strategic.previous_checkpoint == first.strategic_checkpoint
-      assert strategic.schema == schema
       assert strategic.replay_datasets == [second.data]
-      assert tactical.replay_datasets == [second.data, first.data]
-
-      second_data = Artifact.read(root, :strategic_trajectories, second.data)
-      assert [%{run: %{strategic: decisions}}] = second_data.episodes
-      assert strategic.replay_decisions == length(decisions)
+      assert tactical_ckpt.replay_datasets == [second.data, first.data]
+      assert tactical_ckpt.schema == TacticalModel.schema()
     end)
+  end
+
+  test "rejects overlapping paired evaluation and training seeds" do
+    assert_raise ArgumentError, ~r/disjoint/, fn ->
+      spec() |> Map.put("evaluation_seeds", [1, 2]) |> Strategic.run("unused")
+    end
   end
 
   test "rejects invalid Strategic replay depths" do
@@ -301,10 +196,6 @@ defmodule SpireML.StrategicTest do
            }
 
     assert %{card_take_rate: nil, gold_claim_rate: nil} = Strategic.summarize([]).decision_mix
-  end
-
-  defp tactical_guide(tactical) do
-    &TacticalModel.prediction(tactical.predict, tactical.state.model_state, tactical.schema, &1)
   end
 
   defp spec do

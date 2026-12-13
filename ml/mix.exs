@@ -6,9 +6,8 @@ defmodule SpireML.MixProject do
       app: :spire_ml,
       version: "0.1.0",
       elixir: "~> 1.18",
-      elixirc_paths: ["lib", "portable", Path.expand("../swarm/portable", __DIR__)],
+      elixirc_paths: ["lib"],
       deps: [
-        {:spire, path: "../sim"},
         {:rustler, "~> 0.36.0"},
         {:nx, "== 1.0.0"},
         {:axon, "== 0.9.0"},

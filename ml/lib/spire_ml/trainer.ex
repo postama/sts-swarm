@@ -1,6 +1,8 @@
 defmodule SpireML.Trainer do
   @moduledoc false
-  alias Spire.RNG
+  import Bitwise
+
+  @mask64 0xFFFFFFFFFFFFFFFF
 
   def initialize(model, network, batch, config, compiler) do
     {init, _update} = train_step(model, network, config)
@@ -10,7 +12,7 @@ defmodule SpireML.Trainer do
   def fit(model, network, examples, schema, config, compiler, start, round) do
     {init, update} = train_step(model, network, config)
     update = Nx.Defn.jit(update, compiler)
-    {shuffled, _} = RNG.shuffle(RNG.new(config["seed"] + round), examples)
+    shuffled = shuffle(examples, config["seed"] + round)
 
     batches =
       shuffled
@@ -78,5 +80,22 @@ defmodule SpireML.Trainer do
       do: raise(ArgumentError, "set MIX_ENV=accelerated to use the EXLA CPU compiler")
 
     [compiler: EXLA, client: :host]
+  end
+
+  defp shuffle(items, seed) do
+    {keyed, _} =
+      Enum.map_reduce(items, seed &&& @mask64, fn item, state ->
+        {key, next} = splitmix64(state)
+        {{key, item}, next}
+      end)
+
+    keyed |> Enum.sort_by(&elem(&1, 0)) |> Enum.map(&elem(&1, 1))
+  end
+
+  defp splitmix64(state) do
+    next = state + 0x9E3779B97F4A7C15 &&& @mask64
+    z = bxor(next, next >>> 30) * 0xBF58476D1CE4E5B9 &&& @mask64
+    z = bxor(z, z >>> 27) * 0x94D049BB133111EB &&& @mask64
+    {bxor(z, z >>> 31) &&& @mask64, next}
   end
 end
