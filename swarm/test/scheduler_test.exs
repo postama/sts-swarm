@@ -1,0 +1,162 @@
+defmodule SpireSwarm.SchedulerTest do
+  use ExUnit.Case, async: false
+
+  alias SpireSwarm.Protocol
+  alias SpireSwarm.Replica
+  alias SpireSwarm.Scheduler
+
+  defmodule TestSlotDriver do
+    @behaviour SpireSwarm.Scheduler.SlotDriver
+
+    @impl true
+    def start_chunk(_scheduler, slot, job) do
+      if pid = :persistent_term.get({__MODULE__, :observer}, nil) do
+        send(pid, {:slot_started, slot, job})
+      end
+
+      :ok
+    end
+
+    @impl true
+    def cancel_slot(_slot), do: :ok
+  end
+
+  defp sign_manifest(priv, overrides) do
+    base = %{
+      "id" => "s1:1",
+      "series_id" => "s1",
+      "round" => 1,
+      "rounds" => 2,
+      "phase" => "train",
+      "workload" => "campaign_self_play",
+      "start_seed" => 100,
+      "chunk_size" => 1,
+      "chunk_count" => 4,
+      "engine_version" => "eng-1",
+      "model_revision" => String.duplicate("a", 64),
+      "simulations" => 1,
+      "ascension" => 0,
+      "width" => 16,
+      "heads" => 2,
+      "layers" => 1,
+      "learning_rate" => 0.001,
+      "eval_runs" => 0,
+      "character" => "all",
+      "strategic_replay_rounds" => 1,
+      "tactical_replay_rounds" => 3
+    }
+
+    {:ok, m} = Protocol.sign_admin("manifest", Map.merge(base, overrides), "main", priv, 1_000)
+    m
+  end
+
+  defp sample_summary do
+    %{
+      "count" => 1,
+      "wins" => 1,
+      "losses" => 0,
+      "truncated" => 0,
+      "hp" => 40,
+      "decisions" => 10,
+      "act_ii" => 1,
+      "act_iii" => 1,
+      "total_floors" => 10,
+      "combats" => 3,
+      "combat_wins" => 3,
+      "combat_hp" => 40,
+      "combat_deck_size" => 15,
+      "card_claims" => 2,
+      "card_skips" => 1
+    }
+  end
+
+  test "shares slots fairly across concurrent series and prioritizes eval within a series" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+
+    m_s1_train =
+      sign_manifest(priv, %{
+        "id" => "s1:1",
+        "series_id" => "s1",
+        "eval_runs" => 2,
+        "eval_start_seed" => 500
+      })
+
+    m_s1_eval =
+      sign_manifest(priv, %{
+        "id" => "s1:1:eval",
+        "series_id" => "s1",
+        "phase" => "eval",
+        "eval_runs" => 2,
+        "eval_start_seed" => 500,
+        "start_seed" => 500,
+        "chunk_count" => 2
+      })
+
+    m_s2_train = sign_manifest(priv, %{"id" => "s2:1", "series_id" => "s2"})
+
+    for m <- [m_s1_train, m_s1_eval, m_s2_train] do
+      assert {:ok, :applied} = Replica.apply_message(replica, m)
+    end
+
+    test_pid = self()
+    :persistent_term.put({TestSlotDriver, :observer}, test_pid)
+    on_exit(fn -> :persistent_term.erase({TestSlotDriver, :observer}) end)
+
+    {:ok, sched} =
+      Scheduler.start_link(
+        peer_id: "peer-a",
+        engine_version: "eng-1",
+        slot_count: 2,
+        replica: replica,
+        driver: TestSlotDriver,
+        model_ready: %{"s1:1" => 1_000, "s1:1:eval" => 1_000, "s2:1" => 1_000},
+        broadcast_fun: fn msg -> send(test_pid, {:broadcast, msg}) end
+      )
+
+    Scheduler.wake(sched)
+
+    assert_receive {:slot_started, 0, %{manifest_id: "s1:1:eval", chunk_index: 0}}
+    assert_receive {:slot_started, 1, %{manifest_id: "s2:1", chunk_index: 0}}
+  end
+
+  test "renews active slot lease and backs off failed chunks while keeping slots productive" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+
+    m = sign_manifest(priv, %{"id" => "s1:1", "series_id" => "s1", "chunk_count" => 2})
+    assert {:ok, :applied} = Replica.apply_message(replica, m)
+
+    test_pid = self()
+    :persistent_term.put({TestSlotDriver, :observer}, test_pid)
+    on_exit(fn -> :persistent_term.erase({TestSlotDriver, :observer}) end)
+
+    {:ok, sched} =
+      Scheduler.start_link(
+        peer_id: "peer-a",
+        engine_version: "eng-1",
+        slot_count: 1,
+        replica: replica,
+        driver: TestSlotDriver,
+        lease_renew_ms: 20,
+        chunk_backoff_ms: 60,
+        broadcast_fun: fn msg -> send(test_pid, {:broadcast, msg}) end
+      )
+
+    Scheduler.mark_model_ready(sched, "s1:1", 1_000)
+    assert_receive {:slot_started, 0, %{manifest_id: "s1:1", chunk_index: 0}}
+    assert_receive {:broadcast, %{"type" => "claim", "chunk_index" => 0}}
+    # Lease renewal fires while slot is busy
+    assert_receive {:broadcast, %{"type" => "claim", "chunk_index" => 0}}, 200
+
+    # Fail chunk 0 -> slot moves immediately to chunk 1
+    Scheduler.fail_slot(sched, 0, "s1:1", 0, :timeout)
+    assert_receive {:slot_started, 0, %{manifest_id: "s1:1", chunk_index: 1}}
+
+    # Complete chunk 1 -> result is recorded and broadcast
+    Scheduler.complete_slot(sched, 0, "s1:1", 1, String.duplicate("d", 64), sample_summary())
+    assert_receive {:broadcast, %{"type" => "result", "chunk_index" => 1}}
+  end
+end
