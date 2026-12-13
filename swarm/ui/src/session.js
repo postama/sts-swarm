@@ -4,6 +4,7 @@ import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { defaultArchitecture } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
+import { OtpMesh } from "../../web/otp_mesh.mjs";
 import { evalId, ManifestState, maxSeriesRounds, roundId, sameManifest, signAdmin, validRoom, wireMessage } from "../../web/protocol.mjs";
 import { roomForbidden } from "../../web/rtc_room.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
@@ -173,7 +174,7 @@ export function createSession(onChange) {
   }
 
   async function apply(message, source, cache, receivedAt = Date.now()) {
-    const observedLive = !source && !mesh?.applyingSync;
+    const observedLive = source !== "local" && !mesh?.applyingSync;
     if (message.type === "manifest") {
       if (message.engine_version !== engineVersion) throw new Error("engine_version_mismatch");
       const state = await ManifestState.create(message, authority);
@@ -192,19 +193,19 @@ export function createSession(onChange) {
       considerPruning(message);
       selectedId ??= message.id;
       if (source !== "local") await remember(message, run, cache);
-      if (controlVm) void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
+      if (controlVm && source !== "otp") void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
       return true;
     }
     const run = runs.get(message.manifest_id);
     if (!run) return false;
     if (message.type === "claim") {
       const claimed = run.state.claim(message, receivedAt);
-      if (claimed && controlVm) void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
+      if (claimed && controlVm && source !== "otp") void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
       return claimed;
     }
     const applied = message.type === "lifecycle" ? await run.state.updateLifecycle(message) :
       message.type === "training" ? await run.state.acceptTraining(message) : accept(run, message);
-    if (applied && controlVm) void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
+    if (applied && controlVm && source !== "otp") void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
     if (message.type === "result") {
       if (applied || !source) offeredBlobs.add(message.digest);
       considerPruning(run.state.manifest);
@@ -367,9 +368,8 @@ export function createSession(onChange) {
   }
 
   function openMesh() {
-    mesh = new MeshRoom({
-      ...settings, replica,
-      apply: (message, cache, receivedAt) => !clearingCache && apply(message, undefined, cache, receivedAt),
+    const common = {
+      ...settings,
       persistSync: persistCached, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
@@ -398,7 +398,16 @@ export function createSession(onChange) {
         }
         pumpPrefetch();
       },
-    });
+    };
+    mesh = controlVm
+      ? new OtpMesh({
+          ...common, controlVm,
+          apply: (message, cache, receivedAt) => !clearingCache && apply(message, "otp", cache, receivedAt),
+        })
+      : new MeshRoom({
+          ...common, replica,
+          apply: (message, cache, receivedAt) => !clearingCache && apply(message, undefined, cache, receivedAt),
+        });
     notify();
   }
 

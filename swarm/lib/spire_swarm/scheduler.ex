@@ -65,7 +65,7 @@ defmodule SpireSwarm.Scheduler do
   def mark_model_ready(
         scheduler,
         manifest_id,
-        started_at_ms \\ System.monotonic_time(:millisecond)
+        started_at_ms \\ System.system_time(:millisecond)
       ) do
     GenServer.cast(scheduler, {:model_ready, manifest_id, started_at_ms})
   end
@@ -232,13 +232,14 @@ defmodule SpireSwarm.Scheduler do
       broadcast_fun: Keyword.get(opts, :broadcast_fun, fn _msg -> :ok end),
       peers_fun: Keyword.get(opts, :peers_fun, fn -> [] end),
       peer_ids: Keyword.get(opts, :peer_ids, nil),
-      clock_fun: Keyword.get(opts, :clock_fun, fn -> System.monotonic_time(:millisecond) end),
+      clock_fun: Keyword.get(opts, :clock_fun, fn -> System.system_time(:millisecond) end),
       lease_renew_ms: Keyword.get(opts, :lease_renew_ms, div(Protocol.max_lease_ms(), 3)),
       chunk_backoff_ms: Keyword.get(opts, :chunk_backoff_ms, @chunk_backoff_ms),
       model_ready: Keyword.get(opts, :model_ready, %{}),
       chunk_retry_at: %{},
       busy_slots: %{},
       renewal_timers: %{},
+      wake_timer: nil,
       last_series: nil
     }
 
@@ -358,11 +359,13 @@ defmodule SpireSwarm.Scheduler do
   end
 
   def handle_info(:wake_after_backoff, state) do
-    {:noreply, schedule_slots(state)}
+    {:noreply, schedule_slots(%{state | wake_timer: nil})}
   end
 
   @impl true
   def terminate(_reason, state) do
+    if state.wake_timer, do: Process.cancel_timer(state.wake_timer)
+
     for {slot, timer} <- state.renewal_timers do
       Process.cancel_timer(timer)
       state.driver.cancel_slot(slot)
@@ -374,45 +377,78 @@ defmodule SpireSwarm.Scheduler do
   # --- Internal scheduling ---
 
   defp schedule_slots(state) do
-    Enum.reduce(0..(state.slot_count - 1), state, fn slot, acc ->
-      if Map.has_key?(acc.busy_slots, slot) do
-        acc
-      else
-        case pick_next_job(acc) do
-          nil ->
-            acc
-
-          job ->
-            now_ms = acc.clock_fun.()
-
-            if claim_chunk(acc, job.manifest_id, job.chunk_index, now_ms) do
-              case acc.driver.start_chunk(self(), slot, job) do
-                :ok ->
-                  timer =
-                    Process.send_after(
-                      self(),
-                      {:renew_lease, slot, job.manifest_id, job.chunk_index},
-                      acc.lease_renew_ms
-                    )
-
-                  %{
-                    acc
-                    | last_series: job.series_id,
-                      busy_slots: Map.put(acc.busy_slots, slot, job),
-                      renewal_timers: Map.put(acc.renewal_timers, slot, timer),
-                      chunk_retry_at:
-                        Map.delete(acc.chunk_retry_at, {job.manifest_id, job.chunk_index})
-                  }
-
-                {:error, _} ->
-                  acc
-              end
-            else
+    state =
+      Enum.reduce(0..(state.slot_count - 1), state, fn slot, acc ->
+        if Map.has_key?(acc.busy_slots, slot) do
+          acc
+        else
+          case pick_next_job(acc) do
+            nil ->
               acc
-            end
+
+            job ->
+              now_ms = acc.clock_fun.()
+
+              if claim_chunk(acc, job.manifest_id, job.chunk_index, now_ms) do
+                case acc.driver.start_chunk(self(), slot, job) do
+                  :ok ->
+                    timer =
+                      Process.send_after(
+                        self(),
+                        {:renew_lease, slot, job.manifest_id, job.chunk_index},
+                        acc.lease_renew_ms
+                      )
+
+                    %{
+                      acc
+                      | last_series: job.series_id,
+                        busy_slots: Map.put(acc.busy_slots, slot, job),
+                        renewal_timers: Map.put(acc.renewal_timers, slot, timer),
+                        chunk_retry_at:
+                          Map.delete(acc.chunk_retry_at, {job.manifest_id, job.chunk_index})
+                    }
+
+                  {:error, _} ->
+                    acc
+                end
+              else
+                acc
+              end
+          end
         end
+      end)
+
+    maybe_arm_lease_wake(state)
+  end
+
+  defp maybe_arm_lease_wake(state) do
+    if map_size(state.busy_slots) < state.slot_count do
+      now_ms = state.clock_fun.()
+
+      next_expiry =
+        Replica.list_manifests(state.replica)
+        |> Enum.filter(fn entry ->
+          entry.lifecycle["status"] == "active" and
+            entry.manifest["engine_version"] == state.engine_version and
+            Map.has_key?(state.model_ready, entry.manifest["id"]) and
+            map_size(entry.results) < entry.manifest["chunk_count"]
+        end)
+        |> Enum.flat_map(fn entry ->
+          Replica.leases(state.replica, entry.manifest["id"], now_ms)
+          |> Enum.map(& &1["expires_at"])
+        end)
+        |> Enum.min(fn -> nil end)
+
+      if is_integer(next_expiry) do
+        if state.wake_timer, do: Process.cancel_timer(state.wake_timer)
+        delay = max(25, next_expiry - now_ms + 25)
+        %{state | wake_timer: Process.send_after(self(), :wake_after_backoff, delay)}
+      else
+        state
       end
-    end)
+    else
+      state
+    end
   end
 
   defp pick_next_job(state) do

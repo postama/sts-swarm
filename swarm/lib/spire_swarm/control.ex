@@ -12,6 +12,7 @@ defmodule SpireSwarm.Control do
   use GenServer
 
   alias SpireSwarm.EngineVersion
+  alias SpireSwarm.Mesh
   alias SpireSwarm.Protocol
   alias SpireSwarm.Replica
   alias SpireSwarm.Scheduler
@@ -31,6 +32,7 @@ defmodule SpireSwarm.Control do
     {:ok,
      %{
        replica: replica,
+       mesh: nil,
        scheduler: nil,
        started_at: System.monotonic_time(:millisecond)
      }}
@@ -143,6 +145,61 @@ defmodule SpireSwarm.Control do
     {:reply, %{"ok" => false, "renewed" => 0}, state}
   end
 
+  def handle_call(["mesh_open", config], _from, state) when is_map(config) do
+    if state.mesh && Process.alive?(state.mesh) do
+      GenServer.stop(state.mesh, :normal)
+    end
+
+    {:ok, hello} = Protocol.wire_message("hello", config["hello"])
+
+    on_event = fn
+      {:mesh_state, snap} ->
+        Transport.send_event(%{"event" => "mesh_state", "state" => snap})
+
+      {:mesh_sync_batch, remote_id, messages} ->
+        Transport.send_event(%{
+          "event" => "mesh_sync_batch",
+          "remote_id" => remote_id,
+          "messages" => Enum.map(messages, fn {msg, _ts} -> msg end)
+        })
+
+      {:mesh_replica_applied, message} ->
+        Transport.send_event(%{"event" => "mesh_applied", "message" => message})
+
+      {:mesh_peer_ready, remote_id} ->
+        Transport.send_event(%{"event" => "mesh_peer_ready", "remote_id" => remote_id})
+
+      {:mesh_peer_closed, remote_id} ->
+        Transport.send_event(%{"event" => "mesh_peer_closed", "remote_id" => remote_id})
+
+      {:mesh_locked} ->
+        Transport.send_event(%{"event" => "mesh_locked"})
+
+      _ ->
+        :ok
+    end
+
+    {:ok, pid} =
+      Mesh.start_link(
+        peer_id: config["peer_id"],
+        url: config["url"],
+        hello: hello,
+        replica: state.replica,
+        ice_servers: Map.get(config, "ice_servers", []),
+        on_event: on_event
+      )
+
+    {:reply, %{"ok" => true}, %{state | mesh: pid}}
+  end
+
+  def handle_call(["mesh_close"], _from, state) do
+    if state.mesh && Process.alive?(state.mesh) do
+      GenServer.stop(state.mesh, :normal)
+    end
+
+    {:reply, %{"ok" => true}, %{state | mesh: nil}}
+  end
+
   @impl true
   def handle_cast(
         ["scheduler_model_ready", manifest_id, started_at_ms],
@@ -179,6 +236,16 @@ defmodule SpireSwarm.Control do
       )
       when is_pid(pid) do
     Scheduler.fail_slot(pid, slot, manifest_id, chunk_index, reason)
+    {:noreply, state}
+  end
+
+  def handle_cast(["mesh_broadcast", message], %{mesh: pid} = state) when is_pid(pid) do
+    Mesh.broadcast(pid, message)
+    {:noreply, state}
+  end
+
+  def handle_cast(["mesh_publish_presence", rates], %{mesh: pid} = state) when is_pid(pid) do
+    Mesh.publish_presence(pid, rates)
     {:noreply, state}
   end
 

@@ -18,13 +18,34 @@ defmodule SpireSwarm.Peer.BrowserDriver do
   alias SpireSwarm.Transport
 
   @open_js """
-  async ({ target, iceServers, initiate }, { send }) => {
+  async ({ target, remoteId, iceServers, initiate }, { send }) => {
     const connection = new RTCPeerConnection({ iceServers });
-    const state = { connection, channel: null, pendingIce: [] };
+    const state = { connection, channel: null, pendingIce: [], remoteId };
+    globalThis.__spireOtpPeers ??= new Map();
+    globalThis.__spireOtpPeers.set(remoteId, state);
+
+    const cleanup = () => {
+      if (globalThis.__spireOtpPeers?.get(remoteId) === state) {
+        globalThis.__spireOtpPeers.delete(remoteId);
+      }
+      try { state.channel?.close(); } catch {}
+      try { state.connection.close(); } catch {}
+    };
 
     const bindChannel = (channel) => {
       state.channel = channel;
-      channel.onmessage = ({ data }) => send(target, ["rtc_message", data]);
+      channel.onmessage = ({ data }) => {
+        if (typeof data === "string" && (data.includes('"blob_part"') || data.includes('"blob_request"'))) {
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed?.type === "blob_part" || parsed?.type === "blob_request") {
+              globalThis.__spireOtpBlobHandler?.({ remoteId, channel }, parsed);
+              return;
+            }
+          } catch {}
+        }
+        send(target, ["rtc_message", data]);
+      };
       channel.onclose = () => send(target, ["rtc_close"]);
       const announce = () => send(target, ["rtc_open"]);
       channel.onopen = announce;
@@ -42,10 +63,7 @@ defmodule SpireSwarm.Peer.BrowserDriver do
     connection.ondatachannel = ({ channel }) => bindChannel(channel);
     if (initiate) bindChannel(connection.createDataChannel("spire-swarm-v3"));
 
-    return new TrackedValue(state, () => {
-      try { state.channel?.close(); } catch {}
-      try { state.connection.close(); } catch {}
-    });
+    return new TrackedValue(state, cleanup);
   }
   """
 
@@ -88,6 +106,9 @@ defmodule SpireSwarm.Peer.BrowserDriver do
 
   @close_js """
   ({ handle }) => {
+    if (globalThis.__spireOtpPeers?.get(handle.remoteId) === handle) {
+      globalThis.__spireOtpPeers.delete(handle.remoteId);
+    }
     try { handle.channel?.close(); } catch {}
     try { handle.connection.close(); } catch {}
     return true;
@@ -95,8 +116,13 @@ defmodule SpireSwarm.Peer.BrowserDriver do
   """
 
   @impl true
-  def open(peer_pid, %{ice_servers: ice_servers, initiate: initiate}) do
-    Transport.run_js(@open_js, %{target: peer_pid, iceServers: ice_servers, initiate: initiate})
+  def open(peer_pid, %{remote_id: remote_id, ice_servers: ice_servers, initiate: initiate}) do
+    Transport.run_js(@open_js, %{
+      target: peer_pid,
+      remoteId: remote_id,
+      iceServers: ice_servers,
+      initiate: initiate
+    })
   end
 
   @impl true
@@ -447,13 +473,13 @@ defmodule SpireSwarm.Peer do
       send(state.mesh_pid, {:peer_rejected, state.remote_id, :sync_batch_too_large})
       {:stop, :normal, state}
     else
-      received_at = System.monotonic_time(:millisecond)
+      received_at = System.system_time(:millisecond)
       {:noreply, %{state | pending_sync: [{message, received_at} | pending]}}
     end
   end
 
   defp handle_protocol_message(message, %{phase: :ready} = state) do
-    received_at = System.monotonic_time(:millisecond)
+    received_at = System.system_time(:millisecond)
     send(state.mesh_pid, {:peer_message, state.remote_id, message, received_at})
     {:noreply, state}
   end
@@ -465,7 +491,7 @@ defmodule SpireSwarm.Peer do
 
   defp send_sync_delta(state, sync) do
     with {:ok, delta_messages} <- Replica.delta(state.replica, sync) do
-      now = System.monotonic_time(:millisecond)
+      now = System.system_time(:millisecond)
 
       stats =
         Enum.reduce(delta_messages, %{manifests: 0, results: 0}, fn msg, acc ->
@@ -511,7 +537,7 @@ defmodule SpireSwarm.Peer do
   end
 
   defp send_wire(state, %{"type" => "claim"} = claim, expires_at) when is_integer(expires_at) do
-    now = System.monotonic_time(:millisecond)
+    now = System.system_time(:millisecond)
     ttl_ms = min(Protocol.max_lease_ms(), expires_at - now)
 
     if ttl_ms > 0 do

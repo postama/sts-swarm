@@ -18,10 +18,27 @@ defmodule SpireSwarm.Mesh.BrowserSignalingDriver do
 
   @connect_js """
   ({ target, url }, { send }) => {
+    let upgraded = false;
     const socket = new WebSocket(url);
-    socket.onopen = () => send(target, ["ws_open"]);
+    socket.onopen = () => {
+      upgraded = true;
+      send(target, ["ws_open"]);
+    };
     socket.onmessage = ({ data }) => send(target, ["ws_message", data]);
-    socket.onclose = () => send(target, ["ws_close"]);
+    socket.onclose = async () => {
+      if (!upgraded) {
+        try {
+          const httpUrl = new URL(url);
+          httpUrl.protocol = httpUrl.protocol === "wss:" ? "https:" : "http:";
+          const res = await fetch(httpUrl, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+          if (res.status === 403) {
+            send(target, ["ws_forbidden"]);
+            return;
+          }
+        } catch {}
+      }
+      send(target, ["ws_close"]);
+    };
     socket.onerror = () => {};
     return new TrackedValue(socket, () => {
       try { socket.close(); } catch {}
@@ -104,6 +121,10 @@ defmodule SpireSwarm.Mesh do
     GenServer.cast(mesh, {:broadcast, message, source_remote_id})
   end
 
+  def publish_presence(mesh, rates \\ nil) do
+    GenServer.cast(mesh, {:publish_presence, rates})
+  end
+
   def compute_peers(mesh, now_ms \\ System.monotonic_time(:millisecond)) do
     GenServer.call(mesh, {:compute_peers, now_ms})
   end
@@ -149,6 +170,7 @@ defmodule SpireSwarm.Mesh do
       ice_servers: ice_servers,
       rates_fun: rates_fun,
       notify_pid: notify_pid,
+      on_event: Keyword.get(opts, :on_event),
       socket: nil,
       joined: false,
       awaiting_pong: false,
@@ -221,6 +243,19 @@ defmodule SpireSwarm.Mesh do
     {:noreply, state}
   end
 
+  def handle_cast({:publish_presence, rates}, state) do
+    rates_list = if is_list(rates), do: rates, else: state.rates_fun.()
+
+    {:ok, presence} =
+      Protocol.wire_message("presence", %{
+        "peer_id" => state.peer_id,
+        "slot_sims_per_sec_milli" => rates_list
+      })
+
+    do_broadcast(state, presence, nil)
+    {:noreply, state}
+  end
+
   # Browser signaling events via Popcorn.JS `{:wasm, ...}`
   @impl true
   def handle_info({:wasm, ["ws_open"]}, state), do: handle_info(:ws_open, state)
@@ -229,6 +264,7 @@ defmodule SpireSwarm.Mesh do
     do: handle_info({:ws_message, data}, state)
 
   def handle_info({:wasm, ["ws_close"]}, state), do: handle_info(:ws_close, state)
+  def handle_info({:wasm, ["ws_forbidden"]}, state), do: handle_info(:ws_forbidden, state)
 
   def handle_info(:connect_signaling, state) do
     state = %{state | reconnect_timer: nil}
@@ -283,6 +319,7 @@ defmodule SpireSwarm.Mesh do
         cancel_timer(state.reconcile_timer)
         rec = Process.send_after(self(), :reconcile_tick, state.reconcile_interval_ms)
         notify(state, {:mesh_joined, state.peer_id})
+        emit_state(state)
         {:noreply, %{state | reconcile_timer: rec}}
 
       {:ok, %{"type" => "peer_joined", "peer_id" => remote_id}}
@@ -316,6 +353,11 @@ defmodule SpireSwarm.Mesh do
     end
   end
 
+  def handle_info(:ws_forbidden, state) do
+    notify(state, {:mesh_locked})
+    {:stop, :normal, state}
+  end
+
   def handle_info(:ws_close, state) do
     cancel_timer(state.heartbeat_timer)
     cancel_timer(state.reconcile_timer)
@@ -334,17 +376,19 @@ defmodule SpireSwarm.Mesh do
     cancel_timer(state.reconnect_timer)
     reconnect = Process.send_after(self(), :connect_signaling, state.reconnect_delay_ms)
 
-    {:noreply,
-     %{
-       state
-       | socket: nil,
-         joined: false,
-         awaiting_pong: false,
-         peers: peers,
-         heartbeat_timer: nil,
-         reconcile_timer: nil,
-         reconnect_timer: reconnect
-     }}
+    state = %{
+      state
+      | socket: nil,
+        joined: false,
+        awaiting_pong: false,
+        peers: peers,
+        heartbeat_timer: nil,
+        reconcile_timer: nil,
+        reconnect_timer: reconnect
+    }
+
+    emit_state(state)
+    {:noreply, state}
   end
 
   def handle_info(:reconcile_tick, state) do
@@ -403,11 +447,14 @@ defmodule SpireSwarm.Mesh do
     }
 
     notify(state, {:mesh_engine_mismatch, remote_id})
+    emit_state(state)
     {:noreply, state}
   end
 
   def handle_info({:peer_rejected, _remote_id, _reason}, state) do
-    {:noreply, %{state | rejected: state.rejected + 1}}
+    state = %{state | rejected: state.rejected + 1}
+    emit_state(state)
+    {:noreply, state}
   end
 
   def handle_info({:peer_sync_sent, _remote_id, stats}, state) do
@@ -417,13 +464,18 @@ defmodule SpireSwarm.Mesh do
       sent_results: state.sync.sent_results + stats.results
     }
 
-    {:noreply, %{state | sync: sync}}
+    state = %{state | sync: sync}
+    emit_state(state)
+    {:noreply, state}
   end
 
   def handle_info({:peer_sync_complete, remote_id, remote_hello, messages}, state) do
-    state =
-      Enum.reduce(messages, state, fn {msg, received_at}, acc ->
-        apply_live_message(acc, remote_id, remote_hello, msg, received_at, false)
+    {state, applied_messages} =
+      Enum.reduce(messages, {state, []}, fn {msg, received_at}, {acc, applied} ->
+        case apply_live_message(acc, remote_id, remote_hello, msg, received_at, false) do
+          {next, true} -> {next, [{msg, received_at} | applied]}
+          {next, false} -> {next, applied}
+        end
       end)
 
     now = System.monotonic_time(:millisecond)
@@ -440,17 +492,25 @@ defmodule SpireSwarm.Mesh do
         }
       end)
 
+    notify(state, {:mesh_sync_batch, remote_id, Enum.reverse(applied_messages)})
     notify(state, {:mesh_peer_ready, remote_id})
+    emit_state(state)
     {:noreply, state}
   end
 
   def handle_info({:peer_message, remote_id, message, received_at}, state) do
     case Map.get(state.peers, remote_id) do
       %{phase: :ready, hello: remote_hello} ->
-        {:noreply, apply_live_message(state, remote_id, remote_hello, message, received_at, true)}
+        {next, _applied} =
+          apply_live_message(state, remote_id, remote_hello, message, received_at, true)
+
+        emit_state(next)
+        {:noreply, next}
 
       _ ->
-        {:noreply, %{state | rejected: state.rejected + 1}}
+        next = %{state | rejected: state.rejected + 1}
+        emit_state(next)
+        {:noreply, next}
     end
   end
 
@@ -461,7 +521,10 @@ defmodule SpireSwarm.Mesh do
         _ -> state.peers
       end
 
-    {:noreply, %{state | peers: peers}}
+    state = %{state | peers: peers}
+    notify(state, {:mesh_peer_closed, remote_id})
+    emit_state(state)
+    {:noreply, state}
   end
 
   @impl true
@@ -528,18 +591,21 @@ defmodule SpireSwarm.Mesh do
     case message["type"] do
       type when type in ["blob_request", "blob_part"] ->
         notify(state, {:mesh_blob_message, remote_id, message})
-        state
+        {state, false}
 
       "presence" ->
         if message["peer_id"] == remote_id and
              length(message["slot_sims_per_sec_milli"]) == remote_hello["workers"] do
           now = System.monotonic_time(:millisecond)
 
-          update_peer(state, remote_id, fn info ->
-            %{info | rates: message["slot_sims_per_sec_milli"], last_seen: now}
-          end)
+          next =
+            update_peer(state, remote_id, fn info ->
+              %{info | rates: message["slot_sims_per_sec_milli"], last_seen: now}
+            end)
+
+          {next, false}
         else
-          %{state | rejected: state.rejected + 1}
+          {%{state | rejected: state.rejected + 1}, false}
         end
 
       _replica_message ->
@@ -549,14 +615,21 @@ defmodule SpireSwarm.Mesh do
               do_broadcast(state, message, remote_id)
             end
 
-            notify(state, {:mesh_replica_applied, message})
-            state
+            if gossip?, do: notify(state, {:mesh_replica_applied, message})
+            {state, true}
 
-          {:ok, _dup_or_ignored} ->
-            state
+          {:ok, :duplicate} ->
+            if gossip? and message["type"] == "result" do
+              notify(state, {:mesh_replica_applied, message})
+            end
+
+            {state, false}
+
+          {:ok, :ignored} ->
+            {state, false}
 
           {:error, _reason} ->
-            %{state | rejected: state.rejected + 1}
+            {%{state | rejected: state.rejected + 1}, false}
         end
     end
   end
@@ -564,7 +637,7 @@ defmodule SpireSwarm.Mesh do
   defp do_broadcast(state, message, source_remote_id) do
     expires_at =
       if message["type"] == "claim",
-        do: System.monotonic_time(:millisecond) + message["ttl_ms"],
+        do: System.system_time(:millisecond) + message["ttl_ms"],
         else: nil
 
     for {remote_id, %{pid: pid}} <- state.peers, remote_id != source_remote_id do
@@ -579,8 +652,53 @@ defmodule SpireSwarm.Mesh do
     end
   end
 
-  defp notify(%{notify_pid: nil}, _event), do: :ok
-  defp notify(%{notify_pid: pid}, event), do: send(pid, event)
+  defp notify(state, event) do
+    if state.notify_pid, do: send(state.notify_pid, event)
+    if state.on_event, do: state.on_event.(event)
+    :ok
+  end
+
+  defp emit_state(%{on_event: nil}), do: :ok
+
+  defp emit_state(state) do
+    now_ms = System.monotonic_time(:millisecond)
+    ready_ids = for {id, %{phase: :ready}} <- state.peers, do: id
+
+    compute =
+      state.peers
+      |> Enum.flat_map(fn
+        {remote_id, %{phase: :ready, hello: %{"workers" => w} = h, last_seen: seen, rates: rates}}
+        when w > 0 and now_ms - seen <= state.presence_timeout_ms ->
+          [
+            %{
+              "peerId" => remote_id,
+              "runtime" => h["runtime"],
+              "engineVersion" => h["engine_version"],
+              "workers" => w,
+              "slotSimsPerSec" => Enum.map(rates, &(&1 / 1000))
+            }
+          ]
+
+        _ ->
+          []
+      end)
+
+    state.on_event.(
+      {:mesh_state,
+       %{
+         "joined" => state.joined,
+         "ready" => Enum.sort(ready_ids),
+         "computePeers" => compute,
+         "rejected" => state.rejected,
+         "engineMismatch" => state.engine_mismatch,
+         "sync" => %{
+           "requests" => state.sync.requests,
+           "sentManifests" => state.sync.sent_manifests,
+           "sentResults" => state.sync.sent_results
+         }
+       }}
+    )
+  end
 
   defp cancel_timer(nil), do: :ok
   defp cancel_timer(ref), do: Process.cancel_timer(ref)

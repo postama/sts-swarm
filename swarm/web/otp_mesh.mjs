@@ -1,0 +1,157 @@
+export class OtpMesh {
+  #queue = Promise.resolve();
+  #applyingSync = false;
+  #unsubscribe;
+  #presenceTimer;
+  #closed = false;
+  #computePeers = [];
+  ready = new Map();
+  joined = false;
+  rejected = 0;
+  engineMismatch = false;
+  sync = { requests: 0, sentManifests: 0, sentResults: 0 };
+
+  constructor({
+    controlVm, url, getInvite, getIceServers, hello, apply, persistSync, rates,
+    onChange, onError, onLocked, onPeerReady, blobs,
+  }) {
+    this.controlVm = controlVm;
+    this.apply = apply;
+    this.persistSync = persistSync;
+    this.rates = rates;
+    this.onChange = onChange;
+    this.onError = onError;
+    this.onLocked = onLocked;
+    this.onPeerReady = onPeerReady;
+    this.blobs = blobs;
+    this.rtc = {
+      socket: { readyState: WebSocket.CONNECTING },
+      paths: async () => [],
+      connections: () => [...(globalThis.__spireOtpPeers?.values() ?? [])].map(({ remoteId, connection, channel }) => ({
+        peer: remoteId,
+        ice: connection?.iceConnectionState,
+        rtc: connection?.connectionState,
+        channel: channel?.readyState,
+        signaling: connection?.signalingState,
+      })),
+    };
+
+    globalThis.__spireOtpBlobHandler = (peer, message) => {
+      if (!this.#closed) this.blobs?.receive(peer, message);
+    };
+
+    this.#unsubscribe = controlVm.onEvent((payload) => {
+      if (this.#closed || !payload || typeof payload !== "object") return;
+      if (payload.event === "mesh_state") {
+        const s = payload.state;
+        this.joined = Boolean(s.joined);
+        this.rtc.socket = { readyState: this.joined ? WebSocket.OPEN : WebSocket.CONNECTING };
+        this.rejected = s.rejected ?? 0;
+        this.engineMismatch = Boolean(s.engineMismatch);
+        this.sync = s.sync ?? this.sync;
+        this.#computePeers = s.computePeers ?? [];
+        const nextReady = new Map();
+        for (const id of s.ready ?? []) {
+          const entry = globalThis.__spireOtpPeers?.get(id);
+          nextReady.set(id, { remoteId: id, channel: entry?.channel, sentDelta: true });
+        }
+        this.ready = nextReady;
+        this.onChange?.();
+      } else if (payload.event === "mesh_sync_batch") {
+        const messages = payload.messages ?? [];
+        void this.enqueue(async () => {
+          const cache = { messages: [], manifests: new Set() };
+          this.#applyingSync = true;
+          try {
+            for (const msg of messages) {
+              await this.apply(msg, cache, Date.now());
+            }
+            await this.persistSync(cache.messages);
+          } finally {
+            this.#applyingSync = false;
+          }
+        }).catch((err) => this.onError?.(err));
+      } else if (payload.event === "mesh_applied") {
+        const msg = payload.message;
+        void this.enqueue(async () => {
+          await this.apply(msg, undefined, Date.now());
+        }).catch((err) => this.onError?.(err));
+      } else if (payload.event === "mesh_peer_ready") {
+        this.onPeerReady?.();
+      } else if (payload.event === "mesh_peer_closed") {
+        this.blobs?.disconnect({ remoteId: payload.remote_id });
+      } else if (payload.event === "mesh_locked") {
+        this.onLocked?.();
+      }
+    });
+
+    void this.#boot(url, getInvite, getIceServers, hello);
+    this.#presenceTimer = setInterval(() => this.publishPresence(), 2000);
+  }
+
+  async #boot(url, getInvite, getIceServers, hello) {
+    try {
+      const address = new URL(url);
+      const invite = getInvite && await getInvite();
+      if (invite) address.searchParams.set("invite", invite);
+      const iceServers = getIceServers ? await getIceServers() : [];
+      if (this.#closed) return;
+      if (iceServers === null) {
+        this.onLocked?.();
+        return;
+      }
+      await this.controlVm.controlCall(["mesh_open", {
+        peer_id: hello.peer_id,
+        url: address.href,
+        hello,
+        ice_servers: iceServers,
+      }], { timeoutMs: 15_000 });
+    } catch (error) {
+      if (!this.#closed) this.onError?.(error);
+    }
+  }
+
+  get applyingSync() {
+    return this.#applyingSync;
+  }
+
+  enqueue(operation, { notify = true } = {}) {
+    const response = this.#queue.then(operation);
+    this.#queue = response.catch(() => {});
+    return notify ? response.finally(this.onChange) : response;
+  }
+
+  broadcast(message) {
+    if (this.#closed) return;
+    void this.controlVm.controlCast(["mesh_broadcast", message]);
+  }
+
+  publishPresence() {
+    if (this.#closed) return;
+    void this.controlVm.controlCast(["mesh_publish_presence", this.rates()]);
+  }
+
+  computePeers() {
+    return this.#computePeers;
+  }
+
+  blobPeers() {
+    const peers = [];
+    for (const id of this.ready.keys()) {
+      const entry = globalThis.__spireOtpPeers?.get(id);
+      if (entry?.channel?.readyState === "open") {
+        peers.push({ remoteId: id, channel: entry.channel });
+      }
+    }
+    return peers;
+  }
+
+  close() {
+    if (this.#closed) return;
+    this.#closed = true;
+    clearInterval(this.#presenceTimer);
+    this.#unsubscribe?.();
+    this.#unsubscribe = undefined;
+    void this.controlVm.controlCall(["mesh_close"]).catch(() => {});
+  }
+}

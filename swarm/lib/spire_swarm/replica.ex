@@ -31,7 +31,7 @@ defmodule SpireSwarm.Replica do
   def apply_message(
         server \\ @default_name,
         message,
-        now_ms \\ System.monotonic_time(:millisecond)
+        now_ms \\ System.system_time(:millisecond)
       ) do
     GenServer.call(server, {:apply_message, message, now_ms})
   end
