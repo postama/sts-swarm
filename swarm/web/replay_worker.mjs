@@ -24,8 +24,9 @@ self.onmessage = async ({ data }) => {
       return;
     }
     const { seed, character, ascension, payload } = data;
+    const start = performance.now();
     const trace = await playbackRustCampaign({ seed, character, ascension, payload });
-    self.postMessage({ id, trace });
+    self.postMessage({ id, trace, elapsedMs: performance.now() - start, hookName: "playback" });
   } catch (error) {
     self.postMessage({ id, error: error.stack ?? String(error) });
   }

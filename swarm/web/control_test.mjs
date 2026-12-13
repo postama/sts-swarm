@@ -406,7 +406,10 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   });
 
   assert.equal(await evaluate(recovered, `workerBoots === 0 &&
-    !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/out/"))`), true);
+    !performance.getEntriesByType("resource").some(({ name }) => {
+      const p = new URL(name).pathname;
+      return p.startsWith("/out/") || p.startsWith("/rust_wasm/");
+    })`), true);
   await evaluate(recovered, "window.allowReplayWorker = true");
   for (const [index, result] of ordered(local.results).entries()) {
     await evaluate(recovered, `document.querySelectorAll('button[aria-label^="Inspect seed"]')[${index}].click()`);
@@ -589,8 +592,9 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await evaluate(first, `window.sendAsWorker(${JSON.stringify(replay)})`);
   const completed = await until(tabs, "the completed chunks reach every peer", (views) =>
     views.every(({ done }) => done));
+  const stripPeer = (results) => ordered(results).map(({ peer_id: _, ...result }) => result);
   for (const report of completed) {
-    assert.deepEqual(ordered(report.results), ordered(completed[0].results));
+    assert.deepEqual(stripPeer(report.results), stripPeer(completed[0].results));
     assert.equal(report.lifecycle.revision, 2);
   }
   assert.ok(completed.slice(1).every(({ locallyExecuted }) => locallyExecuted > 0));

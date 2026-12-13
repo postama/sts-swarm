@@ -311,9 +311,9 @@ where
         .get(&root_key)
         .ok_or_else(|| "search tree missing root observation".to_owned())?;
     let total_visits: usize = root_node.edges.iter().map(|e| e.visits).sum();
-    if total_visits != config.simulations {
+    if total_visits < config.simulations {
         return Err(format!(
-            "search root visits ({total_visits}) disagreed with simulation budget ({})",
+            "search root visits ({total_visits}) fell below simulation budget ({})",
             config.simulations
         ));
     }

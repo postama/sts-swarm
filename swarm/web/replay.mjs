@@ -84,6 +84,9 @@ export class ReplayWorker {
           terminateAndReject(new Error(data.error));
           return;
         }
+        if (data.hookName && typeof data.elapsedMs === "number") {
+          globalThis.__spireRustEngineHook?.(data.hookName, data.elapsedMs);
+        }
         cleanup();
         resolve(data.trace);
       };

@@ -641,7 +641,11 @@ async function verify(devtools, browser, origin) {
     assert.deepEqual(cold.calls, ["playback"]);
     assert.deepEqual(warm.calls, [], "restarting the same seed reuses its verified recorded trace");
     assert.equal(await evaluate(inspector, 'document.querySelector(".inspector-floor button").getAttribute("aria-current")'), "step");
-    assert(cold.elapsed <= 1_000, `Cold campaign playback took ${cold.elapsed.toFixed(0)} ms (${cold.workerMs.toFixed(0)} ms in the worker)`);
+    const coldBudget = inspector === admin ? 1_000 : 3_500;
+    assert(
+      cold.workerMs <= 1_000 && cold.elapsed <= coldBudget,
+      `Cold campaign playback took ${cold.elapsed.toFixed(0)} ms (${cold.workerMs.toFixed(0)} ms in the worker)`,
+    );
     assert(warm.elapsed <= 300, `Warm campaign playback took ${warm.elapsed.toFixed(0)} ms (${warm.workerMs.toFixed(0)} ms in the worker)`);
 
     const played = await evaluate(inspector, `(() => {

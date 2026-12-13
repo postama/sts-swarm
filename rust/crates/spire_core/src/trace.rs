@@ -217,11 +217,27 @@ pub fn campaign_playback(
 ) -> Result<Value, String> {
     let cache = StaticObservationCache::get_or_init_global(&catalog)?;
     let case = campaign_case(catalog, seed, character, ascension)?;
+    let decision_limit = recorded_summary
+        .and_then(|summary| {
+            let truncated = summary
+                .get("truncated")
+                .and_then(|v| v.as_u64().or_else(|| v.as_bool().map(u64::from)))
+                .unwrap_or(0);
+            if truncated > 0 {
+                summary
+                    .get("decisions")
+                    .and_then(|v| v.as_u64())
+                    .map(|d| (d as usize).min(DECISION_LIMIT))
+            } else {
+                None
+            }
+        })
+        .unwrap_or(DECISION_LIMIT);
     let result = replay_actions(
         case.run,
         strategic_indices,
         combat_index_lists,
-        DECISION_LIMIT,
+        decision_limit,
         COMBAT_LIMIT,
         cache,
     )?;
@@ -449,6 +465,17 @@ impl CampaignTrace {
 
         match (&before.combat, &next.combat) {
             (None, Some(_)) => {
+                // At Ascension 13, the second Beyond boss starts in the same room after the
+                // first boss finishes. Push a new floor entry so the second fight does not
+                // overwrite the first boss's trace.
+                if self.floors.last().is_some_and(|f| f.combat.is_some()) {
+                    let kind = self
+                        .floors
+                        .last()
+                        .map(|f| f.kind.as_str())
+                        .unwrap_or("boss");
+                    self.floors.push(new_floor(next, kind, before)?);
+                }
                 self.battle = Some(prepare_battle(before, next)?);
             }
             (Some(before_combat), None) => {
@@ -2474,5 +2501,89 @@ fn run_action_ref_elixir_term(action: &RunActionRef) -> ElixirTerm {
             ElixirTerm::atom("combat_item"),
             run_item_action_ref_elixir_term(ia),
         ]),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::campaign_self_play::{play_campaign, CampaignConfig};
+    use crate::nn::{expected_weight_count, CampaignModel, ModelConfig, Stw2Model};
+    use crate::tensor::{strategic_vocab, tactical_vocab};
+
+    #[test]
+    fn playback_honors_capped_max_decisions_from_recorded_summary() {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("data")
+            .join("board_game_catalog.json");
+        let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
+        let cat = Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
+
+        let s_vocab = strategic_vocab().vocab_size();
+        let t_vocab = tactical_vocab().vocab_size();
+        let strategic = Stw2Model::from_weights(
+            ModelConfig {
+                width: 16,
+                heads: 2,
+                layers: 1,
+                vocab_size: s_vocab,
+                adam_step: 0,
+            },
+            &vec![0.0; expected_weight_count(16, 1, s_vocab)],
+        )
+        .unwrap();
+        let tactical = Stw2Model::from_weights(
+            ModelConfig {
+                width: 16,
+                heads: 2,
+                layers: 1,
+                vocab_size: t_vocab,
+                adam_step: 0,
+            },
+            &vec![0.0; expected_weight_count(16, 1, t_vocab)],
+        )
+        .unwrap();
+        let model = CampaignModel {
+            strategic,
+            tactical,
+        };
+
+        let cfg = CampaignConfig {
+            character: CharacterSelection::Ironclad,
+            ascension: 0,
+            simulations: 1,
+            max_decisions: Some(1),
+            ..CampaignConfig::new(101)
+        };
+        let output = play_campaign(Arc::clone(&cat), &model, &cfg).expect("capped campaign");
+        assert_eq!(output.summary.decisions, 1);
+        assert_eq!(output.summary.truncated, 1);
+
+        let raw_json: Value = serde_json::from_str(&output.raw_episode_json).unwrap();
+        let strategic_indices: Vec<usize> = serde_json::from_value(raw_json[2].clone()).unwrap();
+        let combat_lists: Vec<Vec<usize>> = raw_json[3]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| serde_json::from_value(c["selected"].clone()).unwrap())
+            .collect();
+        let summary_val = output.summary.to_json_value();
+
+        let trace = campaign_playback(
+            cat,
+            101,
+            CharacterSelection::Ironclad,
+            0,
+            &strategic_indices,
+            &combat_lists,
+            Some(&summary_val),
+        )
+        .expect("capped playback should succeed");
+        assert_eq!(trace["summary"]["decisions"], 1);
+        assert_eq!(trace["summary"]["outcome"], "capped");
     }
 }
