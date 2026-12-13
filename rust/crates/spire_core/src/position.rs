@@ -210,10 +210,19 @@ fn frame_from_observation_with_cache(
     opts: FrameOptions,
 ) -> Result<PositionFrame, String> {
     let incoming = pass_loss(combat)?;
+    let pairs = combat_action_pairs_with_cache(combat, cache)?;
+    let mut action_map: std::collections::HashMap<&CombatActionRef, &CombatAction> =
+        std::collections::HashMap::with_capacity(pairs.len());
+    for (r, a) in &pairs {
+        action_map.entry(r).or_insert(a);
+    }
     let mut previews = Vec::with_capacity(obs.actions.len());
 
     for reference in &obs.actions {
-        let action = engine_combat_action_with_cache(combat, reference, cache)?;
+        let action = match action_map.get(reference) {
+            Some(a) => (*a).clone(),
+            None => engine_combat_action_with_cache(combat, reference, cache)?,
+        };
         let (consequence, transition) = Consequence::preview_with_transition(combat, &action)?;
 
         let enemy_turn = match (

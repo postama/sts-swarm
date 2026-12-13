@@ -1370,6 +1370,7 @@ impl RunItems {
                 None => {
                     self.catalog
                         .definitions
+                        .make_mut()
                         .insert(upgraded.key.clone(), upgraded);
                 }
             }

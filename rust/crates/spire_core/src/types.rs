@@ -1,8 +1,10 @@
 //! Core combat domain types matching Elixir `:spire` structs and invariants.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::{Deref, DerefMut};
+use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 pub use crate::ast::{
     CardCopy, CardHistory, CardReplay, FinishCard, FinishScry, Poison, RuntimeRule,
@@ -764,6 +766,57 @@ pub struct EnemyTrack {
     pub selection: Option<EnemyTrackSelection>,
 }
 
+/// Reference-counted enemy pattern map so `Combat::clone()` is O(1) for enemy rules.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SharedEnemyRules(Arc<BTreeMap<String, EnemyPattern>>);
+
+impl SharedEnemyRules {
+    pub fn new(map: BTreeMap<String, EnemyPattern>) -> Self {
+        Self(Arc::new(map))
+    }
+
+    pub fn make_mut(&mut self) -> &mut BTreeMap<String, EnemyPattern> {
+        Arc::make_mut(&mut self.0)
+    }
+}
+
+impl Deref for SharedEnemyRules {
+    type Target = BTreeMap<String, EnemyPattern>;
+
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl DerefMut for SharedEnemyRules {
+    #[inline]
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        Arc::make_mut(&mut self.0)
+    }
+}
+
+impl<'a> IntoIterator for &'a SharedEnemyRules {
+    type Item = (&'a String, &'a EnemyPattern);
+    type IntoIter = std::collections::btree_map::Iter<'a, String, EnemyPattern>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
+impl Serialize for SharedEnemyRules {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.as_ref().serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for SharedEnemyRules {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        BTreeMap::<String, EnemyPattern>::deserialize(deserializer).map(Self::new)
+    }
+}
+
 /// Top-level `Spire.Combat` data shell (18 fields, matching `sim/lib/spire/combat.ex`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Combat {
@@ -771,7 +824,7 @@ pub struct Combat {
     pub catalog: Catalog,
     pub player: String,
     pub enemy_order: Vec<String>,
-    pub enemy_rules: BTreeMap<String, EnemyPattern>,
+    pub enemy_rules: SharedEnemyRules,
     pub acting_enemy: Option<String>,
     pub encounter_reward: Option<EncounterReward>,
     pub run_encounter: Option<i64>,

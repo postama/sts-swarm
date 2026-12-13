@@ -2,8 +2,10 @@
 //! and runtime `Catalog` card registry matching `Spire.Catalog`.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::{Deref, DerefMut};
+use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::ast::{
     AttackRetaliation, CardBonus, CardCostSpec, CardPlayRule, CardRef, Condition, DieControl,
@@ -87,10 +89,62 @@ impl BoardGameCatalog {
     }
 }
 
+/// Reference-counted card definition map so `Catalog::clone()` (and `Combat::clone()`)
+/// is O(1) rather than deep-cloning every `Card` AST.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SharedCardDefs(Arc<BTreeMap<String, Card>>);
+
+impl SharedCardDefs {
+    pub fn new(map: BTreeMap<String, Card>) -> Self {
+        Self(Arc::new(map))
+    }
+
+    pub fn make_mut(&mut self) -> &mut BTreeMap<String, Card> {
+        Arc::make_mut(&mut self.0)
+    }
+}
+
+impl Deref for SharedCardDefs {
+    type Target = BTreeMap<String, Card>;
+
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl DerefMut for SharedCardDefs {
+    #[inline]
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        Arc::make_mut(&mut self.0)
+    }
+}
+
+impl<'a> IntoIterator for &'a SharedCardDefs {
+    type Item = (&'a String, &'a Card);
+    type IntoIter = std::collections::btree_map::Iter<'a, String, Card>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
+impl Serialize for SharedCardDefs {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.as_ref().serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for SharedCardDefs {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        BTreeMap::<String, Card>::deserialize(deserializer).map(Self::new)
+    }
+}
+
 /// Runtime card definition registry and physical-copy mapping (`Spire.Catalog`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Catalog {
-    pub definitions: BTreeMap<String, Card>,
+    pub definitions: SharedCardDefs,
     pub copies: BTreeMap<String, String>,
 }
 
@@ -122,7 +176,7 @@ impl Catalog {
         }
 
         Ok(Self {
-            definitions: registry,
+            definitions: SharedCardDefs::new(registry),
             copies,
         })
     }

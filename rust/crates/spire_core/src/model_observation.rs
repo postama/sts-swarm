@@ -84,8 +84,9 @@ pub fn canonicalize_value(value: &Value) -> Value {
 }
 
 /// Serializes `value` as canonical key-sorted JSON.
+/// (`serde_json::Map` is backed by `BTreeMap`, so keys are already sorted.)
 pub fn canonical_json(value: &Value) -> String {
-    serde_json::to_string(&canonicalize_value(value)).unwrap_or_default()
+    serde_json::to_string(value).unwrap_or_default()
 }
 
 /// Compares two JSON values in Erlang/Elixir term order:
@@ -391,14 +392,32 @@ impl StaticObservationCache {
         Ok(Arc::new(mechanics(raw_card_mechanics(card)?)))
     }
 
-    /// Looks up a pre-normalized power, falling back to on-the-fly normalization on miss.
+    /// Looks up a pre-normalized power, falling back to a thread-local memoized
+    /// normalization on miss (e.g. relic/monster combat powers not in `catalog.powers`).
     pub fn power_mechanics(&self, power: &Power) -> Result<Arc<Value>, String> {
         if let Some(bucket) = self.powers.get(&power.key) {
             if let Some((_, val)) = bucket.iter().find(|(p, _)| p == power) {
                 return Ok(Arc::clone(val));
             }
         }
-        Ok(Arc::new(mechanics(raw_power_mechanics(power)?)))
+        thread_local! {
+            static DYNAMIC_POWER_CACHE: std::cell::RefCell<HashMap<String, Vec<(Power, Arc<Value>)>>> =
+                std::cell::RefCell::new(HashMap::new());
+        }
+        DYNAMIC_POWER_CACHE.with(|cell| {
+            let mut cache = cell.borrow_mut();
+            if let Some(bucket) = cache.get(&power.key) {
+                if let Some((_, val)) = bucket.iter().find(|(p, _)| p == power) {
+                    return Ok(Arc::clone(val));
+                }
+            }
+            let val = Arc::new(mechanics(raw_power_mechanics(power)?));
+            cache
+                .entry(power.key.clone())
+                .or_default()
+                .push((power.clone(), Arc::clone(&val)));
+            Ok(val)
+        })
     }
 
     /// Looks up a pre-normalized potion, falling back to on-the-fly normalization on miss.
@@ -2513,40 +2532,46 @@ fn project_state(
         Some(req) => mechanics(run_item_handoff_mechanics(req)),
     };
 
-    Ok(json!({
-        "resource_caps": resource_caps,
-        "actors": Value::Object(actors),
-        "enemy_layout": enemy_layout,
-        "escaped": escaped,
-        "summons": Value::Object(summons),
-        "death_arrivals": death_arrivals,
-        "regrowing": regrowing,
-        "card_copies": Value::Object(card_copies),
-        "card_history": card_history,
-        "play_stack": play_stack,
-        "card_attachments": Value::Object(card_attachments),
-        "hp_loss_guards": Value::Object(hp_loss_guards),
-        "enemy_intents": Value::Object(enemy_intents),
-        "stances": Value::Object(stances),
-        "shivs": state.shivs,
-        "orb_rules": observe_orb_rules(state),
-        "miracle_rules": miracle_rules(),
-        "poison": state.poison,
-        "poison_rules": poison_rules(),
-        "zones": Value::Object(zones_map),
-        "reactions": reactions,
-        "die": die,
-        "die_controls": die_controls,
-        "powers": Value::Object(powers_map),
-        "potions": Value::Object(potions),
-        "run_item_request": run_item_request,
-        "potion_deck_count": state.potion_deck.as_ref().map_or(0, Vec::len),
-        "potion_offers": Value::Object(potion_offers),
-        "pending_choice": pending_choice,
-        "reaction_continuations": reaction_continuations,
-        "turn_stats": Value::Object(turn_stats),
-        "combat_stats": Value::Object(combat_stats),
-    }))
+    let mut out = Map::new();
+    out.insert("resource_caps".to_owned(), resource_caps);
+    out.insert("actors".to_owned(), Value::Object(actors));
+    out.insert("enemy_layout".to_owned(), enemy_layout);
+    out.insert("escaped".to_owned(), escaped);
+    out.insert("summons".to_owned(), Value::Object(summons));
+    out.insert("death_arrivals".to_owned(), death_arrivals);
+    out.insert("regrowing".to_owned(), regrowing);
+    out.insert("card_copies".to_owned(), Value::Object(card_copies));
+    out.insert("card_history".to_owned(), card_history);
+    out.insert("play_stack".to_owned(), play_stack);
+    out.insert(
+        "card_attachments".to_owned(),
+        Value::Object(card_attachments),
+    );
+    out.insert("hp_loss_guards".to_owned(), Value::Object(hp_loss_guards));
+    out.insert("enemy_intents".to_owned(), Value::Object(enemy_intents));
+    out.insert("stances".to_owned(), Value::Object(stances));
+    out.insert("shivs".to_owned(), json!(state.shivs));
+    out.insert("orb_rules".to_owned(), observe_orb_rules(state));
+    out.insert("miracle_rules".to_owned(), miracle_rules());
+    out.insert("poison".to_owned(), json!(state.poison));
+    out.insert("poison_rules".to_owned(), poison_rules());
+    out.insert("zones".to_owned(), Value::Object(zones_map));
+    out.insert("reactions".to_owned(), reactions);
+    out.insert("die".to_owned(), die);
+    out.insert("die_controls".to_owned(), die_controls);
+    out.insert("powers".to_owned(), Value::Object(powers_map));
+    out.insert("potions".to_owned(), Value::Object(potions));
+    out.insert("run_item_request".to_owned(), run_item_request);
+    out.insert(
+        "potion_deck_count".to_owned(),
+        Value::from(state.potion_deck.as_ref().map_or(0, Vec::len)),
+    );
+    out.insert("potion_offers".to_owned(), Value::Object(potion_offers));
+    out.insert("pending_choice".to_owned(), pending_choice);
+    out.insert("reaction_continuations".to_owned(), reaction_continuations);
+    out.insert("turn_stats".to_owned(), Value::Object(turn_stats));
+    out.insert("combat_stats".to_owned(), Value::Object(combat_stats));
+    Ok(Value::Object(out))
 }
 
 fn project_reactions(state: &State, hslots: &HashMap<i64, usize>) -> Result<Value, String> {
@@ -2731,26 +2756,74 @@ fn project_combat(combat: &Combat, cache: &StaticObservationCache) -> Result<Val
 
     let projected_state = project_state(&combat.state, &combat.end_protected, cache)?;
 
-    Ok(json!({
-        "state": projected_state,
-        "phase": combat.phase,
-        "turn": combat.turn,
-        "player": combat.player,
-        "encounter_reward": combat.encounter_reward.as_ref().map(raw_encounter_reward_mechanics),
-        "enemy_order": ordered_values(combat.enemy_order.iter().map(|e| json!(e)).collect()),
-        "cards": Value::Object(cards),
-        "enemy_rules": Value::Object(enemy_rules),
-        "enemy_tracks": Value::Object(enemy_tracks),
-        "pending_intents": ordered_values(combat.pending_intents.iter().map(|e| json!(e)).collect()),
-        "ethereal_reactions": unordered_values(ethereal_reactions),
-        "wrath_end_pending": combat.wrath_end_pending,
-        "enemy_intents": Value::Object(enemy_intents),
-        "remaining_enemies": ordered_values(combat.remaining_enemies.iter().map(|e| json!(e)).collect()),
-        "acting_enemy": combat.acting_enemy,
-        "legal_actions": unordered_values(legal_refs),
-        "activation_sources": Value::Object(activation_sources),
-        "combat_rules": combat_rules(),
-    }))
+    let mut out = Map::new();
+    out.insert("state".to_owned(), projected_state);
+    out.insert("phase".to_owned(), json!(combat.phase));
+    out.insert("turn".to_owned(), Value::from(combat.turn));
+    out.insert("player".to_owned(), Value::String(combat.player.clone()));
+    out.insert(
+        "encounter_reward".to_owned(),
+        match &combat.encounter_reward {
+            Some(r) => raw_encounter_reward_mechanics(r),
+            None => Value::Null,
+        },
+    );
+    out.insert(
+        "enemy_order".to_owned(),
+        ordered_values(
+            combat
+                .enemy_order
+                .iter()
+                .map(|e| Value::String(e.clone()))
+                .collect(),
+        ),
+    );
+    out.insert("cards".to_owned(), Value::Object(cards));
+    out.insert("enemy_rules".to_owned(), Value::Object(enemy_rules));
+    out.insert("enemy_tracks".to_owned(), Value::Object(enemy_tracks));
+    out.insert(
+        "pending_intents".to_owned(),
+        ordered_values(
+            combat
+                .pending_intents
+                .iter()
+                .map(|e| Value::String(e.clone()))
+                .collect(),
+        ),
+    );
+    out.insert(
+        "ethereal_reactions".to_owned(),
+        unordered_values(ethereal_reactions),
+    );
+    out.insert(
+        "wrath_end_pending".to_owned(),
+        Value::Bool(combat.wrath_end_pending),
+    );
+    out.insert("enemy_intents".to_owned(), Value::Object(enemy_intents));
+    out.insert(
+        "remaining_enemies".to_owned(),
+        ordered_values(
+            combat
+                .remaining_enemies
+                .iter()
+                .map(|e| Value::String(e.clone()))
+                .collect(),
+        ),
+    );
+    out.insert(
+        "acting_enemy".to_owned(),
+        match &combat.acting_enemy {
+            Some(e) => Value::String(e.clone()),
+            None => Value::Null,
+        },
+    );
+    out.insert("legal_actions".to_owned(), unordered_values(legal_refs));
+    out.insert(
+        "activation_sources".to_owned(),
+        Value::Object(activation_sources),
+    );
+    out.insert("combat_rules".to_owned(), combat_rules());
+    Ok(Value::Object(out))
 }
 
 fn project_run(run: &Run, cache: &StaticObservationCache) -> Result<Value, String> {
@@ -3591,10 +3664,10 @@ where
 }
 
 fn ordered_values(items: Vec<Value>) -> Value {
-    json!({
-        "ordering": "ordered",
-        "items": items,
-    })
+    let mut m = Map::new();
+    m.insert("ordering".to_owned(), Value::String("ordered".to_owned()));
+    m.insert("items".to_owned(), Value::Array(items));
+    Value::Object(m)
 }
 
 fn ordered_from_val(v: Value) -> Value {
@@ -3610,10 +3683,13 @@ fn unordered_values(items: Vec<Value>) -> Value {
         let canon = canonical_json(&item);
         keyed.entry(canon).or_insert(item);
     }
-    json!({
-        "ordering": "unordered",
-        "items": keyed.into_values().collect::<Vec<_>>(),
-    })
+    let mut m = Map::new();
+    m.insert("ordering".to_owned(), Value::String("unordered".to_owned()));
+    m.insert(
+        "items".to_owned(),
+        Value::Array(keyed.into_values().collect()),
+    );
+    Value::Object(m)
 }
 
 fn unordered_from_val(v: Value) -> Value {
@@ -3634,12 +3710,17 @@ fn bag_values(items: Vec<Value>) -> Value {
     }
     let entries: Vec<Value> = counts
         .into_values()
-        .map(|(k, c)| json!({ "key": k, "count": c }))
+        .map(|(k, c)| {
+            let mut e = Map::new();
+            e.insert("key".to_owned(), k);
+            e.insert("count".to_owned(), Value::from(c));
+            Value::Object(e)
+        })
         .collect();
-    json!({
-        "ordering": "unordered",
-        "multiplicities": entries,
-    })
+    let mut m = Map::new();
+    m.insert("ordering".to_owned(), Value::String("unordered".to_owned()));
+    m.insert("multiplicities".to_owned(), Value::Array(entries));
+    Value::Object(m)
 }
 
 fn bag_from_val(v: Value) -> Value {

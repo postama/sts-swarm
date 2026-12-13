@@ -194,7 +194,7 @@ impl Combat {
             catalog,
             player,
             enemy_order,
-            enemy_rules,
+            enemy_rules: crate::types::SharedEnemyRules::new(enemy_rules),
             acting_enemy: options.acting_enemy,
             encounter_reward: options.encounter_reward,
             run_encounter: options.run_encounter,
@@ -2242,7 +2242,7 @@ fn sync_summons_mut(combat: &mut Combat) -> Result<(), String> {
             }
         };
         combat.enemy_order.insert(insert_pos, id.clone());
-        combat.enemy_rules.insert(id.clone(), pattern);
+        combat.enemy_rules.make_mut().insert(id.clone(), pattern);
         combat.enemy_tracks.insert(id, track);
     }
 

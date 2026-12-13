@@ -6030,7 +6030,7 @@ fn decode_combat_val(val: &Value) -> Result<Combat, String> {
         player: as_str(&obj["player"])?.to_owned(),
         enemy_order: serde_json::from_value(obj["enemy_order"].clone())
             .map_err(|e| format!("enemy_order: {e}"))?,
-        enemy_rules,
+        enemy_rules: crate::types::SharedEnemyRules::new(enemy_rules),
         acting_enemy: opt_str(&obj["acting_enemy"])?,
         encounter_reward: decode_encounter_reward(&obj["encounter_reward"])?,
         run_encounter,

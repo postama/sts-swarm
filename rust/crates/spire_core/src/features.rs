@@ -560,14 +560,14 @@ fn walk_into<'a>(
                 if let Some(role) = roles.get(s) {
                     out.push(make_token(
                         field,
-                        &format!("actor_ref/{role}"),
+                        &prefixed("actor_ref/", role),
                         path,
                         depth,
                         0.0,
                     ));
                 }
             } else {
-                out.push(make_token(field, &format!("enum/{s}"), path, depth, 0.0));
+                out.push(make_token(field, &prefixed("enum/", s), path, depth, 0.0));
             }
         }
         Value::Array(items) => {
@@ -582,7 +582,7 @@ fn walk_into<'a>(
                 ) {
                     out.push(make_token(
                         field,
-                        &format!("quantity/{unit}"),
+                        &prefixed("quantity/", unit),
                         path,
                         depth,
                         scale_value(unit, val),
@@ -660,7 +660,7 @@ fn walk_into<'a>(
                                 if let Some(role) = roles.get(s) {
                                     tokens.push(make_token(
                                         "member",
-                                        &format!("actor_ref/{role}"),
+                                        &prefixed("actor_ref/", role),
                                         &member_path,
                                         depth + 1,
                                         0.0,
@@ -710,7 +710,7 @@ fn walk_into<'a>(
             // 7. Generic map / AST node
             let has_op = map.get("op").and_then(Value::as_str).is_some();
             let op = map.get("op").and_then(Value::as_str).unwrap_or("record");
-            out.push(make_token(field, &format!("node/{op}"), path, depth, 0.0));
+            out.push(make_token(field, &prefixed("node/", op), path, depth, 0.0));
 
             let mut child_path = Vec::with_capacity(path.len() + 1);
             child_path.extend_from_slice(path);
@@ -755,7 +755,7 @@ fn walk_ordered<'a>(
                 if let Some(role) = roles.get(s) {
                     out.push(make_token(
                         "item",
-                        &format!("actor_ref/{role}"),
+                        &prefixed("actor_ref/", role),
                         &child_path,
                         depth + 1,
                         0.0,
@@ -812,11 +812,19 @@ fn make_token(
     numbers[5..5 + copy_len].copy_from_slice(&positions[..copy_len]);
 
     TokenSpec {
-        field: format!("field/{field}"),
+        field: prefixed("field/", field),
         tag: tag.to_owned(),
-        scope: format!("scope/{scope}"),
+        scope: prefixed("scope/", scope),
         numbers,
     }
+}
+
+#[inline]
+fn prefixed(prefix: &str, value: &str) -> String {
+    let mut s = String::with_capacity(prefix.len() + value.len());
+    s.push_str(prefix);
+    s.push_str(value);
+    s
 }
 
 /// Compares two `TokenSpec`s in exact Erlang/Elixir term order for `{{:field, f}, tag, {:scope, s}, numbers}`:
@@ -1081,15 +1089,17 @@ pub fn prepare_tactical_frame(
             .ok_or_else(|| format!("zone_view missing {zone}"))?;
         for (card_ref, mut details, pos) in zone_entries(pile) {
             if zone == "discard" && discard_top == Some(card_ref.as_str()) {
-                details = json!({ "discard_top": true });
+                let mut m = Map::new();
+                m.insert("discard_top".to_owned(), Value::Bool(true));
+                details = Value::Object(m);
             }
             let card_val = cards_map
                 .get(&card_ref)
                 .ok_or_else(|| format!("observation.cards missing {card_ref}"))?;
-            let mechanics = json!({
-                "card": card_val,
-                "zone_details": details,
-            });
+            let mut mech = Map::new();
+            mech.insert("card".to_owned(), card_val.clone());
+            mech.insert("zone_details".to_owned(), details);
+            let mechanics = Value::Object(mech);
             let entry = (
                 ElixirTerm::tuple2(ElixirTerm::atom("card"), ElixirTerm::Str(card_ref)),
                 make_entity("card", Some(zone), pos, 1, None, mechanics, &actor_roles),
@@ -1119,10 +1129,13 @@ pub fn prepare_tactical_frame(
                             } else {
                                 "power"
                             };
-                        let mechanics = json!({
-                            "owner_role": owner_role,
-                            "installed": power,
-                        });
+                        let mut mech = Map::new();
+                        mech.insert(
+                            "owner_role".to_owned(),
+                            Value::String(owner_role.to_owned()),
+                        );
+                        mech.insert("installed".to_owned(), power.clone());
+                        let mechanics = Value::Object(mech);
                         let key = ElixirTerm::tuple4(
                             ElixirTerm::atom("power"),
                             ElixirTerm::opt_int(pos),
@@ -1163,11 +1176,11 @@ pub fn prepare_tactical_frame(
                         .and_then(|m| m.get(orb))
                         .cloned()
                         .unwrap_or(Value::Null);
-                    let mechanics = json!({
-                        "orb": orb,
-                        "orb_supply": orb_supply,
-                        "orb_effects": eff,
-                    });
+                    let mut mech = Map::new();
+                    mech.insert("orb".to_owned(), Value::String(orb.clone()));
+                    mech.insert("orb_supply".to_owned(), orb_supply);
+                    mech.insert("orb_effects".to_owned(), eff.clone());
+                    let mechanics = Value::Object(mech);
                     orb_entries.push((
                         ElixirTerm::tuple2(ElixirTerm::atom("orb"), ElixirTerm::atom(orb)),
                         make_entity("context", None, None, 1, None, mechanics, &actor_roles),
@@ -1192,16 +1205,66 @@ pub fn prepare_tactical_frame(
             _ => "enemy",
         };
         let pos = positions.get(id).copied();
-        let mechanics = json!({
-            "actor": Value::Object(actor_rest),
-            "intent": observation.get("enemy_intents").and_then(|m| m.get(id)).cloned().unwrap_or(Value::Null),
-            "pattern": observation.get("enemy_rules").and_then(|m| m.get(id)).cloned().unwrap_or(Value::Null),
-            "track": observation.get("enemy_tracks").and_then(|m| m.get(id)).cloned().unwrap_or(Value::Null),
-            "resource_caps": state.get("resource_caps").and_then(|r| r.get("actors")).and_then(|m| m.get(id)).cloned().unwrap_or(Value::Null),
-            "stance": state.get("stances").and_then(|m| m.get(id)).cloned().unwrap_or(Value::Null),
-            "shivs": state.get("shivs").and_then(|m| m.get(id)).cloned().unwrap_or(Value::Null),
-            "poison": state.get("poison").and_then(|m| m.get(id)).cloned().unwrap_or(Value::Null),
-        });
+        let mut mech = Map::new();
+        mech.insert("actor".to_owned(), Value::Object(actor_rest));
+        mech.insert(
+            "intent".to_owned(),
+            observation
+                .get("enemy_intents")
+                .and_then(|m| m.get(id))
+                .cloned()
+                .unwrap_or(Value::Null),
+        );
+        mech.insert(
+            "pattern".to_owned(),
+            observation
+                .get("enemy_rules")
+                .and_then(|m| m.get(id))
+                .cloned()
+                .unwrap_or(Value::Null),
+        );
+        mech.insert(
+            "track".to_owned(),
+            observation
+                .get("enemy_tracks")
+                .and_then(|m| m.get(id))
+                .cloned()
+                .unwrap_or(Value::Null),
+        );
+        mech.insert(
+            "resource_caps".to_owned(),
+            state
+                .get("resource_caps")
+                .and_then(|r| r.get("actors"))
+                .and_then(|m| m.get(id))
+                .cloned()
+                .unwrap_or(Value::Null),
+        );
+        mech.insert(
+            "stance".to_owned(),
+            state
+                .get("stances")
+                .and_then(|m| m.get(id))
+                .cloned()
+                .unwrap_or(Value::Null),
+        );
+        mech.insert(
+            "shivs".to_owned(),
+            state
+                .get("shivs")
+                .and_then(|m| m.get(id))
+                .cloned()
+                .unwrap_or(Value::Null),
+        );
+        mech.insert(
+            "poison".to_owned(),
+            state
+                .get("poison")
+                .and_then(|m| m.get(id))
+                .cloned()
+                .unwrap_or(Value::Null),
+        );
+        let mechanics = Value::Object(mech);
         actor_entries.push((
             ElixirTerm::tuple2(ElixirTerm::atom("actor"), ElixirTerm::Str(id.clone())),
             make_entity(role_str, None, pos, 1, Some(actor), mechanics, &actor_roles),
@@ -1229,16 +1292,57 @@ pub fn prepare_tactical_frame(
     }
 
     // Context entity (slot 0)
-    let context_mechanics = json!({
-        "phase": observation.get("phase").cloned().unwrap_or(Value::Null),
-        "turn": observation.get("turn").cloned().unwrap_or(Value::Null),
-        "die": state.get("die").cloned().unwrap_or(Value::Null),
-        "rules": observation.get("combat_rules").cloned().unwrap_or(Value::Null),
-        "draw_count": zone_view.get("draw_count").cloned().unwrap_or(Value::Null),
-        "player_block_cap": state.get("resource_caps").and_then(|r| r.get("actors")).and_then(|m| m.get(player)).and_then(|a| a.get("block")).cloned().unwrap_or(Value::Null),
-        "player_row": state.get("enemy_layout").and_then(|l| l.get("player_rows")).and_then(|m| m.get(player)).cloned().unwrap_or(Value::Null),
-        "draw_blocked": zone_view.get("draw_blocked").cloned().unwrap_or(Value::Null),
-    });
+    let mut ctx_mech = Map::new();
+    ctx_mech.insert(
+        "phase".to_owned(),
+        observation.get("phase").cloned().unwrap_or(Value::Null),
+    );
+    ctx_mech.insert(
+        "turn".to_owned(),
+        observation.get("turn").cloned().unwrap_or(Value::Null),
+    );
+    ctx_mech.insert(
+        "die".to_owned(),
+        state.get("die").cloned().unwrap_or(Value::Null),
+    );
+    ctx_mech.insert(
+        "rules".to_owned(),
+        observation
+            .get("combat_rules")
+            .cloned()
+            .unwrap_or(Value::Null),
+    );
+    ctx_mech.insert(
+        "draw_count".to_owned(),
+        zone_view.get("draw_count").cloned().unwrap_or(Value::Null),
+    );
+    ctx_mech.insert(
+        "player_block_cap".to_owned(),
+        state
+            .get("resource_caps")
+            .and_then(|r| r.get("actors"))
+            .and_then(|m| m.get(player))
+            .and_then(|a| a.get("block"))
+            .cloned()
+            .unwrap_or(Value::Null),
+    );
+    ctx_mech.insert(
+        "player_row".to_owned(),
+        state
+            .get("enemy_layout")
+            .and_then(|l| l.get("player_rows"))
+            .and_then(|m| m.get(player))
+            .cloned()
+            .unwrap_or(Value::Null),
+    );
+    ctx_mech.insert(
+        "draw_blocked".to_owned(),
+        zone_view
+            .get("draw_blocked")
+            .cloned()
+            .unwrap_or(Value::Null),
+    );
+    let context_mechanics = Value::Object(ctx_mech);
     let context_spec = make_entity(
         "context",
         None,
@@ -1459,33 +1563,88 @@ fn build_tactical_action(
         })
         .collect();
 
-    let queued_reactions =
-        serde_json::to_value(&preview.consequence.queued_reactions).unwrap_or(Value::Null);
+    let queued_reactions = if preview.consequence.queued_reactions.items.is_empty() {
+        let mut qr = Map::new();
+        qr.insert(
+            "ordering".to_owned(),
+            Value::String(preview.consequence.queued_reactions.ordering.clone()),
+        );
+        qr.insert("items".to_owned(), Value::Array(Vec::new()));
+        Value::Object(qr)
+    } else {
+        serde_json::to_value(&preview.consequence.queued_reactions).unwrap_or(Value::Null)
+    };
 
-    let mechanics = json!({
-        "action_kind": kind,
-        "action_source": tactical_action_source(observation, reference),
-        "action_detail": {
-            "action_number": number,
-            "phase": {
-                "before": preview.consequence.phase.before,
-                "after": preview.consequence.phase.after,
-            },
-            "poison_pool_remaining_delta": preview.consequence.poison_pool_remaining_delta,
-            "shiv_delta": preview.consequence.shiv_delta,
-            "shivs_gained": preview.consequence.shivs_gained,
-            "shiv_overflow_count": preview.consequence.shiv_overflow_count,
-            "card_play_budget_delta": preview.consequence.card_play_budget_delta,
-            "card_play_budget_spent": preview.consequence.card_play_budget_spent,
+    let mut phase_map = Map::new();
+    phase_map.insert(
+        "before".to_owned(),
+        Value::String(preview.consequence.phase.before.clone()),
+    );
+    phase_map.insert(
+        "after".to_owned(),
+        Value::String(preview.consequence.phase.after.clone()),
+    );
+    let mut detail_map = Map::new();
+    detail_map.insert(
+        "action_number".to_owned(),
+        match number {
+            Some(n) => Value::from(n),
+            None => Value::Null,
         },
-        "boundary": preview.consequence.boundary,
-        "stance": {
-            "before": preview.consequence.stance.before,
-            "after": preview.consequence.stance.after,
+    );
+    detail_map.insert("phase".to_owned(), Value::Object(phase_map));
+    detail_map.insert(
+        "poison_pool_remaining_delta".to_owned(),
+        Value::from(preview.consequence.poison_pool_remaining_delta),
+    );
+    detail_map.insert(
+        "shiv_delta".to_owned(),
+        Value::from(preview.consequence.shiv_delta),
+    );
+    detail_map.insert(
+        "shivs_gained".to_owned(),
+        Value::from(preview.consequence.shivs_gained),
+    );
+    detail_map.insert(
+        "shiv_overflow_count".to_owned(),
+        Value::from(preview.consequence.shiv_overflow_count),
+    );
+    detail_map.insert(
+        "card_play_budget_delta".to_owned(),
+        Value::from(preview.consequence.card_play_budget_delta),
+    );
+    detail_map.insert(
+        "card_play_budget_spent".to_owned(),
+        Value::from(preview.consequence.card_play_budget_spent),
+    );
+    let mut stance_map = Map::new();
+    stance_map.insert(
+        "before".to_owned(),
+        Value::String(preview.consequence.stance.before.clone()),
+    );
+    stance_map.insert(
+        "after".to_owned(),
+        Value::String(preview.consequence.stance.after.clone()),
+    );
+    let mut mech = Map::new();
+    mech.insert("action_kind".to_owned(), Value::String(kind.to_owned()));
+    mech.insert(
+        "action_source".to_owned(),
+        tactical_action_source(observation, reference),
+    );
+    mech.insert("action_detail".to_owned(), Value::Object(detail_map));
+    mech.insert("boundary".to_owned(), preview.consequence.boundary.clone());
+    mech.insert("stance".to_owned(), Value::Object(stance_map));
+    mech.insert("queued_reactions".to_owned(), queued_reactions);
+    mech.insert(
+        "tokens_cleared".to_owned(),
+        if cleared.is_empty() {
+            Value::Null
+        } else {
+            Value::Array(cleared)
         },
-        "queued_reactions": queued_reactions,
-        "tokens_cleared": if cleared.is_empty() { Value::Null } else { Value::Array(cleared) },
-    });
+    );
+    let mechanics = Value::Object(mech);
 
     build_action(
         &preview.consequence.status,
