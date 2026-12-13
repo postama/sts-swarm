@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/spire_core", "crates/spire_wasm"]
+members = ["crates/spire_core", "crates/spire_nif", "crates/spire_wasm"]
 resolver = "2"
 
 [workspace.package]

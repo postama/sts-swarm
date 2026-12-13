@@ -9,6 +9,7 @@ defmodule SpireML.MixProject do
       elixirc_paths: ["lib", "portable", Path.expand("../swarm/portable", __DIR__)],
       deps: [
         {:spire, path: "../sim"},
+        {:rustler, "~> 0.36.0"},
         {:nx, "== 1.0.0"},
         {:axon, "== 0.9.0"},
         {:polaris, "== 0.2.0"},

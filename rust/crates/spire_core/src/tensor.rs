@@ -3,6 +3,8 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
+use serde::{Deserialize, Serialize};
+
 pub const STI2_MAGIC: u32 = 0x3249_5453; // "STI2" little-endian
 pub const TOKEN_NUMBER_WIDTH: usize = 21;
 pub const ENTITY_FIELD_WIDTH: usize = 28;
@@ -13,7 +15,7 @@ pub const JOIN_CHANNELS: usize = 3;
 pub const PAD_TOKEN_ID: i32 = 0;
 pub const UNKNOWN_TOKEN_ID: i32 = 1;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TokenSpec {
     pub field: String,
     pub tag: String,
@@ -29,20 +31,20 @@ pub struct EncodedToken {
     pub live: u8,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PreparedEntity {
     pub fields: [f32; ENTITY_FIELD_WIDTH],
     pub tokens: Vec<TokenSpec>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ActionJoin {
     pub slot: i32,
     pub channel: i32,
     pub weight: f32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PreparedAction {
     pub tokens: Vec<TokenSpec>,
     pub scalars: [f32; ACTION_SCALAR_WIDTH],
@@ -51,7 +53,7 @@ pub struct PreparedAction {
     pub affected: Vec<f32>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PreparedFrame {
     pub entities: Vec<PreparedEntity>,
     pub actors: Vec<i32>,
@@ -202,6 +204,12 @@ impl Vocab {
 
     pub fn is_empty(&self) -> bool {
         self.map.is_empty()
+    }
+
+    pub fn entries(&self) -> Vec<(&'static str, i32)> {
+        let mut items: Vec<(&'static str, i32)> = self.map.iter().map(|(&k, &v)| (k, v)).collect();
+        items.sort_by_key(|&(_, id)| id);
+        items
     }
 }
 
