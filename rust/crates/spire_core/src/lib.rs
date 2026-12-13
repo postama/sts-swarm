@@ -18,6 +18,7 @@ pub mod resolver;
 pub mod rng;
 pub mod run_decks;
 pub mod run_encounter_deck;
+pub mod run_items;
 pub mod run_map;
 pub mod state;
 pub mod subsystems;
