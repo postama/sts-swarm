@@ -47,7 +47,8 @@ browser-local Ed25519 admin keypair:
 
 ## Toolchain & Local Development
 
-Requires Elixir 1.19+ / OTP 29 (locked to Popcorn `1.0.2`) and Node.js 22.12+.
+Requires Rust (with `wasm32-unknown-unknown` target and `wasm-pack`), Elixir 1.19+ / OTP 29 (locked to Popcorn `1.0.2`), and Node.js 22.12+.
+On a clean checkout, ensure the Cargo dependency cache is populated (`cargo fetch --manifest-path rust/Cargo.toml`) before running `build_deploy.mjs` (which builds `spire_wasm` with `--offline`).
 Run from `swarm/`:
 
 ```sh
@@ -183,10 +184,10 @@ Run from `swarm/` (headless suites require local Chrome or Chromium; set
 `CHROME_BIN` or pass `--chrome PATH` if not in the default macOS/PATH location):
 
 ```sh
+node web/build_deploy.mjs
 MIX_OS_CONCURRENCY_LOCK=0 mix test
 MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
 node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
-node web/build_deploy.mjs
 node web/control_test.mjs --headless --skip-build
 node web/resilience_test.mjs --headless --skip-build
 node web/mesh_endurance_test.mjs --headless

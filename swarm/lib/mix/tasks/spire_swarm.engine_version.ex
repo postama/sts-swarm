@@ -7,11 +7,15 @@ defmodule Mix.Tasks.SpireSwarm.EngineVersion do
   def run([path]) do
     Mix.Task.run("compile")
 
+    wasm_sha256 =
+      SpireSwarm.EngineVersion.rust_wasm_sha256() ||
+        Mix.raise("Missing swarm/web/rust_wasm/spire_wasm_bg.wasm; build spire_wasm first.")
+
     File.write!(
       path,
       JSON.encode!(%{
         engine_version: SpireSwarm.EngineVersion.version(),
-        rust_wasm_sha256: SpireSwarm.EngineVersion.rust_wasm_sha256()
+        rust_wasm_sha256: wasm_sha256
       })
     )
   end

@@ -23,10 +23,6 @@ defmodule SpireSwarm.EngineVersion do
   for path <- @paths, do: @external_resource(path)
 
   @wasm_path Path.join(@root, "swarm/web/rust_wasm/spire_wasm_bg.wasm")
-  @rust_wasm_sha256 @wasm_path
-                    |> File.read!()
-                    |> then(&:crypto.hash(:sha256, &1))
-                    |> Base.encode16(case: :lower)
 
   @version @paths
            |> Enum.map(fn path -> {Path.relative_to(path, @root), File.read!(path)} end)
@@ -35,7 +31,13 @@ defmodule SpireSwarm.EngineVersion do
            |> Base.encode16(case: :lower)
 
   def version, do: @version
-  def rust_wasm_sha256, do: @rust_wasm_sha256
+
+  def rust_wasm_sha256 do
+    case File.read(@wasm_path) do
+      {:ok, bytes} -> bytes |> then(&:crypto.hash(:sha256, &1)) |> Base.encode16(case: :lower)
+      {:error, _} -> nil
+    end
+  end
 
   def __mix_recompile__? do
     Enum.sort(Enum.flat_map(@globs, &Path.wildcard/1)) != @paths
