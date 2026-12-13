@@ -1,0 +1,3654 @@
+//! Public player-visible observations, canonical action references, and pre-normalized
+//! static catalog tables matching `Spire.ModelObservation` (`sim/lib/spire/model_observation.ex`).
+//!
+//! Collections marked `ordering: "unordered"` carry no positional meaning; bags retain
+//! duplicate mechanics via `{ "key": ..., "count": ... }` multiplicities sorted by canonical JSON.
+//! Hidden draw-pile order and RNG state are never exposed.
+
+use std::cmp::Ordering;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::{Arc, OnceLock};
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Map, Value};
+
+use crate::ast::{CardRef, DieControl};
+use crate::card_play::CardSupplyOps;
+use crate::catalog::{
+    BoardGameCatalog, Card, Catalog, EnemyDefinition, EnemyMove, EnemyPattern, Potion, Power, Relic,
+};
+use crate::enemies::{m2b_host, EnemyIntentOps, EnemyMoveOps, EnemyPatternOps, EnemyRegrowthOps};
+use crate::mechanics::{
+    card_mechanics as raw_card_mechanics, die_control_mechanics as raw_die_control_mechanics,
+    encounter_reward_mechanics as raw_encounter_reward_mechanics,
+    enemy_definition_mechanics as raw_enemy_definition_mechanics,
+    enemy_move_mechanics as raw_enemy_move_mechanics,
+    enemy_pattern_mechanics as raw_enemy_pattern_mechanics, literal_q,
+    potion_mechanics as raw_potion_mechanics, power_mechanics as raw_power_mechanics,
+    relic_mechanics as raw_relic_mechanics, run_item_handoff_mechanics, runtime_rule_mechanics,
+    trigger_mechanics as raw_trigger_mechanics,
+};
+use crate::merchant::ShopAction;
+use crate::powers::ActivePowerOps;
+use crate::run::{Run, RunAction};
+use crate::run_event::{EventAction, EventPayment};
+use crate::run_items::{OwnedRelic, RunItemAction, RunItemPending};
+use crate::run_rewards::{RevealedReward, RewardAction, RewardClaim, RewardKind};
+use crate::state::State;
+use crate::subsystems::{OrbsOps, PoisonOps};
+use crate::types::{
+    Action, Actor, ActorRole, CardHistoryEntry, ChoiceCandidate, ChooseEnemyTarget, Combat,
+    CombatAction, EnemySelectionKind, OrbType, Stance, Status,
+};
+
+const SHIV_CAPACITY: i64 = 5;
+
+// ---------------------------------------------------------------------------
+// Canonical JSON & Observation Key
+// ---------------------------------------------------------------------------
+
+/// Deterministic canonical JSON observation key suitable for MCTS transposition tables.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct ObservationKey(pub String);
+
+impl ObservationKey {
+    pub fn from_value(value: &Value) -> Self {
+        Self(canonical_json(value))
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+/// Returns a canonical `ObservationKey` for any observation `Value`.
+pub fn observation_key(value: &Value) -> ObservationKey {
+    ObservationKey::from_value(value)
+}
+
+/// Recursively sorts all JSON object keys for deterministic serialization.
+pub fn canonicalize_value(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let mut entries: Vec<(&String, &Value)> = map.iter().collect();
+            entries.sort_by(|(a, _), (b, _)| a.cmp(b));
+            let mut sorted = Map::with_capacity(map.len());
+            for (k, v) in entries {
+                sorted.insert(k.clone(), canonicalize_value(v));
+            }
+            Value::Object(sorted)
+        }
+        Value::Array(items) => Value::Array(items.iter().map(canonicalize_value).collect()),
+        other => other.clone(),
+    }
+}
+
+/// Serializes `value` as canonical key-sorted JSON.
+pub fn canonical_json(value: &Value) -> String {
+    serde_json::to_string(&canonicalize_value(value)).unwrap_or_default()
+}
+
+/// Compares two JSON values in Erlang/Elixir term order:
+/// `number < atom (false < nil < true) < map (size, then sorted keys, then values) < list < string`.
+pub fn cmp_elixir_value(a: &Value, b: &Value) -> Ordering {
+    let rank = |v: &Value| -> u8 {
+        match v {
+            Value::Number(_) => 0,
+            Value::Bool(_) | Value::Null => 1,
+            Value::Object(m) if m.len() == 1 && m.contains_key("$tuple") => 2,
+            Value::Object(_) => 3,
+            Value::Array(_) => 4,
+            Value::String(_) => 5,
+        }
+    };
+    let ra = rank(a);
+    let rb = rank(b);
+    if ra != rb {
+        return ra.cmp(&rb);
+    }
+    match (a, b) {
+        (Value::Number(na), Value::Number(nb)) => {
+            if let (Some(ia), Some(ib)) = (na.as_i64(), nb.as_i64()) {
+                ia.cmp(&ib)
+            } else {
+                let fa = na.as_f64().unwrap_or(0.0);
+                let fb = nb.as_f64().unwrap_or(0.0);
+                fa.total_cmp(&fb)
+            }
+        }
+        (Value::Bool(_) | Value::Null, Value::Bool(_) | Value::Null) => {
+            let atom_str = |v: &Value| match v {
+                Value::Bool(false) => "false",
+                Value::Null => "nil",
+                Value::Bool(true) => "true",
+                _ => unreachable!(),
+            };
+            atom_str(a).cmp(atom_str(b))
+        }
+        (Value::Object(ma), Value::Object(mb))
+            if ma.len() == 1
+                && mb.len() == 1
+                && ma.contains_key("$tuple")
+                && mb.contains_key("$tuple") =>
+        {
+            let ta = ma["$tuple"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            let tb = mb["$tuple"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            ta.len().cmp(&tb.len()).then_with(|| {
+                for (ea, eb) in ta.iter().zip(tb.iter()) {
+                    let ord = cmp_elixir_value(ea, eb);
+                    if ord != Ordering::Equal {
+                        return ord;
+                    }
+                }
+                Ordering::Equal
+            })
+        }
+        (Value::Object(ma), Value::Object(mb)) => ma.len().cmp(&mb.len()).then_with(|| {
+            let mut ka: Vec<&String> = ma.keys().collect();
+            let mut kb: Vec<&String> = mb.keys().collect();
+            ka.sort();
+            kb.sort();
+            for (k1, k2) in ka.iter().zip(kb.iter()) {
+                let ord = k1.cmp(k2);
+                if ord != Ordering::Equal {
+                    return ord;
+                }
+            }
+            for k in &ka {
+                let ord = cmp_elixir_value(&ma[*k], &mb[*k]);
+                if ord != Ordering::Equal {
+                    return ord;
+                }
+            }
+            Ordering::Equal
+        }),
+        (Value::Array(la), Value::Array(lb)) => {
+            for (ea, eb) in la.iter().zip(lb.iter()) {
+                let ord = cmp_elixir_value(ea, eb);
+                if ord != Ordering::Equal {
+                    return ord;
+                }
+            }
+            la.len().cmp(&lb.len())
+        }
+        (Value::String(sa), Value::String(sb)) => sa.cmp(sb),
+        _ => Ordering::Equal,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Pre-normalized Static Observation Cache
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone)]
+struct CachedEnemyPattern {
+    source: EnemyPattern,
+    normalized: Arc<Value>,
+    script_moves: Vec<Arc<Value>>,
+    die_moves: Vec<Arc<Value>>,
+}
+
+/// Pre-normalized static catalog cache for immutable board-game mechanics.
+///
+/// Build once from `&BoardGameCatalog` (or install globally via `StaticObservationCache::init_global`)
+/// to avoid re-normalizing static cards, relics, potions, powers, monsters, and enemy moves on
+/// every `observe_combat` / `observe_run` call.
+#[derive(Debug, Default)]
+pub struct StaticObservationCache {
+    cards: HashMap<String, Vec<(Card, Arc<Value>)>>,
+    powers: HashMap<String, Vec<(Power, Arc<Value>)>>,
+    potions: HashMap<String, Vec<(Potion, Arc<Value>)>>,
+    relics: HashMap<String, Vec<(Relic, Arc<Value>)>>,
+    relics_by_key: HashMap<String, Arc<Value>>,
+    monsters: HashMap<String, Vec<(EnemyDefinition, Arc<Value>)>>,
+    enemy_patterns: HashMap<(usize, usize, Option<i64>), Vec<CachedEnemyPattern>>,
+    events: HashMap<String, Arc<Value>>,
+    neow: Option<Arc<Value>>,
+}
+
+static GLOBAL_CACHE: OnceLock<StaticObservationCache> = OnceLock::new();
+
+impl StaticObservationCache {
+    /// Creates an empty cache (falls back to on-the-fly normalization on misses).
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Pre-normalizes every immutable entity in `BoardGameCatalog`.
+    pub fn from_board_game_catalog(catalog: &BoardGameCatalog) -> Result<Self, String> {
+        let mut cache = Self::new();
+
+        for card in catalog.cards.values() {
+            cache.insert_card(card)?;
+            if let Some(up) = &card.upgrade {
+                cache.insert_card(up)?;
+            }
+        }
+        // Also pre-cache the shared_status variant of BGBurn used in burning-elite / supply combat.
+        if let Some(burn) = catalog.cards.get("BGBurn") {
+            if let Ok(shared_burn) = CardSupplyOps::shared_status(burn) {
+                cache.insert_card(&shared_burn)?;
+            }
+        }
+
+        for power in catalog.powers.values() {
+            cache.insert_power(power)?;
+        }
+
+        for potion in catalog.potions.values() {
+            cache.insert_potion(potion)?;
+        }
+
+        for (key, relic) in &catalog.relics {
+            let norm = cache.insert_relic(relic)?;
+            cache.relics_by_key.insert(key.clone(), norm);
+        }
+
+        for monster in catalog.monsters.values() {
+            cache.insert_monster(monster)?;
+        }
+
+        for (key, event) in &catalog.events {
+            let options: Vec<Value> = event
+                .options
+                .iter()
+                .map(|opt| mechanics(crate::mechanics::run_event_option_mechanics(opt)))
+                .collect();
+            cache.events.insert(
+                key.clone(),
+                Arc::new(json!({
+                    "options": options,
+                })),
+            );
+        }
+
+        let neow_val =
+            serde_json::to_value(&catalog.neow).map_err(|e| format!("neow serialize: {e}"))?;
+        cache.neow = Some(Arc::new(mechanics(neow_val)));
+
+        Ok(cache)
+    }
+
+    /// Pre-normalizes every card definition in a runtime `Catalog`.
+    pub fn from_catalog(catalog: &Catalog) -> Result<Self, String> {
+        let mut cache = Self::new();
+        for card in catalog.definitions.values() {
+            cache.insert_card(card)?;
+            if let Some(up) = &card.upgrade {
+                cache.insert_card(up)?;
+            }
+        }
+        Ok(cache)
+    }
+
+    /// Initializes the process-wide `OnceLock` cache from `catalog` (idempotent).
+    pub fn init_global(catalog: &BoardGameCatalog) -> Result<&'static Self, String> {
+        Self::get_or_init_global(catalog)
+    }
+
+    /// Returns the process-wide cache, initializing it from `catalog` on first call.
+    pub fn get_or_init_global(catalog: &BoardGameCatalog) -> Result<&'static Self, String> {
+        if let Some(existing) = GLOBAL_CACHE.get() {
+            return Ok(existing);
+        }
+        let built = Self::from_board_game_catalog(catalog)?;
+        let _ = GLOBAL_CACHE.set(built);
+        Ok(GLOBAL_CACHE.get().expect("global cache initialized"))
+    }
+
+    /// Returns the process-wide cache if initialized.
+    pub fn global() -> Option<&'static Self> {
+        GLOBAL_CACHE.get()
+    }
+
+    fn insert_card(&mut self, card: &Card) -> Result<Arc<Value>, String> {
+        let bucket = self.cards.entry(card.key.clone()).or_default();
+        if let Some((_, existing)) = bucket.iter().find(|(c, _)| c == card) {
+            return Ok(Arc::clone(existing));
+        }
+        let normalized = Arc::new(mechanics(raw_card_mechanics(card)?));
+        bucket.push((card.clone(), Arc::clone(&normalized)));
+        Ok(normalized)
+    }
+
+    fn insert_power(&mut self, power: &Power) -> Result<Arc<Value>, String> {
+        let bucket = self.powers.entry(power.key.clone()).or_default();
+        if let Some((_, existing)) = bucket.iter().find(|(p, _)| p == power) {
+            return Ok(Arc::clone(existing));
+        }
+        let normalized = Arc::new(mechanics(raw_power_mechanics(power)?));
+        bucket.push((power.clone(), Arc::clone(&normalized)));
+        Ok(normalized)
+    }
+
+    fn insert_potion(&mut self, potion: &Potion) -> Result<Arc<Value>, String> {
+        let bucket = self.potions.entry(potion.key.clone()).or_default();
+        if let Some((_, existing)) = bucket.iter().find(|(p, _)| p == potion) {
+            return Ok(Arc::clone(existing));
+        }
+        let normalized = Arc::new(mechanics(raw_potion_mechanics(potion)?));
+        bucket.push((potion.clone(), Arc::clone(&normalized)));
+        Ok(normalized)
+    }
+
+    fn insert_relic(&mut self, relic: &Relic) -> Result<Arc<Value>, String> {
+        let bucket = self.relics.entry(relic.key.clone()).or_default();
+        if let Some((_, existing)) = bucket.iter().find(|(r, _)| r == relic) {
+            return Ok(Arc::clone(existing));
+        }
+        let normalized = Arc::new(mechanics(raw_relic_mechanics(relic)?));
+        bucket.push((relic.clone(), Arc::clone(&normalized)));
+        Ok(normalized)
+    }
+
+    fn insert_monster(&mut self, monster: &EnemyDefinition) -> Result<(), String> {
+        let bucket = self.monsters.entry(monster.key.clone()).or_default();
+        if !bucket.iter().any(|(m, _)| m == monster) {
+            let normalized = Arc::new(mechanics(raw_enemy_definition_mechanics(monster)?));
+            bucket.push((monster.clone(), normalized));
+        }
+        self.insert_enemy_pattern(&monster.pattern)?;
+        Ok(())
+    }
+
+    fn insert_enemy_pattern(&mut self, pattern: &EnemyPattern) -> Result<(), String> {
+        let key = (
+            pattern.script.len(),
+            pattern.die_moves.len(),
+            pattern.loop_start,
+        );
+        let bucket = self.enemy_patterns.entry(key).or_default();
+        if bucket.iter().any(|e| &e.source == pattern) {
+            return Ok(());
+        }
+        let normalized = Arc::new(mechanics(raw_enemy_pattern_mechanics(pattern)?));
+        let script_moves = pattern
+            .script
+            .iter()
+            .map(|m| Ok(Arc::new(mechanics(raw_enemy_move_mechanics(m)?))))
+            .collect::<Result<Vec<_>, String>>()?;
+        let die_moves = pattern
+            .die_moves
+            .iter()
+            .map(|m| Ok(Arc::new(mechanics(raw_enemy_move_mechanics(m)?))))
+            .collect::<Result<Vec<_>, String>>()?;
+        bucket.push(CachedEnemyPattern {
+            source: pattern.clone(),
+            normalized,
+            script_moves,
+            die_moves,
+        });
+        Ok(())
+    }
+
+    /// Looks up a pre-normalized card, falling back to on-the-fly normalization on miss.
+    pub fn card_mechanics(&self, card: &Card) -> Result<Arc<Value>, String> {
+        if let Some(bucket) = self.cards.get(&card.key) {
+            if let Some((_, val)) = bucket.iter().find(|(c, _)| c == card) {
+                return Ok(Arc::clone(val));
+            }
+        }
+        Ok(Arc::new(mechanics(raw_card_mechanics(card)?)))
+    }
+
+    /// Looks up a pre-normalized power, falling back to on-the-fly normalization on miss.
+    pub fn power_mechanics(&self, power: &Power) -> Result<Arc<Value>, String> {
+        if let Some(bucket) = self.powers.get(&power.key) {
+            if let Some((_, val)) = bucket.iter().find(|(p, _)| p == power) {
+                return Ok(Arc::clone(val));
+            }
+        }
+        Ok(Arc::new(mechanics(raw_power_mechanics(power)?)))
+    }
+
+    /// Looks up a pre-normalized potion, falling back to on-the-fly normalization on miss.
+    pub fn potion_mechanics(&self, potion: &Potion) -> Result<Arc<Value>, String> {
+        if let Some(bucket) = self.potions.get(&potion.key) {
+            if let Some((_, val)) = bucket.iter().find(|(p, _)| p == potion) {
+                return Ok(Arc::clone(val));
+            }
+        }
+        Ok(Arc::new(mechanics(raw_potion_mechanics(potion)?)))
+    }
+
+    /// Looks up a pre-normalized relic, falling back to on-the-fly normalization on miss.
+    pub fn relic_mechanics(&self, relic: &Relic) -> Result<Arc<Value>, String> {
+        if let Some(bucket) = self.relics.get(&relic.key) {
+            if let Some((_, val)) = bucket.iter().find(|(r, _)| r == relic) {
+                return Ok(Arc::clone(val));
+            }
+        }
+        Ok(Arc::new(mechanics(raw_relic_mechanics(relic)?)))
+    }
+
+    /// Looks up a pre-normalized relic by catalog key (for `Relics.all()[key]` fallback).
+    pub fn relic_by_key(&self, key: &str) -> Option<Arc<Value>> {
+        self.relics_by_key.get(key).map(Arc::clone)
+    }
+
+    /// Looks up a pre-normalized enemy definition.
+    pub fn enemy_definition_mechanics(&self, def: &EnemyDefinition) -> Result<Arc<Value>, String> {
+        if let Some(bucket) = self.monsters.get(&def.key) {
+            if let Some((_, val)) = bucket.iter().find(|(m, _)| m == def) {
+                return Ok(Arc::clone(val));
+            }
+        }
+        Ok(Arc::new(mechanics(raw_enemy_definition_mechanics(def)?)))
+    }
+
+    /// Looks up a pre-normalized enemy pattern.
+    pub fn enemy_pattern_mechanics(&self, pattern: &EnemyPattern) -> Result<Arc<Value>, String> {
+        let key = (
+            pattern.script.len(),
+            pattern.die_moves.len(),
+            pattern.loop_start,
+        );
+        if let Some(bucket) = self.enemy_patterns.get(&key) {
+            if let Some(entry) = bucket.iter().find(|e| &e.source == pattern) {
+                return Ok(Arc::clone(&entry.normalized));
+            }
+        }
+        Ok(Arc::new(mechanics(raw_enemy_pattern_mechanics(pattern)?)))
+    }
+
+    /// Looks up a pre-normalized move within a pattern, falling back to on-the-fly normalization.
+    pub fn enemy_move_mechanics(
+        &self,
+        pattern: &EnemyPattern,
+        kind: EnemySelectionKind,
+        index: usize,
+        mv: &EnemyMove,
+    ) -> Result<Arc<Value>, String> {
+        let key = (
+            pattern.script.len(),
+            pattern.die_moves.len(),
+            pattern.loop_start,
+        );
+        if let Some(bucket) = self.enemy_patterns.get(&key) {
+            if let Some(entry) = bucket.iter().find(|e| &e.source == pattern) {
+                let list = match kind {
+                    EnemySelectionKind::Script => &entry.script_moves,
+                    EnemySelectionKind::Die => &entry.die_moves,
+                };
+                if let Some(val) = list.get(index) {
+                    return Ok(Arc::clone(val));
+                }
+            }
+        }
+        Ok(Arc::new(mechanics(raw_enemy_move_mechanics(mv)?)))
+    }
+
+    /// Number of cached card entries.
+    pub fn card_count(&self) -> usize {
+        self.cards.len()
+    }
+
+    /// Number of cached relic entries.
+    pub fn relic_count(&self) -> usize {
+        self.relics_by_key.len()
+    }
+
+    /// Number of cached potion entries.
+    pub fn potion_count(&self) -> usize {
+        self.potions.len()
+    }
+
+    /// Number of cached power entries.
+    pub fn power_count(&self) -> usize {
+        self.powers.len()
+    }
+
+    /// Number of cached monster entries.
+    pub fn monster_count(&self) -> usize {
+        self.monsters.len()
+    }
+
+    /// Number of cached event entries.
+    pub fn event_count(&self) -> usize {
+        self.events.len()
+    }
+
+    /// Whether Neow catalog data is cached.
+    pub fn has_neow(&self) -> bool {
+        self.neow.is_some()
+    }
+}
+
+fn default_cache() -> &'static StaticObservationCache {
+    static EMPTY: OnceLock<StaticObservationCache> = OnceLock::new();
+    StaticObservationCache::global()
+        .unwrap_or_else(|| EMPTY.get_or_init(StaticObservationCache::new))
+}
+
+// ---------------------------------------------------------------------------
+// Public Action References (Elixir Term Ordering + Canonical JSON)
+// ---------------------------------------------------------------------------
+
+/// Compare two `Option<i64>` values in Erlang/Elixir term order:
+/// integers (`number`) sort BEFORE `nil` (`atom`), so `Some(n) < None`!
+fn cmp_elixir_opt_i64(a: Option<i64>, b: Option<i64>) -> Ordering {
+    match (a, b) {
+        (Some(x), Some(y)) => x.cmp(&y),
+        (Some(_), None) => Ordering::Less,
+        (None, Some(_)) => Ordering::Greater,
+        (None, None) => Ordering::Equal,
+    }
+}
+
+/// Compare two `Option<String>` values in Erlang/Elixir term order:
+/// `nil` (`atom`) sorts BEFORE `String` (`bitstring`), so `None < Some(s)`.
+fn cmp_elixir_opt_str(a: Option<&str>, b: Option<&str>) -> Ordering {
+    match (a, b) {
+        (None, None) => Ordering::Equal,
+        (None, Some(_)) => Ordering::Less,
+        (Some(_), None) => Ordering::Greater,
+        (Some(x), Some(y)) => x.cmp(y),
+    }
+}
+
+fn cmp_elixir_action(a: &Action, b: &Action) -> Ordering {
+    // Elixir %Spire.Action{} struct map key order: :__struct__, :copy, :target, :x_energy.
+    a.copy
+        .cmp(&b.copy)
+        .then_with(|| cmp_elixir_opt_str(a.target.as_deref(), b.target.as_deref()))
+        .then_with(|| cmp_elixir_opt_i64(a.x_energy, b.x_energy))
+}
+
+fn cmp_elixir_choose_enemy(a: &ChooseEnemyTarget, b: &ChooseEnemyTarget) -> Ordering {
+    // In Erlang, list < bitstring, so Optional(Vec<String>) < Single(String).
+    match (a, b) {
+        (ChooseEnemyTarget::Optional(la), ChooseEnemyTarget::Optional(lb)) => la.cmp(lb),
+        (ChooseEnemyTarget::Optional(_), ChooseEnemyTarget::Single(_)) => Ordering::Less,
+        (ChooseEnemyTarget::Single(_), ChooseEnemyTarget::Optional(_)) => Ordering::Greater,
+        (ChooseEnemyTarget::Single(sa), ChooseEnemyTarget::Single(sb)) => sa.cmp(sb),
+    }
+}
+
+/// Public combat action reference produced by `ModelObservation`.
+///
+/// `Ord` matches exact Erlang/Elixir term ordering so `actions` lists align 1:1
+/// with `SpireML.Tactical.Position.observe/1` and `Spire.ModelObservation.combat_action_pairs/1`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum CombatActionRef {
+    EndTurn,
+    LockDie,
+    UseMiracle,
+    ActivatePower(usize),
+    ChooseCards(Vec<String>),
+    ChooseEnemy(ChooseEnemyTarget),
+    ChooseOption(usize),
+    ChoosePlayer(String),
+    ChooseScryDiscards(Vec<String>),
+    ChooseShivOverflow(Vec<String>),
+    ClaimPotionOffer(usize),
+    Discard(String),
+    DiscardPotion(usize),
+    FaceRow(usize),
+    Play(Action),
+    Reaction(usize),
+    SkipPotionOffer(usize),
+    UsePotion(usize),
+    UseRelic(usize),
+    UseShiv(String),
+    DieControl { slot: usize, value: Option<i64> },
+}
+
+impl CombatActionRef {
+    fn sort_rank(&self) -> (u8, &'static str) {
+        match self {
+            Self::EndTurn => (0, "end_turn"),
+            Self::LockDie => (0, "lock_die"),
+            Self::UseMiracle => (0, "use_miracle"),
+            Self::ActivatePower(_) => (1, "activate_power"),
+            Self::ChooseCards(_) => (1, "choose_cards"),
+            Self::ChooseEnemy(_) => (1, "choose_enemy"),
+            Self::ChooseOption(_) => (1, "choose_option"),
+            Self::ChoosePlayer(_) => (1, "choose_player"),
+            Self::ChooseScryDiscards(_) => (1, "choose_scry_discards"),
+            Self::ChooseShivOverflow(_) => (1, "choose_shiv_overflow"),
+            Self::ClaimPotionOffer(_) => (1, "claim_potion_offer"),
+            Self::Discard(_) => (1, "discard"),
+            Self::DiscardPotion(_) => (1, "discard_potion"),
+            Self::FaceRow(_) => (1, "face_row"),
+            Self::Play(_) => (1, "play"),
+            Self::Reaction(_) => (1, "reaction"),
+            Self::SkipPotionOffer(_) => (1, "skip_potion_offer"),
+            Self::UsePotion(_) => (1, "use_potion"),
+            Self::UseRelic(_) => (1, "use_relic"),
+            Self::UseShiv(_) => (1, "use_shiv"),
+            Self::DieControl { .. } => (2, "die_control"),
+        }
+    }
+
+    /// Action kind tag matching `SpireTactical.Features.action_kind/1`.
+    pub const fn kind(&self) -> &'static str {
+        match self {
+            Self::EndTurn => "end_turn",
+            Self::LockDie => "lock_die",
+            Self::UseMiracle => "use_miracle",
+            Self::ActivatePower(_) => "activate_power",
+            Self::ChooseCards(_) => "choose_cards",
+            Self::ChooseEnemy(_) => "choose_enemy",
+            Self::ChooseOption(_) => "choose_option",
+            Self::ChoosePlayer(_) => "choose_player",
+            Self::ChooseScryDiscards(_) => "choose_scry_discards",
+            Self::ChooseShivOverflow(_) => "choose_shiv_overflow",
+            Self::ClaimPotionOffer(_) => "claim_potion_offer",
+            Self::Discard(_) => "discard",
+            Self::DiscardPotion(_) => "discard_potion",
+            Self::FaceRow(_) => "face_row",
+            Self::Play(_) => "play",
+            Self::Reaction(_) => "reaction",
+            Self::SkipPotionOffer(_) => "skip_potion_offer",
+            Self::UsePotion(_) => "use_potion",
+            Self::UseRelic(_) => "use_relic",
+            Self::UseShiv(_) => "use_shiv",
+            Self::DieControl { .. } => "die_control",
+        }
+    }
+
+    /// Converts to canonical Elixir-term JSON representation.
+    pub fn to_value(&self) -> Value {
+        match self {
+            Self::EndTurn => json!("end_turn"),
+            Self::LockDie => json!("lock_die"),
+            Self::UseMiracle => json!("use_miracle"),
+            Self::ActivatePower(s) => tuple_val(&[json!("activate_power"), json!(s)]),
+            Self::ChooseCards(cs) => tuple_val(&[json!("choose_cards"), json!(cs)]),
+            Self::ChooseEnemy(t) => tuple_val(&[json!("choose_enemy"), json!(t)]),
+            Self::ChooseOption(i) => tuple_val(&[json!("choose_option"), json!(i)]),
+            Self::ChoosePlayer(p) => tuple_val(&[json!("choose_player"), json!(p)]),
+            Self::ChooseScryDiscards(cs) => tuple_val(&[json!("choose_scry_discards"), json!(cs)]),
+            Self::ChooseShivOverflow(cs) => tuple_val(&[json!("choose_shiv_overflow"), json!(cs)]),
+            Self::ClaimPotionOffer(s) => tuple_val(&[json!("claim_potion_offer"), json!(s)]),
+            Self::Discard(c) => tuple_val(&[json!("discard"), json!(c)]),
+            Self::DiscardPotion(s) => tuple_val(&[json!("discard_potion"), json!(s)]),
+            Self::FaceRow(r) => tuple_val(&[json!("face_row"), json!(r)]),
+            Self::Play(a) => tuple_val(&[
+                json!("play"),
+                json!({
+                    "copy": a.copy,
+                    "target": a.target,
+                    "x_energy": a.x_energy,
+                }),
+            ]),
+            Self::Reaction(s) => tuple_val(&[json!("reaction"), json!(s)]),
+            Self::SkipPotionOffer(s) => tuple_val(&[json!("skip_potion_offer"), json!(s)]),
+            Self::UsePotion(s) => tuple_val(&[json!("use_potion"), json!(s)]),
+            Self::UseRelic(s) => tuple_val(&[json!("use_relic"), json!(s)]),
+            Self::UseShiv(t) => tuple_val(&[json!("use_shiv"), json!(t)]),
+            Self::DieControl { slot, value } => {
+                tuple_val(&[json!("die_control"), json!(slot), json!(value)])
+            }
+        }
+    }
+
+    /// Parses a canonical Elixir-term JSON value back into a `CombatActionRef`.
+    pub fn from_value(val: &Value) -> Result<Self, String> {
+        if let Some(atom) = val.as_str() {
+            return match atom {
+                "end_turn" => Ok(Self::EndTurn),
+                "lock_die" => Ok(Self::LockDie),
+                "use_miracle" => Ok(Self::UseMiracle),
+                other => Err(format!("unknown combat action ref atom: {other}")),
+            };
+        }
+        let elems = extract_tuple(val)?;
+        let tag = elems
+            .first()
+            .and_then(Value::as_str)
+            .ok_or_else(|| "combat action ref tuple missing tag".to_owned())?;
+        match (tag, elems.len()) {
+            ("activate_power", 2) => Ok(Self::ActivatePower(parse_usize(&elems[1])?)),
+            ("choose_cards", 2) => Ok(Self::ChooseCards(parse_str_vec(&elems[1])?)),
+            ("choose_enemy", 2) => {
+                let target: ChooseEnemyTarget = serde_json::from_value(elems[1].clone())
+                    .map_err(|e| format!("invalid choose_enemy target: {e}"))?;
+                Ok(Self::ChooseEnemy(target))
+            }
+            ("choose_option", 2) => Ok(Self::ChooseOption(parse_usize(&elems[1])?)),
+            ("choose_player", 2) => Ok(Self::ChoosePlayer(parse_str(&elems[1])?)),
+            ("choose_scry_discards", 2) => Ok(Self::ChooseScryDiscards(parse_str_vec(&elems[1])?)),
+            ("choose_shiv_overflow", 2) => Ok(Self::ChooseShivOverflow(parse_str_vec(&elems[1])?)),
+            ("claim_potion_offer", 2) => Ok(Self::ClaimPotionOffer(parse_usize(&elems[1])?)),
+            ("discard", 2) => Ok(Self::Discard(parse_str(&elems[1])?)),
+            ("discard_potion", 2) => Ok(Self::DiscardPotion(parse_usize(&elems[1])?)),
+            ("face_row", 2) => Ok(Self::FaceRow(parse_usize(&elems[1])?)),
+            ("play", 2) => {
+                let action: Action = serde_json::from_value(elems[1].clone())
+                    .map_err(|e| format!("invalid play action: {e}"))?;
+                Ok(Self::Play(action))
+            }
+            ("reaction", 2) => Ok(Self::Reaction(parse_usize(&elems[1])?)),
+            ("skip_potion_offer", 2) => Ok(Self::SkipPotionOffer(parse_usize(&elems[1])?)),
+            ("use_potion", 2) => Ok(Self::UsePotion(parse_usize(&elems[1])?)),
+            ("use_relic", 2) => Ok(Self::UseRelic(parse_usize(&elems[1])?)),
+            ("use_shiv", 2) => Ok(Self::UseShiv(parse_str(&elems[1])?)),
+            ("die_control", 3) => {
+                Ok(Self::DieControl {
+                    slot: parse_usize(&elems[1])?,
+                    value: if elems[2].is_null() {
+                        None
+                    } else {
+                        Some(elems[2].as_i64().ok_or_else(|| {
+                            "die_control value must be integer or null".to_owned()
+                        })?)
+                    },
+                })
+            }
+            _ => Err(format!(
+                "unknown combat action ref tuple: {tag}/{}",
+                elems.len()
+            )),
+        }
+    }
+}
+
+impl Ord for CombatActionRef {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.sort_rank()
+            .cmp(&other.sort_rank())
+            .then_with(|| match (self, other) {
+                (Self::ActivatePower(a), Self::ActivatePower(b))
+                | (Self::ChooseOption(a), Self::ChooseOption(b))
+                | (Self::ClaimPotionOffer(a), Self::ClaimPotionOffer(b))
+                | (Self::DiscardPotion(a), Self::DiscardPotion(b))
+                | (Self::FaceRow(a), Self::FaceRow(b))
+                | (Self::Reaction(a), Self::Reaction(b))
+                | (Self::SkipPotionOffer(a), Self::SkipPotionOffer(b))
+                | (Self::UsePotion(a), Self::UsePotion(b))
+                | (Self::UseRelic(a), Self::UseRelic(b)) => a.cmp(b),
+                (Self::ChooseCards(a), Self::ChooseCards(b))
+                | (Self::ChooseScryDiscards(a), Self::ChooseScryDiscards(b))
+                | (Self::ChooseShivOverflow(a), Self::ChooseShivOverflow(b)) => a.cmp(b),
+                (Self::ChooseEnemy(a), Self::ChooseEnemy(b)) => cmp_elixir_choose_enemy(a, b),
+                (Self::ChoosePlayer(a), Self::ChoosePlayer(b))
+                | (Self::Discard(a), Self::Discard(b))
+                | (Self::UseShiv(a), Self::UseShiv(b)) => a.cmp(b),
+                (Self::Play(a), Self::Play(b)) => cmp_elixir_action(a, b),
+                (
+                    Self::DieControl {
+                        slot: sa,
+                        value: va,
+                    },
+                    Self::DieControl {
+                        slot: sb,
+                        value: vb,
+                    },
+                ) => sa.cmp(sb).then_with(|| cmp_elixir_opt_i64(*va, *vb)),
+                _ => Ordering::Equal,
+            })
+    }
+}
+
+impl PartialOrd for CombatActionRef {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+/// Public event payment reference (`{:relic, slot} | {:potion, idx} | {:card, copy}`).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum EventPaymentRef {
+    Relic(usize),
+    Potion(usize),
+    Card(String),
+}
+
+impl EventPaymentRef {
+    pub fn to_value(&self) -> Value {
+        match self {
+            Self::Relic(slot) => tuple_val(&[json!("relic"), json!(slot)]),
+            Self::Potion(idx) => tuple_val(&[json!("potion"), json!(idx)]),
+            Self::Card(copy) => tuple_val(&[json!("card"), json!(copy)]),
+        }
+    }
+
+    pub fn from_value(val: &Value) -> Result<Self, String> {
+        let elems = extract_tuple(val)?;
+        if elems.len() != 2 {
+            return Err("event payment ref must be a 2-tuple".to_owned());
+        }
+        match elems[0].as_str() {
+            Some("relic") => Ok(Self::Relic(parse_usize(&elems[1])?)),
+            Some("potion") => Ok(Self::Potion(parse_usize(&elems[1])?)),
+            Some("card") => Ok(Self::Card(parse_str(&elems[1])?)),
+            _ => Err("unknown event payment ref kind".to_owned()),
+        }
+    }
+}
+
+/// Public run-item action reference.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum RunItemActionRef {
+    Item(RunItemAction),
+    DieControl { slot: usize, value: Option<i64> },
+    ChooseRunCards(Vec<String>),
+}
+
+impl RunItemActionRef {
+    pub fn to_value(&self) -> Value {
+        match self {
+            Self::DieControl { slot, value } => {
+                tuple_val(&[json!("die_control"), json!(slot), json!(value)])
+            }
+            Self::ChooseRunCards(copies) => tuple_val(&[json!("choose_run_cards"), json!(copies)]),
+            Self::Item(action) => run_item_action_to_elixir_value(action),
+        }
+    }
+
+    pub fn from_value(val: &Value) -> Result<Self, String> {
+        if let Ok(elems) = extract_tuple(val) {
+            if elems.len() == 3 && elems[0].as_str() == Some("die_control") {
+                return Ok(Self::DieControl {
+                    slot: parse_usize(&elems[1])?,
+                    value: if elems[2].is_null() {
+                        None
+                    } else {
+                        Some(
+                            elems[2]
+                                .as_i64()
+                                .ok_or_else(|| "invalid die_control value".to_owned())?,
+                        )
+                    },
+                });
+            }
+            if elems.len() == 2 && elems[0].as_str() == Some("choose_run_cards") {
+                return Ok(Self::ChooseRunCards(parse_str_vec(&elems[1])?));
+            }
+        }
+        Ok(Self::Item(run_item_action_from_elixir_value(val)?))
+    }
+}
+
+/// Public run action reference produced by `ModelObservation.observe(%Run{})`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum RunActionRef {
+    ActivateRelic(usize),
+    Recall,
+    ClaimSapphire,
+    Neow(usize),
+    Event {
+        slot: usize,
+        payment: Option<EventPaymentRef>,
+    },
+    Shop(ShopAction),
+    Item(RunItemActionRef),
+    Reward(RewardActionRef),
+    EnterRoom(String),
+    IgnorePath(usize, String),
+    FinishRoom,
+    EndRun,
+    AdvanceRegion,
+    Rest,
+    Smith(String),
+    BeginCombat,
+    Combat(CombatActionRef),
+    OpenCombatItem,
+    CombatItemCombat(CombatActionRef),
+    CombatItemRun(RunItemActionRef),
+    ResumeCombatItem,
+    FinishCombat,
+}
+
+/// Public reward action reference (only `Upgrade` `ChooseRunCards` sorts copies).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum RewardActionRef {
+    RevealReward(RewardKind),
+    SkipReward(RewardKind),
+    ClaimGoldReward,
+    ClaimRewardTake(RewardKind),
+    ClaimRewardItem(RewardKind, RunItemActionRef),
+    DiscardForReward(usize),
+    ClaimBonusPotion(usize),
+    SkipBonusPotion(usize),
+}
+
+impl RewardActionRef {
+    pub fn to_value(&self) -> Value {
+        match self {
+            Self::RevealReward(k) => tuple_val(&[json!("reveal_reward"), json!(k.as_str())]),
+            Self::SkipReward(k) => tuple_val(&[json!("skip_reward"), json!(k.as_str())]),
+            Self::ClaimGoldReward => tuple_val(&[json!("claim_reward"), json!("gold")]),
+            Self::ClaimRewardTake(k) => {
+                tuple_val(&[json!("claim_reward"), json!(k.as_str()), json!("take")])
+            }
+            Self::ClaimRewardItem(k, item) => {
+                tuple_val(&[json!("claim_reward"), json!(k.as_str()), item.to_value()])
+            }
+            Self::DiscardForReward(i) => tuple_val(&[json!("discard_for_reward"), json!(i)]),
+            Self::ClaimBonusPotion(i) => tuple_val(&[json!("claim_bonus_potion"), json!(i)]),
+            Self::SkipBonusPotion(i) => tuple_val(&[json!("skip_bonus_potion"), json!(i)]),
+        }
+    }
+}
+
+impl RunActionRef {
+    pub fn to_value(&self) -> Value {
+        match self {
+            Self::ActivateRelic(slot) => tuple_val(&[json!("activate_relic"), json!(slot)]),
+            Self::Recall => json!("recall"),
+            Self::ClaimSapphire => json!("claim_sapphire"),
+            Self::Neow(slot) => tuple_val(&[json!("neow"), json!(slot)]),
+            Self::Event {
+                slot,
+                payment: None,
+            } => tuple_val(&[json!("event"), json!(slot)]),
+            Self::Event {
+                slot,
+                payment: Some(p),
+            } => tuple_val(&[json!("event"), json!(slot), p.to_value()]),
+            Self::Shop(s) => tuple_val(&[json!("shop"), shop_action_to_elixir_value(s)]),
+            Self::Item(i) => tuple_val(&[json!("item"), i.to_value()]),
+            Self::Reward(r) => r.to_value(),
+            Self::EnterRoom(room) => tuple_val(&[json!("enter_room"), json!(room)]),
+            Self::IgnorePath(slot, room) => {
+                tuple_val(&[json!("ignore_path"), json!(slot), json!(room)])
+            }
+            Self::FinishRoom => json!("finish_room"),
+            Self::EndRun => json!("end_run"),
+            Self::AdvanceRegion => json!("advance_region"),
+            Self::Rest => json!("rest"),
+            Self::Smith(copy) => tuple_val(&[json!("smith"), json!(copy)]),
+            Self::BeginCombat => json!("begin_combat"),
+            Self::Combat(ca) => tuple_val(&[json!("combat"), ca.to_value()]),
+            Self::OpenCombatItem => json!("open_combat_item"),
+            Self::CombatItemCombat(ca) => tuple_val(&[json!("combat_item"), ca.to_value()]),
+            Self::CombatItemRun(ia) => tuple_val(&[json!("combat_item"), ia.to_value()]),
+            Self::ResumeCombatItem => json!("resume_combat_item"),
+            Self::FinishCombat => json!("finish_combat"),
+        }
+    }
+
+    pub fn from_value(val: &Value) -> Result<Self, String> {
+        if let Some(atom) = val.as_str() {
+            return match atom {
+                "recall" => Ok(Self::Recall),
+                "claim_sapphire" => Ok(Self::ClaimSapphire),
+                "finish_room" => Ok(Self::FinishRoom),
+                "end_run" => Ok(Self::EndRun),
+                "advance_region" => Ok(Self::AdvanceRegion),
+                "rest" => Ok(Self::Rest),
+                "begin_combat" => Ok(Self::BeginCombat),
+                "open_combat_item" => Ok(Self::OpenCombatItem),
+                "resume_combat_item" => Ok(Self::ResumeCombatItem),
+                "finish_combat" => Ok(Self::FinishCombat),
+                other => Err(format!("unknown run action ref atom: {other}")),
+            };
+        }
+        let elems = extract_tuple(val)?;
+        let tag = elems
+            .first()
+            .and_then(Value::as_str)
+            .ok_or_else(|| "run action ref tuple missing tag".to_owned())?;
+        match (tag, elems.len()) {
+            ("activate_relic", 2) => Ok(Self::ActivateRelic(parse_usize(&elems[1])?)),
+            ("neow", 2) => Ok(Self::Neow(parse_usize(&elems[1])?)),
+            ("event", 2) => Ok(Self::Event {
+                slot: parse_usize(&elems[1])?,
+                payment: None,
+            }),
+            ("event", 3) => Ok(Self::Event {
+                slot: parse_usize(&elems[1])?,
+                payment: Some(EventPaymentRef::from_value(&elems[2])?),
+            }),
+            ("shop", 2) => Ok(Self::Shop(shop_action_from_elixir_value(&elems[1])?)),
+            ("item", 2) => Ok(Self::Item(RunItemActionRef::from_value(&elems[1])?)),
+            ("reveal_reward", 2) => Ok(Self::Reward(RewardActionRef::RevealReward(
+                RewardKind::from_str(&parse_str(&elems[1])?)?,
+            ))),
+            ("skip_reward", 2) => Ok(Self::Reward(RewardActionRef::SkipReward(
+                RewardKind::from_str(&parse_str(&elems[1])?)?,
+            ))),
+            ("claim_reward", 2) if elems[1].as_str() == Some("gold") => {
+                Ok(Self::Reward(RewardActionRef::ClaimGoldReward))
+            }
+            ("claim_reward", 3) => {
+                let kind = RewardKind::from_str(&parse_str(&elems[1])?)?;
+                if elems[2].as_str() == Some("take") {
+                    Ok(Self::Reward(RewardActionRef::ClaimRewardTake(kind)))
+                } else {
+                    Ok(Self::Reward(RewardActionRef::ClaimRewardItem(
+                        kind,
+                        RunItemActionRef::from_value(&elems[2])?,
+                    )))
+                }
+            }
+            ("discard_for_reward", 2) => Ok(Self::Reward(RewardActionRef::DiscardForReward(
+                parse_usize(&elems[1])?,
+            ))),
+            ("claim_bonus_potion", 2) => Ok(Self::Reward(RewardActionRef::ClaimBonusPotion(
+                parse_usize(&elems[1])?,
+            ))),
+            ("skip_bonus_potion", 2) => Ok(Self::Reward(RewardActionRef::SkipBonusPotion(
+                parse_usize(&elems[1])?,
+            ))),
+            ("enter_room", 2) => Ok(Self::EnterRoom(parse_str(&elems[1])?)),
+            ("ignore_path", 3) => Ok(Self::IgnorePath(
+                parse_usize(&elems[1])?,
+                parse_str(&elems[2])?,
+            )),
+            ("smith", 2) => Ok(Self::Smith(parse_str(&elems[1])?)),
+            ("combat", 2) => Ok(Self::Combat(CombatActionRef::from_value(&elems[1])?)),
+            ("combat_item", 2) => {
+                if let Ok(ca) = CombatActionRef::from_value(&elems[1]) {
+                    Ok(Self::CombatItemCombat(ca))
+                } else {
+                    Ok(Self::CombatItemRun(RunItemActionRef::from_value(
+                        &elems[1],
+                    )?))
+                }
+            }
+            _ => Err(format!(
+                "unknown run action ref tuple: {tag}/{}",
+                elems.len()
+            )),
+        }
+    }
+}
+
+impl Ord for RunActionRef {
+    fn cmp(&self, other: &Self) -> Ordering {
+        cmp_elixir_value(&self.to_value(), &other.to_value())
+    }
+}
+
+impl PartialOrd for RunActionRef {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+fn shop_action_to_elixir_value(action: &ShopAction) -> Value {
+    match action {
+        ShopAction::CloseShop => json!("close_shop"),
+        ShopAction::ReturnShopStock => json!("return_shop_stock"),
+        ShopAction::ReturnShopItem(i) => tuple_val(&[json!("return_shop_item"), json!(i)]),
+        ShopAction::BuyShopItem(i) => tuple_val(&[json!("buy_shop_item"), json!(i)]),
+        ShopAction::DiscardShopPotion(i) => tuple_val(&[json!("discard_shop_potion"), json!(i)]),
+        ShopAction::ShopRemove(c) => tuple_val(&[json!("shop_remove"), json!(c)]),
+    }
+}
+
+fn shop_action_from_elixir_value(val: &Value) -> Result<ShopAction, String> {
+    if let Some(atom) = val.as_str() {
+        return match atom {
+            "close_shop" => Ok(ShopAction::CloseShop),
+            "return_shop_stock" => Ok(ShopAction::ReturnShopStock),
+            other => Err(format!("unknown shop action atom: {other}")),
+        };
+    }
+    let elems = extract_tuple(val)?;
+    let tag = elems
+        .first()
+        .and_then(Value::as_str)
+        .ok_or_else(|| "shop action tuple missing tag".to_owned())?;
+    match (tag, elems.len()) {
+        ("return_shop_item", 2) => Ok(ShopAction::ReturnShopItem(parse_usize(&elems[1])?)),
+        ("buy_shop_item", 2) => Ok(ShopAction::BuyShopItem(parse_usize(&elems[1])?)),
+        ("discard_shop_potion", 2) => Ok(ShopAction::DiscardShopPotion(parse_usize(&elems[1])?)),
+        ("shop_remove", 2) => Ok(ShopAction::ShopRemove(parse_str(&elems[1])?)),
+        _ => Err(format!("unknown shop action tuple: {tag}/{}", elems.len())),
+    }
+}
+
+fn run_item_action_to_elixir_value(action: &RunItemAction) -> Value {
+    match action {
+        RunItemAction::ClaimGold => json!("claim_gold"),
+        RunItemAction::SkipEncounterGold => json!("skip_encounter_gold"),
+        RunItemAction::SkipRunReward => json!("skip_run_reward"),
+        RunItemAction::BuyItem => json!("buy_item"),
+        RunItemAction::SkipItemPurchase => json!("skip_item_purchase"),
+        RunItemAction::LockEventDie => json!("lock_event_die"),
+        RunItemAction::JumpRoom(r) => tuple_val(&[json!("jump_room"), json!(r)]),
+        RunItemAction::ClaimRunReward(i) => tuple_val(&[json!("claim_run_reward"), json!(i)]),
+        RunItemAction::ChooseRunCards(cs) => tuple_val(&[json!("choose_run_cards"), json!(cs)]),
+        RunItemAction::SelectItemDeck(d) => {
+            tuple_val(&[json!("select_item_deck"), json!(d.as_str())])
+        }
+        RunItemAction::RevealEncounterReward(k) => {
+            tuple_val(&[json!("reveal_encounter_reward"), json!(k.as_str())])
+        }
+        RunItemAction::SkipEncounterReward(k) => {
+            tuple_val(&[json!("skip_encounter_reward"), json!(k.as_str())])
+        }
+        RunItemAction::Shared(ca) => combat_action_raw_to_elixir_value(ca),
+    }
+}
+
+fn combat_action_raw_to_elixir_value(action: &CombatAction) -> Value {
+    match action {
+        CombatAction::EndTurn => json!("end_turn"),
+        CombatAction::LockDie => json!("lock_die"),
+        CombatAction::UseMiracle => json!("use_miracle"),
+        CombatAction::FaceRow(r) => tuple_val(&[json!("face_row"), json!(r)]),
+        CombatAction::DieControl { id, choice } => {
+            tuple_val(&[json!("die_control"), json!(id), json!(choice)])
+        }
+        CombatAction::Reaction(id) => tuple_val(&[json!("reaction"), json!(id)]),
+        CombatAction::DiscardPotion(i) => tuple_val(&[json!("discard_potion"), json!(i)]),
+        CombatAction::SkipPotionOffer(i) => tuple_val(&[json!("skip_potion_offer"), json!(i)]),
+        CombatAction::ClaimPotionOffer(i) => tuple_val(&[json!("claim_potion_offer"), json!(i)]),
+        CombatAction::UsePotion(i) => tuple_val(&[json!("use_potion"), json!(i)]),
+        CombatAction::Discard(c) => tuple_val(&[json!("discard"), json!(c)]),
+        CombatAction::ChooseCards(cs) => tuple_val(&[json!("choose_cards"), json!(cs)]),
+        CombatAction::ChooseScryDiscards(cs) => {
+            tuple_val(&[json!("choose_scry_discards"), json!(cs)])
+        }
+        CombatAction::ChooseShivOverflow(cs) => {
+            tuple_val(&[json!("choose_shiv_overflow"), json!(cs)])
+        }
+        CombatAction::UseShiv(t) => tuple_val(&[json!("use_shiv"), json!(t)]),
+        CombatAction::UseRelic(k) => tuple_val(&[json!("use_relic"), json!(k)]),
+        CombatAction::ActivatePower(k) => tuple_val(&[json!("activate_power"), json!(k)]),
+        CombatAction::ChooseOption(i) => tuple_val(&[json!("choose_option"), json!(i)]),
+        CombatAction::ChoosePlayer(p) => tuple_val(&[json!("choose_player"), json!(p)]),
+        CombatAction::ChooseEnemy(t) => tuple_val(&[json!("choose_enemy"), json!(t)]),
+        CombatAction::Play(a) => tuple_val(&[
+            json!("play"),
+            json!({
+                "copy": a.copy,
+                "target": a.target,
+                "x_energy": a.x_energy,
+            }),
+        ]),
+    }
+}
+
+fn run_item_action_from_elixir_value(val: &Value) -> Result<RunItemAction, String> {
+    if let Some(atom) = val.as_str() {
+        return match atom {
+            "claim_gold" => Ok(RunItemAction::ClaimGold),
+            "skip_encounter_gold" => Ok(RunItemAction::SkipEncounterGold),
+            "skip_run_reward" => Ok(RunItemAction::SkipRunReward),
+            "buy_item" => Ok(RunItemAction::BuyItem),
+            "skip_item_purchase" => Ok(RunItemAction::SkipItemPurchase),
+            "lock_event_die" => Ok(RunItemAction::LockEventDie),
+            "lock_die" => Ok(RunItemAction::Shared(CombatAction::LockDie)),
+            "use_miracle" => Ok(RunItemAction::Shared(CombatAction::UseMiracle)),
+            "end_turn" => Ok(RunItemAction::Shared(CombatAction::EndTurn)),
+            other => Err(format!("unknown run item action atom: {other}")),
+        };
+    }
+    let elems = extract_tuple(val)?;
+    let tag = elems
+        .first()
+        .and_then(Value::as_str)
+        .ok_or_else(|| "run item action tuple missing tag".to_owned())?;
+    match (tag, elems.len()) {
+        ("jump_room", 2) => Ok(RunItemAction::JumpRoom(parse_str(&elems[1])?)),
+        ("claim_run_reward", 2) => Ok(RunItemAction::ClaimRunReward(parse_usize(&elems[1])?)),
+        ("choose_run_cards", 2) => Ok(RunItemAction::ChooseRunCards(parse_str_vec(&elems[1])?)),
+        ("select_item_deck", 2) => Ok(RunItemAction::SelectItemDeck(
+            crate::run_items::PurchaseDeckKind::from_str(&parse_str(&elems[1])?)?,
+        )),
+        ("reveal_encounter_reward", 2) => Ok(RunItemAction::RevealEncounterReward(
+            crate::run_items::EncounterRewardKind::from_str(&parse_str(&elems[1])?)?,
+        )),
+        ("skip_encounter_reward", 2) => Ok(RunItemAction::SkipEncounterReward(
+            crate::run_items::EncounterRewardKind::from_str(&parse_str(&elems[1])?)?,
+        )),
+        ("use_potion", 2) => Ok(RunItemAction::Shared(CombatAction::UsePotion(parse_usize(
+            &elems[1],
+        )?))),
+        ("discard_potion", 2) => Ok(RunItemAction::Shared(CombatAction::DiscardPotion(
+            parse_usize(&elems[1])?,
+        ))),
+        ("claim_potion_offer", 2) => Ok(RunItemAction::Shared(CombatAction::ClaimPotionOffer(
+            parse_usize(&elems[1])?,
+        ))),
+        ("skip_potion_offer", 2) => Ok(RunItemAction::Shared(CombatAction::SkipPotionOffer(
+            parse_usize(&elems[1])?,
+        ))),
+        ("choose_cards", 2) => Ok(RunItemAction::Shared(CombatAction::ChooseCards(
+            parse_str_vec(&elems[1])?,
+        ))),
+        ("choose_scry_discards", 2) => Ok(RunItemAction::Shared(CombatAction::ChooseScryDiscards(
+            parse_str_vec(&elems[1])?,
+        ))),
+        ("choose_option", 2) => Ok(RunItemAction::Shared(CombatAction::ChooseOption(
+            parse_usize(&elems[1])?,
+        ))),
+        ("choose_enemy", 2) => {
+            let t: ChooseEnemyTarget = serde_json::from_value(elems[1].clone())
+                .map_err(|e| format!("invalid choose_enemy: {e}"))?;
+            Ok(RunItemAction::Shared(CombatAction::ChooseEnemy(t)))
+        }
+        ("choose_player", 2) => Ok(RunItemAction::Shared(CombatAction::ChoosePlayer(
+            parse_str(&elems[1])?,
+        ))),
+        ("choose_shiv_overflow", 2) => Ok(RunItemAction::Shared(CombatAction::ChooseShivOverflow(
+            parse_str_vec(&elems[1])?,
+        ))),
+        _ => Err(format!(
+            "unknown run item action tuple: {tag}/{}",
+            elems.len()
+        )),
+    }
+}
+
+fn tuple_val(items: &[Value]) -> Value {
+    Value::Array(items.to_vec())
+}
+
+fn extract_tuple(val: &Value) -> Result<&[Value], String> {
+    val.as_array()
+        .map(Vec::as_slice)
+        .ok_or_else(|| "expected tuple JSON array".to_owned())
+}
+
+fn parse_usize(val: &Value) -> Result<usize, String> {
+    val.as_u64()
+        .and_then(|n| usize::try_from(n).ok())
+        .ok_or_else(|| "expected non-negative integer".to_owned())
+}
+
+fn parse_str(val: &Value) -> Result<String, String> {
+    val.as_str()
+        .map(str::to_owned)
+        .ok_or_else(|| "expected JSON string".to_owned())
+}
+
+fn parse_str_vec(val: &Value) -> Result<Vec<String>, String> {
+    let arr = val
+        .as_array()
+        .ok_or_else(|| "expected JSON array of strings".to_owned())?;
+    arr.iter().map(parse_str).collect()
+}
+
+// ---------------------------------------------------------------------------
+// Top-level Public Observation APIs
+// ---------------------------------------------------------------------------
+
+/// Projects a combat `State` to public model observation JSON (`Spire.ModelObservation.observe(%State{})`).
+pub fn observe_state(state: &State) -> Result<Value, String> {
+    observe_state_with_cache(state, default_cache())
+}
+
+/// Projects a combat `State` using a pre-normalized `StaticObservationCache`.
+pub fn observe_state_with_cache(
+    state: &State,
+    cache: &StaticObservationCache,
+) -> Result<Value, String> {
+    project_state(state, &[], cache)
+}
+
+/// Projects a `Combat` to public model observation JSON (`Spire.ModelObservation.observe(%Combat{})`).
+pub fn observe_combat(combat: &Combat) -> Result<Value, String> {
+    observe_combat_with_cache(combat, default_cache())
+}
+
+/// Projects a `Combat` using a pre-normalized `StaticObservationCache`.
+pub fn observe_combat_with_cache(
+    combat: &Combat,
+    cache: &StaticObservationCache,
+) -> Result<Value, String> {
+    project_combat(combat, cache)
+}
+
+/// Projects a `Run` to public model observation JSON (`Spire.ModelObservation.observe(%Run{})`).
+pub fn observe_run(run: &Run) -> Result<Value, String> {
+    if let Some(bg) = &run.catalog {
+        let cache = StaticObservationCache::get_or_init_global(bg)?;
+        return project_run(run, cache);
+    }
+    project_run(run, default_cache())
+}
+
+/// Projects a `Run` using a pre-normalized `StaticObservationCache`.
+pub fn observe_run_with_cache(run: &Run, cache: &StaticObservationCache) -> Result<Value, String> {
+    project_run(run, cache)
+}
+
+/// Looks up the normalized activation source power for a `{:use_relic, slot}` or
+/// `{:activate_power, slot}` action reference inside a projected combat observation.
+pub fn activation_source<'a>(
+    observation: &'a Value,
+    action_ref: &CombatActionRef,
+) -> Option<&'a Value> {
+    let key = canonical_json(&action_ref.to_value());
+    observation
+        .get("activation_sources")
+        .and_then(Value::as_object)
+        .and_then(|m| m.get(&key))
+}
+
+// ---------------------------------------------------------------------------
+// Action Projection & Reverse Translation
+// ---------------------------------------------------------------------------
+
+fn uses_combat_slot(action: &CombatAction) -> bool {
+    matches!(
+        action,
+        CombatAction::Reaction(_)
+            | CombatAction::UseRelic(_)
+            | CombatAction::ActivatePower(_)
+            | CombatAction::DieControl { .. }
+    )
+}
+
+struct CombatSlots {
+    reactions: HashMap<u64, usize>,
+    activations: HashMap<CombatAction, usize>,
+    die_controls: HashMap<String, usize>,
+}
+
+fn build_combat_slots(
+    combat: &Combat,
+    actions: &[CombatAction],
+    cache: &StaticObservationCache,
+) -> Result<(CombatSlots, Vec<(CombatAction, Value)>), String> {
+    let activations = activation_entries(combat, actions, cache)?;
+    let reaction_order = reaction_ids(&combat.state)?;
+    let die_entries = die_control_entries(&combat.state);
+
+    let reactions = reaction_order
+        .into_iter()
+        .enumerate()
+        .map(|(slot, id)| (id, slot))
+        .collect();
+    let activation_slots = activations
+        .iter()
+        .enumerate()
+        .map(|(slot, (act, _))| (act.clone(), slot))
+        .collect();
+    let die_controls = die_entries
+        .into_iter()
+        .enumerate()
+        .map(|(slot, (id, _))| (id, slot))
+        .collect();
+
+    Ok((
+        CombatSlots {
+            reactions,
+            activations: activation_slots,
+            die_controls,
+        },
+        activations,
+    ))
+}
+
+fn combat_action_ref(
+    action: &CombatAction,
+    slots: Option<&CombatSlots>,
+) -> Result<CombatActionRef, String> {
+    Ok(match action {
+        CombatAction::EndTurn => CombatActionRef::EndTurn,
+        CombatAction::LockDie => CombatActionRef::LockDie,
+        CombatAction::UseMiracle => CombatActionRef::UseMiracle,
+        CombatAction::FaceRow(r) => CombatActionRef::FaceRow(*r),
+        CombatAction::Reaction(id) => {
+            let slot = slots
+                .and_then(|s| s.reactions.get(id).copied())
+                .ok_or_else(|| format!("missing reaction slot for id {id}"))?;
+            CombatActionRef::Reaction(slot)
+        }
+        CombatAction::UseRelic(_) => {
+            let slot = slots
+                .and_then(|s| s.activations.get(action).copied())
+                .ok_or_else(|| "missing activation slot for use_relic".to_owned())?;
+            CombatActionRef::UseRelic(slot)
+        }
+        CombatAction::ActivatePower(_) => {
+            let slot = slots
+                .and_then(|s| s.activations.get(action).copied())
+                .ok_or_else(|| "missing activation slot for activate_power".to_owned())?;
+            CombatActionRef::ActivatePower(slot)
+        }
+        CombatAction::DieControl { id, choice } => {
+            let slot = slots
+                .and_then(|s| s.die_controls.get(id).copied())
+                .ok_or_else(|| format!("missing die_control slot for {id}"))?;
+            CombatActionRef::DieControl {
+                slot,
+                value: *choice,
+            }
+        }
+        CombatAction::DiscardPotion(i) => CombatActionRef::DiscardPotion(*i),
+        CombatAction::SkipPotionOffer(i) => CombatActionRef::SkipPotionOffer(*i),
+        CombatAction::ClaimPotionOffer(i) => CombatActionRef::ClaimPotionOffer(*i),
+        CombatAction::UsePotion(i) => CombatActionRef::UsePotion(*i),
+        CombatAction::Discard(c) => CombatActionRef::Discard(c.clone()),
+        CombatAction::ChooseCards(cs) => {
+            let mut sorted = cs.clone();
+            sorted.sort();
+            CombatActionRef::ChooseCards(sorted)
+        }
+        CombatAction::ChooseScryDiscards(cs) => CombatActionRef::ChooseScryDiscards(cs.clone()),
+        CombatAction::ChooseShivOverflow(cs) => CombatActionRef::ChooseShivOverflow(cs.clone()),
+        CombatAction::UseShiv(t) => CombatActionRef::UseShiv(t.clone()),
+        CombatAction::ChooseOption(i) => CombatActionRef::ChooseOption(*i),
+        CombatAction::ChoosePlayer(p) => CombatActionRef::ChoosePlayer(p.clone()),
+        CombatAction::ChooseEnemy(t) => CombatActionRef::ChooseEnemy(t.clone()),
+        CombatAction::Play(a) => CombatActionRef::Play(a.clone()),
+    })
+}
+
+/// Returns sorted `(public_ref, engine_action)` pairs for all legal combat actions
+/// (`Spire.ModelObservation.combat_action_pairs/1`).
+pub fn combat_action_pairs(
+    combat: &Combat,
+) -> Result<Vec<(CombatActionRef, CombatAction)>, String> {
+    combat_action_pairs_with_cache(combat, default_cache())
+}
+
+/// Cache-accelerated variant of `combat_action_pairs`.
+pub fn combat_action_pairs_with_cache(
+    combat: &Combat,
+    cache: &StaticObservationCache,
+) -> Result<Vec<(CombatActionRef, CombatAction)>, String> {
+    let actions = combat.legal_actions()?;
+    let slots = if actions.iter().any(uses_combat_slot) {
+        Some(build_combat_slots(combat, &actions, cache)?.0)
+    } else {
+        None
+    };
+
+    let mut pairs = Vec::with_capacity(actions.len());
+    for act in actions {
+        let r = combat_action_ref(&act, slots.as_ref())?;
+        pairs.push((r, act));
+    }
+    pairs.sort_by(|(ra, aa), (rb, ab)| ra.cmp(rb).then_with(|| aa.cmp(ab)));
+    Ok(pairs)
+}
+
+/// Translates a public `CombatActionRef` from the current frame back to an engine `CombatAction`
+/// (`Spire.ModelObservation.engine_action(%Combat{}, ref)`).
+pub fn engine_combat_action(
+    combat: &Combat,
+    action_ref: &CombatActionRef,
+) -> Result<CombatAction, String> {
+    engine_combat_action_with_cache(combat, action_ref, default_cache())
+}
+
+/// Cache-accelerated variant of `engine_combat_action`.
+pub fn engine_combat_action_with_cache(
+    combat: &Combat,
+    action_ref: &CombatActionRef,
+    cache: &StaticObservationCache,
+) -> Result<CombatAction, String> {
+    Ok(match action_ref {
+        CombatActionRef::EndTurn => CombatAction::EndTurn,
+        CombatActionRef::LockDie => CombatAction::LockDie,
+        CombatActionRef::UseMiracle => CombatAction::UseMiracle,
+        CombatActionRef::FaceRow(r) => CombatAction::FaceRow(*r),
+        CombatActionRef::Reaction(slot) => {
+            let ids = reaction_ids(&combat.state)?;
+            let id = *ids
+                .get(*slot)
+                .ok_or_else(|| format!("reaction slot {slot} out of bounds"))?;
+            CombatAction::Reaction(id)
+        }
+        CombatActionRef::UseRelic(slot) => {
+            let actions = combat.legal_actions()?;
+            let entries = activation_entries(combat, &actions, cache)?;
+            let (act, _) = entries
+                .get(*slot)
+                .ok_or_else(|| format!("activation slot {slot} out of bounds"))?;
+            if !matches!(act, CombatAction::UseRelic(_)) {
+                return Err(format!("activation slot {slot} is not use_relic"));
+            }
+            act.clone()
+        }
+        CombatActionRef::ActivatePower(slot) => {
+            let actions = combat.legal_actions()?;
+            let entries = activation_entries(combat, &actions, cache)?;
+            let (act, _) = entries
+                .get(*slot)
+                .ok_or_else(|| format!("activation slot {slot} out of bounds"))?;
+            if !matches!(act, CombatAction::ActivatePower(_)) {
+                return Err(format!("activation slot {slot} is not activate_power"));
+            }
+            act.clone()
+        }
+        CombatActionRef::DieControl { slot, value } => {
+            let entries = die_control_entries(&combat.state);
+            let (id, _) = entries
+                .get(*slot)
+                .ok_or_else(|| format!("die_control slot {slot} out of bounds"))?;
+            CombatAction::DieControl {
+                id: id.clone(),
+                choice: *value,
+            }
+        }
+        CombatActionRef::ChooseCards(copies) => {
+            let candidates: Vec<String> = combat
+                .state
+                .pending_choice
+                .as_ref()
+                .ok_or_else(|| "choose_cards requires pending_choice".to_owned())?
+                .candidates
+                .iter()
+                .filter_map(|c| match c {
+                    ChoiceCandidate::Id(id) => Some(id.clone()),
+                    ChoiceCandidate::Index(_) => None,
+                })
+                .collect();
+            CombatAction::ChooseCards(selection_order(&candidates, copies))
+        }
+        CombatActionRef::DiscardPotion(i) => CombatAction::DiscardPotion(*i),
+        CombatActionRef::SkipPotionOffer(i) => CombatAction::SkipPotionOffer(*i),
+        CombatActionRef::ClaimPotionOffer(i) => CombatAction::ClaimPotionOffer(*i),
+        CombatActionRef::UsePotion(i) => CombatAction::UsePotion(*i),
+        CombatActionRef::Discard(c) => CombatAction::Discard(c.clone()),
+        CombatActionRef::ChooseScryDiscards(cs) => CombatAction::ChooseScryDiscards(cs.clone()),
+        CombatActionRef::ChooseShivOverflow(cs) => CombatAction::ChooseShivOverflow(cs.clone()),
+        CombatActionRef::UseShiv(t) => CombatAction::UseShiv(t.clone()),
+        CombatActionRef::ChooseOption(i) => CombatAction::ChooseOption(*i),
+        CombatActionRef::ChoosePlayer(p) => CombatAction::ChoosePlayer(p.clone()),
+        CombatActionRef::ChooseEnemy(t) => CombatAction::ChooseEnemy(t.clone()),
+        CombatActionRef::Play(a) => CombatAction::Play(a.clone()),
+    })
+}
+
+/// Translates a JSON-encoded combat action reference to an engine `CombatAction`.
+pub fn engine_combat_action_value(
+    combat: &Combat,
+    action_ref: &Value,
+) -> Result<CombatAction, String> {
+    let parsed = CombatActionRef::from_value(action_ref)?;
+    engine_combat_action(combat, &parsed)
+}
+
+fn selection_order(candidates: &[String], copies: &[String]) -> Vec<String> {
+    let indices: HashMap<&str, usize> = candidates
+        .iter()
+        .enumerate()
+        .map(|(i, c)| (c.as_str(), i))
+        .collect();
+    let fallback = candidates.len();
+    let mut out = copies.to_vec();
+    out.sort_by_key(|c| indices.get(c.as_str()).copied().unwrap_or(fallback));
+    out
+}
+
+fn combat_item_action_is_combat(state: &State, action: &RunItemAction) -> bool {
+    match action {
+        RunItemAction::Shared(
+            CombatAction::Reaction(_)
+            | CombatAction::ChooseCards(_)
+            | CombatAction::ChooseScryDiscards(_)
+            | CombatAction::ChooseOption(_)
+            | CombatAction::ChooseEnemy(_)
+            | CombatAction::ChoosePlayer(_)
+            | CombatAction::ChooseShivOverflow(_),
+        ) => true,
+        RunItemAction::Shared(CombatAction::DieControl { .. }) => {
+            state.pending_choice.is_some() || !state.reactions.pending.is_empty()
+        }
+        _ => false,
+    }
+}
+
+fn combat_item_ref_is_combat(state: &State, action: &CombatActionRef) -> bool {
+    match action {
+        CombatActionRef::Reaction(_)
+        | CombatActionRef::ChooseCards(_)
+        | CombatActionRef::ChooseScryDiscards(_)
+        | CombatActionRef::ChooseOption(_)
+        | CombatActionRef::ChooseEnemy(_)
+        | CombatActionRef::ChoosePlayer(_)
+        | CombatActionRef::ChooseShivOverflow(_) => true,
+        CombatActionRef::DieControl { .. } => {
+            state.pending_choice.is_some() || !state.reactions.pending.is_empty()
+        }
+        _ => false,
+    }
+}
+
+fn run_item_to_combat_action(action: &RunItemAction) -> Result<CombatAction, String> {
+    match action {
+        RunItemAction::Shared(ca) => Ok(ca.clone()),
+        other => Err(format!("run item action {other:?} is not a combat action")),
+    }
+}
+
+fn combat_to_run_item_action(action: CombatAction) -> Result<RunItemAction, String> {
+    Ok(RunItemAction::Shared(action))
+}
+
+struct RunSlots {
+    combat: Option<CombatSlots>,
+    event: HashMap<String, usize>,
+    neow: HashMap<String, usize>,
+    relics: HashMap<String, usize>,
+    item_die_controls: HashMap<String, usize>,
+}
+
+fn build_run_slots(run: &Run, cache: &StaticObservationCache) -> Result<RunSlots, String> {
+    let combat = match &run.combat {
+        Some(c) => {
+            let actions = c.legal_actions()?;
+            Some(build_combat_slots(c, &actions, cache)?.0)
+        }
+        None => None,
+    };
+
+    let event = match &run.event {
+        Some(ev) => {
+            let obs = ev.observe(&run.items, run.character)?;
+            option_slots(&obs)
+        }
+        None => HashMap::new(),
+    };
+    let neow = match &run.opening {
+        Some(op) => {
+            let obs = op.observe(&run.items, run.character)?;
+            option_slots(&obs)
+        }
+        None => HashMap::new(),
+    };
+    let relics = run
+        .items
+        .order
+        .iter()
+        .enumerate()
+        .map(|(i, k)| (k.clone(), i))
+        .collect();
+    let item_die_controls = die_control_entries(&run.items.state)
+        .into_iter()
+        .enumerate()
+        .map(|(i, (id, _))| (id, i))
+        .collect();
+
+    Ok(RunSlots {
+        combat,
+        event,
+        neow,
+        relics,
+        item_die_controls,
+    })
+}
+
+fn project_run_item_action_ref(
+    action: &RunItemAction,
+    slots: &RunSlots,
+) -> Result<RunItemActionRef, String> {
+    Ok(match action {
+        RunItemAction::Shared(CombatAction::DieControl { id, choice }) => {
+            let slot = *slots
+                .item_die_controls
+                .get(id)
+                .ok_or_else(|| format!("missing item die_control slot for {id}"))?;
+            RunItemActionRef::DieControl {
+                slot,
+                value: *choice,
+            }
+        }
+        RunItemAction::ChooseRunCards(copies) => {
+            let mut sorted = copies.clone();
+            sorted.sort();
+            RunItemActionRef::ChooseRunCards(sorted)
+        }
+        other => RunItemActionRef::Item(other.clone()),
+    })
+}
+
+fn project_run_action_ref(
+    run: &Run,
+    action: &RunAction,
+    slots: &RunSlots,
+) -> Result<RunActionRef, String> {
+    Ok(match action {
+        RunAction::ActivateRelic(key) => {
+            let slot = *slots
+                .relics
+                .get(key)
+                .ok_or_else(|| format!("missing relic slot for {key}"))?;
+            RunActionRef::ActivateRelic(slot)
+        }
+        RunAction::Recall => RunActionRef::Recall,
+        RunAction::ClaimSapphire => RunActionRef::ClaimSapphire,
+        RunAction::Neow(key) => {
+            let slot = *slots
+                .neow
+                .get(key)
+                .ok_or_else(|| format!("missing neow option slot for {key}"))?;
+            RunActionRef::Neow(slot)
+        }
+        RunAction::Event(ev) => {
+            let slot = *slots
+                .event
+                .get(&ev.key)
+                .ok_or_else(|| format!("missing event option slot for {}", ev.key))?;
+            let payment = match &ev.payment {
+                None => None,
+                Some(EventPayment::Relic(rk)) => {
+                    let rslot = *slots
+                        .relics
+                        .get(rk)
+                        .ok_or_else(|| format!("missing relic slot for payment {rk}"))?;
+                    Some(EventPaymentRef::Relic(rslot))
+                }
+                Some(EventPayment::Potion(idx)) => Some(EventPaymentRef::Potion(*idx)),
+                Some(EventPayment::Card(copy)) => Some(EventPaymentRef::Card(copy.clone())),
+            };
+            RunActionRef::Event { slot, payment }
+        }
+        RunAction::Shop(s) => RunActionRef::Shop(s.clone()),
+        RunAction::Item(ia) => RunActionRef::Item(project_run_item_action_ref(ia, slots)?),
+        RunAction::Reward(ra) => RunActionRef::Reward(match ra {
+            RewardAction::RevealReward(k) => RewardActionRef::RevealReward(*k),
+            RewardAction::SkipReward(k) => RewardActionRef::SkipReward(*k),
+            RewardAction::ClaimGoldReward => RewardActionRef::ClaimGoldReward,
+            RewardAction::ClaimReward(k, RewardClaim::Take) => RewardActionRef::ClaimRewardTake(*k),
+            RewardAction::ClaimReward(
+                RewardKind::Upgrade,
+                RewardClaim::Item(RunItemAction::ChooseRunCards(copies)),
+            ) => {
+                let mut sorted = copies.clone();
+                sorted.sort();
+                RewardActionRef::ClaimRewardItem(
+                    RewardKind::Upgrade,
+                    RunItemActionRef::ChooseRunCards(sorted),
+                )
+            }
+            RewardAction::ClaimReward(k, RewardClaim::Item(ia)) => {
+                RewardActionRef::ClaimRewardItem(*k, RunItemActionRef::Item(ia.clone()))
+            }
+            RewardAction::DiscardForReward(i) => RewardActionRef::DiscardForReward(*i),
+            RewardAction::ClaimBonusPotion(i) => RewardActionRef::ClaimBonusPotion(*i),
+            RewardAction::SkipBonusPotion(i) => RewardActionRef::SkipBonusPotion(*i),
+        }),
+        RunAction::EnterRoom(r) => RunActionRef::EnterRoom(r.clone()),
+        RunAction::IgnorePath(key, room) => {
+            let slot = *slots
+                .relics
+                .get(key)
+                .ok_or_else(|| format!("missing relic slot for ignore_path {key}"))?;
+            RunActionRef::IgnorePath(slot, room.clone())
+        }
+        RunAction::FinishRoom => RunActionRef::FinishRoom,
+        RunAction::EndRun => RunActionRef::EndRun,
+        RunAction::AdvanceRegion => RunActionRef::AdvanceRegion,
+        RunAction::Rest => RunActionRef::Rest,
+        RunAction::Smith(c) => RunActionRef::Smith(c.clone()),
+        RunAction::BeginCombat => RunActionRef::BeginCombat,
+        RunAction::Combat(ca) => {
+            RunActionRef::Combat(combat_action_ref(ca, slots.combat.as_ref())?)
+        }
+        RunAction::OpenCombatItem => RunActionRef::OpenCombatItem,
+        RunAction::CombatItem(ia) => {
+            let combat = run
+                .combat
+                .as_ref()
+                .ok_or_else(|| "combat_item requires active combat".to_owned())?;
+            if combat_item_action_is_combat(&combat.state, ia) {
+                let ca = run_item_to_combat_action(ia)?;
+                RunActionRef::CombatItemCombat(combat_action_ref(&ca, slots.combat.as_ref())?)
+            } else {
+                RunActionRef::CombatItemRun(project_run_item_action_ref(ia, slots)?)
+            }
+        }
+        RunAction::ResumeCombatItem => RunActionRef::ResumeCombatItem,
+        RunAction::FinishCombat => RunActionRef::FinishCombat,
+    })
+}
+
+/// Returns sorted `(public_ref, engine_action)` pairs for all legal run actions.
+pub fn run_action_pairs(run: &Run) -> Result<Vec<(RunActionRef, RunAction)>, String> {
+    let cache = match &run.catalog {
+        Some(bg) => StaticObservationCache::get_or_init_global(bg)?,
+        None => default_cache(),
+    };
+    let slots = build_run_slots(run, cache)?;
+    let actions = run.legal_actions()?;
+    let mut pairs = Vec::with_capacity(actions.len());
+    for act in actions {
+        let r = project_run_action_ref(run, &act, &slots)?;
+        pairs.push((r, act));
+    }
+    pairs.sort_by(|(ra, _), (rb, _)| ra.cmp(rb));
+    Ok(pairs)
+}
+
+/// Translates a public `RunActionRef` back to an engine `RunAction`
+/// (`Spire.ModelObservation.engine_action(%Run{}, ref)`).
+pub fn engine_run_action(run: &Run, action_ref: &RunActionRef) -> Result<RunAction, String> {
+    Ok(match action_ref {
+        RunActionRef::ActivateRelic(slot) => {
+            let key = run
+                .items
+                .order
+                .get(*slot)
+                .ok_or_else(|| format!("relic slot {slot} out of bounds"))?;
+            RunAction::ActivateRelic(key.clone())
+        }
+        RunActionRef::Recall => RunAction::Recall,
+        RunActionRef::ClaimSapphire => RunAction::ClaimSapphire,
+        RunActionRef::Neow(slot) => {
+            let key = event_option_key(run, false, *slot)?;
+            RunAction::Neow(key)
+        }
+        RunActionRef::Event { slot, payment } => {
+            let key = event_option_key(run, true, *slot)?;
+            let pay = match payment {
+                None => None,
+                Some(EventPaymentRef::Relic(rslot)) => {
+                    let rk = run
+                        .items
+                        .order
+                        .get(*rslot)
+                        .ok_or_else(|| format!("relic slot {rslot} out of bounds"))?;
+                    Some(EventPayment::Relic(rk.clone()))
+                }
+                Some(EventPaymentRef::Potion(idx)) => Some(EventPayment::Potion(*idx)),
+                Some(EventPaymentRef::Card(copy)) => Some(EventPayment::Card(copy.clone())),
+            };
+            RunAction::Event(EventAction { key, payment: pay })
+        }
+        RunActionRef::Shop(s) => RunAction::Shop(s.clone()),
+        RunActionRef::Item(item_ref) => RunAction::Item(engine_run_item_action(run, item_ref)?),
+        RunActionRef::Reward(r) => RunAction::Reward(match r {
+            RewardActionRef::RevealReward(k) => RewardAction::RevealReward(*k),
+            RewardActionRef::SkipReward(k) => RewardAction::SkipReward(*k),
+            RewardActionRef::ClaimGoldReward => RewardAction::ClaimGoldReward,
+            RewardActionRef::ClaimRewardTake(k) => RewardAction::ClaimReward(*k, RewardClaim::Take),
+            RewardActionRef::ClaimRewardItem(
+                RewardKind::Upgrade,
+                RunItemActionRef::ChooseRunCards(copies),
+            ) => {
+                let candidates = upgrade_reward_candidates(run)?;
+                RewardAction::ClaimReward(
+                    RewardKind::Upgrade,
+                    RewardClaim::Item(RunItemAction::ChooseRunCards(selection_order(
+                        &candidates,
+                        copies,
+                    ))),
+                )
+            }
+            RewardActionRef::ClaimRewardItem(k, item_ref) => RewardAction::ClaimReward(
+                *k,
+                RewardClaim::Item(engine_run_item_action(run, item_ref)?),
+            ),
+            RewardActionRef::DiscardForReward(i) => RewardAction::DiscardForReward(*i),
+            RewardActionRef::ClaimBonusPotion(i) => RewardAction::ClaimBonusPotion(*i),
+            RewardActionRef::SkipBonusPotion(i) => RewardAction::SkipBonusPotion(*i),
+        }),
+        RunActionRef::EnterRoom(r) => RunAction::EnterRoom(r.clone()),
+        RunActionRef::IgnorePath(slot, room) => {
+            let key = run
+                .items
+                .order
+                .get(*slot)
+                .ok_or_else(|| format!("relic slot {slot} out of bounds"))?;
+            RunAction::IgnorePath(key.clone(), room.clone())
+        }
+        RunActionRef::FinishRoom => RunAction::FinishRoom,
+        RunActionRef::EndRun => RunAction::EndRun,
+        RunActionRef::AdvanceRegion => RunAction::AdvanceRegion,
+        RunActionRef::Rest => RunAction::Rest,
+        RunActionRef::Smith(c) => RunAction::Smith(c.clone()),
+        RunActionRef::BeginCombat => RunAction::BeginCombat,
+        RunActionRef::Combat(ca) => {
+            let combat = run
+                .combat
+                .as_ref()
+                .ok_or_else(|| "combat action requires active combat".to_owned())?;
+            RunAction::Combat(engine_combat_action(combat, ca)?)
+        }
+        RunActionRef::OpenCombatItem => RunAction::OpenCombatItem,
+        RunActionRef::CombatItemCombat(ca) => {
+            let combat = run
+                .combat
+                .as_ref()
+                .ok_or_else(|| "combat_item requires active combat".to_owned())?;
+            if combat_item_ref_is_combat(&combat.state, ca) {
+                let engine_ca = engine_combat_action(combat, ca)?;
+                RunAction::CombatItem(combat_to_run_item_action(engine_ca)?)
+            } else {
+                let item_ref = RunItemActionRef::from_value(&ca.to_value())?;
+                RunAction::CombatItem(engine_run_item_action(run, &item_ref)?)
+            }
+        }
+        RunActionRef::CombatItemRun(ia) => RunAction::CombatItem(engine_run_item_action(run, ia)?),
+        RunActionRef::ResumeCombatItem => RunAction::ResumeCombatItem,
+        RunActionRef::FinishCombat => RunAction::FinishCombat,
+    })
+}
+
+/// Translates a JSON-encoded run action reference back to an engine `RunAction`.
+pub fn engine_run_action_value(run: &Run, action_ref: &Value) -> Result<RunAction, String> {
+    let parsed = RunActionRef::from_value(action_ref)?;
+    engine_run_action(run, &parsed)
+}
+
+fn engine_run_item_action(
+    run: &Run,
+    action_ref: &RunItemActionRef,
+) -> Result<RunItemAction, String> {
+    Ok(match action_ref {
+        RunItemActionRef::ChooseRunCards(copies) => {
+            let candidates = match &run.items.pending {
+                Some(RunItemPending::Cards { candidates, .. }) => candidates.as_slice(),
+                _ => return Err("choose_run_cards requires pending cards offer".to_owned()),
+            };
+            RunItemAction::ChooseRunCards(selection_order(candidates, copies))
+        }
+        RunItemActionRef::DieControl { slot, value } => {
+            let entries = die_control_entries(&run.items.state);
+            let (id, _) = entries
+                .get(*slot)
+                .ok_or_else(|| format!("item die_control slot {slot} out of bounds"))?;
+            RunItemAction::Shared(CombatAction::DieControl {
+                id: id.clone(),
+                choice: *value,
+            })
+        }
+        RunItemActionRef::Item(ia) => ia.clone(),
+    })
+}
+
+fn upgrade_reward_candidates(run: &Run) -> Result<Vec<String>, String> {
+    match run.rewards.revealed.get(&RewardKind::Upgrade) {
+        Some(RevealedReward::Offer(RunItemPending::Cards { .. })) => {
+            let mut candidates = Vec::new();
+            for copy in &run.items.deck {
+                if run
+                    .items
+                    .catalog
+                    .card_in_state(&run.items.state, copy)?
+                    .upgrade
+                    .is_some()
+                {
+                    candidates.push(copy.clone());
+                }
+            }
+            Ok(candidates)
+        }
+        _ => Ok(Vec::new()),
+    }
+}
+
+fn event_option_key(run: &Run, is_event: bool, slot: usize) -> Result<String, String> {
+    let ev = if is_event {
+        run.event.as_ref()
+    } else {
+        run.opening.as_ref()
+    }
+    .ok_or_else(|| "missing active event".to_owned())?;
+    let obs = ev.observe(&run.items, run.character)?;
+    obs.get("options")
+        .and_then(Value::as_array)
+        .and_then(|opts| opts.get(slot))
+        .and_then(|o| o.get("key"))
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+        .ok_or_else(|| format!("event option slot {slot} out of bounds"))
+}
+
+// ---------------------------------------------------------------------------
+// Internal Slot & Ordering Helpers (Exact Elixir Parity)
+// ---------------------------------------------------------------------------
+
+fn history_slots(history: &[CardHistoryEntry]) -> HashMap<i64, usize> {
+    history
+        .iter()
+        .enumerate()
+        .map(|(slot, entry)| (entry.id, slot))
+        .collect()
+}
+
+fn remaining_uses(limit: Option<i64>, uses: &BTreeMap<String, i64>, id: &str) -> Value {
+    match limit {
+        None => Value::Null,
+        Some(max) => {
+            let used = uses.get(id).copied().unwrap_or(0);
+            literal_q("count", (max - used).max(0))
+        }
+    }
+}
+
+fn reaction_ids(state: &State) -> Result<Vec<u64>, String> {
+    let hslots = history_slots(&state.card_history);
+    let mut keyed: Vec<(u64, Value, u64)> = Vec::with_capacity(state.reactions.pending.len());
+    for reaction in &state.reactions.pending {
+        let raw_visible = json!({
+            "body": runtime_rule_mechanics(&reaction.body)?,
+            "condition": crate::mechanics::condition_mechanics(&reaction.condition),
+        });
+        let visible = mechanics(rebase_history(raw_visible, &hslots));
+        keyed.push((reaction.batch, visible, reaction.id));
+    }
+    keyed.sort_by(|(ba, va, ida), (bb, vb, idb)| {
+        ba.cmp(bb)
+            .then_with(|| cmp_elixir_value(va, vb))
+            .then_with(|| ida.cmp(idb))
+    });
+    Ok(keyed.into_iter().map(|(_, _, id)| id).collect())
+}
+
+fn observed_power_raw(state: &State, owner: &str, key: &str) -> Result<Value, String> {
+    let entry = state
+        .powers
+        .get(owner)
+        .and_then(|m| m.get(key))
+        .ok_or_else(|| format!("missing power {key} on {owner}"))?;
+    let mut map = Map::new();
+    map.insert(
+        "definition".to_owned(),
+        raw_power_mechanics(&entry.definition)?,
+    );
+    map.insert("stacks".to_owned(), json!(entry.stacks));
+    if entry.definition.active.is_some() {
+        map.insert(
+            "active_uses_remaining".to_owned(),
+            json!(ActivePowerOps::remaining(state, owner, key)),
+        );
+    }
+    Ok(Value::Object(map))
+}
+
+fn observed_power_normalized(
+    state: &State,
+    owner: &str,
+    key: &str,
+    cache: &StaticObservationCache,
+) -> Result<Value, String> {
+    let entry = state
+        .powers
+        .get(owner)
+        .and_then(|m| m.get(key))
+        .ok_or_else(|| format!("missing power {key} on {owner}"))?;
+    let mut map = Map::new();
+    map.insert(
+        "definition".to_owned(),
+        (*cache.power_mechanics(&entry.definition)?).clone(),
+    );
+    map.insert("stacks".to_owned(), json!(entry.stacks));
+    if entry.definition.active.is_some() {
+        map.insert(
+            "active_uses_remaining".to_owned(),
+            json!(ActivePowerOps::remaining(state, owner, key)),
+        );
+    }
+    Ok(Value::Object(map))
+}
+
+fn activation_entries(
+    combat: &Combat,
+    actions: &[CombatAction],
+    cache: &StaticObservationCache,
+) -> Result<Vec<(CombatAction, Value)>, String> {
+    let mut keyed: Vec<(&'static str, Value, String, CombatAction, Value)> = Vec::new();
+    for action in actions {
+        let (kind, key) = match action {
+            CombatAction::UseRelic(k) => ("use_relic", k),
+            CombatAction::ActivatePower(k) => ("activate_power", k),
+            _ => continue,
+        };
+        let raw_power = observed_power_raw(&combat.state, &combat.player, key)?;
+        let norm_power = observed_power_normalized(&combat.state, &combat.player, key, cache)?;
+        keyed.push((kind, raw_power, key.clone(), action.clone(), norm_power));
+    }
+    keyed.sort_by(|(ka, pa, keya, _, _), (kb, pb, keyb, _, _)| {
+        ka.cmp(kb)
+            .then_with(|| cmp_elixir_value(pa, pb))
+            .then_with(|| keya.cmp(keyb))
+    });
+    Ok(keyed
+        .into_iter()
+        .map(|(_, _, _, action, norm)| (action, norm))
+        .collect())
+}
+
+fn die_control_entries(state: &State) -> Vec<(String, Value)> {
+    let mut keyed: Vec<(Value, bool, String)> = state
+        .die_controls
+        .iter()
+        .map(|(id, ctrl)| {
+            let mut val = raw_die_control_mechanics(ctrl);
+            if let Value::Object(ref mut m) = val {
+                m.insert(
+                    "uses_remaining".to_owned(),
+                    remaining_uses(Some(ctrl.max_uses), &state.die_control_uses, id),
+                );
+            }
+            let is_pending = state.die.pending.as_deref() == Some(id.as_str());
+            (val, is_pending, id.clone())
+        })
+        .collect();
+    keyed.sort_by(|(ra, pa, ida), (rb, pb, idb)| {
+        cmp_elixir_value(ra, rb)
+            .then_with(|| pa.cmp(pb))
+            .then_with(|| ida.cmp(idb))
+    });
+    keyed.into_iter().map(|(rule, _, id)| (id, rule)).collect()
+}
+
+fn source_kind(key: &str) -> &'static str {
+    if key.starts_with("@relic/") {
+        "relic"
+    } else if key.starts_with("@potion/") {
+        "potion"
+    } else {
+        "power"
+    }
+}
+
+fn actor_resource_caps(actor: &Actor) -> Value {
+    let is_player = actor.role == ActorRole::Player;
+    json!({
+        "strength": Status::STRENGTH_CAP,
+        "weak": Status::WEAK_CAP,
+        "vulnerable": Status::VULNERABLE_CAP,
+        "hp": actor.max_hp,
+        "block": if is_player { json!(Actor::PLAYER_BLOCK_CAP) } else { Value::Null },
+        "energy": Actor::ENERGY_CAP,
+        "gold": if is_player { json!(Actor::GOLD_CAP) } else { Value::Null },
+        "miracles": if is_player { json!(Actor::MIRACLE_CAP) } else { Value::Null },
+        "orbs": if is_player { json!(actor.orb_slots) } else { Value::Null },
+    })
+}
+
+// ---------------------------------------------------------------------------
+// State / Combat / Run Projection
+// ---------------------------------------------------------------------------
+
+fn project_state(
+    state: &State,
+    end_protected: &[String],
+    cache: &StaticObservationCache,
+) -> Result<Value, String> {
+    let hslots = history_slots(&state.card_history);
+    let die_entries = die_control_entries(state);
+    let die_slots: HashMap<&str, usize> = die_entries
+        .iter()
+        .enumerate()
+        .map(|(slot, (id, _))| (id.as_str(), slot))
+        .collect();
+
+    let mut visible: BTreeSet<&str> = BTreeSet::new();
+    for zones in state.zones.values() {
+        for pile in [
+            &zones.hand,
+            &zones.discard,
+            &zones.exhaust,
+            &zones.supply,
+            &zones.playing,
+            &zones.powers,
+            &zones.scry,
+            &zones.attached,
+            &zones.known_top,
+            &zones.known_draw,
+        ] {
+            for copy in pile {
+                visible.insert(copy.as_str());
+            }
+        }
+    }
+
+    // Actors + resource caps
+    let mut actors = Map::new();
+    let mut actor_caps = Map::new();
+    for (id, actor) in &state.actors {
+        actor_caps.insert(id.clone(), actor_resource_caps(actor));
+        let mut aval = serde_json::to_value(actor).map_err(|e| format!("actor serialize: {e}"))?;
+        if let Value::Object(ref mut m) = aval {
+            let orbs: Vec<Value> = actor.orbs.iter().map(|o| json!(o)).collect();
+            let traits: Vec<Value> = actor.enemy_traits.iter().map(|t| json!(t)).collect();
+            m.insert("orbs".to_owned(), bag_values(orbs));
+            m.insert("enemy_traits".to_owned(), unordered_values(traits));
+        }
+        actors.insert(id.clone(), aval);
+    }
+
+    let resource_caps = json!({
+        "actors": Value::Object(actor_caps),
+        "shivs_per_player": SHIV_CAPACITY,
+        "shared_poison": PoisonOps::CAPACITY,
+    });
+
+    // Enemy layout
+    let bosses: Vec<Value> = state.enemy_layout.bosses.iter().map(|b| json!(b)).collect();
+    let enemy_layout = json!({
+        "rows": state.enemy_layout.rows,
+        "bosses": unordered_values(bosses),
+        "player_rows": state.enemy_layout.player_rows,
+    });
+
+    // Summons
+    let mut summons = Map::new();
+    for (id, entry) in &state.summons {
+        summons.insert(id.clone(), json!({ "owner": entry.owner }));
+    }
+
+    // Escaped, regrowing, death_arrivals
+    let escaped = unordered_values(state.escaped.iter().map(|s| json!(s)).collect());
+    let death_arrivals = unordered_values(state.death_arrivals.keys().map(|s| json!(s)).collect());
+    let regrowing_ids: Vec<Value> = EnemyRegrowthOps::eligible(state)?
+        .into_iter()
+        .map(|(id, _)| json!(id))
+        .collect();
+    let regrowing = unordered_values(regrowing_ids);
+
+    // Zones
+    let end_prot_set: BTreeSet<&str> = end_protected.iter().map(String::as_str).collect();
+    let mut zones_map = Map::new();
+    for (id, piles) in &state.zones {
+        let mut hand_items = Map::new();
+        for copy in &piles.hand {
+            let discount = piles
+                .cost_discounts
+                .get(copy)
+                .map(|amt| literal_q("energy", *amt))
+                .unwrap_or_else(|| literal_q("energy", 0));
+            hand_items.insert(
+                copy.clone(),
+                json!({
+                    "retained": piles.retained.contains(copy),
+                    "retain_granted": piles.retain_grants.contains(copy),
+                    "end_protected": end_prot_set.contains(copy.as_str()),
+                    "free_cost": piles.free_grants.contains(copy),
+                    "cost_discount": discount,
+                }),
+            );
+        }
+        zones_map.insert(
+            id.clone(),
+            json!({
+                "draw_count": piles.draw.len(),
+                "hand": { "ordering": "unordered", "items": Value::Object(hand_items) },
+                "discard_top": piles.discard.last(),
+                "discard": unordered_values(piles.discard.iter().map(|c| json!(c)).collect()),
+                "exhaust": unordered_values(piles.exhaust.iter().map(|c| json!(c)).collect()),
+                "supply": unordered_values(piles.supply.iter().map(|c| json!(c)).collect()),
+                "playing": ordered_values(piles.playing.iter().map(|c| json!(c)).collect()),
+                "powers": unordered_values(piles.powers.iter().map(|c| json!(c)).collect()),
+                "scry": ordered_values(piles.scry.iter().map(|c| json!(c)).collect()),
+                "attached": unordered_values(piles.attached.iter().map(|c| json!(c)).collect()),
+                "draw_blocked": piles.draw_blocked,
+                "known_top": ordered_values(piles.known_top.iter().map(|c| json!(c)).collect()),
+                "known_draw": unordered_values(piles.known_draw.iter().map(|c| json!(c)).collect()),
+            }),
+        );
+    }
+
+    // Card copies (only visible copies, rebasing :history -> :history_slot if non-null)
+    let mut card_copies = Map::new();
+    for (copy, entry) in &state.card_copies {
+        if !visible.contains(copy.as_str()) {
+            continue;
+        }
+        let mut m = Map::new();
+        m.insert("owner".to_owned(), json!(entry.owner));
+        m.insert("source".to_owned(), json!(entry.source));
+        if let Some(hid) = entry.history {
+            m.insert("history_slot".to_owned(), json!(hslots.get(&hid).copied()));
+        }
+        card_copies.insert(copy.clone(), Value::Object(m));
+    }
+
+    // Card attachments (drop :id, normalize :power via cache)
+    let mut card_attachments = Map::new();
+    for (card, entry) in &state.card_attachments {
+        card_attachments.insert(
+            card.clone(),
+            json!({
+                "owner": entry.owner,
+                "target": entry.target,
+                "phase": entry.phase,
+                "power": *cache.power_mechanics(&entry.power)?,
+                "damage": literal_q("damage", entry.damage),
+            }),
+        );
+    }
+
+    // Card history (ordered, drop :id, add :slot, card via cache)
+    let history_items: Vec<Value> = state
+        .card_history
+        .iter()
+        .enumerate()
+        .map(|(slot, entry)| {
+            Ok(json!({
+                "slot": slot,
+                "owner": entry.owner,
+                "source": entry.source,
+                "fixed_zero": entry.fixed_zero,
+                "x_energy": literal_q("energy", entry.x_energy),
+                "card": *cache.card_mechanics(&entry.card)?,
+            }))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let card_history = ordered_values(history_items);
+
+    // Powers (bag per owner, add :source_kind, definition via cache)
+    let mut powers_map = Map::new();
+    for (owner, owner_powers) in &state.powers {
+        let mut items = Vec::with_capacity(owner_powers.len());
+        for (key, entry) in owner_powers {
+            let mut m = Map::new();
+            m.insert(
+                "definition".to_owned(),
+                (*cache.power_mechanics(&entry.definition)?).clone(),
+            );
+            m.insert("stacks".to_owned(), json!(entry.stacks));
+            if entry.definition.active.is_some() {
+                m.insert(
+                    "active_uses_remaining".to_owned(),
+                    json!(ActivePowerOps::remaining(state, owner, key)),
+                );
+            }
+            m.insert("source_kind".to_owned(), json!(source_kind(key)));
+            items.push(Value::Object(m));
+        }
+        powers_map.insert(owner.clone(), bag_values(items));
+    }
+
+    // Die & die_controls
+    let mut die_ctrl_items = Map::new();
+    for (id, raw_rule) in &die_entries {
+        let slot = die_slots[id.as_str()];
+        let norm = mechanics(rebase_history(raw_rule.clone(), &hslots));
+        die_ctrl_items.insert(slot.to_string(), norm);
+    }
+    let die_controls = json!({
+        "ordering": "unordered",
+        "items": Value::Object(die_ctrl_items),
+    });
+    let die_pending_slot = state
+        .die
+        .pending
+        .as_deref()
+        .and_then(|id| die_slots.get(id).copied());
+    let die = json!({
+        "initial": state.die.initial,
+        "face": state.die.face,
+        "locked": state.die.locked,
+        "pending": die_pending_slot,
+    });
+
+    // Reactions
+    let reactions = project_reactions(state, &hslots)?;
+
+    // HP loss guards
+    let mut hp_loss_guards = Map::new();
+    for (owner, entries) in &state.hp_loss_guards {
+        let items: Vec<Value> = entries
+            .iter()
+            .map(|e| {
+                json!({
+                    "card": e.card,
+                    "remaining": literal_q("count", e.remaining),
+                })
+            })
+            .collect();
+        hp_loss_guards.insert(owner.clone(), ordered_values(items));
+    }
+
+    // Pending choice
+    let pending_choice = match &state.pending_choice {
+        None => Value::Null,
+        Some(ch) => {
+            let raw_spec = runtime_rule_mechanics(&ch.spec)?;
+            let is_ordered = matches!(
+                raw_spec.get("op").and_then(Value::as_str),
+                Some("scry" | "choose_option")
+            );
+            let spec = mechanics(rebase_history(raw_spec, &hslots));
+            let cont: Vec<Value> = ch
+                .continuation
+                .iter()
+                .map(|r| {
+                    Ok(mechanics(rebase_history(
+                        runtime_rule_mechanics(r)?,
+                        &hslots,
+                    )))
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            let cands: Vec<Value> = ch.candidates.iter().map(|c| json!(c)).collect();
+            let candidates = if is_ordered {
+                ordered_values(cands)
+            } else {
+                unordered_values(cands)
+            };
+            json!({
+                "spec": spec,
+                "minimum": literal_q("count", ch.minimum as i64),
+                "maximum": literal_q("count", ch.maximum as i64),
+                "candidates": candidates,
+                "continuation": ordered_values(cont),
+                "completion": ch.completion.as_ref().map(|c| json!({
+                    "owner": c.owner,
+                    "copy": c.copy,
+                })),
+                "ethereal": ch.ethereal,
+            })
+        }
+    };
+
+    // Play stack & reaction continuations
+    let play_stack = ordered_values(
+        state
+            .play_stack
+            .iter()
+            .map(|e| serde_json::to_value(e).map_err(|err| format!("play_stack: {err}")))
+            .collect::<Result<Vec<_>, String>>()?,
+    );
+    let reaction_continuations = ordered_values(
+        state
+            .reaction_continuations
+            .iter()
+            .map(|c| {
+                Ok(mechanics(rebase_history(
+                    runtime_rule_mechanics(&c.body)?,
+                    &hslots,
+                )))
+            })
+            .collect::<Result<Vec<_>, String>>()?,
+    );
+
+    // Enemy intents on state
+    let mut enemy_intents = Map::new();
+    for (id, rule) in &state.enemy_intents {
+        enemy_intents.insert(
+            id.clone(),
+            mechanics(rebase_history(runtime_rule_mechanics(rule)?, &hslots)),
+        );
+    }
+
+    // Stances
+    let mut stances = Map::new();
+    for (id, stance) in &state.stances {
+        let name = match stance {
+            Stance::Neutral => "neutral",
+            Stance::Calm => "calm",
+            Stance::Wrath => "wrath",
+        };
+        stances.insert(
+            id.clone(),
+            json!({
+                "stance": name,
+                "hit_bonus": literal_q("damage", stance.hit_bonus()),
+                "exit_energy": literal_q("energy", stance.exit_energy()),
+                "end_turn_damage": literal_q("damage", stance.end_turn_damage()),
+            }),
+        );
+    }
+
+    // Potions & potion offers (via cache)
+    let mut potions = Map::new();
+    for (owner, inv) in &state.potions {
+        let items: Vec<Value> = inv
+            .items
+            .iter()
+            .map(|p| Ok((*cache.potion_mechanics(p)?).clone()))
+            .collect::<Result<Vec<_>, String>>()?;
+        potions.insert(
+            owner.clone(),
+            json!({
+                "limit": literal_q("count", inv.limit as i64),
+                "items": ordered_values(items),
+            }),
+        );
+    }
+    let mut potion_offers = Map::new();
+    for (owner, offers) in &state.potion_offers {
+        let items: Vec<Value> = offers
+            .iter()
+            .map(|p| Ok((*cache.potion_mechanics(p)?).clone()))
+            .collect::<Result<Vec<_>, String>>()?;
+        potion_offers.insert(owner.clone(), ordered_values(items));
+    }
+
+    // Turn & combat stats
+    let mut turn_stats = Map::new();
+    let mut combat_stats = Map::new();
+    for id in state.actors.keys() {
+        let ts = state.turn_stats.get(id).cloned().unwrap_or_default();
+        turn_stats.insert(
+            id.clone(),
+            serde_json::to_value(ts).map_err(|e| format!("turn_stats: {e}"))?,
+        );
+        let cs = state.combat_stats.get(id).cloned().unwrap_or_default();
+        combat_stats.insert(
+            id.clone(),
+            serde_json::to_value(cs).map_err(|e| format!("combat_stats: {e}"))?,
+        );
+    }
+
+    let run_item_request = match &state.run_item_request {
+        None => Value::Null,
+        Some(req) => mechanics(run_item_handoff_mechanics(req)),
+    };
+
+    Ok(json!({
+        "resource_caps": resource_caps,
+        "actors": Value::Object(actors),
+        "enemy_layout": enemy_layout,
+        "escaped": escaped,
+        "summons": Value::Object(summons),
+        "death_arrivals": death_arrivals,
+        "regrowing": regrowing,
+        "card_copies": Value::Object(card_copies),
+        "card_history": card_history,
+        "play_stack": play_stack,
+        "card_attachments": Value::Object(card_attachments),
+        "hp_loss_guards": Value::Object(hp_loss_guards),
+        "enemy_intents": Value::Object(enemy_intents),
+        "stances": Value::Object(stances),
+        "shivs": state.shivs,
+        "orb_rules": observe_orb_rules(state),
+        "miracle_rules": miracle_rules(),
+        "poison": state.poison,
+        "poison_rules": poison_rules(),
+        "zones": Value::Object(zones_map),
+        "reactions": reactions,
+        "die": die,
+        "die_controls": die_controls,
+        "powers": Value::Object(powers_map),
+        "potions": Value::Object(potions),
+        "run_item_request": run_item_request,
+        "potion_deck_count": state.potion_deck.as_ref().map_or(0, Vec::len),
+        "potion_offers": Value::Object(potion_offers),
+        "pending_choice": pending_choice,
+        "reaction_continuations": reaction_continuations,
+        "turn_stats": Value::Object(turn_stats),
+        "combat_stats": Value::Object(combat_stats),
+    }))
+}
+
+fn project_reactions(state: &State, hslots: &HashMap<i64, usize>) -> Result<Value, String> {
+    let mut hidden_cards = BTreeSet::new();
+    for zones in state.zones.values() {
+        let mut known: BTreeSet<&str> = zones.known_top.iter().map(String::as_str).collect();
+        known.extend(zones.known_draw.iter().map(String::as_str));
+        for copy in &zones.draw {
+            if !known.contains(copy.as_str()) {
+                hidden_cards.insert(copy.as_str());
+            }
+        }
+    }
+
+    let mut hidden_ids = BTreeSet::new();
+    for (id, trigger) in &state.reactions.triggers {
+        if trigger.card.as_ref().is_some_and(
+            |c| matches!(c, CardRef::Copy(copy) if hidden_cards.contains(copy.as_str())),
+        ) {
+            hidden_ids.insert(id.as_str());
+        }
+    }
+
+    let mut triggers = Vec::new();
+    for (id, trigger) in &state.reactions.triggers {
+        if hidden_ids.contains(id.as_str()) {
+            continue;
+        }
+        let rule = mechanics(rebase_history(raw_trigger_mechanics(trigger)?, hslots));
+        triggers.push(json!({
+            "rule": rule,
+            "one_shot": state.reactions.one_shots.contains(id),
+            "turn_uses_remaining": remaining_uses(trigger.max_per_turn, &state.reactions.turn_uses, id),
+            "combat_uses_remaining": remaining_uses(trigger.max_per_combat, &state.reactions.combat_uses, id),
+        }));
+    }
+
+    let order = reaction_ids(state)?;
+    let slots: HashMap<u64, usize> = order
+        .into_iter()
+        .enumerate()
+        .map(|(slot, id)| (id, slot))
+        .collect();
+
+    let mut batches = Vec::new();
+    let pending = &state.reactions.pending;
+    let mut idx = 0;
+    while idx < pending.len() {
+        let batch_id = pending[idx].batch;
+        let start = idx;
+        while idx < pending.len() && pending[idx].batch == batch_id {
+            idx += 1;
+        }
+        let mut batch_items = Vec::with_capacity(idx - start);
+        for reaction in &pending[start..idx] {
+            let body = mechanics(rebase_history(
+                runtime_rule_mechanics(&reaction.body)?,
+                hslots,
+            ));
+            let cond = mechanics(rebase_history(
+                crate::mechanics::condition_mechanics(&reaction.condition),
+                hslots,
+            ));
+            batch_items.push(json!({
+                "body": body,
+                "condition": cond,
+                "slot": slots[&reaction.id],
+            }));
+        }
+        batches.push(unordered_values(batch_items));
+    }
+
+    Ok(json!({
+        "triggers": bag_values(triggers),
+        "pending": ordered_values(batches),
+    }))
+}
+
+fn project_combat(combat: &Combat, cache: &StaticObservationCache) -> Result<Value, String> {
+    let legal = combat.legal_actions()?;
+    let (slots, activations) = build_combat_slots(combat, &legal, cache)?;
+
+    let mut activation_sources = Map::new();
+    for (act, norm_power) in activations {
+        let r = combat_action_ref(&act, Some(&slots))?;
+        activation_sources.insert(canonical_json(&r.to_value()), norm_power);
+    }
+
+    let zones = combat.state.zones(&combat.player)?;
+    let mut visible: Vec<&String> = Vec::new();
+    for pile in [
+        &zones.hand,
+        &zones.discard,
+        &zones.exhaust,
+        &zones.playing,
+        &zones.powers,
+        &zones.scry,
+        &zones.attached,
+        &zones.known_top,
+        &zones.known_draw,
+        &zones.supply,
+    ] {
+        visible.extend(pile.iter());
+    }
+
+    let mut cards = Map::new();
+    // Deduplicate per-call normalization for custom/synthetic cards not in StaticObservationCache.
+    let mut local_card_cache: HashMap<&str, Arc<Value>> = HashMap::new();
+    for copy in visible {
+        let card = combat.catalog.card_in_state(&combat.state, copy)?;
+        let val = if let Some(cached) = local_card_cache.get(card.key.as_str()) {
+            // Only reuse local_card_cache if it's from the immutable catalog (not a modified local copy).
+            if combat.catalog.definitions.get(&card.key) == Some(card) {
+                Arc::clone(cached)
+            } else {
+                cache.card_mechanics(card)?
+            }
+        } else {
+            let v = cache.card_mechanics(card)?;
+            if combat.catalog.definitions.get(&card.key) == Some(card) {
+                local_card_cache.insert(card.key.as_str(), Arc::clone(&v));
+            }
+            v
+        };
+        cards.insert(copy.clone(), (*val).clone());
+    }
+
+    let mut enemy_rules = Map::new();
+    for (id, pattern) in &combat.enemy_rules {
+        enemy_rules.insert(
+            id.clone(),
+            (*cache.enemy_pattern_mechanics(pattern)?).clone(),
+        );
+    }
+
+    let mut enemy_tracks = Map::new();
+    let mut enemy_intents = Map::new();
+    let host = m2b_host();
+    for (id, track) in &combat.enemy_tracks {
+        enemy_tracks.insert(
+            id.clone(),
+            serde_json::to_value(track).map_err(|e| format!("track serialize: {e}"))?,
+        );
+        let intent_val = match track.selection {
+            None => Value::Null,
+            Some(sel) => {
+                let pattern = &combat.enemy_rules[id];
+                let mv = EnemyPatternOps::move_for(pattern, track)?;
+                let status = EnemyMoveOps::idle_status(
+                    mv,
+                    &combat.state,
+                    &EnemyIntentOps::bindings(id, &combat.player),
+                    &host,
+                )?;
+                let mut val =
+                    (*cache.enemy_move_mechanics(pattern, sel.kind, sel.index, mv)?).clone();
+                if let Value::Object(ref mut m) = val {
+                    m.insert("idle_status".to_owned(), json!(status));
+                }
+                val
+            }
+        };
+        enemy_intents.insert(id.clone(), intent_val);
+    }
+
+    let ethereal_reactions: Vec<Value> = combat
+        .ethereal_reactions
+        .iter()
+        .map(|id| {
+            slots
+                .reactions
+                .get(id)
+                .map(|s| json!(s))
+                .ok_or_else(|| format!("missing ethereal reaction slot for {id}"))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+
+    let legal_refs: Vec<Value> = legal
+        .iter()
+        .map(|a| Ok(combat_action_ref(a, Some(&slots))?.to_value()))
+        .collect::<Result<Vec<_>, String>>()?;
+
+    let projected_state = project_state(&combat.state, &combat.end_protected, cache)?;
+
+    Ok(json!({
+        "state": projected_state,
+        "phase": combat.phase,
+        "turn": combat.turn,
+        "player": combat.player,
+        "encounter_reward": combat.encounter_reward.as_ref().map(raw_encounter_reward_mechanics),
+        "enemy_order": ordered_values(combat.enemy_order.iter().map(|e| json!(e)).collect()),
+        "cards": Value::Object(cards),
+        "enemy_rules": Value::Object(enemy_rules),
+        "enemy_tracks": Value::Object(enemy_tracks),
+        "pending_intents": ordered_values(combat.pending_intents.iter().map(|e| json!(e)).collect()),
+        "ethereal_reactions": unordered_values(ethereal_reactions),
+        "wrath_end_pending": combat.wrath_end_pending,
+        "enemy_intents": Value::Object(enemy_intents),
+        "remaining_enemies": ordered_values(combat.remaining_enemies.iter().map(|e| json!(e)).collect()),
+        "acting_enemy": combat.acting_enemy,
+        "legal_actions": unordered_values(legal_refs),
+        "activation_sources": Value::Object(activation_sources),
+        "combat_rules": combat_rules(),
+    }))
+}
+
+fn project_run(run: &Run, cache: &StaticObservationCache) -> Result<Value, String> {
+    let raw = run.observe()?;
+    let mut obj = match raw {
+        Value::Object(m) => m,
+        _ => return Err("Run::observe did not return an object".to_owned()),
+    };
+
+    let slots = build_run_slots(run, cache)?;
+    let bg = run.catalog.as_deref();
+
+    // Project :items
+    if let Some(Value::Object(items_obj)) = obj.get_mut("items") {
+        items_obj.insert(
+            "state".to_owned(),
+            project_state(&run.items.state, &[], cache)?,
+        );
+        wrap_field(items_obj, "deck", unordered_from_val);
+        if let Some(bottled) = items_obj.remove("bottled") {
+            let proj = match bottled {
+                Value::Object(assoc) => {
+                    let entries: Vec<Value> = assoc
+                        .into_iter()
+                        .map(|(key, copy)| {
+                            Ok(json!({
+                                "relic": resolve_relic_mechanics(&key, &run.items.relics, bg, cache)?,
+                                "copy": copy,
+                            }))
+                        })
+                        .collect::<Result<Vec<_>, String>>()?;
+                    bag_values(entries)
+                }
+                other => unordered_from_val(other),
+            };
+            items_obj.insert("bottled".to_owned(), proj);
+        }
+        wrap_field(items_obj, "relics", ordered_from_val);
+        if let Some(Value::Object(enc_rew)) = items_obj.get_mut("encounter_rewards") {
+            wrap_field(enc_rew, "unrevealed", unordered_from_val);
+        }
+        if let Some(pending) = items_obj.remove("pending") {
+            items_obj.insert("pending".to_owned(), project_offer(pending));
+        }
+        let item_legal_actions: Vec<Value> = run
+            .items
+            .legal_actions()?
+            .iter()
+            .map(|a| Ok(project_run_item_action_ref(a, &slots)?.to_value()))
+            .collect::<Result<Vec<_>, String>>()?;
+        items_obj.insert(
+            "legal_actions".to_owned(),
+            unordered_values(item_legal_actions),
+        );
+    }
+
+    // Project :combat
+    let projected_combat = match &run.combat {
+        Some(c) => project_combat(c, cache)?,
+        None => Value::Null,
+    };
+    obj.insert("combat".to_owned(), projected_combat);
+
+    // Project :map
+    if let Some(Value::Object(map_obj)) = obj.get_mut("map") {
+        wrap_field(map_obj, "rooms", unordered_from_val);
+        wrap_field(map_obj, "paths", unordered_from_val);
+    }
+
+    // Project :boss
+    if let Some(boss) = obj.remove("boss") {
+        let proj = match boss {
+            Value::Null => Value::Null,
+            Value::Object(mut bm) => {
+                bm.remove("key");
+                wrap_field(&mut bm, "members", ordered_from_val);
+                Value::Object(bm)
+            }
+            other => other,
+        };
+        obj.insert("boss".to_owned(), proj);
+    }
+
+    // Project :event & :opening
+    for field in ["event", "opening"] {
+        if let Some(ev) = obj.remove(field) {
+            let proj = project_event(ev, &run.items.relics, bg, cache)?;
+            obj.insert(field.to_owned(), proj);
+        }
+    }
+
+    // Project :shop
+    if let Some(shop) = obj.remove("shop") {
+        let proj = match shop {
+            Value::Null => Value::Null,
+            Value::Object(mut sm) => {
+                wrap_field(&mut sm, "stock", ordered_from_val);
+                Value::Object(sm)
+            }
+            other => other,
+        };
+        obj.insert("shop".to_owned(), proj);
+    }
+
+    // Project :rewards
+    if let Some(Value::Object(rew_obj)) = obj.get_mut("rewards") {
+        wrap_field(rew_obj, "unrevealed", unordered_from_val);
+        wrap_field(rew_obj, "bonus_potions", ordered_from_val);
+        if let Some(Value::Object(revealed)) = rew_obj.remove("revealed") {
+            let mut next_rev = Map::new();
+            for (k, v) in revealed {
+                next_rev.insert(k, project_offer(v));
+            }
+            rew_obj.insert("revealed".to_owned(), Value::Object(next_rev));
+        }
+    }
+
+    // Project :act_keys
+    wrap_field(&mut obj, "act_keys", unordered_from_val);
+
+    // Project :legal_actions
+    let run_legal: Vec<Value> = run
+        .legal_actions()?
+        .iter()
+        .map(|a| Ok(project_run_action_ref(run, a, &slots)?.to_value()))
+        .collect::<Result<Vec<_>, String>>()?;
+    obj.insert("legal_actions".to_owned(), unordered_values(run_legal));
+
+    // Normalize remaining raw mechanics (items.relics, items.cards, shop, rewards, boss, events).
+    // Skip re-traversing already-projected combat and items.state!
+    let combat_done = obj.remove("combat");
+    let items_state_done = obj
+        .get_mut("items")
+        .and_then(Value::as_object_mut)
+        .and_then(|m| m.remove("state"));
+
+    let mut normalized = match mechanics(Value::Object(obj)) {
+        Value::Object(m) => m,
+        _ => unreachable!(),
+    };
+
+    if let Some(c) = combat_done {
+        normalized.insert("combat".to_owned(), c);
+    }
+    if let Some(st) = items_state_done {
+        if let Some(Value::Object(items_obj)) = normalized.get_mut("items") {
+            items_obj.insert("state".to_owned(), st);
+        }
+    }
+
+    Ok(Value::Object(normalized))
+}
+
+fn option_slots(event_obs: &Value) -> HashMap<String, usize> {
+    let mut map = HashMap::new();
+    if let Some(opts) = event_obs.get("options").and_then(Value::as_array) {
+        for (idx, opt) in opts.iter().enumerate() {
+            if let Some(key) = opt.get("key").and_then(Value::as_str) {
+                map.insert(key.to_owned(), idx);
+            }
+        }
+    }
+    map
+}
+
+fn project_offer(offer: Value) -> Value {
+    let Value::Object(mut m) = offer else {
+        return offer;
+    };
+    for key in ["minimum", "maximum", "packs", "size"] {
+        if let Some(v) = m.get(key).cloned() {
+            if let Some(n) = v.as_i64() {
+                m.insert(key.to_owned(), literal_q("count", n));
+            }
+        }
+    }
+    for key in ["cards", "sources"] {
+        if m.contains_key(key) {
+            wrap_field(&mut m, key, ordered_from_val);
+        }
+    }
+    for key in ["candidates", "targets", "decks"] {
+        if m.contains_key(key) {
+            wrap_field(&mut m, key, unordered_from_val);
+        }
+    }
+    Value::Object(m)
+}
+
+fn project_event(
+    event: Value,
+    owned_relics: &BTreeMap<String, OwnedRelic>,
+    bg: Option<&BoardGameCatalog>,
+    cache: &StaticObservationCache,
+) -> Result<Value, String> {
+    let Value::Object(mut m) = event else {
+        return Ok(event);
+    };
+
+    let mut stages: Vec<String> = Vec::new();
+    if let Some(s) = m.get("stage").and_then(Value::as_str) {
+        stages.push(s.to_owned());
+    }
+    if let Some(opts) = m.get("options").and_then(Value::as_array) {
+        for opt in opts {
+            if let Some(ns) = opt.get("next_stage").and_then(Value::as_str) {
+                if !stages.iter().any(|s| s == ns) {
+                    stages.push(ns.to_owned());
+                }
+            }
+        }
+    }
+    let stage_slots: HashMap<String, usize> = stages
+        .into_iter()
+        .enumerate()
+        .map(|(i, s)| (s, i))
+        .collect();
+
+    m.remove("key");
+    let stage_slot = m
+        .get("stage")
+        .and_then(Value::as_str)
+        .and_then(|s| stage_slots.get(s).copied());
+    m.insert("stage".to_owned(), json!(stage_slot));
+
+    let rev_relic = match m.remove("revealed_relic") {
+        Some(Value::String(key)) => resolve_relic_mechanics(&key, owned_relics, bg, cache)?,
+        Some(Value::Null) | None => Value::Null,
+        Some(other) => other,
+    };
+    m.insert("revealed_relic".to_owned(), rev_relic);
+
+    wrap_field(&mut m, "revealed_cards", ordered_from_val);
+
+    let mut opt_map = Map::new();
+    if let Some(Value::Array(opts)) = m.remove("options") {
+        for (slot, opt) in opts.into_iter().enumerate() {
+            let proj_opt = project_event_option(opt, &stage_slots, owned_relics, bg, cache)?;
+            opt_map.insert(slot.to_string(), proj_opt);
+        }
+    }
+    m.insert(
+        "options".to_owned(),
+        json!({ "ordering": "unordered", "items": Value::Object(opt_map) }),
+    );
+
+    Ok(Value::Object(m))
+}
+
+fn project_event_option(
+    option: Value,
+    stage_slots: &HashMap<String, usize>,
+    owned_relics: &BTreeMap<String, OwnedRelic>,
+    bg: Option<&BoardGameCatalog>,
+    cache: &StaticObservationCache,
+) -> Result<Value, String> {
+    let Value::Object(mut m) = option else {
+        return Ok(option);
+    };
+    m.remove("key");
+
+    let stage_slot = m
+        .get("stage")
+        .and_then(Value::as_str)
+        .and_then(|s| stage_slots.get(s).copied())
+        .ok_or_else(|| "event option missing stage in stage_slots".to_owned())?;
+    m.insert("stage".to_owned(), json!(stage_slot));
+
+    let next_slot = m
+        .get("next_stage")
+        .and_then(Value::as_str)
+        .and_then(|s| stage_slots.get(s).copied());
+    m.insert("next_stage".to_owned(), json!(next_slot));
+
+    if let Some(Value::Object(reqs)) = m.get_mut("requirements") {
+        wrap_field(reqs, "die_faces", unordered_from_val);
+    }
+
+    let mut effects = Vec::new();
+    if let Some(Value::Array(raw_effects)) = m.remove("effects") {
+        for rule in raw_effects {
+            if let Value::Object(mut rm) = rule {
+                let relic_val = match rm.remove("relic") {
+                    Some(Value::String(key)) => {
+                        resolve_relic_mechanics(&key, owned_relics, bg, cache)?
+                    }
+                    Some(Value::Null) | None => Value::Null,
+                    Some(other) => other,
+                };
+                rm.insert("relic".to_owned(), relic_val);
+                wrap_field(&mut rm, "rarities", unordered_from_val);
+                effects.push(Value::Object(rm));
+            } else {
+                effects.push(rule);
+            }
+        }
+    }
+    m.insert("effects".to_owned(), ordered_values(effects));
+
+    Ok(Value::Object(m))
+}
+
+fn resolve_relic_mechanics(
+    key: &str,
+    owned_relics: &BTreeMap<String, OwnedRelic>,
+    bg: Option<&BoardGameCatalog>,
+    cache: &StaticObservationCache,
+) -> Result<Value, String> {
+    if let Some(owned) = owned_relics.get(key) {
+        return Ok((*cache.relic_mechanics(&owned.relic)?).clone());
+    }
+    if let Some(cached) = cache.relic_by_key(key) {
+        return Ok((*cached).clone());
+    }
+    if let Some(relic) = bg.and_then(|c| c.relic(key)) {
+        return Ok((*cache.relic_mechanics(relic)?).clone());
+    }
+    Ok(json!({ "op": "unresolved_relic" }))
+}
+
+// ---------------------------------------------------------------------------
+// Static Rule Blocks (Combat / Orb / Miracle / Poison Rules)
+// ---------------------------------------------------------------------------
+
+fn combat_rules() -> Value {
+    json!({
+        "hits": {
+            "additive_bonuses_before_status": true,
+            "weak_penalty": literal_q("damage", 1),
+            "vulnerable_multiplier": literal_q("count", 2),
+            "together": "cancel",
+            "token_consumption": "once_per_hit_group",
+            "zero_hit_declaration_consumes_tokens": true,
+        },
+        "block_reset": {
+            "player": "start_turn",
+            "enemy": "enemy_reset",
+        },
+        "trigger_usage": "on_queue",
+        "trigger_window_stats": "before_evaluation",
+    })
+}
+
+fn observe_orb_rules(state: &State) -> Value {
+    let mut supply = Map::new();
+    let mut effects = Map::new();
+    for orb in [OrbType::Dark, OrbType::Frost, OrbType::Lightning] {
+        let name = OrbsOps::orb_type_name(orb);
+        supply.insert(
+            name.to_owned(),
+            json!({
+                "capacity": OrbsOps::supply_cap(orb),
+                "remaining": OrbsOps::remaining(state, orb),
+            }),
+        );
+        let passive = match orb {
+            OrbType::Dark => Value::Null,
+            OrbType::Frost => json!({
+                "op": "gain_block",
+                "target": {"binding": "self"},
+                "amount": literal_q("block", 1),
+            }),
+            OrbType::Lightning => json!({
+                "op": "damage",
+                "target": {"binding": "chosen_enemy"},
+                "source": {"binding": "self"},
+                "amount": literal_q("damage", 1),
+            }),
+        };
+        let evoke = match orb {
+            OrbType::Dark => json!({
+                "op": "damage",
+                "target": {"binding": "chosen_enemy"},
+                "source": {"binding": "self"},
+                "amount": {
+                    "op": "add",
+                    "unit": "damage",
+                    "left": literal_q("damage", 3),
+                    "right": {
+                        "op": "as",
+                        "unit": "damage",
+                        "input": {
+                            "op": "resource",
+                            "unit": "count",
+                            "actor": {"binding": "self"},
+                            "resource": "power_count",
+                        },
+                    },
+                },
+            }),
+            OrbType::Frost => json!({
+                "op": "gain_block",
+                "target": {"binding": "self"},
+                "amount": literal_q("block", 1),
+            }),
+            OrbType::Lightning => json!({
+                "op": "damage",
+                "target": {"binding": "chosen_enemy"},
+                "source": {"binding": "self"},
+                "amount": literal_q("damage", 2),
+            }),
+        };
+        effects.insert(
+            name.to_owned(),
+            json!({
+                "end_turn": passive,
+                "evoke": evoke,
+            }),
+        );
+    }
+    json!({
+        "supply": Value::Object(supply),
+        "effects": Value::Object(effects),
+    })
+}
+
+fn miracle_rules() -> Value {
+    json!({
+        "capacity": literal_q("count", Actor::MIRACLE_CAP),
+        "use": {
+            "tokens_spent": literal_q("count", 1),
+            "energy_gained": literal_q("energy", 1),
+        },
+        "ordinary_energy_cap": literal_q("energy", Actor::ENERGY_CAP),
+        "direct_card_payment": "energy_first_then_miracles",
+        "token_lifetime": "combat",
+    })
+}
+
+fn poison_rules() -> Value {
+    json!({
+        "resource": "poison",
+        "capacity": literal_q("poison", PoisonOps::CAPACITY),
+        "scope": "all_enemies",
+        "scarce_area_allocation": "random_target_order",
+        "end_turn": {
+            "op": "proc_poison",
+            "resource": "poison",
+            "hp_per_token": literal_q("hp", 1),
+            "consumes_tokens": false,
+            "ignores_block": true,
+            "targets": "all_poisoned_enemies",
+        },
+    })
+}
+
+// ---------------------------------------------------------------------------
+// `ModelObservation.mechanics/1` & `mechanics_with_history/2`
+// ---------------------------------------------------------------------------
+
+/// Rebases `play_history_card_copy` `history_id` -> `history_slot` and applies `mechanics/1`.
+pub fn mechanics_with_history(value: Value, history: &[CardHistoryEntry]) -> Value {
+    let slots = history_slots(history);
+    mechanics(rebase_history(value, &slots))
+}
+
+fn rebase_history(value: Value, slots: &HashMap<i64, usize>) -> Value {
+    match value {
+        Value::Object(mut m) => {
+            if m.get("op").and_then(Value::as_str) == Some("play_history_card_copy")
+                && m.contains_key("history_id")
+            {
+                let hid = m.remove("history_id").and_then(|v| v.as_i64());
+                let slot = hid.and_then(|id| slots.get(&id).copied());
+                m.insert("history_slot".to_owned(), json!(slot));
+                return Value::Object(m);
+            }
+            if m.get("ordering").and_then(Value::as_str) == Some("unordered")
+                && m.get("multiplicities").is_some_and(Value::is_array)
+            {
+                if let Some(Value::Array(entries)) = m.remove("multiplicities") {
+                    let mut counts: BTreeMap<String, (Value, usize)> = BTreeMap::new();
+                    for entry in entries {
+                        if let Value::Object(mut em) = entry {
+                            let key =
+                                rebase_history(em.remove("key").unwrap_or(Value::Null), slots);
+                            let count =
+                                em.get("count").and_then(Value::as_u64).unwrap_or(1) as usize;
+                            let canon = canonical_json(&key);
+                            counts
+                                .entry(canon)
+                                .and_modify(|(_, c)| *c += count)
+                                .or_insert((key, count));
+                        }
+                    }
+                    let mult: Vec<Value> = counts
+                        .into_values()
+                        .map(|(k, c)| json!({ "key": k, "count": c }))
+                        .collect();
+                    m.insert("multiplicities".to_owned(), Value::Array(mult));
+                }
+                return Value::Object(m);
+            }
+            let mut next = Map::with_capacity(m.len());
+            for (k, v) in m {
+                next.insert(k, rebase_history(v, slots));
+            }
+            Value::Object(next)
+        }
+        Value::Array(items) => Value::Array(
+            items
+                .into_iter()
+                .map(|v| rebase_history(v, slots))
+                .collect(),
+        ),
+        other => other,
+    }
+}
+
+/// Normalizes rule parameters for models matching `Spire.ModelObservation.mechanics/1`.
+pub fn mechanics(value: Value) -> Value {
+    match value {
+        Value::Object(mut m) => {
+            // 1. Unordered set: %{ordering: :unordered, items: [...]}
+            if m.get("ordering").and_then(Value::as_str) == Some("unordered")
+                && m.get("items").is_some_and(Value::is_array)
+            {
+                let items = match m.remove("items") {
+                    Some(Value::Array(arr)) => arr.into_iter().map(mechanics).collect(),
+                    _ => Vec::new(),
+                };
+                return unordered_values(items);
+            }
+
+            // 2. Bag: %{ordering: :unordered, multiplicities: [...]}
+            if m.get("ordering").and_then(Value::as_str) == Some("unordered")
+                && m.get("multiplicities").is_some_and(Value::is_array)
+            {
+                let entries = match m.remove("multiplicities") {
+                    Some(Value::Array(arr)) => arr,
+                    _ => Vec::new(),
+                };
+                let mut counts: BTreeMap<String, (Value, usize)> = BTreeMap::new();
+                for entry in entries {
+                    if let Value::Object(mut em) = entry {
+                        let key = mechanics(em.remove("key").unwrap_or(Value::Null));
+                        let count = em.get("count").and_then(Value::as_u64).unwrap_or(1) as usize;
+                        let canon = canonical_json(&key);
+                        counts
+                            .entry(canon)
+                            .and_modify(|(_, c)| *c += count)
+                            .or_insert((key, count));
+                    }
+                }
+                let mult: Vec<Value> = counts
+                    .into_values()
+                    .map(|(k, c)| json!({ "key": k, "count": c }))
+                    .collect();
+                return json!({
+                    "ordering": "unordered",
+                    "multiplicities": mult,
+                });
+            }
+
+            // 3. Trigger: %{event: _, max_per_turn: _, max_per_combat: _}
+            if m.contains_key("event")
+                && m.contains_key("max_per_turn")
+                && m.contains_key("max_per_combat")
+            {
+                wrap_int_literal(&mut m, "max_per_turn", "count");
+                wrap_int_literal(&mut m, "max_per_combat", "count");
+                return map_values(m, mechanics);
+            }
+
+            // 4. DieControl: %{mode: _, delta: _, max_uses: _, condition: _}
+            if m.contains_key("mode")
+                && m.contains_key("delta")
+                && m.contains_key("max_uses")
+                && m.contains_key("condition")
+            {
+                wrap_int_literal(&mut m, "delta", "die_step");
+                wrap_int_literal(&mut m, "max_uses", "count");
+                return map_values(m, mechanics);
+            }
+
+            // 5. Card: %{intrinsic: triggers, on_scry_discard: scry, on_draw: draw, tags: tags}
+            if m.get("intrinsic").is_some_and(Value::is_array)
+                && m.contains_key("on_scry_discard")
+                && m.contains_key("on_draw")
+                && m.contains_key("tags")
+            {
+                let triggers = match m.remove("intrinsic") {
+                    Some(Value::Array(arr)) => arr,
+                    _ => Vec::new(),
+                };
+                let scry = m.remove("on_scry_discard").unwrap_or(Value::Null);
+                let draw = m.remove("on_draw").unwrap_or(Value::Null);
+                let tags = m.remove("tags").unwrap_or(Value::Array(Vec::new()));
+
+                let mut combined = Vec::with_capacity(triggers.len() + 2);
+                for t in triggers {
+                    if let Value::Object(mut tm) = t {
+                        tm.insert("timing".to_owned(), json!("queued"));
+                        combined.push(Value::Object(tm));
+                    } else {
+                        combined.push(t);
+                    }
+                }
+                if !scry.is_null() {
+                    combined.push(json!({
+                        "event": "scry_discard",
+                        "timing": "inline",
+                        "body": scry,
+                    }));
+                }
+                if !draw.is_null() {
+                    combined.push(json!({
+                        "event": "card_drawn",
+                        "timing": "inline",
+                        "body": draw,
+                    }));
+                }
+                m.insert("intrinsic".to_owned(), bag_values(combined));
+                m.insert("tags".to_owned(), unordered_from_val(tags));
+                return map_values(m, mechanics);
+            }
+
+            let op = m.get("op").and_then(Value::as_str).map(str::to_owned);
+
+            // 6. card_play_budget
+            if op.as_deref() == Some("card_play_budget")
+                && m.get("exempt_tags").is_some_and(Value::is_array)
+            {
+                wrap_field(&mut m, "exempt_tags", unordered_from_val);
+                m.insert("persists_at_zero".to_owned(), json!(true));
+                return map_values(m, mechanics);
+            }
+
+            // 7. gt(played_card(retained_last_turn), literal(0)) -> played_card_retained
+            if op.as_deref() == Some("gt") {
+                if let Some(Value::Array(args)) = m.get("arguments") {
+                    if args.len() == 2
+                        && args[0].get("op").and_then(Value::as_str) == Some("played_card")
+                        && args[0].get("resource").and_then(Value::as_str)
+                            == Some("retained_last_turn")
+                        && args[1].get("op").and_then(Value::as_str) == Some("literal")
+                        && args[1].get("value").and_then(Value::as_i64) == Some(0)
+                    {
+                        return json!({ "op": "played_card_retained" });
+                    }
+                }
+            }
+
+            // 8. scale(as(inner)) -> as(scale(inner))
+            if op.as_deref() == Some("scale")
+                && m.contains_key("unit")
+                && m.get("input")
+                    .and_then(|v| v.get("op"))
+                    .and_then(Value::as_str)
+                    == Some("as")
+            {
+                let unit = m.get("unit").cloned().unwrap_or(Value::Null);
+                if let Some(Value::Object(mut as_obj)) = m.remove("input") {
+                    let inner_input = as_obj.remove("input").unwrap_or(Value::Null);
+                    let inner_unit = inner_input.get("unit").cloned().unwrap_or(Value::Null);
+                    m.insert("unit".to_owned(), inner_unit);
+                    m.insert("input".to_owned(), inner_input);
+                    return json!({
+                        "op": "as",
+                        "unit": unit,
+                        "input": mechanics(Value::Object(m)),
+                    });
+                }
+            }
+
+            // 9. choose_cards with maximum == literal(1) -> timing: "sequential"
+            if op.as_deref() == Some("choose_cards")
+                && m.get("maximum")
+                    .and_then(|v| v.get("op"))
+                    .and_then(Value::as_str)
+                    == Some("literal")
+                && m.get("maximum")
+                    .and_then(|v| v.get("value"))
+                    .and_then(Value::as_i64)
+                    == Some(1)
+            {
+                m.insert("timing".to_owned(), json!("sequential"));
+                return map_values(m, mechanics);
+            }
+
+            // 10. subtract with integer floor
+            if op.as_deref() == Some("subtract") && m.get("floor").is_some_and(Value::is_i64) {
+                let unit = m
+                    .get("unit")
+                    .and_then(Value::as_str)
+                    .unwrap_or("count")
+                    .to_owned();
+                wrap_int_literal(&mut m, "floor", &unit);
+                return map_values(m, mechanics);
+            }
+
+            // 11. scale with integer factor
+            if op.as_deref() == Some("scale") && m.get("factor").is_some_and(Value::is_i64) {
+                wrap_int_literal(&mut m, "factor", "count");
+                return map_values(m, mechanics);
+            }
+
+            // 12. EnemyMove: %{faces: [...], intent: _, branches: _} without face_probability
+            if m.get("faces").is_some_and(Value::is_array)
+                && m.contains_key("intent")
+                && m.contains_key("branches")
+                && !m.contains_key("face_probability")
+            {
+                let faces: Vec<i64> = m
+                    .get("faces")
+                    .and_then(Value::as_array)
+                    .map(|arr| arr.iter().filter_map(Value::as_i64).collect())
+                    .unwrap_or_default();
+                let mask: Vec<Value> = (1..=6).map(|f| json!(faces.contains(&f))).collect();
+                let favorable = faces.len();
+                m.insert("faces".to_owned(), Value::Array(mask));
+                m.insert(
+                    "face_probability".to_owned(),
+                    json!({ "favorable": favorable, "total": 6 }),
+                );
+                wrap_field(&mut m, "branches", ordered_from_val);
+                return map_values(m, mechanics);
+            }
+
+            // 13. sequence
+            if op.as_deref() == Some("sequence") && m.get("effects").is_some_and(Value::is_array) {
+                wrap_field(&mut m, "effects", ordered_from_val);
+                return map_values(m, mechanics);
+            }
+
+            // 14. Relic run_hooks
+            if m.get("run_hooks").is_some_and(Value::is_array) {
+                let hooks = match m.remove("run_hooks") {
+                    Some(Value::Array(arr)) => arr
+                        .into_iter()
+                        .map(|h| {
+                            if let Value::Object(mut hm) = h {
+                                wrap_field(&mut hm, "effects", ordered_from_val);
+                                Value::Object(hm)
+                            } else {
+                                h
+                            }
+                        })
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                m.insert("run_hooks".to_owned(), ordered_values(hooks));
+                return map_values(m, mechanics);
+            }
+
+            // 15. EnemyPattern: %{script: [...], die_moves: [...]}
+            if m.get("script").is_some_and(Value::is_array) && m.contains_key("die_moves") {
+                wrap_field(&mut m, "script", ordered_from_val);
+                wrap_field(&mut m, "die_moves", ordered_from_val);
+                return map_values(m, mechanics);
+            }
+
+            // 16. Power: %{blocked_gains: [...]}
+            if m.get("blocked_gains").is_some_and(Value::is_array) {
+                wrap_field(&mut m, "blocked_gains", unordered_from_val);
+                for key in [
+                    "triggers",
+                    "turn_bonuses",
+                    "reset_retention",
+                    "card_bonuses",
+                    "hit_bonuses",
+                    "orb_modifiers",
+                ] {
+                    if m.contains_key(key) {
+                        wrap_field(&mut m, key, bag_from_val);
+                    }
+                }
+                for key in ["card_rules", "death_arrival"] {
+                    if m.contains_key(key) {
+                        wrap_field(&mut m, key, ordered_from_val);
+                    }
+                }
+                return map_values(m, mechanics);
+            }
+
+            // 17. EnemyDefinition: %{starting_hp: _, pattern: _, traits: [...]}
+            if m.contains_key("starting_hp")
+                && m.contains_key("pattern")
+                && m.get("traits").is_some_and(Value::is_array)
+            {
+                wrap_field(&mut m, "traits", unordered_from_val);
+                return map_values(m, mechanics);
+            }
+
+            // 18. summon_enemy
+            if op.as_deref() == Some("summon_enemy") && m.get("roster").is_some_and(Value::is_array)
+            {
+                let is_ordered = m.get("selection").and_then(Value::as_str) == Some("ordered");
+                if is_ordered {
+                    wrap_field(&mut m, "roster", ordered_from_val);
+                } else {
+                    wrap_field(&mut m, "roster", bag_from_val);
+                }
+                return map_values(m, mechanics);
+            }
+
+            // 19. EnemyRecovery: %{heal: _, next_index: _, clear: [...]}
+            if m.contains_key("heal")
+                && m.contains_key("next_index")
+                && m.get("clear").is_some_and(Value::is_array)
+            {
+                wrap_field(&mut m, "clear", unordered_from_val);
+                return map_values(m, mechanics);
+            }
+
+            // Default object recursion
+            map_values(m, mechanics)
+        }
+        Value::Array(items) => Value::Array(items.into_iter().map(mechanics).collect()),
+        other => other,
+    }
+}
+
+fn wrap_int_literal(m: &mut Map<String, Value>, key: &str, unit: &str) {
+    if let Some(n) = m.get(key).and_then(Value::as_i64) {
+        m.insert(key.to_owned(), literal_q(unit, n));
+    }
+}
+
+fn wrap_field<F>(m: &mut Map<String, Value>, key: &str, f: F)
+where
+    F: FnOnce(Value) -> Value,
+{
+    if let Some(v) = m.remove(key) {
+        m.insert(key.to_owned(), f(v));
+    }
+}
+
+fn map_values<F>(m: Map<String, Value>, mut f: F) -> Value
+where
+    F: FnMut(Value) -> Value,
+{
+    let mut out = Map::with_capacity(m.len());
+    for (k, v) in m {
+        out.insert(k, f(v));
+    }
+    Value::Object(out)
+}
+
+fn ordered_values(items: Vec<Value>) -> Value {
+    json!({
+        "ordering": "ordered",
+        "items": items,
+    })
+}
+
+fn ordered_from_val(v: Value) -> Value {
+    match v {
+        Value::Array(items) => ordered_values(items),
+        other => other,
+    }
+}
+
+fn unordered_values(items: Vec<Value>) -> Value {
+    let mut keyed: BTreeMap<String, Value> = BTreeMap::new();
+    for item in items {
+        let canon = canonical_json(&item);
+        keyed.entry(canon).or_insert(item);
+    }
+    json!({
+        "ordering": "unordered",
+        "items": keyed.into_values().collect::<Vec<_>>(),
+    })
+}
+
+fn unordered_from_val(v: Value) -> Value {
+    match v {
+        Value::Array(items) => unordered_values(items),
+        other => other,
+    }
+}
+
+fn bag_values(items: Vec<Value>) -> Value {
+    let mut counts: BTreeMap<String, (Value, usize)> = BTreeMap::new();
+    for item in items {
+        let canon = canonical_json(&item);
+        counts
+            .entry(canon)
+            .and_modify(|(_, c)| *c += 1)
+            .or_insert((item, 1));
+    }
+    let entries: Vec<Value> = counts
+        .into_values()
+        .map(|(k, c)| json!({ "key": k, "count": c }))
+        .collect();
+    json!({
+        "ordering": "unordered",
+        "multiplicities": entries,
+    })
+}
+
+fn bag_from_val(v: Value) -> Value {
+    match v {
+        Value::Array(items) => bag_values(items),
+        other => other,
+    }
+}
+
+// Keep unused import check clean if DieControl is only referenced via mechanics
+#[allow(dead_code)]
+fn _assert_die_control_ref(_: &DieControl) {}
