@@ -7696,7 +7696,7 @@ mod tests {
 
     #[test]
     fn round_trips_all_combat_documents_in_elixir_codec_v1_fixture() {
-        let fixture_json = include_str!("../../../../sim/test/fixtures/codec_v1.json");
+        let fixture_json = include_str!("../tests/fixtures/codec_v1.json");
         let fixture: Value = serde_json::from_str(fixture_json).unwrap();
         let obj = fixture.as_object().unwrap();
 
@@ -7819,7 +7819,7 @@ mod tests {
     #[test]
     fn golden_codec_v1_completes_all_16_run_kinds_bit_for_bit() {
         let golden: Value =
-            serde_json::from_str(include_str!("../../../../sim/test/fixtures/codec_v1.json"))
+            serde_json::from_str(include_str!("../tests/fixtures/codec_v1.json"))
                 .unwrap();
 
         let item_act_canonical = serde_json::to_string(&golden["run_item_action"]).unwrap();
@@ -7845,7 +7845,7 @@ mod tests {
     #[test]
     fn run_codec_defaults_and_retired_field_rejections_and_populated_roundtrips() {
         let golden: Value =
-            serde_json::from_str(include_str!("../../../../sim/test/fixtures/codec_v1.json"))
+            serde_json::from_str(include_str!("../tests/fixtures/codec_v1.json"))
                 .unwrap();
 
         // Retired fields in run_items

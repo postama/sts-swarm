@@ -2,7 +2,7 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use common::oracle::ElixirOracle;
+use common::fixtures::repo_root;
 use spire_core::ast::{
     CardFilter, CardRef, Condition, EnemySelection, Quantity, QuantityExpr, StructTag, Target,
 };
@@ -20,7 +20,7 @@ use spire_core::types::{
 };
 
 fn load_bg_catalog() -> BoardGameCatalog {
-    let path = ElixirOracle::repo_root()
+    let path = repo_root()
         .join("rust")
         .join("data")
         .join("board_game_catalog.json");

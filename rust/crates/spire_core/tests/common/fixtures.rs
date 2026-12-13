@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
@@ -5,12 +7,18 @@ use std::path::PathBuf;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::oracle::ElixirOracle;
+pub fn repo_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .and_then(|p| p.parent())
+        .and_then(|p| p.parent())
+        .expect("spire_core lives under rust/crates/spire_core")
+        .to_path_buf()
+}
 
 pub fn sim_fixtures_dir() -> PathBuf {
-    ElixirOracle::repo_root()
-        .join("sim")
-        .join("test")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
         .join("fixtures")
 }
 

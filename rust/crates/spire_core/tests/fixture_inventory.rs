@@ -1,15 +1,14 @@
 mod common;
 
 use common::fixtures::{
-    load_fixture, load_fixture_value, ChoicesFixtureSuite, CombatFixtureSuite, DieFixtureSuite,
-    ReactionsFixtureSuite,
+    load_fixture, load_fixture_value, repo_root, ChoicesFixtureSuite, CombatFixtureSuite,
+    DieFixtureSuite, ReactionsFixtureSuite,
 };
-use common::oracle::ElixirOracle;
 use spire_core::catalog::BoardGameCatalog;
 
 #[test]
 fn sim_fixtures_and_catalog_parse_cleanly() {
-    let catalog_path = ElixirOracle::repo_root()
+    let catalog_path = repo_root()
         .join("rust")
         .join("data")
         .join("board_game_catalog.json");
