@@ -62,9 +62,41 @@ pub struct PreparedFrame {
 #[derive(Debug, Clone, PartialEq)]
 pub struct FastPreparedEntity {
     pub fields: [f32; ENTITY_FIELD_WIDTH],
-    pub tokens: Vec<EncodedToken>,
+    tokens: Vec<EncodedToken>,
     /// Optional O(1) deduplication key for static/identical entities (e.g. duplicate cards).
     pub(crate) dedup_key: Option<u64>,
+}
+
+impl FastPreparedEntity {
+    pub fn new(fields: [f32; ENTITY_FIELD_WIDTH], tokens: Vec<EncodedToken>) -> Self {
+        Self {
+            fields,
+            tokens,
+            dedup_key: None,
+        }
+    }
+
+    pub(crate) fn with_dedup_key(
+        fields: [f32; ENTITY_FIELD_WIDTH],
+        tokens: Vec<EncodedToken>,
+        dedup_key: Option<u64>,
+    ) -> Self {
+        Self {
+            fields,
+            tokens,
+            dedup_key,
+        }
+    }
+
+    pub fn tokens(&self) -> &[EncodedToken] {
+        &self.tokens
+    }
+
+    /// Mutable access to tokens, invalidating any cached static `dedup_key`.
+    pub fn tokens_mut(&mut self) -> &mut Vec<EncodedToken> {
+        self.dedup_key = None;
+        &mut self.tokens
+    }
 }
 
 /// Pre-tokenized action for zero-JSON, zero-String-lookup `B=1` tactical inference.
@@ -309,6 +341,7 @@ pub fn prepare_batch(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Sti2Batc
     let mut join_offsets = vec![0usize; choices + 1];
 
     for (b, frame) in frames.iter().enumerate() {
+        let live_entities = frame.entities.len();
         for (e, entity) in frame.entities.iter().enumerate() {
             let row = b * entities + e;
             entity_fields[row * ENTITY_FIELD_WIDTH..(row + 1) * ENTITY_FIELD_WIDTH]
@@ -316,6 +349,11 @@ pub fn prepare_batch(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Sti2Batc
             entity_mask[row] = 1.0;
         }
         for (m, &slot) in frame.actors.iter().enumerate() {
+            if slot < 0 || (slot as usize) >= live_entities {
+                return Err(format!(
+                    "Frame[{b}] actor[{m}] entity index {slot} out of bounds for entities={live_entities}"
+                ));
+            }
             let idx = b * actors + m;
             actor_entity_idx[idx] = slot;
             actor_mask[idx] = 1.0;
@@ -336,6 +374,12 @@ pub fn prepare_batch(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Sti2Batc
                 actor_deltas[d_idx..d_idx + ACTOR_DELTA_WIDTH].copy_from_slice(delta);
             }
             for (m, &aff) in action.affected.iter().enumerate() {
+                if aff != 0.0 && m >= frame.actors.len() {
+                    return Err(format!(
+                        "Frame[{b}] action[{a}] affected actor {m} out of bounds for actors={}",
+                        frame.actors.len()
+                    ));
+                }
                 actor_affected[row * actors + m] = aff;
             }
             legal_mask[row] = 1.0;
@@ -345,9 +389,13 @@ pub fn prepare_batch(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Sti2Batc
                 action.joins.iter().filter(|j| j.weight != 0.0).collect();
             sorted_joins.sort_by_key(|j| (j.channel, j.slot));
             for j in sorted_joins {
-                if j.channel < 0 || j.channel >= JOIN_CHANNELS as i32 || j.slot < 0 {
+                if j.channel < 0
+                    || j.channel >= JOIN_CHANNELS as i32
+                    || j.slot < 0
+                    || (j.slot as usize) >= live_entities
+                {
                     return Err(format!(
-                        "Invalid action join: slot={}, channel={}",
+                        "Invalid action join: slot={}, channel={} for entities={live_entities}",
                         j.slot, j.channel
                     ));
                 }
@@ -527,59 +575,144 @@ pub fn unpack_sti2(bytes: &[u8]) -> Result<Sti2Batch, String> {
         let byte_len = count
             .checked_mul(4)
             .ok_or_else(|| "STI2 buffer size overflow".to_string())?;
-        if *off + byte_len > bytes.len() {
+        let end = off
+            .checked_add(byte_len)
+            .ok_or_else(|| "STI2 offset overflow".to_string())?;
+        if end > bytes.len() {
             return Err("Truncated STI2 input buffer".to_string());
         }
         let mut out = Vec::with_capacity(count);
         for i in 0..count {
             out.push(read_i32(*off + i * 4));
         }
-        *off += byte_len;
+        *off = end;
         Ok(out)
     };
     let take_f32 = |off: &mut usize, count: usize| -> Result<Vec<f32>, String> {
         let byte_len = count
             .checked_mul(4)
             .ok_or_else(|| "STI2 buffer size overflow".to_string())?;
-        if *off + byte_len > bytes.len() {
+        let end = off
+            .checked_add(byte_len)
+            .ok_or_else(|| "STI2 offset overflow".to_string())?;
+        if end > bytes.len() {
             return Err("Truncated STI2 input buffer".to_string());
         }
         let mut out = Vec::with_capacity(count);
         for i in 0..count {
-            out.push(read_f32(*off + i * 4));
+            let v = read_f32(*off + i * 4);
+            if !v.is_finite() {
+                return Err("Non-finite float in STI2 buffer".to_string());
+            }
+            out.push(v);
         }
-        *off += byte_len;
+        *off = end;
         Ok(out)
     };
 
-    let tokens = take_i32(&mut offset, token_count * 3)?;
+    let token_triples = token_count
+        .checked_mul(3)
+        .ok_or_else(|| "STI2 token count overflow".to_string())?;
+    let entity_field_floats = board
+        .checked_mul(ENTITY_FIELD_WIDTH)
+        .ok_or_else(|| "STI2 entity fields overflow".to_string())?;
+    let action_scalar_floats = choices
+        .checked_mul(ACTION_SCALAR_WIDTH)
+        .ok_or_else(|| "STI2 action scalars overflow".to_string())?;
+    let actor_delta_floats = deltas
+        .checked_mul(ACTOR_DELTA_WIDTH)
+        .ok_or_else(|| "STI2 actor deltas overflow".to_string())?;
+
+    let tokens = take_i32(&mut offset, token_triples)?;
     let token_owners = take_i32(&mut offset, token_count)?;
     let entity_owners = take_i32(&mut offset, board)?;
-    let entity_fields = take_f32(&mut offset, board * ENTITY_FIELD_WIDTH)?;
+    let entity_fields = take_f32(&mut offset, entity_field_floats)?;
     let entity_mask = take_f32(&mut offset, board)?;
     let actor_entity_idx = take_i32(&mut offset, actor_count)?;
     let actor_mask = take_f32(&mut offset, actor_count)?;
     let action_owners = take_i32(&mut offset, choices)?;
-    let action_scalars = take_f32(&mut offset, choices * ACTION_SCALAR_WIDTH)?;
-    let actor_deltas = take_f32(&mut offset, deltas * ACTOR_DELTA_WIDTH)?;
+    let action_scalars = take_f32(&mut offset, action_scalar_floats)?;
+    let actor_deltas = take_f32(&mut offset, actor_delta_floats)?;
     let actor_affected = take_f32(&mut offset, deltas)?;
     let legal_mask = take_f32(&mut offset, choices)?;
 
-    for i in 0..actor_count {
-        if actor_mask[i] != 0.0 {
-            let idx = actor_entity_idx[i];
-            if idx < 0 || (idx as usize) >= entities {
+    // Validate owner domains: owners must be non-negative and bounded.
+    let max_expected_owner = board
+        .checked_add(choices)
+        .ok_or_else(|| "STI2 owner domain overflow".to_string())?;
+    for &o in token_owners
+        .iter()
+        .chain(entity_owners.iter())
+        .chain(action_owners.iter())
+    {
+        if o < 0 || (o as usize) > max_expected_owner {
+            return Err(format!(
+                "Invalid STI2 owner id {o} (max={max_expected_owner})"
+            ));
+        }
+    }
+
+    // Validate contiguous prefix masks and frame-local entity/action/actor references.
+    let validate_prefix = |slice: &[f32], min_live: usize, label: &str| -> Result<usize, String> {
+        let mut live = 0usize;
+        let mut saw_zero = false;
+        for &m in slice {
+            if m == 1.0 {
+                if saw_zero {
+                    return Err(format!("Non-contiguous STI2 {label} mask"));
+                }
+                live += 1;
+            } else if m == 0.0 {
+                saw_zero = true;
+            } else {
+                return Err(format!("Invalid STI2 {label} mask value {m}"));
+            }
+        }
+        if live < min_live {
+            return Err(format!("STI2 {label} live count {live} < {min_live}"));
+        }
+        Ok(live)
+    };
+
+    let mut frame_live_entities = Vec::with_capacity(batch);
+    let mut frame_live_actions = Vec::with_capacity(batch);
+    for b in 0..batch {
+        let live_e = validate_prefix(&entity_mask[b * entities..(b + 1) * entities], 1, "entity")?;
+        let live_a = validate_prefix(
+            &legal_mask[b * actions..(b + 1) * actions],
+            1,
+            "legal_action",
+        )?;
+        let live_m = validate_prefix(&actor_mask[b * actors..(b + 1) * actors], 0, "actor")?;
+        for m in 0..live_m {
+            let idx = actor_entity_idx[b * actors + m];
+            if idx < 0 || (idx as usize) >= live_e {
                 return Err(format!(
-                    "Invalid STI2 actor_entity_idx[{i}]={idx} for entities={entities}"
+                    "Invalid STI2 frame[{b}] actor[{m}] entity index {idx} for live_entities={live_e}"
                 ));
             }
         }
+        for a in 0..live_a {
+            let row = b * actions + a;
+            for m in live_m..actors {
+                if actor_affected[row * actors + m] != 0.0 {
+                    return Err(format!(
+                        "Invalid STI2 frame[{b}] action[{a}] affected padded actor {m}"
+                    ));
+                }
+            }
+        }
+        frame_live_entities.push(live_e);
+        frame_live_actions.push(live_a);
     }
 
     let join_bytes = nnz
         .checked_mul(16)
         .ok_or_else(|| "STI2 joins size overflow".to_string())?;
-    if offset + join_bytes > bytes.len() {
+    let join_end = offset
+        .checked_add(join_bytes)
+        .ok_or_else(|| "STI2 joins offset overflow".to_string())?;
+    if join_end > bytes.len() {
         return Err("Truncated STI2 sparse joins".to_string());
     }
     let mut joins = Vec::with_capacity(nnz);
@@ -591,13 +724,19 @@ pub fn unpack_sti2(bytes: &[u8]) -> Result<Sti2Batch, String> {
         let weight = read_f32(base + 12);
         if row < 0
             || (row as usize) >= choices
-            || slot < 0
-            || (slot as usize) >= entities
             || channel < 0
             || (channel as usize) >= JOIN_CHANNELS
+            || !weight.is_finite()
         {
             return Err(format!(
                 "Invalid STI2 sparse join[{i}]: row={row}, slot={slot}, channel={channel}"
+            ));
+        }
+        let b = (row as usize) / actions;
+        let a = (row as usize) % actions;
+        if a >= frame_live_actions[b] || slot < 0 || (slot as usize) >= frame_live_entities[b] {
+            return Err(format!(
+                "Invalid STI2 sparse join[{i}]: frame[{b}] action={a} slot={slot} out of frame bounds"
             ));
         }
         joins.push(SparseJoin {
@@ -607,7 +746,7 @@ pub fn unpack_sti2(bytes: &[u8]) -> Result<Sti2Batch, String> {
             weight,
         });
     }
-    offset += join_bytes;
+    offset = join_end;
 
     let mut join_offsets = vec![0usize; choices + 1];
     let mut join_cursor = 0usize;

@@ -6030,7 +6030,7 @@ fn decode_combat_val(val: &Value) -> Result<Combat, String> {
         Some(n)
     };
 
-    let combat = Combat {
+    let mut combat = Combat {
         state,
         catalog,
         player: as_str(&obj["player"])?.to_owned(),
@@ -6056,6 +6056,7 @@ fn decode_combat_val(val: &Value) -> Result<Combat, String> {
         wrath_end_pending: as_bool(&obj["wrath_end_pending"])?,
     };
     combat.validate()?;
+    crate::enemies::EnemyIntentOps::sync(&mut combat)?;
     Ok(combat)
 }
 

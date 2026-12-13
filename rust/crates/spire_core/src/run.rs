@@ -566,6 +566,18 @@ impl Run {
         if (self.phase == RunPhase::Combat) != self.combat.is_some() {
             return Err("combat phase and combat struct disagree".to_owned());
         }
+        if self.phase == RunPhase::OpeningChoice && self.opening.is_none() {
+            return Err("opening_choice phase missing opening payload".to_owned());
+        }
+        if self.phase == RunPhase::Event && self.event.is_none() {
+            return Err("event phase missing event payload".to_owned());
+        }
+        if self.phase == RunPhase::EventCombat && self.event_encounter.is_none() {
+            return Err("event_combat phase missing event_encounter payload".to_owned());
+        }
+        if self.phase == RunPhase::Encounter && self.active_encounter.is_none() {
+            return Err("encounter phase missing active_encounter payload".to_owned());
+        }
         if let Some(combat) = &self.combat {
             combat.validate()?;
         }

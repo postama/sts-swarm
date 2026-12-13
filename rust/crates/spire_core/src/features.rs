@@ -3959,10 +3959,8 @@ pub fn prepare_combat_fast_frame(
         prepare_combat_frame_generic(&sink, combat, references, previews, cache)?;
     let entities = entities_raw
         .into_iter()
-        .map(|(fields, tokens, dedup_key)| FastPreparedEntity {
-            fields,
-            tokens,
-            dedup_key,
+        .map(|(fields, tokens, dedup_key)| {
+            FastPreparedEntity::with_dedup_key(fields, tokens, dedup_key)
         })
         .collect();
     let actions = actions_raw

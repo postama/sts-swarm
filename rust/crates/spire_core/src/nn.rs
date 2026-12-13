@@ -306,6 +306,22 @@ impl Stw2Model {
         predictions
     }
 
+    /// Fallible Float32 batch inference validating that all predictions are finite.
+    pub fn try_predict_batch(&self, batch: &Sti2Batch) -> Result<Vec<Prediction>, String> {
+        let predictions = self.predict_batch(batch);
+        for (i, pred) in predictions.iter().enumerate() {
+            if !pred.value[0].is_finite()
+                || !pred.value[1].is_finite()
+                || pred.policy.iter().any(|p| !p.is_finite())
+            {
+                return Err(format!(
+                    "Non-finite prediction output from Stw2Model at batch index {i}"
+                ));
+            }
+        }
+        Ok(predictions)
+    }
+
     /// Run Float32 inference on a single `PreparedFrame`.
     pub fn predict_frame(&self, frame: &PreparedFrame, vocab: &Vocab) -> Prediction {
         self.try_predict_frame(frame, vocab)
@@ -319,7 +335,7 @@ impl Stw2Model {
         vocab: &Vocab,
     ) -> Result<Prediction, String> {
         let batch = prepare_batch(std::slice::from_ref(frame), vocab)?;
-        Ok(self.predict_batch(&batch).pop().unwrap())
+        Ok(self.try_predict_batch(&batch)?.pop().unwrap())
     }
 
     /// Zero-batch-packing `B=1` Float32 inference directly on a pre-tokenized [`FastPreparedFrame`],
@@ -370,7 +386,7 @@ impl Stw2Model {
                     scratch.fields[dst..dst + token_width].copy_from_slice(cached_vec);
                 } else {
                     self.pool_single_tokens(
-                        &entity.tokens,
+                        entity.tokens(),
                         &mut scratch.mech_features,
                         &mut scratch.mech_tokens,
                         &mut scratch.mech_scores,
@@ -381,7 +397,7 @@ impl Stw2Model {
                 }
             } else {
                 self.pool_single_tokens(
-                    &entity.tokens,
+                    entity.tokens(),
                     &mut scratch.mech_features,
                     &mut scratch.mech_tokens,
                     &mut scratch.mech_scores,
@@ -639,7 +655,7 @@ impl Stw2Model {
     /// Unpack `STI2` bytes and run Float32 batch inference.
     pub fn predict_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
         let batch = unpack_sti2(bytes)?;
-        Ok(self.predict_batch(&batch))
+        self.try_predict_batch(&batch)
     }
 
     fn pool_mechanics(&self, batch: &Sti2Batch) -> Vec<f32> {
@@ -1216,16 +1232,8 @@ mod tests {
         };
         let frame = FastPreparedFrame {
             entities: vec![
-                FastPreparedEntity {
-                    fields: [0.1; ENTITY_FIELD_WIDTH],
-                    tokens: vec![tok],
-                    dedup_key: Some(42),
-                },
-                FastPreparedEntity {
-                    fields: [0.2; ENTITY_FIELD_WIDTH],
-                    tokens: vec![tok],
-                    dedup_key: Some(42),
-                },
+                FastPreparedEntity::with_dedup_key([0.1; ENTITY_FIELD_WIDTH], vec![tok], Some(42)),
+                FastPreparedEntity::with_dedup_key([0.2; ENTITY_FIELD_WIDTH], vec![tok], Some(42)),
             ],
             actors: vec![0],
             actions: vec![FastPreparedAction {
@@ -1264,10 +1272,9 @@ mod tests {
         bad_join.actions[0].joins[0].slot = 99;
         assert!(m1.predict_fast_frame(&bad_join, &mut shared_ctx).is_err());
 
-        // Out-of-bounds token live width
+        // Mutating tokens via tokens_mut() must clear dedup_key so invalid live width is caught
         let mut bad_tok = frame.clone();
-        bad_tok.entities[0].dedup_key = None;
-        bad_tok.entities[0].tokens[0].live = (TOKEN_NUMBER_WIDTH + 1) as u8;
+        bad_tok.entities[0].tokens_mut()[0].live = (TOKEN_NUMBER_WIDTH + 1) as u8;
         assert!(m1.predict_fast_frame(&bad_tok, &mut shared_ctx).is_err());
     }
 }

@@ -217,22 +217,29 @@ pub fn campaign_playback(
 ) -> Result<Value, String> {
     let cache = StaticObservationCache::get_or_init_global(&catalog)?;
     let case = campaign_case(catalog, seed, character, ascension)?;
-    let decision_limit = recorded_summary
-        .and_then(|summary| {
-            let truncated = summary
-                .get("truncated")
-                .and_then(|v| v.as_u64().or_else(|| v.as_bool().map(u64::from)))
-                .unwrap_or(0);
-            if truncated > 0 {
-                summary
-                    .get("decisions")
-                    .and_then(|v| v.as_u64())
-                    .map(|d| (d as usize).min(DECISION_LIMIT))
-            } else {
-                None
+    let decision_limit = match recorded_summary {
+        Some(summary) => {
+            let truncated = summary.get("truncated").and_then(Value::as_u64);
+            match truncated {
+                Some(1) => {
+                    let raw_d = summary
+                        .get("decisions")
+                        .and_then(Value::as_u64)
+                        .ok_or_else(|| {
+                            "Recorded truncated summary missing integer decisions count.".to_owned()
+                        })?;
+                    usize::try_from(raw_d).map_err(|_| {
+                        "Recorded decisions count exceeds platform limit.".to_owned()
+                    })?
+                }
+                Some(0) | None => DECISION_LIMIT,
+                Some(_) => {
+                    return Err("Invalid truncated flag in recorded summary.".to_owned());
+                }
             }
-        })
-        .unwrap_or(DECISION_LIMIT);
+        }
+        None => DECISION_LIMIT,
+    };
     let result = replay_actions(
         case.run,
         strategic_indices,
