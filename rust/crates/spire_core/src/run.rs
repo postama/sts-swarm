@@ -574,7 +574,7 @@ impl Run {
         if let Some(combat) = &self.combat {
             combat.validate()?;
         }
-        self.items.validate()?;
+        validate_run_items(&self.items)?;
         Ok(())
     }
 
@@ -2627,6 +2627,61 @@ fn observe_combat_action(action: &CombatAction) -> Result<Value, String> {
 
 fn observe_run_action(action: &RunAction) -> Result<Value, String> {
     serde_json::to_value(action).map_err(|e| format!("run action serialize: {e}"))
+}
+
+pub(crate) fn validate_run_items(items: &RunItems) -> Result<(), String> {
+    if items.state.actor(&items.owner)?.role != ActorRole::Player {
+        return Err("run requires a player owner".to_owned());
+    }
+    Catalog::validate_instances(&items.state, Some(&items.catalog))?;
+    let mut uniq_deck = BTreeSet::new();
+    for copy in &items.deck {
+        if !uniq_deck.insert(copy.as_str()) {
+            return Err("run deck copies must be unique".to_owned());
+        }
+        let _ = items.catalog.card_in_state(&items.state, copy)?;
+    }
+    for copy in &items.bottled {
+        if !uniq_deck.contains(copy.as_str()) {
+            return Err("invalid bottled cards".to_owned());
+        }
+    }
+    let relic_keys: BTreeSet<&str> = items.relics.keys().map(String::as_str).collect();
+    let order_keys: BTreeSet<&str> = items.order.iter().map(String::as_str).collect();
+    if order_keys.len() != items.order.len() || relic_keys != order_keys {
+        return Err("run relic order must match owned relics".to_owned());
+    }
+    for key in &items.order {
+        if !items.relic_history.contains(key) {
+            return Err("owned relics must appear in relic_history".to_owned());
+        }
+    }
+    for key in items.decks.keys() {
+        let _ = crate::run_items::RunItemDeckKind::from_str(key)?;
+    }
+    if let Some(active) = items.active_encounter {
+        if active == 0 || active != items.encounter_sequence {
+            return Err("active_encounter must match encounter_sequence".to_owned());
+        }
+    }
+    if items.encounter_gold < 0 {
+        return Err("encounter_gold must be non-negative".to_owned());
+    }
+    let canonical_items = [
+        crate::run_items::EncounterRewardKind::Potion,
+        crate::run_items::EncounterRewardKind::Relic,
+        crate::run_items::EncounterRewardKind::Upgrade,
+        crate::run_items::EncounterRewardKind::Normal,
+    ];
+    let expected_items: Vec<_> = canonical_items
+        .iter()
+        .copied()
+        .filter(|k| items.encounter_items.contains(k))
+        .collect();
+    if items.encounter_items != expected_items {
+        return Err("invalid pending encounter rewards".to_owned());
+    }
+    Ok(())
 }
 
 #[cfg(test)]

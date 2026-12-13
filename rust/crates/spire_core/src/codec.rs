@@ -20,13 +20,24 @@ use crate::ast::{
     Shuffle, StanceChange, StructTag, Summon, Target, TimedPower, Trigger, Tuple, VirtualAttack,
 };
 use crate::catalog::{
-    Card, Catalog, EncounterReward, EnemyDefinition, EnemyMove, EnemyPattern, Potion, Power, Relic,
-    ResetRetention,
+    Card, Catalog, EncounterReward, EnemyDefinition, EnemyMove, EnemyPattern, OptionEncounter,
+    Potion, Power, Relic, ResetRetention, RunEventDefinition, RunEventOption, RunEventRule,
 };
 use crate::eval::{
     CardTraits, CARD_FLAGS, CARD_KINDS, CARD_RARITIES, CARD_TAGS, PUBLIC_CARD_ZONES, QUANTITY_UNITS,
 };
+use crate::merchant::{Merchant, ShopAction, ShopItem, ShopOffer, ShopSource};
 use crate::rng::Rng;
+use crate::run::{ActKey, ActiveEncounterKind, Run, RunAction, RunPhase};
+use crate::run_decks::{Character, DeckItem};
+use crate::run_encounter_deck::RunEncounterDeck;
+use crate::run_event::{EncounterCategoryShort, EventAction, EventPayment, RunEventState};
+use crate::run_items::{
+    EncounterRewardKind, OwnedRelic, PurchaseDeckKind, PurchaseItem, RelicSource, RunItemAction,
+    RunItemDeckKind, RunItemPending, RunItems, RunOfferCardOp, RunOfferItem, RunQueueItem,
+};
+use crate::run_map::{ActRegion, RoomKind, RunMap, RunMapRoom, TokenColor};
+use crate::run_rewards::{RevealedReward, RewardAction, RewardClaim, RewardKind, RunRewards};
 use crate::state::{State, Zones};
 use crate::types::{
     validate_die_control, Action, Actor, ActorRole, AttachmentPhase, CardAttachmentEntry,
@@ -147,6 +158,46 @@ pub fn encode_combat(combat: &Combat) -> Result<String, String> {
 pub fn decode_combat(json_str: &str) -> Result<Combat, String> {
     let payload = decode_envelope(json_str, "combat")?;
     decode_combat_val(&payload)
+}
+
+pub fn encode_run_item_action(action: &RunItemAction) -> Result<String, String> {
+    encode_envelope("run_item_action", encode_run_item_action_val(action)?)
+}
+
+pub fn decode_run_item_action(json_str: &str) -> Result<RunItemAction, String> {
+    let payload = decode_envelope(json_str, "run_item_action")?;
+    decode_run_item_action_val(&payload)
+}
+
+pub fn encode_run_action(action: &RunAction) -> Result<String, String> {
+    encode_envelope("run_action", encode_run_action_val(action)?)
+}
+
+pub fn decode_run_action(json_str: &str) -> Result<RunAction, String> {
+    let payload = decode_envelope(json_str, "run_action")?;
+    decode_run_action_val(&payload)
+}
+
+#[inline(never)]
+pub fn encode_run_items(items: &RunItems) -> Result<String, String> {
+    encode_envelope("run_items", encode_run_items_val(items)?)
+}
+
+#[inline(never)]
+pub fn decode_run_items(json_str: &str) -> Result<RunItems, String> {
+    let payload = decode_envelope(json_str, "run_items")?;
+    decode_run_items_val(&payload)
+}
+
+#[inline(never)]
+pub fn encode_run(run: &Run) -> Result<String, String> {
+    encode_envelope("run", encode_run_val(run)?)
+}
+
+#[inline(never)]
+pub fn decode_run(json_str: &str) -> Result<Run, String> {
+    let payload = decode_envelope(json_str, "run")?;
+    decode_run_val(&payload)
 }
 
 // --- Envelope helpers ---
@@ -6000,6 +6051,1633 @@ fn decode_combat_val(val: &Value) -> Result<Combat, String> {
     })
 }
 
+// --- Run, RunItems, RunAction, RunItemAction ---
+
+fn run_string(val: &Value) -> Result<String, String> {
+    let s = as_str(val)?;
+    if s.is_empty() {
+        return Err("invalid run identifier".to_owned());
+    }
+    Ok(s.to_owned())
+}
+
+fn run_strings(val: &Value) -> Result<Vec<String>, String> {
+    as_array(val)?.iter().map(run_string).collect()
+}
+
+fn drop_retired_fields(
+    obj: &mut Map<String, Value>,
+    defaults: &[(&str, Value)],
+) -> Result<(), String> {
+    for (key, default) in defaults {
+        if let Some(val) = obj.remove(*key) {
+            if &val != default {
+                return Err("checkpoint uses a retired run mode".to_owned());
+            }
+        }
+    }
+    Ok(())
+}
+
+fn encode_run_item_action_val(action: &RunItemAction) -> Result<Value, String> {
+    Ok(match action {
+        RunItemAction::SkipRunReward => json!({ "op": "skip_run_reward" }),
+        RunItemAction::ClaimGold => json!({ "op": "claim_gold" }),
+        RunItemAction::SkipEncounterGold => json!({ "op": "skip_encounter_gold" }),
+        RunItemAction::BuyItem => json!({ "op": "buy_item" }),
+        RunItemAction::SkipItemPurchase => json!({ "op": "skip_item_purchase" }),
+        RunItemAction::LockEventDie => json!({ "op": "lock_event_die" }),
+        RunItemAction::JumpRoom(room) => json!({ "op": "jump_room", "value": room }),
+        RunItemAction::ClaimRunReward(idx) => json!({ "op": "claim_run_reward", "value": idx }),
+        RunItemAction::ChooseRunCards(cards) => json!({ "op": "choose_run_cards", "value": cards }),
+        RunItemAction::SelectItemDeck(deck) => {
+            json!({ "op": "select_item_deck", "value": deck.as_str() })
+        }
+        RunItemAction::RevealEncounterReward(kind) => {
+            json!({ "op": "reveal_encounter_reward", "value": kind.as_str() })
+        }
+        RunItemAction::SkipEncounterReward(kind) => {
+            json!({ "op": "skip_encounter_reward", "value": kind.as_str() })
+        }
+        RunItemAction::Shared(combat_action) => json!({
+            "op": "shared",
+            "action": wrap_envelope("combat_action", encode_combat_action_val(combat_action)?),
+        }),
+    })
+}
+
+fn decode_run_item_action_val(val: &Value) -> Result<RunItemAction, String> {
+    let obj = as_object(val)?;
+    let op = as_str(obj.get("op").ok_or("run_item_action missing op")?)?;
+    match op {
+        "skip_run_reward" => {
+            require_keys(obj, &["op"])?;
+            Ok(RunItemAction::SkipRunReward)
+        }
+        "claim_gold" => {
+            require_keys(obj, &["op"])?;
+            Ok(RunItemAction::ClaimGold)
+        }
+        "skip_encounter_gold" => {
+            require_keys(obj, &["op"])?;
+            Ok(RunItemAction::SkipEncounterGold)
+        }
+        "buy_item" => {
+            require_keys(obj, &["op"])?;
+            Ok(RunItemAction::BuyItem)
+        }
+        "skip_item_purchase" => {
+            require_keys(obj, &["op"])?;
+            Ok(RunItemAction::SkipItemPurchase)
+        }
+        "lock_event_die" => {
+            require_keys(obj, &["op"])?;
+            Ok(RunItemAction::LockEventDie)
+        }
+        "jump_room" => {
+            require_keys(obj, &["op", "value"])?;
+            Ok(RunItemAction::JumpRoom(as_str(&obj["value"])?.to_owned()))
+        }
+        "claim_run_reward" => {
+            require_keys(obj, &["op", "value"])?;
+            Ok(RunItemAction::ClaimRunReward(as_nonneg_usize(
+                &obj["value"],
+            )?))
+        }
+        "choose_run_cards" => {
+            require_keys(obj, &["op", "value"])?;
+            let arr = as_array(&obj["value"])?;
+            let mut cards = Vec::with_capacity(arr.len());
+            let mut seen = BTreeSet::new();
+            for v in arr {
+                let s = as_str(v)?;
+                if !seen.insert(s) {
+                    return Err("invalid master-deck selection".to_owned());
+                }
+                cards.push(s.to_owned());
+            }
+            Ok(RunItemAction::ChooseRunCards(cards))
+        }
+        "select_item_deck" => {
+            require_keys(obj, &["op", "value"])?;
+            Ok(RunItemAction::SelectItemDeck(PurchaseDeckKind::from_str(
+                as_str(&obj["value"])?,
+            )?))
+        }
+        "reveal_encounter_reward" => {
+            require_keys(obj, &["op", "value"])?;
+            Ok(RunItemAction::RevealEncounterReward(
+                EncounterRewardKind::from_str(as_str(&obj["value"])?)?,
+            ))
+        }
+        "skip_encounter_reward" => {
+            require_keys(obj, &["op", "value"])?;
+            Ok(RunItemAction::SkipEncounterReward(
+                EncounterRewardKind::from_str(as_str(&obj["value"])?)?,
+            ))
+        }
+        "shared" => {
+            require_keys(obj, &["op", "action"])?;
+            let payload = unwrap_envelope(&obj["action"], "combat_action")?;
+            Ok(RunItemAction::Shared(decode_combat_action_val(payload)?))
+        }
+        _ => Err("invalid run item action".to_owned()),
+    }
+}
+
+fn encode_shop_action_val(action: &ShopAction) -> Value {
+    match action {
+        ShopAction::CloseShop => json!(["close_shop"]),
+        ShopAction::ReturnShopStock => json!(["return_shop_stock"]),
+        ShopAction::ReturnShopItem(idx) => json!(["return_shop_item", idx]),
+        ShopAction::BuyShopItem(idx) => json!(["buy_shop_item", idx]),
+        ShopAction::DiscardShopPotion(idx) => json!(["discard_shop_potion", idx]),
+        ShopAction::ShopRemove(copy) => json!(["shop_remove", copy]),
+    }
+}
+
+fn decode_shop_action_val(val: &Value) -> Result<ShopAction, String> {
+    let arr = as_array(val)?;
+    match arr.as_slice() {
+        [op] => match as_str(op)? {
+            "close_shop" => Ok(ShopAction::CloseShop),
+            "return_shop_stock" => Ok(ShopAction::ReturnShopStock),
+            other => Err(format!("unknown shop action: {other}")),
+        },
+        [op, arg] => match as_str(op)? {
+            "shop_remove" => Ok(ShopAction::ShopRemove(run_string(arg)?)),
+            "buy_shop_item" => Ok(ShopAction::BuyShopItem(as_nonneg_usize(arg)?)),
+            "discard_shop_potion" => Ok(ShopAction::DiscardShopPotion(as_nonneg_usize(arg)?)),
+            "return_shop_item" => Ok(ShopAction::ReturnShopItem(as_nonneg_usize(arg)?)),
+            other => Err(format!("unknown shop action: {other}")),
+        },
+        _ => Err("invalid shop action array".to_owned()),
+    }
+}
+
+fn encode_event_payment_val(p: &EventPayment) -> Value {
+    match p {
+        EventPayment::Relic(key) => json!(["relic", key]),
+        EventPayment::Potion(idx) => json!(["potion", idx]),
+        EventPayment::Card(copy) => json!(["card", copy]),
+    }
+}
+
+fn decode_event_payment_val(val: &Value) -> Result<EventPayment, String> {
+    if val.is_null() {
+        return Err("unexpected null event payment".to_owned());
+    }
+    let arr = as_array(val)?;
+    match arr.as_slice() {
+        [tag, v] => match as_str(tag)? {
+            "potion" => Ok(EventPayment::Potion(as_nonneg_usize(v)?)),
+            "card" => Ok(EventPayment::Card(run_string(v)?)),
+            "relic" => Ok(EventPayment::Relic(run_string(v)?)),
+            other => Err(format!("unknown payment tag: {other}")),
+        },
+        _ => Err("invalid payment tuple".to_owned()),
+    }
+}
+
+#[inline(never)]
+fn encode_run_action_val(action: &RunAction) -> Result<Value, String> {
+    Ok(match action {
+        RunAction::Item(ia) => json!({
+            "op": "item",
+            "action": wrap_envelope("run_item_action", encode_run_item_action_val(ia)?),
+        }),
+        RunAction::CombatItem(ia) => json!({
+            "op": "combat_item",
+            "action": wrap_envelope("run_item_action", encode_run_item_action_val(ia)?),
+        }),
+        RunAction::Combat(ca) => json!({
+            "op": "combat",
+            "action": wrap_envelope("combat_action", encode_combat_action_val(ca)?),
+        }),
+        RunAction::Reward(ra) => match ra {
+            RewardAction::RevealReward(k) => json!({ "op": "reveal_reward", "value": k.as_str() }),
+            RewardAction::SkipReward(k) => json!({ "op": "skip_reward", "value": k.as_str() }),
+            RewardAction::ClaimGoldReward => json!({ "op": "claim_reward", "value": "gold" }),
+            RewardAction::ClaimReward(kind, claim) => {
+                let act = match claim {
+                    RewardClaim::Take => Value::Null,
+                    RewardClaim::Item(ia) => {
+                        wrap_envelope("run_item_action", encode_run_item_action_val(ia)?)
+                    }
+                };
+                json!({ "op": "claim_reward", "kind": kind.as_str(), "action": act })
+            }
+            RewardAction::DiscardForReward(idx) => {
+                json!({ "op": "discard_for_reward", "value": idx })
+            }
+            RewardAction::ClaimBonusPotion(idx) => {
+                json!({ "op": "claim_bonus_potion", "value": idx })
+            }
+            RewardAction::SkipBonusPotion(idx) => {
+                json!({ "op": "skip_bonus_potion", "value": idx })
+            }
+        },
+        RunAction::Event(ev) => match &ev.payment {
+            None => json!({ "op": "event", "value": ev.key }),
+            Some(pay) => json!({
+                "op": "event",
+                "value": ev.key,
+                "payment": encode_event_payment_val(pay),
+            }),
+        },
+        RunAction::IgnorePath(key, room) => {
+            json!({ "op": "ignore_path", "value": [key, room] })
+        }
+        RunAction::Shop(sa) => json!({ "op": "shop", "action": encode_shop_action_val(sa) }),
+        RunAction::ActivateRelic(key) => json!({ "op": "activate_relic", "value": key }),
+        RunAction::EnterRoom(room) => json!({ "op": "enter_room", "value": room }),
+        RunAction::Neow(key) => json!({ "op": "neow", "value": key }),
+        RunAction::Smith(copy) => json!({ "op": "smith", "value": copy }),
+        RunAction::AdvanceRegion => json!({ "op": "advance_region" }),
+        RunAction::BeginCombat => json!({ "op": "begin_combat" }),
+        RunAction::ClaimSapphire => json!({ "op": "claim_sapphire" }),
+        RunAction::EndRun => json!({ "op": "end_run" }),
+        RunAction::FinishCombat => json!({ "op": "finish_combat" }),
+        RunAction::FinishRoom => json!({ "op": "finish_room" }),
+        RunAction::OpenCombatItem => json!({ "op": "open_combat_item" }),
+        RunAction::Recall => json!({ "op": "recall" }),
+        RunAction::Rest => json!({ "op": "rest" }),
+        RunAction::ResumeCombatItem => json!({ "op": "resume_combat_item" }),
+    })
+}
+
+#[inline(never)]
+fn decode_run_action_val(val: &Value) -> Result<RunAction, String> {
+    let obj = as_object(val)?;
+    let op = as_str(obj.get("op").ok_or("run_action missing op")?)?;
+    match op {
+        "item" => {
+            require_keys(obj, &["op", "action"])?;
+            let payload = unwrap_envelope(&obj["action"], "run_item_action")?;
+            Ok(RunAction::Item(decode_run_item_action_val(payload)?))
+        }
+        "combat_item" => {
+            require_keys(obj, &["op", "action"])?;
+            let payload = unwrap_envelope(&obj["action"], "run_item_action")?;
+            Ok(RunAction::CombatItem(decode_run_item_action_val(payload)?))
+        }
+        "combat" => {
+            require_keys(obj, &["op", "action"])?;
+            let payload = unwrap_envelope(&obj["action"], "combat_action")?;
+            Ok(RunAction::Combat(decode_combat_action_val(payload)?))
+        }
+        "shop" => {
+            require_keys(obj, &["op", "action"])?;
+            Ok(RunAction::Shop(decode_shop_action_val(&obj["action"])?))
+        }
+        "claim_reward" if obj.contains_key("kind") => {
+            require_keys(obj, &["op", "kind", "action"])?;
+            let kind = RewardKind::from_str(as_str(&obj["kind"])?)?;
+            let claim = if obj["action"].is_null() {
+                RewardClaim::Take
+            } else {
+                let payload = unwrap_envelope(&obj["action"], "run_item_action")?;
+                RewardClaim::Item(decode_run_item_action_val(payload)?)
+            };
+            Ok(RunAction::Reward(RewardAction::ClaimReward(kind, claim)))
+        }
+        "event" if obj.contains_key("payment") => {
+            require_keys(obj, &["op", "value", "payment"])?;
+            Ok(RunAction::Event(EventAction {
+                key: run_string(&obj["value"])?,
+                payment: Some(decode_event_payment_val(&obj["payment"])?),
+            }))
+        }
+        _ if obj.contains_key("value") => {
+            require_keys(obj, &["op", "value"])?;
+            let v = &obj["value"];
+            match op {
+                "event" => Ok(RunAction::Event(EventAction {
+                    key: run_string(v)?,
+                    payment: None,
+                })),
+                "ignore_path" => {
+                    let arr = as_array(v)?;
+                    match arr.as_slice() {
+                        [k, r] => Ok(RunAction::IgnorePath(run_string(k)?, run_string(r)?)),
+                        _ => Err("invalid ignore_path pair".to_owned()),
+                    }
+                }
+                "reveal_reward" => Ok(RunAction::Reward(RewardAction::RevealReward(
+                    RewardKind::from_str(as_str(v)?)?,
+                ))),
+                "skip_reward" => Ok(RunAction::Reward(RewardAction::SkipReward(
+                    RewardKind::from_str(as_str(v)?)?,
+                ))),
+                "claim_reward" => {
+                    let k = RewardKind::from_str(as_str(v)?)?;
+                    if k == RewardKind::Gold {
+                        Ok(RunAction::Reward(RewardAction::ClaimGoldReward))
+                    } else {
+                        Ok(RunAction::Reward(RewardAction::ClaimReward(
+                            k,
+                            RewardClaim::Take,
+                        )))
+                    }
+                }
+                "discard_for_reward" => Ok(RunAction::Reward(RewardAction::DiscardForReward(
+                    as_nonneg_usize(v)?,
+                ))),
+                "claim_bonus_potion" => Ok(RunAction::Reward(RewardAction::ClaimBonusPotion(
+                    as_nonneg_usize(v)?,
+                ))),
+                "skip_bonus_potion" => Ok(RunAction::Reward(RewardAction::SkipBonusPotion(
+                    as_nonneg_usize(v)?,
+                ))),
+                "activate_relic" => Ok(RunAction::ActivateRelic(run_string(v)?)),
+                "enter_room" => Ok(RunAction::EnterRoom(run_string(v)?)),
+                "neow" => Ok(RunAction::Neow(run_string(v)?)),
+                "smith" => Ok(RunAction::Smith(run_string(v)?)),
+                other => Err(format!("unknown parameterized run action: {other}")),
+            }
+        }
+        _ => {
+            require_keys(obj, &["op"])?;
+            match op {
+                "advance_region" => Ok(RunAction::AdvanceRegion),
+                "begin_combat" => Ok(RunAction::BeginCombat),
+                "claim_sapphire" => Ok(RunAction::ClaimSapphire),
+                "end_run" => Ok(RunAction::EndRun),
+                "finish_combat" => Ok(RunAction::FinishCombat),
+                "finish_room" => Ok(RunAction::FinishRoom),
+                "open_combat_item" => Ok(RunAction::OpenCombatItem),
+                "recall" => Ok(RunAction::Recall),
+                "rest" => Ok(RunAction::Rest),
+                "resume_combat_item" => Ok(RunAction::ResumeCombatItem),
+                other => Err(format!("unknown run action: {other}")),
+            }
+        }
+    }
+}
+
+fn encode_deck_item_val(item: &DeckItem) -> Result<Value, String> {
+    Ok(match item {
+        DeckItem::Card(c) => encode_card_val(c)?,
+        DeckItem::Relic(r) => encode_relic_val(r)?,
+        DeckItem::GoldenTicket => json!("golden_ticket"),
+    })
+}
+
+fn decode_deck_item_val(val: &Value, kind: RunItemDeckKind) -> Result<DeckItem, String> {
+    if val.as_str() == Some("golden_ticket") {
+        return Ok(DeckItem::GoldenTicket);
+    }
+    match kind {
+        RunItemDeckKind::Relic | RunItemDeckKind::Boss => {
+            Ok(DeckItem::Relic(decode_relic_val(val)?))
+        }
+        _ => Ok(DeckItem::Card(decode_card_val(val)?)),
+    }
+}
+
+fn encode_run_offer_item_val(item: &RunOfferItem) -> Result<Value, String> {
+    match item {
+        RunOfferItem::Card(c) => encode_card_val(c),
+        RunOfferItem::Relic(r) => encode_relic_val(r),
+    }
+}
+
+fn decode_run_offer_item_val(val: &Value, kind: RunItemDeckKind) -> Result<RunOfferItem, String> {
+    match kind {
+        RunItemDeckKind::Relic | RunItemDeckKind::Boss => {
+            Ok(RunOfferItem::Relic(decode_relic_val(val)?))
+        }
+        _ => Ok(RunOfferItem::Card(decode_card_val(val)?)),
+    }
+}
+
+fn encode_run_offer_val(offer: &Option<RunItemPending>) -> Result<Value, String> {
+    let Some(p) = offer else {
+        return Ok(Value::Null);
+    };
+    Ok(match p {
+        RunItemPending::Pack {
+            kind,
+            cards,
+            sources,
+            packs,
+            size,
+            minimum,
+            upgraded,
+        } => {
+            let cards_json: Vec<Value> = cards
+                .iter()
+                .map(encode_run_offer_item_val)
+                .collect::<Result<Vec<_>, _>>()?;
+            let sources_json: Vec<&str> = sources.iter().map(|s| s.as_str()).collect();
+            let mut map = Map::new();
+            map.insert("kind".to_owned(), json!(kind.as_str()));
+            map.insert("cards".to_owned(), Value::Array(cards_json));
+            map.insert("sources".to_owned(), json!(sources_json));
+            map.insert("packs".to_owned(), json!(packs));
+            map.insert("size".to_owned(), json!(size));
+            map.insert("minimum".to_owned(), json!(minimum));
+            if *upgraded {
+                map.insert("upgraded".to_owned(), json!(true));
+            }
+            Value::Object(map)
+        }
+        RunItemPending::Cards {
+            op,
+            candidates,
+            minimum,
+            maximum,
+        } => json!({
+            "kind": "cards",
+            "op": op.as_str(),
+            "candidates": candidates,
+            "minimum": minimum,
+            "maximum": maximum,
+        }),
+        RunItemPending::Purchase { item } => json!({
+            "kind": "purchase",
+            "item": match item {
+                PurchaseItem::Relic(r) => encode_relic_val(r)?,
+                PurchaseItem::Potion(p) => encode_potion_val(p)?,
+            },
+        }),
+        RunItemPending::PurchaseDeck { decks } => json!({
+            "kind": "purchase_deck",
+            "decks": decks.iter().map(|d| d.as_str()).collect::<Vec<_>>(),
+        }),
+        RunItemPending::EventDie => json!({ "kind": "event_die" }),
+        RunItemPending::Gold { amount } => json!({
+            "kind": "gold",
+            "amount": encode_quantity_val(amount)?,
+        }),
+        RunItemPending::Rooms { targets } => json!({
+            "kind": "rooms",
+            "targets": targets,
+        }),
+    })
+}
+
+fn decode_run_offer_val(val: &Value) -> Result<Option<RunItemPending>, String> {
+    if val.is_null() {
+        return Ok(None);
+    }
+    let obj = as_object(val)?;
+    let kind_str = as_str(obj.get("kind").ok_or("run offer missing kind")?)?;
+    match kind_str {
+        "normal" | "rare" | "relic" | "colorless" | "boss" => {
+            let mut check = obj.clone();
+            let upgraded = check.remove("upgraded").is_some_and(|v| v == json!(true));
+            require_keys(
+                &check,
+                &["kind", "cards", "sources", "packs", "size", "minimum"],
+            )?;
+            let kind = RunItemDeckKind::from_str(kind_str)?;
+            let sources: Vec<RunItemDeckKind> = as_array(&obj["sources"])?
+                .iter()
+                .map(|s| RunItemDeckKind::from_str(as_str(s)?))
+                .collect::<Result<Vec<_>, _>>()?;
+            let cards: Vec<RunOfferItem> = as_array(&obj["cards"])?
+                .iter()
+                .map(|c| decode_run_offer_item_val(c, kind))
+                .collect::<Result<Vec<_>, _>>()?;
+            if sources.len() != cards.len() {
+                return Err("invalid physical reward sources".to_owned());
+            }
+            Ok(Some(RunItemPending::Pack {
+                kind,
+                cards,
+                sources,
+                packs: as_nonneg_usize(&obj["packs"])?,
+                size: as_nonneg_usize(&obj["size"])?,
+                minimum: as_nonneg_usize(&obj["minimum"])?,
+                upgraded,
+            }))
+        }
+        "cards" => {
+            require_keys(obj, &["kind", "op", "candidates", "minimum", "maximum"])?;
+            let op = RunOfferCardOp::from_str(as_str(&obj["op"])?)?;
+            let candidates: Vec<String> = as_array(&obj["candidates"])?
+                .iter()
+                .map(|v| Ok(as_str(v)?.to_owned()))
+                .collect::<Result<Vec<_>, String>>()?;
+            Ok(Some(RunItemPending::Cards {
+                op,
+                candidates,
+                minimum: as_nonneg_usize(&obj["minimum"])?,
+                maximum: as_nonneg_usize(&obj["maximum"])?,
+            }))
+        }
+        "purchase" => {
+            require_keys(obj, &["kind", "item"])?;
+            let item_obj = as_object(&obj["item"])?;
+            let item = if item_obj.contains_key("abilities") {
+                PurchaseItem::Relic(decode_relic_val(&obj["item"])?)
+            } else {
+                PurchaseItem::Potion(decode_potion_val(&obj["item"])?)
+            };
+            Ok(Some(RunItemPending::Purchase { item }))
+        }
+        "purchase_deck" => {
+            require_keys(obj, &["kind", "decks"])?;
+            let decks = as_array(&obj["decks"])?
+                .iter()
+                .map(|v| PurchaseDeckKind::from_str(as_str(v)?))
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(Some(RunItemPending::PurchaseDeck { decks }))
+        }
+        "event_die" => {
+            require_keys(obj, &["kind"])?;
+            Ok(Some(RunItemPending::EventDie))
+        }
+        "gold" => {
+            require_keys(obj, &["kind", "amount"])?;
+            Ok(Some(RunItemPending::Gold {
+                amount: decode_quantity_val(&obj["amount"])?,
+            }))
+        }
+        "rooms" => {
+            require_keys(obj, &["kind", "targets"])?;
+            let targets: Vec<String> = as_array(&obj["targets"])?
+                .iter()
+                .map(|v| Ok(as_str(v)?.to_owned()))
+                .collect::<Result<Vec<_>, String>>()?;
+            Ok(Some(RunItemPending::Rooms { targets }))
+        }
+        other => Err(format!("unknown run offer kind: {other}")),
+    }
+}
+
+fn encode_run_queue_item_val(item: &RunQueueItem) -> Result<Value, String> {
+    match item {
+        RunQueueItem::RunItemEffect(e) => encode_run_item_effect_val(e),
+        RunQueueItem::Effect(e) => encode_rule_ref(&Rule::Effect(e.clone())),
+        RunQueueItem::PotionReward(p) => encode_rule_ref(&Rule::PotionReward(p.clone())),
+        RunQueueItem::DiscardRelic { source, relic } => Ok(json!({
+            "op": "discard_relic",
+            "source": source.as_str(),
+            "relic": encode_relic_val(relic)?,
+        })),
+    }
+}
+
+fn decode_run_queue_item_val(val: &Value) -> Result<RunQueueItem, String> {
+    let obj = as_object(val)?;
+    if obj.get("op").and_then(Value::as_str) == Some("discard_relic") {
+        require_keys(obj, &["op", "source", "relic"])?;
+        return Ok(RunQueueItem::DiscardRelic {
+            source: RelicSource::from_str(as_str(&obj["source"])?)?,
+            relic: decode_relic_val(&obj["relic"])?,
+        });
+    }
+    if obj.contains_key("minimum") {
+        return Ok(RunQueueItem::RunItemEffect(decode_run_item_effect_val(
+            val,
+        )?));
+    }
+    match decode_runtime_rule(val)?.into_rule() {
+        Rule::Effect(e) => Ok(RunQueueItem::Effect(e)),
+        Rule::PotionReward(p) => Ok(RunQueueItem::PotionReward(p)),
+        Rule::RunItemEffect(e) => Ok(RunQueueItem::RunItemEffect(e)),
+        _ => Err("unsupported rule in run queue".to_owned()),
+    }
+}
+
+#[inline(never)]
+fn encode_run_items_val(items: &RunItems) -> Result<Value, String> {
+    let mut relics = Map::new();
+    for (key, entry) in &items.relics {
+        relics.insert(
+            key.clone(),
+            json!({
+                "relic": encode_relic_val(&entry.relic)?,
+                "charges": entry.charges,
+                "source": entry.source.map(|s| s.as_str()),
+            }),
+        );
+    }
+
+    let mut decks = Map::new();
+    for (kind, cards) in &items.decks {
+        let encoded: Vec<Value> = cards
+            .iter()
+            .map(encode_deck_item_val)
+            .collect::<Result<Vec<_>, _>>()?;
+        decks.insert(kind.clone(), Value::Array(encoded));
+    }
+
+    let queue: Vec<Value> = items
+        .queue
+        .iter()
+        .map(encode_run_queue_item_val)
+        .collect::<Result<Vec<_>, _>>()?;
+
+    let combat_item = match &items.combat_item {
+        None => Value::Null,
+        Some(req) => encode_rule_ref(&Rule::RunItemHandoff(req.clone()))?,
+    };
+
+    let mut map = Map::new();
+    map.insert(
+        "state".to_owned(),
+        wrap_envelope("state", encode_state_val(&items.state)?),
+    );
+    map.insert(
+        "catalog".to_owned(),
+        wrap_envelope("catalog", encode_catalog_val(&items.catalog)?),
+    );
+    map.insert("owner".to_owned(), json!(items.owner));
+    map.insert("deck".to_owned(), json!(items.deck));
+    map.insert("bottled".to_owned(), json!(items.bottled));
+    map.insert("relics".to_owned(), Value::Object(relics));
+    map.insert("order".to_owned(), json!(items.order));
+    map.insert("decks".to_owned(), Value::Object(decks));
+    map.insert("pending".to_owned(), encode_run_offer_val(&items.pending)?);
+    map.insert("queue".to_owned(), Value::Array(queue));
+    map.insert("room_targets".to_owned(), json!(items.room_targets));
+    map.insert("room_jump".to_owned(), json!(items.room_jump));
+    map.insert("active_encounter".to_owned(), json!(items.active_encounter));
+    map.insert(
+        "encounter_sequence".to_owned(),
+        json!(items.encounter_sequence),
+    );
+    map.insert("encounter_gold".to_owned(), json!(items.encounter_gold));
+    map.insert(
+        "encounter_items".to_owned(),
+        json!(items
+            .encounter_items
+            .iter()
+            .map(|k| k.as_str())
+            .collect::<Vec<_>>()),
+    );
+    map.insert("combat_item".to_owned(), combat_item);
+
+    let order_set: BTreeSet<String> = items.order.iter().cloned().collect();
+    if items.relic_history != order_set {
+        let hist: Vec<&String> = items.relic_history.iter().collect();
+        map.insert("relic_history".to_owned(), json!(hist));
+    }
+
+    Ok(Value::Object(map))
+}
+
+#[inline(never)]
+fn decode_run_items_val(val: &Value) -> Result<RunItems, String> {
+    let mut obj = as_object(val)?.clone();
+    if !obj.contains_key("relic_history") {
+        let order = obj.get("order").cloned().ok_or("run_items missing order")?;
+        obj.insert("relic_history".to_owned(), order);
+    }
+    obj.entry("active_encounter".to_owned())
+        .or_insert(Value::Null);
+    obj.entry("encounter_sequence".to_owned())
+        .or_insert(json!(0));
+    obj.entry("encounter_gold".to_owned()).or_insert(json!(0));
+    obj.entry("encounter_items".to_owned()).or_insert(json!([]));
+    drop_retired_fields(
+        &mut obj,
+        &[
+            ("reward_modifiers", json!([])),
+            ("reward_character", Value::Null),
+        ],
+    )?;
+
+    require_keys(
+        &obj,
+        &[
+            "state",
+            "catalog",
+            "owner",
+            "deck",
+            "bottled",
+            "relics",
+            "order",
+            "relic_history",
+            "decks",
+            "pending",
+            "queue",
+            "room_targets",
+            "room_jump",
+            "active_encounter",
+            "encounter_sequence",
+            "encounter_gold",
+            "encounter_items",
+            "combat_item",
+        ],
+    )?;
+
+    let state = decode_state_val(unwrap_envelope(&obj["state"], "state")?)?;
+    let catalog = decode_catalog_val(unwrap_envelope(&obj["catalog"], "catalog")?)?;
+
+    let mut decks: BTreeMap<String, Vec<DeckItem>> = BTreeMap::new();
+    for (kind_str, cards_val) in as_object(&obj["decks"])? {
+        let kind = RunItemDeckKind::from_str(kind_str)?;
+        let cards = as_array(cards_val)?
+            .iter()
+            .map(|c| decode_deck_item_val(c, kind))
+            .collect::<Result<Vec<_>, _>>()?;
+        decks.insert(kind_str.clone(), cards);
+    }
+
+    let mut decoded_relics: BTreeMap<String, OwnedRelic> = BTreeMap::new();
+    for (key, entry_val) in as_object(&obj["relics"])? {
+        let mut entry = as_object(entry_val)?.clone();
+        entry.entry("source".to_owned()).or_insert(Value::Null);
+        require_keys(&entry, &["relic", "charges", "source"])?;
+        let relic = decode_relic_val(&entry["relic"])?;
+        if &relic.key != key {
+            return Err("invalid owned relic key".to_owned());
+        }
+        let charges = if entry["charges"].is_null() {
+            None
+        } else {
+            Some(as_nonneg_i64(&entry["charges"])?)
+        };
+        let source = match opt_str(&entry["source"])? {
+            None => None,
+            Some(s) => Some(RelicSource::from_str(&s)?),
+        };
+        decoded_relics.insert(
+            key.clone(),
+            OwnedRelic {
+                relic,
+                charges,
+                source,
+            },
+        );
+    }
+
+    let order: Vec<String> = as_array(&obj["order"])?
+        .iter()
+        .map(|v| Ok(as_str(v)?.to_owned()))
+        .collect::<Result<Vec<_>, String>>()?;
+    let mut sorted_order = order.clone();
+    sorted_order.sort();
+    let relic_keys: Vec<String> = decoded_relics.keys().cloned().collect();
+    if sorted_order != relic_keys {
+        return Err("invalid acquired relic order".to_owned());
+    }
+
+    let deck: Vec<String> = as_array(&obj["deck"])?
+        .iter()
+        .map(|v| Ok(as_str(v)?.to_owned()))
+        .collect::<Result<Vec<_>, String>>()?;
+    let bottled: Vec<String> = as_array(&obj["bottled"])?
+        .iter()
+        .map(|v| Ok(as_str(v)?.to_owned()))
+        .collect::<Result<Vec<_>, String>>()?;
+    let room_targets: Vec<String> = as_array(&obj["room_targets"])?
+        .iter()
+        .map(|v| Ok(as_str(v)?.to_owned()))
+        .collect::<Result<Vec<_>, String>>()?;
+    let relic_history: BTreeSet<String> = run_strings(&obj["relic_history"])?.into_iter().collect();
+
+    let active_encounter = if obj["active_encounter"].is_null() {
+        None
+    } else {
+        Some(as_u64(&obj["active_encounter"])?)
+    };
+    let encounter_sequence = as_u64(&obj["encounter_sequence"])?;
+    let encounter_gold = as_nonneg_i64(&obj["encounter_gold"])?;
+    let encounter_items = as_array(&obj["encounter_items"])?
+        .iter()
+        .map(|v| EncounterRewardKind::from_str(as_str(v)?))
+        .collect::<Result<Vec<_>, _>>()?;
+    let combat_item = if obj["combat_item"].is_null() {
+        None
+    } else {
+        match decode_runtime_rule(&obj["combat_item"])? {
+            RuntimeRule::Ast(Rule::RunItemHandoff(req)) => Some(req),
+            _ => return Err("invalid combat_item rule".to_owned()),
+        }
+    };
+
+    let run_items = RunItems {
+        owner: as_str(&obj["owner"])?.to_owned(),
+        state,
+        catalog,
+        deck,
+        bottled,
+        relics: decoded_relics,
+        relic_history,
+        order,
+        decks,
+        queue: as_array(&obj["queue"])?
+            .iter()
+            .map(decode_run_queue_item_val)
+            .collect::<Result<Vec<_>, _>>()?,
+        pending: decode_run_offer_val(&obj["pending"])?,
+        combat_item,
+        active_encounter,
+        encounter_items,
+        encounter_gold,
+        encounter_sequence,
+        room_jump: opt_str(&obj["room_jump"])?,
+        room_targets,
+    };
+    crate::run::validate_run_items(&run_items)?;
+    Ok(run_items)
+}
+
+fn encode_run_map_val(map: &RunMap) -> Value {
+    let rooms: Vec<Value> = map
+        .rooms
+        .values()
+        .map(|r| {
+            json!({
+                "key": r.key,
+                "kind": r.kind.as_str(),
+                "row": r.row,
+                "token": r.token,
+                "token_back": r.token_back.map(TokenColor::as_str),
+                "burning": r.burning,
+            })
+        })
+        .collect();
+    let paths: Vec<Value> = map.paths.iter().map(|(a, b)| json!([a, b])).collect();
+    json!({
+        "rooms": rooms,
+        "start": map.start,
+        "paths": paths,
+    })
+}
+
+fn decode_run_map_val(val: &Value) -> Result<RunMap, String> {
+    let obj = as_object(val)?;
+    require_keys(obj, &["rooms", "start", "paths"])?;
+    let mut rooms = Vec::new();
+    for rval in as_array(&obj["rooms"])? {
+        let mut robj = as_object(rval)?.clone();
+        robj.entry("token_back".to_owned()).or_insert(Value::Null);
+        require_keys(
+            &robj,
+            &["key", "kind", "row", "token", "token_back", "burning"],
+        )?;
+        let token_back = match opt_str(&robj["token_back"])? {
+            None => None,
+            Some(s) => Some(TokenColor::from_str(&s)?),
+        };
+        rooms.push(RunMapRoom {
+            key: as_str(&robj["key"])?.to_owned(),
+            kind: RoomKind::from_str(as_str(&robj["kind"])?)?,
+            row: as_i64(&robj["row"])?,
+            token: as_bool(&robj["token"])?,
+            token_back,
+            burning: as_bool(&robj["burning"])?,
+        });
+    }
+    let mut paths = Vec::new();
+    for pval in as_array(&obj["paths"])? {
+        let arr = as_array(pval)?;
+        match arr.as_slice() {
+            [a, b] => paths.push((run_string(a)?, run_string(b)?)),
+            _ => return Err("invalid map path edge".to_owned()),
+        }
+    }
+    RunMap::new(rooms, paths, run_string(&obj["start"])?)
+}
+
+fn encode_run_rewards_val(rewards: &RunRewards) -> Result<Value, String> {
+    let mut hidden = Map::new();
+    for (k, v) in &rewards.hidden {
+        hidden.insert(k.as_str().to_owned(), json!(v));
+    }
+    let bonus_potions: Vec<Value> = rewards
+        .bonus_potions
+        .iter()
+        .map(encode_potion_val)
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut revealed = Map::new();
+    for (k, rev) in &rewards.revealed {
+        let val = match rev {
+            RevealedReward::Potion(p) => encode_potion_val(p)?,
+            RevealedReward::Offer(o) => encode_run_offer_val(&Some(o.clone()))?,
+        };
+        revealed.insert(k.as_str().to_owned(), val);
+    }
+    Ok(json!({
+        "hidden": Value::Object(hidden),
+        "bonus_potions": bonus_potions,
+        "revealed": Value::Object(revealed),
+    }))
+}
+
+fn decode_run_rewards_val(val: &Value) -> Result<RunRewards, String> {
+    let mut obj = as_object(val)?.clone();
+    obj.entry("bonus_potions".to_owned()).or_insert(json!([]));
+    require_keys(&obj, &["hidden", "revealed", "bonus_potions"])?;
+    let bonus_potions = as_array(&obj["bonus_potions"])?
+        .iter()
+        .map(decode_potion_val)
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut hidden = BTreeMap::new();
+    for (k, v) in as_object(&obj["hidden"])? {
+        hidden.insert(RewardKind::from_str(k)?, as_nonneg_usize(v)?);
+    }
+    let mut revealed = BTreeMap::new();
+    for (k, v) in as_object(&obj["revealed"])? {
+        let kind = RewardKind::from_str(k)?;
+        let rev = if kind == RewardKind::Potion {
+            RevealedReward::Potion(decode_potion_val(v)?)
+        } else {
+            let offer = decode_run_offer_val(v)?
+                .ok_or_else(|| "revealed reward cannot be null".to_owned())?;
+            RevealedReward::Offer(offer)
+        };
+        revealed.insert(kind, rev);
+    }
+    Ok(RunRewards {
+        hidden,
+        revealed,
+        bonus_potions,
+    })
+}
+
+fn encode_run_shop_val(shop: &Option<Merchant>) -> Result<Value, String> {
+    let Some(s) = shop else {
+        return Ok(Value::Null);
+    };
+    let stock: Vec<Value> = s
+        .stock
+        .iter()
+        .map(|offer| {
+            let item = match &offer.item {
+                ShopItem::Card(c) => encode_card_val(c)?,
+                ShopItem::Relic(r) => encode_relic_val(r)?,
+                ShopItem::Potion(p) => encode_potion_val(p)?,
+            };
+            Ok(json!({
+                "source": offer.source.as_str(),
+                "item": item,
+                "price": offer.price,
+            }))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(json!({
+        "closing": s.closing,
+        "removed": s.removed,
+        "stock": stock,
+    }))
+}
+
+fn decode_run_shop_val(val: &Value) -> Result<Option<Merchant>, String> {
+    if val.is_null() {
+        return Ok(None);
+    }
+    let obj = as_object(val)?;
+    require_keys(obj, &["closing", "removed", "stock"])?;
+    let mut stock = Vec::new();
+    for oval in as_array(&obj["stock"])? {
+        let oobj = as_object(oval)?;
+        require_keys(oobj, &["source", "item", "price"])?;
+        let source = ShopSource::from_str(as_str(&oobj["source"])?)?;
+        let item = match source {
+            ShopSource::Potion => ShopItem::Potion(decode_potion_val(&oobj["item"])?),
+            ShopSource::Relic => ShopItem::Relic(decode_relic_val(&oobj["item"])?),
+            _ => ShopItem::Card(decode_card_val(&oobj["item"])?),
+        };
+        stock.push(ShopOffer {
+            source,
+            item,
+            price: as_nonneg_i64(&oobj["price"])?,
+        });
+    }
+    Ok(Some(Merchant {
+        closing: as_bool(&obj["closing"])?,
+        removed: as_bool(&obj["removed"])?,
+        stock,
+    }))
+}
+
+fn encode_run_event_rule_val(rule: &RunEventRule) -> Result<Value, String> {
+    Ok(json!({
+        "op": rule.op,
+        "amount": encode_quantity_val(&rule.amount)?,
+        "card_tag": rule.card_tag,
+        "card_rarity": rule.card_rarity,
+        "die_success": rule.die_success,
+        "relic": rule.relic,
+        "character": rule.character,
+        "rarities": rule.rarities,
+    }))
+}
+
+const RUN_EVENT_OPS: [&str; 37] = [
+    "boss_offer",
+    "colorless_packs",
+    "damage",
+    "equip",
+    "gain_colorless",
+    "gain_curses",
+    "gain_gold",
+    "gain_max_hp",
+    "gain_normal",
+    "gain_potions",
+    "gain_rare",
+    "gain_relic",
+    "heal",
+    "heal_full",
+    "lose_all_gold",
+    "lose_gold",
+    "lose_hp",
+    "lose_max_hp",
+    "normal_offer",
+    "normal_packs",
+    "pay_potion",
+    "pay_relic",
+    "random_upgrade",
+    "rare_offer",
+    "relic_offer",
+    "remove_cards",
+    "remove_curses",
+    "remove_revealed",
+    "remove_tag",
+    "roll",
+    "take_hidden_relic",
+    "take_revealed_relic",
+    "trade_relic",
+    "transform_cards",
+    "upgrade_cards",
+    "upgrade_first",
+    "heal",
+];
+
+fn decode_run_event_rule_val(val: &Value) -> Result<RunEventRule, String> {
+    let obj = as_object(val)?;
+    require_keys(
+        obj,
+        &[
+            "op",
+            "amount",
+            "card_tag",
+            "card_rarity",
+            "die_success",
+            "relic",
+            "character",
+            "rarities",
+        ],
+    )?;
+    let op = ensure_enum(as_str(&obj["op"])?, &RUN_EVENT_OPS)?;
+    let amount = decode_quantity_val(&obj["amount"])?;
+    let card_tag = match opt_str(&obj["card_tag"])? {
+        None => None,
+        Some(s) => Some(ensure_enum(&s, &CARD_TAGS)?),
+    };
+    let card_rarity = match opt_str(&obj["card_rarity"])? {
+        None => None,
+        Some(s) => Some(ensure_enum(&s, &CARD_RARITIES)?),
+    };
+    let die_success = if obj["die_success"].is_null() {
+        None
+    } else {
+        Some(as_bool(&obj["die_success"])?)
+    };
+    let relic = if obj["relic"].is_null() {
+        None
+    } else if obj["relic"].is_object() {
+        Some(decode_relic_val(&obj["relic"])?.key)
+    } else {
+        Some(run_string(&obj["relic"])?)
+    };
+    let character = match opt_str(&obj["character"])? {
+        None => None,
+        Some(s) => {
+            let _ = Character::from_str(&s)?;
+            Some(s)
+        }
+    };
+    let rarities = as_array(&obj["rarities"])?
+        .iter()
+        .map(|v| ensure_enum(as_str(v)?, &CARD_RARITIES))
+        .collect::<Result<Vec<_>, _>>()?;
+
+    Ok(RunEventRule {
+        struct_tag: StructTag::default(),
+        op,
+        amount,
+        card_tag,
+        card_rarity,
+        die_success,
+        relic,
+        character,
+        rarities,
+    })
+}
+
+fn encode_run_event_option_val(opt: &Option<RunEventOption>) -> Result<Value, String> {
+    let Some(o) = opt else {
+        return Ok(Value::Null);
+    };
+    let encounter = match &o.encounter {
+        None => Value::Null,
+        Some(OptionEncounter::Kind(s)) => json!(s),
+        Some(OptionEncounter::Explicit(keys)) => json!(keys),
+    };
+    let effects = o
+        .effects
+        .iter()
+        .map(encode_run_event_rule_val)
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(json!({
+        "key": o.key,
+        "effects": effects,
+        "next_stage": o.next_stage,
+        "required_relic": o.required_relic,
+        "required_potion": o.required_potion,
+        "die_success": o.die_success,
+        "revealed_card_slot": o.revealed_card_slot,
+        "encounter": encounter,
+        "combat_reward": encode_encounter_reward(&o.combat_reward),
+        "excluded_character": o.excluded_character,
+        "stage": o.stage,
+        "min_gold": o.min_gold,
+        "min_transforms": o.min_transforms,
+        "min_upgrades": o.min_upgrades,
+        "min_cards": o.min_cards,
+        "min_relics": o.min_relics,
+        "min_potions": o.min_potions,
+        "die_faces": o.die_faces,
+        "no_removable_revealed": o.no_removable_revealed,
+        "encounter_room": o.encounter_room,
+        "opens_shop": o.opens_shop,
+    }))
+}
+
+fn decode_run_event_option_val(val: &Value) -> Result<Option<RunEventOption>, String> {
+    if val.is_null() {
+        return Ok(None);
+    }
+    let mut obj = as_object(val)?.clone();
+    obj.entry("encounter_room".to_owned())
+        .or_insert(json!(false));
+    require_keys(
+        &obj,
+        &[
+            "key",
+            "effects",
+            "next_stage",
+            "required_relic",
+            "required_potion",
+            "die_success",
+            "revealed_card_slot",
+            "encounter",
+            "combat_reward",
+            "excluded_character",
+            "stage",
+            "min_gold",
+            "min_transforms",
+            "min_upgrades",
+            "min_cards",
+            "min_relics",
+            "min_potions",
+            "die_faces",
+            "no_removable_revealed",
+            "encounter_room",
+            "opens_shop",
+        ],
+    )?;
+    let encounter = if obj["encounter"].is_null() {
+        None
+    } else if obj["encounter"].is_array() {
+        Some(OptionEncounter::Explicit(run_strings(&obj["encounter"])?))
+    } else {
+        Some(OptionEncounter::Kind(ensure_enum(
+            as_str(&obj["encounter"])?,
+            &["combat", "elite"],
+        )?))
+    };
+    let excluded_character = match opt_str(&obj["excluded_character"])? {
+        None => None,
+        Some(s) => {
+            let _ = Character::from_str(&s)?;
+            Some(s)
+        }
+    };
+    let effects = as_array(&obj["effects"])?
+        .iter()
+        .map(decode_run_event_rule_val)
+        .collect::<Result<Vec<_>, _>>()?;
+    let die_faces = as_array(&obj["die_faces"])?
+        .iter()
+        .map(as_i64)
+        .collect::<Result<Vec<_>, _>>()?;
+
+    Ok(Some(RunEventOption {
+        struct_tag: StructTag::default(),
+        key: as_str(&obj["key"])?.to_owned(),
+        effects,
+        next_stage: opt_str(&obj["next_stage"])?,
+        required_relic: opt_str(&obj["required_relic"])?,
+        required_potion: opt_str(&obj["required_potion"])?,
+        die_success: if obj["die_success"].is_null() {
+            None
+        } else {
+            Some(as_bool(&obj["die_success"])?)
+        },
+        revealed_card_slot: if obj["revealed_card_slot"].is_null() {
+            None
+        } else {
+            Some(as_i64(&obj["revealed_card_slot"])?)
+        },
+        encounter,
+        combat_reward: decode_encounter_reward(&obj["combat_reward"])?,
+        excluded_character,
+        stage: as_str(&obj["stage"])?.to_owned(),
+        min_gold: as_i64(&obj["min_gold"])?,
+        min_transforms: as_i64(&obj["min_transforms"])?,
+        min_upgrades: as_i64(&obj["min_upgrades"])?,
+        min_cards: as_i64(&obj["min_cards"])?,
+        min_relics: as_i64(&obj["min_relics"])?,
+        min_potions: as_i64(&obj["min_potions"])?,
+        die_faces,
+        no_removable_revealed: as_bool(&obj["no_removable_revealed"])?,
+        encounter_room: as_bool(&obj["encounter_room"])?,
+        opens_shop: as_bool(&obj["opens_shop"])?,
+    }))
+}
+
+#[inline(never)]
+fn encode_run_event_val(event: &Option<RunEventState>) -> Result<Value, String> {
+    let Some(ev) = event else {
+        return Ok(Value::Null);
+    };
+    let def_options = ev
+        .definition
+        .options
+        .iter()
+        .map(|o| encode_run_event_option_val(&Some(o.clone())))
+        .collect::<Result<Vec<_>, _>>()?;
+    let definition = json!({
+        "key": ev.definition.key,
+        "options": def_options,
+        "first_skip_option": ev.definition.first_skip_option,
+        "reveal_cards": ev.definition.reveal_cards,
+        "select_relic": ev.definition.select_relic,
+        "locks_relic_activation": ev.definition.locks_relic_activation,
+        "first_floor_skip": ev.definition.first_floor_skip,
+    });
+    let effects = ev
+        .effects
+        .iter()
+        .map(encode_run_event_rule_val)
+        .collect::<Result<Vec<_>, _>>()?;
+    let available: Vec<&str> = ev.available_encounters.iter().map(|k| k.as_str()).collect();
+    Ok(json!({
+        "definition": definition,
+        "option": encode_run_event_option_val(&ev.option)?,
+        "roll": ev.roll,
+        "revealed_relic": ev.revealed_relic,
+        "hidden_relic": ev.hidden_relic,
+        "payment": ev.payment.as_ref().map(encode_event_payment_val),
+        "payment_rarity": ev.payment_rarity,
+        "skip_option": ev.skip_option,
+        "available_encounters": available,
+        "stage": ev.stage,
+        "effects": effects,
+        "revealed_cards": ev.revealed_cards,
+    }))
+}
+
+#[inline(never)]
+fn decode_run_event_val(val: &Value) -> Result<Option<RunEventState>, String> {
+    if val.is_null() {
+        return Ok(None);
+    }
+    let mut obj = as_object(val)?.clone();
+    obj.entry("available_encounters".to_owned())
+        .or_insert(json!(["combat", "elite"]));
+    obj.remove("pending_curse");
+    drop_retired_fields(
+        &mut obj,
+        &[("modifiers", json!([])), ("reward_sources", Value::Null)],
+    )?;
+    require_keys(
+        &obj,
+        &[
+            "definition",
+            "option",
+            "roll",
+            "revealed_relic",
+            "hidden_relic",
+            "payment",
+            "payment_rarity",
+            "skip_option",
+            "available_encounters",
+            "stage",
+            "effects",
+            "revealed_cards",
+        ],
+    )?;
+
+    let def_obj = as_object(&obj["definition"])?;
+    require_keys(
+        def_obj,
+        &[
+            "key",
+            "options",
+            "first_skip_option",
+            "reveal_cards",
+            "select_relic",
+            "locks_relic_activation",
+            "first_floor_skip",
+        ],
+    )?;
+    let options = as_array(&def_obj["options"])?
+        .iter()
+        .map(|o| {
+            decode_run_event_option_val(o)?
+                .ok_or_else(|| "event definition option cannot be null".to_owned())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let select_relic = match opt_str(&def_obj["select_relic"])? {
+        None => None,
+        Some(s) => Some(ensure_enum(&s, &["hidden", "visible"])?),
+    };
+    let definition = RunEventDefinition {
+        struct_tag: StructTag::default(),
+        key: as_str(&def_obj["key"])?.to_owned(),
+        options,
+        first_skip_option: opt_str(&def_obj["first_skip_option"])?,
+        reveal_cards: as_i64(&def_obj["reveal_cards"])?,
+        select_relic,
+        locks_relic_activation: as_bool(&def_obj["locks_relic_activation"])?,
+        first_floor_skip: as_bool(&def_obj["first_floor_skip"])?,
+    };
+
+    let payment = if obj["payment"].is_null() {
+        None
+    } else {
+        Some(decode_event_payment_val(&obj["payment"])?)
+    };
+    let payment_rarity = match opt_str(&obj["payment_rarity"])? {
+        None => None,
+        Some(s) => Some(ensure_enum(&s, &CARD_RARITIES)?),
+    };
+    let available_encounters = as_array(&obj["available_encounters"])?
+        .iter()
+        .map(|v| EncounterCategoryShort::from_str(as_str(v)?))
+        .collect::<Result<Vec<_>, _>>()?;
+    let effects = as_array(&obj["effects"])?
+        .iter()
+        .map(decode_run_event_rule_val)
+        .collect::<Result<Vec<_>, _>>()?;
+    let revealed_cards = as_array(&obj["revealed_cards"])?
+        .iter()
+        .map(|v| Ok(as_str(v)?.to_owned()))
+        .collect::<Result<Vec<_>, String>>()?;
+
+    Ok(Some(RunEventState {
+        definition,
+        option: decode_run_event_option_val(&obj["option"])?,
+        roll: if obj["roll"].is_null() {
+            None
+        } else {
+            Some(as_i64(&obj["roll"])?)
+        },
+        revealed_relic: opt_str(&obj["revealed_relic"])?,
+        hidden_relic: opt_str(&obj["hidden_relic"])?,
+        payment,
+        payment_rarity,
+        skip_option: opt_str(&obj["skip_option"])?,
+        available_encounters,
+        stage: opt_str(&obj["stage"])?,
+        effects,
+        revealed_cards,
+    }))
+}
+
+#[inline(never)]
+fn encode_run_val(run: &Run) -> Result<Value, String> {
+    let mut maps = Map::new();
+    for (region, map) in &run.maps {
+        maps.insert(region.as_str().to_owned(), encode_run_map_val(map));
+    }
+    let mut event_decks = Map::new();
+    for (region, keys) in &run.event_decks {
+        event_decks.insert(region.as_str().to_owned(), json!(keys));
+    }
+    let mut encounter_decks = Map::new();
+    for (region, deck) in &run.encounter_decks {
+        let mut inner = Map::new();
+        inner.insert("first".to_owned(), json!(deck.first));
+        inner.insert("combat".to_owned(), json!(deck.combat));
+        inner.insert("elite".to_owned(), json!(deck.elite));
+        inner.insert("boss".to_owned(), json!(deck.boss));
+        encounter_decks.insert(region.as_str().to_owned(), Value::Object(inner));
+    }
+
+    let combat = match &run.combat {
+        None => Value::Null,
+        Some(c) => wrap_envelope("combat", encode_combat_val(c)?),
+    };
+    let active_encounter = match &run.active_encounter {
+        None => Value::Null,
+        Some((kind, key)) => json!([kind.as_str(), key]),
+    };
+
+    Ok(json!({
+        "items": wrap_envelope("run_items", encode_run_items_val(&run.items)?),
+        "maps": Value::Object(maps),
+        "rng": run.rng.state(),
+        "position": run.position,
+        "combat": combat,
+        "active_encounter": active_encounter,
+        "shop": encode_run_shop_val(&run.shop)?,
+        "event": encode_run_event_val(&run.event)?,
+        "event_encounter": encode_run_event_option_val(&run.event_encounter)?,
+        "opening": encode_run_event_val(&run.opening)?,
+        "character": run.character.map(Character::as_str),
+        "floor": run.floor,
+        "event_decks": Value::Object(event_decks),
+        "colorless_unlocked": run.colorless_unlocked,
+        "region": run.region.as_str(),
+        "maps_revealed": run.maps_revealed,
+        "phase": run.phase.as_str(),
+        "ascension": run.ascension,
+        "bosses_defeated": run.bosses_defeated,
+        "act_keys": run.act_keys.iter().map(|k| k.as_str()).collect::<Vec<_>>(),
+        "act_four_unlocked": run.act_four_unlocked,
+        "rewards": encode_run_rewards_val(&run.rewards)?,
+        "encounter_decks": Value::Object(encounter_decks),
+        "enemy_pools": run.enemy_pools,
+    }))
+}
+
+#[inline(never)]
+fn decode_run_val(val: &Value) -> Result<Run, String> {
+    let mut obj = as_object(val)?.clone();
+    drop_retired_fields(
+        &mut obj,
+        &[
+            ("daily", json!([])),
+            ("daily_event", json!(false)),
+            ("daily_transform", json!(false)),
+            (
+                "daily_outcomes",
+                json!({ "specialized_card": Value::Null, "sealed_rarities": Value::Null }),
+            ),
+            ("quick_start", Value::Null),
+            ("draft", Value::Null),
+            ("specialized", json!([])),
+            ("uncertain_future", json!(false)),
+        ],
+    )?;
+    obj.remove("neow_complete");
+
+    require_keys(
+        &obj,
+        &[
+            "items",
+            "maps",
+            "rng",
+            "position",
+            "combat",
+            "active_encounter",
+            "shop",
+            "event",
+            "event_encounter",
+            "opening",
+            "character",
+            "floor",
+            "event_decks",
+            "colorless_unlocked",
+            "region",
+            "maps_revealed",
+            "phase",
+            "ascension",
+            "bosses_defeated",
+            "act_keys",
+            "act_four_unlocked",
+            "rewards",
+            "encounter_decks",
+            "enemy_pools",
+        ],
+    )?;
+
+    let mut maps = BTreeMap::new();
+    for (region_str, map_val) in as_object(&obj["maps"])? {
+        maps.insert(
+            ActRegion::from_str(region_str)?,
+            decode_run_map_val(map_val)?,
+        );
+    }
+
+    let region = ActRegion::from_str(as_str(&obj["region"])?)?;
+    let phase = RunPhase::from_str(as_str(&obj["phase"])?)?;
+    let rng = Rng::from_state(as_u64(&obj["rng"])?);
+    let asc_i64 = as_nonneg_i64(&obj["ascension"])?;
+    if asc_i64 > 13 {
+        return Err("invalid run ascension".to_owned());
+    }
+    let ascension = asc_i64 as u8;
+    let position = opt_str(&obj["position"])?;
+    let maps_revealed = as_array(&obj["maps_revealed"])?
+        .iter()
+        .map(|v| Ok(as_str(v)?.to_owned()))
+        .collect::<Result<Vec<_>, String>>()?;
+
+    let combat = if obj["combat"].is_null() {
+        None
+    } else {
+        Some(decode_combat_val(unwrap_envelope(
+            &obj["combat"],
+            "combat",
+        )?)?)
+    };
+
+    let map = maps
+        .get(&region)
+        .ok_or_else(|| "missing current region map".to_owned())?;
+    if position
+        .as_ref()
+        .is_some_and(|p| !map.rooms.contains_key(p))
+        || !maps_revealed.iter().all(|r| map.rooms.contains_key(r))
+        || (phase == RunPhase::Combat) != combat.is_some()
+    {
+        return Err("invalid run checkpoint".to_owned());
+    }
+
+    let character = match opt_str(&obj["character"])? {
+        None => None,
+        Some(s) => Some(Character::from_str(&s)?),
+    };
+    let items = decode_run_items_val(unwrap_envelope(&obj["items"], "run_items")?)?;
+
+    let active_encounter = if obj["active_encounter"].is_null() {
+        None
+    } else {
+        let arr = as_array(&obj["active_encounter"])?;
+        match arr.as_slice() {
+            [k, v] => Some((ActiveEncounterKind::from_str(as_str(k)?)?, run_string(v)?)),
+            _ => return Err("invalid active_encounter tuple".to_owned()),
+        }
+    };
+
+    let mut event_decks = BTreeMap::new();
+    for (rstr, keys_val) in as_object(&obj["event_decks"])? {
+        event_decks.insert(ActRegion::from_str(rstr)?, run_strings(keys_val)?);
+    }
+
+    let mut encounter_decks = BTreeMap::new();
+    for (rstr, deck_val) in as_object(&obj["encounter_decks"])? {
+        let dobj = as_object(deck_val)?;
+        let mut deck = RunEncounterDeck::default();
+        for (cat, keys_val) in dobj {
+            let keys = run_strings(keys_val)?;
+            match cat.as_str() {
+                "first" => deck.first = keys,
+                "combat" => deck.combat = keys,
+                "elite" => deck.elite = keys,
+                "boss" => deck.boss = keys,
+                other => return Err(format!("unknown encounter deck category: {other}")),
+            }
+        }
+        encounter_decks.insert(ActRegion::from_str(rstr)?, deck);
+    }
+
+    let mut enemy_pools = BTreeMap::new();
+    for (k, v) in as_object(&obj["enemy_pools"])? {
+        if k.is_empty() {
+            return Err("invalid enemy pool key".to_owned());
+        }
+        enemy_pools.insert(k.clone(), run_strings(v)?);
+    }
+
+    let act_keys = as_array(&obj["act_keys"])?
+        .iter()
+        .map(|v| ActKey::from_str(as_str(v)?))
+        .collect::<Result<Vec<_>, _>>()?;
+
+    let run = Run {
+        items,
+        maps,
+        rng,
+        position,
+        combat,
+        active_encounter,
+        shop: decode_run_shop_val(&obj["shop"])?,
+        event: decode_run_event_val(&obj["event"])?,
+        event_encounter: decode_run_event_option_val(&obj["event_encounter"])?,
+        opening: decode_run_event_val(&obj["opening"])?,
+        character,
+        floor: as_nonneg_i64(&obj["floor"])?,
+        event_decks,
+        colorless_unlocked: as_bool(&obj["colorless_unlocked"])?,
+        region,
+        maps_revealed,
+        phase,
+        ascension,
+        bosses_defeated: as_nonneg_i64(&obj["bosses_defeated"])?,
+        act_keys,
+        act_four_unlocked: as_bool(&obj["act_four_unlocked"])?,
+        rewards: decode_run_rewards_val(&obj["rewards"])?,
+        encounter_decks,
+        enemy_pools,
+        catalog: None,
+    };
+    run.validate()?;
+    Ok(run)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -6125,5 +7803,186 @@ mod tests {
 
         let bad = r#"{"schema_version":2,"kind":"rule","payload":{"op":"sequence","effects":[]}}"#;
         assert!(decode_rule(bad).is_err());
+    }
+
+    #[test]
+    fn golden_codec_v1_completes_all_16_run_kinds_bit_for_bit() {
+        let golden: Value =
+            serde_json::from_str(include_str!("../../../../sim/test/fixtures/codec_v1.json"))
+                .unwrap();
+
+        let item_act_canonical = serde_json::to_string(&golden["run_item_action"]).unwrap();
+        let item_act = decode_run_item_action(&item_act_canonical).unwrap();
+        assert_eq!(
+            encode_run_item_action(&item_act).unwrap(),
+            item_act_canonical
+        );
+
+        let run_act_canonical = serde_json::to_string(&golden["run_action"]).unwrap();
+        let run_act = decode_run_action(&run_act_canonical).unwrap();
+        assert_eq!(encode_run_action(&run_act).unwrap(), run_act_canonical);
+
+        let items_canonical = serde_json::to_string(&golden["run_items"]).unwrap();
+        let items = decode_run_items(&items_canonical).unwrap();
+        assert_eq!(encode_run_items(&items).unwrap(), items_canonical);
+
+        let run_canonical = serde_json::to_string(&golden["run"]).unwrap();
+        let run = decode_run(&run_canonical).unwrap();
+        assert_eq!(encode_run(&run).unwrap(), run_canonical);
+    }
+
+    #[test]
+    fn run_codec_defaults_and_retired_field_rejections_and_populated_roundtrips() {
+        let golden: Value =
+            serde_json::from_str(include_str!("../../../../sim/test/fixtures/codec_v1.json"))
+                .unwrap();
+
+        // Retired fields in run_items
+        for (field, bad_val) in [
+            ("reward_modifiers", json!(["upgraded"])),
+            ("reward_character", json!("ironclad")),
+        ] {
+            let mut doc = golden["run_items"].clone();
+            doc["payload"][field] = bad_val;
+            let raw = serde_json::to_string(&doc).unwrap();
+            assert!(decode_run_items(&raw).is_err());
+        }
+
+        // Retired fields in run
+        for (field, bad_val) in [
+            ("daily", json!(["hoarder"])),
+            ("daily_event", json!(true)),
+            ("daily_transform", json!(true)),
+            (
+                "daily_outcomes",
+                json!({ "specialized_card": "BGStrike_R", "sealed_rarities": null }),
+            ),
+            ("quick_start", json!("city")),
+            ("draft", json!({ "picks": 1 })),
+            ("specialized", json!(["BGStrike_R"])),
+            ("uncertain_future", json!(true)),
+        ] {
+            let mut doc = golden["run"].clone();
+            doc["payload"][field] = bad_val;
+            let raw = serde_json::to_string(&doc).unwrap();
+            assert!(decode_run(&raw).is_err());
+        }
+
+        // Ignored legacy field neow_complete is tolerated on decode
+        let mut doc = golden["run"].clone();
+        doc["payload"]["neow_complete"] = json!(true);
+        let dec = decode_run(&serde_json::to_string(&doc).unwrap()).unwrap();
+        assert_eq!(
+            encode_run(&dec).unwrap(),
+            serde_json::to_string(&golden["run"]).unwrap()
+        );
+
+        // Populated live run with Neow + Relic + Combat round-trips and keeps working once catalog is attached
+        let bg = std::sync::Arc::new(
+            BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
+                .unwrap(),
+        );
+        let run = Run::board_game_seeded(
+            bg.clone(),
+            Character::Silent,
+            crate::run::BoardGameOptions {
+                seed: 31,
+                act_four_unlocked: true,
+                colorless_unlocked: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let encoded = encode_run(&run).unwrap();
+        let decoded = decode_run(&encoded).unwrap();
+        assert_eq!(decoded, run);
+        let resumed = decoded.attach_catalog(bg.clone());
+        assert!(!resumed.legal_actions().unwrap().is_empty());
+
+        // Active Combat checkpoint round-trip
+        let combat_run = Run::board_game_seeded(
+            bg.clone(),
+            Character::Ironclad,
+            crate::run::BoardGameOptions {
+                seed: 19,
+                neow: Some(false),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let enter = combat_run
+            .legal_actions()
+            .unwrap()
+            .into_iter()
+            .next()
+            .unwrap();
+        let combat_run = combat_run.step(&enter).unwrap();
+        let combat_run = combat_run.step(&RunAction::BeginCombat).unwrap();
+        let dec_combat_run = decode_run(&encode_run(&combat_run).unwrap()).unwrap();
+        assert_eq!(dec_combat_run, combat_run);
+        assert_eq!(dec_combat_run.phase, RunPhase::Combat);
+        let resumed_combat = dec_combat_run.attach_catalog(bg);
+        let first_combat_action = resumed_combat
+            .legal_actions()
+            .unwrap()
+            .into_iter()
+            .next()
+            .unwrap();
+        assert!(resumed_combat.step(&first_combat_action).is_ok());
+
+        // Omitted optional defaults in run_items & run_rewards & run_map rooms
+        let mut min_items = golden["run_items"].clone();
+        let p = min_items["payload"].as_object_mut().unwrap();
+        p.remove("active_encounter");
+        p.remove("encounter_sequence");
+        p.remove("encounter_gold");
+        p.remove("encounter_items");
+        assert!(decode_run_items(&serde_json::to_string(&min_items).unwrap()).is_ok());
+
+        let mut min_run = golden["run"].clone();
+        min_run["payload"]["rewards"]
+            .as_object_mut()
+            .unwrap()
+            .remove("bonus_potions");
+        min_run["payload"]["maps"]["exordium"]["rooms"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("token_back");
+        assert!(decode_run(&serde_json::to_string(&min_run).unwrap()).is_ok());
+
+        // Round-trip all RunAction variants including nested Shop, Event, Reward, Item, Combat
+        let sample_actions = vec![
+            RunAction::EnterRoom("r1_1".to_owned()),
+            RunAction::IgnorePath("BGWingBoots".to_owned(), "r2_1".to_owned()),
+            RunAction::Event(EventAction {
+                key: "pay_relic".to_owned(),
+                payment: Some(EventPayment::Relic("BoardGame:BurningBlood".to_owned())),
+            }),
+            RunAction::Shop(ShopAction::BuyShopItem(2)),
+            RunAction::Shop(ShopAction::ShopRemove("c1".to_owned())),
+            RunAction::Reward(RewardAction::ClaimGoldReward),
+            RunAction::Reward(RewardAction::ClaimReward(
+                RewardKind::Normal,
+                RewardClaim::Item(RunItemAction::ClaimRunReward(1)),
+            )),
+            RunAction::Reward(RewardAction::ClaimReward(
+                RewardKind::Potion,
+                RewardClaim::Take,
+            )),
+            RunAction::Item(RunItemAction::Shared(CombatAction::EndTurn)),
+            RunAction::Combat(CombatAction::EndTurn),
+            RunAction::BeginCombat,
+            RunAction::OpenCombatItem,
+            RunAction::CombatItem(RunItemAction::BuyItem),
+            RunAction::ResumeCombatItem,
+            RunAction::FinishCombat,
+            RunAction::Recall,
+            RunAction::ClaimSapphire,
+        ];
+        for action in sample_actions {
+            let s = encode_run_action(&action).unwrap();
+            let d = decode_run_action(&s).unwrap();
+            assert_eq!(d, action);
+        }
     }
 }
