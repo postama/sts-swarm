@@ -159,4 +159,71 @@ defmodule SpireSwarm.SchedulerTest do
     Scheduler.complete_slot(sched, 0, "s1:1", 1, String.duplicate("d", 64), sample_summary())
     assert_receive {:broadcast, %{"type" => "result", "chunk_index" => 1}}
   end
+
+  test "another peer's unclaimed chunks become eligible after the 3s lease grace period" do
+    run = %{
+      manifest: %{
+        "id" => "a:1:eval",
+        "series_id" => "a",
+        "phase" => "eval",
+        "engine_version" => "test",
+        "chunk_count" => 4
+      },
+      status: "active",
+      done?: false,
+      model_ready?: true,
+      started_at: 0,
+      chunk_retry_at: %{},
+      available_fun: fn index, _now -> index == 1 end
+    }
+
+    assert Scheduler.next_runnable_chunk([run], %{}, %{
+             engine_version: "test",
+             rank: 0,
+             peers: 2,
+             now_ms: 3_000
+           }) == nil
+
+    assert %{chunk_index: 1, preferred: false} =
+             Scheduler.next_runnable_chunk([run], %{}, %{
+               engine_version: "test",
+               rank: 0,
+               peers: 2,
+               now_ms: 3_001
+             })
+  end
+
+  test "backed-off chunk leaves slots available for other chunks and becomes eligible at deadline" do
+    run = %{
+      manifest: %{
+        "id" => "a:1",
+        "series_id" => "a",
+        "phase" => "train",
+        "engine_version" => "test",
+        "chunk_count" => 4
+      },
+      status: "active",
+      done?: false,
+      model_ready?: true,
+      started_at: 0,
+      chunk_retry_at: %{0 => 20_000},
+      available_fun: fn _index, _now -> true end
+    }
+
+    assert %{chunk_index: 1} =
+             Scheduler.next_runnable_chunk([run], %{}, %{
+               engine_version: "test",
+               rank: 0,
+               peers: 1,
+               now_ms: 19_999
+             })
+
+    assert %{chunk_index: 0} =
+             Scheduler.next_runnable_chunk([run], %{}, %{
+               engine_version: "test",
+               rank: 0,
+               peers: 1,
+               now_ms: 20_000
+             })
+  end
 end

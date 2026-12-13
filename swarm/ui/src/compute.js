@@ -1,66 +1,56 @@
-import { maxLeaseMs, wireMessage } from "../../web/protocol.mjs";
 import { rollingThroughput } from "./rolling_throughput.js";
 
-const chunkBackoffMs = 20_000;
-
-const seriesFor = (run) => run.state.manifest.series_id;
-
-export function nextRunnableChunk(runs, busySlots, { engineVersion, rank, peers, now, elapsed, lastSeries }) {
-  const busyBySeries = new Map();
-  const busyByRun = new Map();
-  for (const { run, index } of busySlots.values()) {
-    const series = seriesFor(run);
-    busyBySeries.set(series, (busyBySeries.get(series) ?? 0) + 1);
-    if (!busyByRun.has(run)) busyByRun.set(run, new Set());
-    busyByRun.get(run).add(index);
-  }
-
-  const ready = new Map();
-  for (const run of runs.values()) {
-    const { manifest, lifecycle } = run.state;
-    if (manifest.engine_version !== engineVersion || run.end != null || lifecycle.status !== "active" ||
-        !run.modelBytes) continue;
-    const series = seriesFor(run);
-    const incumbent = ready.get(series);
-    const evaluation = manifest.phase === "eval";
-    if (incumbent?.evaluation && !evaluation) continue;
-
-    let job;
-    for (let index = 0; index < manifest.chunk_count; index++) {
-      if (busyByRun.get(run)?.has(index) || (run.chunkRetryAt?.get(index) ?? 0) > now ||
-          !run.state.available(index, now)) continue;
-      if (index % peers === rank) {
-        job = { run, index, evaluation, preferred: true };
-        break;
-      }
-      if (elapsed - run.start > 3000) {
-        job ??= { run, index, evaluation, preferred: false };
-      }
-    }
-    if (job && (!incumbent || (evaluation && !incumbent.evaluation) ||
-        (evaluation === incumbent.evaluation && job.preferred && !incumbent.preferred))) ready.set(series, job);
-  }
-
-  const ordered = [...ready.keys()].sort();
-  const fewest = Math.min(...ordered.map((series) => busyBySeries.get(series) ?? 0));
-  const tied = ordered.filter((series) => (busyBySeries.get(series) ?? 0) === fewest);
-  return ready.get(tied.find((series) => lastSeries === undefined || series > lastSeries) ?? tied[0]);
-}
-
-export function createCompute({ count, peerId, runs, room, localStore, expectedEngineVersion, acceptResult, onChange, onError }) {
+export function createCompute({
+  count, peerId, runs, room, controlVm, localStore, expectedEngineVersion, acceptResult, onChange, onError,
+}) {
   // Keep compute worker module outside the UI bundle so it loads its versioned WASM assets directly.
   const tacticalUrl = "/tactical_experience.mjs";
   let tactical;
   let engineVersion;
+  let ready = false;
   let closed = false;
-  let timer;
+  let unsubscribe;
   const busySlots = new Map();
-  let lastSeries;
+  const notifiedModels = new Set();
   let chunkWarning;
-  const renewals = new Set();
   const { complete, rates } = rollingThroughput(count);
 
+  function handleOtpEvent(payload) {
+    if (closed || !payload || typeof payload !== "object") return;
+    if (payload.event === "slot_start") {
+      const { slot, manifest_id: manifestId, chunk_index: index } = payload;
+      const run = runs.get(manifestId);
+      if (!run || !run.modelBytes) {
+        void controlVm.controlCast(["scheduler_slot_failed", slot, manifestId, index, "model_unavailable"]);
+        return;
+      }
+      busySlots.set(slot, { run, index });
+      onChange();
+      void execute(slot, run, index);
+    } else if (payload.event === "scheduler_broadcast") {
+      const message = payload.message;
+      if (!message) return;
+      if (message.type === "claim") {
+        const run = runs.get(message.manifest_id);
+        if (run) {
+          run.state.claim(message, Date.now());
+          run.claimsIssued++;
+        }
+        room()?.broadcast(message);
+        onChange();
+      } else if (message.type === "result") {
+        void acceptResult(message).then(() => {
+          if (closed) return;
+          room()?.broadcast(message);
+          room()?.publishPresence();
+          onChange();
+        }).catch(onError);
+      }
+    }
+  }
+
   async function boot() {
+    if (!controlVm) throw new Error("Popcorn control VM is required for compute.");
     const [experience, metaResponse] = await Promise.all([
       import(/* @vite-ignore */ tacticalUrl),
       fetch("/engine-version.json", { cache: "no-store" }),
@@ -81,67 +71,45 @@ export function createCompute({ count, peerId, runs, room, localStore, expectedE
       throw new Error("Worker engine differs from the deployment");
     }
     engineVersion = attested.engineVersion;
-    timer = setInterval(schedule, 250);
+    unsubscribe = controlVm.onEvent(handleOtpEvent);
+    await controlVm.controlCall(["scheduler_start", peerId, engineVersion, count], { timeoutMs: 10_000 });
+    if (closed) {
+      unsubscribe?.();
+      await controlVm.controlCall(["scheduler_stop"]).catch(() => {});
+      return;
+    }
+    ready = true;
+    schedule();
     return engineVersion;
   }
 
   function close() {
     closed = true;
-    clearInterval(timer);
-    for (const renewal of renewals) clearInterval(renewal);
-    renewals.clear();
+    ready = false;
+    unsubscribe?.();
+    unsubscribe = undefined;
+    busySlots.clear();
+    if (controlVm) void controlVm.controlCall(["scheduler_stop"]).catch(() => {});
     tactical?.close();
   }
 
-  function nextChunk() {
-    const peers = [peerId, ...room().computePeers().map(({ peerId }) => peerId)].sort();
-    return nextRunnableChunk(runs, busySlots, {
-      engineVersion, rank: peers.indexOf(peerId), peers: peers.length, now: Date.now(),
-      elapsed: performance.now(), lastSeries,
-    });
-  }
-
   function schedule() {
-    if (closed || !room() || room().applyingSync) return;
-    try {
-      for (let slot = 0; slot < count; slot++) {
-        if (busySlots.has(slot)) continue;
-        const job = nextChunk();
-        if (!job) break;
-        const { run, index } = job;
-        if (!claimChunk(run, index)) continue;
-        run.chunkRetryAt?.delete(index);
-        lastSeries = seriesFor(run);
-        busySlots.set(slot, job);
-        void execute(slot, run, index);
+    if (closed || !ready || !room() || room().applyingSync) return;
+    const remotePeers = room().computePeers().map(({ peerId: id }) => id);
+    void controlVm.controlCast(["scheduler_update_peers", remotePeers]);
+    for (const [id, run] of runs) {
+      if (run.modelBytes && !notifiedModels.has(id)) {
+        notifiedModels.add(id);
+        void controlVm.controlCast(["scheduler_model_ready", id, Date.now()]);
       }
-    } catch (reason) {
-      if (!closed) onError(reason);
     }
-  }
-
-  function claimChunk(run, index) {
-    const now = Date.now();
-    const claim = wireMessage("claim", {
-      manifest_id: run.state.manifest.id, chunk_index: index, peer_id: peerId, ttl_ms: maxLeaseMs,
-    });
-    if (!run.state.claim(claim, now)) return false;
-    run.claimsIssued++;
-    room().broadcast(claim);
-    return true;
+    void controlVm.controlCast(["scheduler_wake"]);
   }
 
   async function execute(slot, run, index) {
     const manifest = run.state.manifest;
     const { id } = manifest;
     const current = () => !closed && runs.get(id) === run;
-    const renewal = setInterval(() => {
-      const lease = run.state.leases(Date.now()).find(({ chunk_index }) => chunk_index === index);
-      if (current() && room() && !run.state.results.has(index) && (!lease || lease.peer_id === peerId)) {
-        claimChunk(run, index);
-      }
-    }, maxLeaseMs / 3);
-    renewals.add(renewal);
     try {
       const { bytes, summary } = await tactical.run(slot, manifest, index, run.modelBytes);
       if (!current()) return;
@@ -149,39 +117,31 @@ export function createCompute({ count, peerId, runs, room, localStore, expectedE
       if (!current()) return;
       complete(slot, summary.count);
       run.executed.push(index);
-      const result = wireMessage("result", { manifest_id: id, chunk_index: index, peer_id: peerId, digest, summary });
-      await acceptResult(result);
-      if (!current()) return;
       if (chunkWarning?.run === run && chunkWarning.index === index) chunkWarning = undefined;
-      // Matching retries are useful evidence of duplicate execution on other peers.
-      room()?.broadcast(result);
-      room()?.publishPresence();
+      busySlots.delete(slot);
+      void controlVm.controlCast(["scheduler_slot_complete", slot, id, index, digest, summary]);
       onChange();
     } catch (reason) {
+      busySlots.delete(slot);
       if (current()) {
-        const retryAt = Date.now() + chunkBackoffMs;
-        (run.chunkRetryAt ??= new Map()).set(index, retryAt);
         chunkWarning = { run, index, message: `Chunk ${index + 1} of ${id} will retry: ${reason.message}` };
         console.warn(chunkWarning.message, reason);
+        void controlVm.controlCast(["scheduler_slot_failed", slot, id, index, String(reason.message ?? reason)]);
         onChange();
       }
-    } finally {
-      clearInterval(renewal);
-      renewals.delete(renewal);
-      busySlots.delete(slot);
-      schedule();
     }
   }
 
   return {
     boot, close, schedule, rates, count,
+    renewLeases: (nowMs = Date.now()) => controlVm.controlCall(["scheduler_renew_leases", nowMs]),
     status: () => ({
       replacementBoots: tactical?.replacementBoots ?? 0,
       chunkWarning: chunkWarning && runs.get(chunkWarning.run.state.manifest.id) === chunkWarning.run &&
         !chunkWarning.run.state.results.has(chunkWarning.index) ? chunkWarning.message : undefined,
       slots: rates().map((rate, slot) => ({
         rate: rate / 1000,
-        status: busySlots.has(slot) ? "Running" : timer ? "Ready" : "Booting",
+        status: busySlots.has(slot) ? "Running" : ready ? "Ready" : "Booting",
         manifestId: busySlots.get(slot)?.run.state.manifest.id,
       })),
     }),

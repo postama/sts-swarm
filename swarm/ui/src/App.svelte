@@ -67,6 +67,7 @@
     wakeLock = createWakeLockController({ navigator, document, onChange: (status) => { wakeLockStatus = status; } });
     wakeLockStatus = wakeLock.status();
     window.swarmStatus = workerInvite ? session.diagnostics : session.snapshot;
+    window.swarmRenewLeases = (nowMs) => session.renewComputeLeases(nowMs);
     capture();
     const timer = setInterval(capture, 1000);
     if (!manual) void session.connect({ ...form });

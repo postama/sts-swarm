@@ -60,23 +60,20 @@ async function holdLearnedChunk() {
     await held.promise;
     return run.apply(this, args);
   };
-  const interval = window.setInterval;
-  window.setInterval = (callback, ms, ...args) => {
-    if (ms === maxLeaseMs / 3) {
-      window.resumeLeaseTimer = () => {
-        const now = Date.now;
-        Date.now = () => now() + maxLeaseMs + 1;
-        try {
-          const expired = swarmStatus().leases.length === 0;
-          callback(...args);
-          const { leases, claimsIssued } = swarmStatus();
-          return { expired, renewed: leases.length === 1, claimsIssued };
-        } finally {
-          Date.now = now;
-        }
-      };
+  window.resumeLeaseTimer = async () => {
+    const now = Date.now;
+    const future = now() + maxLeaseMs + 1;
+    Date.now = () => future;
+    try {
+      const expired = swarmStatus().leases.length === 0;
+      await window.swarmRenewLeases(future);
+      // Allow the Popcorn scheduler_broadcast event to flush to the page.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const { leases, claimsIssued } = swarmStatus();
+      return { expired, renewed: leases.length === 1, claimsIssued };
+    } finally {
+      Date.now = now;
     }
-    return interval(callback, ms, ...args);
   };
 }
 

@@ -9,6 +9,31 @@ defmodule SpireSwarm.Scheduler.SlotDriver do
   @callback cancel_slot(slot :: non_neg_integer()) :: :ok
 end
 
+defmodule SpireSwarm.Scheduler.BrowserSlotDriver do
+  @moduledoc false
+  @behaviour SpireSwarm.Scheduler.SlotDriver
+
+  alias SpireSwarm.Transport
+
+  @impl true
+  def start_chunk(_scheduler, slot, job) do
+    Transport.send_event(%{
+      "event" => "slot_start",
+      "slot" => slot,
+      "manifest_id" => job.manifest_id,
+      "chunk_index" => job.chunk_index
+    })
+
+    :ok
+  end
+
+  @impl true
+  def cancel_slot(slot) do
+    Transport.send_event(%{"event" => "slot_cancel", "slot" => slot})
+    :ok
+  end
+end
+
 defmodule SpireSwarm.Scheduler do
   @moduledoc """
   Reactive multi-series compute scheduler and lease-renewal manager.
@@ -47,6 +72,14 @@ defmodule SpireSwarm.Scheduler do
 
   def wake(scheduler) do
     GenServer.cast(scheduler, :wake)
+  end
+
+  def update_peers(scheduler, peer_ids) when is_list(peer_ids) do
+    GenServer.cast(scheduler, {:update_peers, peer_ids})
+  end
+
+  def renew_active_leases(scheduler, now_ms) do
+    GenServer.call(scheduler, {:renew_active_leases, now_ms})
   end
 
   def complete_slot(scheduler, slot, manifest_id, chunk_index, digest, summary) do
@@ -198,6 +231,7 @@ defmodule SpireSwarm.Scheduler do
       driver: Keyword.fetch!(opts, :driver),
       broadcast_fun: Keyword.get(opts, :broadcast_fun, fn _msg -> :ok end),
       peers_fun: Keyword.get(opts, :peers_fun, fn -> [] end),
+      peer_ids: Keyword.get(opts, :peer_ids, nil),
       clock_fun: Keyword.get(opts, :clock_fun, fn -> System.monotonic_time(:millisecond) end),
       lease_renew_ms: Keyword.get(opts, :lease_renew_ms, div(Protocol.max_lease_ms(), 3)),
       chunk_backoff_ms: Keyword.get(opts, :chunk_backoff_ms, @chunk_backoff_ms),
@@ -232,10 +266,30 @@ defmodule SpireSwarm.Scheduler do
     {:reply, %{slots: slots, busy_count: map_size(state.busy_slots)}, state}
   end
 
+  def handle_call({:renew_active_leases, now_ms}, _from, state) do
+    renewed =
+      Enum.count(state.busy_slots, fn {_slot, job} ->
+        leases = Replica.leases(state.replica, job.manifest_id, now_ms)
+        current = Enum.find(leases, &(&1["chunk_index"] == job.chunk_index))
+
+        if current == nil or current["peer_id"] == state.peer_id do
+          claim_chunk(state, job.manifest_id, job.chunk_index, now_ms)
+        else
+          false
+        end
+      end)
+
+    {:reply, renewed, state}
+  end
+
   @impl true
   def handle_cast({:model_ready, manifest_id, started_at_ms}, state) do
     state = put_in(state.model_ready[manifest_id], started_at_ms)
     {:noreply, schedule_slots(state)}
+  end
+
+  def handle_cast({:update_peers, peer_ids}, state) do
+    {:noreply, schedule_slots(%{state | peer_ids: peer_ids})}
   end
 
   def handle_cast(:wake, state) do
@@ -363,7 +417,8 @@ defmodule SpireSwarm.Scheduler do
 
   defp pick_next_job(state) do
     now_ms = state.clock_fun.()
-    peer_ids = Enum.uniq([state.peer_id | state.peers_fun.()]) |> Enum.sort()
+    remote_peers = if is_list(state.peer_ids), do: state.peer_ids, else: state.peers_fun.()
+    peer_ids = Enum.uniq([state.peer_id | remote_peers]) |> Enum.sort()
     rank = Enum.find_index(peer_ids, &(&1 == state.peer_id)) || 0
 
     runs =

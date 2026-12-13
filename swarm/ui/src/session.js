@@ -521,6 +521,7 @@ export function createSession(onChange) {
       const { createCompute } = await import("./compute.js");
       const runner = createCompute({
         count, peerId, runs, room: () => computeEngine && !locked && !clearingCache ? mesh : undefined,
+        controlVm,
         localStore,
         expectedEngineVersion: loadedVersion,
         acceptResult: (message) => mesh?.enqueue(async () => {
@@ -984,5 +985,6 @@ export function createSession(onChange) {
     diagnostics: async () => ({
       ...snapshot(), paths: await mesh?.rtc.paths() ?? [], connections: mesh?.rtc.connections() ?? [],
     }),
+    renewComputeLeases: (nowMs) => compute?.renewLeases(nowMs),
   };
 }

@@ -14,6 +14,7 @@ defmodule SpireSwarm.Control do
   alias SpireSwarm.EngineVersion
   alias SpireSwarm.Protocol
   alias SpireSwarm.Replica
+  alias SpireSwarm.Scheduler
   alias SpireSwarm.Transport
 
   @default_name :spire_swarm_control
@@ -30,6 +31,7 @@ defmodule SpireSwarm.Control do
     {:ok,
      %{
        replica: replica,
+       scheduler: nil,
        started_at: System.monotonic_time(:millisecond)
      }}
   end
@@ -102,9 +104,88 @@ defmodule SpireSwarm.Control do
     end
   end
 
+  def handle_call(["scheduler_start", peer_id, engine_version, slot_count], _from, state) do
+    if state.scheduler && Process.alive?(state.scheduler) do
+      GenServer.stop(state.scheduler, :normal)
+    end
+
+    {:ok, pid} =
+      Scheduler.start_link(
+        peer_id: peer_id,
+        engine_version: engine_version,
+        slot_count: slot_count,
+        replica: state.replica,
+        driver: Scheduler.BrowserSlotDriver,
+        clock_fun: fn -> System.system_time(:millisecond) end,
+        broadcast_fun: fn msg ->
+          Transport.send_event(%{"event" => "scheduler_broadcast", "message" => msg})
+        end
+      )
+
+    {:reply, %{"ok" => true}, %{state | scheduler: pid}}
+  end
+
+  def handle_call(["scheduler_stop"], _from, state) do
+    if state.scheduler && Process.alive?(state.scheduler) do
+      GenServer.stop(state.scheduler, :normal)
+    end
+
+    {:reply, %{"ok" => true}, %{state | scheduler: nil}}
+  end
+
+  def handle_call(["scheduler_renew_leases", now_ms], _from, %{scheduler: pid} = state)
+      when is_pid(pid) do
+    renewed = Scheduler.renew_active_leases(pid, now_ms)
+    {:reply, %{"ok" => true, "renewed" => renewed}, state}
+  end
+
+  def handle_call(["scheduler_renew_leases", _now_ms], _from, state) do
+    {:reply, %{"ok" => false, "renewed" => 0}, state}
+  end
+
   @impl true
+  def handle_cast(
+        ["scheduler_model_ready", manifest_id, started_at_ms],
+        %{scheduler: pid} = state
+      )
+      when is_pid(pid) do
+    Scheduler.mark_model_ready(pid, manifest_id, started_at_ms)
+    {:noreply, state}
+  end
+
+  def handle_cast(["scheduler_update_peers", peer_ids], %{scheduler: pid} = state)
+      when is_pid(pid) do
+    Scheduler.update_peers(pid, peer_ids)
+    {:noreply, state}
+  end
+
+  def handle_cast(["scheduler_wake"], %{scheduler: pid} = state) when is_pid(pid) do
+    Scheduler.wake(pid)
+    {:noreply, state}
+  end
+
+  def handle_cast(
+        ["scheduler_slot_complete", slot, manifest_id, chunk_index, digest, summary],
+        %{scheduler: pid} = state
+      )
+      when is_pid(pid) do
+    Scheduler.complete_slot(pid, slot, manifest_id, chunk_index, digest, summary)
+    {:noreply, state}
+  end
+
+  def handle_cast(
+        ["scheduler_slot_failed", slot, manifest_id, chunk_index, reason],
+        %{scheduler: pid} = state
+      )
+      when is_pid(pid) do
+    Scheduler.fail_slot(pid, slot, manifest_id, chunk_index, reason)
+    {:noreply, state}
+  end
+
   def handle_cast({:emit, payload}, state) do
     Transport.send_event(payload)
     {:noreply, state}
   end
+
+  def handle_cast(_ignored, state), do: {:noreply, state}
 end
