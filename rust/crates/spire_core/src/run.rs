@@ -10,17 +10,13 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
-use crate::ast::{CardRef, Effect, EffectTarget, Quantity, Rule, Target};
+use crate::ast::{Effect, EffectTarget, Quantity, Rule, Target};
 use crate::card_play::{CardAbilitiesOps, CardSupplyOps};
-use crate::catalog::{
-    BoardGameCatalog, Card, Catalog, EncounterReward, EnemyDefinition, EnemyMove, EnemyPattern,
-    Potion, Power, RunEventOption,
-};
+use crate::catalog::{BoardGameCatalog, Card, Catalog, EnemyDefinition, RunEventOption};
 use crate::combat::CombatTransition;
-use crate::enemies::{m2b_host, EnemyIntentOps, EnemyMoveOps, EnemyPatternOps, EnemyPoolOps};
+use crate::enemies::EnemyPoolOps;
 use crate::merchant::{Merchant, ShopAction, ShopSource};
 use crate::neow::Neow;
-use crate::powers::ActivePowerOps;
 use crate::rng::Rng;
 use crate::run_decks::{Character, DealOptions, RunDecks};
 use crate::run_encounter_deck::{EncounterCategory, RunEncounterDeck};
@@ -29,10 +25,9 @@ use crate::run_items::{RunEncounter, RunItemAction, RunItems, RunItemsOptions, R
 use crate::run_map::{ActRegion, RoomKind, RunMap};
 use crate::run_rewards::{RewardAction, RewardClaim, RewardKind, RunRewards};
 use crate::state::State;
-use crate::subsystems::{OrbsOps, PoisonOps, PotionInventoryOps};
+use crate::subsystems::PotionInventoryOps;
 use crate::types::{
-    Actor, ActorRole, Combat, CombatAction, CombatPhase, OrbBoard, OrbType, PotionInventory,
-    RuntimeRule, Stance,
+    Actor, ActorRole, Combat, CombatAction, CombatPhase, OrbBoard, PotionInventory,
 };
 
 /// Run lifecycle phase (`Spire.Run` `@phases`, all 13 phases).
@@ -1089,7 +1084,34 @@ impl Run {
     }
 
     #[inline(never)]
-    fn apply_action(mut self, action: &RunAction) -> Result<Self, String> {
+    fn apply_action(self, action: &RunAction) -> Result<Self, String> {
+        match action {
+            RunAction::ActivateRelic(_)
+            | RunAction::Recall
+            | RunAction::ClaimSapphire
+            | RunAction::Neow(_)
+            | RunAction::Event(_) => self.apply_action_meta(action),
+            RunAction::Shop(_) | RunAction::Item(_) | RunAction::Reward(_) => {
+                self.apply_action_shop_item_reward(action)
+            }
+            RunAction::EnterRoom(_)
+            | RunAction::IgnorePath(_, _)
+            | RunAction::FinishRoom
+            | RunAction::EndRun
+            | RunAction::AdvanceRegion
+            | RunAction::Rest
+            | RunAction::Smith(_) => self.apply_action_room(action),
+            RunAction::BeginCombat
+            | RunAction::Combat(_)
+            | RunAction::OpenCombatItem
+            | RunAction::CombatItem(_)
+            | RunAction::ResumeCombatItem
+            | RunAction::FinishCombat => self.apply_action_combat(action),
+        }
+    }
+
+    #[inline(never)]
+    fn apply_action_meta(mut self, action: &RunAction) -> Result<Self, String> {
         match action {
             RunAction::ActivateRelic(key) => {
                 self.items.activate(key)?;
@@ -1116,6 +1138,13 @@ impl Run {
                 Ok(self)
             }
             RunAction::Event(ev) => self.choose_event(&ev.key, ev.payment.clone()),
+            _ => unreachable!(),
+        }
+    }
+
+    #[inline(never)]
+    fn apply_action_shop_item_reward(mut self, action: &RunAction) -> Result<Self, String> {
+        match action {
             RunAction::Shop(shop_action) => {
                 let shop = self
                     .shop
@@ -1161,6 +1190,13 @@ impl Run {
                 self.items = items;
                 Ok(self)
             }
+            _ => unreachable!(),
+        }
+    }
+
+    #[inline(never)]
+    fn apply_action_room(mut self, action: &RunAction) -> Result<Self, String> {
+        match action {
             RunAction::EnterRoom(room) => self.enter_room(room),
             RunAction::IgnorePath(key, room) => {
                 self.items.spend_path_charge(key)?;
@@ -1192,6 +1228,13 @@ impl Run {
                 self.items.smith_copy(copy)?;
                 Ok(self)
             }
+            _ => unreachable!(),
+        }
+    }
+
+    #[inline(never)]
+    fn apply_action_combat(mut self, action: &RunAction) -> Result<Self, String> {
+        match action {
             RunAction::BeginCombat => self.begin_combat(),
             RunAction::Combat(ca) => {
                 let combat = self
@@ -1263,6 +1306,7 @@ impl Run {
                     }
                 }
             }
+            _ => unreachable!(),
         }
     }
 
@@ -2010,13 +2054,13 @@ impl Run {
             members.push(json!({
                 "row": row,
                 "boss": lineup.bosses.contains(&(index as i64)),
-                "definition": enemy_definition_mechanics(def)?,
+                "definition": crate::mechanics::enemy_definition_mechanics(def)?,
             }));
         }
 
         Ok(json!({
             "key": key,
-            "reward": encounter_reward_mechanics(&reward),
+            "reward": crate::mechanics::encounter_reward_mechanics(&reward),
             "members": members,
         }))
     }
@@ -2024,348 +2068,13 @@ impl Run {
     /// Public combat observation matching `Spire.Combat.observe/1`.
     #[inline(never)]
     pub fn observe_combat(combat: &Combat) -> Result<Value, String> {
-        let zones = combat.state.zones(&combat.player)?;
-        let mut visible: Vec<&String> = Vec::new();
-        for pile in [
-            &zones.hand,
-            &zones.discard,
-            &zones.exhaust,
-            &zones.playing,
-            &zones.powers,
-            &zones.scry,
-            &zones.attached,
-            &zones.known_top,
-            &zones.known_draw,
-            &zones.supply,
-        ] {
-            visible.extend(pile.iter());
-        }
-
-        let mut cards = Map::new();
-        for copy in visible {
-            let card = combat.catalog.card_in_state(&combat.state, copy)?;
-            cards.insert(copy.clone(), card_mechanics(card)?);
-        }
-
-        let mut enemy_rules = Map::new();
-        for (id, pattern) in &combat.enemy_rules {
-            enemy_rules.insert(id.clone(), enemy_pattern_mechanics(pattern)?);
-        }
-
-        let mut enemy_tracks = Map::new();
-        let mut enemy_intents = Map::new();
-        for (id, track) in &combat.enemy_tracks {
-            enemy_tracks.insert(
-                id.clone(),
-                serde_json::to_value(track).map_err(|e| format!("track serialize: {e}"))?,
-            );
-            let intent_val = match track.selection {
-                None => Value::Null,
-                Some(_) => {
-                    let mv = EnemyPatternOps::move_for(&combat.enemy_rules[id], track)?;
-                    let status = EnemyMoveOps::idle_status(
-                        mv,
-                        &combat.state,
-                        &EnemyIntentOps::bindings(id, &combat.player),
-                        &m2b_host(),
-                    )?;
-                    let mut val = enemy_move_mechanics(mv)?;
-                    if let Value::Object(ref mut m) = val {
-                        m.insert("idle_status".to_owned(), json!(status));
-                    }
-                    val
-                }
-            };
-            enemy_intents.insert(id.clone(), intent_val);
-        }
-
-        let legal_actions = combat
-            .legal_actions()?
-            .iter()
-            .map(observe_combat_action)
-            .collect::<Result<Vec<_>, _>>()?;
-
-        Ok(json!({
-            "state": Self::observe_state(&combat.state)?,
-            "phase": combat.phase,
-            "turn": combat.turn,
-            "player": combat.player,
-            "encounter_reward": combat.encounter_reward.as_ref().map(encounter_reward_mechanics),
-            "enemy_order": combat.enemy_order,
-            "cards": Value::Object(cards),
-            "enemy_rules": Value::Object(enemy_rules),
-            "enemy_tracks": Value::Object(enemy_tracks),
-            "pending_intents": combat.pending_intents,
-            "end_protected": combat.end_protected,
-            "ethereal_reactions": combat.ethereal_reactions,
-            "wrath_end_pending": combat.wrath_end_pending,
-            "enemy_intents": Value::Object(enemy_intents),
-            "remaining_enemies": combat.remaining_enemies,
-            "acting_enemy": combat.acting_enemy,
-            "legal_actions": legal_actions,
-        }))
+        crate::mechanics::combat_observe(combat)
     }
 
     /// Public combat-state observation matching `Spire.State.observe/1`.
     #[inline(never)]
     pub fn observe_state(state: &State) -> Result<Value, String> {
-        let mut actors = Map::new();
-        for (id, actor) in &state.actors {
-            actors.insert(
-                id.clone(),
-                serde_json::to_value(actor).map_err(|e| format!("actor serialize: {e}"))?,
-            );
-        }
-
-        let mut summons = Map::new();
-        for (id, entry) in &state.summons {
-            summons.insert(id.clone(), json!({ "owner": entry.owner }));
-        }
-
-        let death_arrivals: Vec<String> = state.death_arrivals.keys().cloned().collect();
-        let mut regrowing: Vec<String> = crate::enemies::EnemyRegrowthOps::eligible(state)?
-            .into_iter()
-            .map(|(id, _)| id)
-            .collect();
-        regrowing.sort();
-
-        let card_history: Vec<Value> = state
-            .card_history
-            .iter()
-            .map(|entry| {
-                Ok(json!({
-                    "id": entry.id,
-                    "owner": entry.owner,
-                    "source": entry.source,
-                    "fixed_zero": entry.fixed_zero,
-                    "x_energy": literal_q("energy", entry.x_energy),
-                    "card": card_mechanics(&entry.card)?,
-                }))
-            })
-            .collect::<Result<Vec<_>, String>>()?;
-
-        let mut card_attachments = Map::new();
-        for (card, entry) in &state.card_attachments {
-            card_attachments.insert(
-                card.clone(),
-                json!({
-                    "id": entry.id,
-                    "owner": entry.owner,
-                    "target": entry.target,
-                    "phase": entry.phase,
-                    "power": power_mechanics(&entry.power)?,
-                    "damage": literal_q("damage", entry.damage),
-                }),
-            );
-        }
-
-        let mut enemy_intents = Map::new();
-        for (id, rule) in &state.enemy_intents {
-            enemy_intents.insert(id.clone(), runtime_rule_mechanics(rule)?);
-        }
-
-        let mut stances = Map::new();
-        for (id, stance) in &state.stances {
-            let name = match stance {
-                Stance::Neutral => "neutral",
-                Stance::Calm => "calm",
-                Stance::Wrath => "wrath",
-            };
-            stances.insert(
-                id.clone(),
-                json!({
-                    "stance": name,
-                    "hit_bonus": literal_q("damage", stance.hit_bonus()),
-                    "exit_energy": literal_q("energy", stance.exit_energy()),
-                    "end_turn_damage": literal_q("damage", stance.end_turn_damage()),
-                }),
-            );
-        }
-
-        let orb_rules = observe_orb_rules(state);
-        let miracle_rules = json!({
-            "capacity": literal_q("count", Actor::MIRACLE_CAP),
-            "use": {
-                "tokens_spent": literal_q("count", 1),
-                "energy_gained": literal_q("energy", 1),
-            },
-            "ordinary_energy_cap": literal_q("energy", Actor::ENERGY_CAP),
-            "direct_card_payment": "energy_first_then_miracles",
-            "token_lifetime": "combat",
-        });
-        let poison_rules = json!({
-            "resource": "poison",
-            "capacity": literal_q("poison", PoisonOps::CAPACITY),
-            "scope": "all_enemies",
-            "scarce_area_allocation": "random_target_order",
-            "end_turn": {
-                "op": "proc_poison",
-                "resource": "poison",
-                "hp_per_token": literal_q("hp", 1),
-                "consumes_tokens": false,
-                "ignores_block": true,
-            }
-        });
-
-        let mut zones = Map::new();
-        for (id, piles) in &state.zones {
-            let mut discounts = Map::new();
-            for (copy, amt) in &piles.cost_discounts {
-                discounts.insert(copy.clone(), literal_q("energy", *amt));
-            }
-            zones.insert(
-                id.clone(),
-                json!({
-                    "draw_count": piles.draw.len(),
-                    "hand": piles.hand,
-                    "discard": piles.discard,
-                    "exhaust": piles.exhaust,
-                    "supply": piles.supply,
-                    "playing": piles.playing,
-                    "powers": piles.powers,
-                    "scry": piles.scry,
-                    "attached": piles.attached,
-                    "draw_blocked": piles.draw_blocked,
-                    "retained": piles.retained,
-                    "retain_grants": piles.retain_grants,
-                    "free_grants": piles.free_grants,
-                    "cost_discounts": Value::Object(discounts),
-                    "known_top": piles.known_top,
-                    "known_draw": piles.known_draw,
-                }),
-            );
-        }
-
-        let reactions = observe_reactions_public(state)?;
-        let mut die_controls = Map::new();
-        for (id, ctrl) in &state.die_controls {
-            die_controls.insert(id.clone(), die_control_mechanics(ctrl)?);
-        }
-
-        let mut powers = Map::new();
-        for (owner, owner_powers) in &state.powers {
-            let mut inner = Map::new();
-            for (key, entry) in owner_powers {
-                let mut val = json!({
-                    "definition": power_mechanics(&entry.definition)?,
-                    "stacks": entry.stacks,
-                });
-                if entry.definition.active.is_some() {
-                    val.as_object_mut().unwrap().insert(
-                        "active_uses_remaining".to_owned(),
-                        json!(ActivePowerOps::remaining(state, owner, key)),
-                    );
-                }
-                inner.insert(key.clone(), val);
-            }
-            powers.insert(owner.clone(), Value::Object(inner));
-        }
-
-        let mut potions = Map::new();
-        for (owner, inv) in &state.potions {
-            let items: Vec<Value> = inv
-                .items
-                .iter()
-                .map(potion_mechanics)
-                .collect::<Result<Vec<_>, _>>()?;
-            potions.insert(
-                owner.clone(),
-                json!({
-                    "limit": literal_q("count", inv.limit as i64),
-                    "items": items,
-                }),
-            );
-        }
-
-        let mut potion_offers = Map::new();
-        for (owner, offers) in &state.potion_offers {
-            let items: Vec<Value> = offers
-                .iter()
-                .map(potion_mechanics)
-                .collect::<Result<Vec<_>, _>>()?;
-            potion_offers.insert(owner.clone(), Value::Array(items));
-        }
-
-        let pending_choice = match &state.pending_choice {
-            None => Value::Null,
-            Some(ch) => json!({
-                "spec": runtime_rule_mechanics(&ch.spec)?,
-                "minimum": ch.minimum,
-                "maximum": ch.maximum,
-                "candidates": ch.candidates,
-                "continuation": ch.continuation.iter().map(runtime_rule_mechanics).collect::<Result<Vec<_>, _>>()?,
-                "completion": ch.completion.as_ref().map(|c| json!({
-                    "owner": c.owner,
-                    "copy": c.copy,
-                })),
-                "ethereal": ch.ethereal,
-            }),
-        };
-
-        let reaction_continuations = state
-            .reaction_continuations
-            .iter()
-            .map(|c| runtime_rule_mechanics(&c.body))
-            .collect::<Result<Vec<_>, _>>()?;
-
-        let mut turn_stats = Map::new();
-        let mut combat_stats = Map::new();
-        for id in state.actors.keys() {
-            let ts = state.turn_stats.get(id).cloned().unwrap_or_default();
-            turn_stats.insert(
-                id.clone(),
-                serde_json::to_value(ts).map_err(|e| format!("turn_stats: {e}"))?,
-            );
-            let cs = state.combat_stats.get(id).cloned().unwrap_or_default();
-            combat_stats.insert(
-                id.clone(),
-                serde_json::to_value(cs).map_err(|e| format!("combat_stats: {e}"))?,
-            );
-        }
-
-        let run_item_request = match &state.run_item_request {
-            None => Value::Null,
-            Some(req) => serde_json::to_value(req).map_err(|e| format!("handoff: {e}"))?,
-        };
-
-        Ok(json!({
-            "actors": Value::Object(actors),
-            "enemy_layout": {
-                "rows": state.enemy_layout.rows,
-                "bosses": state.enemy_layout.bosses,
-                "player_rows": state.enemy_layout.player_rows,
-            },
-            "escaped": state.escaped,
-            "summons": Value::Object(summons),
-            "death_arrivals": death_arrivals,
-            "regrowing": regrowing,
-            "card_copies": state.card_copies,
-            "card_history": card_history,
-            "play_stack": state.play_stack,
-            "card_attachments": Value::Object(card_attachments),
-            "hp_loss_guards": state.hp_loss_guards,
-            "enemy_intents": Value::Object(enemy_intents),
-            "stances": Value::Object(stances),
-            "shivs": state.shivs,
-            "orb_rules": orb_rules,
-            "miracle_rules": miracle_rules,
-            "poison": state.poison,
-            "poison_rules": poison_rules,
-            "zones": Value::Object(zones),
-            "reactions": reactions,
-            "die": state.die,
-            "die_controls": Value::Object(die_controls),
-            "die_control_uses": state.die_control_uses,
-            "powers": Value::Object(powers),
-            "potions": Value::Object(potions),
-            "run_item_request": run_item_request,
-            "potion_deck_count": state.potion_deck.as_ref().map_or(0, Vec::len),
-            "potion_offers": Value::Object(potion_offers),
-            "pending_choice": pending_choice,
-            "reaction_continuations": reaction_continuations,
-            "turn_stats": Value::Object(turn_stats),
-            "combat_stats": Value::Object(combat_stats),
-        }))
+        crate::mechanics::state_observe(state)
     }
 }
 
@@ -2393,240 +2102,12 @@ fn resource_changes(before: &RunItems, after: &RunItems) -> Result<Vec<RunTraceE
 }
 
 fn literal_q(unit: &str, value: i64) -> Value {
-    json!({
-        "op": "literal",
-        "unit": unit,
-        "value": value,
-    })
-}
-
-fn observe_orb_rules(state: &State) -> Value {
-    let mut supply = Map::new();
-    let mut effects = Map::new();
-    for orb in [OrbType::Dark, OrbType::Frost, OrbType::Lightning] {
-        let name = OrbsOps::orb_type_name(orb);
-        supply.insert(
-            name.to_owned(),
-            json!({
-                "capacity": OrbsOps::supply_cap(orb),
-                "remaining": OrbsOps::remaining(state, orb),
-            }),
-        );
-        let passive = match orb {
-            OrbType::Dark => Value::Null,
-            OrbType::Frost => json!({
-                "op": "gain_block",
-                "target": {"op": "relative", "name": "self"},
-                "amount": literal_q("block", 1),
-            }),
-            OrbType::Lightning => json!({
-                "op": "damage",
-                "target": {"op": "relative", "name": "chosen_enemy"},
-                "source": {"op": "relative", "name": "self"},
-                "amount": literal_q("damage", 1),
-            }),
-        };
-        let evoke = match orb {
-            OrbType::Dark => json!({
-                "op": "damage",
-                "target": {"op": "relative", "name": "chosen_enemy"},
-                "source": {"op": "relative", "name": "self"},
-                "amount": literal_q("damage", 3),
-            }),
-            OrbType::Frost => json!({
-                "op": "gain_block",
-                "target": {"op": "relative", "name": "self"},
-                "amount": literal_q("block", 2),
-            }),
-            OrbType::Lightning => json!({
-                "op": "damage",
-                "target": {"op": "relative", "name": "chosen_enemy"},
-                "source": {"op": "relative", "name": "self"},
-                "amount": literal_q("damage", 2),
-            }),
-        };
-        effects.insert(
-            name.to_owned(),
-            json!({
-                "end_turn": passive,
-                "evoke": evoke,
-            }),
-        );
-    }
-    json!({
-        "supply": Value::Object(supply),
-        "effects": Value::Object(effects),
-    })
-}
-
-fn observe_reactions_public(state: &State) -> Result<Value, String> {
-    let mut hidden_cards = BTreeSet::new();
-    for zones in state.zones.values() {
-        let mut known: BTreeSet<&str> = zones.known_top.iter().map(String::as_str).collect();
-        known.extend(zones.known_draw.iter().map(String::as_str));
-        for copy in &zones.draw {
-            if !known.contains(copy.as_str()) {
-                hidden_cards.insert(copy.as_str());
-            }
-        }
-    }
-
-    let mut hidden_ids = BTreeSet::new();
-    for (id, trigger) in &state.reactions.triggers {
-        if trigger.card.as_ref().is_some_and(
-            |c| matches!(c, CardRef::Copy(copy) if hidden_cards.contains(copy.as_str())),
-        ) {
-            hidden_ids.insert(id.clone());
-        }
-    }
-
-    let mut triggers = Map::new();
-    for (id, trigger) in &state.reactions.triggers {
-        if !hidden_ids.contains(id) {
-            triggers.insert(
-                id.clone(),
-                serde_json::to_value(trigger).map_err(|e| format!("trigger serialize: {e}"))?,
-            );
-        }
-    }
-
-    let pending: Vec<Value> = state
-        .reactions
-        .pending
-        .iter()
-        .map(|p| {
-            Ok(json!({
-                "id": p.id,
-                "batch": p.batch,
-                "trigger": p.trigger,
-                "body": runtime_rule_mechanics(&p.body)?,
-                "condition": serde_json::to_value(&p.condition).map_err(|e| format!("cond: {e}"))?,
-            }))
-        })
-        .collect::<Result<Vec<_>, String>>()?;
-
-    let mut turn_uses = Map::new();
-    for (k, v) in &state.reactions.turn_uses {
-        if !hidden_ids.contains(k) {
-            turn_uses.insert(k.clone(), json!(v));
-        }
-    }
-    let mut combat_uses = Map::new();
-    for (k, v) in &state.reactions.combat_uses {
-        if !hidden_ids.contains(k) {
-            combat_uses.insert(k.clone(), json!(v));
-        }
-    }
-    let one_shots: Vec<String> = state
-        .reactions
-        .one_shots
-        .iter()
-        .filter(|id| !hidden_ids.contains(*id))
-        .cloned()
-        .collect();
-
-    Ok(json!({
-        "triggers": Value::Object(triggers),
-        "pending": pending,
-        "turn_uses": Value::Object(turn_uses),
-        "combat_uses": Value::Object(combat_uses),
-        "next_id": state.reactions.next_id,
-        "next_batch": state.reactions.next_batch,
-        "one_shots": one_shots,
-        "next_schedule": state.reactions.next_schedule,
-    }))
-}
-
-fn strip_struct_fields(mut val: Value) -> Value {
-    match &mut val {
-        Value::Object(map) => {
-            map.remove("$struct");
-            let keys: Vec<String> = map.keys().cloned().collect();
-            for k in keys {
-                if let Some(v) = map.remove(&k) {
-                    map.insert(k, strip_struct_fields(v));
-                }
-            }
-        }
-        Value::Array(arr) => {
-            for item in arr.iter_mut() {
-                *item = strip_struct_fields(std::mem::replace(item, Value::Null));
-            }
-        }
-        _ => {}
-    }
-    val
-}
-
-fn card_mechanics(card: &Card) -> Result<Value, String> {
-    let mut val = serde_json::to_value(card).map_err(|e| format!("card serialize: {e}"))?;
-    if let Value::Object(ref mut m) = val {
-        m.remove("key");
-    }
-    Ok(strip_struct_fields(val))
-}
-
-fn power_mechanics(power: &Power) -> Result<Value, String> {
-    let mut val = serde_json::to_value(power).map_err(|e| format!("power serialize: {e}"))?;
-    if let Value::Object(ref mut m) = val {
-        m.remove("key");
-    }
-    Ok(strip_struct_fields(val))
-}
-
-fn potion_mechanics(potion: &Potion) -> Result<Value, String> {
-    let mut val = serde_json::to_value(potion).map_err(|e| format!("potion serialize: {e}"))?;
-    if let Value::Object(ref mut m) = val {
-        m.remove("key");
-    }
-    Ok(strip_struct_fields(val))
-}
-
-fn die_control_mechanics(ctrl: &crate::ast::DieControl) -> Result<Value, String> {
-    let val = serde_json::to_value(ctrl).map_err(|e| format!("die_control serialize: {e}"))?;
-    Ok(strip_struct_fields(val))
-}
-
-fn runtime_rule_mechanics(rule: &RuntimeRule) -> Result<Value, String> {
-    let val = serde_json::to_value(rule).map_err(|e| format!("rule serialize: {e}"))?;
-    Ok(strip_struct_fields(val))
-}
-
-fn enemy_move_mechanics(mv: &EnemyMove) -> Result<Value, String> {
-    let val = serde_json::to_value(mv).map_err(|e| format!("enemy_move serialize: {e}"))?;
-    Ok(strip_struct_fields(val))
-}
-
-fn enemy_pattern_mechanics(pat: &EnemyPattern) -> Result<Value, String> {
-    let val = serde_json::to_value(pat).map_err(|e| format!("enemy_pattern serialize: {e}"))?;
-    Ok(strip_struct_fields(val))
-}
-
-fn enemy_definition_mechanics(def: &EnemyDefinition) -> Result<Value, String> {
-    let mut val =
-        serde_json::to_value(def).map_err(|e| format!("enemy_definition serialize: {e}"))?;
-    if let Value::Object(ref mut m) = val {
-        m.remove("key");
-    }
-    Ok(strip_struct_fields(val))
-}
-
-fn encounter_reward_mechanics(reward: &EncounterReward) -> Value {
-    json!({
-        "gold": reward.gold,
-        "potion": reward.potion,
-        "relic": reward.relic,
-        "upgrade": reward.upgrade,
-        "card_reward": reward.card_reward,
-    })
-}
-
-fn observe_combat_action(action: &CombatAction) -> Result<Value, String> {
-    serde_json::to_value(action).map_err(|e| format!("combat action serialize: {e}"))
+    crate::mechanics::literal_q(unit, value)
 }
 
 fn observe_run_action(action: &RunAction) -> Result<Value, String> {
-    serde_json::to_value(action).map_err(|e| format!("run action serialize: {e}"))
+    let encoded = crate::codec::encode_run_action(action)?;
+    serde_json::from_str(&encoded).map_err(|e| format!("parse encoded run action: {e}"))
 }
 
 pub(crate) fn validate_run_items(items: &RunItems) -> Result<(), String> {

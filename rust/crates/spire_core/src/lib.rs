@@ -11,6 +11,7 @@ pub mod consequence;
 pub mod enemies;
 pub mod eval;
 pub mod events;
+pub mod mechanics;
 pub mod merchant;
 pub mod neow;
 pub mod powers;

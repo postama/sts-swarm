@@ -2,15 +2,15 @@
 //! (`Spire.RunEvent` + `Spire.RunEventDefinition`).
 
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 use crate::ast::{
-    CardFilter, Effect, EffectTarget, PotionReward, Quantity, QuantityExpr, Rule, RunItemEffect,
-    StructTag, Target,
+    CardFilter, Effect, EffectTarget, PotionReward, Quantity, Rule, RunItemEffect, StructTag,
+    Target,
 };
 use crate::catalog::{
-    BoardGameCatalog, EncounterReward, OptionEncounter, Power, Relic, RunEventDefinition,
-    RunEventOption, RunEventRule,
+    BoardGameCatalog, OptionEncounter, Power, Relic, RunEventDefinition, RunEventOption,
+    RunEventRule,
 };
 use crate::enemies::m2b_host;
 use crate::eval::{eval_card_filter, eval_quantity};
@@ -1017,87 +1017,8 @@ pub fn secret_portal_relic() -> Relic {
     }
 }
 
-fn literal_q(unit: &str, value: i64) -> Value {
-    json!({
-        "op": "literal",
-        "unit": unit,
-        "value": value,
-    })
-}
-
-fn quantity_mechanics(q: &Quantity) -> Value {
-    match &q.expression {
-        QuantityExpr::Literal(v) => literal_q(&q.unit, *v),
-        _ => {
-            let mut val = serde_json::to_value(q).unwrap_or(Value::Null);
-            if let Value::Object(ref mut m) = val {
-                m.remove("$struct");
-            }
-            val
-        }
-    }
-}
-
-fn encounter_reward_mechanics(reward: &EncounterReward) -> Value {
-    let mut map = Map::new();
-    map.insert("gold".to_owned(), literal_q("gold", reward.gold));
-    map.insert("potion".to_owned(), json!(reward.potion));
-    map.insert("relic".to_owned(), json!(reward.relic));
-    map.insert("upgrade".to_owned(), json!(reward.upgrade));
-    if reward.card_reward {
-        map.insert("card_reward".to_owned(), json!(true));
-    }
-    Value::Object(map)
-}
-
-fn observe_rule(rule: &RunEventRule) -> Value {
-    json!({
-        "op": rule.op,
-        "amount": quantity_mechanics(&rule.amount),
-        "card_tag": rule.card_tag,
-        "card_rarity": rule.card_rarity,
-        "die_success": rule.die_success,
-        "relic": rule.relic,
-        "character": rule.character,
-        "rarities": rule.rarities,
-    })
-}
-
 fn observe_option(option: &RunEventOption) -> Value {
-    let encounter_kind = match &option.encounter {
-        None => Value::Null,
-        Some(OptionEncounter::Explicit(_)) => json!("boss"),
-        Some(OptionEncounter::Kind(k)) => json!(k),
-    };
-    let die_faces: Vec<Value> = option
-        .die_faces
-        .iter()
-        .map(|f| literal_q("die_face", *f))
-        .collect();
-
-    json!({
-        "key": option.key,
-        "stage": option.stage,
-        "next_stage": option.next_stage,
-        "effects": option.effects.iter().map(observe_rule).collect::<Vec<_>>(),
-        "min_gold": literal_q("gold", option.min_gold),
-        "requirements": {
-            "cards": literal_q("count", option.min_cards),
-            "upgrades": literal_q("count", option.min_upgrades),
-            "transforms": literal_q("count", option.min_transforms),
-            "relics": literal_q("count", option.min_relics),
-            "potions": literal_q("count", option.min_potions),
-            "die_faces": die_faces,
-            "die_success": option.die_success,
-            "revealed_card_slot": option.revealed_card_slot,
-            "no_removable_revealed": option.no_removable_revealed,
-        },
-        "encounter": option.encounter.is_some(),
-        "encounter_kind": encounter_kind,
-        "encounter_room": option.encounter_room,
-        "combat_reward": option.combat_reward.as_ref().map(encounter_reward_mechanics),
-        "opens_shop": option.opens_shop,
-    })
+    crate::mechanics::run_event_option_mechanics(option)
 }
 
 #[cfg(test)]

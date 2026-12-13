@@ -16,7 +16,6 @@ use crate::catalog::{
     Card, Catalog, EncounterReward, EnemyDefinition, EnemyPattern, Potion, Power, Relic,
     ResetRetention,
 };
-use crate::codec::encode_combat_action;
 use crate::combat::CombatOptions;
 use crate::enemies::{m2b_host, EncounterOps, EncounterRewardOps};
 use crate::eval::{eval_card_filter, eval_quantity, Bindings};
@@ -871,7 +870,6 @@ impl RunItems {
         actor.hp_loss_cap_remaining = None;
         self.state.put_actor(&self.owner, actor)?;
         self.state.put_stance(&self.owner, Stance::Neutral)?;
-        self.state.rng = combat.state.rng;
         self.active_encounter = None;
 
         if combat.phase == CombatPhase::Won {
@@ -2427,18 +2425,18 @@ impl RunItems {
                 let entry = &self.relics[key];
                 let charges = entry
                     .charges
-                    .map(|c| quantity_mechanics(&Quantity::literal("count", c)));
-                json!({
-                    "definition": relic_mechanics(&entry.relic),
+                    .map(|c| crate::mechanics::literal_q("count", c));
+                Ok(json!({
+                    "definition": crate::mechanics::relic_mechanics(&entry.relic)?,
                     "charges": charges,
-                })
+                }))
             })
-            .collect();
+            .collect::<Result<Vec<_>, String>>()?;
 
         let mut deck = Vec::with_capacity(self.deck.len());
         for copy in &self.deck {
             let card = self.catalog.card_in_state(&self.state, copy)?;
-            deck.push(json!([copy, card_mechanics(card)]));
+            deck.push(json!([copy, crate::mechanics::card_mechanics(card)?]));
         }
 
         let mut deck_counts = Map::new();
@@ -2454,13 +2452,13 @@ impl RunItems {
             .collect::<Result<Vec<_>, _>>()?;
 
         Ok(json!({
-            "state": state_observe(&self.state),
+            "state": crate::mechanics::state_observe(&self.state)?,
             "relics": relics,
             "deck": deck,
             "bottled": self.bottled,
             "deck_counts": deck_counts,
             "encounter_rewards": {
-                "gold": quantity_mechanics(&Quantity::literal("gold", self.encounter_gold)),
+                "gold": crate::mechanics::literal_q("gold", self.encounter_gold),
                 "unrevealed": unrevealed,
             },
             "pending": observe_offer(self.pending.as_ref(), Some(self)),
@@ -2488,9 +2486,11 @@ pub fn observe_offer(offer: Option<&RunItemPending>, run: Option<&RunItems>) -> 
                 .map(|item| match item {
                     RunOfferItem::Card(c) => {
                         let preview = RunItems::preview_card(c, run, *upgraded);
-                        card_mechanics(&preview)
+                        crate::mechanics::card_mechanics(&preview).unwrap_or(Value::Null)
                     }
-                    RunOfferItem::Relic(r) => relic_mechanics(r),
+                    RunOfferItem::Relic(r) => {
+                        crate::mechanics::relic_mechanics(r).unwrap_or(Value::Null)
+                    }
                 })
                 .collect();
             let mut obj = Map::new();
@@ -2522,8 +2522,12 @@ pub fn observe_offer(offer: Option<&RunItemPending>, run: Option<&RunItems>) -> 
         }),
         Some(RunItemPending::Purchase { item }) => {
             let item_json = match item {
-                PurchaseItem::Relic(r) => relic_mechanics(r),
-                PurchaseItem::Potion(p) => potion_mechanics(p),
+                PurchaseItem::Relic(r) => {
+                    crate::mechanics::relic_mechanics(r).unwrap_or(Value::Null)
+                }
+                PurchaseItem::Potion(p) => {
+                    crate::mechanics::potion_mechanics(p).unwrap_or(Value::Null)
+                }
             };
             json!({
                 "kind": "purchase",
@@ -2537,7 +2541,7 @@ pub fn observe_offer(offer: Option<&RunItemPending>, run: Option<&RunItems>) -> 
         Some(RunItemPending::EventDie) => json!({ "kind": "event_die" }),
         Some(RunItemPending::Gold { amount }) => json!({
             "kind": "gold",
-            "amount": quantity_mechanics(amount),
+            "amount": crate::mechanics::quantity_mechanics(amount),
         }),
         Some(RunItemPending::Rooms { targets }) => json!({
             "kind": "rooms",
@@ -2799,163 +2803,9 @@ fn copy_player_resources(dest: &mut State, source: &State, owner: &str) -> Resul
 // --- Mechanics / State observation projection for `RunItems::observe` & `observe_offer` ---
 
 fn run_item_action_observe(action: &RunItemAction) -> Result<Value, String> {
-    Ok(match action {
-        RunItemAction::ClaimGold => json!("claim_gold"),
-        RunItemAction::SkipEncounterGold => json!("skip_encounter_gold"),
-        RunItemAction::SkipRunReward => json!("skip_run_reward"),
-        RunItemAction::BuyItem => json!("buy_item"),
-        RunItemAction::SkipItemPurchase => json!("skip_item_purchase"),
-        RunItemAction::LockEventDie => json!("lock_event_die"),
-        RunItemAction::JumpRoom(r) => json!(["jump_room", r]),
-        RunItemAction::ClaimRunReward(i) => json!(["claim_run_reward", i]),
-        RunItemAction::ChooseRunCards(cs) => json!(["choose_run_cards", cs]),
-        RunItemAction::SelectItemDeck(d) => json!(["select_item_deck", d.as_str()]),
-        RunItemAction::RevealEncounterReward(k) => json!(["reveal_encounter_reward", k.as_str()]),
-        RunItemAction::SkipEncounterReward(k) => json!(["skip_encounter_reward", k.as_str()]),
-        RunItemAction::Shared(ca) => {
-            let encoded = encode_combat_action(ca)?;
-            let doc: Value = serde_json::from_str(&encoded)
-                .map_err(|e| format!("failed to parse encoded combat action: {e}"))?;
-            doc["payload"].clone()
-        }
-    })
-}
-
-fn state_observe(state: &State) -> Value {
-    let mut actors = Map::new();
-    for (id, a) in &state.actors {
-        actors.insert(
-            id.clone(),
-            json!({
-                "role": a.role,
-                "hp": a.hp,
-                "max_hp": a.max_hp,
-                "enemy_traits": a.enemy_traits,
-                "block": a.block,
-                "energy": a.energy,
-                "gold": a.gold,
-                "strength": a.strength,
-                "weak": a.weak,
-                "vulnerable": a.vulnerable,
-                "miracles": a.miracles,
-                "orb_board": a.orb_board,
-                "orb_slots": a.orb_slots,
-                "orbs": a.orbs,
-                "hp_lost_this_turn": a.hp_lost_this_turn,
-                "hp_loss_cap_remaining": a.hp_loss_cap_remaining,
-            }),
-        );
-    }
-
-    let mut powers = Map::new();
-    for (actor, map) in &state.powers {
-        let mut pmap = Map::new();
-        for (key, entry) in map {
-            pmap.insert(
-                key.clone(),
-                json!({
-                    "definition": power_mechanics(&entry.definition),
-                    "stacks": quantity_mechanics(&Quantity::literal("count", entry.stacks)),
-                }),
-            );
-        }
-        powers.insert(actor.clone(), Value::Object(pmap));
-    }
-
-    let mut potions = Map::new();
-    for (actor, inv) in &state.potions {
-        potions.insert(
-            actor.clone(),
-            json!({
-                "limit": inv.limit,
-                "items": inv.items.iter().map(potion_mechanics).collect::<Vec<_>>(),
-            }),
-        );
-    }
-
-    let mut potion_offers = Map::new();
-    for (actor, offers) in &state.potion_offers {
-        potion_offers.insert(
-            actor.clone(),
-            Value::Array(offers.iter().map(potion_mechanics).collect()),
-        );
-    }
-
-    json!({
-        "actors": actors,
-        "die": {
-            "face": state.die.face,
-            "initial": state.die.initial,
-            "locked": state.die.locked,
-            "pending": state.die.pending,
-        },
-        "powers": powers,
-        "stances": state.stances,
-        "shivs": state.shivs,
-        "poison": state.poison,
-        "potions": potions,
-        "potion_deck_count": state.potion_deck.as_ref().map_or(0, Vec::len),
-        "potion_offers": potion_offers,
-    })
-}
-
-fn card_mechanics(card: &Card) -> Value {
-    let mut obj = serde_json::to_value(card).unwrap_or(Value::Null);
-    if let Value::Object(ref mut m) = obj {
-        strip_struct_tags(m);
-    }
-    obj
-}
-
-fn relic_mechanics(relic: &Relic) -> Value {
-    let mut obj = serde_json::to_value(relic).unwrap_or(Value::Null);
-    if let Value::Object(ref mut m) = obj {
-        strip_struct_tags(m);
-    }
-    obj
-}
-
-fn potion_mechanics(potion: &Potion) -> Value {
-    let mut obj = serde_json::to_value(potion).unwrap_or(Value::Null);
-    if let Value::Object(ref mut m) = obj {
-        strip_struct_tags(m);
-    }
-    obj
-}
-
-fn power_mechanics(power: &Power) -> Value {
-    let mut obj = serde_json::to_value(power).unwrap_or(Value::Null);
-    if let Value::Object(ref mut m) = obj {
-        strip_struct_tags(m);
-    }
-    obj
-}
-
-fn quantity_mechanics(quantity: &Quantity) -> Value {
-    let mut obj = serde_json::to_value(quantity).unwrap_or(Value::Null);
-    if let Value::Object(ref mut m) = obj {
-        strip_struct_tags(m);
-    }
-    obj
-}
-
-fn strip_struct_tags(map: &mut Map<String, Value>) {
-    map.remove("$struct");
-    for val in map.values_mut() {
-        strip_value_struct_tags(val);
-    }
-}
-
-fn strip_value_struct_tags(val: &mut Value) {
-    match val {
-        Value::Object(m) => strip_struct_tags(m),
-        Value::Array(arr) => {
-            for item in arr {
-                strip_value_struct_tags(item);
-            }
-        }
-        _ => {}
-    }
+    let encoded = crate::codec::encode_run_item_action(action)?;
+    serde_json::from_str(&encoded)
+        .map_err(|e| format!("failed to parse encoded run_item_action: {e}"))
 }
 
 // Keep unused imports silent if types are only referenced indirectly in tests or projections.

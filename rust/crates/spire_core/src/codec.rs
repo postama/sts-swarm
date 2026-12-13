@@ -7458,7 +7458,9 @@ fn encode_run_val(run: &Run) -> Result<Value, String> {
     let mut encounter_decks = Map::new();
     for (region, deck) in &run.encounter_decks {
         let mut inner = Map::new();
-        inner.insert("first".to_owned(), json!(deck.first));
+        if *region != ActRegion::Ending {
+            inner.insert("first".to_owned(), json!(deck.first));
+        }
         inner.insert("combat".to_owned(), json!(deck.combat));
         inner.insert("elite".to_owned(), json!(deck.elite));
         inner.insert("boss".to_owned(), json!(deck.boss));

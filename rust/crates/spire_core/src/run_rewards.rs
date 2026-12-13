@@ -621,26 +621,7 @@ fn selections(choices: &[String], count: usize) -> Vec<Vec<String>> {
 }
 
 fn potion_value(potion: &Potion) -> Value {
-    let mut obj = serde_json::to_value(potion).unwrap_or(Value::Null);
-    strip_value_struct_tags(&mut obj);
-    obj
-}
-
-fn strip_value_struct_tags(val: &mut Value) {
-    match val {
-        Value::Object(m) => {
-            m.remove("$struct");
-            for v in m.values_mut() {
-                strip_value_struct_tags(v);
-            }
-        }
-        Value::Array(arr) => {
-            for item in arr {
-                strip_value_struct_tags(item);
-            }
-        }
-        _ => {}
-    }
+    crate::mechanics::potion_mechanics(potion).unwrap_or(Value::Null)
 }
 
 #[cfg(test)]
@@ -913,7 +894,10 @@ mod tests {
             .step(items, &RewardAction::RevealReward(RewardKind::Normal))
             .unwrap();
         let obs = rewards.observe(Some(&items)).unwrap();
-        assert_eq!(obs["revealed"]["normal"]["cards"][0]["key"], "BGAnger+");
+        assert_eq!(
+            obs["revealed"]["normal"]["cards"][0],
+            crate::mechanics::card_mechanics(anger.upgrade.as_ref().unwrap()).unwrap()
+        );
         assert_eq!(items.relics[&egg.key].charges, Some(3));
 
         let (_, acquired) = rewards

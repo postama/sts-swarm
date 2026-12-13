@@ -211,13 +211,13 @@ impl Merchant {
                 let item_val = match &offer.item {
                     ShopItem::Card(card) => {
                         let preview = RunItems::preview_card(card, items, false);
-                        strip_struct_tags(serde_json::to_value(&preview).unwrap_or(Value::Null))
+                        crate::mechanics::card_mechanics(&preview).unwrap_or(Value::Null)
                     }
                     ShopItem::Relic(relic) => {
-                        strip_struct_tags(serde_json::to_value(relic).unwrap_or(Value::Null))
+                        crate::mechanics::relic_mechanics(relic).unwrap_or(Value::Null)
                     }
                     ShopItem::Potion(potion) => {
-                        strip_struct_tags(serde_json::to_value(potion).unwrap_or(Value::Null))
+                        crate::mechanics::potion_mechanics(potion).unwrap_or(Value::Null)
                     }
                 };
                 json!({
@@ -421,33 +421,7 @@ fn draw_relics(
 }
 
 fn gold_quantity_value(value: i64) -> Value {
-    json!({
-        "op": "literal",
-        "unit": "gold",
-        "value": value,
-    })
-}
-
-fn strip_struct_tags(mut val: Value) -> Value {
-    strip_value_struct_tags(&mut val);
-    val
-}
-
-fn strip_value_struct_tags(val: &mut Value) {
-    match val {
-        Value::Object(m) => {
-            m.remove("$struct");
-            for v in m.values_mut() {
-                strip_value_struct_tags(v);
-            }
-        }
-        Value::Array(arr) => {
-            for item in arr {
-                strip_value_struct_tags(item);
-            }
-        }
-        _ => {}
-    }
+    crate::mechanics::literal_q("gold", value)
 }
 
 #[cfg(test)]
