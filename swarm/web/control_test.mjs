@@ -428,7 +428,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     await evaluate(recovered, 'document.querySelector("#run-inspector button").click()');
     await waitFor(() => evaluate(recovered, '!document.querySelector("#run-inspector")'), "the inspector closes");
   }
-  assert.equal(await evaluate(recovered, "window.workerBoots"), 1, "Both inspections reuse one Popcorn worker");
+  assert.equal(await evaluate(recovered, "window.workerBoots"), 1, "Both inspections reuse one replay worker");
 
   await evaluate(recovered, `(async () => {
     const { ReplayWorker } = await import("/replay.mjs");
@@ -667,7 +667,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(campaign.manifest.workload, "campaign_self_play");
   await click(contributor, "show-contribute");
   const noWasm = `!performance.getEntriesByType("resource").some(({ name }) =>
-    new URL(name).pathname.startsWith("/out/"))`;
+    new URL(name).pathname.startsWith("/rust_wasm/"))`;
   assert.equal(await evaluate(contributor, noWasm), true);
   await evaluate(contributor, `(${holdLearnedChunk.toString()})()`);
   await selectOption(contributor, "worker-count", "2");

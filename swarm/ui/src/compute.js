@@ -48,9 +48,7 @@ export function nextRunnableChunk(runs, busySlots, { engineVersion, rank, peers,
 }
 
 export function createCompute({ count, peerId, runs, room, localStore, expectedEngineVersion, acceptResult, onChange, onError }) {
-  // These modules stay outside the UI bundle so Popcorn can load its cooked assets
-  // by their original URLs. Import them only after the user opts in.
-  const workerPoolUrl = "/worker_pool.mjs";
+  // Keep compute worker module outside the UI bundle so it loads its versioned WASM assets directly.
   const tacticalUrl = "/tactical_experience.mjs";
   let tactical;
   let engineVersion;
@@ -63,14 +61,26 @@ export function createCompute({ count, peerId, runs, room, localStore, expectedE
   const { complete, rates } = rollingThroughput(count);
 
   async function boot() {
-    const [worker, experience] = await Promise.all([
-      import(/* @vite-ignore */ workerPoolUrl), import(/* @vite-ignore */ tacticalUrl),
+    const [experience, metaResponse] = await Promise.all([
+      import(/* @vite-ignore */ tacticalUrl),
+      fetch("/engine-version.json", { cache: "no-store" }),
     ]);
     if (closed) return;
-    tactical = new experience.TacticalExperience();
-    engineVersion = await worker.engineVersion();
+    if (!metaResponse.ok) throw new Error(`Engine version metadata returned HTTP ${metaResponse.status}`);
+    const meta = await metaResponse.json();
+    if (meta?.engine_version !== expectedEngineVersion || !/^[a-f0-9]{64}$/.test(meta?.rust_wasm_sha256 ?? "")) {
+      throw new Error("Worker engine differs from the deployment");
+    }
+    tactical = new experience.TacticalExperience({
+      engineVersion: expectedEngineVersion,
+      expectedWasmSha256: meta.rust_wasm_sha256,
+    });
+    const attested = await tactical.attest();
     if (closed) return;
-    if (expectedEngineVersion !== engineVersion) throw new Error("Worker engine differs from the deployment");
+    if (attested?.engineVersion !== expectedEngineVersion || attested?.wasmSha256 !== meta.rust_wasm_sha256) {
+      throw new Error("Worker engine differs from the deployment");
+    }
+    engineVersion = attested.engineVersion;
     timer = setInterval(schedule, 250);
     return engineVersion;
   }

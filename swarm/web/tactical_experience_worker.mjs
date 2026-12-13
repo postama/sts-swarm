@@ -1,11 +1,19 @@
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { runCampaign } from "./campaign_rollout.mjs";
+import { ensureRustEngine } from "./rust_engine.mjs";
 
 let loadedRevision;
 let cachedModelBytes;
 
-self.onmessage = async ({ data: { manifest, index, modelBytes } }) => {
+self.onmessage = async ({ data }) => {
   try {
+    if (data?.type === "attest") {
+      const { engineVersion, expectedWasmSha256 } = data;
+      const { wasmSha256 } = await ensureRustEngine({ version: engineVersion, expectedWasmSha256 });
+      self.postMessage({ engineVersion, wasmSha256 });
+      return;
+    }
+    const { manifest, index, modelBytes } = data;
     const {
       model_revision: revision, start_seed: seed, simulations, ascension, phase, character,
       width, heads, layers,
