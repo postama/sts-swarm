@@ -42,7 +42,9 @@ export function freshCampaignModel(seed, schema = defaultSchema) {
 }
 
 export function configureCampaignPredictor(bytes, schema = defaultSchema) {
-  const { strategic, tactical } = decodeCampaignModel(bytes, schema);
+  const raw = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes;
+  globalThis.spireCampaignModelBytes = raw;
+  const { strategic, tactical } = decodeCampaignModel(raw, schema);
   const run = createArrayTacticalModel(strategic.weights, schema.strategic);
   const combat = createArrayTacticalModel(tactical.weights, schema);
   globalThis.spireStrategicPredict = (packed) => JSON.stringify(run.predict(packed, true));

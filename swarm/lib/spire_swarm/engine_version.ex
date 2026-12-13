@@ -3,11 +3,13 @@ defmodule SpireSwarm.EngineVersion do
 
   @root Path.expand("../../..", __DIR__)
   @patterns [
+    "rust/crates/{spire_core,spire_wasm}/src/**/*.rs",
+    "rust/data/board_game_catalog.json",
     "sim/lib/**/*.{ex,exs}",
     "ml/portable/**/*.{ex,exs}",
     "swarm/lib/spire_swarm/{campaign_self_play,rollout,tactical,tactical_worker,tensor,trace,worker}.ex",
     "swarm/portable/**/*.{ex,exs}",
-    "swarm/web/{protocol,replay,worker_pool}.mjs",
+    "swarm/web/{protocol,replay,worker_pool,rust_engine}.mjs",
     # Browser compute assets listed in web/hosting.mjs.
     "swarm/web/{blobs,tactical_experience,tactical_experience_worker,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
     "swarm/web/{campaign_experience,campaign_model,campaign_rollout,strategic_schema,strategic_trainer,strategic_vocabulary,playable_categories,experience_inputs}.mjs"

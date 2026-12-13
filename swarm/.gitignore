@@ -2,6 +2,7 @@
 /deps/
 /erl_crash.dump
 /web/out/
+/web/rust_wasm/
 /web/native.json
 /web/browser-report.json
 /web/engine-version.json

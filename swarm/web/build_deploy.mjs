@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { access, copyFile, cp, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { access, copyFile, cp, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { controlServiceWorker } from "./control_sw.mjs";
 import { cookedAssets, mix, tacticalAssets } from "./hosting.mjs";
@@ -10,6 +10,18 @@ const web = import.meta.dirname;
 const dist = values["out-dir"] ? resolve(values["out-dir"]) : join(web, "../dist");
 
 if (!values["skip-build"]) {
+  const wasmPack = spawnSync("wasm-pack", [
+    "build", "--target", "web", "--release",
+    "--out-dir", "../../../swarm/web/rust_wasm",
+    join(web, "../../rust/crates/spire_wasm"),
+    "--", "--offline",
+  ], {
+    cwd: join(web, "../.."),
+    env: { ...process.env, PATH: `/opt/homebrew/opt/rustup/bin:${process.env.PATH ?? ""}` },
+    stdio: "inherit",
+  });
+  if (wasmPack.error) throw wasmPack.error;
+  if (wasmPack.status !== 0) throw new Error("wasm-pack build for spire_wasm failed");
   mix("popcorn.cook", "--out-dir", "web/out");
   mix("spire_swarm.engine_version", "web/engine-version.json");
 }
@@ -25,7 +37,9 @@ try {
   if (ui.status !== 0) throw new Error("Vite build failed. Install UI dependencies with npm ci --prefix ui.");
 
   for (const asset of ["worker_pool.mjs", "replay.mjs", "protocol.mjs", "engine-version.json", ...tacticalAssets]) {
-    await copyFile(join(web, asset), join(staging, asset));
+    const dest = join(staging, asset);
+    await mkdir(dirname(dest), { recursive: true });
+    await copyFile(join(web, asset), dest);
   }
   await cp(join(web, "out"), join(staging, "out"), { recursive: true });
   await writeFile(join(staging, "_headers"), `/*

@@ -22,7 +22,12 @@ export function inspectorPlayback(evaluate, tab, selector, modelRevision) {
     let workerMs = 0;
     let modelReads = 0;
     const call = Popcorn.prototype.call;
+    const prevHook = globalThis.__spireRustEngineHook;
     const get = IDBObjectStore.prototype.get;
+    globalThis.__spireRustEngineHook = (name, ms) => {
+      calls.push(name);
+      workerMs += ms;
+    };
     Popcorn.prototype.call = async function (worker, args, options) {
       if (worker !== "spire_swarm_worker") return call.call(this, worker, args, options);
       calls.push(args[0]);
@@ -55,6 +60,7 @@ export function inspectorPlayback(evaluate, tab, selector, modelRevision) {
       clearTimeout(timeout);
       observer.disconnect();
       Popcorn.prototype.call = call;
+      globalThis.__spireRustEngineHook = prevHook;
       IDBObjectStore.prototype.get = get;
     }
   })()`);
