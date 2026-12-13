@@ -10,6 +10,7 @@ defmodule SpireSwarm.BlobCoordinatorTest do
 
     {:ok, coord} =
       BlobCoordinator.start_link(
+        name: nil,
         peers_fun: fn -> ["peer-a"] end,
         request_fun: fn peer, digest -> send(test_pid, {:requested, peer, digest}) end,
         stall_timeout_ms: 500,
@@ -38,6 +39,7 @@ defmodule SpireSwarm.BlobCoordinatorTest do
 
     {:ok, coord} =
       BlobCoordinator.start_link(
+        name: nil,
         peers_fun: fn -> ["peer-a"] end,
         request_fun: fn peer, digest -> send(test_pid, {:requested, peer, digest}) end,
         stall_timeout_ms: 500,
@@ -59,6 +61,7 @@ defmodule SpireSwarm.BlobCoordinatorTest do
 
     {:ok, coord} =
       BlobCoordinator.start_link(
+        name: nil,
         peers_fun: fn -> Agent.get(peers_agent, & &1) end,
         request_fun: fn peer, digest -> send(test_pid, {:requested, peer, digest}) end,
         stall_timeout_ms: 30,

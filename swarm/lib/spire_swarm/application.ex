@@ -7,6 +7,7 @@ defmodule SpireSwarm.Application do
     children = [
       SpireSwarm.Replica,
       SpireSwarm.PeerSupervisor,
+      SpireSwarm.BlobCoordinator,
       SpireSwarm.Control
     ]
 

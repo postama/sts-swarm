@@ -403,7 +403,7 @@ export function createSession(onChange) {
   }
 
   function createPeerBlobs() {
-    return new PeerBlobs(localStore, () => mesh?.blobPeers() ?? [], (digest) => offeredBlobs.has(digest));
+    return new PeerBlobs(localStore, () => mesh?.blobPeers() ?? [], (digest) => offeredBlobs.has(digest), { controlVm });
   }
 
   function admissionToken() {
@@ -464,7 +464,6 @@ export function createSession(onChange) {
       else page.searchParams.delete("signaling");
       history.replaceState(null, "", page);
       localStore = new LocalStore({ ...authority, engineVersion: loadedVersion });
-      peerBlobs = createPeerBlobs();
       if (crossOriginIsolated && !controlVm) {
         const controlVmUrl = "/control_vm.mjs";
         const { bootControlVm } = await import(/* @vite-ignore */ controlVmUrl);
@@ -486,6 +485,7 @@ export function createSession(onChange) {
         controlVm = vm;
         otpStatus = status;
       }
+      peerBlobs = createPeerBlobs();
       try {
         await localStore.prune();
         await restore(await localStore.load());

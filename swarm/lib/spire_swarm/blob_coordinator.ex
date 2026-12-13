@@ -9,11 +9,14 @@ defmodule SpireSwarm.BlobCoordinator do
 
   use GenServer
 
+  alias SpireSwarm.Transport
+
+  @default_name :spire_swarm_blob_coordinator
   @transfer_timeout_ms 60_000
   @stall_timeout_ms 2_000
 
-  def start_link(opts) do
-    {name, init_opts} = Keyword.pop(opts, :name)
+  def start_link(opts \\ []) do
+    {name, init_opts} = Keyword.pop(opts, :name, @default_name)
 
     if name do
       GenServer.start_link(__MODULE__, init_opts, name: name)
@@ -56,9 +59,18 @@ defmodule SpireSwarm.BlobCoordinator do
 
   @impl true
   def init(opts) do
+    default_request = fn peer_id, digest ->
+      Transport.send_event(%{
+        "event" => "blob_request",
+        "peer_id" => peer_id,
+        "digest" => digest
+      })
+    end
+
     state = %{
-      peers_fun: Keyword.fetch!(opts, :peers_fun),
-      request_fun: Keyword.fetch!(opts, :request_fun),
+      peers_fun: Keyword.get(opts, :peers_fun, fn -> [] end),
+      peer_ids: nil,
+      request_fun: Keyword.get(opts, :request_fun, default_request),
       stall_timeout_ms: Keyword.get(opts, :stall_timeout_ms, @stall_timeout_ms),
       transfer_timeout_ms: Keyword.get(opts, :transfer_timeout_ms, @transfer_timeout_ms),
       pending: %{}
@@ -68,6 +80,23 @@ defmodule SpireSwarm.BlobCoordinator do
   end
 
   @impl true
+  def handle_call(["fetch", digest, start_timeout_ms], from, state) do
+    handle_call({:fetch, digest, start_timeout_ms}, from, state)
+  end
+
+  def handle_call(["reset"], _from, state) do
+    for {_digest, transfer} <- state.pending do
+      cancel_timer(transfer.stall_timer)
+
+      for waiter <- transfer.waiters do
+        cancel_timer(waiter.deadline_timer)
+        GenServer.reply(waiter.from, {:error, :closed})
+      end
+    end
+
+    {:reply, %{"ok" => true}, %{state | pending: %{}}}
+  end
+
   def handle_call({:fetch, digest, start_timeout_ms}, from, state) do
     {transfer, state} =
       case Map.fetch(state.pending, digest) do
@@ -110,6 +139,26 @@ defmodule SpireSwarm.BlobCoordinator do
   end
 
   @impl true
+  def handle_cast(["update_peers", peer_ids], state) when is_list(peer_ids) do
+    {:noreply, %{state | peer_ids: peer_ids}}
+  end
+
+  def handle_cast(["part_progress", digest, peer_id], state) do
+    handle_cast({:part_progress, digest, peer_id}, state)
+  end
+
+  def handle_cast(["complete", digest], state) do
+    handle_cast({:complete, digest}, state)
+  end
+
+  def handle_cast(["hash_mismatch", digest], state) do
+    handle_cast({:hash_mismatch, digest}, state)
+  end
+
+  def handle_cast(["peer_disconnected", peer_id], state) do
+    handle_cast({:peer_disconnected, peer_id}, state)
+  end
+
   def handle_cast({:part_progress, digest, peer_id}, state) do
     case Map.fetch(state.pending, digest) do
       {:ok, %{peer_id: ^peer_id} = transfer} ->
@@ -236,7 +285,7 @@ defmodule SpireSwarm.BlobCoordinator do
 
   defp rotate(transfer, digest, state) do
     cancel_timer(transfer.stall_timer)
-    peers = state.peers_fun.()
+    peers = if is_list(state.peer_ids), do: state.peer_ids, else: state.peers_fun.()
 
     {peer_id, tried} =
       case Enum.find(peers, &(not MapSet.member?(transfer.tried, &1))) do

@@ -3,16 +3,34 @@ import { blobPartBytes, encode, maxBlobParts, wireMessage } from "./protocol.mjs
 
 const transferTimeout = 60_000;
 const stallTimeout = 2000;
+const blobCoordinatorTarget = "spire_swarm_blob_coordinator";
 
 export class PeerBlobs {
   #pending = new Map();
   #sending = new Map();
+  #otpStreams = new Map();
   #closed = false;
+  #unsubscribe;
 
-  constructor(local, peers, known) {
+  constructor(local, peers, known, { controlVm } = {}) {
     this.local = local;
     this.peers = peers;
     this.known = known;
+    this.controlVm = controlVm;
+    if (controlVm) {
+      this.#unsubscribe = controlVm.onEvent((payload) => {
+        if (this.#closed || payload?.event !== "blob_request") return;
+        const { peer_id: peerId, digest } = payload;
+        const peer = [...this.peers()].find((candidate) => candidate.remoteId === peerId && candidate.channel?.readyState === "open");
+        this.#otpStreams.set(digest, { peerId, stream: [], parts: undefined, completing: false });
+        if (!peer) return;
+        try {
+          peer.channel.send(encode(wireMessage("blob_request", { digest })));
+        } catch {
+          // Channel may close between selection and send; disconnect/stall will rotate.
+        }
+      });
+    }
   }
 
   async get(digest, { startTimeoutMs = transferTimeout, signal } = {}) {
@@ -21,6 +39,7 @@ export class PeerBlobs {
     if (this.#closed) throw new Error("Peer transfers closed");
     signal?.throwIfAborted();
     if (cached) return cached;
+    if (this.controlVm) return this.#getViaOtp(digest, { startTimeoutMs, signal });
     const request = this.#pending.get(digest) ?? this.#request(digest);
     const expired = new Error(`Waiting for peer blob ${digest.slice(0, 8)}`);
     const deadline = Promise.withResolvers();
@@ -46,6 +65,32 @@ export class PeerBlobs {
         request.reject(signal?.aborted ? (signal.reason ?? expired) : expired);
       }
     }
+  }
+
+  async #getViaOtp(digest, { startTimeoutMs, signal }) {
+    const peerIds = [...this.peers()]
+      .filter(({ channel }) => channel?.readyState === "open")
+      .map(({ remoteId }) => remoteId);
+    await this.controlVm.cast(blobCoordinatorTarget, ["update_peers", peerIds]);
+    const expired = new Error(`Waiting for peer blob ${digest.slice(0, 8)}`);
+    const abortPromise = signal
+      ? new Promise((_, reject) => {
+          const onAbort = () => reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+          signal.addEventListener("abort", onAbort, { once: true });
+        })
+      : null;
+    const call = this.controlVm.call(
+      blobCoordinatorTarget,
+      ["fetch", digest, Math.max(1, Math.floor(startTimeoutMs))],
+      { timeoutMs: transferTimeout + 5_000 },
+    );
+    const result = abortPromise ? await Promise.race([call, abortPromise]) : await call;
+    if (this.#closed) throw new Error("Peer transfers closed");
+    signal?.throwIfAborted();
+    if (result !== "ok") throw expired;
+    const bytes = await this.local.getBlob(digest);
+    if (!bytes) throw expired;
+    return bytes;
   }
 
   #request(digest) {
@@ -98,6 +143,10 @@ export class PeerBlobs {
     }
 
     const { digest, index, parts, data } = message;
+    if (this.controlVm) {
+      this.#receiveOtpPart(peer, digest, index, parts, data);
+      return;
+    }
     const request = this.#pending.get(digest);
     if (!request || request.peer !== peer || request.completing) return;
     const stream = request.stream;
@@ -153,9 +202,48 @@ export class PeerBlobs {
     }
   }
 
+  #receiveOtpPart(peer, digest, index, parts, data) {
+    const active = this.#otpStreams.get(digest);
+    if (!active || active.peerId !== peer.remoteId || active.completing) return;
+    if (index !== active.stream.length) return;
+    if (index && parts !== active.parts) return;
+    const bytes = Uint8Array.fromBase64(data, { lastChunkHandling: "strict" });
+    if (index < parts - 1 ? bytes.length !== blobPartBytes : !bytes.length || bytes.length > blobPartBytes) return;
+    active.parts = parts;
+    active.stream.push(bytes);
+    void this.controlVm.cast(blobCoordinatorTarget, ["part_progress", digest, peer.remoteId]);
+    if (active.stream.length !== parts) return;
+    active.completing = true;
+    const chunks = active.stream;
+    active.stream = [];
+    void this.#completeOtp(digest, chunks);
+  }
+
+  async #completeOtp(digest, parts) {
+    const bytes = new Uint8Array((parts.length - 1) * blobPartBytes + parts.at(-1).length);
+    for (const [index, part] of parts.entries()) bytes.set(part, index * blobPartBytes);
+    const actual = await sha256(bytes);
+    if (actual !== digest) {
+      this.#otpStreams.delete(digest);
+      if (!this.#closed) void this.controlVm.cast(blobCoordinatorTarget, ["hash_mismatch", digest]);
+      return;
+    }
+    if (this.known(digest)) await this.local.putBlob(bytes);
+    this.#otpStreams.delete(digest);
+    if (!this.#closed) void this.controlVm.cast(blobCoordinatorTarget, ["complete", digest]);
+  }
+
   disconnect(peer) {
     this.#sending.delete(peer);
     if (this.#closed) return;
+    if (this.controlVm) {
+      const peerIds = [...this.peers()]
+        .filter((candidate) => candidate !== peer && candidate.channel?.readyState === "open")
+        .map(({ remoteId }) => remoteId);
+      void this.controlVm.cast(blobCoordinatorTarget, ["update_peers", peerIds]);
+      void this.controlVm.cast(blobCoordinatorTarget, ["peer_disconnected", peer.remoteId]);
+      return;
+    }
     for (const [digest, request] of this.#pending) {
       request.tried.delete(peer);
       if (request.peer === peer && !request.completing) this.#rotate(request, digest);
@@ -164,6 +252,10 @@ export class PeerBlobs {
 
   close() {
     this.#closed = true;
+    this.#unsubscribe?.();
+    this.#unsubscribe = undefined;
+    this.#otpStreams.clear();
+    if (this.controlVm) void this.controlVm.call(blobCoordinatorTarget, ["reset"]).catch(() => {});
     for (const request of this.#pending.values()) request.reject(new Error("Peer transfers closed"));
     this.#pending.clear();
   }
