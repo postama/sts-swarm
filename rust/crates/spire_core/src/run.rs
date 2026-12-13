@@ -1,0 +1,3269 @@
+//! Solo run scheduler and state machine matching `Spire.Run` (`sim/lib/spire/run.ex`).
+//!
+//! Coordinates map traversal, Neow opening, encounters, rewards, merchant visits,
+//! events, act transitions, ascension rules (A0–A13), Act 4 / Ending unlock,
+//! observation projections, and preview boundaries.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Map, Value};
+
+use crate::ast::{CardRef, Effect, EffectTarget, Quantity, Rule, Target};
+use crate::card_play::{CardAbilitiesOps, CardSupplyOps};
+use crate::catalog::{
+    BoardGameCatalog, Card, Catalog, EncounterReward, EnemyDefinition, EnemyMove, EnemyPattern,
+    Potion, Power, RunEventOption,
+};
+use crate::combat::CombatTransition;
+use crate::enemies::{m2b_host, EnemyIntentOps, EnemyMoveOps, EnemyPatternOps, EnemyPoolOps};
+use crate::merchant::{Merchant, ShopAction, ShopSource};
+use crate::neow::Neow;
+use crate::powers::ActivePowerOps;
+use crate::rng::Rng;
+use crate::run_decks::{Character, DealOptions, RunDecks};
+use crate::run_encounter_deck::{EncounterCategory, RunEncounterDeck};
+use crate::run_event::{EncounterCategoryShort, EventAction, EventAdvance, RunEventState};
+use crate::run_items::{RunEncounter, RunItemAction, RunItems, RunItemsOptions, RunQueueItem};
+use crate::run_map::{ActRegion, RoomKind, RunMap};
+use crate::run_rewards::{RewardAction, RewardClaim, RewardKind, RunRewards};
+use crate::state::State;
+use crate::subsystems::{OrbsOps, PoisonOps, PotionInventoryOps};
+use crate::types::{
+    Actor, ActorRole, Combat, CombatAction, CombatPhase, OrbBoard, OrbType, PotionInventory,
+    RuntimeRule, Stance,
+};
+
+/// Run lifecycle phase (`Spire.Run` `@phases`, all 13 phases).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RunPhase {
+    Entry,
+    Encounter,
+    Room,
+    Travel,
+    BossDefeated,
+    Combat,
+    Lost,
+    Won,
+    EventEntry,
+    Event,
+    EventCombat,
+    OpeningStart,
+    OpeningChoice,
+}
+
+impl RunPhase {
+    pub const ALL: [Self; 13] = [
+        Self::Entry,
+        Self::Encounter,
+        Self::Room,
+        Self::Travel,
+        Self::BossDefeated,
+        Self::Combat,
+        Self::Lost,
+        Self::Won,
+        Self::EventEntry,
+        Self::Event,
+        Self::EventCombat,
+        Self::OpeningStart,
+        Self::OpeningChoice,
+    ];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Entry => "entry",
+            Self::Encounter => "encounter",
+            Self::Room => "room",
+            Self::Travel => "travel",
+            Self::BossDefeated => "boss_defeated",
+            Self::Combat => "combat",
+            Self::Lost => "lost",
+            Self::Won => "won",
+            Self::EventEntry => "event_entry",
+            Self::Event => "event",
+            Self::EventCombat => "event_combat",
+            Self::OpeningStart => "opening_start",
+            Self::OpeningChoice => "opening_choice",
+        }
+    }
+
+    pub fn from_str(s: &str) -> Result<Self, String> {
+        match s {
+            "entry" => Ok(Self::Entry),
+            "encounter" => Ok(Self::Encounter),
+            "room" => Ok(Self::Room),
+            "travel" => Ok(Self::Travel),
+            "boss_defeated" => Ok(Self::BossDefeated),
+            "combat" => Ok(Self::Combat),
+            "lost" => Ok(Self::Lost),
+            "won" => Ok(Self::Won),
+            "event_entry" => Ok(Self::EventEntry),
+            "event" => Ok(Self::Event),
+            "event_combat" => Ok(Self::EventCombat),
+            "opening_start" => Ok(Self::OpeningStart),
+            "opening_choice" => Ok(Self::OpeningChoice),
+            other => Err(format!("unknown run phase: {other}")),
+        }
+    }
+}
+
+/// Act 4 unlock keys (`Spire.Run` `@act_keys`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ActKey {
+    Emerald,
+    Ruby,
+    Sapphire,
+}
+
+impl ActKey {
+    pub const ALL: [Self; 3] = [Self::Ruby, Self::Sapphire, Self::Emerald];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Ruby => "ruby",
+            Self::Sapphire => "sapphire",
+            Self::Emerald => "emerald",
+        }
+    }
+
+    pub fn from_str(s: &str) -> Result<Self, String> {
+        match s {
+            "ruby" => Ok(Self::Ruby),
+            "sapphire" => Ok(Self::Sapphire),
+            "emerald" => Ok(Self::Emerald),
+            other => Err(format!("unknown act key: {other}")),
+        }
+    }
+}
+
+/// Active encounter provenance tracked across combat start and finish.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ActiveEncounterKind {
+    First,
+    Combat,
+    Elite,
+    Boss,
+    Event,
+}
+
+impl ActiveEncounterKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::First => "first",
+            Self::Combat => "combat",
+            Self::Elite => "elite",
+            Self::Boss => "boss",
+            Self::Event => "event",
+        }
+    }
+
+    pub fn from_str(s: &str) -> Result<Self, String> {
+        match s {
+            "first" => Ok(Self::First),
+            "combat" => Ok(Self::Combat),
+            "elite" => Ok(Self::Elite),
+            "boss" => Ok(Self::Boss),
+            "event" => Ok(Self::Event),
+            other => Err(format!("unknown active encounter kind: {other}")),
+        }
+    }
+}
+
+/// All player actions in `Spire.Run`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum RunAction {
+    ActivateRelic(String),
+    Recall,
+    ClaimSapphire,
+    Neow(String),
+    Event(EventAction),
+    Shop(ShopAction),
+    Item(RunItemAction),
+    Reward(RewardAction),
+    EnterRoom(String),
+    IgnorePath(String, String),
+    FinishRoom,
+    EndRun,
+    AdvanceRegion,
+    Rest,
+    Smith(String),
+    BeginCombat,
+    Combat(CombatAction),
+    OpenCombatItem,
+    CombatItem(RunItemAction),
+    ResumeCombatItem,
+    FinishCombat,
+}
+
+/// Configuration for `Run::board_game`.
+#[derive(Debug, Clone, Default)]
+pub struct BoardGameOptions {
+    pub seed: i64,
+    pub event_seed: Option<i64>,
+    pub ascension: u8,
+    pub act_four_unlocked: bool,
+    pub claw_pack_count: usize,
+    pub colorless_unlocked: bool,
+    pub neow: Option<bool>,
+    pub act_keys: Vec<ActKey>,
+    pub encounter_decks: BTreeMap<ActRegion, RunEncounterDeck>,
+    pub event_decks: BTreeMap<ActRegion, Vec<String>>,
+}
+
+/// Configuration for `Run::new`.
+#[derive(Debug, Clone, Default)]
+pub struct RunOptions {
+    pub character: Option<Character>,
+    pub seed: i64,
+    pub ascension: u8,
+    pub act_four_unlocked: bool,
+    pub colorless_unlocked: Option<bool>,
+    pub act_keys: Vec<ActKey>,
+    pub neow: bool,
+    pub encounter_decks: BTreeMap<ActRegion, RunEncounterDeck>,
+    pub event_decks: BTreeMap<ActRegion, Vec<String>>,
+}
+
+/// Resource delta event emitted by `Run::preview_transition` (`resource_changes/2`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RunTraceEvent {
+    pub op: String,
+    pub resource: String,
+    pub before: Value,
+    pub after: Value,
+}
+
+/// Result of `Run::preview_transition`.
+#[derive(Debug, Clone, PartialEq)]
+pub enum RunTransition {
+    Combat {
+        transition: Box<CombatTransition>,
+    },
+    RunResolved {
+        run: Box<Run>,
+        trace: Vec<RunTraceEvent>,
+    },
+    RunBlocked {
+        run: Box<Run>,
+        boundary: &'static str,
+        trace: Vec<RunTraceEvent>,
+    },
+}
+
+/// Solo board-game run engine (`Spire.Run`, all 24 domain fields + optional catalog handle).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Run {
+    pub items: RunItems,
+    pub maps: BTreeMap<ActRegion, RunMap>,
+    pub rng: Rng,
+    pub position: Option<String>,
+    pub combat: Option<Combat>,
+    pub active_encounter: Option<(ActiveEncounterKind, String)>,
+    pub shop: Option<Merchant>,
+    pub event: Option<RunEventState>,
+    pub event_encounter: Option<RunEventOption>,
+    pub opening: Option<RunEventState>,
+    pub character: Option<Character>,
+    pub floor: i64,
+    pub event_decks: BTreeMap<ActRegion, Vec<String>>,
+    pub colorless_unlocked: bool,
+    pub region: ActRegion,
+    pub maps_revealed: Vec<String>,
+    pub phase: RunPhase,
+    pub ascension: u8,
+    pub bosses_defeated: i64,
+    pub act_keys: Vec<ActKey>,
+    pub act_four_unlocked: bool,
+    pub rewards: RunRewards,
+    pub encounter_decks: BTreeMap<ActRegion, RunEncounterDeck>,
+    pub enemy_pools: BTreeMap<String, Vec<String>>,
+    #[serde(skip)]
+    pub catalog: Option<Arc<BoardGameCatalog>>,
+}
+
+impl PartialEq for Run {
+    fn eq(&self, other: &Self) -> bool {
+        self.items == other.items
+            && self.maps == other.maps
+            && self.rng == other.rng
+            && self.position == other.position
+            && self.combat == other.combat
+            && self.active_encounter == other.active_encounter
+            && self.shop == other.shop
+            && self.event == other.event
+            && self.event_encounter == other.event_encounter
+            && self.opening == other.opening
+            && self.character == other.character
+            && self.floor == other.floor
+            && self.event_decks == other.event_decks
+            && self.colorless_unlocked == other.colorless_unlocked
+            && self.region == other.region
+            && self.maps_revealed == other.maps_revealed
+            && self.phase == other.phase
+            && self.ascension == other.ascension
+            && self.bosses_defeated == other.bosses_defeated
+            && self.act_keys == other.act_keys
+            && self.act_four_unlocked == other.act_four_unlocked
+            && self.rewards == other.rewards
+            && self.encounter_decks == other.encounter_decks
+            && self.enemy_pools == other.enemy_pools
+    }
+}
+
+impl Run {
+    /// Attaches a `BoardGameCatalog` to a decoded `Run` so catalog-dependent transitions work.
+    pub fn attach_catalog(mut self, catalog: Arc<BoardGameCatalog>) -> Self {
+        self.catalog = Some(catalog);
+        self
+    }
+
+    fn require_catalog(&self) -> Result<&BoardGameCatalog, String> {
+        self.catalog
+            .as_deref()
+            .ok_or_else(|| "run catalog is required for this operation".to_owned())
+    }
+
+    /// Generates Act I–III maps for `seed` matching `Spire.Content.BoardGame.Maps.generate/1`.
+    pub fn generate_maps(
+        catalog: &BoardGameCatalog,
+        seed: i64,
+    ) -> Result<BTreeMap<ActRegion, RunMap>, String> {
+        Ok(RunMap::generate(catalog, Rng::new(seed))?.maps)
+    }
+
+    /// Builds starter `RunItems` (starter deck cards, player HP/orb board, potion slots) for `character`.
+    #[inline(never)]
+    pub fn starter_items(
+        catalog: &BoardGameCatalog,
+        character: Character,
+        options: RunItemsOptions,
+    ) -> Result<RunItems, String> {
+        let cfg = character.starter_config();
+        let mut defs: BTreeMap<String, Card> = BTreeMap::new();
+        let mut copies: BTreeMap<String, String> = BTreeMap::new();
+        let mut deck: Vec<String> = Vec::new();
+        let mut idx = 1usize;
+
+        for (card_key, count) in cfg.starter_cards {
+            let card = catalog
+                .card(card_key)
+                .ok_or_else(|| format!("unknown starter card: {card_key}"))?;
+            defs.insert(card.key.clone(), card.clone());
+            for _ in 0..*count {
+                let copy = format!("c{idx}");
+                idx += 1;
+                copies.insert(copy.clone(), card.key.clone());
+                deck.push(copy);
+            }
+        }
+
+        let card_catalog = Catalog::new(defs.into_values().collect(), copies)?;
+        let mut player =
+            Actor::with_orb_board(ActorRole::Player, cfg.max_hp, cfg.max_hp, cfg.orb_board)?;
+        player.orb_slots = cfg.orb_slots as usize;
+
+        let mut actors = BTreeMap::new();
+        actors.insert("player".to_owned(), player);
+        let state = State::new(actors, 0)?;
+        let state = PotionInventoryOps::put(
+            state,
+            "player",
+            PotionInventory::for_ascension(Vec::new(), 0)?,
+        )?;
+        RunItems::new(state, "player", card_catalog, deck, options)
+    }
+
+    /// Starts a seeded solo board-game run from a prepared `RunItems`, `maps`, and `character`
+    /// (`Spire.Run.board_game/4`).
+    #[inline(never)]
+    pub fn board_game(
+        catalog: Arc<BoardGameCatalog>,
+        mut items: RunItems,
+        maps: BTreeMap<ActRegion, RunMap>,
+        character: Character,
+        options: BoardGameOptions,
+    ) -> Result<Self, String> {
+        let inventory = PotionInventoryOps::get(&items.state, &items.owner);
+        let deal_opts = DealOptions {
+            claw_pack_count: options.claw_pack_count,
+            colorless_unlocked: options.colorless_unlocked,
+            owned_relics: items
+                .owned_relics()
+                .into_iter()
+                .map(|r| r.key.clone())
+                .collect(),
+            owned_potions: inventory.items.iter().map(|p| p.key.clone()).collect(),
+        };
+        let dealt = RunDecks::deal(&catalog, character, options.seed as u64, deal_opts)?;
+        if items.state.potion_deck.is_none() {
+            items.state = PotionInventoryOps::put_deck(items.state, dealt.potions);
+        }
+        let mut seed_rng = Rng::new(options.seed);
+        let default_event_seed = seed_rng.next53() as i64;
+        items.state.rng = Rng::new(options.event_seed.unwrap_or(default_event_seed));
+
+        // Merge dealt decks with caller-supplied items.decks (caller wins on overlap).
+        let mut merged_decks = dealt.decks;
+        for (k, v) in items.decks {
+            merged_decks.insert(k, v);
+        }
+        items.decks = merged_decks;
+
+        if character == Character::Defect {
+            let mut actor = items.state.actor(&items.owner)?.clone();
+            actor.orb_board = Some(OrbBoard::Defect);
+            actor.orb_slots = 3;
+            items.state.put_actor(&items.owner, actor)?;
+        }
+
+        let starter_relic = character.starter_config().starter_relic;
+        for key in [starter_relic, "BoardGame:BGTheDieRelic"] {
+            if !items.relics.contains_key(key) {
+                let relic = catalog
+                    .relic(key)
+                    .ok_or_else(|| format!("unknown starter relic: {key}"))?
+                    .clone();
+                items.equip(relic, None)?;
+            }
+        }
+
+        items.resolve_effects(vec![RunQueueItem::Effect(Effect {
+            op: "gain_gold".to_owned(),
+            target: EffectTarget::Target(Target::Id(items.owner.clone())),
+            amount: Quantity::literal("gold", 2),
+            source: None,
+        })])?;
+
+        Self::new(
+            catalog,
+            items,
+            maps,
+            RunOptions {
+                character: Some(character),
+                seed: options.seed,
+                ascension: options.ascension,
+                act_four_unlocked: options.act_four_unlocked,
+                colorless_unlocked: Some(options.colorless_unlocked),
+                act_keys: options.act_keys,
+                neow: options.neow.unwrap_or(true),
+                encounter_decks: options.encounter_decks,
+                event_decks: options.event_decks,
+            },
+        )
+    }
+
+    /// Convenience seeded constructor that generates `starter_items` and Act I–III `maps` from `seed`.
+    pub fn board_game_seeded(
+        catalog: Arc<BoardGameCatalog>,
+        character: Character,
+        options: BoardGameOptions,
+    ) -> Result<Self, String> {
+        let items = Self::starter_items(&catalog, character, RunItemsOptions::default())?;
+        let maps = Self::generate_maps(&catalog, options.seed)?;
+        Self::board_game(catalog, items, maps, character, options)
+    }
+
+    /// Constructs and initializes a `Run` from `items`, `maps`, and `options` (`Spire.Run.new/3`).
+    #[inline(never)]
+    pub fn new(
+        catalog: Arc<BoardGameCatalog>,
+        mut items: RunItems,
+        mut maps: BTreeMap<ActRegion, RunMap>,
+        options: RunOptions,
+    ) -> Result<Self, String> {
+        if options.ascension > 13 || !maps.contains_key(&ActRegion::Exordium) {
+            return Err("invalid run options or maps".to_owned());
+        }
+        for map in maps.values() {
+            map.validate()?;
+        }
+
+        let mut act_keys = options.act_keys;
+        act_keys.sort();
+        act_keys.dedup();
+
+        if options.act_four_unlocked {
+            maps.insert(
+                ActRegion::Ending,
+                RunMap::ending(i64::from(options.ascension))?,
+            );
+        } else {
+            maps.remove(&ActRegion::Ending);
+        }
+
+        let mut rng = Rng::new(options.seed);
+        if let Some(ch) = options.character {
+            rng = RunDecks::add_foreign(&catalog, &mut items.decks, ch, rng)?;
+        }
+
+        let colorless_unlocked = options
+            .colorless_unlocked
+            .unwrap_or_else(|| !items.decks.get("colorless").is_none_or(Vec::is_empty));
+
+        let mut run = Self {
+            items,
+            maps,
+            rng,
+            position: None,
+            combat: None,
+            active_encounter: None,
+            shop: None,
+            event: None,
+            event_encounter: None,
+            opening: None,
+            character: options.character,
+            floor: 0,
+            event_decks: options.event_decks,
+            colorless_unlocked,
+            region: ActRegion::Exordium,
+            maps_revealed: Vec::new(),
+            phase: RunPhase::Entry,
+            ascension: options.ascension,
+            bosses_defeated: 0,
+            act_keys,
+            act_four_unlocked: options.act_four_unlocked,
+            rewards: RunRewards::default(),
+            encounter_decks: options.encounter_decks,
+            enemy_pools: BTreeMap::new(),
+            catalog: Some(catalog),
+        };
+
+        run = run.prepare_map()?;
+        run = run.apply_ascension_start()?;
+        run = run.deal_encounters()?;
+        run = run.deal_events()?;
+        run = run.start_opening(options.neow)?;
+        run.validate()?;
+        Ok(run)
+    }
+
+    /// Validates all run invariants matching `Spire.Codec.decode_run/1` & `Spire.Run.new/3`.
+    #[inline(never)]
+    pub fn validate(&self) -> Result<(), String> {
+        if self.ascension > 13 || self.floor < 0 || self.bosses_defeated < 0 {
+            return Err("invalid run ascension, floor, or boss count".to_owned());
+        }
+        let mut sorted_keys = self.act_keys.clone();
+        sorted_keys.sort();
+        sorted_keys.dedup();
+        if sorted_keys != self.act_keys {
+            return Err("invalid act keys".to_owned());
+        }
+        for map in self.maps.values() {
+            map.validate()?;
+        }
+        let map = self
+            .maps
+            .get(&self.region)
+            .ok_or_else(|| "missing current region map".to_owned())?;
+        if let Some(pos) = &self.position {
+            if !map.rooms.contains_key(pos) {
+                return Err("run position outside current map".to_owned());
+            }
+        }
+        if !self.maps_revealed.iter().all(|k| map.rooms.contains_key(k)) {
+            return Err("maps_revealed contains unknown room".to_owned());
+        }
+        if (self.phase == RunPhase::Combat) != self.combat.is_some() {
+            return Err("combat phase and combat struct disagree".to_owned());
+        }
+        if let Some(combat) = &self.combat {
+            combat.validate()?;
+        }
+        self.items.validate()?;
+        Ok(())
+    }
+
+    fn current_map(&self) -> Result<&RunMap, String> {
+        self.maps
+            .get(&self.region)
+            .ok_or_else(|| format!("missing map for region {}", self.region.as_str()))
+    }
+
+    fn current_room(&self) -> Result<Option<RoomKind>, String> {
+        match &self.position {
+            None => Ok(None),
+            Some(pos) => Ok(Some(self.current_map()?.room(pos)?.kind)),
+        }
+    }
+
+    /// Returns all currently legal `RunAction`s in exact `Spire.Run.legal_actions/1` order.
+    #[inline(never)]
+    pub fn legal_actions(&self) -> Result<Vec<RunAction>, String> {
+        match self.phase {
+            RunPhase::Lost | RunPhase::Won => Ok(Vec::new()),
+            RunPhase::Combat => {
+                let combat = self
+                    .combat
+                    .as_ref()
+                    .ok_or_else(|| "combat phase missing active combat".to_owned())?;
+                if self.items.combat_item.is_some() {
+                    let mut out: Vec<RunAction> = self
+                        .items
+                        .combat_item_actions(combat)?
+                        .into_iter()
+                        .map(RunAction::CombatItem)
+                        .collect();
+                    if self.items.settled()
+                        && combat.state.pending_choice.is_none()
+                        && combat.state.reactions.pending.is_empty()
+                    {
+                        out.push(RunAction::ResumeCombatItem);
+                    }
+                    return Ok(out);
+                }
+                if combat.state.run_item_request.is_some() {
+                    return Ok(vec![RunAction::OpenCombatItem]);
+                }
+                if matches!(combat.phase, CombatPhase::Won | CombatPhase::Lost) {
+                    let actions: Vec<RunAction> = combat
+                        .legal_actions()?
+                        .into_iter()
+                        .map(RunAction::Combat)
+                        .collect();
+                    if combat.state.pending_choice.is_some()
+                        || !combat.state.reactions.pending.is_empty()
+                        || !combat.state.reaction_continuations.is_empty()
+                    {
+                        return Ok(actions);
+                    }
+                    let mut out = Vec::with_capacity(actions.len() + 1);
+                    out.push(RunAction::FinishCombat);
+                    out.extend(actions);
+                    return Ok(out);
+                }
+                Ok(combat
+                    .legal_actions()?
+                    .into_iter()
+                    .map(RunAction::Combat)
+                    .collect())
+            }
+            _ => {
+                let mut item_actions: Vec<RunAction> = self
+                    .items
+                    .legal_actions()?
+                    .into_iter()
+                    .map(RunAction::Item)
+                    .collect();
+                item_actions.extend(self.manual_actions());
+
+                if !self.items.settled() {
+                    return Ok(item_actions);
+                }
+                if !self.rewards.empty() {
+                    let mut out = self.sapphire_actions();
+                    out.extend(
+                        self.rewards
+                            .legal_actions(&self.items)?
+                            .into_iter()
+                            .map(RunAction::Reward),
+                    );
+                    out.extend(item_actions);
+                    return Ok(out);
+                }
+                if let Some(shop) = &self.shop {
+                    let mut out: Vec<RunAction> = shop
+                        .legal_actions(&self.items, i64::from(self.ascension))?
+                        .into_iter()
+                        .map(RunAction::Shop)
+                        .collect();
+                    out.extend(item_actions);
+                    return Ok(out);
+                }
+                let mut out = self.room_actions()?;
+                out.extend(item_actions);
+                Ok(out)
+            }
+        }
+    }
+
+    /// Checks whether `action` is currently legal (`action in legal_actions(run)`).
+    pub fn is_legal_action(&self, action: &RunAction) -> Result<bool, String> {
+        Ok(self.legal_actions()?.contains(action))
+    }
+
+    fn manual_actions(&self) -> Vec<RunAction> {
+        let locked = self
+            .event
+            .as_ref()
+            .is_some_and(|e| e.definition.locks_relic_activation);
+        if self.items.settled() && !locked {
+            self.items
+                .active_relics()
+                .into_iter()
+                .map(RunAction::ActivateRelic)
+                .collect()
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn room_actions(&self) -> Result<Vec<RunAction>, String> {
+        match self.phase {
+            RunPhase::OpeningChoice => {
+                let opening = self
+                    .opening
+                    .as_ref()
+                    .ok_or_else(|| "opening_choice phase missing opening event".to_owned())?;
+                Ok(opening
+                    .actions(&self.items, self.character)?
+                    .into_iter()
+                    .map(|a| RunAction::Neow(a.key))
+                    .collect())
+            }
+            RunPhase::Event => {
+                let event = self
+                    .event
+                    .as_ref()
+                    .ok_or_else(|| "event phase missing event".to_owned())?;
+                let actions = event.actions(&self.items, self.character)?;
+                if actions.is_empty() {
+                    Ok(vec![RunAction::FinishRoom])
+                } else {
+                    Ok(actions.into_iter().map(RunAction::Event).collect())
+                }
+            }
+            RunPhase::EventCombat => Ok(vec![RunAction::BeginCombat]),
+            RunPhase::Entry => Ok(vec![RunAction::EnterRoom(
+                self.current_map()?.start.clone(),
+            )]),
+            RunPhase::Encounter => {
+                if self.encounter_keys()?.is_empty() {
+                    Ok(Vec::new())
+                } else {
+                    Ok(vec![RunAction::BeginCombat])
+                }
+            }
+            RunPhase::Room => {
+                if self.current_room()? == Some(RoomKind::Campfire) {
+                    self.campfire_actions()
+                } else {
+                    Ok(vec![RunAction::FinishRoom])
+                }
+            }
+            RunPhase::Travel => {
+                let map = self.current_map()?;
+                let pos = self
+                    .position
+                    .as_deref()
+                    .ok_or_else(|| "travel phase missing position".to_owned())?;
+                let paths = map.exits(pos);
+                let mut moves: Vec<RunAction> =
+                    paths.iter().cloned().map(RunAction::EnterRoom).collect();
+                let next_row = map.room(pos)?.row + 1;
+                if !paths.is_empty() {
+                    let above = map.above(pos);
+                    for key in &self.items.order {
+                        if !self.items.can_ignore_path(key) {
+                            continue;
+                        }
+                        for target in &above {
+                            if !paths.contains(target) && map.room(target)?.row == next_row {
+                                moves.push(RunAction::IgnorePath(key.clone(), target.clone()));
+                            }
+                        }
+                    }
+                }
+                Ok(moves)
+            }
+            RunPhase::BossDefeated => {
+                let next = self.region.next();
+                let may_enter = match next {
+                    Some(ActRegion::City) | Some(ActRegion::Beyond) => true,
+                    Some(ActRegion::Ending) => {
+                        self.act_four_unlocked
+                            && ActKey::ALL.iter().all(|k| self.act_keys.contains(k))
+                    }
+                    _ => false,
+                };
+                let mut out = vec![RunAction::EndRun];
+                if let Some(region) = next {
+                    if may_enter && self.maps.contains_key(&region) {
+                        out.push(RunAction::AdvanceRegion);
+                    }
+                }
+                Ok(out)
+            }
+            RunPhase::OpeningStart
+            | RunPhase::EventEntry
+            | RunPhase::Combat
+            | RunPhase::Won
+            | RunPhase::Lost => Ok(Vec::new()),
+        }
+    }
+
+    fn campfire_actions(&self) -> Result<Vec<RunAction>, String> {
+        let mut actions = Vec::new();
+        if !self.items.policy("block_rest") {
+            actions.push(RunAction::Rest);
+        }
+        if !self.items.policy("block_smith") {
+            for copy in &self.items.deck {
+                if self
+                    .items
+                    .catalog
+                    .card_in_state(&self.items.state, copy)?
+                    .upgrade
+                    .is_some()
+                {
+                    actions.push(RunAction::Smith(copy.clone()));
+                }
+            }
+        }
+        if self.act_four_unlocked && !self.act_keys.contains(&ActKey::Ruby) {
+            actions.push(RunAction::Recall);
+        }
+        if actions.is_empty() {
+            Ok(vec![RunAction::FinishRoom])
+        } else {
+            Ok(actions)
+        }
+    }
+
+    fn sapphire_actions(&self) -> Vec<RunAction> {
+        let in_sapphire_room = self
+            .current_room()
+            .ok()
+            .flatten()
+            .is_some_and(|r| matches!(r, RoomKind::Elite | RoomKind::Treasure));
+        if self.act_four_unlocked
+            && in_sapphire_room
+            && !self.act_keys.contains(&ActKey::Sapphire)
+            && self.rewards.available(RewardKind::Relic)
+        {
+            vec![RunAction::ClaimSapphire]
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// Executes one legal `RunAction` and settles opening/events/defeat (`Spire.Run.step/2`).
+    #[inline(never)]
+    pub fn step(self, action: &RunAction) -> Result<Self, String> {
+        if !self.is_legal_action(action)? {
+            return Err("illegal run action".to_owned());
+        }
+        self.step_legal(action)
+    }
+
+    #[inline(never)]
+    fn step_legal(self, action: &RunAction) -> Result<Self, String> {
+        let mut updated = self.apply_action(action)?;
+        updated = updated.settle_event()?;
+        updated = updated.settle_opening()?;
+        if updated.phase != RunPhase::Combat
+            && updated.items.state.actor(&updated.items.owner)?.hp == 0
+        {
+            updated.phase = RunPhase::Lost;
+        }
+        Ok(updated)
+    }
+
+    /// Previews one legal `RunAction`, returning public observation & boundary metadata
+    /// (`Spire.Run.preview/2`).
+    #[inline(never)]
+    pub fn preview(&self, action: &RunAction) -> Result<Value, String> {
+        match self.clone().preview_transition(action)? {
+            RunTransition::Combat { transition } => {
+                let mut map = Map::new();
+                map.insert("scope".to_owned(), json!("combat"));
+                let combat = match *transition {
+                    CombatTransition::Resolved { combat, .. } => combat,
+                    CombatTransition::RequiresChoice { combat, .. } => {
+                        map.insert("status".to_owned(), json!("requires_choice"));
+                        combat
+                    }
+                    CombatTransition::RequiresRunChoice { combat, .. } => {
+                        map.insert("status".to_owned(), json!("requires_run_choice"));
+                        combat
+                    }
+                    CombatTransition::RequiresChance {
+                        combat,
+                        blocked_effect,
+                        ..
+                    } => {
+                        map.insert("status".to_owned(), json!("requires_chance"));
+                        map.insert(
+                            "blocked_effect".to_owned(),
+                            serde_json::to_value(&blocked_effect)
+                                .map_err(|e| format!("serialize blocked_effect: {e}"))?,
+                        );
+                        combat
+                    }
+                };
+                map.insert("observation".to_owned(), Self::observe_combat(&combat)?);
+                Ok(Value::Object(map))
+            }
+            RunTransition::RunResolved { run, trace } => Ok(json!({
+                "scope": "run",
+                "trace": trace,
+                "observation": run.observe()?,
+            })),
+            RunTransition::RunBlocked {
+                run,
+                boundary,
+                trace,
+            } => Ok(json!({
+                "scope": "run",
+                "status": "requires_resolution",
+                "trace": trace,
+                "blocked_effect": { "op": boundary },
+                "observation": run.observe()?,
+            })),
+        }
+    }
+
+    /// Previews one legal `RunAction` up to its private transition boundary
+    /// (`Spire.Run.preview_transition/2`).
+    #[inline(never)]
+    pub fn preview_transition(self, action: &RunAction) -> Result<RunTransition, String> {
+        if !self.is_legal_action(action)? {
+            return Err("illegal run action".to_owned());
+        }
+        match action {
+            RunAction::Combat(ca) => {
+                let combat = self
+                    .combat
+                    .ok_or_else(|| "combat action requires active combat".to_owned())?;
+                let transition = combat.preview_transition(ca)?;
+                Ok(RunTransition::Combat {
+                    transition: Box::new(transition),
+                })
+            }
+            _ => match self.preview_boundary(action)? {
+                None => {
+                    let before_items = self.items.clone();
+                    let next = self.step_legal(action)?;
+                    let trace = resource_changes(&before_items, &next.items)?;
+                    Ok(RunTransition::RunResolved {
+                        run: Box::new(next),
+                        trace,
+                    })
+                }
+                Some(boundary) => Ok(RunTransition::RunBlocked {
+                    run: Box::new(self),
+                    boundary,
+                    trace: Vec::new(),
+                }),
+            },
+        }
+    }
+
+    fn preview_boundary(&self, action: &RunAction) -> Result<Option<&'static str>, String> {
+        match action {
+            RunAction::EnterRoom(room) | RunAction::IgnorePath(_, room) => {
+                self.room_preview_boundary(room)
+            }
+            RunAction::Recall
+            | RunAction::FinishRoom
+            | RunAction::EndRun
+            | RunAction::ClaimSapphire
+            | RunAction::Smith(_) => Ok(None),
+            RunAction::Reward(ra) => match ra {
+                RewardAction::DiscardForReward(_)
+                | RewardAction::ClaimGoldReward
+                | RewardAction::ClaimBonusPotion(_)
+                | RewardAction::SkipBonusPotion(_) => Ok(None),
+                RewardAction::ClaimReward(RewardKind::Potion, RewardClaim::Take) => Ok(None),
+                RewardAction::ClaimReward(
+                    RewardKind::Upgrade,
+                    RewardClaim::Item(RunItemAction::ChooseRunCards(_)),
+                ) => Ok(None),
+                RewardAction::ClaimReward(
+                    kind @ (RewardKind::Normal | RewardKind::UpgradedNormal | RewardKind::Rare),
+                    RewardClaim::Item(RunItemAction::ClaimRunReward(_)),
+                ) => Ok(self.reward_close_boundary(*kind)),
+                RewardAction::ClaimReward(RewardKind::Relic | RewardKind::Boss, _) => {
+                    Ok(Some("relic_acquisition"))
+                }
+                RewardAction::ClaimReward(_, _) => Ok(Some("run_resolution")),
+                RewardAction::SkipReward(kind) => Ok(self.reward_close_boundary(*kind)),
+                RewardAction::RevealReward(_) => Ok(Some("reward_reveal")),
+            },
+            RunAction::BeginCombat => Ok(Some("encounter_setup")),
+            RunAction::AdvanceRegion => Ok(Some("act_setup")),
+            RunAction::Shop(sa) => match sa {
+                ShopAction::BuyShopItem(index) => {
+                    let shop = self
+                        .shop
+                        .as_ref()
+                        .ok_or_else(|| "shop action requires open merchant".to_owned())?;
+                    let offer = shop
+                        .stock
+                        .get(*index)
+                        .ok_or_else(|| "shop offer index out of range".to_owned())?;
+                    if offer.source == ShopSource::Relic {
+                        Ok(Some("relic_acquisition"))
+                    } else {
+                        Ok(None)
+                    }
+                }
+                ShopAction::ShopRemove(copy) => {
+                    let card = self.items.catalog.card_in_state(&self.items.state, copy)?;
+                    if card.on_master_deck_remove.is_some() {
+                        Ok(Some("card_removal_effect"))
+                    } else {
+                        Ok(None)
+                    }
+                }
+                _ => Ok(None),
+            },
+            RunAction::Rest => {
+                let has_non_trivial_hook = self.items.owned_relics().into_iter().any(|relic| {
+                    relic.run_hooks.iter().any(|hook| {
+                        hook.event == "rest"
+                            && hook.effects.iter().any(|eff| {
+                                let op = match eff {
+                                    Rule::RunItemEffect(e) => e.op.as_str(),
+                                    Rule::Effect(e) => e.op.as_str(),
+                                    _ => "",
+                                };
+                                !matches!(op, "heal" | "remove_cards")
+                            })
+                    })
+                });
+                if has_non_trivial_hook {
+                    Ok(Some("rest_hook"))
+                } else {
+                    Ok(None)
+                }
+            }
+            RunAction::Event(ev) if ev.payment.is_none() => {
+                let event = self
+                    .event
+                    .as_ref()
+                    .ok_or_else(|| "event action requires active event".to_owned())?;
+                let option = event
+                    .definition
+                    .options
+                    .iter()
+                    .find(|o| o.key == ev.key && Some(o.stage.as_str()) == event.stage.as_deref())
+                    .ok_or_else(|| format!("unknown event option {}", ev.key))?;
+                let immediate = [
+                    "heal",
+                    "heal_full",
+                    "lose_hp",
+                    "damage",
+                    "gain_gold",
+                    "lose_gold",
+                    "lose_all_gold",
+                    "upgrade_cards",
+                    "upgrade_first",
+                ];
+                if event.skip_option.as_deref() == Some(ev.key.as_str())
+                    || option.opens_shop
+                    || option
+                        .effects
+                        .iter()
+                        .any(|e| !immediate.contains(&e.op.as_str()))
+                {
+                    Ok(Some("event_resolution"))
+                } else {
+                    Ok(None)
+                }
+            }
+            _ => Ok(Some("run_resolution")),
+        }
+    }
+
+    fn reward_close_boundary(&self, kind: RewardKind) -> Option<&'static str> {
+        match self.rewards.revealed.get(&kind) {
+            Some(crate::run_rewards::RevealedReward::Offer(
+                crate::run_items::RunItemPending::Pack { packs, .. },
+            )) if *packs > 1 => Some("reward_reveal"),
+            Some(_) if !self.items.queue.is_empty() => Some("reward_reveal"),
+            _ => None,
+        }
+    }
+
+    fn room_preview_boundary(&self, key: &str) -> Result<Option<&'static str>, String> {
+        match self.current_map()?.room(key)?.kind {
+            RoomKind::Shop => Ok(Some("merchant_stock")),
+            RoomKind::Event => Ok(Some("event_reveal")),
+            _ => Ok(None),
+        }
+    }
+
+    #[inline(never)]
+    fn apply_action(mut self, action: &RunAction) -> Result<Self, String> {
+        match action {
+            RunAction::ActivateRelic(key) => {
+                self.items.activate(key)?;
+                Ok(self)
+            }
+            RunAction::Recall => {
+                self.phase = RunPhase::Travel;
+                Ok(self.gain_key(ActKey::Ruby))
+            }
+            RunAction::ClaimSapphire => {
+                let (rewards, items) = self
+                    .rewards
+                    .step(self.items, &RewardAction::SkipReward(RewardKind::Relic))?;
+                self.rewards = rewards;
+                self.items = items;
+                Ok(self.gain_key(ActKey::Sapphire))
+            }
+            RunAction::Neow(key) => {
+                let opening = self
+                    .opening
+                    .take()
+                    .ok_or_else(|| "missing opening event".to_owned())?;
+                self.opening = Some(opening.choose(key, None)?);
+                Ok(self)
+            }
+            RunAction::Event(ev) => self.choose_event(&ev.key, ev.payment.clone()),
+            RunAction::Shop(shop_action) => {
+                let shop = self
+                    .shop
+                    .take()
+                    .ok_or_else(|| "missing active shop".to_owned())?;
+                let (next_shop, items) =
+                    shop.step(self.items, shop_action, i64::from(self.ascension))?;
+                self.items = items;
+                self.shop = next_shop;
+                if self.shop.is_none() {
+                    self.phase = RunPhase::Travel;
+                }
+                Ok(self)
+            }
+            RunAction::Item(item_action) => {
+                let mut items = self.items.step(item_action)?;
+                match items.room_jump.take() {
+                    None => {
+                        self.items = items;
+                        Ok(self)
+                    }
+                    Some(target) => {
+                        self.items = items;
+                        self = self.complete_event();
+                        if self.items.state.actor(&self.items.owner)?.hp > 0 {
+                            self.enter_room(&target)
+                        } else {
+                            self.phase = RunPhase::Lost;
+                            Ok(self)
+                        }
+                    }
+                }
+            }
+            RunAction::Reward(RewardAction::DiscardForReward(index)) => {
+                let owner = self.items.owner.clone();
+                let (state, _) = PotionInventoryOps::discard(self.items.state, &owner, *index)?;
+                self.items.state = state;
+                Ok(self)
+            }
+            RunAction::Reward(ra) => {
+                let (rewards, items) = self.rewards.step(self.items, ra)?;
+                self.rewards = rewards;
+                self.items = items;
+                Ok(self)
+            }
+            RunAction::EnterRoom(room) => self.enter_room(room),
+            RunAction::IgnorePath(key, room) => {
+                self.items.spend_path_charge(key)?;
+                self.enter_room(room)
+            }
+            RunAction::FinishRoom => {
+                self = self.complete_event();
+                self.phase = RunPhase::Travel;
+                Ok(self)
+            }
+            RunAction::EndRun => {
+                self.phase = RunPhase::Won;
+                Ok(self)
+            }
+            RunAction::AdvanceRegion => {
+                let next = self
+                    .region
+                    .next()
+                    .ok_or_else(|| "no region after ending".to_owned())?;
+                self.enter_region(next)
+            }
+            RunAction::Rest => {
+                self.phase = RunPhase::Travel;
+                self.items.rest_with_recovery(Quantity::literal("hp", 3))?;
+                Ok(self)
+            }
+            RunAction::Smith(copy) => {
+                self.phase = RunPhase::Travel;
+                self.items.smith_copy(copy)?;
+                Ok(self)
+            }
+            RunAction::BeginCombat => self.begin_combat(),
+            RunAction::Combat(ca) => {
+                let combat = self
+                    .combat
+                    .take()
+                    .ok_or_else(|| "missing active combat".to_owned())?;
+                let (next_combat, _) = combat.step(ca)?;
+                self.combat = Some(next_combat);
+                Ok(self)
+            }
+            RunAction::OpenCombatItem => {
+                let combat = self
+                    .combat
+                    .as_ref()
+                    .ok_or_else(|| "missing active combat".to_owned())?;
+                self.items = self.items.open_combat_item(combat)?;
+                Ok(self)
+            }
+            RunAction::CombatItem(item_action) => {
+                let combat = self
+                    .combat
+                    .take()
+                    .ok_or_else(|| "missing active combat".to_owned())?;
+                let (items, next_combat, _) = self.items.step_combat_item(combat, item_action)?;
+                self.items = items;
+                self.combat = Some(next_combat);
+                Ok(self)
+            }
+            RunAction::ResumeCombatItem => {
+                let combat = self
+                    .combat
+                    .take()
+                    .ok_or_else(|| "missing active combat".to_owned())?;
+                let (items, next_combat) = self.items.resume_combat_item(combat)?;
+                self.items = items;
+                self.combat = Some(next_combat);
+                Ok(self)
+            }
+            RunAction::FinishCombat => {
+                let combat = self
+                    .combat
+                    .take()
+                    .ok_or_else(|| "missing active combat".to_owned())?;
+                let items = self.items.finish_combat_with_options(&combat, true)?;
+                self.items = items;
+                self.enemy_pools.clear();
+                if combat.phase == CombatPhase::Lost {
+                    self.items = RunRewards::discard_encounter(self.items, Vec::new());
+                    self.active_encounter = None;
+                    self.event_encounter = None;
+                    self.phase = RunPhase::Lost;
+                    Ok(self)
+                } else {
+                    let kind = self.combat_reward_room()?;
+                    let (items, rewards) = RunRewards::encounter(self.items, kind, self.region)?;
+                    self.items = items;
+                    self = self.return_encounter();
+                    let burning = self.is_burning_elite()?;
+                    self.rewards = rewards;
+                    self.event_encounter = None;
+                    self.phase = RunPhase::Travel;
+                    if burning {
+                        self = self.gain_key(ActKey::Emerald);
+                    }
+                    if kind == RoomKind::Boss {
+                        Ok(self.boss_defeated())
+                    } else {
+                        Ok(self)
+                    }
+                }
+            }
+        }
+    }
+
+    #[inline(never)]
+    fn begin_combat(mut self) -> Result<Self, String> {
+        let catalog = self.catalog.clone().ok_or_else(|| {
+            "run catalog is required to begin combat (call attach_catalog after decoding)"
+                .to_owned()
+        })?;
+        let (key, next_run) = self.draw_encounter()?;
+        self = next_run;
+        let lineup = RunEncounterDeck::fetch_encounter(&catalog, &key, i64::from(self.ascension))?;
+
+        let mut members: Vec<(EnemyDefinition, usize)> = Vec::with_capacity(lineup.slots.len());
+        let mut rng = self.rng;
+        for slot in &lineup.slots {
+            let (monster_key, row, pool_key) = &slot.items;
+            let resolved_key = match pool_key {
+                None => monster_key.clone(),
+                Some(pk) => {
+                    let pool = catalog
+                        .enemy_pools
+                        .get(pk)
+                        .ok_or_else(|| format!("unknown enemy pool: {pk}"))?;
+                    if pool.variants.first().map(String::as_str) != Some(monster_key.as_str()) {
+                        return Err(format!(
+                            "slot base monster {monster_key} does not match enemy pool {pk}"
+                        ));
+                    }
+                    let (drawn, next_rng) =
+                        EnemyPoolOps::draw(pk, &pool.variants, &mut self.enemy_pools, rng)?;
+                    rng = next_rng;
+                    drawn
+                }
+            };
+            let def = catalog
+                .monster(&resolved_key)
+                .ok_or_else(|| format!("unknown monster definition: {resolved_key}"))?
+                .clone();
+            let row_idx = usize::try_from(*row).map_err(|_| "invalid enemy row".to_owned())?;
+            members.push((def, row_idx));
+        }
+
+        let boss_indices: Vec<usize> = lineup
+            .bosses
+            .iter()
+            .map(|&idx| usize::try_from(idx).map_err(|_| "invalid boss index".to_owned()))
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let reward = self
+            .event_encounter
+            .as_ref()
+            .and_then(|o| o.combat_reward.clone())
+            .or_else(|| Some(lineup.reward.clone()));
+
+        let combat_seed = rng.next53() as i64;
+        let burn_base = catalog
+            .card("BGBurn")
+            .ok_or_else(|| "missing BGBurn in catalog".to_owned())?;
+        let dazed_base = catalog
+            .card("BGDazed")
+            .ok_or_else(|| "missing BGDazed in catalog".to_owned())?;
+        let burning = self.is_burning_elite()?;
+        let burn_shared = CardSupplyOps::shared_status(burn_base)?;
+        let temporary_count = if burning { 2 } else { 0 };
+        let temporary_cards = vec![burn_shared; temporary_count];
+        let supply_cards =
+            CardSupplyOps::default_shared_status_supply(dazed_base, burn_base, temporary_count)?;
+
+        let carry_event_die_uses = self.event_encounter.is_some();
+        let (items, mut combat) = self.items.begin_encounter(RunEncounter {
+            members,
+            boss_indices,
+            reward,
+            ascension: self.ascension,
+            seed: combat_seed,
+            carry_event_die_uses,
+        })?;
+
+        if !temporary_cards.is_empty() || !supply_cards.is_empty() {
+            let mut zones = combat.state.zones(&combat.player)?.clone();
+            for card in temporary_cards {
+                let copy = combat.catalog.instantiate(&mut combat.state, card)?;
+                zones.draw.push(copy);
+            }
+            for card in supply_cards {
+                let copy = combat.catalog.instantiate(&mut combat.state, card)?;
+                zones.supply.push(copy);
+            }
+            combat.state.put_zones(&combat.player, zones)?;
+            combat.state = CardAbilitiesOps::sync(combat.state, &combat.catalog, &combat.player)?;
+            combat.validate()?;
+        }
+
+        let (started, _) = combat.start()?;
+        self.items = items;
+        self.rng = rng;
+        self.phase = RunPhase::Combat;
+        self.combat = Some(started);
+        Ok(self)
+    }
+
+    fn combat_reward_room(&self) -> Result<RoomKind, String> {
+        if let Some(opt) = &self.event_encounter {
+            if opt.encounter_room {
+                if let Some(crate::catalog::OptionEncounter::Kind(k)) = &opt.encounter {
+                    return RoomKind::from_str(k);
+                }
+            }
+        }
+        self.current_room()?
+            .ok_or_else(|| "missing current room for combat rewards".to_owned())
+    }
+
+    fn enter_region(mut self, region: ActRegion) -> Result<Self, String> {
+        let owner = self.items.owner.clone();
+        let mut actor = self.items.state.actor(&owner)?.clone();
+        actor.hp = if self.ascension >= 6 {
+            (actor.hp + 4).min(actor.max_hp)
+        } else {
+            actor.max_hp
+        };
+        self.items.state.put_actor(&owner, actor)?;
+
+        if matches!(region, ActRegion::City | ActRegion::Beyond) {
+            self.rng = RunDecks::shuffle_normal(&mut self.items.decks, self.rng)?;
+        }
+
+        self.items.room_targets.clear();
+        self.phase = RunPhase::Entry;
+        self.region = region;
+        self.position = None;
+        self.floor = 0;
+        self.maps_revealed.clear();
+        self.bosses_defeated = 0;
+        self.enemy_pools.clear();
+
+        self = self.prepare_map()?;
+        self = self.deal_encounters()?;
+        self = self.deal_events()?;
+        Ok(self)
+    }
+
+    fn boss_defeated(mut self) -> Self {
+        let count = self.bosses_defeated + 1;
+        let phase = if self.region == ActRegion::Beyond && self.ascension >= 13 && count == 1 {
+            RunPhase::Encounter
+        } else {
+            RunPhase::BossDefeated
+        };
+        self.bosses_defeated = count;
+        self.phase = phase;
+        self
+    }
+
+    fn enter_room(mut self, position: &str) -> Result<Self, String> {
+        let map = self.current_map()?.clone();
+        let room = map.room(position)?.clone();
+        self.items.room_targets(map.above(position));
+
+        let (shop, items) = if room.kind == RoomKind::Shop {
+            let (s, i) = Merchant::open(self.items, self.colorless_unlocked)?;
+            (Some(s), i)
+        } else {
+            (None, self.items)
+        };
+        self.items = items;
+        self.shop = shop;
+
+        self.phase = match room.kind {
+            RoomKind::Combat | RoomKind::Elite | RoomKind::Boss => RunPhase::Encounter,
+            RoomKind::Event if self.region != ActRegion::Ending => {
+                self.items.enter_event(false)?;
+                RunPhase::EventEntry
+            }
+            _ => RunPhase::Room,
+        };
+
+        self.position = Some(position.to_owned());
+        self.floor += 1;
+        self.rewards = if room.kind == RoomKind::Treasure {
+            RunRewards::new(vec![(RewardKind::Relic, 1)])
+        } else {
+            RunRewards::default()
+        };
+        if !self.maps_revealed.iter().any(|k| k == position) {
+            self.maps_revealed.insert(0, position.to_owned());
+        }
+        Ok(self)
+    }
+
+    fn start_opening(mut self, neow: bool) -> Result<Self, String> {
+        if !neow {
+            return Ok(self);
+        }
+        let catalog = self.require_catalog()?.clone();
+        let (opening, rng) = Neow::draw(&catalog, &self.items, self.rng, self.colorless_unlocked)?;
+        let owner = self.items.owner.clone();
+        self.items
+            .resolve_effects(vec![RunQueueItem::Effect(Effect {
+                op: "gain_gold".to_owned(),
+                target: EffectTarget::Target(Target::Id(owner)),
+                amount: Quantity::literal("gold", 3),
+                source: None,
+            })])?;
+        self.items
+            .open_card_offer(crate::run_items::RunItemDeckKind::Normal, 3, None)?;
+        self.phase = RunPhase::OpeningStart;
+        self.opening = Some(opening);
+        self.rng = rng;
+        self.settle_opening()
+    }
+
+    #[inline(never)]
+    fn settle_opening(mut self) -> Result<Self, String> {
+        match self.phase {
+            RunPhase::OpeningStart => {
+                if !self.items.settled() {
+                    return Ok(self);
+                }
+                if self.opening.is_none() {
+                    let catalog = self.require_catalog()?.clone();
+                    let (opening, rng) =
+                        Neow::draw(&catalog, &self.items, self.rng, self.colorless_unlocked)?;
+                    self.opening = Some(opening);
+                    self.rng = rng;
+                }
+                self.phase = RunPhase::OpeningChoice;
+                Ok(self)
+            }
+            RunPhase::OpeningChoice => {
+                let opening = self
+                    .opening
+                    .take()
+                    .ok_or_else(|| "opening_choice missing opening event".to_owned())?;
+                let catalog_arc = self.catalog.clone();
+                match opening.advance_with_catalog(self.items, self.rng, catalog_arc.as_deref())? {
+                    EventAdvance::Waiting { event, items, rng } => {
+                        self.opening = Some(event);
+                        self.items = items;
+                        self.rng = rng;
+                        Ok(self)
+                    }
+                    EventAdvance::Done { items, rng, .. } => {
+                        self.opening = None;
+                        self.items = items;
+                        self.rng = rng;
+                        self.phase = RunPhase::Entry;
+                        Ok(self)
+                    }
+                }
+            }
+            _ => Ok(self),
+        }
+    }
+
+    fn choose_event(
+        mut self,
+        key: &str,
+        payment: Option<crate::run_event::EventPayment>,
+    ) -> Result<Self, String> {
+        let event = self
+            .event
+            .take()
+            .ok_or_else(|| "missing active event".to_owned())?;
+        if event.skip_option.as_deref() == Some(key) {
+            let def_key = event.definition.key.clone();
+            self.event = Some(event);
+            self = self.recycle_event();
+            self.draw_event(&[def_key])
+        } else {
+            self.event = Some(event.choose(key, payment)?);
+            Ok(self)
+        }
+    }
+
+    #[inline(never)]
+    fn settle_event(mut self) -> Result<Self, String> {
+        match self.phase {
+            RunPhase::EventEntry => {
+                if self.items.settled() {
+                    self.draw_event(&[])
+                } else {
+                    Ok(self)
+                }
+            }
+            RunPhase::Event => {
+                let event = self
+                    .event
+                    .take()
+                    .ok_or_else(|| "event phase missing active event".to_owned())?;
+                let catalog_arc = self.catalog.clone();
+                match event.advance_with_catalog(self.items, self.rng, catalog_arc.as_deref())? {
+                    EventAdvance::Waiting { event, items, rng } => {
+                        self.event = Some(event);
+                        self.items = items;
+                        self.rng = rng;
+                        Ok(self)
+                    }
+                    EventAdvance::Done { event, items, rng } => {
+                        let option = event
+                            .option
+                            .clone()
+                            .ok_or_else(|| "finished event missing chosen option".to_owned())?;
+                        self.items = items;
+                        self.rng = rng;
+                        self.event = Some(event);
+                        self = self.complete_event();
+                        self.finish_event(&option)
+                    }
+                }
+            }
+            _ => Ok(self),
+        }
+    }
+
+    fn finish_event(mut self, option: &RunEventOption) -> Result<Self, String> {
+        if option.opens_shop {
+            let (shop, items) = Merchant::open(self.items, self.colorless_unlocked)?;
+            self.shop = Some(shop);
+            self.items = items;
+            self.phase = RunPhase::Room;
+            Ok(self)
+        } else if option.encounter.is_none() {
+            self.phase = RunPhase::Travel;
+            Ok(self)
+        } else {
+            self.event_encounter = Some(option.clone());
+            self.phase = RunPhase::EventCombat;
+            Ok(self)
+        }
+    }
+
+    fn draw_event(mut self, skipped: &[String]) -> Result<Self, String> {
+        let catalog = self.require_catalog()?.clone();
+        let keys = self
+            .event_decks
+            .get(&self.region)
+            .ok_or_else(|| format!("missing event deck for region {}", self.region.as_str()))?
+            .clone();
+
+        let split_pos = keys.iter().position(|k| !skipped.contains(k));
+        let Some(pos) = split_pos else {
+            self.event = None;
+            self.phase = RunPhase::Room;
+            return Ok(self);
+        };
+
+        let key = keys[pos].clone();
+        let mut remaining: Vec<String> = Vec::with_capacity(keys.len() - 1);
+        remaining.extend_from_slice(&keys[..pos]);
+        remaining.extend_from_slice(&keys[pos + 1..]);
+
+        let def = catalog
+            .events
+            .get(&key)
+            .ok_or_else(|| format!("unknown event definition: {key}"))?
+            .clone();
+
+        let skip = self.skip_first_event(&def)?;
+        if skip && def.first_skip_option.is_none() {
+            remaining.push(key.clone());
+            self.event_decks.insert(self.region, remaining);
+            let mut next_skipped = skipped.to_vec();
+            next_skipped.push(key);
+            return self.draw_event(&next_skipped);
+        }
+
+        self.event_decks.insert(self.region, remaining);
+        let skip_opt = if skip {
+            def.first_skip_option.clone()
+        } else {
+            None
+        };
+        let (mut event, rng) = RunEventState::reveal(def, &self.items, self.rng, skip_opt)?;
+        let mut available = Vec::new();
+        if !self
+            .encounter_decks
+            .get(&self.region)
+            .is_none_or(|d| d.empty(EncounterCategory::Combat))
+        {
+            available.push(EncounterCategoryShort::Combat);
+        }
+        if !self
+            .encounter_decks
+            .get(&self.region)
+            .is_none_or(|d| d.empty(EncounterCategory::Elite))
+        {
+            available.push(EncounterCategoryShort::Elite);
+        }
+        event.available_encounters = available;
+        self.event = Some(event);
+        self.phase = RunPhase::Event;
+        self.rng = rng;
+        Ok(self)
+    }
+
+    fn skip_first_event(&self, def: &crate::catalog::RunEventDefinition) -> Result<bool, String> {
+        if self.region != ActRegion::Exordium || !def.first_floor_skip {
+            return Ok(false);
+        }
+        let map = self.current_map()?;
+        for key in &self.maps_revealed {
+            if Some(key.as_str()) != self.position.as_deref()
+                && map.room(key)?.kind == RoomKind::Event
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    fn recycle_event(mut self) -> Self {
+        if let Some(event) = self.event.take() {
+            let key = event.definition.key;
+            self.event_decks.entry(self.region).or_default().push(key);
+        }
+        self
+    }
+
+    fn complete_event(self) -> Self {
+        if self.event.is_some() {
+            self.recycle_event()
+        } else {
+            self
+        }
+    }
+
+    fn deal_events(mut self) -> Result<Self, String> {
+        if self.event_decks.contains_key(&self.region) {
+            return Ok(self);
+        }
+        let mut cards = if self.region == ActRegion::Ending {
+            Vec::new()
+        } else {
+            let catalog = self.require_catalog()?;
+            let subkey = match (self.ascension >= 3, self.colorless_unlocked) {
+                (false, false) => "a0_base",
+                (false, true) => "a0_colorless",
+                (true, false) => "a3_base",
+                (true, true) => "a3_colorless",
+            };
+            catalog
+                .event_pools
+                .get(self.region.as_str())
+                .and_then(|m| m.get(subkey))
+                .ok_or_else(|| {
+                    format!("missing event pool for {} / {subkey}", self.region.as_str())
+                })?
+                .clone()
+        };
+        self.rng.shuffle(&mut cards);
+        self.event_decks.insert(self.region, cards);
+        Ok(self)
+    }
+
+    fn draw_encounter(mut self) -> Result<(String, Self), String> {
+        if let Some(crate::catalog::OptionEncounter::Explicit(keys)) = self
+            .event_encounter
+            .as_ref()
+            .and_then(|o| o.encounter.as_ref())
+        {
+            if keys.is_empty() {
+                return Err("event encounter key list is empty".to_owned());
+            }
+            let val = self.rng.random();
+            let idx = (val * (keys.len() as f64)) as usize;
+            let key = keys[idx].clone();
+            self.active_encounter = Some((ActiveEncounterKind::Event, key.clone()));
+            return Ok((key, self));
+        }
+
+        let kind = self.encounter_kind()?;
+        let deck = self
+            .encounter_decks
+            .get_mut(&self.region)
+            .ok_or_else(|| format!("missing encounter deck for {}", self.region.as_str()))?;
+        let key = match kind {
+            ActiveEncounterKind::First => {
+                if deck.first.is_empty() {
+                    return Err("empty first encounter deck".to_owned());
+                }
+                deck.first.remove(0)
+            }
+            ActiveEncounterKind::Combat => {
+                if deck.combat.is_empty() {
+                    return Err("empty combat encounter deck".to_owned());
+                }
+                deck.combat.remove(0)
+            }
+            ActiveEncounterKind::Elite => {
+                if deck.elite.is_empty() {
+                    return Err("empty elite encounter deck".to_owned());
+                }
+                deck.elite.remove(0)
+            }
+            ActiveEncounterKind::Boss => {
+                if deck.boss.is_empty() {
+                    return Err("empty boss encounter deck".to_owned());
+                }
+                let k = deck.boss.remove(0);
+                deck.boss.retain(|other| other != &k);
+                k
+            }
+            ActiveEncounterKind::Event => unreachable!(),
+        };
+        self.active_encounter = Some((kind, key.clone()));
+        Ok((key, self))
+    }
+
+    fn return_encounter(mut self) -> Self {
+        let Some((kind, key)) = self.active_encounter.take() else {
+            return self;
+        };
+        if !matches!(
+            kind,
+            ActiveEncounterKind::Boss | ActiveEncounterKind::First | ActiveEncounterKind::Event
+        ) {
+            if let Some(deck) = self.encounter_decks.get_mut(&self.region) {
+                match kind {
+                    ActiveEncounterKind::Combat => deck.combat.push(key),
+                    ActiveEncounterKind::Elite => deck.elite.push(key),
+                    _ => {}
+                }
+            }
+        }
+        self
+    }
+
+    fn gain_key(mut self, key: ActKey) -> Self {
+        if !self.act_keys.contains(&key) {
+            self.act_keys.push(key);
+            self.act_keys.sort();
+        }
+        self
+    }
+
+    fn is_burning_elite(&self) -> Result<bool, String> {
+        let pos = self
+            .position
+            .as_deref()
+            .ok_or_else(|| "missing position checking burning elite".to_owned())?;
+        Ok(self.current_map()?.room(pos)?.burning)
+    }
+
+    fn prepare_map(mut self) -> Result<Self, String> {
+        let map = self.current_map()?.clone();
+        let (next_map, next_rng) =
+            if self.act_four_unlocked && !self.act_keys.contains(&ActKey::Emerald) {
+                map.mark_burning_elite(self.rng)?
+            } else {
+                (map.clear_burning_elites(), self.rng)
+            };
+        self.maps.insert(self.region, next_map);
+        self.rng = next_rng;
+        Ok(self)
+    }
+
+    fn deal_encounters(mut self) -> Result<Self, String> {
+        if self.encounter_decks.contains_key(&self.region) {
+            return Ok(self);
+        }
+        let catalog = self.require_catalog()?;
+        let (decks, rng) =
+            RunEncounterDeck::deal(catalog, self.region, i64::from(self.ascension), self.rng)?;
+        self.rng = rng;
+        self.encounter_decks.insert(self.region, decks);
+        Ok(self)
+    }
+
+    fn apply_ascension_start(mut self) -> Result<Self, String> {
+        let owner = self.items.owner.clone();
+        let mut actor = self.items.state.actor(&owner)?.clone();
+        let max_hp = actor.max_hp - if self.ascension >= 2 { 1 } else { 0 };
+        let hp = actor.hp.min(max_hp) - if self.ascension >= 9 { 1 } else { 0 };
+        if hp < 1 {
+            return Err("starting HP must be positive".to_owned());
+        }
+        actor.max_hp = max_hp;
+        actor.hp = hp;
+        let inventory = PotionInventoryOps::get(&self.items.state, &owner);
+        self.items.state.put_actor(&owner, actor)?;
+        self.items.state = PotionInventoryOps::put(
+            self.items.state,
+            &owner,
+            PotionInventory::for_ascension(inventory.items, self.ascension)?,
+        )?;
+        if self.ascension >= 5 {
+            let catalog = self.require_catalog()?;
+            let bane = catalog
+                .card("BGAscendersBane")
+                .ok_or_else(|| "missing BGAscendersBane in catalog".to_owned())?
+                .clone();
+            let copy = self
+                .items
+                .catalog
+                .instantiate(&mut self.items.state, bane)?;
+            self.items.deck.insert(0, copy);
+        }
+        Ok(self)
+    }
+
+    fn encounter_keys(&self) -> Result<Vec<String>, String> {
+        let Some(deck) = self.encounter_decks.get(&self.region) else {
+            return Ok(Vec::new());
+        };
+        let keys = match self.encounter_kind()? {
+            ActiveEncounterKind::First => deck.first.clone(),
+            ActiveEncounterKind::Combat => deck.combat.clone(),
+            ActiveEncounterKind::Elite => deck.elite.clone(),
+            ActiveEncounterKind::Boss => deck.boss.clone(),
+            ActiveEncounterKind::Event => Vec::new(),
+        };
+        Ok(keys)
+    }
+
+    fn encounter_kind(&self) -> Result<ActiveEncounterKind, String> {
+        if let Some(crate::catalog::OptionEncounter::Kind(kind)) = self
+            .event_encounter
+            .as_ref()
+            .and_then(|o| o.encounter.as_ref())
+        {
+            return ActiveEncounterKind::from_str(kind);
+        }
+        let kind = self
+            .current_room()?
+            .ok_or_else(|| "encounter phase missing current room".to_owned())?;
+        if kind == RoomKind::Combat
+            && self.region == ActRegion::Exordium
+            && self.floor == 1
+            && !self
+                .encounter_decks
+                .get(&ActRegion::Exordium)
+                .is_none_or(|d| d.first.is_empty())
+        {
+            return Ok(ActiveEncounterKind::First);
+        }
+        match kind {
+            RoomKind::Combat => Ok(ActiveEncounterKind::Combat),
+            RoomKind::Elite => Ok(ActiveEncounterKind::Elite),
+            RoomKind::Boss => Ok(ActiveEncounterKind::Boss),
+            other => Err(format!("room kind {} is not an encounter", other.as_str())),
+        }
+    }
+
+    /// Public player-visible observation matching `Spire.Run.observe/1`.
+    #[inline(never)]
+    pub fn observe(&self) -> Result<Value, String> {
+        let visible_map = self.current_map()?.observe();
+        let current_room = self.current_room()?;
+        let boss = self.observe_boss(&visible_map)?;
+        let combat = self.combat.as_ref().map(Self::observe_combat).transpose()?;
+        let shop = self
+            .shop
+            .as_ref()
+            .map(|s| s.observe(i64::from(self.ascension), Some(&self.items)));
+        let event = self
+            .event
+            .as_ref()
+            .map(|e| e.observe(&self.items, self.character))
+            .transpose()?;
+        let opening = self
+            .opening
+            .as_ref()
+            .map(|o| o.observe(&self.items, self.character))
+            .transpose()?;
+
+        let legal_actions: Vec<Value> = self
+            .legal_actions()?
+            .iter()
+            .map(observe_run_action)
+            .collect::<Result<Vec<_>, _>>()?;
+
+        Ok(json!({
+            "region": self.region.as_str(),
+            "character": self.character.map(Character::as_str),
+            "floor": self.floor,
+            "ascension": self.ascension,
+            "bosses_defeated": self.bosses_defeated,
+            "act_keys": self.act_keys.iter().map(|k| k.as_str()).collect::<Vec<_>>(),
+            "act_four_unlocked": self.act_four_unlocked,
+            "position": self.position,
+            "room": current_room.map(RoomKind::as_str),
+            "map": visible_map,
+            "boss": boss,
+            "phase": self.phase.as_str(),
+            "items": self.items.observe()?,
+            "rewards": self.rewards.observe(Some(&self.items))?,
+            "combat": combat,
+            "shop": shop,
+            "event": event,
+            "opening": opening,
+            "legal_actions": legal_actions,
+        }))
+    }
+
+    fn observe_boss(&self, visible_map: &Value) -> Result<Value, String> {
+        let boss_key = match &self.active_encounter {
+            Some((ActiveEncounterKind::Boss, key)) => Some(key.clone()),
+            _ if matches!(
+                self.phase,
+                RunPhase::BossDefeated | RunPhase::Lost | RunPhase::Won
+            ) =>
+            {
+                return Ok(Value::Null);
+            }
+            _ => {
+                let in_boss_combat =
+                    self.phase == RunPhase::Combat && self.current_room()? == Some(RoomKind::Boss);
+                let has_boss_room = visible_map["rooms"]
+                    .as_array()
+                    .is_some_and(|rooms| rooms.iter().any(|r| r["kind"] == "boss"));
+                if !in_boss_combat && has_boss_room {
+                    self.encounter_decks
+                        .get(&self.region)
+                        .and_then(|d| d.boss.first().cloned())
+                } else {
+                    None
+                }
+            }
+        };
+
+        let Some(key) = boss_key else {
+            return Ok(Value::Null);
+        };
+        let catalog = self.require_catalog()?;
+        let lineup = RunEncounterDeck::fetch_encounter(catalog, &key, i64::from(self.ascension))?;
+        let reward = crate::enemies::EncounterRewardOps::apply_ascension(
+            Some(lineup.reward.clone()),
+            &lineup
+                .bosses
+                .iter()
+                .map(|b| b.to_string())
+                .collect::<Vec<_>>(),
+            self.ascension,
+        )
+        .ok_or_else(|| "missing boss reward".to_owned())?;
+
+        let mut members = Vec::with_capacity(lineup.slots.len());
+        for (index, slot) in lineup.slots.iter().enumerate() {
+            let (monster_key, row, _) = &slot.items;
+            let def = catalog
+                .monster(monster_key)
+                .ok_or_else(|| format!("unknown boss monster: {monster_key}"))?;
+            members.push(json!({
+                "row": row,
+                "boss": lineup.bosses.contains(&(index as i64)),
+                "definition": enemy_definition_mechanics(def)?,
+            }));
+        }
+
+        Ok(json!({
+            "key": key,
+            "reward": encounter_reward_mechanics(&reward),
+            "members": members,
+        }))
+    }
+
+    /// Public combat observation matching `Spire.Combat.observe/1`.
+    #[inline(never)]
+    pub fn observe_combat(combat: &Combat) -> Result<Value, String> {
+        let zones = combat.state.zones(&combat.player)?;
+        let mut visible: Vec<&String> = Vec::new();
+        for pile in [
+            &zones.hand,
+            &zones.discard,
+            &zones.exhaust,
+            &zones.playing,
+            &zones.powers,
+            &zones.scry,
+            &zones.attached,
+            &zones.known_top,
+            &zones.known_draw,
+            &zones.supply,
+        ] {
+            visible.extend(pile.iter());
+        }
+
+        let mut cards = Map::new();
+        for copy in visible {
+            let card = combat.catalog.card_in_state(&combat.state, copy)?;
+            cards.insert(copy.clone(), card_mechanics(card)?);
+        }
+
+        let mut enemy_rules = Map::new();
+        for (id, pattern) in &combat.enemy_rules {
+            enemy_rules.insert(id.clone(), enemy_pattern_mechanics(pattern)?);
+        }
+
+        let mut enemy_tracks = Map::new();
+        let mut enemy_intents = Map::new();
+        for (id, track) in &combat.enemy_tracks {
+            enemy_tracks.insert(
+                id.clone(),
+                serde_json::to_value(track).map_err(|e| format!("track serialize: {e}"))?,
+            );
+            let intent_val = match track.selection {
+                None => Value::Null,
+                Some(_) => {
+                    let mv = EnemyPatternOps::move_for(&combat.enemy_rules[id], track)?;
+                    let status = EnemyMoveOps::idle_status(
+                        mv,
+                        &combat.state,
+                        &EnemyIntentOps::bindings(id, &combat.player),
+                        &m2b_host(),
+                    )?;
+                    let mut val = enemy_move_mechanics(mv)?;
+                    if let Value::Object(ref mut m) = val {
+                        m.insert("idle_status".to_owned(), json!(status));
+                    }
+                    val
+                }
+            };
+            enemy_intents.insert(id.clone(), intent_val);
+        }
+
+        let legal_actions = combat
+            .legal_actions()?
+            .iter()
+            .map(observe_combat_action)
+            .collect::<Result<Vec<_>, _>>()?;
+
+        Ok(json!({
+            "state": Self::observe_state(&combat.state)?,
+            "phase": combat.phase,
+            "turn": combat.turn,
+            "player": combat.player,
+            "encounter_reward": combat.encounter_reward.as_ref().map(encounter_reward_mechanics),
+            "enemy_order": combat.enemy_order,
+            "cards": Value::Object(cards),
+            "enemy_rules": Value::Object(enemy_rules),
+            "enemy_tracks": Value::Object(enemy_tracks),
+            "pending_intents": combat.pending_intents,
+            "end_protected": combat.end_protected,
+            "ethereal_reactions": combat.ethereal_reactions,
+            "wrath_end_pending": combat.wrath_end_pending,
+            "enemy_intents": Value::Object(enemy_intents),
+            "remaining_enemies": combat.remaining_enemies,
+            "acting_enemy": combat.acting_enemy,
+            "legal_actions": legal_actions,
+        }))
+    }
+
+    /// Public combat-state observation matching `Spire.State.observe/1`.
+    #[inline(never)]
+    pub fn observe_state(state: &State) -> Result<Value, String> {
+        let mut actors = Map::new();
+        for (id, actor) in &state.actors {
+            actors.insert(
+                id.clone(),
+                serde_json::to_value(actor).map_err(|e| format!("actor serialize: {e}"))?,
+            );
+        }
+
+        let mut summons = Map::new();
+        for (id, entry) in &state.summons {
+            summons.insert(id.clone(), json!({ "owner": entry.owner }));
+        }
+
+        let death_arrivals: Vec<String> = state.death_arrivals.keys().cloned().collect();
+        let mut regrowing: Vec<String> = crate::enemies::EnemyRegrowthOps::eligible(state)?
+            .into_iter()
+            .map(|(id, _)| id)
+            .collect();
+        regrowing.sort();
+
+        let card_history: Vec<Value> = state
+            .card_history
+            .iter()
+            .map(|entry| {
+                Ok(json!({
+                    "id": entry.id,
+                    "owner": entry.owner,
+                    "source": entry.source,
+                    "fixed_zero": entry.fixed_zero,
+                    "x_energy": literal_q("energy", entry.x_energy),
+                    "card": card_mechanics(&entry.card)?,
+                }))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+
+        let mut card_attachments = Map::new();
+        for (card, entry) in &state.card_attachments {
+            card_attachments.insert(
+                card.clone(),
+                json!({
+                    "id": entry.id,
+                    "owner": entry.owner,
+                    "target": entry.target,
+                    "phase": entry.phase,
+                    "power": power_mechanics(&entry.power)?,
+                    "damage": literal_q("damage", entry.damage),
+                }),
+            );
+        }
+
+        let mut enemy_intents = Map::new();
+        for (id, rule) in &state.enemy_intents {
+            enemy_intents.insert(id.clone(), runtime_rule_mechanics(rule)?);
+        }
+
+        let mut stances = Map::new();
+        for (id, stance) in &state.stances {
+            let name = match stance {
+                Stance::Neutral => "neutral",
+                Stance::Calm => "calm",
+                Stance::Wrath => "wrath",
+            };
+            stances.insert(
+                id.clone(),
+                json!({
+                    "stance": name,
+                    "hit_bonus": literal_q("damage", stance.hit_bonus()),
+                    "exit_energy": literal_q("energy", stance.exit_energy()),
+                    "end_turn_damage": literal_q("damage", stance.end_turn_damage()),
+                }),
+            );
+        }
+
+        let orb_rules = observe_orb_rules(state);
+        let miracle_rules = json!({
+            "capacity": literal_q("count", Actor::MIRACLE_CAP),
+            "use": {
+                "tokens_spent": literal_q("count", 1),
+                "energy_gained": literal_q("energy", 1),
+            },
+            "ordinary_energy_cap": literal_q("energy", Actor::ENERGY_CAP),
+            "direct_card_payment": "energy_first_then_miracles",
+            "token_lifetime": "combat",
+        });
+        let poison_rules = json!({
+            "resource": "poison",
+            "capacity": literal_q("poison", PoisonOps::CAPACITY),
+            "scope": "all_enemies",
+            "scarce_area_allocation": "random_target_order",
+            "end_turn": {
+                "op": "proc_poison",
+                "resource": "poison",
+                "hp_per_token": literal_q("hp", 1),
+                "consumes_tokens": false,
+                "ignores_block": true,
+            }
+        });
+
+        let mut zones = Map::new();
+        for (id, piles) in &state.zones {
+            let mut discounts = Map::new();
+            for (copy, amt) in &piles.cost_discounts {
+                discounts.insert(copy.clone(), literal_q("energy", *amt));
+            }
+            zones.insert(
+                id.clone(),
+                json!({
+                    "draw_count": piles.draw.len(),
+                    "hand": piles.hand,
+                    "discard": piles.discard,
+                    "exhaust": piles.exhaust,
+                    "supply": piles.supply,
+                    "playing": piles.playing,
+                    "powers": piles.powers,
+                    "scry": piles.scry,
+                    "attached": piles.attached,
+                    "draw_blocked": piles.draw_blocked,
+                    "retained": piles.retained,
+                    "retain_grants": piles.retain_grants,
+                    "free_grants": piles.free_grants,
+                    "cost_discounts": Value::Object(discounts),
+                    "known_top": piles.known_top,
+                    "known_draw": piles.known_draw,
+                }),
+            );
+        }
+
+        let reactions = observe_reactions_public(state)?;
+        let mut die_controls = Map::new();
+        for (id, ctrl) in &state.die_controls {
+            die_controls.insert(id.clone(), die_control_mechanics(ctrl)?);
+        }
+
+        let mut powers = Map::new();
+        for (owner, owner_powers) in &state.powers {
+            let mut inner = Map::new();
+            for (key, entry) in owner_powers {
+                let mut val = json!({
+                    "definition": power_mechanics(&entry.definition)?,
+                    "stacks": entry.stacks,
+                });
+                if entry.definition.active.is_some() {
+                    val.as_object_mut().unwrap().insert(
+                        "active_uses_remaining".to_owned(),
+                        json!(ActivePowerOps::remaining(state, owner, key)),
+                    );
+                }
+                inner.insert(key.clone(), val);
+            }
+            powers.insert(owner.clone(), Value::Object(inner));
+        }
+
+        let mut potions = Map::new();
+        for (owner, inv) in &state.potions {
+            let items: Vec<Value> = inv
+                .items
+                .iter()
+                .map(potion_mechanics)
+                .collect::<Result<Vec<_>, _>>()?;
+            potions.insert(
+                owner.clone(),
+                json!({
+                    "limit": literal_q("count", inv.limit as i64),
+                    "items": items,
+                }),
+            );
+        }
+
+        let mut potion_offers = Map::new();
+        for (owner, offers) in &state.potion_offers {
+            let items: Vec<Value> = offers
+                .iter()
+                .map(potion_mechanics)
+                .collect::<Result<Vec<_>, _>>()?;
+            potion_offers.insert(owner.clone(), Value::Array(items));
+        }
+
+        let pending_choice = match &state.pending_choice {
+            None => Value::Null,
+            Some(ch) => json!({
+                "spec": runtime_rule_mechanics(&ch.spec)?,
+                "minimum": ch.minimum,
+                "maximum": ch.maximum,
+                "candidates": ch.candidates,
+                "continuation": ch.continuation.iter().map(runtime_rule_mechanics).collect::<Result<Vec<_>, _>>()?,
+                "completion": ch.completion.as_ref().map(|c| json!({
+                    "owner": c.owner,
+                    "copy": c.copy,
+                })),
+                "ethereal": ch.ethereal,
+            }),
+        };
+
+        let reaction_continuations = state
+            .reaction_continuations
+            .iter()
+            .map(|c| runtime_rule_mechanics(&c.body))
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let mut turn_stats = Map::new();
+        let mut combat_stats = Map::new();
+        for id in state.actors.keys() {
+            let ts = state.turn_stats.get(id).cloned().unwrap_or_default();
+            turn_stats.insert(
+                id.clone(),
+                serde_json::to_value(ts).map_err(|e| format!("turn_stats: {e}"))?,
+            );
+            let cs = state.combat_stats.get(id).cloned().unwrap_or_default();
+            combat_stats.insert(
+                id.clone(),
+                serde_json::to_value(cs).map_err(|e| format!("combat_stats: {e}"))?,
+            );
+        }
+
+        let run_item_request = match &state.run_item_request {
+            None => Value::Null,
+            Some(req) => serde_json::to_value(req).map_err(|e| format!("handoff: {e}"))?,
+        };
+
+        Ok(json!({
+            "actors": Value::Object(actors),
+            "enemy_layout": {
+                "rows": state.enemy_layout.rows,
+                "bosses": state.enemy_layout.bosses,
+                "player_rows": state.enemy_layout.player_rows,
+            },
+            "escaped": state.escaped,
+            "summons": Value::Object(summons),
+            "death_arrivals": death_arrivals,
+            "regrowing": regrowing,
+            "card_copies": state.card_copies,
+            "card_history": card_history,
+            "play_stack": state.play_stack,
+            "card_attachments": Value::Object(card_attachments),
+            "hp_loss_guards": state.hp_loss_guards,
+            "enemy_intents": Value::Object(enemy_intents),
+            "stances": Value::Object(stances),
+            "shivs": state.shivs,
+            "orb_rules": orb_rules,
+            "miracle_rules": miracle_rules,
+            "poison": state.poison,
+            "poison_rules": poison_rules,
+            "zones": Value::Object(zones),
+            "reactions": reactions,
+            "die": state.die,
+            "die_controls": Value::Object(die_controls),
+            "die_control_uses": state.die_control_uses,
+            "powers": Value::Object(powers),
+            "potions": Value::Object(potions),
+            "run_item_request": run_item_request,
+            "potion_deck_count": state.potion_deck.as_ref().map_or(0, Vec::len),
+            "potion_offers": Value::Object(potion_offers),
+            "pending_choice": pending_choice,
+            "reaction_continuations": reaction_continuations,
+            "turn_stats": Value::Object(turn_stats),
+            "combat_stats": Value::Object(combat_stats),
+        }))
+    }
+}
+
+fn resource_changes(before: &RunItems, after: &RunItems) -> Result<Vec<RunTraceEvent>, String> {
+    let a = before.state.actor(&before.owner)?;
+    let b = after.state.actor(&after.owner)?;
+    let checks = [
+        ("hp", "hp", a.hp, b.hp),
+        ("max_hp", "hp", a.max_hp, b.max_hp),
+        ("block", "block", a.block, b.block),
+        ("gold", "gold", a.gold, b.gold),
+    ];
+    let mut out = Vec::new();
+    for (resource, unit, va, vb) in checks {
+        if va != vb {
+            out.push(RunTraceEvent {
+                op: "resource_change".to_owned(),
+                resource: resource.to_owned(),
+                before: literal_q(unit, va),
+                after: literal_q(unit, vb),
+            });
+        }
+    }
+    Ok(out)
+}
+
+fn literal_q(unit: &str, value: i64) -> Value {
+    json!({
+        "op": "literal",
+        "unit": unit,
+        "value": value,
+    })
+}
+
+fn observe_orb_rules(state: &State) -> Value {
+    let mut supply = Map::new();
+    let mut effects = Map::new();
+    for orb in [OrbType::Dark, OrbType::Frost, OrbType::Lightning] {
+        let name = OrbsOps::orb_type_name(orb);
+        supply.insert(
+            name.to_owned(),
+            json!({
+                "capacity": OrbsOps::supply_cap(orb),
+                "remaining": OrbsOps::remaining(state, orb),
+            }),
+        );
+        let passive = match orb {
+            OrbType::Dark => Value::Null,
+            OrbType::Frost => json!({
+                "op": "gain_block",
+                "target": {"op": "relative", "name": "self"},
+                "amount": literal_q("block", 1),
+            }),
+            OrbType::Lightning => json!({
+                "op": "damage",
+                "target": {"op": "relative", "name": "chosen_enemy"},
+                "source": {"op": "relative", "name": "self"},
+                "amount": literal_q("damage", 1),
+            }),
+        };
+        let evoke = match orb {
+            OrbType::Dark => json!({
+                "op": "damage",
+                "target": {"op": "relative", "name": "chosen_enemy"},
+                "source": {"op": "relative", "name": "self"},
+                "amount": literal_q("damage", 3),
+            }),
+            OrbType::Frost => json!({
+                "op": "gain_block",
+                "target": {"op": "relative", "name": "self"},
+                "amount": literal_q("block", 2),
+            }),
+            OrbType::Lightning => json!({
+                "op": "damage",
+                "target": {"op": "relative", "name": "chosen_enemy"},
+                "source": {"op": "relative", "name": "self"},
+                "amount": literal_q("damage", 2),
+            }),
+        };
+        effects.insert(
+            name.to_owned(),
+            json!({
+                "end_turn": passive,
+                "evoke": evoke,
+            }),
+        );
+    }
+    json!({
+        "supply": Value::Object(supply),
+        "effects": Value::Object(effects),
+    })
+}
+
+fn observe_reactions_public(state: &State) -> Result<Value, String> {
+    let mut hidden_cards = BTreeSet::new();
+    for zones in state.zones.values() {
+        let mut known: BTreeSet<&str> = zones.known_top.iter().map(String::as_str).collect();
+        known.extend(zones.known_draw.iter().map(String::as_str));
+        for copy in &zones.draw {
+            if !known.contains(copy.as_str()) {
+                hidden_cards.insert(copy.as_str());
+            }
+        }
+    }
+
+    let mut hidden_ids = BTreeSet::new();
+    for (id, trigger) in &state.reactions.triggers {
+        if trigger.card.as_ref().is_some_and(
+            |c| matches!(c, CardRef::Copy(copy) if hidden_cards.contains(copy.as_str())),
+        ) {
+            hidden_ids.insert(id.clone());
+        }
+    }
+
+    let mut triggers = Map::new();
+    for (id, trigger) in &state.reactions.triggers {
+        if !hidden_ids.contains(id) {
+            triggers.insert(
+                id.clone(),
+                serde_json::to_value(trigger).map_err(|e| format!("trigger serialize: {e}"))?,
+            );
+        }
+    }
+
+    let pending: Vec<Value> = state
+        .reactions
+        .pending
+        .iter()
+        .map(|p| {
+            Ok(json!({
+                "id": p.id,
+                "batch": p.batch,
+                "trigger": p.trigger,
+                "body": runtime_rule_mechanics(&p.body)?,
+                "condition": serde_json::to_value(&p.condition).map_err(|e| format!("cond: {e}"))?,
+            }))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+
+    let mut turn_uses = Map::new();
+    for (k, v) in &state.reactions.turn_uses {
+        if !hidden_ids.contains(k) {
+            turn_uses.insert(k.clone(), json!(v));
+        }
+    }
+    let mut combat_uses = Map::new();
+    for (k, v) in &state.reactions.combat_uses {
+        if !hidden_ids.contains(k) {
+            combat_uses.insert(k.clone(), json!(v));
+        }
+    }
+    let one_shots: Vec<String> = state
+        .reactions
+        .one_shots
+        .iter()
+        .filter(|id| !hidden_ids.contains(*id))
+        .cloned()
+        .collect();
+
+    Ok(json!({
+        "triggers": Value::Object(triggers),
+        "pending": pending,
+        "turn_uses": Value::Object(turn_uses),
+        "combat_uses": Value::Object(combat_uses),
+        "next_id": state.reactions.next_id,
+        "next_batch": state.reactions.next_batch,
+        "one_shots": one_shots,
+        "next_schedule": state.reactions.next_schedule,
+    }))
+}
+
+fn strip_struct_fields(mut val: Value) -> Value {
+    match &mut val {
+        Value::Object(map) => {
+            map.remove("$struct");
+            let keys: Vec<String> = map.keys().cloned().collect();
+            for k in keys {
+                if let Some(v) = map.remove(&k) {
+                    map.insert(k, strip_struct_fields(v));
+                }
+            }
+        }
+        Value::Array(arr) => {
+            for item in arr.iter_mut() {
+                *item = strip_struct_fields(std::mem::replace(item, Value::Null));
+            }
+        }
+        _ => {}
+    }
+    val
+}
+
+fn card_mechanics(card: &Card) -> Result<Value, String> {
+    let mut val = serde_json::to_value(card).map_err(|e| format!("card serialize: {e}"))?;
+    if let Value::Object(ref mut m) = val {
+        m.remove("key");
+    }
+    Ok(strip_struct_fields(val))
+}
+
+fn power_mechanics(power: &Power) -> Result<Value, String> {
+    let mut val = serde_json::to_value(power).map_err(|e| format!("power serialize: {e}"))?;
+    if let Value::Object(ref mut m) = val {
+        m.remove("key");
+    }
+    Ok(strip_struct_fields(val))
+}
+
+fn potion_mechanics(potion: &Potion) -> Result<Value, String> {
+    let mut val = serde_json::to_value(potion).map_err(|e| format!("potion serialize: {e}"))?;
+    if let Value::Object(ref mut m) = val {
+        m.remove("key");
+    }
+    Ok(strip_struct_fields(val))
+}
+
+fn die_control_mechanics(ctrl: &crate::ast::DieControl) -> Result<Value, String> {
+    let val = serde_json::to_value(ctrl).map_err(|e| format!("die_control serialize: {e}"))?;
+    Ok(strip_struct_fields(val))
+}
+
+fn runtime_rule_mechanics(rule: &RuntimeRule) -> Result<Value, String> {
+    let val = serde_json::to_value(rule).map_err(|e| format!("rule serialize: {e}"))?;
+    Ok(strip_struct_fields(val))
+}
+
+fn enemy_move_mechanics(mv: &EnemyMove) -> Result<Value, String> {
+    let val = serde_json::to_value(mv).map_err(|e| format!("enemy_move serialize: {e}"))?;
+    Ok(strip_struct_fields(val))
+}
+
+fn enemy_pattern_mechanics(pat: &EnemyPattern) -> Result<Value, String> {
+    let val = serde_json::to_value(pat).map_err(|e| format!("enemy_pattern serialize: {e}"))?;
+    Ok(strip_struct_fields(val))
+}
+
+fn enemy_definition_mechanics(def: &EnemyDefinition) -> Result<Value, String> {
+    let mut val =
+        serde_json::to_value(def).map_err(|e| format!("enemy_definition serialize: {e}"))?;
+    if let Value::Object(ref mut m) = val {
+        m.remove("key");
+    }
+    Ok(strip_struct_fields(val))
+}
+
+fn encounter_reward_mechanics(reward: &EncounterReward) -> Value {
+    json!({
+        "gold": reward.gold,
+        "potion": reward.potion,
+        "relic": reward.relic,
+        "upgrade": reward.upgrade,
+        "card_reward": reward.card_reward,
+    })
+}
+
+fn observe_combat_action(action: &CombatAction) -> Result<Value, String> {
+    serde_json::to_value(action).map_err(|e| format!("combat action serialize: {e}"))
+}
+
+fn observe_run_action(action: &RunAction) -> Result<Value, String> {
+    serde_json::to_value(action).map_err(|e| format!("run action serialize: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ast::StructTag;
+    use crate::catalog::RunEventDefinition;
+    use crate::run_map::{RunMapRoom, TokenColor};
+
+    fn bg_catalog() -> Arc<BoardGameCatalog> {
+        Arc::new(
+            BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
+                .expect("catalog loads"),
+        )
+    }
+
+    fn single_room_map(key: &str, kind: RoomKind) -> RunMap {
+        RunMap::new(
+            vec![RunMapRoom {
+                key: key.to_owned(),
+                kind,
+                row: 0,
+                token: false,
+                token_back: None,
+                burning: false,
+            }],
+            vec![],
+            key.to_owned(),
+        )
+        .unwrap()
+    }
+
+    fn three_act_minimal_maps() -> BTreeMap<ActRegion, RunMap> {
+        let exordium = RunMap::new(
+            vec![
+                RunMapRoom {
+                    key: "start".to_owned(),
+                    kind: RoomKind::Combat,
+                    row: 0,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+                RunMapRoom {
+                    key: "boss".to_owned(),
+                    kind: RoomKind::Boss,
+                    row: 1,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+            ],
+            vec![("start".to_owned(), "boss".to_owned())],
+            "start".to_owned(),
+        )
+        .unwrap();
+        let city = RunMap::new(
+            vec![
+                RunMapRoom {
+                    key: "c0".to_owned(),
+                    kind: RoomKind::Combat,
+                    row: 0,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+                RunMapRoom {
+                    key: "cboss".to_owned(),
+                    kind: RoomKind::Boss,
+                    row: 1,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+            ],
+            vec![("c0".to_owned(), "cboss".to_owned())],
+            "c0".to_owned(),
+        )
+        .unwrap();
+        let beyond = RunMap::new(
+            vec![
+                RunMapRoom {
+                    key: "b0".to_owned(),
+                    kind: RoomKind::Combat,
+                    row: 0,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+                RunMapRoom {
+                    key: "bboss".to_owned(),
+                    kind: RoomKind::Boss,
+                    row: 1,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+            ],
+            vec![("b0".to_owned(), "bboss".to_owned())],
+            "b0".to_owned(),
+        )
+        .unwrap();
+        BTreeMap::from([
+            (ActRegion::Exordium, exordium),
+            (ActRegion::City, city),
+            (ActRegion::Beyond, beyond),
+        ])
+    }
+
+    fn finish_pending_combat(mut run: Run, win: bool) -> Run {
+        let mut combat = run.combat.take().unwrap();
+        combat.state.reactions.pending.clear();
+        combat.state.reaction_continuations.clear();
+        combat.state.pending_choice = None;
+        combat.state.run_item_request = None;
+        if win {
+            for (id, actor) in combat.state.actors.clone() {
+                if actor.role == ActorRole::Enemy {
+                    let mut dead = actor;
+                    dead.hp = 0;
+                    combat.state.put_actor(&id, dead).unwrap();
+                }
+            }
+            combat.phase = CombatPhase::Won;
+        } else {
+            let mut p = combat.state.actor("player").unwrap().clone();
+            p.hp = 0;
+            combat.state.put_actor("player", p).unwrap();
+            combat.phase = CombatPhase::Lost;
+        }
+        run.combat = Some(combat);
+        run.step(&RunAction::FinishCombat).unwrap()
+    }
+
+    #[test]
+    fn board_game_seeded_starts_with_neow_and_starter_items() {
+        let cat = bg_catalog();
+        let run = Run::board_game_seeded(
+            cat.clone(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 42,
+                ascension: 0,
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+
+        assert_eq!(run.phase, RunPhase::OpeningStart);
+        assert_eq!(run.region, ActRegion::Exordium);
+        assert_eq!(run.character, Some(Character::Ironclad));
+        assert_eq!(run.items.state.actor("player").unwrap().gold, 5); // 2 + 3 from Neow setup
+        assert!(run.items.relics.contains_key("BoardGame:BurningBlood"));
+        assert!(run.items.relics.contains_key("BoardGame:BGTheDieRelic"));
+        assert_eq!(run.items.deck.len(), 10);
+        assert!(run.opening.is_some());
+
+        // Pick one normal card from the opening 3-card offer -> settles into OpeningChoice.
+        let actions = run.legal_actions().unwrap();
+        let claim = actions
+            .iter()
+            .find(|a| matches!(a, RunAction::Item(RunItemAction::ClaimRunReward(0))))
+            .expect("normal card pack offered during opening");
+        let run = run.step(claim).unwrap();
+        assert_eq!(run.phase, RunPhase::OpeningChoice);
+        assert_eq!(run.items.deck.len(), 11);
+
+        // Choose first Neow option -> transitions to Entry (or waiting if follow-up item decision).
+        let neow_actions = run.legal_actions().unwrap();
+        assert!(neow_actions.iter().any(|a| matches!(a, RunAction::Neow(_))));
+    }
+
+    #[test]
+    fn defect_gets_orb_board_and_three_slots() {
+        let cat = bg_catalog();
+        let run = Run::board_game_seeded(
+            cat,
+            Character::Defect,
+            BoardGameOptions {
+                seed: 7,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(run.phase, RunPhase::Entry);
+        let player = run.items.state.actor("player").unwrap();
+        assert_eq!(player.orb_board, Some(OrbBoard::Defect));
+        assert_eq!(player.orb_slots, 3);
+    }
+
+    #[test]
+    fn ascension_start_and_act_transitions_match_board_game_rules() {
+        let cat = bg_catalog();
+        // Ascension 9: A2 (-1 max_hp), A4 (2 potion slots), A5 (Ascender's Bane), A6 (+4 heal on act transition), A9 (-1 current hp)
+        let items =
+            Run::starter_items(&cat, Character::Ironclad, RunItemsOptions::default()).unwrap();
+        let maps = three_act_minimal_maps();
+        let mut run = Run::new(
+            cat.clone(),
+            items,
+            maps,
+            RunOptions {
+                character: Some(Character::Ironclad),
+                seed: 123,
+                ascension: 9,
+                neow: false,
+                ..RunOptions::default()
+            },
+        )
+        .unwrap();
+
+        let p = run.items.state.actor("player").unwrap();
+        assert_eq!(p.max_hp, 9);
+        assert_eq!(p.hp, 8);
+        assert_eq!(run.items.state.potions["player"].limit, 2);
+        assert_eq!(run.items.deck.len(), 11);
+        let top_copy = &run.items.deck[0];
+        assert_eq!(
+            run.items
+                .catalog
+                .card_in_state(&run.items.state, top_copy)
+                .unwrap()
+                .key,
+            "BGAscendersBane"
+        );
+
+        // Damage player to 2 HP before advancing to City -> heals min(2 + 4, 9) = 6
+        let mut damaged = run.items.state.actor("player").unwrap().clone();
+        damaged.hp = 2;
+        run.items.state.put_actor("player", damaged).unwrap();
+
+        let run = run.step(&RunAction::EnterRoom("start".to_owned())).unwrap();
+        let run = run.step(&RunAction::BeginCombat).unwrap();
+        let run = finish_pending_combat(run, true);
+        // Drain rewards so Travel allows entering boss
+        let mut run = run;
+        while let Some(a) = run.legal_actions().unwrap().into_iter().find(|a| {
+            matches!(
+                a,
+                RunAction::Reward(
+                    RewardAction::ClaimGoldReward
+                        | RewardAction::SkipReward(_)
+                        | RewardAction::SkipBonusPotion(_)
+                )
+            )
+        }) {
+            run = run.step(&a).unwrap();
+        }
+        let run = run.step(&RunAction::EnterRoom("boss".to_owned())).unwrap();
+        let run = run.step(&RunAction::BeginCombat).unwrap();
+        let mut run = finish_pending_combat(run, true);
+        while let Some(a) = run.legal_actions().unwrap().into_iter().find(|a| {
+            matches!(
+                a,
+                RunAction::Reward(
+                    RewardAction::ClaimGoldReward
+                        | RewardAction::SkipReward(_)
+                        | RewardAction::SkipBonusPotion(_)
+                )
+            )
+        }) {
+            run = run.step(&a).unwrap();
+        }
+        assert_eq!(run.phase, RunPhase::BossDefeated);
+        let run = run.step(&RunAction::AdvanceRegion).unwrap();
+        assert_eq!(run.region, ActRegion::City);
+        assert_eq!(run.items.state.actor("player").unwrap().hp, 6);
+        assert_eq!(run.phase, RunPhase::Entry);
+    }
+
+    #[test]
+    fn burning_elite_deals_burn_cards_and_grants_emerald_key() {
+        let cat = bg_catalog();
+        let items =
+            Run::starter_items(&cat, Character::Silent, RunItemsOptions::default()).unwrap();
+        let map = RunMap::new(
+            vec![
+                RunMapRoom {
+                    key: "start".to_owned(),
+                    kind: RoomKind::Combat,
+                    row: 0,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+                RunMapRoom {
+                    key: "elite".to_owned(),
+                    kind: RoomKind::Combat,
+                    row: 1,
+                    token: true,
+                    token_back: Some(TokenColor::Dark),
+                    burning: false,
+                },
+                RunMapRoom {
+                    key: "boss".to_owned(),
+                    kind: RoomKind::Boss,
+                    row: 2,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+            ],
+            vec![
+                ("start".to_owned(), "elite".to_owned()),
+                ("elite".to_owned(), "boss".to_owned()),
+            ],
+            "start".to_owned(),
+        )
+        .unwrap();
+        let maps = BTreeMap::from([(ActRegion::Exordium, map)]);
+        let run = Run::new(
+            cat.clone(),
+            items,
+            maps,
+            RunOptions {
+                character: Some(Character::Silent),
+                seed: 1,
+                act_four_unlocked: true,
+                ..RunOptions::default()
+            },
+        )
+        .unwrap();
+        assert!(run.maps[&ActRegion::Exordium].rooms["elite"].burning);
+
+        // Travel through start combat to elite
+        let run = run.step(&RunAction::EnterRoom("start".to_owned())).unwrap();
+        let run = run.step(&RunAction::BeginCombat).unwrap();
+        let mut run = finish_pending_combat(run, true);
+        while let Some(a) = run.legal_actions().unwrap().into_iter().find(|a| {
+            matches!(
+                a,
+                RunAction::Reward(
+                    RewardAction::ClaimGoldReward
+                        | RewardAction::SkipReward(_)
+                        | RewardAction::SkipBonusPotion(_)
+                )
+            )
+        }) {
+            run = run.step(&a).unwrap();
+        }
+        let run = run.step(&RunAction::EnterRoom("elite".to_owned())).unwrap();
+        let run = run.step(&RunAction::BeginCombat).unwrap();
+        let combat = run.combat.as_ref().unwrap();
+        let zones = combat.state.zones("player").unwrap();
+        // 2 temporary BGBurns added to combat cards + 10 Dazed + 34 Burn in supply
+        let mut burn_in_combat = 0;
+        let mut dazed_in_supply = 0;
+        let mut burn_in_supply = 0;
+        for copy in zones
+            .draw
+            .iter()
+            .chain(zones.hand.iter())
+            .chain(zones.discard.iter())
+        {
+            if combat
+                .catalog
+                .card_in_state(&combat.state, copy)
+                .unwrap()
+                .key
+                == "BGBurn"
+            {
+                burn_in_combat += 1;
+            }
+        }
+        for copy in &zones.supply {
+            match combat
+                .catalog
+                .card_in_state(&combat.state, copy)
+                .unwrap()
+                .key
+                .as_str()
+            {
+                "BGDazed" => dazed_in_supply += 1,
+                "BGBurn" => burn_in_supply += 1,
+                _ => {}
+            }
+        }
+        assert_eq!(burn_in_combat, 2);
+        assert_eq!(dazed_in_supply, 10);
+        assert_eq!(burn_in_supply, 34);
+
+        let run = finish_pending_combat(run, true);
+        assert!(run.act_keys.contains(&ActKey::Emerald));
+    }
+
+    #[test]
+    fn act_keys_recall_sapphire_and_ending_unlock() {
+        let cat = bg_catalog();
+        let items =
+            Run::starter_items(&cat, Character::Watcher, RunItemsOptions::default()).unwrap();
+        let map = RunMap::new(
+            vec![
+                RunMapRoom {
+                    key: "start".to_owned(),
+                    kind: RoomKind::Campfire,
+                    row: 0,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+                RunMapRoom {
+                    key: "tre".to_owned(),
+                    kind: RoomKind::Treasure,
+                    row: 1,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+                RunMapRoom {
+                    key: "boss".to_owned(),
+                    kind: RoomKind::Boss,
+                    row: 2,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+            ],
+            vec![
+                ("start".to_owned(), "tre".to_owned()),
+                ("tre".to_owned(), "boss".to_owned()),
+            ],
+            "start".to_owned(),
+        )
+        .unwrap();
+        let beyond = single_room_map("bboss", RoomKind::Boss);
+        let mut run = Run::new(
+            cat.clone(),
+            items,
+            BTreeMap::from([(ActRegion::Exordium, map), (ActRegion::Beyond, beyond)]),
+            RunOptions {
+                character: Some(Character::Watcher),
+                seed: 5,
+                act_four_unlocked: true,
+                act_keys: vec![ActKey::Emerald],
+                ..RunOptions::default()
+            },
+        )
+        .unwrap();
+
+        run = run.step(&RunAction::EnterRoom("start".to_owned())).unwrap();
+        assert!(run.legal_actions().unwrap().contains(&RunAction::Recall));
+        run = run.step(&RunAction::Recall).unwrap();
+        assert!(run.act_keys.contains(&ActKey::Ruby));
+
+        run = run.step(&RunAction::EnterRoom("tre".to_owned())).unwrap();
+        assert!(run
+            .legal_actions()
+            .unwrap()
+            .contains(&RunAction::ClaimSapphire));
+        run = run.step(&RunAction::ClaimSapphire).unwrap();
+        run = run.step(&RunAction::FinishRoom).unwrap();
+        assert_eq!(
+            run.act_keys,
+            vec![ActKey::Emerald, ActKey::Ruby, ActKey::Sapphire]
+        );
+    }
+
+    #[test]
+    fn a13_beyond_requires_double_boss_and_ignores_ending_until_second_defeated() {
+        let cat = bg_catalog();
+        let items =
+            Run::starter_items(&cat, Character::Ironclad, RunItemsOptions::default()).unwrap();
+        let mut run = Run::new(
+            cat.clone(),
+            items,
+            three_act_minimal_maps(),
+            RunOptions {
+                character: Some(Character::Ironclad),
+                seed: 9,
+                ascension: 13,
+                act_four_unlocked: true,
+                act_keys: vec![ActKey::Emerald, ActKey::Ruby, ActKey::Sapphire],
+                ..RunOptions::default()
+            },
+        )
+        .unwrap();
+
+        // Jump straight to Beyond boss room at A13
+        run = run.enter_region(ActRegion::Beyond).unwrap();
+        run = run.step(&RunAction::EnterRoom("b0".to_owned())).unwrap();
+        run = run.step(&RunAction::BeginCombat).unwrap();
+        run = finish_pending_combat(run, true);
+        while let Some(a) = run.legal_actions().unwrap().into_iter().find(|a| {
+            matches!(
+                a,
+                RunAction::Reward(
+                    RewardAction::ClaimGoldReward
+                        | RewardAction::SkipReward(_)
+                        | RewardAction::SkipBonusPotion(_)
+                )
+            )
+        }) {
+            run = run.step(&a).unwrap();
+        }
+        run = run.step(&RunAction::EnterRoom("bboss".to_owned())).unwrap();
+        run = run.step(&RunAction::BeginCombat).unwrap();
+        let first_boss = run.active_encounter.as_ref().unwrap().1.clone();
+        run = finish_pending_combat(run, true);
+        assert_eq!(run.bosses_defeated, 1);
+        assert_eq!(run.phase, RunPhase::Encounter);
+
+        // Drain first boss rewards then fight second Beyond boss
+        while let Some(a) = run.legal_actions().unwrap().into_iter().find(|a| {
+            matches!(
+                a,
+                RunAction::Reward(
+                    RewardAction::ClaimGoldReward
+                        | RewardAction::SkipReward(_)
+                        | RewardAction::SkipBonusPotion(_)
+                )
+            )
+        }) {
+            run = run.step(&a).unwrap();
+        }
+        assert_eq!(run.phase, RunPhase::Encounter);
+        run = run.step(&RunAction::BeginCombat).unwrap();
+        let second_boss = run.active_encounter.as_ref().unwrap().1.clone();
+        assert_ne!(first_boss, second_boss);
+        run = finish_pending_combat(run, true);
+        assert_eq!(run.bosses_defeated, 2);
+        assert_eq!(run.phase, RunPhase::BossDefeated);
+    }
+
+    #[test]
+    fn lethal_event_transitions_run_to_lost() {
+        let cat = bg_catalog();
+        let mut items =
+            Run::starter_items(&cat, Character::Ironclad, RunItemsOptions::default()).unwrap();
+        let mut player = items.state.actor("player").unwrap().clone();
+        player.hp = 2;
+        items.state.put_actor("player", player).unwrap();
+
+        let lethal_def = RunEventDefinition {
+            struct_tag: StructTag::default(),
+            key: "lethal_probe".to_owned(),
+            options: vec![RunEventOption {
+                struct_tag: StructTag::default(),
+                key: "die_now".to_owned(),
+                effects: vec![crate::catalog::RunEventRule {
+                    struct_tag: StructTag::default(),
+                    op: "lose_hp".to_owned(),
+                    amount: Quantity::literal("hp", 5),
+                    card_tag: None,
+                    card_rarity: None,
+                    die_success: None,
+                    relic: None,
+                    character: None,
+                    rarities: vec![],
+                }],
+                next_stage: None,
+                required_relic: None,
+                required_potion: None,
+                die_success: None,
+                revealed_card_slot: None,
+                encounter: None,
+                combat_reward: None,
+                excluded_character: None,
+                stage: "intro".to_owned(),
+                min_gold: 0,
+                min_transforms: 0,
+                min_upgrades: 0,
+                min_cards: 0,
+                min_relics: 0,
+                min_potions: 0,
+                die_faces: vec![],
+                no_removable_revealed: false,
+                encounter_room: false,
+                opens_shop: false,
+            }],
+            first_skip_option: None,
+            reveal_cards: 0,
+            select_relic: None,
+            locks_relic_activation: false,
+            first_floor_skip: false,
+        };
+        let mut run = Run::new(
+            cat,
+            items,
+            BTreeMap::from([(ActRegion::Exordium, single_room_map("e", RoomKind::Event))]),
+            RunOptions {
+                character: Some(Character::Ironclad),
+                seed: 1,
+                ..RunOptions::default()
+            },
+        )
+        .unwrap();
+        let (ev, rng) = RunEventState::reveal(lethal_def, &run.items, run.rng, None).unwrap();
+        run.rng = rng;
+        run.event = Some(ev);
+        run.phase = RunPhase::Event;
+
+        let run = run
+            .step(&RunAction::Event(EventAction {
+                key: "die_now".to_owned(),
+                payment: None,
+            }))
+            .unwrap();
+        assert_eq!(run.phase, RunPhase::Lost);
+        assert!(run.legal_actions().unwrap().is_empty());
+    }
+
+    #[test]
+    fn preview_and_observe_cover_boundaries_and_combat() {
+        let cat = bg_catalog();
+        let run = Run::board_game_seeded(
+            cat,
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 11,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+
+        let obs = run.observe().unwrap();
+        assert_eq!(obs["phase"], "entry");
+        assert_eq!(obs["region"], "exordium");
+        assert!(obs["boss"].is_object());
+        assert!(obs["legal_actions"].as_array().unwrap().len() == 1);
+
+        let enter_action = run.legal_actions().unwrap().into_iter().next().unwrap();
+        let p = run.preview(&enter_action).unwrap();
+        assert_eq!(p["scope"], "run");
+        assert!(p["status"].is_null());
+        assert_eq!(p["observation"]["phase"], "encounter");
+
+        let run = run.step(&enter_action).unwrap();
+        let p_combat = run.preview(&RunAction::BeginCombat).unwrap();
+        assert_eq!(p_combat["scope"], "run");
+        assert_eq!(p_combat["status"], "requires_resolution");
+        assert_eq!(p_combat["blocked_effect"]["op"], "encounter_setup");
+
+        let run = run.step(&RunAction::BeginCombat).unwrap();
+        let obs_c = run.observe().unwrap();
+        assert_eq!(obs_c["phase"], "combat");
+        assert!(obs_c["combat"].is_object());
+    }
+}

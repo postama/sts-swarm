@@ -17,6 +17,7 @@ pub mod powers;
 pub mod program;
 pub mod resolver;
 pub mod rng;
+pub mod run;
 pub mod run_decks;
 pub mod run_encounter_deck;
 pub mod run_event;
