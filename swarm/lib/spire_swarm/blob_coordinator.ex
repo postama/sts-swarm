@@ -1,0 +1,261 @@
+defmodule SpireSwarm.BlobCoordinator do
+  @moduledoc """
+  OTP control-plane coordinator for peer-to-peer content-addressed blob transfers.
+
+  Manages waiter deduplication, per-waiter start vs. transfer deadlines, 2 s
+  stall rotation, and peer-disconnect failover while keeping raw `Uint8Array`
+  chunk reassembly, SHA-256 verification, and IndexedDB writes in JavaScript.
+  """
+
+  use GenServer
+
+  @transfer_timeout_ms 60_000
+  @stall_timeout_ms 2_000
+
+  def start_link(opts) do
+    {name, init_opts} = Keyword.pop(opts, :name)
+
+    if name do
+      GenServer.start_link(__MODULE__, init_opts, name: name)
+    else
+      GenServer.start_link(__MODULE__, init_opts)
+    end
+  end
+
+  @doc """
+  Blocks until the JS data-plane reports `complete/2` for `digest` or the
+  caller's deadline expires.
+  """
+  def fetch(coordinator, digest, opts \\ []) do
+    start_timeout_ms = Keyword.get(opts, :start_timeout_ms, @transfer_timeout_ms)
+    call_timeout = Keyword.get(opts, :call_timeout, :infinity)
+    GenServer.call(coordinator, {:fetch, digest, start_timeout_ms}, call_timeout)
+  end
+
+  def part_progress(coordinator, digest, peer_id) do
+    GenServer.cast(coordinator, {:part_progress, digest, peer_id})
+  end
+
+  def complete(coordinator, digest) do
+    GenServer.cast(coordinator, {:complete, digest})
+  end
+
+  def hash_mismatch(coordinator, digest) do
+    GenServer.cast(coordinator, {:hash_mismatch, digest})
+  end
+
+  def peer_disconnected(coordinator, peer_id) do
+    GenServer.cast(coordinator, {:peer_disconnected, peer_id})
+  end
+
+  def pending_digests(coordinator) do
+    GenServer.call(coordinator, :pending_digests)
+  end
+
+  # --- GenServer callbacks ---
+
+  @impl true
+  def init(opts) do
+    state = %{
+      peers_fun: Keyword.fetch!(opts, :peers_fun),
+      request_fun: Keyword.fetch!(opts, :request_fun),
+      stall_timeout_ms: Keyword.get(opts, :stall_timeout_ms, @stall_timeout_ms),
+      transfer_timeout_ms: Keyword.get(opts, :transfer_timeout_ms, @transfer_timeout_ms),
+      pending: %{}
+    }
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call({:fetch, digest, start_timeout_ms}, from, state) do
+    {transfer, state} =
+      case Map.fetch(state.pending, digest) do
+        {:ok, existing} ->
+          {existing, state}
+
+        :error ->
+          fresh = %{
+            peer_id: nil,
+            tried: MapSet.new(),
+            started: false,
+            stall_timer: nil,
+            waiters: []
+          }
+
+          rotated = rotate(fresh, digest, state)
+          {rotated, put_in(state.pending[digest], rotated)}
+      end
+
+    waiter_ref = make_ref()
+
+    effective_timeout =
+      if transfer.started, do: state.transfer_timeout_ms, else: start_timeout_ms
+
+    deadline_timer =
+      Process.send_after(self(), {:waiter_timeout, digest, waiter_ref}, effective_timeout)
+
+    waiter = %{
+      ref: waiter_ref,
+      from: from,
+      deadline_timer: deadline_timer
+    }
+
+    updated = %{transfer | waiters: [waiter | transfer.waiters]}
+    {:noreply, put_in(state.pending[digest], updated)}
+  end
+
+  def handle_call(:pending_digests, _from, state) do
+    {:reply, Map.keys(state.pending) |> Enum.sort(), state}
+  end
+
+  @impl true
+  def handle_cast({:part_progress, digest, peer_id}, state) do
+    case Map.fetch(state.pending, digest) do
+      {:ok, %{peer_id: ^peer_id} = transfer} ->
+        cancel_timer(transfer.stall_timer)
+        stall_timer = Process.send_after(self(), {:stall, digest}, state.stall_timeout_ms)
+
+        waiters =
+          if not transfer.started do
+            Enum.map(transfer.waiters, fn waiter ->
+              cancel_timer(waiter.deadline_timer)
+
+              timer =
+                Process.send_after(
+                  self(),
+                  {:waiter_timeout, digest, waiter.ref},
+                  state.transfer_timeout_ms
+                )
+
+              %{waiter | deadline_timer: timer}
+            end)
+          else
+            transfer.waiters
+          end
+
+        updated = %{transfer | started: true, stall_timer: stall_timer, waiters: waiters}
+        {:noreply, put_in(state.pending[digest], updated)}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
+  def handle_cast({:complete, digest}, state) do
+    case Map.pop(state.pending, digest) do
+      {nil, _} ->
+        {:noreply, state}
+
+      {transfer, pending} ->
+        cancel_timer(transfer.stall_timer)
+
+        for waiter <- transfer.waiters do
+          cancel_timer(waiter.deadline_timer)
+          GenServer.reply(waiter.from, :ok)
+        end
+
+        {:noreply, %{state | pending: pending}}
+    end
+  end
+
+  def handle_cast({:hash_mismatch, digest}, state) do
+    case Map.fetch(state.pending, digest) do
+      {:ok, transfer} ->
+        rotated = rotate(transfer, digest, state)
+        {:noreply, put_in(state.pending[digest], rotated)}
+
+      :error ->
+        {:noreply, state}
+    end
+  end
+
+  def handle_cast({:peer_disconnected, peer_id}, state) do
+    pending =
+      Map.new(state.pending, fn {digest, transfer} ->
+        transfer = %{transfer | tried: MapSet.delete(transfer.tried, peer_id)}
+
+        if transfer.peer_id == peer_id do
+          {digest, rotate(transfer, digest, state)}
+        else
+          {digest, transfer}
+        end
+      end)
+
+    {:noreply, %{state | pending: pending}}
+  end
+
+  @impl true
+  def handle_info({:stall, digest}, state) do
+    case Map.fetch(state.pending, digest) do
+      {:ok, transfer} ->
+        rotated = rotate(transfer, digest, state)
+        {:noreply, put_in(state.pending[digest], rotated)}
+
+      :error ->
+        {:noreply, state}
+    end
+  end
+
+  def handle_info({:waiter_timeout, digest, waiter_ref}, state) do
+    case Map.fetch(state.pending, digest) do
+      {:ok, transfer} ->
+        {timed_out, remaining} = Enum.split_with(transfer.waiters, &(&1.ref == waiter_ref))
+
+        for waiter <- timed_out do
+          GenServer.reply(waiter.from, {:error, :timeout})
+        end
+
+        if remaining == [] do
+          cancel_timer(transfer.stall_timer)
+          {:noreply, %{state | pending: Map.delete(state.pending, digest)}}
+        else
+          {:noreply, put_in(state.pending[digest], %{transfer | waiters: remaining})}
+        end
+
+      :error ->
+        {:noreply, state}
+    end
+  end
+
+  @impl true
+  def terminate(_reason, state) do
+    for {_digest, transfer} <- state.pending do
+      cancel_timer(transfer.stall_timer)
+
+      for waiter <- transfer.waiters do
+        cancel_timer(waiter.deadline_timer)
+        GenServer.reply(waiter.from, {:error, :closed})
+      end
+    end
+
+    :ok
+  end
+
+  # --- Helpers ---
+
+  defp rotate(transfer, digest, state) do
+    cancel_timer(transfer.stall_timer)
+    peers = state.peers_fun.()
+
+    {peer_id, tried} =
+      case Enum.find(peers, &(not MapSet.member?(transfer.tried, &1))) do
+        nil ->
+          case peers do
+            [first | _] -> {first, MapSet.new([first])}
+            [] -> {nil, MapSet.new()}
+          end
+
+        candidate ->
+          {candidate, MapSet.put(transfer.tried, candidate)}
+      end
+
+    stall_timer = Process.send_after(self(), {:stall, digest}, state.stall_timeout_ms)
+    if peer_id, do: state.request_fun.(peer_id, digest)
+
+    %{transfer | peer_id: peer_id, tried: tried, stall_timer: stall_timer}
+  end
+
+  defp cancel_timer(nil), do: :ok
+  defp cancel_timer(ref), do: Process.cancel_timer(ref)
+end
