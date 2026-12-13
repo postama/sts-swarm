@@ -3,17 +3,28 @@
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::{Arc, OnceLock};
 
 use serde_json::{json, Map, Value};
 
 use crate::consequence::{ActorConsequence, TargetConsequence};
-use crate::model_observation::{activation_source, canonical_json, CombatActionRef};
-use crate::position::{ActionPreview, PositionFrame};
-use crate::tensor::{
-    ActionJoin, PreparedAction, PreparedEntity, PreparedFrame, TokenSpec, ACTION_SCALAR_WIDTH,
-    ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH, TOKEN_NUMBER_WIDTH,
+use crate::enemies::{m2b_host, EnemyIntentOps, EnemyMoveOps, EnemyPatternOps};
+use crate::model_observation::{
+    activation_source, canonical_json, direct_action_source, source_kind_for, CachedCard,
+    CachedEnemyPattern, CachedPotion, CachedPower, CombatActionRef, StaticObservationCache,
 };
-use crate::types::ChooseEnemyTarget;
+use crate::position::{ActionPreview, PositionFrame};
+use crate::powers::ActivePowerOps;
+use crate::subsystems::OrbsOps;
+use crate::tensor::{
+    tactical_vocab, ActionJoin, EncodedToken, FastPreparedAction, FastPreparedEntity,
+    FastPreparedFrame, PreparedAction, PreparedEntity, PreparedFrame, TokenSpec, Vocab,
+    ACTION_SCALAR_WIDTH, ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH, TOKEN_NUMBER_WIDTH,
+};
+use crate::types::{
+    Actor, ActorRole, ChoiceCandidate, ChooseEnemyTarget, Combat, EnemySelectionKind, EnemyTrait,
+    OrbBoard, OrbType, Stance, Status,
+};
 
 pub const FEATURES_VERSION: u32 = 3;
 const ORDERED_PATH_WIDTH: usize = 16;
@@ -530,6 +541,173 @@ fn is_binary_string_field(
     }
 }
 
+/// Pre-walked static mechanics tokens (both symbolic `TokenSpec`s and pre-encoded
+/// tactical vocab `EncodedToken`s) cached once per immutable catalog entity.
+#[derive(Debug, Clone)]
+pub struct PrewalkedTokens {
+    pub specs: Arc<[TokenSpec]>,
+    pub tactical: Arc<[EncodedToken]>,
+    /// Any `is_binary_string_field` string values encountered during pre-walking.
+    /// If none of these keys exist in `actor_roles`, `specs` and `tactical` are
+    /// guaranteed identical to walking with `actor_roles`.
+    pub binary_strings: Arc<[String]>,
+}
+
+impl PrewalkedTokens {
+    #[inline]
+    pub fn can_reuse(&self, roles: &HashMap<String, String>) -> bool {
+        self.binary_strings.is_empty() || !self.binary_strings.iter().any(|s| roles.contains_key(s))
+    }
+
+    pub fn from_specs(specs: Vec<TokenSpec>, mut binary_strings: Vec<String>) -> Self {
+        binary_strings.sort();
+        binary_strings.dedup();
+        let vocab = tactical_vocab();
+        let tactical: Vec<EncodedToken> = vocab.encode_tokens(&specs);
+        Self {
+            specs: Arc::from(specs),
+            tactical: Arc::from(tactical),
+            binary_strings: Arc::from(binary_strings),
+        }
+    }
+}
+
+/// Pre-walked enemy move tokens split around the dynamic `"idle_status"` key so
+/// any `Option<&str>` (`None`, `Some("stunned")`, `Some("sleeping")`) can be spliced
+/// in exact alphabetical key order without cloning or walking the move `Value`.
+#[derive(Debug, Clone)]
+pub struct PrewalkedEnemyMove {
+    pub before_idle: PrewalkedTokens,
+    pub after_idle: PrewalkedTokens,
+}
+
+impl PrewalkedEnemyMove {
+    #[inline]
+    pub fn can_reuse(&self, roles: &HashMap<String, String>) -> bool {
+        self.before_idle.can_reuse(roles) && self.after_idle.can_reuse(roles)
+    }
+
+    pub fn idle_status_token(status: &str) -> TokenSpec {
+        let path = [PathSegment::Field("entity"), PathSegment::Field("intent")];
+        make_token("idle_status", &prefixed("enum/", status), &path, 2, 0.0)
+    }
+
+    pub fn idle_status_encoded(status: &str) -> EncodedToken {
+        tactical_vocab().encode_token(&Self::idle_status_token(status))
+    }
+}
+
+/// Pre-walks a static normalized mechanics `Value` at `(field, ancestor_fields, depth)`
+/// with empty `actor_roles`, recording any binary-string candidates for soundness checks.
+pub(crate) fn prewalk_value(
+    value: &Value,
+    field: &str,
+    ancestor_fields: &[&str],
+    depth: usize,
+) -> PrewalkedTokens {
+    let empty_roles = HashMap::new();
+    let path: Vec<PathSegment<'_>> = ancestor_fields
+        .iter()
+        .map(|f| PathSegment::Field(f))
+        .collect();
+    let mut specs = Vec::new();
+    let mut binary_strings = Vec::new();
+    walk_into_inner(
+        value,
+        field,
+        &path,
+        depth,
+        &empty_roles,
+        false,
+        &mut specs,
+        Some(&mut binary_strings),
+    );
+    PrewalkedTokens::from_specs(specs, binary_strings)
+}
+
+/// Pre-walks a static normalized `EnemyMove` `Value` under `field = "intent"`,
+/// `path = [Field("entity")]`, `depth = 1`, split around `"idle_status"`.
+pub(crate) fn prewalk_enemy_move(value: &Value) -> PrewalkedEnemyMove {
+    let empty_roles = HashMap::new();
+    let path = [PathSegment::Field("entity")];
+    let child_path = [PathSegment::Field("entity"), PathSegment::Field("intent")];
+
+    let mut before_specs = Vec::new();
+    let mut before_bin = Vec::new();
+    let mut after_specs = Vec::new();
+    let mut after_bin = Vec::new();
+
+    if let Some(map) = value.as_object() {
+        let has_op = map.get("op").and_then(Value::as_str).is_some();
+        let op = map.get("op").and_then(Value::as_str).unwrap_or("record");
+        before_specs.push(make_token("intent", &prefixed("node/", op), &path, 1, 0.0));
+
+        let mut keys: Vec<&String> = map
+            .keys()
+            .filter(|k| !DROPPED_MAP_KEYS.contains(&k.as_str()))
+            .filter(|k| !k.chars().all(|c| c.is_ascii_digit()))
+            .filter(|k| k.as_str() != "idle_status")
+            .collect();
+        keys.sort();
+
+        for key in keys {
+            if key.as_str() < "idle_status" {
+                walk_into_inner(
+                    &map[key],
+                    key,
+                    &child_path,
+                    2,
+                    &empty_roles,
+                    has_op,
+                    &mut before_specs,
+                    Some(&mut before_bin),
+                );
+            } else {
+                walk_into_inner(
+                    &map[key],
+                    key,
+                    &child_path,
+                    2,
+                    &empty_roles,
+                    has_op,
+                    &mut after_specs,
+                    Some(&mut after_bin),
+                );
+            }
+        }
+    }
+
+    PrewalkedEnemyMove {
+        before_idle: PrewalkedTokens::from_specs(before_specs, before_bin),
+        after_idle: PrewalkedTokens::from_specs(after_specs, after_bin),
+    }
+}
+
+/// Pre-walked static `combat_rules` tokens for the context entity (slot 0).
+pub(crate) fn prewalk_combat_rules() -> &'static PrewalkedTokens {
+    static RULES: OnceLock<PrewalkedTokens> = OnceLock::new();
+    RULES.get_or_init(|| {
+        let val = crate::model_observation::combat_rules_value();
+        prewalk_value(&val, "rules", &["entity"], 1)
+    })
+}
+
+/// Pre-walked static `orb_effects` tokens for each orb type.
+pub(crate) fn prewalk_orb_effects(orb: OrbType) -> &'static PrewalkedTokens {
+    static DARK: OnceLock<PrewalkedTokens> = OnceLock::new();
+    static FROST: OnceLock<PrewalkedTokens> = OnceLock::new();
+    static LIGHTNING: OnceLock<PrewalkedTokens> = OnceLock::new();
+    let slot = match orb {
+        OrbType::Dark => &DARK,
+        OrbType::Frost => &FROST,
+        OrbType::Lightning => &LIGHTNING,
+    };
+    slot.get_or_init(|| {
+        let val = crate::model_observation::orb_effect_value(orb);
+        prewalk_value(&val, "orb_effects", &["entity"], 1)
+    })
+}
+
 fn walk_into<'a>(
     value: &'a Value,
     field: &'a str,
@@ -538,6 +716,20 @@ fn walk_into<'a>(
     roles: &HashMap<String, String>,
     parent_has_op: bool,
     out: &mut Vec<TokenSpec>,
+) {
+    walk_into_inner(value, field, path, depth, roles, parent_has_op, out, None);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn walk_into_inner<'a>(
+    value: &'a Value,
+    field: &'a str,
+    path: &[PathSegment<'a>],
+    depth: usize,
+    roles: &HashMap<String, String>,
+    parent_has_op: bool,
+    out: &mut Vec<TokenSpec>,
+    mut record_binary: Option<&mut Vec<String>>,
 ) {
     match value {
         Value::Null => {}
@@ -557,6 +749,9 @@ fn walk_into<'a>(
         }
         Value::String(s) => {
             if is_binary_string_field(field, s, parent_has_op, path) {
+                if let Some(rec) = record_binary.as_deref_mut() {
+                    rec.push(s.clone());
+                }
                 if let Some(role) = roles.get(s) {
                     out.push(make_token(
                         field,
@@ -571,7 +766,7 @@ fn walk_into<'a>(
             }
         }
         Value::Array(items) => {
-            walk_ordered(items, field, path, depth, roles, out);
+            walk_ordered_inner(items, field, path, depth, roles, out, record_binary);
         }
         Value::Object(map) => {
             // 1. Literal quantity: %{op: :literal, unit: unit, value: value}
@@ -604,7 +799,7 @@ fn walk_into<'a>(
             // 3. Ordered wrapper: %{ordering: :ordered, items: [...]}
             if map.get("ordering").and_then(Value::as_str) == Some("ordered") {
                 if let Some(Value::Array(items)) = map.get("items") {
-                    walk_ordered(items, field, path, depth, roles, out);
+                    walk_ordered_inner(items, field, path, depth, roles, out, record_binary);
                     return;
                 }
             }
@@ -621,7 +816,7 @@ fn walk_into<'a>(
                             {
                                 let mult = scale_value("count", count);
                                 let mut tokens = Vec::new();
-                                walk_into(
+                                walk_into_inner(
                                     item,
                                     "member",
                                     path,
@@ -629,6 +824,7 @@ fn walk_into<'a>(
                                     roles,
                                     false,
                                     &mut tokens,
+                                    record_binary.as_deref_mut(),
                                 );
                                 for t in &mut tokens {
                                     t.numbers[4] *= mult;
@@ -647,16 +843,16 @@ fn walk_into<'a>(
                 // 5. Unordered set: %{ordering: :unordered, items: [...]}
                 if let Some(Value::Array(items)) = map.get("items") {
                     out.push(make_token(field, "atom/set", path, depth, 0.0));
-                    let mut member_path = path.to_vec();
-                    // Note: in Elixir, `walk(%{ordering: :unordered, items: %MapSet{}}, field, path, depth, roles)`
-                    // passes `path` (NOT `path ++ [field]`) to `walk(&1, :member, path, depth + 1, roles)`.
-                    // Keep `field` check for `targets` via `parent_is_targets`:
+                    let member_path = path.to_vec();
                     let in_targets = field == "targets";
                     let mut walked_members: Vec<Vec<TokenSpec>> = Vec::with_capacity(items.len());
                     for item in items {
                         let mut tokens = Vec::new();
                         if in_targets {
                             if let Some(s) = item.as_str() {
+                                if let Some(rec) = record_binary.as_deref_mut() {
+                                    rec.push(s.to_owned());
+                                }
                                 if let Some(role) = roles.get(s) {
                                     tokens.push(make_token(
                                         "member",
@@ -667,7 +863,7 @@ fn walk_into<'a>(
                                     ));
                                 }
                             } else {
-                                walk_into(
+                                walk_into_inner(
                                     item,
                                     "member",
                                     &member_path,
@@ -675,10 +871,11 @@ fn walk_into<'a>(
                                     roles,
                                     false,
                                     &mut tokens,
+                                    record_binary.as_deref_mut(),
                                 );
                             }
                         } else {
-                            walk_into(
+                            walk_into_inner(
                                 item,
                                 "member",
                                 &member_path,
@@ -686,11 +883,11 @@ fn walk_into<'a>(
                                 roles,
                                 false,
                                 &mut tokens,
+                                record_binary.as_deref_mut(),
                             );
                         }
                         walked_members.push(tokens);
                     }
-                    let _ = &mut member_path;
                     walked_members.sort_by(|a, b| cmp_token_slice_elixir(a, b));
                     for m in walked_members {
                         out.extend(m);
@@ -702,7 +899,7 @@ fn walk_into<'a>(
             // 6. Explicit $tuple wrapper (if any)
             if map.len() == 1 {
                 if let Some(Value::Array(items)) = map.get("$tuple") {
-                    walk_ordered(items, field, path, depth, roles, out);
+                    walk_ordered_inner(items, field, path, depth, roles, out, record_binary);
                     return;
                 }
             }
@@ -724,19 +921,29 @@ fn walk_into<'a>(
             keys.sort();
 
             for key in keys {
-                walk_into(&map[key], key, &child_path, depth + 1, roles, has_op, out);
+                walk_into_inner(
+                    &map[key],
+                    key,
+                    &child_path,
+                    depth + 1,
+                    roles,
+                    has_op,
+                    out,
+                    record_binary.as_deref_mut(),
+                );
             }
         }
     }
 }
 
-fn walk_ordered<'a>(
+fn walk_ordered_inner<'a>(
     items: &'a [Value],
     field: &'a str,
     path: &[PathSegment<'a>],
     depth: usize,
     roles: &HashMap<String, String>,
     out: &mut Vec<TokenSpec>,
+    mut record_binary: Option<&mut Vec<String>>,
 ) {
     out.push(make_token(
         field,
@@ -752,6 +959,9 @@ fn walk_ordered<'a>(
         child_path.push(PathSegment::Pos(idx + 1));
         if in_targets {
             if let Some(s) = item.as_str() {
+                if let Some(rec) = record_binary.as_deref_mut() {
+                    rec.push(s.to_owned());
+                }
                 if let Some(role) = roles.get(s) {
                     out.push(make_token(
                         "item",
@@ -762,10 +972,28 @@ fn walk_ordered<'a>(
                     ));
                 }
             } else {
-                walk_into(item, "item", &child_path, depth + 1, roles, false, out);
+                walk_into_inner(
+                    item,
+                    "item",
+                    &child_path,
+                    depth + 1,
+                    roles,
+                    false,
+                    out,
+                    record_binary.as_deref_mut(),
+                );
             }
         } else {
-            walk_into(item, "item", &child_path, depth + 1, roles, false, out);
+            walk_into_inner(
+                item,
+                "item",
+                &child_path,
+                depth + 1,
+                roles,
+                false,
+                out,
+                record_binary.as_deref_mut(),
+            );
         }
         child_path.pop();
     }
@@ -1791,4 +2019,1922 @@ fn tactical_action_number(reference: &CombatActionRef) -> Option<i64> {
         | CombatActionRef::UseRelic(n) => Some(*n as i64),
         _ => None,
     }
+}
+
+// ---------------------------------------------------------------------------
+// Direct Combat -> PreparedFrame / FastPreparedFrame (Zero JSON Observation)
+// ---------------------------------------------------------------------------
+
+trait TokenSink {
+    type Token;
+
+    fn new_vec(cap: usize) -> Vec<Self::Token> {
+        Vec::with_capacity(cap)
+    }
+
+    fn push_raw(
+        &self,
+        out: &mut Vec<Self::Token>,
+        field: &str,
+        tag: &str,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        amount: f32,
+    );
+
+    fn push_raw_prefixed_tag(
+        &self,
+        out: &mut Vec<Self::Token>,
+        field: &str,
+        tag_prefix: &str,
+        tag_val: &str,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        amount: f32,
+    );
+
+    fn push_prewalked(&self, out: &mut Vec<Self::Token>, pre: &PrewalkedTokens);
+
+    fn push_walked_value(
+        &self,
+        out: &mut Vec<Self::Token>,
+        value: &Value,
+        field: &str,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        roles: &HashMap<String, String>,
+    );
+
+    fn push_token_spec(&self, out: &mut Vec<Self::Token>, spec: TokenSpec);
+}
+
+struct SpecSink;
+
+impl TokenSink for SpecSink {
+    type Token = TokenSpec;
+
+    #[inline]
+    fn push_raw(
+        &self,
+        out: &mut Vec<TokenSpec>,
+        field: &str,
+        tag: &str,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        amount: f32,
+    ) {
+        out.push(make_token(field, tag, path, depth, amount));
+    }
+
+    #[inline]
+    fn push_raw_prefixed_tag(
+        &self,
+        out: &mut Vec<TokenSpec>,
+        field: &str,
+        tag_prefix: &str,
+        tag_val: &str,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        amount: f32,
+    ) {
+        let tag = prefixed(tag_prefix, tag_val);
+        out.push(make_token(field, &tag, path, depth, amount));
+    }
+
+    #[inline]
+    fn push_prewalked(&self, out: &mut Vec<TokenSpec>, pre: &PrewalkedTokens) {
+        out.extend_from_slice(&pre.specs);
+    }
+
+    fn push_walked_value(
+        &self,
+        out: &mut Vec<TokenSpec>,
+        value: &Value,
+        field: &str,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        roles: &HashMap<String, String>,
+    ) {
+        walk_into(value, field, path, depth, roles, false, out);
+    }
+
+    #[inline]
+    fn push_token_spec(&self, out: &mut Vec<TokenSpec>, spec: TokenSpec) {
+        out.push(spec);
+    }
+}
+
+struct FastSink<'v> {
+    vocab: &'v Vocab,
+}
+
+impl FastSink<'_> {
+    #[inline]
+    fn lookup_prefixed(&self, prefix: &str, value: &str) -> i32 {
+        let total = prefix.len() + value.len();
+        if total <= 96 {
+            let mut buf = [0u8; 96];
+            buf[..prefix.len()].copy_from_slice(prefix.as_bytes());
+            buf[prefix.len()..total].copy_from_slice(value.as_bytes());
+            // SAFETY: both prefix and value are valid UTF-8.
+            let s = unsafe { std::str::from_utf8_unchecked(&buf[..total]) };
+            self.vocab.lookup(s)
+        } else {
+            let s = prefixed(prefix, value);
+            self.vocab.lookup(&s)
+        }
+    }
+
+    #[inline]
+    fn build_encoded(
+        &self,
+        field_id: i32,
+        tag_id: i32,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        amount: f32,
+    ) -> EncodedToken {
+        let mut positions = [0.0f32; ORDERED_PATH_WIDTH];
+        let mut pos_count = 0usize;
+        let mut last_ancestor: Option<&str> = None;
+        let mut scoped_ancestor: Option<&str> = None;
+
+        for seg in path {
+            match *seg {
+                PathSegment::Pos(p) => {
+                    if pos_count < ORDERED_PATH_WIDTH {
+                        positions[pos_count] = scale_value("count", p as f64);
+                    }
+                    pos_count += 1;
+                }
+                PathSegment::Field(f) => {
+                    last_ancestor = Some(f);
+                    if SCOPE_ANCESTORS.contains(&f) {
+                        scoped_ancestor = Some(f);
+                    }
+                }
+            }
+        }
+        let scope = scoped_ancestor.or(last_ancestor).unwrap_or("nil");
+        let scope_id = self.lookup_prefixed("scope/", scope);
+
+        let mut numbers = [0.0f32; TOKEN_NUMBER_WIDTH];
+        numbers[0] = amount;
+        numbers[1] = (depth as f64 / 16.0) as f32;
+        numbers[2] = (pos_count as f64 / ORDERED_PATH_WIDTH as f64) as f32;
+        numbers[3] = flag(amount != 0.0);
+        numbers[4] = 1.0;
+        let copy_len = pos_count.min(ORDERED_PATH_WIDTH);
+        numbers[5..5 + copy_len].copy_from_slice(&positions[..copy_len]);
+        let tail = (numbers[2] * 16.0).round().clamp(0.0, 16.0) as usize;
+        EncodedToken {
+            ids: [field_id, tag_id, scope_id],
+            numbers,
+            live: (5 + tail) as u8,
+        }
+    }
+}
+
+impl TokenSink for FastSink<'_> {
+    type Token = EncodedToken;
+
+    #[inline]
+    fn push_raw(
+        &self,
+        out: &mut Vec<EncodedToken>,
+        field: &str,
+        tag: &str,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        amount: f32,
+    ) {
+        let field_id = self.lookup_prefixed("field/", field);
+        let tag_id = self.vocab.lookup(tag);
+        out.push(self.build_encoded(field_id, tag_id, path, depth, amount));
+    }
+
+    #[inline]
+    fn push_raw_prefixed_tag(
+        &self,
+        out: &mut Vec<EncodedToken>,
+        field: &str,
+        tag_prefix: &str,
+        tag_val: &str,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        amount: f32,
+    ) {
+        let field_id = self.lookup_prefixed("field/", field);
+        let tag_id = self.lookup_prefixed(tag_prefix, tag_val);
+        out.push(self.build_encoded(field_id, tag_id, path, depth, amount));
+    }
+
+    #[inline]
+    fn push_prewalked(&self, out: &mut Vec<EncodedToken>, pre: &PrewalkedTokens) {
+        out.extend_from_slice(&pre.tactical);
+    }
+
+    fn push_walked_value(
+        &self,
+        out: &mut Vec<EncodedToken>,
+        value: &Value,
+        field: &str,
+        path: &[PathSegment<'_>],
+        depth: usize,
+        roles: &HashMap<String, String>,
+    ) {
+        let mut specs = Vec::new();
+        walk_into(value, field, path, depth, roles, false, &mut specs);
+        for spec in &specs {
+            out.push(self.vocab.encode_token(spec));
+        }
+    }
+
+    #[inline]
+    fn push_token_spec(&self, out: &mut Vec<EncodedToken>, spec: TokenSpec) {
+        out.push(self.vocab.encode_token(&spec));
+    }
+}
+
+#[derive(Clone, Copy)]
+struct HandDetails {
+    retained: bool,
+    retain_granted: bool,
+    end_protected: bool,
+    free_cost: bool,
+    discount: i64,
+}
+
+enum DirectEntityKind {
+    Card {
+        cached: Arc<CachedCard>,
+        hand: Option<HandDetails>,
+        discard_top: bool,
+    },
+    Power {
+        cached: Arc<CachedPower>,
+        stacks: i64,
+        active_rem: Option<i64>,
+        source_kind: &'static str,
+        owner_role: &'static str,
+    },
+    Actor {
+        id: String,
+        pattern: Option<Arc<CachedEnemyPattern>>,
+        idle_status: Option<&'static str>,
+    },
+    Orb {
+        orb: OrbType,
+        capacity: i64,
+        remaining: i64,
+    },
+    Potion {
+        cached: Arc<CachedPotion>,
+        is_offer: bool,
+    },
+}
+
+struct DirectEntityEntry {
+    key: ElixirTerm,
+    role: &'static str,
+    zone: Option<&'static str>,
+    position: Option<usize>,
+    count: usize,
+    actor_resources: Option<ActorResourceSnapshot>,
+    kind: DirectEntityKind,
+}
+
+fn actor_snapshot_from_actor(actor: &Actor) -> ActorResourceSnapshot {
+    ActorResourceSnapshot {
+        hp: actor.hp,
+        max_hp: actor.max_hp,
+        block: actor.block,
+        energy: actor.energy,
+        strength: actor.strength,
+        weak: actor.weak,
+        vulnerable: actor.vulnerable,
+        miracles: actor.miracles,
+    }
+}
+
+fn emit_context_tokens<S: TokenSink>(
+    sink: &S,
+    combat: &Combat,
+    draw_count: usize,
+    draw_blocked: bool,
+    die_pending_slot: Option<usize>,
+    player_row: Option<usize>,
+) -> Vec<S::Token> {
+    let mut out = S::new_vec(48);
+    let p0: [PathSegment<'_>; 0] = [];
+    let p1 = [PathSegment::Field("entity")];
+    let p_die = [PathSegment::Field("entity"), PathSegment::Field("die")];
+
+    sink.push_raw(&mut out, "entity", "node/record", &p0, 0, 0.0);
+
+    // 1. die (sorted keys: face, initial, locked, pending)
+    sink.push_raw(&mut out, "die", "node/record", &p1, 1, 0.0);
+    if let Some(face) = combat.state.die.face {
+        sink.push_raw(
+            &mut out,
+            "face",
+            "atom/number",
+            &p_die,
+            2,
+            scale_value("face", face as f64),
+        );
+    }
+    if let Some(initial) = combat.state.die.initial {
+        sink.push_raw(
+            &mut out,
+            "initial",
+            "atom/number",
+            &p_die,
+            2,
+            scale_value("initial", initial as f64),
+        );
+    }
+    sink.push_raw(
+        &mut out,
+        "locked",
+        if combat.state.die.locked {
+            "enum/true"
+        } else {
+            "enum/false"
+        },
+        &p_die,
+        2,
+        0.0,
+    );
+    if let Some(slot) = die_pending_slot {
+        sink.push_raw(
+            &mut out,
+            "pending",
+            "atom/number",
+            &p_die,
+            2,
+            scale_value("pending", slot as f64),
+        );
+    }
+
+    // 2. draw_blocked
+    sink.push_raw(
+        &mut out,
+        "draw_blocked",
+        if draw_blocked {
+            "enum/true"
+        } else {
+            "enum/false"
+        },
+        &p1,
+        1,
+        0.0,
+    );
+
+    // 3. draw_count
+    sink.push_raw(
+        &mut out,
+        "draw_count",
+        "atom/number",
+        &p1,
+        1,
+        scale_value("draw_count", draw_count as f64),
+    );
+
+    // 4. phase
+    sink.push_raw_prefixed_tag(
+        &mut out,
+        "phase",
+        "enum/",
+        combat.phase.as_str(),
+        &p1,
+        1,
+        0.0,
+    );
+
+    // 5. player_block_cap
+    if let Ok(p) = combat.state.actor(&combat.player) {
+        if p.role == ActorRole::Player {
+            sink.push_raw(
+                &mut out,
+                "player_block_cap",
+                "atom/number",
+                &p1,
+                1,
+                scale_value("player_block_cap", Actor::PLAYER_BLOCK_CAP as f64),
+            );
+        }
+    }
+
+    // 6. player_row
+    if let Some(row) = player_row {
+        sink.push_raw(
+            &mut out,
+            "player_row",
+            "atom/number",
+            &p1,
+            1,
+            scale_value("player_row", row as f64),
+        );
+    }
+
+    // 7. rules (pre-walked static)
+    sink.push_prewalked(&mut out, prewalk_combat_rules());
+
+    // 8. turn
+    sink.push_raw(
+        &mut out,
+        "turn",
+        "atom/number",
+        &p1,
+        1,
+        scale_value("turn", combat.turn as f64),
+    );
+
+    out
+}
+
+fn emit_direct_entity_tokens<S: TokenSink>(
+    sink: &S,
+    entry: &DirectEntityEntry,
+    combat: &Combat,
+    actor_roles: &HashMap<String, String>,
+) -> (Vec<S::Token>, Option<u64>) {
+    let p0: [PathSegment<'_>; 0] = [];
+    let p1 = [PathSegment::Field("entity")];
+
+    match &entry.kind {
+        DirectEntityKind::Card {
+            cached,
+            hand,
+            discard_top,
+        } => {
+            let mut out = S::new_vec(cached.tokens.specs.len() + 8);
+            sink.push_raw(&mut out, "entity", "node/record", &p0, 0, 0.0);
+            if cached.tokens.can_reuse(actor_roles) {
+                sink.push_prewalked(&mut out, &cached.tokens);
+            } else {
+                sink.push_walked_value(&mut out, &cached.normalized, "card", &p1, 1, actor_roles);
+            }
+            let dedup_key = if let Some(h) = hand {
+                let p_zd = [
+                    PathSegment::Field("entity"),
+                    PathSegment::Field("zone_details"),
+                ];
+                sink.push_raw(&mut out, "zone_details", "node/record", &p1, 1, 0.0);
+                sink.push_raw(
+                    &mut out,
+                    "cost_discount",
+                    "quantity/energy",
+                    &p_zd,
+                    2,
+                    scale_value("energy", h.discount as f64),
+                );
+                sink.push_raw(
+                    &mut out,
+                    "end_protected",
+                    if h.end_protected {
+                        "enum/true"
+                    } else {
+                        "enum/false"
+                    },
+                    &p_zd,
+                    2,
+                    0.0,
+                );
+                sink.push_raw(
+                    &mut out,
+                    "free_cost",
+                    if h.free_cost {
+                        "enum/true"
+                    } else {
+                        "enum/false"
+                    },
+                    &p_zd,
+                    2,
+                    0.0,
+                );
+                sink.push_raw(
+                    &mut out,
+                    "retain_granted",
+                    if h.retain_granted {
+                        "enum/true"
+                    } else {
+                        "enum/false"
+                    },
+                    &p_zd,
+                    2,
+                    0.0,
+                );
+                sink.push_raw(
+                    &mut out,
+                    "retained",
+                    if h.retained {
+                        "enum/true"
+                    } else {
+                        "enum/false"
+                    },
+                    &p_zd,
+                    2,
+                    0.0,
+                );
+                if cached.tokens.can_reuse(actor_roles) && h.discount >= 0 && h.discount < 64 {
+                    let flags = (u64::from(h.retained))
+                        | (u64::from(h.retain_granted) << 1)
+                        | (u64::from(h.end_protected) << 2)
+                        | (u64::from(h.free_cost) << 3)
+                        | ((h.discount as u64) << 4);
+                    Some((1u64 << 56) | (flags << 32) | u64::from(cached.id))
+                } else {
+                    None
+                }
+            } else if *discard_top {
+                let p_zd = [
+                    PathSegment::Field("entity"),
+                    PathSegment::Field("zone_details"),
+                ];
+                sink.push_raw(&mut out, "zone_details", "node/record", &p1, 1, 0.0);
+                sink.push_raw(&mut out, "discard_top", "enum/true", &p_zd, 2, 0.0);
+                if cached.tokens.can_reuse(actor_roles) {
+                    Some((2u64 << 56) | u64::from(cached.id))
+                } else {
+                    None
+                }
+            } else if cached.tokens.can_reuse(actor_roles) {
+                Some((3u64 << 56) | u64::from(cached.id))
+            } else {
+                None
+            };
+            (out, dedup_key)
+        }
+        DirectEntityKind::Power {
+            cached,
+            stacks,
+            active_rem,
+            source_kind,
+            owner_role,
+        } => {
+            let mut out = S::new_vec(cached.tokens.specs.len() + 6);
+            let p_inst = [
+                PathSegment::Field("entity"),
+                PathSegment::Field("installed"),
+            ];
+            sink.push_raw(&mut out, "entity", "node/record", &p0, 0, 0.0);
+            sink.push_raw(&mut out, "installed", "node/record", &p1, 1, 0.0);
+            if let Some(rem) = active_rem {
+                sink.push_raw(
+                    &mut out,
+                    "active_uses_remaining",
+                    "atom/number",
+                    &p_inst,
+                    2,
+                    scale_value("active_uses_remaining", *rem as f64),
+                );
+            }
+            if cached.tokens.can_reuse(actor_roles) {
+                sink.push_prewalked(&mut out, &cached.tokens);
+            } else {
+                sink.push_walked_value(
+                    &mut out,
+                    &cached.normalized,
+                    "definition",
+                    &p_inst,
+                    2,
+                    actor_roles,
+                );
+            }
+            sink.push_raw_prefixed_tag(
+                &mut out,
+                "source_kind",
+                "enum/",
+                source_kind,
+                &p_inst,
+                2,
+                0.0,
+            );
+            sink.push_raw(
+                &mut out,
+                "stacks",
+                "atom/number",
+                &p_inst,
+                2,
+                scale_value("stacks", *stacks as f64),
+            );
+            sink.push_raw_prefixed_tag(&mut out, "owner_role", "enum/", owner_role, &p1, 1, 0.0);
+            (out, None)
+        }
+        DirectEntityKind::Actor {
+            id,
+            pattern,
+            idle_status,
+        } => {
+            let actor = &combat.state.actors[id];
+            let mut out = S::new_vec(64);
+            let p_actor = [PathSegment::Field("entity"), PathSegment::Field("actor")];
+            sink.push_raw(&mut out, "entity", "node/record", &p0, 0, 0.0);
+
+            // 1. actor (sorted remaining keys: enemy_traits, gold, hp_loss_cap_remaining,
+            //    hp_lost_this_turn, orb_board, orb_slots, orbs, role)
+            sink.push_raw(&mut out, "actor", "node/record", &p1, 1, 0.0);
+            sink.push_raw(&mut out, "enemy_traits", "atom/set", &p_actor, 2, 0.0);
+            for tr in &actor.enemy_traits {
+                let s = match tr {
+                    EnemyTrait::GuardedAlly => "guarded_ally",
+                };
+                sink.push_raw_prefixed_tag(&mut out, "member", "enum/", s, &p_actor, 3, 0.0);
+            }
+            sink.push_raw(
+                &mut out,
+                "gold",
+                "atom/number",
+                &p_actor,
+                2,
+                scale_value("gold", actor.gold as f64),
+            );
+            if let Some(cap) = actor.hp_loss_cap_remaining {
+                sink.push_raw(
+                    &mut out,
+                    "hp_loss_cap_remaining",
+                    "atom/number",
+                    &p_actor,
+                    2,
+                    scale_value("hp_loss_cap_remaining", cap as f64),
+                );
+            }
+            sink.push_raw(
+                &mut out,
+                "hp_lost_this_turn",
+                "atom/number",
+                &p_actor,
+                2,
+                scale_value("hp_lost_this_turn", actor.hp_lost_this_turn as f64),
+            );
+            if let Some(board) = actor.orb_board {
+                let bs = match board {
+                    OrbBoard::Defect => "defect",
+                    OrbBoard::Prismatic => "prismatic",
+                };
+                sink.push_raw_prefixed_tag(&mut out, "orb_board", "enum/", bs, &p_actor, 2, 0.0);
+            }
+            sink.push_raw(
+                &mut out,
+                "orb_slots",
+                "atom/number",
+                &p_actor,
+                2,
+                scale_value("orb_slots", actor.orb_slots as f64),
+            );
+            sink.push_raw(&mut out, "orbs", "atom/bag", &p_actor, 2, 0.0);
+            if !actor.orbs.is_empty() {
+                let mut dark = 0usize;
+                let mut frost = 0usize;
+                let mut lightning = 0usize;
+                for o in &actor.orbs {
+                    match o {
+                        OrbType::Dark => dark += 1,
+                        OrbType::Frost => frost += 1,
+                        OrbType::Lightning => lightning += 1,
+                    }
+                }
+                for (name, cnt) in [("dark", dark), ("frost", frost), ("lightning", lightning)] {
+                    if cnt > 0 {
+                        let mut spec =
+                            make_token("member", &prefixed("enum/", name), &p_actor, 3, 0.0);
+                        spec.numbers[4] *= scale_value("count", cnt as f64);
+                        sink.push_token_spec(&mut out, spec);
+                    }
+                }
+            }
+            let role_str = match actor.role {
+                ActorRole::Player => "player",
+                ActorRole::Enemy => "enemy",
+            };
+            sink.push_raw_prefixed_tag(&mut out, "role", "enum/", role_str, &p_actor, 2, 0.0);
+
+            // 2. intent
+            if let (Some(pat), Some(track)) = (pattern, combat.enemy_tracks.get(id)) {
+                if let Some(sel) = track.selection {
+                    let move_tokens = match sel.kind {
+                        EnemySelectionKind::Script => pat.script_move_tokens.get(sel.index),
+                        EnemySelectionKind::Die => pat.die_move_tokens.get(sel.index),
+                    };
+                    if let Some(mt) = move_tokens {
+                        if mt.can_reuse(actor_roles) {
+                            sink.push_prewalked(&mut out, &mt.before_idle);
+                            if let Some(st) = idle_status {
+                                let p_int =
+                                    [PathSegment::Field("entity"), PathSegment::Field("intent")];
+                                sink.push_raw_prefixed_tag(
+                                    &mut out,
+                                    "idle_status",
+                                    "enum/",
+                                    st,
+                                    &p_int,
+                                    2,
+                                    0.0,
+                                );
+                            }
+                            sink.push_prewalked(&mut out, &mt.after_idle);
+                        } else {
+                            let mv_val = match sel.kind {
+                                EnemySelectionKind::Script => &pat.script_moves[sel.index],
+                                EnemySelectionKind::Die => &pat.die_moves[sel.index],
+                            };
+                            let mut val = (**mv_val).clone();
+                            if let Value::Object(ref mut m) = val {
+                                m.insert("idle_status".to_owned(), json!(idle_status));
+                            }
+                            sink.push_walked_value(&mut out, &val, "intent", &p1, 1, actor_roles);
+                        }
+                    }
+                }
+            }
+
+            // 3. pattern
+            if let Some(pat) = pattern {
+                if pat.pattern_tokens.can_reuse(actor_roles) {
+                    sink.push_prewalked(&mut out, &pat.pattern_tokens);
+                } else {
+                    sink.push_walked_value(
+                        &mut out,
+                        &pat.normalized,
+                        "pattern",
+                        &p1,
+                        1,
+                        actor_roles,
+                    );
+                }
+            }
+
+            // 4. poison
+            if let Some(&poison) = combat.state.poison.get(id) {
+                sink.push_raw(
+                    &mut out,
+                    "poison",
+                    "atom/number",
+                    &p1,
+                    1,
+                    scale_value("poison", poison as f64),
+                );
+            }
+
+            // 5. resource_caps (sorted keys: block?, energy, gold?, hp, miracles?, orbs?, strength, vulnerable, weak)
+            let p_rc = [
+                PathSegment::Field("entity"),
+                PathSegment::Field("resource_caps"),
+            ];
+            let is_player = actor.role == ActorRole::Player;
+            sink.push_raw(&mut out, "resource_caps", "node/record", &p1, 1, 0.0);
+            if is_player {
+                sink.push_raw(
+                    &mut out,
+                    "block",
+                    "atom/number",
+                    &p_rc,
+                    2,
+                    scale_value("block", Actor::PLAYER_BLOCK_CAP as f64),
+                );
+            }
+            sink.push_raw(
+                &mut out,
+                "energy",
+                "atom/number",
+                &p_rc,
+                2,
+                scale_value("energy", Actor::ENERGY_CAP as f64),
+            );
+            if is_player {
+                sink.push_raw(
+                    &mut out,
+                    "gold",
+                    "atom/number",
+                    &p_rc,
+                    2,
+                    scale_value("gold", Actor::GOLD_CAP as f64),
+                );
+            }
+            sink.push_raw(
+                &mut out,
+                "hp",
+                "atom/number",
+                &p_rc,
+                2,
+                scale_value("hp", actor.max_hp as f64),
+            );
+            if is_player {
+                sink.push_raw(
+                    &mut out,
+                    "miracles",
+                    "atom/number",
+                    &p_rc,
+                    2,
+                    scale_value("miracles", Actor::MIRACLE_CAP as f64),
+                );
+                sink.push_raw(
+                    &mut out,
+                    "orbs",
+                    "atom/number",
+                    &p_rc,
+                    2,
+                    scale_value("orbs", actor.orb_slots as f64),
+                );
+            }
+            sink.push_raw(
+                &mut out,
+                "strength",
+                "atom/number",
+                &p_rc,
+                2,
+                scale_value("strength", Status::STRENGTH_CAP as f64),
+            );
+            sink.push_raw(
+                &mut out,
+                "vulnerable",
+                "atom/number",
+                &p_rc,
+                2,
+                scale_value("vulnerable", Status::VULNERABLE_CAP as f64),
+            );
+            sink.push_raw(
+                &mut out,
+                "weak",
+                "atom/number",
+                &p_rc,
+                2,
+                scale_value("weak", Status::WEAK_CAP as f64),
+            );
+
+            // 6. shivs
+            if let Some(&shivs) = combat.state.shivs.get(id) {
+                sink.push_raw(
+                    &mut out,
+                    "shivs",
+                    "atom/number",
+                    &p1,
+                    1,
+                    scale_value("shivs", shivs as f64),
+                );
+            }
+
+            // 7. stance (sorted keys: end_turn_damage, exit_energy, hit_bonus, stance)
+            if let Some(&stance) = combat.state.stances.get(id) {
+                let p_st = [PathSegment::Field("entity"), PathSegment::Field("stance")];
+                sink.push_raw(&mut out, "stance", "node/record", &p1, 1, 0.0);
+                sink.push_raw(
+                    &mut out,
+                    "end_turn_damage",
+                    "quantity/damage",
+                    &p_st,
+                    2,
+                    scale_value("damage", stance.end_turn_damage() as f64),
+                );
+                sink.push_raw(
+                    &mut out,
+                    "exit_energy",
+                    "quantity/energy",
+                    &p_st,
+                    2,
+                    scale_value("energy", stance.exit_energy() as f64),
+                );
+                sink.push_raw(
+                    &mut out,
+                    "hit_bonus",
+                    "quantity/damage",
+                    &p_st,
+                    2,
+                    scale_value("damage", stance.hit_bonus() as f64),
+                );
+                let sname = match stance {
+                    Stance::Neutral => "neutral",
+                    Stance::Calm => "calm",
+                    Stance::Wrath => "wrath",
+                };
+                sink.push_raw_prefixed_tag(&mut out, "stance", "enum/", sname, &p_st, 2, 0.0);
+            }
+
+            // 8. track (sorted keys: forced_index?, selection?, turns_taken)
+            if let Some(track) = combat.enemy_tracks.get(id) {
+                let p_tr = [PathSegment::Field("entity"), PathSegment::Field("track")];
+                sink.push_raw(&mut out, "track", "node/record", &p1, 1, 0.0);
+                if let Some(fi) = track.forced_index {
+                    sink.push_raw(
+                        &mut out,
+                        "forced_index",
+                        "atom/number",
+                        &p_tr,
+                        2,
+                        scale_value("forced_index", fi as f64),
+                    );
+                }
+                if let Some(sel) = track.selection {
+                    let p_sel = [
+                        PathSegment::Field("entity"),
+                        PathSegment::Field("track"),
+                        PathSegment::Field("selection"),
+                    ];
+                    sink.push_raw(&mut out, "selection", "node/record", &p_tr, 2, 0.0);
+                    sink.push_raw(
+                        &mut out,
+                        "index",
+                        "atom/number",
+                        &p_sel,
+                        3,
+                        scale_value("index", sel.index as f64),
+                    );
+                    let kind_str = match sel.kind {
+                        EnemySelectionKind::Script => "script",
+                        EnemySelectionKind::Die => "die",
+                    };
+                    sink.push_raw_prefixed_tag(&mut out, "kind", "enum/", kind_str, &p_sel, 3, 0.0);
+                }
+                sink.push_raw(
+                    &mut out,
+                    "turns_taken",
+                    "atom/number",
+                    &p_tr,
+                    2,
+                    scale_value("turns_taken", track.turns_taken as f64),
+                );
+            }
+
+            (out, None)
+        }
+        DirectEntityKind::Orb {
+            orb,
+            capacity,
+            remaining,
+        } => {
+            let pre = prewalk_orb_effects(*orb);
+            let mut out = S::new_vec(pre.specs.len() + 6);
+            let p_sup = [
+                PathSegment::Field("entity"),
+                PathSegment::Field("orb_supply"),
+            ];
+            sink.push_raw(&mut out, "entity", "node/record", &p0, 0, 0.0);
+            sink.push_raw_prefixed_tag(
+                &mut out,
+                "orb",
+                "enum/",
+                OrbsOps::orb_type_name(*orb),
+                &p1,
+                1,
+                0.0,
+            );
+            sink.push_prewalked(&mut out, pre);
+            sink.push_raw(&mut out, "orb_supply", "node/record", &p1, 1, 0.0);
+            sink.push_raw(
+                &mut out,
+                "capacity",
+                "atom/number",
+                &p_sup,
+                2,
+                scale_value("capacity", *capacity as f64),
+            );
+            sink.push_raw(
+                &mut out,
+                "remaining",
+                "atom/number",
+                &p_sup,
+                2,
+                scale_value("remaining", *remaining as f64),
+            );
+            (out, None)
+        }
+        DirectEntityKind::Potion { cached, is_offer } => {
+            let pre = if *is_offer {
+                &cached.offer_tokens
+            } else {
+                &cached.potion_tokens
+            };
+            let mut out = S::new_vec(pre.specs.len() + 1);
+            sink.push_raw(&mut out, "entity", "node/record", &p0, 0, 0.0);
+            if pre.can_reuse(actor_roles) {
+                sink.push_prewalked(&mut out, pre);
+                let tag = if *is_offer { 5u64 } else { 4u64 };
+                (out, Some((tag << 56) | u64::from(cached.id)))
+            } else {
+                let field = if *is_offer { "potion_offer" } else { "potion" };
+                sink.push_walked_value(&mut out, &cached.normalized, field, &p1, 1, actor_roles);
+                (out, None)
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_direct_tactical_action<S: TokenSink>(
+    sink: &S,
+    combat: &Combat,
+    reference: &CombatActionRef,
+    preview: &ActionPreview,
+    roles: &HashMap<String, String>,
+    actor_ids: &[String],
+    enemy_ids: &[String],
+    alive_before: &HashMap<String, bool>,
+    slots: &HashMap<ElixirTerm, i32>,
+    cache: &StaticObservationCache,
+) -> Result<
+    (
+        Vec<S::Token>,
+        [f32; ACTION_SCALAR_WIDTH],
+        Vec<ActionJoin>,
+        Vec<[f32; ACTOR_DELTA_WIDTH]>,
+        Vec<f32>,
+    ),
+    String,
+> {
+    let (copies, explicit_target, energy) = tactical_selection(reference);
+    let kind = reference.kind();
+
+    let mut source_keys: Vec<ElixirTerm> = copies
+        .iter()
+        .map(|c| ElixirTerm::tuple2(ElixirTerm::atom("card"), ElixirTerm::Str(c.clone())))
+        .collect();
+    if let Some(potion_key) = tactical_potion(reference) {
+        source_keys.push(potion_key);
+    }
+
+    let affected_enemies: Vec<&String> = enemy_ids
+        .iter()
+        .filter(|id| preview.consequence.targets.contains_key(*id))
+        .collect();
+
+    let target_keys: Vec<ElixirTerm> = match explicit_target {
+        ExplicitTarget::Single(ref t) if affected_enemies.len() <= 1 => {
+            vec![ElixirTerm::tuple2(
+                ElixirTerm::atom("actor"),
+                ElixirTerm::Str(t.clone()),
+            )]
+        }
+        ExplicitTarget::NonActor if affected_enemies.len() <= 1 => Vec::new(),
+        _ => affected_enemies
+            .iter()
+            .map(|id| ElixirTerm::tuple2(ElixirTerm::atom("actor"), ElixirTerm::Str((*id).clone())))
+            .collect(),
+    };
+
+    let route_keys: Vec<ElixirTerm> = if matches!(kind, "choose_cards" | "choose_scry_discards") {
+        combat
+            .state
+            .pending_choice
+            .as_ref()
+            .map(|ch| {
+                ch.candidates
+                    .iter()
+                    .filter_map(|c| match c {
+                        ChoiceCandidate::Id(id) if !copies.iter().any(|sel| sel == id) => {
+                            Some(ElixirTerm::tuple2(
+                                ElixirTerm::atom("card"),
+                                ElixirTerm::Str(id.clone()),
+                            ))
+                        }
+                        _ => None,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+
+    let channels: [&[ElixirTerm]; 3] = [&source_keys, &target_keys, &route_keys];
+    let mut channel_counts = [0usize; 3];
+    let mut joins = Vec::new();
+    for (ch_idx, keys) in channels.iter().enumerate() {
+        let mut freq: BTreeMap<i32, usize> = BTreeMap::new();
+        let mut count = 0usize;
+        for key in *keys {
+            if let Some(&slot) = slots.get(key) {
+                *freq.entry(slot).or_insert(0) += 1;
+                count += 1;
+            }
+        }
+        channel_counts[ch_idx] = count;
+        if count > 0 {
+            for (slot, n) in freq {
+                joins.push(ActionJoin {
+                    slot,
+                    channel: ch_idx as i32,
+                    weight: (n as f64 / count as f64) as f32,
+                });
+            }
+        }
+    }
+
+    let incoming = preview.enemy_turn.as_ref().and_then(|e| e.incoming_hp_loss);
+    let after_loss = preview.enemy_turn.as_ref().and_then(|e| e.after_hp_loss);
+    let prevented = preview
+        .enemy_turn
+        .as_ref()
+        .and_then(|e| e.prevented_hp_loss);
+    let end_turn = preview.consequence.end_turn.as_ref();
+    let number = tactical_action_number(reference);
+    let unknown_draws = preview
+        .consequence
+        .boundary
+        .get("unknown_draws_remaining")
+        .and_then(Value::as_i64)
+        .unwrap_or(0);
+
+    let status = preview.consequence.status.as_str();
+    let mut scalars = [0.0f32; ACTION_SCALAR_WIDTH];
+    scalars[0] = flag(status == "resolved");
+    scalars[1] = flag(status == "requires_choice" || status == "requires_run_choice");
+    scalars[2] = flag(status == "requires_chance");
+    scalars[3] = flag(status == "requires_reaction");
+    scalars[4] = (channel_counts[0] as f64 / 8.0) as f32;
+    scalars[5] = (channel_counts[1] as f64 / 8.0) as f32;
+    scalars[6] = (channel_counts[2] as f64 / 32.0) as f32;
+    scalars[7] = flag(number.is_some());
+    scalars[8] = flag(kind == "play");
+    scalars[9] = flag(energy.is_some());
+    scalars[10] = scale_value("energy", energy.unwrap_or(0) as f64);
+    scalars[11] = flag(kind == "end_turn");
+    scalars[12] = flag(incoming.is_some());
+    scalars[13] = scale_value("hp", incoming.unwrap_or(0) as f64);
+    scalars[14] = flag(after_loss.is_some());
+    scalars[15] = scale_value("hp", after_loss.unwrap_or(0) as f64);
+    scalars[16] = flag(prevented.is_some());
+    scalars[17] = scale_value("hp", prevented.unwrap_or(0) as f64);
+    scalars[18] = flag(preview.consequence.outcome == "won");
+    scalars[19] = flag(preview.consequence.outcome == "lost");
+    scalars[20] = flag(end_turn.and_then(|e| e.survives_enemy_turn) == Some(true));
+    scalars[21] = scale_value(
+        "hp",
+        end_turn
+            .and_then(|e| e.net_hp_loss_if_end_turn)
+            .unwrap_or(0) as f64,
+    );
+    scalars[22] = scale_value("count", preview.consequence.known_cards_drawn_count as f64);
+    scalars[23] = scale_value("count", unknown_draws as f64);
+
+    let mut deltas = Vec::with_capacity(actor_ids.len());
+    let mut affected = Vec::with_capacity(actor_ids.len());
+    for id in actor_ids {
+        let alive_b = alive_before.get(id).copied().unwrap_or(false);
+        let (d, aff) = build_actor_delta(
+            preview.consequence.actors.get(id),
+            preview.consequence.targets.get(id),
+            alive_b,
+        );
+        deltas.push(d);
+        affected.push(aff);
+    }
+
+    // Emit action tokens directly in exact alphabetical key order:
+    // action_detail, action_kind, action_source, boundary, queued_reactions, stance, tokens_cleared
+    let mut tokens = S::new_vec(24);
+    let p0: [PathSegment<'_>; 0] = [];
+    let p_act = [PathSegment::Field("action")];
+    let p_det = [
+        PathSegment::Field("action"),
+        PathSegment::Field("action_detail"),
+    ];
+    let p_phase = [
+        PathSegment::Field("action"),
+        PathSegment::Field("action_detail"),
+        PathSegment::Field("phase"),
+    ];
+    let p_stance = [PathSegment::Field("action"), PathSegment::Field("stance")];
+
+    sink.push_raw(&mut tokens, "action", "node/record", &p0, 0, 0.0);
+
+    // 1. action_detail (sorted keys: action_number?, card_play_budget_delta, card_play_budget_spent,
+    //    phase { after, before }, poison_pool_remaining_delta, shiv_delta, shiv_overflow_count, shivs_gained)
+    sink.push_raw(&mut tokens, "action_detail", "node/record", &p_act, 1, 0.0);
+    if let Some(n) = number {
+        sink.push_raw(
+            &mut tokens,
+            "action_number",
+            "atom/number",
+            &p_det,
+            2,
+            scale_value("action_number", n as f64),
+        );
+    }
+    sink.push_raw(
+        &mut tokens,
+        "card_play_budget_delta",
+        "atom/number",
+        &p_det,
+        2,
+        scale_value(
+            "card_play_budget_delta",
+            preview.consequence.card_play_budget_delta as f64,
+        ),
+    );
+    sink.push_raw(
+        &mut tokens,
+        "card_play_budget_spent",
+        "atom/number",
+        &p_det,
+        2,
+        scale_value(
+            "card_play_budget_spent",
+            preview.consequence.card_play_budget_spent as f64,
+        ),
+    );
+    sink.push_raw(&mut tokens, "phase", "node/record", &p_det, 2, 0.0);
+    sink.push_raw_prefixed_tag(
+        &mut tokens,
+        "after",
+        "enum/",
+        &preview.consequence.phase.after,
+        &p_phase,
+        3,
+        0.0,
+    );
+    sink.push_raw_prefixed_tag(
+        &mut tokens,
+        "before",
+        "enum/",
+        &preview.consequence.phase.before,
+        &p_phase,
+        3,
+        0.0,
+    );
+    sink.push_raw(
+        &mut tokens,
+        "poison_pool_remaining_delta",
+        "atom/number",
+        &p_det,
+        2,
+        scale_value(
+            "poison_pool_remaining_delta",
+            preview.consequence.poison_pool_remaining_delta as f64,
+        ),
+    );
+    sink.push_raw(
+        &mut tokens,
+        "shiv_delta",
+        "atom/number",
+        &p_det,
+        2,
+        scale_value("shiv_delta", preview.consequence.shiv_delta as f64),
+    );
+    sink.push_raw(
+        &mut tokens,
+        "shiv_overflow_count",
+        "atom/number",
+        &p_det,
+        2,
+        scale_value(
+            "shiv_overflow_count",
+            preview.consequence.shiv_overflow_count as f64,
+        ),
+    );
+    sink.push_raw(
+        &mut tokens,
+        "shivs_gained",
+        "atom/number",
+        &p_det,
+        2,
+        scale_value("shivs_gained", preview.consequence.shivs_gained as f64),
+    );
+
+    // 2. action_kind
+    sink.push_raw_prefixed_tag(&mut tokens, "action_kind", "enum/", kind, &p_act, 1, 0.0);
+
+    // 3. action_source (only non-Null for Reaction, DieControl, UseRelic, ActivatePower, ChooseOption)
+    if matches!(
+        reference,
+        CombatActionRef::Reaction(_)
+            | CombatActionRef::DieControl { .. }
+            | CombatActionRef::UseRelic(_)
+            | CombatActionRef::ActivatePower(_)
+            | CombatActionRef::ChooseOption(_)
+    ) {
+        let src = direct_action_source(combat, reference, cache)?;
+        if !src.is_null() {
+            sink.push_walked_value(&mut tokens, &src, "action_source", &p_act, 1, roles);
+        }
+    }
+
+    // 4. boundary
+    sink.push_walked_value(
+        &mut tokens,
+        &preview.consequence.boundary,
+        "boundary",
+        &p_act,
+        1,
+        roles,
+    );
+
+    // 5. queued_reactions
+    if preview.consequence.queued_reactions.items.is_empty() {
+        let tag = if preview.consequence.queued_reactions.ordering == "ordered" {
+            "atom/sequence"
+        } else {
+            "atom/set"
+        };
+        sink.push_raw(&mut tokens, "queued_reactions", tag, &p_act, 1, 0.0);
+    } else {
+        let qr = serde_json::to_value(&preview.consequence.queued_reactions).unwrap_or(Value::Null);
+        sink.push_walked_value(&mut tokens, &qr, "queued_reactions", &p_act, 1, roles);
+    }
+
+    // 6. stance (sorted keys: after, before)
+    sink.push_raw(&mut tokens, "stance", "node/record", &p_act, 1, 0.0);
+    sink.push_raw_prefixed_tag(
+        &mut tokens,
+        "after",
+        "enum/",
+        &preview.consequence.stance.after,
+        &p_stance,
+        2,
+        0.0,
+    );
+    sink.push_raw_prefixed_tag(
+        &mut tokens,
+        "before",
+        "enum/",
+        &preview.consequence.stance.before,
+        &p_stance,
+        2,
+        0.0,
+    );
+
+    // 7. tokens_cleared
+    let has_cleared = actor_ids.iter().any(|id| {
+        preview
+            .consequence
+            .targets
+            .get(id)
+            .is_some_and(|t| !t.tokens_cleared.is_empty())
+    });
+    if has_cleared {
+        let cleared: Vec<Value> = actor_ids
+            .iter()
+            .filter_map(|id| {
+                let t = preview.consequence.targets.get(id)?;
+                if t.tokens_cleared.is_empty() {
+                    return None;
+                }
+                let pos = enemy_ids.iter().position(|e| e == id);
+                Some(json!({
+                    "actor_role": roles.get(id).map(String::as_str).unwrap_or("enemy"),
+                    "position": pos,
+                    "counts": t.tokens_cleared,
+                }))
+            })
+            .collect();
+        sink.push_walked_value(
+            &mut tokens,
+            &Value::Array(cleared),
+            "tokens_cleared",
+            &p_act,
+            1,
+            roles,
+        );
+    }
+
+    Ok((tokens, scalars, joins, deltas, affected))
+}
+
+fn prepare_combat_frame_generic<S: TokenSink>(
+    sink: &S,
+    combat: &Combat,
+    references: &[CombatActionRef],
+    previews: &[ActionPreview],
+    cache: &StaticObservationCache,
+) -> Result<
+    (
+        Vec<([f32; ENTITY_FIELD_WIDTH], Vec<S::Token>, Option<u64>)>,
+        Vec<i32>,
+        Vec<(
+            Vec<S::Token>,
+            [f32; ACTION_SCALAR_WIDTH],
+            Vec<ActionJoin>,
+            Vec<[f32; ACTOR_DELTA_WIDTH]>,
+            Vec<f32>,
+        )>,
+    ),
+    String,
+> {
+    if references.len() != previews.len() {
+        return Err("each candidate requires a preview".to_owned());
+    }
+
+    let state = &combat.state;
+    let player = combat.player.as_str();
+
+    let mut actor_roles: HashMap<String, String> = HashMap::with_capacity(state.actors.len());
+    let mut alive_before: HashMap<String, bool> = HashMap::with_capacity(state.actors.len());
+    for (id, actor) in &state.actors {
+        let role = if id == player {
+            "self"
+        } else {
+            match actor.role {
+                ActorRole::Player => "player",
+                ActorRole::Enemy => "enemy",
+            }
+        };
+        actor_roles.insert(id.clone(), role.to_owned());
+        alive_before.insert(id.clone(), actor.hp > 0);
+    }
+
+    let enemy_ids = &combat.enemy_order;
+    let positions: HashMap<&str, usize> = enemy_ids
+        .iter()
+        .enumerate()
+        .map(|(idx, id)| (id.as_str(), idx))
+        .collect();
+
+    let mut actor_ids: Vec<String> = Vec::with_capacity(state.actors.len());
+    actor_ids.push(player.to_owned());
+    actor_ids.extend(enemy_ids.iter().cloned());
+    for id in state.actors.keys() {
+        if id != player && !enemy_ids.contains(id) {
+            actor_ids.push(id.clone());
+        }
+    }
+
+    let zones = state.zones(player)?;
+    let discard_top = zones.discard.last().map(String::as_str);
+
+    let mut entries: Vec<DirectEntityEntry> = Vec::with_capacity(32);
+
+    // 1. Cards (non-supply directly, supply collapsed by cached card ID)
+    let mut supply_groups: HashMap<u32, (Arc<CachedCard>, Vec<ElixirTerm>)> = HashMap::new();
+    for zone in ZONES {
+        match zone {
+            "hand" => {
+                for copy in &zones.hand {
+                    let card = combat.catalog.card_in_state(state, copy)?;
+                    let cached = cache.cached_card(card)?;
+                    let hand = Some(HandDetails {
+                        retained: zones.retained.contains(copy),
+                        retain_granted: zones.retain_grants.contains(copy),
+                        end_protected: combat.end_protected.contains(copy),
+                        free_cost: zones.free_grants.contains(copy),
+                        discount: zones.cost_discounts.get(copy).copied().unwrap_or(0),
+                    });
+                    entries.push(DirectEntityEntry {
+                        key: ElixirTerm::tuple2(
+                            ElixirTerm::atom("card"),
+                            ElixirTerm::Str(copy.clone()),
+                        ),
+                        role: "card",
+                        zone: Some("hand"),
+                        position: None,
+                        count: 1,
+                        actor_resources: None,
+                        kind: DirectEntityKind::Card {
+                            cached,
+                            hand,
+                            discard_top: false,
+                        },
+                    });
+                }
+            }
+            "known_top" | "playing" | "scry" => {
+                let pile = match zone {
+                    "known_top" => &zones.known_top,
+                    "playing" => &zones.playing,
+                    "scry" => &zones.scry,
+                    _ => unreachable!(),
+                };
+                for (pos, copy) in pile.iter().enumerate() {
+                    let card = combat.catalog.card_in_state(state, copy)?;
+                    let cached = cache.cached_card(card)?;
+                    entries.push(DirectEntityEntry {
+                        key: ElixirTerm::tuple2(
+                            ElixirTerm::atom("card"),
+                            ElixirTerm::Str(copy.clone()),
+                        ),
+                        role: "card",
+                        zone: Some(zone),
+                        position: Some(pos),
+                        count: 1,
+                        actor_resources: None,
+                        kind: DirectEntityKind::Card {
+                            cached,
+                            hand: None,
+                            discard_top: false,
+                        },
+                    });
+                }
+            }
+            "supply" => {
+                for copy in &zones.supply {
+                    let card = combat.catalog.card_in_state(state, copy)?;
+                    let cached = cache.cached_card(card)?;
+                    let key =
+                        ElixirTerm::tuple2(ElixirTerm::atom("card"), ElixirTerm::Str(copy.clone()));
+                    supply_groups
+                        .entry(cached.id)
+                        .and_modify(|(_, keys)| keys.push(key.clone()))
+                        .or_insert_with(|| (cached, vec![key]));
+                }
+            }
+            _ => {
+                let pile = match zone {
+                    "known_draw" => &zones.known_draw,
+                    "discard" => &zones.discard,
+                    "exhaust" => &zones.exhaust,
+                    "attached" => &zones.attached,
+                    "powers" => &zones.powers,
+                    _ => continue,
+                };
+                for copy in pile {
+                    let card = combat.catalog.card_in_state(state, copy)?;
+                    let cached = cache.cached_card(card)?;
+                    let is_dtop = zone == "discard" && discard_top == Some(copy.as_str());
+                    entries.push(DirectEntityEntry {
+                        key: ElixirTerm::tuple2(
+                            ElixirTerm::atom("card"),
+                            ElixirTerm::Str(copy.clone()),
+                        ),
+                        role: "card",
+                        zone: Some(zone),
+                        position: None,
+                        count: 1,
+                        actor_resources: None,
+                        kind: DirectEntityKind::Card {
+                            cached,
+                            hand: None,
+                            discard_top: is_dtop,
+                        },
+                    });
+                }
+            }
+        }
+    }
+    for (_, (cached, mut keys)) in supply_groups {
+        keys.sort();
+        let count = keys.len();
+        entries.push(DirectEntityEntry {
+            key: ElixirTerm::List(keys),
+            role: "card",
+            zone: Some("supply"),
+            position: None,
+            count,
+            actor_resources: None,
+            kind: DirectEntityKind::Card {
+                cached,
+                hand: None,
+                discard_top: false,
+            },
+        });
+    }
+
+    // 2. Powers / Relics (grouped into per-owner bags matching project_state)
+    for (owner, owner_powers) in &state.powers {
+        let owner_role: &'static str = if owner == player {
+            "self"
+        } else {
+            match state.actors.get(owner).map(|a| a.role) {
+                Some(ActorRole::Player) => "player",
+                _ => "enemy",
+            }
+        };
+        let pos = positions.get(owner.as_str()).copied();
+        let mut bag: HashMap<
+            (u32, i64, Option<Option<i64>>, &'static str),
+            (Arc<CachedPower>, usize),
+        > = HashMap::new();
+        for (key, pentry) in owner_powers {
+            let cached = cache.cached_power(&pentry.definition)?;
+            let active_rem = if pentry.definition.active.is_some() {
+                Some(ActivePowerOps::remaining(state, owner, key))
+            } else {
+                None
+            };
+            let sk = source_kind_for(key);
+            bag.entry((cached.id, pentry.stacks, active_rem, sk))
+                .and_modify(|(_, c)| *c += 1)
+                .or_insert_with(|| (cached, 1));
+        }
+        for ((_, stacks, active_rem, sk), (cached, count)) in bag {
+            let role = if sk == "relic" { "relic" } else { "power" };
+            // Build exact canonical_term for the installed power map using cached definition term.
+            let mut pairs = Vec::with_capacity(4);
+            if let Some(rem_opt) = active_rem {
+                pairs.push(ElixirTerm::tuple2(
+                    ElixirTerm::atom("active_uses_remaining"),
+                    match rem_opt {
+                        Some(rem) => ElixirTerm::Int(rem),
+                        None => ElixirTerm::atom("nil"),
+                    },
+                ));
+            }
+            pairs.push(ElixirTerm::tuple2(
+                ElixirTerm::atom("definition"),
+                (*cached.canonical_term).clone(),
+            ));
+            pairs.push(ElixirTerm::tuple2(
+                ElixirTerm::atom("source_kind"),
+                ElixirTerm::atom(sk),
+            ));
+            pairs.push(ElixirTerm::tuple2(
+                ElixirTerm::atom("stacks"),
+                ElixirTerm::Int(stacks),
+            ));
+            let power_term = ElixirTerm::tuple2(ElixirTerm::atom("map"), ElixirTerm::List(pairs));
+            let key = ElixirTerm::tuple4(
+                ElixirTerm::atom("power"),
+                ElixirTerm::opt_int(pos),
+                ElixirTerm::atom(owner_role),
+                power_term,
+            );
+            entries.push(DirectEntityEntry {
+                key,
+                role,
+                zone: None,
+                position: pos,
+                count,
+                actor_resources: None,
+                kind: DirectEntityKind::Power {
+                    cached,
+                    stacks,
+                    active_rem: active_rem.flatten(),
+                    source_kind: sk,
+                    owner_role,
+                },
+            });
+        }
+    }
+
+    // 3. Orbs (only when player has orb_slots > 0)
+    if state.actors.get(player).is_some_and(|a| a.orb_slots > 0) {
+        for orb in [OrbType::Dark, OrbType::Frost, OrbType::Lightning] {
+            let name = OrbsOps::orb_type_name(orb);
+            entries.push(DirectEntityEntry {
+                key: ElixirTerm::tuple2(ElixirTerm::atom("orb"), ElixirTerm::atom(name)),
+                role: "context",
+                zone: None,
+                position: None,
+                count: 1,
+                actor_resources: None,
+                kind: DirectEntityKind::Orb {
+                    orb,
+                    capacity: OrbsOps::supply_cap(orb) as i64,
+                    remaining: OrbsOps::remaining(state, orb) as i64,
+                },
+            });
+        }
+    }
+
+    // 4. Actors
+    let host = m2b_host();
+    for id in &actor_ids {
+        let actor = state
+            .actors
+            .get(id)
+            .ok_or_else(|| format!("missing actor {id}"))?;
+        let role_str = match actor.role {
+            ActorRole::Player => "player",
+            ActorRole::Enemy => "enemy",
+        };
+        let pos = positions.get(id.as_str()).copied();
+        let (pattern, idle_status) = if let Some(pat) = combat.enemy_rules.get(id) {
+            let cached_pat = cache.cached_enemy_pattern(pat)?;
+            let status = match combat.enemy_tracks.get(id).and_then(|t| t.selection) {
+                None => None,
+                Some(_) => {
+                    let track = &combat.enemy_tracks[id];
+                    let mv = EnemyPatternOps::move_for(pat, track)?;
+                    EnemyMoveOps::idle_status(
+                        mv,
+                        state,
+                        &EnemyIntentOps::bindings(id, player),
+                        &host,
+                    )?
+                }
+            };
+            (Some(cached_pat), status)
+        } else {
+            (None, None)
+        };
+        entries.push(DirectEntityEntry {
+            key: ElixirTerm::tuple2(ElixirTerm::atom("actor"), ElixirTerm::Str(id.clone())),
+            role: role_str,
+            zone: None,
+            position: pos,
+            count: 1,
+            actor_resources: Some(actor_snapshot_from_actor(actor)),
+            kind: DirectEntityKind::Actor {
+                id: id.clone(),
+                pattern,
+                idle_status,
+            },
+        });
+    }
+
+    // 5. Potions & potion offers
+    if let Some(inv) = state.potions.get(player) {
+        for (idx, p) in inv.items.iter().enumerate() {
+            let cached = cache.cached_potion(p)?;
+            entries.push(DirectEntityEntry {
+                key: ElixirTerm::tuple2(ElixirTerm::atom("potion"), ElixirTerm::Int(idx as i64)),
+                role: "context",
+                zone: None,
+                position: Some(idx),
+                count: 1,
+                actor_resources: None,
+                kind: DirectEntityKind::Potion {
+                    cached,
+                    is_offer: false,
+                },
+            });
+        }
+    }
+    if let Some(offers) = state.potion_offers.get(player) {
+        for (idx, p) in offers.iter().enumerate() {
+            let cached = cache.cached_potion(p)?;
+            entries.push(DirectEntityEntry {
+                key: ElixirTerm::tuple2(
+                    ElixirTerm::atom("potion_offer"),
+                    ElixirTerm::Int(idx as i64),
+                ),
+                role: "context",
+                zone: None,
+                position: Some(idx),
+                count: 1,
+                actor_resources: None,
+                kind: DirectEntityKind::Potion {
+                    cached,
+                    is_offer: true,
+                },
+            });
+        }
+    }
+
+    // Sort in exact Elixir `board/2` order
+    entries.sort_by(|a, b| {
+        a.role
+            .cmp(b.role)
+            .then_with(|| a.zone.unwrap_or("nil").cmp(b.zone.unwrap_or("nil")))
+            .then_with(|| ElixirTerm::opt_int(a.position).cmp(&ElixirTerm::opt_int(b.position)))
+            .then_with(|| a.key.cmp(&b.key))
+    });
+
+    // Context entity (slot 0)
+    let die_pending_slot = if state.die.pending.is_some() && !state.die_controls.is_empty() {
+        let die_id = state.die.pending.as_deref().unwrap();
+        let mut keyed: Vec<(Value, bool, &String)> = state
+            .die_controls
+            .iter()
+            .map(|(id, ctrl)| {
+                let mut val = crate::mechanics::die_control_mechanics(ctrl);
+                if let Value::Object(ref mut m) = val {
+                    let used = state.die_control_uses.get(id).copied().unwrap_or(0);
+                    m.insert(
+                        "uses_remaining".to_owned(),
+                        crate::mechanics::literal_q("count", (ctrl.max_uses - used).max(0)),
+                    );
+                }
+                (val, id.as_str() == die_id, id)
+            })
+            .collect();
+        keyed.sort_by(|(ra, pa, ida), (rb, pb, idb)| {
+            crate::model_observation::cmp_elixir_value(ra, rb)
+                .then_with(|| pa.cmp(pb))
+                .then_with(|| ida.cmp(idb))
+        });
+        keyed.iter().position(|(_, _, id)| id.as_str() == die_id)
+    } else {
+        None
+    };
+
+    let ctx_fields = build_entity_fields_inner("context", None, None, 1, None);
+    let ctx_tokens = emit_context_tokens(
+        sink,
+        combat,
+        zones.draw.len(),
+        zones.draw_blocked,
+        die_pending_slot,
+        state.enemy_layout.player_rows.get(player).copied(),
+    );
+
+    let mut out_entities = Vec::with_capacity(entries.len() + 1);
+    out_entities.push((ctx_fields, ctx_tokens, None));
+
+    let mut slots: HashMap<ElixirTerm, i32> = HashMap::with_capacity(entries.len());
+    for (idx, entry) in entries.into_iter().enumerate() {
+        let slot = (idx + 1) as i32;
+        let fields = build_entity_fields_inner(
+            entry.role,
+            entry.zone,
+            entry.position,
+            entry.count,
+            entry.actor_resources.as_ref(),
+        );
+        let (tokens, dedup_key) = emit_direct_entity_tokens(sink, &entry, combat, &actor_roles);
+        match entry.key {
+            ElixirTerm::List(keys) => {
+                for k in keys {
+                    slots.insert(k, slot);
+                }
+            }
+            single => {
+                slots.insert(single, slot);
+            }
+        }
+        out_entities.push((fields, tokens, dedup_key));
+    }
+
+    let mut out_actions = Vec::with_capacity(references.len());
+    for (reference, preview) in references.iter().zip(previews.iter()) {
+        out_actions.push(build_direct_tactical_action(
+            sink,
+            combat,
+            reference,
+            preview,
+            &actor_roles,
+            &actor_ids,
+            enemy_ids,
+            &alive_before,
+            &slots,
+            cache,
+        )?);
+    }
+
+    let actors = actor_ids
+        .iter()
+        .map(|id| {
+            let key = ElixirTerm::tuple2(ElixirTerm::atom("actor"), ElixirTerm::Str(id.clone()));
+            slots
+                .get(&key)
+                .copied()
+                .ok_or_else(|| format!("missing actor slot for {id}"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+
+    Ok((out_entities, actors, out_actions))
+}
+
+/// Builds a tactical `PreparedFrame` directly from `&Combat` + `(actions, previews)` +
+/// `&StaticObservationCache`, bypassing `observe_combat_with_cache` JSON materialization.
+///
+/// Bit-for-bit identical to `prepare_tactical_frame(&observe_combat_with_cache(combat, cache), actions, previews)`.
+pub fn prepare_combat_frame_direct(
+    combat: &Combat,
+    references: &[CombatActionRef],
+    previews: &[ActionPreview],
+    cache: &StaticObservationCache,
+) -> Result<PreparedFrame, String> {
+    let (entities_raw, actors, actions_raw) =
+        prepare_combat_frame_generic(&SpecSink, combat, references, previews, cache)?;
+    let entities = entities_raw
+        .into_iter()
+        .map(|(fields, tokens, _)| PreparedEntity { fields, tokens })
+        .collect();
+    let actions = actions_raw
+        .into_iter()
+        .map(
+            |(tokens, scalars, joins, deltas, affected)| PreparedAction {
+                tokens,
+                scalars,
+                joins,
+                deltas,
+                affected,
+            },
+        )
+        .collect();
+    Ok(PreparedFrame {
+        entities,
+        actors,
+        actions,
+    })
+}
+
+/// Builds a pre-tokenized `FastPreparedFrame` directly from `&Combat` + `(actions, previews)` +
+/// `&StaticObservationCache` with zero JSON observation and zero `String` allocations for tokens.
+pub fn prepare_combat_fast_frame(
+    combat: &Combat,
+    references: &[CombatActionRef],
+    previews: &[ActionPreview],
+    cache: &StaticObservationCache,
+) -> Result<FastPreparedFrame, String> {
+    let sink = FastSink {
+        vocab: tactical_vocab(),
+    };
+    let (entities_raw, actors, actions_raw) =
+        prepare_combat_frame_generic(&sink, combat, references, previews, cache)?;
+    let entities = entities_raw
+        .into_iter()
+        .map(|(fields, tokens, dedup_key)| FastPreparedEntity {
+            fields,
+            tokens,
+            dedup_key,
+        })
+        .collect();
+    let actions = actions_raw
+        .into_iter()
+        .map(
+            |(tokens, scalars, joins, deltas, affected)| FastPreparedAction {
+                tokens,
+                scalars,
+                joins,
+                deltas,
+                affected,
+            },
+        )
+        .collect();
+    Ok(FastPreparedFrame {
+        entities,
+        actors,
+        actions,
+    })
 }

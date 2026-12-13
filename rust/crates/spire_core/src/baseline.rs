@@ -29,14 +29,29 @@ pub fn greedy(combat: &Combat) -> Result<CombatActionRef, String> {
 /// Selects the highest-scoring action from `frame` with first-wins tie-breaking,
 /// matching `SpireML.Tactical.Baseline.greedy_action/1`.
 pub fn greedy_action(frame: &PositionFrame) -> Result<CombatActionRef, String> {
-    if frame.actions.is_empty() {
+    let player = frame
+        .observation
+        .get("player")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "position frame observation missing player".to_owned())?;
+    greedy_action_direct(player, &frame.actions, &frame.previews)
+}
+
+/// Selects the highest-scoring action directly from `(player, actions, previews)`
+/// without requiring a materialized JSON observation.
+pub fn greedy_action_direct(
+    player: &str,
+    actions: &[CombatActionRef],
+    previews: &[ActionPreview],
+) -> Result<CombatActionRef, String> {
+    if actions.is_empty() {
         return Err("position frame has no legal actions".to_owned());
     }
-    if frame.actions.len() != frame.previews.len() {
+    if actions.len() != previews.len() {
         return Err("position frame actions and previews length mismatch".to_owned());
     }
 
-    let scores = action_scores(frame)?;
+    let scores = action_scores_direct(player, actions, previews)?;
     let mut best_idx = 0usize;
     let mut best_score = scores[0];
     for (idx, &s) in scores.iter().enumerate().skip(1) {
@@ -45,7 +60,7 @@ pub fn greedy_action(frame: &PositionFrame) -> Result<CombatActionRef, String> {
             best_idx = idx;
         }
     }
-    Ok(frame.actions[best_idx].clone())
+    Ok(actions[best_idx].clone())
 }
 
 /// Computes the one-step heuristic score for each action in `frame`.
@@ -55,11 +70,17 @@ pub fn action_scores(frame: &PositionFrame) -> Result<Vec<f64>, String> {
         .get("player")
         .and_then(Value::as_str)
         .ok_or_else(|| "position frame observation missing player".to_owned())?;
+    action_scores_direct(player, &frame.actions, &frame.previews)
+}
 
-    let incoming = frame
-        .actions
+fn action_scores_direct(
+    player: &str,
+    actions: &[CombatActionRef],
+    previews: &[ActionPreview],
+) -> Result<Vec<f64>, String> {
+    let incoming = actions
         .iter()
-        .zip(frame.previews.iter())
+        .zip(previews.iter())
         .find_map(|(action, preview)| {
             if *action == CombatActionRef::EndTurn {
                 preview
@@ -73,10 +94,9 @@ pub fn action_scores(frame: &PositionFrame) -> Result<Vec<f64>, String> {
         })
         .unwrap_or(0);
 
-    frame
-        .actions
+    actions
         .iter()
-        .zip(frame.previews.iter())
+        .zip(previews.iter())
         .map(|(action, preview)| score(action, preview, player, incoming, 1.25))
         .collect()
 }

@@ -21,6 +21,14 @@ pub struct TokenSpec {
     pub numbers: [f32; TOKEN_NUMBER_WIDTH],
 }
 
+/// Pre-tokenized mechanics token with resolved vocabulary IDs and live number count.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EncodedToken {
+    pub ids: [i32; 3],
+    pub numbers: [f32; TOKEN_NUMBER_WIDTH],
+    pub live: u8,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct PreparedEntity {
     pub fields: [f32; ENTITY_FIELD_WIDTH],
@@ -48,6 +56,33 @@ pub struct PreparedFrame {
     pub entities: Vec<PreparedEntity>,
     pub actors: Vec<i32>,
     pub actions: Vec<PreparedAction>,
+}
+
+/// Pre-tokenized entity for zero-JSON, zero-String-lookup `B=1` tactical inference.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FastPreparedEntity {
+    pub fields: [f32; ENTITY_FIELD_WIDTH],
+    pub tokens: Vec<EncodedToken>,
+    /// Optional O(1) deduplication key for static/identical entities (e.g. duplicate cards).
+    pub dedup_key: Option<u64>,
+}
+
+/// Pre-tokenized action for zero-JSON, zero-String-lookup `B=1` tactical inference.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FastPreparedAction {
+    pub tokens: Vec<EncodedToken>,
+    pub scalars: [f32; ACTION_SCALAR_WIDTH],
+    pub joins: Vec<ActionJoin>,
+    pub deltas: Vec<[f32; ACTOR_DELTA_WIDTH]>,
+    pub affected: Vec<f32>,
+}
+
+/// Pre-tokenized tactical frame ready for direct `B=1` inference without `Sti2Batch` packing.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FastPreparedFrame {
+    pub entities: Vec<FastPreparedEntity>,
+    pub actors: Vec<i32>,
+    pub actions: Vec<FastPreparedAction>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -103,6 +138,26 @@ impl Vocab {
 
     pub fn lookup(&self, key: &str) -> i32 {
         self.map.get(key).copied().unwrap_or(UNKNOWN_TOKEN_ID)
+    }
+
+    pub fn encode_token(&self, spec: &TokenSpec) -> EncodedToken {
+        let tail = (spec.numbers[2] * 16.0).round().clamp(0.0, 16.0) as usize;
+        let live = 5 + tail;
+        let mut numbers = [0.0f32; TOKEN_NUMBER_WIDTH];
+        numbers[..live].copy_from_slice(&spec.numbers[..live]);
+        EncodedToken {
+            ids: [
+                self.lookup(&spec.field),
+                self.lookup(&spec.tag),
+                self.lookup(&spec.scope),
+            ],
+            numbers,
+            live: live as u8,
+        }
+    }
+
+    pub fn encode_tokens(&self, specs: &[TokenSpec]) -> Vec<EncodedToken> {
+        specs.iter().map(|s| self.encode_token(s)).collect()
     }
 
     pub fn vocab_size(&self) -> usize {

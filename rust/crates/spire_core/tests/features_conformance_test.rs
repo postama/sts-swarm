@@ -431,6 +431,31 @@ fn compare_batches_eps(a: &Sti2Batch, b: &Sti2Batch, eps: f32) -> bool {
 fn verify_combat_parity(label: &str, combat: &Combat) -> PreparedFrame {
     let pos_frame = position::frame(combat).expect("rust position::frame");
     let rust_prepared = prepare_position_frame(&pos_frame).expect("rust prepare_position_frame");
+    let empty_cache = spire_core::model_observation::StaticObservationCache::new();
+    let cache =
+        spire_core::model_observation::StaticObservationCache::global().unwrap_or(&empty_cache);
+    let direct_pos =
+        position::previews_with_cache(combat, cache, spire_core::position::FrameOptions::default())
+            .expect("rust position::previews_with_cache");
+    assert_eq!(
+        direct_pos.actions, pos_frame.actions,
+        "[{label}] direct actions mismatch"
+    );
+    assert_eq!(
+        direct_pos.previews, pos_frame.previews,
+        "[{label}] direct previews mismatch"
+    );
+    let direct_prepared = spire_core::features::prepare_combat_frame_direct(
+        combat,
+        &direct_pos.actions,
+        &direct_pos.previews,
+        cache,
+    )
+    .expect("rust prepare_combat_frame_direct");
+    assert_eq!(
+        direct_prepared, rust_prepared,
+        "[{label}] prepare_combat_frame_direct mismatch vs prepare_position_frame"
+    );
     let rust_sti2 = pack_sti2(&[rust_prepared.clone()], tactical_vocab()).expect("rust pack_sti2");
 
     let combat_doc: Value =

@@ -11,7 +11,7 @@ use crate::baseline;
 use crate::belief::{self, KnownDeck};
 use crate::catalog::Potion;
 use crate::consequence::{Consequence, RunConsequence, RunOrCombatConsequence};
-use crate::features::{prepare_position_frame, ElixirTerm};
+use crate::features::{prepare_combat_frame_direct, prepare_position_frame, ElixirTerm};
 use crate::merchant::ShopAction;
 use crate::model_observation::{
     engine_combat_action_with_cache, engine_run_action, observe_run_with_cache, CombatActionRef,
@@ -19,7 +19,7 @@ use crate::model_observation::{
 };
 use crate::nn::CampaignModel;
 use crate::policy::{self, PolicyMode, PolicySelection};
-use crate::position::{self, FrameOptions, PositionFrame, PositionOutcome};
+use crate::position::{self, ActionPreview, FrameOptions, PositionFrame, PositionOutcome};
 use crate::rng::Rng;
 use crate::run::{Run, RunAction, RunPhase};
 use crate::run_event::EventPayment;
@@ -29,7 +29,7 @@ use crate::run_map::{ActRegion, RoomKind};
 use crate::run_rewards::{RewardAction, RewardClaim, RewardKind};
 use crate::search::{self, SearchConfig, SearchGuideOutput};
 use crate::tensor::{strategic_vocab, tactical_vocab, PreparedFrame};
-use crate::types::{ChooseEnemyTarget, CombatAction};
+use crate::types::{ChooseEnemyTarget, Combat, CombatAction};
 
 /// Default campaign decision limit matching `SpireSwarm.CampaignSelfPlay.@limit`.
 pub const DEFAULT_DECISION_LIMIT: usize = 2_000;
@@ -187,6 +187,40 @@ pub trait CampaignDriver {
     fn predict_tactical(&mut self, frame: &PositionFrame) -> Result<SearchGuideOutput, String>;
 
     fn record_tactical(&mut self, frame: &PositionFrame) -> Result<Self::TacticalRecord, String>;
+
+    /// Optional fast path bypassing JSON observation construction.
+    fn predict_tactical_direct(
+        &mut self,
+        combat: &Combat,
+        actions: &[CombatActionRef],
+        previews: &[ActionPreview],
+        cache: &StaticObservationCache,
+    ) -> Result<SearchGuideOutput, String> {
+        let obs = crate::model_observation::observe_combat_with_cache(combat, cache)?;
+        let frame = PositionFrame {
+            observation: obs,
+            actions: actions.to_vec(),
+            previews: previews.to_vec(),
+        };
+        self.predict_tactical(&frame)
+    }
+
+    /// Optional fast path bypassing JSON observation construction when recording tactical frames.
+    fn record_tactical_direct(
+        &mut self,
+        combat: &Combat,
+        actions: &[CombatActionRef],
+        previews: &[ActionPreview],
+        cache: &StaticObservationCache,
+    ) -> Result<Self::TacticalRecord, String> {
+        let obs = crate::model_observation::observe_combat_with_cache(combat, cache)?;
+        let frame = PositionFrame {
+            observation: obs,
+            actions: actions.to_vec(),
+            previews: previews.to_vec(),
+        };
+        self.record_tactical(&frame)
+    }
 }
 
 /// Standard [`CampaignDriver`] backed directly by an in-memory [`CampaignModel`],
@@ -233,6 +267,31 @@ impl CampaignDriver for ModelCampaignDriver<'_> {
 
     fn record_tactical(&mut self, frame: &PositionFrame) -> Result<Self::TacticalRecord, String> {
         prepare_position_frame(frame)
+    }
+
+    fn predict_tactical_direct(
+        &mut self,
+        combat: &Combat,
+        actions: &[CombatActionRef],
+        previews: &[ActionPreview],
+        cache: &StaticObservationCache,
+    ) -> Result<SearchGuideOutput, String> {
+        let prepared = prepare_combat_frame_direct(combat, actions, previews, cache)?;
+        let pred = self
+            .model
+            .tactical
+            .try_predict_frame(&prepared, tactical_vocab())?;
+        Ok(SearchGuideOutput::from(pred))
+    }
+
+    fn record_tactical_direct(
+        &mut self,
+        combat: &Combat,
+        actions: &[CombatActionRef],
+        previews: &[ActionPreview],
+        cache: &StaticObservationCache,
+    ) -> Result<Self::TacticalRecord, String> {
+        prepare_combat_frame_direct(combat, actions, previews, cache)
     }
 }
 
@@ -564,7 +623,7 @@ fn run_campaign_inner<D: CampaignDriver>(
                         .as_deref_mut()
                         .ok_or_else(|| "campaign driver is required".to_owned())?;
                     let frame =
-                        position::frame_with_cache(combat, cache, search_config.frame_options)?;
+                        position::previews_with_cache(combat, cache, search_config.frame_options)?;
                     update_known_deck(&mut known_deck, combat)?;
 
                     let (selected, policy_vec, fallback) = if frame.actions.len() == 1 {
@@ -574,11 +633,14 @@ fn run_campaign_inner<D: CampaignDriver>(
                             deck: known_deck.iter().cloned().collect(),
                             potion_pool: config.potion_pool.clone(),
                         };
-                        if !position::is_terminal(combat)
-                            && belief::accounted_obs(&frame.observation, &known)?
-                        {
-                            let mut guide = |f: &PositionFrame| drv.predict_tactical(f);
-                            let res = search::run_search_with_cache(
+                        if !position::is_terminal(combat) && belief::accounted(combat, &known)? {
+                            let mut guide =
+                                |c: &Combat,
+                                 actions: &[CombatActionRef],
+                                 previews: &[ActionPreview]| {
+                                    drv.predict_tactical_direct(c, actions, previews, cache)
+                                };
+                            let res = search::run_search_direct(
                                 combat,
                                 &known,
                                 Some(&frame),
@@ -602,7 +664,11 @@ fn run_campaign_inner<D: CampaignDriver>(
                             };
                             (idx, res.policy, false)
                         } else {
-                            let greedy = baseline::greedy_action(&frame)?;
+                            let greedy = baseline::greedy_action_direct(
+                                &combat.player,
+                                &frame.actions,
+                                &frame.previews,
+                            )?;
                             let idx = frame.actions.iter().position(|a| *a == greedy).ok_or_else(
                                 || "greedy fallback action missing from frame".to_owned(),
                             )?;
@@ -613,7 +679,12 @@ fn run_campaign_inner<D: CampaignDriver>(
                     };
 
                     if config.collect {
-                        let recorded = drv.record_tactical(&frame)?;
+                        let recorded = drv.record_tactical_direct(
+                            combat,
+                            &frame.actions,
+                            &frame.previews,
+                            cache,
+                        )?;
                         combat_decisions.push(PendingTactical {
                             frame: recorded,
                             policy: policy_vec,

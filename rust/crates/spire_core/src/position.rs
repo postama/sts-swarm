@@ -89,6 +89,13 @@ pub struct PositionFrame {
     pub previews: Vec<ActionPreview>,
 }
 
+/// Lightweight tactical decision frame without a materialized JSON observation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectPositionFrame {
+    pub actions: Vec<CombatActionRef>,
+    pub previews: Vec<ActionPreview>,
+}
+
 /// Returns `true` when combat has reached `:won` or `:lost`.
 pub fn is_terminal(combat: &Combat) -> bool {
     matches!(combat.phase, CombatPhase::Won | CombatPhase::Lost)
@@ -201,6 +208,71 @@ pub fn frame_from_observation(
     let empty = StaticObservationCache::new();
     let cache = StaticObservationCache::global().unwrap_or(&empty);
     frame_from_observation_with_cache(combat, obs, cache, opts)
+}
+
+/// Computes sorted legal `CombatActionRef`s and `ActionPreview`s directly from `combat`
+/// without constructing the full JSON observation.
+pub fn previews_with_cache(
+    combat: &Combat,
+    cache: &StaticObservationCache,
+    opts: FrameOptions,
+) -> Result<DirectPositionFrame, String> {
+    let pairs = combat_action_pairs_with_cache(combat, cache)?;
+    let mut actions: Vec<CombatActionRef> = Vec::with_capacity(pairs.len());
+    let mut unique_actions: Vec<&CombatAction> = Vec::with_capacity(pairs.len());
+    for (r, a) in &pairs {
+        if actions.last() != Some(r) {
+            actions.push(r.clone());
+            unique_actions.push(a);
+        }
+    }
+    let previews = build_previews(combat, &unique_actions, opts)?;
+    Ok(DirectPositionFrame { actions, previews })
+}
+
+fn build_previews(
+    combat: &Combat,
+    engine_actions: &[&CombatAction],
+    opts: FrameOptions,
+) -> Result<Vec<ActionPreview>, String> {
+    let incoming = pass_loss(combat)?;
+    let mut previews = Vec::with_capacity(engine_actions.len());
+    for &action in engine_actions {
+        let (consequence, transition) = Consequence::preview_with_transition(combat, action)?;
+
+        let enemy_turn = match (
+            action,
+            consequence.status.as_str(),
+            consequence.outcome.as_str(),
+        ) {
+            (CombatAction::EndTurn, _, _) => Some(EnemyTurnPreview::new(incoming, incoming)),
+            (_, "resolved", "won") => Some(EnemyTurnPreview::new(incoming, Some(0))),
+            (_, "resolved", _) => {
+                let after_loss = if incoming.is_some() {
+                    pass_loss(transition_combat(&transition))?
+                } else {
+                    None
+                };
+                Some(EnemyTurnPreview::new(incoming, after_loss))
+            }
+            (_, "requires_choice", _) if incoming.is_some() => {
+                let after_loss = public_choice_loss(
+                    &transition,
+                    combat.turn,
+                    opts.public_choice_depth,
+                    opts.public_choice_width,
+                )?;
+                Some(EnemyTurnPreview::new(incoming, after_loss))
+            }
+            _ => None,
+        };
+
+        previews.push(ActionPreview {
+            consequence,
+            enemy_turn,
+        });
+    }
+    Ok(previews)
 }
 
 fn frame_from_observation_with_cache(

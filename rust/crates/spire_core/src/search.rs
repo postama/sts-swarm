@@ -10,12 +10,12 @@ use std::collections::HashMap;
 
 use crate::baseline;
 use crate::belief::{self, KnownDeck};
-use crate::features::prepare_position_frame;
+use crate::features::prepare_combat_frame_direct;
 use crate::model_observation::{
-    observation_key, CombatActionRef, ObservationKey, StaticObservationCache,
+    combat_obs_key, CombatActionRef, CombatObsKey, StaticObservationCache,
 };
 use crate::nn::{Prediction, Stw2Model};
-use crate::position::{self, FrameOptions, PositionFrame};
+use crate::position::{self, ActionPreview, DirectPositionFrame, FrameOptions, PositionFrame};
 use crate::rng::Rng;
 use crate::tensor::tactical_vocab;
 use crate::types::Combat;
@@ -113,7 +113,7 @@ where
 }
 
 /// Runs single-player PUCT search directly against an in-memory [`Stw2Model`],
-/// avoiding any `STI2` base64/JSON round-trip.
+/// avoiding any `STI2` base64/JSON round-trip and JSON observation materialization.
 pub fn run_search_with_model(
     combat: &Combat,
     known: &KnownDeck,
@@ -124,12 +124,27 @@ pub fn run_search_with_model(
     cache: &StaticObservationCache,
 ) -> Result<SearchResult, String> {
     let vocab = tactical_vocab();
-    let mut guide = |frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
-        let prepared = prepare_position_frame(frame)?;
+    let root_direct = root_frame.map(|f| DirectPositionFrame {
+        actions: f.actions.clone(),
+        previews: f.previews.clone(),
+    });
+    let mut guide = |c: &Combat,
+                     actions: &[CombatActionRef],
+                     previews: &[ActionPreview]|
+     -> Result<SearchGuideOutput, String> {
+        let prepared = prepare_combat_frame_direct(c, actions, previews, cache)?;
         let pred = model.try_predict_frame(&prepared, vocab)?;
         Ok(SearchGuideOutput::from(pred))
     };
-    run_search_with_cache(combat, known, root_frame, rng, &mut guide, config, cache)
+    run_search_direct(
+        combat,
+        known,
+        root_direct.as_ref(),
+        rng,
+        &mut guide,
+        config,
+        cache,
+    )
 }
 
 /// Runs single-player PUCT search with an explicit [`StaticObservationCache`].
@@ -157,6 +172,56 @@ where
         }
     };
 
+    let root_direct = DirectPositionFrame {
+        actions: root.actions.clone(),
+        previews: root.previews.clone(),
+    };
+    let mut is_root = true;
+    let mut direct_guide = |c: &Combat,
+                            _actions: &[CombatActionRef],
+                            _previews: &[ActionPreview]|
+     -> Result<SearchGuideOutput, String> {
+        if is_root {
+            is_root = false;
+            return guide(root);
+        }
+        let frame = position::frame_with_cache(c, cache, config.frame_options)?;
+        guide(&frame)
+    };
+    run_search_direct(
+        combat,
+        known,
+        Some(&root_direct),
+        rng,
+        &mut direct_guide,
+        config,
+        cache,
+    )
+}
+
+/// Zero-JSON-observation PUCT search using typed [`CombatObsKey`] transposition keys
+/// and direct `(Combat, actions, previews)` guide evaluation.
+pub fn run_search_direct<F>(
+    combat: &Combat,
+    known: &KnownDeck,
+    root_frame: Option<&DirectPositionFrame>,
+    rng: &mut Rng,
+    guide: &mut F,
+    config: &SearchConfig,
+    cache: &StaticObservationCache,
+) -> Result<SearchResult, String>
+where
+    F: FnMut(&Combat, &[CombatActionRef], &[ActionPreview]) -> Result<SearchGuideOutput, String>,
+{
+    let owned_root;
+    let root = match root_frame {
+        Some(frame) => frame,
+        None => {
+            owned_root = position::previews_with_cache(combat, cache, config.frame_options)?;
+            &owned_root
+        }
+    };
+
     if config.simulations == 0
         || config.depth == 0
         || root.actions.is_empty()
@@ -167,8 +232,8 @@ where
         );
     }
 
-    if !belief::accounted_obs(&root.observation, known)? {
-        let best = baseline::greedy_action(root)?;
+    if !belief::accounted(combat, known)? {
+        let best = baseline::greedy_action_direct(&combat.player, &root.actions, &root.previews)?;
         let visits: Vec<(CombatActionRef, usize)> = root
             .actions
             .iter()
@@ -189,14 +254,14 @@ where
         });
     }
 
-    let prepared_belief = belief::prepare_obs(combat, &root.observation, known)?;
+    let prepared_belief = belief::prepare(combat, known)?;
 
     // Exact RNG stream parity with `SpireML.Tactical.Search.run/5`:
     // 1) Draw 1 next53 for root edge shuffle.
     // 2) Evaluate root guide.
     // 3) Apply Dirichlet(1.0) noise (consuming N rng.random() draws) or floor_priors.
     let shuffle_seed = rng.next53() as i64;
-    let root_pred = guide(root)?;
+    let root_pred = guide(combat, &root.actions, &root.previews)?;
     if root_pred.policy.len() != root.actions.len() {
         return Err(format!(
             "tactical guide returned {} priors for {} actions",
@@ -211,8 +276,9 @@ where
         floor_priors(&root_pred.policy)
     };
 
-    let root_key = observation_key(&root.observation);
-    let mut tree: HashMap<ObservationKey, SearchNode> = HashMap::new();
+    let mut trigger_memo = HashMap::new();
+    let (root_key, _) = combat_obs_key(combat, cache, &mut trigger_memo)?;
+    let mut tree: HashMap<CombatObsKey, SearchNode> = HashMap::new();
     let mut root_shuffle_rng = Rng::new(shuffle_seed);
     tree.insert(
         root_key.clone(),
@@ -229,7 +295,7 @@ where
         let sim_seed = rng.next53() as i64;
         let mut local_rng = Rng::new(sim_seed);
         let sample = belief::sample_prepared(combat, &prepared_belief, &mut local_rng)?;
-        let _value = visit(
+        let _value = visit_direct(
             sample,
             &mut tree,
             guide,
@@ -238,6 +304,7 @@ where
             config.exploration,
             cache,
             config.frame_options,
+            &mut trigger_memo,
         )?;
     }
 
@@ -280,36 +347,38 @@ where
     })
 }
 
+type TriggerMemo = HashMap<(usize, Vec<String>, Vec<(String, i64)>, Vec<(String, i64)>), String>;
+
 #[allow(clippy::too_many_arguments)]
-fn visit<F>(
+fn visit_direct<F>(
     combat: Combat,
-    tree: &mut HashMap<ObservationKey, SearchNode>,
+    tree: &mut HashMap<CombatObsKey, SearchNode>,
     guide: &mut F,
     local_rng: &mut Rng,
     depth: usize,
     exploration: f64,
     cache: &StaticObservationCache,
     frame_options: FrameOptions,
+    trigger_memo: &mut TriggerMemo,
 ) -> Result<[f64; 2], String>
 where
-    F: FnMut(&PositionFrame) -> Result<SearchGuideOutput, String>,
+    F: FnMut(&Combat, &[CombatActionRef], &[ActionPreview]) -> Result<SearchGuideOutput, String>,
 {
     if position::is_terminal(&combat) {
         return outcome_value(&combat);
     }
 
-    let obs = position::observe_with_cache(&combat, cache)?;
-    if obs.actions.is_empty() {
+    let (key, actions) = combat_obs_key(&combat, cache, trigger_memo)?;
+    if actions.is_empty() {
         return outcome_value(&combat);
     }
 
     if depth == 0 {
-        let frame = position::frame_from_observation(&combat, obs, frame_options)?;
-        let pred = guide(&frame)?;
+        let frame = position::previews_with_cache(&combat, cache, frame_options)?;
+        let pred = guide(&combat, &frame.actions, &frame.previews)?;
         return Ok(pred.value);
     }
 
-    let key = observation_key(&obs.observation);
     if let Some(current) = tree.get(&key) {
         let first_play_value = if current.visits == 0 {
             current.initial
@@ -336,7 +405,7 @@ where
 
         let action = current.edges[best_idx].action.clone();
         let next_combat = position::step_owned_with_cache(combat, &action, cache)?;
-        let value = visit(
+        let value = visit_direct(
             next_combat,
             tree,
             guide,
@@ -345,6 +414,7 @@ where
             exploration,
             cache,
             frame_options,
+            trigger_memo,
         )?;
         let score = utility(value);
 
@@ -358,8 +428,8 @@ where
         node.total += score;
         Ok(value)
     } else {
-        let frame = position::frame_from_observation(&combat, obs, frame_options)?;
-        let pred = guide(&frame)?;
+        let frame = position::previews_with_cache(&combat, cache, frame_options)?;
+        let pred = guide(&combat, &frame.actions, &frame.previews)?;
         if pred.policy.len() != frame.actions.len() {
             return Err(format!(
                 "tactical guide returned {} priors for {} actions",

@@ -116,7 +116,7 @@ impl Status {
 }
 
 /// Resource-bearing combat participant (`Spire.Actor`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Actor {
     pub role: ActorRole,
     pub hp: i64,
@@ -358,7 +358,7 @@ impl Die {
 }
 
 /// Per-actor turn counters (`Spire.TurnStats`, 11 nonnegative fields).
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 pub struct TurnStats {
     pub cards_played: i64,
     pub attacks_played: i64,
@@ -414,7 +414,7 @@ impl TurnStats {
 }
 
 /// Combat-lifetime resource history (`Spire.CombatStats`, 3 nonnegative fields).
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 pub struct CombatStats {
     pub hp_lost: i64,
     pub rounds_started: i64,
@@ -441,7 +441,7 @@ impl CombatStats {
 }
 
 /// Public enemy row membership and shared bosses (`Spire.EnemyLayout`).
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 pub struct EnemyLayout {
     pub rows: BTreeMap<String, usize>,
     pub bosses: Vec<String>,
@@ -833,21 +833,48 @@ pub enum CombatPhase {
     Lost,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+impl CombatPhase {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Setup => "setup",
+            Self::StartTurn => "start_turn",
+            Self::Draw => "draw",
+            Self::Roll => "roll",
+            Self::DieModify => "die_modify",
+            Self::DieLock => "die_lock",
+            Self::IntentEffects => "intent_effects",
+            Self::StartWindow => "start_window",
+            Self::Facing => "facing",
+            Self::ChooseFacing => "choose_facing",
+            Self::Play => "play",
+            Self::Discard => "discard",
+            Self::EnemyReset => "enemy_reset",
+            Self::EnemyNext => "enemy_next",
+            Self::EnemyBody => "enemy_body",
+            Self::EnemyAfter => "enemy_after",
+            Self::EnemyExpiry => "enemy_expiry",
+            Self::CombatEnd => "combat_end",
+            Self::Won => "won",
+            Self::Lost => "lost",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum EnemySelectionKind {
     Script,
     Die,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct EnemyTrackSelection {
     pub kind: EnemySelectionKind,
     pub index: usize,
 }
 
 /// Enemy action track (`Spire.EnemyTrack`).
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 pub struct EnemyTrack {
     pub turns_taken: usize,
     pub forced_index: Option<usize>,
