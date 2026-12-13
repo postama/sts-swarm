@@ -19,6 +19,7 @@ use crate::catalog::{
 };
 use crate::combat::CombatTransition;
 use crate::resolver::{BlockedEffect, DieOps, TraceEvent};
+use crate::run::{Run, RunAction, RunTransition};
 use crate::state::State;
 use crate::types::{
     Actor, Combat, CombatAction, CombatPhase, PendingReaction, RuntimeRule, Stance,
@@ -134,6 +135,28 @@ pub struct EndTurnConsequence {
     pub ethereal_exhausts: usize,
 }
 
+/// Single-step run consequence preview matching `Spire.Consequence.preview(%Run{}, action)`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RunConsequence {
+    pub scope: String,
+    pub status: String,
+    pub boundary: Value,
+    pub phase: PhaseTransition,
+    pub actors: BTreeMap<String, ActorConsequence>,
+    pub carried_deck_size_delta: i64,
+    pub relic_count_delta: i64,
+    pub keys_gained: Value,
+}
+
+/// Result returned by `Consequence::preview_run`: either combat-scoped consequences for
+/// `RunAction::Combat`, or run-scoped consequences for all other `RunAction` variants.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum RunOrCombatConsequence {
+    Combat(Box<Consequence>),
+    Run(RunConsequence),
+}
+
 impl Consequence {
     /// Previews the single-step consequences of `action` on `combat` (`Spire.Consequence.preview/2`).
     pub fn preview(combat: &Combat, action: &CombatAction) -> Result<Self, String> {
@@ -151,11 +174,69 @@ impl Consequence {
         let consequence = combat_features(combat, &transition, action)?;
         Ok((consequence, transition))
     }
+
+    /// Previews a single-step `RunAction` on a `Run` (`Spire.Consequence.preview(%Run{}, action)`).
+    /// Delegates `RunAction::Combat` directly to combat feature extraction.
+    #[inline(never)]
+    pub fn preview_run(run: &Run, action: &RunAction) -> Result<RunOrCombatConsequence, String> {
+        if let RunAction::Combat(ca) = action {
+            let combat = run
+                .combat
+                .as_ref()
+                .ok_or_else(|| "combat action requires active combat".to_owned())?;
+            return Ok(RunOrCombatConsequence::Combat(Box::new(Self::preview(
+                combat, ca,
+            )?)));
+        }
+        let transition = run.clone().preview_transition(action)?;
+        let (status, boundary, next) = match transition {
+            RunTransition::RunResolved { run: next, .. } => {
+                ("resolved".to_owned(), json!({ "kind": "resolved" }), next)
+            }
+            RunTransition::RunBlocked {
+                run: next,
+                boundary,
+                ..
+            } => (
+                "requires_resolution".to_owned(),
+                json!({ "kind": "requires_resolution", "op": boundary }),
+                next,
+            ),
+            RunTransition::Combat { .. } => {
+                return Err("unexpected combat transition for non-combat action".to_owned());
+            }
+        };
+        let keys_gained = unordered_values(
+            next.act_keys
+                .iter()
+                .filter(|k| !run.act_keys.contains(k))
+                .map(|k| json!(k.as_str()))
+                .collect(),
+        );
+        Ok(RunOrCombatConsequence::Run(RunConsequence {
+            scope: "run".to_owned(),
+            status,
+            boundary,
+            phase: PhaseTransition {
+                before: run.phase.as_str().to_owned(),
+                after: next.phase.as_str().to_owned(),
+            },
+            actors: actor_changes(&run.items.state, &next.items.state),
+            carried_deck_size_delta: (next.items.deck.len() as i64) - (run.items.deck.len() as i64),
+            relic_count_delta: (next.items.order.len() as i64) - (run.items.order.len() as i64),
+            keys_gained,
+        }))
+    }
 }
 
 /// Top-level convenience wrapper matching `Consequence::preview`.
 pub fn preview(combat: &Combat, action: &CombatAction) -> Result<Consequence, String> {
     Consequence::preview(combat, action)
+}
+
+/// Top-level convenience wrapper matching `Consequence::preview_run`.
+pub fn preview_run(run: &Run, action: &RunAction) -> Result<RunOrCombatConsequence, String> {
+    Consequence::preview_run(run, action)
 }
 
 /// Top-level convenience wrapper matching `Consequence::preview_with_transition`.
@@ -3075,5 +3156,129 @@ mod tests {
         assert_eq!(cons.card_play_budget_spent, 1);
         assert_eq!(cons.status, "requires_choice");
         assert_eq!(cons.boundary["op"], "shiv_overflow");
+    }
+
+    #[test]
+    fn preview_run_handles_resolved_blocked_key_delta_and_combat_delegation() {
+        use crate::run::{BoardGameOptions, Run, RunAction, RunOptions};
+        use crate::run_decks::Character;
+        use crate::run_items::RunItemsOptions;
+        use crate::run_map::{ActRegion, RoomKind, RunMap, RunMapRoom};
+        use std::sync::Arc;
+
+        let bg = Arc::new(bg_catalog());
+
+        // 1. Opening deck gain & Neow boundary
+        let run = Run::board_game_seeded(
+            bg.clone(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 42,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let claim = run
+            .legal_actions()
+            .unwrap()
+            .into_iter()
+            .find(|a| matches!(a, RunAction::Item(_)))
+            .unwrap();
+        // Item actions stop at run_resolution boundary before touching RNG/concealed state.
+        let blocked = Consequence::preview_run(&run, &claim).unwrap();
+        let RunOrCombatConsequence::Run(rc) = blocked else {
+            panic!("expected Run consequence");
+        };
+        assert_eq!(rc.scope, "run");
+        assert_eq!(rc.status, "requires_resolution");
+        assert_eq!(rc.boundary["kind"], "requires_resolution");
+        assert_eq!(rc.boundary["op"], "run_resolution");
+        assert_eq!(rc.carried_deck_size_delta, 0);
+        assert_eq!(rc.relic_count_delta, 0);
+        assert_eq!(rc.keys_gained["items"], json!([]));
+
+        // 2. Campfire Recall resolves immediately and reports ruby key gained
+        let items =
+            Run::starter_items(&bg, Character::Watcher, RunItemsOptions::default()).unwrap();
+        let camp_map = RunMap::new(
+            vec![
+                RunMapRoom {
+                    key: "camp".to_owned(),
+                    kind: RoomKind::Campfire,
+                    row: 0,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+                RunMapRoom {
+                    key: "boss".to_owned(),
+                    kind: RoomKind::Boss,
+                    row: 1,
+                    token: false,
+                    token_back: None,
+                    burning: false,
+                },
+            ],
+            vec![("camp".to_owned(), "boss".to_owned())],
+            "camp".to_owned(),
+        )
+        .unwrap();
+        let camp_run = Run::new(
+            bg.clone(),
+            items,
+            BTreeMap::from([(ActRegion::Exordium, camp_map)]),
+            RunOptions {
+                character: Some(Character::Watcher),
+                seed: 7,
+                act_four_unlocked: true,
+                ..Default::default()
+            },
+        )
+        .unwrap()
+        .step(&RunAction::EnterRoom("camp".to_owned()))
+        .unwrap();
+        let RunOrCombatConsequence::Run(recall_cons) =
+            preview_run(&camp_run, &RunAction::Recall).unwrap()
+        else {
+            panic!("expected Run consequence");
+        };
+        assert_eq!(recall_cons.status, "resolved");
+        assert_eq!(recall_cons.phase.before, "room");
+        assert_eq!(recall_cons.phase.after, "travel");
+        assert_eq!(recall_cons.keys_gained["items"], json!(["ruby"]));
+
+        // 3. Combat delegation returns Combat Consequence
+        let combat_run = Run::board_game_seeded(
+            bg,
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 19,
+                neow: Some(false),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let enter = combat_run
+            .legal_actions()
+            .unwrap()
+            .into_iter()
+            .next()
+            .unwrap();
+        let combat_run = combat_run.step(&enter).unwrap();
+        let blocked_combat = preview_run(&combat_run, &RunAction::BeginCombat).unwrap();
+        let RunOrCombatConsequence::Run(enc_cons) = blocked_combat else {
+            panic!("expected Run consequence");
+        };
+        assert_eq!(enc_cons.boundary["op"], "encounter_setup");
+
+        let combat_run = combat_run.step(&RunAction::BeginCombat).unwrap();
+        let combat_act = combat_run
+            .legal_actions()
+            .unwrap()
+            .into_iter()
+            .next()
+            .unwrap();
+        let delegated = preview_run(&combat_run, &combat_act).unwrap();
+        assert!(matches!(delegated, RunOrCombatConsequence::Combat(_)));
     }
 }
