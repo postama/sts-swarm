@@ -1,0 +1,587 @@
+defmodule SpireSwarm.Mesh.SignalingDriver do
+  @moduledoc """
+  Behaviour abstracting the signaling WebSocket so `SpireSwarm.Mesh` runs
+  identically in Popcorn (browser) and in native `mix test`.
+  """
+
+  @callback connect(mesh_pid :: pid(), url :: String.t()) ::
+              {:ok, handle :: term()} | {:error, term()}
+  @callback send_text(handle :: term(), text :: String.t()) :: :ok | {:error, term()}
+  @callback close(handle :: term()) :: :ok
+end
+
+defmodule SpireSwarm.Mesh.BrowserSignalingDriver do
+  @moduledoc false
+  @behaviour SpireSwarm.Mesh.SignalingDriver
+
+  alias SpireSwarm.Transport
+
+  @connect_js """
+  ({ target, url }, { send }) => {
+    const socket = new WebSocket(url);
+    socket.onopen = () => send(target, ["ws_open"]);
+    socket.onmessage = ({ data }) => send(target, ["ws_message", data]);
+    socket.onclose = () => send(target, ["ws_close"]);
+    socket.onerror = () => {};
+    return new TrackedValue(socket, () => {
+      try { socket.close(); } catch {}
+    });
+  }
+  """
+
+  @send_js """
+  ({ handle, text }) => {
+    if (handle.readyState === WebSocket.OPEN) {
+      handle.send(text);
+      return true;
+    }
+    return false;
+  }
+  """
+
+  @close_js """
+  ({ handle }) => {
+    try { handle.close(); } catch {}
+    return true;
+  }
+  """
+
+  @impl true
+  def connect(mesh_pid, url) do
+    Transport.run_js(@connect_js, %{target: mesh_pid, url: url})
+  end
+
+  @impl true
+  def send_text(handle, text) do
+    case Transport.run_js(@send_js, %{handle: handle, text: text}) do
+      {:ok, true} -> :ok
+      {:ok, false} -> {:error, :socket_not_open}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @impl true
+  def close(handle) do
+    _ = Transport.run_js(@close_js, %{handle: handle})
+    :ok
+  end
+end
+
+defmodule SpireSwarm.Mesh do
+  @moduledoc """
+  OTP coordinator for the leaderless WebRTC mesh.
+
+  Manages the signaling WebSocket lifecycle (20 s ping/pong heartbeat, reconnect
+  with stable `reconnect_token`, 5 s reconcile loop), supervises remote peers
+  via `SpireSwarm.PeerSupervisor`, routes anti-entropy sync batches and live
+  messages into `SpireSwarm.Replica`, and broadcasts presence + gossip.
+  """
+
+  use GenServer
+
+  alias SpireSwarm.Peer
+  alias SpireSwarm.PeerSupervisor
+  alias SpireSwarm.Protocol
+  alias SpireSwarm.Replica
+
+  @heartbeat_interval_ms 20_000
+  @reconcile_interval_ms 5_000
+  @reconnect_delay_ms 1_000
+  @presence_interval_ms 2_000
+  @presence_timeout_ms 7_000
+
+  def start_link(opts) do
+    {name, init_opts} = Keyword.pop(opts, :name)
+
+    if name do
+      GenServer.start_link(__MODULE__, init_opts, name: name)
+    else
+      GenServer.start_link(__MODULE__, init_opts)
+    end
+  end
+
+  def broadcast(mesh, message, source_remote_id \\ nil) do
+    GenServer.cast(mesh, {:broadcast, message, source_remote_id})
+  end
+
+  def compute_peers(mesh, now_ms \\ System.monotonic_time(:millisecond)) do
+    GenServer.call(mesh, {:compute_peers, now_ms})
+  end
+
+  def snapshot(mesh) do
+    GenServer.call(mesh, :snapshot)
+  end
+
+  def close(mesh) do
+    GenServer.stop(mesh, :normal)
+  end
+
+  @impl true
+  def init(opts) do
+    peer_id = Keyword.fetch!(opts, :peer_id)
+    url = Keyword.fetch!(opts, :url)
+    hello = Keyword.fetch!(opts, :hello)
+    replica = Keyword.fetch!(opts, :replica)
+    peer_supervisor = Keyword.get(opts, :peer_supervisor, :spire_swarm_peer_supervisor)
+
+    signaling_driver =
+      Keyword.get(opts, :signaling_driver, SpireSwarm.Mesh.BrowserSignalingDriver)
+
+    peer_driver = Keyword.get(opts, :peer_driver, SpireSwarm.Peer.BrowserDriver)
+    ice_servers = Keyword.get(opts, :ice_servers, [])
+    rates_fun = Keyword.get(opts, :rates_fun, fn -> [] end)
+    notify_pid = Keyword.get(opts, :notify_pid)
+
+    reconnect_token =
+      Keyword.get_lazy(opts, :reconnect_token, fn ->
+        :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+      end)
+
+    state = %{
+      peer_id: peer_id,
+      reconnect_token: reconnect_token,
+      url: url,
+      hello: hello,
+      replica: replica,
+      peer_supervisor: peer_supervisor,
+      signaling_driver: signaling_driver,
+      peer_driver: peer_driver,
+      ice_servers: ice_servers,
+      rates_fun: rates_fun,
+      notify_pid: notify_pid,
+      socket: nil,
+      joined: false,
+      awaiting_pong: false,
+      present: MapSet.new(),
+      peers: %{},
+      rejected: 0,
+      engine_mismatch: false,
+      sync: %{requests: 0, sent_manifests: 0, sent_results: 0},
+      heartbeat_interval_ms: Keyword.get(opts, :heartbeat_interval_ms, @heartbeat_interval_ms),
+      reconcile_interval_ms: Keyword.get(opts, :reconcile_interval_ms, @reconcile_interval_ms),
+      reconnect_delay_ms: Keyword.get(opts, :reconnect_delay_ms, @reconnect_delay_ms),
+      presence_interval_ms: Keyword.get(opts, :presence_interval_ms, @presence_interval_ms),
+      presence_timeout_ms: Keyword.get(opts, :presence_timeout_ms, @presence_timeout_ms),
+      heartbeat_timer: nil,
+      reconcile_timer: nil,
+      reconnect_timer: nil,
+      presence_timer: nil
+    }
+
+    presence_timer = Process.send_after(self(), :presence_tick, state.presence_interval_ms)
+    send(self(), :connect_signaling)
+    {:ok, %{state | presence_timer: presence_timer}}
+  end
+
+  @impl true
+  def handle_call({:compute_peers, now_ms}, _from, state) do
+    peers =
+      state.peers
+      |> Enum.flat_map(fn
+        {remote_id, %{phase: :ready, hello: %{"workers" => w} = h, last_seen: seen, rates: rates}}
+        when w > 0 and now_ms - seen <= state.presence_timeout_ms ->
+          [
+            %{
+              peer_id: remote_id,
+              runtime: h["runtime"],
+              engine_version: h["engine_version"],
+              workers: w,
+              slot_sims_per_sec: Enum.map(rates, &(&1 / 1000))
+            }
+          ]
+
+        _ ->
+          []
+      end)
+
+    {:reply, peers, state}
+  end
+
+  def handle_call(:snapshot, _from, state) do
+    ready_ids =
+      for {id, %{phase: :ready}} <- state.peers, do: id
+
+    snap = %{
+      peer_id: state.peer_id,
+      joined: state.joined,
+      present: MapSet.to_list(state.present) |> Enum.sort(),
+      connected: length(ready_ids),
+      ready_peers: Enum.sort(ready_ids),
+      rejected: state.rejected,
+      engine_mismatch: state.engine_mismatch,
+      sync: state.sync
+    }
+
+    {:reply, snap, state}
+  end
+
+  @impl true
+  def handle_cast({:broadcast, message, source_remote_id}, state) do
+    do_broadcast(state, message, source_remote_id)
+    {:noreply, state}
+  end
+
+  # Browser signaling events via Popcorn.JS `{:wasm, ...}`
+  @impl true
+  def handle_info({:wasm, ["ws_open"]}, state), do: handle_info(:ws_open, state)
+
+  def handle_info({:wasm, ["ws_message", data]}, state),
+    do: handle_info({:ws_message, data}, state)
+
+  def handle_info({:wasm, ["ws_close"]}, state), do: handle_info(:ws_close, state)
+
+  def handle_info(:connect_signaling, state) do
+    state = %{state | reconnect_timer: nil}
+
+    case state.signaling_driver.connect(self(), state.url) do
+      {:ok, socket} ->
+        {:noreply, %{state | socket: socket}}
+
+      {:error, _reason} ->
+        timer = Process.send_after(self(), :connect_signaling, state.reconnect_delay_ms)
+        {:noreply, %{state | reconnect_timer: timer}}
+    end
+  end
+
+  def handle_info(:ws_open, state) do
+    join =
+      JSON.encode!(%{
+        "type" => "join",
+        "peer_id" => state.peer_id,
+        "reconnect_token" => state.reconnect_token
+      })
+
+    _ = state.signaling_driver.send_text(state.socket, join)
+    cancel_timer(state.heartbeat_timer)
+    hb = Process.send_after(self(), :heartbeat_tick, state.heartbeat_interval_ms)
+    {:noreply, %{state | awaiting_pong: false, heartbeat_timer: hb}}
+  end
+
+  def handle_info(:heartbeat_tick, %{socket: nil} = state), do: {:noreply, state}
+
+  def handle_info(:heartbeat_tick, %{awaiting_pong: true} = state) do
+    state.signaling_driver.close(state.socket)
+    handle_info(:ws_close, state)
+  end
+
+  def handle_info(:heartbeat_tick, state) do
+    _ = state.signaling_driver.send_text(state.socket, "ping")
+    hb = Process.send_after(self(), :heartbeat_tick, state.heartbeat_interval_ms)
+    {:noreply, %{state | awaiting_pong: true, heartbeat_timer: hb}}
+  end
+
+  def handle_info({:ws_message, "pong"}, state) do
+    {:noreply, %{state | awaiting_pong: false}}
+  end
+
+  def handle_info({:ws_message, raw_json}, state) do
+    case JSON.decode(raw_json) do
+      {:ok, %{"type" => "peers", "peers" => peer_ids}} when is_list(peer_ids) ->
+        present = MapSet.new(peer_ids) |> MapSet.delete(state.peer_id)
+        state = %{state | joined: true, present: present}
+        state = reconcile(state)
+        cancel_timer(state.reconcile_timer)
+        rec = Process.send_after(self(), :reconcile_tick, state.reconcile_interval_ms)
+        notify(state, {:mesh_joined, state.peer_id})
+        {:noreply, %{state | reconcile_timer: rec}}
+
+      {:ok, %{"type" => "peer_joined", "peer_id" => remote_id}}
+      when is_binary(remote_id) and remote_id != state.peer_id ->
+        state = %{state | present: MapSet.put(state.present, remote_id)}
+        {:noreply, reconcile(state)}
+
+      {:ok, %{"type" => "peer_left", "peer_id" => remote_id}} when is_binary(remote_id) ->
+        state = %{state | present: MapSet.delete(state.present, remote_id)}
+
+        state =
+          case Map.get(state.peers, remote_id) do
+            %{pid: pid, phase: :negotiating} ->
+              _ = PeerSupervisor.stop_peer(state.peer_supervisor, pid)
+              %{state | peers: Map.delete(state.peers, remote_id)}
+
+            _ ->
+              state
+          end
+
+        {:noreply, state}
+
+      {:ok, %{"type" => "signal", "from" => remote_id, "signal" => signal}}
+      when is_binary(remote_id) and is_map(signal) ->
+        {pid, state} = ensure_peer(state, remote_id, false)
+        if pid, do: Peer.signal(pid, signal)
+        {:noreply, state}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
+  def handle_info(:ws_close, state) do
+    cancel_timer(state.heartbeat_timer)
+    cancel_timer(state.reconcile_timer)
+
+    # Drop only peers still negotiating; open direct channels survive signaling reconnects
+    peers =
+      Enum.reduce(state.peers, %{}, fn
+        {_remote_id, %{pid: pid, phase: :negotiating}}, acc ->
+          _ = PeerSupervisor.stop_peer(state.peer_supervisor, pid)
+          acc
+
+        {remote_id, info}, acc ->
+          Map.put(acc, remote_id, info)
+      end)
+
+    cancel_timer(state.reconnect_timer)
+    reconnect = Process.send_after(self(), :connect_signaling, state.reconnect_delay_ms)
+
+    {:noreply,
+     %{
+       state
+       | socket: nil,
+         joined: false,
+         awaiting_pong: false,
+         peers: peers,
+         heartbeat_timer: nil,
+         reconcile_timer: nil,
+         reconnect_timer: reconnect
+     }}
+  end
+
+  def handle_info(:reconcile_tick, state) do
+    state = reconcile(state)
+
+    rec =
+      if state.joined,
+        do: Process.send_after(self(), :reconcile_tick, state.reconcile_interval_ms),
+        else: nil
+
+    {:noreply, %{state | reconcile_timer: rec}}
+  end
+
+  def handle_info(:presence_tick, state) do
+    {:ok, presence} =
+      Protocol.wire_message("presence", %{
+        "peer_id" => state.peer_id,
+        "slot_sims_per_sec_milli" => state.rates_fun.()
+      })
+
+    do_broadcast(state, presence, nil)
+    timer = Process.send_after(self(), :presence_tick, state.presence_interval_ms)
+    {:noreply, %{state | presence_timer: timer}}
+  end
+
+  # --- Peer notifications ---
+
+  def handle_info({:peer_signal, remote_id, signal}, state) do
+    if state.socket do
+      payload = JSON.encode!(%{"type" => "signal", "to" => remote_id, "signal" => signal})
+      _ = state.signaling_driver.send_text(state.socket, payload)
+    end
+
+    {:noreply, state}
+  end
+
+  def handle_info({:peer_glare_drop, remote_id, offer_signal}, state) do
+    state = %{state | peers: Map.delete(state.peers, remote_id)}
+    {pid, state} = ensure_peer(state, remote_id, false)
+    if pid, do: Peer.signal(pid, offer_signal)
+    {:noreply, state}
+  end
+
+  def handle_info({:peer_open, remote_id}, state) do
+    state = update_peer(state, remote_id, &%{&1 | phase: :handshaking})
+    {:noreply, state}
+  end
+
+  def handle_info({:peer_engine_mismatch, remote_id}, state) do
+    state = %{
+      state
+      | engine_mismatch: true,
+        rejected: state.rejected + 1,
+        present: MapSet.delete(state.present, remote_id),
+        peers: Map.delete(state.peers, remote_id)
+    }
+
+    notify(state, {:mesh_engine_mismatch, remote_id})
+    {:noreply, state}
+  end
+
+  def handle_info({:peer_rejected, _remote_id, _reason}, state) do
+    {:noreply, %{state | rejected: state.rejected + 1}}
+  end
+
+  def handle_info({:peer_sync_sent, _remote_id, stats}, state) do
+    sync = %{
+      requests: state.sync.requests + 1,
+      sent_manifests: state.sync.sent_manifests + stats.manifests,
+      sent_results: state.sync.sent_results + stats.results
+    }
+
+    {:noreply, %{state | sync: sync}}
+  end
+
+  def handle_info({:peer_sync_complete, remote_id, remote_hello, messages}, state) do
+    state =
+      Enum.reduce(messages, state, fn {msg, received_at}, acc ->
+        apply_live_message(acc, remote_id, remote_hello, msg, received_at, false)
+      end)
+
+    now = System.monotonic_time(:millisecond)
+    workers = remote_hello["workers"]
+
+    state =
+      update_peer(state, remote_id, fn info ->
+        %{
+          info
+          | phase: :ready,
+            hello: remote_hello,
+            rates: List.duplicate(0, workers),
+            last_seen: now
+        }
+      end)
+
+    notify(state, {:mesh_peer_ready, remote_id})
+    {:noreply, state}
+  end
+
+  def handle_info({:peer_message, remote_id, message, received_at}, state) do
+    case Map.get(state.peers, remote_id) do
+      %{phase: :ready, hello: remote_hello} ->
+        {:noreply, apply_live_message(state, remote_id, remote_hello, message, received_at, true)}
+
+      _ ->
+        {:noreply, %{state | rejected: state.rejected + 1}}
+    end
+  end
+
+  def handle_info({:peer_closed, remote_id, pid}, state) do
+    peers =
+      case Map.get(state.peers, remote_id) do
+        %{pid: ^pid} -> Map.delete(state.peers, remote_id)
+        _ -> state.peers
+      end
+
+    {:noreply, %{state | peers: peers}}
+  end
+
+  @impl true
+  def terminate(_reason, state) do
+    cancel_timer(state.heartbeat_timer)
+    cancel_timer(state.reconcile_timer)
+    cancel_timer(state.reconnect_timer)
+    cancel_timer(state.presence_timer)
+
+    if state.socket, do: state.signaling_driver.close(state.socket)
+
+    for {_remote_id, %{pid: pid}} <- state.peers do
+      _ = PeerSupervisor.stop_peer(state.peer_supervisor, pid)
+    end
+
+    :ok
+  end
+
+  # --- Helpers ---
+
+  defp reconcile(%{joined: false} = state), do: state
+
+  defp reconcile(state) do
+    Enum.reduce(state.present, state, fn remote_id, acc ->
+      if acc.peer_id < remote_id and not Map.has_key?(acc.peers, remote_id) do
+        {_pid, next} = ensure_peer(acc, remote_id, true)
+        next
+      else
+        acc
+      end
+    end)
+  end
+
+  defp ensure_peer(state, remote_id, initiate) do
+    case Map.get(state.peers, remote_id) do
+      %{pid: pid} ->
+        {pid, state}
+
+      nil ->
+        opts = [
+          mesh_pid: self(),
+          replica: state.replica,
+          local_id: state.peer_id,
+          remote_id: remote_id,
+          hello: state.hello,
+          initiate: initiate,
+          driver: state.peer_driver,
+          ice_servers: state.ice_servers,
+          rates_fun: state.rates_fun
+        ]
+
+        case PeerSupervisor.start_peer(state.peer_supervisor, opts) do
+          {:ok, pid} ->
+            info = %{pid: pid, phase: :negotiating, hello: nil, rates: [], last_seen: 0}
+            {pid, put_in(state.peers[remote_id], info)}
+
+          {:error, _reason} ->
+            {nil, state}
+        end
+    end
+  end
+
+  defp apply_live_message(state, remote_id, remote_hello, message, received_at, gossip?) do
+    case message["type"] do
+      type when type in ["blob_request", "blob_part"] ->
+        notify(state, {:mesh_blob_message, remote_id, message})
+        state
+
+      "presence" ->
+        if message["peer_id"] == remote_id and
+             length(message["slot_sims_per_sec_milli"]) == remote_hello["workers"] do
+          now = System.monotonic_time(:millisecond)
+
+          update_peer(state, remote_id, fn info ->
+            %{info | rates: message["slot_sims_per_sec_milli"], last_seen: now}
+          end)
+        else
+          %{state | rejected: state.rejected + 1}
+        end
+
+      _replica_message ->
+        case Replica.apply_message(state.replica, message, received_at) do
+          {:ok, :applied} ->
+            if gossip? and message["type"] != "claim" do
+              do_broadcast(state, message, remote_id)
+            end
+
+            notify(state, {:mesh_replica_applied, message})
+            state
+
+          {:ok, _dup_or_ignored} ->
+            state
+
+          {:error, _reason} ->
+            %{state | rejected: state.rejected + 1}
+        end
+    end
+  end
+
+  defp do_broadcast(state, message, source_remote_id) do
+    expires_at =
+      if message["type"] == "claim",
+        do: System.monotonic_time(:millisecond) + message["ttl_ms"],
+        else: nil
+
+    for {remote_id, %{pid: pid}} <- state.peers, remote_id != source_remote_id do
+      Peer.send_message(pid, message, expires_at)
+    end
+  end
+
+  defp update_peer(state, remote_id, fun) do
+    case Map.fetch(state.peers, remote_id) do
+      {:ok, info} -> put_in(state.peers[remote_id], fun.(info))
+      :error -> state
+    end
+  end
+
+  defp notify(%{notify_pid: nil}, _event), do: :ok
+  defp notify(%{notify_pid: pid}, event), do: send(pid, event)
+
+  defp cancel_timer(nil), do: :ok
+  defp cancel_timer(ref), do: Process.cancel_timer(ref)
+end

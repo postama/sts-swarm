@@ -6,6 +6,7 @@ defmodule SpireSwarm.Application do
   def start(_type, _args) do
     children = [
       SpireSwarm.Replica,
+      SpireSwarm.PeerSupervisor,
       SpireSwarm.Control
     ]
 
