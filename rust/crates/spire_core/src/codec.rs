@@ -5821,7 +5821,7 @@ fn decode_state_val(val: &Value) -> Result<State, String> {
             .iter()
             .map(decode_potion_val)
             .collect::<Result<Vec<_>, _>>()?;
-        state.potion_deck = Some(deck);
+        state.potion_deck = Some(deck.into());
     }
 
     for (owner, oval) in as_object(&data["potion_offers"])? {
@@ -6863,10 +6863,10 @@ fn decode_run_items_val(val: &Value) -> Result<RunItems, String> {
         catalog,
         deck,
         bottled,
-        relics: decoded_relics,
+        relics: decoded_relics.into(),
         relic_history,
         order,
-        decks,
+        decks: decks.into(),
         queue: as_array(&obj["queue"])?
             .iter()
             .map(decode_run_queue_item_val)
@@ -7657,7 +7657,7 @@ fn decode_run_val(val: &Value) -> Result<Run, String> {
 
     let run = Run {
         items,
-        maps,
+        maps: maps.into(),
         rng,
         position,
         combat,
@@ -7668,7 +7668,7 @@ fn decode_run_val(val: &Value) -> Result<Run, String> {
         opening: decode_run_event_val(&obj["opening"])?,
         character,
         floor: as_nonneg_i64(&obj["floor"])?,
-        event_decks,
+        event_decks: event_decks.into(),
         colorless_unlocked: as_bool(&obj["colorless_unlocked"])?,
         region,
         maps_revealed,
@@ -7678,8 +7678,8 @@ fn decode_run_val(val: &Value) -> Result<Run, String> {
         act_keys,
         act_four_unlocked: as_bool(&obj["act_four_unlocked"])?,
         rewards: decode_run_rewards_val(&obj["rewards"])?,
-        encounter_decks,
-        enemy_pools,
+        encounter_decks: encounter_decks.into(),
+        enemy_pools: enemy_pools.into(),
         catalog: None,
     };
     run.validate()?;

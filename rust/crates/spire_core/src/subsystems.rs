@@ -1977,7 +1977,7 @@ impl PotionInventoryOps {
     }
 
     pub fn put_deck(mut state: State, deck: Vec<Potion>) -> State {
-        state.potion_deck = Some(deck);
+        state.potion_deck = Some(deck.into());
         state
     }
 
@@ -2056,7 +2056,7 @@ impl PotionInventoryOps {
         if PowerOps::blocks_gain(state, owner, "potions") {
             Ok(0)
         } else {
-            let deck_len = state.potion_deck.as_ref().map_or(0, Vec::len);
+            let deck_len = state.potion_deck.as_ref().map_or(0, |d| d.len());
             Ok((count.max(0) as usize).min(deck_len))
         }
     }

@@ -1760,7 +1760,7 @@ pub fn state_observe(state: &State) -> Result<Value, String> {
         "powers": Value::Object(powers),
         "potions": Value::Object(potions),
         "run_item_request": run_item_request,
-        "potion_deck_count": state.potion_deck.as_ref().map_or(0, Vec::len),
+        "potion_deck_count": state.potion_deck.as_ref().map_or(0, |d| d.len()),
         "potion_offers": Value::Object(potion_offers),
         "pending_choice": pending_choice,
         "reaction_continuations": reaction_continuations,

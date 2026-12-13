@@ -776,7 +776,7 @@ mod tests {
 
         assert!(rewards.empty());
         assert_eq!(items.state.actor("p").unwrap().gold, 2);
-        assert_eq!(items.state.potion_deck.as_ref().unwrap(), &vec![potion]);
+        assert_eq!(&**items.state.potion_deck.as_ref().unwrap(), &vec![potion]);
         assert_eq!(items.decks["relic"], vec![DeckItem::Relic(pillow)]);
         assert_eq!(
             items.decks["normal"],

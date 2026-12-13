@@ -401,8 +401,8 @@ impl EnemyIntentOps {
                 die_intents.insert(id.clone(), Self::die_bodies(pattern, id, &combat.player)?);
             }
         }
-        combat.state.enemy_intents = intents;
-        combat.state.enemy_die_intents = die_intents;
+        combat.state.enemy_intents = intents.into();
+        combat.state.enemy_die_intents = die_intents.into();
         Ok(())
     }
 

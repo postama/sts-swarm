@@ -612,7 +612,7 @@ pub(crate) fn combat_obs_key(
         ),
         powers,
         potions,
-        potion_deck_count: state.potion_deck.as_ref().map_or(0, Vec::len),
+        potion_deck_count: state.potion_deck.as_ref().map_or(0, |d| d.len()),
         potion_offers,
         turn_stats,
         combat_stats,
@@ -3398,7 +3398,7 @@ fn project_state(
     out.insert("run_item_request".to_owned(), run_item_request);
     out.insert(
         "potion_deck_count".to_owned(),
-        Value::from(state.potion_deck.as_ref().map_or(0, Vec::len)),
+        Value::from(state.potion_deck.as_ref().map_or(0, |d| d.len())),
     );
     out.insert("potion_offers".to_owned(), Value::Object(potion_offers));
     out.insert("pending_choice".to_owned(), pending_choice);

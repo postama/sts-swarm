@@ -234,7 +234,7 @@ impl Combat {
         CardCopyOps::validate_state(&self.state)?;
         EnemyIntentOps::validate_state(&self.state)?;
 
-        if self.state.enemy_intents != EnemyIntentOps::selected(self)? {
+        if *self.state.enemy_intents != EnemyIntentOps::selected(self)? {
             return Err("selected enemy intents disagree with combat tracks".to_owned());
         }
 
@@ -1110,6 +1110,7 @@ fn act_die_control(
         } => {
             combat.state = state;
             combat.enemy_tracks = select_tracks(combat)?;
+            EnemyIntentOps::sync(combat)?;
             trace.extend(effects);
             Ok(None)
         }
@@ -1120,6 +1121,7 @@ fn act_die_control(
         } => {
             combat.state = state;
             combat.enemy_tracks = select_tracks(combat)?;
+            EnemyIntentOps::sync(combat)?;
             sync_summons_mut(combat)?;
             trace.extend(effects);
             Ok(Some(blocked_effect))
@@ -1567,6 +1569,7 @@ fn advance_start_turn_reset(
     for track in combat.enemy_tracks.values_mut() {
         track.selection = None;
     }
+    EnemyIntentOps::sync(combat)?;
     combat.turn += 1;
     combat.phase = CombatPhase::Draw;
     Ok(())
@@ -1647,6 +1650,7 @@ fn advance_roll_execute(
         CombatPhase::DieModify
     };
     combat.enemy_tracks = select_tracks(combat)?;
+    EnemyIntentOps::sync(combat)?;
     combat.phase = phase;
     Ok(())
 }
@@ -1683,6 +1687,7 @@ fn advance_die_lock(
     let face = combat.state.die.face;
 
     combat.enemy_tracks = select_tracks(combat)?;
+    EnemyIntentOps::sync(combat)?;
     combat.pending_intents = combat.enemy_order.clone();
     combat.phase = CombatPhase::IntentEffects;
 
@@ -1951,6 +1956,7 @@ fn advance_enemy_after(combat: &mut Combat) -> Result<Option<BlockedEffect>, Str
         &host,
     )?;
     combat.enemy_tracks.insert(id.clone(), track);
+    EnemyIntentOps::sync(combat)?;
     if combat.state.actor(&id)?.hp > 0 {
         let state = take_state(&mut combat.state);
         combat.state = Reactions::record(
@@ -2209,6 +2215,7 @@ fn sync_summons_mut(combat: &mut Combat) -> Result<(), String> {
         .collect();
     new_summons.sort_by_key(|(_, entry)| entry.index);
 
+    let had_summons = !new_summons.is_empty();
     for (id, entry) in new_summons {
         let pattern = entry.definition.pattern.clone();
         let track = EnemyTrack::default();
@@ -2246,13 +2253,20 @@ fn sync_summons_mut(combat: &mut Combat) -> Result<(), String> {
         combat.enemy_tracks.insert(id, track);
     }
 
-    sync_intent_jumps_mut(combat)?;
-    sync_die_intents_mut(combat)?;
-    EnemyIntentOps::sync(combat)?;
+    let jumps_changed = sync_intent_jumps_mut(combat)?;
+    let die_changed = sync_die_intents_mut(combat)?;
+    if had_summons
+        || jumps_changed
+        || die_changed
+        || combat.state.enemy_intents.len() != combat.enemy_tracks.len()
+    {
+        EnemyIntentOps::sync(combat)?;
+    }
     Ok(())
 }
 
-fn sync_die_intents_mut(combat: &mut Combat) -> Result<(), String> {
+fn sync_die_intents_mut(combat: &mut Combat) -> Result<bool, String> {
+    let mut changed = false;
     if combat.state.die.locked {
         let face = combat.state.die.face;
         for (owner, pattern) in &combat.enemy_rules {
@@ -2260,14 +2274,21 @@ fn sync_die_intents_mut(combat: &mut Combat) -> Result<(), String> {
                 .enemy_tracks
                 .get_mut(owner)
                 .ok_or_else(|| format!("missing enemy track for {owner}"))?;
-            *track = EnemyPatternOps::reselect_die(pattern, track, face)?;
+            let next = EnemyPatternOps::reselect_die(pattern, track, face)?;
+            if next != *track {
+                *track = next;
+                changed = true;
+            }
         }
     }
-    Ok(())
+    Ok(changed)
 }
 
-fn sync_intent_jumps_mut(combat: &mut Combat) -> Result<(), String> {
+fn sync_intent_jumps_mut(combat: &mut Combat) -> Result<bool, String> {
     let jumps = std::mem::take(&mut combat.state.enemy_jumps);
+    if jumps.is_empty() {
+        return Ok(false);
+    }
     for (owner, index) in jumps {
         let pattern = combat
             .enemy_rules
@@ -2285,7 +2306,7 @@ fn sync_intent_jumps_mut(combat: &mut Combat) -> Result<(), String> {
         }
         combat.enemy_tracks.insert(owner, track);
     }
-    Ok(())
+    Ok(true)
 }
 
 #[cfg(test)]
@@ -3364,7 +3385,7 @@ mod tests {
         // Add potion offer + active relic + active power + recovery on e1
         let pot = bg.potions["BGBloodPotion"].clone();
         state.potion_offers.insert("p".to_owned(), vec![pot]);
-        state.potion_deck = Some(Vec::new());
+        state.potion_deck = Some(Vec::new().into());
 
         let mut relic_pow = empty_power("TestActiveRelic");
         relic_pow.active = Some(simple_trigger(

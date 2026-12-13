@@ -173,7 +173,7 @@ pub fn sample_prepared(
     zones.discard = discard.clone();
 
     next.state.rng = Rng::new(seed);
-    next.state.potion_deck = potion_deck;
+    next.state.potion_deck = potion_deck.map(Into::into);
     next.state.put_zones(&next.player.clone(), zones)?;
     reorder_discard_choice(&mut next.state, &next.player, &discard);
 
@@ -287,7 +287,7 @@ fn potion_belief_from_combat(
     combat: &Combat,
     potion_pool: Option<&[Potion]>,
 ) -> Result<PotionBelief, String> {
-    let count = combat.state.potion_deck.as_ref().map_or(0, Vec::len);
+    let count = combat.state.potion_deck.as_ref().map_or(0, |d| d.len());
 
     match potion_pool {
         Some(pool) => {
@@ -305,7 +305,12 @@ fn potion_belief_from_combat(
             subtract_visible_potions(pool, &visible_mechanics, count)
         }
         None if count == 0 => {
-            if combat.state.potion_deck.as_deref() == Some(&[]) {
+            if combat
+                .state
+                .potion_deck
+                .as_ref()
+                .is_some_and(|d| d.is_empty())
+            {
                 Ok(PotionBelief::Empty)
             } else {
                 Ok(PotionBelief::None)
@@ -356,7 +361,12 @@ fn potion_belief_from_obs(
             subtract_visible_potions(pool, &visible_mechanics, count)
         }
         None if count == 0 => {
-            if combat.state.potion_deck.as_deref() == Some(&[]) {
+            if combat
+                .state
+                .potion_deck
+                .as_ref()
+                .is_some_and(|d| d.is_empty())
+            {
                 Ok(PotionBelief::Empty)
             } else {
                 Ok(PotionBelief::None)

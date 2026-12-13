@@ -89,7 +89,7 @@ pub fn flag(cond: bool) -> f32 {
 
 /// Erlang/Elixir term ordering representation for entity keys and canonical terms:
 /// `number < atom < tuple (arity, then elements) < list < string (bitstring)`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub(crate) enum ElixirTerm {
     Int(i64),
     Float(f64),
@@ -97,18 +97,44 @@ pub(crate) enum ElixirTerm {
     Tuple(Vec<ElixirTerm>),
     List(Vec<ElixirTerm>),
     Str(String),
+    Shared(Arc<ElixirTerm>),
+}
+
+impl ElixirTerm {
+    #[inline]
+    fn deref_term(&self) -> &Self {
+        match self {
+            Self::Shared(inner) => inner.deref_term(),
+            other => other,
+        }
+    }
+}
+
+impl PartialEq for ElixirTerm {
+    fn eq(&self, other: &Self) -> bool {
+        match (self.deref_term(), other.deref_term()) {
+            (Self::Int(a), Self::Int(b)) => a == b,
+            (Self::Float(a), Self::Float(b)) => a == b,
+            (Self::Atom(a), Self::Atom(b)) => a == b,
+            (Self::Tuple(a), Self::Tuple(b)) => a == b,
+            (Self::List(a), Self::List(b)) => a == b,
+            (Self::Str(a), Self::Str(b)) => a == b,
+            _ => false,
+        }
+    }
 }
 
 impl Eq for ElixirTerm {}
 
 impl ElixirTerm {
     fn type_rank(&self) -> u8 {
-        match self {
+        match self.deref_term() {
             Self::Int(_) | Self::Float(_) => 0,
             Self::Atom(_) => 1,
             Self::Tuple(_) => 2,
             Self::List(_) => 3,
             Self::Str(_) => 4,
+            Self::Shared(_) => unreachable!(),
         }
     }
 
@@ -138,12 +164,14 @@ impl ElixirTerm {
 
 impl Ord for ElixirTerm {
     fn cmp(&self, other: &Self) -> Ordering {
-        let ra = self.type_rank();
-        let rb = other.type_rank();
+        let a = self.deref_term();
+        let b = other.deref_term();
+        let ra = a.type_rank();
+        let rb = b.type_rank();
         if ra != rb {
             return ra.cmp(&rb);
         }
-        match (self, other) {
+        match (a, b) {
             (Self::Int(a), Self::Int(b)) => a.cmp(b),
             (Self::Int(a), Self::Float(b)) => (*a as f64).total_cmp(b),
             (Self::Float(a), Self::Int(b)) => a.total_cmp(&(*b as f64)),
@@ -165,8 +193,9 @@ impl PartialOrd for ElixirTerm {
 
 impl std::hash::Hash for ElixirTerm {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        self.type_rank().hash(state);
-        match self {
+        let t = self.deref_term();
+        t.type_rank().hash(state);
+        match t {
             Self::Int(n) => n.hash(state),
             Self::Float(f) => {
                 let bits = if *f == 0.0 {
@@ -178,6 +207,7 @@ impl std::hash::Hash for ElixirTerm {
             }
             Self::Atom(s) | Self::Str(s) => s.hash(state),
             Self::Tuple(v) | Self::List(v) => v.hash(state),
+            Self::Shared(_) => unreachable!(),
         }
     }
 }
@@ -3620,7 +3650,7 @@ fn prepare_combat_frame_generic<S: TokenSink>(
             }
             pairs.push(ElixirTerm::tuple2(
                 ElixirTerm::atom("definition"),
-                (*cached.canonical_term).clone(),
+                ElixirTerm::Shared(Arc::clone(&cached.canonical_term)),
             ));
             pairs.push(ElixirTerm::tuple2(
                 ElixirTerm::atom("source_kind"),
@@ -3821,14 +3851,20 @@ fn prepare_combat_frame_generic<S: TokenSink>(
             entry.actor_resources.as_ref(),
         );
         let (tokens, dedup_key) = emit_direct_entity_tokens(sink, &entry, combat, &actor_roles);
-        match entry.key {
-            ElixirTerm::List(keys) => {
-                for k in keys {
-                    slots.insert(k, slot);
+        // Only insert joinable keys (cards, actors, potions, potion_offers) into `slots`.
+        if !matches!(
+            entry.kind,
+            DirectEntityKind::Power { .. } | DirectEntityKind::Orb { .. }
+        ) {
+            match entry.key {
+                ElixirTerm::List(keys) => {
+                    for k in keys {
+                        slots.insert(k, slot);
+                    }
                 }
-            }
-            single => {
-                slots.insert(single, slot);
+                single => {
+                    slots.insert(single, slot);
+                }
             }
         }
         out_entities.push((fields, tokens, dedup_key));

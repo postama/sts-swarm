@@ -206,7 +206,7 @@ pub struct BoardGameOptions {
     pub neow: Option<bool>,
     pub act_keys: Vec<ActKey>,
     pub encounter_decks: BTreeMap<ActRegion, RunEncounterDeck>,
-    pub event_decks: BTreeMap<ActRegion, Vec<String>>,
+    pub event_decks: crate::types::Shared<BTreeMap<ActRegion, Vec<String>>>,
 }
 
 /// Configuration for `Run::new`.
@@ -220,7 +220,7 @@ pub struct RunOptions {
     pub act_keys: Vec<ActKey>,
     pub neow: bool,
     pub encounter_decks: BTreeMap<ActRegion, RunEncounterDeck>,
-    pub event_decks: BTreeMap<ActRegion, Vec<String>>,
+    pub event_decks: crate::types::Shared<BTreeMap<ActRegion, Vec<String>>>,
 }
 
 /// Resource delta event emitted by `Run::preview_transition` (`resource_changes/2`).
@@ -253,7 +253,7 @@ pub enum RunTransition {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Run {
     pub items: RunItems,
-    pub maps: BTreeMap<ActRegion, RunMap>,
+    pub maps: crate::types::Shared<BTreeMap<ActRegion, RunMap>>,
     pub rng: Rng,
     pub position: Option<String>,
     pub combat: Option<Combat>,
@@ -264,7 +264,7 @@ pub struct Run {
     pub opening: Option<RunEventState>,
     pub character: Option<Character>,
     pub floor: i64,
-    pub event_decks: BTreeMap<ActRegion, Vec<String>>,
+    pub event_decks: crate::types::Shared<BTreeMap<ActRegion, Vec<String>>>,
     pub colorless_unlocked: bool,
     pub region: ActRegion,
     pub maps_revealed: Vec<String>,
@@ -274,8 +274,8 @@ pub struct Run {
     pub act_keys: Vec<ActKey>,
     pub act_four_unlocked: bool,
     pub rewards: RunRewards,
-    pub encounter_decks: BTreeMap<ActRegion, RunEncounterDeck>,
-    pub enemy_pools: BTreeMap<String, Vec<String>>,
+    pub encounter_decks: crate::types::Shared<BTreeMap<ActRegion, RunEncounterDeck>>,
+    pub enemy_pools: crate::types::Shared<BTreeMap<String, Vec<String>>>,
     #[serde(skip)]
     pub catalog: Option<Arc<BoardGameCatalog>>,
 }
@@ -403,10 +403,10 @@ impl Run {
 
         // Merge dealt decks with caller-supplied items.decks (caller wins on overlap).
         let mut merged_decks = dealt.decks;
-        for (k, v) in items.decks {
-            merged_decks.insert(k, v);
+        for (k, v) in items.decks.iter() {
+            merged_decks.insert(k.clone(), v.clone());
         }
-        items.decks = merged_decks;
+        items.decks = merged_decks.into();
 
         if character == Character::Defect {
             let mut actor = items.state.actor(&items.owner)?.clone();
@@ -501,7 +501,7 @@ impl Run {
 
         let mut run = Self {
             items,
-            maps,
+            maps: maps.into(),
             rng,
             position: None,
             combat: None,
@@ -512,7 +512,7 @@ impl Run {
             opening: None,
             character: options.character,
             floor: 0,
-            event_decks: options.event_decks,
+            event_decks: options.event_decks.into(),
             colorless_unlocked,
             region: ActRegion::Exordium,
             maps_revealed: Vec::new(),
@@ -522,8 +522,8 @@ impl Run {
             act_keys,
             act_four_unlocked: options.act_four_unlocked,
             rewards: RunRewards::default(),
-            encounter_decks: options.encounter_decks,
-            enemy_pools: BTreeMap::new(),
+            encounter_decks: options.encounter_decks.into(),
+            enemy_pools: crate::types::Shared::default(),
             catalog: Some(catalog),
         };
 
