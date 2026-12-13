@@ -544,10 +544,98 @@ pub struct PendingReaction {
     pub condition: Condition,
 }
 
+/// Generic copy-on-write `Arc` wrapper with transparent `serde` serialization.
+#[derive(Debug, PartialEq, Eq, Default)]
+pub struct Shared<T>(Arc<T>);
+
+impl<T> Shared<T> {
+    #[inline]
+    pub fn new(value: T) -> Self {
+        Self(Arc::new(value))
+    }
+
+    #[inline]
+    pub fn as_arc(&self) -> &Arc<T> {
+        &self.0
+    }
+}
+
+impl<T: Clone> Shared<T> {
+    #[inline]
+    pub fn make_mut(&mut self) -> &mut T {
+        Arc::make_mut(&mut self.0)
+    }
+}
+
+impl<T> Clone for Shared<T> {
+    #[inline]
+    fn clone(&self) -> Self {
+        Self(Arc::clone(&self.0))
+    }
+}
+
+impl<T> From<T> for Shared<T> {
+    #[inline]
+    fn from(value: T) -> Self {
+        Self::new(value)
+    }
+}
+
+impl<T> Deref for Shared<T> {
+    type Target = T;
+
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl<T: Clone> DerefMut for Shared<T> {
+    #[inline]
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        Arc::make_mut(&mut self.0)
+    }
+}
+
+impl<T> AsRef<T> for Shared<T> {
+    #[inline]
+    fn as_ref(&self) -> &T {
+        &self.0
+    }
+}
+
+impl<'a, K, V> IntoIterator for &'a Shared<BTreeMap<K, V>> {
+    type Item = (&'a K, &'a V);
+    type IntoIter = std::collections::btree_map::Iter<'a, K, V>;
+
+    #[inline]
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
+impl<K: Ord, V> FromIterator<(K, V)> for Shared<BTreeMap<K, V>> {
+    fn from_iter<T: IntoIterator<Item = (K, V)>>(iter: T) -> Self {
+        Self::new(iter.into_iter().collect())
+    }
+}
+
+impl<T: Serialize> Serialize for Shared<T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.as_ref().serialize(serializer)
+    }
+}
+
+impl<'de, T: Deserialize<'de>> Deserialize<'de> for Shared<T> {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        T::deserialize(deserializer).map(Self::new)
+    }
+}
+
 /// Deferred-reaction state (`Spire.ReactionState`).
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ReactionState {
-    pub triggers: BTreeMap<String, Trigger>,
+    pub triggers: Shared<BTreeMap<String, Trigger>>,
     pub pending: Vec<PendingReaction>,
     pub turn_uses: BTreeMap<String, i64>,
     pub combat_uses: BTreeMap<String, i64>,
@@ -685,7 +773,7 @@ pub struct HpLossGuardEntry {
 /// Installed Power stacks + definition (`state.powers`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PowerEntry {
-    pub definition: Power,
+    pub definition: Shared<Power>,
     pub stacks: i64,
 }
 

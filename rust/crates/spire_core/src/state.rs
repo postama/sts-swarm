@@ -11,7 +11,7 @@ use crate::types::{
     Actor, ActorRole, CardAttachmentEntry, CardCopyEntry, CardHistoryEntry, CardPlaySnapshot,
     CombatStats, Die, EnemyDieIntent, EnemyLayout, HpLossGuardEntry, Outcome, PendingChoice,
     PlayStackEntry, PotionInventory, PowerEntry, ReactionContinuation, ReactionState, RuntimeRule,
-    Stance, SummonEntry, TurnStats,
+    Shared, Stance, SummonEntry, TurnStats,
 };
 
 /// Ordered physical card-copy IDs for one player (`Spire.Zones`).
@@ -197,7 +197,7 @@ pub struct State {
     pub enemy_jumps: BTreeMap<String, usize>,
     pub regrowing: BTreeMap<String, Power>,
     pub escaped: Vec<String>,
-    pub card_instances: BTreeMap<String, Card>,
+    pub card_instances: Shared<BTreeMap<String, Card>>,
     pub card_copies: BTreeMap<String, CardCopyEntry>,
     pub card_play_snapshots: BTreeMap<String, CardPlaySnapshot>,
     pub play_stack: Vec<PlayStackEntry>,
@@ -258,7 +258,7 @@ impl State {
             enemy_jumps: BTreeMap::new(),
             regrowing: BTreeMap::new(),
             escaped: Vec::new(),
-            card_instances: BTreeMap::new(),
+            card_instances: Shared::default(),
             card_copies: BTreeMap::new(),
             card_play_snapshots: BTreeMap::new(),
             play_stack: Vec::new(),

@@ -684,7 +684,7 @@ impl EnemyArrivalOps {
         let matching: Vec<(Power, i64)> = PowerChangeOps::sources(&state, target)
             .into_iter()
             .filter(|(_, entry)| entry.stacks > 0 && !entry.definition.death_arrival.is_empty())
-            .map(|(_, entry)| (entry.definition.clone(), entry.stacks))
+            .map(|(_, entry)| ((*entry.definition).clone(), entry.stacks))
             .collect();
 
         let mut rules = Vec::new();
@@ -848,7 +848,7 @@ impl EnemyRecoveryOps {
         let remove = crate::ast::PowerChange {
             op: "remove_power".to_owned(),
             owner: Target::Id(owner.to_owned()),
-            power: Box::new(definition),
+            power: Box::new((*definition).clone()),
             amount: crate::ast::Quantity::literal("count", stacks),
         };
         let (next, _) = PowerChangeOps::resolve(state, &remove, host)?;
@@ -952,7 +952,7 @@ impl EnemyRegrowthOps {
             {
                 state
                     .regrowing
-                    .insert(target.to_owned(), entry.definition.clone());
+                    .insert(target.to_owned(), (*entry.definition).clone());
             }
         }
         state

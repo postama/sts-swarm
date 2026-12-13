@@ -867,7 +867,7 @@ impl PowerOps {
             if entry.stacks > 0 {
                 if let Some(amount) = &entry.definition.block_after_damage {
                     let bound = Self::bind_amount(amount, owner, entry.stacks)?;
-                    out.push((entry.definition.clone(), entry.stacks, bound));
+                    out.push(((*entry.definition).clone(), entry.stacks, bound));
                 }
             }
         }
@@ -1184,7 +1184,7 @@ impl PowerChangeOps {
     pub fn retire_owner(mut state: State, owner: &str) -> Result<State, String> {
         let entries: Vec<Power> = Self::sources(&state, owner)
             .into_iter()
-            .map(|(_, entry)| entry.definition.clone())
+            .map(|(_, entry)| (*entry.definition).clone())
             .collect();
         for power in entries {
             state = Self::put_instance(state, owner, &power, 0, false)?;
@@ -1274,7 +1274,7 @@ impl PowerChangeOps {
                     &PowerChange {
                         op: "remove_power".to_owned(),
                         owner: Target::Id(owner.to_owned()),
-                        power: Box::new(def),
+                        power: Box::new((*def).clone()),
                         amount: Quantity::literal("count", 1),
                     },
                     host,
@@ -1315,7 +1315,7 @@ impl PowerChangeOps {
             .and_then(|m| m.get(&change.power.key))
             .cloned();
         if let Some(cur) = &current {
-            if cur.definition != *change.power {
+            if *cur.definition != *change.power {
                 return Err("Power key already has a different definition".to_owned());
             }
         }
@@ -1384,7 +1384,7 @@ impl PowerChangeOps {
                 by_key
                     .entry(key)
                     .or_default()
-                    .push((entry.definition.clone(), cnt));
+                    .push(((*entry.definition).clone(), cnt));
             }
         }
         let mut trace = Vec::new();
@@ -1439,7 +1439,7 @@ impl PowerChangeOps {
             &PowerChange {
                 op: "remove_power".to_owned(),
                 owner: Target::Id(owner.to_owned()),
-                power: Box::new(entry.definition),
+                power: Box::new((*entry.definition).clone()),
                 amount: Quantity::literal("count", 1),
             },
             host,
@@ -1500,7 +1500,7 @@ impl PowerChangeOps {
             owner_powers.insert(
                 power.key.clone(),
                 PowerEntry {
-                    definition: power.clone(),
+                    definition: crate::types::Shared::new(power.clone()),
                     stacks,
                 },
             );
@@ -1611,7 +1611,7 @@ impl PowerChangeOps {
                 &PowerChange {
                     op: "remove_power".to_owned(),
                     owner: Target::Id(owner.to_owned()),
-                    power: Box::new(power.clone()),
+                    power: Box::new((*power).clone()),
                     amount: Quantity::literal("count", 1),
                 },
                 host,
@@ -1651,7 +1651,7 @@ impl PowerChangeOps {
                 &PowerChange {
                     op: "remove_power".to_owned(),
                     owner: Target::Id(owner.to_owned()),
-                    power: Box::new(entry.definition),
+                    power: Box::new((*entry.definition).clone()),
                     amount: Quantity::literal("count", entry.stacks),
                 },
                 host,
@@ -1987,7 +1987,7 @@ impl RelicOps {
             &PowerChange {
                 op: "remove_power".to_owned(),
                 owner: Target::Id(owner.to_owned()),
-                power: Box::new(entry.definition),
+                power: Box::new((*entry.definition).clone()),
                 amount: Quantity::literal("count", entry.stacks),
             },
             host,

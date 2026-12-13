@@ -5199,7 +5199,7 @@ fn decode_reactions_val(val: &Value) -> Result<ReactionState, String> {
     }
 
     Ok(ReactionState {
-        triggers,
+        triggers: triggers.into(),
         pending,
         turn_uses,
         combat_uses,
@@ -5789,7 +5789,13 @@ fn decode_state_val(val: &Value) -> Result<State, String> {
             if &definition.key != key || !(stacks > 0 || (stacks == 0 && is_budget)) {
                 return Err("invalid Power stack state".to_owned());
             }
-            pmap.insert(key.clone(), PowerEntry { definition, stacks });
+            pmap.insert(
+                key.clone(),
+                PowerEntry {
+                    definition: crate::types::Shared::new(definition),
+                    stacks,
+                },
+            );
         }
         state.powers.insert(owner.clone(), pmap);
     }

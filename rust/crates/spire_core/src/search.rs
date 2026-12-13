@@ -335,7 +335,7 @@ where
         }
 
         let action = current.edges[best_idx].action.clone();
-        let next_combat = position::step(&combat, &action)?;
+        let next_combat = position::step_owned_with_cache(combat, &action, cache)?;
         let value = visit(
             next_combat,
             tree,

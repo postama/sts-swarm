@@ -269,8 +269,17 @@ fn frame_from_observation_with_cache(
 pub fn step(combat: &Combat, reference: &CombatActionRef) -> Result<Combat, String> {
     let empty = StaticObservationCache::new();
     let cache = StaticObservationCache::global().unwrap_or(&empty);
-    let action = engine_combat_action_with_cache(combat, reference, cache)?;
-    let (next, _) = combat.clone().step(&action)?;
+    step_owned_with_cache(combat.clone(), reference, cache)
+}
+
+/// Steps an owned `Combat` forward without an extra clone.
+pub fn step_owned_with_cache(
+    combat: Combat,
+    reference: &CombatActionRef,
+    cache: &StaticObservationCache,
+) -> Result<Combat, String> {
+    let action = engine_combat_action_with_cache(&combat, reference, cache)?;
+    let (next, _) = combat.step(&action)?;
     Ok(next)
 }
 
