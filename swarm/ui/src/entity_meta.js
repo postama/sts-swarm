@@ -1,11 +1,11 @@
 import { campaignCharacters } from "../../web/protocol.mjs";
 
 export const characterBadges = {
-  all: { name: "All (4 characters)", color: "#a3afc4" },
-  ironclad: { name: "Ironclad", color: "#fda4af" },
-  silent: { name: "Silent", color: "#86efac" },
-  defect: { name: "Defect", color: "#7dd3fc" },
-  watcher: { name: "Watcher", color: "#d8b4fe" },
+  all: { name: "All (4 characters)", color: "var(--muted)" },
+  ironclad: { name: "Ironclad", color: "var(--danger)" },
+  silent: { name: "Silent", color: "var(--accent)" },
+  defect: { name: "Defect", color: "var(--info)" },
+  watcher: { name: "Watcher", color: "var(--violet)" },
 };
 
 export function campaignCharacter(character, seed) {
@@ -13,9 +13,9 @@ export function campaignCharacter(character, seed) {
 }
 
 export const entityTags = {
-  card: { label: "Card", color: "#7dd3fc" },
-  relic: { label: "Relic", color: "#fcd34d" },
-  enemy: { label: "Enemy", color: "#fda4af" },
+  card: { label: "Card", color: "var(--info)" },
+  relic: { label: "Relic", color: "var(--warning)" },
+  enemy: { label: "Enemy", color: "var(--danger)" },
 };
 
 export function formatCatalogKey(key) {

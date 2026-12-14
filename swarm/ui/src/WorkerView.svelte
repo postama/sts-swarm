@@ -103,7 +103,7 @@
       <section class="panel padded">
         <div class="panel-heading"><h2>Worker slots</h2></div>
         {#if report.chunkWarning}<p class="muted" role="status">{report.chunkWarning}</p>{/if}
-        <ul class="divide-y divide-slate-800">
+        <ul class="divided-list">
           {#each report.slots ?? [] as slot, index}
             <li class="flex flex-wrap justify-between gap-2 py-2">
               <span>Slot {index + 1}</span><span class="muted">{slot.status} · {formatThroughput(slot.rate)} sims/s</span>
@@ -115,7 +115,7 @@
       </section>
       <section class="panel padded">
         <div class="panel-heading"><h2>Active experiments</h2></div>
-        <ul class="divide-y divide-slate-800">
+        <ul class="divided-list">
           {#each activeWork as { manifest, results } (manifest.id)}
             <li class="py-2">
               <p class="break-words">{manifest.label || shortExperiment(manifest.series_id)}</p>

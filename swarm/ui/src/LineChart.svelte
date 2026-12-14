@@ -5,6 +5,7 @@
     CategoryScale, Chart, LinearScale, LineController, LineElement, PointElement, Tooltip,
   } from "chart.js";
   import { formatThroughput } from "./metrics.js";
+  import { appearance } from "./theme.svelte.js";
 
   Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointElement, Tooltip);
 
@@ -12,9 +13,6 @@
   let canvas;
   let chart = $state.raw();
   const hidden = new SvelteSet();
-
-  const tickColor = "#a3afc4";
-  const grid = { color: "#243147" };
 
   onMount(() => {
     chart = new Chart(canvas, {
@@ -40,10 +38,9 @@
         scales: {
           x: {
             ...(linear ? { type: "linear", beginAtZero: true } : {}),
-            ticks: { color: tickColor, maxTicksLimit: 6, maxRotation: 0 }, grid: { display: false },
-            title: { color: tickColor },
+            ticks: { maxTicksLimit: 6, maxRotation: 0 }, grid: { display: false },
           },
-          y: { beginAtZero: true, grid, ticks: { color: tickColor } },
+          y: { beginAtZero: true },
         },
       },
     });
@@ -52,7 +49,25 @@
 
   $effect(() => {
     if (!chart) return;
-    const x = chart.options.scales.x;
+    const { x, y } = chart.options.scales;
+    const theme = getComputedStyle(document.documentElement);
+    const token = (name) => theme.getPropertyValue(name).trim();
+    const canvasColor = (color) => color?.replace(/var\((--[\w-]+)\)/g, (_, name) => token(name));
+    chart.options.color = token("--muted");
+    chart.options.borderColor = token("--border");
+    y.grid.color = token("--border");
+    for (const scale of [x, y]) {
+      scale.ticks.color = token("--muted");
+      scale.title.color = token("--muted");
+      scale.border.color = token("--border");
+    }
+    const tooltip = chart.options.plugins.tooltip;
+    tooltip.backgroundColor = token("--surface-raised");
+    tooltip.titleColor = tooltip.bodyColor = tooltip.footerColor = token("--text");
+    tooltip.borderColor = token("--control-border");
+    tooltip.borderWidth = 1;
+    // Chart.js caches its canvas options and needs an explicit update on theme changes.
+    canvas.dataset.theme = appearance.resolved;
     if (linear) {
       x.ticks.callback = xFormat ?? ((value) => value);
       x.ticks.precision = xFormat ? undefined : 0;
@@ -61,17 +76,21 @@
     x.title.display = Boolean(xTitle);
     chart.options.interaction.mode = linear ? "nearest" : "index";
     if (metric) {
-      const y = chart.options.scales.y;
       y.max = metric.percent ? 100 : undefined;
       y.ticks.callback = metric.percent ? (value) => `${value}%` : undefined;
-      y.title = { display: true, text: metric.label, color: tickColor };
+      y.title.display = true;
+      y.title.text = metric.label;
     }
     chart.data.labels = labels;
     chart.data.datasets = series.map((entry) => {
       const previous = chart.data.datasets.find((dataset) => dataset.id === entry.id);
       return Object.assign(previous ?? {
         pointRadius: metric ? 3 : 0, pointHoverRadius: 5, pointHitRadius: 14, borderWidth: 2, spanGaps: Boolean(metric),
-      }, entry, { hidden: series.length > 1 && hidden.has(entry.id) });
+      }, entry, {
+        borderColor: canvasColor(entry.borderColor),
+        backgroundColor: canvasColor(entry.backgroundColor),
+        hidden: series.length > 1 && hidden.has(entry.id),
+      });
     });
     chart.update("none");
   });

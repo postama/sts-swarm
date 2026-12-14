@@ -121,7 +121,7 @@
 
 <dialog id="run-inspector" bind:this={dialog} aria-labelledby="inspector-title" oncancel={dismiss}
   class="h-dvh max-h-none max-w-none overflow-hidden rounded-none border-0 p-0 open:flex open:flex-col sm:h-[92dvh] sm:max-w-6xl sm:rounded-2xl sm:border">
-  <header class="sticky top-0 z-10 shrink-0 border-b border-slate-700 bg-[#151d2a] pt-[env(safe-area-inset-top)]">
+  <header class="sticky top-0 z-10 shrink-0 border-b rule surface pt-[env(safe-area-inset-top)]">
     <div class="flex items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-3">
       <div>
         <h2 id="inspector-title" class="text-lg sm:text-xl">Run Inspector</h2>
@@ -152,7 +152,7 @@
       </div>
     </div>
 
-    <section aria-label="Run HUD" class="relative border-t border-slate-700 bg-slate-950/35 px-4 py-2 sm:px-6">
+    <section aria-label="Run HUD" class="relative border-t rule surface-raised px-4 py-2 sm:px-6">
       <div class="flex items-center justify-between gap-2 sm:justify-start sm:gap-8">
         <dl class="flex flex-1 flex-wrap gap-x-4 gap-y-2 sm:flex-none sm:gap-x-7">
           <div><dt>HP</dt><dd class="mt-0 text-sm" id="inspector-current-hp">{floor?.before?.hp ?? inventorySummary?.hp ?? "—"}{inventorySummary ? `/${inventorySummary.max_hp}` : ""}</dd></div>
@@ -163,10 +163,10 @@
           <span class="badge hidden sm:inline-flex" style:color={character.color}>{character.name}</span>
         {/if}
         <details class="shrink-0" bind:open={deckOpen}>
-          <summary class="cursor-pointer rounded-lg border border-slate-600 px-2 py-2 text-sm font-medium sm:px-3">
+          <summary class="cursor-pointer rounded-lg border rule px-2 py-2 text-sm font-medium sm:px-3">
             Deck{inventorySummary ? ` · ${inventorySummary.final_deck.length}` : ""}
           </summary>
-          <div class="absolute inset-x-4 top-full z-10 max-h-52 overflow-auto rounded-xl border border-slate-600 bg-slate-900 p-3 shadow-xl sm:inset-x-auto sm:w-72">
+          <div class="absolute inset-x-4 top-full z-10 max-h-52 overflow-auto rounded-xl border rule surface p-3 floating sm:inset-x-auto sm:w-72">
             {#if inventorySummary}
               <h3 class="text-sm font-semibold" style:color={entityTags.card.color}>Final deck</h3>
               <ul class="mt-2 grid gap-1 text-sm">
@@ -198,7 +198,7 @@
     </section>
   </header>
 
-  <div bind:this={workspace} class="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#101621] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
+  <div bind:this={workspace} class="min-h-0 flex-1 overflow-y-auto overscroll-contain page-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
     {#if pending}
       <p role="status" class="muted mb-3 text-sm">
         {pending === "verify" ? "Auditing seed" : "Replaying seed"} {seed}{latest ? ` · ${floorTitle(latest)}` : ""}…
@@ -251,7 +251,7 @@
             <ol class="mt-2 grid gap-1.5 text-sm">
               {#each floor.decisions as decision, index}
                 {@const current = !floor.combat && index === playback.activeActionIndex}
-                <li class="rounded-md px-2 py-1.5" class:bg-emerald-950={current} aria-current={current ? "step" : undefined}>
+                <li class="rounded-md px-2 py-1.5" class:selected-step={current} aria-current={current ? "step" : undefined}>
                   {decision.label}
                   {#each [["Offered", decision.offered], ["Chose", decision.selected], ["Added", decision.cards_added], ["Removed", decision.cards_removed]] as [label, items]}
                     {#if items?.length}
@@ -268,7 +268,7 @@
           <ol class="grid gap-1.5">
             {#each visibleFloors as { entry, index } (index)}
               <li class="inspector-floor">
-                <button type="button" class="w-full justify-start text-left aria-[current=step]:border-emerald-400/60"
+                <button type="button" class="w-full justify-start text-left"
                   aria-current={index === playback.activeFloorIndex ? "step" : undefined}
                   onclick={() => playback.jumpToFloor(index)}>
                   <span class="min-w-0">

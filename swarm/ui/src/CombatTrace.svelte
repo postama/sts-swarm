@@ -5,9 +5,9 @@
   const turn = $derived(playback.activeTurn);
 </script>
 
-<section class="combat-trace mt-3 grid gap-3 border-t border-slate-700 pt-3 text-sm" aria-label="Combat trace">
+<section class="combat-trace mt-3 grid gap-3 border-t rule pt-3 text-sm" aria-label="Combat trace">
   <div class="flex flex-wrap items-end justify-between gap-2">
-    <p class="font-semibold">{battle.encounter ?? "Combat"} · {battle.outcome} · {battle.turns.length} {battle.turns.length === 1 ? "turn" : "turns"}</p>
+    <p><span class="encounter-title">{battle.encounter ?? "Combat"}</span> <span class="muted">· {battle.outcome} · {battle.turns.length} {battle.turns.length === 1 ? "turn" : "turns"}</span></p>
     {#if turn}
       <label class="gap-1 text-xs">Combat turn
         <select id="inspector-turn" class="min-h-11" value={playback.activeTurnIndex}
@@ -35,7 +35,7 @@
       <ol class="combat-actions list-decimal space-y-0.5 pl-6">
         {#each turn.actions as action, index}
           {@const current = index === playback.activeActionIndex}
-          <li class="rounded-md px-2 py-1.5" class:bg-emerald-950={current} aria-current={current ? "step" : undefined}>{action.label}</li>
+          <li class="rounded-md px-2 py-1.5" class:selected-step={current} aria-current={current ? "step" : undefined}>{action.label}</li>
         {/each}
       </ol>
       {#if turn.enemy_before && turn.enemy_after}

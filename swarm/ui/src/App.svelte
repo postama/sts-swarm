@@ -287,7 +287,7 @@
           <div><h2>Worker slots</h2><p class="muted">{report.replacementBoots ?? 0} VM replacements</p></div>
         </div>
         {#if report.chunkWarning}<p class="muted" role="status">{report.chunkWarning}</p>{/if}
-        <ul class="divide-y divide-slate-800">
+        <ul class="divided-list">
           {#each report.slots ?? [] as slot, index}
             <li class="flex flex-wrap justify-between gap-3 py-3">
               <span>Slot {index + 1}</span><span class="muted">{slot.status} · {formatThroughput(slot.rate)} sims/s</span>

@@ -71,7 +71,7 @@ const statusTones = {
 
 export const statusTone = (status) => statusTones[status] ?? "slate";
 
-const colors = ["#55dfba", "#a5a0ff", "#f7b66d", "#73baff", "#fa96b7", "#d8d882"];
+const colors = Array.from({ length: 6 }, (_, index) => `var(--chart-${index + 1})`);
 const color = (index) => colors[index % colors.length];
 const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
@@ -194,7 +194,7 @@ export function evalSeedText(start, count) {
 export function overlayData(groups, metric, source, axis) {
   return groups.map(({ id, manifest, rounds }, index) => {
     const label = seriesLabel(id, manifest);
-    const tint = colors[index] ?? `hsl(${(index * 137.508) % 360} 75% 70%)`;
+    const tint = colors[index] ?? `hsl(${(index * 137.508) % 360} 62% var(--chart-extra-lightness))`;
     const data = rounds.flatMap((round) => {
       const { run, evaluation, runs, elapsedSeconds } = round;
       const x = axis === "elapsed" ? elapsedSeconds : runs;
@@ -294,7 +294,7 @@ export function throughputData(samples) {
   return {
     labels: samples.map(({ at }) => time.format(at)),
     series: [
-      { id: "aggregate", label: "Aggregate", borderColor: "#eef2f9", backgroundColor: "#eef2f9",
+      { id: "aggregate", label: "Aggregate", borderColor: "var(--text)", backgroundColor: "var(--text)",
         data: samples.map(({ aggregate }) => aggregate) },
       ...ids.map((id, index) => ({
         id, label: short(id), borderColor: color(index), backgroundColor: color(index),

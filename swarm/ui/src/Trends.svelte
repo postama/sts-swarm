@@ -167,7 +167,7 @@
             <tr>
               {#each columns as [key, , format]}
                 {#if key === "name"}
-                  <th scope="row" class="text-slate-100" title={entry.key}>
+                  <th scope="row" class="" title={entry.key}>
                     <span class="dot" aria-hidden="true" style:background={entityTags[type].color}></span>{entry.name}
                   </th>
                 {:else}
@@ -180,7 +180,7 @@
       </table>
     </div>
   {:else}
-    <p class="empty border-t border-slate-700">{empty}</p>
+    <p class="empty border-t rule">{empty}</p>
   {/if}
 {/snippet}
 
