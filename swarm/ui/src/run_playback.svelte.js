@@ -1,79 +1,90 @@
-// A step is a recorded combat action, a decision on a noncombat floor,
-// or the floor/turn itself if it has no recorded actions.
+// A cursor over the recorded route, including post-combat decisions and
+// aggregate enemy phases. Each floor or turn with no actions gets one step.
 export class RunPlayback {
   #floors = $state.raw([]);
-  #position = $state.raw([-1, -1, -1]);
+  #steps = $state.raw([]);
+  #index = $state(-1);
 
   get floors() { return this.#floors; }
-  get activeFloorIndex() { return this.#position[0]; }
-  get activeTurnIndex() { return this.#position[1]; }
-  get activeActionIndex() { return this.#position[2]; }
+  get index() { return this.#index; }
+  get length() { return this.#steps.length; }
+  get step() { return this.#steps[this.index]; }
+  get activeFloorIndex() { return this.step?.floor ?? -1; }
+  get activeTurnIndex() { return this.step?.turn ?? -1; }
+  get activeActionIndex() { return this.step?.actionIndex ?? -1; }
   get activeFloor() { return this.floors[this.activeFloorIndex]; }
-  get activeTurn() { return this.activeFloor?.combat?.turns[this.activeTurnIndex]; }
-  get activeAction() { return this.#actions(this.activeFloor, this.activeTurnIndex)[this.activeActionIndex]; }
+  get activeTurn() { return this.activeFloor?.combat?.turns?.[this.activeTurnIndex]; }
+  get activeAction() { return this.step?.action; }
+  get canStepForward() { return this.index + 1 < this.length; }
+  get canStepBack() { return this.index > 0; }
 
-  #actions(floor, turn) {
-    return (floor?.combat ? floor.combat.turns[turn]?.actions : floor?.decisions) ?? [];
+  jumpToStep(index) {
+    if (Number.isInteger(index) && this.#steps[index]) this.#index = index;
+  }
+  stepForward() { this.jumpToStep(this.index + 1); }
+  stepBack() { this.jumpToStep(this.index - 1); }
+  restart() { this.jumpToStep(0); }
+  finish() { this.jumpToStep(this.length - 1); }
+
+  jumpToFloor(floor) {
+    this.jumpToStep(this.#steps.findIndex((step) => step.floor === floor));
   }
 
-  #edge(floorIndex, last = false) {
-    const floor = this.floors[floorIndex];
-    const turns = floor.combat?.turns.length ?? 0;
-    const turn = turns ? (last ? turns - 1 : 0) : -1;
-    const actions = this.#actions(floor, turn).length;
-    return [floorIndex, turn, actions ? (last ? actions - 1 : 0) : -1];
+  jumpToTurn(turn) {
+    this.jumpToStep(this.#steps.findIndex((step) => step.floor === this.activeFloorIndex && step.turn === turn));
   }
 
-  #adjacent(direction) {
-    const [floor, turn, action] = this.#position;
-    const active = this.activeFloor;
-    const nextAction = action + direction;
-    if (action >= 0 && nextAction >= 0 && nextAction < this.#actions(active, turn).length) {
-      return [floor, turn, nextAction];
-    }
-    const nextTurn = turn + direction;
-    if (turn >= 0 && nextTurn >= 0 && nextTurn < active.combat.turns.length) {
-      const actions = this.#actions(active, nextTurn).length;
-      return [floor, nextTurn, actions ? (direction > 0 ? 0 : actions - 1) : -1];
-    }
-    const nextFloor = floor + direction;
-    if (nextFloor >= 0 && nextFloor < this.floors.length) return this.#edge(nextFloor, direction < 0);
+  #adjacentTurn(direction) {
+    const current = this.step;
+    if (!current) return -1;
+    const other = (step) => step.floor !== current.floor || step.turn !== current.turn;
+    const index = direction > 0
+      ? this.#steps.findIndex((step, index) => index > this.index && other(step))
+      : this.#steps.findLastIndex((step, index) => index < this.index && other(step));
+    if (index < 0) return -1;
+    const { floor, turn } = this.#steps[index];
+    return this.#steps.findLastIndex((step, before) => before < index && (step.floor !== floor || step.turn !== turn)) + 1;
   }
-
-  get canStepForward() { return this.#adjacent(1) !== undefined; }
-  get canStepBack() { return this.#adjacent(-1) !== undefined; }
-
-  stepForward() {
-    this.#position = this.#adjacent(1) ?? this.#position;
-  }
-
-  stepBack() {
-    this.#position = this.#adjacent(-1) ?? this.#position;
-  }
-
-  jumpToFloor(index) {
-    if (Number.isInteger(index) && this.floors[index]) this.#position = this.#edge(index);
-  }
-
-  jumpToTurn(index) {
-    if (!Number.isInteger(index) || !this.activeFloor?.combat?.turns[index]) return;
-    this.#position = [this.activeFloorIndex, index, this.#actions(this.activeFloor, index).length ? 0 : -1];
-  }
+  get canNextTurn() { return this.#adjacentTurn(1) >= 0; }
+  get canPreviousTurn() { return this.#adjacentTurn(-1) >= 0; }
+  nextTurn() { this.jumpToStep(this.#adjacentTurn(1)); }
+  previousTurn() { this.jumpToStep(this.#adjacentTurn(-1)); }
 
   reset() {
     this.#floors = [];
-    this.#position = [-1, -1, -1];
+    this.#steps = [];
+    this.#index = -1;
   }
 
   appendFloor(floor) {
+    this.#steps = [...this.#steps, ...floorSteps(floor, this.floors.length)];
     this.#floors = [...this.floors, floor];
-    if (this.activeFloorIndex === -1) this.jumpToFloor(0);
+    if (this.index < 0) this.restart();
   }
 
-  // Completed audits return the same floor prefix that was streamed.
   complete(floors) {
     this.#floors = floors;
-    if (!floors.length) this.reset();
-    else if (this.activeFloorIndex < 0 || this.activeFloorIndex >= floors.length) this.jumpToFloor(0);
+    this.#steps = floors.flatMap(floorSteps);
+    if (!this.length) this.#index = -1;
+    else if (!this.step) this.restart();
   }
+}
+
+function floorSteps(entry, floor) {
+  const decisions = (entry.decisions ?? []).map((action, actionIndex) => ({ floor, action, actionIndex, phase: "room" }));
+  const turns = (entry.combat?.turns ?? []).flatMap((snapshot, turn) => {
+    const actions = (snapshot.actions ?? []).map((action, actionIndex) => ({ floor, turn, action, actionIndex, phase: "combat" }));
+    if (!actions.length) actions.push({ floor, turn, phase: "combat" });
+    if (snapshot.enemy_before != null && snapshot.enemy_after != null) actions.push({ floor, turn, phase: "enemy" });
+    return actions;
+  });
+
+  if (turns.length) {
+    // These decisions precede combat. Rewards and room completion follow it.
+    const start = decisions.findIndex(({ action }) => action.kind === "begin_combat");
+    const before = start >= 0 ? start + 1 : decisions.findIndex(({ action }) => action.kind !== "enter_room");
+    const split = before < 0 ? decisions.length : before;
+    return [...decisions.slice(0, split), ...turns, ...decisions.slice(split)];
+  }
+  return decisions.length ? decisions : [{ floor, phase: "room" }];
 }

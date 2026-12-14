@@ -60,3 +60,77 @@ test("floor and turn jumps reset subordinate positions and streamed floors keep 
   assert.deepEqual(position(cursor), [-1, -1, -1]);
   assert.equal(cursor.activeFloor, undefined);
 });
+
+test("places rewards after combat and records one aggregate enemy phase per turn", () => {
+  const cursor = new RunPlayback();
+  const actions = [{ kind: "end_turn" }, { kind: "reaction" }];
+  cursor.complete([{
+    decisions: [{ kind: "enter_room" }, { kind: "begin_combat" }, { kind: "reward" }],
+    combat: { turns: [{ actions, enemy_before: { hp: 4 }, enemy_after: { hp: 2 } }, { actions: [] }] },
+  }, empty]);
+  assert.equal(cursor.activeAction.kind, "enter_room");
+  assert.equal(cursor.length, 8);
+  for (const expected of ["begin_combat", "end_turn", "reaction"]) {
+    cursor.stepForward();
+    assert.equal(cursor.activeAction.kind, expected);
+  }
+  cursor.stepForward();
+  assert.equal(cursor.step.phase, "enemy");
+  cursor.nextTurn();
+  assert.deepEqual(position(cursor), [0, 1, -1]);
+  cursor.previousTurn();
+  assert.equal(cursor.activeAction.kind, "end_turn");
+  cursor.finish();
+  cursor.stepBack();
+  assert.equal(cursor.activeAction.kind, "reward");
+  cursor.restart();
+  assert.equal(cursor.activeAction.kind, "enter_room");
+});
+
+const clockSource = await readFile(new URL("./playback_clock.svelte.js", import.meta.url), "utf8");
+const clockCode = compileModule(clockSource, { generate: "client" }).js.code
+  .replace("svelte/internal/client", import.meta.resolve("svelte/internal/client"));
+const { PlaybackClock } = await import(`data:text/javascript,${encodeURIComponent(clockCode)}`);
+
+test("playback changes speed, pauses immediately, and cleans up at the end or when hidden", () => {
+  const cursor = new RunPlayback();
+  cursor.complete([event, empty]);
+  const timers = new Map();
+  let id = 0, hidden = false;
+  const clock = new PlaybackClock(cursor, {
+    schedule: (callback, delay) => {
+      timers.set(++id, { callback, delay });
+      return id;
+    },
+    cancel: (token) => timers.delete(token),
+    hidden: () => hidden,
+  });
+  const fire = () => {
+    const [token, timer] = [...timers][0];
+    timers.delete(token);
+    timer.callback();
+  };
+  clock.play();
+  assert.equal(timers.get(1).delay, 1250);
+  const canceled = timers.get(1).callback;
+  clock.setSpeed(2);
+  canceled();
+  assert.equal(cursor.index, 0);
+  assert.equal(timers.get(2).delay, 625);
+  fire();
+  assert.equal(cursor.index, 1);
+  clock.pause();
+  assert.equal(timers.size, 0);
+  clock.play();
+  hidden = true;
+  fire();
+  assert.equal(cursor.index, 1);
+  assert.equal(clock.playing, false);
+  hidden = false;
+  clock.play();
+  fire();
+  assert.equal(cursor.index, 2);
+  assert.equal(clock.playing, false);
+  clock.play();
+  assert.equal(timers.size, 0);
+});
