@@ -232,14 +232,19 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     const fields = dialog.querySelector(".launch-fields");
     const header = dialog.querySelector(".launch-header");
     const launch = dialog.querySelector("#launch");
+    const advanced = dialog.querySelector("details");
+    if (advanced.open) return false;
+    advanced.open = true;
     const top = header.getBoundingClientRect().top;
     const bottom = launch.getBoundingClientRect().bottom;
     fields.scrollTop = fields.scrollHeight;
-    return innerWidth === 390 && innerHeight === 844 && document.documentElement.scrollWidth === innerWidth &&
+    const usable = innerWidth === 390 && innerHeight === 844 && document.documentElement.scrollWidth === innerWidth &&
       dialog.getBoundingClientRect().width <= innerWidth && dialog.scrollWidth === dialog.clientWidth &&
       fields.scrollTop > 0 && header.getBoundingClientRect().top === top &&
       launch.getBoundingClientRect().bottom === bottom && bottom <= innerHeight &&
       launch.getBoundingClientRect().height >= 44 && getComputedStyle(document.querySelector("#runs")).fontSize === "16px";
+    advanced.open = false;
+    return usable;
   })()`), true);
   assert.deepEqual(await evaluate(main, `[
     document.querySelector("#new-title").textContent,
@@ -247,13 +252,14 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     document.querySelector("#simulations").valueAsNumber,
     document.querySelector("#self-play-workload") === null,
     document.querySelector("#starting").value,
-  ]`), ["Full-Run Self-Play", 8, 4, true, "fresh"]);
+  ]`), ["New experiment", 8, 4, true, "fresh"]);
   assert.deepEqual(await evaluate(main, `["ascension", "width", "layers", "heads", "learning-rate", "eval-runs", "eval-start-seed"]
     .map(id => document.getElementById(id).valueAsNumber)`), [0, 16, 1, 2, 0.003, 8, 1_000_000]);
   assert.equal(await evaluate(main, 'document.querySelector("#experiment-label").maxLength'), 48);
   await evaluate(main, 'document.querySelector("#heads").value = 3');
   await click(main, "launch");
   assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /Heads must divide Width/);
+  assert.equal(await evaluate(main, 'document.querySelector("#experiment details").open && document.activeElement.id === "heads"'), true);
   await evaluate(main, `
     document.querySelector("#heads").value = 2;
     document.querySelector("#eval-start-seed").value = 124;
