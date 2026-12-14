@@ -8,6 +8,7 @@ defmodule SpireSwarm.Application do
       SpireSwarm.Replica,
       SpireSwarm.PeerSupervisor,
       SpireSwarm.BlobCoordinator,
+      SpireSwarm.Session,
       SpireSwarm.Control
     ]
 

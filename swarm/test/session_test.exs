@@ -1,0 +1,171 @@
+defmodule SpireSwarm.SessionTest do
+  use ExUnit.Case, async: true
+
+  alias SpireSwarm.Protocol
+  alias SpireSwarm.Replica
+  alias SpireSwarm.Session
+
+  defp sign_manifest(priv, series, round, rounds, model_char, overrides \\ %{}) do
+    base = %{
+      "id" => "#{series}:#{round}",
+      "series_id" => series,
+      "round" => round,
+      "rounds" => rounds,
+      "phase" => "train",
+      "workload" => "campaign_self_play",
+      "start_seed" => 100 + (round - 1),
+      "chunk_size" => 1,
+      "chunk_count" => 1,
+      "engine_version" => "eng-1",
+      "model_revision" => String.duplicate(model_char, 64),
+      "simulations" => 1,
+      "ascension" => 0,
+      "width" => 16,
+      "heads" => 2,
+      "layers" => 1,
+      "learning_rate" => 0.001,
+      "eval_runs" => 0,
+      "character" => "all",
+      "strategic_replay_rounds" => 1,
+      "tactical_replay_rounds" => 3
+    }
+
+    {:ok, m} = Protocol.sign_admin("manifest", Map.merge(base, overrides), "main", priv, 1_000)
+    m
+  end
+
+  defp sign_training(priv, manifest_id, model_char, analytics_char) do
+    {:ok, t} =
+      Protocol.sign_admin(
+        "training",
+        %{
+          "manifest_id" => manifest_id,
+          "model_revision" => String.duplicate(model_char, 64),
+          "initial_loss" => 1,
+          "examples" => 1,
+          "optimizer_steps" => 1,
+          "epochs" => [[1, 1], [1, 1], [1, 1]],
+          "analytics_revision" => String.duplicate(analytics_char, 64),
+          "strategic_initial_loss" => 0,
+          "strategic_epochs" => [],
+          "strategic_examples" => 0,
+          "strategic_optimizer_steps" => 0
+        },
+        "main",
+        priv,
+        2_000
+      )
+
+    t
+  end
+
+  defp sample_result(manifest_id, digest_char) do
+    {:ok, r} =
+      Protocol.wire_message("result", %{
+        "manifest_id" => manifest_id,
+        "chunk_index" => 0,
+        "peer_id" => "worker-1",
+        "digest" => String.duplicate(digest_char, 64),
+        "summary" => %{
+          "count" => 1,
+          "wins" => 1,
+          "losses" => 0,
+          "truncated" => 0,
+          "hp" => 40,
+          "decisions" => 10,
+          "act_ii" => 1,
+          "act_iii" => 1,
+          "total_floors" => 10,
+          "combats" => 3,
+          "combat_wins" => 3,
+          "combat_hp" => 40,
+          "combat_deck_size" => 15,
+          "card_claims" => 2,
+          "card_skips" => 1
+        }
+      })
+
+    r
+  end
+
+  test "prunes trained history outside replay window while keeping recent models and all analytics" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    test_pid = self()
+
+    {:ok, session} =
+      Session.start_link(
+        name: nil,
+        replica: replica,
+        emit_fun: fn event -> send(test_pid, {:session_event, event}) end
+      )
+
+    Session.configure(session, %{can_sign: true, auto_tick: false})
+
+    for {round, m_ch, r_ch, t_ch, a_ch} <- [
+          {1, "1", "a", "2", "b"},
+          {2, "2", "c", "3", "d"},
+          {3, "3", "e", "4", "f"},
+          {4, "4", "0", "5", "9"}
+        ] do
+      m = sign_manifest(priv, "s1", round, 4, m_ch)
+      r = sample_result(m["id"], r_ch)
+      t = sign_training(priv, m["id"], t_ch, a_ch)
+
+      assert {:ok, :applied} = Replica.apply_message(replica, m)
+      assert {:ok, :applied} = Replica.apply_message(replica, r)
+      assert {:ok, :applied} = Replica.apply_message(replica, t)
+
+      Session.record_message(session, m, "admin", 5_000)
+      Session.record_message(session, r, "admin", 5_000)
+      Session.record_message(session, t, "admin", 5_000)
+    end
+
+    actions = Session.tick(session, 5_000)
+
+    assert [%{"event" => "session_prune_blobs", "digests" => pruned}] =
+             Enum.filter(actions, &(&1["event"] == "session_prune_blobs"))
+
+    # Round 1 model ("1") and experience ("a") are outside the 3-round window;
+    # Round 1 analytics ("b") and rounds 2..4 models/experiences are retained.
+    assert String.duplicate("1", 64) in pruned
+    assert String.duplicate("a", 64) in pruned
+    refute String.duplicate("b", 64) in pruned
+    refute String.duplicate("2", 64) in pruned
+    refute String.duplicate("c", 64) in pruned
+  end
+
+  test "exponential advance backoff resets when a peer becomes ready or awaited experience arrives" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
+    Session.configure(session, %{can_sign: true, auto_tick: false})
+
+    m = sign_manifest(priv, "s1", 1, 2, "1")
+    r = sample_result(m["id"], "a")
+    assert {:ok, :applied} = Replica.apply_message(replica, m)
+    assert {:ok, :applied} = Replica.apply_message(replica, r)
+    Session.record_message(session, m, "admin", 1_000)
+    Session.record_message(session, r, "admin", 1_000)
+    Session.mark_model_loaded(session, m["id"], true)
+    Session.set_flags(session, %{has_ready_peers: true})
+
+    # Defer advance waiting for experience "a"
+    digest = String.duplicate("a", 64)
+    Session.defer_advance(session, m["id"], "Waiting for experience", digest, 1_000)
+    # Still backed off at 5_999 ms
+    refute Enum.any?(Session.tick(session, 5_999), &(&1["event"] == "session_advance"))
+
+    # Prefetch completes -> backoff clears immediately
+    Session.prefetch_done(session, digest, :ok)
+    assert Enum.any?(Session.tick(session, 2_000), &(&1["event"] == "session_advance"))
+
+    # Defer again, then on_peer_ready clears backoff immediately
+    Session.defer_advance(session, m["id"], "Retry", nil, 2_000)
+    refute Enum.any?(Session.tick(session, 6_000), &(&1["event"] == "session_advance"))
+    Session.on_peer_ready(session)
+    assert Enum.any?(Session.tick(session, 2_500), &(&1["event"] == "session_advance"))
+  end
+end

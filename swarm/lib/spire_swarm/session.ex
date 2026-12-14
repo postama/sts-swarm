@@ -1,0 +1,633 @@
+defmodule SpireSwarm.Session do
+  @moduledoc """
+  OTP coordinator for swarm session retention, prefetching, exponential
+  learning-advance backoff, and 1-second background orchestration.
+
+  Replaces the imperative `blob_retention.js`, `learning_retry.js`, and
+  `tickLearning` / `pumpPrefetch` / `pruneBlobs` loops in `session.js`.
+  """
+
+  use GenServer
+
+  alias SpireSwarm.Protocol
+  alias SpireSwarm.Replica
+  alias SpireSwarm.Transport
+
+  @default_name :spire_swarm_session
+  @model_retention_rounds 3
+  @prefetch_limit 3
+  @initial_backoff_ms 5_000
+  @max_backoff_ms 300_000
+  @tick_interval_ms 1_000
+
+  def start_link(opts \\ []) do
+    {name, init_opts} = Keyword.pop(opts, :name, @default_name)
+
+    if name do
+      GenServer.start_link(__MODULE__, init_opts, name: name)
+    else
+      GenServer.start_link(__MODULE__, init_opts)
+    end
+  end
+
+  def configure(server \\ @default_name, opts) when is_map(opts) do
+    GenServer.call(server, {:configure, opts})
+  end
+
+  def reset(server \\ @default_name) do
+    GenServer.call(server, :reset)
+  end
+
+  def record_message(
+        server \\ @default_name,
+        message,
+        local_peer_id,
+        now_ms \\ System.system_time(:millisecond)
+      ) do
+    GenServer.call(server, {:record_message, message, local_peer_id, now_ms})
+  end
+
+  def set_flags(server \\ @default_name, flags) when is_map(flags) do
+    GenServer.cast(server, {:set_flags, flags})
+  end
+
+  def on_peer_ready(server \\ @default_name) do
+    GenServer.cast(server, :on_peer_ready)
+  end
+
+  def mark_model_loaded(server \\ @default_name, manifest_id, loaded?) do
+    GenServer.cast(server, {:mark_model_loaded, manifest_id, loaded?})
+  end
+
+  def defer_advance(
+        server \\ @default_name,
+        manifest_id,
+        message,
+        waiting_digest \\ nil,
+        now_ms \\ System.system_time(:millisecond)
+      ) do
+    GenServer.cast(server, {:defer_advance, manifest_id, message, waiting_digest, now_ms})
+  end
+
+  def reset_advance(server \\ @default_name, manifest_id) do
+    GenServer.cast(server, {:reset_advance, manifest_id})
+  end
+
+  def queue_prefetch(server \\ @default_name, digest) do
+    GenServer.cast(server, {:queue_prefetch, digest})
+  end
+
+  def prefetch_done(server \\ @default_name, digest, outcome) do
+    GenServer.cast(server, {:prefetch_done, digest, outcome})
+  end
+
+  def prune_done(server \\ @default_name, digests, ok?) do
+    GenServer.cast(server, {:prune_done, digests, ok?})
+  end
+
+  def tick(server \\ @default_name, now_ms \\ System.system_time(:millisecond)) do
+    GenServer.call(server, {:tick, now_ms})
+  end
+
+  def state_snapshot(server \\ @default_name) do
+    GenServer.call(server, :state_snapshot)
+  end
+
+  # --- Pure retention helpers ---
+
+  @spec needs_model_bytes?(Replica.Entry.t()) :: boolean()
+  def needs_model_bytes?(%Replica.Entry{} = entry) do
+    done? = map_size(entry.results) >= entry.manifest["chunk_count"]
+
+    entry.lifecycle["status"] != "canceled" and
+      (not done? or (entry.manifest["phase"] == "train" and entry.training == nil))
+  end
+
+  @spec obsolete_blobs([Replica.Entry.t()], %{optional(String.t()) => pos_integer()}) :: [
+          String.t()
+        ]
+  def obsolete_blobs(entries, trained_rounds) do
+    {keep, obsolete} =
+      Enum.reduce(entries, {MapSet.new(), MapSet.new()}, fn entry, {keep, obsolete} ->
+        manifest = entry.manifest
+        done? = map_size(entry.results) >= manifest["chunk_count"]
+        latest = Map.get(trained_rounds, manifest["series_id"], 0)
+        keep_exp? = manifest["round"] > latest - manifest["tactical_replay_rounds"]
+
+        {keep, obsolete} =
+          Enum.reduce(Map.values(entry.results), {keep, obsolete}, fn %{"digest" => digest},
+                                                                      {k, o} ->
+            if keep_exp?, do: {MapSet.put(k, digest), o}, else: {k, MapSet.put(o, digest)}
+          end)
+
+        keep_model? = manifest["round"] > latest - @model_retention_rounds
+        model_rev = manifest["model_revision"]
+
+        {keep, obsolete} =
+          if keep_model? or not done?,
+            do: {MapSet.put(keep, model_rev), obsolete},
+            else: {keep, MapSet.put(obsolete, model_rev)}
+
+        case entry.training do
+          nil ->
+            {keep, obsolete}
+
+          training ->
+            t_model = training["model_revision"]
+            t_analytics = training["analytics_revision"]
+
+            {keep, obsolete} =
+              if keep_model?,
+                do: {MapSet.put(keep, t_model), obsolete},
+                else: {keep, MapSet.put(obsolete, t_model)}
+
+            {MapSet.put(keep, t_analytics), obsolete}
+        end
+      end)
+
+    obsolete
+    |> MapSet.difference(keep)
+    |> MapSet.to_list()
+    |> Enum.sort()
+  end
+
+  # --- GenServer callbacks ---
+
+  @impl true
+  def init(opts) do
+    replica = Keyword.get(opts, :replica, :spire_swarm_replica)
+    emit_fun = Keyword.get(opts, :emit_fun, &Transport.send_event/1)
+    auto_tick? = Keyword.get(opts, :auto_tick, false)
+
+    state = fresh_state(replica, emit_fun, auto_tick?)
+    {:ok, state}
+  end
+
+  defp fresh_state(replica, emit_fun, auto_tick?) do
+    %{
+      replica: replica,
+      emit_fun: emit_fun,
+      auto_tick: auto_tick?,
+      tick_timer: nil,
+      can_sign: false,
+      locked: false,
+      clearing: false,
+      applying_sync: false,
+      busy: false,
+      learning: false,
+      has_ready_peers: false,
+      offered_blobs: MapSet.new(),
+      trained_rounds: %{},
+      model_loaded: MapSet.new(),
+      advance_retry: %{},
+      pending_prefetch: [],
+      prefetching: MapSet.new(),
+      next_prefetch_at: 0,
+      pruning: false,
+      prune_at: nil
+    }
+  end
+
+  @impl true
+  def handle_call({:configure, opts}, _from, state) do
+    cancel_timer(state.tick_timer)
+    auto_tick? = Map.get(opts, "auto_tick", Map.get(opts, :auto_tick, true))
+    can_sign = Map.get(opts, "can_sign", Map.get(opts, :can_sign, false))
+
+    next =
+      fresh_state(state.replica, state.emit_fun, auto_tick?)
+      |> Map.put(:can_sign, can_sign)
+      |> maybe_arm_tick()
+
+    {:reply, %{"ok" => true}, next}
+  end
+
+  def handle_call(:reset, _from, state) do
+    cancel_timer(state.tick_timer)
+
+    next =
+      fresh_state(state.replica, state.emit_fun, state.auto_tick)
+      |> Map.put(:can_sign, state.can_sign)
+      |> maybe_arm_tick()
+
+    {:reply, %{"ok" => true}, next}
+  end
+
+  def handle_call({:record_message, message, local_peer_id, now_ms}, _from, state) do
+    next =
+      case message["type"] do
+        "manifest" ->
+          state
+          |> offer_blob(message["model_revision"])
+          |> consider_pruning(message, now_ms)
+
+        "result" ->
+          state = offer_blob(state, message["digest"])
+
+          state =
+            case Replica.get_manifest(state.replica, message["manifest_id"]) do
+              %Replica.Entry{manifest: m} -> consider_pruning(state, m, now_ms)
+              nil -> state
+            end
+
+          if message["peer_id"] != local_peer_id do
+            do_queue_prefetch(state, message["digest"])
+          else
+            state
+          end
+
+        "training" ->
+          state =
+            state
+            |> offer_blob(message["model_revision"])
+            |> offer_blob(message["analytics_revision"])
+            |> do_reset_advance(message["manifest_id"])
+
+          case Replica.get_manifest(state.replica, message["manifest_id"]) do
+            %Replica.Entry{manifest: %{"series_id" => series, "round" => round}} ->
+              trained = Map.update(state.trained_rounds, series, round, &max(&1, round))
+              %{state | trained_rounds: trained} |> schedule_prune(now_ms)
+
+            nil ->
+              state
+          end
+
+        _ ->
+          state
+      end
+
+    {:reply, %{"ok" => true, "offered_count" => MapSet.size(next.offered_blobs)}, next}
+  end
+
+  def handle_call({:tick, now_ms}, _from, state) do
+    {actions, next} = run_tick(state, now_ms)
+    {:reply, actions, next}
+  end
+
+  def handle_call(:state_snapshot, _from, state) do
+    snap = %{
+      "offered_blobs" => MapSet.to_list(state.offered_blobs) |> Enum.sort(),
+      "trained_rounds" => state.trained_rounds,
+      "advance_status" => Map.new(state.advance_retry, fn {id, info} -> {id, info.status} end),
+      "prefetching" => MapSet.size(state.prefetching),
+      "pending_prefetch" => length(state.pending_prefetch)
+    }
+
+    {:reply, snap, state}
+  end
+
+  # JS-friendly list calls via Popcorn.Proxy
+  def handle_call(["configure", opts], from, state),
+    do: handle_call({:configure, opts}, from, state)
+
+  def handle_call(["reset"], from, state),
+    do: handle_call(:reset, from, state)
+
+  def handle_call(["record_message", message, local_peer_id, now_ms], from, state),
+    do: handle_call({:record_message, message, local_peer_id, now_ms}, from, state)
+
+  def handle_call(["has_offered_blob", digest], _from, state) do
+    {:reply, MapSet.member?(state.offered_blobs, digest), state}
+  end
+
+  def handle_call(["obsolete_blobs"], _from, state) do
+    entries = Replica.list_manifests(state.replica)
+    obsolete = obsolete_blobs(entries, state.trained_rounds)
+    {:reply, Enum.filter(obsolete, &MapSet.member?(state.offered_blobs, &1)), state}
+  end
+
+  @impl true
+  def handle_cast({:set_flags, flags}, state) do
+    next =
+      state
+      |> maybe_put_flag(:can_sign, flags, "can_sign")
+      |> maybe_put_flag(:locked, flags, "locked")
+      |> maybe_put_flag(:clearing, flags, "clearing")
+      |> maybe_put_flag(:applying_sync, flags, "applying_sync")
+      |> maybe_put_flag(:busy, flags, "busy")
+      |> maybe_put_flag(:learning, flags, "learning")
+      |> maybe_put_flag(:has_ready_peers, flags, "has_ready_peers")
+
+    {:noreply, next}
+  end
+
+  def handle_cast(:on_peer_ready, state) do
+    next = %{state | advance_retry: %{}, has_ready_peers: true}
+    {_actions, next} = pump_prefetch(next, System.system_time(:millisecond))
+    {:noreply, next}
+  end
+
+  def handle_cast({:mark_model_loaded, manifest_id, true}, state) do
+    {:noreply, %{state | model_loaded: MapSet.put(state.model_loaded, manifest_id)}}
+  end
+
+  def handle_cast({:mark_model_loaded, manifest_id, false}, state) do
+    {:noreply, %{state | model_loaded: MapSet.delete(state.model_loaded, manifest_id)}}
+  end
+
+  def handle_cast({:defer_advance, manifest_id, message, waiting_digest, now_ms}, state) do
+    prev_delay = get_in(state.advance_retry, [manifest_id, :delay]) || 0
+
+    delay =
+      min(@max_backoff_ms, if(prev_delay > 0, do: prev_delay * 2, else: @initial_backoff_ms))
+
+    info = %{
+      delay: delay,
+      next_at: now_ms + delay,
+      status: message,
+      waiting_digest: waiting_digest
+    }
+
+    next = put_in(state.advance_retry[manifest_id], info)
+
+    next =
+      if is_binary(waiting_digest),
+        do: do_queue_prefetch(next, waiting_digest),
+        else: next
+
+    {:noreply, next}
+  end
+
+  def handle_cast({:reset_advance, manifest_id}, state) do
+    {:noreply, do_reset_advance(state, manifest_id)}
+  end
+
+  def handle_cast({:queue_prefetch, digest}, state) do
+    {:noreply, do_queue_prefetch(state, digest)}
+  end
+
+  def handle_cast({:prefetch_done, digest, outcome}, state) do
+    state = %{state | prefetching: MapSet.delete(state.prefetching, digest)}
+
+    state =
+      case outcome do
+        :ok ->
+          advance_retry =
+            Enum.reject(state.advance_retry, fn {_id, info} ->
+              info.waiting_digest == digest
+            end)
+            |> Map.new()
+
+          %{state | advance_retry: advance_retry}
+
+        :quota ->
+          %{
+            state
+            | pending_prefetch: state.pending_prefetch ++ [digest],
+              next_prefetch_at: System.system_time(:millisecond) + @initial_backoff_ms
+          }
+
+        _ ->
+          state
+      end
+
+    {_actions, next} = pump_prefetch(state, System.system_time(:millisecond))
+    {:noreply, next}
+  end
+
+  def handle_cast({:prune_done, digests, ok?}, state) do
+    state = %{state | pruning: false}
+
+    next =
+      if ok? do
+        state
+      else
+        %{
+          state
+          | offered_blobs: Enum.reduce(digests, state.offered_blobs, &MapSet.put(&2, &1)),
+            prune_at: System.system_time(:millisecond) + 30_000
+        }
+      end
+
+    {:noreply, next}
+  end
+
+  # JS-friendly list casts via Popcorn.Proxy
+  def handle_cast(["set_flags", flags], state), do: handle_cast({:set_flags, flags}, state)
+  def handle_cast(["on_peer_ready"], state), do: handle_cast(:on_peer_ready, state)
+
+  def handle_cast(["mark_model_loaded", manifest_id, loaded?], state),
+    do: handle_cast({:mark_model_loaded, manifest_id, loaded?}, state)
+
+  def handle_cast(["defer_advance", manifest_id, message, waiting_digest, now_ms], state),
+    do: handle_cast({:defer_advance, manifest_id, message, waiting_digest, now_ms}, state)
+
+  def handle_cast(["reset_advance", manifest_id], state),
+    do: handle_cast({:reset_advance, manifest_id}, state)
+
+  def handle_cast(["queue_prefetch", digest], state),
+    do: handle_cast({:queue_prefetch, digest}, state)
+
+  def handle_cast(["prefetch_done", digest, "ok"], state),
+    do: handle_cast({:prefetch_done, digest, :ok}, state)
+
+  def handle_cast(["prefetch_done", digest, "quota"], state),
+    do: handle_cast({:prefetch_done, digest, :quota}, state)
+
+  def handle_cast(["prefetch_done", digest, _other], state),
+    do: handle_cast({:prefetch_done, digest, :error}, state)
+
+  def handle_cast(["prune_done", digests, ok?], state),
+    do: handle_cast({:prune_done, digests, ok?}, state)
+
+  @impl true
+  def handle_info(:tick, state) do
+    {_actions, next} = run_tick(state, System.system_time(:millisecond))
+    {:noreply, maybe_arm_tick(%{next | tick_timer: nil})}
+  end
+
+  @impl true
+  def terminate(_reason, state) do
+    cancel_timer(state.tick_timer)
+    :ok
+  end
+
+  # --- Internal orchestration ---
+
+  defp run_tick(%{clearing: true} = state, _now_ms), do: {[], state}
+  defp run_tick(%{applying_sync: true} = state, _now_ms), do: {[], state}
+
+  defp run_tick(state, now_ms) do
+    {prune_actions, state} = maybe_prune(state, now_ms)
+    {prefetch_actions, state} = pump_prefetch(state, now_ms)
+    {learning_actions, state} = maybe_advance_or_prepare(state, now_ms)
+    {prune_actions ++ prefetch_actions ++ learning_actions, state}
+  end
+
+  defp maybe_prune(%{pruning: true} = state, _now_ms), do: {[], state}
+  defp maybe_prune(%{prune_at: nil} = state, _now_ms), do: {[], state}
+  defp maybe_prune(%{prune_at: at} = state, now_ms) when now_ms < at, do: {[], state}
+
+  defp maybe_prune(state, _now_ms) do
+    entries = Replica.list_manifests(state.replica)
+
+    obsolete =
+      entries
+      |> obsolete_blobs(state.trained_rounds)
+      |> Enum.filter(&MapSet.member?(state.offered_blobs, &1))
+
+    if obsolete == [] do
+      {[], %{state | prune_at: nil}}
+    else
+      offered = Enum.reduce(obsolete, state.offered_blobs, &MapSet.delete(&2, &1))
+      action = %{"event" => "session_prune_blobs", "digests" => obsolete}
+      state.emit_fun.(action)
+      {[action], %{state | offered_blobs: offered, pruning: true, prune_at: nil}}
+    end
+  end
+
+  defp pump_prefetch(state, now_ms) do
+    if not state.has_ready_peers or not state.can_sign or state.clearing or state.pruning or
+         now_ms < state.next_prefetch_at do
+      {[], state}
+    else
+      do_pump_prefetch(state, [])
+    end
+  end
+
+  defp do_pump_prefetch(%{pending_prefetch: []} = state, actions),
+    do: {Enum.reverse(actions), state}
+
+  defp do_pump_prefetch(state, actions) do
+    if MapSet.size(state.prefetching) >= @prefetch_limit do
+      {Enum.reverse(actions), state}
+    else
+      [digest | rest] = state.pending_prefetch
+      state = %{state | pending_prefetch: rest}
+
+      if MapSet.member?(state.offered_blobs, digest) and
+           not MapSet.member?(state.prefetching, digest) do
+        action = %{"event" => "session_prefetch", "digest" => digest}
+        state.emit_fun.(action)
+        state = %{state | prefetching: MapSet.put(state.prefetching, digest)}
+        do_pump_prefetch(state, [action | actions])
+      else
+        do_pump_prefetch(state, actions)
+      end
+    end
+  end
+
+  defp maybe_advance_or_prepare(state, now_ms) do
+    entries = Replica.list_manifests(state.replica)
+    by_id = Map.new(entries, fn e -> {e.manifest["id"], e} end)
+
+    {actions, _chosen_advance?} =
+      Enum.reduce(entries, {[], false}, fn entry, {acc, advanced?} ->
+        m = entry.manifest
+        id = m["id"]
+
+        if entry.lifecycle["status"] == "canceled" do
+          {acc, advanced?}
+        else
+          done? = map_size(entry.results) >= m["chunk_count"]
+          latest_trained = Map.get(state.trained_rounds, m["series_id"], 0)
+          superseded? = m["round"] < latest_trained
+
+          acc =
+            if needs_model_bytes?(entry) and not MapSet.member?(state.model_loaded, id) and
+                 (not done? or (state.can_sign and not superseded?)) do
+              action = %{"event" => "session_prepare_model", "manifest_id" => id}
+              state.emit_fun.(action)
+              [action | acc]
+            else
+              acc
+            end
+
+          next_advance_at = get_in(state.advance_retry, [id, :next_at]) || 0
+
+          eligible_advance? =
+            not advanced? and
+              m["phase"] == "train" and
+              not superseded? and
+              not state.locked and
+              state.can_sign and
+              not state.busy and
+              not state.learning and
+              done? and
+              now_ms >= next_advance_at
+
+          if eligible_advance? do
+            series = m["series_id"]
+            round = m["round"]
+
+            pending_eval? =
+              m["eval_runs"] > 0 and not Map.has_key?(by_id, Protocol.eval_id(series, round))
+
+            pending_round? =
+              round < m["rounds"] and
+                not Map.has_key?(by_id, Protocol.round_id(series, round + 1))
+
+            ready_to_advance? =
+              if entry.training != nil,
+                do: pending_eval? or pending_round?,
+                else: MapSet.member?(state.model_loaded, id)
+
+            if ready_to_advance? do
+              action = %{"event" => "session_advance", "manifest_id" => id}
+              state.emit_fun.(action)
+              {[action | acc], true}
+            else
+              {acc, advanced?}
+            end
+          else
+            {acc, advanced?}
+          end
+        end
+      end)
+
+    {Enum.reverse(actions), state}
+  end
+
+  defp offer_blob(state, digest) when is_binary(digest) do
+    %{state | offered_blobs: MapSet.put(state.offered_blobs, digest)}
+  end
+
+  defp offer_blob(state, _), do: state
+
+  defp consider_pruning(state, manifest, now_ms) do
+    latest = Map.get(state.trained_rounds, manifest["series_id"], 0)
+    window = min(@model_retention_rounds, manifest["tactical_replay_rounds"])
+
+    if manifest["round"] <= latest - window do
+      schedule_prune(state, now_ms)
+    else
+      state
+    end
+  end
+
+  defp schedule_prune(%{prune_at: nil} = state, now_ms), do: %{state | prune_at: now_ms}
+
+  defp schedule_prune(%{prune_at: at} = state, now_ms),
+    do: %{state | prune_at: min(at, now_ms)}
+
+  defp do_reset_advance(state, manifest_id) do
+    %{state | advance_retry: Map.delete(state.advance_retry, manifest_id)}
+  end
+
+  defp do_queue_prefetch(state, digest) do
+    if state.can_sign and
+         not MapSet.member?(state.prefetching, digest) and
+         digest not in state.pending_prefetch do
+      %{state | pending_prefetch: state.pending_prefetch ++ [digest]}
+    else
+      state
+    end
+  end
+
+  defp maybe_put_flag(state, key, map, str_key) do
+    cond do
+      Map.has_key?(map, key) -> Map.put(state, key, Map.fetch!(map, key))
+      Map.has_key?(map, str_key) -> Map.put(state, key, Map.fetch!(map, str_key))
+      true -> state
+    end
+  end
+
+  defp maybe_arm_tick(%{auto_tick: true} = state) do
+    %{state | tick_timer: Process.send_after(self(), :tick, @tick_interval_ms)}
+  end
+
+  defp maybe_arm_tick(state), do: state
+
+  defp cancel_timer(nil), do: :ok
+  defp cancel_timer(ref), do: Process.cancel_timer(ref)
+end
