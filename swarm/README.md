@@ -25,9 +25,11 @@ simulator:
   comparison and round details support Markdown and JSON exports.
 - **Instant Run Inspector:** Replay highlighted runs from the overview or
   choose any completed run in round details. The inspector reconstructs
-  gameplay from recorded public action indices, with an optional full model
-  audit that re-runs self-play with the pinned model and verifies the exact
-  experience record.
+  gameplay from recorded public action indices and plays it back on an
+  illustrated route. Step through card plays, targets, enemy phases, room
+  choices, and rewards manually or at 0.5× to 4× speed. Run details includes
+  the final deck and relics and an optional full model audit that re-runs
+  self-play with the pinned model and verifies the exact experience record.
 - **Insights:** Inspect aggregated Full-Run Self-Play analytics filtered by
   Ascension, Series, and Character—Decision & Pathing Mix, sortable Cards
   table (Pick Rate %, Offered, Picked, Upgraded, Avg Floors, Win %, and
@@ -195,11 +197,19 @@ node web/compute_endurance_test.mjs --headless --skip-build
 node web/campaign_learn_test.mjs --headless --skip-build
 ```
 
+### Replay snapshots
+
+Floor records contain the chosen route, room decisions, and before/after HP
+and gold. Combat traces provide opening hands, early-turn enemy snapshots
+(including applicable die-lock updates), ordered actions with explicit card
+targets where present, and HP and Block across enemy phases where recorded.
+The inspector labels each snapshot by its timing. The replay does not carry
+per-action board state, changing hands, historical inventories, or alternate
+map branches. Card type and printed cost come from the structured catalog.
+Only the run summary includes the complete final deck and relics.
+
 ## Future Roadmap & Scaling Notes
 
-- **Visual Run Playthrough:** Upgrade the instant Run Inspector with original
-  vectorized SVG art (map graph + chosen route highlight, characters/enemies/
-  intents, card/relic/potion/status icons, and HP/Block bars).
 - **Cooperative Multiplayer (2–4 Players):** Extend the simulator, unified
   parameter-shared models, and swarm self-play/inspector to cooperative 2–4
   player board-game runs.
