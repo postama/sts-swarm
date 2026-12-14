@@ -15,4 +15,5 @@ test("projects printed card metadata and only describes supported structured eff
   assert.equal(catalog.cards.BGAscendersBane.cost, undefined);
   assert(catalog.relics.includes("BGAnchor"));
   assert(catalog.potions.includes("BGAttackPotion"));
+  assert.equal(catalog.events["BGLiving Wall"].change, "Transform 1 card");
 });

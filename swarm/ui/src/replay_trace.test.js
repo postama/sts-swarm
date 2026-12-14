@@ -19,7 +19,9 @@ test("formats structured decisions and matches reward copies without guessing", 
   assert.equal(stepLabel(reward), "Skip card reward");
   assert.equal(stepLabel({ kind: "reaction", label: "Reaction · 1" }), "Resolve reaction");
   assert.equal(roomTitle({ kind: "event", decisions: [{ event: "BGBig Fish" }] }), "Big Fish");
-  assert.deepEqual(offeredSelections([card, card, upgrade], [card, upgrade]).map(x => x.selected), [true, false, true]);
+  const { offers, separateSelections } = offeredSelections([card, card, upgrade], [card, upgrade]);
+  assert.deepEqual(offers.map(x => x.selected), [false, false, true]);
+  assert.deepEqual(separateSelections, [card]);
 });
 
 test("omits unavailable historical values even when a final summary is present", () => {
@@ -29,5 +31,6 @@ test("omits unavailable historical values even when a final summary is present",
   ]);
   assert.deepEqual([...enemyNames({ turns: [{}] })], []);
   assert.equal(replayError("This experience or model is outside the retained replay window.").title, "Replay record unavailable");
+  assert.equal(replayError("Waiting for peer blob abcd1234").title, "Replay record unavailable");
   assert.equal(replayError("Experience SHA-256 mismatch.").detail, "Experience SHA-256 mismatch.");
 });

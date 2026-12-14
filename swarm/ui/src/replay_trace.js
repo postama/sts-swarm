@@ -83,14 +83,19 @@ export function targetName(action, names) {
 }
 
 export function offeredSelections(offered = [], selected = []) {
-  const remaining = new Map();
   const key = (item) => item.key ?? item.name;
-  for (const item of selected) remaining.set(key(item), (remaining.get(key(item)) ?? 0) + 1);
-  return offered.map((item) => {
-    const count = remaining.get(key(item)) ?? 0;
-    if (count) remaining.set(key(item), count - 1);
-    return { item, selected: count > 0 };
-  });
+  const counts = (items) => {
+    const result = new Map();
+    for (const item of items) result.set(key(item), (result.get(key(item)) ?? 0) + 1);
+    return result;
+  };
+  const offeredCount = counts(offered);
+  const selectedCount = counts(selected);
+  const exactMatch = (item) => offeredCount.get(key(item)) === selectedCount.get(key(item));
+  return {
+    offers: offered.map((item) => ({ item, selected: exactMatch(item) })),
+    separateSelections: selected.filter((item) => !exactMatch(item)),
+  };
 }
 
 export function floorResources(floor) {
@@ -102,8 +107,8 @@ export function floorResources(floor) {
 }
 
 export function replayError(message = "") {
-  if (/outside the retained replay window|no verified result|could not fetch|no peers|no peer (has|offered)|not found/i.test(message)) {
+  if (/outside the retained replay window|no verified result|could not fetch|no peers|no peer (has|offered)|waiting for peer blob|not found/i.test(message)) {
     return { title: "Replay record unavailable", detail: "The experiment summary is still available. Detailed experience may have been pruned or may be available from another connected peer." };
   }
-  return { title: "Replay could not be opened", detail: message };
+  return { title: "Replay could not be opened", detail: message.split("\n")[0].replace(/^Error: /, "") };
 }
