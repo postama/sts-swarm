@@ -67,7 +67,7 @@ node web/dev_server.mjs --skip-build --port 8787
 
 - [Project Specification](PROJECT_SPEC.md) — Durable design principles and architectural boundaries
 - [ML Pipeline & Experiments](ml/README.md) — Encoder, `spire_nif`, native EXLA training, and [Tactical](ml/experiments/tactical-results.md) / [Strategic](ml/experiments/strategic-results.md) logs
-- [Browser Compute Swarm](swarm/README.md) — P2P WebRTC protocol, Cloudflare deployment, Comparison Lab, Trends, and Roadmap
+- [Browser Compute Swarm](swarm/README.md) — P2P WebRTC protocol, Cloudflare deployment, Comparison Lab, Insights, and Roadmap
 - [Catalog Evidence & Rulings](docs/catalog.md) and [Printed Component Audit](docs/printed-audit.md)
 - [Worker Checkpoint Contract](docs/worker-checkpoints.md) — `Spire.Codec` v1 specification
 - [Reference Assets & Licensing](assets/README.md)

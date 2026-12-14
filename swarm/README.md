@@ -30,21 +30,21 @@ simulator:
   replay decisions and combat turns directly from recorded public action
   indices (~283 ms), with an optional full model audit that re-runs self-play
   with the pinned model and verifies the exact experience record.
-- **Trends:** Inspect aggregated Full-Run Self-Play analytics filtered by
+- **Insights:** Inspect aggregated Full-Run Self-Play analytics filtered by
   Ascension, Series, and Character—Decision & Pathing Mix, sortable Cards
   table (Pick Rate %, Offered, Picked, Upgraded, Avg Floors, Win %, and
   offer-weighted Early → Late Δ), Relics, and Top Run-Enders—fetched on demand
   over WebRTC without booting compute workers or the Rust simulator.
-- **Workers:** Monitor live peer slots and a 60-second rolling aggregate +
-  per-peer throughput chart.
-- **Contribute:** Opt in to running local Popcorn Web Workers (`N - 1`
+- **Swarm:** Monitor worker slots and a 60-second rolling aggregate and
+  per-device throughput chart. Opt in to running local Popcorn Web Workers (`N - 1`
   RAM-aware auto-sized slots) or share a **Worker Invite**
   (`/?mode=worker&room=…&admin=…&invite=…`) that pins the room's public key and
   starts compute automatically. Contributors see connection and throughput
   stats, their session's runs and chunks, running experiments, and controls to
   pause or change local worker slots.
-- **Settings:** Room/relay/ICE configuration, engine version display, Ed25519
-  key backup/import, and **Clear local cache**.
+- **Settings** (in the header): Match the device theme or choose light or dark,
+  configure room/relay/ICE, inspect the engine version, and manage Ed25519
+  key backup/import and the local experiment cache.
 
 ## Toolchain & Local Development
 

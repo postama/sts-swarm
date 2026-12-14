@@ -4,14 +4,19 @@
   import Experiments from "./Experiments.svelte";
   import LineChart from "./LineChart.svelte";
   import Screensaver from "./Screensaver.svelte";
-  import Trends from "./Trends.svelte";
+  import Insights from "./Insights.svelte";
+  import SwarmIcon from "./SwarmIcon.svelte";
   import WorkerView from "./WorkerView.svelte";
   import { lockedMessage } from "../../signaling/invite.mjs";
   import { formatThroughput, rate, short, throughputData } from "./metrics.js";
   import { createSession, initialSettings, initialWorkerSlots, manual, workerInvite } from "./session.js";
+  import { deviceAndSlotCounts, swarmStatus } from "./swarm_status.js";
+  import { appearance, setAppearance } from "./theme.svelte.js";
   import { createWakeLockController, shouldHoldWakeLock, wakeLockLabels } from "./wake_lock.js";
 
-  let page = $state(manual ? "settings" : workerInvite ? "contribute" : "experiments");
+  let page = $state(manual ? "settings" : workerInvite ? "swarm" : "experiments");
+  let swarmPage = $state(workerInvite ? "contribute" : "workers");
+  let online = $state(navigator.onLine);
   let detail = $state();
   let form = $state({ ...initialSettings });
   let samples = $state.raw([]);
@@ -19,7 +24,7 @@
   let inviteUrl = $state("");
   let copyStatus = $state("");
   let mismatchDismissed = $state(false);
-  let connection = $derived(report.locked ? "Locked" : report.joined ? "Connected" : report.connecting ? "Connecting" : "Offline");
+  let connection = $derived(swarmStatus(report, { online, contributor: workerInvite && !report.canSign }));
   $effect(() => { if (!report.engineMismatch) mismatchDismissed = false; });
   let inviteField = $state();
   let report = $state.raw();
@@ -43,16 +48,18 @@
   ]);
 
   const navigation = [
-    { id: "experiments", label: "Experiments", icon: "M5 3h8l3 3v11H5z M12 3v4h4 M8 10h5 M8 13h5" },
-    { id: "trends", label: "Trends", icon: "M3 16V4 M3 16h14 M6 12l4-4 3 2 4-5 M13 5h4v4" },
-    { id: "workers", label: "Workers", icon: "M2 10h4l2-5 4 10 2-5h4" },
-    { id: "contribute", label: "Contribute", icon: "M11 2 4 11h5l-1 7 8-10h-6z" },
-    { id: "settings", label: "Settings", icon: "M8 3h4l.5 2 1.5.9 2-.6 2 3.4-1.5 1.4v1.8l1.5 1.4-2 3.4-2-.6-1.5.9-.5 2H8l-.5-2-1.5-.9-2 .6-2-3.4 1.5-1.4v-1.8L2 8.7l2-3.4 2 .6L7.5 5z M12 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" },
+    { id: "experiments", label: "Experiments" },
+    { id: "insights", label: "Insights" },
+    { id: "swarm", label: "Swarm" },
   ];
 
   function navigate(view) {
     page = view;
     detail = undefined;
+  }
+
+  function updateOnline() {
+    online = navigator.onLine;
   }
 
   function capture() {
@@ -143,17 +150,15 @@
   }
 </script>
 
+<svelte:window ononline={updateOnline} onoffline={updateOnline} />
+
 {#snippet connectionStatus()}
   <div class="connection-status" role="status">
-    <span class="badge {report.joined ? "emerald" : report.connecting ? "amber" : "rose"}">
-      <span class="status-dot" aria-hidden="true"></span>{connection}
+    <span class="status-label" data-tone={connection.tone}>
+      <span class="status-dot" aria-hidden="true"></span>{connection.label}
     </span>
-    <span>{report.connected} {report.connected === 1 ? "peer" : "peers"}</span>
+    <span class="status-counts">{deviceAndSlotCounts(report)}</span>
   </div>
-{/snippet}
-
-{#snippet inviteButton()}
-  <button id="invite" disabled={!report.canSign} onclick={copyInvite}><span class="md:hidden">Copy invite</span><span class="hidden md:inline">Copy Worker Invite</span></button>
 {/snippet}
 
 {#snippet screensaverControls()}
@@ -166,29 +171,40 @@
 
 <Screensaver {report} {working} {wakeLockStatus} bind:this={screensaver} />
 
+{#snippet wordmark()}
+  <span class="wordmark"><span class="wordmark-icon"><SwarmIcon name="mark" size={26} /></span>Spire Swarm</span>
+{/snippet}
+
+<header class="masthead">
+  <div class="masthead-inner">
+    {#if workerInvite && !report.canSign}
+      {@render wordmark()}
+      {@render connectionStatus()}
+    {:else}
+      <a class="skip-link" href="#workspace">Skip to content</a>
+      <button class="brand-button" onclick={() => navigate("experiments")}>{@render wordmark()}</button>
+      <nav class="primary-nav" aria-label="Primary">
+        {#each navigation as item (item.id)}
+          <button id={`show-${item.id}`} aria-current={page === item.id ? "page" : undefined}
+            onclick={() => navigate(item.id)}><SwarmIcon name={item.id} />{item.label}</button>
+        {/each}
+      </nav>
+      <div class="masthead-tools">
+        {@render connectionStatus()}
+        <button id="show-settings" class="icon-button" title="Settings" aria-label="Settings"
+          aria-current={page === "settings" ? "page" : undefined} onclick={() => navigate("settings")}>
+          <SwarmIcon name="settings" />
+        </button>
+      </div>
+    {/if}
+  </div>
+</header>
+
 {#if workerInvite && !report.canSign}
-  <WorkerView {report} {session} {samples} {connectionStatus} {lockedMessage} {screensaverControls}
+  <WorkerView {report} {session} {samples} {lockedMessage} {screensaverControls}
     maxSlots={initialWorkerSlots.max} bind:count />
 {:else}
-<div class="layout">
-  <aside class="sidebar">
-    <div class="brand"><span class="brand-icon" aria-hidden="true">∴</span><span>Spire Swarm</span></div>
-    <nav aria-label="Swarm">
-      {#each navigation as item (item.id)}
-        <button id={`show-${item.id}`} class:current={page === item.id} aria-current={page === item.id ? "page" : undefined}
-          onclick={() => navigate(item.id)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"
-            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={item.icon} /></svg>
-          {item.label}</button>
-      {/each}
-    </nav>
-    <div class="sidebar-connection">{@render connectionStatus()}</div>
-  </aside>
-
-  <main class="workspace">
-    <div class={["topbar", page === "workers" && "workers-topbar"]}>
-      <div class="md:hidden">{@render connectionStatus()}</div>
-      {#if page !== "workers"}{@render inviteButton()}{/if}
-    </div>
+  <main class="workspace" id="workspace" tabindex="-1">
     {#if copyStatus}
       <div class="notice" role="status">
         <div class="notice-line">{copyStatus}
@@ -221,86 +237,100 @@
         <Experiments {report} {session} {detail} openDetail={(id) => { detail = id; session.select(id); }}
           closeDetail={() => { detail = undefined; }} />
       </div>
-    {:else if page === "trends"}
-      <Trends {report} {session} {analytics} {analyticsRequests} showExperiments={() => navigate("experiments")} />
-    {:else if page === "workers"}
-      <div id="worker-view">
-        <header class="page-head">
-          <div><h1>Workers</h1><p class="muted">Monitor connected peers and their simulation throughput.</p></div>
-          {@render inviteButton()}
-        </header>
-        <section class="panel">
-          <div class="panel-heading">
-            <div><h2>Per-Worker Throughput <span class="muted">(sims/s)</span></h2><p class="muted">60-second rolling rate</p></div>
-          </div>
-          <LineChart label="Aggregate and per-worker simulation throughput" labels={chart.labels} series={chart.series} />
-        </section>
-        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Compute peers">
-          {#each workerCards as peer (peer.peerId)}
-            {@const live = report.compute.some(({ peerId }) => peerId === peer.peerId)}
-            <article class="panel worker-card">
-              <div class="flex items-center justify-between gap-3">
-                <h2 class="font-mono" title={peer.peerId}>{short(peer.peerId)}</h2>
-                <span class="badge {live ? "emerald" : "slate"}">{live ? "Live" : "Stale"}</span>
-              </div>
-              <p class="muted mt-2">{peer.runtime}{peer.peerId === report.peerId ? " · This browser" : ""}</p>
-              <dl class="mt-4 grid grid-cols-3 gap-2">
-                <div><dt>Slots</dt><dd>{peer.workers}</dd></div>
-                <div><dt>sims/s</dt><dd>{live ? formatThroughput(rate(peer)) : "—"}</dd></div>
-                <div><dt>Chunks</dt><dd>{report.chunkCounts[peer.peerId] ?? 0}</dd></div>
-              </dl>
-            </article>
-          {:else}
-            <div class="panel empty sm:col-span-2 xl:col-span-3">
-              <p>No worker peers have connected yet.</p>
-              <button class="mt-3" onclick={() => navigate("contribute")}>Contribute from this browser</button>
-            </div>
-          {/each}
-        </section>
-      </div>
-    {:else if page === "contribute"}
+    {:else if page === "insights"}
+      <Insights {report} {session} {analytics} {analyticsRequests} showExperiments={() => navigate("experiments")} />
+    {:else if page === "swarm"}
       <header class="page-head">
-        <div><h1>Contribute</h1><p class="muted">Run self-play simulations in this browser.</p></div>
+        <div><h1>Swarm</h1><p class="muted">{deviceAndSlotCounts(report)}</p></div>
+        <button id="invite" disabled={!report.canSign} onclick={copyInvite}>Copy worker invite</button>
       </header>
-      <section class="panel padded">
-        <div class="panel-heading">
-          <div><h2>Browser compute</h2><p id="status" class="muted" class:loading={report.initializing} role="status">{report.error || (report.initializing ? "Booting Popcorn workers…" : report.workers ? "Contributing to the swarm" : "Compute is off")}</p></div>
-          <span class="badge {report.workers ? "emerald" : report.initializing ? "amber" : "slate"}">{report.workers ? "Active" : report.initializing ? "Starting" : "Off"}</span>
-        </div>
-        <div class="flex flex-wrap items-end gap-3">
-          <label>Worker slots<select id="worker-count" bind:value={count} disabled={report.workers > 0 || report.initializing}>
-            {#each Array.from({ length: initialWorkerSlots.max }, (_, index) => index + 1) as slots}
-              <option value={slots}>{slots}</option>
+      <div class="section-nav" role="group" aria-label="Swarm views">
+        <button id="show-workers" aria-pressed={swarmPage === "workers"} onclick={() => { swarmPage = "workers"; }}>Workers</button>
+        <button id="show-contribute" aria-pressed={swarmPage === "contribute"} onclick={() => { swarmPage = "contribute"; }}>Contribute</button>
+      </div>
+      {#if swarmPage === "workers"}
+        <div id="worker-view">
+          <section class="panel">
+            <div class="panel-heading">
+              <div><h2>Per-Worker Throughput <span class="muted">(sims/s)</span></h2><p class="muted">60-second rolling rate</p></div>
+            </div>
+            <LineChart label="Aggregate and per-worker simulation throughput" labels={chart.labels} series={chart.series} />
+          </section>
+          <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Compute peers">
+            {#each workerCards as peer (peer.peerId)}
+              {@const live = report.compute.some(({ peerId }) => peerId === peer.peerId)}
+              <article class="panel worker-card">
+                <div class="flex items-center justify-between gap-3">
+                  <h2 class="font-mono" title={peer.peerId}>{short(peer.peerId)}</h2>
+                  <span class="badge {live ? "emerald" : "slate"}">{live ? "Online" : "Recently seen"}</span>
+                </div>
+                <p class="muted mt-2">{peer.runtime}{peer.peerId === report.peerId ? " · This browser" : ""}</p>
+                <dl class="mt-4 grid grid-cols-3 gap-2">
+                  <div><dt>Slots</dt><dd>{peer.workers}</dd></div>
+                  <div><dt>sims/s</dt><dd>{live ? formatThroughput(rate(peer)) : "—"}</dd></div>
+                  <div><dt>Chunks</dt><dd>{report.chunkCounts[peer.peerId] ?? 0}</dd></div>
+                </dl>
+              </article>
+            {:else}
+              <div class="panel empty sm:col-span-2 xl:col-span-3">
+                <p>No worker slots are available. Use an invite to add a device, or contribute from here.</p>
+                <button class="mt-3" onclick={() => { swarmPage = "contribute"; }}>Set up local compute</button>
+              </div>
             {/each}
-          </select></label>
-          {#if report.workers}
-            <button id="stop-contributing" onclick={() => session.stop()}>Stop contributing</button>
-          {:else}
-            <button id="start-contributing" class="primary" disabled={!report.publicKey || report.busy || report.initializing}
-              onclick={() => session.start(count)}>Start contributing</button>
-          {/if}
+          </section>
         </div>
-        {@render screensaverControls()}
-      </section>
-      <section class="panel padded" aria-label="Local worker slots">
-        <div class="panel-heading">
-          <div><h2>Worker slots</h2><p class="muted">{report.replacementBoots ?? 0} VM replacements</p></div>
-        </div>
-        {#if report.chunkWarning}<p class="muted" role="status">{report.chunkWarning}</p>{/if}
-        <ul class="divided-list">
-          {#each report.slots ?? [] as slot, index}
-            <li class="flex flex-wrap justify-between gap-3 py-3">
-              <span>Slot {index + 1}</span><span class="muted">{slot.status} · {formatThroughput(slot.rate)} sims/s</span>
-            </li>
-          {:else}
-            <li class="muted py-3">No local slots are running.</li>
-          {/each}
-        </ul>
-      </section>
+      {:else}
+        <section class="panel padded">
+          <div class="panel-heading">
+            <div><h2>Browser compute</h2><p id="status" class="muted" class:loading={report.initializing} role="status">{report.error || (report.initializing ? "Booting Popcorn workers…" : report.workers ? "Contributing to the swarm" : "Compute is off")}</p></div>
+            <span class="badge {report.workers ? "emerald" : report.initializing ? "amber" : "slate"}">{report.workers ? "Enabled" : report.initializing ? "Starting" : "Off"}</span>
+          </div>
+          <div class="flex flex-wrap items-end gap-3">
+            <label>Worker slots<select id="worker-count" bind:value={count} disabled={report.workers > 0 || report.initializing}>
+              {#each Array.from({ length: initialWorkerSlots.max }, (_, index) => index + 1) as slots}
+                <option value={slots}>{slots}</option>
+              {/each}
+            </select></label>
+            {#if report.workers}
+              <button id="stop-contributing" onclick={() => session.stop()}>Stop contributing</button>
+            {:else}
+              <button id="start-contributing" class="primary" disabled={!report.publicKey || report.busy || report.initializing}
+                onclick={() => session.start(count)}>Start contributing</button>
+            {/if}
+          </div>
+          {@render screensaverControls()}
+        </section>
+        <section class="panel padded" aria-label="Local worker slots">
+          <div class="panel-heading">
+            <div><h2>Worker slots</h2><p class="muted">{report.replacementBoots ?? 0} VM replacements</p></div>
+          </div>
+          {#if report.chunkWarning}<p class="muted" role="status">{report.chunkWarning}</p>{/if}
+          <ul class="divided-list">
+            {#each report.slots ?? [] as slot, index}
+              <li class="flex flex-wrap justify-between gap-3 py-3">
+                <span>Slot {index + 1}</span><span class="muted">{slot.status} · {formatThroughput(slot.rate)} sims/s</span>
+              </li>
+            {:else}
+              <li class="muted py-3">No local slots are running.</li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
     {:else}
       <header class="page-head">
-        <div><h1>Settings</h1><p class="muted">Manage your connection and signing keys.</p></div>
+        <div><h1>Settings</h1><p class="muted">Appearance, connection, and experiment storage.</p></div>
       </header>
+      <section class="panel padded">
+        <div class="panel-heading"><h2>Appearance</h2></div>
+        <label class="appearance-field">Theme
+          <select id="appearance" value={appearance.preference}
+            onchange={(event) => setAppearance(event.currentTarget.value)}>
+            <option value="system">Match device</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </section>
       <section id="debug" class="panel padded">
         <div class="panel-heading"><h2>Connection</h2></div>
         <form id="connect" class="form-grid" onsubmit={connect}>
@@ -342,5 +372,4 @@
       </section>
     {/if}
   </main>
-</div>
 {/if}

@@ -1,0 +1,22 @@
+export function swarmStatus(report, { online, contributor }) {
+  const linked = report.joined || report.connected > 0;
+  if (report.locked) return { label: "Swarm locked", tone: "danger" };
+  if (report.error) return { label: "Swarm error", tone: "danger" };
+  if (report.engineMismatch) return { label: "Engine mismatch", tone: "danger" };
+  if ((!online && report.connected === 0) || (!linked && (!report.connecting || report.experiments.length))) {
+    return { label: report.experiments.length ? "Offline · cached" : "Offline", tone: "muted" };
+  }
+  if (!linked) return { label: "Connecting", tone: "warning" };
+  if (!contributor && !report.canSign) return { label: "Read-only", tone: "warning" };
+  if (report.trainingActive || report.activeLeases || report.slots?.some(({ status }) => status === "Running")) {
+    return { label: "Computing", tone: "positive" };
+  }
+  if (report.initializing) return { label: "Starting compute", tone: "warning" };
+  return report.activeWorkers
+    ? { label: "Compute ready", tone: "positive" }
+    : { label: "Connected · no compute", tone: "muted" };
+}
+
+export function deviceAndSlotCounts({ connected, activeWorkers }) {
+  return `${connected} other ${connected === 1 ? "device" : "devices"} · ${activeWorkers} ${activeWorkers === 1 ? "slot" : "slots"}`;
+}

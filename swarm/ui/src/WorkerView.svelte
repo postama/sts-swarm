@@ -2,7 +2,7 @@
   import LineChart from "./LineChart.svelte";
   import { formatThroughput, rate, shortExperiment, throughputData, workloadName } from "./metrics.js";
 
-  let { report, session, samples, connectionStatus, lockedMessage, screensaverControls, maxSlots, count = $bindable() } = $props();
+  let { report, session, samples, lockedMessage, screensaverControls, maxSlots, count = $bindable() } = $props();
   let changingSlots = $state(false);
   let device = $derived(report.compute.find(({ peerId }) => peerId === report.peerId));
   let deviceRate = $derived(device ? rate(device) : 0);
@@ -47,8 +47,7 @@
 
 <main id="contributor-view" class="mx-auto w-full max-w-4xl px-4 pb-10 sm:px-7">
   <header class="page-head">
-    <div><p class="muted">Spire Swarm</p><h1>Contributor</h1></div>
-    {@render connectionStatus()}
+    <div><h1>Contributor</h1></div>
   </header>
 
   {#if report.locked}

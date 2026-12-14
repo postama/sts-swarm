@@ -75,15 +75,15 @@
   async function copyMarkdown() {
     try {
       await navigator.clipboard.writeText(trendsMarkdown(view));
-      notice = "Trends copied.";
+      notice = "Insights copied.";
     } catch {
-      notice = "Could not copy the trends. Check your clipboard permissions.";
+      notice = "Could not copy the insights. Check your clipboard permissions.";
     }
   }
 </script>
 
 <header class="page-head">
-  <div><h1>Trends</h1><p class="muted">Full-Run Self-Play training rounds</p></div>
+  <div><h1>Insights</h1><p class="muted">Full-Run Self-Play training rounds</p></div>
   <div class="flex flex-wrap gap-2">
     <button id="trends-copy" disabled={!view.roundsLoaded} onclick={copyMarkdown}>Copy Markdown</button>
     <button id="trends-export" disabled={!view.roundsLoaded}
@@ -91,7 +91,7 @@
   </div>
 </header>
 
-<section class="panel padded" aria-label="Trends filters">
+<section class="panel padded" aria-label="Insights filters">
   <div class="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
     <label>Ascension
       {#key ascensions.join(",")}
@@ -167,7 +167,7 @@
             <tr>
               {#each columns as [key, , format]}
                 {#if key === "name"}
-                  <th scope="row" class="" title={entry.key}>
+                  <th scope="row" title={entry.key}>
                     <span class="dot" aria-hidden="true" style:background={entityTags[type].color}></span>{entry.name}
                   </th>
                 {:else}
@@ -226,7 +226,7 @@
   </section>
 {:else if !pending && !view.roundsTotal}
   <div class="panel empty">
-    <p>Trends appear after a Full-Run Self-Play round completes training.</p>
+    <p>Insights appear after a Full-Run Self-Play round completes training.</p>
     <button class="mt-3" onclick={showExperiments}>View experiments</button>
   </div>
 {/if}

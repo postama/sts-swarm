@@ -223,10 +223,12 @@ export async function openAdmin(devtools, origin, room) {
       const report = await devtools.evaluate(tab.sessionId, "window.swarmStatus()");
       return report.joined && report.canSign && report.engineVersion;
     }, "control plane joins as admin");
+    await devtools.evaluate(tab.sessionId, 'document.querySelector("#show-swarm").click()');
     const workerUrl = await waitFor(async () => {
       await devtools.evaluate(tab.sessionId, 'document.querySelector("#invite").click()');
       return devtools.evaluate(tab.sessionId, 'document.querySelector("#invite-url")?.value');
     }, "worker invite");
+    await devtools.evaluate(tab.sessionId, 'document.querySelector("#show-experiments").click()');
     return { tab, workerUrl };
   } catch (error) {
     await devtools.close(tab);

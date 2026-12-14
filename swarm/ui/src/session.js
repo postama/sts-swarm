@@ -119,7 +119,10 @@ export function createSession(onChange) {
     const byPeer = Object.fromEntries([peerId, ...(mesh?.ready.keys() ?? [])].map((id) => [id, 0]));
     const chunkCounts = {};
     let contributedRuns = 0;
+    let activeLeases = false;
+    const observedAt = Date.now();
     for (const entry of runs.values()) {
+      activeLeases ||= entry.state.lifecycle.status === "active" && entry.state.leases(observedAt).length > 0;
       for (const result of entry.state.results.values()) {
         chunkCounts[result.peer_id] = (chunkCounts[result.peer_id] ?? 0) + 1;
         if (result.peer_id === peerId) contributedRuns += result.summary.count;
@@ -142,7 +145,7 @@ export function createSession(onChange) {
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      trainingActive: Boolean(trainingRun), trainingStatus: trainingRun ? learning.status : selectedAdvanceStatus,
+      activeLeases, trainingActive: Boolean(trainingRun), trainingStatus: trainingRun ? learning.status : selectedAdvanceStatus,
       trainingManifestId: trainingRun?.state.manifest.id,
       learnedModels: revisions(),
       experiments: [...runs.values()].map(({ state, modelBytes, trainingError,
@@ -152,7 +155,7 @@ export function createSession(onChange) {
         elapsedSeconds: observedLive ? ((end ?? now) - start) / 1000 : null,
       })),
       manifest: run?.state.manifest, lifecycle: run?.state.lifecycle, results, byPeer, seconds,
-      leases: run?.state.leases(Date.now()) ?? [], localStorageStatus, clearingCache,
+      leases: run?.state.leases(observedAt) ?? [], localStorageStatus, clearingCache,
       canClearCache: canClearLocalCache(),
       locallyRecoveredChunks: [...(run?.locallyRecovered ?? [])],
       locallyExecuted: run?.executed.length ?? 0, executedChunks: run?.executed ?? [],

@@ -42,7 +42,9 @@ function instrumentControl() {
   };
   const fillText = CanvasRenderingContext2D.prototype.fillText;
   window.chartText = new WeakMap();
+  window.chartInk = new WeakMap();
   CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+    window.chartInk.set(this.canvas, this.fillStyle);
     if (!window.chartText.has(this.canvas)) window.chartText.set(this.canvas, new Set());
     window.chartText.get(this.canvas).add(String(text));
     return fillText.call(this, text, ...args);
@@ -189,22 +191,34 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
 
   const desktop = await devtools.open(`${origin}/?room=desktop-layout`, undefined, { init: mobile.init });
   await devtools.call("Emulation.setDeviceMetricsOverride", {
-    width: 1280, height: 900, deviceScaleFactor: 1, mobile: false,
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false,
   }, desktop.sessionId);
   await until([desktop], "desktop control connects", ([view]) => view.joined);
-  assert.equal(await evaluate(desktop, `(() => {
-    const status = document.querySelector(".sidebar-connection");
-    return innerWidth === 1280 && innerHeight === 900 && document.documentElement.scrollWidth === innerWidth &&
-      status.checkVisibility() && /Connected.*0 peers/s.test(status.textContent) &&
-      document.querySelectorAll("nav button svg[width='20'][height='20']").length === 5 &&
+  await waitFor(() => evaluate(desktop, `(() => {
+    const status = document.querySelector(".connection-status");
+    const nav = document.querySelector("nav[aria-label=Primary]");
+    return innerWidth === 1440 && innerHeight === 900 && document.documentElement.scrollWidth === innerWidth &&
+      status.checkVisibility() && /Connected · no compute.*0 other devices · 0 slots/s.test(status.textContent) &&
+      [...nav.querySelectorAll("button")].map((button) => button.textContent.trim()).join(",") === "Experiments,Insights,Swarm" &&
+      nav.getBoundingClientRect().top < 30 &&
       document.querySelector("#export-comparison").disabled;
-  })()`), true);
+  })()`), "desktop header shows all destinations and joined status", 10_000);
   await click(desktop, "new-experiment");
   await devtools.call("Input.dispatchMouseEvent", { type: "mousePressed", x: 10, y: 10, button: "left", clickCount: 1 }, desktop.sessionId);
   await devtools.call("Input.dispatchMouseEvent", { type: "mouseReleased", x: 10, y: 10, button: "left", clickCount: 1 }, desktop.sessionId);
   assert.equal(await evaluate(desktop, `!document.querySelector("dialog[open]") && workerBoots === 0 &&
     swarmStatus().otpReady === true &&
     performance.getEntriesByType("resource").every(({ name }) => !new URL(name).pathname.includes("/rust_wasm/"))`), true);
+  await click(desktop, "show-settings");
+  await selectOption(desktop, "appearance", "dark");
+  await evaluate(desktop, "window.beforeThemeReload = true");
+  await devtools.call("Page.reload", {}, desktop.sessionId);
+  await waitFor(() => evaluate(desktop, '!window.beforeThemeReload && typeof swarmStatus === "function"'), "reloaded theme document");
+  await until([desktop], "desktop control reconnects after reload", ([view]) => view.joined);
+  assert.equal(await evaluate(desktop, 'document.documentElement.dataset.theme'), "dark");
+  await click(desktop, "show-settings");
+  assert.equal(await evaluate(desktop, 'document.querySelector("#appearance").value'), "dark");
+  await selectOption(desktop, "appearance", "system");
   await devtools.close(desktop);
 
   const main = await devtools.open(origin, undefined, mobile);
@@ -257,6 +271,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await until([main], "signed pause saved", ([view]) => !view.busy && view.lifecycle.status === "paused");
   await seriesAction(main, launched.manifest.series_id, "resume");
   await until([main], "signed resume saved", ([view]) => !view.busy && view.lifecycle.revision === 2);
+  await click(main, "show-swarm");
   await click(main, "invite");
   const defaultInvite = new URL(await waitFor(() => evaluate(main, "window.copiedText"), "signed invite copied"));
   assert.equal(defaultInvite.searchParams.get("room"), "main");
@@ -267,7 +282,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await until([invited], "the invite auto-connects the worker",
     ([view]) => view.joined && view.room === "main" && view.connected === 1);
   assert.equal(await evaluate(invited, `!!document.querySelector("#contributor-view") &&
-    !document.querySelector("#show-experiments, #show-trends, #show-workers, #show-settings")`), true);
+    !document.querySelector("#show-experiments, #show-insights, #show-swarm, #show-settings")`), true);
   assert.ok((await cacheKeys(invited)).flat().every(([room]) => room !== legacyScope[0]),
     "Opening v3 drops records from both legacy stores");
   assert.equal(await evaluate(invited, 'Object.keys(localStorage).some((key) => key.startsWith("spire-admin:"))'), false);
@@ -480,8 +495,22 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   })()`;
   assert.match(await evaluate(phone, 'document.querySelector("[aria-labelledby=progress-title] .empty").textContent'),
     /No training results/);
-  await click(phone, "show-workers");
+  await click(phone, "show-swarm");
   await waitFor(() => evaluate(phone, chartPainted), "the throughput Chart.js canvas paints");
+  assert.equal(await evaluate(phone, `(() => {
+    const nav = document.querySelector(".primary-nav");
+    return innerWidth === 390 && nav.getBoundingClientRect().bottom === innerHeight &&
+      nav.querySelectorAll("button").length === 3 && getComputedStyle(nav).position === "fixed";
+  })()`), true);
+  const chartInk = 'window.chartInk.get(document.querySelector("canvas"))';
+  const emulateScheme = (value) => devtools.call("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value }],
+  }, phone.sessionId);
+  await emulateScheme("light");
+  await waitFor(() => evaluate(phone, `${chartInk} === "#5d675e"`), "light chart tick ink");
+  await emulateScheme("dark");
+  await waitFor(() => evaluate(phone, `${chartInk} === "#b0baad"`), "existing chart redraws with dark tick ink");
+  await emulateScheme("light");
   assert.equal(await evaluate(phone, '!document.querySelector("#experiments") && !!document.querySelector("#worker-view")'), true);
   await click(phone, "show-experiments");
   assert.equal(await evaluate(phone, '!!document.querySelector("#experiments") && !document.querySelector("#worker-view")'), true);
@@ -502,6 +531,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
       HTMLAnchorElement.prototype.click = click;
     }
   })()`);
+  await click(phone, "show-swarm");
   await click(phone, "invite");
   const invite = new URL(await waitFor(() => evaluate(phone, "window.copiedText"), "signed invite copied"));
   assert.equal(invite.pathname, "/");
@@ -628,7 +658,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await waitFor(() => evaluate(reader, `document.querySelectorAll("table tbody tr").length === ${restored.results.length}`),
     "restored results render");
   await click(reader, "show-experiments");
-  assert.equal(await evaluate(reader, 'document.querySelector("#source").textContent'), "Stale");
+  await waitFor(() => evaluate(reader, 'document.querySelector(".status-label").textContent.trim() === "Read-only"'),
+    "observer status shows read-only access", 10_000);
 
   assert.equal(await evaluate(reader, `(async () => {
     await navigator.serviceWorker.ready;
@@ -666,6 +697,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(campaign.manifest.round, 1);
   assert.equal(campaign.manifest.simulations, 1);
   assert.equal(campaign.manifest.workload, "campaign_self_play");
+  await click(contributor, "show-swarm");
   await click(contributor, "show-contribute");
   const noWasm = `!performance.getEntriesByType("resource").some(({ name }) =>
     new URL(name).pathname.includes("/rust_wasm/"))`;
@@ -692,7 +724,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     assert.equal(simsPerSec, snapshots[0].simsPerSec);
   }
   await click(contributor, "show-workers");
-  assert.equal(await evaluate(contributor, 'document.querySelectorAll(".worker-card").length'), 1);
+  await waitFor(() => evaluate(contributor, 'document.querySelectorAll(".worker-card").length === 1'),
+    "one local worker card renders while contributing", 10_000);
   await click(contributor, "show-contribute");
   assert.equal(await evaluate(contributor, noWasm), false);
   await click(contributor, "stop-contributing");

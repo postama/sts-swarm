@@ -356,9 +356,8 @@
         onclick={openLaunch}>+ New Experiment</button>
     {/if}
   </header>
-  <dl class="metric-grid">
-    <div><dt>Swarm status</dt><dd><span id="source" class="badge {report.source === "live" ? "emerald" : "slate"}">{report.source === "live" ? "Live" : "Stale"}</span></dd></div>
-    <div><dt>Active workers</dt><dd>{report.activeWorkers}</dd></div>
+  <dl class="metric-grid experiment-metrics">
+    <div><dt>Worker slots</dt><dd>{report.activeWorkers}</dd></div>
     <div><dt>Aggregate sims/s</dt><dd>{report.simsPerSec.toFixed(1)}</dd></div>
     <div><dt>Active / total experiments</dt><dd>{active} <span class="muted">/</span> {report.experiments.length}</dd></div>
   </dl>

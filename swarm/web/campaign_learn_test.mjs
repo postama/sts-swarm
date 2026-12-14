@@ -30,10 +30,13 @@ function instrument(control = false) {
   const evidence = window.campaignEvidence;
   window.Worker = class extends Worker {
     constructor(url, options) {
-      evidence.workerBoots++;
-      if (control) throw new Error("The Trends control peer attempted to start a worker");
+      const target = String(url);
+      if (!target.endsWith("/out/worker.mjs")) {
+        evidence.workerBoots++;
+        if (control) throw new Error("The Insights control peer attempted to start a compute worker");
+      }
       super(url, options);
-      if (String(url).endsWith("/train_worker.mjs")) {
+      if (target.endsWith("/train_worker.mjs")) {
         evidence.workers++;
         this.addEventListener("message", ({ data }) => {
           if (data.epoch) evidence.epochs.push([data.brain, data.epoch]);
@@ -266,11 +269,11 @@ async function checkTrendsConcurrency(devtools, origin, { manifest, training }) 
     const evaluate = (expression) => devtools.evaluate(tab.sessionId, expression);
     await waitFor(() => evaluate(`swarmStatus().joined && swarmStatus().experiments.length === ${count}`),
       "the control peer restores the analytics backlog");
-    await evaluate('document.querySelector("#show-trends").click()');
+    await evaluate('document.querySelector("#show-insights").click()');
     await waitFor(() => evaluate("analyticsCalls.started >= 4"), "the first four analytics requests start");
     assert.deepEqual(await evaluate("analyticsCalls"), { started: 4, active: 4, peak: 4 });
-    await evaluate('document.querySelector("#show-workers").click()');
-    await evaluate('document.querySelector("#show-trends").click()');
+    await evaluate('document.querySelector("#show-swarm").click()');
+    await evaluate('document.querySelector("#show-insights").click()');
     assert.deepEqual(await evaluate("analyticsCalls"), { started: 4, active: 4, peak: 4 });
     await evaluate("releaseAnalytics()");
     await waitFor(() => evaluate(`document.querySelector("#trends-status")?.textContent.includes("${count}/${count} rounds loaded")`),
@@ -307,7 +310,7 @@ async function checkTrends(devtools, origin, pin, rounds) {
     }, "the mobile control peer receives both signed training reports");
     assert.deepEqual(await analyticsRequests(), {});
 
-    await click("show-trends");
+    await click("show-insights");
     await waitFor(() => evaluate(`document.querySelector("#trends-status")?.textContent.includes("2/2 rounds loaded") &&
       document.querySelector('table[aria-label="Cards"] tbody th[title]')?.textContent &&
       document.querySelector('table[aria-label="Top Run-Enders"] tbody th[title]')?.textContent`), "Trends completes both rollup transfers");
@@ -369,16 +372,17 @@ async function checkTrends(devtools, origin, pin, rounds) {
     assert.equal(json.mix.runs, 4);
     assert(json.cards.length > 0 && json.cards[0].offered >= json.cards.at(-1).offered);
     assert(json.runEnders.length > 0 && json.runEnders[0].lossShare > 0);
-    assert.equal(await evaluate('document.querySelector("#trends-status").parentElement.textContent.includes("Trends copied.")'), true);
+    assert.equal(await evaluate('document.querySelector("#trends-status").parentElement.textContent.includes("Insights copied.")'), true);
     await choose("trends-character", "ironclad");
-    assert.equal(await evaluate('document.querySelector("#trends-status").parentElement.textContent.includes("Trends copied.")'), false);
+    assert.equal(await evaluate('document.querySelector("#trends-status").parentElement.textContent.includes("Insights copied.")'), false);
 
-    await click("show-workers");
-    await click("show-trends");
+    await click("show-swarm");
+    await click("show-insights");
     assert.match(await evaluate('document.querySelector("#trends-status").textContent'), /2\/2 rounds loaded/);
     assert.deepEqual(await analyticsRequests(), requests);
     assert.equal(await evaluate(`campaignEvidence.workerBoots === 0 && swarmStatus().workers === 0 &&
-      performance.getEntriesByType("resource").every(({ name }) => !new URL(name).pathname.startsWith("/out/"))`), true);
+      swarmStatus().otpReady && performance.getEntriesByType("resource")
+        .every(({ name }) => !new URL(name).pathname.includes("/rust_wasm/"))`), true);
     return { rounds: json.roundsLoaded, runs: json.mix.runs, rollupRequests: Object.keys(requests).length, workerBoots: 0 };
   } finally {
     await devtools.call("Target.disposeBrowserContext", { browserContextId });
@@ -393,6 +397,7 @@ async function verify(devtools, browser, origin) {
   const admin = await devtools.open(`${origin}/?room=${room}&workers=2`, undefined, { init });
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
   try {
+    await evaluate(admin, 'document.querySelector("#show-swarm").click()');
     const invite = await waitFor(async () => {
       const [status] = await reports(devtools, [admin]);
       if (!status.joined || !status.canSign) return false;
