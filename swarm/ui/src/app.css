@@ -280,11 +280,11 @@
   .round-link { @apply flex w-full flex-wrap justify-between gap-2 px-3 py-2; }
   .chart-filters { @apply grid w-full grid-cols-2 gap-2 sm:grid-cols-3; }
   .chart-filters > :last-child:nth-child(odd) { @apply col-span-2 sm:col-span-1; }
-  .chart-legend { @apply flex flex-wrap justify-center gap-1.5 px-3 pb-3 text-xs; }
+  .chart-legend { @apply flex flex-wrap gap-1.5 px-3 pb-3 text-xs sm:px-5; }
   .chart-legend li { @apply min-w-0; }
-  .chart-legend button { @apply min-h-8 gap-1.5 rounded-sm px-2 py-1 text-xs; }
+  .chart-legend button { @apply min-h-11 gap-2 px-2 py-1 text-left text-xs; }
   .chart-legend button[aria-pressed="false"] { @apply opacity-60 line-through; }
-  .chart-legend i { @apply size-2 shrink-0 rounded-full; }
+  .chart-legend i { @apply h-0.5 w-4 shrink-0 rounded-full; }
   .table-scroll { @apply max-h-[min(55dvh,32rem)] overflow-auto rounded-b-xl; }
   .table-scroll :is(th, td) { @apply px-2 py-1.5 sm:px-4 sm:py-2.5; }
   .table-scroll thead th { @apply sticky top-0 z-2; background: var(--surface-raised); }

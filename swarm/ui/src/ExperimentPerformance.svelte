@@ -3,7 +3,7 @@
   import { chartMetrics, formatElapsed, metricsFor } from "./metrics.js";
   import { performanceReading } from "./experiment_research.js";
 
-  let { series, chartSource, chartAxis, metric, focus, changeSource, changeAxis, changeMetric, changeFocus } = $props();
+  let { series, chartSource, chartAxis, metric, focus, changeSource, changeAxis, changeMetric, changeFocus, showRuns } = $props();
   let featured = $derived(series.find(({ id }) => id === focus) ?? series.at(-1));
   let reading = $derived(performanceReading(featured?.data ?? [], metric));
   let name = $derived(metric === "total_floors" ? "Mean floors cleared" : chartMetrics[metric].label);
@@ -22,6 +22,7 @@
           </p>
         {/if}
         <p class="muted text-sm">{chartSource === "eval" ? "Held-out evaluation" : "Training self-play"} · Round {reading.latest.round}{reading.latest.sampleCount == null ? "" : ` · ${reading.latest.sampleCount} ${reading.latest.sampleCount === 1 ? "run" : "runs"}`}</p>
+        {#if showRuns}<button class="text-button accent-text chart-run-link" onclick={showRuns}>Runs to investigate ↓</button>{/if}
       {/if}
     </div>
     {#if series.length > 1}
@@ -30,12 +31,14 @@
           {#each series as { id, label } (id)}<option value={id}>{label}</option>{/each}
         </select>
       </label>
+    {:else if featured && featured.id !== focus}
+      <p class="featured-picker text-sm"><span class="muted">Showing</span> {featured.label}</p>
     {/if}
   </div>
   <div class="performance-filters chart-filters">
     <label class="gap-1 text-xs">Source
       <select id="chart-source" value={chartSource} onchange={(event) => changeSource(event.currentTarget.value)}>
-        <option value="eval">Held-out evaluation</option>
+        <option value="eval">Held-out eval</option>
         <option value="training">Training</option>
       </select>
     </label>
@@ -74,5 +77,6 @@
   .observed { font-size: .875rem; padding-block: .12rem; }
   .featured-picker { max-width: min(100%, 19rem); }
   .performance-filters { margin-block: .9rem .45rem; }
+  @media (min-width: 1000px) { .chart-run-link { display: none; } }
   .missing { padding-block: .8rem; }
 </style>

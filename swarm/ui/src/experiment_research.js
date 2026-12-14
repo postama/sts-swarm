@@ -9,7 +9,7 @@ export function performanceReading(points, metric) {
   const percent = chartMetrics[metric].percent;
   const roundValue = (value) => Number(value.toFixed(loss ? 4 : 1));
   const format = (value) => `${value.toFixed(loss ? 4 : 1)}${percent ? "%" : ""}`;
-  const delta = previous ? roundValue(latest.y - previous.y) : undefined;
+  const delta = previous ? roundValue(roundValue(latest.y) - roundValue(previous.y)) : undefined;
   return { latest, previous, value: format(latest.y), previousValue: previous && format(previous.y), delta };
 }
 
@@ -32,6 +32,14 @@ export function runIdentity(manifest, result) {
   };
 }
 
+function preferRun(candidate, current, direction = 1) {
+  if (!current) return true;
+  return (direction * (candidate.floors - current.floors) ||
+    candidate.manifest.round - current.manifest.round ||
+    Number(candidate.manifest.phase === "eval") - Number(current.manifest.phase === "eval") ||
+    current.seed - candidate.seed) > 0;
+}
+
 export function highlightedRuns(rounds) {
   let furthest;
   let early;
@@ -42,11 +50,9 @@ export function highlightedRuns(rounds) {
       for (const result of entry.results) {
         const candidate = runIdentity(entry.manifest, result);
         if (!Number.isFinite(candidate.floors)) continue;
-        if (!furthest || candidate.floors > furthest.floors ||
-          (candidate.floors === furthest.floors && candidate.manifest.round >= furthest.manifest.round &&
-            (candidate.manifest.phase === "eval" || furthest.manifest.phase !== "eval"))) furthest = candidate;
-        if (candidate.outcome === "Victory" && (!winner || candidate.floors > winner.floors)) winner = candidate;
-        if (candidate.outcome === "Defeat" && (!early || candidate.floors < early.floors)) early = candidate;
+        if (preferRun(candidate, furthest)) furthest = candidate;
+        if (candidate.outcome === "Victory" && preferRun(candidate, winner)) winner = candidate;
+        if (candidate.outcome === "Defeat" && preferRun(candidate, early, -1)) early = candidate;
       }
     }
   }

@@ -53,11 +53,6 @@
   let extensionError = $state();
   const expanded = new SvelteSet();
   let updatingSeries = $state(false);
-  let trainingNoticeShown = $state(true);
-  $effect(() => {
-    report.trainingStatus;
-    trainingNoticeShown = true;
-  });
   let canLaunch = $derived(report.canSign && report.engineVersion && !report.busy && !report.initializing);
   let launchDialog = $state();
 
@@ -79,6 +74,12 @@
 
   function openReplay(manifest, chunk) {
     inspected = { manifest, chunk };
+  }
+
+  function focusSection(id, block = "start") {
+    const target = document.getElementById(id);
+    target?.scrollIntoView({ block });
+    target?.focus({ preventScroll: true });
   }
 
   async function updateSeries(runs, status) {
@@ -145,13 +146,6 @@
   {/if}
 {/snippet}
 
-{#if report.trainingStatus && trainingNoticeShown}
-  <div class="notice notice-line" role="status">
-    <span id="training-status">{report.trainingStatus}</span>
-    <button class="text-button" onclick={() => { trainingNoticeShown = false; }}>Dismiss</button>
-  </div>
-{/if}
-
 {#snippet addRoundsControl(seriesId, roundsTotal)}
   <div>
     <form class="flex flex-wrap items-center gap-2" data-extend-series={seriesId} onsubmit={(event) => addRounds(event, seriesId)}>
@@ -209,13 +203,13 @@
           showComparison={async () => {
             comparisonOpen = true;
             await tick();
-            document.getElementById("comparison-title")?.scrollIntoView({ block: "start" });
-            document.getElementById("comparison-title")?.focus({ preventScroll: true });
+            focusSection("comparison-title");
           }} />
       {/snippet}
       {#if focused.row.status !== "Complete"}{@render activity()}{/if}
       {#if hasRuns}
         <ExperimentPerformance {series} {chartSource} {chartAxis} metric={overviewMetric} focus={focused.id}
+          showRuns={highlights.length && focused.row.status === "Complete" ? () => focusSection("featured-runs") : undefined}
           changeFocus={(id) => { focusChoice = id; }}
           changeSource={(source) => { sourceChoices[filterKey] = source; }}
           changeAxis={(axis) => { chartAxis = axis; }}
@@ -257,7 +251,7 @@
             <div class="notebook-links">
               {#if seriesCards.length > 1}
                 <button type="button" class="text-button" aria-pressed={focused.id === id}
-                  onclick={() => { focusChoice = id; document.getElementById("activity-title")?.scrollIntoView({ block: "center" }); }}>
+                  onclick={() => { focusChoice = id; focusSection("activity-title", "center"); }}>
                   {focused.id === id ? "In focus" : "Focus"}
                 </button>
               {/if}

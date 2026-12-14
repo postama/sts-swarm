@@ -26,12 +26,16 @@
         plugins: {
           tooltip: {
             callbacks: {
-              title: ([point]) => linear ? point.dataset.label : point.label,
+              title: ([point]) => {
+                if (!linear) return point.label;
+                return `${xTitle} · ${xFormat ? xFormat(point.parsed.x) : point.parsed.x}`;
+              },
               label: ({ dataset, parsed }) => {
                 const value = metric ? (linear ? Number(parsed.y.toFixed(4)) : parsed.y) : formatThroughput(parsed.y);
-                return `${linear ? metric.label : dataset.label}: ${value}${metric?.percent ? "%" : ""}`;
+                return `${dataset.label}: ${value}${metric?.percent ? "%" : ""}`;
               },
-              afterBody: ([point]) => linear ? point.raw.details : details?.[point.dataIndex],
+              afterLabel: (point) => linear ? [metric.label, ...point.raw.details] : undefined,
+              afterBody: ([point]) => linear ? undefined : details?.[point.dataIndex],
             },
           },
         },
@@ -66,6 +70,9 @@
     tooltip.titleColor = tooltip.bodyColor = tooltip.footerColor = token("--text");
     tooltip.borderColor = token("--control-border");
     tooltip.borderWidth = 1;
+    tooltip.padding = 10;
+    tooltip.titleMarginBottom = 6;
+    tooltip.bodySpacing = 4;
     // Chart.js caches its canvas options and needs an explicit update on theme changes.
     canvas.dataset.theme = appearance.resolved;
     if (linear) {
@@ -84,11 +91,14 @@
     chart.data.labels = labels;
     chart.data.datasets = series.map((entry) => {
       const previous = chart.data.datasets.find((dataset) => dataset.id === entry.id);
+      const borderColor = canvasColor(entry.borderColor);
+      const backgroundColor = canvasColor(entry.backgroundColor);
       return Object.assign(previous ?? {
-        pointRadius: metric ? 3 : 0, pointHoverRadius: 5, pointHitRadius: 14, borderWidth: 2, spanGaps: Boolean(metric),
+        pointHoverRadius: 5, pointHitRadius: 14, borderWidth: 2, spanGaps: Boolean(metric),
       }, entry, {
-        borderColor: canvasColor(entry.borderColor),
-        backgroundColor: canvasColor(entry.backgroundColor),
+        borderColor, backgroundColor,
+        pointBorderColor: borderColor, pointBackgroundColor: backgroundColor,
+        pointRadius: metric ? (entry.data.length === 1 ? 5 : 3) : 0,
         hidden: series.length > 1 && hidden.has(entry.id),
       });
     });
@@ -96,7 +106,7 @@
   });
 </script>
 
-<div class="relative h-56 sm:h-76">
+<div class="relative h-56 overflow-hidden sm:h-76">
   <canvas bind:this={canvas} aria-label={label}>{label}</canvas>
 </div>
 

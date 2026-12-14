@@ -1,5 +1,5 @@
 <script>
-  import { tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { maxSeriesRounds } from "../../web/protocol.mjs";
   import { defaultArchitecture } from "../../web/tactical_schema.mjs";
   import CharacterMark from "./CharacterMark.svelte";
@@ -11,6 +11,7 @@
   let dialog;
   let advanced = $state();
   let viewportHeight = $state();
+  let keyboardInset = $state(0);
   let generation = $state(0);
   let character = $state("all");
   let rounds = $state(3);
@@ -27,8 +28,20 @@
   const number = new Intl.NumberFormat();
 
   function sizeToViewport() {
-    viewportHeight = window.visualViewport?.height;
+    const viewport = window.visualViewport;
+    viewportHeight = viewport?.height;
+    keyboardInset = viewport ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0;
   }
+
+  onMount(() => {
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", sizeToViewport);
+    viewport?.addEventListener("scroll", sizeToViewport);
+    return () => {
+      viewport?.removeEventListener("resize", sizeToViewport);
+      viewport?.removeEventListener("scroll", sizeToViewport);
+    };
+  });
 
   export async function open() {
     character = "all";
@@ -102,6 +115,7 @@
 
 <dialog class="launch-dialog" bind:this={dialog} aria-labelledby="new-title"
   style:--launch-height={viewportHeight ? `${viewportHeight}px` : undefined}
+  style:--keyboard-inset={`${keyboardInset}px`}
   oncancel={(event) => { if (submitting) event.preventDefault(); }}
   onclick={(event) => { if (event.target === dialog && !submitting) dialog.close(); }}>
   <div class="launch-header">
@@ -153,7 +167,7 @@
           {/if}
         </label>
         <details class="launch-advanced col-span-full" bind:this={advanced}>
-          <summary>Advanced configuration <span class="muted text-xs">Search, model, evaluation, seeds</span></summary>
+          <summary>Advanced configuration <span class="muted text-xs">{evalRuns || "No"} held-out runs per round</span></summary>
           <div class="advanced-groups">
             <fieldset><legend>Search</legend>
               {@render field("simulations", "MCTS simulations", "simulations", 4, 1, 64)}
@@ -208,7 +222,10 @@
 </dialog>
 
 <style>
-  .launch-dialog { max-height: min(90dvh, calc(var(--launch-height, 100dvh) - .5rem)); }
+  .launch-dialog {
+    bottom: var(--keyboard-inset);
+    max-height: min(90dvh, calc(var(--launch-height, 100dvh) - .5rem));
+  }
   .launch-header h2 { font-size: 1.65rem; }
   .launch-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
   .character-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; }

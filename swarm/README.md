@@ -16,20 +16,18 @@ control mode** by default (`/` or `/control.html`), joining room `main` with a
 browser-local Ed25519 admin keypair without booting compute workers or the Rust
 simulator:
 
-- **Experiments & Empirical Comparison Lab:** Launch concurrent
-  Full-Run Self-Play experiments (`All` 4 characters or a specific character)
-  at Ascension `0..13`. Configure model `width`
-  (`8..128`), `depth` (`layers`, `1..4`), `heads` (`1..8`), `learning_rate`, optional
-  `label`, up to 200 rounds per series, and disjoint paired **Held-out Eval** seeds (run deterministically
-  with noise disabled and highest-visit/greedy selection after each round).
-  Filter concurrent series by Ascension in **Progress Across Runs**, switch
-  between **Held-out Eval** and **Training Self-Play**, and plot **Cumulative Runs**
-  or **Elapsed Time**. Export the side-by-side
-  **Experiment Comparison** table as Markdown or JSON.
-- **Instant Run Inspector:** Click any seed on a completed chunk to
-  replay decisions and combat turns directly from recorded public action
-  indices (~283 ms), with an optional full model audit that re-runs self-play
-  with the pinned model and verifies the exact experience record.
+- **Experiments:** Follow self-play, model training, and held-out evaluation
+  across concurrent series. Launch with any of the four characters or train
+  across all four, at Ascension `0..13`. Set round size and starting model
+  directly, with search, model, evaluation, and seeds under Advanced
+  configuration. Filter by Ascension, choose training or held-out results,
+  and plot performance against cumulative runs or elapsed time. The experiment
+  comparison and round details support Markdown and JSON exports.
+- **Instant Run Inspector:** Replay highlighted runs from the overview or
+  choose any completed run in round details. The inspector reconstructs
+  gameplay from recorded public action indices, with an optional full model
+  audit that re-runs self-play with the pinned model and verifies the exact
+  experience record.
 - **Insights:** Inspect aggregated Full-Run Self-Play analytics filtered by
   Ascension, Series, and Character—Decision & Pathing Mix, sortable Cards
   table (Pick Rate %, Offered, Picked, Upgraded, Avg Floors, Win %, and

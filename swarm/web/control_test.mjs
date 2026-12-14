@@ -256,6 +256,25 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.deepEqual(await evaluate(main, `["ascension", "width", "layers", "heads", "learning-rate", "eval-runs", "eval-start-seed"]
     .map(id => document.getElementById(id).valueAsNumber)`), [0, 16, 1, 2, 0.003, 8, 1_000_000]);
   assert.equal(await evaluate(main, 'document.querySelector("#experiment-label").maxLength'), 48);
+  await evaluate(main, `(() => {
+    const rounds = document.getElementById("rounds");
+    rounds.value = 2;
+    rounds.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  assert.match(await evaluate(main, 'document.querySelector(".launch-workload").textContent'), /32 total runs.*16 training \+ 16 evaluation/s);
+  await evaluate(main, `(() => {
+    const rounds = document.getElementById("rounds");
+    rounds.value = 3;
+    rounds.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  await devtools.call("Emulation.setDeviceMetricsOverride", {
+    width: 390, height: 480, deviceScaleFactor: 3, mobile: true,
+  }, main.sessionId);
+  await waitFor(() => evaluate(main, `innerHeight === 480 &&
+    document.getElementById("launch").getBoundingClientRect().bottom <= innerHeight &&
+    document.querySelector(".launch-fields").scrollHeight > document.querySelector(".launch-fields").clientHeight`),
+  "launch stays usable in a shortened mobile viewport");
+  await devtools.setMobileViewport(main, true);
   await evaluate(main, 'document.querySelector("#heads").value = 3');
   await click(main, "launch");
   assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /Heads must divide Width/);
@@ -624,14 +643,15 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
       lifecycle.status === "active" && lifecycle.revision === 0));
 
   await evaluate(phone, selectExperiment(running.manifest.id));
-  await waitFor(() => evaluate(phone, 'document.querySelector("table[aria-label] tbody tr")?.cells.length === 9'),
-    "experiment detail renders attributed chunk results");
+  await waitFor(() => evaluate(phone, `Boolean(document.querySelector('.run-list [aria-label^="Replay seed"]'))`),
+    "experiment detail renders replayable chunk results");
   assert.equal(await evaluate(phone, `(() => {
-    const table = document.querySelector('[aria-label="Experiment results"]');
-    const row = table.querySelector("tbody td");
-    const header = table.querySelector("thead th");
-    return getComputedStyle(row).position === "sticky" && getComputedStyle(header).position === "sticky" &&
-      row.querySelector("button").getBoundingClientRect().height >= 44;
+    const row = document.querySelector(".run-list li");
+    const replay = row.querySelector("button").getBoundingClientRect();
+    const technical = row.querySelector("details");
+    technical.querySelector("summary").click();
+    return replay.right <= innerWidth && replay.height >= 44 && document.documentElement.scrollWidth === innerWidth &&
+      technical.textContent.includes("Peer") && technical.textContent.includes("Digest");
   })()`), true);
   await click(phone, "show-experiments");
 
@@ -688,7 +708,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     view.joined && view.connected === 0 && view.lifecycle?.status === "canceled" && view.locallyRecoveredChunks.length > 0);
   assert.equal(restored.source, "stale/store-only");
   assert.deepEqual(ordered(restored.results), ordered(disconnected.results));
-  await waitFor(() => evaluate(reader, `document.querySelectorAll("table tbody tr").length === ${restored.results.length}`),
+  await waitFor(() => evaluate(reader, `document.querySelectorAll('.run-list [aria-label^="Replay seed"]').length === ${restored.results.length}`),
     "restored results render");
   await click(reader, "show-experiments");
   await waitFor(() => evaluate(reader, 'document.querySelector(".status-label").textContent.trim() === "Read-only"'),

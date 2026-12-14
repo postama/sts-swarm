@@ -585,7 +585,7 @@ async function verify(devtools, browser, origin) {
     })()`);
     assert(copiedSummary.includes(`- Elapsed sims/s: ${(runs / second.elapsedSeconds).toPrecision(3)}\n`));
     assert(copiedSummary.includes(`- Strategic loss: ${second.training.strategic_epochs.at(-1)[0].toFixed(4)}\n`));
-    assert(await evaluate(admin, 'document.querySelector("header [data-extend-series]") !== null'));
+    assert(await evaluate(admin, 'document.querySelector("section[aria-labelledby=round-actions-title] [data-extend-series]") !== null'));
     await evaluate(admin, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
 
     await evaluate(admin, `(() => {

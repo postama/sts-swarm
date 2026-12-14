@@ -111,6 +111,9 @@
 
 <details class="panel detail-config">
   <summary>Configuration and diagnostics</summary>
+  {#if report.trainingStatus && (report.trainingManifestId ?? report.selectedId) === manifest.id}
+    <p id="training-status" class="detail-diagnostic muted text-sm" role="status">{report.trainingStatus}</p>
+  {/if}
   <dl>
     <div><dt>Architecture</dt><dd>Width {manifest.width} · Depth {manifest.layers} · Heads {manifest.heads}</dd></div>
     <div><dt>Search and learning rate</dt><dd>{manifest.simulations} MCTS simulations · {manifest.learning_rate}</dd></div>
@@ -158,6 +161,7 @@
   .run-primary button { white-space: nowrap; }
   .won { color: var(--accent); }
   .run-technical summary { padding-block: .4rem; font-size: .77rem; color: var(--muted); cursor: pointer; }
+  .detail-diagnostic { padding: 0 clamp(.9rem, 2vw, 1.4rem) .75rem; }
   .detail-config summary { padding: .9rem clamp(.9rem, 2vw, 1.4rem); font: 400 1.2rem/1.3 var(--serif); cursor: pointer; }
   :is(.detail-config, .run-technical) dl {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .7rem 1rem;

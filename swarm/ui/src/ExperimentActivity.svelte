@@ -14,7 +14,7 @@
 <section class="panel activity" aria-labelledby="activity-title">
   <div class="activity-state">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 id="activity-title" class="section-label">Experiment status</h2>
+      <h2 id="activity-title" tabindex="-1" class="section-label">Experiment status</h2>
       <span class="badge {tone(work.status)}">{work.status === "Complete" ? "Completed" : work.status}</span>
     </div>
     <div class="activity-identity">
@@ -36,14 +36,17 @@
       {/if}
     </div>
     {#if work.status === "Queued" && !work.waitingForNext}
-      <p class="activity-message">Waiting for a compatible worker to run {work.phase === "Held-out evaluation" ? "evaluation" : "self-play"}.</p>
-      <p class="muted text-sm">{group.manifest.rounds} {group.manifest.rounds === 1 ? "round" : "rounds"} · {group.rounds.find(({ run }) => run)?.run.manifest.chunk_count ?? "—"} training runs/round{group.manifest.eval_runs ? ` · ${group.manifest.eval_runs} evaluation runs/round` : ""}</p>
-      <div class="flex flex-wrap gap-x-4">
-        <button class="text-button accent-text" onclick={showCompute}>Set up local compute →</button>
-        {#if report.canSign}<button class="text-button" onclick={showWorkers}>Invite workers →</button>{/if}
+      <div class="compute-next">
+        <h3>Compute needed</h3>
+        <p class="activity-message">Waiting for a compatible worker to run {work.phase === "Held-out evaluation" ? "evaluation" : "self-play"}.</p>
+        <p class="muted text-sm">{group.manifest.rounds} {group.manifest.rounds === 1 ? "round" : "rounds"} · {group.rounds.find(({ run }) => run)?.run.manifest.chunk_count ?? "—"} training runs/round{group.manifest.eval_runs ? ` · ${group.manifest.eval_runs} evaluation runs/round` : ""}</p>
+        <div class="flex flex-wrap gap-x-4">
+          <button class="text-button accent-text" onclick={showCompute}>Set up local compute →</button>
+          {#if report.canSign}<button class="text-button" onclick={showWorkers}>Invite workers →</button>{/if}
+        </div>
       </div>
     {:else if work.status === "Training"}
-      <p class="activity-message">{work.trainingActive ? "Training the model with completed self-play." : "Self-play complete. Waiting for model training."}</p>
+      <p class="activity-message">{work.trainingActive ? "Preparing or training the model from completed self-play." : "Self-play complete. Waiting for model training."}</p>
     {:else if work.status === "Training error"}
       <p class="activity-message error">{work.entry.trainingError ?? "Model training needs attention."}</p>
     {:else if work.preparingEvaluation}
@@ -67,7 +70,7 @@
   </div>
   {#if highlights.length}
     <div class="activity-highlights">
-      <h2>Runs to investigate</h2>
+      <h2 id="featured-runs" tabindex="-1">Runs to investigate</h2>
       {#each highlights as highlight (`${highlight.manifest.id}:${highlight.result.chunk_index}`)}
         <article class="highlight">
           <CharacterMark character={highlight.character} />
@@ -86,7 +89,7 @@
 </section>
 
 <style>
-  .activity { min-width: 0; }
+  .activity { min-width: 0; container-type: inline-size; }
   .activity-state, .activity-highlights { padding: clamp(.9rem, 2vw, 1.35rem); }
   .section-label { font: 550 .68rem/1.4 var(--mono); letter-spacing: .085em; text-transform: uppercase; color: var(--muted); }
   .activity-identity { display: flex; align-items: center; gap: .65rem; margin-block: .6rem .25rem; }
@@ -104,6 +107,19 @@
   .route-steps span.trained { background: var(--accent-wash); color: var(--accent); border-color: var(--accent); }
   .route-steps span.current { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .activity-message { margin-block: .4rem; font-size: .875rem; }
+  .compute-next { margin-block: .75rem; border-top: 1px solid var(--border); padding-top: .8rem; }
+  .compute-next h3 { font-size: 1.15rem; }
+  @container (min-width: 650px) {
+    .activity-state:has(.compute-next) { display: grid; column-gap: 1.5rem; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .activity-state:has(.compute-next) > :first-child { grid-column: 1 / -1; margin-bottom: .5rem; }
+    .activity-state:has(.compute-next) > :not(.compute-next, :first-child) { grid-column: 1; }
+    .compute-next {
+      grid-column: 2; grid-row: 2 / span 7; align-self: stretch; margin: 0;
+      border-top: 0; border-left: 1px solid var(--border); padding: 1rem clamp(.9rem, 3vw, 2.2rem);
+      background: linear-gradient(90deg, var(--warning-wash), transparent);
+    }
+    .compute-next h3 { font-size: 1.45rem; }
+  }
   .activity-highlights { border-top: 1px solid var(--border); }
   .highlight { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding-block: .65rem; }
   .highlight + .highlight { border-top: 1px solid var(--border); }
