@@ -144,7 +144,7 @@
         </label>
         <label class="flex-1 gap-1 text-xs">
           <span>Floor scrubber{visibleFloors.length ? ` · ${scrubberIndex + 1} / ${visibleFloors.length}` : ""}</span>
-          <input id="inspector-scrubber" class="h-11 cursor-pointer border-0 bg-transparent p-0 accent-emerald-300"
+          <input id="inspector-scrubber" class="h-11 cursor-pointer border-0 bg-transparent p-0"
             type="range" min="0" max={Math.max(0, visibleFloors.length - 1)} value={Math.max(0, scrubberIndex)}
             aria-valuetext={floor && floorTitle(floor)} disabled={visibleFloors.length < 2}
             oninput={(event) => playback.jumpToFloor(visibleFloors[event.currentTarget.valueAsNumber].index)} />
@@ -213,7 +213,8 @@
         <div class="flex flex-wrap items-center gap-2">
           <h2>Seed {summary.seed}</h2>
           {#if character}<span class="badge sm:hidden" style:color={character.color}>{character.name}</span>{/if}
-          <span class="badge" class:positive={summary.outcome === "won"}>{outcomes[summary.outcome]}</span>
+          <span class="badge" class:positive={summary.outcome === "won"} class:rose={summary.outcome === "lost"}
+            class:amber={summary.outcome === "capped"}>{outcomes[summary.outcome]}</span>
         </div>
         <dl class="flex flex-wrap gap-x-5 gap-y-2">
           <div><dt>Final HP</dt><dd id="inspector-hp">{summary.hp}/{summary.max_hp}</dd></div>
