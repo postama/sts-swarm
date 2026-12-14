@@ -39,11 +39,10 @@ test("steps through decisions, combat turns, and empty floors in both directions
   assert.equal(cursor.activeAction.label, "Offer");
 });
 
-test("floor and turn jumps reset subordinate positions and streamed floors keep their selection", () => {
+test("floor and turn jumps reset subordinate positions and an audited trace keeps the selection", () => {
   const cursor = new RunPlayback();
-  cursor.appendFloor(event);
+  cursor.complete([event, combat]);
   cursor.stepForward();
-  cursor.appendFloor(combat);
   assert.deepEqual(position(cursor), [0, -1, 1]);
   cursor.jumpToFloor(1);
   assert.deepEqual(position(cursor), [1, 0, 0]);
@@ -56,7 +55,7 @@ test("floor and turn jumps reset subordinate positions and streamed floors keep 
   assert.deepEqual(position(cursor), [1, 2, 0]);
   cursor.jumpToFloor(0);
   assert.deepEqual(position(cursor), [0, -1, 0]);
-  cursor.reset();
+  cursor.complete([]);
   assert.deepEqual(position(cursor), [-1, -1, -1]);
   assert.equal(cursor.activeFloor, undefined);
 });
@@ -85,6 +84,30 @@ test("places rewards after combat and records one aggregate enemy phase per turn
   assert.equal(cursor.activeAction.kind, "reward");
   cursor.restart();
   assert.equal(cursor.activeAction.kind, "enter_room");
+  cursor.jumpToEncounter(0);
+  assert.equal(cursor.activeAction.kind, "end_turn");
+  cursor.jumpToAction(1);
+  assert.equal(cursor.activeAction.kind, "reaction");
+  cursor.nextTurn();
+  cursor.nextTurn();
+  assert.equal(cursor.activeAction.kind, "reward");
+  cursor.nextTurn();
+  assert.deepEqual(position(cursor), [1, -1, -1]);
+});
+
+test("crosses act boundaries and keeps repeated boss-room records distinct", () => {
+  const cursor = new RunPlayback();
+  const boss = { kind: "boss", act: 1, floor: 15, room: "boss", combat: { turns: [{ actions: [{ kind: "play" }] }] } };
+  cursor.complete([boss, { ...boss }, { act: 2, floor: 1, kind: "event" }]);
+  cursor.jumpToEncounter(1);
+  assert.equal(cursor.activeFloorIndex, 1);
+  assert.equal(cursor.activeAction.kind, "play");
+  cursor.nextTurn();
+  assert.equal(cursor.activeFloor.act, 2);
+  cursor.stepBack();
+  assert.equal(cursor.activeFloorIndex, 1);
+  cursor.stepBack();
+  assert.equal(cursor.activeFloorIndex, 0);
 });
 
 const clockSource = await readFile(new URL("./playback_clock.svelte.js", import.meta.url), "utf8");

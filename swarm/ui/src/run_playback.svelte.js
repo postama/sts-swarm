@@ -30,8 +30,22 @@ export class RunPlayback {
     this.jumpToStep(this.#steps.findIndex((step) => step.floor === floor));
   }
 
+  jumpToEncounter(floor) {
+    const combat = this.#steps.findIndex((step) => step.floor === floor && step.phase === "combat");
+    if (combat >= 0) this.jumpToStep(combat);
+    else this.jumpToFloor(floor);
+  }
+
   jumpToTurn(turn) {
     this.jumpToStep(this.#steps.findIndex((step) => step.floor === this.activeFloorIndex && step.turn === turn));
+  }
+
+  jumpToAction(actionIndex) {
+    if (!this.step) return;
+    const { floor, turn } = this.step;
+    this.jumpToStep(this.#steps.findIndex((step) =>
+      step.floor === floor && step.turn === turn && step.actionIndex === actionIndex,
+    ));
   }
 
   #adjacentTurn(direction) {
@@ -49,18 +63,6 @@ export class RunPlayback {
   get canPreviousTurn() { return this.#adjacentTurn(-1) >= 0; }
   nextTurn() { this.jumpToStep(this.#adjacentTurn(1)); }
   previousTurn() { this.jumpToStep(this.#adjacentTurn(-1)); }
-
-  reset() {
-    this.#floors = [];
-    this.#steps = [];
-    this.#index = -1;
-  }
-
-  appendFloor(floor) {
-    this.#steps = [...this.#steps, ...floorSteps(floor, this.floors.length)];
-    this.#floors = [...this.floors, floor];
-    if (this.index < 0) this.restart();
-  }
 
   complete(floors) {
     this.#floors = floors;

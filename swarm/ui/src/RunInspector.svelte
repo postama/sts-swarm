@@ -1,291 +1,304 @@
 <script>
-  import { onMount, tick } from "svelte";
-  import CombatTrace from "./CombatTrace.svelte";
-  import { campaignCharacter, characterBadges, entityName, entityTags } from "./entity_meta.js";
-  import { seedLabel, workloadName } from "./metrics.js";
+  import { onMount } from "svelte";
+  import CharacterMark from "./CharacterMark.svelte";
+  import CombatScene from "./CombatScene.svelte";
+  import ReplayControls from "./ReplayControls.svelte";
+  import ReplayIcon from "./ReplayIcon.svelte";
+  import RoomDecision from "./RoomDecision.svelte";
+  import RunRoute from "./RunRoute.svelte";
+  import RunSummary from "./RunSummary.svelte";
+  import { campaignCharacter, characterBadges } from "./entity_meta.js";
+  import { PlaybackClock } from "./playback_clock.svelte.js";
+  import { floorLocation, floorResources, outcomes, replayError, roomNames, roomTitle, stepLabel } from "./replay_trace.js";
   import { RunPlayback } from "./run_playback.svelte.js";
 
   let { session, manifest, chunk, close } = $props();
   const playback = new RunPlayback();
+  const clock = new PlaybackClock(playback);
   const seed = $derived(manifest.start_seed + chunk);
-  let dialog;
-  let workspace;
-  let trace = $state.raw();
-  let inventorySummary = $state.raw();
-  let deckOpen = $state(false);
-  let actFilter = $state(0);
-  let request;
-  let recordedTrace;
-  let pending = $state("");
-  let error = $state("");
-
-  const outcomes = { won: "Won", lost: "Lost", capped: "Capped" };
-  const acts = ["", "I", "II", "III", "IV"];
-  const rooms = {
-    neow: "Neow", combat: "Combat", elite: "Elite", boss: "Boss", event: "Event",
-    shop: "Shop", campfire: "Campfire", treasure: "Treasure",
-  };
-  const verification = {
-    experience_record: "Verified against campaign experience",
-    recorded_actions: "Replayed from recorded actions",
-  };
-  const character = $derived(characterBadges[campaignCharacter(manifest.character, seed)]);
+  const character = $derived(campaignCharacter(manifest.character, seed));
+  const identity = $derived(characterBadges[character]);
   const floor = $derived(playback.activeFloor);
-  const latest = $derived(playback.floors.at(-1));
-  const availableActs = $derived([...new Set(playback.floors.map(({ act }) => act).filter(Boolean))]);
-  const visibleFloors = $derived(playback.floors.map((entry, index) => ({ entry, index }))
-    .filter(({ entry }) => !actFilter || entry.act === actFilter));
-  const scrubberIndex = $derived(visibleFloors.findIndex(({ index }) => index === playback.activeFloorIndex));
-  const deck = $derived(inventory(inventorySummary?.final_deck ?? []));
+  const turn = $derived(playback.activeTurn);
+  const step = $derived(playback.step);
+  const last = $derived(trace && step && !playback.canStepForward);
+  const positionLabel = $derived(turn ? `Turn ${turn.number}${step.phase === "enemy" ? " · Enemy turn" : ""}`
+    : floor ? floorLocation(floor) : "");
+  let dialog;
+  let title;
+  let scene = $state();
+  const sceneKey = $derived(`${playback.activeFloorIndex}:${step?.phase === "room"}`);
+  let summaryButton;
+  let trace = $state.raw();
+  let drawer = $state(false);
+  let error = $state();
+  let auditError = $state("");
+  let pending = $state("");
+  let streamed = $state.raw();
+  let auditedFloors = $state(0);
+  let request;
 
   onMount(() => {
     dialog.showModal();
-    void replay();
-    return () => request?.abort();
+    title.focus({ preventScroll: true });
+    void load();
+    return () => {
+      clock.pause();
+      request?.abort();
+    };
   });
 
+  $effect(() => {
+    // Reset scrolling when changing rooms or switching between encounter and room decisions.
+    if (sceneKey && scene) scene.scrollTop = 0;
+  });
+
+  function move(method, index) {
+    if (!trace) return;
+    clock.pause();
+    playback[method](index);
+  }
+
+  function toggleDrawer() {
+    clock.pause();
+    drawer = !drawer;
+  }
+
   function dismiss(event) {
-    event.preventDefault();
+    event?.preventDefault();
+    clock.pause();
     request?.abort();
     dialog.close();
     close();
   }
 
-  async function replay(mode = "playback") {
+  function cancel(event) {
+    event.preventDefault();
+    if (drawer) {
+      drawer = false;
+      summaryButton?.focus();
+    } else dismiss();
+  }
+
+  function keydown(event) {
+    if (!trace || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest("button, input, select, textarea, summary, a, [contenteditable], [role=button]")) return;
+    const method = {
+      ArrowLeft: event.shiftKey ? "previousTurn" : "stepBack",
+      ArrowRight: event.shiftKey ? "nextTurn" : "stepForward",
+      Home: "restart", End: "finish",
+    }[event.key];
+    if (event.key === " " || method) {
+      event.preventDefault();
+      if (method) move(method);
+      else if (!event.repeat) clock.toggle();
+    }
+  }
+
+  async function load(mode = "playback") {
     request?.abort();
     const { signal } = request = new AbortController();
-    const previousTrace = mode === "verify" ? trace : undefined;
-    trace = undefined;
-    inventorySummary = previousTrace?.summary;
-    deckOpen = false;
-    actFilter = 0;
-    playback.reset();
-    workspace.scrollTop = 0;
-    error = "";
+    clock.pause();
     pending = mode;
+    error = undefined;
+    auditError = "";
+    streamed = undefined;
+    auditedFloors = 0;
+
     try {
-      // Recorded actions and their verified trace are immutable for this inspector's chunk.
-      // Keep one seed so replaying it can reset the cursor without rerunning the worker.
-      const cached = mode === "playback" ? recordedTrace : undefined;
-      const completed = cached
-        ? await tick().then(() => cached)
-        : await session.inspect(manifest.id, chunk, seed, {
-          mode,
-          signal,
-          onFloor: (entry) => {
-            if (!signal.aborted) playback.appendFloor(entry);
-          },
-        });
+      const completed = await session.inspect(manifest.id, chunk, seed, {
+        mode, signal,
+        onFloor: (entry) => {
+          if (signal.aborted) return;
+          streamed = entry;
+          auditedFloors++;
+        },
+      });
       if (signal.aborted) return;
-      if (mode === "playback") recordedTrace = completed;
       playback.complete(completed.floors);
-      inventorySummary = completed.summary;
       trace = completed;
     } catch (reason) {
-      if (!signal.aborted) {
-        playback.reset();
-        if (previousTrace) playback.complete(previousTrace.floors);
-        actFilter = 0;
-        trace = previousTrace;
-        error = reason.message;
-      }
+      if (signal.aborted) return;
+      if (mode === "verify") auditError = reason.message;
+      else error = replayError(reason.message);
     } finally {
       if (!signal.aborted) pending = "";
     }
   }
-
-  function floorTitle(entry) {
-    return entry.floor ? `Act ${acts[entry.act]} · Floor ${entry.floor} · ${rooms[entry.kind]}` : rooms[entry.kind];
-  }
-
-  function filterAct(act) {
-    actFilter = act;
-    if (act && floor?.act !== act) playback.jumpToFloor(visibleFloors[0]?.index);
-  }
-
-  function step(direction) {
-    if (direction > 0) playback.stepForward();
-    else playback.stepBack();
-    if (actFilter) actFilter = playback.activeFloor.act;
-  }
-
-  function inventory(items) {
-    const counts = new Map();
-    for (const item of items) {
-      const name = entityName(item);
-      counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-    return [...counts.entries()];
-  }
 </script>
 
-<dialog id="run-inspector" bind:this={dialog} aria-labelledby="inspector-title" oncancel={dismiss}
-  class="h-dvh max-h-none max-w-none overflow-hidden rounded-none border-0 p-0 open:flex open:flex-col sm:h-[92dvh] sm:max-w-6xl sm:rounded-2xl sm:border">
-  <header class="sticky top-0 z-10 shrink-0 border-b rule surface pt-[env(safe-area-inset-top)]">
-    <div class="flex items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-3">
-      <div>
-        <h2 id="inspector-title" class="text-lg sm:text-xl">Run Inspector</h2>
-        <p class="muted text-xs">{workloadName} · {seedLabel(manifest, chunk)}</p>
-      </div>
-      <button onclick={dismiss}>Close</button>
-    </div>
+<svelte:document onvisibilitychange={() => { if (document.hidden) clock.pause(); }} />
 
-    <div class="grid grid-cols-[auto_1fr] items-end gap-3 px-4 pb-3 sm:px-6">
-      <button id="inspector-replay" class="primary min-h-11" disabled={Boolean(pending)} onclick={() => replay()}>Replay</button>
-      <div class="flex items-end gap-3">
-        <label class="shrink-0 gap-1 text-xs">Act
-          <select id="inspector-act" class="min-h-11" value={actFilter} disabled={!availableActs.length}
-            onchange={(event) => filterAct(Number(event.currentTarget.value))}>
-            <option value={0}>All acts</option>
-            {#each availableActs as act (act)}
-              <option value={act}>Act {acts[act]}</option>
-            {/each}
-          </select>
-        </label>
-        <label class="flex-1 gap-1 text-xs">
-          <span>Floor scrubber{visibleFloors.length ? ` · ${scrubberIndex + 1} / ${visibleFloors.length}` : ""}</span>
-          <input id="inspector-scrubber" class="h-11 cursor-pointer border-0 bg-transparent p-0"
-            type="range" min="0" max={Math.max(0, visibleFloors.length - 1)} value={Math.max(0, scrubberIndex)}
-            aria-valuetext={floor && floorTitle(floor)} disabled={visibleFloors.length < 2}
-            oninput={(event) => playback.jumpToFloor(visibleFloors[event.currentTarget.valueAsNumber].index)} />
-        </label>
-      </div>
+<dialog id="run-inspector" bind:this={dialog} aria-labelledby="inspector-title" oncancel={cancel} onkeydown={keydown}>
+  <header class="masthead">
+    <button class="back" aria-label="Close run inspector" title="Back to Experiments (Escape)" onclick={dismiss}><ReplayIcon name="back" size={19} /><span>Experiments</span></button>
+    <div class="run-id">
+      <CharacterMark {character} size={26} />
+      <div><h2 id="inspector-title" bind:this={title} tabindex="-1">{identity?.name ?? "Run Inspector"}</h2><p>Seed {seed} <span>· Ascension {manifest.ascension ?? 0}</span></p></div>
     </div>
-
-    <section aria-label="Run HUD" class="relative border-t rule surface-raised px-4 py-2 sm:px-6">
-      <div class="flex items-center justify-between gap-2 sm:justify-start sm:gap-8">
-        <dl class="flex flex-1 flex-wrap gap-x-4 gap-y-2 sm:flex-none sm:gap-x-7">
-          <div><dt>HP</dt><dd class="mt-0 text-sm" id="inspector-current-hp">{floor?.before?.hp ?? inventorySummary?.hp ?? "—"}{inventorySummary ? `/${inventorySummary.max_hp}` : ""}</dd></div>
-          <div><dt>Gold</dt><dd class="mt-0 text-sm" id="inspector-gold">{floor?.before?.gold ?? "—"}</dd></div>
-          <div><dt>Act / Floor</dt><dd class="mt-0 text-sm" id="inspector-location">{floor?.act ? `${acts[floor.act]} / ${floor.floor}` : "—"}</dd></div>
-        </dl>
-        {#if character}
-          <span class="badge hidden sm:inline-flex" style:color={character.color}>{character.name}</span>
-        {/if}
-        <details class="shrink-0" bind:open={deckOpen}>
-          <summary class="cursor-pointer rounded-lg border rule px-2 py-2 text-sm font-medium sm:px-3">
-            Deck{inventorySummary ? ` · ${inventorySummary.final_deck.length}` : ""}
-          </summary>
-          <div class="absolute inset-x-4 top-full z-10 max-h-52 overflow-auto rounded-xl border rule surface p-3 floating sm:inset-x-auto sm:w-72">
-            {#if inventorySummary}
-              <h3 class="text-sm font-semibold" style:color={entityTags.card.color}>Final deck</h3>
-              <ul class="mt-2 grid gap-1 text-sm">
-                {#each deck as [name, count] (name)}
-                  <li class="flex justify-between gap-2"><span>{name}</span>{#if count > 1}<span class="muted">×{count}</span>{/if}</li>
-                {:else}
-                  <li class="muted">Empty</li>
-                {/each}
-              </ul>
-            {:else}
-              <p class="muted text-sm">Available after replay.</p>
-            {/if}
-          </div>
-        </details>
-      </div>
-      <div class="mt-2 flex items-center gap-2 text-xs">
-        <span class="shrink-0 font-medium" style:color={entityTags.relic.color}>Final relics</span>
-        {#if inventorySummary?.relics.length}
-          <!-- svelte-ignore a11y_no_noninteractive_tabindex (The relic strip can overflow horizontally.) -->
-          <ul class="flex min-w-0 gap-1.5 overflow-x-auto rounded pr-1" aria-label="Final relics" tabindex="0">
-            {#each inventorySummary.relics as relic}
-              <li class="badge shrink-0" title={relic.key}>{entityName(relic)}</li>
-            {/each}
-          </ul>
-        {:else}
-          <span class="muted">{inventorySummary ? "None" : "—"}</span>
-        {/if}
-      </div>
-    </section>
+    <button class="summary-toggle" bind:this={summaryButton} aria-expanded={drawer} aria-controls="replay-drawer"
+      disabled={!trace} onclick={toggleDrawer}>Run details</button>
   </header>
 
-  <div bind:this={workspace} class="min-h-0 flex-1 overflow-y-auto overscroll-contain page-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
-    {#if pending}
-      <p role="status" class="muted mb-3 text-sm">
-        {pending === "verify" ? "Auditing seed" : "Replaying seed"} {seed}{latest ? ` · ${floorTitle(latest)}` : ""}…
-      </p>
-    {/if}
-    {#if error}
-      <p role="alert" class="error mb-3 break-words text-sm">{error}</p>
-    {/if}
-    {#if trace}
-      {@const summary = trace.summary}
-      <section id="inspector-summary" data-outcome={summary.outcome} class="panel padded mb-4 grid gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <h2>Seed {summary.seed}</h2>
-          {#if character}<span class="badge sm:hidden" style:color={character.color}>{character.name}</span>{/if}
-          <span class="badge" class:positive={summary.outcome === "won"} class:rose={summary.outcome === "lost"}
-            class:amber={summary.outcome === "capped"}>{outcomes[summary.outcome]}</span>
-        </div>
-        <dl class="flex flex-wrap gap-x-5 gap-y-2">
-          <div><dt>Final HP</dt><dd id="inspector-hp">{summary.hp}/{summary.max_hp}</dd></div>
-          <div><dt>Acts reached</dt><dd id="inspector-acts">{summary.acts_reached}</dd></div>
-          <div><dt>Floors cleared</dt><dd>{summary.floors_cleared}</dd></div>
-          <div><dt>Decisions</dt><dd id="inspector-decisions">{summary.decisions}</dd></div>
-        </dl>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p id="inspector-verification" class="muted text-sm">{verification[trace.verification]}</p>
-          {#if trace.verification === "recorded_actions"}
-            <button id="inspector-verify-model" onclick={() => replay("verify")}>Verify with model</button>
-          {/if}
-        </div>
-      </section>
-    {/if}
+  {#if trace}
+    <aside id="replay-drawer" hidden={!drawer} class="summary-drawer" aria-label="Run details">
+      <div class="drawer-header"><h3>Run details</h3><button aria-label="Close run details" onclick={() => { drawer = false; summaryButton?.focus(); }}><ReplayIcon name="close" size={18} /></button></div>
+      {#if pending === "verify"}
+        <p class="audit-progress" role="status" data-audited-floors={auditedFloors}>
+          Auditing seed {seed}{streamed ? ` · ${floorLocation(streamed)} · ${roomTitle(streamed)}` : "…"}
+          {#if auditedFloors} · {auditedFloors} floors reconstructed{/if}
+          {#if streamed?.combat} · {streamed.combat.turns.length} {streamed.combat.turns.length === 1 ? "turn" : "turns"}{/if}
+        </p>
+      {/if}
+      <RunSummary {trace} {identity} ascension={manifest.ascension ?? 0} verifying={pending === "verify"}
+        verify={() => load("verify")} {auditError} />
+    </aside>
+  {/if}
 
-    {#if floor}
-      <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <section class="panel padded min-w-0 lg:col-start-2 lg:row-start-1" aria-labelledby="inspector-floor-title">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="inspector-floor-title">{floorTitle(floor)}</h2>
-            <div class="flex gap-2" aria-label="Playback controls">
-              <button id="inspector-step-back" aria-label="Previous step" disabled={!playback.canStepBack} onclick={() => step(-1)}>←</button>
-              <button id="inspector-step-forward" aria-label="Next step" disabled={!playback.canStepForward} onclick={() => step(1)}>→</button>
-            </div>
+  {#if floor}
+    <div class="run-workspace">
+      <RunRoute floors={playback.floors} active={playback.activeFloorIndex} outcome={trace?.summary?.outcome}
+        jump={(index) => move("jumpToEncounter", index)} />
+      <section aria-label="Active encounter" class="replay-scene" bind:this={scene}>
+        <header class="encounter-heading">
+          <div class="encounter-name">
+            <p class="encounter-kicker" id="inspector-location">{floorLocation(floor)} · {roomNames[floor.kind] ?? floor.kind}</p>
+            <h2 id="inspector-floor-title">{roomTitle(floor)}</h2>
           </div>
-          {#if floor.before}
-            <p class="muted mt-1 text-xs">HP {floor.before.hp} → {floor.after.hp} · Gold {floor.before.gold} → {floor.after.gold}</p>
-          {/if}
-          {#if floor.combat}
-            <CombatTrace battle={floor.combat} {playback} />
-          {/if}
-          {#if floor.decisions?.length}
-            <h3 class="mt-4 text-sm font-medium">Room decisions</h3>
-            <ol class="mt-2 grid gap-1.5 text-sm">
-              {#each floor.decisions as decision, index}
-                {@const current = !floor.combat && index === playback.activeActionIndex}
-                <li class="rounded-md px-2 py-1.5" class:selected-step={current} aria-current={current ? "step" : undefined}>
-                  {decision.label}
-                  {#each [["Offered", decision.offered], ["Chose", decision.selected], ["Added", decision.cards_added], ["Removed", decision.cards_removed]] as [label, items]}
-                    {#if items?.length}
-                      <span class="muted"> · {label} {items.map(entityName).join(", ")}</span>
-                    {/if}
-                  {/each}
-                </li>
-              {/each}
-            </ol>
-          {/if}
-        </section>
-        <section id="inspector-timeline" class="panel padded min-w-0 lg:col-start-1 lg:row-start-1" aria-labelledby="inspector-timeline-title">
-          <h2 id="inspector-timeline-title" class="mb-2">Floor Timeline</h2>
-          <ol class="grid gap-1.5">
-            {#each visibleFloors as { entry, index } (index)}
-              <li class="inspector-floor">
-                <button type="button" class="w-full justify-start text-left"
-                  aria-current={index === playback.activeFloorIndex ? "step" : undefined}
-                  onclick={() => playback.jumpToFloor(index)}>
-                  <span class="min-w-0">
-                    <span class="block">{floorTitle(entry)}</span>
-                    {#if entry.combat}
-                      <span class="muted block text-xs font-normal" data-floor-combat>
-                        {entry.combat.encounter} · {entry.combat.turns.length} {entry.combat.turns.length === 1 ? "turn" : "turns"}
-                      </span>
-                    {/if}
-                  </span>
-                </button>
-              </li>
+          <div class="resources" aria-label="Run HUD">
+            {#each floorResources(floor) as resource (resource.icon)}
+              {#if resource.before != null}
+                <span class="resource" title={`${resource.label} at floor entry`}>
+                  <ReplayIcon name={resource.icon} size={17} /> <strong>{resource.before}</strong>
+                  <span>{resource.icon === "heart" ? "HP" : resource.label}</span>
+                </span>
+              {/if}
             {/each}
-          </ol>
-        </section>
-      </div>
-    {/if}
-  </div>
+            {#if floor.before}<span class="resource-timing">At entry</span>{/if}
+          </div>
+        </header>
+
+        {#if turn && step.phase !== "room"}
+          <CombatScene {floor} {character} {turn} action={step.action} phase={step.phase} {move} />
+        {:else}
+          <RoomDecision {floor} action={step.action} />
+        {/if}
+
+        <div class="scene-notes">
+          <div class="floor-totals" aria-label="Recorded floor totals">
+            {#if floor.before && floor.after}
+              <span>Floor totals</span>
+              {#each floorResources(floor) as resource (resource.icon)}
+                {#if resource.before != null && resource.after != null}
+                  <span class:loss={resource.icon === "heart" && resource.after < resource.before}>
+                    <ReplayIcon name={resource.icon} size={14} />{resource.before} → {resource.after}
+                    {resource.icon === "heart" ? "HP" : "gold"}
+                  </span>
+                {/if}
+              {/each}
+            {/if}
+          </div>
+          <details class="diagnostics">
+            <summary>Trace details</summary>
+            {#if (turn?.actions ?? floor.decisions)?.length}
+              <ol>
+                {#each (turn?.actions ?? floor.decisions) as entry, index}
+                  <li>
+                    <button aria-current={step.actionIndex === index ? "step" : undefined}
+                      onclick={() => move("jumpToAction", index)}>{entry.label ?? stepLabel(entry, floor)}</button>
+                  </li>
+                {/each}
+              </ol>
+            {/if}
+            <pre>{JSON.stringify({ room: floor.room, decision: step.action, enemyBefore: turn?.enemy_before, enemyAfter: turn?.enemy_after }, null, 2)}</pre>
+          </details>
+        </div>
+        {#if last}
+          <div class="run-end" class:loss={trace.summary.outcome === "lost"}>
+            <strong>{outcomes[trace.summary.outcome] ?? trace.summary.outcome}</strong>
+            <span>{trace.summary.floors_cleared} floors cleared · {trace.summary.hp}/{trace.summary.max_hp} final HP</span>
+            <button onclick={toggleDrawer}>View run summary</button>
+          </div>
+        {/if}
+      </section>
+    </div>
+  {:else}
+    <div class="waiting">
+      <div class="waiting-mark"><ReplayIcon name="neow" size={43} /></div>
+      {#if error}
+        <div role="alert"><h2>{error.title}</h2><p>{error.detail}</p></div>
+        <button onclick={() => load()}>Try again</button>
+      {:else if trace}
+        <h2>No floors in this replay</h2>
+        <p>The recorded run summary is available in Run details.</p>
+      {:else}
+        <h2>Reconstructing run</h2>
+        <p role="status">Replaying seed {seed}{streamed ? ` · ${floorLocation(streamed)}` : ""}…</p>
+      {/if}
+    </div>
+  {/if}
+
+  <ReplayControls {playback} {clock} {move} {positionLabel} ready={Boolean(trace && floor)} retry={error ? () => load() : undefined} />
 </dialog>
+
+<style>
+  dialog { inset:0; width:100%; height:100dvh; max-height:none; max-width:none; margin:0; padding:0; border:0; border-radius:0; overflow:hidden; background:var(--page); }
+  dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+  .masthead { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.6rem; padding:max(.35rem,env(safe-area-inset-top)) clamp(.65rem,2.4vw,2rem) .35rem; background:var(--surface); border-bottom:1px solid var(--border); }
+  .back { justify-self:start; border-color:transparent; padding-inline:.4rem; }
+  .run-id { display:flex; align-items:center; gap:.54rem; }
+  .run-id h2 { margin:0; font-size:1.23rem; outline:none; }
+  .run-id p { font:.68rem var(--mono); color:var(--muted); }
+  .summary-toggle { justify-self:end; font-size:.77rem; white-space:nowrap; }
+  .summary-drawer { position:absolute; z-index:2; top:3.5rem; right:clamp(.45rem,2vw,1.5rem); width:min(30rem,calc(100% - .9rem)); max-height:calc(100% - 9.5rem); overflow:auto; overscroll-behavior:contain; padding:.75rem 1rem 1rem; background:var(--surface); border:1px solid var(--border); border-radius:.5rem; box-shadow:var(--shadow); }
+  .drawer-header { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.5rem; }
+  .drawer-header h3 { font:.72rem var(--mono); text-transform:uppercase; letter-spacing:.12em; color:var(--muted); }
+  .drawer-header button { border:0; padding:.35rem; }
+  .audit-progress { color:var(--accent); font-size:.78rem; margin-bottom:.55rem; }
+  .run-workspace { display:grid; grid-template-columns:minmax(12.8rem,17.5vw) minmax(0,1fr); min-height:0; }
+  .replay-scene { width:100%; min-height:0; overflow:auto; overscroll-behavior:contain; padding:clamp(.65rem,2.4vw,2.4rem) clamp(.65rem,3.6vw,3.5rem) .7rem; }
+  .encounter-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:.45rem 1rem; margin-bottom:.75rem; }
+  .encounter-kicker { color:var(--muted); font:600 .71rem var(--mono); text-transform:uppercase; letter-spacing:.12em; }
+  .encounter-heading h2 { margin-top:.13em; font-size:clamp(1.8rem,4.4vw,4.1rem); line-height:1.02; letter-spacing:-.047em; }
+  .resources { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:.28rem .7rem; color:var(--secondary); }
+  .resource { display:inline-flex; align-items:center; gap:.22rem; white-space:nowrap; font:.76rem var(--mono); }
+  .resource:first-child :global(svg) { color:var(--danger); }
+  .resource:nth-child(2) :global(svg) { color:var(--warning); }
+  .resource-timing { color:var(--muted); font-size:.68rem; white-space:nowrap; }
+  .scene-notes { display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:.3rem 1rem; margin-top:.75rem; padding-top:.42rem; border-top:1px solid var(--border); color:var(--muted); font:.7rem var(--mono); }
+  .floor-totals { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem .8rem; }
+  .floor-totals span { display:flex; align-items:center; gap:.23rem; }
+  .loss { color:var(--danger); }
+  .diagnostics { min-width:0; max-width:100%; }
+  .diagnostics[open] { flex-basis:100%; }
+  summary { cursor:pointer; }
+  .diagnostics ol { list-style:decimal; padding-left:1.3rem; margin-top:.35rem; }
+  .diagnostics button { min-height:2rem; padding:.15rem .3rem; border-color:transparent; background:transparent; font:inherit; text-align:left; }
+  .diagnostics button[aria-current] { color:var(--accent); font-weight:bold; }
+  pre { max-height:15rem; overflow:auto; margin-top:.4rem; padding:.5rem; background:var(--surface-raised); }
+  .run-end { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .75rem; padding:.4rem .7rem; margin-top:.65rem; border:1px solid var(--border); background:var(--accent-wash); color:var(--accent); }
+  .run-end.loss { color:var(--danger); background:var(--danger-wash); }
+  .run-end strong { font:600 1.16rem var(--serif); }
+  .run-end span { font-size:.78rem; }
+  .run-end button { margin-left:auto; }
+  .waiting { display:grid; align-content:center; justify-items:center; text-align:center; gap:.55rem; padding:1rem; overflow:auto; }
+  .waiting-mark { color:var(--warning); background:var(--warning-wash); display:grid; place-items:center; width:4.5rem; height:4.5rem; border-radius:50%; }
+  .waiting h2 { font-size:clamp(1.6rem,4vw,3rem); }
+  .waiting p { color:var(--muted); font-size:.88rem; max-width:34rem; }
+  @media(max-width:880px) {
+    .run-workspace { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+  }
+  @media(max-width:560px) {
+    .back span { display:none; }
+    .masthead { grid-template-columns:2.4rem minmax(0,1fr) auto; }
+    .summary-toggle { padding-inline:.47rem; }
+    .run-id h2 { font-size:1.12rem; }
+    .run-id p { font-size:.62rem; }
+    .run-id :global(svg) { width:1.25rem; flex:none; }
+    .encounter-heading { flex-wrap:wrap; align-items:flex-start; margin-bottom:.45rem; }
+    .resources { justify-content:flex-start; }
+    .encounter-kicker { font-size:.61rem; }
+    .resource { font-size:.67rem; }
+    .resource-timing { font-size:.63rem; }
+  }
+</style>

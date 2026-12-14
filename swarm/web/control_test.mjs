@@ -453,7 +453,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await evaluate(recovered, "window.allowReplayWorker = true");
   for (const [index, result] of ordered(local.results).entries()) {
     await evaluate(recovered, `document.querySelectorAll('button[aria-label^="Replay seed"]')[${index}].click()`);
-    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-title + p").textContent'), `Full-Run Self-Play · Seed ${101 + index}`);
+    assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-title + p").textContent.split(" ·")[0].trim()'), `Seed ${101 + index}`);
     await waitFor(() => evaluate(recovered, `(() => {
       const error = document.querySelector("#run-inspector [role=alert]");
       if (error) throw new Error(error.textContent);
@@ -466,8 +466,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-summary").dataset.outcome'),
       result.summary.wins ? "won" : result.summary.losses ? "lost" : "capped");
     await evaluate(recovered, 'document.querySelector("[data-floor-combat]").closest("button").click()');
-    await waitFor(() => evaluate(recovered, 'Boolean(document.querySelector("#run-inspector .combat-turn"))'),
-      "the campaign combat turn log renders");
+    await waitFor(() => evaluate(recovered, 'Boolean(document.querySelector("#run-inspector .hand"))'),
+      "the campaign combat scene renders the recorded opening hand");
     await evaluate(recovered, 'document.querySelector("#run-inspector button").click()');
     await waitFor(() => evaluate(recovered, '!document.querySelector("#run-inspector")'), "the inspector closes");
   }
@@ -490,7 +490,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     };
     document.querySelector("[data-highlight-replay]").click();
   })()`);
-  await waitFor(() => evaluate(recovered, 'document.querySelector("#run-inspector [role=alert]")?.textContent.includes("outside the retained replay window")'),
+  await waitFor(() => evaluate(recovered, 'document.querySelector("#run-inspector [role=alert]")?.textContent.includes("Replay record unavailable")'),
     "the inspector explains unavailable experience");
   await evaluate(recovered, 'document.querySelector("#run-inspector button").click()');
   assert.equal(await evaluate(recovered, 'Boolean(document.querySelector("[data-highlight-replay]"))'), true);

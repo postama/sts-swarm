@@ -336,7 +336,9 @@
 {/if}
 
 {#if inspected}
-  <RunInspector {session} manifest={inspected.manifest} chunk={inspected.chunk} close={() => { inspected = undefined; }} />
+  {#key inspected}
+    <RunInspector {session} manifest={inspected.manifest} chunk={inspected.chunk} close={() => { inspected = undefined; }} />
+  {/key}
 {/if}
 
 {#if report.canSign}

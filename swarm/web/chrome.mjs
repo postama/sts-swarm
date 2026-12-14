@@ -41,8 +41,10 @@ export function inspectorPlayback(evaluate, tab, selector, modelRevision) {
     const timeout = setTimeout(() => observed.reject(new Error("Inspector playback did not finish")), 60_000);
     try {
       observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+      const selectorIsRestart = ${JSON.stringify(selector)} === "#inspector-replay";
       document.querySelector(${JSON.stringify(selector)}).click();
-      const verification = await observed.promise;
+      if (selectorIsRestart) await Promise.resolve();
+      const verification = selectorIsRestart ? document.querySelector("#inspector-verification").textContent : await observed.promise;
       return { verification, elapsed: performance.now() - start, workerMs, calls, modelReads };
     } finally {
       clearTimeout(timeout);
@@ -54,17 +56,19 @@ export function inspectorPlayback(evaluate, tab, selector, modelRevision) {
 }
 
 export function mobileInspectorLayout(evaluate, tab) {
-  return evaluate(tab, `(() => {
+  return evaluate(tab, `(async () => {
     const inspector = document.querySelector("#run-inspector");
     const bounds = inspector.getBoundingClientRect();
-    const hud = inspector.querySelector('[aria-label="Run HUD"]');
-    const drawer = hud.querySelector("details");
-    drawer.querySelector("summary").click();
+    const toggle = inspector.querySelector(".summary-toggle");
+    toggle.click();
+    await Promise.resolve();
+    const drawer = inspector.querySelector("#replay-drawer");
     return {
       viewport: [window.innerWidth, window.innerHeight],
       bounds: [bounds.x, bounds.y, bounds.width, bounds.height],
       overflow: Math.max(inspector.scrollWidth, document.documentElement.scrollWidth) > bounds.width,
-      deckVisible: drawer.open && drawer.querySelector("ul").getBoundingClientRect().height > 0,
+      deckVisible: !drawer.hidden && drawer.querySelector('ul[aria-label="Final deck"]').getBoundingClientRect().height > 0,
+      controlsVisible: inspector.querySelector("footer").getBoundingClientRect().bottom <= window.innerHeight,
     };
   })()`);
 }
@@ -263,7 +267,13 @@ export function selectExperiment(id) {
     const { experiments } = await window.swarmStatus();
     const manifest = experiments.find(({ manifest }) => manifest.id === wanted)?.manifest;
     if (!manifest) return false;
+    const back = [...document.querySelectorAll("button")].find((button) => button.textContent.includes("All experiments"));
+    if (back) {
+      back.click();
+      await Promise.resolve();
+    }
     const ascension = document.getElementById("chart-ascension");
+    if (!ascension) return false;
     if (ascension.value !== String(manifest.ascension)) {
       ascension.value = manifest.ascension;
       ascension.dispatchEvent(new Event("change", { bubbles: true }));

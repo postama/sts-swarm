@@ -654,10 +654,39 @@ async function verify(devtools, browser, origin) {
     );
     assert(warm.elapsed <= 300, `Warm campaign playback took ${warm.elapsed.toFixed(0)} ms (${warm.workerMs.toFixed(0)} ms in the worker)`);
 
+    await evaluate(inspector, `(() => {
+      const speed = document.querySelector("#inspector-speed");
+      speed.value = "4";
+      speed.dispatchEvent(new Event("change", { bubbles: true }));
+      document.querySelector("#inspector-play").click();
+    })()`);
+    await waitFor(() => evaluate(inspector, 'document.querySelector("#inspector-scrubber").valueAsNumber >= 2'), "automatic playback advances");
+    await evaluate(inspector, 'document.querySelector("#inspector-play").click()');
+    const paused = await evaluate(inspector, 'document.querySelector("#inspector-scrubber").valueAsNumber');
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    assert.equal(await evaluate(inspector, 'document.querySelector("#inspector-scrubber").valueAsNumber'), paused);
+    await evaluate(inspector, 'document.querySelector("#inspector-step-back").click()');
+    assert.equal(await evaluate(inspector, 'document.querySelector("#inspector-scrubber").valueAsNumber'), paused - 1);
+
+    assert.equal(await evaluate(inspector, `(async () => {
+      const scrubber = document.querySelector("#inspector-scrubber");
+      const title = document.querySelector("#inspector-title");
+      const press = (target, key) => target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      press(title, "Home");
+      await Promise.resolve();
+      if (scrubber.valueAsNumber !== 0) return false;
+      press(title, "ArrowRight");
+      await Promise.resolve();
+      if (scrubber.valueAsNumber !== 1 || !press(scrubber, "ArrowRight")) return false;
+      press(title, "End");
+      await Promise.resolve();
+      return scrubber.value === scrubber.max && document.querySelector("#inspector-play").disabled;
+    })()`), true);
+
     const played = await evaluate(inspector, `(() => {
       const readFloors = window.readInspectorFloors = () =>
         [...document.querySelectorAll(".inspector-floor")].map((card) => ({
-          heading: card.querySelector("button span span").textContent,
+          heading: card.querySelector("button").getAttribute("aria-label"),
           text: card.textContent,
           combat: card.querySelector("[data-floor-combat]")?.textContent.trim() ?? null,
         }));
@@ -667,7 +696,7 @@ async function verify(devtools, browser, origin) {
         hp: Number(document.querySelector("#inspector-hp").textContent.split("/")[0]),
         decisions: Number(document.querySelector("#inspector-decisions").textContent),
         acts: Number(document.querySelector("#inspector-acts").textContent),
-        deck: document.querySelector('[aria-label="Run HUD"] summary').textContent.trim(),
+        deck: document.querySelector('#inspector-summary details summary').textContent.trim(),
         relics: [...document.querySelectorAll('ul[aria-label="Final relics"] li')].map(item => item.textContent),
       });
       return readSummary();
@@ -680,6 +709,7 @@ async function verify(devtools, browser, origin) {
         inspector.querySelector("button").click();
       });
       observer.observe(document.body, { childList: true, subtree: true });
+      if (document.querySelector("#replay-drawer").hidden) document.querySelector(".summary-toggle").click();
       document.querySelector("#inspector-verify-model").click();
     })()`);
     await waitFor(() => evaluate(inspector, '!document.querySelector("#run-inspector")'),
@@ -691,14 +721,15 @@ async function verify(devtools, browser, origin) {
     await evaluate(inspector, `(() => {
       const updates = window.inspectorUpdates = [];
       const observer = new MutationObserver(() => {
-        const progress = document.querySelector("#run-inspector [role=status]")?.textContent;
-        const floors = window.readInspectorFloors();
-        if (document.querySelector("#inspector-summary")) observer.disconnect();
-        if (progress && floors.length > (updates.at(-1)?.floors.length ?? 0)) {
-          updates.push({ progress, floors });
+        const status = document.querySelector("#run-inspector [role=status]");
+        const count = Number(status?.dataset.auditedFloors ?? 0);
+        if (document.querySelector("#inspector-verification")?.textContent === "Verified against campaign experience") observer.disconnect();
+        if (count > (updates.at(-1)?.count ?? 0)) {
+          updates.push({ progress: status.textContent.trim(), count });
         }
       });
       observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+      if (document.querySelector("#replay-drawer").hidden) document.querySelector(".summary-toggle").click();
       document.querySelector("#inspector-verify-model").click();
     })()`);
     await waitFor(() => evaluate(inspector, `(() => {
@@ -711,16 +742,15 @@ async function verify(devtools, browser, origin) {
     const { updates, ...verified } = replay;
     assert.deepEqual(verified, played);
     assert(replay.updates.length >= 2, "multiple floor updates render before the verified summary");
-    assert(replay.updates.some(({ progress, floors }) =>
-      progress.startsWith(`Auditing seed ${seed} · Act `) &&
-        floors.some(({ combat }) => /[1-9][0-9]* turns?$/.test(combat ?? ""))),
-      "live floor updates include progress and combat turns");
-    for (const { floors } of replay.updates) assert.deepEqual(floors, replay.floors.slice(0, floors.length));
+    assert(replay.updates.some(({ progress }) =>
+      progress.startsWith(`Auditing seed ${seed} · Act `) && /[1-9][0-9]* turns?$/.test(progress)),
+      "live audit progress includes recorded combat turns");
+    assert(replay.updates.every(({ count }) => count <= replay.floors.length));
     assert.deepEqual([replay.outcome, replay.hp, replay.decisions, replay.acts], [
       chunk.summary.wins ? "won" : chunk.summary.losses ? "lost" : "capped",
       chunk.summary.hp, chunk.summary.decisions, 1 + chunk.summary.act_ii + chunk.summary.act_iii,
     ]);
-    assert.match(replay.deck, /Deck · [1-9][0-9]*/);
+    assert.match(replay.deck, /Final deck · [1-9][0-9]*/);
     assert(replay.relics.length > 0);
 
     await evaluate(inspector, 'document.querySelector("#run-inspector button").click()');
@@ -730,23 +760,21 @@ async function verify(devtools, browser, origin) {
     assert.deepEqual(mobile.calls, ["playback"]);
     assert.equal(mobile.modelReads, 0);
     assert.deepEqual(await mobileInspectorLayout(evaluate, inspector), {
-      viewport: [390, 844], bounds: [0, 0, 390, 844], overflow: false, deckVisible: true,
+      viewport: [390, 844], bounds: [0, 0, 390, 844], overflow: false, deckVisible: true, controlsVisible: true,
     });
     await evaluate(inspector, `(() => {
-      document.querySelector('[aria-label="Run HUD"] summary').click();
-      const act = document.querySelector("#inspector-act");
-      act.value = "1";
-      act.dispatchEvent(new Event("change", { bubbles: true }));
+      document.querySelector('[aria-label="Close run details"]').click();
+      document.querySelector("[data-floor-combat]").closest("button").click();
     })()`);
     const initialFloor = await evaluate(inspector, 'document.querySelector("#inspector-location").textContent');
-    assert.match(initialFloor, /^I \/ /);
+    assert.match(initialFloor, /^Act I · Floor /);
     await evaluate(inspector, `(() => {
       const scrubber = document.querySelector("#inspector-scrubber");
       scrubber.value = scrubber.max;
       scrubber.dispatchEvent(new Event("input", { bubbles: true }));
     })()`);
     assert.notEqual(await evaluate(inspector, 'document.querySelector("#inspector-location").textContent'), initialFloor);
-    await evaluate(inspector, 'document.querySelector("#inspector-verify-model").click()');
+    await evaluate(inspector, 'document.querySelector(".summary-toggle").click(); document.querySelector("#inspector-verify-model").click()');
     await waitFor(() => evaluate(inspector, `(() => {
       const error = document.querySelector("#run-inspector [role=alert]")?.textContent;
       if (error) throw new Error(error);

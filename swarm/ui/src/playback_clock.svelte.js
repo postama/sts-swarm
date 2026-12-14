@@ -7,7 +7,11 @@ export class PlaybackClock {
   #timer;
   #generation = 0;
 
-  constructor(cursor, { schedule = setTimeout, cancel = clearTimeout, hidden = () => document.hidden } = {}) {
+  constructor(cursor, {
+    schedule = (callback, delay) => setTimeout(callback, delay),
+    cancel = (timer) => clearTimeout(timer),
+    hidden = () => document.hidden,
+  } = {}) {
     this.cursor = cursor;
     this.schedule = schedule;
     this.cancel = cancel;
