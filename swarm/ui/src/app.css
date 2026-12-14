@@ -236,13 +236,9 @@
   .metric-grid > div:nth-child(even) { border-left: 1px solid var(--border); }
   @media (max-width: 639px) {
     .metric-grid > div:nth-child(n+3) { border-top: 1px solid var(--border); }
-    .experiment-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .experiment-metrics > div { display: flex; flex-direction: column; justify-content: space-between; padding-inline: .625rem; }
-    .experiment-metrics > div:nth-child(3) { border-top: 0; border-left: 1px solid var(--border); }
   }
   @media (min-width: 640px) {
     .metric-grid > div + div { border-left: 1px solid var(--border); }
-    .experiment-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .metric-grid dt { font-family: var(--mono); font-size: .6875rem; letter-spacing: .045em; text-transform: uppercase; }
   .metric-grid dd { font: 400 clamp(1.35rem, 3vw, 1.9rem)/1.2 var(--serif); }
@@ -274,26 +270,14 @@
   .encounter-title { font: 400 1.5rem/1.2 var(--serif); color: var(--warning); }
   .text-button { @apply min-h-11 justify-start border-0 bg-transparent p-0 text-left; }
   .text-button:hover:not(:disabled) { @apply bg-transparent underline; color: var(--accent); }
-  .series-card { @apply border-t; border-color: var(--border); }
-  .series-heading { @apply grid min-w-0 items-start gap-3 px-4 pt-2 pb-4 sm:px-5; }
-  .series-toggle { @apply min-h-11 justify-start border-0 bg-transparent p-0 text-left; }
-  .series-toggle:hover:not(:disabled) { background: transparent; color: var(--accent); }
-  .series-toggle svg { @apply shrink-0 transition-transform motion-reduce:transition-none; }
-  .series-toggle[aria-expanded="true"] svg { @apply rotate-90; }
-  .series-progress { @apply block h-2 w-full appearance-none overflow-hidden rounded-full; background: var(--surface-raised); }
-  .series-progress::-webkit-progress-bar { background: var(--surface-raised); }
-  .series-progress::-webkit-progress-value { background: var(--accent); }
-  .series-progress::-moz-progress-bar { background: var(--accent); }
-  .series-summary { @apply flex flex-wrap gap-x-1 text-sm; color: var(--muted); }
-  .series-actions { @apply flex flex-wrap gap-2; }
+  .accent-text { color: var(--accent); }
+  .research-progress { @apply block h-1.5 w-full appearance-none overflow-hidden rounded-full; margin-top: .35rem; background: var(--surface-raised); }
+  .research-progress::-webkit-progress-bar { background: var(--surface-raised); }
+  .research-progress::-webkit-progress-value { background: var(--accent); }
+  .research-progress::-moz-progress-bar { background: var(--accent); }
   .series-rounds { @apply mx-4 mb-4 rounded-lg border sm:mx-5; background: var(--page); border-color: var(--border); }
   .series-rounds li + li { @apply border-t; border-color: var(--border); }
   .round-link { @apply flex w-full flex-wrap justify-between gap-2 px-3 py-2; }
-  @media (min-width: 768px) {
-    .series-heading { grid-template-columns: minmax(9rem, 1fr) minmax(10rem, 1fr); align-items: center; }
-    .series-summary { grid-column: 2; grid-row: 2; }
-  }
-  .series-filters { @apply mb-3 grid grid-cols-2 gap-2 sm:max-w-lg; }
   .chart-filters { @apply grid w-full grid-cols-2 gap-2 sm:grid-cols-3; }
   .chart-filters > :last-child:nth-child(odd) { @apply col-span-2 sm:col-span-1; }
   .chart-legend { @apply flex flex-wrap justify-center gap-1.5 px-3 pb-3 text-xs; }

@@ -201,7 +201,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
       status.checkVisibility() && /Connected · no compute.*0 other devices · 0 slots/s.test(status.textContent) &&
       [...nav.querySelectorAll("button")].map((button) => button.textContent.trim()).join(",") === "Experiments,Insights,Swarm" &&
       nav.getBoundingClientRect().top < 30 &&
-      document.querySelector("#export-comparison").disabled;
+      !document.querySelector("#export-comparison, #chart-ascension, #chart-source");
   })()`), "desktop header shows all destinations and joined status", 10_000);
   await click(desktop, "new-experiment");
   await devtools.call("Input.dispatchMouseEvent", { type: "mousePressed", x: 10, y: 10, button: "left", clickCount: 1 }, desktop.sessionId);
@@ -273,6 +273,9 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await click(main, "launch");
   const [launched] = await until([main], "signed campaign launch", ([view]) => view.manifest);
   assert.equal(launched.manifest.ascension, 1);
+  await waitFor(() => evaluate(main, `document.querySelector(".activity .badge")?.textContent === "Queued" &&
+    document.querySelector(".activity").textContent.includes("Waiting for a compatible worker") &&
+    !document.querySelector("#progress-title") && swarmStatus().workers === 0`), "launch queues without turning on local compute");
   await seriesAction(main, launched.manifest.series_id, "pause");
   await until([main], "signed pause saved", ([view]) => !view.busy && view.lifecycle.status === "paused");
   await seriesAction(main, launched.manifest.series_id, "resume");
@@ -322,7 +325,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
       otherScopes.map((scope) => [...scope, "test-record"]), "Startup prunes only the old engine in this room and pin");
   }
   await waitFor(() => evaluate(recovered, 'document.querySelector("#chart-ascension")?.value === "1" && ' +
-    'Boolean(document.querySelector("[data-series]"))'), "the restored campaign series renders at Ascension 1");
+    'Boolean(document.querySelector("[data-experiment-series]"))'), "the restored campaign series renders at Ascension 1");
+  await click(recovered, "comparison-title");
   await click(recovered, "copy-comparison");
   const comparison = await evaluate(recovered, "window.copiedText");
   assert.match(comparison, /Full-Run Self-Play · Ascension 1/);
@@ -429,7 +433,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     !performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.includes("/rust_wasm/"))`), true);
   await evaluate(recovered, "window.allowReplayWorker = true");
   for (const [index, result] of ordered(local.results).entries()) {
-    await evaluate(recovered, `document.querySelectorAll('button[aria-label^="Inspect seed"]')[${index}].click()`);
+    await evaluate(recovered, `document.querySelectorAll('button[aria-label^="Replay seed"]')[${index}].click()`);
     assert.equal(await evaluate(recovered, 'document.querySelector("#inspector-title + p").textContent'), `Full-Run Self-Play · Seed ${101 + index}`);
     await waitFor(() => evaluate(recovered, `(() => {
       const error = document.querySelector("#run-inspector [role=alert]");
@@ -449,6 +453,29 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     await waitFor(() => evaluate(recovered, '!document.querySelector("#run-inspector")'), "the inspector closes");
   }
   assert.equal(await evaluate(recovered, "window.workerBoots"), 1, "Both inspections reuse one replay worker");
+
+  await evaluate(recovered, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
+  await waitFor(() => evaluate(recovered, 'Boolean(document.querySelector("[data-highlight-replay]"))'), "the overview surfaces a replay");
+  await evaluate(recovered, 'document.querySelector("[data-highlight-replay]").click()');
+  await waitFor(() => evaluate(recovered, 'document.getElementById("inspector-verification")?.textContent === "Replayed from recorded actions"'),
+    "the overview opens a verified replay directly");
+  await evaluate(recovered, 'document.querySelector("#run-inspector button").click()');
+  assert.equal(await evaluate(recovered, 'document.querySelector("#comparison-title").parentElement.open && document.querySelector("#chart-ascension").value === "1"'), true);
+
+  await evaluate(recovered, `(async () => {
+    const { ReplayWorker } = await import("/replay.mjs");
+    const inspect = ReplayWorker.prototype.inspect;
+    ReplayWorker.prototype.inspect = function (...args) {
+      ReplayWorker.prototype.inspect = inspect;
+      return Promise.reject(new Error("This experience or model is outside the retained replay window."));
+    };
+    document.querySelector("[data-highlight-replay]").click();
+  })()`);
+  await waitFor(() => evaluate(recovered, 'document.querySelector("#run-inspector [role=alert]")?.textContent.includes("outside the retained replay window")'),
+    "the inspector explains unavailable experience");
+  await evaluate(recovered, 'document.querySelector("#run-inspector button").click()');
+  assert.equal(await evaluate(recovered, 'Boolean(document.querySelector("[data-highlight-replay]"))'), true);
+
 
   await evaluate(recovered, `(async () => {
     const { ReplayWorker } = await import("/replay.mjs");
@@ -499,8 +526,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     return canvas?.width > 0 && canvas?.height > 0 &&
       canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value !== 0);
   })()`;
-  assert.match(await evaluate(phone, 'document.querySelector("[aria-labelledby=progress-title] .empty").textContent'),
-    /No training results/);
+  assert.equal(await evaluate(phone, `Boolean(document.getElementById("empty-title")) &&
+    !document.querySelector("canvas, #chart-source, #export-comparison")`), true);
   await click(phone, "show-swarm");
   await waitFor(() => evaluate(phone, chartPainted), "the throughput Chart.js canvas paints");
   assert.equal(await evaluate(phone, `(() => {
@@ -739,9 +766,9 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     view.joined && view.canSign && view.runtime === "control_plane" && view.workers === 0 && view.results.length === 1);
   await click(contributor, "show-experiments");
   await waitFor(() => evaluate(contributor, selectExperiment(campaign.manifest.id)), "contributor opens the campaign run");
-  await waitFor(() => evaluate(contributor, `Boolean(document.querySelector('button[aria-label="Inspect seed 101"]'))`),
+  await waitFor(() => evaluate(contributor, `Boolean(document.querySelector('button[aria-label="Replay seed 101"]'))`),
     "inspect action renders");
-  await evaluate(contributor, `document.querySelector('button[aria-label="Inspect seed 101"]').click()`);
+  await evaluate(contributor, `document.querySelector('button[aria-label="Replay seed 101"]').click()`);
   await waitFor(() => evaluate(contributor, `(() => {
     const error = document.querySelector("#run-inspector [role=alert]");
     if (error) throw new Error(error.textContent);

@@ -1,3 +1,5 @@
+import { characterBadges } from "./entity_meta.js";
+
 export const workloadName = "Full-Run Self-Play";
 
 export const short = (value) => value?.slice(0, 8) ?? "—";
@@ -146,7 +148,7 @@ export function groupSeries(experiments) {
     if (!rounds.has(round)) rounds.set(round, { round });
     rounds.get(round)[phase === "eval" ? "evaluation" : "run"] = run;
   }
-  return [...groups].map(([id, entries]) => {
+  const grouped = [...groups].map(([id, entries]) => {
     const rounds = [...entries.values()].sort((a, b) => a.round - b.round);
     const latest = rounds.at(-1);
     const manifest = (latest.run ?? latest.evaluation).manifest;
@@ -164,18 +166,26 @@ export function groupSeries(experiments) {
         ? elapsedSeconds + Math.max(0, completed - start) / 1000 : null;
       round.elapsedSeconds = elapsedSeconds;
     }
-    return { id, manifest, rounds };
+    return { id, manifest, rounds, title: seriesTitle(manifest) };
   });
+  const counts = new Map();
+  for (const { title } of grouped) counts.set(title, (counts.get(title) ?? 0) + 1);
+  return grouped.map((group) => ({
+    ...group, label: counts.get(group.title) > 1 ? `${group.title} · ${shortExperiment(group.id)}` : group.title,
+  }));
 }
 
 export function evalAvailable(groups) {
-  return groups.some(({ rounds }) => rounds.some(hasEval));
+  return groups.some(({ rounds }) => rounds.some((round) => round.run && round.hasPriorRuns && hasEval(round)));
 }
 
-function seriesLabel(id, manifest) {
-  if (manifest.label) return manifest.label;
-  return manifest.width == null ? shortExperiment(id) :
-    `${manifest.width}×${manifest.layers}×${manifest.heads} · lr ${manifest.learning_rate} · ${shortExperiment(id)}`;
+export function seriesPreset({ character, ascension }) {
+  const name = character === "all" ? "All characters" : characterBadges[character]?.name ?? "Full-run self-play";
+  return `${name} · Ascension ${ascension ?? 0}`;
+}
+
+export function seriesTitle(manifest) {
+  return manifest.label?.trim() || seriesPreset(manifest);
 }
 
 export function formatElapsed(seconds) {
@@ -192,8 +202,7 @@ export function evalSeedText(start, count) {
 }
 
 export function overlayData(groups, metric, source, axis) {
-  return groups.map(({ id, manifest, rounds }, index) => {
-    const label = seriesLabel(id, manifest);
+  return groups.map(({ id, manifest, rounds, label }, index) => {
     const tint = colors[index] ?? `hsl(${(index * 137.508) % 360} 62% var(--chart-extra-lightness))`;
     const data = rounds.flatMap((round) => {
       const { run, evaluation, runs, elapsedSeconds } = round;
@@ -201,23 +210,22 @@ export function overlayData(groups, metric, source, axis) {
       if (!run || !round.hasPriorRuns || x == null) return [];
       const losses = trainingLosses(run?.training);
       let y;
+      let sampleCount;
       if (metric.endsWith("loss")) {
         if (source !== "training") return [];
         y = losses.find(([label]) => label === chartMetrics[metric].label)?.[1];
       } else {
         if (source === "eval" && !hasEval(round)) return [];
         const total = summary((source === "eval" ? evaluation : run)?.results ?? []);
+        sampleCount = total.count;
         y = metricValue(total[chartMetrics[metric].denominator ?? "count"], total[metric], metric);
       }
       if (y == null) return [];
       return [{
-        x, y, details: [
-          `Round ${round.round}/${manifest.rounds} · A${ascensionOf(manifest)}`,
-          `W${manifest.width}·D${manifest.layers}·H${manifest.heads} · lr ${manifest.learning_rate} · ${manifest.simulations} sims`,
+        x, y, sampleCount, round: round.round, details: [
+          `Round ${round.round} of ${manifest.rounds} · ${source === "eval" ? "Held-out evaluation" : "Training"}`,
+          ...(sampleCount == null ? [] : [`${sampleCount} ${sampleCount === 1 ? "run" : "runs"} in this sample`]),
           `${runs} cumulative training runs · ${formatElapsed(elapsedSeconds)}`,
-          evalSeedText(manifest.eval_start_seed, manifest.eval_runs),
-          ...(manifest.eval_runs ? [`Eval ${evaluation ? runCount(evaluation) : 0}/${manifest.eval_runs} runs`] : []),
-          ...losses.map(([label, value]) => `${label} ${value?.toFixed(4) ?? "—"}`),
         ],
       }];
     });
@@ -226,7 +234,7 @@ export function overlayData(groups, metric, source, axis) {
 }
 
 function seriesStatus(latest, evaluation, roundsCompleted, roundsTotal, peers) {
-  if (!latest.run) return runStatus(latest.evaluation, peers);
+  if (!latest.run) return latest.evaluation.trainingError ? "Training error" : runStatus(latest.evaluation, peers);
   const run = latest.run;
   if (run.trainingError) return "Training error";
   if (run.lifecycle.status === "canceled") return "Canceled";
@@ -234,14 +242,14 @@ function seriesStatus(latest, evaluation, roundsCompleted, roundsTotal, peers) {
     return run.lifecycle.status === "paused" ? "Paused" : runStatus(run, peers);
   }
   if (!run.training) return "Training";
-  if (evaluation && !hasEval(evaluation)) {
-    return evaluation.evaluation ? `Eval ${runStatus(evaluation.evaluation, peers).toLowerCase()}` : "Awaiting eval";
-  }
+  if (run.manifest.eval_runs && !evaluation?.evaluation) return "Awaiting eval";
+  if (evaluation?.evaluation?.lifecycle.status === "canceled") return "Eval canceled";
+  if (evaluation?.evaluation && !hasEval(evaluation)) return `Eval ${runStatus(evaluation.evaluation, peers).toLowerCase()}`;
   return roundsCompleted === roundsTotal ? "Complete" : "Queued";
 }
 
 export function comparisonData(groups, ascension, peers) {
-  const rows = groups.map(({ id, manifest, rounds }) => {
+  const rows = groups.map(({ id, manifest, rounds, label }) => {
     const latest = rounds.at(-1);
     const latestRound = (latest.run ?? latest.evaluation).manifest.id;
     const latestTrain = rounds.findLast(({ run }) => run)?.run.manifest;
@@ -257,7 +265,7 @@ export function comparisonData(groups, ascension, peers) {
       actIIIPercent: metricValue(total.count, total.act_iii, "act_iii"),
     } : null;
     return {
-      seriesId: id, label: seriesLabel(id, manifest), latestRound,
+      seriesId: id, label, latestRound,
       config: {
         width: manifest.width ?? null, layers: manifest.layers ?? null, heads: manifest.heads ?? null,
         learningRate: manifest.learning_rate ?? null, simulations: manifest.simulations ?? null,

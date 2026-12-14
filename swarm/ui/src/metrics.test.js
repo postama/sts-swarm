@@ -41,7 +41,7 @@ test("a skipped Strategic phase leaves the Tactical loss visible and chartable",
   const groups = groupSeries([first, second]);
   const tactical = overlayData(groups, "tactical_loss", "training", "runs");
   assert.deepEqual(tactical[0].data.map(({ y }) => y), [0.2, 0.2]);
-  assert(tactical[0].data.at(-1).details.includes("Strategic loss —"));
+  assert.equal(tactical[0].data.at(-1).sampleCount, undefined);
   const strategic = overlayData(groups, "strategic_loss", "training", "runs");
   assert.deepEqual(strategic[0].data.map(({ y }) => y), [-0.1]);
 });
@@ -78,10 +78,9 @@ test("overlays keep per-series cumulative training runs and signed elapsed times
   assert.deepEqual(points("tactical_loss", "training", "elapsed"), [[[1.5, 0.2], [2.5, 0.2]], [[10, 0.2]]]);
   const [fast, slow] = overlayData(groups, "wins", "training", "runs");
   assert.equal(fast.label, "Smaller");
-  assert.equal(slow.label, "20×2×4 · lr 0.002 · slow");
+  assert.equal(slow.label, "Full-run self-play · Ascension 2");
   assert.notEqual(fast.borderColor, slow.borderColor);
-  assert.ok(fast.data[1].details.includes("Eval 1/2 runs"));
-  assert.ok(fast.data[1].details.includes("Tactical loss 0.2000"));
+  assert.deepEqual(fast.data[1].details, ["Round 2 of 2 · Training", "2 runs in this sample", "4 cumulative training runs · 2.5 s"]);
   assert.deepEqual([0.25, 80, 7170, null].map(formatElapsed), ["0.3 s", "1.3 min", "2 h", "—"]);
 });
 
@@ -95,7 +94,7 @@ test("comparison aggregates by series and shows metrics only when the latest tra
   ]), 2, []);
   const [done, pending, disabled] = data.rows;
   assert.deepEqual(done, {
-    seriesId: "done", label: "20×2×4 · lr 0.002 · done", latestRound: "done:2",
+    seriesId: "done", label: "Full-run self-play · Ascension 2 · done", latestRound: "done:2",
     config: { width: 20, layers: 2, heads: 4, learningRate: 0.002, simulations: 1, evalRuns: 2, evalStartSeed: 1000 },
     roundsCompleted: 1, roundsTotal: 2, runsCompleted: 3, runsTotal: 4, elapsedSeconds: 1,
     evalRound: 1, evalMetrics: { winPercent: 100, meanFloors: 17, actIIPercent: 100, actIIIPercent: 50 }, losses: [["Strategic loss", -0.1], ["Tactical loss", 0.2]], status: "Queued",
@@ -129,7 +128,7 @@ test("an extension updates series totals and accumulates only active training ti
   const [curve] = overlayData(groups, "wins", "training", "elapsed");
   assert.equal(curve.id, "extended");
   assert.deepEqual(curve.data.map(({ x }) => x), [2, 3.5, 4.5, 4.5]);
-  assert.match(curve.data[0].details[0], /Round 1\/4/);
+  assert.match(curve.data[0].details[0], /Round 1 of 4/);
   assert.equal(overlayData(groups, "wins", "eval", "elapsed")[0].data[0].x, 4.5);
 });
 

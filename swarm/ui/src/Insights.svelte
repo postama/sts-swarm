@@ -7,9 +7,9 @@
     runEnderColumns, trendsJson, trendsMarkdown } from "./trends.js";
 
   const maxAnalyticsRequests = 4;
-  let { report, session, analytics, analyticsRequests, showExperiments } = $props();
-  let ascensionChoice = $state();
-  let seriesChoice = $state("all");
+  let { report, session, analytics, analyticsRequests, showExperiments, initialFilters } = $props();
+  let ascensionChoice = $state(untrack(() => initialFilters?.ascension));
+  let seriesChoice = $state(untrack(() => initialFilters?.series ?? "all"));
   let character = $state("all");
   let minOffers = $state(1);
   let sortBy = $state("pickRate");

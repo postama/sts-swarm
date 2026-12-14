@@ -419,11 +419,11 @@ async function verify(devtools, browser, origin) {
     assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh"]);
     assert.equal(await evaluate(admin, 'document.querySelector("#rounds").max'), "200");
     assert.equal(await evaluate(admin, 'document.querySelector("#eval-runs").valueAsNumber'), 8);
-    assert.deepEqual(await evaluate(admin, `Array.from(document.querySelector("#character").options,
-      ({ value, text }) => [value, text])`), [
-      ["all", "All (4 characters)"], ["ironclad", "Ironclad"], ["silent", "Silent"], ["defect", "Defect"], ["watcher", "Watcher"],
+    assert.deepEqual(await evaluate(admin, `Array.from(document.querySelectorAll("#experiment input[name=character]"),
+      ({ value, labels }) => [value, labels[0].textContent.trim()])`), [
+      ["all", "All four"], ["ironclad", "Ironclad"], ["silent", "Silent"], ["defect", "Defect"], ["watcher", "Watcher"],
     ]);
-    assert.equal(await evaluate(admin, 'document.querySelector("#character").value'), "all");
+    assert.equal(await evaluate(admin, 'document.querySelector("input[name=character]:checked").value'), "all");
     const started = performance.now();
     await evaluate(admin, `(() => {
       document.querySelector("#rounds").value = 2;
@@ -538,6 +538,7 @@ async function verify(devtools, browser, origin) {
     assert.equal(await evaluate(peer, '!!document.querySelector("#contributor-view")'), true);
     for (const tab of [admin]) {
       assert.equal(await evaluate(tab, 'document.querySelector("#chart-source").value'), "eval");
+      await evaluate(tab, 'document.getElementById("comparison-title").click()');
       assert.match(await evaluate(tab, 'document.querySelector("[data-series]").textContent'), /Mean Floors.*Act II.*Act III.*Win/s);
       await evaluate(tab, `(() => {
         const select = document.querySelector("#chart-source");
@@ -556,8 +557,9 @@ async function verify(devtools, browser, origin) {
       await waitFor(() => evaluate(tab, `["Strategic loss", "Tactical loss", "Cumulative Runs"]
         .every(label => campaignEvidence.chartText.some(text => text.startsWith(label)))`),
       "both rounds and both losses drawn in Progress Across Runs");
-      assert.match(await evaluate(tab, 'document.querySelector("[data-experiment-series] .series-summary").textContent'),
-        /Eval R2.*Mean Floors.*Strategic loss.*Tactical loss/s);
+      assert.match(await evaluate(tab, 'document.querySelector("[data-experiment-series] .notebook-result").textContent'),
+        /mean floors.*Eval R2/s);
+      assert.match(await evaluate(tab, 'document.querySelector("[data-series]").textContent'), /Strategic loss.*Tactical loss/s);
       await evaluate(tab, 'document.querySelector("[data-experiment-series] [aria-expanded=false]").click()');
       assert.equal(await evaluate(tab, 'document.querySelectorAll("[data-experiment-series] [data-experiment]").length'), 4);
     }
@@ -624,9 +626,8 @@ async function verify(devtools, browser, origin) {
     await verifyAdmin(thirdEval.manifest, authority);
     await waitFor(() => evaluate(admin, `
       document.querySelectorAll("[data-experiment-series]").length === 1 &&
-      document.querySelector(".series-progress").max === 3 &&
-      document.querySelector(".series-progress").value === 3 &&
-      document.querySelector(".series-summary").textContent.includes("Eval R3") &&
+      document.querySelector(".round-track").textContent.includes("3 of 3 rounds trained") &&
+      document.querySelector(".notebook-result").textContent.includes("Eval R3") &&
       campaignEvidence.chartPoints?.size === 3
     `), "all three held-out eval points on the same series chart");
 
@@ -635,7 +636,7 @@ async function verify(devtools, browser, origin) {
     const inspector = chunk.peer_id === a.peerId ? await devtools.open(peerUrl.href, undefined, { browserContextId }) : admin;
     const seed = second.manifest.start_seed + chunk.chunk_index;
     await waitFor(() => evaluate(inspector, selectExperiment(second.manifest.id)), "inspector can open the completed campaign round");
-    const selector = `[aria-label="Inspect seed ${seed}"]`;
+    const selector = `[aria-label="Replay seed ${seed}"]`;
     const cold = await inspectorPlayback(evaluate, inspector, selector, second.manifest.model_revision);
     await evaluate(inspector, '[...document.querySelectorAll(".inspector-floor button")].at(-1).click()');
     const warm = await inspectorPlayback(evaluate, inspector, "#inspector-replay", second.manifest.model_revision);
@@ -769,7 +770,7 @@ async function verify(devtools, browser, origin) {
       document.querySelector("#rounds").value = 1;
       document.querySelector("#runs").value = 1;
       document.querySelector("#seed").value = 105;
-      document.querySelector("#character").value = "watcher";
+      document.querySelector("input[name=character][value=watcher]").click();
       document.querySelector("#experiment").requestSubmit();
     })()`);
     const continuation = await waitFor(async () => {

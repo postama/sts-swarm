@@ -18,6 +18,7 @@
   let swarmPage = $state(workerInvite ? "contribute" : "workers");
   let online = $state(navigator.onLine);
   let detail = $state();
+  let insightsFrom = $state();
   let form = $state({ ...initialSettings });
   let samples = $state.raw([]);
   let count = $state(initialWorkerSlots.count);
@@ -56,6 +57,7 @@
   function navigate(view) {
     page = view;
     detail = undefined;
+    insightsFrom = undefined;
   }
 
   function updateOnline() {
@@ -235,10 +237,13 @@
     {#if page === "experiments"}
       <div id="experiments">
         <Experiments {report} {session} {detail} openDetail={(id) => { detail = id; session.select(id); }}
-          closeDetail={() => { detail = undefined; }} />
+          closeDetail={() => { detail = undefined; }}
+          showCompute={() => { navigate("swarm"); swarmPage = "contribute"; }}
+          showWorkers={() => { navigate("swarm"); swarmPage = "workers"; void copyInvite(); }}
+          showInsights={(ascension, series) => { navigate("insights"); insightsFrom = { ascension, series }; }} />
       </div>
     {:else if page === "insights"}
-      <Insights {report} {session} {analytics} {analyticsRequests} showExperiments={() => navigate("experiments")} />
+      <Insights {report} {session} {analytics} {analyticsRequests} initialFilters={insightsFrom} showExperiments={() => navigate("experiments")} />
     {:else if page === "swarm"}
       <header class="page-head">
         <div><h1>Swarm</h1><p class="muted">{deviceAndSlotCounts(report)}</p></div>
