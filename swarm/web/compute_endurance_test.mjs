@@ -17,23 +17,27 @@ const hash = (text) => createHash("sha256").update(text).digest("hex");
 
 // This fixture controls which valid, content-addressed payloads the admin can fetch.
 async function installPeer(scope, id = "fixture") {
-  const { MeshRoom } = await import("/mesh_room.mjs");
+  const { bootControlVm } = await import("/control_vm.mjs");
+  const { OtpMesh } = await import("/otp_mesh.mjs");
   const { PeerBlobs } = await import("/peer_blobs.mjs");
   const { LocalStore } = await import("/local_store.mjs");
   const store = new LocalStore(scope);
+  const controlVm = await bootControlVm();
+  await controlVm.controlCall(["configure_replica", scope.room, scope.publicHex, scope.engineVersion], { timeoutMs: 15_000 });
   const known = new Set();
   let mesh;
   const blobs = new PeerBlobs(store, () => mesh.blobPeers().sort((a, b) => a.remoteId.localeCompare(b.remoteId)),
-    (digest) => known.has(digest));
+    (digest) => known.has(digest), { controlVm });
   const requests = [];
   window.fixture = {
     requests,
     join(peer_id) {
       mesh?.close();
-      mesh = new MeshRoom({
+      mesh = new OtpMesh({
+        controlVm,
         url: location.origin.replace(/^http/, "ws") + "/rooms/" + scope.room, getIceServers: async () => [],
         hello: { peer_id, engine_version: scope.engineVersion, runtime: "control_plane", workers: 0 },
-        replica: new Map(), apply: () => false, persistSync() {}, rates: () => [], onChange() {},
+        apply: () => false, persistSync() {}, rates: () => [], onChange() {},
         onError: (error) => { throw error; },
         blobs: {
           receive(peer, message) {
@@ -46,7 +50,7 @@ async function installPeer(scope, id = "fixture") {
     },
     ready: () => mesh.ready.size,
     sources: () => mesh.blobPeers().map(({ remoteId }) => remoteId).sort(),
-    disconnectSource: (id) => mesh.rtc.disconnect(mesh.ready.get(id)),
+    disconnectSource: (id) => mesh.disconnectPeer(id),
     async fetch(digest) { return new TextDecoder().decode(await blobs.get(digest)); },
     send(messages) { for (const message of messages) mesh.broadcast(message); },
     async seed(strings) {
@@ -233,7 +237,7 @@ async function transferRotation(devtools, origin) {
 
 const files = await loadSwarmAssets(options["skip-build"]);
 files.set("/fixture.html", { type: "text/html", raw: Buffer.from("<!doctype html><script>window.swarmStatus = () => ({})</script>") });
-for (const name of ["local_store", "mesh_room", "peer_blobs", "rtc_room"]) {
+for (const name of ["local_store", "otp_mesh", "peer_blobs"]) {
   files.set(`/${name}.mjs`, { type: "text/javascript", raw: await readFile(new URL(`./${name}.mjs`, import.meta.url)) });
 }
 const { origin, server, relay } = await serve(files, { attach: attachRelay });

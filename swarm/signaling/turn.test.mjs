@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { roomDefaults, roomSettings } from "../web/mesh_room.mjs";
+import { roomDefaults, roomSettings } from "../web/room_config.mjs";
 import { handleTurnCredentials } from "./turn.mjs";
 
 const origin = "https://swarm.example";

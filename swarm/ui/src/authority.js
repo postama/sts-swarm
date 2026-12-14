@@ -1,5 +1,5 @@
 import { fromHex, pinAuthority, toHex, validRoom } from "../../web/protocol.mjs";
-import { savedRoomPin } from "../../web/mesh_room.mjs";
+import { savedRoomPin } from "../../web/room_config.mjs";
 
 export function keyStorage(origin, room) {
   return `spire-admin:${origin}/${room}`;

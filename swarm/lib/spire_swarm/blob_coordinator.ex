@@ -140,7 +140,19 @@ defmodule SpireSwarm.BlobCoordinator do
 
   @impl true
   def handle_cast(["update_peers", peer_ids], state) when is_list(peer_ids) do
-    {:noreply, %{state | peer_ids: peer_ids}}
+    state = %{state | peer_ids: peer_ids}
+
+    pending =
+      if peer_ids != [] do
+        Map.new(state.pending, fn
+          {digest, %{peer_id: nil} = transfer} -> {digest, rotate(transfer, digest, state)}
+          pair -> pair
+        end)
+      else
+        state.pending
+      end
+
+    {:noreply, %{state | pending: pending}}
   end
 
   def handle_cast(["part_progress", digest, peer_id], state) do

@@ -19,7 +19,10 @@ defmodule SpireSwarm.Peer.BrowserDriver do
 
   @open_js """
   async ({ target, remoteId, iceServers, initiate }, { send }) => {
-    const connection = new RTCPeerConnection({ iceServers });
+    const resolvedIce = globalThis.__spireOtpGetIceServers
+      ? await globalThis.__spireOtpGetIceServers()
+      : iceServers;
+    const connection = new RTCPeerConnection({ iceServers: resolvedIce ?? [] });
     const state = { connection, channel: null, pendingIce: [], remoteId };
     globalThis.__spireOtpPeers ??= new Map();
     globalThis.__spireOtpPeers.set(remoteId, state);

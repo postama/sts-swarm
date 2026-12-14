@@ -4,6 +4,7 @@ export class OtpMesh {
   #unsubscribe;
   #presenceTimer;
   #closed = false;
+  #meshId = crypto.randomUUID();
   #computePeers = [];
   ready = new Map();
   joined = false;
@@ -39,6 +40,7 @@ export class OtpMesh {
     globalThis.__spireOtpBlobHandler = (peer, message) => {
       if (!this.#closed) this.blobs?.receive(peer, message);
     };
+    globalThis.__spireOtpGetIceServers = getIceServers;
 
     this.#unsubscribe = controlVm.onEvent((payload) => {
       if (this.#closed || !payload || typeof payload !== "object") return;
@@ -56,6 +58,7 @@ export class OtpMesh {
           nextReady.set(id, { remoteId: id, channel: entry?.channel, sentDelta: true });
         }
         this.ready = nextReady;
+        this.blobs?.updatePeers?.();
         this.onChange?.();
       } else if (payload.event === "mesh_sync_batch") {
         const messages = payload.messages ?? [];
@@ -101,6 +104,7 @@ export class OtpMesh {
         return;
       }
       await this.controlVm.controlCall(["mesh_open", {
+        mesh_id: this.#meshId,
         peer_id: hello.peer_id,
         url: address.href,
         hello,
@@ -146,12 +150,18 @@ export class OtpMesh {
     return peers;
   }
 
+  disconnectPeer(remoteId) {
+    const entry = globalThis.__spireOtpPeers?.get(remoteId);
+    try { entry?.channel?.close(); } catch {}
+    try { entry?.connection?.close(); } catch {}
+  }
+
   close() {
     if (this.#closed) return;
     this.#closed = true;
     clearInterval(this.#presenceTimer);
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
-    void this.controlVm.controlCall(["mesh_close"]).catch(() => {});
+    void this.controlVm.controlCall(["mesh_close", this.#meshId]).catch(() => {});
   }
 }

@@ -493,8 +493,8 @@ defmodule SpireSwarm.Mesh do
       end)
 
     notify(state, {:mesh_sync_batch, remote_id, Enum.reverse(applied_messages)})
-    notify(state, {:mesh_peer_ready, remote_id})
     emit_state(state)
+    notify(state, {:mesh_peer_ready, remote_id})
     {:noreply, state}
   end
 

@@ -3,10 +3,9 @@ import { inviteLifetimeMs, lockedMessage, signInvite } from "../../signaling/inv
 import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { defaultArchitecture } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
-import { defaultRoom, MeshRoom, rememberRoomPin, roomDefaults, roomSettings, savedRoomPin } from "../../web/mesh_room.mjs";
+import { defaultRoom, rememberRoomPin, roomDefaults, roomForbidden, roomSettings, savedRoomPin } from "../../web/room_config.mjs";
 import { OtpMesh } from "../../web/otp_mesh.mjs";
 import { evalId, ManifestState, maxSeriesRounds, roundId, sameManifest, signAdmin, validRoom, wireMessage } from "../../web/protocol.mjs";
-import { roomForbidden } from "../../web/rtc_room.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import { modelRetentionRounds, needsModelBytes, obsoleteBlobs } from "./blob_retention.js";
 import { deferAdvance, resetAdvance } from "./learning_retry.js";
@@ -399,15 +398,10 @@ export function createSession(onChange) {
         pumpPrefetch();
       },
     };
-    mesh = controlVm
-      ? new OtpMesh({
-          ...common, controlVm,
-          apply: (message, cache, receivedAt) => !clearingCache && apply(message, "otp", cache, receivedAt),
-        })
-      : new MeshRoom({
-          ...common, replica,
-          apply: (message, cache, receivedAt) => !clearingCache && apply(message, undefined, cache, receivedAt),
-        });
+    mesh = new OtpMesh({
+      ...common, controlVm,
+      apply: (message, cache, receivedAt) => !clearingCache && apply(message, "otp", cache, receivedAt),
+    });
     notify();
   }
 

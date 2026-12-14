@@ -33,6 +33,7 @@ defmodule SpireSwarm.Control do
      %{
        replica: replica,
        mesh: nil,
+       mesh_id: nil,
        scheduler: nil,
        started_at: System.monotonic_time(:millisecond)
      }}
@@ -189,7 +190,19 @@ defmodule SpireSwarm.Control do
         on_event: on_event
       )
 
-    {:reply, %{"ok" => true}, %{state | mesh: pid}}
+    {:reply, %{"ok" => true}, %{state | mesh: pid, mesh_id: config["mesh_id"]}}
+  end
+
+  def handle_call(["mesh_close", mesh_id], _from, state) do
+    if state.mesh_id == mesh_id do
+      if state.mesh && Process.alive?(state.mesh) do
+        GenServer.stop(state.mesh, :normal)
+      end
+
+      {:reply, %{"ok" => true}, %{state | mesh: nil, mesh_id: nil}}
+    else
+      {:reply, %{"ok" => true}, state}
+    end
   end
 
   def handle_call(["mesh_close"], _from, state) do
@@ -197,7 +210,7 @@ defmodule SpireSwarm.Control do
       GenServer.stop(state.mesh, :normal)
     end
 
-    {:reply, %{"ok" => true}, %{state | mesh: nil}}
+    {:reply, %{"ok" => true}, %{state | mesh: nil, mesh_id: nil}}
   end
 
   @impl true

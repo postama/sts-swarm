@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
-import { serve } from "./hosting.mjs";
+import { loadAssets, serve } from "./hosting.mjs";
 import { pinAuthority, signAdmin, toHex } from "./protocol.mjs";
 
 const { values: options } = parseArgs({ options: { headless: { type: "boolean" }, chrome: { type: "string" } } });
@@ -11,12 +11,16 @@ if (!options.headless) throw new Error("Run with --headless");
 
 // Run real DataChannels and IndexedDB without booting compute workers.
 async function setup({ sender, pin, manifest, training }) {
-  const { MeshRoom, roomSettings } = await import("/mesh_room.mjs");
+  const { bootControlVm } = await import("/control_vm.mjs");
+  const { OtpMesh } = await import("/otp_mesh.mjs");
+  const { roomSettings } = await import("/room_config.mjs");
   const { LocalStore } = await import("/local_store.mjs");
   const { ManifestState, pinAuthority, wireMessage } = await import("/protocol.mjs");
   const authority = await pinAuthority("endurance", pin);
   const replica = new Map();
   const cache = new LocalStore({ ...authority, engineVersion: manifest.engine_version });
+  const controlVm = await bootControlVm();
+  await controlVm.controlCall(["configure_replica", "endurance", pin, manifest.engine_version], { timeoutMs: 15_000 });
   let writes = 0;
   let skippedOffers = 0;
   let offers = 0;
@@ -37,14 +41,18 @@ async function setup({ sender, pin, manifest, training }) {
   let settings = { url: location.origin.replace(/^http/, "ws") + "/rooms/endurance", getIceServers: async () => [] };
   if (sender) {
     const state = await ManifestState.create(manifest, authority);
+    await controlVm.controlCall(["apply_message", manifest, Date.now()], { timeoutMs: 15_000 });
     for (let chunk_index = 0; chunk_index < 1023; chunk_index++) {
-      state.acceptResult(wireMessage("result", {
+      const result = wireMessage("result", {
         manifest_id: manifest.id, chunk_index, peer_id: "a", digest: "a".repeat(64),
         summary: { count: 1, wins: 1, losses: 0, truncated: 0, hp: 1, decisions: 1, act_ii: 0, act_iii: 0,
           total_floors: 2, combats: 1, combat_wins: 1, combat_hp: 1, combat_deck_size: 10, card_claims: 0, card_skips: 0 },
-      }));
+      });
+      state.acceptResult(result);
+      await controlVm.controlCall(["apply_message", result, Date.now()], { timeoutMs: 15_000 });
     }
     await state.acceptTraining(training);
+    await controlVm.controlCall(["apply_message", training, Date.now()], { timeoutMs: 15_000 });
     replica.set(manifest.id, state);
 
     const signaled = WebSocket.prototype.send;
@@ -54,7 +62,12 @@ async function setup({ sender, pin, manifest, training }) {
         if (signal.description?.type === "offer") {
           offers++;
           if (offers === 1) skippedOffers++;
-          if (offers === 2) state.claim(claim(12_000), Date.now() - 3000);
+          if (offers === 2) {
+            const c = claim(12_000);
+            const ts = Date.now() - 3000;
+            state.claim(c, ts);
+            void controlVm.controlCall(["apply_message", c, ts]);
+          }
         }
         if (offers < 2) return;
       }
@@ -89,8 +102,8 @@ async function setup({ sender, pin, manifest, training }) {
 
   let mesh;
   const join = (peer_id) => {
-    mesh = new MeshRoom({
-      ...settings, replica, hello: { peer_id, runtime: "control_plane", workers: 0, engine_version: manifest.engine_version },
+    mesh = new OtpMesh({
+      ...settings, controlVm, hello: { peer_id, runtime: "control_plane", workers: 0, engine_version: manifest.engine_version },
       rates: () => [], onChange() {}, onError(error) { throw error; },
       async apply(message, batch, receivedAt) {
         if (message.type === "manifest") replica.set(message.id, await ManifestState.create(message, authority));
@@ -100,7 +113,7 @@ async function setup({ sender, pin, manifest, training }) {
           if (message.type === "training") await state.acceptTraining(message);
           if (message.type === "result") state.acceptResult(message);
         }
-        batch.messages.push(message);
+        batch?.messages.push(message);
         return true;
       },
       persistSync: (messages) => messages.length ? cache.persist(messages) : undefined,
@@ -138,12 +151,10 @@ const training = await signAdmin("training", {
   examples: 1, optimizer_steps: 1, analytics_revision: "d".repeat(64),
   strategic_initial_loss: 0, strategic_epochs: [], strategic_examples: 0, strategic_optimizer_steps: 0,
 }, "endurance", keys.privateKey);
-const files = new Map([["/", {
+const files = await loadAssets(["control_vm.mjs", "otp_mesh.mjs", "room_config.mjs", "protocol.mjs", "local_store.mjs", "blobs.mjs"]);
+files.set("/", {
   type: "text/html", raw: Buffer.from("<!doctype html><script>window.swarmStatus = () => ({})</script>"),
-}]]);
-for (const name of ["mesh_room", "rtc_room", "protocol", "local_store", "blobs"]) {
-  files.set(`/${name}.mjs`, { type: "text/javascript", raw: await readFile(new URL(`./${name}.mjs`, import.meta.url)) });
-}
+});
 
 const { origin, server, relay } = await serve(files, { attach: attachRelay });
 try {
