@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
+import { replayCatalog } from "./replay_catalog.js";
 import { tacticalAssets } from "../web/hosting.mjs";
 
 const web = resolve(import.meta.dirname, "../web");
@@ -20,6 +21,16 @@ export default defineConfig({
     tailwindcss(),
     {
       name: "swarm-shell",
+      resolveId(id) {
+        if (id === "virtual:replay-catalog") return "\0virtual:replay-catalog";
+      },
+      load(id) {
+        if (id !== "\0virtual:replay-catalog") return;
+        const source = resolve(import.meta.dirname, "../../rust/data/board_game_catalog.json");
+        this.addWatchFile(source);
+        const catalog = replayCatalog(JSON.parse(readFileSync(source, "utf8")));
+        return `export default ${JSON.stringify(catalog)};`;
+      },
       configureServer(server) {
         server.middlewares.use((request, response, next) => {
           const path = request.url.split("?")[0];
