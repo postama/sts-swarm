@@ -671,7 +671,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     new URL(name).pathname.includes("/rust_wasm/"))`;
   assert.equal(await evaluate(contributor, noWasm), true);
   await evaluate(contributor, `(${holdLearnedChunk.toString()})()`);
-  await selectOption(contributor, "worker-count", "2");
+  await selectOption(contributor, "worker-count", "1");
   await click(contributor, "start-contributing");
   await waitFor(() => evaluate(contributor, "window.learnedChunkHeld"), "the running chunk holds its first lease");
   const previousClaims = await evaluate(contributor, "swarmStatus().claimsIssued");
@@ -680,7 +680,20 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   });
   await evaluate(contributor, "window.releaseLearnedChunk()");
   await until([contributor], "local compute completes the queued chunk", ([view]) =>
-    view.joined && view.workers === 2 && view.results.length === 1 && view.locallyExecuted === 1);
+    view.joined && view.workers === 1 && view.results.length === 1 && view.locallyExecuted === 1);
+  const snapshots = await evaluate(contributor, `Array.from({ length: 50 }, () => {
+    const { activeWorkers, compute, peerId, simsPerSec } = swarmStatus();
+    return { activeWorkers, peerIds: compute.map((peer) => peer.peerId), peerId, simsPerSec };
+  })`);
+  assert(snapshots[0].simsPerSec > 0);
+  for (const { activeWorkers, peerIds, peerId, simsPerSec } of snapshots) {
+    assert.equal(activeWorkers, 1);
+    assert.deepEqual(peerIds, [peerId]);
+    assert.equal(simsPerSec, snapshots[0].simsPerSec);
+  }
+  await click(contributor, "show-workers");
+  assert.equal(await evaluate(contributor, 'document.querySelectorAll(".worker-card").length'), 1);
+  await click(contributor, "show-contribute");
   assert.equal(await evaluate(contributor, noWasm), false);
   await click(contributor, "stop-contributing");
   await until([contributor], "stopping returns to control and preserves the result", ([view]) =>

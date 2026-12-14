@@ -136,7 +136,7 @@ export class OtpMesh {
   }
 
   computePeers() {
-    return this.#computePeers;
+    return [...this.#computePeers];
   }
 
   blobPeers() {
