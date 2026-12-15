@@ -5,6 +5,8 @@ export function completedEvaluation(entry) {
   if (!entry) return false;
   const { manifest: m, results } = entry;
   return m.workload === "campaign_self_play" && m.phase === "eval" && m.chunk_size === 1 &&
+    Boolean(m.series_id && m.engine_version && m.character) && Number.isInteger(m.round) &&
+    Number.isInteger(m.ascension) && Number.isSafeInteger(m.start_seed) &&
     m.eval_runs > 0 && m.eval_runs === m.chunk_count && m.start_seed === m.eval_start_seed &&
     results.length === m.chunk_count && new Set(results.map((r) => r.chunk_index)).size === m.chunk_count &&
     results.every(({ chunk_index: index, summary: stats }) =>

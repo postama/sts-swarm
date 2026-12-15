@@ -37,7 +37,11 @@ export function stepDifferences(a, b, turnA, turnB) {
     (changed(offerA, offerB) || knownChange(actionA.revealed, actionB.revealed));
   const differences = [];
   if (differentOffer) differences.push("Different recorded offers");
-  if (changed(choices(actionA), choices(actionB))) {
+  const compared = choices(actionB);
+  const decisionsDiffer = choices(actionA).slice(0, -1)
+    .some((value, index) => knownChange(value, compared[index])) ||
+    (actionA.selected && actionB.selected && changed(items(actionA.selected), items(actionB.selected)));
+  if (decisionsDiffer) {
     differences.push(differentOffer ? "Different reward responses" : kind + " differs");
   }
   const targetA = target(actionA, turnA), targetB = target(actionB, turnB);

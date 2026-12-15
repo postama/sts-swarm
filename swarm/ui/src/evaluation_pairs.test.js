@@ -34,7 +34,7 @@ test("rejects incompatible or incomplete rounds and picks the latest compatible 
   assert.equal(completedEvaluation(undefined), false);
   assert.equal(completedEvaluation({ ...a, results: a.results.slice(1) }), false);
   assert.equal(completedEvaluation({ ...a, results: [a.results[0], ...a.results.slice(0, 2)] }), false);
-  for (const override of [{ phase: "train" }, { engine_version: "old" }, { character: "silent" },
+  for (const override of [{ phase: "train" }, { engine_version: "old" }, { engine_version: undefined }, { character: "silent" },
     { ascension: 1 }, { series_id: "other" }, { eval_runs: 0 }, { simulations: 2 },
     { start_seed: 200, eval_start_seed: 200 }]) {
     assert.deepEqual(pairEvaluations(a, evaluation(3, [1, 2, 3], override)), []);

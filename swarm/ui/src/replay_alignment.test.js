@@ -73,6 +73,9 @@ test("identical traces and cosmetic or generated fields do not fabricate change"
   const b = cursor([battle("generated-2", "Two"), { floor: 2, act: 1, kind: "event" }]);
   assert.deepEqual(assertAlignment(a, b).differences, []);
   assert.deepEqual(alignReplays(undefined, b).differences, []);
+  const missingCard = battle("generated-2", "Two");
+  delete missingCard.combat.turns[0].actions[0].card;
+  assert.deepEqual(assertAlignment(cursor([a.floors[0]]), cursor([missingCard])).differences, []);
 });
 
 test("distinguishes different enemy slots, room choices and outcomes", () => {
