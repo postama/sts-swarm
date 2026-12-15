@@ -65,6 +65,7 @@ test("trends merges campaign rounds and character buckets within the selected As
   const { mix, relics, runEnders, roundsLoaded, roundsTotal } = view();
   assert.equal(roundsLoaded, 3);
   assert.equal(roundsTotal, 3);
+  assert.equal(view().losses, 2);
   assert.deepEqual(mix, {
     runs: 4, winRate: 1 / 4, meanFloors: 4.5,
     restRate: 1 / 2, smithRate: 1 / 2, eliteWinRate: 3 / 5, buysPerRun: 5 / 4, removalsPerRun: 1 / 2,
@@ -115,6 +116,7 @@ test("pending rollups and result sync are represented without inventing observat
   assert.equal(partial.cards.find(({ key }) => key === card).pickRateDelta, null);
   const syncing = aggregateTrends([{ ...first, results: [] }], rollups, { ascension: 0 });
   assert.equal(syncing.runEnders[0].lossShare, null);
+  assert.equal(syncing.losses, null);
 });
 
 test("catalog names and exports use the filtered, sorted dashboard view", () => {

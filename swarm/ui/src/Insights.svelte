@@ -351,7 +351,9 @@
 
   <section class="panel padded" aria-labelledby="ending-discovery">
     <h2 id="ending-discovery">Where runs end</h2>
-    <p class="muted">Recorded encounters and events that ended training runs. Shares use all losses in the loaded rounds.</p>
+    <p class="muted">Recorded encounters and events that ended training runs.
+      {#if view.losses != null}Shares use {view.losses} total {view.losses === 1 ? "loss" : "losses"} in the loaded rounds.
+      {:else}Loss totals are unavailable for some loaded rounds.{/if}</p>
     <div class="ending-list">
       {#each enders as item (item.key)}
         <button aria-pressed={selectedEncounter === item.key} onclick={() => { selectedEncounter = item.key; }}>

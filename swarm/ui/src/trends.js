@@ -136,7 +136,7 @@ export function aggregateTrends(experiments, rollups, {
 
   const campfires = rests + smiths;
   return {
-    filters, roundsLoaded, roundsTotal: rounds.length,
+    filters, roundsLoaded, roundsTotal: rounds.length, losses: completeLosses && roundsLoaded ? losses : null,
     mix: {
       runs, winRate: ratio(wins, runs), meanFloors: ratio(floors, runs),
       restRate: ratio(rests, campfires), smithRate: ratio(smiths, campfires),
