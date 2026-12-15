@@ -8,6 +8,7 @@ export class RunPlayback {
   get floors() { return this.#floors; }
   get index() { return this.#index; }
   get length() { return this.#steps.length; }
+  get steps() { return this.#steps; }
   get step() { return this.#steps[this.index]; }
   get activeFloorIndex() { return this.step?.floor ?? -1; }
   get activeTurnIndex() { return this.step?.turn ?? -1; }
