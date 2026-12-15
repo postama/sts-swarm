@@ -57,7 +57,6 @@
   function navigate(view) {
     page = view;
     detail = undefined;
-    insightsFrom = undefined;
   }
 
   function updateOnline() {
@@ -243,7 +242,7 @@
           showInsights={(ascension, series) => { navigate("insights"); insightsFrom = { ascension, series }; }} />
       </div>
     {:else if page === "insights"}
-      <Insights {report} {session} {analytics} {analyticsRequests} initialFilters={insightsFrom} showExperiments={() => navigate("experiments")} />
+      <Insights {report} {session} {analytics} {analyticsRequests} initialFilters={insightsFrom} saveFilters={(filters) => { insightsFrom = filters; }} showExperiments={() => navigate("experiments")} />
     {:else if page === "swarm"}
       <header class="page-head">
         <div><h1>Swarm</h1><p class="muted">{deviceAndSlotCounts(report)}</p></div>

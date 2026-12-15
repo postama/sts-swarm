@@ -1,6 +1,6 @@
 <script>
   import CharacterMark from "./CharacterMark.svelte";
-  import { characterBadges, entityName } from "./entity_meta.js";
+  import { characterBadges, encounterArt, entityName } from "./entity_meta.js";
   import ReplayArt from "./ReplayArt.svelte";
   import ReplayCard from "./ReplayCard.svelte";
   import ReplayIcon from "./ReplayIcon.svelte";
@@ -13,13 +13,6 @@
   const health = $derived(phase === "enemy" ? turn.enemy_after?.hp : floor.before?.hp);
   const block = $derived(phase === "enemy" ? turn.enemy_after?.block : undefined);
   const identity = $derived(characterBadges[character]);
-
-  function silhouette(name) {
-    if (/slime|louse/i.test(name)) return "slime";
-    if (/cultist|byrd|chosen/i.test(name)) return "cultist";
-    if (/worm|beast|jaw|fang|wolf|snake|mushroom/i.test(name)) return "beast";
-    return "enemy";
-  }
 
   function intentIcon(intent) {
     if (/attack/i.test(intent)) return "attack";
@@ -61,7 +54,7 @@
         {@const name = names.get(enemy.id) ?? entityName(enemy)}
         <section class="enemy" class:targeted={selected} data-enemy-id={enemy.id} data-targeted={selected ? "" : undefined} aria-label={selected ? `${name}, targeted` : name}>
           <div class="fighter-art">
-            <ReplayArt subject={silhouette(name)} variant={index} />
+            <ReplayArt subject={encounterArt(name)} variant={index} />
             {#if selected}<span class="target-icon" title="Recorded target"><ReplayIcon name="target" size={24} /></span>{/if}
           </div>
           <h3>{name}</h3>

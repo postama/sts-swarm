@@ -26,3 +26,10 @@ export function formatCatalogKey(key) {
 export function entityName({ key, name }) {
   return name ?? formatCatalogKey(key);
 }
+
+export function encounterArt(name) {
+  if (/slime|louse/i.test(name)) return "slime";
+  if (/cultist|byrd|chosen/i.test(name)) return "cultist";
+  if (/worm|beast|jaw|fang|wolf|snake|mushroom/i.test(name)) return "beast";
+  return "enemy";
+}

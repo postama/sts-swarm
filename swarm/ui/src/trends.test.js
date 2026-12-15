@@ -95,17 +95,17 @@ test("card rates use total offers, chronological halves, and per-pick outcome to
   assert.equal(cards[1].pickRateDelta, null);
   assert.equal(cards[1].avgFloors, null);
   assert.equal(cards[2].pickRateDelta, null);
-  assert.equal(view().cards.find(({ key }) => key === card).pickRateDelta, 1 / 4 - 4 / 9);
-  assert.equal(view().cards.find(({ key }) => key === "BGDropkick").pickRateDelta, 0);
+  assert.equal(view().cards.find(({ key }) => key === card).pickRateDelta, null);
+  assert.equal(view().cards.find(({ key }) => key === "BGDropkick").pickRateDelta, null);
   const noOffers = round("beta", 2, { created_at: 4 });
   const sparse = aggregateTrends([first, second, third, noOffers], new Map([
     ...rollups, ["beta:2", rollup({ ironclad: totals({ cards: {} }) })],
   ]), { ascension: 0, character: "ironclad" });
-  assert.equal(sparse.cards.find(({ key }) => key === card).pickRateDelta, 2 / 3 - 1 / 4);
+  assert.equal(sparse.cards.find(({ key }) => key === card).pickRateDelta, null);
   assert.deepEqual(view({ minOffers: 5 }).cards.map(({ key }) => key), [card]);
   assert.deepEqual(view({ sortBy: "offered", direction: "asc" }).cards.map(({ key }) => key),
     ["BGInflame", "BGDropkick", card]);
-  assert.equal(view({ sortBy: "pickRateDelta", direction: "asc" }).cards[0].key, card);
+  assert.equal(view({ series: "alpha", sortBy: "pickRateDelta", direction: "asc" }).cards[0].key, card);
 });
 
 test("pending rollups and result sync are represented without inventing observations", () => {

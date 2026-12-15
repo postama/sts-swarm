@@ -63,15 +63,25 @@ function roundLosses({ manifest, results }, character) {
     total + (character === "all" || campaignCharacter(manifest.character, manifest.start_seed + chunk_index) === character ? summary.losses : 0), 0);
 }
 
-function pickRateDelta(rounds) {
-  if (rounds.length < 2) return null;
+export function compareWindows(rounds, cells) {
+  if (rounds.length < 2) return [];
   const midpoint = Math.ceil(rounds.length / 2);
-  const weightedRate = (half) => {
-    const [offers, picks] = half.reduce(([offers, picks], [offered, picked]) =>
-      [offers + offered, picks + picked], [0, 0]);
-    return picks / offers;
-  };
-  return weightedRate(rounds.slice(midpoint)) - weightedRate(rounds.slice(0, midpoint));
+  return [rounds.slice(0, midpoint), rounds.slice(midpoint)].map((window) => {
+    const data = window.map(cells).filter((counts) => counts?.every(Number.isFinite));
+    const counts = data.length ? data.reduce(([a, b], [value, total]) => [a + value, b + total], [0, 0]) : null;
+    return { rounds: window.map(({ label }) => label), loaded: data.length, counts,
+      value: counts ? ratio(...counts) : null };
+  });
+}
+
+function pickRateDelta(rounds, card) {
+  const windows = compareWindows(rounds, ({ offers }) => {
+    if (!offers) return null;
+    const [offered, picked] = offers.get(card) ?? [0, 0];
+    return [picked, offered];
+  });
+  return windows.length === 2 && windows.every(({ value }) => value != null)
+    ? windows[1].value - windows[0].value : null;
 }
 
 export function aggregateTrends(experiments, rollups, {
@@ -83,7 +93,8 @@ export function aggregateTrends(experiments, rollups, {
   const cards = new Map();
   const relics = new Map();
   const deaths = new Map();
-  const offersByRound = new Map();
+  const offerRounds = [];
+  const singleSeries = new Set(rounds.map(({ manifest }) => manifest.series_id)).size === 1;
   let roundsLoaded = 0;
   let losses = 0;
   let completeLosses = true;
@@ -92,6 +103,8 @@ export function aggregateTrends(experiments, rollups, {
 
   for (const round of rounds) {
     const rollup = rollups.get(round.training.analytics_revision);
+    const offerRound = { label: `R${round.manifest.round}` };
+    offerRounds.push(offerRound);
     if (rollup?.version !== 1) continue;
     roundsLoaded++;
     if (round.results.length === round.manifest.chunk_count) losses += roundLosses(round, character);
@@ -118,10 +131,7 @@ export function aggregateTrends(experiments, rollups, {
         deaths.set(encounter, (deaths.get(encounter) ?? 0) + count);
       }
     }
-    for (const [card, counts] of roundOffers) {
-      if (!offersByRound.has(card)) offersByRound.set(card, []);
-      offersByRound.get(card).push(counts);
-    }
+    offerRound.offers = roundOffers;
   }
 
   const campfires = rests + smiths;
@@ -136,7 +146,7 @@ export function aggregateTrends(experiments, rollups, {
       .map(([key, [offered, picked, upgraded, pickedFloors, pickedWins]]) => ({
         key, name: formatCatalogKey(key), offered, picked, upgraded, pickRate: ratio(picked, offered),
         avgFloors: ratio(pickedFloors, picked), winRate: ratio(pickedWins, picked),
-        pickRateDelta: pickRateDelta(offersByRound.get(key) ?? []),
+        pickRateDelta: singleSeries ? pickRateDelta(offerRounds, key) : null,
       })).sort((a, b) => compareRows(a, b, sortBy, direction)),
     relics: [...relics].map(([key, [acquired, floors, wins]]) => ({
       key, name: formatCatalogKey(key), acquired, avgFloors: ratio(floors, acquired), winRate: ratio(wins, acquired),
