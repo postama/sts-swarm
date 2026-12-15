@@ -6,7 +6,8 @@ import { compileModule } from "svelte/compiler";
 const source = await readFile(new URL("./run_playback.svelte.js", import.meta.url), "utf8");
 // Compile the same runes the client uses and resolve its runtime from this package.
 const { js } = compileModule(source, { generate: "client" });
-const code = js.code.replace("svelte/internal/client", import.meta.resolve("svelte/internal/client"));
+const code = js.code.replace("svelte/internal/client", import.meta.resolve("svelte/internal/client"))
+  .replace("./replay_steps.js", import.meta.resolve("./replay_steps.js"));
 const { RunPlayback } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
 
 const position = (cursor) => [cursor.activeFloorIndex, cursor.activeTurnIndex, cursor.activeActionIndex];
