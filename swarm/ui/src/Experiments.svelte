@@ -8,6 +8,7 @@
   import ExperimentPerformance from "./ExperimentPerformance.svelte";
   import { highlightedRuns, seriesResult, seriesWork } from "./experiment_research.js";
   import ExperimentLaunch from "./ExperimentLaunch.svelte";
+  import { defaultEvaluationPair, evaluationRounds } from "./evaluation_pairs.js";
   import RunInspector from "./RunInspector.svelte";
   import { maxSeriesRounds } from "../../web/protocol.mjs";
   import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown, downloadJson } from "./experiment_export.js";
@@ -16,7 +17,13 @@
 
   let { report, session, detail, openDetail, closeDetail, showCompute, showWorkers, showInsights } = $props();
   let selected = $derived(report.experiments.find(({ manifest }) => manifest.id === detail));
-  let inspected = $state();
+  let inspected = $state.raw();
+  let paired = $state.raw();
+  const allSeries = $derived(groupSeries(report.experiments));
+  const evaluations = $derived(new Map(allSeries.map(({ id, rounds }) => [id, evaluationRounds(rounds)])));
+  const eligible = $derived(new Set([...evaluations].filter(([, entries]) => defaultEvaluationPair(entries)).map(([id]) => id)));
+  const pairedEntries = $derived(paired ? evaluations.get(paired.series) ?? [] : []);
+  const inspectedPair = $derived(inspected && pairFor(inspected.manifest.series_id, inspected.manifest.id));
   let ascensionChoice = $state();
   let ascensions = $derived(ascensionsFor(report.experiments));
   let chartAscension = $derived(ascensions.includes(ascensionChoice) ? ascensionChoice : ascensions[0] ?? 0);
@@ -74,6 +81,25 @@
 
   function openReplay(manifest, chunk) {
     inspected = { manifest, chunk };
+  }
+
+  function pairFor(series, anchorId) {
+    const entries = evaluations.get(series) ?? [];
+    const anchor = entries.find(({ manifest }) => manifest.id === anchorId);
+    if (anchorId && !anchor) return;
+    return defaultEvaluationPair(entries, anchor);
+  }
+
+  function compareRounds(series, anchor, initialRun) {
+    const initial = pairFor(series, anchor);
+    if (!initial) return;
+    paired = { series, initial, initialRun, title: allSeries.find(({ id }) => id === series)?.label };
+    if (initialRun) inspected = undefined;
+  }
+
+  function closePaired() {
+    if (paired.initialRun) inspected = paired.initialRun;
+    paired = undefined;
   }
 
   function focusSection(id, block = "start") {
@@ -161,7 +187,9 @@
 
 {#if selected}
   {#key selected.manifest.id}
-    <ExperimentDetail run={selected} {report} inspect={openReplay} {showInsights}>
+    <ExperimentDetail run={selected} {report} inspect={openReplay} {showInsights}
+      compare={pairFor(selected.manifest.series_id, selected.manifest.id) ?
+        () => compareRounds(selected.manifest.series_id, selected.manifest.id) : undefined}>
       {#snippet back()}
         <button class="text-button mt-2" bind:this={backButton} onclick={returnToOverview}>← All experiments</button>
       {/snippet}
@@ -210,6 +238,7 @@
       {#if hasRuns}
         <ExperimentPerformance {series} {chartSource} {chartAxis} metric={overviewMetric} focus={focused.id}
           showRuns={highlights.length && focused.row.status === "Complete" ? () => focusSection("featured-runs") : undefined}
+          compareRounds={(id) => eligible.has(id) ? () => compareRounds(id) : undefined}
           changeFocus={(id) => { focusChoice = id; }}
           changeSource={(source) => { sourceChoices[filterKey] = source; }}
           changeAxis={(axis) => { chartAxis = axis; }}
@@ -249,6 +278,10 @@
               {/if}
             </div>
             <div class="notebook-links">
+              {#if eligible.has(id)}
+                <button type="button" class="text-button accent-text" data-compare-rounds={id}
+                  onclick={() => compareRounds(id)}>Compare rounds</button>
+              {/if}
               {#if seriesCards.length > 1}
                 <button type="button" class="text-button" aria-pressed={focused.id === id}
                   onclick={() => { focusChoice = id; focusSection("activity-title", "center"); }}>
@@ -335,9 +368,24 @@
   {/if}
 {/if}
 
+{#if paired}
+  {#await import("./PairedEvaluation.svelte")}
+    <p role="status" class="muted">Opening paired evaluation…</p>
+  {:then { default: PairedEvaluation }}
+    <PairedEvaluation {session} entries={pairedEntries} initial={paired.initial} initialRun={paired.initialRun}
+      title={paired.title} close={closePaired} />
+  {:catch}
+    <p role="alert">Paired evaluation could not be opened. <button onclick={closePaired}>Back</button></p>
+  {/await}
+{/if}
+
 {#if inspected}
   {#key inspected}
-    <RunInspector {session} manifest={inspected.manifest} chunk={inspected.chunk} close={() => { inspected = undefined; }} />
+    <RunInspector {session} manifest={inspected.manifest} chunk={inspected.chunk} initialTrace={inspected.trace}
+      initialStep={inspected.step} close={() => { inspected = undefined; }}
+      compare={inspectedPair ? (position) => compareRounds(inspected.manifest.series_id, inspected.manifest.id, {
+        ...inspected, ...position, seed: inspected.manifest.start_seed + inspected.chunk,
+      }) : undefined} />
   {/key}
 {/if}
 

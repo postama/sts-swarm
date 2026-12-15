@@ -986,6 +986,7 @@ export function createSession(onChange) {
   return {
     snapshot, connect, start, stop, launch, extendSeries, lifecycle, invite, select, inspect, importKey, clearLocalCache,
     dismissError: () => { error = ""; notify(); },
+    replayAvailability: (digest) => offeredBlobs.has(digest),
     loadAnalytics: async (digest) => JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest))),
     backup: () => exportBackup(credentials),
     diagnostics: async () => ({

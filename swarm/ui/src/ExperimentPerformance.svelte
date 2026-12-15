@@ -3,8 +3,9 @@
   import { chartMetrics, formatElapsed, metricsFor } from "./metrics.js";
   import { performanceReading } from "./experiment_research.js";
 
-  let { series, chartSource, chartAxis, metric, focus, changeSource, changeAxis, changeMetric, changeFocus, showRuns } = $props();
+  let { series, chartSource, chartAxis, metric, focus, changeSource, changeAxis, changeMetric, changeFocus, showRuns, compareRounds } = $props();
   let featured = $derived(series.find(({ id }) => id === focus) ?? series.at(-1));
+  let compare = $derived(featured && compareRounds?.(featured.id));
   let reading = $derived(performanceReading(featured?.data ?? [], metric));
   let name = $derived(metric === "total_floors" ? "Mean floors cleared" : chartMetrics[metric].label);
 </script>
@@ -22,6 +23,7 @@
           </p>
         {/if}
         <p class="muted text-sm">{chartSource === "eval" ? "Held-out evaluation" : "Training self-play"} · Round {reading.latest.round}{reading.latest.sampleCount == null ? "" : ` · ${reading.latest.sampleCount} ${reading.latest.sampleCount === 1 ? "run" : "runs"}`}</p>
+        {#if compare}<button class="text-button accent-text" onclick={compare}>Compare rounds →</button>{/if}
         {#if showRuns}<button class="text-button accent-text chart-run-link" onclick={showRuns}>Runs to investigate ↓</button>{/if}
       {/if}
     </div>

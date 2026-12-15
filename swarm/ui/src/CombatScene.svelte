@@ -6,7 +6,7 @@
   import ReplayIcon from "./ReplayIcon.svelte";
   import { enemyNames, stepLabel, targetName } from "./replay_trace.js";
 
-  let { floor, character, turn, action, phase, move } = $props();
+  let { floor, character, turn, action, phase, move, turnSelectId = "inspector-turn" } = $props();
   const battle = $derived(floor.combat);
   const names = $derived(enemyNames(battle));
   const target = $derived(targetName(action, names));
@@ -33,7 +33,7 @@
     <span class="timing">Early-turn enemy snapshot</span>
     <div class="turn-tools">
       {#if turn.die != null}<span class="die"><ReplayIcon name="die" size={17} /> Die {turn.die}</span>{/if}
-      <select id="inspector-turn" aria-label="Jump to combat turn" value={battle.turns.indexOf(turn)}
+      <select id={turnSelectId} aria-label="Jump to combat turn" value={battle.turns.indexOf(turn)}
         onchange={(event) => move("jumpToTurn", Number(event.currentTarget.value))}>
         {#each battle.turns as entry, index (index)}<option value={index}>Turn {entry.number}</option>{/each}
       </select>

@@ -12,7 +12,7 @@
   import { floorLocation, floorResources, outcomes, replayError, roomNames, roomTitle, stepLabel } from "./replay_trace.js";
   import { RunPlayback } from "./run_playback.svelte.js";
 
-  let { session, manifest, chunk, close } = $props();
+  let { session, manifest, chunk, close, compare, initialTrace, initialStep, backLabel = "Experiments" } = $props();
   const playback = new RunPlayback();
   const clock = new PlaybackClock(playback);
   const seed = $derived(manifest.start_seed + chunk);
@@ -41,7 +41,11 @@
   onMount(() => {
     dialog.showModal();
     title.focus({ preventScroll: true });
-    void load();
+    if (initialTrace) {
+      trace = initialTrace;
+      playback.complete(trace.floors);
+      playback.jumpToStep(initialStep);
+    } else void load();
     return () => {
       clock.pause();
       request?.abort();
@@ -130,12 +134,15 @@
 <svelte:document onvisibilitychange={() => { if (document.hidden) clock.pause(); }} />
 
 <dialog id="run-inspector" bind:this={dialog} aria-labelledby="inspector-title" oncancel={cancel} onkeydown={keydown}>
-  <header class="masthead">
-    <button class="back" aria-label="Close run inspector" title="Back to Experiments (Escape)" onclick={dismiss}><ReplayIcon name="back" size={19} /><span>Experiments</span></button>
+  <header class="masthead" class:with-compare={compare}>
+    <button class="back" aria-label="Close run inspector" title={`Back to ${backLabel} (Escape)`} onclick={dismiss}><ReplayIcon name="back" size={19} /><span>{backLabel}</span></button>
     <div class="run-id">
       <CharacterMark {character} size={26} />
       <div><h2 id="inspector-title" bind:this={title} tabindex="-1">{identity?.name ?? "Run Inspector"}</h2><p>Seed {seed} <span>· Ascension {manifest.ascension ?? 0}</span></p></div>
     </div>
+    {#if compare}
+      <button class="compare-run" onclick={() => { clock.pause(); compare({ trace, step: playback.index }); }}>Compare seed</button>
+    {/if}
     <button class="summary-toggle" bind:this={summaryButton} aria-expanded={drawer} aria-controls="replay-drawer"
       disabled={!trace} onclick={toggleDrawer}>Run details</button>
   </header>
@@ -242,10 +249,12 @@
 </dialog>
 
 <style>
+  .compare-run { white-space:nowrap; font-size:.75rem; }
   dialog { inset:0; width:100%; height:100dvh; max-height:none; max-width:none; margin:0; padding:0; border:0; border-radius:0; overflow:hidden; background:var(--page); }
   dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
   .masthead { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.6rem; padding:max(.35rem,env(safe-area-inset-top)) clamp(.65rem,2.4vw,2rem) .35rem; background:var(--surface); border-bottom:1px solid var(--border); }
   .back { justify-self:start; border-color:transparent; padding-inline:.4rem; }
+  .masthead.with-compare { grid-template-columns:auto minmax(0,1fr) auto auto; }
   .run-id { display:flex; align-items:center; gap:.54rem; }
   .run-id h2 { margin:0; font-size:1.23rem; outline:none; }
   .run-id p { font:.68rem var(--mono); color:var(--muted); }

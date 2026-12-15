@@ -7,7 +7,7 @@
   import { chartMetrics, convergenceData, gameplayStats, metricsFor, runStatus,
     seriesPreset, seriesTitle, shortExperiment, statusTone, summary, trainingLosses } from "./metrics.js";
 
-  let { run, report, inspect, back, administration, showInsights } = $props();
+  let { run, report, inspect, back, administration, showInsights, compare } = $props();
   let metric = $state("total_floors");
   let exportNotice = $state();
   let manifest = $derived(run.manifest);
@@ -54,6 +54,7 @@
       <p><strong>{total.meanFloors?.toFixed(1)}</strong> <span>Mean floors cleared</span></p>
       <p class="muted text-sm">{total.count} of {manifest.chunk_count} runs completed</p>
     </div>
+    {#if compare}<button class="text-button accent-text" onclick={compare}>Compare rounds</button>{/if}
     <dl class="detail-stats" aria-label="Gameplay stats">
       {#each gameplayStats(total).slice(1) as [label, value]}
         <div><dt>{label}</dt><dd>{value}</dd></div>
