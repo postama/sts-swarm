@@ -106,8 +106,11 @@ export function floorResources(floor) {
   ].filter(({ before, after }) => before != null || after != null);
 }
 
+export const replayUnavailable = (message) =>
+  /outside the retained replay window|no verified result|could not fetch|no peers|no peer (has|offered)|waiting for peer blob|not found/i.test(message);
+
 export function replayError(message = "") {
-  if (/outside the retained replay window|no verified result|could not fetch|no peers|no peer (has|offered)|waiting for peer blob|not found/i.test(message)) {
+  if (replayUnavailable(message)) {
     return { title: "Replay record unavailable", detail: "The experiment summary is still available. Detailed experience may have been pruned or may be available from another connected peer." };
   }
   return { title: "Replay could not be opened", detail: message.split("\n")[0].replace(/^Error: /, "") };

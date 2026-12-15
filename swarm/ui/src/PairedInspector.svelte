@@ -12,7 +12,7 @@
   import { loadPairedReplays } from "./paired_replays.js";
   import { RunPlayback } from "./run_playback.svelte.js";
 
-  let { session, pairs, pair, initialRun, choose, close } = $props();
+  let { session, pairs, pair, initialRun, initialPosition, choose, close } = $props();
   const labels = ["Baseline", "Comparison"];
   const runs = $derived([pair.baseline, pair.comparison]);
   const replayKey = $derived(JSON.stringify(runs.map(({ manifest, result }) => [manifest.id, result.digest])));
@@ -67,6 +67,7 @@
     const controller = new AbortController();
     const { signal } = controller;
     const previous = initialRun;
+    const evidencePosition = initialPosition;
     const reuse = selected.map((run, index) => {
       if (previous?.manifest.id === run.manifest.id && previous.chunk === run.result.chunk_index) {
         if (previous.step != null) side = index;
@@ -83,7 +84,9 @@
         playback?.complete(entry.trace.floors);
         view = view.map((item, i) => i === index ? { ...entry, playback } : item);
         if (view.every((item) => !item.pending) && !view[side].playback && view[1 - side].playback) side = 1 - side;
-        if (attempt === 0 && previous?.step != null && view.every((item) => !item.pending)) {
+        if (evidencePosition != null && view.every((item) => item.playback)) {
+          position = evidencePosition;
+        } else if (attempt === 0 && previous?.step != null && view.every((item) => !item.pending)) {
           const match = selected.findIndex((run) => run.manifest.id === previous.manifest.id &&
             run.result.chunk_index === previous.chunk);
           const index = match < 0 ? -1 : alignReplays(...view.map((item) => item.playback)).timeline

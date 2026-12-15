@@ -1,19 +1,21 @@
 <script>
   import { onMount, untrack } from "svelte";
+  import BehaviorPatterns from "./BehaviorPatterns.svelte";
   import CharacterMark from "./CharacterMark.svelte";
   import PairedInspector from "./PairedInspector.svelte";
   import { characterBadges } from "./entity_meta.js";
   import { compatibleEvaluations, floorDistribution, pairedMetrics, pairEvaluations } from "./evaluation_pairs.js";
   import { seriesPreset } from "./metrics.js";
 
-  let { session, entries, initial, initialRun, title, close } = $props();
+  let { session, entries, initial, initialRun, initialCharacter = "", title, close } = $props();
   const preset = $derived(seriesPreset(initial[0].manifest));
   const defaults = untrack(() => initial.map(({ manifest }) => manifest.id));
   let ids = $state(defaults);
   let activeSeed = $state(untrack(() => initialRun?.seed));
   let dialog;
   let sort = $state("magnitude");
-  let character = $state("");
+  let character = $state(untrack(() => initialCharacter));
+  let evidence = $state.raw();
   let seedQuery = $state("");
   const rounds = $derived(ids.map((id) => entries.find(({ manifest }) => manifest.id === id)));
   const pairs = $derived(pairEvaluations(...rounds));
@@ -21,6 +23,7 @@
   const distribution = $derived(floorDistribution(pairs));
   const maxCount = $derived(Math.max(1, ...distribution.map(({ count }) => count)));
   const characters = $derived([...new Set(pairs.map((pair) => pair.character))]);
+  const analyzedPairs = $derived(pairs.filter((pair) => !character || pair.character === character));
   const selection = $derived(pairs.find(({ seed }) => seed === activeSeed));
   const filtered = $derived(pairs.filter((pair) => (!character || pair.character === character) &&
     String(pair.seed).includes(seedQuery.trim()) && (sort !== "unchanged" || pair.delta === 0))
@@ -109,6 +112,11 @@
       </div>
     </section>
 
+    {#key JSON.stringify([...ids, character])}
+      <BehaviorPatterns {session} pairs={analyzedPairs} {rounds} inspecting={Boolean(selection)}
+        openEvidence={(example) => { evidence = example; activeSeed = example.seed; }} />
+    {/key}
+
     <section class="seeds" aria-labelledby="paired-seeds-title">
       <div class="seed-header">
         <h3 id="paired-seeds-title">Paired seeds</h3>
@@ -157,8 +165,9 @@
 </dialog>
 
 {#if selection}
-  <PairedInspector {session} {pairs} pair={selection} {initialRun}
-    choose={(seed) => { activeSeed = seed; }} close={() => { activeSeed = undefined; }} />
+  <PairedInspector {session} {pairs} pair={selection} {initialRun} initialPosition={evidence?.position}
+    choose={(seed) => { evidence = undefined; activeSeed = seed; }}
+    close={() => { evidence = undefined; activeSeed = undefined; }} />
 {/if}
 
 <style>
