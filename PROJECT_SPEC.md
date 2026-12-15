@@ -191,6 +191,12 @@ diverge, apparent correspondence by floor or turn is a navigation aid.
 Individual paired examples describe recorded behavior and do not establish
 causation or playing strength.
 
+Use separate evidence for training behavior and held-out evaluation. Durable
+training rollups and result summaries describe exploratory self-play. Recurring
+paired differences require retained recordings, use explicitly qualified
+opportunities, and link to the relevant recorded moments. Count occurrences
+and distinct affected seeds and report coverage for partial replay analysis.
+
 Establish simulator correctness and basic encoder/training plumbing before
 investing in large-scale reinforcement learning, then prioritize policy/value
 training, MCTS, and self-play driven by real gameplay outcomes (encounter wins,

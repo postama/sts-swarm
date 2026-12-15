@@ -32,11 +32,11 @@ simulator:
   choices, and rewards manually or at 0.5× to 4× speed. Run details includes
   the final deck and relics and an optional full model audit that re-runs
   self-play with the pinned model and verifies the exact experience record.
-- **Insights:** Inspect aggregated Full-Run Self-Play analytics filtered by
-  Ascension, Series, and Character—Decision & Pathing Mix, sortable Cards
-  table (Pick Rate %, Offered, Picked, Upgraded, Avg Floors, Win %, and
-  offer-weighted Early → Late Δ), Relics, and Top Run-Enders—fetched on demand
-  over WebRTC without booting compute workers or the Rust simulator.
+- **Insights:** Research training behavior by Ascension, series, character, and
+  round range. Follow performance and decision measures, open illustrated card
+  research, and investigate which encounters or events most often end runs.
+  Detailed card, relic, and run-ending records remain sortable and exportable.
+  The paired evaluation tab opens a separate workspace for held-out recordings.
 - **Swarm:** Monitor worker slots and a 60-second rolling aggregate and
   per-device throughput chart. Opt in to running local Popcorn Web Workers (`N - 1`
   RAM-aware auto-sized slots) or share a **Worker Invite**
@@ -210,6 +210,38 @@ per-action board state, changing hands, historical inventories, or alternate
 map branches. Card type and printed cost come from the structured catalog.
 Only the run summary includes the complete final deck and relics.
 
+### Training behavior
+
+Completed rounds use the signed result summaries and compact
+`analytics_revision` rollups. Both remain useful after individual recordings
+leave the replay window. The chart names the included rounds and shows the
+numerator, denominator, and loaded-round coverage. The early window gets the
+extra round when the selected range has an odd number of rounds. Windows sum
+counts before dividing. A missing round stays in its original window, and
+the chart leaves gaps for missing or zero-denominator observations. Trends
+follow one series at a time. Detailed records aggregate the loaded rounds
+under the Ascension, series, and character filters.
+
+| Measure | Definition |
+| --- | --- |
+| Mean floors and win rate | Floors cleared or run wins divided by runs. |
+| Act II and III reach | Runs reaching the act divided by runs with complete result summaries. |
+| Combat survival, exit HP, and deck size | Wins, exit HP, or starting deck size summed over completed combats and divided by completed combats. |
+| Reward acceptance and skipping | Recorded card claims or skips divided by the sum of the summary's recorded claims and skips, including supported card packs. |
+| Card selection and upgrades | Selections divided by individual card offers. Offers include reward and other packs and merchant stock. Upgrade totals are observed counts, also available per run. |
+| Campfire decisions | Upgrades or rests divided by recorded rests plus upgrades. Other campfire actions are outside this denominator. |
+| Elites | Entries per run and wins per elite entry. |
+| Merchant | Purchases or removals divided by runs. |
+| Relics | Recorded acquisitions excluding starting relics. |
+| Run-ending encounters and events | Attributed losses divided by all losses in the loaded rollups with complete result coverage. Capped runs are outside this denominator. |
+
+A card can contribute more than one pick per run. Its associated outcomes are
+weighted by picks. Discovery uses a minimum of three offers and applies the
+researcher's higher minimum when set. Selection-change discovery requires
+that minimum in each window. The rollups do not retain general room visits or
+attempt counts for individual encounters, so the share of losses attributed
+to an encounter provides no estimate of its loss rate.
+
 ### Paired evaluation
 
 Comparison opens on the latest compatible completed rounds. Pick any two
@@ -233,10 +265,38 @@ scene between rounds while both outcomes stay visible. The replay only loads
 the selected seed pair. Compact results remain available after detailed
 experience leaves the replay window.
 
-The campaign Chrome suite exercises paired evaluation on recorded rounds and
-can capture screenshots when `SWARM_COMPARISON_ARTIFACTS` points to an output
-directory. The alignment unit tests cover repeated rooms, partial recordings,
-and unequal combat lengths.
+Select **Analyze replay differences** to reconstruct the recordings within the
+current character and round scope. Analysis requests one recording at a time
+through the existing serialized playback worker. It retains compact findings
+and discards the traces after processing each pair. Cancel, open an individual
+recording, or change the scope to stop the current pass. Retry preserves
+previously analyzed seeds. Coverage distinguishes recordings outside the
+window, unavailable records, and reconstruction failures.
+
+Patterns count eligible aligned opportunities, including unchanged ones,
+and report the number of distinct affected seeds. Each occurrence names the
+seed, character, floor, and repeat visit where applicable. Opening it jumps
+to that beat in comparative playback. Example controls step between matching
+occurrences. Close playback to return to the finding and round scope.
+
+Recorded patterns include room destinations and types, combat outcomes and
+turn counts, floor entry and exit HP, net floor HP, enemy-phase HP changes,
+opening hands, opening cards and unambiguous targets, campfire decisions,
+and revealed card offers and responses. Net floor HP can include room
+effects after combat. Card reward decisions require matching visible offers.
+Combat opening decisions require matching recorded snapshots, which cover
+only part of the agent's observations. Campfire patterns count the recorded
+rest or upgrade decisions without asserting identical legal options. Target
+comparisons require unique recorded enemy identities within the snapshots.
+The recordings do not establish alternate paths, full action availability,
+or causal effects after trajectories diverge.
+
+The campaign Chrome suite generates three training rounds and held-out
+evaluations with 16 matched seeds. It checks explicit analysis, cancellation,
+partial coverage and retry, evidence navigation, and comparative playback.
+Set `SWARM_COMPARISON_ARTIFACTS` to capture both themes at desktop, tablet,
+and phone sizes. Unit tests cover weighted training windows, repeated rooms,
+ambiguous or incomplete observations, and directional reversal.
 
 ## Future Roadmap & Scaling Notes
 
