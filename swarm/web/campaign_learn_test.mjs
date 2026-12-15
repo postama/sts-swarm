@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -23,6 +23,186 @@ function splitPhases({ experiments, ...status }) {
     experiments: experiments.filter(({ manifest }) => manifest.phase === "train"),
     evaluations: experiments.filter(({ manifest }) => manifest.phase === "eval"),
   };
+}
+
+async function checkPairedEvaluation(devtools, tab, evaluations) {
+  const read = (expression) => devtools.evaluate(tab.sessionId, expression);
+  const click = (selector) => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  const change = (selector, value) => read(`(() => {
+    const input = document.querySelector(${JSON.stringify(selector)});
+    input.value = ${JSON.stringify(value)};
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  const clickText = (selector, text) => read(
+    `[...document.querySelectorAll(${JSON.stringify(selector)})].find(button => button.textContent.trim() === ${JSON.stringify(text)}).click()`,
+  );
+  const captureDir = process.env.SWARM_COMPARISON_ARTIFACTS;
+  async function screenshot(name) {
+    if (!captureDir) return;
+    await mkdir(captureDir, { recursive: true });
+    const { data } = await devtools.call("Page.captureScreenshot", {}, tab.sessionId);
+    await writeFile(join(captureDir, `${name}.png`), Buffer.from(data, "base64"));
+  }
+
+  await devtools.call("Target.activateTarget", { targetId: tab.targetId });
+  await read(`document.querySelector('[aria-label="Dismiss invite notice"]')?.click()`);
+  await click("[data-compare-rounds]");
+  await waitFor(() => read('!!document.querySelector("#paired-evaluation[open]")'), "paired evaluation opens");
+  const selectors = ['[aria-label="Baseline round"]', '[aria-label="Comparison round"]'];
+  const rounds = () => read(`[${selectors.map((selector) => `document.querySelector(${JSON.stringify(selector)}).value`).join(",")}]`);
+  const [first, second, third] = evaluations;
+  assert.deepEqual(await rounds(), [second.manifest.id, third.manifest.id]);
+  assert.equal(await read('Number(document.querySelector("[data-paired-count]").textContent)'), third.results.length);
+  await clickText("#paired-evaluation button", "Swap rounds");
+  assert.deepEqual(await rounds(), [third.manifest.id, second.manifest.id]);
+  await change(selectors[0], first.manifest.id);
+  assert.deepEqual(await rounds(), [first.manifest.id, second.manifest.id]);
+  const right = new Map(second.results.map((entry) => [entry.chunk_index, entry.summary.total_floors]));
+  const expected = first.results.map(({ chunk_index, summary }) => [
+    first.manifest.start_seed + chunk_index, summary.total_floors, right.get(chunk_index),
+  ]).sort(([a], [b]) => a - b);
+  const displayed = await read(`[...document.querySelectorAll("[data-pair-seed]")].map(row =>
+    [...row.querySelectorAll("span > strong")].map(cell => Number(cell.textContent)))`);
+  assert.deepEqual(displayed.sort(([a], [b]) => a - b), expected);
+  await devtools.call("Emulation.setDeviceMetricsOverride", { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false }, tab.sessionId);
+  await screenshot("paired-evaluation-desktop");
+
+  const interesting = expected.toSorted((a, b) => Math.abs(b[2] - b[1]) - Math.abs(a[2] - a[1]))[0];
+  // Exercise the UI's one-sided availability path without pruning genuine data.
+  await read(`(() => {
+    const post = Worker.prototype.postMessage;
+    window.restoreComparisonWorker = () => { Worker.prototype.postMessage = post; };
+    Worker.prototype.postMessage = function(message, ...args) {
+      if (message?.mode === "playback" && message.manifest?.id === ${JSON.stringify(second.manifest.id)}) {
+        throw new Error("This experience is outside the retained replay window.");
+      }
+      return post.call(this, message, ...args);
+    };
+  })()`);
+  await click(`[data-pair-seed="${interesting[0]}"]`);
+  const replay = "#paired-inspector";
+  await waitFor(() => read(`!!document.querySelector('[aria-label="Replay seed"]')`), "paired workspace opens");
+  const slider = () => read(`document.querySelector('${replay} input[type=range]').valueAsNumber`);
+  const ready = () => read(`document.querySelectorAll('${replay} .single-link').length === 2 &&
+    !!document.querySelector('${replay} .route button')`);
+  await waitFor(() => read(`document.querySelector('${replay} [role=alert]')?.textContent.includes("Replay record unavailable") &&
+    document.querySelectorAll('${replay} .single-link').length === 1 && !!document.querySelector('${replay} .route button')`),
+    "an unavailable comparison retains the baseline route");
+  await read("window.restoreComparisonWorker()");
+  // Rapid changes cancel obsolete work and restart with genuine replays.
+  await clickText(`${replay} button`, "Retry replays");
+  await change('[aria-label="Replay seed"]', expected.at(-1)[0]);
+  await change('[aria-label="Replay seed"]', interesting[0]);
+  await waitFor(ready, "both genuine evaluation traces reconstructed", 60_000);
+  assert.equal(await read(`Number(document.querySelector('[aria-label="Replay seed"]').value)`), interesting[0]);
+  assert.deepEqual(await read(`[...document.querySelectorAll('${replay} .outcome .kicker')].map(node => node.textContent.trim())`),
+    ["Baseline · Round 1", "Comparison · Round 2"]);
+  await click('[aria-label="Play comparison"]');
+  await waitFor(async () => await slider() > 0, "coordinated playback moves");
+  await click('[aria-label="Pause comparison"]');
+  const paused = await slider();
+  await new Promise((resolve) => setTimeout(resolve, 1400));
+  assert.equal(await slider(), paused);
+  await click('[aria-label="Next action"]');
+  assert.equal(await slider(), paused + 1);
+  await click('[aria-label="Previous action"]');
+  assert.equal(await slider(), paused);
+  if (await read(`[...document.querySelectorAll('${replay} footer button')].some(button =>
+    button.textContent.trim() === "First difference" && !button.disabled)`)) {
+    await clickText(`${replay} footer button`, "First difference");
+    assert(await read(`!!document.querySelector('${replay} .difference')`));
+  }
+  const difference = await read(`document.querySelector('${replay} .difference')?.textContent.trim()`);
+  await click('[aria-label="Restart comparison"]');
+  await click('[aria-label="Next floor"]');
+  assert.equal(await read(`!!document.querySelector('${replay} .route button[aria-current]')`), true);
+  await click('[aria-label="Previous floor"]');
+  assert.equal(await slider(), 0);
+  const route = await read(`(async () => {
+    const buttons = () => document.querySelectorAll('${replay} .route button');
+    const route = [];
+    for (let index = 0; index < buttons().length; index++) {
+      buttons()[index].click();
+      await Promise.resolve();
+      const outcomes = [...document.querySelectorAll('${replay} .outcome')].map(node => ({
+        room: node.querySelector("h4").textContent, result: node.querySelector(".floor-result").textContent.trim(),
+        hp: node.querySelector(".hp-label")?.textContent.trim(),
+      }));
+      route.push({ index, outcomes });
+    }
+    return route;
+  })()`);
+  if (interesting[1] !== interesting[2]) {
+    assert(route.some(({ outcomes }) => outcomes.some(({ result }) => result === "Not reached")));
+  }
+  const divergence = route.find(({ outcomes: [a, b] }) => a.room !== b.room &&
+    ![a.result, b.result].some(result => result === "Not reached" || result === "No room at this position"));
+  if (divergence) {
+    await read(`document.querySelectorAll('${replay} .route button')[${divergence.index}].click()`);
+    const button = await read(`[...document.querySelectorAll('${replay} .independent button')].find(button =>
+      !button.disabled)?.getAttribute("aria-label")`);
+    if (button) {
+      const before = await slider();
+      await click(`[aria-label="${button}"]`);
+      assert.equal(await slider(), before, "one side can move through a divergent room independently");
+    }
+  }
+  const matchesCombat = ({ outcomes: [a, b] }) => a.room === b.room && /turn/.test(a.result) && /turn/.test(b.result);
+  const selected = route.find((row) => matchesCombat(row) && row.outcomes[0].result.split(" · ")[0] !== row.outcomes[1].result.split(" · ")[0]) ??
+    route.find((row) => matchesCombat(row) && row.outcomes[0].hp !== row.outcomes[1].hp) ?? route.find(matchesCombat);
+  if (selected) {
+    await read(`document.querySelectorAll('${replay} .route button')[${selected.index}].click()`);
+    for (let i = 0; i < 5 && !await read(`!!document.querySelector('${replay} .combat-content')`); i++) {
+      await click('[aria-label="Next action"]');
+    }
+  }
+  const outcomes = await read(`[...document.querySelectorAll('${replay} .outcome')].map(node => node.innerText)`);
+  for (const [width, height] of [[1440, 960], [768, 900], [390, 844], [390, 620]]) {
+    await devtools.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width === 390 }, tab.sessionId);
+    for (const theme of ["light", "dark"]) {
+      await read(`document.documentElement.dataset.theme = "${theme}"`);
+      const layout = await read(`(() => {
+        const dialog = document.querySelector('${replay}');
+        const active = [...dialog.querySelectorAll(".scene")].filter(node => getComputedStyle(node).display !== "none");
+        return { overflow: dialog.scrollWidth > innerWidth ||
+          dialog.querySelector("main").scrollWidth > innerWidth,
+          scenes: active.length, controls: dialog.querySelector("footer").getBoundingClientRect().bottom <= innerHeight };
+      })()`);
+      assert.deepEqual(layout, { overflow: false, scenes: width > 900 ? 2 : 1, controls: true });
+      if (width <= 900) {
+        await clickText(`${replay} .scene-switch button`, "Round 2");
+        assert(await read(`!!document.querySelector('${replay} .scene.active[aria-label="Round 2 scene"]')`));
+      }
+      if (captureDir) await new Promise((resolve) => setTimeout(resolve, 180));
+      await screenshot(`paired-replay-${width}x${height}-${theme}`);
+    }
+  }
+  const step = await slider();
+  await click(`${replay} .single-link`);
+  await waitFor(() => read('document.querySelector("#run-inspector #inspector-scrubber") !== null'), "individual run opens from paired playback");
+  assert.match(await read('document.querySelector("#run-inspector .run-id").textContent'), new RegExp(String(interesting[0])));
+  await click('#run-inspector .back');
+  assert.equal(await slider(), step);
+  await click(`${replay} .back`);
+  await clickText("#paired-evaluation .masthead button", "← Back");
+  await devtools.call("Emulation.clearDeviceMetricsOverride", {}, tab.sessionId);
+
+  assert(await read(selectExperiment(second.manifest.id)), "completed evaluation round opens");
+  await waitFor(() => read(`!!document.querySelector('[aria-label="Replay seed ${interesting[0]}"]')`), "evaluation run list");
+  await click(`[aria-label="Replay seed ${interesting[0]}"]`);
+  await waitFor(() => read('!!document.querySelector("#run-inspector #inspector-floor-title")'), "evaluation replay loaded");
+  await click("#run-inspector #inspector-step-forward");
+  const originStep = await read('document.querySelector("#inspector-scrubber").valueAsNumber');
+  await clickText("#run-inspector .masthead button", "Compare seed");
+  await waitFor(ready, "comparison opens on the originating evaluation seed");
+  assert.equal(await read('Number(document.querySelector("#paired-inspector select").value)'), interesting[0]);
+  await click(`${replay} .back`);
+  await clickText("#paired-evaluation .masthead button", "← Back");
+  await waitFor(() => read('!!document.querySelector("#run-inspector #inspector-floor-title")'), "original evaluation run restored");
+  assert.equal(await read('document.querySelector("#inspector-scrubber").valueAsNumber'), originStep);
+  await click("#run-inspector .back");
+  await clickText("button", "← All experiments");
+  return { seed: interesting[0], floors: interesting.slice(1), difference, outcomes };
 }
 
 function instrument(control = false) {
@@ -631,6 +811,10 @@ async function verify(devtools, browser, origin) {
       campaignEvidence.chartPoints?.size === 3
     `), "all three held-out eval points on the same series chart");
 
+    const pairedReplay = await checkPairedEvaluation(devtools, admin, [...a.evaluations, thirdEval].sort(
+      (left, right) => left.manifest.round - right.manifest.round,
+    ));
+
     const chunk = second.results.find(({ chunk_index }) => chunk_index === 0);
     peerUrl.searchParams.delete("mode");
     const inspector = chunk.peer_id === a.peerId ? await devtools.open(peerUrl.href, undefined, { browserContextId }) : admin;
@@ -842,7 +1026,7 @@ async function verify(devtools, browser, origin) {
       browser: browser.product, peers: 2, runsPerRound: runs, simulations: 4, rounds: roundReports, trends,
       highSimulationCampaign: { seed: 1_000_007, simulations: 16, combats: highSummary.combats, decisions: highSummary.decisions },
       extendedToRound: extended.rounds,
-      learnMs: Math.round(learnMs), totalMs: Math.round(performance.now() - launchTime), verifiedReplay: seed, playbackMs: { cold: Math.round(cold.elapsed), warm: Math.round(warm.elapsed), reopened: Math.round(reopened.elapsed), reopenedWorker: Math.round(reopened.workerMs) }, continuationStep: [first.training.strategic_optimizer_steps, first.training.optimizer_steps],
+      learnMs: Math.round(learnMs), totalMs: Math.round(performance.now() - launchTime), verifiedReplay: seed, pairedReplay, playbackMs: { cold: Math.round(cold.elapsed), warm: Math.round(warm.elapsed), reopened: Math.round(reopened.elapsed), reopenedWorker: Math.round(reopened.workerMs) }, continuationStep: [first.training.strategic_optimizer_steps, first.training.optimizer_steps],
     };
   } finally {
     await devtools.call("Target.disposeBrowserContext", { browserContextId });
