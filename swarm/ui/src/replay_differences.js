@@ -2,6 +2,7 @@ const key = (value) => value?.key ?? null;
 const items = (values) => (values ?? []).map(key).filter(Boolean).sort();
 const signature = (value) => JSON.stringify(value);
 const knownChange = (a, b) => a != null && b != null && a !== b;
+export const enemyIdentity = (enemy) => enemy?.key ?? enemy?.name;
 const changed = (a, b) => signature(a) !== signature(b);
 
 // Actor IDs are local references. Resolve them against the recorded snapshot
@@ -12,7 +13,7 @@ function target(action, turn) {
   const enemy = actors.find(({ id }) => id === action.target_id);
   if (!enemy) return action.target ? [action.target] : null;
   const sameName = actors.filter(({ name }) => name === enemy.name);
-  return [enemy.key ?? enemy.name, sameName.length > 1 ? sameName.indexOf(enemy) : null];
+  return [enemyIdentity(enemy), sameName.length > 1 ? sameName.indexOf(enemy) : null];
 }
 
 const choices = (action) => [

@@ -58,3 +58,26 @@ test("distinguishes HP carried into the floor from net health change and require
   assert(find(observations(fight("won", 7, 5), fight("won", 12, 11, { room: "6b" })), "Different destination"));
   assert.deepEqual(pairObservations(pair, [trace(fight("won", 7, 5)), trace()]), []);
 });
+
+test("counts equivalent offers in the observation denominator", () => {
+  const recorded = (action, key) => trace(floor("event", [reward(action, key)]));
+  const aggregate = behaviorPatterns();
+  aggregate.add(pairObservations(pair, [recorded("claim", "Strike"), recorded("skip", "Defend")]));
+  aggregate.add(pairObservations({ ...pair, id: "second" }, [recorded("claim", "Strike"), recorded("skip", "Strike")]));
+  assert.equal(find(aggregate.findings(), "Different revealed offers").eligible, 2);
+});
+
+test("opening targets require compatible snapshots and unambiguous enemy identities", () => {
+  const enemy = (id, name) => ({ id, name, hp: 5, block: 0 });
+  const battle = (enemies, target) => trace(fight("won", 7, 5, {
+    combat: { encounter: "Slime", outcome: "won", turns: [{
+      number: 1, hand: [{ key: "Strike" }], die: 3, enemies,
+      actions: [{ kind: "play", card: { key: "Strike" }, target_id: target }],
+    }] },
+  }));
+  const a = enemy("a", "slime"), b = enemy("b", "cultist");
+  assert(find(pairObservations(pair, [battle([a, b], "a"), battle([a, b], "b")]), "Different opening target"));
+  const duplicate = [a, enemy("b", "slime")];
+  assert(!find(pairObservations(pair, [battle(duplicate, "a"), battle(duplicate, "b")]), "Different opening target"));
+  assert(!find(pairObservations(pair, [battle([a, b], "a"), battle([a, b], "missing")]), "Different opening target"));
+});

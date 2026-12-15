@@ -1,4 +1,5 @@
 import { alignReplays } from "./replay_alignment.js";
+import { enemyIdentity } from "./replay_differences.js";
 import { replaySteps } from "./replay_steps.js";
 import { roomTitle, stepLabel } from "./replay_trace.js";
 import { entityName } from "./entity_meta.js";
@@ -6,7 +7,7 @@ import { entityName } from "./entity_meta.js";
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const items = (values) => Array.isArray(values) && values.every((item) => item?.key)
   ? values.map(({ key }) => key).sort() : null;
-const cardRewards = new Set(["normal", "rare", "colorless"]);
+const cardRewards = new Set(["normal", "upgraded_normal", "rare", "colorless"]);
 const terminal = new Set(["won", "lost"]);
 
 function rewardChoice(action) {
@@ -22,6 +23,14 @@ function rewardChoice(action) {
 
 function measure(a, b, low, high) {
   return b < a ? low : b > a ? high : null;
+}
+
+function uniqueTarget(action, turn) {
+  if (!action.target_id || !Array.isArray(turn?.enemies)) return null;
+  const enemy = turn.enemies.find(({ id }) => id === action.target_id);
+  const identity = enemyIdentity(enemy);
+  if (!identity || turn.enemies.filter((enemy) => enemyIdentity(enemy) === identity).length !== 1) return null;
+  return enemy;
 }
 
 function repeatedFloors(floors) {
@@ -60,6 +69,8 @@ export function pairObservations(pair, traces) {
     if (entered) {
       add("Routes", "Room destination", "Recorded destinations", a.room === b.room ? null : "Different destination",
         floors.map((floor) => `${roomTitle(floor)} · ${floor.room}`), Math.max(0, lastBeat("enter_room")));
+      add("Routes", "Room type", "Recorded destinations", a.kind === b.kind ? null : "Different room type",
+        floors.map((floor) => roomTitle(floor)), Math.max(0, lastBeat("enter_room")));
     }
     if (!equivalent) continue;
 
@@ -70,6 +81,13 @@ export function pairObservations(pair, traces) {
       const finish = Math.max(0, lastBeat("finish_combat"), lastBeat("end_run"));
       add("Outcomes", context, "Completed encounters", outcomes[0] === outcomes[1] ? null :
         outcomes[0] === "lost" ? "Lost → Won" : "Won → Lost", outcomes, finish);
+      const runs = [pair.baseline, pair.comparison];
+      const endings = outcomes.map((outcome, side) => outcome === "lost" &&
+        runs[side].result?.summary.losses === 1 && indices[side] === playbacks[side].floors.length - 1);
+      if (endings.some(Boolean) && outcomes.every((outcome, side) => outcome === "won" || endings[side])) {
+        add("Outcomes", context, "Encounters ending either run", endings.every(Boolean) ? null :
+          endings[0] ? "Run ended → Encounter won" : "Encounter won → Run ended", outcomes, finish);
+      }
       if (outcomes.every((outcome) => outcome === "won") && encounters.every(({ turns }) => turns?.length)) {
         const values = encounters.map(({ turns }) => turns.length);
         add("Outcomes", context, "Paired victories", measure(...values, "Fewer recorded turns", "More recorded turns"), values, finish);
@@ -103,22 +121,57 @@ export function pairObservations(pair, traces) {
     // An aligned beat with a real decision on each side is required. An
     // unmatched step, including one after truncation, is no opportunity.
     beats.forEach((beat, offset) => {
-      const actions = steps(beat).map((step) => step?.phase === "room" ? step.action : null);
+      const compared = steps(beat);
+      const actions = compared.map((step) => step?.phase === "room" ? step.action : null);
+
+      if (a.combat?.encounter && compared.every((step) => step?.phase === "enemy")) {
+        const health = compared.map(({ turn }, side) => {
+          const snapshot = encounters[side].turns[turn];
+          return [snapshot.enemy_before?.hp, snapshot.enemy_after?.hp];
+        });
+        if (health.every((values) => values.every(Number.isFinite))) {
+          const changes = health.map(([before, after]) => after - before);
+          add("Resources", context, "Paired enemy phases with HP snapshots",
+            measure(...changes, "Less HP retained in enemy phase", "More HP retained in enemy phase"),
+            health.map(([before, after]) => `${before} → ${after} HP`), offset);
+        }
+      }
+
+      if (a.combat?.encounter && compared.every((step) => step?.phase === "combat" && step.turn === 0 &&
+          step.actionIndex === 0 && step.action?.kind === "play" && step.action.card?.key)) {
+        const snapshots = encounters.map(({ turns }) => turns[0]);
+        const observed = snapshots.map(({ hand, die, enemies }) => [items(hand), die,
+          enemies?.map((enemy) => [enemyIdentity(enemy), enemy.hp, enemy.block])]);
+        if (observed.every(([hand, die, enemies]) => hand && Number.isFinite(die) &&
+            enemies?.length && enemies.every(([key, hp, block]) => key && Number.isFinite(hp) && Number.isFinite(block))) &&
+            equal(...observed)) {
+          const plays = compared.map(({ action }) => action);
+          const cards = plays.map(({ card }) => card.key);
+          add("Decisions", context, "Opening card plays with matching snapshots", equal(...cards) ? null : "Different opening card",
+            plays.map(({ card }) => entityName(card)), offset);
+          const targets = plays.map((action, side) => uniqueTarget(action, snapshots[side]));
+          if (equal(...cards) && targets.every(Boolean)) {
+            add("Decisions", context, "Opening plays of the same card with distinct target identities",
+              enemyIdentity(targets[0]) === enemyIdentity(targets[1]) ? null : "Different opening target", targets.map(entityName), offset);
+          }
+        }
+      }
       if (a.kind === "campfire" && actions.every((action) => ["rest", "smith"].includes(action?.kind))) {
         const [left, right] = actions;
-        const pattern = left.kind !== right.kind ? (left.kind === "rest" ? "Rest → Upgrade" : "Upgrade → Rest") :
-          left.card?.key && right.card?.key && left.card.key !== right.card.key ? "Different card upgraded" : null;
-        add("Decisions", context, "Recorded rest or upgrade decisions", pattern,
-          actions.map((action, side) => stepLabel(action, floors[side])), offset);
+        const labels = actions.map((action, side) => stepLabel(action, floors[side]));
+        const pattern = left.kind === right.kind ? null : (left.kind === "rest" ? "Rest → Upgrade" : "Upgrade → Rest");
+        add("Decisions", context, "Recorded rest or upgrade decisions", pattern, labels, offset);
+        if (actions.every((action) => action.kind === "smith" && action.card?.key)) {
+          add("Decisions", context, "Paired card upgrades", left.card.key === right.card.key ? null : "Different card upgraded", labels, offset);
+        }
       }
       const rewards = actions.map(rewardChoice);
       if (!rewards.every(Boolean) || actions[0].reward !== actions[1].reward) return;
       const offers = actions.map((action) => items(action.offered));
-      if (!equal(...offers)) {
-        add("Observations", "Card rewards", "Aligned revealed reward offers", "Different revealed offers",
-          actions.map(({ offered }) => offered.map(entityName).join(", ")), offset);
-        return;
-      }
+      const sameOffer = equal(...offers);
+      add("Observations", "Card rewards", "Aligned revealed reward offers", sameOffer ? null : "Different revealed offers",
+        actions.map(({ offered }) => offered.map(entityName).join(", ")), offset);
+      if (!sameOffer) return;
       const [left, right] = rewards;
       const pattern = left.kind !== right.kind ? `${left.kind} → ${right.kind}` :
         left.card?.key !== right.card?.key ? "Different card chosen" : null;
