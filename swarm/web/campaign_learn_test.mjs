@@ -44,8 +44,46 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
     await writeFile(join(captureDir, `${name}.png`), Buffer.from(data, "base64"));
   }
 
+  async function themeForScreenshot(theme) {
+    await devtools.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] }, tab.sessionId);
+    await waitFor(() => read(`document.documentElement.dataset.theme === "${theme}"`), `${theme} theme`);
+    if (captureDir) await new Promise((resolve) => setTimeout(resolve, 180));
+  }
+
   await devtools.call("Target.activateTarget", { targetId: tab.targetId });
   await read(`document.querySelector('[aria-label="Dismiss invite notice"]')?.click()`);
+  await click("#show-insights");
+  await waitFor(() => read('document.querySelector("#trends-status")?.textContent.includes("3/3 rounds loaded")'), "training insights use three genuine rounds");
+  const thirdTrainingRound = await read('document.querySelector("#training-range-start option:last-child").value');
+  await change("#training-range-start", thirdTrainingRound);
+  assert.match(await read('document.querySelector(".research-lead .reading").innerText'), /^R3/);
+  assert.equal(await read('!!document.querySelector(".research-lead canvas")'), false);
+  await read(`(() => {
+    const range = document.querySelector("#training-range-start");
+    range.selectedIndex = 0;
+    range.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await waitFor(() => read('!!document.querySelector(".research-lead canvas")'), "training timeline restored");
+  for (const [width, height] of [[1440, 960], [768, 900], [390, 844], [390, 620]]) {
+    await devtools.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width === 390 }, tab.sessionId);
+    for (const theme of ["light", "dark"]) {
+      await themeForScreenshot(theme);
+      await read("window.scrollTo(0, 0)");
+      assert(await read("document.documentElement.scrollWidth === innerWidth"));
+      await screenshot(`training-insights-${width}x${height}-${theme}`);
+    }
+  }
+  await click('table[aria-label="Cards"] tbody th button');
+  assert.match(await read('document.querySelector("#card-study").textContent'), /Selected in \d+ of \d+ offers/);
+  await screenshot("training-card-mobile");
+  await clickText(".insights-nav button", "Paired evaluation");
+  await clickText(".evaluation-entry button", "Compare rounds →");
+  await waitFor(() => read('!!document.querySelector("#paired-evaluation[open]")'), "Insights opens the matching pair");
+  assert.equal(await read('!!document.querySelector(".coverage")'), false);
+  await clickText("#paired-evaluation .masthead button", "← Back");
+  await click("#show-experiments");
+  await devtools.call("Emulation.clearDeviceMetricsOverride", {}, tab.sessionId);
+  await themeForScreenshot("light");
   await click("[data-compare-rounds]");
   await waitFor(() => read('!!document.querySelector("#paired-evaluation[open]")'), "paired evaluation opens");
   const selectors = ['[aria-label="Baseline round"]', '[aria-label="Comparison round"]'];
@@ -67,6 +105,104 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
   await devtools.call("Emulation.setDeviceMetricsOverride", { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false }, tab.sessionId);
   await screenshot("paired-evaluation-desktop");
 
+  const replay = "#paired-inspector";
+  const slider = () => read(`document.querySelector('${replay} input[type=range]').valueAsNumber`);
+  const ready = () => read(`document.querySelectorAll('${replay} .single-link').length === 2 &&
+    !!document.querySelector('${replay} .route button')`);
+  assert.equal(await read('!!document.querySelector("#paired-evaluation progress")'), false);
+  await read(`(() => {
+    const post = Worker.prototype.postMessage;
+    window.restoreAnalysisWorker = () => { Worker.prototype.postMessage = post; };
+    Worker.prototype.postMessage = function(message, ...args) {
+      if (message?.mode === "playback") return;
+      return post.call(this, message, ...args);
+    };
+  })()`);
+  await clickText(".patterns button", "Analyze replay differences");
+  await waitFor(() => read('!!document.querySelector(".patterns progress")'), "analysis progress is visible");
+  await clickText(".patterns button", "Cancel analysis");
+  assert.match(await read('document.querySelector(".coverage").textContent'), /Analysis canceled/);
+  await read("window.restoreAnalysisWorker()");
+  const blockedSeed = expected.at(-1)[0];
+  await read(`(() => {
+    const post = Worker.prototype.postMessage;
+    window.restoreAnalysisWorker = () => { Worker.prototype.postMessage = post; };
+    Worker.prototype.postMessage = function(message, ...args) {
+      if (message?.mode === "playback" && message.seed === ${blockedSeed}) throw new Error("No peers offer this record");
+      return post.call(this, message, ...args);
+    };
+  })()`);
+  await clickText(".patterns button", "Analyze remaining pairs");
+  await waitFor(() => read(`document.querySelector(".coverage").textContent.includes("${expected.length - 1} analyzed") &&
+    document.querySelector(".coverage").textContent.includes("1 unavailable") &&
+    document.querySelector(".coverage").textContent.includes("Last pass")`), "partial results include the missing replay");
+  await read("window.restoreAnalysisWorker()");
+  const sampleMemory = async () => {
+    await devtools.call("HeapProfiler.collectGarbage", {}, tab.sessionId);
+    const { usedSize } = await devtools.call("Runtime.getHeapUsage", {}, tab.sessionId);
+    return Math.round(usedSize / 1024);
+  };
+  const partialHeapKiB = await sampleMemory();
+  await clickText(".patterns button", "Analyze remaining pairs");
+  await waitFor(() => read(`document.querySelector(".coverage").textContent.includes("${expected.length} analyzed") &&
+    document.querySelector(".coverage").textContent.includes("0 unavailable")`), "genuine pair retry completes");
+  const fullHeapKiB = await sampleMemory();
+  await waitFor(() => read('!!document.querySelector(".finding-row")'), "recurring findings");
+  const findings = await read('[...document.querySelectorAll(".finding-row")].slice(0, 10).map(row => row.innerText)');
+  await click(".finding-row");
+  const occurrence = await read(`(() => {
+    const example = document.querySelector("[data-evidence-position]");
+    return { position: Number(example.dataset.evidencePosition), label: example.innerText };
+  })()`);
+  const coverage = await read('document.querySelector(".coverage").innerText');
+  const evidenceScroll = await read(`(() => {
+    document.querySelector("[data-evidence-position]").scrollIntoView({ block: "center" });
+    return document.querySelector("#paired-evaluation").scrollTop;
+  })()`);
+  await click("[data-evidence-position]");
+  await waitFor(ready, "evidence replays opened");
+  assert.equal(await slider(), occurrence.position);
+  await screenshot("behavior-evidence-gameplay");
+  const nextPosition = await read('Number(document.querySelectorAll("[data-evidence-position]")[1].dataset.evidencePosition)');
+  await click('[aria-label="Next example"]');
+  await waitFor(async () => await ready() && await slider() === nextPosition, "next occurrence opens at its recorded moment");
+  await click(`${replay} .back`);
+  assert(await read('!!document.querySelector(".finding-row[aria-expanded=true]")'));
+  assert.equal(await read('document.querySelector("#paired-evaluation").scrollTop'), evidenceScroll);
+  for (const [width, height] of [[1440, 960], [768, 900], [390, 844], [390, 620]]) {
+    await devtools.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width === 390 }, tab.sessionId);
+    for (const theme of ["light", "dark"]) {
+      await themeForScreenshot(theme);
+      await read('document.querySelector(".patterns").scrollIntoView()');
+      assert(await read('document.querySelector("#paired-evaluation").scrollWidth <= innerWidth'));
+      await screenshot(`behavior-findings-${width}x${height}-${theme}`);
+    }
+  }
+  await devtools.call("Emulation.setDeviceMetricsOverride", { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false }, tab.sessionId);
+  await themeForScreenshot("light");
+  await clickText("#paired-evaluation button", "Swap rounds");
+  assert.equal(await read('!!document.querySelector(".coverage")'), false);
+  const startAnalysis = performance.now();
+  await clickText(".patterns button", "Analyze replay differences");
+  await waitFor(() => read(`document.querySelector(".coverage").textContent.includes("${expected.length} analyzed") &&
+    document.querySelector(".coverage").textContent.includes("Last pass")`), "swapped rounds reanalyzed");
+  const analysisMs = Math.round(performance.now() - startAnalysis);
+  const reversal = new Map([
+    ["More recorded turns", "Fewer recorded turns"], ["Fewer recorded turns", "More recorded turns"],
+    ["Lower exit HP", "Higher exit HP"], ["Higher exit HP", "Lower exit HP"],
+    ["Less HP retained in enemy phase", "More HP retained in enemy phase"],
+    ["More HP retained in enemy phase", "Less HP retained in enemy phase"],
+  ]);
+  const directional = findings.map((row) => row.split("\n")).find(([pattern]) => reversal.has(pattern));
+  assert(directional, "the fixture has a recurring directional finding");
+  const swapped = await read('[...document.querySelectorAll(".finding-row")].map(row => row.innerText)');
+  assert(swapped.some((row) => {
+    const [pattern, context, opportunities, affected] = row.split("\n");
+    return pattern === reversal.get(directional[0]) && context === directional[1] &&
+      opportunities === directional[2] && affected === directional[3];
+  }), "swapping rounds reverses the pattern and preserves coverage");
+  await clickText("#paired-evaluation button", "Swap rounds");
+
   const interesting = expected.toSorted((a, b) => Math.abs(b[2] - b[1]) - Math.abs(a[2] - a[1]))[0];
   // Exercise the UI's one-sided availability path without pruning genuine data.
   await read(`(() => {
@@ -80,11 +216,7 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
     };
   })()`);
   await click(`[data-pair-seed="${interesting[0]}"]`);
-  const replay = "#paired-inspector";
   await waitFor(() => read(`!!document.querySelector('[aria-label="Replay seed"]')`), "paired workspace opens");
-  const slider = () => read(`document.querySelector('${replay} input[type=range]').valueAsNumber`);
-  const ready = () => read(`document.querySelectorAll('${replay} .single-link').length === 2 &&
-    !!document.querySelector('${replay} .route button')`);
   await waitFor(() => read(`document.querySelector('${replay} [role=alert]')?.textContent.includes("Replay record unavailable") &&
     document.querySelectorAll('${replay} .single-link').length === 1 && !!document.querySelector('${replay} .route button')`),
     "an unavailable comparison retains the baseline route");
@@ -160,7 +292,7 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
   for (const [width, height] of [[1440, 960], [768, 900], [390, 844], [390, 620]]) {
     await devtools.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width === 390 }, tab.sessionId);
     for (const theme of ["light", "dark"]) {
-      await read(`document.documentElement.dataset.theme = "${theme}"`);
+      await themeForScreenshot(theme);
       const layout = await read(`(() => {
         const dialog = document.querySelector('${replay}');
         const active = [...dialog.querySelectorAll(".scene")].filter(node => getComputedStyle(node).display !== "none");
@@ -173,7 +305,6 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
         await clickText(`${replay} .scene-switch button`, "Round 2");
         assert(await read(`!!document.querySelector('${replay} .scene.active[aria-label="Round 2 scene"]')`));
       }
-      if (captureDir) await new Promise((resolve) => setTimeout(resolve, 180));
       await screenshot(`paired-replay-${width}x${height}-${theme}`);
     }
   }
@@ -202,7 +333,8 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
   assert.equal(await read('document.querySelector("#inspector-scrubber").valueAsNumber'), originStep);
   await click("#run-inspector .back");
   await clickText("button", "← All experiments");
-  return { seed: interesting[0], floors: interesting.slice(1), difference, outcomes };
+  return { seed: interesting[0], floors: interesting.slice(1), difference, outcomes,
+    behavior: { analysisMs, partialHeapKiB, fullHeapKiB, coverage, findings, occurrence } };
 }
 
 function instrument(control = false) {
@@ -558,6 +690,9 @@ async function checkTrends(devtools, origin, pin, rounds) {
 
     await click("show-swarm");
     await click("show-insights");
+    assert.match(await evaluate('document.querySelector("#trends-status").textContent'), /1\/1 rounds loaded/);
+    assert.equal(await evaluate('document.querySelector("#trends-character").value'), "ironclad");
+    await choose("trends-character", "all");
     assert.match(await evaluate('document.querySelector("#trends-status").textContent'), /2\/2 rounds loaded/);
     assert.deepEqual(await analyticsRequests(), requests);
     assert.equal(await evaluate(`campaignEvidence.workerBoots === 0 && swarmStatus().workers === 0 &&
@@ -593,6 +728,9 @@ async function verify(devtools, browser, origin) {
     await waitFor(async () => (await reports(devtools, tabs)).every(({ activeWorkers, connected }) =>
       activeWorkers === 4 && connected === 1), "two compute peers");
 
+    await evaluate(admin, 'document.querySelector("#show-insights").click()');
+    assert.match(await evaluate(admin, 'document.querySelector("main .empty").textContent'), /Create an experiment/);
+    assert.equal(await evaluate(admin, '!!document.querySelector(".research-lead canvas")'), false);
     await evaluate(admin, 'document.querySelector("#show-experiments").click()');
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
     const fields = '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)';
@@ -608,6 +746,7 @@ async function verify(devtools, browser, origin) {
     await evaluate(admin, `(() => {
       document.querySelector("#rounds").value = 2;
       document.querySelector("#runs").value = ${runs};
+      document.querySelector("#eval-runs").value = 16;
       document.querySelector("#experiment").requestSubmit();
     })()`);
 
@@ -645,7 +784,7 @@ async function verify(devtools, browser, origin) {
       assert.equal(manifest.id, evalId(train.manifest.series_id, train.manifest.round));
       assert.equal(manifest.model_revision, train.training.model_revision);
       assert.equal(manifest.start_seed, 1_000_000);
-      assert.equal(manifest.eval_runs, 8);
+      assert.equal(manifest.eval_runs, 16);
       assert(manifest.created_at >= train.training.completed_at);
       assert(train.training.completed_at >= train.manifest.created_at);
       assert.deepEqual(manifest, peer.manifest);

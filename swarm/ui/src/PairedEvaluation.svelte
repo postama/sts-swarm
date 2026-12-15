@@ -1,5 +1,5 @@
 <script>
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import BehaviorPatterns from "./BehaviorPatterns.svelte";
   import CharacterMark from "./CharacterMark.svelte";
   import PairedInspector from "./PairedInspector.svelte";
@@ -13,6 +13,7 @@
   let ids = $state(defaults);
   let activeSeed = $state(untrack(() => initialRun?.seed));
   let dialog;
+  let evidenceOrigin;
   let sort = $state("magnitude");
   let character = $state(untrack(() => initialCharacter));
   let evidence = $state.raw();
@@ -22,7 +23,9 @@
   const metrics = $derived(pairedMetrics(pairs));
   const distribution = $derived(floorDistribution(pairs));
   const maxCount = $derived(Math.max(1, ...distribution.map(({ count }) => count)));
-  const characters = $derived([...new Set(pairs.map((pair) => pair.character))]);
+  const characters = $derived([...new Set([
+    ...pairs.map((pair) => pair.character), ...(initialCharacter ? [initialCharacter] : []),
+  ])]);
   const analyzedPairs = $derived(pairs.filter((pair) => !character || pair.character === character));
   const selection = $derived(pairs.find(({ seed }) => seed === activeSeed));
   const filtered = $derived(pairs.filter((pair) => (!character || pair.character === character) &&
@@ -43,6 +46,23 @@
 
   function replayStatus(run) {
     return session.replayAvailability(run.result.digest) ? "In replay window" : "Outside replay window";
+  }
+
+  function openEvidence(examples, index) {
+    if (!evidence) evidenceOrigin = { scroll: dialog.scrollTop, trigger: document.activeElement };
+    evidence = { examples, index };
+    activeSeed = examples[index].seed;
+  }
+
+  async function closeInspector() {
+    activeSeed = undefined;
+    evidence = undefined;
+    const origin = evidenceOrigin;
+    evidenceOrigin = undefined;
+    if (!origin) return;
+    await tick();
+    dialog.scrollTop = origin.scroll;
+    origin.trigger?.focus({ preventScroll: true });
   }
 
   function dismiss(event) {
@@ -112,10 +132,11 @@
       </div>
     </section>
 
-    {#key JSON.stringify([...ids, character])}
-      <BehaviorPatterns {session} pairs={analyzedPairs} {rounds} inspecting={Boolean(selection)}
-        openEvidence={(example) => { evidence = example; activeSeed = example.seed; }} />
-    {/key}
+    {#if rounds.every(Boolean)}
+      {#key JSON.stringify([...ids, character])}
+        <BehaviorPatterns {session} pairs={analyzedPairs} {rounds} inspecting={Boolean(selection)} {openEvidence} />
+      {/key}
+    {/if}
 
     <section class="seeds" aria-labelledby="paired-seeds-title">
       <div class="seed-header">
@@ -165,9 +186,11 @@
 </dialog>
 
 {#if selection}
-  <PairedInspector {session} {pairs} pair={selection} {initialRun} initialPosition={evidence?.position}
-    choose={(seed) => { evidence = undefined; activeSeed = seed; }}
-    close={() => { evidence = undefined; activeSeed = undefined; }} />
+  <PairedInspector {session} {pairs} pair={selection} {initialRun} initialPosition={evidence?.examples[evidence.index].position}
+    evidenceIndex={evidence?.index} evidenceCount={evidence?.examples.length}
+    moveEvidence={(index) => openEvidence(evidence.examples, index)}
+    choose={(seed) => { evidenceOrigin = undefined; evidence = undefined; activeSeed = seed; }}
+    close={closeInspector} />
 {/if}
 
 <style>

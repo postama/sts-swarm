@@ -65,9 +65,9 @@
     }
   }
 
-  function inspect(example) {
+  function inspect(examples, index) {
     cancel();
-    openEvidence(example);
+    openEvidence(examples, index);
   }
 </script>
 
@@ -79,8 +79,10 @@
     </div>
     {#if running}
       <button onclick={cancel}>Cancel analysis</button>
+    {:else if started && counts.analyzed === pairs.length}
+      <span class="muted">Analysis complete</span>
     {:else}
-      <button class="primary" disabled={inspecting || !available || counts.analyzed === pairs.length}
+      <button class="primary" disabled={inspecting || !available}
         onclick={analyze}>{started ? "Analyze remaining pairs" : "Analyze replay differences"}</button>
     {/if}
   </div>
@@ -89,7 +91,7 @@
 
   {#if started}
     <div class="coverage" role="status">
-      <progress aria-label="Replay pairs processed" value={statuses.size} max={pairs.length || 1}></progress>
+      <progress class="research-progress" aria-label="Replay pairs processed" value={statuses.size} max={pairs.length || 1}></progress>
       <strong>{statuses.size} of {pairs.length} pairs processed</strong>
       <span>{counts.analyzed} analyzed · {counts.outside} outside replay window · {counts.unavailable} unavailable · {counts.failed} failed</span>
       {#if counts.analyzed !== pairs.length}
@@ -119,8 +121,8 @@
           {#if active === finding.id}
             <div class="evidence">
               <p class="muted">{finding.examples.length} matching occurrences among {finding.eligible} eligible opportunities · {finding.opportunity}</p>
-              {#each finding.examples as example}
-                <button class="example" data-evidence-position={example.position} onclick={() => inspect(example)}>
+              {#each finding.examples as example, index}
+                <button class="example" data-evidence-position={example.position} onclick={() => inspect(finding.examples, index)}>
                   <CharacterMark character={example.character} size={22} />
                   <span><strong>{characterBadges[example.character].name} · Seed {example.seed}</strong>
                     <small>{floorLocation(example)}{#if example.visits.some((visit) => visit > 1)} · Visit {example.visits.join(" → ")}{/if}</small>
@@ -147,7 +149,8 @@
   p,.values,.coverage,.singles { font-size:.82rem; }
   .scope { margin-top:.4rem; }
   .coverage { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .8rem; margin:.65rem 0; padding:.65rem; background:var(--accent-wash); }
-  progress { inline-size:min(100%,8rem); accent-color:var(--accent); }
+  progress { inline-size:min(100%,8rem); margin:0; }
+  .singles input { inline-size:auto; }
   .singles { display:flex; align-items:center; gap:.4rem; margin-top:.75rem; }
   .category { margin-top:.8rem; }
   h4 { margin-bottom:.25rem; }

@@ -12,7 +12,7 @@
   import { loadPairedReplays } from "./paired_replays.js";
   import { RunPlayback } from "./run_playback.svelte.js";
 
-  let { session, pairs, pair, initialRun, initialPosition, choose, close } = $props();
+  let { session, pairs, pair, initialRun, initialPosition, evidenceIndex, evidenceCount, moveEvidence, choose, close } = $props();
   const labels = ["Baseline", "Comparison"];
   const runs = $derived([pair.baseline, pair.comparison]);
   const replayKey = $derived(JSON.stringify(runs.map(({ manifest, result }) => [manifest.id, result.digest])));
@@ -205,6 +205,15 @@
         {/each}
       </select>
     </label>
+    {#if evidenceIndex != null && evidenceCount > 1}
+      <div class="evidence-nav" aria-label="Matching examples">
+        <button aria-label="Previous example" disabled={evidenceIndex === 0}
+          onclick={() => moveEvidence(evidenceIndex - 1)}>←</button>
+        <span>{evidenceIndex + 1} / {evidenceCount} examples</span>
+        <button aria-label="Next example" disabled={evidenceIndex + 1 === evidenceCount}
+          onclick={() => moveEvidence(evidenceIndex + 1)}>→</button>
+      </div>
+    {/if}
   </header>
 
   <main class="work-area" bind:this={scene}>
@@ -437,6 +446,9 @@
   .transport { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.35rem; }
   .transport button,.route-heading button { display:grid; place-items:center; min-width:2.5rem; min-height:2.35rem; padding:.25rem .42rem; }
   .difference-controls button { display:flex; gap:.25rem; font-size:.78rem; }
+  .mast:has(.evidence-nav) { flex-wrap:wrap; }
+  .evidence-nav { display:flex; align-items:center; gap:.45rem; font:.7rem var(--mono); }
+  .evidence-nav button { padding-inline:.55rem; }
   .scrubber { display:flex; align-items:center; gap:.55rem; margin-top:.25rem; font:.7rem var(--mono); }
   .scrubber input { width:100%; min-width:0; padding:0; }
   .scrubber span { white-space:nowrap; }
