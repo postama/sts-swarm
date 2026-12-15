@@ -184,6 +184,13 @@ added alongside gameplay rewards where helpful.
 
 ## Evaluation and development priorities
 
+For held-out evaluations within one experiment series, compare compatible
+rounds over the same seed and character population. Use recorded trajectories
+to inspect differences in observations, choices, and outcomes. Once trajectories
+diverge, apparent correspondence by floor or turn is a navigation aid.
+Individual paired examples describe recorded behavior and do not establish
+causation or playing strength.
+
 Establish simulator correctness and basic encoder/training plumbing before
 investing in large-scale reinforcement learning, then prioritize policy/value
 training, MCTS, and self-play driven by real gameplay outcomes (encounter wins,

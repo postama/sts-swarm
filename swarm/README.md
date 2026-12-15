@@ -22,7 +22,9 @@ simulator:
   directly, with search, model, evaluation, and seeds under Advanced
   configuration. Filter by Ascension, choose training or held-out results,
   and plot performance against cumulative runs or elapsed time. The experiment
-  comparison and round details support Markdown and JSON exports.
+  comparison and round details support Markdown and JSON exports. Use
+  **Compare rounds** to review paired held-out evaluations within one series,
+  then open a seed for comparative playback.
 - **Instant Run Inspector:** Replay highlighted runs from the overview or
   choose any completed run in round details. The inspector reconstructs
   gameplay from recorded public action indices and plays it back on an
@@ -207,6 +209,34 @@ The inspector labels each snapshot by its timing. The replay does not carry
 per-action board state, changing hands, historical inventories, or alternate
 map branches. Card type and printed cost come from the structured catalog.
 Only the run summary includes the complete final deck and relics.
+
+### Paired evaluation
+
+Comparison opens on the latest compatible completed rounds. Pick any two
+eligible rounds or swap baseline and comparison. The aggregates use the same
+seed and character pairs on both sides. Rate changes are in percentage points.
+The distribution and seed filters use the difference in floors cleared.
+
+Comparative playback groups records by act and floor and preserves repeated
+visits in order. It uses recorded room and encounter identity where available.
+Within corresponding rooms, it aligns recorded turn numbers and anchors
+actions on structured card, choice, and target information. Each timeline
+position points back to the individual Run Inspector cursors. Different rooms
+can be inspected independently and playback holds a side when its recorded
+actions end. The first, previous, and next difference controls navigate
+changes in recorded observations, choices, resources, and outcomes.
+
+Use Left and Right to step through the comparison, Shift with either arrow
+for turn or room boundaries, Page Up and Page Down for floors, Home to
+restart, and Space to play or pause. On narrower screens, switch the detailed
+scene between rounds while both outcomes stay visible. The replay only loads
+the selected seed pair. Compact results remain available after detailed
+experience leaves the replay window.
+
+The campaign Chrome suite exercises paired evaluation on recorded rounds and
+can capture screenshots when `SWARM_COMPARISON_ARTIFACTS` points to an output
+directory. The alignment unit tests cover repeated rooms, partial recordings,
+and unequal combat lengths.
 
 ## Future Roadmap & Scaling Notes
 
