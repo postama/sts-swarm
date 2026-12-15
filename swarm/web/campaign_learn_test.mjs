@@ -152,7 +152,7 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
     route.find((row) => matchesCombat(row) && row.outcomes[0].hp !== row.outcomes[1].hp) ?? route.find(matchesCombat);
   if (selected) {
     await read(`document.querySelectorAll('${replay} .route button')[${selected.index}].click()`);
-    for (let i = 0; i < 5 && !await read(`!!document.querySelector('${replay} .combat-content')`); i++) {
+    for (let i = 0; i < 15 && await read(`document.querySelectorAll('${replay} .combat-content').length < 2`); i++) {
       await click('[aria-label="Next action"]');
     }
   }

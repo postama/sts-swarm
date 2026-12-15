@@ -25,6 +25,7 @@
   let dialog;
   let title;
   let activeRoute = $state();
+  let routeTrack = $state();
   let scene = $state();
   const ready = $derived(view.length === 2 && view.every((entry) => !entry.pending));
   const alignment = $derived(ready ? alignReplays(...view.map((entry) => entry.playback)) : undefined);
@@ -101,9 +102,15 @@
     if (positions) positions.forEach((index, side) => view[side].playback?.jumpToStep(index));
   });
 
-  $effect(() => {
-    if (activeRoute) activeRoute.scrollIntoView({ block: "nearest", inline: "nearest" });
-  });
+  function revealFloor() {
+    if (!activeRoute || !routeTrack) return;
+    const selected = activeRoute.getBoundingClientRect();
+    const track = routeTrack.getBoundingClientRect();
+    if (selected.left < track.left) routeTrack.scrollLeft += selected.left - track.left - 4;
+    else if (selected.right > track.right) routeTrack.scrollLeft += selected.right - track.right + 4;
+  }
+
+  $effect(revealFloor);
 
   $effect(() => {
     if (floor && scene) scene.scrollTop = 0;
@@ -170,11 +177,12 @@
       const count = entry.combat.turns.length;
       return `${outcomes[entry.combat.outcome] ?? "Encounter recorded"} · ${count} ${count === 1 ? "turn" : "turns"}`;
     }
-    const decision = entry.decisions?.findLast(({ kind }) => ["event", "rest", "smith", "remove", "buy", "neow"].includes(kind));
+    const decision = entry.decisions?.findLast(({ kind }) => ["event", "rest", "smith", "remove", "buy"].includes(kind));
     return decision ? stepLabel(decision, entry) : entry.cleared ? "Room cleared" : "Room recorded";
   }
 </script>
 
+<svelte:window onresize={revealFloor} />
 <svelte:document onvisibilitychange={() => { if (document.hidden) clock.pause(); }} />
 
 <dialog id="paired-inspector" bind:this={dialog} aria-labelledby="paired-inspector-title" oncancel={dismiss} onkeydown={keydown}>
@@ -217,7 +225,7 @@
               onclick={() => move(alignment.route[beat.routeIndex + 1]?.start)}><ReplayIcon name="arrow" /></button>
           </div>
         </div>
-        <nav class="route" aria-label="Jump to recorded floor">
+        <nav class="route" bind:this={routeTrack} aria-label="Jump to recorded floor">
           {#each alignment.route as row, index (index)}
             {@const recorded = row.floors.find(Boolean)}
             {#snippet token()}
@@ -442,7 +450,7 @@
     .back span,.identity :global(svg) { display:none; }
     .mast { justify-content:start; }
     .seed-picker { margin-left:auto; font-size:.65rem; }
-    .seed-picker select { max-width:8rem; font-size:.72rem; padding:.25rem; }
+    .seed-picker select { max-width:min(11rem,47vw); font-size:.72rem; padding:.25rem; }
     .identity p { font-size:.65rem; }
     .transport .group { gap:.22rem; }
     .transport button { min-width:2.35rem; }
