@@ -57,6 +57,43 @@ equivalent campaign phase and healthy contributor capacity. The 16-simulation
 workload reduces the rate of result traffic and permits longer self-play
 windows while preserving the same seed and configuration across views.
 
+## Matched monitoring trials
+
+The diagnostics build ran two passes of the 16-simulation campaign. All
+eight 60-second windows started and ended with the three expected slots
+advertised. Timing was taken from the administrator page. Some windows
+overlapped separate local correctness suites or capacity probes. The
+spread between the two Swarm samples illustrates why a single count gives
+weak evidence about view-specific training impact.
+
+| View | Renderer tasks (ms), pass 1 / 2 | Accepted runs, pass 1 / 2 |
+| --- | ---: | ---: |
+| Background experiments | 713 / 787 | 230 / 232 |
+| Foreground experiments | 847 / 887 | 213 / 226 |
+| Swarm | 744 / 626 | 183 / 224 |
+| Expanded diagnostics | 625 / 708 | 225 / 231 |
+
+These trials spent about 1.0–1.5% of elapsed time in measured administrator
+renderer tasks. Expanded diagnostics stayed within the same range as the
+collapsed view. Repeat counts varied within individual views. This sample
+size and the overlapping local tests leave the effect of page activity on
+self-play throughput uncertain.
+
+A quiet-host check on the final application repeated background and
+expanded diagnostics with 60 seconds of warm-up and 60 seconds of
+measurement. Both views had three healthy slots at both endpoints.
+
+| View | Renderer tasks (ms) | Accepted runs | Runs from 1-slot / 2-slot contributor |
+| --- | ---: | ---: | ---: |
+| Background experiments | 760 | 231 | 82 / 149 |
+| Expanded diagnostics | 702 | 230 | 82 / 148 |
+
+The observed difference was one accepted run. The result supports similar
+throughput in this particular self-play comparison. It leaves throughput
+during training and held-out evaluation open. The 1-simulation baseline and
+16-simulation monitoring trials answer different questions. Use the
+same-workload capacity probes below to compare the VM ceiling.
+
 ## Browser and control ownership
 
 The browser session projects OTP metadata into experiment and capacity
