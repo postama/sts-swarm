@@ -35,7 +35,10 @@ const report = {
   dirty: Boolean(execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim()),
   host: { platform: platform(), arch: arch(), cpu: cpus()[0]?.model, logicalCpus: cpus().length, memoryBytes: totalmem() },
   scope: "Same host, isolated Chrome contexts. Admin page CDP metrics only. Background throttling disabled by the test harness. Throughput is newly observed accepted self-play results, including synchronization lag.",
-  workload: { runs: 1024, rounds: 1, simulations, evalRuns: 0, width: 8, layers: 1, heads: 1, seed: 101 },
+  workload: {
+    mode: "campaign_self_play", character: "all", ascension: 0,
+    runs: 1024, rounds: 1, simulations, evalRuns: 0, width: 8, layers: 1, heads: 1, seed: 101,
+  },
   duration, warmup, repetitions, slots, localSlots, trials: [],
 };
 const service = await serve(await loadSwarmAssets(values["skip-build"]), { attach: attachRelay });
@@ -77,8 +80,12 @@ try {
           if (expectedSlots) await waitFor(async () => (await state()).activeWorkers === expectedSlots, "advertised slots");
           await launchCampaign(devtools, tab, report.workload.runs, { simulations });
           const manifest = await waitFor(async () => (await state()).manifest, "campaign launch");
-          const { chunk_count, start_seed, rounds, simulations: manifestSimulations, eval_runs, width, heads, layers } = manifest;
-          assert.deepEqual({ runs: chunk_count, seed: start_seed, rounds, simulations: manifestSimulations, evalRuns: eval_runs, width, heads, layers }, report.workload);
+          const { workload: mode, character, ascension, chunk_count, start_seed, rounds, simulations: search,
+            eval_runs, width, heads, layers } = manifest;
+          assert.deepEqual({
+            mode, character, ascension, runs: chunk_count, seed: start_seed, rounds,
+            simulations: search, evalRuns: eval_runs, width, heads, layers,
+          }, report.workload);
           if (expectedSlots) await waitFor(async () => (await state()).results.length > 0, "campaign results");
         }
         if (view === "swarm" || view === "diagnostics") {
@@ -95,15 +102,18 @@ try {
           const { metrics } = await devtools.call("Performance.getMetrics", {}, tab.sessionId);
           const peers = await Promise.all(contributors.map(({ sessionId }) =>
             devtools.evaluate(sessionId, `(async () => {
-              const { workers, activeWorkers, connected, joined, otpReady, error, controlFailure, done, connections } = await swarmStatus();
-              return { workers, activeWorkers, connected, joined, otpReady, error, controlFailure, done,
+              const { peerId, workers, activeWorkers, connected, joined, otpReady, error, controlFailure, done, connections } = await swarmStatus();
+              return { peerId, workers, activeWorkers, connected, joined, otpReady, error, controlFailure, done,
                 connections: connections.map(({ channel, rtc, ice }) => ({ channel, rtc, ice })),
                 hidden: document.hidden };
             })()`)));
           return {
             metrics: Object.fromEntries(metrics.map(({ name, value }) => [name, value])),
             completed: current.results.reduce((sum, { summary }) => sum + summary.count, 0),
-            contributors: peers.map((peer, index) => ({ ...peer, requestedSlots: slots[index] })),
+            contributors: peers.map(({ peerId, ...peer }, index) => ({
+              ...peer, requestedSlots: slots[index], acceptedRuns: current.byPeer[peerId] ?? 0,
+            })),
+            localAcceptedRuns: current.byPeer[current.peerId] ?? 0,
             workers: current.activeWorkers, done: current.done, connected: current.connected,
             hidden: await evaluate("document.hidden"), engineVersion: current.engineVersion,
           };
@@ -118,7 +128,8 @@ try {
         return { view, repetition: repetition + 1, browser: browser.product, seconds, timingMs, completed,
           runsPerMinute: completed * 60 / seconds, before, after, expectedSlots,
           comparableAtEndpoints: active && expectedSlots > 0 && !before.done && !after.done &&
-            before.workers === expectedSlots && after.workers === expectedSlots };
+            before.workers === expectedSlots && after.workers === expectedSlots &&
+            [before, after].every(({ contributors }) => contributors.every(({ error }) => !error)) };
       });
       report.trials.push(trial);
       await writeFile(values.output, JSON.stringify(report, null, 2) + "\n");
