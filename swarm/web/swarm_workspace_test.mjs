@@ -74,8 +74,10 @@ try {
     await click(admin, "#swarm-diagnostics summary");
 
     const peers = [];
+    const peerContexts = [];
     for (const slots of [1, 2]) {
       const { browserContextId } = await devtools.call("Target.createBrowserContext");
+      peerContexts.push(browserContextId);
       const url = new URL(workerUrl);
       url.searchParams.set("workers", String(slots));
       peers.push(await devtools.open(url.href, undefined, { browserContextId, init: `
@@ -125,7 +127,7 @@ try {
     }
 
     await click(admin, "#show-experiments");
-    await launchCampaign(devtools, admin, 48);
+    await launchCampaign(devtools, admin, 48, { evalRuns: 3 });
     await until([admin], "first live run and an active lease", ([state]) => state.leaseCount && state.simsPerSec > 0);
     await click(admin, "#show-swarm");
     await until([admin], "live history with multiple completed runs", ([a]) => a.results.length >= 5 && a.leaseCount > 0);
@@ -336,6 +338,17 @@ try {
       const state = await window.swarmStatus?.();
       return state?.otpReady && state.joined && state.workers === 2;
     })()`).catch(() => false), "contributor reconnects after reload", 45_000);
+    const firstUrl = new URL(workerUrl);
+    firstUrl.searchParams.set("workers", "1");
+    const recovered = await devtools.open(firstUrl.href, undefined, { browserContextId: peerContexts[0] });
+    await until([admin, recovered, contributorTab], "both contributors rejoin with the original caches", ([a, b, c]) =>
+      a.connected >= 2 && a.activeWorkers === 3 && b.workers === 1 && c.workers === 2);
+    await waitFor(async () => {
+      const [state] = await reports(devtools, [admin]);
+      const trained = state.experiments.some((entry) => entry.manifest.phase === "train" && entry.training);
+      const evaluated = state.experiments.some((entry) => entry.manifest.phase === "eval" && entry.results.length === 3);
+      return trained && evaluated;
+    }, "genuine learning and held-out evaluation finish with the remote swarm", 90_000);
     console.log("Workspace verified with two isolated contributors, live campaign activity, and a late observer.");
   });
 } finally {

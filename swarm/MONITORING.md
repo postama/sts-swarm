@@ -165,8 +165,11 @@ an already open playback. The release-to-write interval combines transport,
 reassembly and hash verification. UI-ready timings include up to one
 100 ms poll interval.
 
-The workspace suite exercised desktop light and dark themes, tablet, a
-standard mobile viewport and a short mobile viewport. It also verified that
+The workspace suite completed a 48-run self-play round, a signed learning
+report and three held-out evaluations with a compute-free administrator
+and independent one- and two-slot contributors. It exercised desktop
+light and dark themes, tablet, a standard mobile viewport and a short
+mobile viewport. It also verified that
 a canceled viewer could reopen while the OTP transfer remained in flight and
 that an injected quota failure surfaced clearly and could be retried.
 The campaign suite covered cancellation behind a busy replay worker, partial
