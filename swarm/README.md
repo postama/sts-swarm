@@ -37,13 +37,14 @@ simulator:
   research, and investigate which encounters or events most often end runs.
   Detailed card, relic, and run-ending records remain sortable and exportable.
   The paired evaluation tab opens a separate workspace for held-out recordings.
-- **Swarm:** Monitor worker slots and a 60-second rolling aggregate and
-  per-device throughput chart. Opt in to running local Popcorn Web Workers (`N - 1`
-  RAM-aware auto-sized slots) or share a **Worker Invite**
-  (`/?mode=worker&room=…&admin=…&invite=…`) that pins the room's public key and
-  starts compute automatically. Contributors see connection and throughput
-  stats, their session's runs and chunks, running experiments, and controls to
-  pause or change local worker slots.
+- **Swarm:** Follow direct connections between the observing browser and its
+  WebRTC peers. Select a browser to inspect its advertised worker slots,
+  observed leases, recorded chunks, and contribution to rolling throughput.
+  Start, pause, or resize local compute from the same workspace. **Invite
+  device** copies a signed 30-day contributor link that starts compute
+  automatically when opened. The contributor view shows local slot activity,
+  recorded contributions, and current work, with the same compute controls
+  and low-brightness fullscreen screensaver.
 - **Settings** (in the header): Match the device theme or choose light or dark,
   configure room/relay/ICE, inspect the engine version, and manage Ed25519
   key backup/import and the local experiment cache.
@@ -170,6 +171,25 @@ appropriately before public exposure.
   report pins the SHA-256 of a canonical sorted-key JSON rollup (`O(catalog)`
   size per round, independent of run count) served over WebRTC via `PeerBlobs`.
 
+## Swarm readouts
+
+| Readout | Source and scope |
+| --- | --- |
+| Connected peers | Distinct browser sessions with ready mesh links from this browser. The diagram shows these direct links. The same physical machine can host multiple sessions. |
+| Contributing browsers and advertised slots | The local running pool plus fresh compute advertisements from ready peers. Presence publishes nominally every two seconds and also after completed chunks. A ready control connection may advertise no compute. |
+| Active leases | Unexpired assignments this browser has observed for active experiments. An assignment may outlast a disconnected worker or expire before its outcome arrives. Local slot details show the compute engine’s own booting, ready, and running states. |
+| Runs/min | Completed campaign runs over the trailing 60 seconds. The wire rate is rounded to thousandths of a run per second and converted for display. A measured zero includes slots that have never finished a run. Departed or unmeasured peers leave gaps and the aggregate can have partial coverage. |
+| Recorded contribution | Accepted result summaries visible to this browser, attributed by peer session ID. Local totals span the current session and its known experiments. |
+| Experiment activity | Active and paused manifests, completed chunks, observed leases, and this browser’s model-training state. Remote CPU use and remaining times are unavailable. |
+| Metadata | A local indicator when an incoming mesh batch is being applied. Sent manifests, sent results, and sync requests are cumulative mesh-instance counters. |
+| Experience prefetch | The active and pending counts come from the OTP Session snapshot. The panel samples the existing local API every 15 seconds while Technical diagnostics is expanded. Counts cover local prefetch operations including cache checks and peer waits. Interactive replay fetches and remote queues are outside these counts. |
+| Replay evidence | Known retention eligibility comes from the session’s offered digest set. A successful read confirms access at the time of retrieval. The overview never probes the blob cache or reconstructs recordings. Retrieval failures can be retried from the replay view. |
+
+Resizing uses the existing stop/start lifecycle and preserves accepted results.
+Stopping can interrupt in-flight chunks, which can be reassigned after their
+leases expire. The workspace introduces no new wire messages, storage scope,
+or inputs to the engine fingerprint.
+
 ## Pure-AlphaZero Browser Benchmarks & Parity
 
 Measured on Apple M4 Pro (Chrome 158, Popcorn 1.0.2, 4 seeded character
@@ -193,11 +213,15 @@ MIX_OS_CONCURRENCY_LOCK=0 mix test
 MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
 node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
 node web/control_test.mjs --headless --skip-build
+node web/swarm_workspace_test.mjs --headless --skip-build
 node web/resilience_test.mjs --headless --skip-build
 node web/mesh_endurance_test.mjs --headless
 node web/compute_endurance_test.mjs --headless --skip-build
 node web/campaign_learn_test.mjs --headless --skip-build
 ```
+
+Set `SWARM_WORKSPACE_ARTIFACTS` to capture desktop, tablet, and phone
+views of a live campaign with independent contributors.
 
 ### Replay snapshots
 
