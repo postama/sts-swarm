@@ -7,7 +7,7 @@ const blobCoordinatorTarget = "spire_swarm_blob_coordinator";
 export class PeerBlobs {
   #sending = new Map();
   #otpStreams = new Map();
-  #completedBytes = new Map();
+  #outcomes = new Map();
   #closed = false;
   #unsubscribe;
 
@@ -61,8 +61,10 @@ export class PeerBlobs {
     if (this.#closed) throw new Error("Peer transfers closed");
     signal?.throwIfAborted();
     if (result !== "ok") throw expired;
-    const bytes = this.#completedBytes.get(digest) ?? await this.local.getBlob(digest);
-    this.#completedBytes.delete(digest);
+    const outcome = this.#outcomes.get(digest);
+    this.#outcomes.delete(digest);
+    if (outcome?.error) throw outcome.error;
+    const bytes = outcome?.bytes ?? await this.local.getBlob(digest);
     if (!bytes) throw expired;
     return bytes;
   }
@@ -107,10 +109,17 @@ export class PeerBlobs {
       if (!this.#closed) void this.controlVm.cast(blobCoordinatorTarget, ["hash_mismatch", digest]);
       return;
     }
-    if (this.known(digest)) await this.local.putBlob(bytes);
-    this.#completedBytes.set(digest, bytes);
+    let outcome;
+    try {
+      if (this.known(digest)) await this.local.putBlob(bytes);
+      outcome = { bytes };
+    } catch (error) {
+      outcome = { error };
+    }
+    if (this.#closed) return;
+    this.#outcomes.set(digest, outcome);
     this.#otpStreams.delete(digest);
-    if (!this.#closed) void this.controlVm.cast(blobCoordinatorTarget, ["complete", digest]);
+    void this.controlVm.cast(blobCoordinatorTarget, ["complete", digest]);
   }
 
   async #send(channel, digest) {
@@ -152,7 +161,7 @@ export class PeerBlobs {
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
     this.#otpStreams.clear();
-    this.#completedBytes.clear();
+    this.#outcomes.clear();
     void this.controlVm.call(blobCoordinatorTarget, ["reset"]).catch(() => {});
   }
 }
