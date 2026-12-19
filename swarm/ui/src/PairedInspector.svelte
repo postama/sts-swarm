@@ -18,6 +18,7 @@
   const runs = $derived([pair.baseline, pair.comparison]);
   const replayKey = $derived(JSON.stringify(runs.map(({ manifest, result }) => [manifest.id, result.digest])));
   let view = $state.raw([]);
+  let retrieval = $state.raw([]);
   let retry = $state(0);
   let position = $state(0);
   let side = $state(0);
@@ -76,12 +77,16 @@
       }
     });
     view = selected.map(() => ({ pending: true }));
+    retrieval = [];
     position = 0;
     independent = [];
     void loadPairedReplays(session, selected, {
       signal, reuse,
       progress(index, status) {
-        view = view.map((item, i) => i === index ? { ...item, status } : item);
+        // The queued notification can arrive synchronously during this effect.
+        const next = [...untrack(() => retrieval)];
+        next[index] = status;
+        retrieval = next;
       },
       update(index, entry) {
         const playback = entry.trace ? new RunPlayback() : undefined;
@@ -321,7 +326,7 @@
           {#if entry?.pending || !entry}
             <div class="scene-message">
               <h4>Loading Round {run.manifest.round} replay</h4>
-              <RetrievalProgress status={entry?.status} {showDiagnostics} />
+              <RetrievalProgress status={retrieval[index]} {showDiagnostics} />
             </div>
           {:else if entry.error}
             <div class="scene-message" role="alert">

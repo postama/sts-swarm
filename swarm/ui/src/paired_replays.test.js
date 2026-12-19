@@ -9,16 +9,27 @@ test("drops stale successes and failures when the researcher changes seeds", asy
   const current = new AbortController();
   const obsolete = new AbortController();
   const changes = [];
-  const older = loadPairedReplays({ inspect: (id) => stale[Number(id) - 1].promise }, runs, {
+  const stages = [];
+  const callbacks = [];
+  const older = loadPairedReplays({ inspect: (id, _, seed, { onProgress }) => {
+    const index = Number(id) - 1;
+    callbacks[index] = onProgress;
+    onProgress({ stage: index ? "queued" : "receiving" });
+    return stale[index].promise;
+  } }, runs, {
     signal: obsolete.signal, update: (...args) => changes.push(["stale", ...args]),
+    progress: (side, { stage }) => stages.push([side, stage]),
   });
   obsolete.abort();
   await loadPairedReplays({ inspect: (_, chunk, seed) => ({ chunk, seed }) }, runs, {
     signal: current.signal, update: (side, { trace }) => changes.push([side, trace]),
   });
+  callbacks[0]({ stage: "saving" });
+  callbacks[1]({ stage: "requesting" });
   stale[0].resolve({ floors: [] });
   stale[1].reject(new Error("late failure"));
   await older;
+  assert.deepEqual(stages, [[0, "receiving"], [1, "queued"]]);
   assert.deepEqual(changes, [[0, { chunk: 0, seed: 100 }], [1, { chunk: 0, seed: 100 }]]);
 });
 

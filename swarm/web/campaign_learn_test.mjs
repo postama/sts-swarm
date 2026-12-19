@@ -124,12 +124,15 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
   assert.match(await read('document.querySelector(".coverage").textContent'), /Analysis canceled/);
   await read("window.restoreAnalysisWorker()");
   const blockedSeed = expected.at(-1)[0];
-  await read(`(() => {
-    const post = Worker.prototype.postMessage;
-    window.restoreAnalysisWorker = () => { Worker.prototype.postMessage = post; };
-    Worker.prototype.postMessage = function(message, ...args) {
-      if (message?.mode === "playback" && message.seed === ${blockedSeed}) throw new Error("No peers offer this record");
-      return post.call(this, message, ...args);
+  await read(`(async () => {
+    const { ReplayWorker } = await import("/replay.mjs");
+    const inspect = ReplayWorker.prototype.inspect;
+    window.restoreAnalysisWorker = () => { ReplayWorker.prototype.inspect = inspect; };
+    ReplayWorker.prototype.inspect = function(manifest, result, seed, readBlob, options) {
+      const read = seed === ${blockedSeed}
+        ? () => Promise.reject(new Error("No peer started the recording transfer."))
+        : readBlob;
+      return inspect.call(this, manifest, result, seed, read, options);
     };
   })()`);
   await clickText(".patterns button", "Analyze remaining pairs");
@@ -209,10 +212,26 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
     const post = Worker.prototype.postMessage;
     window.restoreComparisonWorker = () => { Worker.prototype.postMessage = post; };
     Worker.prototype.postMessage = function(message, ...args) {
-      if (message?.mode === "playback" && message.manifest?.id === ${JSON.stringify(second.manifest.id)}) {
-        throw new Error("This experience is outside the retained replay window.");
-      }
+      if (message?.mode === "playback") return;
       return post.call(this, message, ...args);
+    };
+  })()`);
+  await click(`[data-pair-seed="${interesting[0]}"]`);
+  await waitFor(() => read(`!!document.querySelector('${replay} [data-retrieval-stage="queued"]')`),
+    "one paired replay reports waiting for the busy replay worker");
+  await click(`${replay} .back`);
+  await read("window.restoreComparisonWorker()");
+  await waitFor(() => read(`!document.querySelector('${replay}')`), "closing the comparison cancels both replays");
+
+  await read(`(async () => {
+    const { ReplayWorker } = await import("/replay.mjs");
+    const inspect = ReplayWorker.prototype.inspect;
+    window.restoreComparisonWorker = () => { ReplayWorker.prototype.inspect = inspect; };
+    ReplayWorker.prototype.inspect = function(manifest, result, seed, readBlob, options) {
+      const read = manifest.id === ${JSON.stringify(second.manifest.id)}
+        ? () => Promise.reject(new Error("This experience is outside the retained replay window."))
+        : readBlob;
+      return inspect.call(this, manifest, result, seed, read, options);
     };
   })()`);
   await click(`[data-pair-seed="${interesting[0]}"]`);
