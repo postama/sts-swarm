@@ -1,18 +1,16 @@
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
-import { inviteLifetimeMs, lockedMessage, signInvite } from "../../signaling/invite.mjs";
+import { inviteLifetimeMs, signInvite } from "../../signaling/invite.mjs";
 import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { defaultArchitecture } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, rememberRoomPin, roomDefaults, roomForbidden, roomSettings, savedRoomPin } from "../../web/room_config.mjs";
 import { OtpMesh } from "../../web/otp_mesh.mjs";
-import { evalId, ManifestState, maxSeriesRounds, roundId, sameManifest, signAdmin, validRoom, wireMessage } from "../../web/protocol.mjs";
+import { evalId, maxSeriesRounds, roundId, signAdmin, validRoom, wireMessage } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
-import { modelRetentionRounds, needsModelBytes, obsoleteBlobs } from "./blob_retention.js";
-import { deferAdvance, resetAdvance } from "./learning_retry.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
 
-const prefetchLimit = 3;
+const sessionTarget = "spire_swarm_session";
 const prefetchStartTimeout = 15_000;
 const modelRetryMs = 5000;
 
@@ -30,9 +28,42 @@ export const initialSettings = {
   ice: localStorage.getItem(iceKey(defaults.signaling, room)) ?? "",
 };
 
+function makeRunView(manifest, observedLive) {
+  const leases = new Map();
+  const results = new Map();
+  const state = {
+    manifest,
+    lifecycle: { status: "active", revision: 0 },
+    training: undefined,
+    results,
+    leases: (now) => [...leases.values()].filter((claim) => claim.expires_at > now),
+    claim: (message, now) => {
+      const expires_at = now + message.ttl_ms;
+      if (state.lifecycle.status !== "active" || results.has(message.chunk_index) ||
+          expires_at <= (leases.get(message.chunk_index)?.expires_at ?? -Infinity)) return false;
+      leases.set(message.chunk_index, { ...message, expires_at });
+      return true;
+    },
+    acceptResult: (message) => {
+      if (results.has(message.chunk_index)) return "duplicate";
+      results.set(message.chunk_index, message);
+      leases.delete(message.chunk_index);
+      return "accepted";
+    },
+  };
+  return {
+    state, start: performance.now(), observedLive, executed: [], duplicates: 0, claimsIssued: 0,
+    locallyRecovered: new Set(),
+  };
+}
+
+function needsModelBytes(run) {
+  return run.state.lifecycle.status !== "canceled" &&
+    (run.end == null || (run.state.manifest.phase === "train" && !run.state.training));
+}
+
 export function createSession(onChange) {
   const peerId = crypto.randomUUID();
-  const replica = new Map();
   const runs = new Map();
   let settings;
   let mesh;
@@ -41,14 +72,8 @@ export function createSession(onChange) {
   const offeredBlobs = new Set();
   const learnedModels = new Map();
   const latestCached = new Set();
-  const trainedRounds = new Map();
-  let pruneAt = Infinity;
-  let pruning = false;
   let latestRequest;
   let nextLatestAt = 0;
-  const pendingPrefetch = new Set();
-  let prefetching = new Set();
-  let nextPrefetchAt = 0;
   let learning;
   let cancelTraining;
   const cachedManifests = new Set();
@@ -67,13 +92,13 @@ export function createSession(onChange) {
   let computeEngine;
   let controlVm;
   let otpStatus;
+  let unsubscribeSession;
   let replay;
   let replays = Promise.resolve();
   let closed = false;
   let initializing = false;
   let busy = false;
   let launching = false;
-  let timer;
   let notification;
   let error = "";
   let selectedId;
@@ -92,7 +117,21 @@ export function createSession(onChange) {
     return engineVersion;
   }).catch((reason) => { error = reason.message; notify(); });
 
+  function syncSessionFlags() {
+    if (!controlVm || closed) return;
+    void controlVm.cast(sessionTarget, ["set_flags", {
+      can_sign: Boolean(credentials),
+      locked,
+      clearing: clearingCache,
+      applying_sync: Boolean(mesh?.applyingSync),
+      busy: busy || launching || initializing,
+      learning: Boolean(learning),
+      has_ready_peers: Boolean(mesh?.ready.size),
+    }]);
+  }
+
   function notify() {
+    syncSessionFlags();
     if (closed || notification !== undefined) return;
     notification = setTimeout(() => {
       notification = undefined;
@@ -100,11 +139,8 @@ export function createSession(onChange) {
     }, 32);
   }
 
-  function revisions() {
-    return [...learnedModels.values()].sort(newestFirst);
-  }
-
   const newestFirst = (a, b) => b.series.localeCompare(a.series) || b.round - a.round;
+  const revisions = () => [...learnedModels.values()].sort(newestFirst);
 
   function snapshot() {
     const now = performance.now();
@@ -166,6 +202,78 @@ export function createSession(onChange) {
     };
   }
 
+  function handleOtpSessionEvent(payload) {
+    if (closed || !payload || typeof payload !== "object") return;
+    if (payload.event === "session_prune_blobs") {
+      void handlePruneBlobs(payload.digests ?? []);
+    } else if (payload.event === "session_prefetch") {
+      void handlePrefetch(payload.digest);
+    } else if (payload.event === "session_prepare_model") {
+      const run = runs.get(payload.manifest_id);
+      if (run && needsModelBytes(run)) prepareModel(run);
+    } else if (payload.event === "session_advance") {
+      cacheLatestRevision();
+      const run = runs.get(payload.manifest_id);
+      if (run && !learning && !busy && !launching && !initializing && !clearingCache && !locked && credentials) {
+        void advance(run);
+      }
+    }
+  }
+
+  async function handlePruneBlobs(obsolete) {
+    if (!obsolete.length || clearingCache) return;
+    for (const digest of obsolete) offeredBlobs.delete(digest);
+    try {
+      await localStore.deleteBlobs(obsolete);
+      for (const digest of obsolete) {
+        if (offeredBlobs.has(digest)) continue;
+        learnedModels.delete(digest);
+        latestCached.delete(digest);
+      }
+      for (const run of runs.values()) {
+        if (!offeredBlobs.has(run.state.manifest.model_revision)) {
+          run.modelBytes = undefined;
+          void controlVm.cast(sessionTarget, ["mark_model_loaded", run.state.manifest.id, false]);
+        }
+      }
+      void controlVm.cast(sessionTarget, ["prune_done", obsolete, true]);
+    } catch (reason) {
+      if (clearingCache) return;
+      for (const digest of obsolete) offeredBlobs.add(digest);
+      localStorageStatus = `Browser cache pruning failed: ${reason.message}`;
+      void controlVm.cast(sessionTarget, ["prune_done", obsolete, false]);
+    } finally {
+      notify();
+    }
+  }
+
+  async function handlePrefetch(digest) {
+    if (!offeredBlobs.has(digest) || clearingCache || closed) {
+      void controlVm.cast(sessionTarget, ["prefetch_done", digest, "error"]);
+      return;
+    }
+    try {
+      await peerBlobs.get(digest, { startTimeoutMs: prefetchStartTimeout });
+      if (closed || clearingCache) return;
+      for (const run of runs.values()) {
+        if (run.waitingForExperience === digest) {
+          run.waitingForExperience = undefined;
+          run.advanceStatus = undefined;
+        }
+      }
+      void controlVm.cast(sessionTarget, ["prefetch_done", digest, "ok"]);
+    } catch (reason) {
+      if (closed || clearingCache) return;
+      if (reason.name === "QuotaExceededError") {
+        localStorageStatus = reason.message;
+        notify();
+        void controlVm.cast(sessionTarget, ["prefetch_done", digest, "quota"]);
+      } else {
+        void controlVm.cast(sessionTarget, ["prefetch_done", digest, "error"]);
+      }
+    }
+  }
+
   function accept(run, message) {
     if (run.state.acceptResult(message) === "duplicate") {
       run.duplicates++;
@@ -177,48 +285,59 @@ export function createSession(onChange) {
 
   async function apply(message, source, cache, receivedAt = Date.now()) {
     const observedLive = source !== "local" && !mesh?.applyingSync;
-    if (message.type === "manifest") {
-      if (message.engine_version !== engineVersion) throw new Error("engine_version_mismatch");
-      const state = await ManifestState.create(message, authority);
-      const previous = replica.get(message.id);
-      if (previous) {
-        if (!sameManifest(previous.manifest, state.manifest)) throw new Error("manifest_conflict");
+    if (source !== "otp") {
+      const res = await controlVm.controlCall(["apply_message", message, receivedAt]);
+      if (!res?.ok) throw new Error(res?.error ?? "invalid_message");
+      if (res.outcome === "ignored") return false;
+      if (res.outcome === "duplicate") {
+        if (message.type === "result") {
+          const run = runs.get(message.manifest_id);
+          if (run) run.duplicates++;
+        }
         return false;
       }
-      replica.set(message.id, state);
-      const run = {
-        state, start: performance.now(), observedLive, executed: [], duplicates: 0, claimsIssued: 0,
-        locallyRecovered: new Set(),
-      };
+    }
+
+    if (message.type === "manifest") {
+      if (runs.has(message.id)) return false;
+      const run = makeRunView(message, observedLive);
       runs.set(message.id, run);
       offeredBlobs.add(message.model_revision);
-      considerPruning(message);
       selectedId ??= message.id;
+      await controlVm.call(sessionTarget, ["record_message", message, peerId, receivedAt]);
       if (source !== "local") await remember(message, run, cache);
-      if (controlVm && source !== "otp") void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
       return true;
     }
+
     const run = runs.get(message.manifest_id);
     if (!run) return false;
-    if (message.type === "claim") {
-      const claimed = run.state.claim(message, receivedAt);
-      if (claimed && controlVm && source !== "otp") void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
-      return claimed;
+    if (message.type === "claim") return run.state.claim(message, receivedAt);
+
+    let applied = false;
+    if (message.type === "lifecycle") {
+      if (message.revision > run.state.lifecycle.revision) {
+        run.state.lifecycle = message;
+        applied = true;
+      }
+    } else if (message.type === "training") {
+      if (!run.state.training) {
+        run.state.training = message;
+        applied = true;
+      }
+    } else {
+      applied = accept(run, message);
+      if (applied || source !== "local") offeredBlobs.add(message.digest);
     }
-    const applied = message.type === "lifecycle" ? await run.state.updateLifecycle(message) :
-      message.type === "training" ? await run.state.acceptTraining(message) : accept(run, message);
-    if (applied && controlVm && source !== "otp") void controlVm.controlCall(["apply_message", message, receivedAt]).catch(() => {});
-    if (message.type === "result") {
-      if (applied || !source) offeredBlobs.add(message.digest);
-      considerPruning(run.state.manifest);
-      if (applied && message.peer_id !== peerId) queuePrefetch(message.digest);
-    }
+
     if (applied) {
-      if (!needsModelBytes(run)) run.modelBytes = undefined;
+      if (!needsModelBytes(run)) {
+        run.modelBytes = undefined;
+        void controlVm.cast(sessionTarget, ["mark_model_loaded", run.state.manifest.id, false]);
+      }
       if (message.type === "result" && !observedLive) run.observedLive = false;
       if (message.type === "training") {
-        rememberTraining(run.state.manifest);
-        resetAdvance(run);
+        run.advanceStatus = undefined;
+        run.waitingForExperience = undefined;
         run.trainingError = undefined;
         const { series_id: series, round, width, heads, layers } = run.state.manifest;
         const { model_revision: digest, optimizer_steps: step } = message;
@@ -230,6 +349,7 @@ export function createSession(onChange) {
         offeredBlobs.add(message.analytics_revision);
         if (!previous || newestFirst(candidate, previous) < 0) learnedModels.set(digest, candidate);
       }
+      await controlVm.call(sessionTarget, ["record_message", message, peerId, receivedAt]);
       if (source !== "local") await remember(message, run, cache);
     }
     return applied;
@@ -261,46 +381,6 @@ export function createSession(onChange) {
     }
   }
 
-  function considerPruning(manifest) {
-    const latest = trainedRounds.get(manifest.series_id) ?? 0;
-    if (manifest.round <= latest - Math.min(modelRetentionRounds, manifest.tactical_replay_rounds)) {
-      pruneAt = Math.min(pruneAt, Date.now());
-    }
-  }
-
-  function rememberTraining({ series_id, round }) {
-    trainedRounds.set(series_id, Math.max(trainedRounds.get(series_id) ?? 0, round));
-    pruneAt = Math.min(pruneAt, Date.now());
-  }
-
-  async function pruneBlobs() {
-    if (pruning || clearingCache || mesh?.applyingSync || Date.now() < pruneAt) return;
-    pruneAt = Infinity;
-    const obsolete = obsoleteBlobs(runs.values(), trainedRounds).filter((digest) => offeredBlobs.has(digest));
-    if (!obsolete.length) return;
-    pruning = true;
-    for (const digest of obsolete) offeredBlobs.delete(digest);
-    try {
-      await localStore.deleteBlobs(obsolete);
-      for (const digest of obsolete) {
-        if (offeredBlobs.has(digest)) continue;
-        learnedModels.delete(digest);
-        latestCached.delete(digest);
-      }
-      for (const run of runs.values()) {
-        if (!offeredBlobs.has(run.state.manifest.model_revision)) run.modelBytes = undefined;
-      }
-    } catch (reason) {
-      if (clearingCache) return;
-      for (const digest of obsolete) offeredBlobs.add(digest);
-      pruneAt = Date.now() + 30_000;
-      localStorageStatus = `Browser cache pruning failed: ${reason.message}`;
-    } finally {
-      pruning = false;
-      notify();
-    }
-  }
-
   function canClearLocalCache() {
     return Boolean(mesh && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
   }
@@ -317,20 +397,15 @@ export function createSession(onChange) {
         latestRequest = undefined;
         nextLatestAt = 0;
         latestCached.clear();
-        pendingPrefetch.clear();
-        prefetching = new Set();
-        nextPrefetchAt = 0;
-        replica.clear();
         runs.clear();
         learnedModels.clear();
         offeredBlobs.clear();
-        trainedRounds.clear();
-        pruneAt = Infinity;
         selectedId = undefined;
         await localStore.clear();
         cachedManifests.clear();
         if (controlVm && authority && engineVersion) {
           await controlVm.controlCall(["configure_replica", authority.room, authority.publicHex, engineVersion]);
+          await controlVm.call(sessionTarget, ["reset"]);
         }
         localStorageStatus = "Browser cache cleared.";
       });
@@ -370,8 +445,9 @@ export function createSession(onChange) {
   }
 
   function openMesh() {
-    const common = {
-      ...settings,
+    mesh = new OtpMesh({
+      ...settings, controlVm,
+      apply: (message, cache, receivedAt) => !clearingCache && apply(message, "otp", cache, receivedAt),
       persistSync: persistCached, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
@@ -395,15 +471,12 @@ export function createSession(onChange) {
       },
       onPeerReady: () => {
         for (const run of runs.values()) {
-          resetAdvance(run);
+          run.advanceStatus = undefined;
+          run.waitingForExperience = undefined;
           run.nextModelAt = 0;
         }
-        pumpPrefetch();
+        void controlVm.cast(sessionTarget, ["on_peer_ready"]);
       },
-    };
-    mesh = new OtpMesh({
-      ...common, controlVm,
-      apply: (message, cache, receivedAt) => !clearingCache && apply(message, "otp", cache, receivedAt),
     });
     notify();
   }
@@ -470,7 +543,8 @@ export function createSession(onChange) {
       else page.searchParams.delete("signaling");
       history.replaceState(null, "", page);
       localStore = new LocalStore({ ...authority, engineVersion: loadedVersion });
-      if (crossOriginIsolated && !controlVm) {
+      if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required.");
+      if (!controlVm) {
         const controlVmUrl = "/control_vm.mjs";
         const { bootControlVm } = await import(/* @vite-ignore */ controlVmUrl);
         if (closed) return;
@@ -488,6 +562,8 @@ export function createSession(onChange) {
           vm.deinit();
           throw new Error(`Popcorn replica configuration failed: ${configured?.error ?? "unknown"}`);
         }
+        await vm.call(sessionTarget, ["configure", { can_sign: Boolean(credentials), auto_tick: true }], { timeoutMs: 10_000 });
+        unsubscribeSession = vm.onEvent(handleOtpSessionEvent);
         controlVm = vm;
         otpStatus = status;
       }
@@ -495,16 +571,13 @@ export function createSession(onChange) {
       try {
         await localStore.prune();
         await restore(await localStore.load());
-        await pruneBlobs();
+        const obsolete = await controlVm.call(sessionTarget, ["obsolete_blobs"]);
+        if (obsolete?.length) await handlePruneBlobs(obsolete);
         localStorageStatus = "Browser cache active.";
       } catch (reason) {
         localStorageStatus = `Browser cache unavailable: ${reason.message}`;
       }
       if (!mesh) openMesh();
-      timer = setInterval(() => {
-        void pruneBlobs();
-        tickLearning();
-      }, 1000);
     } catch (reason) {
       error = reason.message;
     } finally {
@@ -531,7 +604,7 @@ export function createSession(onChange) {
         localStore,
         expectedEngineVersion: loadedVersion,
         acceptResult: (message) => mesh?.enqueue(async () => {
-          if (!clearingCache) await apply(message);
+          if (!clearingCache) await apply(message, "otp");
         }),
         onChange: notify,
         onError: (reason) => { void stop().then(() => { error = reason.message; notify(); }); },
@@ -610,8 +683,7 @@ export function createSession(onChange) {
         const bytes = freshCampaignModel(fields.start_seed, campaignSchemaFor(architecture));
         model_revision = await localStore.putBlob(bytes);
       } else {
-        const revision = starting === "latest" ? revisions()[0] :
-          learnedModels.get(starting);
+        const revision = starting === "latest" ? revisions()[0] : learnedModels.get(starting);
         if (!revision) throw new Error("Choose a learned revision.");
         await loadLearnedModel(revision);
         model_revision = revision.digest;
@@ -688,7 +760,8 @@ export function createSession(onChange) {
       const published = await publish("manifest", next, () => {
         if (completedSeries(seriesId) !== last) throw new Error("This series has already advanced.");
       });
-      if (!published) throw new Error(error || "The swarm is busy. Try again in a moment.");
+      if (!published) throw new Error(error || "Could not extend this series.");
+      return true;
     } finally {
       launching = false;
       notify();
@@ -710,9 +783,7 @@ export function createSession(onChange) {
     if (!revision || latestCached.has(revision.digest)) return;
     const request = loadLearnedModel(revision).then(() => {
       if (latestRequest === request && offeredBlobs.has(revision.digest)) latestCached.add(revision.digest);
-    }).catch(() => {
-      // Retry when the latest revision becomes available.
-    }).finally(() => {
+    }).catch(() => {}).finally(() => {
       if (latestRequest === request) {
         latestRequest = undefined;
         nextLatestAt = Date.now() + modelRetryMs;
@@ -721,43 +792,13 @@ export function createSession(onChange) {
     latestRequest = request;
   }
 
-  function queuePrefetch(digest) {
-    if (credentials && !prefetching.has(digest)) pendingPrefetch.add(digest);
-  }
-
-  function pumpPrefetch() {
-    if (!mesh?.ready.size || clearingCache || closed || !credentials || pruning || Date.now() < nextPrefetchAt) return;
-    const active = prefetching;
-    while (active.size < prefetchLimit && pendingPrefetch.size) {
-      const digest = pendingPrefetch.values().next().value;
-      pendingPrefetch.delete(digest);
-      if (!offeredBlobs.has(digest)) continue;
-      active.add(digest);
-      void peerBlobs.get(digest, { startTimeoutMs: prefetchStartTimeout }).then(() => {
-        if (prefetching !== active || closed) return;
-        for (const run of runs.values()) {
-          if (run.waitingForExperience === digest) resetAdvance(run);
-        }
-      }).catch((reason) => {
-        if (prefetching !== active || closed) return;
-        if (reason.name === "QuotaExceededError") {
-          pendingPrefetch.add(digest);
-          nextPrefetchAt = Date.now() + modelRetryMs;
-          localStorageStatus = reason.message;
-          notify();
-        }
-      }).finally(() => {
-        active.delete(digest);
-        if (prefetching === active) pumpPrefetch();
-      });
-    }
-  }
-
   function prepareModel(run) {
     if (run.modelBytes || run.loadingModel || Date.now() < (run.nextModelAt ?? 0)) return;
+    const id = run.state.manifest.id;
     run.loadingModel = peerBlobs.get(run.state.manifest.model_revision).then((bytes) => {
-      if (closed || runs.get(run.state.manifest.id) !== run || !needsModelBytes(run)) return;
+      if (closed || runs.get(id) !== run || !needsModelBytes(run)) return;
       run.modelBytes = bytes;
+      void controlVm.cast(sessionTarget, ["mark_model_loaded", id, true]);
       notify();
       compute?.schedule();
     }).catch((reason) => {
@@ -809,17 +850,19 @@ export function createSession(onChange) {
         for (let number = Math.max(1, round - state.manifest.tactical_replay_rounds + 1); number <= round; number++) {
           const previous = runs.get(roundId(series_id, number))?.state;
           if (!previous || previous.results.size !== previous.manifest.chunk_count) {
-            deferAdvance(run, Date.now(), `Waiting for Round ${number} results`);
+            const msg = `Waiting for Round ${number} results`;
+            run.advanceStatus = msg;
+            void controlVm.cast(sessionTarget, ["defer_advance", id, msg, null, Date.now()]);
             return;
           }
           for (const result of [...previous.results.values()].sort((a, b) => a.chunk_index - b.chunk_index)) {
             const bytes = await localStore.getBlob(result.digest);
             if (!current()) return;
             if (!bytes) {
+              const msg = `Waiting for experience ${result.digest.slice(0, 8)}`;
               run.waitingForExperience = result.digest;
-              deferAdvance(run, Date.now(), `Waiting for experience ${result.digest.slice(0, 8)}`);
-              queuePrefetch(result.digest);
-              pumpPrefetch();
+              run.advanceStatus = msg;
+              void controlVm.cast(sessionTarget, ["defer_advance", id, msg, result.digest, Date.now()]);
               return;
             }
             const copy = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes.slice();
@@ -850,36 +893,22 @@ export function createSession(onChange) {
           ...next, id: nextRound, round: round + 1, start_seed: start_seed + chunk_count,
         })) throw new Error(error || "Next round manifest pending");
       }
-      if (current()) resetAdvance(run);
+      if (current()) {
+        run.advanceStatus = undefined;
+        run.waitingForExperience = undefined;
+        void controlVm.cast(sessionTarget, ["reset_advance", id]);
+      }
     } catch (reason) {
       if (current()) {
         run.trainingError = reason.message;
-        deferAdvance(run, Date.now(), `Round ${round} will retry`);
+        const msg = `Round ${round} will retry`;
+        run.advanceStatus = msg;
+        void controlVm.cast(sessionTarget, ["defer_advance", id, msg, null, Date.now()]);
         console.warn(`Self-play Round ${round}`, reason);
       }
     } finally {
       learning = undefined;
       notify();
-    }
-  }
-
-  function tickLearning() {
-    if (clearingCache || mesh?.applyingSync) return;
-    cacheLatestRevision();
-    pumpPrefetch();
-    const now = Date.now();
-    for (const run of runs.values()) {
-      const { manifest, lifecycle, training } = run.state;
-      if (lifecycle.status === "canceled") continue;
-      const superseded = manifest.round < (trainedRounds.get(manifest.series_id) ?? 0);
-      if (needsModelBytes(run) && (run.end == null || (credentials && !superseded))) prepareModel(run);
-      if (manifest.phase !== "train" || superseded || closed || locked || !credentials ||
-          busy || launching || initializing || learning || !run.end || now < (run.nextAdvanceAt ?? 0)) continue;
-
-      const { series_id, round, rounds, eval_runs } = manifest;
-      const pendingEvaluation = eval_runs && !runs.has(evalId(series_id, round));
-      const pendingRound = round < rounds && !runs.has(roundId(series_id, round + 1));
-      if (training ? pendingEvaluation || pendingRound : run.modelBytes) void advance(run);
     }
   }
 
@@ -925,12 +954,12 @@ export function createSession(onChange) {
       localStorage.setItem(keyStorage(settings.url.origin, pin.room), JSON.stringify(await exportBackup(imported)));
       credentials = imported;
       adminToken = undefined;
+      syncSessionFlags();
       for (const run of runs.values()) {
         for (const { digest } of run.state.results.values()) {
-          if (offeredBlobs.has(digest)) queuePrefetch(digest);
+          if (offeredBlobs.has(digest)) void controlVm.cast(sessionTarget, ["queue_prefetch", digest]);
         }
       }
-      pumpPrefetch();
       error = "";
     } catch (reason) {
       error = reason.message;
@@ -974,10 +1003,10 @@ export function createSession(onChange) {
     if (event.persisted) return;
     closed = true;
     clearTimeout(notification);
+    unsubscribeSession?.();
     replay?.close();
     cancelTraining?.(new Error("Swarm session closed"));
     peerBlobs?.close();
-    clearInterval(timer);
     compute?.close();
     mesh?.close();
     controlVm?.deinit();

@@ -150,7 +150,8 @@ defmodule SpireSwarm.Mesh do
 
     peer_driver = Keyword.get(opts, :peer_driver, SpireSwarm.Peer.BrowserDriver)
     ice_servers = Keyword.get(opts, :ice_servers, [])
-    rates_fun = Keyword.get(opts, :rates_fun, fn -> [] end)
+    default_rates = List.duplicate(0, Map.get(hello, "workers", 0))
+    rates_fun = Keyword.get(opts, :rates_fun, fn -> default_rates end)
     notify_pid = Keyword.get(opts, :notify_pid)
 
     reconnect_token =
@@ -169,6 +170,7 @@ defmodule SpireSwarm.Mesh do
       peer_driver: peer_driver,
       ice_servers: ice_servers,
       rates_fun: rates_fun,
+      latest_rates: nil,
       notify_pid: notify_pid,
       on_event: Keyword.get(opts, :on_event),
       socket: nil,
@@ -244,7 +246,7 @@ defmodule SpireSwarm.Mesh do
   end
 
   def handle_cast({:publish_presence, rates}, state) do
-    rates_list = if is_list(rates), do: rates, else: state.rates_fun.()
+    rates_list = if is_list(rates), do: rates, else: current_rates(state)
 
     {:ok, presence} =
       Protocol.wire_message("presence", %{
@@ -253,7 +255,7 @@ defmodule SpireSwarm.Mesh do
       })
 
     do_broadcast(state, presence, nil)
-    {:noreply, state}
+    {:noreply, %{state | latest_rates: rates_list}}
   end
 
   # Browser signaling events via Popcorn.JS `{:wasm, ...}`
@@ -406,7 +408,7 @@ defmodule SpireSwarm.Mesh do
     {:ok, presence} =
       Protocol.wire_message("presence", %{
         "peer_id" => state.peer_id,
-        "slot_sims_per_sec_milli" => state.rates_fun.()
+        "slot_sims_per_sec_milli" => current_rates(state)
       })
 
     do_broadcast(state, presence, nil)
@@ -699,6 +701,9 @@ defmodule SpireSwarm.Mesh do
        }}
     )
   end
+
+  defp current_rates(%{latest_rates: rates}) when is_list(rates), do: rates
+  defp current_rates(%{rates_fun: fun}), do: fun.()
 
   defp cancel_timer(nil), do: :ok
   defp cancel_timer(ref), do: Process.cancel_timer(ref)
