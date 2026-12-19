@@ -17,7 +17,10 @@ const modelRetryMs = 5000;
 const params = new URLSearchParams(location.search);
 export const workerInvite = params.get("mode") === "worker" || location.pathname === "/swarm.html";
 export const manual = params.get("manual") === "1";
-export const initialWorkerSlots = workerSlots(navigator, params.get("workers"));
+export const initialWorkerSlots = {
+  ...workerSlots(navigator, params.get("workers")),
+  suggested: workerSlots(navigator).count,
+};
 const defaults = roomDefaults(location, params.get("signaling"));
 const room = params.get("room") ?? defaultRoom;
 const iceKey = (signaling, room) => `spire-ice:${new URL(signaling).origin}/${room}`;
@@ -103,6 +106,7 @@ export function createSession(onChange) {
   let error = "";
   let selectedId;
   let previousRejected = 0;
+  let prefetchOutcome;
   let lastLaunch = 0;
 
   const engineVersionPromise = fetch("/engine-version.json").then(async (response) => {
@@ -155,10 +159,17 @@ export function createSession(onChange) {
     const byPeer = Object.fromEntries([peerId, ...(mesh?.ready.keys() ?? [])].map((id) => [id, 0]));
     const chunkCounts = {};
     let contributedRuns = 0;
-    let activeLeases = false;
+    let leaseCount = 0;
+    const leasesByPeer = Object.create(null);
+    const leasesByManifest = new Map();
     const observedAt = Date.now();
     for (const entry of runs.values()) {
-      activeLeases ||= entry.state.lifecycle.status === "active" && entry.state.leases(observedAt).length > 0;
+      if (entry.state.lifecycle.status === "active") {
+        const leases = entry.state.leases(observedAt);
+        leasesByManifest.set(entry.state.manifest.id, leases.length);
+        leaseCount += leases.length;
+        for (const { peer_id } of leases) leasesByPeer[peer_id] = (leasesByPeer[peer_id] ?? 0) + 1;
+      }
       for (const result of entry.state.results.values()) {
         chunkCounts[result.peer_id] = (chunkCounts[result.peer_id] ?? 0) + 1;
         if (result.peer_id === peerId) contributedRuns += result.summary.count;
@@ -174,6 +185,8 @@ export function createSession(onChange) {
       joined: mesh?.joined ?? false,
       connecting: !locked && Boolean(connecting || (mesh && (!mesh.rtc.socket || mesh.rtc.socket.readyState === WebSocket.CONNECTING))),
       connected: mesh?.ready.size ?? 0,
+      readyPeers: [...(mesh?.ready.keys() ?? [])],
+      applyingSync: Boolean(mesh?.applyingSync),
       runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error, locked,
       canSign: Boolean(credentials && !locked), hasBackup: Boolean(credentials), selectedId,
       engineVersion, engineMismatch: mesh?.engineMismatch,
@@ -181,12 +194,13 @@ export function createSession(onChange) {
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      activeLeases, trainingActive: Boolean(trainingRun), trainingStatus: trainingRun ? learning.status : selectedAdvanceStatus,
+      activeLeases: leaseCount > 0, leaseCount, leasesByPeer, trainingActive: Boolean(trainingRun), trainingStatus: trainingRun ? learning.status : selectedAdvanceStatus,
       trainingManifestId: trainingRun?.state.manifest.id,
       learnedModels: revisions(),
       experiments: [...runs.values()].map(({ state, modelBytes, trainingError,
         observedLive, start, end, claimsIssued }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
+        leaseCount: leasesByManifest.get(state.manifest.id) ?? 0,
         training: state.training, modelReady: Boolean(modelBytes), trainingError, claimsIssued,
         elapsedSeconds: observedLive ? ((end ?? now) - start) / 1000 : null,
       })),
@@ -261,10 +275,12 @@ export function createSession(onChange) {
           run.advanceStatus = undefined;
         }
       }
+      prefetchOutcome = "ok";
       void controlVm.cast(sessionTarget, ["prefetch_done", digest, "ok"]);
     } catch (reason) {
       if (closed || clearingCache) return;
-      if (reason.name === "QuotaExceededError") {
+      prefetchOutcome = reason.name === "QuotaExceededError" ? "quota" : "error";
+      if (prefetchOutcome === "quota") {
         localStorageStatus = reason.message;
         notify();
         void controlVm.cast(sessionTarget, ["prefetch_done", digest, "quota"]);
@@ -400,6 +416,7 @@ export function createSession(onChange) {
         runs.clear();
         learnedModels.clear();
         offeredBlobs.clear();
+        prefetchOutcome = undefined;
         selectedId = undefined;
         await localStore.clear();
         cachedManifests.clear();
@@ -973,20 +990,32 @@ export function createSession(onChange) {
     notify();
   }
 
-  function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor }) {
+  function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor, onRetrieval }) {
     async function readBlob(digest, activeSignal = signal) {
       activeSignal?.throwIfAborted();
       if (!offeredBlobs.has(digest)) throw new Error("This experience or model is outside the retained replay window.");
-      return peerBlobs.get(digest, { signal: activeSignal });
+      try {
+        onRetrieval?.(true);
+        return await peerBlobs.get(digest, { signal: activeSignal });
+      } catch (reason) {
+        if (reason.name === "QuotaExceededError") {
+          localStorageStatus = reason.message;
+          notify();
+        }
+        throw reason;
+      } finally {
+        if (!activeSignal?.aborted) onRetrieval?.(false);
+      }
     }
 
     const operation = replays.then(async () => {
       signal.throwIfAborted();
-      if (closed || !localStore || clearingCache) throw new Error("The swarm is unavailable.");
+      if (locked || (workerInvite && !credentials) || closed || !localStore || clearingCache) throw new Error("The swarm is unavailable.");
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required for replay.");
       const state = runs.get(manifestId)?.state;
       const result = state?.results.get(chunkIndex);
       if (!result) throw new Error("This chunk has no verified result.");
+      if (!offeredBlobs.has(result.digest)) throw new Error("This experience is outside the retained replay window.");
       if (!replay) {
         const moduleUrl = "/replay.mjs";
         const { ReplayWorker } = await import(/* @vite-ignore */ moduleUrl);
@@ -1015,8 +1044,18 @@ export function createSession(onChange) {
   return {
     snapshot, connect, start, stop, launch, extendSeries, lifecycle, invite, select, inspect, importKey, clearLocalCache,
     dismissError: () => { error = ""; notify(); },
+    async retrievalStatus() {
+      if (!credentials || locked || !otpStatus || clearingCache) return;
+      const state = await controlVm.call(sessionTarget, controlVm.atom("state_snapshot"), { timeoutMs: 3000 });
+      if (Number.isInteger(state?.prefetching) && Number.isInteger(state?.pending_prefetch)) {
+        return { active: state.prefetching, pending: state.pending_prefetch, outcome: prefetchOutcome };
+      }
+    },
     replayAvailability: (digest) => offeredBlobs.has(digest),
-    loadAnalytics: async (digest) => JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest))),
+    async loadAnalytics(digest) {
+      if (locked || (workerInvite && !credentials)) throw new Error("Analytics is unavailable in contributor mode.");
+      return JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest)));
+    },
     backup: () => exportBackup(credentials),
     diagnostics: async () => ({
       ...snapshot(), paths: await mesh?.rtc.paths() ?? [], connections: mesh?.rtc.connections() ?? [],

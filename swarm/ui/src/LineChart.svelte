@@ -9,7 +9,7 @@
 
   Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointElement, Tooltip);
 
-  let { label, labels = [], series, metric, xTitle, details, linear = false, xFormat } = $props();
+  let { label, labels = [], series, metric, xTitle, details, linear = false, xFormat, compact = false } = $props();
   let canvas;
   let chart = $state.raw();
   const hidden = new SvelteSet();
@@ -106,7 +106,7 @@
   });
 </script>
 
-<div class="relative h-56 overflow-hidden sm:h-76">
+<div class={compact ? "relative h-44 overflow-hidden" : "relative h-56 overflow-hidden sm:h-76"}>
   <canvas bind:this={canvas} aria-label={label}>{label}</canvas>
 </div>
 

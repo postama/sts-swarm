@@ -249,7 +249,6 @@
   .panel canvas { @apply px-2 pb-2; }
   .panel.padded { @apply p-4 sm:p-5; }
   .padded .panel-heading, dialog .panel-heading { @apply p-0 pb-4; }
-  .worker-card { @apply mb-0 p-4; }
   .badge { @apply inline-flex items-center whitespace-nowrap rounded-sm px-1.5 py-0.5 text-xs font-medium; background: var(--surface-raised); color: var(--secondary); }
   .badge.positive, .badge.emerald { background: var(--accent-wash); color: var(--accent); }
   .badge.amber { background: var(--warning-wash); color: var(--warning); }

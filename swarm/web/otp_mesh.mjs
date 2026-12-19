@@ -65,6 +65,7 @@ export class OtpMesh {
         void this.enqueue(async () => {
           const cache = { messages: [], manifests: new Set() };
           this.#applyingSync = true;
+          this.onChange?.();
           try {
             for (const msg of messages) {
               await this.apply(msg, cache, Date.now());

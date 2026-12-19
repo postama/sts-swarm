@@ -8,9 +8,10 @@ export function swarmStatus(report, { online, contributor }) {
   }
   if (!linked) return { label: "Connecting", tone: "warning" };
   if (!contributor && !report.canSign) return { label: "Read-only", tone: "warning" };
-  if (report.trainingActive || report.activeLeases || report.slots?.some(({ status }) => status === "Running")) {
+  if (report.trainingActive || report.slots?.some(({ status }) => status === "Running")) {
     return { label: "Computing", tone: "positive" };
   }
+  if (report.activeLeases) return { label: "Work assigned", tone: "positive" };
   if (report.initializing) return { label: "Starting compute", tone: "warning" };
   return report.activeWorkers
     ? { label: "Compute ready", tone: "positive" }
@@ -18,5 +19,5 @@ export function swarmStatus(report, { online, contributor }) {
 }
 
 export function deviceAndSlotCounts({ connected, activeWorkers }) {
-  return `${connected} other ${connected === 1 ? "device" : "devices"} · ${activeWorkers} ${activeWorkers === 1 ? "slot" : "slots"}`;
+  return `${connected} other ${connected === 1 ? "peer" : "peers"} · ${activeWorkers} ${activeWorkers === 1 ? "slot" : "slots"}`;
 }

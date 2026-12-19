@@ -2,10 +2,12 @@ export function runsPerMinute(value) {
   return Number.isFinite(value) ? value * 60 : null;
 }
 
+const rateFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+
 export function runRateLabel(value) {
   if (value == null) return "—";
   if (value > 0 && value < 0.1) return "<0.1";
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value);
+  return rateFormat.format(value);
 }
 
 export function swarmCapacity(report) {

@@ -198,7 +198,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     const status = document.querySelector(".connection-status");
     const nav = document.querySelector("nav[aria-label=Primary]");
     return innerWidth === 1440 && innerHeight === 900 && document.documentElement.scrollWidth === innerWidth &&
-      status.checkVisibility() && /Connected · no compute.*0 other devices · 0 slots/s.test(status.textContent) &&
+      status.checkVisibility() && /Connected · no compute.*0 other peers · 0 slots/s.test(status.textContent) &&
       [...nav.querySelectorAll("button")].map((button) => button.textContent.trim()).join(",") === "Experiments,Insights,Swarm" &&
       nav.getBoundingClientRect().top < 30 &&
       !document.querySelector("#export-comparison, #chart-ascension, #chart-source");
@@ -751,7 +751,6 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(campaign.manifest.simulations, 1);
   assert.equal(campaign.manifest.workload, "campaign_self_play");
   await click(contributor, "show-swarm");
-  await click(contributor, "show-contribute");
   const noWasm = `!performance.getEntriesByType("resource").some(({ name }) =>
     new URL(name).pathname.includes("/rust_wasm/"))`;
   assert.equal(await evaluate(contributor, noWasm), true);
@@ -776,10 +775,8 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     assert.deepEqual(peerIds, [peerId]);
     assert.equal(simsPerSec, snapshots[0].simsPerSec);
   }
-  await click(contributor, "show-workers");
-  await waitFor(() => evaluate(contributor, 'document.querySelectorAll(".worker-card").length === 1'),
-    "one local worker card renders while contributing", 10_000);
-  await click(contributor, "show-contribute");
+  await waitFor(() => evaluate(contributor, 'document.querySelectorAll(".device-node").length === 1'),
+    "one local browser node renders while contributing", 10_000);
   assert.equal(await evaluate(contributor, noWasm), false);
   await click(contributor, "stop-contributing");
   await until([contributor], "stopping returns to control and preserves the result", ([view]) =>

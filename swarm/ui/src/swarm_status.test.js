@@ -14,7 +14,7 @@ test("swarm status distinguishes relay, access, and compute activity", () => {
   assert.equal(status({}), "Connected · no compute");
   assert.equal(status({ activeWorkers: 1, simsPerSec: 2 }), "Compute ready");
   assert.equal(status({ activeWorkers: 1, slots: [{ status: "Running" }] }), "Computing");
-  assert.equal(status({ activeWorkers: 2, activeLeases: true }), "Computing");
+  assert.equal(status({ activeWorkers: 2, activeLeases: true }), "Work assigned");
   assert.equal(status({ initializing: true }), "Starting compute");
   assert.equal(status({ trainingActive: true }), "Computing");
   assert.equal(status({ canSign: false }), "Read-only");
@@ -22,5 +22,5 @@ test("swarm status distinguishes relay, access, and compute activity", () => {
   assert.equal(status({ locked: true, error: "Forbidden" }), "Swarm locked");
   assert.equal(status({ engineMismatch: true }), "Engine mismatch");
   assert.equal(status({ error: "Could not start engine" }), "Swarm error");
-  assert.equal(deviceAndSlotCounts({ connected: 1, activeWorkers: 2 }), "1 other device · 2 slots");
+  assert.equal(deviceAndSlotCounts({ connected: 1, activeWorkers: 2 }), "1 other peer · 2 slots");
 });

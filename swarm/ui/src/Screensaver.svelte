@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
-  import { formatThroughput, rate, shortExperiment } from "./metrics.js";
+  import { rate, shortExperiment } from "./metrics.js";
+  import { runRateLabel, runsPerMinute } from "./swarm_metrics.js";
   import { inProgressWork, wakeLockLabels } from "./wake_lock.js";
 
   let { report, working, wakeLockStatus } = $props();
@@ -117,7 +118,7 @@
       {#if training}
         <p>{work ? `Training Round ${work.manifest.round}/${work.manifest.rounds}` : report.trainingStatus}</p>
       {:else if working && (report.workers > 0 || report.initializing)}
-        <p>Contributing · {formatThroughput(device ? rate(device) : 0)} sims/s</p>
+        <p>Contributing · {report.workers} slots · {runRateLabel(device ? runsPerMinute(rate(device)) : null)} runs/min</p>
       {:else if working}
         <p>Experiment in progress</p>
       {:else}

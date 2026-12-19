@@ -26,3 +26,28 @@ test("combining local and remote compute does not change subsequent mesh snapsho
   }
   assert.deepEqual(mesh.computePeers(), [remote]);
 });
+
+test("metadata application is observable until the incoming batch is persisted", async (t) => {
+  const persisted = Promise.withResolvers();
+  let receive;
+  const observations = [];
+  const mesh = new OtpMesh({
+    controlVm: {
+      onEvent(listener) { receive = listener; return () => {}; },
+      async controlCall() {},
+    },
+    hello: { peer_id: "local" },
+    url: "ws://localhost/room",
+    apply: async () => {},
+    persistSync: () => persisted.promise,
+    onChange: () => observations.push(mesh.applyingSync),
+  });
+  t.after(() => mesh.close());
+  receive({ event: "mesh_sync_batch", messages: [{ type: "result" }] });
+  await Promise.resolve();
+  assert.equal(mesh.applyingSync, true);
+  assert.deepEqual(observations, [true]);
+  persisted.resolve();
+  await mesh.enqueue(() => {}, { notify: false });
+  assert.deepEqual(observations, [true, false]);
+});

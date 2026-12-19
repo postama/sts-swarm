@@ -2,20 +2,19 @@
   import { onMount, tick } from "svelte";
   import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import Experiments from "./Experiments.svelte";
-  import LineChart from "./LineChart.svelte";
+  import Swarm from "./Swarm.svelte";
+  import { swarmCapacity } from "./swarm_metrics.js";
   import Screensaver from "./Screensaver.svelte";
   import Insights from "./Insights.svelte";
   import SwarmIcon from "./SwarmIcon.svelte";
   import WorkerView from "./WorkerView.svelte";
   import { lockedMessage } from "../../signaling/invite.mjs";
-  import { formatThroughput, rate, short, throughputData } from "./metrics.js";
   import { createSession, initialSettings, initialWorkerSlots, manual, workerInvite } from "./session.js";
   import { deviceAndSlotCounts, swarmStatus } from "./swarm_status.js";
   import { appearance, setAppearance } from "./theme.svelte.js";
   import { createWakeLockController, shouldHoldWakeLock, wakeLockLabels } from "./wake_lock.js";
 
   let page = $state(manual ? "settings" : workerInvite ? "swarm" : "experiments");
-  let swarmPage = $state(workerInvite ? "contribute" : "workers");
   let online = $state(navigator.onLine);
   let detail = $state();
   let insightsFrom = $state();
@@ -40,13 +39,7 @@
   const analytics = new SvelteMap();
   const analyticsRequests = new SvelteSet();
   $effect(() => { if (report.clearingCache) analytics.clear(); });
-  let chart = $derived(throughputData(samples));
-  let recentPeers = $derived([...new Map(samples.flatMap(({ workers }) =>
-    workers.map((peer) => [peer.peerId, peer]))).values()]);
-  let workerCards = $derived([
-    ...report.compute,
-    ...recentPeers.filter((peer) => !report.compute.some(({ peerId }) => peerId === peer.peerId)),
-  ]);
+  let capacity = $derived(swarmCapacity(report));
 
   const navigation = [
     { id: "experiments", label: "Experiments" },
@@ -57,6 +50,14 @@
   function navigate(view) {
     page = view;
     detail = undefined;
+    inviteUrl = "";
+    copyStatus = "";
+  }
+
+  async function showDiagnostics() {
+    navigate("swarm");
+    await tick();
+    document.querySelector("#swarm-diagnostics summary")?.focus();
   }
 
   function updateOnline() {
@@ -66,8 +67,8 @@
   function capture() {
     const at = Date.now();
     samples = [...samples.filter((sample) => at - sample.at < 60_000).slice(-59), {
-      at, workers: report.compute, aggregate: report.simsPerSec,
-      peers: Object.fromEntries(report.compute.map((peer) => [peer.peerId, rate(peer)])),
+      at, aggregate: capacity.aggregate,
+      peers: Object.fromEntries(capacity.devices.filter(({ rate }) => rate != null).map(({ peerId, rate }) => [peerId, rate])),
     }];
   }
 
@@ -99,20 +100,25 @@
   }
 
   async function copyInvite() {
+    inviteUrl = "";
+    copyStatus = "";
+    let href;
     try {
-      inviteUrl = await session.invite();
+      href = await session.invite();
     } catch {
-      inviteUrl = "";
-      copyStatus = "Could not sign a Worker Invite.";
+      copyStatus = "Could not sign a worker invite.";
       return;
     }
-    if (!inviteUrl) return;
+    if (!href || page !== "swarm") return;
     try {
-      await navigator.clipboard.writeText(inviteUrl);
-      copyStatus = "Worker invite copied.";
+      await navigator.clipboard.writeText(href);
+      copyStatus = "Worker invite copied. Open the link in another browser to start contributing.";
     } catch {
-      copyStatus = "Select and copy the link below.";
+      if (page !== "swarm") return;
+      inviteUrl = href;
+      copyStatus = "Copy the link below and open it in another browser to start contributing.";
       await tick();
+      inviteField?.focus();
       inviteField?.select();
     }
   }
@@ -164,7 +170,7 @@
 
 {#snippet screensaverControls()}
   <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-    <button onclick={enterScreensaver}>Fullscreen screensaver</button>
+    <button id="enter-screensaver" onclick={enterScreensaver}>Fullscreen screensaver</button>
     <p class="muted text-sm" role="status">{wakeLockLabels[wakeLockStatus]}</p>
   </div>
   {#if fullscreenError}<p class="muted mt-2 text-sm" role="status">{fullscreenError}</p>{/if}
@@ -202,16 +208,16 @@
 </header>
 
 {#if workerInvite && !report.canSign}
-  <WorkerView {report} {session} {samples} {lockedMessage} {screensaverControls}
-    maxSlots={initialWorkerSlots.max} bind:count />
+  <WorkerView {report} {session} {lockedMessage} {screensaverControls}
+    slots={initialWorkerSlots} bind:count />
 {:else}
   <main class="workspace" id="workspace" tabindex="-1">
     {#if copyStatus}
       <div class="notice" role="status">
         <div class="notice-line">{copyStatus}
-          <button class="text-button" aria-label="Dismiss invite notice" onclick={() => { copyStatus = ""; }}>Dismiss</button>
+          <button class="text-button" aria-label="Dismiss invite notice" onclick={() => { copyStatus = ""; inviteUrl = ""; }}>Dismiss</button>
         </div>
-        {#if inviteUrl && copyStatus !== "Worker invite copied."}
+        {#if inviteUrl}
           <input bind:this={inviteField} id="invite-url" aria-label="Worker invite URL" readonly value={inviteUrl} onclick={(event) => event.currentTarget.select()} />
         {/if}
       </div>
@@ -235,91 +241,18 @@
 
     {#if page === "experiments"}
       <div id="experiments">
-        <Experiments {report} {session} {detail} openDetail={(id) => { detail = id; session.select(id); }}
+        <Experiments {report} {session} {detail} {showDiagnostics} openDetail={(id) => { detail = id; session.select(id); }}
           closeDetail={() => { detail = undefined; }}
-          showCompute={() => { navigate("swarm"); swarmPage = "contribute"; }}
-          showWorkers={() => { navigate("swarm"); swarmPage = "workers"; void copyInvite(); }}
+          showCompute={async () => { navigate("swarm"); await tick(); document.getElementById("worker-count")?.focus(); }}
+          showWorkers={() => { navigate("swarm"); void copyInvite(); }}
           showInsights={(ascension, series) => { navigate("insights"); insightsFrom = { ascension, series }; }} />
       </div>
     {:else if page === "insights"}
-      <Insights {report} {session} {analytics} {analyticsRequests} initialFilters={insightsFrom} saveFilters={(filters) => { insightsFrom = filters; }} showExperiments={() => navigate("experiments")} />
+      <Insights {report} {session} {showDiagnostics} {analytics} {analyticsRequests} initialFilters={insightsFrom} saveFilters={(filters) => { insightsFrom = filters; }} showExperiments={() => navigate("experiments")} />
     {:else if page === "swarm"}
-      <header class="page-head">
-        <div><h1>Swarm</h1><p class="muted">{deviceAndSlotCounts(report)}</p></div>
-        <button id="invite" disabled={!report.canSign} onclick={copyInvite}>Copy worker invite</button>
-      </header>
-      <div class="section-nav" role="group" aria-label="Swarm views">
-        <button id="show-workers" aria-pressed={swarmPage === "workers"} onclick={() => { swarmPage = "workers"; }}>Workers</button>
-        <button id="show-contribute" aria-pressed={swarmPage === "contribute"} onclick={() => { swarmPage = "contribute"; }}>Contribute</button>
-      </div>
-      {#if swarmPage === "workers"}
-        <div id="worker-view">
-          <section class="panel">
-            <div class="panel-heading">
-              <div><h2>Per-Worker Throughput <span class="muted">(sims/s)</span></h2><p class="muted">60-second rolling rate</p></div>
-            </div>
-            <LineChart label="Aggregate and per-worker simulation throughput" labels={chart.labels} series={chart.series} />
-          </section>
-          <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Compute peers">
-            {#each workerCards as peer (peer.peerId)}
-              {@const live = report.compute.some(({ peerId }) => peerId === peer.peerId)}
-              <article class="panel worker-card">
-                <div class="flex items-center justify-between gap-3">
-                  <h2 class="font-mono" title={peer.peerId}>{short(peer.peerId)}</h2>
-                  <span class="badge {live ? "emerald" : "slate"}">{live ? "Online" : "Recently seen"}</span>
-                </div>
-                <p class="muted mt-2">{peer.runtime}{peer.peerId === report.peerId ? " · This browser" : ""}</p>
-                <dl class="mt-4 grid grid-cols-3 gap-2">
-                  <div><dt>Slots</dt><dd>{peer.workers}</dd></div>
-                  <div><dt>sims/s</dt><dd>{live ? formatThroughput(rate(peer)) : "—"}</dd></div>
-                  <div><dt>Chunks</dt><dd>{report.chunkCounts[peer.peerId] ?? 0}</dd></div>
-                </dl>
-              </article>
-            {:else}
-              <div class="panel empty sm:col-span-2 xl:col-span-3">
-                <p>No worker slots are available. Use an invite to add a device, or contribute from here.</p>
-                <button class="mt-3" onclick={() => { swarmPage = "contribute"; }}>Set up local compute</button>
-              </div>
-            {/each}
-          </section>
-        </div>
-      {:else}
-        <section class="panel padded">
-          <div class="panel-heading">
-            <div><h2>Browser compute</h2><p id="status" class="muted" class:loading={report.initializing} role="status">{report.error || (report.initializing ? "Booting Popcorn workers…" : report.workers ? "Contributing to the swarm" : "Compute is off")}</p></div>
-            <span class="badge {report.workers ? "emerald" : report.initializing ? "amber" : "slate"}">{report.workers ? "Enabled" : report.initializing ? "Starting" : "Off"}</span>
-          </div>
-          <div class="flex flex-wrap items-end gap-3">
-            <label>Worker slots<select id="worker-count" bind:value={count} disabled={report.workers > 0 || report.initializing}>
-              {#each Array.from({ length: initialWorkerSlots.max }, (_, index) => index + 1) as slots}
-                <option value={slots}>{slots}</option>
-              {/each}
-            </select></label>
-            {#if report.workers}
-              <button id="stop-contributing" onclick={() => session.stop()}>Stop contributing</button>
-            {:else}
-              <button id="start-contributing" class="primary" disabled={!report.publicKey || report.busy || report.initializing}
-                onclick={() => session.start(count)}>Start contributing</button>
-            {/if}
-          </div>
-          {@render screensaverControls()}
-        </section>
-        <section class="panel padded" aria-label="Local worker slots">
-          <div class="panel-heading">
-            <div><h2>Worker slots</h2><p class="muted">{report.replacementBoots ?? 0} VM replacements</p></div>
-          </div>
-          {#if report.chunkWarning}<p class="muted" role="status">{report.chunkWarning}</p>{/if}
-          <ul class="divided-list">
-            {#each report.slots ?? [] as slot, index}
-              <li class="flex flex-wrap justify-between gap-3 py-3">
-                <span>Slot {index + 1}</span><span class="muted">{slot.status} · {formatThroughput(slot.rate)} sims/s</span>
-              </li>
-            {:else}
-              <li class="muted py-3">No local slots are running.</li>
-            {/each}
-          </ul>
-        </section>
-      {/if}
+      <Swarm {report} {session} {capacity} {samples} slots={initialWorkerSlots} bind:count
+        {screensaverControls} {copyInvite} showSettings={() => navigate("settings")}
+        showExperiment={(id) => { navigate("experiments"); detail = id; session.select(id); }} />
     {:else}
       <header class="page-head">
         <div><h1>Settings</h1><p class="muted">Appearance, connection, and experiment storage.</p></div>
