@@ -15,7 +15,7 @@
   import { ascensionsFor, comparisonData, evalAvailable, filterExperiments, groupSeries, metricsFor, overlayData,
     runProgress, runStatus, seriesLifecycleRuns, seriesPreset, shortExperiment, statusTone } from "./metrics.js";
 
-  let { report, session, detail, openDetail, closeDetail, showCompute, showWorkers, showInsights } = $props();
+  let { report, session, detail, openDetail, closeDetail, showCompute, showWorkers, showDiagnostics, showInsights } = $props();
   let selected = $derived(report.experiments.find(({ manifest }) => manifest.id === detail));
   let inspected = $state.raw();
   let paired = $state.raw();
@@ -372,7 +372,7 @@
   {#await import("./PairedEvaluation.svelte")}
     <p role="status" class="muted">Opening paired evaluation…</p>
   {:then { default: PairedEvaluation }}
-    <PairedEvaluation {session} entries={pairedEntries} initial={paired.initial} initialRun={paired.initialRun}
+    <PairedEvaluation {session} {showDiagnostics} entries={pairedEntries} initial={paired.initial} initialRun={paired.initialRun}
       title={paired.title} close={closePaired} />
   {:catch}
     <p role="alert">Paired evaluation could not be opened. <button onclick={closePaired}>Back</button></p>
@@ -381,7 +381,7 @@
 
 {#if inspected}
   {#key inspected}
-    <RunInspector {session} manifest={inspected.manifest} chunk={inspected.chunk} initialTrace={inspected.trace}
+    <RunInspector {session} {showDiagnostics} manifest={inspected.manifest} chunk={inspected.chunk} initialTrace={inspected.trace}
       initialStep={inspected.step} close={() => { inspected = undefined; }}
       compare={inspectedPair ? (position) => compareRounds(inspected.manifest.series_id, inspected.manifest.id, {
         ...inspected, ...position, seed: inspected.manifest.start_seed + inspected.chunk,

@@ -12,7 +12,7 @@
   import { loadPairedReplays } from "./paired_replays.js";
   import { RunPlayback } from "./run_playback.svelte.js";
 
-  let { session, pairs, pair, initialRun, initialPosition, evidenceIndex, evidenceCount, moveEvidence, choose, close } = $props();
+  let { showDiagnostics, session, pairs, pair, initialRun, initialPosition, evidenceIndex, evidenceCount, moveEvidence, choose, close } = $props();
   const labels = ["Baseline", "Comparison"];
   const runs = $derived([pair.baseline, pair.comparison]);
   const replayKey = $derived(JSON.stringify(runs.map(({ manifest, result }) => [manifest.id, result.digest])));
@@ -323,6 +323,7 @@
             <div class="scene-message" role="alert">
               <h4>{entry.error.title}</h4><p>{entry.error.detail}</p>
               <button onclick={() => { retry++; }}>Retry replays</button>
+              {#if showDiagnostics}<button class="text-button" onclick={showDiagnostics}>Swarm diagnostics</button>{/if}
             </div>
           {:else if current?.step}
             {#if divergent}
@@ -387,7 +388,7 @@
 </dialog>
 
 {#if inspected}
-  <RunInspector {session} manifest={inspected.manifest} chunk={inspected.chunk}
+  <RunInspector {session} {showDiagnostics} manifest={inspected.manifest} chunk={inspected.chunk}
     initialTrace={inspected.trace} initialStep={inspected.step} backLabel="Comparison"
     close={() => { inspected = undefined; }} />
 {/if}

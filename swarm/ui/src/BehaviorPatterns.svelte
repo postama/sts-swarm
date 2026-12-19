@@ -93,14 +93,14 @@
     <div class="coverage" role="status">
       <progress class="research-progress" aria-label="Replay pairs processed" value={statuses.size} max={pairs.length || 1}></progress>
       <strong>{statuses.size} of {pairs.length} pairs processed</strong>
-      <span>{counts.analyzed} analyzed · {counts.outside} outside replay window · {counts.unavailable} unavailable · {counts.failed} failed</span>
+      <span>{counts.analyzed} analyzed · {counts.outside} outside replay window · {counts.unavailable} could not be retrieved · {counts.failed} failed</span>
       {#if counts.analyzed !== pairs.length}
         <small>{stopped ? "Analysis canceled. " : ""}Findings reflect partial coverage.</small>
       {/if}
       {#if !running && elapsed > 0}<small>Last pass {(elapsed / 1000).toFixed(2)} s</small>{/if}
     </div>
   {:else if !available}
-    <p class="muted scope">Detailed evidence requires both recordings to be in the replay window.</p>
+    <p class="muted scope">Detailed evidence requires both recordings to be eligible and retrievable.</p>
   {/if}
 
   {#if findings.some(({ affected }) => affected === 1)}

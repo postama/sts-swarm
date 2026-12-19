@@ -134,7 +134,7 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
   })()`);
   await clickText(".patterns button", "Analyze remaining pairs");
   await waitFor(() => read(`document.querySelector(".coverage").textContent.includes("${expected.length - 1} analyzed") &&
-    document.querySelector(".coverage").textContent.includes("1 unavailable") &&
+    document.querySelector(".coverage").textContent.includes("1 could not be retrieved") &&
     document.querySelector(".coverage").textContent.includes("Last pass")`), "partial results include the missing replay");
   await read("window.restoreAnalysisWorker()");
   const sampleMemory = async () => {
@@ -145,7 +145,7 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
   const partialHeapKiB = await sampleMemory();
   await clickText(".patterns button", "Analyze remaining pairs");
   await waitFor(() => read(`document.querySelector(".coverage").textContent.includes("${expected.length} analyzed") &&
-    document.querySelector(".coverage").textContent.includes("0 unavailable")`), "genuine pair retry completes");
+    document.querySelector(".coverage").textContent.includes("0 could not be retrieved")`), "genuine pair retry completes");
   const fullHeapKiB = await sampleMemory();
   await waitFor(() => read('!!document.querySelector(".finding-row")'), "recurring findings");
   const findings = await read('[...document.querySelectorAll(".finding-row")].slice(0, 10).map(row => row.innerText)');
@@ -723,7 +723,6 @@ async function verify(devtools, browser, origin) {
     peerUrl.searchParams.set("workers", "2");
     const peer = await devtools.open(peerUrl.href, undefined, { browserContextId, init });
     const tabs = [admin, peer];
-    await evaluate(admin, 'document.querySelector("#show-contribute").click()');
     await evaluate(admin, 'document.querySelector("#start-contributing").click()');
     await waitFor(async () => (await reports(devtools, tabs)).every(({ activeWorkers, connected }) =>
       activeWorkers === 4 && connected === 1), "two compute peers");

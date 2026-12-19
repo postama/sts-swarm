@@ -7,7 +7,7 @@
   import { compatibleEvaluations, floorDistribution, pairedMetrics, pairEvaluations } from "./evaluation_pairs.js";
   import { seriesPreset } from "./metrics.js";
 
-  let { session, entries, initial, initialRun, initialCharacter = "", title, close } = $props();
+  let { session, entries, initial, initialRun, initialCharacter = "", title, close, showDiagnostics } = $props();
   const preset = $derived(seriesPreset(initial[0].manifest));
   const defaults = untrack(() => initial.map(({ manifest }) => manifest.id));
   let ids = $state(defaults);
@@ -138,6 +138,10 @@
       {/key}
     {/if}
 
+    <p class="muted note">Replay-window labels show eligibility. Opening a recording checks this browser’s cache and can request the recording from peers.
+      {#if showDiagnostics}<button class="text-button" onclick={showDiagnostics}>Swarm diagnostics</button>{/if}
+    </p>
+
     <section class="seeds" aria-labelledby="paired-seeds-title">
       <div class="seed-header">
         <h3 id="paired-seeds-title">Paired seeds</h3>
@@ -186,7 +190,7 @@
 </dialog>
 
 {#if selection}
-  <PairedInspector {session} {pairs} pair={selection} {initialRun} initialPosition={evidence?.examples[evidence.index].position}
+  <PairedInspector {session} {showDiagnostics} {pairs} pair={selection} {initialRun} initialPosition={evidence?.examples[evidence.index].position}
     evidenceIndex={evidence?.index} evidenceCount={evidence?.examples.length}
     moveEvidence={(index) => openEvidence(evidence.examples, index)}
     choose={(seed) => { evidenceOrigin = undefined; evidence = undefined; activeSeed = seed; }}

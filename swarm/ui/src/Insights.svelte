@@ -14,7 +14,7 @@
     runEnderColumns, trendsJson, trendsMarkdown } from "./trends.js";
 
   const maxAnalyticsRequests = 4;
-  let { report, session, analytics, analyticsRequests, showExperiments, initialFilters, saveFilters } = $props();
+  let { report, session, analytics, analyticsRequests, showExperiments, showDiagnostics, initialFilters, saveFilters } = $props();
   let ascensionChoice = $state(untrack(() => initialFilters?.ascension));
   let seriesChoice = $state(untrack(() => initialFilters?.series ?? "all"));
   let character = $state(untrack(() => initialFilters?.character ?? "all"));
@@ -261,7 +261,7 @@
   </section>
   {#if comparison}
     {#await import("./PairedEvaluation.svelte") then { default: PairedEvaluation }}
-      <PairedEvaluation {session} entries={evaluations.find(({ id }) => id === comparison.id)?.entries ?? comparison.entries}
+      <PairedEvaluation {session} {showDiagnostics} entries={evaluations.find(({ id }) => id === comparison.id)?.entries ?? comparison.entries}
         initial={comparison.initial} initialCharacter={comparison.character} title={comparison.label} close={() => { comparison = undefined; }} />
     {/await}
   {/if}

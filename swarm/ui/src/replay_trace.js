@@ -110,8 +110,14 @@ export const replayUnavailable = (message) =>
   /outside the retained replay window|no verified result|could not fetch|no peers|no peer (has|offered)|waiting for peer blob|not found/i.test(message);
 
 export function replayError(message = "") {
+  if (/outside the retained replay window/i.test(message)) {
+    return { title: "Replay record unavailable", detail: "The run summary is saved. This browser’s retention policy no longer offers the required recording or model." };
+  }
+  if (/no verified result/i.test(message)) {
+    return { title: "Replay record unavailable", detail: "This browser has no verified result for this run yet." };
+  }
   if (replayUnavailable(message)) {
-    return { title: "Replay record unavailable", detail: "The experiment summary is still available. Detailed experience may have been pruned or may be available from another connected peer." };
+    return { title: "Replay record unavailable", detail: "This browser could not retrieve the required recording or model. Retry when a peer with the record is connected." };
   }
   return { title: "Replay could not be opened", detail: message.split("\n")[0].replace(/^Error: /, "") };
 }

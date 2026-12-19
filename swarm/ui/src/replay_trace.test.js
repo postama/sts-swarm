@@ -31,6 +31,11 @@ test("omits unavailable historical values even when a final summary is present",
   ]);
   assert.deepEqual([...enemyNames({ turns: [{}] })], []);
   assert.equal(replayError("This experience or model is outside the retained replay window.").title, "Replay record unavailable");
-  assert.equal(replayError("Waiting for peer blob abcd1234").title, "Replay record unavailable");
+  const expired = replayError("This experience is outside the retained replay window.");
+  assert.match(expired.detail, /retention policy/);
+  const failed = replayError("Waiting for peer blob abcd1234");
+  assert.equal(failed.title, "Replay record unavailable");
+  assert.match(failed.detail, /Retry when a peer/);
+  assert.match(replayError("This chunk has no verified result.").detail, /no verified result/);
   assert.equal(replayError("Experience SHA-256 mismatch.").detail, "Experience SHA-256 mismatch.");
 });

@@ -12,7 +12,7 @@
   import { floorLocation, floorResources, outcomes, replayError, roomNames, roomTitle, stepLabel } from "./replay_trace.js";
   import { RunPlayback } from "./run_playback.svelte.js";
 
-  let { session, manifest, chunk, close, compare, initialTrace, initialStep, backLabel = "Experiments" } = $props();
+  let { showDiagnostics, session, manifest, chunk, close, compare, initialTrace, initialStep, backLabel = "Experiments" } = $props();
   const playback = new RunPlayback();
   const clock = new PlaybackClock(playback);
   const seed = $derived(manifest.start_seed + chunk);
@@ -34,6 +34,7 @@
   let error = $state();
   let auditError = $state("");
   let pending = $state("");
+  let retrieving = $state(false);
   let streamed = $state.raw();
   let auditedFloors = $state(0);
   let request;
@@ -104,6 +105,7 @@
     const { signal } = request = new AbortController();
     clock.pause();
     pending = mode;
+    retrieving = false;
     error = undefined;
     auditError = "";
     streamed = undefined;
@@ -112,6 +114,7 @@
     try {
       const completed = await session.inspect(manifest.id, chunk, seed, {
         mode, signal,
+        onRetrieval: (active) => { if (!signal.aborted) retrieving = active; },
         onFloor: (entry) => {
           if (signal.aborted) return;
           streamed = entry;
@@ -235,11 +238,12 @@
       {#if error}
         <div role="alert"><h2>{error.title}</h2><p>{error.detail}</p></div>
         <button onclick={() => load()}>Try again</button>
+        {#if showDiagnostics}<button class="text-button" onclick={showDiagnostics}>Swarm diagnostics</button>{/if}
       {:else if trace}
         <h2>No floors in this replay</h2>
         <p>The recorded run summary is available in Run details.</p>
       {:else}
-        <h2>Reconstructing run</h2>
+        <h2>{retrieving ? "Retrieving recording" : "Opening run"}</h2>
         <p role="status">Replaying seed {seed}{streamed ? ` · ${floorLocation(streamed)}` : ""}…</p>
       {/if}
     </div>
