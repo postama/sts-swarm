@@ -2,41 +2,147 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sha256 } from "./blobs.mjs";
 import { PeerBlobs } from "./peer_blobs.mjs";
+import { blobPartBytes } from "./protocol.mjs";
 
-test("a verified download reports cache quota failure and can be retried", async () => {
-  const bytes = new Uint8Array([1, 2, 3]);
+const turn = () => new Promise(setImmediate);
+
+async function fixture({ quota = false } = {}) {
+  const bytes = new Uint8Array(blobPartBytes + 1).fill(42);
   const digest = await sha256(bytes);
+  const requests = [];
+  const peers = ["first", "second"].map((remoteId) => ({
+    remoteId, channel: { readyState: "open", send() { requests.push(remoteId); } },
+  }));
+  const calls = [];
+  const casts = [];
   let onEvent;
-  let finish;
-  let full = true;
   let stored;
-  const peer = { remoteId: "contributor", channel: { readyState: "open", send() {} } };
-  const local = {
-    getBlob: async () => stored,
-    async putBlob(value) {
-      if (full) throw new DOMException("Browser storage quota reached.", "QuotaExceededError");
-      stored = value;
-    },
-  };
   const controlVm = {
-    onEvent(handler) { onEvent = handler; },
+    onEvent(handler) { onEvent = handler; return () => { onEvent = undefined; }; },
     async cast(_target, [operation]) {
-      if (operation === "complete") finish("ok");
+      casts.push(operation);
+      if (operation === "complete") for (const call of calls.splice(0)) call.resolve("ok");
     },
     async call(_target, [operation]) {
-      if (operation !== "fetch") return;
-      const response = Promise.withResolvers();
-      finish = response.resolve;
-      onEvent({ event: "blob_request", peer_id: peer.remoteId, digest });
-      blobs.receive(peer, { type: "blob_part", digest, parts: 1, index: 0, data: bytes.toBase64() });
-      return response.promise;
+      if (operation === "reset") {
+        for (const call of calls.splice(0)) call.resolve("closed");
+        return;
+      }
+      assert.equal(operation, "fetch");
+      const call = Promise.withResolvers();
+      calls.push(call);
+      return call.promise;
     },
   };
-  const blobs = new PeerBlobs(local, () => [peer], () => true, { controlVm });
-  await assert.rejects(blobs.get(digest), { name: "QuotaExceededError" });
-  assert.equal(stored, undefined);
-  full = false;
-  assert.deepEqual(await blobs.get(digest), bytes);
-  assert.deepEqual(await blobs.get(digest), bytes);
+  const blobs = new PeerBlobs({
+    getBlob: async () => stored,
+    async putBlob(value) {
+      if (quota) throw new DOMException("Browser storage quota reached.", "QuotaExceededError");
+      stored = value;
+    },
+  }, () => peers, () => true, { controlVm });
+  return {
+    blobs, bytes, digest, peers, requests, calls, casts,
+    request(peer) { onEvent({ event: "blob_request", peer_id: peer.remoteId, digest }); },
+    part(peer, index, data = bytes.subarray(index * blobPartBytes, (index + 1) * blobPartBytes)) {
+      blobs.receive(peer, { type: "blob_part", digest, parts: 2, index, data: data.toBase64() });
+    },
+    timeout() { for (const call of calls.splice(0)) call.resolve("timeout"); },
+    allowWrites() { quota = false; },
+  };
+}
+
+test("shared callers see the same cache failure, then a retry verifies and caches", async () => {
+  const { blobs, digest, bytes, peers: [peer], requests, calls, request, part, allowWrites } = await fixture({ quota: true });
+  const stages = [];
+  const first = blobs.get(digest, { kind: "prefetch" });
+  const second = blobs.get(digest, { kind: "replay", onProgress: (status) => stages.push(status) });
+  const rejected = Promise.allSettled([first, second]);
+  await turn();
+  assert.equal(calls.length, 2); // Separate deadlines in OTP, one data stream.
+  assert.deepEqual(blobs.activity(), { prefetch: 1, replay: 1 });
+  request(peer);
+  part(peer, 1); // Out-of-order parts do not advance progress.
+  part(peer, 0);
+  part(peer, 0);
+  part(peer, 1);
+  assert.deepEqual((await rejected).map(({ reason }) => reason?.name), ["QuotaExceededError", "QuotaExceededError"]);
+  assert.deepEqual(requests, ["first"]);
+  assert.deepEqual(stages.map(({ stage }) => stage),
+    ["checking", "waiting", "requesting", "receiving", "receiving", "verifying", "saving"]);
+  assert.deepEqual(stages.filter(({ stage }) => stage === "receiving").map(({ received }) => received), [1, 2]);
+  assert.deepEqual(blobs.activity(), {});
+
+  allowWrites();
+  const retry = blobs.get(digest);
+  await turn();
+  request(peer);
+  part(peer, 0);
+  part(peer, 1);
+  assert.deepEqual(await retry, bytes);
+  const local = [];
+  assert.deepEqual(await blobs.get(digest, { onProgress: ({ stage }) => local.push(stage) }), bytes);
+  assert.deepEqual(local, ["checking"]);
+  assert.deepEqual(requests, ["first", "first"]);
   blobs.close();
+});
+
+test("disconnect rotates progress and canceled waiters stop observing shared transfers", async () => {
+  const { blobs, digest, bytes, peers: [first, second], request, part } = await fixture();
+  const controller = new AbortController();
+  const canceled = [];
+  const live = [];
+  const abandoned = blobs.get(digest, { signal: controller.signal, onProgress: (status) => canceled.push(status) });
+  const rejection = assert.rejects(abandoned, { name: "AbortError" });
+  const retained = blobs.get(digest, { onProgress: (status) => live.push(status) });
+  await turn();
+  request(first);
+  part(first, 0);
+  controller.abort();
+  await rejection;
+  blobs.disconnect(first);
+  request(second);
+  assert.equal(live.at(-1).attempt, 2);
+  assert.equal(live.at(-1).received, undefined);
+  assert(live.some(({ stage }) => stage === "interrupted"));
+  part(first, 1);
+  part(second, 0);
+  part(second, 1);
+  assert.deepEqual(await retained, bytes);
+  assert.equal(canceled.at(-1).received, 1);
+  assert.equal(canceled.at(-1).attempt, 1);
+  blobs.close();
+});
+
+test("integrity rejection waits for OTP recovery and reaches all timed-out callers", async () => {
+  const { blobs, digest, peers: [peer], request, part, timeout, casts } = await fixture();
+  const stages = [];
+  const shared = Promise.allSettled([
+    blobs.get(digest, { onProgress: ({ stage }) => stages.push(stage) }),
+    blobs.get(digest),
+  ]);
+  await turn();
+  request(peer);
+  part(peer, 0);
+  part(peer, 1, new Uint8Array([0]));
+  while (!casts.includes("hash_mismatch")) await turn();
+  assert(!stages.includes("saving"));
+  timeout();
+  assert((await shared).every(({ reason }) => /integrity verification failed/.test(reason.message)));
+  assert.deepEqual(blobs.activity(), {});
+  blobs.close();
+});
+
+test("waiters can cancel before a peer responds and session closure releases the others", async () => {
+  const { blobs, digest, requests } = await fixture();
+  const controller = new AbortController();
+  const canceled = assert.rejects(blobs.get(digest, { signal: controller.signal }), { name: "AbortError" });
+  const closed = assert.rejects(blobs.get(digest), /Peer transfers closed/);
+  await turn();
+  controller.abort();
+  await canceled;
+  blobs.close();
+  await closed;
+  assert.deepEqual(requests, []);
+  assert.deepEqual(blobs.activity(), {});
 });

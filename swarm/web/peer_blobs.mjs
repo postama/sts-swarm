@@ -6,8 +6,8 @@ const blobCoordinatorTarget = "spire_swarm_blob_coordinator";
 
 export class PeerBlobs {
   #sending = new Map();
-  #otpStreams = new Map();
-  #outcomes = new Map();
+  #transfers = new Map();
+  #shutdown = new AbortController();
   #closed = false;
   #unsubscribe;
 
@@ -20,53 +20,104 @@ export class PeerBlobs {
     this.#unsubscribe = controlVm.onEvent((payload) => {
       if (this.#closed || payload?.event !== "blob_request") return;
       const { peer_id: peerId, digest } = payload;
+      const transfer = this.#transfers.get(digest);
+      if (!transfer || transfer.outcome) return;
+      const previous = transfer.attempt;
       const peer = [...this.peers()].find(
         (candidate) => candidate.remoteId === peerId && candidate.channel?.readyState === "open",
       );
-      this.#otpStreams.set(digest, { peerId, stream: [], parts: undefined, completing: false });
-      if (!peer) return;
+      const attempt = { peerId, number: (previous?.number ?? 0) + 1, stream: [], reportedAt: 0 };
+      transfer.attempt = attempt;
+      let sent = false;
       try {
-        peer.channel.send(encode(wireMessage("blob_request", { digest })));
+        if (peer) {
+          peer.channel.send(encode(wireMessage("blob_request", { digest })));
+          sent = true;
+        }
       } catch {
-        // Channel may close between selection and send; disconnect/stall will rotate.
+        // OTP handles disconnects and retries.
       }
+      this.#publish(transfer, { stage: sent ? "requesting" : "waiting", attempt: attempt.number });
     });
   }
 
-  async get(digest, { startTimeoutMs = transferTimeout, signal } = {}) {
-    signal?.throwIfAborted();
+  #publish(transfer, status) {
+    transfer.status = status;
+    for (const caller of transfer.callers) caller.onProgress?.(status);
+  }
+
+  activity() {
+    const counts = {};
+    for (const { callers } of this.#transfers.values()) {
+      for (const kind of new Set([...callers].map((caller) => caller.kind))) {
+        counts[kind] = (counts[kind] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  async get(digest, { startTimeoutMs = transferTimeout, signal, kind = "background", onProgress } = {}) {
+    const activeSignal = signal ? AbortSignal.any([signal, this.#shutdown.signal]) : this.#shutdown.signal;
+    activeSignal.throwIfAborted();
+    onProgress?.({ stage: "checking" });
     const cached = await this.local.getBlob(digest);
-    if (this.#closed) throw new Error("Peer transfers closed");
-    signal?.throwIfAborted();
+    activeSignal.throwIfAborted();
     if (cached) return cached;
 
     const peerIds = [...this.peers()]
       .filter(({ channel }) => channel?.readyState === "open")
       .map(({ remoteId }) => remoteId);
     await this.controlVm.cast(blobCoordinatorTarget, ["update_peers", peerIds]);
+    activeSignal.throwIfAborted();
 
-    const expired = new Error(`Waiting for peer blob ${digest.slice(0, 8)}`);
-    const abortPromise = signal
-      ? new Promise((_, reject) => {
-          const onAbort = () => reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
-          signal.addEventListener("abort", onAbort, { once: true });
-        })
-      : null;
+    let transfer = this.#transfers.get(digest);
+    if (!transfer || transfer.outcome) {
+      transfer = { callers: new Set(), pending: 0, status: { stage: "waiting" } };
+      this.#transfers.set(digest, transfer);
+    }
+    const caller = { kind, onProgress };
+    transfer.callers.add(caller);
+    transfer.pending++;
+    onProgress?.(transfer.status);
+
+    const aborted = Promise.withResolvers();
+    const onAbort = () => {
+      transfer.callers.delete(caller);
+      aborted.reject(activeSignal.reason);
+    };
+    activeSignal.addEventListener("abort", onAbort, { once: true });
+    // Each fetch keeps its own OTP deadline. Keep the shared stream and outcome
+    // until every OTP call settles, including calls whose UI has closed.
     const call = this.controlVm.call(
       blobCoordinatorTarget,
       ["fetch", digest, Math.max(1, Math.floor(startTimeoutMs))],
       { timeoutMs: transferTimeout + 5_000 },
-    );
-    const result = abortPromise ? await Promise.race([call, abortPromise]) : await call;
-    if (this.#closed) throw new Error("Peer transfers closed");
-    signal?.throwIfAborted();
-    if (result !== "ok") throw expired;
-    const outcome = this.#outcomes.get(digest);
-    this.#outcomes.delete(digest);
-    if (outcome?.error) throw outcome.error;
-    const bytes = outcome?.bytes ?? await this.local.getBlob(digest);
-    if (!bytes) throw expired;
-    return bytes;
+    ).finally(() => {
+      if (--transfer.pending === 0 && this.#transfers.get(digest) === transfer) {
+        this.#transfers.delete(digest);
+      }
+    });
+
+    try {
+      const result = await Promise.race([call, aborted.promise]);
+      activeSignal.throwIfAborted();
+      if (result !== "ok") {
+        const connected = [...this.peers()].some(({ channel }) => channel?.readyState === "open");
+        const message = transfer.integrityFailed ? "Peer recording integrity verification failed."
+          : transfer.received ? "Peer recording transfer timed out."
+          : connected ? "No peer started the recording transfer."
+          : "No peers are connected to retrieve this recording.";
+        throw new Error(message);
+      }
+      if (transfer.outcome?.error) throw transfer.outcome.error;
+      const bytes = transfer.outcome?.bytes ?? await this.local.getBlob(digest);
+      activeSignal.throwIfAborted();
+      if (!bytes) throw new Error("Peer recording transfer completed without readable data.");
+      return bytes;
+    } finally {
+      activeSignal.removeEventListener("abort", onAbort);
+      transfer.callers.delete(caller);
+    }
   }
 
   receive(peer, message) {
@@ -84,42 +135,59 @@ export class PeerBlobs {
     }
 
     const { digest, index, parts, data } = message;
-    const active = this.#otpStreams.get(digest);
+    const transfer = this.#transfers.get(digest);
+    const active = transfer?.attempt;
     if (!active || active.peerId !== peer.remoteId || active.completing) return;
     if (index !== active.stream.length) return;
     if (index && parts !== active.parts) return;
-    const bytes = Uint8Array.fromBase64(data, { lastChunkHandling: "strict" });
+    let bytes;
+    try {
+      bytes = Uint8Array.fromBase64(data, { lastChunkHandling: "strict" });
+    } catch (error) {
+      if (error instanceof SyntaxError) return;
+      throw error;
+    }
     if (index < parts - 1 ? bytes.length !== blobPartBytes : !bytes.length || bytes.length > blobPartBytes) return;
     active.parts = parts;
     active.stream.push(bytes);
+    transfer.received = true;
     void this.controlVm.cast(blobCoordinatorTarget, ["part_progress", digest, peer.remoteId]);
-    if (active.stream.length !== parts) return;
+    const received = active.stream.length;
+    const now = performance.now();
+    if (received === 1 || received === parts || now - active.reportedAt >= 100) {
+      active.reportedAt = now;
+      this.#publish(transfer, { stage: "receiving", attempt: active.number, received, parts });
+    }
+    if (received !== parts) return;
     active.completing = true;
     const chunks = active.stream;
     active.stream = [];
-    void this.#complete(digest, chunks);
+    void this.#complete(digest, transfer, active, chunks);
   }
 
-  async #complete(digest, parts) {
+  async #complete(digest, transfer, attempt, parts) {
+    const current = () => !this.#closed && this.#transfers.get(digest) === transfer && transfer.attempt === attempt;
     const bytes = new Uint8Array((parts.length - 1) * blobPartBytes + parts.at(-1).length);
     for (const [index, part] of parts.entries()) bytes.set(part, index * blobPartBytes);
+    this.#publish(transfer, { stage: "verifying", attempt: attempt.number });
     const actual = await sha256(bytes);
+    if (!current()) return;
     if (actual !== digest) {
-      this.#otpStreams.delete(digest);
-      if (!this.#closed) void this.controlVm.cast(blobCoordinatorTarget, ["hash_mismatch", digest]);
+      transfer.integrityFailed = true;
+      this.#publish(transfer, { stage: "waiting", attempt: attempt.number });
+      void this.controlVm.cast(blobCoordinatorTarget, ["hash_mismatch", digest]);
       return;
     }
-    let outcome;
     try {
-      if (this.known(digest)) await this.local.putBlob(bytes);
-      outcome = { bytes };
+      if (this.known(digest)) {
+        this.#publish(transfer, { stage: "saving", attempt: attempt.number });
+        await this.local.putBlob(bytes);
+      }
+      if (current()) transfer.outcome = { bytes };
     } catch (error) {
-      outcome = { error };
+      if (current()) transfer.outcome = { error };
     }
-    if (this.#closed) return;
-    this.#outcomes.set(digest, outcome);
-    this.#otpStreams.delete(digest);
-    void this.controlVm.cast(blobCoordinatorTarget, ["complete", digest]);
+    if (current()) void this.controlVm.cast(blobCoordinatorTarget, ["complete", digest]);
   }
 
   async #send(channel, digest) {
@@ -153,6 +221,12 @@ export class PeerBlobs {
       .filter((candidate) => candidate.remoteId !== peer.remoteId && candidate.channel?.readyState === "open")
       .map(({ remoteId }) => remoteId);
     void this.controlVm.cast(blobCoordinatorTarget, ["update_peers", peerIds]);
+    for (const transfer of this.#transfers.values()) {
+      const attempt = transfer.attempt;
+      if (attempt?.peerId === peer.remoteId) {
+        this.#publish(transfer, { stage: "interrupted", attempt: attempt.number });
+      }
+    }
     void this.controlVm.cast(blobCoordinatorTarget, ["peer_disconnected", peer.remoteId]);
   }
 
@@ -160,8 +234,8 @@ export class PeerBlobs {
     this.#closed = true;
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
-    this.#otpStreams.clear();
-    this.#outcomes.clear();
+    this.#shutdown.abort(new Error("Peer transfers closed"));
+    this.#transfers.clear();
     void this.controlVm.call(blobCoordinatorTarget, ["reset"]).catch(() => {});
   }
 }
