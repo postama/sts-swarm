@@ -13,9 +13,9 @@ export function rollingThroughput(slots, clock = () => performance.now()) {
         let expired = 0;
         while (expired < entries.length && entries[expired].at <= cutoff) expired++;
         if (expired) entries.splice(0, expired);
-        const rollouts = entries.reduce((sum, { count }) => sum + count, 0);
-        // Presence messages use integer thousandths of a simulation per second.
-        return Math.round(rollouts * 1000 / windowSeconds);
+        const runs = entries.reduce((sum, { count }) => sum + count, 0);
+        // Presence messages use integer thousandths of a completed campaign run per second.
+        return Math.round(runs * 1000 / windowSeconds);
       });
     },
   };
