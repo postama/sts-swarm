@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
-import { launchCampaign, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
+import { launchCampaign, openAdmin, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values } = parseArgs({ options: { headless: { type: "boolean" }, "skip-build": { type: "boolean" }, chrome: { type: "string" } } });
@@ -66,7 +66,15 @@ try {
       const { browserContextId } = await devtools.call("Target.createBrowserContext");
       const url = new URL(workerUrl);
       url.searchParams.set("workers", String(slots));
-      peers.push(await devtools.open(url.href, undefined, { browserContextId }));
+      peers.push(await devtools.open(url.href, undefined, { browserContextId, init: `
+        const RealWorker = window.Worker;
+        window.Worker = class extends RealWorker {
+          constructor(url, options) {
+            super(url, options);
+            if (new URL(url, location.href).pathname === "/out/worker.mjs") window.testControlWorker = this;
+          }
+        };
+      ` }));
       await until([admin], "advertised worker capacity", ([state]) => state.activeWorkers === (slots === 1 ? 1 : 3));
     }
     const tabs = [admin, ...peers];
@@ -170,6 +178,153 @@ try {
     const late = await devtools.open(`${service.origin}/?room=workspace&admin=${await evaluate(admin, "swarmStatus().publicKey")}`,
       undefined, { browserContextId });
     await until([late], "late browser gets metadata while compute remains off", ([a]) => !a.workers && a.results.length > 0);
+    const [lateStatus, contributor] = await reports(devtools, [late, peers[1]]);
+    const result = lateStatus.results.find(({ peer_id }) => peer_id === contributor.peerId);
+    assert(result, "Late observer has a result from the remaining contributor");
+    const seed = lateStatus.manifest.start_seed + result.chunk_index;
+    await evaluate(late, `(() => {
+      const send = RTCDataChannel.prototype.send;
+      const put = IDBObjectStore.prototype.put;
+      const post = Worker.prototype.postMessage;
+      const now = () => performance.now();
+      const timings = window.retrievalTiming = {};
+      RTCDataChannel.prototype.send = function (message) {
+        const request = typeof message === "string" && JSON.parse(message);
+        if (request?.type === "blob_request" && request.digest === ${JSON.stringify(result.digest)}) {
+          (timings.requests ??= []).push(now());
+        }
+        return send.call(this, message);
+      };
+      IDBObjectStore.prototype.put = function (record) {
+        if (this.name === "experience" && record.key.at(-1) === ${JSON.stringify(result.digest)}) {
+          timings.write = now();
+          this.transaction.addEventListener("complete", () => { timings.committed = now(); }, { once: true });
+        }
+        return put.call(this, record);
+      };
+      Worker.prototype.postMessage = function (message, ...args) {
+        if (message?.mode === "playback") timings.reconstruction = now();
+        return post.call(this, message, ...args);
+      };
+    })()`);
+    for (const sender of [admin, peers[1]]) {
+      await evaluate(sender, `(() => {
+        const send = RTCDataChannel.prototype.send;
+        const held = [];
+        RTCDataChannel.prototype.send = function (message) {
+          const part = typeof message === "string" && JSON.parse(message);
+          if (part?.type === "blob_part" && part.digest === ${JSON.stringify(result.digest)}) {
+            held.push([this, message]);
+            return;
+          }
+          send.call(this, message);
+        };
+        window.releaseRecording = () => {
+          RTCDataChannel.prototype.send = send;
+          for (const [channel, message] of held.splice(0)) {
+            if (channel.readyState === "open") send.call(channel, message);
+          }
+        };
+      })()`);
+    }
+    assert(await evaluate(late, selectExperiment(lateStatus.manifest.id)));
+    const replay = `button[aria-label="Replay seed ${seed}"]`;
+    await devtools.call("Page.bringToFront", {}, late.sessionId);
+    await viewport(late, 1440, 1000, "light");
+    await click(late, replay);
+    const stage = '[data-retrieval-stage="requesting"]';
+    await waitFor(() => evaluate(late, `!!document.querySelector(${JSON.stringify(stage)})`), "slow recording request");
+    await screenshot(late, "retrieval-slow-desktop-light");
+    await waitFor(() => evaluate(late, `document.querySelector(${JSON.stringify(stage)})?.textContent.match(/Attempt [2-9]/)`),
+      "OTP issues a new request after the stalled transfer", 6000);
+    await screenshot(late, "retrieval-recovery-desktop-light");
+    for (const [width, height, theme] of [[1440, 1000, "dark"], [768, 900, "dark"], [390, 844, "dark"], [390, 620, "light"]]) {
+      await viewport(late, width, height, theme);
+      assert(await evaluate(late, `(() => {
+        const dialog = document.querySelector("#run-inspector");
+        return dialog.scrollWidth <= innerWidth && dialog.querySelector(".actions button").getBoundingClientRect().bottom <= innerHeight;
+      })()`));
+      await screenshot(late, `retrieval-recovery-${width}x${height}-${theme}`);
+    }
+
+    await click(late, "#run-inspector .actions button");
+    assert(!await evaluate(late, '!!document.querySelector("#run-inspector")'));
+    await click(late, replay);
+    await waitFor(() => evaluate(late, `!!document.querySelector(${JSON.stringify(stage)})`), "reopened request shares the in-flight recording");
+    const started = await evaluate(late, "performance.now()");
+    for (const sender of [admin, peers[1]]) await evaluate(sender, "window.releaseRecording()");
+    const verified = () => evaluate(late, '!!document.querySelector("#inspector-verification")');
+    await waitFor(verified, "late observer reconstructs a remote recording");
+    const ready = await evaluate(late, "performance.now()");
+    const timing = await evaluate(late, "window.retrievalTiming");
+    assert(timing.requests.length >= 2 && timing.write >= started &&
+      timing.committed >= timing.write && timing.reconstruction >= timing.committed);
+    await click(late, "#run-inspector .back");
+    const startCached = await evaluate(late, "performance.now()");
+    await click(late, replay);
+    await waitFor(verified, "late observer reopens a cached recording");
+    const cachedOpenMs = await evaluate(late, "performance.now()") - startCached;
+    assert.equal(await evaluate(late, "window.retrievalTiming.requests.length"), timing.requests.length);
+    console.log(JSON.stringify({ firstRequestToReleaseMs: started - timing.requests[0],
+      releaseToWriteMs: timing.write - started, writeToCommitMs: timing.committed - timing.write,
+      commitToWorkerMs: timing.reconstruction - timing.committed, workerToReadyMs: ready - timing.reconstruction,
+      cachedOpenMs, timingScope: "Controlled response hold and UI readiness with polling" }));
+    await click(late, "#run-inspector .back");
+
+    const quotaResult = (await reports(devtools, [late]))[0].results
+      .find((record) => record.peer_id === contributor.peerId && record.digest !== result.digest);
+    assert(quotaResult, "A second contributor recording is available for the storage fixture");
+    await evaluate(late, `(() => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (record) {
+        if (this.name === "experience" && record.key.at(-1) === ${JSON.stringify(quotaResult.digest)}) {
+          IDBObjectStore.prototype.put = put;
+          throw new DOMException("Injected quota failure", "QuotaExceededError");
+        }
+        return put.call(this, record);
+      };
+    })()`);
+    await click(late, `button[aria-label="Replay seed ${lateStatus.manifest.start_seed + quotaResult.chunk_index}"]`);
+    await waitFor(() => evaluate(late, 'document.querySelector("#run-inspector [role=alert]")?.textContent.includes("Browser storage is full")'),
+      "verified recording reports injected quota failure");
+    await click(late, "#run-inspector .waiting button");
+    await waitFor(verified, "retry recovers after the injected storage failure");
+    await click(late, "#run-inspector .back");
+
+    // Repeat monitored view lifecycles with the same loaded metadata and no new replay work.
+    await devtools.call("Performance.enable", {}, admin.sessionId);
+    async function resources() {
+      await devtools.call("HeapProfiler.collectGarbage", {}, admin.sessionId);
+      const { documents, nodes, jsEventListeners } = await devtools.call("Memory.getDOMCounters", {}, admin.sessionId);
+      const { metrics } = await devtools.call("Performance.getMetrics", {}, admin.sessionId);
+      return { documents, nodes, jsEventListeners, jsHeapBytes: metrics.find(({ name }) => name === "JSHeapUsedSize").value };
+    }
+    const initial = await resources();
+    for (let cycle = 0; cycle < 12; cycle++) {
+      await click(admin, "#show-swarm");
+      await click(admin, "#swarm-diagnostics summary");
+      await click(admin, "#show-experiments");
+      await click(late, replay);
+      await waitFor(verified, "repeated cached reconstruction");
+      await click(late, "#run-inspector .back");
+    }
+    assert.equal(await evaluate(late, "window.retrievalTiming.requests.length"), timing.requests.length);
+    assert.equal(await evaluate(admin, 'performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname === "/replay.mjs")'), false);
+    console.log(JSON.stringify({ cycles: 12, adminAfterGc: { initial, final: await resources() } }));
+    const contributorTab = peers[1];
+    assert(await evaluate(contributorTab, '!!window.testControlWorker'));
+    await evaluate(contributorTab, 'testControlWorker.dispatchEvent(new ErrorEvent("error", { message: "Injected control VM exit" }))');
+    await waitFor(() => evaluate(contributorTab, `(async () => {
+      const state = await swarmStatus();
+      return state.controlFailed && !state.joined && !state.connected && !state.workers && !state.otpReady &&
+        state.controlFailure.includes("Injected control VM exit") &&
+        [...document.querySelectorAll("button")].some((button) => button.textContent === "Reload swarm");
+    })()`), "control VM loss clears stale contributor capacity and offers recovery", 8000);
+    await evaluate(contributorTab, '[...document.querySelectorAll("button")].find((button) => button.textContent === "Reload swarm").click()').catch(() => {});
+    await waitFor(() => evaluate(contributorTab, `(async () => {
+      const state = await window.swarmStatus?.();
+      return state?.otpReady && state.joined && state.workers === 2;
+    })()`).catch(() => false), "contributor reconnects after reload", 45_000);
     console.log("Workspace verified with two isolated contributors, live campaign activity, and a late observer.");
   });
 } finally {
