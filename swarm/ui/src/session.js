@@ -571,6 +571,8 @@ export function createSession(onChange) {
         if (closed) return;
         let vm;
         vm = await bootControlVm({
+          // The replica and scheduler can exhaust 128 MiB during a 1,024-run round.
+          maxMemory: { mobile: "64M", desktop: "256M" },
           onError: () => queueMicrotask(() => {
             if (closed || !vm || controlVm !== vm || controlFailure) return;
             controlFailure = vm.diagnostics().trim() || "Popcorn control VM exited.";
