@@ -2,6 +2,16 @@
   let { report, session, showSettings } = $props();
   let expanded = $state(false);
   let retrieval = $state.raw();
+  let activity = $state.raw({});
+  const labels = { replay: "Interactive replay", analysis: "Behavioral analysis", model: "Model",
+    analytics: "Training Insights", prefetch: "Experience prefetch" };
+  $effect(() => {
+    if (!expanded) return;
+    const sample = () => { activity = session.retrievalActivity(); };
+    sample();
+    const timer = setInterval(sample, 1000);
+    return () => clearInterval(timer);
+  });
   let unavailable = $state(false);
   let canReadQueue = $derived(report.canSign && report.otpReady && !report.clearingCache);
 
@@ -48,6 +58,9 @@
         {:else}
           {unavailable || !canReadQueue ? "Queue status unavailable" : "Reading local queue…"}
         {/if}
+      </dd></div>
+      <div><dt>Peer retrievals</dt><dd>
+        {Object.entries(activity).filter(([kind]) => labels[kind]).map(([kind, count]) => `${labels[kind]} · ${count}`).join(" / ") || "No active requests"}
       </dd></div>
       <div><dt>Metadata sent</dt><dd>{report.sync ? `${report.sync.sentManifests} manifests · ${report.sync.sentResults} results · ${report.sync.requests} sync requests observed` : "Unavailable"}</dd></div>
       <div><dt>Engine</dt><dd class="break-all font-mono text-sm">{report.engineVersion ?? "Unavailable"}</dd></div>

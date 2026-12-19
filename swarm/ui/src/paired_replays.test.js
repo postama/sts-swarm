@@ -25,7 +25,7 @@ test("drops stale successes and failures when the researcher changes seeds", asy
 test("retains a good trace when the other record was pruned or is invalid", async () => {
   for (const [message, title] of [
     ["Outside the retained replay window.", "Replay record unavailable"],
-    ["Experience SHA-256 mismatch.", "Replay could not be opened"],
+    ["Experience SHA-256 mismatch.", "Recording verification failed"],
   ]) {
     const trace = { floors: [] };
     const changes = [];

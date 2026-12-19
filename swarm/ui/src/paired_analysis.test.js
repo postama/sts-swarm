@@ -15,7 +15,8 @@ test("uses serial recorded playback with distinct coverage states and no model v
     replayAvailability: (digest) => digest !== "2:1",
     async inspect(id, _, seed, options) {
       assert.equal(active++, 0);
-      assert.deepEqual(Object.keys(options), ["signal"]);
+      assert.equal(options.mode, undefined);
+      assert.equal(options.kind, "analysis");
       await Promise.resolve();
       active--;
       requested.push([id, seed]);

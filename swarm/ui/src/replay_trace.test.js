@@ -37,5 +37,5 @@ test("omits unavailable historical values even when a final summary is present",
   assert.equal(failed.title, "Replay record unavailable");
   assert.match(failed.detail, /Retry when a peer/);
   assert.match(replayError("This chunk has no verified result.").detail, /no verified result/);
-  assert.equal(replayError("Experience SHA-256 mismatch.").detail, "Experience SHA-256 mismatch.");
+  assert.equal(replayError("Experience SHA-256 mismatch.").title, "Recording verification failed");
 });

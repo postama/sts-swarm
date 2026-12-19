@@ -1,5 +1,6 @@
 <script>
   import { onDestroy } from "svelte";
+  import RetrievalProgress from "./RetrievalProgress.svelte";
   import CharacterMark from "./CharacterMark.svelte";
   import { behaviorPatterns } from "./behavior_patterns.js";
   import { characterBadges } from "./entity_meta.js";
@@ -13,6 +14,7 @@
   let running = $state(false);
   let started = $state(false);
   let stopped = $state(false);
+  let progress = $state.raw();
   let elapsed = $state(0);
   let statuses = $state.raw(new Map());
   let findings = $state.raw([]);
@@ -49,7 +51,9 @@
     statuses = new Map([...statuses].filter(([, status]) => status === "analyzed"));
     await analyzeReplayPairs(session, work, {
       signal: current.signal,
+      progress(status) { if (!current.signal.aborted) progress = status; },
       record(pair, status, observations) {
+        progress = undefined;
         statuses = new Map(statuses).set(pair.id, status);
         if (observations) {
           aggregate.add(observations);
@@ -97,6 +101,7 @@
       {#if counts.analyzed !== pairs.length}
         <small>{stopped ? "Analysis canceled. " : ""}Findings reflect partial coverage.</small>
       {/if}
+      {#if running}<RetrievalProgress status={progress} compact />{/if}
       {#if !running && elapsed > 0}<small>Last pass {(elapsed / 1000).toFixed(2)} s</small>{/if}
     </div>
   {:else if !available}

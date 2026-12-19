@@ -5,7 +5,7 @@ export function inReplayWindow(session, pair) {
   return [pair.baseline, pair.comparison].every(({ result }) => session.replayAvailability(result.digest));
 }
 
-export async function analyzeReplayPairs(session, pairs, { signal, record }) {
+export async function analyzeReplayPairs(session, pairs, { signal, record, progress }) {
   for (const pair of pairs) {
     if (signal.aborted) return;
     if (!inReplayWindow(session, pair)) {
@@ -17,7 +17,7 @@ export async function analyzeReplayPairs(session, pairs, { signal, record }) {
       const traces = [];
       for (const { manifest, result, seed } of [pair.baseline, pair.comparison]) {
         signal.throwIfAborted();
-        traces.push(await session.inspect(manifest.id, result.chunk_index, seed, { signal }));
+        traces.push(await session.inspect(manifest.id, result.chunk_index, seed, { signal, kind: "analysis", onProgress: progress }));
       }
       signal.throwIfAborted();
       observations = pairObservations(pair, traces);

@@ -3,6 +3,7 @@
   import CharacterMark from "./CharacterMark.svelte";
   import CombatScene from "./CombatScene.svelte";
   import ReplayControls from "./ReplayControls.svelte";
+  import RetrievalProgress from "./RetrievalProgress.svelte";
   import ReplayIcon from "./ReplayIcon.svelte";
   import RoomDecision from "./RoomDecision.svelte";
   import RunRoute from "./RunRoute.svelte";
@@ -34,7 +35,7 @@
   let error = $state();
   let auditError = $state("");
   let pending = $state("");
-  let retrieving = $state(false);
+  let progress = $state.raw();
   let streamed = $state.raw();
   let auditedFloors = $state(0);
   let request;
@@ -105,7 +106,7 @@
     const { signal } = request = new AbortController();
     clock.pause();
     pending = mode;
-    retrieving = false;
+    progress = undefined;
     error = undefined;
     auditError = "";
     streamed = undefined;
@@ -114,7 +115,7 @@
     try {
       const completed = await session.inspect(manifest.id, chunk, seed, {
         mode, signal,
-        onRetrieval: (active) => { if (!signal.aborted) retrieving = active; },
+        onProgress: (status) => { if (!signal.aborted) progress = status; },
         onFloor: (entry) => {
           if (signal.aborted) return;
           streamed = entry;
@@ -129,7 +130,7 @@
       if (mode === "verify") auditError = reason.message;
       else error = replayError(reason.message);
     } finally {
-      if (!signal.aborted) pending = "";
+      if (!signal.aborted) { pending = ""; progress = undefined; }
     }
   }
 </script>
@@ -159,6 +160,9 @@
           {#if auditedFloors} · {auditedFloors} floors reconstructed{/if}
           {#if streamed?.combat} · {streamed.combat.turns.length} {streamed.combat.turns.length === 1 ? "turn" : "turns"}{/if}
         </p>
+      {/if}
+      {#if pending === "verify"}
+        <RetrievalProgress status={progress} cancel={() => { request.abort(); pending = ""; progress = undefined; }} />
       {/if}
       <RunSummary {trace} {identity} ascension={manifest.ascension ?? 0} verifying={pending === "verify"}
         verify={() => load("verify")} {auditError} />
@@ -243,8 +247,9 @@
         <h2>No floors in this replay</h2>
         <p>The recorded run summary is available in Run details.</p>
       {:else}
-        <h2>{retrieving ? "Retrieving recording" : "Opening run"}</h2>
-        <p role="status">Replaying seed {seed}{streamed ? ` · ${floorLocation(streamed)}` : ""}…</p>
+        <h2>{progress?.attempt || progress?.stage === "waiting" ? "Retrieving recording" : "Opening run"}</h2>
+        <p>Seed {seed} · Round {manifest.round}</p>
+        <RetrievalProgress status={progress} cancel={dismiss} {showDiagnostics} />
       {/if}
     </div>
   {/if}

@@ -98,6 +98,7 @@ export function createSession(onChange) {
   let unsubscribeSession;
   let replay;
   let replays = Promise.resolve();
+  const replaySession = new AbortController();
   let closed = false;
   let initializing = false;
   let busy = false;
@@ -267,7 +268,7 @@ export function createSession(onChange) {
       return;
     }
     try {
-      await peerBlobs.get(digest, { startTimeoutMs: prefetchStartTimeout });
+      await peerBlobs.get(digest, { startTimeoutMs: prefetchStartTimeout, kind: "prefetch" });
       if (closed || clearingCache) return;
       for (const run of runs.values()) {
         if (run.waitingForExperience === digest) {
@@ -787,7 +788,7 @@ export function createSession(onChange) {
 
   async function loadLearnedModel(revision, options) {
     const { digest, step, strategicStep } = revision;
-    const bytes = await peerBlobs.get(digest, options);
+    const bytes = await peerBlobs.get(digest, { ...options, kind: "model" });
     const model = decodeCampaignModel(bytes, campaignSchemaFor(revision));
     if (model.tactical.optimizer.step !== step || model.strategic.optimizer.step !== strategicStep) {
       throw new Error("Model Adam state differs from the signed training report.");
@@ -812,7 +813,7 @@ export function createSession(onChange) {
   function prepareModel(run) {
     if (run.modelBytes || run.loadingModel || Date.now() < (run.nextModelAt ?? 0)) return;
     const id = run.state.manifest.id;
-    run.loadingModel = peerBlobs.get(run.state.manifest.model_revision).then((bytes) => {
+    run.loadingModel = peerBlobs.get(run.state.manifest.model_revision, { kind: "model" }).then((bytes) => {
       if (closed || runs.get(id) !== run || !needsModelBytes(run)) return;
       run.modelBytes = bytes;
       void controlVm.cast(sessionTarget, ["mark_model_loaded", id, true]);
@@ -990,26 +991,17 @@ export function createSession(onChange) {
     notify();
   }
 
-  function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor, onRetrieval }) {
-    async function readBlob(digest, activeSignal = signal) {
-      activeSignal?.throwIfAborted();
-      if (!offeredBlobs.has(digest)) throw new Error("This experience or model is outside the retained replay window.");
-      try {
-        onRetrieval?.(true);
-        return await peerBlobs.get(digest, { signal: activeSignal });
-      } catch (reason) {
-        if (reason.name === "QuotaExceededError") {
-          localStorageStatus = reason.message;
-          notify();
-        }
-        throw reason;
-      } finally {
-        if (!activeSignal?.aborted) onRetrieval?.(false);
-      }
-    }
+  function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor, onProgress, kind = "replay" } = {}) {
+    const active = signal ? AbortSignal.any([signal, replaySession.signal]) : replaySession.signal;
+    const started = performance.now();
+    const progress = (status) => {
+      if (!active.aborted) onProgress?.({ ...status, started });
+    };
+    let workerStage;
+    progress({ stage: "queued" });
 
     const operation = replays.then(async () => {
-      signal.throwIfAborted();
+      active.throwIfAborted();
       if (locked || (workerInvite && !credentials) || closed || !localStore || clearingCache) throw new Error("The swarm is unavailable.");
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required for replay.");
       const state = runs.get(manifestId)?.state;
@@ -1017,15 +1009,55 @@ export function createSession(onChange) {
       if (!result) throw new Error("This chunk has no verified result.");
       if (!offeredBlobs.has(result.digest)) throw new Error("This experience is outside the retained replay window.");
       if (!replay) {
+        progress({ stage: "opening" });
         const moduleUrl = "/replay.mjs";
         const { ReplayWorker } = await import(/* @vite-ignore */ moduleUrl);
+        active.throwIfAborted();
         if (closed || clearingCache || runs.get(manifestId)?.state !== state) throw new Error("The swarm is unavailable.");
         replay = new ReplayWorker({ engineVersion, expectedWasmSha256: rustWasmSha256 });
       }
-      return replay.inspect(state.manifest, result, seed, readBlob, { mode, signal, onFloor });
+      async function readBlob(digest, readSignal = active) {
+        const model = digest === state.manifest.model_revision && mode === "verify";
+        workerStage = undefined;
+        readSignal.throwIfAborted();
+        if (!offeredBlobs.has(digest)) {
+          throw new Error(model ? "The pinned replay model is unavailable." : "This experience is outside the retained replay window.");
+        }
+        try {
+          const bytes = await peerBlobs.get(digest, {
+            signal: readSignal, kind: model ? "model" : kind,
+            onProgress: (status) => progress({ ...status, model }),
+          });
+          workerStage = mode === "verify" ? "audit" : "reconstructing";
+          progress({ stage: workerStage });
+          return bytes;
+        } catch (reason) {
+          if (reason.name === "QuotaExceededError") {
+            localStorageStatus = reason.message;
+            notify();
+          }
+          if (model && !readSignal.aborted) throw new Error("The pinned replay model could not be retrieved.", { cause: reason });
+          throw reason;
+        }
+      }
+      try {
+        const trace = await replay.inspect(state.manifest, result, seed, readBlob, { mode, signal: active, onFloor });
+        progress({ stage: "ready" });
+        return trace;
+      } catch (reason) {
+        if (workerStage === "reconstructing" && !active.aborted && !/SHA-256 mismatch/.test(reason.message)) {
+          throw new Error("Gameplay reconstruction failed.", { cause: reason });
+        }
+        throw reason;
+      }
     });
     replays = operation.catch(() => {});
-    return operation;
+    // Return promptly on cancellation, even if another replay owns the worker.
+    const canceled = Promise.withResolvers();
+    const abort = () => canceled.reject(active.reason);
+    if (active.aborted) abort();
+    else active.addEventListener("abort", abort, { once: true });
+    return Promise.race([operation, canceled.promise]).finally(() => active.removeEventListener("abort", abort));
   }
 
   addEventListener("pagehide", (event) => {
@@ -1033,6 +1065,7 @@ export function createSession(onChange) {
     closed = true;
     clearTimeout(notification);
     unsubscribeSession?.();
+    replaySession.abort();
     replay?.close();
     cancelTraining?.(new Error("Swarm session closed"));
     peerBlobs?.close();
@@ -1051,10 +1084,11 @@ export function createSession(onChange) {
         return { active: state.prefetching, pending: state.pending_prefetch, outcome: prefetchOutcome };
       }
     },
+    retrievalActivity: () => peerBlobs?.activity() ?? {},
     replayAvailability: (digest) => offeredBlobs.has(digest),
     async loadAnalytics(digest) {
       if (locked || (workerInvite && !credentials)) throw new Error("Analytics is unavailable in contributor mode.");
-      return JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest)));
+      return JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest, { kind: "analytics" })));
     },
     backup: () => exportBackup(credentials),
     diagnostics: async () => ({

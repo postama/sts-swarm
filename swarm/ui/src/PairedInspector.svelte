@@ -9,6 +9,7 @@
   import { PlaybackClock, speeds } from "./playback_clock.svelte.js";
   import { alignReplays } from "./replay_alignment.js";
   import { floorLocation, outcomes, roomTitle, stepLabel } from "./replay_trace.js";
+  import RetrievalProgress from "./RetrievalProgress.svelte";
   import { loadPairedReplays } from "./paired_replays.js";
   import { RunPlayback } from "./run_playback.svelte.js";
 
@@ -79,6 +80,9 @@
     independent = [];
     void loadPairedReplays(session, selected, {
       signal, reuse,
+      progress(index, status) {
+        view = view.map((item, i) => i === index ? { ...item, status } : item);
+      },
       update(index, entry) {
         const playback = entry.trace ? new RunPlayback() : undefined;
         playback?.complete(entry.trace.floors);
@@ -315,9 +319,9 @@
         {@const current = positions?.[index] != null ? entry.playback : undefined}
         <section class="scene" class:active={side === index} aria-label={`Round ${run.manifest.round} scene`}>
           {#if entry?.pending || !entry}
-            <div class="scene-message" role="status">
+            <div class="scene-message">
               <h4>Loading Round {run.manifest.round} replay</h4>
-              <p>Retrieving recorded experience locally or from a connected peer, then reconstructing the run.</p>
+              <RetrievalProgress status={entry?.status} {showDiagnostics} />
             </div>
           {:else if entry.error}
             <div class="scene-message" role="alert">

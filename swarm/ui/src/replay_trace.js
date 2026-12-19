@@ -107,7 +107,7 @@ export function floorResources(floor) {
 }
 
 export const replayUnavailable = (message) =>
-  /outside the retained replay window|no verified result|could not fetch|no peers|no peer (has|offered)|waiting for peer blob|not found/i.test(message);
+  /outside the retained replay window|no verified result|could not fetch|no peers|no peer (has|offered)|waiting for peer blob|no peer started|peer recording transfer timed out|not found/i.test(message);
 
 export function replayError(message = "") {
   if (/outside the retained replay window/i.test(message)) {
@@ -115,6 +115,24 @@ export function replayError(message = "") {
   }
   if (/no verified result/i.test(message)) {
     return { title: "Replay record unavailable", detail: "This browser has no verified result for this run yet." };
+  }
+  if (/quota/i.test(message)) {
+    return { title: "Browser storage is full", detail: "The recording could not be saved. Review browser storage before retrying." };
+  }
+  if (/integrity verification failed|SHA-256 mismatch/i.test(message)) {
+    return { title: "Recording verification failed", detail: "The recording did not match the verified run result. Try retrieving it again." };
+  }
+  if (/no peers are connected/i.test(message)) {
+    return { title: "No connected peers", detail: "This browser needs a connected peer with the recording." };
+  }
+  if (/no peer started/i.test(message)) {
+    return { title: "No recording transfer started", detail: "No connected peer sent the requested recording before the deadline." };
+  }
+  if (/peer recording transfer timed out/i.test(message)) {
+    return { title: "Recording transfer timed out", detail: "The recording did not finish arriving before the transfer deadline. You can retry." };
+  }
+  if (/gameplay reconstruction failed/i.test(message)) {
+    return { title: "Gameplay reconstruction failed", detail: "The recording was retrieved but its gameplay could not be reconstructed." };
   }
   if (replayUnavailable(message)) {
     return { title: "Replay record unavailable", detail: "This browser could not retrieve the required recording or model. Retry when a peer with the record is connected." };
