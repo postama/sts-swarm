@@ -182,13 +182,16 @@ appropriately before public exposure.
 | Recorded contribution | Accepted result summaries visible to this browser, attributed by peer session ID. Local totals span the current session and its known experiments. |
 | Experiment activity | Active and paused manifests, completed chunks, observed leases, and this browser’s model-training state. Remote CPU use and remaining times are unavailable. |
 | Metadata | A local indicator when an incoming mesh batch is being applied. Sent manifests, sent results, and sync requests are cumulative mesh-instance counters. |
-| Experience prefetch | The active and pending counts come from the OTP Session snapshot. The panel samples the existing local API every 15 seconds while Technical diagnostics is expanded. Counts cover local prefetch operations including cache checks and peer waits. Interactive replay fetches and remote queues are outside these counts. |
+| Experience prefetch | The active and pending counts come from the OTP Session snapshot. The panel samples the existing local API every 15 seconds while Technical diagnostics is expanded. Counts cover local prefetch operations including cache checks and peer waits. Expanded diagnostics also shows active local peer retrievals by purpose. |
 | Replay evidence | Known retention eligibility comes from the session’s offered digest set. A successful read confirms access at the time of retrieval. The overview never probes the blob cache or reconstructs recordings. Retrieval failures can be retried from the replay view. |
 
 Resizing uses the existing stop/start lifecycle and preserves accepted results.
 Stopping can interrupt in-flight chunks, which can be reassigned after their
 leases expire. The workspace introduces no new wire messages, storage scope,
 or inputs to the engine fingerprint.
+
+For repeatable monitoring, recording diagnostics, and physical-device
+verification, see [Monitoring and recording retrieval](MONITORING.md).
 
 ## Pure-AlphaZero Browser Benchmarks & Parity
 
