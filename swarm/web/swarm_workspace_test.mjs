@@ -61,6 +61,18 @@ try {
     await waitFor(() => evaluate(admin, 'document.querySelector("#swarm-diagnostics").innerText.includes("0 active · 0 pending")'), "OTP queue readout");
     await click(admin, "#swarm-diagnostics summary");
 
+    await devtools.call("Performance.enable", {}, admin.sessionId);
+    async function cycleSwarm() {
+      await click(admin, "#show-experiments");
+      await click(admin, "#show-swarm");
+      await click(admin, "#swarm-diagnostics summary");
+    }
+    for (let cycle = 0; cycle < 3; cycle++) await cycleSwarm();
+    const idleResources = await resources();
+    for (let cycle = 0; cycle < 12; cycle++) await cycleSwarm();
+    console.log(JSON.stringify({ idleCycles: 12, adminAfterGc: { initial: idleResources, final: await resources() } }));
+    await click(admin, "#swarm-diagnostics summary");
+
     const peers = [];
     for (const slots of [1, 2]) {
       const { browserContextId } = await devtools.call("Target.createBrowserContext");
@@ -292,7 +304,6 @@ try {
     await click(late, "#run-inspector .back");
 
     // Repeat monitored view lifecycles with the same loaded metadata and no new replay work.
-    await devtools.call("Performance.enable", {}, admin.sessionId);
     async function resources() {
       await devtools.call("HeapProfiler.collectGarbage", {}, admin.sessionId);
       const { documents, nodes, jsEventListeners } = await devtools.call("Memory.getDOMCounters", {}, admin.sessionId);
