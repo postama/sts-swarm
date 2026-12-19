@@ -77,8 +77,8 @@ try {
           if (expectedSlots) await waitFor(async () => (await state()).activeWorkers === expectedSlots, "advertised slots");
           await launchCampaign(devtools, tab, report.workload.runs, { simulations });
           const manifest = await waitFor(async () => (await state()).manifest, "campaign launch");
-          const { chunk_count, start_seed, rounds, simulations, eval_runs, width, heads, layers } = manifest;
-          assert.deepEqual({ runs: chunk_count, seed: start_seed, rounds, simulations, evalRuns: eval_runs, width, heads, layers }, report.workload);
+          const { chunk_count, start_seed, rounds, simulations: manifestSimulations, eval_runs, width, heads, layers } = manifest;
+          assert.deepEqual({ runs: chunk_count, seed: start_seed, rounds, simulations: manifestSimulations, evalRuns: eval_runs, width, heads, layers }, report.workload);
           if (expectedSlots) await waitFor(async () => (await state()).results.length > 0, "campaign results");
         }
         if (view === "swarm" || view === "diagnostics") {
@@ -95,8 +95,8 @@ try {
           const { metrics } = await devtools.call("Performance.getMetrics", {}, tab.sessionId);
           const peers = await Promise.all(contributors.map(({ sessionId }) =>
             devtools.evaluate(sessionId, `(async () => {
-              const { workers, activeWorkers, connected, joined, otpReady, error, done, connections } = await swarmStatus();
-              return { workers, activeWorkers, connected, joined, otpReady, error, done,
+              const { workers, activeWorkers, connected, joined, otpReady, error, controlFailure, done, connections } = await swarmStatus();
+              return { workers, activeWorkers, connected, joined, otpReady, error, controlFailure, done,
                 connections: connections.map(({ channel, rtc, ice }) => ({ channel, rtc, ice })),
                 hidden: document.hidden };
             })()`)));
