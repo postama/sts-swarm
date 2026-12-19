@@ -62,6 +62,9 @@
       <div><dt>Peer retrievals</dt><dd>
         {Object.entries(activity).filter(([kind]) => labels[kind]).map(([kind, count]) => `${labels[kind]} · ${count}`).join(" / ") || "No active requests"}
       </dd></div>
+      {#if report.controlFailed}
+        <div><dt>Runtime failure</dt><dd class="break-words text-sm">{session.runtimeDiagnostics()}</dd></div>
+      {/if}
       <div><dt>Metadata sent</dt><dd>{report.sync ? `${report.sync.sentManifests} manifests · ${report.sync.sentResults} results · ${report.sync.requests} sync requests observed` : "Unavailable"}</dd></div>
       <div><dt>Engine</dt><dd class="break-all font-mono text-sm">{report.engineVersion ?? "Unavailable"}</dd></div>
       <div><dt>Browser peer ID</dt><dd class="break-all font-mono text-sm">{report.peerId}</dd></div>

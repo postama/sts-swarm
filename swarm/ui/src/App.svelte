@@ -226,7 +226,11 @@
       <div class="notice error" role="alert">{lockedMessage}</div>
     {:else if report.error}
       <div class="notice notice-line error" role="alert">{report.error}
-        <button class="text-button" aria-label="Dismiss error" onclick={session.dismissError}>Dismiss</button>
+        {#if report.controlFailed}
+          <button onclick={() => location.reload()}>Reload swarm</button>
+        {:else}
+          <button class="text-button" aria-label="Dismiss error" onclick={session.dismissError}>Dismiss</button>
+        {/if}
       </div>
     {/if}
     {#if report.engineMismatch && !mismatchDismissed}

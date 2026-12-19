@@ -95,6 +95,8 @@ export function createSession(onChange) {
   let computeEngine;
   let controlVm;
   let otpStatus;
+  let controlFailure;
+  const stoppedMessage = "The swarm runtime stopped. Reload to reconnect.";
   let unsubscribeSession;
   let replay;
   let replays = Promise.resolve();
@@ -123,7 +125,7 @@ export function createSession(onChange) {
   }).catch((reason) => { error = reason.message; notify(); });
 
   function syncSessionFlags() {
-    if (!controlVm || closed) return;
+    if (!controlVm || closed || controlFailure) return;
     void controlVm.cast(sessionTarget, ["set_flags", {
       can_sign: Boolean(credentials),
       locked,
@@ -188,10 +190,10 @@ export function createSession(onChange) {
       connected: mesh?.ready.size ?? 0,
       readyPeers: [...(mesh?.ready.keys() ?? [])],
       applyingSync: Boolean(mesh?.applyingSync),
-      runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error, locked,
-      canSign: Boolean(credentials && !locked), hasBackup: Boolean(credentials), selectedId,
+      runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error: controlFailure ? stoppedMessage : error, locked,
+      canSign: Boolean(credentials && !locked && !controlFailure), hasBackup: Boolean(credentials), selectedId,
       engineVersion, engineMismatch: mesh?.engineMismatch,
-      otpReady: Boolean(controlVm && otpStatus), otpRelease: otpStatus?.otp_release,
+      controlFailed: Boolean(controlFailure), otpReady: Boolean(controlVm && otpStatus), otpRelease: otpStatus?.otp_release,
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
@@ -218,7 +220,7 @@ export function createSession(onChange) {
   }
 
   function handleOtpSessionEvent(payload) {
-    if (closed || !payload || typeof payload !== "object") return;
+    if (closed || controlFailure || !payload || typeof payload !== "object") return;
     if (payload.event === "session_prune_blobs") {
       void handlePruneBlobs(payload.digests ?? []);
     } else if (payload.event === "session_prefetch") {
@@ -399,7 +401,7 @@ export function createSession(onChange) {
   }
 
   function canClearLocalCache() {
-    return Boolean(mesh && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
+    return Boolean(mesh && !controlFailure && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
   }
 
   async function clearLocalCache() {
@@ -463,9 +465,10 @@ export function createSession(onChange) {
   }
 
   function openMesh() {
+    if (closed || controlFailure) return;
     mesh = new OtpMesh({
       ...settings, controlVm,
-      apply: (message, cache, receivedAt) => !clearingCache && apply(message, "otp", cache, receivedAt),
+      apply: (message, cache, receivedAt) => !clearingCache && !controlFailure && apply(message, "otp", cache, receivedAt),
       persistSync: persistCached, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
@@ -566,7 +569,15 @@ export function createSession(onChange) {
         const controlVmUrl = "/control_vm.mjs";
         const { bootControlVm } = await import(/* @vite-ignore */ controlVmUrl);
         if (closed) return;
-        const vm = await bootControlVm();
+        let vm;
+        vm = await bootControlVm({
+          onError: () => queueMicrotask(() => {
+            if (closed || !vm || controlVm !== vm || controlFailure) return;
+            controlFailure = vm.diagnostics().trim() || "Popcorn control VM exited.";
+            releaseRuntime();
+            notify();
+          }),
+        });
         if (closed) {
           vm.deinit();
           return;
@@ -606,7 +617,7 @@ export function createSession(onChange) {
   }
 
   async function start(count) {
-    if (initializing || compute || !settings || locked || clearingCache || (busy && !workerInvite)) return;
+    if (controlFailure || initializing || compute || !settings || locked || clearingCache || (busy && !workerInvite)) return;
     if (!Number.isInteger(count) || count < 1 || count > initialWorkerSlots.max) return;
     error = "";
     initializing = true;
@@ -1002,7 +1013,7 @@ export function createSession(onChange) {
 
     const operation = replays.then(async () => {
       active.throwIfAborted();
-      if (locked || (workerInvite && !credentials) || closed || !localStore || clearingCache) throw new Error("The swarm is unavailable.");
+      if (locked || (workerInvite && !credentials) || closed || controlFailure || !localStore || clearingCache) throw new Error("The swarm is unavailable.");
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required for replay.");
       const state = runs.get(manifestId)?.state;
       const result = state?.results.get(chunkIndex);
@@ -1060,30 +1071,38 @@ export function createSession(onChange) {
     return Promise.race([operation, canceled.promise]).finally(() => active.removeEventListener("abort", abort));
   }
 
-  addEventListener("pagehide", (event) => {
-    if (event.persisted) return;
-    closed = true;
-    clearTimeout(notification);
+  function releaseRuntime() {
     unsubscribeSession?.();
-    replaySession.abort();
+    unsubscribeSession = undefined;
+    const reason = new Error(controlFailure ? stoppedMessage : "Swarm session closed");
+    replaySession.abort(reason);
     replay?.close();
-    cancelTraining?.(new Error("Swarm session closed"));
+    cancelTraining?.(reason);
     peerBlobs?.close();
     compute?.close();
     mesh?.close();
     controlVm?.deinit();
+    mesh = compute = computeEngine = otpStatus = undefined;
+  }
+
+  addEventListener("pagehide", (event) => {
+    if (event.persisted) return;
+    closed = true;
+    clearTimeout(notification);
+    releaseRuntime();
   });
 
   return {
     snapshot, connect, start, stop, launch, extendSeries, lifecycle, invite, select, inspect, importKey, clearLocalCache,
     dismissError: () => { error = ""; notify(); },
     async retrievalStatus() {
-      if (!credentials || locked || !otpStatus || clearingCache) return;
+      if (!credentials || locked || controlFailure || !controlVm || !otpStatus || clearingCache) return;
       const state = await controlVm.call(sessionTarget, controlVm.atom("state_snapshot"), { timeoutMs: 3000 });
       if (Number.isInteger(state?.prefetching) && Number.isInteger(state?.pending_prefetch)) {
         return { active: state.prefetching, pending: state.pending_prefetch, outcome: prefetchOutcome };
       }
     },
+    runtimeDiagnostics: () => controlFailure,
     retrievalActivity: () => peerBlobs?.activity() ?? {},
     replayAvailability: (digest) => offeredBlobs.has(digest),
     async loadAnalytics(digest) {
@@ -1092,7 +1111,7 @@ export function createSession(onChange) {
     },
     backup: () => exportBackup(credentials),
     diagnostics: async () => ({
-      ...snapshot(), paths: await mesh?.rtc.paths() ?? [], connections: mesh?.rtc.connections() ?? [],
+      ...snapshot(), controlFailure, paths: await mesh?.rtc.paths() ?? [], connections: mesh?.rtc.connections() ?? [],
     }),
     renewComputeLeases: (nowMs) => compute?.renewLeases(nowMs),
   };

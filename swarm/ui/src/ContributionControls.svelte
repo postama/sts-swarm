@@ -42,43 +42,47 @@
   {:else}
     <p class="muted my-3">Contributing uses this browser’s processing resources and may increase power use.</p>
   {/if}
-  <div class="flex flex-wrap items-end gap-3 mt-4">
-    <label>Worker slots
-      <select id="worker-count" bind:value={count} disabled={disabled}>
-        {#each Array.from({ length: slots.max }, (_, index) => index + 1) as available}
-          <option value={available}>{available}{available === slots.suggested ? " · suggested" : ""}</option>
-        {/each}
-      </select>
-    </label>
-    {#if report.workers}
-      {#if count !== report.workers}
-        <button disabled={disabled} onclick={() => stop(true)}>Restart with {count} slots</button>
+  {#if report.controlFailed}
+    {#if contributor}<button onclick={() => location.reload()}>Reload swarm</button>{/if}
+  {:else}
+    <div class="flex flex-wrap items-end gap-3 mt-4">
+      <label>Worker slots
+        <select id="worker-count" bind:value={count} disabled={disabled}>
+          {#each Array.from({ length: slots.max }, (_, index) => index + 1) as available}
+            <option value={available}>{available}{available === slots.suggested ? " · suggested" : ""}</option>
+          {/each}
+        </select>
+      </label>
+      {#if report.workers}
+        {#if count !== report.workers}
+          <button disabled={disabled} onclick={() => stop(true)}>Restart with {count} slots</button>
+        {/if}
+        <button id="stop-contributing" disabled={disabled} onclick={() => stop(false)}>Pause contributing</button>
+      {:else}
+        <button id="start-contributing" class="primary" disabled={disabled || !report.publicKey || (contributor && !report.joined)}
+          onclick={() => session.start(count)}>{paused || contributor ? "Resume contributing" : "Start contributing"}</button>
       {/if}
-      <button id="stop-contributing" disabled={disabled} onclick={() => stop(false)}>Pause contributing</button>
-    {:else}
-      <button id="start-contributing" class="primary" disabled={disabled || !report.publicKey || (contributor && !report.joined)}
-        onclick={() => session.start(count)}>{paused || contributor ? "Resume contributing" : "Start contributing"}</button>
+    </div>
+    {#if report.workers && (running || count !== report.workers)}
+      <p class="muted text-sm mt-2">Pausing or restarting interrupts unfinished runs. They can be reassigned when their leases expire.</p>
     {/if}
-  </div>
-  {#if report.workers && (running || count !== report.workers)}
-    <p class="muted text-sm mt-2">Pausing or restarting interrupts unfinished runs. They can be reassigned when their leases expire.</p>
-  {/if}
-  {#if report.chunkWarning}<p class="mt-3 muted break-words" role="status">{report.chunkWarning}</p>{/if}
-  {@render screensaverControls()}
-  {#if report.slots?.length}
-    <details class="mt-4">
-      <summary>Local slot details</summary>
-      <ul class="divided-list">
-        {#each report.slots as slot, index}
-          {@const manifest = report.experiments.find(({ manifest }) => manifest.id === slot.manifestId)?.manifest}
-          <li class="py-2">
-            Slot {index + 1} · {slot.status} · {runRateLabel(runsPerMinute(slot.rate))} runs/min
-            {#if manifest}<span class="muted"> · Round {manifest.round} · {manifest.phase === "eval" ? "Evaluation" : "Self-play"}</span>{/if}
-          </li>
-        {/each}
-      </ul>
-      {#if report.replacementBoots}<p class="muted">{report.replacementBoots} worker replacements</p>{/if}
-    </details>
+    {#if report.chunkWarning}<p class="mt-3 muted break-words" role="status">{report.chunkWarning}</p>{/if}
+    {@render screensaverControls()}
+    {#if report.slots?.length}
+      <details class="mt-4">
+        <summary>Local slot details</summary>
+        <ul class="divided-list">
+          {#each report.slots as slot, index}
+            {@const manifest = report.experiments.find(({ manifest }) => manifest.id === slot.manifestId)?.manifest}
+            <li class="py-2">
+              Slot {index + 1} · {slot.status} · {runRateLabel(runsPerMinute(slot.rate))} runs/min
+              {#if manifest}<span class="muted"> · Round {manifest.round} · {manifest.phase === "eval" ? "Evaluation" : "Self-play"}</span>{/if}
+            </li>
+          {/each}
+        </ul>
+        {#if report.replacementBoots}<p class="muted">{report.replacementBoots} worker replacements</p>{/if}
+      </details>
+    {/if}
   {/if}
 </section>
 
