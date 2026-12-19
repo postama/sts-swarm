@@ -1,5 +1,5 @@
 import { sha256 } from "./blobs.mjs";
-import { blobPartBytes, encode, maxBlobParts, wireMessage } from "./protocol.mjs";
+import { blobPartBytes, encode, maxBlobParts, validate, wireMessage } from "./protocol.mjs";
 
 const transferTimeout = 60_000;
 const blobCoordinatorTarget = "spire_swarm_blob_coordinator";
@@ -121,6 +121,14 @@ export class PeerBlobs {
   }
 
   receive(peer, message) {
+    if (this.#closed) return;
+    // Blob frames bypass the OTP metadata decoder on the data channel.
+    try {
+      validate(message);
+    } catch {
+      return;
+    }
+    if (message.type !== "blob_request" && message.type !== "blob_part") return;
     if (message.type === "blob_request") {
       const { digest } = message;
       if (!this.known(digest)) return;
