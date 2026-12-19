@@ -240,7 +240,7 @@ export async function openAdmin(devtools, origin, room) {
   }
 }
 
-export async function launchCampaign(devtools, tab, runs) {
+export async function launchCampaign(devtools, tab, runs, { simulations = 1 } = {}) {
   await waitFor(() => devtools.evaluate(tab.sessionId, `(() => {
     const launch = document.querySelector("#new-experiment:enabled");
     if (!launch) return false;
@@ -253,7 +253,7 @@ export async function launchCampaign(devtools, tab, runs) {
     starting.dispatchEvent(new Event("change", { bubbles: true }));
     await Promise.resolve();
     for (const [id, value] of Object.entries({
-      runs: ${runs}, rounds: 1, simulations: 1, "eval-runs": 0, width: 8, layers: 1, heads: 1,
+      runs: ${runs}, rounds: 1, simulations: ${simulations}, "eval-runs": 0, width: 8, layers: 1, heads: 1,
     })) document.getElementById(id).value = value;
     document.querySelector("#launch").click();
   })()`);
