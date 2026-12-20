@@ -276,6 +276,24 @@ eligible rounds or swap baseline and comparison. The aggregates use the same
 seed and character pairs on both sides. Rate changes are in percentage points.
 The distribution and seed filters use the difference in floors cleared.
 
+Floor uncertainty reports the mean paired floor difference (comparison minus
+baseline), the number of matched pairs, and a deterministic two-sided 95%
+paired Student-*t* confidence interval
+($\bar{\Delta} \pm t_{0.975,\,n-1} \cdot s_\Delta / \sqrt{n}$) overall and by
+character. The interval assumes matched seeds are independent draws from the
+held-out population and that the mean difference is approximately normal
+(approximate for discrete or skewed floor counts, especially at small $n$).
+No interval is reported when fewer than two matched pairs are available
+($n < 2$, $\mathrm{df} < 1$); identical outcomes across $n \ge 2$ pairs yield a
+zero-width interval. Capped runs are counted separately for baseline,
+comparison, and affected pairs and remain included in the floor mean and
+confidence interval at their recorded truncation floors (right-censored lower
+bound). Both the Compare Rounds view and its JSON/Markdown exports use the same
+calculation over persisted evaluation results, including both evaluation
+manifests, matched seed/character rows with per-side floors and cap status, and
+the interval method metadata, so the report remains available after individual
+replays leave the replay window.
+
 Comparative playback groups records by act and floor and preserves repeated
 visits in order. It uses recorded room and encounter identity where available.
 Within corresponding rooms, it aligns recorded turn numbers and anchors

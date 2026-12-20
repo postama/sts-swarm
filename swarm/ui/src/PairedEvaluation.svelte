@@ -4,7 +4,11 @@
   import CharacterMark from "./CharacterMark.svelte";
   import PairedInspector from "./PairedInspector.svelte";
   import { characterBadges } from "./entity_meta.js";
-  import { compatibleEvaluations, floorDistribution, pairedMetrics, pairEvaluations } from "./evaluation_pairs.js";
+  import {
+    compatibleEvaluations, pairEvaluations, pairedEvaluationReport,
+    pairedReportFilename, pairedReportJson, pairedReportMarkdown,
+  } from "./evaluation_pairs.js";
+  import { downloadJson } from "./experiment_export.js";
   import { seriesPreset } from "./metrics.js";
 
   let { session, entries, initial, initialRun, initialCharacter = "", title, close, showDiagnostics } = $props();
@@ -18,10 +22,12 @@
   let character = $state(untrack(() => initialCharacter));
   let evidence = $state.raw();
   let seedQuery = $state("");
+  let exportNotice = $state("");
   const rounds = $derived(ids.map((id) => entries.find(({ manifest }) => manifest.id === id)));
   const pairs = $derived(pairEvaluations(...rounds));
-  const metrics = $derived(pairedMetrics(pairs));
-  const distribution = $derived(floorDistribution(pairs));
+  const report = $derived(pairedEvaluationReport(...rounds));
+  const metrics = $derived(report.metrics);
+  const distribution = $derived(report.distribution);
   const maxCount = $derived(Math.max(1, ...distribution.map(({ count }) => count)));
   const characters = $derived([...new Set([
     ...pairs.map((pair) => pair.character), ...(initialCharacter ? [initialCharacter] : []),
@@ -36,13 +42,34 @@
 
   onMount(() => dialog.showModal());
 
+  $effect(() => {
+    ids[0]; ids[1];
+    exportNotice = "";
+  });
+
   const signed = (value, precision = 0) => {
     if (value == null) return "—";
     const number = Number(value.toFixed(precision));
     return `${number > 0 ? "+" : number < 0 ? "−" : ""}${Math.abs(number).toFixed(precision)}`;
   };
   const value = (value, unit) => value == null ? "—" : `${value.toFixed(1)}${unit}`;
+  const intervalText = (ci) => ci?.available
+    ? `95% CI [${signed(ci.lower, 2)}, ${signed(ci.upper, 2)}]`
+    : `95% CI unavailable (n < ${report.method.minimumPairs})`;
   const count = (test) => distribution.reduce((total, { delta, count }) => total + (test(delta) ? count : 0), 0);
+
+  async function copyReport() {
+    try {
+      await navigator.clipboard.writeText(pairedReportMarkdown(report));
+      exportNotice = "Paired report copied.";
+    } catch {
+      exportNotice = "Could not copy the paired report. Check your clipboard permissions.";
+    }
+  }
+
+  function downloadReport() {
+    downloadJson(pairedReportFilename(report), pairedReportJson(report));
+  }
 
   function replayStatus(run) {
     return session.replayAvailability(run.result.digest) ? "In replay window" : "Outside replay window";
@@ -96,13 +123,28 @@
         </label>
       {/each}
       <button onclick={() => { ids = ids.toReversed(); }}>Swap rounds</button>
+      <div class="export-actions">
+        <button id="copy-paired-report" disabled={!report.overall.pairs} onclick={copyReport}>Copy Markdown</button>
+        <button id="export-paired-report" disabled={!report.overall.pairs} onclick={downloadReport}>Export JSON</button>
+      </div>
+      {#if exportNotice}
+        <p class="muted export-notice" role="status">{exportNotice}</p>
+      {/if}
     </section>
 
     <section class="results" aria-label="Paired results">
       <div>
         <p class="kicker">{metrics[0].label}</p>
         <p class="hero-score">{value(metrics[0].a, "")} <span class="muted">→</span> <em>{value(metrics[0].b, "")}</em></p>
-        <p>{signed(metrics[0].delta, 1)} floors <span class="muted">· <strong data-paired-count>{pairs.length}</strong> paired seeds</span></p>
+        <p class="paired-delta">
+          <strong data-paired-delta>{signed(report.overall.meanDelta, 2)}</strong> floors
+          <span class="muted">· <span data-paired-ci>{intervalText(report.overall.confidenceInterval)}</span> · <strong data-paired-count>{report.overall.pairs}</strong> matched {report.overall.pairs === 1 ? "pair" : "pairs"}</span>
+        </p>
+        <p class="cap-summary muted" data-paired-caps>
+          Capped runs: Baseline <strong>{report.overall.caps.baseline}</strong>/{report.overall.pairs}
+          · Comparison <strong>{report.overall.caps.comparison}</strong>/{report.overall.pairs}
+          · Affected pairs <strong>{report.overall.caps.either}</strong>/{report.overall.pairs}
+        </p>
         <dl class="secondary-metrics">
           {#each metrics.slice(1) as metric (metric.label)}
             <div>
@@ -131,6 +173,61 @@
         </p>
       </div>
     </section>
+
+    {#if report.byCharacter.length}
+      <section class="character-results" aria-labelledby="paired-by-character-title">
+        <div class="character-heading">
+          <h3 id="paired-by-character-title">By character</h3>
+          <p class="muted">Mean comparison − baseline floors, 95% paired Student-t CI, and capped runs per round.</p>
+        </div>
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users can scroll the character table.) -->
+        <div class="table-scroll" role="region" aria-labelledby="paired-by-character-title" tabindex="0">
+          <table class="character-table">
+            <thead>
+              <tr>
+                <th scope="col">Character</th>
+                <th scope="col" class="num">Pairs</th>
+                <th scope="col" class="num">Baseline → Comparison</th>
+                <th scope="col" class="num">Mean Δ floors</th>
+                <th scope="col">95% CI</th>
+                <th scope="col" class="num">Caps (B / C)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each report.byCharacter as group (group.character)}
+                <tr data-character-row={group.character}>
+                  <th scope="row">
+                    <span class="seed-identity">
+                      <CharacterMark character={group.character} size={18} />
+                      <span>{characterBadges[group.character]?.name ?? group.character}</span>
+                    </span>
+                  </th>
+                  <td class="num" data-character-pairs>{group.pairs}</td>
+                  <td class="num">{value(group.baselineMeanFloors, "")} → {value(group.comparisonMeanFloors, "")}</td>
+                  <td class="num" class:gain={group.meanDelta > 0} class:loss={group.meanDelta < 0} data-character-delta>{signed(group.meanDelta, 2)}</td>
+                  <td data-character-ci>{group.confidenceInterval.available
+                    ? `[${signed(group.confidenceInterval.lower, 2)}, ${signed(group.confidenceInterval.upper, 2)}]`
+                    : `Too few pairs (n < ${report.method.minimumPairs})`}</td>
+                  <td class="num" data-character-caps>{group.caps.baseline} / {group.caps.comparison}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {/if}
+
+    <details class="method-notes">
+      <summary>Interval method, assumptions &amp; cap policy</summary>
+      <p><strong>{report.method.label}:</strong> <code>{report.method.formula}</code>.</p>
+      <p><strong>Cap handling:</strong> {report.method.capHandling}</p>
+      <ul>
+        {#each report.method.assumptions as assumption}
+          <li>{assumption}</li>
+        {/each}
+      </ul>
+      <p class="muted">Paired floor statistics and exports are computed from persisted evaluation summaries and remain available after recordings leave the replay window.</p>
+    </details>
 
     {#if rounds.every(Boolean)}
       {#key JSON.stringify([...ids, character])}
@@ -211,9 +308,26 @@
   .rounds,.filters,.seed-header { display:flex; flex-wrap:wrap; align-items:end; gap:.65rem; }
   .rounds label,.filters label { display:grid; gap:.22rem; font-size:.75rem; color:var(--secondary); }
   .rounds button { margin-left:.15rem; }
+  .export-actions { display:flex; flex-wrap:wrap; gap:.45rem; margin-left:auto; }
+  .export-notice { width:100%; font-size:.78rem; margin:0; }
   .results { display:grid; grid-template-columns:1fr 1fr; gap:clamp(1rem,4vw,2.6rem); margin-block:1rem; padding-block:1rem; border-block:1px solid var(--border); }
   .hero-score { font:400 clamp(2.4rem,7vw,4.3rem)/1.15 var(--serif); letter-spacing:-.05em; }
   .hero-score span { font-size:.64em; }
+  .paired-delta { font-size:.9rem; margin-top:.15rem; }
+  .cap-summary { font-size:.78rem; margin-top:.35rem; }
+  .character-results { margin-block:.75rem 1rem; padding-block-end:1rem; border-block-end:1px solid var(--border); }
+  .character-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.35rem 1rem; margin-bottom:.5rem; }
+  .character-heading p { font-size:.78rem; margin:0; }
+  .table-scroll { overflow-x:auto; max-width:100%; }
+  .character-table { width:100%; border-collapse:collapse; font-size:.82rem; }
+  .character-table th,.character-table td { padding:.42rem .55rem; border-top:1px solid var(--border); text-align:left; white-space:nowrap; }
+  .character-table thead th { border-top:0; font:600 .67rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .character-table .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .method-notes { margin-block:0 1rem; padding:.55rem .75rem; border:1px solid var(--border); border-radius:var(--radius, 6px); font-size:.78rem; }
+  .method-notes summary { cursor:pointer; font-weight:600; color:var(--secondary); }
+  .method-notes p { margin:.45rem 0 0; }
+  .method-notes ul { margin:.45rem 0 0 1.1rem; padding:0; display:grid; gap:.25rem; }
+  .method-notes code { font-family:var(--mono); font-size:.74rem; overflow-wrap:anywhere; }
   em,.gain { color:var(--accent); font-style:normal; }
   .loss { color:var(--danger); }
   .secondary-metrics { display:flex; gap:.45rem 1.2rem; flex-wrap:wrap; margin:.75rem 0 0; }
@@ -238,6 +352,7 @@
   .note { margin-top:.7rem; }
   @media(max-width:650px) {
     dialog { width:100%; max-width:none; max-height:100dvh; height:100dvh; border:0; border-radius:0; }
+    .export-actions { margin-left:0; }
     .results { grid-template-columns:1fr; }
     .seed-grid { padding-inline:.25rem; }
     .seed-identity :global(svg) { display:none; }
