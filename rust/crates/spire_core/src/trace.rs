@@ -815,6 +815,7 @@ fn replay_actions(
                 active_combat_choices = 0;
                 active_combat_forced = 0;
                 seen_combat_states.clear();
+                trigger_memo.clear();
                 combat_finishes += 1;
                 RunAction::FinishCombat
             } else if actions.is_empty() {
@@ -902,6 +903,7 @@ fn replay_actions(
             starting_deck_size = next.items.deck.len();
             combat_steps = 0;
             seen_combat_states.clear();
+            trigger_memo.clear();
             active_combat_choices = 0;
             active_combat_forced = 0;
         }

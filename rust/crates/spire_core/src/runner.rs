@@ -799,6 +799,7 @@ fn run_campaign_inner<D: CampaignDriver>(
                 active_combat_forced = 0;
                 active_combat_belief_fallback = 0;
                 seen_combat_states.clear();
+                trigger_memo.clear();
                 combat_finishes += 1;
                 RunAction::FinishCombat
             } else if actions.is_empty() {
@@ -1010,6 +1011,7 @@ fn run_campaign_inner<D: CampaignDriver>(
             combat_decisions.clear();
             combat_steps = 0;
             seen_combat_states.clear();
+            trigger_memo.clear();
             active_combat_search = 0;
             active_combat_forced = 0;
             active_combat_belief_fallback = 0;
