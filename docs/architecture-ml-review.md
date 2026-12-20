@@ -22,31 +22,35 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M4 · Make experiment starting points reproducible** · Follow-up needed.
-Review baseline `0355ddfd`. Fresh and resumed manifests, checkpoint
-provenance exports and validator coverage are in place. Two issues remain.
+**M5 · Report paired held-out results with uncertainty** · Ready for
+implementation. Baseline `5e06a4ce`. Covers paired reporting in
+[D4](#d4-establish-reproducible-strength-comparisons).
 
-- **Update browser launch automation.** From `swarm/`,
-  `node web/control_test.mjs --headless --skip-build` fails because the
-  fresh launch renders a mode radio and no longer renders `#starting`.
-  Update the shared helper in `web/chrome.mjs`, both browser suites and
-  the affected benchmarks to use the mode radios and select a checkpoint
-  after entering Resume. Verify a default fresh launch and a resumed
-  launch using a selected checkpoint through the actual browser form.
-- **Verify checkpoint links in ancestry.** In
-  `ui/src/experiment_launch.js::collectAncestorTrainingRanges`, adjacent
-  round numbers currently imply a continuous lineage. Reproduce a fresh
-  round 1 whose manifest is present but whose training report is missing,
-  plus round 2 with a training report and an unresolved starting checkpoint.
-  Resuming from round 2's output currently reports complete ancestry and
-  `disjoint`. Base completeness on checkpoint links. Report unknown
-  coverage for unresolved links and keep rejecting overlap with verifiable
-  ancestor ranges. Cover both a complete chain and the missing-link case.
+The existing Compare Rounds view matches compatible evaluations on seed
+and character and shows point estimates and the distribution of floor
+differences. Start with `swarm/ui/src/evaluation_pairs.js` and
+`PairedEvaluation.svelte`. Use the existing comparison to report how many
+pairs support an estimate, how many runs capped, and how much uncertainty
+the paired differences show.
 
-Return the fix commits and the focused launch and export checks, plus
-results from `web/control_test.mjs` and `web/campaign_learn_test.mjs`.
-The evaluation panels and trainer pinning under
-[S3](#s3-pin-the-learner-and-preserve-experiment-provenance) remain separate.
+Acceptance checks
+
+- Keep the current compatibility checks and seed-and-character pairing.
+  Show the paired floor difference and its confidence interval overall and
+  by character. Document the interval method, its assumptions, and when
+  the sample is too small to report one. Test known deltas, identical
+  outcomes, swapped rounds and small character groups.
+- Count caps separately for each round and report how capped pairs enter
+  the floor estimate. Keep the results visible when replays have aged out.
+  Verify with a fixture where only one side caps.
+- Show the same paired results in the view and in a reproducible report
+  containing both evaluation manifests, matched seed and character rows,
+  and the interval method. Verify one mixed-character comparison through
+  the normal browser entry point.
+
+Return the commits, focused test commands and an example report. Separate
+development and final panels, replay-based stratification beyond character,
+and new training runs remain separate.
 
 ## Ranked work
 
