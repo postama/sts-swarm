@@ -421,6 +421,7 @@ async function runNodeTrainingPass(workloadData) {
 async function runBrowserTrainingPass(workloadData) {
   const files = await loadSwarmAssets(values["skip-build"]);
   const benchHtml = `<!doctype html><meta charset="utf-8"><title>Training Memory Bench</title><script type="module">
+    window.swarmStatus = () => ({ ok: true });
     window.__runBench = async (payloadUrl) => {
       const res = await fetch(payloadUrl);
       const { modelBase64, manifest, chunks } = await res.json();
@@ -487,7 +488,7 @@ async function runBrowserTrainingPass(workloadData) {
 
   const { server, origin } = await serve(files);
   try {
-    return await withChrome(async (devtools) => {
+    return await withChrome(values.chrome, async (devtools, browserInfo) => {
       const tab = await devtools.open(`${origin}/__training_bench.html`);
       const workerSamples = [];
       let workerSessionId = null;
@@ -539,13 +540,14 @@ async function runBrowserTrainingPass(workloadData) {
         : null;
 
       return {
+        browserProduct: browserInfo?.product ?? null,
         ...result,
         workerSampleCount: workerSamples.length,
         peakWorkerHeapUsedMiB,
         peakWorkerHeapTotalMiB,
         note: "Chrome Runtime.getHeapUsage reports V8 JS heap in the worker; ArrayBuffer backing stores are tracked outside usedSize in Chrome CDP.",
       };
-    }, { headless: true, chrome: values.chrome });
+    });
   } finally {
     server.close();
   }
