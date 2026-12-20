@@ -22,34 +22,37 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M2 · Keep suspended combat live in Tactical search** · Ready for
-implementation. Baseline `5e3ecf51`. Scope is
-[D2](#d2-distinguish-a-suspended-combat-from-a-terminal-outcome).
+**M3 · Expose rollout termination and decision sources** · Ready for
+implementation. Baseline `0bb8d14c`. Covers the reporting work in
+[D3](#d3-make-incomplete-and-scripted-trajectories-visible).
 
-`search.rs::visit_direct` uses the same outcome scoring for a genuinely
-terminal combat and a live combat with no legal combat actions. The Courier
-demonstrates the second case. Start with
-`run_items.rs::combat_item_courier_handoff_roundtrip_with_full_potion_belt`
-for the working simulator flow and add a deterministic search regression
-that reaches the handoff by selecting the real activation action.
+`runner.rs` already tracks `RunStatus`, preview fallbacks and scripted
+handoffs. `campaign_self_play.rs` exports a truncation flag through the
+campaign summary and keeps replay indices for the unfinished combat.
+Follow the browser path through `swarm/web/campaign_rollout.mjs` and
+`swarm/web/campaign_experience.mjs` to expose diagnostics in campaign
+reports, including capped runs.
 
 Acceptance checks
 
-- Show the Courier branch backing up zero win credit on the baseline.
-  After the fix, verify that search backs up the chosen continuation
-  estimate. Verify exact win and loss values for genuinely terminal leaves.
-- Distinguish live handoffs from terminal combat in the search path. Preserve
-  genuine forced moves and the decisions that follow chance. Any continuation
-  estimate must use public information or properly sampled uncertainty.
-  Show that concealed order and live RNG cannot leak into the estimate.
-- Preserve the campaign handoff and its replay. Exercise the full potion
-  belt, purchase, potion use and combat resumption using the existing
-  simulator regression and cover any changed campaign or replay boundary.
+- Export the exact stopping reason and last run or combat phase. Distinguish
+  search decisions, forced moves, belief fallbacks and scripted handoffs
+  in the reported counts. Account for decisions in unfinished combats as
+  well as those with training rows. State which decisions each count includes.
+- Count repeated public combat decision states in actual play. Define the
+  comparison scope and test a repeat alongside a case with resource
+  expenditure or newly revealed information. Keep the exported data compact
+  and preserve the public information boundary.
+- Verify the stopping reason, phase, and replay-observable counts against
+  deterministic playback. Test belief fallback classification at generation,
+  where the decision source is known. Exercise one capped run and one
+  completed combat through the reporting path. Preserve training targets,
+  action indices and playback results.
 
-Return the implementation commits, fixture and test commands, baseline
-and fixed backup values, and the rationale and limits of the continuation
-estimate. Run `cargo test` from `rust/` and the relevant checks for any other
-package touched. D3–D4 and playing-strength comparisons are separate work.
+Return implementation commits, fixture and test commands, sample report
+output and any wire-format implications. Run `cargo test` from `rust/` and
+the relevant checks for other packages touched. The forced-row experiment
+and strength comparisons remain separate.
 
 ## Ranked work
 
@@ -90,24 +93,6 @@ comparisons.
 | 7 | Can a round finish safely through peer churn? | [S4](#s4-bound-mesh-sync-and-straggler-costs) |
 
 ## 1. Decision semantics and evaluation
-
-### D2. Distinguish a suspended combat from a terminal outcome
-
-The Courier can suspend combat for a purchase. Its closed combat window has
-no combat actions. Search treats that as an outcome, backing up zero win
-credit plus the current HP component. The run engine opens the item request
-and resumes combat. The historical Elixir oracle shared this search behavior.
-
-- [ ] Represent terminal, suspended, forced, chance and decision boundaries
-  explicitly in search. Evaluate a suspension through a consistent continuation
-  or a public continuation value. Preserve hidden information.
-- [ ] Test Courier activation, a full potion belt, purchase, potion use and
-  resumption. Verify that a live suspension never receives a terminal loss
-  solely because the combat action list is empty.
-
-Evidence in `combat.rs:460–461,566`, `run.rs:611–628`, `runner.rs:708–712`,
-`search.rs:371–383`, `position.rs:105–111` and historical
-`sim/test/run_items_test.exs:418–455`.
 
 ### D3. Make incomplete and scripted trajectories visible
 
