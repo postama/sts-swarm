@@ -288,4 +288,49 @@ defmodule SpireSwarm.SchedulerTest do
     assert state.chunk_retry_at == %{}
     assert state.busy_slots == %{}
   end
+
+  test "scheduler retains model_ready across pause and resume" do
+    :persistent_term.put({TestSlotDriver, :observer}, self())
+    on_exit(fn -> :persistent_term.erase({TestSlotDriver, :observer}) end)
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+
+    m = sign_manifest(priv, %{"id" => "p1:1", "series_id" => "p1", "chunk_count" => 2})
+    assert {:ok, :applied} = Replica.apply_message(replica, m)
+
+    {:ok, pause} =
+      Protocol.sign_admin(
+        "lifecycle",
+        %{"manifest_id" => "p1:1", "status" => "paused", "revision" => 1},
+        "main",
+        priv
+      )
+
+    {:ok, resume} =
+      Protocol.sign_admin(
+        "lifecycle",
+        %{"manifest_id" => "p1:1", "status" => "active", "revision" => 2},
+        "main",
+        priv
+      )
+
+    {:ok, sched} =
+      Scheduler.start_link(
+        peer_id: "peer-1",
+        engine_version: "eng-1",
+        slot_count: 1,
+        replica: replica,
+        driver: TestSlotDriver,
+        clock_fun: fn -> 5_000 end
+      )
+
+    assert {:ok, :applied} = Replica.apply_message(replica, pause)
+    Scheduler.mark_model_ready(sched, "p1:1", 1_000)
+    refute_receive {:slot_started, _, _}, 50
+
+    assert {:ok, :applied} = Replica.apply_message(replica, resume)
+    Scheduler.wake(sched)
+    assert_receive {:slot_started, 0, %{manifest_id: "p1:1", chunk_index: 0}}
+  end
 end

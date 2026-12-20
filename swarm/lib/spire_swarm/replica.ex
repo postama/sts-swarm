@@ -240,7 +240,7 @@ defmodule SpireSwarm.Replica do
   def handle_call({:list_active_manifest_summaries, engine_version}, _from, state) do
     summaries =
       for {_id, entry} <- state.manifests,
-          entry.lifecycle["status"] == "active",
+          entry.lifecycle["status"] in ["active", "paused"],
           entry.manifest["engine_version"] == engine_version,
           entry.result_count < entry.manifest["chunk_count"] do
         summarize_entry(entry)
