@@ -223,6 +223,8 @@ defmodule SpireSwarm.Scheduler do
 
   @impl true
   def init(opts) do
+    Process.flag(:fullsweep_after, 20)
+
     state = %{
       peer_id: Keyword.fetch!(opts, :peer_id),
       engine_version: Keyword.fetch!(opts, :engine_version),

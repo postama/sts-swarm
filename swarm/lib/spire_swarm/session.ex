@@ -167,6 +167,7 @@ defmodule SpireSwarm.Session do
 
   @impl true
   def init(opts) do
+    Process.flag(:fullsweep_after, 20)
     replica = Keyword.get(opts, :replica, :spire_swarm_replica)
     emit_fun = Keyword.get(opts, :emit_fun, &Transport.send_event/1)
     auto_tick? = Keyword.get(opts, :auto_tick, false)

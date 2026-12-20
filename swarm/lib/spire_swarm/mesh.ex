@@ -139,6 +139,7 @@ defmodule SpireSwarm.Mesh do
 
   @impl true
   def init(opts) do
+    Process.flag(:fullsweep_after, 20)
     peer_id = Keyword.fetch!(opts, :peer_id)
     url = Keyword.fetch!(opts, :url)
     hello = Keyword.fetch!(opts, :hello)
@@ -513,6 +514,7 @@ defmodule SpireSwarm.Mesh do
     notify(state, {:mesh_sync_batch, remote_id, Enum.reverse(applied_messages)})
     emit_state(state)
     notify(state, {:mesh_peer_ready, remote_id})
+    :erlang.garbage_collect(self())
     {:noreply, state}
   end
 

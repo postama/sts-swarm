@@ -177,7 +177,7 @@ defmodule SpireSwarm.Peer do
   @negotiation_timeout_ms 18_000
   @sync_timeout_ms 15_000
   @max_sync_messages 65_536
-  @sync_chunk_size 256
+  @sync_chunk_size 64
 
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts)
@@ -197,6 +197,7 @@ defmodule SpireSwarm.Peer do
 
   @impl true
   def init(opts) do
+    Process.flag(:fullsweep_after, 20)
     mesh_pid = Keyword.fetch!(opts, :mesh_pid)
     replica = Keyword.fetch!(opts, :replica)
     local_id = Keyword.fetch!(opts, :local_id)
@@ -471,6 +472,7 @@ defmodule SpireSwarm.Peer do
        when is_list(pending) and (state.sent_delta or is_list(state.outgoing_sync)) do
     ordered = Enum.reverse(pending)
     send(state.mesh_pid, {:peer_sync_complete, state.remote_id, state.remote_hello, ordered})
+    :erlang.garbage_collect(self())
 
     {:noreply, %{state | phase: :ready, pending_sync: nil, pending_sync_count: 0}}
   end
@@ -542,6 +544,7 @@ defmodule SpireSwarm.Peer do
         _ = send_wire(state, queued_msg, queued_exp)
       end
 
+      :erlang.garbage_collect(self())
       {:ok, %{state | outgoing_sync: nil, sent_delta: true}, stats}
     end
   end

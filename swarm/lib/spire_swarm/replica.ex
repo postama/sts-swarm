@@ -109,6 +109,8 @@ defmodule SpireSwarm.Replica do
 
   @impl true
   def init(opts) do
+    Process.flag(:fullsweep_after, 20)
+
     state = %{
       authority: Keyword.get(opts, :authority),
       engine_version: Keyword.get(opts, :engine_version, EngineVersion.version()),
