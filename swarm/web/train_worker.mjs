@@ -1,27 +1,66 @@
-import { frameInputs, numbers } from "./experience_inputs.mjs";
+import { createSharedDictionary, materializeFrame, numbers, packFrame } from "./experience_inputs.mjs";
 import { addCampaignAnalytics, encodeCampaignRollup, readCampaignExperience, validActionIndex } from "./campaign_experience.mjs";
 import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel } from "./campaign_model.mjs";
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
 import { encodeBrowserModel } from "./browser_model.mjs";
 import { TacticalTrainer } from "./tactical_trainer.mjs";
 
-function example([frame, policy, selected], value, schema, dictionary) {
+function packTacticalExample([frame, policy, selected], value, resolveToken) {
   if (!validActionIndex(selected, frame)) throw new Error("Invalid Tactical action index");
   if (policy.length !== frame[2].length ||
       !policy.every((p) => Number.isFinite(p) && p >= 0 && p <= 1) ||
       Math.abs(policy.reduce((sum, p) => sum + p, 0) - 1) >= 1e-6) {
     throw new Error("Invalid Tactical visit policy");
   }
-  return { inputs: frameInputs(frame, schema, dictionary), labels: [Float32Array.from([...policy, ...value])] };
+  return {
+    packed: packFrame(frame, resolveToken),
+    label: Float32Array.from([...policy, ...value]),
+  };
+}
+
+function tacticalDataset(refs, dictionaryEntries) {
+  return {
+    length: refs.length,
+    get(index) {
+      const { packed, label } = refs[index];
+      return {
+        inputs: materializeFrame(packed, dictionaryEntries),
+        labels: [label],
+      };
+    },
+  };
+}
+
+function strategicDataset(refs, dictionaryEntries) {
+  return {
+    length: refs.length,
+    advantage(index) {
+      return refs[index].advantage;
+    },
+    get(index) {
+      const { packed, selected, behavior, value, advantage } = refs[index];
+      return {
+        inputs: materializeFrame(packed, dictionaryEntries),
+        selected,
+        behavior,
+        value,
+        advantage,
+      };
+    },
+  };
 }
 
 async function campaignExamples(chunks, current, schema, strategicTrainer) {
-  const strategic = [];
-  const tactical = [];
+  const strategicRefs = [];
+  const tacticalRefs = [];
+  const tacticalDict = createSharedDictionary(schema);
+  const strategicDict = createSharedDictionary(schema.strategic);
   const rollup = { version: 1, by_character: {} };
   const seen = new Set();
   let currentChunks = 0;
-  for (const { bytes, manifest, result } of chunks) {
+  for (let idx = 0; idx < chunks.length; idx++) {
+    const { bytes, manifest, result } = chunks[idx];
+    chunks[idx] = null;
     const key = `${manifest.id}:${result.chunk_index}`;
     if (seen.has(key) || manifest.series_id !== current.series_id ||
         manifest.round > current.round || manifest.round <= current.round - current.tactical_replay_rounds ||
@@ -36,28 +75,45 @@ async function campaignExamples(chunks, current, schema, strategicTrainer) {
       currentChunks++;
       addCampaignAnalytics(rollup, episode);
     }
+    const resolveTactical = tacticalDict.forEpisode(episode.dictionary);
     for (const { value, frames } of episode.tactical.slice(0, episode.summary.combats)) {
       const [win, hp] = numbers(value, 2);
       if (![0, 1].includes(win) || hp < 0 || hp > 1 || !Array.isArray(frames)) {
         throw new Error("Invalid campaign combat target");
       }
-      for (const frame of frames) tactical.push(example(frame, value, schema, episode.dictionary));
+      for (const frame of frames) tacticalRefs.push(packTacticalExample(frame, value, resolveTactical));
     }
     if (!onPolicy || episode.summary.truncated) continue;
-    const rows = episode.strategic.map(([frame, selected, behavior, progress, win, done], i, frames) => {
-      const inputs = frameInputs(frame, schema.strategic, episode.dictionary);
-      if (!Number.isInteger(selected) || selected < 0 || selected >= inputs.actions ||
+    const resolveStrategic = strategicDict.forEpisode(episode.dictionary);
+    const rows = [];
+    const values = [];
+    for (let i = 0; i < episode.strategic.length; i++) {
+      const [frame, selected, behavior, progress, win, done] = episode.strategic[i];
+      const packed = packFrame(frame, resolveStrategic);
+      if (!Number.isInteger(selected) || selected < 0 || selected >= packed.actions ||
           !(behavior > 0 && behavior <= 1) || !(progress >= 0 && progress <= 1) ||
-          ![0, 1].includes(win) || done !== (i === frames.length - 1) || (!done && win !== 0)) {
+          ![0, 1].includes(win) || done !== (i === episode.strategic.length - 1) || (!done && win !== 0)) {
         throw new Error("Invalid campaign Strategic decision");
       }
-      return { inputs, selected, behavior, step_progress: progress, step_win: win, done };
-    });
-    const values = rows.map(({ inputs }) => strategicTrainer.forward(inputs).predictions[0].value);
-    strategic.push(...computeGAE(rows, values));
+      const inputs = materializeFrame(packed, strategicDict.entries);
+      values.push(strategicTrainer.forward(inputs).predictions[0].value);
+      rows.push({
+        packed,
+        selected,
+        behavior,
+        step_progress: progress,
+        step_win: win,
+        done,
+      });
+    }
+    strategicRefs.push(...computeGAE(rows, values));
   }
   if (currentChunks !== current.chunk_count) throw new Error("Missing current-round campaign experience");
-  return { strategic, tactical, analyticsBytes: encodeCampaignRollup(rollup) };
+  return {
+    strategic: strategicDataset(strategicRefs, strategicDict.seal()),
+    tactical: tacticalDataset(tacticalRefs, tacticalDict.seal()),
+    analyticsBytes: encodeCampaignRollup(rollup),
+  };
 }
 
 function fit(trainer, examples, seed, brain) {
@@ -87,7 +143,9 @@ self.onmessage = async ({ data: { model, chunks, seed, manifest } }) => {
     const runReport = examples.strategic.length
       ? fit(strategicTrainer, examples.strategic, seed, "Strategic")
       : { initial_loss: 0, epochs: [], examples: 0, optimizer_steps: strategic.optimizer.step };
+    examples.strategic = null;
     const combatReport = fit(tacticalTrainer, examples.tactical, seed, "Tactical");
+    examples.tactical = null;
     const bytes = encodeCampaignModel(
       encodeBrowserModel(strategic.weights, strategic.optimizer, schema.strategic),
       encodeBrowserModel(tactical.weights, tactical.optimizer, schema),
