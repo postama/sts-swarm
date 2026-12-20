@@ -2,7 +2,8 @@
 
 Reviewed commit `b7e5fb7b87ab1841209882ec35641d1342332516` on `main`.
 Migration notes were checked against `307c7f45`. Measurements and source line
-numbers refer to the reviewed commit. Use `git show b7e5fb7b:path/to/file` to
+numbers refer to the reviewed commit unless dated by a later commit.
+Use `git show b7e5fb7b:path/to/file` to
 inspect historical code. Bare Rust filenames are under `rust/crates/spire_core/src/`.
 
 The most important question is **how much playing strength each hour of
@@ -347,17 +348,34 @@ full diagnostic loss passes, including one before training. Strategic also
 needs critic predictions for GAE. Batches of 16 accumulate per-frame work
 in scalar JS. Expansion costs 100 bytes per token for three Int32 categories,
 21 Float32 fields and one Int32 owner index, before other arrays. Frame-local
-deduplication loses much of the sharing in the episode dictionary. The first
-short round expanded to about 56 MB. The swarm README estimates 750 MB to
-1.2 GB for larger late-game workloads of 32 or more campaigns.
+deduplication lost much of the sharing in the episode dictionary. The first
+short round expanded to about 56 MB.
+
+**Learner baseline at `27d6e4d0`.** The [training memory study](../swarm/TRAINING_MEMORY.md)
+found that duplicated mechanics tokens accounted for 95.7% of expanded
+Tactical input bytes. With 192 Act I episodes (12,548 Tactical frames),
+sampled peak post-GC Node ArrayBuffers fell from 1,142 to 79 MiB. Training
+took 91.4 and 87.7 seconds respectively. At 384 episodes the optimized
+trainer used 142 MiB by the same measure. Packed frames and distinct token
+sequences still grow with experience. These figures exclude other memory
+and do not predict the cost of deeper campaigns.
+
+Treat the current layout as a comparison point for the next architecture.
+Measure memory and time by frame count, token count and campaign depth,
+including Act II–III and physical devices. For storage-only changes, compare
+identical inputs, global shuffle order, minibatches, pre-update GAE targets,
+losses, Adam state, checkpoint and analytics digests. For changes to learning
+semantics, document the intended differences and use [D4](#d4-establish-reproducible-strength-comparisons)
+to assess held-out strength per hour.
 
 - [ ] Time decode, GAE, forward, backward, optimizer, diagnostics and publish
   separately. Record peak live bytes and pauses on desktop and mobile.
 - [ ] Accumulate training statistics during updates and evaluate a fixed
   diagnostic sample. Check against full losses on benchmark checkpoints.
-- [ ] Shuffle example indices over dictionary-backed episodes and expand one
-  minibatch at a time into reusable buffers. Verify deterministic sampling,
-  episode boundaries, replay weights and gradient equivalence.
+- [x] Bound expanded input residency. The trainers shuffle indices over packed
+  frames with a shared dictionary and expand one frame at a time
+  (`8d6cc12d`, `017ef563`, [parity tests](../swarm/web/train_worker.test.mjs)).
+  Revisit buffer reuse only if allocation profiles justify it.
 - [ ] Bucket by shape and vectorize batched work. Share learned token
   representations only within an optimizer step and accumulate all gradient
   contributions. Invalidate caches when parameters change.
@@ -546,6 +564,21 @@ Evidence in historical `swarm/ui/src/session.js:733` and
 at `307c7f45`.
 
 ### S4. Bound mesh, sync and straggler costs
+
+**Control-plane follow-up at `27d6e4d0`.** Track Popcorn memory separately
+from learner tensors. The [extended trial](../swarm/TRAINING_MEMORY.md#8-extended-endurance-regression-milestone-8-follow-up)
+reached 52 training rounds and 52 held-out evaluations without a training
+error. A 64 MiB observer repeatedly reloaded after allocation failures.
+During catch-up the 256 MiB administrator exhausted memory at 54.2 minutes
+and 3,936 accepted results. Its last healthy sample showed 252 MiB of WASM
+linear memory and 26.4 MiB of live BEAM data. That gap alone cannot
+distinguish fragmentation from transient allocation peaks.
+
+- [ ] If the revised architecture retains this sync path, compare stable and
+  repeatedly reconnecting observers at matched history sizes. Profile outbound
+  sync and pruning separately using the [control-plane measurements](../swarm/MEMORY.md).
+  Check whether all roles can pass 4,000 results and 60 minutes without
+  allocation failures or recovery reloads at the existing limits.
 
 A full mesh has 45 links for 10 peers, 190 for 20, 435 for 30 and 1,225
 for 50. At 50 peers, broadcasting to 49 peers and having each forward to
