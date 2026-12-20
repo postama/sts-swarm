@@ -175,6 +175,15 @@ impl Consequence {
         Ok((consequence, transition))
     }
 
+    /// Extracts public `Consequence` features from an already-computed `CombatTransition`.
+    pub fn from_transition(
+        before: &Combat,
+        transition: &CombatTransition,
+        action: &CombatAction,
+    ) -> Result<Self, String> {
+        combat_features(before, transition, action)
+    }
+
     /// Previews a single-step `RunAction` on a `Run` (`Spire.Consequence.preview(%Run{}, action)`).
     /// Delegates `RunAction::Combat` directly to combat feature extraction.
     #[inline(never)]

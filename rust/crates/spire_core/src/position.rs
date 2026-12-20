@@ -238,7 +238,7 @@ fn build_previews(
     let incoming = pass_loss(combat)?;
     let mut previews = Vec::with_capacity(engine_actions.len());
     for &action in engine_actions {
-        let (consequence, transition) = Consequence::preview_with_transition(combat, action)?;
+        let (consequence, transition) = preview_action(combat, action)?;
 
         let enemy_turn = match (
             action,
@@ -295,7 +295,7 @@ fn frame_from_observation_with_cache(
             Some(a) => (*a).clone(),
             None => engine_combat_action_with_cache(combat, reference, cache)?,
         };
-        let (consequence, transition) = Consequence::preview_with_transition(combat, &action)?;
+        let (consequence, transition) = preview_action(combat, &action)?;
 
         let enemy_turn = match (
             &action,
@@ -337,6 +337,66 @@ fn frame_from_observation_with_cache(
     })
 }
 
+/// Returns `true` when `action` is a deterministic (non-reroll) combat die control
+/// in `CombatPhase::DieModify` that the Tactical policy layer commits immediately
+/// by following it with `CombatAction::LockDie`.
+pub(crate) fn commits_die_lock(combat: &Combat, action: &CombatAction) -> bool {
+    if combat.phase != CombatPhase::DieModify {
+        return false;
+    }
+    match action {
+        CombatAction::DieControl { id, .. } => combat
+            .state
+            .die_controls
+            .get(id)
+            .is_some_and(|c| c.mode != "reroll"),
+        _ => false,
+    }
+}
+
+fn preview_action(
+    combat: &Combat,
+    action: &CombatAction,
+) -> Result<(Consequence, CombatTransition), String> {
+    if !commits_die_lock(combat, action) {
+        return Consequence::preview_with_transition(combat, action);
+    }
+    let first = combat.clone().preview_transition(action)?;
+    let CombatTransition::Resolved {
+        combat: mid,
+        trace: mut combined_trace,
+    } = first
+    else {
+        let consequence = Consequence::from_transition(combat, &first, action)?;
+        return Ok((consequence, first));
+    };
+    let mut second = mid.preview_transition(&CombatAction::LockDie)?;
+    match &mut second {
+        CombatTransition::Resolved { trace, .. }
+        | CombatTransition::RequiresChoice { trace, .. }
+        | CombatTransition::RequiresRunChoice { trace, .. }
+        | CombatTransition::RequiresChance { trace, .. } => {
+            combined_trace.append(trace);
+            *trace = combined_trace;
+        }
+    }
+    let consequence = Consequence::from_transition(combat, &second, action)?;
+    Ok((consequence, second))
+}
+
+/// Steps an owned `Combat` forward using a resolved engine `CombatAction`,
+/// committing deterministic (non-reroll) combat die controls with `LockDie`.
+pub(crate) fn step_engine_action(combat: Combat, action: &CombatAction) -> Result<Combat, String> {
+    let auto_lock = commits_die_lock(&combat, action);
+    let (next, _) = combat.step(action)?;
+    if auto_lock {
+        let (locked, _) = next.step(&CombatAction::LockDie)?;
+        Ok(locked)
+    } else {
+        Ok(next)
+    }
+}
+
 /// Steps combat forward using a public `CombatActionRef` (`SpireML.Tactical.Position.step/2`).
 pub fn step(combat: &Combat, reference: &CombatActionRef) -> Result<Combat, String> {
     let empty = StaticObservationCache::new();
@@ -351,8 +411,7 @@ pub fn step_owned_with_cache(
     cache: &StaticObservationCache,
 ) -> Result<Combat, String> {
     let action = engine_combat_action_with_cache(&combat, reference, cache)?;
-    let (next, _) = combat.step(&action)?;
-    Ok(next)
+    step_engine_action(combat, &action)
 }
 
 /// HP lost by passing (`:end_turn`) and discarding in public reference order

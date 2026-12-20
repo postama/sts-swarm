@@ -632,9 +632,7 @@ pub fn tactical_collect_episode(
             prepare_combat_frame_direct(&combat, &direct.actions, &direct.previews, cache)?;
         pending.push((prepared, policy_vec, selected));
 
-        let engine_action =
-            engine_combat_action_with_cache(&combat, &direct.actions[selected], cache)?;
-        combat = combat.step(&engine_action)?.0;
+        combat = position::step_owned_with_cache(combat, &direct.actions[selected], cache)?;
         left -= 1;
     }
 }
@@ -727,8 +725,7 @@ pub fn tactical_evaluate_case(
             }
         };
 
-        let engine_action = engine_combat_action_with_cache(&combat, &chosen, cache)?;
-        combat = combat.step(&engine_action)?.0;
+        combat = position::step_owned_with_cache(combat, &chosen, cache)?;
         left -= 1;
     };
 
@@ -791,8 +788,7 @@ pub fn tactical_export_frames(
             let first = actions
                 .first()
                 .ok_or_else(|| "no actions available advancing to play phase".to_owned())?;
-            let engine_act = engine_combat_action_with_cache(&combat, first, cache)?;
-            combat = combat.step(&engine_act)?.0;
+            combat = position::step_owned_with_cache(combat, first, cache)?;
         }
 
         let direct = position::previews_with_cache(&combat, cache, FrameOptions::default())?;

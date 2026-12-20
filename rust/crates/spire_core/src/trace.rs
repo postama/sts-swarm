@@ -860,6 +860,17 @@ fn step_with_die_control(
                 capture,
             )
         }
+    } else if let RunAction::Combat(combat_action) = action {
+        let next = transition(run, action, capture)?;
+        if run
+            .combat
+            .as_ref()
+            .is_some_and(|combat| position::commits_die_lock(combat, combat_action))
+        {
+            transition(&next, &RunAction::Combat(CombatAction::LockDie), capture)
+        } else {
+            Ok(next)
+        }
     } else {
         transition(run, action, capture)
     }
@@ -2592,5 +2603,193 @@ mod tests {
         .expect("capped playback should succeed");
         assert_eq!(trace["summary"]["decisions"], 1);
         assert_eq!(trace["summary"]["outcome"], "capped");
+    }
+
+    #[test]
+    fn trace_replay_commits_non_reroll_combat_die_control_matching_runner() {
+        use crate::campaign_self_play::default_potion_pool;
+        use crate::policy::{PolicyMode, PolicySelection};
+        use crate::position::ActionPreview;
+        use crate::rng::Rng;
+        use crate::run::{BoardGameOptions, Run};
+        use crate::run_decks::Character;
+        use crate::runner::{run_campaign_loop, CampaignDriver, RunnerConfig, StrategicFrame};
+        use crate::search::{SearchConfig, SearchGuideOutput};
+
+        struct PreferDieControlDriver {
+            saw_die_modify: bool,
+        }
+
+        impl CampaignDriver for PreferDieControlDriver {
+            type StrategicRecord = ();
+            type TacticalRecord = ();
+
+            fn choose_strategic(
+                &mut self,
+                frame: &StrategicFrame,
+                _mode: PolicyMode,
+                _rng: &mut Rng,
+                collect: bool,
+            ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String> {
+                let idx = frame
+                    .engine_actions
+                    .iter()
+                    .position(|a| matches!(a, RunAction::EnterRoom(_)))
+                    .unwrap_or(0);
+                Ok((
+                    PolicySelection {
+                        index: idx,
+                        probability: 1.0,
+                    },
+                    collect.then_some(()),
+                ))
+            }
+
+            fn predict_tactical(
+                &mut self,
+                frame: &crate::position::PositionFrame,
+            ) -> Result<SearchGuideOutput, String> {
+                let n = frame.actions.len().max(1);
+                Ok(SearchGuideOutput {
+                    policy: vec![1.0 / (n as f64); frame.actions.len()],
+                    value: [0.5, 0.5],
+                })
+            }
+
+            fn record_tactical(
+                &mut self,
+                _frame: &crate::position::PositionFrame,
+            ) -> Result<Self::TacticalRecord, String> {
+                Ok(())
+            }
+
+            fn predict_tactical_direct(
+                &mut self,
+                combat: &Combat,
+                actions: &[CombatActionRef],
+                _previews: &[ActionPreview],
+                _cache: &StaticObservationCache,
+            ) -> Result<SearchGuideOutput, String> {
+                if combat.phase == CombatPhase::DieModify {
+                    self.saw_die_modify = true;
+                    let mut policy = vec![1e-4; actions.len()];
+                    if let Some(idx) = actions
+                        .iter()
+                        .position(|a| matches!(a, CombatActionRef::DieControl { .. }))
+                    {
+                        policy[idx] = 0.99;
+                    }
+                    let sum: f64 = policy.iter().sum();
+                    for p in &mut policy {
+                        *p /= sum;
+                    }
+                    return Ok(SearchGuideOutput {
+                        policy,
+                        value: [0.5, 0.5],
+                    });
+                }
+                let n = actions.len().max(1);
+                Ok(SearchGuideOutput {
+                    policy: vec![1.0 / (n as f64); actions.len()],
+                    value: [0.5, 0.5],
+                })
+            }
+
+            fn record_tactical_direct(
+                &mut self,
+                _combat: &Combat,
+                _actions: &[CombatActionRef],
+                _previews: &[ActionPreview],
+                _cache: &StaticObservationCache,
+            ) -> Result<Self::TacticalRecord, String> {
+                Ok(())
+            }
+        }
+
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("data")
+            .join("board_game_catalog.json");
+        let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
+        let cat = Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+
+        let mut run = Run::board_game_seeded(
+            Arc::clone(&cat),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 101,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        for _ in 0..10 {
+            if run.items.settled() {
+                break;
+            }
+            let legal = run.legal_actions().unwrap();
+            run = run.step(&legal[0]).unwrap();
+        }
+        run.items
+            .equip(cat.relics["BGTheAbacus"].clone(), None)
+            .unwrap();
+
+        let initial_run = run.clone();
+        let mut driver = PreferDieControlDriver {
+            saw_die_modify: false,
+        };
+        let cfg = RunnerConfig {
+            limit: 40,
+            combat_limit: COMBAT_LIMIT,
+            evaluation: true,
+            collect: true,
+            search: SearchConfig {
+                simulations: 4,
+                depth: 12,
+                ..SearchConfig::default()
+            },
+            potion_pool: Some(default_potion_pool(&cat).unwrap()),
+        };
+
+        let result = run_campaign_loop(run, Rng::new(7), &mut driver, &cfg).unwrap();
+        assert!(driver.saw_die_modify);
+
+        let strategic_indices: Vec<usize> = match &result.capped_strategic {
+            Some(indices) => indices.clone(),
+            None => result.strategic.iter().map(|d| d.selected).collect(),
+        };
+        let mut combat_lists: Vec<Vec<usize>> = result
+            .combats
+            .iter()
+            .map(|c| c.decisions.iter().map(|d| d.selected).collect())
+            .collect();
+        if let Some(pending) = &result.pending_combat {
+            combat_lists.push(pending.clone());
+        }
+
+        let replayed = replay_actions(
+            initial_run,
+            &strategic_indices,
+            &combat_lists,
+            cfg.limit,
+            cfg.combat_limit,
+            cache,
+        )
+        .expect("trace replay should match runner with committed combat die controls");
+        assert_eq!(replayed.steps, result.steps);
+        assert_eq!(replayed.final_run.phase, result.final_run.phase);
+        assert_eq!(replayed.final_run.floor, result.final_run.floor);
+        assert_eq!(
+            replayed.final_run.combat.as_ref().map(|c| c.phase),
+            result.final_run.combat.as_ref().map(|c| c.phase)
+        );
+        assert_eq!(
+            replayed.final_run.combat.as_ref().map(|c| &c.state.die),
+            result.final_run.combat.as_ref().map(|c| &c.state.die)
+        );
     }
 }

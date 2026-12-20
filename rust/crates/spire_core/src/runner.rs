@@ -899,13 +899,22 @@ fn run_campaign_inner<D: CampaignDriver>(
 
 fn step_run(run: &Run, action: &RunAction) -> Result<Run, String> {
     let next = run.clone().step(action)?;
-    // A known event die face is a commitment in self-play. Rerolling reveals new
+    // A known event or combat die face is a commitment in self-play. Rerolling reveals new
     // information, so the policy still gets to choose what to do afterward.
     if let RunAction::Item(RunItemAction::Shared(CombatAction::DieControl { id, .. })) = action {
         if let Some(control) = run.items.state.die_controls.get(id) {
             if control.mode != "reroll" {
                 return next.step(&RunAction::Item(RunItemAction::LockEventDie));
             }
+        }
+    }
+    if let RunAction::Combat(combat_action) = action {
+        if run
+            .combat
+            .as_ref()
+            .is_some_and(|combat| position::commits_die_lock(combat, combat_action))
+        {
+            return next.step(&RunAction::Combat(CombatAction::LockDie));
         }
     }
     Ok(next)
