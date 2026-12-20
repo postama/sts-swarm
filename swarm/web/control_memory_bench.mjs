@@ -26,6 +26,7 @@ const { values } = parseArgs({
     "late-join-at": { type: "string", default: "" },
     "sync-counts": { type: "string", default: "1024,2048,4096" },
     "skip-build": { type: "boolean" },
+    "beam-stats": { type: "boolean" },
     chrome: { type: "string" },
     output: { type: "string" },
   },
@@ -46,6 +47,7 @@ const durationSec = Number(values.duration);
 const settleSec = Number(values["settle-sec"]);
 const lateJoinAt = values["late-join-at"] ? Number(values["late-join-at"]) : null;
 const syncCounts = values["sync-counts"].split(",").filter(Boolean).map(Number);
+const enableBeamStats = Boolean(values["beam-stats"]);
 
 assert(
   ["capacity", "idle", "fixture-matrix", "sync-scale", "train-worker"].includes(scenario),
@@ -133,6 +135,7 @@ function pageInitScript(maxMemBytes) {
   return `(() => {
     const NativeWorker = window.Worker;
     const targetMaxBytes = ${JSON.stringify(maxMemBytes)};
+    const enableBeamStats = ${JSON.stringify(enableBeamStats)};
     let probeSeq = 0;
     const pendingProbes = new Map();
     window.__spireBench = {
@@ -163,11 +166,13 @@ function pageInitScript(maxMemBytes) {
         });
       },
       async probeBeam() {
+        if (!enableBeamStats) return null;
         const vm = globalThis.__spireBenchControlVm;
         if (!vm) return null;
         try {
           const res = await vm.controlTryCall(["memory_stats"], { timeoutMs: 2500 });
-          return res?.ok ? res : null;
+          const payload = res?.ok && res?.data ? res.data : res;
+          return payload?.ok ? payload : null;
         } catch {
           return null;
         }
@@ -383,7 +388,16 @@ async function runCapacityScenario(devtools, origin) {
 
   const expectedSlots = slots.reduce((sum, n) => sum + n, localSlots);
   if (expectedSlots > 0) {
-    await waitFor(async () => (await reports(devtools, [admin]))[0].activeWorkers === expectedSlots, "advertised slots");
+    try {
+      await waitFor(
+        async () => (await reports(devtools, [admin]))[0].activeWorkers === expectedSlots,
+        "advertised slots",
+        60_000,
+      );
+    } catch (err) {
+      const diag = await Promise.all(tracked.map(({ label, tab }) => sampleTab(devtools, tab, label)));
+      throw new Error(`${err.message}: ${JSON.stringify(diag.map((d) => ({ label: d.label, status: d.status, evalError: d.evalError })))}`);
+    }
   }
 
   for (const { label, tab } of tracked) timeline.push(await sampleTab(devtools, tab, label));
