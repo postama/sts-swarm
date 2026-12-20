@@ -5,9 +5,157 @@ export function launchWorkload(rounds, runs, evaluation) {
   return { training, heldOut, total: training + heldOut };
 }
 
-export function launchIssue({ start_seed, chunk_count, rounds, width, heads, eval_runs, eval_start_seed }) {
-  const lastTraining = start_seed + (chunk_count * rounds - 1);
-  if (!Number.isSafeInteger(lastTraining)) {
+function rangesOverlap(aStart, aEnd, bStart, bEnd) {
+  return aStart <= bEnd && aEnd >= bStart;
+}
+
+function mergeContiguousRanges(seriesId, upToRound, roundRanges) {
+  const sorted = [...roundRanges].sort((a, b) => a.start - b.start);
+  const merged = [];
+  for (const range of sorted) {
+    const previous = merged.at(-1);
+    if (previous && range.start <= previous.end + 1) {
+      previous.end = Math.max(previous.end, range.end);
+    } else {
+      merged.push({ seriesId, upToRound, start: range.start, end: range.end });
+    }
+  }
+  return merged;
+}
+
+export function collectAncestorTrainingRanges(parentModelRevision, experiments = []) {
+  if (!parentModelRevision) return { ranges: [], complete: true, missing: [] };
+  const seriesTrainRuns = new Map();
+  const producers = new Map();
+  for (const run of experiments) {
+    const manifest = run?.manifest;
+    if (!manifest || manifest.phase !== "train") continue;
+    let rounds = seriesTrainRuns.get(manifest.series_id);
+    if (!rounds) {
+      rounds = new Map();
+      seriesTrainRuns.set(manifest.series_id, rounds);
+    }
+    rounds.set(manifest.round, run);
+    const produced = run.training?.model_revision;
+    if (produced && !producers.has(produced)) producers.set(produced, run);
+  }
+
+  const ranges = [];
+  const missing = [];
+  const visited = new Set();
+  let complete = true;
+  let currentRevision = parentModelRevision;
+
+  while (currentRevision) {
+    if (visited.has(currentRevision)) {
+      complete = false;
+      missing.push({ kind: "cycle", revision: currentRevision });
+      break;
+    }
+    visited.add(currentRevision);
+    const producer = producers.get(currentRevision);
+    if (!producer) {
+      complete = false;
+      missing.push({ kind: "missing_checkpoint", revision: currentRevision });
+      break;
+    }
+    const { series_id: seriesId, round: upToRound } = producer.manifest;
+    const roundMap = seriesTrainRuns.get(seriesId) ?? new Map();
+    const missingRounds = [];
+    const roundRanges = [];
+    for (let round = 1; round <= upToRound; round++) {
+      const entry = roundMap.get(round);
+      if (!entry) {
+        missingRounds.push(round);
+        continue;
+      }
+      const { start_seed, chunk_count } = entry.manifest;
+      roundRanges.push({ start: start_seed, end: start_seed + chunk_count - 1 });
+    }
+    ranges.push(...mergeContiguousRanges(seriesId, upToRound, roundRanges));
+    if (missingRounds.length) {
+      complete = false;
+      missing.push({ kind: "missing_rounds", seriesId, missingRounds });
+    }
+
+    const launchManifest = roundMap.get(1)?.manifest ?? producer.manifest;
+    if (launchManifest.launch_mode === "fresh") break;
+    if (launchManifest.launch_mode === "resume" && launchManifest.parent_model_revision) {
+      currentRevision = launchManifest.parent_model_revision;
+      continue;
+    }
+    complete = false;
+    missing.push({ kind: "historical_ancestor", seriesId });
+    break;
+  }
+
+  return { ranges, complete, missing };
+}
+
+export function heldOutSeedCoverage(config, experiments = []) {
+  const {
+    start_seed, chunk_count, rounds, round = 1, eval_runs = 0, eval_start_seed,
+    launch_mode, parent_model_revision,
+  } = config;
+  const ownStart = start_seed - chunk_count * (round - 1);
+  const ownEnd = ownStart + (chunk_count * rounds - 1);
+  const ownRange = Number.isSafeInteger(ownStart) && ownStart >= 0 && Number.isSafeInteger(ownEnd)
+    ? { start: ownStart, end: ownEnd }
+    : null;
+
+  let ancestorRanges = [];
+  let ancestryComplete = true;
+  let missing = [];
+  if (launch_mode === "resume" || parent_model_revision) {
+    const ancestry = collectAncestorTrainingRanges(parent_model_revision, experiments);
+    ancestorRanges = ancestry.ranges;
+    ancestryComplete = ancestry.complete;
+    missing = ancestry.missing;
+  } else if (launch_mode !== "fresh") {
+    ancestryComplete = false;
+    missing = [{ kind: "historical_launch" }];
+  }
+
+  if (!eval_runs) {
+    return {
+      status: "disabled", ownRange, evalRange: null, overlaps: [],
+      ancestorRanges, ancestryComplete, missing,
+    };
+  }
+
+  const evalEnd = eval_start_seed + (eval_runs - 1);
+  const evalRange = Number.isSafeInteger(eval_start_seed) && eval_start_seed >= 0 && Number.isSafeInteger(evalEnd)
+    ? { start: eval_start_seed, end: evalEnd }
+    : null;
+  const overlaps = [];
+  if (evalRange && ownRange && rangesOverlap(evalRange.start, evalRange.end, ownRange.start, ownRange.end)) {
+    overlaps.push({ source: "self", start: ownRange.start, end: ownRange.end });
+  }
+  if (evalRange) {
+    for (const ancestor of ancestorRanges) {
+      if (rangesOverlap(evalRange.start, evalRange.end, ancestor.start, ancestor.end)) {
+        overlaps.push({ source: "ancestor", ...ancestor });
+      }
+    }
+  }
+  const status = overlaps.length ? "overlap" : ancestryComplete ? "disjoint" : "unknown";
+  return { status, ownRange, evalRange, overlaps, ancestorRanges, ancestryComplete, missing };
+}
+
+export function launchIssue(config, experiments = []) {
+  const {
+    start_seed, chunk_count, rounds, round = 1, width, heads, eval_runs, eval_start_seed,
+    launch_mode, init_seed, parent_model_revision,
+  } = config;
+  if (launch_mode === "fresh" && (!Number.isSafeInteger(init_seed) || init_seed < 0)) {
+    return ["init-seed", "Enter a non-negative whole number for the initialization seed."];
+  }
+  if (launch_mode === "resume" && !parent_model_revision) {
+    return ["starting", "Choose a learned checkpoint to resume."];
+  }
+  const firstTraining = start_seed - chunk_count * (round - 1);
+  const lastTraining = firstTraining + (chunk_count * rounds - 1);
+  if (!Number.isSafeInteger(firstTraining) || firstTraining < 0 || !Number.isSafeInteger(lastTraining)) {
     return ["seed", "Lower the training start seed, runs per round, or number of rounds so every seed is in range."];
   }
   if (width % heads !== 0) return ["heads", "Heads must divide Width evenly."];
@@ -16,8 +164,16 @@ export function launchIssue({ start_seed, chunk_count, rounds, width, heads, eva
     if (!Number.isSafeInteger(lastEvaluation)) {
       return ["eval-start-seed", "Lower the evaluation start seed or run count so every seed is in range."];
     }
-    if (eval_start_seed <= lastTraining && lastEvaluation >= start_seed) {
-      return ["eval-start-seed", `Evaluation seeds must be outside the training range (${start_seed}–${lastTraining}).`];
+    const coverage = heldOutSeedCoverage({ ...config, launch_mode: launch_mode ?? "fresh" }, experiments);
+    if (coverage.status === "overlap") {
+      const overlap = coverage.overlaps[0];
+      if (overlap.source === "self") {
+        return ["eval-start-seed", `Evaluation seeds must be outside the training range (${overlap.start}–${overlap.end}).`];
+      }
+      return [
+        "eval-start-seed",
+        `Evaluation seeds overlap ancestor training seeds (${overlap.start}–${overlap.end} from ${overlap.seriesId}).`,
+      ];
     }
   }
 }
