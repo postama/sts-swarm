@@ -380,7 +380,7 @@ defmodule SpireSwarm.Scheduler do
 
   defp schedule_slots(state) do
     now_ms = state.clock_fun.()
-    summaries = Replica.list_manifest_summaries(state.replica)
+    summaries = Replica.list_active_manifest_summaries(state.replica, state.engine_version)
     state = prune_completed_state(state, summaries, now_ms)
 
     state =

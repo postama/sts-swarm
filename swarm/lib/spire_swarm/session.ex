@@ -306,9 +306,14 @@ defmodule SpireSwarm.Session do
 
   def handle_call(["obsolete_blobs"], _from, state) do
     obsolete =
-      Replica.obsolete_blobs(state.replica, state.trained_rounds, @model_retention_rounds)
+      Replica.obsolete_blobs(
+        state.replica,
+        state.trained_rounds,
+        @model_retention_rounds,
+        state.offered_blobs
+      )
 
-    {:reply, Enum.filter(obsolete, &MapSet.member?(state.offered_blobs, &1)), state}
+    {:reply, obsolete, state}
   end
 
   @impl true
@@ -472,9 +477,12 @@ defmodule SpireSwarm.Session do
 
   defp maybe_prune(state, _now_ms) do
     obsolete =
-      state.replica
-      |> Replica.obsolete_blobs(state.trained_rounds, @model_retention_rounds)
-      |> Enum.filter(&MapSet.member?(state.offered_blobs, &1))
+      Replica.obsolete_blobs(
+        state.replica,
+        state.trained_rounds,
+        @model_retention_rounds,
+        state.offered_blobs
+      )
 
     if obsolete == [] do
       {[], %{state | prune_at: nil}}

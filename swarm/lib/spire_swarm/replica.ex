@@ -76,6 +76,10 @@ defmodule SpireSwarm.Replica do
     GenServer.call(server, :list_manifest_summaries)
   end
 
+  def list_active_manifest_summaries(server \\ @default_name, engine_version) do
+    GenServer.call(server, {:list_active_manifest_summaries, engine_version})
+  end
+
   def active_leases(server \\ @default_name, now_ms) do
     GenServer.call(server, {:active_leases, now_ms})
   end
@@ -101,8 +105,16 @@ defmodule SpireSwarm.Replica do
     )
   end
 
-  def obsolete_blobs(server \\ @default_name, trained_rounds, model_retention_rounds \\ 3) do
-    GenServer.call(server, {:obsolete_blobs, trained_rounds, model_retention_rounds})
+  def obsolete_blobs(
+        server \\ @default_name,
+        trained_rounds,
+        model_retention_rounds \\ 3,
+        offered_blobs \\ nil
+      ) do
+    GenServer.call(
+      server,
+      {:obsolete_blobs, trained_rounds, model_retention_rounds, offered_blobs}
+    )
   end
 
   # --- GenServer callbacks ---
@@ -225,6 +237,18 @@ defmodule SpireSwarm.Replica do
     {:reply, summaries, state}
   end
 
+  def handle_call({:list_active_manifest_summaries, engine_version}, _from, state) do
+    summaries =
+      for {_id, entry} <- state.manifests,
+          entry.lifecycle["status"] == "active",
+          entry.manifest["engine_version"] == engine_version,
+          entry.result_count < entry.manifest["chunk_count"] do
+        summarize_entry(entry)
+      end
+
+    {:reply, summaries, state}
+  end
+
   def handle_call({:active_leases, now_ms}, _from, state) do
     active =
       for {_id, entry} <- state.manifests,
@@ -297,13 +321,18 @@ defmodule SpireSwarm.Replica do
     {:reply, reply, state}
   end
 
-  def handle_call({:obsolete_blobs, trained_rounds, model_retention_rounds}, _from, state) do
+  def handle_call(
+        {:obsolete_blobs, trained_rounds, model_retention_rounds, offered_blobs},
+        _from,
+        state
+      ) do
     obsolete =
       compute_obsolete_blobs(
         state.manifests,
         state.results_tab,
         trained_rounds,
-        model_retention_rounds
+        model_retention_rounds,
+        offered_blobs
       )
 
     {:reply, obsolete, state}
@@ -837,7 +866,15 @@ defmodule SpireSwarm.Replica do
       end
   end
 
-  defp compute_obsolete_blobs(manifests, results_tab, trained_rounds, model_retention_rounds) do
+  defp compute_obsolete_blobs(
+         manifests,
+         results_tab,
+         trained_rounds,
+         model_retention_rounds,
+         offered_blobs
+       ) do
+    track? = fn digest -> offered_blobs == nil or MapSet.member?(offered_blobs, digest) end
+
     {keep, obsolete} =
       Enum.reduce(manifests, {MapSet.new(), MapSet.new()}, fn {id, entry}, {keep, obsolete} ->
         manifest = entry.manifest
@@ -853,7 +890,11 @@ defmodule SpireSwarm.Replica do
             Enum.reduce(0..(chunk_count - 1), {keep, obsolete}, fn idx, {k, o} ->
               case :ets.lookup(results_tab, {id, idx}) do
                 [{{^id, ^idx}, %{"digest" => digest}}] ->
-                  if keep_exp?, do: {MapSet.put(k, digest), o}, else: {k, MapSet.put(o, digest)}
+                  if track?.(digest) do
+                    if keep_exp?, do: {MapSet.put(k, digest), o}, else: {k, MapSet.put(o, digest)}
+                  else
+                    {k, o}
+                  end
 
                 [] ->
                   {k, o}
@@ -865,9 +906,13 @@ defmodule SpireSwarm.Replica do
         model_rev = manifest["model_revision"]
 
         {keep, obsolete} =
-          if keep_model? or not done?,
-            do: {MapSet.put(keep, model_rev), obsolete},
-            else: {keep, MapSet.put(obsolete, model_rev)}
+          if track?.(model_rev) do
+            if keep_model? or not done?,
+              do: {MapSet.put(keep, model_rev), obsolete},
+              else: {keep, MapSet.put(obsolete, model_rev)}
+          else
+            {keep, obsolete}
+          end
 
         case entry.training do
           nil ->
@@ -878,11 +923,16 @@ defmodule SpireSwarm.Replica do
             t_analytics = training["analytics_revision"]
 
             {keep, obsolete} =
-              if keep_model?,
-                do: {MapSet.put(keep, t_model), obsolete},
-                else: {keep, MapSet.put(obsolete, t_model)}
+              if track?.(t_model) do
+                if keep_model?,
+                  do: {MapSet.put(keep, t_model), obsolete},
+                  else: {keep, MapSet.put(obsolete, t_model)}
+              else
+                {keep, obsolete}
+              end
 
-            {MapSet.put(keep, t_analytics), obsolete}
+            keep = if track?.(t_analytics), do: MapSet.put(keep, t_analytics), else: keep
+            {keep, obsolete}
         end
       end)
 
