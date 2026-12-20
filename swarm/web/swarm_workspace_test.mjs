@@ -241,7 +241,8 @@ try {
         };
       })()`);
     }
-    assert(await evaluate(late, selectExperiment(lateStatus.manifest.id)));
+    await waitFor(() => evaluate(late, selectExperiment(lateStatus.manifest.id)),
+      "late observer can select the synchronized experiment");
     const replay = `button[aria-label="Replay seed ${seed}"]`;
     await devtools.call("Page.bringToFront", {}, late.sessionId);
     await viewport(late, 1440, 1000, "light");
