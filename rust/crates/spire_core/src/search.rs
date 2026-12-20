@@ -881,4 +881,645 @@ mod tests {
             "visit policy must sum to 1.0, got {policy_sum}"
         );
     }
+
+    fn load_board_game_catalog() -> BoardGameCatalog {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("data")
+            .join("board_game_catalog.json");
+        let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
+        BoardGameCatalog::from_json(&raw).expect("parse catalog")
+    }
+
+    /// Builds a started Courier combat modeled on
+    /// `run_items.rs::combat_item_courier_handoff_roundtrip_with_full_potion_belt`.
+    fn courier_combat_fixture(
+        cat: &BoardGameCatalog,
+        deck_keys: &[&str],
+        player_hp: i64,
+        enemy_hp_override: Option<i64>,
+    ) -> (Combat, KnownDeck) {
+        use crate::catalog::Catalog;
+        use crate::run_decks::DeckItem;
+        use crate::run_items::{RelicSource, RunEncounter, RunItems, RunItemsOptions};
+        use crate::state::State;
+        use crate::subsystems::PotionInventoryOps;
+        use crate::types::{Actor, ActorRole, CombatPhase, PotionInventory};
+        use std::collections::{BTreeMap, BTreeSet};
+
+        let mut defs = Vec::new();
+        let mut seen = BTreeSet::new();
+        let mut copies = BTreeMap::new();
+        let mut deck = Vec::new();
+        for (idx, key) in deck_keys.iter().enumerate() {
+            let card = cat.card(key).unwrap().clone();
+            if seen.insert(card.key.clone()) {
+                defs.push(card);
+            }
+            let copy = format!("c{}", idx + 1);
+            copies.insert(copy.clone(), (*key).to_owned());
+            deck.push(copy);
+        }
+        let deck_catalog = Catalog::new(defs, copies).unwrap();
+
+        let courier = cat.relic("BGTheCourier").unwrap().clone();
+        let vajra = cat.relic("BGVajra").unwrap().clone();
+        let anchor = cat.relic("BGAnchor").unwrap().clone();
+        let fire_potion = cat.potion("BGFire Potion").unwrap().clone();
+        let block_potion = cat.potion("BGBlock Potion").unwrap().clone();
+        let swift_potion = cat.potion("BGSwift Potion").unwrap().clone();
+
+        let mut actors = BTreeMap::new();
+        let mut p = Actor::new(ActorRole::Player, player_hp, 10).unwrap();
+        p.gold = 20;
+        actors.insert("p".to_owned(), p);
+        let mut run_state = State::new(actors, 42).unwrap();
+        run_state = PotionInventoryOps::put(
+            run_state,
+            "p",
+            PotionInventory::new(vec![fire_potion.clone(), block_potion.clone()], 2).unwrap(),
+        )
+        .unwrap();
+
+        let mut decks = BTreeMap::new();
+        decks.insert(
+            "relic".to_owned(),
+            vec![DeckItem::Relic(vajra), DeckItem::Relic(anchor)],
+        );
+
+        let potion_deck = vec![swift_potion.clone()];
+        let items = RunItems::new(
+            run_state,
+            "p",
+            deck_catalog,
+            deck.clone(),
+            RunItemsOptions {
+                decks,
+                relics: vec![(courier, Some(RelicSource::Relic))],
+                potion_deck: Some(potion_deck.clone()),
+                ..RunItemsOptions::default()
+            },
+        )
+        .unwrap();
+
+        let (_items, combat) = items
+            .begin_encounter(RunEncounter {
+                members: vec![(cat.monster("BGAcidSlime_L_hard_4SW").unwrap().clone(), 0)],
+                boss_indices: Vec::new(),
+                reward: None,
+                ascension: 0,
+                seed: 7,
+                carry_event_die_uses: false,
+            })
+            .unwrap();
+
+        let (mut combat, _) = combat.start().unwrap();
+        assert_eq!(combat.phase, CombatPhase::Play);
+        if let Some(hp) = enemy_hp_override {
+            let enemy_id = combat.enemy_order[0].clone();
+            let mut enemy = combat.state.actor(&enemy_id).unwrap().clone();
+            enemy.hp = hp;
+            combat.state.put_actor(&enemy_id, enemy).unwrap();
+        }
+        let potion_pool = vec![fire_potion, block_potion, swift_potion];
+        let known = KnownDeck::with_potion_pool(deck, potion_pool);
+        (combat, known)
+    }
+
+    #[test]
+    fn courier_suspension_backs_up_continuation_estimate_and_never_terminal_loss() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let (combat, known) = courier_combat_fixture(&cat, &["BGStrike_R"], 10, None);
+
+        let frame = position::previews_with_cache(&combat, cache, FrameOptions::default()).unwrap();
+        let courier_action = frame
+            .actions
+            .iter()
+            .find(|a| matches!(a, CombatActionRef::UseRelic(_)))
+            .expect("Courier UseRelic must be legal")
+            .clone();
+
+        // Confirm stepping the real Courier activation produces a live suspended combat.
+        let suspended = position::step_owned_with_cache(combat.clone(), &courier_action, cache)
+            .expect("step Courier");
+        assert!(!position::is_terminal(&suspended));
+        assert!(position::is_suspended(&suspended));
+        assert!(suspended.legal_actions().unwrap().is_empty());
+
+        // Search refuses to start at an already-suspended root (handled by Run::OpenCombatItem).
+        let mut root_err_guide = |_frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
+            Ok(SearchGuideOutput {
+                policy: Vec::new(),
+                value: [0.5, 0.5],
+            })
+        };
+        assert!(run_search_with_cache(
+            &suspended,
+            &known,
+            None,
+            &mut Rng::new(1),
+            &mut root_err_guide,
+            &SearchConfig {
+                simulations: 1,
+                depth: 4,
+                ..SearchConfig::default()
+            },
+            cache,
+        )
+        .is_err());
+
+        // 1) Depth-1 continuation estimate: selecting UseRelic(Courier) resumes the
+        // determinized combat and backs up the guide's continuation value [0.75, 0.85]
+        // (utility = 0.77), instead of baseline's terminal-loss [0.0, 1.0] (utility = 0.20).
+        let mut trigger_memo = HashMap::new();
+        let (root_key, _) = combat_obs_key(&combat, cache, &mut trigger_memo).unwrap();
+        let mut priors = vec![0.01; frame.actions.len()];
+        let courier_idx = frame
+            .actions
+            .iter()
+            .position(|a| *a == courier_action)
+            .unwrap();
+        priors[courier_idx] = 0.99;
+        let sum: f64 = priors.iter().sum();
+        for p in &mut priors {
+            *p /= sum;
+        }
+        let mut tree: HashMap<CombatObsKey, SearchNode> = HashMap::new();
+        tree.insert(
+            root_key.clone(),
+            make_node(&frame.actions, &priors, [0.5, 0.5], &mut Rng::new(7)),
+        );
+        let mut guide = |_c: &Combat,
+                         actions: &[CombatActionRef],
+                         _previews: &[ActionPreview]|
+         -> Result<SearchGuideOutput, String> {
+            let n = actions.len().max(1);
+            Ok(SearchGuideOutput {
+                policy: vec![1.0 / n as f64; actions.len()],
+                value: [0.75, 0.85],
+            })
+        };
+        let backed_up = visit_direct(
+            combat.clone(),
+            &mut tree,
+            &mut guide,
+            &mut Rng::new(99),
+            1,
+            0,
+            DEFAULT_EXPLORATION,
+            cache,
+            FrameOptions::default(),
+            &mut trigger_memo,
+        )
+        .unwrap();
+        let root_node = tree.get(&root_key).unwrap();
+        let courier_edge = root_node
+            .edges
+            .iter()
+            .find(|e| e.action == courier_action)
+            .unwrap();
+        assert_eq!(courier_edge.visits, 1);
+        assert_eq!(backed_up, [0.75, 0.85]);
+        assert!(
+            (courier_edge.total - utility([0.75, 0.85])).abs() < 1e-12,
+            "expected continuation utility 0.77, got {}",
+            courier_edge.total
+        );
+
+        // 2) Deeper continuation search: when lethal Strike is in hand after Courier,
+        // visit 1 expands the resumed combat with guide value [0.75, 0.85] and visit 2
+        // continues through the resumed combat to the exact terminal win [1.0, 1.0].
+        let (lethal_combat, _lethal_known) =
+            courier_combat_fixture(&cat, &["BGStrike_R"], 10, Some(1));
+        let lethal_frame =
+            position::previews_with_cache(&lethal_combat, cache, FrameOptions::default()).unwrap();
+        let (lethal_root_key, _) =
+            combat_obs_key(&lethal_combat, cache, &mut trigger_memo).unwrap();
+        let mut lethal_priors = vec![0.001; lethal_frame.actions.len()];
+        let lethal_courier_idx = lethal_frame
+            .actions
+            .iter()
+            .position(|a| *a == courier_action)
+            .unwrap();
+        lethal_priors[lethal_courier_idx] = 0.999;
+        let lsum: f64 = lethal_priors.iter().sum();
+        for p in &mut lethal_priors {
+            *p /= lsum;
+        }
+        let mut lethal_tree: HashMap<CombatObsKey, SearchNode> = HashMap::new();
+        lethal_tree.insert(
+            lethal_root_key.clone(),
+            make_node(
+                &lethal_frame.actions,
+                &lethal_priors,
+                [0.5, 0.5],
+                &mut Rng::new(7),
+            ),
+        );
+        let mut lethal_guide = |_c: &Combat,
+                                actions: &[CombatActionRef],
+                                _previews: &[ActionPreview]|
+         -> Result<SearchGuideOutput, String> {
+            let mut policy = vec![0.001; actions.len()];
+            if let Some(play_idx) = actions
+                .iter()
+                .position(|a| matches!(a, CombatActionRef::Play { .. }))
+            {
+                policy[play_idx] = 0.999;
+            }
+            let s: f64 = policy.iter().sum();
+            for p in &mut policy {
+                *p /= s;
+            }
+            Ok(SearchGuideOutput {
+                policy,
+                value: [0.75, 0.85],
+            })
+        };
+        let mut local_rng = Rng::new(99);
+        let v1 = visit_direct(
+            lethal_combat.clone(),
+            &mut lethal_tree,
+            &mut lethal_guide,
+            &mut local_rng,
+            4,
+            0,
+            DEFAULT_EXPLORATION,
+            cache,
+            FrameOptions::default(),
+            &mut trigger_memo,
+        )
+        .unwrap();
+        let v2 = visit_direct(
+            lethal_combat.clone(),
+            &mut lethal_tree,
+            &mut lethal_guide,
+            &mut local_rng,
+            4,
+            0,
+            DEFAULT_EXPLORATION,
+            cache,
+            FrameOptions::default(),
+            &mut trigger_memo,
+        )
+        .unwrap();
+        assert_eq!(v1, [0.75, 0.85]);
+        assert_eq!(v2, [1.0, 1.0]);
+    }
+
+    #[test]
+    fn terminal_win_and_loss_leaves_back_up_exact_outcome_values() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let mut trigger_memo = HashMap::new();
+
+        // 1) Genuinely terminal win at 7/10 HP -> exact [1.0, 0.7] (utility = 0.94).
+        let (win_combat, _known) = courier_combat_fixture(&cat, &["BGStrike_R"], 7, Some(1));
+        let win_frame =
+            position::previews_with_cache(&win_combat, cache, FrameOptions::default()).unwrap();
+        let strike_action = win_frame
+            .actions
+            .iter()
+            .find(|a| matches!(a, CombatActionRef::Play { .. }))
+            .expect("Strike must be legal")
+            .clone();
+        let (win_root_key, _) = combat_obs_key(&win_combat, cache, &mut trigger_memo).unwrap();
+        let mut win_priors = vec![0.001; win_frame.actions.len()];
+        let strike_idx = win_frame
+            .actions
+            .iter()
+            .position(|a| *a == strike_action)
+            .unwrap();
+        win_priors[strike_idx] = 0.999;
+        let s: f64 = win_priors.iter().sum();
+        for p in &mut win_priors {
+            *p /= s;
+        }
+        let mut win_tree = HashMap::new();
+        win_tree.insert(
+            win_root_key,
+            make_node(&win_frame.actions, &win_priors, [0.5, 0.5], &mut Rng::new(3)),
+        );
+        let mut dummy_guide = |_c: &Combat,
+                               actions: &[CombatActionRef],
+                               _previews: &[ActionPreview]|
+         -> Result<SearchGuideOutput, String> {
+            Ok(SearchGuideOutput {
+                policy: vec![1.0 / actions.len().max(1) as f64; actions.len()],
+                value: [0.25, 0.25],
+            })
+        };
+        let win_val = visit_direct(
+            win_combat,
+            &mut win_tree,
+            &mut dummy_guide,
+            &mut Rng::new(11),
+            4,
+            0,
+            DEFAULT_EXPLORATION,
+            cache,
+            FrameOptions::default(),
+            &mut trigger_memo,
+        )
+        .unwrap();
+        assert_eq!(win_val, [1.0, 0.7]);
+        assert!((utility(win_val) - 0.94).abs() < 1e-12);
+
+        // 2) Genuinely terminal loss -> exact [0.0, 0.0] (utility = 0.0).
+        let (mut loss_combat, _) = courier_combat_fixture(&cat, &["BGStrike_R"], 1, None);
+        // Clear potions and hand so EndTurn is the only legal play and enemy attack kills player.
+        loss_combat.state.potions.clear();
+        let mut z = loss_combat.state.zones("p").unwrap().clone();
+        z.hand.clear();
+        z.draw.clear();
+        loss_combat.state.put_zones("p", z).unwrap();
+        // Force enemy intent to deal lethal damage on turn 1.
+        let enemy_id = loss_combat.enemy_order[0].clone();
+        let mut rules = (*loss_combat.enemy_rules).clone();
+        let lethal_move = crate::catalog::EnemyMove {
+            struct_tag: crate::ast::StructTag::default(),
+            body: Box::new(crate::ast::Rule::Program(crate::ast::Program::Hits {
+                source: crate::ast::Target::Binding("self".to_owned()),
+                targets: crate::ast::HitTargets::Targets(vec![crate::ast::Target::Binding(
+                    "row_player".to_owned(),
+                )]),
+                amounts: vec![crate::ast::Quantity::literal("damage", 5)],
+                count: crate::ast::Quantity::literal("count", 1),
+                kind: "ordinary".to_owned(),
+            })),
+            next_index: None,
+            facing: None,
+            sleep_until: None,
+            faces: vec![1, 2, 3, 4, 5, 6],
+            intent: Box::new(crate::ast::Rule::empty_sequence()),
+            branches: Vec::new(),
+            acts_last: false,
+        };
+        let lethal_pattern = crate::catalog::EnemyPattern {
+            struct_tag: crate::ast::StructTag::default(),
+            script: vec![lethal_move],
+            die_moves: Vec::new(),
+            loop_start: Some(0),
+            setup: Box::new(crate::ast::Rule::empty_sequence()),
+        };
+        let track = crate::enemies::EnemyPatternOps::select(
+            &lethal_pattern,
+            &crate::types::EnemyTrack::default(),
+            loss_combat.state.die.face,
+        )
+        .unwrap();
+        rules.insert(enemy_id.clone(), lethal_pattern);
+        loss_combat.enemy_rules = crate::types::SharedEnemyRules::new(rules);
+        loss_combat.enemy_tracks.insert(enemy_id, track);
+        crate::enemies::EnemyIntentOps::sync(&mut loss_combat).unwrap();
+        let end_turn_combat =
+            position::step_owned_with_cache(loss_combat, &CombatActionRef::EndTurn, cache)
+                .expect("end turn into lethal enemy attack");
+        assert_eq!(end_turn_combat.phase, crate::types::CombatPhase::Lost);
+        let mut loss_tree = HashMap::new();
+        let loss_val = visit_direct(
+            end_turn_combat,
+            &mut loss_tree,
+            &mut dummy_guide,
+            &mut Rng::new(13),
+            4,
+            0,
+            DEFAULT_EXPLORATION,
+            cache,
+            FrameOptions::default(),
+            &mut trigger_memo,
+        )
+        .unwrap();
+        assert_eq!(loss_val, [0.0, 0.0]);
+        assert!((utility(loss_val) - 0.0).abs() < 1e-12);
+
+        // 3) Unexpected non-terminal closed window (no run_item_request) returns Err,
+        // never a silent terminal loss.
+        let (mut broken_combat, _) = courier_combat_fixture(&cat, &["BGStrike_R"], 8, None);
+        broken_combat.phase = crate::types::CombatPhase::DieLock;
+        assert!(matches!(
+            classify_boundary(&broken_combat, cache, &mut trigger_memo).unwrap(),
+            SearchBoundary::ClosedNonTerminal
+        ));
+        let mut broken_tree = HashMap::new();
+        assert!(visit_direct(
+            broken_combat,
+            &mut broken_tree,
+            &mut dummy_guide,
+            &mut Rng::new(17),
+            4,
+            0,
+            DEFAULT_EXPLORATION,
+            cache,
+            FrameOptions::default(),
+            &mut trigger_memo,
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn forced_moves_and_post_chance_decisions_are_preserved() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let (mut combat, known) = courier_combat_fixture(
+            &cat,
+            &[
+                "BGStrike_R",
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGDefend_R",
+                "BGBash",
+                "BGStrike_R",
+            ],
+            10,
+            None,
+        );
+        // Remove Courier and potions and empty hand so turn 1 has a genuine forced EndTurn
+        // (1 legal action), followed by a chance boundary (die roll + draw pile draw)
+        // leading into a multi-action turn-2 Decision.
+        combat.state.potions.clear();
+        combat.state.powers.clear();
+        let mut z = combat.state.zones("p").unwrap().clone();
+        z.discard.extend(z.hand.drain(..));
+        z.discard.extend(z.draw.drain(..));
+        combat.state.put_zones("p", z).unwrap();
+
+        let mut trigger_memo = HashMap::new();
+        assert!(matches!(
+            classify_boundary(&combat, cache, &mut trigger_memo).unwrap(),
+            SearchBoundary::Forced {
+                action: CombatActionRef::EndTurn,
+                ..
+            }
+        ));
+
+        let config = SearchConfig {
+            simulations: 8,
+            depth: 6,
+            dirichlet_noise: false,
+            ..SearchConfig::default()
+        };
+        let mut rng = Rng::new(77);
+        let mut post_chance_decisions = 0usize;
+        let mut guide = |frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
+            if frame.actions.len() > 1 {
+                post_chance_decisions += 1;
+            }
+            let n = frame.actions.len().max(1);
+            Ok(SearchGuideOutput {
+                policy: vec![1.0 / n as f64; frame.actions.len()],
+                value: [0.6, 0.8],
+            })
+        };
+        let result =
+            run_search_with_cache(&combat, &known, None, &mut rng, &mut guide, &config, cache)
+                .expect("forced move into post-chance decision must succeed");
+        assert_eq!(result.action, CombatActionRef::EndTurn);
+        assert_eq!(result.visits, vec![(CombatActionRef::EndTurn, 8)]);
+        assert!(
+            post_chance_decisions > 0,
+            "search must traverse the forced move across chance into turn-2 decisions"
+        );
+    }
+
+    #[test]
+    fn courier_continuation_does_not_leak_concealed_order_or_live_rng() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let (mut combat_a, mut known) = courier_combat_fixture(
+            &cat,
+            &[
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGBash",
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGBash",
+            ],
+            10,
+            None,
+        );
+        // Put 3 concealed cards in draw and 3 cards in discard (keeping discard_top fixed),
+        // and 3 concealed potions in potion_deck.
+        let mut z = combat_a.state.zones("p").unwrap().clone();
+        let all_cards: Vec<String> = z
+            .hand
+            .drain(..)
+            .chain(z.draw.drain(..))
+            .chain(z.discard.drain(..))
+            .collect();
+        z.hand = all_cards[0..2].to_vec();
+        z.draw = all_cards[2..5].to_vec();
+        z.discard = all_cards[5..8].to_vec();
+        z.known_top.clear();
+        z.known_draw.clear();
+        combat_a.state.put_zones("p", z).unwrap();
+
+        let p_fire = cat.potion("BGFire Potion").unwrap().clone();
+        let p_block = cat.potion("BGBlock Potion").unwrap().clone();
+        let p_swift = cat.potion("BGSwift Potion").unwrap().clone();
+        let extra_potions: Vec<crate::catalog::Potion> = cat
+            .potions
+            .values()
+            .filter(|p| {
+                p.key != p_fire.key && p.key != p_block.key && p.key != p_swift.key
+            })
+            .take(2)
+            .cloned()
+            .collect();
+        let p_extra_1 = extra_potions[0].clone();
+        let p_extra_2 = extra_potions[1].clone();
+        combat_a.state.potion_deck =
+            Some(vec![p_swift.clone(), p_extra_1.clone(), p_extra_2.clone()].into());
+        known.potion_pool = Some(vec![
+            p_fire,
+            p_block,
+            p_swift.clone(),
+            p_extra_1.clone(),
+            p_extra_2.clone(),
+        ]);
+        combat_a.state.rng = Rng::new(11111);
+
+        // Build combat_b with identical public state, but reversed concealed draw order,
+        // permuted concealed discard order below discard_top, reversed potion_deck order,
+        // and a completely different live RNG seed.
+        let mut combat_b = combat_a.clone();
+        let mut zb = combat_b.state.zones("p").unwrap().clone();
+        zb.draw.reverse();
+        zb.discard.swap(0, 1); // preserve discard.last() (public discard_top)
+        combat_b.state.put_zones("p", zb).unwrap();
+        combat_b.state.potion_deck = Some(vec![p_extra_2, p_extra_1, p_swift].into());
+        combat_b.state.rng = Rng::new(99999);
+
+        let config = SearchConfig {
+            simulations: 6,
+            depth: 6,
+            dirichlet_noise: false,
+            ..SearchConfig::default()
+        };
+        let make_guide = || {
+            move |frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
+                let mut policy = vec![0.01; frame.actions.len()];
+                if let Some(idx) = frame
+                    .actions
+                    .iter()
+                    .position(|a| matches!(a, CombatActionRef::UseRelic(_)))
+                {
+                    policy[idx] = 0.99;
+                }
+                let s: f64 = policy.iter().sum();
+                for p in &mut policy {
+                    *p /= s;
+                }
+                Ok(SearchGuideOutput {
+                    policy,
+                    value: [0.72, 0.88],
+                })
+            }
+        };
+
+        let mut guide_a = make_guide();
+        let mut guide_b = make_guide();
+        let res_a = run_search_with_cache(
+            &combat_a,
+            &known,
+            None,
+            &mut Rng::new(1234),
+            &mut guide_a,
+            &config,
+            cache,
+        )
+        .expect("search combat_a");
+        let res_b = run_search_with_cache(
+            &combat_b,
+            &known,
+            None,
+            &mut Rng::new(1234),
+            &mut guide_b,
+            &config,
+            cache,
+        )
+        .expect("search combat_b");
+
+        assert_eq!(
+            res_a, res_b,
+            "concealed draw/discard/potion order and live RNG must not leak into Courier search"
+        );
+        let courier_visits = res_a
+            .visits
+            .iter()
+            .find(|(a, _)| matches!(a, CombatActionRef::UseRelic(_)))
+            .map(|(_, v)| *v)
+            .unwrap_or(0);
+        assert!(
+            courier_visits > 0,
+            "regression must actually explore the Courier branch"
+        );
+    }
 }
