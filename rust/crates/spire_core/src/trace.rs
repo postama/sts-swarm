@@ -776,8 +776,8 @@ fn replay_actions(
     let mut trigger_memo: TriggerMemo = TriggerMemo::new();
     let mut active_combat_choices: u64 = 0;
     let mut active_combat_forced: u64 = 0;
-    let mut trained_choices: u64 = 0;
-    let mut trained_forced: u64 = 0;
+    let mut completed_combat_choices: u64 = 0;
+    let mut completed_combat_forced: u64 = 0;
     let mut handoff_decisions: u64 = 0;
     let mut repeated_states: u64 = 0;
     let mut strategic_policy: u64 = 0;
@@ -810,8 +810,8 @@ fn replay_actions(
                     hp: outcome.hp,
                     deck_size: starting_deck_size,
                 });
-                trained_choices += active_combat_choices;
-                trained_forced += active_combat_forced;
+                completed_combat_choices += active_combat_choices;
+                completed_combat_forced += active_combat_forced;
                 active_combat_choices = 0;
                 active_combat_forced = 0;
                 seen_combat_states.clear();
@@ -927,18 +927,17 @@ fn replay_actions(
         ReplayStatus::Truncated
     };
 
-    let complete = run_status.is_complete();
     let diagnostics = RolloutDiagnostics {
         status: run_status,
         run_phase: run.phase,
         combat_phase: run.combat.as_ref().map(|c| c.phase),
         tactical: TacticalDecisionCounts {
-            search: trained_choices + active_combat_choices,
-            forced: trained_forced + active_combat_forced,
+            search: completed_combat_choices + active_combat_choices,
+            forced: completed_combat_forced + active_combat_forced,
             belief_fallback: 0,
             handoff: handoff_decisions,
-            trained_search: trained_choices,
-            trained_forced,
+            trained_search: 0,
+            trained_forced: 0,
             trained_belief_fallback: 0,
             unfinished_search: active_combat_choices,
             unfinished_forced: active_combat_forced,
@@ -947,7 +946,7 @@ fn replay_actions(
         },
         strategic: StrategicDecisionCounts {
             policy: strategic_policy,
-            trained: if complete { strategic_policy } else { 0 },
+            trained: 0,
             forced: strategic_forced,
             combat_finishes,
         },

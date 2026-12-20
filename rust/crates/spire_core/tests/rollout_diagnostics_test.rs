@@ -605,3 +605,161 @@ fn play_campaign_and_playback_verify_diagnostics_for_capped_and_completed_runs()
         complete.diagnostics.run_phase.as_str()
     );
 }
+
+#[test]
+fn collect_flag_controls_trained_counts_without_changing_decisions_or_totals() {
+    let bg = load_catalog();
+    let potion_pool = default_potion_pool(&bg).unwrap();
+    let base_run = settled_ironclad_run(&bg, 101);
+
+    let make_cfg = |limit: usize, collect: bool| RunnerConfig {
+        limit,
+        combat_limit: 150,
+        evaluation: true,
+        collect,
+        search: SearchConfig {
+            simulations: 1,
+            depth: 8,
+            exploration: 1.4,
+            dirichlet_noise: false,
+            frame_options: FrameOptions::default(),
+        },
+        potion_pool: Some(potion_pool.clone()),
+    };
+
+    // 1. Completed run: identical decisions/outcomes/totals; trained counts match emitted rows.
+    let mut d_collect = FocusedTacticalDriver {
+        prefer_use_relic: false,
+        prefer_play: true,
+    };
+    let mut d_nocollect = FocusedTacticalDriver {
+        prefer_use_relic: false,
+        prefer_play: true,
+    };
+    let with_collect =
+        run_campaign_loop(base_run.clone(), Rng::new(7), &mut d_collect, &make_cfg(2_000, true))
+            .unwrap();
+    let without_collect = run_campaign_loop(
+        base_run.clone(),
+        Rng::new(7),
+        &mut d_nocollect,
+        &make_cfg(2_000, false),
+    )
+    .unwrap();
+
+    assert!(with_collect.status.is_complete());
+    assert_eq!(with_collect.status, without_collect.status);
+    assert_eq!(with_collect.won, without_collect.won);
+    assert_eq!(with_collect.steps, without_collect.steps);
+    assert_eq!(with_collect.floors, without_collect.floors);
+    assert_eq!(with_collect.final_run.phase, without_collect.final_run.phase);
+    assert_eq!(with_collect.combats.len(), without_collect.combats.len());
+    assert!(!with_collect.combats.is_empty());
+
+    let dc = with_collect.diagnostics;
+    let dn = without_collect.diagnostics;
+    assert_eq!(dc.total_steps(), with_collect.steps as u64);
+    assert_eq!(dn.total_steps(), without_collect.steps as u64);
+    assert_eq!(dc.status, dn.status);
+    assert_eq!(dc.run_phase, dn.run_phase);
+    assert_eq!(dc.combat_phase, dn.combat_phase);
+    assert_eq!(dc.tactical.search, dn.tactical.search);
+    assert_eq!(dc.tactical.forced, dn.tactical.forced);
+    assert_eq!(dc.tactical.belief_fallback, dn.tactical.belief_fallback);
+    assert_eq!(dc.tactical.handoff, dn.tactical.handoff);
+    assert_eq!(dc.tactical.unfinished_search, dn.tactical.unfinished_search);
+    assert_eq!(dc.tactical.unfinished_forced, dn.tactical.unfinished_forced);
+    assert_eq!(
+        dc.tactical.unfinished_belief_fallback,
+        dn.tactical.unfinished_belief_fallback
+    );
+    assert_eq!(dc.tactical.repeated_states, dn.tactical.repeated_states);
+    assert_eq!(dc.strategic.policy, dn.strategic.policy);
+    assert_eq!(dc.strategic.forced, dn.strategic.forced);
+    assert_eq!(dc.strategic.combat_finishes, dn.strategic.combat_finishes);
+
+    // Collected run: trained counts match actual emitted rows.
+    let emitted_tactical_collect: u64 = with_collect
+        .combats
+        .iter()
+        .map(|c| c.decisions.len() as u64)
+        .sum();
+    assert!(emitted_tactical_collect > 0);
+    assert_eq!(
+        dc.tactical.trained_search
+            + dc.tactical.trained_forced
+            + dc.tactical.trained_belief_fallback,
+        emitted_tactical_collect
+    );
+    assert!(with_collect.strategic.len() > 0);
+    assert_eq!(dc.strategic.trained, with_collect.strategic.len() as u64);
+
+    // Uncollected run: no rows emitted, trained counts are all zero.
+    let emitted_tactical_nocollect: u64 = without_collect
+        .combats
+        .iter()
+        .map(|c| c.decisions.len() as u64)
+        .sum();
+    assert_eq!(emitted_tactical_nocollect, 0);
+    assert_eq!(without_collect.strategic.len(), 0);
+    assert_eq!(dn.tactical.trained_search, 0);
+    assert_eq!(dn.tactical.trained_forced, 0);
+    assert_eq!(dn.tactical.trained_belief_fallback, 0);
+    assert_eq!(dn.strategic.trained, 0);
+
+    // Replay verifies both collected and uncollected diagnostics, and rejects tampered training counts.
+    let (s_idx, c_idx) = extract_replay_indices(&with_collect);
+    let replayed = replay_actions(base_run.clone(), s_idx, c_idx, 2_000, 150).unwrap();
+    assert!(dc.matches_replay(&replayed.diagnostics));
+    assert!(dn.matches_replay(&replayed.diagnostics));
+    let mut bad_trained = dc;
+    bad_trained.tactical.trained_search = bad_trained.tactical.trained_search.saturating_sub(1);
+    assert!(!bad_trained.matches_replay(&replayed.diagnostics));
+
+    // 2. Capped mid-combat run: unfinished counts and totals match in both modes.
+    let mut d_cap_collect = FocusedTacticalDriver {
+        prefer_use_relic: false,
+        prefer_play: true,
+    };
+    let mut d_cap_nocollect = FocusedTacticalDriver {
+        prefer_use_relic: false,
+        prefer_play: true,
+    };
+    let cap_collect = run_campaign_loop(
+        base_run.clone(),
+        Rng::new(7),
+        &mut d_cap_collect,
+        &make_cfg(10, true),
+    )
+    .unwrap();
+    let cap_nocollect = run_campaign_loop(
+        base_run.clone(),
+        Rng::new(7),
+        &mut d_cap_nocollect,
+        &make_cfg(10, false),
+    )
+    .unwrap();
+    assert_eq!(cap_collect.status, RunStatus::DecisionLimit);
+    assert_eq!(cap_collect.status, cap_nocollect.status);
+    assert_eq!(cap_collect.steps, cap_nocollect.steps);
+    assert_eq!(cap_collect.diagnostics.total_steps(), cap_collect.steps as u64);
+    assert_eq!(
+        cap_nocollect.diagnostics.total_steps(),
+        cap_nocollect.steps as u64
+    );
+    assert_eq!(
+        cap_collect.diagnostics.tactical.unfinished_search,
+        cap_nocollect.diagnostics.tactical.unfinished_search
+    );
+    assert_eq!(
+        cap_collect.diagnostics.tactical.unfinished_forced,
+        cap_nocollect.diagnostics.tactical.unfinished_forced
+    );
+    assert_eq!(cap_collect.diagnostics.strategic.trained, 0);
+    assert_eq!(cap_nocollect.diagnostics.strategic.trained, 0);
+
+    let (cs_idx, cc_idx) = extract_replay_indices(&cap_collect);
+    let cap_replayed = replay_actions(base_run, cs_idx, cc_idx, 10, 150).unwrap();
+    assert!(cap_collect.diagnostics.matches_replay(&cap_replayed.diagnostics));
+    assert!(cap_nocollect.diagnostics.matches_replay(&cap_replayed.diagnostics));
+}

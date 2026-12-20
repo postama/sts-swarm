@@ -225,10 +225,27 @@ impl RolloutDiagnostics {
 
     /// Checks whether `self` (recorded at generation) agrees with `replay` on all
     /// replay-observable fields: exact stopping reason, last run/combat phase,
-    /// repeated public combat states, handoffs, forced moves, strategic counts,
-    /// and total multi-action tactical choices (`search + belief_fallback`, both
-    /// trained and unfinished).
+    /// repeated public combat states, handoffs, forced moves, strategic decision
+    /// counts, total and unfinished multi-action tactical choices (`search + belief_fallback`),
+    /// and training-row count consistency with completed combats and completed runs.
     pub fn matches_replay(&self, replay: &Self) -> bool {
+        let completed_forced = replay.tactical.forced - replay.tactical.unfinished_forced;
+        let completed_choices = (replay.tactical.search + replay.tactical.belief_fallback)
+            - (replay.tactical.unfinished_search + replay.tactical.unfinished_belief_fallback);
+        let expected_strategic_trained = if replay.status.is_complete() {
+            replay.strategic.policy
+        } else {
+            0
+        };
+        let training_matches = (self.tactical.trained_forced == 0
+            && self.tactical.trained_search == 0
+            && self.tactical.trained_belief_fallback == 0
+            && self.strategic.trained == 0)
+            || (self.tactical.trained_forced == completed_forced
+                && self.tactical.trained_search + self.tactical.trained_belief_fallback
+                    == completed_choices
+                && self.strategic.trained == expected_strategic_trained);
+
         self.status == replay.status
             && self.run_phase == replay.run_phase
             && self.combat_phase == replay.combat_phase
@@ -236,14 +253,14 @@ impl RolloutDiagnostics {
             && self.tactical.handoff == replay.tactical.handoff
             && self.tactical.search + self.tactical.belief_fallback
                 == replay.tactical.search + replay.tactical.belief_fallback
-            && self.tactical.trained_forced == replay.tactical.trained_forced
-            && self.tactical.trained_search + self.tactical.trained_belief_fallback
-                == replay.tactical.trained_search + replay.tactical.trained_belief_fallback
             && self.tactical.unfinished_forced == replay.tactical.unfinished_forced
             && self.tactical.unfinished_search + self.tactical.unfinished_belief_fallback
                 == replay.tactical.unfinished_search + replay.tactical.unfinished_belief_fallback
             && self.tactical.repeated_states == replay.tactical.repeated_states
-            && self.strategic == replay.strategic
+            && self.strategic.policy == replay.strategic.policy
+            && self.strategic.forced == replay.strategic.forced
+            && self.strategic.combat_finishes == replay.strategic.combat_finishes
+            && training_matches
     }
 
     /// Serializes diagnostics to a canonical JSON object with sorted keys.
@@ -720,6 +737,9 @@ fn run_campaign_inner<D: CampaignDriver>(
     let mut active_combat_search = 0u64;
     let mut active_combat_forced = 0u64;
     let mut active_combat_belief_fallback = 0u64;
+    let mut completed_combat_search = 0u64;
+    let mut completed_combat_forced = 0u64;
+    let mut completed_combat_belief_fallback = 0u64;
     let mut trained_search = 0u64;
     let mut trained_forced = 0u64;
     let mut trained_belief_fallback = 0u64;
@@ -767,9 +787,14 @@ fn run_campaign_inner<D: CampaignDriver>(
                     act: run.region,
                     floor: run.floor,
                 });
-                trained_search += active_combat_search;
-                trained_forced += active_combat_forced;
-                trained_belief_fallback += active_combat_belief_fallback;
+                completed_combat_search += active_combat_search;
+                completed_combat_forced += active_combat_forced;
+                completed_combat_belief_fallback += active_combat_belief_fallback;
+                if config.collect && replay.is_none() {
+                    trained_search += active_combat_search;
+                    trained_forced += active_combat_forced;
+                    trained_belief_fallback += active_combat_belief_fallback;
+                }
                 active_combat_search = 0;
                 active_combat_forced = 0;
                 active_combat_belief_fallback = 0;
@@ -1054,9 +1079,9 @@ fn run_campaign_inner<D: CampaignDriver>(
         run_phase: run.phase,
         combat_phase: run.combat.as_ref().map(|c| c.phase),
         tactical: TacticalDecisionCounts {
-            search: trained_search + unfinished_search,
-            forced: trained_forced + unfinished_forced,
-            belief_fallback: trained_belief_fallback + unfinished_belief_fallback,
+            search: completed_combat_search + unfinished_search,
+            forced: completed_combat_forced + unfinished_forced,
+            belief_fallback: completed_combat_belief_fallback + unfinished_belief_fallback,
             handoff: handoff_decisions as u64,
             trained_search,
             trained_forced,
@@ -1068,7 +1093,7 @@ fn run_campaign_inner<D: CampaignDriver>(
         },
         strategic: StrategicDecisionCounts {
             policy: strategic_policy,
-            trained: if complete { strategic_policy } else { 0 },
+            trained: strategic.len() as u64,
             forced: strategic_forced,
             combat_finishes,
         },
