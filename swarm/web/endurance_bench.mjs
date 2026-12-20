@@ -186,7 +186,7 @@ async function sampleTab(devtools, tab, label) {
             trainingErrors,
             replacementBoots: s.replacementBoots ?? 0,
             controlFailed: s.controlFailed,
-            controlFailure: s.controlFailure ?? null,
+            controlFailure: s.controlFailure ?? globalThis.__spireBenchControlVm?.diagnostics?.()?.trim() ?? null,
             error: s.error || null,
             sync: s.sync ?? null,
           } : null,
@@ -428,9 +428,32 @@ try {
         }
 
         await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n");
-        if (batch.some((b) => b.status?.controlFailed)) {
-          report.events.push({ at: new Date().toISOString(), elapsedMin: +elapsedMin.toFixed(1), event: "control_failure_detected" });
-          break;
+        const failedPeers = batch.filter((b) => b.status?.controlFailed);
+        if (failedPeers.length) {
+          for (const fp of failedPeers) {
+            console.log(`[${elapsedMin.toFixed(1)}m] FAILURE on ${fp.label}: ${fp.status?.controlFailure ?? fp.status?.error}`);
+            report.events.push({
+              at: new Date().toISOString(),
+              elapsedMin: +elapsedMin.toFixed(1),
+              event: "control_failure_detected",
+              peer: fp.label,
+              controlFailure: fp.status?.controlFailure ?? null,
+              error: fp.status?.error ?? null,
+            });
+          }
+          // If only the 64M observer failed, test reload recovery and continue the 60m trial.
+          if (failedPeers.every((fp) => fp.label === "observer-64M") && lateObserver) {
+            await devtools.close(lateObserver).catch(() => {});
+            const obsUrl = `${service.origin}/?room=${room}&admin=${pubKey}`;
+            lateObserver = await devtools.open(obsUrl, undefined, {
+              browserContextId: lateCtx,
+              init: pageInit(64 * 1024 * 1024),
+            });
+            await devtools.call("Performance.enable", {}, lateObserver.sessionId);
+            report.events.push({ at: new Date().toISOString(), elapsedMin: +elapsedMin.toFixed(1), event: "observer_64M_reloaded_after_failure" });
+          } else {
+            break;
+          }
         }
         await delay(sampleSec * 1000);
       }
