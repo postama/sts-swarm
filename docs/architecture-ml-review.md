@@ -22,39 +22,31 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M4 · Make experiment starting points reproducible** · Ready for
-implementation. Baseline `b1c32bc6`. Covers launch provenance and seed
-overlap in [D4](#d4-establish-reproducible-strength-comparisons).
+**M4 · Make experiment starting points reproducible** · Follow-up needed.
+Review baseline `0355ddfd`. Fresh and resumed manifests, checkpoint
+provenance exports and validator coverage are in place. Two issues remain.
 
-`swarm/ui/src/ExperimentLaunch.svelte` defaults to the latest learned model
-when one is available. `session.js::launch` uses the training start seed
-for fresh initialization and a full checkpoint for a resumed launch.
-`experiment_export.js` includes the manifest, which records the starting
-model revision. Start by tracing which launch choices and parent history
-survive in persisted series and exports.
+- **Update browser launch automation.** From `swarm/`,
+  `node web/control_test.mjs --headless --skip-build` fails because the
+  fresh launch renders a mode radio and no longer renders `#starting`.
+  Update the shared helper in `web/chrome.mjs`, both browser suites and
+  the affected benchmarks to use the mode radios and select a checkpoint
+  after entering Resume. Verify a default fresh launch and a resumed
+  launch using a selected checkpoint through the actual browser form.
+- **Verify checkpoint links in ancestry.** In
+  `ui/src/experiment_launch.js::collectAncestorTrainingRanges`, adjacent
+  round numbers currently imply a continuous lineage. Reproduce a fresh
+  round 1 whose manifest is present but whose training report is missing,
+  plus round 2 with a training report and an unresolved starting checkpoint.
+  Resuming from round 2's output currently reports complete ancestry and
+  `disjoint`. Base completeness on checkpoint links. Report unknown
+  coverage for unresolved links and keep rejecting overlap with verifiable
+  ancestor ranges. Cover both a complete chain and the missing-link case.
 
-Acceptance checks
-
-- Make the starting choice explicit. A fresh launch records an independently
-  configurable initialization seed and starts with fresh optimizer state.
-  A resumed launch records the resolved parent checkpoint and that its
-  optimizer state was restored. Verify with one fresh and one resumed
-  launch using a checkpoint with optimizer history.
-- Export provenance from persisted launch data. Include the starting model
-  revision, character, Ascension, search settings, initialization and
-  training seeds where applicable, and available engine, schema and trainer
-  identity. Identify unavailable provenance for historical records. Verify
-  exports after reloading the session and extending a series.
-- Check held-out seeds against the series' training range and known ancestor
-  training ranges, including when extending a series. Cover an ancestor
-  overlap, a disjoint panel and incomplete ancestry. Surface incomplete
-  ancestry as unknown coverage.
-
-Return the commits, fresh and resumed export examples, and the focused UI,
-protocol and seed-range checks. If a wire contract changes, test the browser
-and OTP validators together. Panel design, strength comparisons and trainer
-deployment pinning under [S3](#s3-pin-the-learner-and-preserve-experiment-provenance)
-remain separate.
+Return the fix commits and the focused launch and export checks, plus
+results from `web/control_test.mjs` and `web/campaign_learn_test.mjs`.
+The evaluation panels and trainer pinning under
+[S3](#s3-pin-the-learner-and-preserve-experiment-provenance) remain separate.
 
 ## Ranked work
 
@@ -105,10 +97,8 @@ comparisons.
 
 ### D4. Establish reproducible strength comparisons
 
-- [ ] Record parent checkpoint, restored optimizer state, independent
-  initialization and training seeds, character, Ascension, search settings,
-  schema hashes and training revision in experiment exports. Make fresh and
-  resumed launches explicit. Check evaluation overlap across ancestors.
+- [ ] Include separately identified schema and trainer revisions in
+  experiment exports when available through [S3](#s3-pin-the-learner-and-preserve-experiment-provenance).
 - [ ] Maintain a paired development panel and a separate untouched final
   panel. Report per-seed differences and confidence intervals, stratified by
   character, encounter, act and deck maturity. Count truncations separately.
