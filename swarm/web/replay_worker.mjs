@@ -37,7 +37,7 @@ self.onmessage = async ({ data }) => {
       seed,
       character,
       ascension,
-      payload: [strategic, combats, episode.summary],
+      payload: [strategic, combats, episode.summary, episode.diagnostics],
     }, { version: engineVersion, expectedWasmSha256 });
     self.postMessage({ id, trace, elapsedMs: performance.now() - start, hookName: "playback" });
   } catch (error) {

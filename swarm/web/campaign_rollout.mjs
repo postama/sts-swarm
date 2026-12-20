@@ -23,19 +23,19 @@ export async function runCampaign(seed, simulations, {
   }
   signal?.throwIfAborted();
 
-  const { raw, summary } = result;
+  const { raw, summary, diagnostics } = result;
   if (digest) {
     const actual = await sha256(new TextEncoder().encode(raw));
     signal?.throwIfAborted();
     if (actual !== digest) return { trace: { error: "Replay did not match the recorded campaign experience." } };
-    const [, recordedSummary, strategic, tactical] = JSON.parse(raw);
+    const [, recordedSummary, strategic, tactical, , , recordedDiagnostics] = JSON.parse(raw);
     const strategicActions = recordedSummary.truncated ? strategic : strategic.map((row) => row[1]);
     const combatActions = tactical.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
     const trace = await playbackRustCampaign({
       seed,
       character,
       ascension,
-      payload: [strategicActions, combatActions, recordedSummary],
+      payload: [strategicActions, combatActions, recordedSummary, recordedDiagnostics],
     }, engineOptions);
     signal?.throwIfAborted();
     if (trace.error) return { trace };
@@ -52,5 +52,5 @@ export async function runCampaign(seed, simulations, {
   const gzip = new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"));
   const bytes = new Uint8Array(await new Response(gzip).arrayBuffer());
   signal?.throwIfAborted();
-  return { episode: bytes.toBase64(), summary };
+  return { episode: bytes.toBase64(), summary, diagnostics };
 }

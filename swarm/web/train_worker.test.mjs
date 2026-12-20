@@ -122,7 +122,7 @@ test("single-round multi-character training matches authoritative baseline diges
   assert.equal(result.strategic_examples, 35);
   assert.equal(result.strategic_optimizer_steps, 9);
   assert.equal(modelDigest, "32b5972b58c7ca6779c233416fbf563e9b15305e36ebdb2ceef49387b0499012");
-  assert.equal(analyticsDigest, "4bebb629c9005c2bb75ac16533f528b0898943f809c2c6ef4667d2d9cc285a6d");
+  assert.equal(analyticsDigest, "9e7ef4c33d41d6d818c240be3844af1ddd245ece563e17ba608cd09d847469bf");
   assert.equal(result.initial_loss, 1.886796579179259);
   assert.deepEqual(result.epochs.map(([loss]) => loss), [
     1.3973307577171308,
@@ -170,7 +170,7 @@ test("three-round replay continuing from trained optimizer state matches authori
   const analyticsDigest = await sha256(trained3.result.analyticsBytes);
 
   assert.equal(modelDigest, "c7884c19b22f83b80c616351d0cada2e0b488122c1808c0fafa00d7d7a2411e7");
-  assert.equal(analyticsDigest, "45aa636b6f9b1d8905f8c3f2ee799dbb7414fb11cbfa29a4f398fd592f38e92e");
+  assert.equal(analyticsDigest, "149d261b1814e0911131f290638d656cfa73bbe464723886dacffd186777bf7e");
   assert.equal(trained3.result.examples, 619);
   assert.equal(trained3.result.optimizer_steps, 165);
   assert.equal(trained3.result.strategic_examples, 11);
@@ -203,11 +203,21 @@ test("truncated current-round campaigns skip Strategic updates while training Ta
 
   const truncatedChunks = chunks.map(({ manifest: m, result: r, raw }, idx) => {
     const record = JSON.parse(raw);
-    const [seed, summary, strategic, tactical, dictionary, analytics] = record;
+    const [seed, summary, strategic, tactical, dictionary, analytics, diagnostics] = record;
     const truncSummary = { ...summary, truncated: 1, losses: 0, wins: 0 };
     const truncStrategic = strategic.map((row) => row[1]);
     const truncAnalytics = { ...analytics, killed_by: null };
-    const gz = gzipSync(Buffer.from(JSON.stringify([seed, truncSummary, truncStrategic, tactical, dictionary, truncAnalytics]), "utf8")).toString("base64");
+    const truncDiagnostics = {
+      ...diagnostics,
+      status: "decision_limit",
+      strategic: { ...diagnostics.strategic, trained: 0 },
+    };
+    const gz = gzipSync(
+      Buffer.from(
+        JSON.stringify([seed, truncSummary, truncStrategic, tactical, dictionary, truncAnalytics, truncDiagnostics]),
+        "utf8",
+      ),
+    ).toString("base64");
     return {
       bytes: encodeCampaignExperience(m, idx, gz),
       manifest: m,
@@ -228,7 +238,11 @@ test("truncated current-round campaigns skip Strategic updates while training Ta
   assert.equal(result.strategic_optimizer_steps, 0);
   assert(result.examples > 0);
   assert.equal(progress.length, 3);
-  assert(progress.every((p) => p.brain === "Tactical"));
+  assert.equal(progress.every((p) => p.brain === "Tactical"), true);
+  const truncRollup = JSON.parse(new TextDecoder().decode(result.analyticsBytes));
+  const truncTotal = Object.values(truncRollup.by_character)
+    .reduce((sum, entry) => sum + (entry.diagnostics.by_status.decision_limit ?? 0), 0);
+  assert.equal(truncTotal, 2);
 });
 
 test("invalid data in the last frame of the replay window fails before any epoch progress", async () => {
