@@ -22,34 +22,39 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M3 · Expose rollout termination and decision sources** · Follow-up needed.
-Review baseline `ac47fb61`. The browser path exports rollout diagnostics
-as the seventh episode field, verifies replay-observable counts, and
-aggregates capped and completed runs. The remaining issue is how the
-shared runner counts training rows.
+**M4 · Make experiment starting points reproducible** · Ready for
+implementation. Baseline `b1c32bc6`. Covers launch provenance and seed
+overlap in [D4](#d4-establish-reproducible-strength-comparisons).
 
-`runner.rs` counts all decisions in completed combats as `trained_*`
-and all policy choices in completed runs as Strategic `trained`, even when
-`RunnerConfig.collect` is false. The standalone Strategic export uses this
-mode. The diagnostics should count the rows actually produced while
-preserving decision totals.
+`swarm/ui/src/ExperimentLaunch.svelte` defaults to the latest learned model
+when one is available. `session.js::launch` uses the training start seed
+for fresh initialization and a full checkpoint for a resumed launch.
+`experiment_export.js` includes the manifest, which records the starting
+model revision. Start by tracing which launch choices and parent history
+survive in persisted series and exports.
 
 Acceptance checks
 
-- Run a seeded campaign with collection enabled and disabled. Check that
-  completed Tactical and Strategic training counts match the returned rows
-  in each mode and that decision totals still reconcile with runner steps.
-- Preserve the browser episode invariants and playback checks. Verify
-  the distinction between generation counts and what replay can reconstruct
-  from recorded indices. Keep training data, action ordering and the
-  15-field result summary stable.
-- Release the repeated-state tracking memo with the per-combat key set.
-  `TriggerMemo` retains trigger maps by design, and the current runner and
-  trace keep those references across combats. Verify the existing repeated
-  state and playback regressions after resetting both together.
+- Make the starting choice explicit. A fresh launch records an independently
+  configurable initialization seed and starts with fresh optimizer state.
+  A resumed launch records the resolved parent checkpoint and that its
+  optimizer state was restored. Verify with one fresh and one resumed
+  launch using a checkpoint with optimizer history.
+- Export provenance from persisted launch data. Include the starting model
+  revision, character, Ascension, search settings, initialization and
+  training seeds where applicable, and available engine, schema and trainer
+  identity. Identify unavailable provenance for historical records. Verify
+  exports after reloading the session and extending a series.
+- Check held-out seeds against the series' training range and known ancestor
+  training ranges, including when extending a series. Cover an ancestor
+  overlap, a disjoint panel and incomplete ancestry. Surface incomplete
+  ancestry as unknown coverage.
 
-Return the fix, regression commands and results. Run `cargo test` from
-`rust/` and the relevant checks for any other package touched.
+Return the commits, fresh and resumed export examples, and the focused UI,
+protocol and seed-range checks. If a wire contract changes, test the browser
+and OTP validators together. Panel design, strength comparisons and trainer
+deployment pinning under [S3](#s3-pin-the-learner-and-preserve-experiment-provenance)
+remain separate.
 
 ## Ranked work
 
@@ -109,13 +114,6 @@ comparisons.
   character, encounter, act and deck maturity. Count truncations separately.
 - [ ] Add sampled Run Inspector diagnostics and compact signed round metrics
   from the table below. Preserve summary playback and full model audit.
-
-At the reviewed revision, opening the launch form can select the latest
-checkpoint and its Adam state while resetting the training seed to 101.
-Disjointness is checked within one series. See
-`swarm/ui/src/Experiments.svelte:57–70,139–179,543–584`,
-`swarm/ui/src/session.js:552–584`, `swarm/web/protocol.mjs:107–124` and
-`swarm/ui/src/metrics.js:244–275`.
 
 | Area | Record |
 | --- | --- |
