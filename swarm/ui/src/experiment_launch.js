@@ -28,22 +28,16 @@ function mergeContiguousRanges(seriesId, upToRound, roundRanges) {
 
 export function collectAncestorTrainingRanges(parentModelRevision, experiments = []) {
   if (!parentModelRevision) return { ranges: [], complete: true, missing: [] };
-  const seriesTrainRuns = new Map();
   const producers = new Map();
   for (const run of experiments) {
     const manifest = run?.manifest;
     if (!manifest || manifest.phase !== "train") continue;
-    let rounds = seriesTrainRuns.get(manifest.series_id);
-    if (!rounds) {
-      rounds = new Map();
-      seriesTrainRuns.set(manifest.series_id, rounds);
-    }
-    rounds.set(manifest.round, run);
     const produced = run.training?.model_revision;
     if (produced && !producers.has(produced)) producers.set(produced, run);
   }
 
-  const ranges = [];
+  const perSeries = new Map();
+  const seriesOrder = [];
   const missing = [];
   const visited = new Set();
   let complete = true;
@@ -62,29 +56,38 @@ export function collectAncestorTrainingRanges(parentModelRevision, experiments =
       missing.push({ kind: "missing_checkpoint", revision: currentRevision });
       break;
     }
-    const { series_id: seriesId, round: upToRound } = producer.manifest;
-    const roundMap = seriesTrainRuns.get(seriesId) ?? new Map();
-    const missingRounds = [];
-    const roundRanges = [];
-    for (let round = 1; round <= upToRound; round++) {
-      const entry = roundMap.get(round);
-      if (!entry) {
-        missingRounds.push(round);
-        continue;
-      }
-      const { start_seed, chunk_count } = entry.manifest;
-      roundRanges.push({ start: start_seed, end: start_seed + chunk_count - 1 });
+    const {
+      series_id: seriesId, round, start_seed, chunk_count, model_revision,
+      launch_mode, parent_model_revision,
+    } = producer.manifest;
+    let bucket = perSeries.get(seriesId);
+    if (!bucket) {
+      bucket = { upToRound: round, roundRanges: [] };
+      perSeries.set(seriesId, bucket);
+      seriesOrder.push(seriesId);
+    } else {
+      bucket.upToRound = Math.max(bucket.upToRound, round);
     }
-    ranges.push(...mergeContiguousRanges(seriesId, upToRound, roundRanges));
-    if (missingRounds.length) {
-      complete = false;
-      missing.push({ kind: "missing_rounds", seriesId, missingRounds });
+    bucket.roundRanges.push({ start: start_seed, end: start_seed + chunk_count - 1 });
+
+    if (round > 1) {
+      if (!model_revision) {
+        complete = false;
+        missing.push({ kind: "missing_checkpoint", revision: null });
+        break;
+      }
+      currentRevision = model_revision;
+      continue;
     }
 
-    const launchManifest = roundMap.get(1)?.manifest ?? producer.manifest;
-    if (launchManifest.launch_mode === "fresh") break;
-    if (launchManifest.launch_mode === "resume" && launchManifest.parent_model_revision) {
-      currentRevision = launchManifest.parent_model_revision;
+    if (launch_mode === "fresh") break;
+    if (launch_mode === "resume" && parent_model_revision) {
+      if (model_revision && model_revision !== parent_model_revision) {
+        complete = false;
+        missing.push({ kind: "missing_checkpoint", revision: model_revision });
+        break;
+      }
+      currentRevision = parent_model_revision;
       continue;
     }
     complete = false;
@@ -92,6 +95,11 @@ export function collectAncestorTrainingRanges(parentModelRevision, experiments =
     break;
   }
 
+  const ranges = [];
+  for (const seriesId of seriesOrder) {
+    const { upToRound, roundRanges } = perSeries.get(seriesId);
+    ranges.push(...mergeContiguousRanges(seriesId, upToRound, roundRanges));
+  }
   return { ranges, complete, missing };
 }
 

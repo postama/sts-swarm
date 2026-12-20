@@ -109,7 +109,7 @@ test("incomplete ancestry surfaces unknown coverage while still rejecting known 
   assert.equal(launchIssue(missingParent, []), undefined);
 
   const historicalExperiments = [
-    trainRun("legacy", 2, { start_seed: 109, trained_revision: digest("e") }),
+    trainRun("legacy", 2, { start_seed: 109, model_revision: digest("9"), trained_revision: digest("e") }),
   ];
   const fromHistorical = {
     launch_mode: "resume", parent_model_revision: digest("e"),
@@ -119,14 +119,66 @@ test("incomplete ancestry surfaces unknown coverage while still rejecting known 
   assert.equal(unknownCoverage.status, "unknown");
   assert.equal(unknownCoverage.ancestryComplete, false);
   assert.deepEqual(unknownCoverage.missing, [
-    { kind: "missing_rounds", seriesId: "legacy", missingRounds: [1] },
-    { kind: "historical_ancestor", seriesId: "legacy" },
+    { kind: "missing_checkpoint", revision: digest("9") },
   ]);
 
   // Even with incomplete ancestry, an overlap with a known ancestor round is rejected.
   const knownOverlap = launchIssue({ ...fromHistorical, eval_start_seed: 112 }, historicalExperiments);
   assert.equal(knownOverlap[0], "eval-start-seed");
   assert.match(knownOverlap[1], /109–116 from legacy/);
+});
+
+test("checkpoint-link verification requires round-to-round producer links and rejects verified overlaps", () => {
+  const brokenLinkExperiments = [
+    // Fresh round 1 manifest is present, but its training report is missing.
+    trainRun("broken", 1, {
+      start_seed: 101, model_revision: digest("1"),
+      launch_mode: "fresh", init_seed: 55, optimizer_state: "fresh",
+    }),
+    // Round 2 has a training report, but its starting checkpoint cannot be traced to round 1.
+    trainRun("broken", 2, {
+      start_seed: 109, model_revision: digest("2"), trained_revision: digest("3"),
+      launch_mode: "fresh", init_seed: 55, optimizer_state: "fresh",
+    }),
+  ];
+
+  const ancestry = collectAncestorTrainingRanges(digest("3"), brokenLinkExperiments);
+  assert.equal(ancestry.complete, false);
+  assert.deepEqual(ancestry.ranges, [
+    { seriesId: "broken", upToRound: 2, start: 109, end: 116 },
+  ]);
+  assert.deepEqual(ancestry.missing, [
+    { kind: "missing_checkpoint", revision: digest("2") },
+  ]);
+
+  const resumed = {
+    launch_mode: "resume", parent_model_revision: digest("3"),
+    start_seed: 201, chunk_count: 8, rounds: 2, width: 16, heads: 2, eval_runs: 8, eval_start_seed: 1_000_000,
+  };
+  const coverage = heldOutSeedCoverage(resumed, brokenLinkExperiments);
+  assert.equal(coverage.status, "unknown");
+  assert.equal(coverage.ancestryComplete, false);
+  assert.equal(launchIssue(resumed, brokenLinkExperiments), undefined);
+
+  // Overlapping round 2's verified training range (109-116) is still rejected despite the broken earlier link.
+  const overlapRound2 = launchIssue({ ...resumed, eval_start_seed: 110 }, brokenLinkExperiments);
+  assert.equal(overlapRound2[0], "eval-start-seed");
+  assert.match(overlapRound2[1], /109–116 from broken/);
+
+  // Adding round 1's matching training report completes the checkpoint chain and makes coverage disjoint.
+  const completeExperiments = [
+    trainRun("broken", 1, {
+      start_seed: 101, model_revision: digest("1"), trained_revision: digest("2"),
+      launch_mode: "fresh", init_seed: 55, optimizer_state: "fresh",
+    }),
+    brokenLinkExperiments[1],
+  ];
+  const completeCoverage = heldOutSeedCoverage(resumed, completeExperiments);
+  assert.equal(completeCoverage.status, "disjoint");
+  assert.equal(completeCoverage.ancestryComplete, true);
+  assert.deepEqual(completeCoverage.ancestorRanges, [
+    { seriesId: "broken", upToRound: 2, start: 101, end: 116 },
+  ]);
 });
 
 test("fresh launch uses an independent init_seed with fresh optimizer state, and resume resolves latest with restored optimizer state", async () => {
