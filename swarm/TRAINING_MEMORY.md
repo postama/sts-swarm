@@ -308,6 +308,12 @@ minute 10:
   and repeatedly reconnecting observers at matched history sizes, measuring
   outbound sync and pruning separately before assigning a cause.
 
+For a follow-up using the same sync path, repeat the [control-plane
+endurance procedure](MEMORY.md#2-measurement-methodology--introspection)
+at the existing memory limits. Aim for at least 60 minutes and 4,000 accepted
+results across the swarm without allocation failures or recovery reloads.
+Record scheduled reconnects separately.
+
 ---
 
 ## 9. Engine Fingerprint & Compatibility

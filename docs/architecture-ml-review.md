@@ -337,45 +337,19 @@ Evidence in `search.rs:90–94`, `position.rs:104–116` and `runner.rs:592–60
 ### P1. Reduce the work on the single learner
 
 A synchronous round waits for the last rollout, outstanding transfers,
-training and publication. Faster or more numerous peers only shorten part
-of that time. In the small local probe, round 3 already spent 11 seconds
-training against 1.82 seconds generating eight campaigns serially in native
-Rust. This comparison illustrates the cost split on that setup. Browser
-measurements are needed to size a real deployment.
+training and publication. More peers can shorten rollout time while the
+learner still sets the pace. In the [training benchmarks](../swarm/TRAINING_MEMORY.md)
+at `27d6e4d0`, Chrome spent 90.6 seconds training on 192 Act I episodes
+(12,548 Tactical frames). Deeper campaigns remain unmeasured.
 
-At three epochs, the trainer makes three forward/backward passes and four
-full diagnostic loss passes, including one before training. Strategic also
-needs critic predictions for GAE. Batches of 16 accumulate per-frame work
-in scalar JS. Expansion costs 100 bytes per token for three Int32 categories,
-21 Float32 fields and one Int32 owner index, before other arrays. Frame-local
-deduplication lost much of the sharing in the episode dictionary. The first
-short round expanded to about 56 MB.
+Three epochs require three forward/backward passes and four full diagnostic
+loss passes. Strategic also needs critic predictions for GAE.
 
-**Learner baseline at `27d6e4d0`.** The [training memory study](../swarm/TRAINING_MEMORY.md)
-found that duplicated mechanics tokens accounted for 95.7% of expanded
-Tactical input bytes. With 192 Act I episodes (12,548 Tactical frames),
-sampled peak post-GC Node ArrayBuffers fell from 1,142 to 79 MiB. Training
-took 91.4 and 87.7 seconds respectively. At 384 episodes the optimized
-trainer used 142 MiB by the same measure. Packed frames and distinct token
-sequences still grow with experience. These figures exclude other memory
-and do not predict the cost of deeper campaigns.
-
-Treat the current layout as a comparison point for the next architecture.
-Measure memory and time by frame count, token count and campaign depth,
-including Act II–III and physical devices. For storage-only changes, compare
-identical inputs, global shuffle order, minibatches, pre-update GAE targets,
-losses, Adam state, checkpoint and analytics digests. For changes to learning
-semantics, document the intended differences and use [D4](#d4-establish-reproducible-strength-comparisons)
-to assess held-out strength per hour.
-
-- [ ] Time decode, GAE, forward, backward, optimizer, diagnostics and publish
-  separately. Record peak live bytes and pauses on desktop and mobile.
+- [ ] Separate time spent on GAE, forward and backward passes, diagnostics
+  and publication. Measure how time, peak memory and pauses change with
+  frame count, token count and campaign depth on desktop and mobile.
 - [ ] Accumulate training statistics during updates and evaluate a fixed
   diagnostic sample. Check against full losses on benchmark checkpoints.
-- [x] Bound expanded input residency. The trainers shuffle indices over packed
-  frames with a shared dictionary and expand one frame at a time
-  (`8d6cc12d`, `017ef563`, [parity tests](../swarm/web/train_worker.test.mjs)).
-  Revisit buffer reuse only if allocation profiles justify it.
 - [ ] Bucket by shape and vectorize batched work. Share learned token
   representations only within an optimizer step and accumulate all gradient
   contributions. Invalidate caches when parameters change.
@@ -565,31 +539,18 @@ at `307c7f45`.
 
 ### S4. Bound mesh, sync and straggler costs
 
-**Control-plane follow-up at `27d6e4d0`.** Track Popcorn memory separately
-from learner tensors. The [extended trial](../swarm/TRAINING_MEMORY.md#8-extended-endurance-regression-milestone-8-follow-up)
-reached 52 training rounds and 52 held-out evaluations without a training
-error. A 64 MiB observer repeatedly reloaded after allocation failures.
-During catch-up the 256 MiB administrator exhausted memory at 54.2 minutes
-and 3,936 accepted results. Its last healthy sample showed 252 MiB of WASM
-linear memory and 26.4 MiB of live BEAM data. That gap alone cannot
-distinguish fragmentation from transient allocation peaks.
-
-- [ ] If the revised architecture retains this sync path, compare stable and
-  repeatedly reconnecting observers at matched history sizes. Profile outbound
-  sync and pruning separately using the [control-plane measurements](../swarm/MEMORY.md).
-  Check whether all roles can pass 4,000 results and 60 minutes without
-  allocation failures or recovery reloads at the existing limits.
+The administrator ran out of control-plane memory during repeated catch-up.
+The cause remains open. See the [endurance results](../swarm/TRAINING_MEMORY.md#8-extended-endurance-regression-milestone-8-follow-up).
 
 A full mesh has 45 links for 10 peers, 190 for 20, 435 for 30 and 1,225
 for 50. At 50 peers, broadcasting to 49 peers and having each forward to
 48 others would cost 2,401 sends for one result. This estimate assumes
 every recipient forwards once. A history with 64 rounds of 1,024 results and 128
-manifests and reports totals 65,664 messages. A single sync of that size
-would exceed a 65,536-message limit before applying the history.
+manifests and reports totals 65,664 messages. That exceeds the cumulative
+65,536-message limit for a single sync, regardless of chunk size.
 
-- [ ] Page inventories and missing ranges. Compact verified history into
-  summaries with a path to audit originals. Test late joins beyond the limit,
-  interruptions between pages and repeated delivery.
+- [ ] Support late joins beyond the limit. Compare paging missing ranges
+  with compacting verified history while preserving access to originals.
 - [ ] Compare full mesh with bounded-degree dissemination and direct routes
   to learner, producers and replica holders. Measure relay traffic, sockets,
   duplicate sends and reconnect time. Keep optional durable replication
@@ -606,8 +567,8 @@ would exceed a 65,536-message limit before applying the history.
 
 Historical evidence in `swarm/web/mesh_room.mjs:10,205–213,307–348`,
 `swarm/web/protocol.mjs:302–328`, `swarm/web/rtc_room.mjs:116–119` and
-`swarm/ui/src/compute.js:146–157`. At `307c7f45` check the sync bound in
-`swarm/lib/spire_swarm/peer.ex:176,304,472`.
+`swarm/ui/src/compute.js:146–157`. The cumulative limit at `27d6e4d0` is in
+`swarm/lib/spire_swarm/peer.ex:179,482`.
 
 ### Migration notes
 
