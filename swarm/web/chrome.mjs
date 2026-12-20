@@ -165,7 +165,7 @@ export async function reports(devtools, tabs) {
   return snapshots;
 }
 
-export async function withChrome(chromePath, run) {
+export async function withChrome(chromePath, run, { timeoutMs = 6 * 60_000 } = {}) {
   const executable = chromePath ?? process.env.CHROME_BIN ??
     (process.platform === "darwin"
       ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -182,7 +182,7 @@ export async function withChrome(chromePath, run) {
   ], { stdio: ["ignore", "ignore", "inherit"] });
   const closed = once(chrome, "close");
   let socket;
-  const timeout = AbortSignal.timeout(6 * 60_000);
+  const timeout = AbortSignal.timeout(timeoutMs);
   const aborted = once(timeout, "abort").then(() => { throw new Error("Headless swarm timed out"); });
 
   try {
