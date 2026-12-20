@@ -101,6 +101,12 @@ pub fn is_terminal(combat: &Combat) -> bool {
     matches!(combat.phase, CombatPhase::Won | CombatPhase::Lost)
 }
 
+/// Returns `true` when a live combat is suspended waiting for an external run-item
+/// handoff (for example, activating `BGTheCourier`).
+pub fn is_suspended(combat: &Combat) -> bool {
+    !is_terminal(combat) && combat.state.run_item_request.is_some()
+}
+
 /// Computes terminal outcome labels (`won`, `hp`, `hp_fraction`, and `utility = 0.8*win + 0.2*hp_fraction`).
 pub fn outcome(combat: &Combat) -> Result<PositionOutcome, String> {
     let player = combat.state.actor(&combat.player)?;

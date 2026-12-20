@@ -25,6 +25,31 @@ pub const DEFAULT_SEARCH_DEPTH: usize = 32;
 /// Default PUCT exploration constant (`1.4` in `SpireML.Tactical.Search`).
 pub const DEFAULT_EXPLORATION: f64 = 1.4;
 
+/// Maximum consecutive mid-combat run-item suspensions resumed in a single search step.
+const MAX_CONSECUTIVE_SUSPENSIONS: usize = 4;
+
+/// Explicit tactical search boundary for a settled combat position.
+///
+/// Chance boundaries are resolved separately: root hidden state and engine RNG
+/// are determinized per rollout via [`belief::sample_prepared`], and stepping an
+/// action advances through any engine chance events to the next public boundary.
+#[derive(Debug)]
+enum SearchBoundary {
+    /// Genuinely terminal combat (`CombatPhase::Won` or `CombatPhase::Lost`).
+    Terminal,
+    /// Live combat paused for an external run-item handoff (`state.run_item_request.is_some()`).
+    Suspended,
+    /// Live combat with exactly one legal public action.
+    Forced {
+        key: CombatObsKey,
+        action: CombatActionRef,
+    },
+    /// Live combat with multiple legal public actions.
+    Decision { key: CombatObsKey },
+    /// Unexpected non-terminal, non-suspended combat with no legal actions.
+    ClosedNonTerminal,
+}
+
 /// Configuration for single-player PUCT search.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SearchConfig {
@@ -225,6 +250,7 @@ where
         || config.depth == 0
         || root.actions.is_empty()
         || position::is_terminal(combat)
+        || position::is_suspended(combat)
     {
         return Err(
             "search requires a decision and positive simulation and depth limits".to_owned(),
@@ -300,6 +326,7 @@ where
             guide,
             &mut local_rng,
             config.depth,
+            0,
             config.exploration,
             cache,
             config.frame_options,
@@ -353,6 +380,40 @@ where
     })
 }
 
+fn classify_boundary(
+    combat: &Combat,
+    cache: &StaticObservationCache,
+    trigger_memo: &mut TriggerMemo,
+) -> Result<SearchBoundary, String> {
+    if position::is_terminal(combat) {
+        return Ok(SearchBoundary::Terminal);
+    }
+    if position::is_suspended(combat) {
+        return Ok(SearchBoundary::Suspended);
+    }
+    let (key, mut actions) = combat_obs_key(combat, cache, trigger_memo)?;
+    match actions.len() {
+        0 => Ok(SearchBoundary::ClosedNonTerminal),
+        1 => Ok(SearchBoundary::Forced {
+            key,
+            action: actions.pop().unwrap(),
+        }),
+        _ => Ok(SearchBoundary::Decision { key }),
+    }
+}
+
+/// Resumes a determinized suspended combat under the conservative no-purchase
+/// continuation (clearing `run_item_request` and running `Combat::resume_run_item`).
+///
+/// Because `combat` has already been determinized by [`belief::sample_prepared`],
+/// resuming uses only public state and sampled uncertainty rather than live
+/// concealed deck/discard/potion orders or live root RNG.
+fn resume_suspended_combat(mut combat: Combat) -> Result<Combat, String> {
+    combat.state.run_item_request = None;
+    let (resumed, _) = combat.resume_run_item()?;
+    Ok(resumed)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn visit_direct<F>(
     combat: Combat,
@@ -360,6 +421,7 @@ fn visit_direct<F>(
     guide: &mut F,
     local_rng: &mut Rng,
     depth: usize,
+    suspended_hops: usize,
     exploration: f64,
     cache: &StaticObservationCache,
     frame_options: FrameOptions,
@@ -368,86 +430,173 @@ fn visit_direct<F>(
 where
     F: FnMut(&Combat, &[CombatActionRef], &[ActionPreview]) -> Result<SearchGuideOutput, String>,
 {
-    if position::is_terminal(&combat) {
-        return outcome_value(&combat);
-    }
+    match classify_boundary(&combat, cache, trigger_memo)? {
+        SearchBoundary::Terminal => outcome_value(&combat),
+        SearchBoundary::ClosedNonTerminal => Err(
+            "non-terminal combat has no legal actions and no pending run-item handoff".to_owned(),
+        ),
+        SearchBoundary::Suspended => {
+            if suspended_hops >= MAX_CONSECUTIVE_SUSPENSIONS {
+                return Err(
+                    "exceeded consecutive combat suspension limit during search".to_owned()
+                );
+            }
+            let resumed = resume_suspended_combat(combat)?;
+            visit_direct(
+                resumed,
+                tree,
+                guide,
+                local_rng,
+                depth,
+                suspended_hops + 1,
+                exploration,
+                cache,
+                frame_options,
+                trigger_memo,
+            )
+        }
+        SearchBoundary::Forced { key, action } => {
+            if depth == 0 {
+                let frame = position::previews_with_cache(&combat, cache, frame_options)?;
+                let pred = guide(&combat, &frame.actions, &frame.previews)?;
+                return Ok(pred.value);
+            }
 
-    let (key, actions) = combat_obs_key(&combat, cache, trigger_memo)?;
-    if actions.is_empty() {
-        return outcome_value(&combat);
-    }
+            if let Some(current) = tree.get(&key) {
+                let mut updated = current.clone();
+                let next_combat = position::step_owned_with_cache(combat, &action, cache)?;
+                let value = visit_direct(
+                    next_combat,
+                    tree,
+                    guide,
+                    local_rng,
+                    depth - 1,
+                    0,
+                    exploration,
+                    cache,
+                    frame_options,
+                    trigger_memo,
+                )?;
+                let score = utility(value);
 
-    if depth == 0 {
-        let frame = position::previews_with_cache(&combat, cache, frame_options)?;
-        let pred = guide(&combat, &frame.actions, &frame.previews)?;
-        return Ok(pred.value);
-    }
-
-    if let Some(current) = tree.get(&key) {
-        let first_play_value = if current.visits == 0 {
-            current.initial
-        } else {
-            current.total / (current.visits as f64)
-        };
-        let parent_sqrt = ((current.visits + 1) as f64).sqrt();
-
-        // First-wins argmax over edges, matching Elixir `Enum.max_by`.
-        let mut best_idx = 0usize;
-        let mut best_score = f64::NEG_INFINITY;
-        for (idx, edge) in current.edges.iter().enumerate() {
-            let mean = if edge.visits == 0 {
-                first_play_value
+                let edge = &mut updated.edges[0];
+                edge.visits += 1;
+                edge.total += score;
+                updated.visits += 1;
+                updated.total += score;
+                tree.insert(key, updated);
+                Ok(value)
             } else {
-                edge.total / (edge.visits as f64)
-            };
-            let score = mean + exploration * edge.prior * parent_sqrt / ((edge.visits + 1) as f64);
-            if idx == 0 || score > best_score {
-                best_score = score;
-                best_idx = idx;
+                expand_node(
+                    &combat,
+                    key,
+                    tree,
+                    guide,
+                    local_rng,
+                    cache,
+                    frame_options,
+                )
             }
         }
+        SearchBoundary::Decision { key } => {
+            if depth == 0 {
+                let frame = position::previews_with_cache(&combat, cache, frame_options)?;
+                let pred = guide(&combat, &frame.actions, &frame.previews)?;
+                return Ok(pred.value);
+            }
 
-        // Snapshot the node before recursing so that on unwind we write back our own
-        // single +1 update (matching Elixir's immutable Map.put/3 in SpireML.Tactical.Search).
-        // This guarantees a same-observation cycle never double-counts visits on the root.
-        let mut updated = current.clone();
-        let action = updated.edges[best_idx].action.clone();
-        let next_combat = position::step_owned_with_cache(combat, &action, cache)?;
-        let value = visit_direct(
-            next_combat,
-            tree,
-            guide,
-            local_rng,
-            depth - 1,
-            exploration,
-            cache,
-            frame_options,
-            trigger_memo,
-        )?;
-        let score = utility(value);
+            if let Some(current) = tree.get(&key) {
+                let first_play_value = if current.visits == 0 {
+                    current.initial
+                } else {
+                    current.total / (current.visits as f64)
+                };
+                let parent_sqrt = ((current.visits + 1) as f64).sqrt();
 
-        let edge = &mut updated.edges[best_idx];
-        edge.visits += 1;
-        edge.total += score;
-        updated.visits += 1;
-        updated.total += score;
-        tree.insert(key, updated);
-        Ok(value)
-    } else {
-        let frame = position::previews_with_cache(&combat, cache, frame_options)?;
-        let pred = guide(&combat, &frame.actions, &frame.previews)?;
-        if pred.policy.len() != frame.actions.len() {
-            return Err(format!(
-                "tactical guide returned {} priors for {} actions",
-                pred.policy.len(),
-                frame.actions.len()
-            ));
+                // First-wins argmax over edges, matching Elixir `Enum.max_by`.
+                let mut best_idx = 0usize;
+                let mut best_score = f64::NEG_INFINITY;
+                for (idx, edge) in current.edges.iter().enumerate() {
+                    let mean = if edge.visits == 0 {
+                        first_play_value
+                    } else {
+                        edge.total / (edge.visits as f64)
+                    };
+                    let score =
+                        mean + exploration * edge.prior * parent_sqrt / ((edge.visits + 1) as f64);
+                    if idx == 0 || score > best_score {
+                        best_score = score;
+                        best_idx = idx;
+                    }
+                }
+
+                // Snapshot the node before recursing so that on unwind we write back our own
+                // single +1 update (matching Elixir's immutable Map.put/3 in SpireML.Tactical.Search).
+                // This guarantees a same-observation cycle never double-counts visits on the root.
+                let mut updated = current.clone();
+                let action = updated.edges[best_idx].action.clone();
+                let next_combat = position::step_owned_with_cache(combat, &action, cache)?;
+                let value = visit_direct(
+                    next_combat,
+                    tree,
+                    guide,
+                    local_rng,
+                    depth - 1,
+                    0,
+                    exploration,
+                    cache,
+                    frame_options,
+                    trigger_memo,
+                )?;
+                let score = utility(value);
+
+                let edge = &mut updated.edges[best_idx];
+                edge.visits += 1;
+                edge.total += score;
+                updated.visits += 1;
+                updated.total += score;
+                tree.insert(key, updated);
+                Ok(value)
+            } else {
+                expand_node(
+                    &combat,
+                    key,
+                    tree,
+                    guide,
+                    local_rng,
+                    cache,
+                    frame_options,
+                )
+            }
         }
-        let priors = floor_priors(&pred.policy);
-        let node = make_node(&frame.actions, &priors, pred.value, local_rng);
-        tree.insert(key, node);
-        Ok(pred.value)
     }
+}
+
+fn expand_node<F>(
+    combat: &Combat,
+    key: CombatObsKey,
+    tree: &mut HashMap<CombatObsKey, SearchNode>,
+    guide: &mut F,
+    local_rng: &mut Rng,
+    cache: &StaticObservationCache,
+    frame_options: FrameOptions,
+) -> Result<[f64; 2], String>
+where
+    F: FnMut(&Combat, &[CombatActionRef], &[ActionPreview]) -> Result<SearchGuideOutput, String>,
+{
+    let frame = position::previews_with_cache(combat, cache, frame_options)?;
+    let pred = guide(combat, &frame.actions, &frame.previews)?;
+    if pred.policy.len() != frame.actions.len() {
+        return Err(format!(
+            "tactical guide returned {} priors for {} actions",
+            pred.policy.len(),
+            frame.actions.len()
+        ));
+    }
+    let priors = floor_priors(&pred.policy);
+    let node = make_node(&frame.actions, &priors, pred.value, local_rng);
+    tree.insert(key, node);
+    Ok(pred.value)
 }
 
 fn floor_priors(priors: &[f64]) -> Vec<f64> {
