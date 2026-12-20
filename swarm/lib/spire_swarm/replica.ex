@@ -14,7 +14,7 @@ defmodule SpireSwarm.Replica do
 
   defmodule Entry do
     @moduledoc false
-    defstruct [:manifest, :lifecycle, :training, leases: %{}, results: %{}]
+    defstruct [:manifest, :lifecycle, :training, leases: %{}, results: %{}, result_count: 0]
   end
 
   @default_name :spire_swarm_replica
@@ -109,26 +109,30 @@ defmodule SpireSwarm.Replica do
 
   @impl true
   def init(opts) do
-    Process.flag(:fullsweep_after, 20)
+    results_tab = :ets.new(:spire_swarm_replica_results, [:set, :protected])
 
     state = %{
       authority: Keyword.get(opts, :authority),
       engine_version: Keyword.get(opts, :engine_version, EngineVersion.version()),
-      manifests: %{}
+      manifests: %{},
+      results_tab: results_tab
     }
 
     {:ok, state}
   end
 
   @impl true
-  def handle_call({:configure, authority, engine_version}, _from, _state) do
-    state = %{
-      authority: authority,
-      engine_version: engine_version,
-      manifests: %{}
+  def handle_call({:configure, authority, engine_version}, _from, state) do
+    :ets.delete_all_objects(state.results_tab)
+
+    next = %{
+      state
+      | authority: authority,
+        engine_version: engine_version,
+        manifests: %{}
     }
 
-    {:reply, :ok, state}
+    {:reply, :ok, next}
   end
 
   def handle_call({:apply_message, message, now_ms}, _from, state) do
@@ -139,26 +143,23 @@ defmodule SpireSwarm.Replica do
   end
 
   def handle_call(:inventory, _from, state) do
-    {:reply, build_inventory(state.manifests), state}
+    {:reply, build_inventory(state.manifests, state.results_tab), state}
   end
 
   def handle_call({:delta, sync_message}, _from, state) do
-    {:reply, build_delta(state.manifests, sync_message), state}
+    {:reply, build_delta(state.manifests, state.results_tab, sync_message), state}
   end
 
   def handle_call({:delta_chunk, sync_message, cursor, limit}, _from, state) do
-    {:reply, build_delta_chunk(state.manifests, sync_message, cursor, limit), state}
+    {:reply, build_delta_chunk(state.manifests, state.results_tab, sync_message, cursor, limit),
+     state}
   end
 
   def handle_call({:available?, manifest_id, chunk_index, now_ms}, _from, state) do
     available =
       case Map.fetch(state.manifests, manifest_id) do
         {:ok, entry} ->
-          not Map.has_key?(entry.results, chunk_index) and
-            case Map.fetch(entry.leases, chunk_index) do
-              {:ok, %{"expires_at" => expires_at}} -> expires_at <= now_ms
-              :error -> true
-            end
+          chunk_available?(entry, state.results_tab, manifest_id, chunk_index, now_ms)
 
         :error ->
           false
@@ -183,11 +184,22 @@ defmodule SpireSwarm.Replica do
   end
 
   def handle_call({:get_manifest, manifest_id}, _from, state) do
-    {:reply, Map.get(state.manifests, manifest_id), state}
+    reply =
+      case Map.fetch(state.manifests, manifest_id) do
+        {:ok, entry} -> hydrate_entry(entry, state.results_tab, manifest_id)
+        :error -> nil
+      end
+
+    {:reply, reply, state}
   end
 
   def handle_call(:list_manifests, _from, state) do
-    {:reply, Map.values(state.manifests), state}
+    entries =
+      for {id, entry} <- state.manifests do
+        hydrate_entry(entry, state.results_tab, id)
+      end
+
+    {:reply, entries, state}
   end
 
   def handle_call(:manifest_count, _from, state) do
@@ -231,7 +243,7 @@ defmodule SpireSwarm.Replica do
         if entry.lifecycle["status"] == "active" and
              entry.manifest["engine_version"] == engine_version and
              Map.has_key?(model_ready_ids, id) and
-             map_size(entry.results) < entry.manifest["chunk_count"] do
+             entry.result_count < entry.manifest["chunk_count"] do
           Enum.reduce(entry.leases, best, fn {_idx, %{"expires_at" => exp}}, acc ->
             if exp > now_ms and (acc == nil or exp < acc), do: exp, else: acc
           end)
@@ -264,7 +276,7 @@ defmodule SpireSwarm.Replica do
               is_integer(retry_at) and retry_at > now_ms ->
                 {:cont, fallback}
 
-              not chunk_available?(entry, index, now_ms) ->
+              not chunk_available?(entry, state.results_tab, manifest_id, index, now_ms) ->
                 {:cont, fallback}
 
               rem(index, peers) == rank ->
@@ -287,7 +299,12 @@ defmodule SpireSwarm.Replica do
 
   def handle_call({:obsolete_blobs, trained_rounds, model_retention_rounds}, _from, state) do
     obsolete =
-      compute_obsolete_blobs(Map.values(state.manifests), trained_rounds, model_retention_rounds)
+      compute_obsolete_blobs(
+        state.manifests,
+        state.results_tab,
+        trained_rounds,
+        model_retention_rounds
+      )
 
     {:reply, obsolete, state}
   end
@@ -372,7 +389,7 @@ defmodule SpireSwarm.Replica do
           index >= entry.manifest["chunk_count"] ->
             {:error, :invalid_chunk}
 
-          entry.lifecycle["status"] != "active" or Map.has_key?(entry.results, index) ->
+          entry.lifecycle["status"] != "active" or :ets.member(state.results_tab, {id, index}) ->
             {:ok, :duplicate, state}
 
           true ->
@@ -411,8 +428,8 @@ defmodule SpireSwarm.Replica do
         if index >= entry.manifest["chunk_count"] do
           {:error, :invalid_chunk}
         else
-          case Map.fetch(entry.results, index) do
-            {:ok, prior} ->
+          case :ets.lookup(state.results_tab, {id, index}) do
+            [{{^id, ^index}, prior}] ->
               cond do
                 prior["digest"] != result["digest"] ->
                   {:error, :digest_conflict}
@@ -424,11 +441,12 @@ defmodule SpireSwarm.Replica do
                   {:ok, :duplicate, state}
               end
 
-            :error ->
-              next_results = Map.put(entry.results, index, result)
+            [] ->
+              :ets.insert(state.results_tab, {{id, index}, result})
+              next_count = entry.result_count + 1
 
               next_leases =
-                if map_size(next_results) >= entry.manifest["chunk_count"] do
+                if next_count >= entry.manifest["chunk_count"] do
                   %{}
                 else
                   Map.delete(entry.leases, index)
@@ -436,7 +454,7 @@ defmodule SpireSwarm.Replica do
 
               updated = %{
                 entry
-                | results: next_results,
+                | result_count: next_count,
                   leases: next_leases
               }
 
@@ -476,14 +494,19 @@ defmodule SpireSwarm.Replica do
 
   # --- Anti-entropy inventory & delta ---
 
-  defp build_inventory(manifests) do
+  defp build_inventory(manifests, results_tab) do
     entries =
       Map.new(manifests, fn {id, entry} ->
-        completed =
-          Protocol.encode_completed_bitset(
-            entry.manifest["chunk_count"],
-            Map.keys(entry.results)
-          )
+        chunk_count = entry.manifest["chunk_count"]
+
+        completed_indices =
+          if entry.result_count == 0 do
+            []
+          else
+            for idx <- 0..(chunk_count - 1), :ets.member(results_tab, {id, idx}), do: idx
+          end
+
+        completed = Protocol.encode_completed_bitset(chunk_count, completed_indices)
 
         {id,
          %{
@@ -498,7 +521,7 @@ defmodule SpireSwarm.Replica do
     sync
   end
 
-  defp build_delta(manifests, sync_message) do
+  defp build_delta(manifests, results_tab, sync_message) do
     with {:ok, %{"type" => "sync", "manifests" => remote}} <- Protocol.validate(sync_message) do
       messages =
         manifests
@@ -508,16 +531,23 @@ defmodule SpireSwarm.Replica do
           known_rev = if known, do: known["revision"], else: 0
           known_completed = if known, do: known["completed"], else: nil
           known_trained = if known, do: known["trained"], else: false
+          chunk_count = entry.manifest["chunk_count"]
+
+          missing_results =
+            if entry.result_count == 0 do
+              []
+            else
+              for idx <- 0..(chunk_count - 1),
+                  not Protocol.chunk_completed?(known_completed, idx),
+                  {{^id, ^idx}, result} <- :ets.lookup(results_tab, {id, idx}) do
+                result
+              end
+            end
 
           []
           |> maybe_append(known == nil, entry.manifest)
           |> maybe_append(entry.lifecycle["revision"] > known_rev, entry.lifecycle)
-          |> Kernel.++(
-            entry.results
-            |> Enum.sort_by(fn {idx, _} -> idx end)
-            |> Enum.reject(fn {idx, _} -> Protocol.chunk_completed?(known_completed, idx) end)
-            |> Enum.map(fn {_idx, result} -> result end)
-          )
+          |> Kernel.++(missing_results)
           |> maybe_append(entry.training != nil and not known_trained, entry.training)
         end)
 
@@ -531,13 +561,13 @@ defmodule SpireSwarm.Replica do
   defp maybe_append(list, true, item), do: list ++ [item]
   defp maybe_append(list, false, _item), do: list
 
-  defp build_delta_chunk(manifests, sync_message, cursor, limit)
+  defp build_delta_chunk(manifests, results_tab, sync_message, cursor, limit)
        when is_integer(limit) and limit > 0 do
     with {:ok, %{"type" => "sync", "manifests" => remote}} <- Protocol.validate(sync_message) do
       sorted_ids = manifests |> Map.keys() |> Enum.sort()
 
       {messages_rev, next_cursor} =
-        collect_delta_chunk(sorted_ids, manifests, remote, cursor, limit, [])
+        collect_delta_chunk(sorted_ids, manifests, results_tab, remote, cursor, limit, [])
 
       {:ok, Enum.reverse(messages_rev), next_cursor}
     else
@@ -546,20 +576,32 @@ defmodule SpireSwarm.Replica do
     end
   end
 
-  defp collect_delta_chunk([], _manifests, _remote, _cursor, _rem, acc), do: {acc, nil}
+  defp collect_delta_chunk([], _manifests, _results_tab, _remote, _cursor, _rem, acc),
+    do: {acc, nil}
 
-  defp collect_delta_chunk([id | _], _manifests, _remote, cursor, 0, acc) do
+  defp collect_delta_chunk([id | _], _manifests, _results_tab, _remote, cursor, 0, acc) do
     next = cursor || {id, :manifest, 0}
     {acc, next}
   end
 
-  defp collect_delta_chunk([id | rest], manifests, remote, nil, remaining, acc) do
-    collect_manifest_delta(id, rest, manifests, remote, :manifest, 0, remaining, acc)
+  defp collect_delta_chunk([id | rest], manifests, results_tab, remote, nil, remaining, acc) do
+    collect_manifest_delta(
+      id,
+      rest,
+      manifests,
+      results_tab,
+      remote,
+      :manifest,
+      0,
+      remaining,
+      acc
+    )
   end
 
   defp collect_delta_chunk(
          [id | rest],
          manifests,
+         results_tab,
          remote,
          {target_id, stage, idx},
          remaining,
@@ -567,17 +609,55 @@ defmodule SpireSwarm.Replica do
        ) do
     cond do
       id < target_id ->
-        collect_delta_chunk(rest, manifests, remote, {target_id, stage, idx}, remaining, acc)
+        collect_delta_chunk(
+          rest,
+          manifests,
+          results_tab,
+          remote,
+          {target_id, stage, idx},
+          remaining,
+          acc
+        )
 
       id == target_id ->
-        collect_manifest_delta(id, rest, manifests, remote, stage, idx, remaining, acc)
+        collect_manifest_delta(
+          id,
+          rest,
+          manifests,
+          results_tab,
+          remote,
+          stage,
+          idx,
+          remaining,
+          acc
+        )
 
       true ->
-        collect_manifest_delta(id, rest, manifests, remote, :manifest, 0, remaining, acc)
+        collect_manifest_delta(
+          id,
+          rest,
+          manifests,
+          results_tab,
+          remote,
+          :manifest,
+          0,
+          remaining,
+          acc
+        )
     end
   end
 
-  defp collect_manifest_delta(id, rest, manifests, remote, stage, start_idx, remaining, acc) do
+  defp collect_manifest_delta(
+         id,
+         rest,
+         manifests,
+         results_tab,
+         remote,
+         stage,
+         start_idx,
+         remaining,
+         acc
+       ) do
     entry = Map.fetch!(manifests, id)
     known = Map.get(remote, id)
     known_rev = if known, do: known["revision"], else: 0
@@ -623,15 +703,19 @@ defmodule SpireSwarm.Replica do
         :results ->
           chunk_count = entry.manifest["chunk_count"]
 
-          collect_manifest_results(
-            id,
-            entry.results,
-            known_completed,
-            start_idx,
-            chunk_count,
-            remaining,
-            acc
-          )
+          if entry.result_count == 0 do
+            {acc, remaining, :training}
+          else
+            collect_manifest_results(
+              id,
+              results_tab,
+              known_completed,
+              start_idx,
+              chunk_count,
+              remaining,
+              acc
+            )
+          end
 
         other ->
           {acc, remaining, other}
@@ -644,41 +728,57 @@ defmodule SpireSwarm.Replica do
       :training ->
         if entry.training != nil and not known_trained do
           if remaining > 0 do
-            collect_delta_chunk(rest, manifests, remote, nil, remaining - 1, [
+            collect_delta_chunk(rest, manifests, results_tab, remote, nil, remaining - 1, [
               entry.training | acc
             ])
           else
             {acc, {id, :training, 0}}
           end
         else
-          collect_delta_chunk(rest, manifests, remote, nil, remaining, acc)
+          collect_delta_chunk(rest, manifests, results_tab, remote, nil, remaining, acc)
         end
     end
   end
 
-  defp collect_manifest_results(_id, _results, _known_completed, idx, chunk_count, remaining, acc)
+  defp collect_manifest_results(
+         _id,
+         _results_tab,
+         _known_completed,
+         idx,
+         chunk_count,
+         remaining,
+         acc
+       )
        when idx >= chunk_count do
     {acc, remaining, :training}
   end
 
-  defp collect_manifest_results(id, results, known_completed, idx, chunk_count, remaining, acc) do
-    case Map.fetch(results, idx) do
-      {:ok, result} ->
-        if Protocol.chunk_completed?(known_completed, idx) do
-          collect_manifest_results(
-            id,
-            results,
-            known_completed,
-            idx + 1,
-            chunk_count,
-            remaining,
-            acc
-          )
-        else
+  defp collect_manifest_results(
+         id,
+         results_tab,
+         known_completed,
+         idx,
+         chunk_count,
+         remaining,
+         acc
+       ) do
+    if Protocol.chunk_completed?(known_completed, idx) do
+      collect_manifest_results(
+        id,
+        results_tab,
+        known_completed,
+        idx + 1,
+        chunk_count,
+        remaining,
+        acc
+      )
+    else
+      case :ets.lookup(results_tab, {id, idx}) do
+        [{{^id, ^idx}, result}] ->
           if remaining > 0 do
             collect_manifest_results(
               id,
-              results,
+              results_tab,
               known_completed,
               idx + 1,
               chunk_count,
@@ -688,19 +788,36 @@ defmodule SpireSwarm.Replica do
           else
             {acc, 0, {:halt, {id, :results, idx}}}
           end
-        end
 
-      :error ->
-        collect_manifest_results(
-          id,
-          results,
-          known_completed,
-          idx + 1,
-          chunk_count,
-          remaining,
-          acc
-        )
+        [] ->
+          collect_manifest_results(
+            id,
+            results_tab,
+            known_completed,
+            idx + 1,
+            chunk_count,
+            remaining,
+            acc
+          )
+      end
     end
+  end
+
+  defp hydrate_entry(%Entry{} = entry, results_tab, id) do
+    chunk_count = entry.manifest["chunk_count"]
+
+    results =
+      if entry.result_count == 0 do
+        %{}
+      else
+        for idx <- 0..(chunk_count - 1),
+            {{^id, ^idx}, result} <- :ets.lookup(results_tab, {id, idx}),
+            into: %{} do
+          {idx, result}
+        end
+      end
+
+    %{entry | results: results}
   end
 
   defp summarize_entry(%Entry{} = entry) do
@@ -708,30 +825,41 @@ defmodule SpireSwarm.Replica do
       manifest: entry.manifest,
       lifecycle: entry.lifecycle,
       training: entry.training,
-      result_count: map_size(entry.results)
+      result_count: entry.result_count
     }
   end
 
-  defp chunk_available?(%Entry{} = entry, chunk_index, now_ms) do
-    not Map.has_key?(entry.results, chunk_index) and
+  defp chunk_available?(%Entry{} = entry, results_tab, manifest_id, chunk_index, now_ms) do
+    not :ets.member(results_tab, {manifest_id, chunk_index}) and
       case Map.fetch(entry.leases, chunk_index) do
         {:ok, %{"expires_at" => expires_at}} -> expires_at <= now_ms
         :error -> true
       end
   end
 
-  defp compute_obsolete_blobs(entries, trained_rounds, model_retention_rounds) do
+  defp compute_obsolete_blobs(manifests, results_tab, trained_rounds, model_retention_rounds) do
     {keep, obsolete} =
-      Enum.reduce(entries, {MapSet.new(), MapSet.new()}, fn entry, {keep, obsolete} ->
+      Enum.reduce(manifests, {MapSet.new(), MapSet.new()}, fn {id, entry}, {keep, obsolete} ->
         manifest = entry.manifest
-        done? = map_size(entry.results) >= manifest["chunk_count"]
+        chunk_count = manifest["chunk_count"]
+        done? = entry.result_count >= chunk_count
         latest = Map.get(trained_rounds, manifest["series_id"], 0)
         keep_exp? = manifest["round"] > latest - manifest["tactical_replay_rounds"]
 
         {keep, obsolete} =
-          Enum.reduce(entry.results, {keep, obsolete}, fn {_idx, %{"digest" => digest}}, {k, o} ->
-            if keep_exp?, do: {MapSet.put(k, digest), o}, else: {k, MapSet.put(o, digest)}
-          end)
+          if entry.result_count == 0 do
+            {keep, obsolete}
+          else
+            Enum.reduce(0..(chunk_count - 1), {keep, obsolete}, fn idx, {k, o} ->
+              case :ets.lookup(results_tab, {id, idx}) do
+                [{{^id, ^idx}, %{"digest" => digest}}] ->
+                  if keep_exp?, do: {MapSet.put(k, digest), o}, else: {k, MapSet.put(o, digest)}
+
+                [] ->
+                  {k, o}
+              end
+            end)
+          end
 
         keep_model? = manifest["round"] > latest - model_retention_rounds
         model_rev = manifest["model_revision"]
