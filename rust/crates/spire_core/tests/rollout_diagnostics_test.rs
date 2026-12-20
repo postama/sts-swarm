@@ -414,3 +414,194 @@ fn belief_fallback_classification_at_generation_trained_and_unfinished() {
     assert_eq!(dd.strategic.combat_finishes, done_res.combats.len() as u64);
     assert_eq!(dd.total_steps(), done_res.steps as u64);
 }
+
+#[test]
+fn play_campaign_and_playback_verify_diagnostics_for_capped_and_completed_runs() {
+    use spire_core::campaign_self_play::{play_campaign, CampaignConfig};
+    use spire_core::nn::{expected_weight_count, CampaignModel, ModelConfig, Stw2Model};
+    use spire_core::rollout::CharacterSelection;
+    use spire_core::tensor::{strategic_vocab, tactical_vocab};
+    use spire_core::trace::campaign_playback_with_diagnostics;
+
+    let bg = load_catalog();
+    let s_vocab = strategic_vocab().vocab_size();
+    let t_vocab = tactical_vocab().vocab_size();
+    let model = CampaignModel {
+        strategic: Stw2Model::from_weights(
+            ModelConfig {
+                width: 16,
+                heads: 2,
+                layers: 1,
+                vocab_size: s_vocab,
+                adam_step: 0,
+            },
+            &vec![0.0; expected_weight_count(16, 1, s_vocab)],
+        )
+        .unwrap(),
+        tactical: Stw2Model::from_weights(
+            ModelConfig {
+                width: 16,
+                heads: 2,
+                layers: 1,
+                vocab_size: t_vocab,
+                adam_step: 0,
+            },
+            &vec![0.0; expected_weight_count(16, 1, t_vocab)],
+        )
+        .unwrap(),
+    };
+
+    // 1. Capped run stopping mid-combat (`DecisionLimit`).
+    let capped_cfg = CampaignConfig {
+        character: CharacterSelection::Ironclad,
+        ascension: 0,
+        simulations: 1,
+        depth: 8,
+        evaluation: true,
+        max_decisions: Some(10),
+        ..CampaignConfig::new(101)
+    };
+    let capped = play_campaign(Arc::clone(&bg), &model, &capped_cfg).unwrap();
+    assert_eq!(capped.summary.truncated, 1);
+    assert_eq!(capped.diagnostics.status, RunStatus::DecisionLimit);
+    assert_eq!(capped.diagnostics.run_phase, RunPhase::Combat);
+    assert!(capped.diagnostics.combat_phase.is_some());
+    assert_eq!(capped.diagnostics.total_steps(), capped.summary.decisions);
+    assert_eq!(capped.diagnostics.strategic.trained, 0);
+    assert!(
+        capped.diagnostics.tactical.unfinished_search
+            + capped.diagnostics.tactical.unfinished_forced
+            + capped.diagnostics.tactical.unfinished_belief_fallback
+            > 0
+    );
+
+    let raw_capped: serde_json::Value = serde_json::from_str(&capped.raw_episode_json).unwrap();
+    assert_eq!(raw_capped.as_array().unwrap().len(), 7);
+    assert_eq!(raw_capped[6], capped.diagnostics.to_json_value());
+    let capped_strategic: Vec<usize> = serde_json::from_value(raw_capped[2].clone()).unwrap();
+    let capped_combats: Vec<Vec<usize>> = raw_capped[3]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            if let Some(frames) = c.get("frames").and_then(serde_json::Value::as_array) {
+                frames
+                    .iter()
+                    .map(|f| f[2].as_u64().unwrap() as usize)
+                    .collect()
+            } else {
+                serde_json::from_value(c["selected"].clone()).unwrap()
+            }
+        })
+        .collect();
+    let capped_summary_val = capped.summary.to_json_value();
+    let capped_diag_val = capped.diagnostics.to_json_value();
+
+    let capped_trace = campaign_playback_with_diagnostics(
+        Arc::clone(&bg),
+        101,
+        CharacterSelection::Ironclad,
+        0,
+        &capped_strategic,
+        &capped_combats,
+        Some(&capped_summary_val),
+        Some(&capped_diag_val),
+    )
+    .expect("capped playback with diagnostics must succeed");
+    assert_eq!(capped_trace["summary"]["outcome"], "capped");
+    assert_eq!(capped_trace["diagnostics"]["status"], "decision_limit");
+    assert_eq!(capped_trace["diagnostics"]["run_phase"], "combat");
+
+    // Tampered diagnostics must be rejected by deterministic playback verification.
+    let mut bad_diag = capped_diag_val.clone();
+    bad_diag["tactical"]["repeated_states"] = serde_json::json!(999);
+    assert!(campaign_playback_with_diagnostics(
+        Arc::clone(&bg),
+        101,
+        CharacterSelection::Ironclad,
+        0,
+        &capped_strategic,
+        &capped_combats,
+        Some(&capped_summary_val),
+        Some(&bad_diag),
+    )
+    .is_err());
+
+    // 2. Completed run with completed combats.
+    let complete_cfg = CampaignConfig {
+        character: CharacterSelection::Ironclad,
+        ascension: 0,
+        simulations: 1,
+        depth: 8,
+        evaluation: true,
+        max_decisions: None,
+        ..CampaignConfig::new(101)
+    };
+    let complete = play_campaign(Arc::clone(&bg), &model, &complete_cfg).unwrap();
+    assert_eq!(complete.summary.truncated, 0);
+    assert!(complete.diagnostics.status.is_complete());
+    assert!(complete.summary.combats >= 1);
+    assert_eq!(
+        complete.diagnostics.total_steps(),
+        complete.summary.decisions
+    );
+    assert_eq!(complete.diagnostics.tactical.unfinished_search, 0);
+    assert_eq!(complete.diagnostics.tactical.unfinished_forced, 0);
+    assert_eq!(complete.diagnostics.tactical.unfinished_belief_fallback, 0);
+    assert_eq!(
+        complete.diagnostics.strategic.trained,
+        complete.diagnostics.strategic.policy
+    );
+
+    let raw_complete: serde_json::Value = serde_json::from_str(&complete.raw_episode_json).unwrap();
+    assert_eq!(raw_complete.as_array().unwrap().len(), 7);
+    assert_eq!(raw_complete[6], complete.diagnostics.to_json_value());
+    let complete_strategic: Vec<usize> = raw_complete[2]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row[1].as_u64().unwrap() as usize)
+        .collect();
+    let complete_combats: Vec<Vec<usize>> = raw_complete[3]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            c["frames"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|f| f[2].as_u64().unwrap() as usize)
+                .collect()
+        })
+        .collect();
+    let total_tactical_frames: u64 = complete_combats.iter().map(|c| c.len() as u64).sum();
+    assert_eq!(
+        complete.diagnostics.tactical.trained_search
+            + complete.diagnostics.tactical.trained_forced
+            + complete.diagnostics.tactical.trained_belief_fallback,
+        total_tactical_frames
+    );
+
+    let complete_summary_val = complete.summary.to_json_value();
+    let complete_diag_val = complete.diagnostics.to_json_value();
+    let complete_trace = campaign_playback_with_diagnostics(
+        bg,
+        101,
+        CharacterSelection::Ironclad,
+        0,
+        &complete_strategic,
+        &complete_combats,
+        Some(&complete_summary_val),
+        Some(&complete_diag_val),
+    )
+    .expect("completed campaign playback with diagnostics must succeed");
+    assert_eq!(
+        complete_trace["diagnostics"]["status"],
+        complete.diagnostics.status.as_str()
+    );
+    assert_eq!(
+        complete_trace["diagnostics"]["run_phase"],
+        complete.diagnostics.run_phase.as_str()
+    );
+}

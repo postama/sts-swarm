@@ -21,8 +21,8 @@ use crate::rollout::{campaign_case, CharacterSelection};
 use crate::run_features::prepare_run_frame;
 use crate::run_map::ActRegion;
 use crate::runner::{
-    replay_actions, run_campaign_loop, CampaignDriver, CampaignRunResult, RunStatus, RunnerConfig,
-    StrategicFrame, DEFAULT_COMBAT_LIMIT, DEFAULT_DECISION_LIMIT,
+    replay_actions, run_campaign_loop, CampaignDriver, CampaignRunResult, RolloutDiagnostics,
+    RunStatus, RunnerConfig, StrategicFrame, DEFAULT_COMBAT_LIMIT, DEFAULT_DECISION_LIMIT,
 };
 use crate::search::{SearchConfig, SearchGuideOutput, DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
 use crate::tensor::{strategic_vocab, tactical_vocab};
@@ -112,6 +112,7 @@ pub struct CampaignTiming {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CampaignOutput {
     pub summary: CampaignSummary,
+    pub diagnostics: RolloutDiagnostics,
     pub raw_episode_json: String,
     pub timing: CampaignTiming,
 }
@@ -225,6 +226,7 @@ pub fn play_campaign(
         + result.pending_combat.as_ref().map_or(0, Vec::len);
     let completed_combats = result.combats.len();
 
+    let diagnostics = result.diagnostics;
     let raw_episode_json = encode_episode_json(config.seed, &summary, &result, &driver.dictionary);
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -234,6 +236,7 @@ pub fn play_campaign(
 
     Ok(CampaignOutput {
         summary,
+        diagnostics,
         raw_episode_json,
         timing: CampaignTiming {
             total_ms,
@@ -320,6 +323,7 @@ fn encode_episode_json(
         Value::Array(tactical_items),
         dictionary.to_json(),
         result.analytics.to_json_value(),
+        result.diagnostics.to_json_value(),
     ]);
     canonical_json(&episode)
 }

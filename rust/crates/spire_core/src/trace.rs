@@ -2,7 +2,7 @@
 //! matching `SpireSwarm.Trace` (`swarm/lib/spire_swarm/trace.ex`).
 
 use std::cmp::Ordering;
-use std::collections::{BTreeSet, HashMap, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::{Arc, OnceLock};
 
 use serde_json::{json, Value};
@@ -12,8 +12,9 @@ use crate::catalog::{BoardGameCatalog, Catalog};
 use crate::enemies::{m2b_host, EnemyIntentOps, EnemyMoveOps, EnemyPatternOps, EnemyPoolOps};
 use crate::merchant::{ShopAction, ShopItem};
 use crate::model_observation::{
-    engine_combat_action_with_cache, engine_run_action, run_action_pairs, CombatActionRef,
-    EventPaymentRef, RewardActionRef, RunActionRef, RunItemActionRef, StaticObservationCache,
+    combat_obs_key, engine_combat_action_with_cache, engine_run_action, run_action_pairs,
+    CombatActionRef, CombatObsKey, EventPaymentRef, RewardActionRef, RunActionRef,
+    RunItemActionRef, StaticObservationCache, TriggerMemo,
 };
 use crate::position;
 use crate::resolver::TraceEvent;
@@ -26,6 +27,9 @@ use crate::run_items::{
 };
 use crate::run_map::ActRegion;
 use crate::run_rewards::{RevealedReward, RewardAction, RewardClaim, RewardKind};
+use crate::runner::{
+    RolloutDiagnostics, RunStatus, StrategicDecisionCounts, TacticalDecisionCounts,
+};
 use crate::state::State;
 use crate::types::{Actor, ChooseEnemyTarget, Combat, CombatAction, CombatPhase, RuntimeRule};
 
@@ -215,10 +219,54 @@ pub fn campaign_playback(
     combat_index_lists: &[Vec<usize>],
     recorded_summary: Option<&Value>,
 ) -> Result<Value, String> {
+    campaign_playback_with_diagnostics(
+        catalog,
+        seed,
+        character,
+        ascension,
+        strategic_indices,
+        combat_index_lists,
+        recorded_summary,
+        None,
+    )
+}
+
+/// Same as `campaign_playback`, additionally verifying exact stopping reason, last
+/// run/combat phase, and replay-observable decision/repeat counts when
+/// `recorded_diagnostics` is `Some`.
+#[allow(clippy::too_many_arguments)]
+pub fn campaign_playback_with_diagnostics(
+    catalog: Arc<BoardGameCatalog>,
+    seed: i64,
+    character: CharacterSelection,
+    ascension: u8,
+    strategic_indices: &[usize],
+    combat_index_lists: &[Vec<usize>],
+    recorded_summary: Option<&Value>,
+    recorded_diagnostics: Option<&Value>,
+) -> Result<Value, String> {
     let cache = StaticObservationCache::get_or_init_global(&catalog)?;
     let case = campaign_case(catalog, seed, character, ascension)?;
-    let decision_limit = match recorded_summary {
-        Some(summary) => {
+    let expected_diagnostics: Option<RolloutDiagnostics> = match recorded_diagnostics {
+        Some(val) => Some(
+            serde_json::from_value(val.clone())
+                .map_err(|_| "Invalid recorded rollout diagnostics.".to_owned())?,
+        ),
+        None => None,
+    };
+    let decision_limit = match (expected_diagnostics, recorded_summary) {
+        (Some(diag), Some(summary)) if diag.status == RunStatus::DecisionLimit => {
+            let raw_d = summary
+                .get("decisions")
+                .and_then(Value::as_u64)
+                .ok_or_else(|| {
+                    "Recorded truncated summary missing integer decisions count.".to_owned()
+                })?;
+            usize::try_from(raw_d)
+                .map_err(|_| "Recorded decisions count exceeds platform limit.".to_owned())?
+        }
+        (Some(_), _) => DECISION_LIMIT,
+        (None, Some(summary)) => {
             let truncated = summary.get("truncated").and_then(Value::as_u64);
             match truncated {
                 Some(1) => {
@@ -238,7 +286,7 @@ pub fn campaign_playback(
                 }
             }
         }
-        None => DECISION_LIMIT,
+        (None, None) => DECISION_LIMIT,
     };
     let result = replay_actions(
         case.run,
@@ -253,6 +301,11 @@ pub fn campaign_playback(
     if let Some(expected) = recorded_summary {
         if !matches_summary(&stats, expected) {
             return Err("Playback did not match the recorded campaign summary.".to_owned());
+        }
+    }
+    if let Some(expected) = expected_diagnostics {
+        if !expected.matches_replay(&result.diagnostics) {
+            return Err("Playback did not match the recorded rollout diagnostics.".to_owned());
         }
     }
 
@@ -270,7 +323,7 @@ pub fn campaign_playback_json(
     combat_index_lists: &[Vec<usize>],
     recorded_summary: Option<&Value>,
 ) -> Value {
-    match campaign_playback(
+    campaign_playback_with_diagnostics_json(
         catalog,
         seed,
         character,
@@ -278,6 +331,31 @@ pub fn campaign_playback_json(
         strategic_indices,
         combat_index_lists,
         recorded_summary,
+        None,
+    )
+}
+
+/// Same as `campaign_playback_with_diagnostics`, returning `{"error": reason}` on failure.
+#[allow(clippy::too_many_arguments)]
+pub fn campaign_playback_with_diagnostics_json(
+    catalog: Arc<BoardGameCatalog>,
+    seed: i64,
+    character: CharacterSelection,
+    ascension: u8,
+    strategic_indices: &[usize],
+    combat_index_lists: &[Vec<usize>],
+    recorded_summary: Option<&Value>,
+    recorded_diagnostics: Option<&Value>,
+) -> Value {
+    match campaign_playback_with_diagnostics(
+        catalog,
+        seed,
+        character,
+        ascension,
+        strategic_indices,
+        combat_index_lists,
+        recorded_summary,
+        recorded_diagnostics,
     ) {
         Ok(value) => value,
         Err(reason) => json!({ "error": reason }),
@@ -648,6 +726,7 @@ struct ReplayResult {
     combats: Vec<CombatReplayOutcome>,
     card_claims: usize,
     card_skips: usize,
+    diagnostics: RolloutDiagnostics,
 }
 
 struct ReplayQueue {
@@ -693,13 +772,26 @@ fn replay_actions(
     let mut bosses: BTreeSet<ActRegion> = BTreeSet::new();
     let mut card_claims: usize = 0;
     let mut card_skips: usize = 0;
+    let mut seen_combat_states: HashSet<CombatObsKey> = HashSet::new();
+    let mut trigger_memo: TriggerMemo = TriggerMemo::new();
+    let mut active_combat_choices: u64 = 0;
+    let mut active_combat_forced: u64 = 0;
+    let mut trained_choices: u64 = 0;
+    let mut trained_forced: u64 = 0;
+    let mut handoff_decisions: u64 = 0;
+    let mut repeated_states: u64 = 0;
+    let mut strategic_policy: u64 = 0;
+    let mut strategic_forced: u64 = 0;
+    let mut combat_finishes: u64 = 0;
 
-    let final_phase = loop {
-        if matches!(run.phase, RunPhase::Won | RunPhase::Lost) {
-            break run.phase;
+    let run_status = loop {
+        match run.phase {
+            RunPhase::Won => break RunStatus::Won,
+            RunPhase::Lost => break RunStatus::Lost,
+            _ => {}
         }
         if left == 0 {
-            break RunPhase::Entry; // decision_limit -> truncated
+            break RunStatus::DecisionLimit;
         }
 
         let action = if run.phase == RunPhase::Combat {
@@ -718,23 +810,39 @@ fn replay_actions(
                     hp: outcome.hp,
                     deck_size: starting_deck_size,
                 });
+                trained_choices += active_combat_choices;
+                trained_forced += active_combat_forced;
+                active_combat_choices = 0;
+                active_combat_forced = 0;
+                seen_combat_states.clear();
+                combat_finishes += 1;
                 RunAction::FinishCombat
             } else if actions.is_empty() {
-                break RunPhase::Entry; // no_combat_actions -> truncated
+                break RunStatus::NoCombatActions;
             } else if combat_steps >= combat_limit {
-                break RunPhase::Entry; // combat_limit -> truncated
+                break RunStatus::CombatLimit;
             } else if actions.iter().all(|a| matches!(a, RunAction::Combat(_))) {
                 let combat = run
                     .combat
                     .as_ref()
                     .ok_or_else(|| "tactical step missing active combat".to_owned())?;
+                let (obs_key, _) = combat_obs_key(combat, cache, &mut trigger_memo)?;
+                if !seen_combat_states.insert(obs_key) {
+                    repeated_states += 1;
+                }
                 let refs = position::action_references_with_cache(combat, cache)?;
                 let reference = take_recorded_action(&refs, &mut replay.active)?;
+                if refs.len() == 1 {
+                    active_combat_forced += 1;
+                } else {
+                    active_combat_choices += 1;
+                }
                 let engine_action = engine_combat_action_with_cache(combat, &reference, cache)?;
                 combat_steps += 1;
                 RunAction::Combat(engine_action)
             } else {
                 let action = bridge_action(&actions);
+                handoff_decisions += 1;
                 combat_steps += 1;
                 action
             }
@@ -743,14 +851,17 @@ fn replay_actions(
             legal.sort_by(|a, b| run_action_elixir_term(a).cmp(&run_action_elixir_term(b)));
             let filtered = decision_actions_run(&legal);
             if filtered.is_empty() {
-                break RunPhase::Entry; // no_run_actions -> truncated
+                break RunStatus::NoRunActions;
             } else if filtered.len() == 1 {
+                strategic_forced += 1;
                 filtered[0].clone()
             } else {
                 let refs = public_run_action_refs(&run)?;
                 let reference = if refs.len() == 1 {
+                    strategic_forced += 1;
                     refs[0].clone()
                 } else {
+                    strategic_policy += 1;
                     take_recorded_action(&refs, &mut replay.strategic)?
                 };
                 engine_run_action(&run, &reference)?
@@ -790,6 +901,9 @@ fn replay_actions(
             replay.active = next_combat;
             starting_deck_size = next.items.deck.len();
             combat_steps = 0;
+            seen_combat_states.clear();
+            active_combat_choices = 0;
+            active_combat_forced = 0;
         }
 
         run = next;
@@ -800,17 +914,43 @@ fn replay_actions(
         return Err("Unused recorded actions at the end of the campaign.".to_owned());
     }
 
-    let won = final_phase == RunPhase::Won
+    let won = run_status == RunStatus::Won
         && [ActRegion::Exordium, ActRegion::City, ActRegion::Beyond]
             .iter()
             .all(|act| bosses.contains(act));
 
     let status = if won {
         ReplayStatus::Won
-    } else if final_phase == RunPhase::Lost {
+    } else if run_status == RunStatus::Lost {
         ReplayStatus::Lost
     } else {
         ReplayStatus::Truncated
+    };
+
+    let complete = run_status.is_complete();
+    let diagnostics = RolloutDiagnostics {
+        status: run_status,
+        run_phase: run.phase,
+        combat_phase: run.combat.as_ref().map(|c| c.phase),
+        tactical: TacticalDecisionCounts {
+            search: trained_choices + active_combat_choices,
+            forced: trained_forced + active_combat_forced,
+            belief_fallback: 0,
+            handoff: handoff_decisions,
+            trained_search: trained_choices,
+            trained_forced,
+            trained_belief_fallback: 0,
+            unfinished_search: active_combat_choices,
+            unfinished_forced: active_combat_forced,
+            unfinished_belief_fallback: 0,
+            repeated_states,
+        },
+        strategic: StrategicDecisionCounts {
+            policy: strategic_policy,
+            trained: if complete { strategic_policy } else { 0 },
+            forced: strategic_forced,
+            combat_finishes,
+        },
     };
 
     Ok(ReplayResult {
@@ -823,6 +963,7 @@ fn replay_actions(
         combats,
         card_claims,
         card_skips,
+        diagnostics,
     })
 }
 
@@ -1095,6 +1236,7 @@ fn finish_campaign(
     };
     let act = act_number(result.final_run.region);
     let decisions = stats["decisions"].as_u64().unwrap_or(result.steps as u64) as usize;
+    let diagnostics_val = result.diagnostics.to_json_value();
 
     let mut out = result
         .capture
@@ -1103,6 +1245,7 @@ fn finish_campaign(
         summary.insert("floors_cleared".to_owned(), stats["total_floors"].clone());
     }
     if let Some(obj) = out.as_object_mut() {
+        obj.insert("diagnostics".to_owned(), diagnostics_val);
         obj.insert(
             "verification".to_owned(),
             Value::String(verification.to_owned()),

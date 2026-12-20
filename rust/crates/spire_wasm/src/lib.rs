@@ -12,7 +12,7 @@ use spire_core::rng::Rng;
 use spire_core::rollout::CharacterSelection;
 use spire_core::search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
 use spire_core::tensor::{strategic_vocab, tactical_vocab};
-use spire_core::trace::campaign_playback_json;
+use spire_core::trace::campaign_playback_with_diagnostics_json;
 use wasm_bindgen::prelude::*;
 
 const BOARD_GAME_CATALOG_JSON: &str = include_str!("../../../data/board_game_catalog.json");
@@ -164,6 +164,7 @@ pub fn run_campaign(config_json: &str, model_bytes: &[u8]) -> Result<String, JsV
     let response = json!({
         "raw": output.raw_episode_json,
         "summary": output.summary.to_json_value(),
+        "diagnostics": output.diagnostics.to_json_value(),
         "timing": output.timing,
     });
     serde_json::to_string(&response)
@@ -198,8 +199,9 @@ pub fn playback_campaign(
     let combats: Vec<Vec<usize>> = serde_json::from_value(items[1].clone())
         .map_err(|err| JsValue::from(format!("invalid combat index lists: {err}")))?;
     let recorded_summary = items.get(2).filter(|v| !v.is_null());
+    let recorded_diagnostics = items.get(3).filter(|v| !v.is_null());
 
-    let trace = campaign_playback_json(
+    let trace = campaign_playback_with_diagnostics_json(
         catalog,
         seed,
         char_sel,
@@ -207,6 +209,7 @@ pub fn playback_campaign(
         &strategic,
         &combats,
         recorded_summary,
+        recorded_diagnostics,
     );
     serde_json::to_string(&trace)
         .map_err(|err| JsValue::from(format!("failed to serialize playback trace: {err}")))
