@@ -1,12 +1,12 @@
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
 import { inviteLifetimeMs, signInvite } from "../../signaling/invite.mjs";
 import { PeerBlobs } from "../../web/peer_blobs.mjs";
-import { defaultArchitecture } from "../../web/tactical_schema.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, rememberRoomPin, roomDefaults, roomForbidden, roomSettings, savedRoomPin } from "../../web/room_config.mjs";
 import { OtpMesh } from "../../web/otp_mesh.mjs";
-import { evalId, maxSeriesRounds, roundId, signAdmin, validRoom, wireMessage } from "../../web/protocol.mjs";
+import { evalId, roundId, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
+import { prepareExtensionManifest, prepareLaunchManifest } from "./experiment_launch.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
 
@@ -192,7 +192,7 @@ export function createSession(onChange) {
       applyingSync: Boolean(mesh?.applyingSync),
       runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error: controlFailure ? stoppedMessage : error, locked,
       canSign: Boolean(credentials && !locked && !controlFailure), hasBackup: Boolean(credentials), selectedId,
-      engineVersion, engineMismatch: mesh?.engineMismatch,
+      engineVersion, rustWasmSha256, engineMismatch: mesh?.engineMismatch,
       controlFailed: Boolean(controlFailure), otpReady: Boolean(controlVm && otpStatus), otpRelease: otpStatus?.otp_release,
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
@@ -689,7 +689,7 @@ export function createSession(onChange) {
     }
   }
 
-  async function launch({ rounds, starting, ...fields }) {
+  async function launch(config) {
     const engine_version = snapshot().engineVersion;
     if (!engine_version || !mesh || !credentials || locked || launching || busy || clearingCache) return;
     lastLaunch = Math.max(Date.now(), lastLaunch + 1);
@@ -698,33 +698,17 @@ export function createSession(onChange) {
     error = "";
     notify();
     try {
-      let architecture = {
-        width: fields.width ?? defaultArchitecture.width,
-        heads: fields.heads ?? defaultArchitecture.heads,
-        layers: fields.layers ?? defaultArchitecture.layers,
-      };
-      const settings = {
-        ascension: 0, learning_rate: 0.003, eval_runs: 8, eval_start_seed: 1_000_000,
-        character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3,
-        ...fields, workload: "campaign_self_play", chunk_size: 1,
-      };
-      if (Object.hasOwn(settings, "label")) settings.label = settings.label.trim();
-      let model_revision;
-      if (starting === "fresh") {
-        const bytes = freshCampaignModel(fields.start_seed, campaignSchemaFor(architecture));
-        model_revision = await localStore.putBlob(bytes);
-      } else {
-        const revision = starting === "latest" ? revisions()[0] : learnedModels.get(starting);
-        if (!revision) throw new Error("Choose a learned revision.");
-        await loadLearnedModel(revision);
-        model_revision = revision.digest;
-        const { width, heads, layers } = revision;
-        architecture = { width, heads, layers };
-      }
-      return await publish("manifest", {
-        ...settings, ...architecture, id: roundId(id, 1), engine_version, round: 1, rounds, series_id: id,
-        phase: "train", model_revision,
+      const experiments = [...runs.values()].map(({ state }) => state);
+      const manifest = await prepareLaunchManifest({
+        config, id, engineVersion: engine_version,
+        revisions: revisions(), learnedModels, experiments,
+        createFreshCheckpoint: async (initSeed, architecture) => {
+          const bytes = freshCampaignModel(initSeed, campaignSchemaFor(architecture));
+          return await localStore.putBlob(bytes);
+        },
+        loadLearnedCheckpoint: (revision) => loadLearnedModel(revision),
       });
+      return await publish("manifest", manifest);
     } catch (reason) {
       error = reason.message;
       return false;
@@ -757,24 +741,11 @@ export function createSession(onChange) {
     if (closed || !mesh || busy || launching || initializing || clearingCache) {
       throw new Error("The swarm is busy. Try again in a moment.");
     }
-    if (!Number.isSafeInteger(extraRounds) || extraRounds < 1) {
-      throw new Error("Enter a positive whole number of rounds.");
-    }
     const last = completedSeries(seriesId);
-    const { type, protocol_version, room, signature, created_at, ...fields } = last.state.manifest;
-    const { round, start_seed, chunk_count, width, layers, heads } = fields;
-    const rounds = round + extraRounds;
-    if (rounds > maxSeriesRounds) throw new Error(`A series can have at most ${maxSeriesRounds} rounds.`);
+    const experiments = [...runs.values()].map(({ state }) => state);
+    const next = prepareExtensionManifest(last.state.manifest, last.state.training, extraRounds, experiments);
+    const { width, layers, heads } = last.state.manifest;
     const { model_revision, optimizer_steps, strategic_optimizer_steps } = last.state.training;
-    const next = {
-      ...fields, id: roundId(seriesId, round + 1), round: round + 1, rounds,
-      start_seed: start_seed + chunk_count, model_revision,
-    };
-    try {
-      wireMessage("manifest", { ...next, room, signature, created_at });
-    } catch {
-      throw new Error("The extended training seeds must stay in range and disjoint from the evaluation seeds.");
-    }
 
     const store = localStore;
     launching = true;

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { collectAncestorTrainingRanges, heldOutSeedCoverage, launchIssue, launchWorkload } from "./experiment_launch.js";
+import { sha256 } from "../../web/blobs.mjs";
+import { encodeBrowserModel } from "../../web/browser_model.mjs";
+import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
+import { signAdmin } from "../../web/protocol.mjs";
+import {
+  collectAncestorTrainingRanges, heldOutSeedCoverage, launchIssue, launchWorkload,
+  prepareExtensionManifest, prepareLaunchManifest,
+} from "./experiment_launch.js";
 
 const digest = (char) => char.repeat(64);
 
@@ -120,4 +127,157 @@ test("incomplete ancestry surfaces unknown coverage while still rejecting known 
   const knownOverlap = launchIssue({ ...fromHistorical, eval_start_seed: 112 }, historicalExperiments);
   assert.equal(knownOverlap[0], "eval-start-seed");
   assert.match(knownOverlap[1], /109–116 from legacy/);
+});
+
+test("fresh launch uses an independent init_seed with fresh optimizer state, and resume resolves latest with restored optimizer state", async () => {
+  const architecture = { width: 16, heads: 2, layers: 1 };
+  const schema = campaignSchemaFor(architecture);
+  const blobs = new Map();
+  const putBlob = async (bytes) => {
+    const hash = await sha256(bytes);
+    blobs.set(hash, bytes);
+    return hash;
+  };
+
+  // 1. Fresh launch where init_seed (777) differs from training start_seed (101).
+  const freshManifest = await prepareLaunchManifest({
+    config: {
+      launch_mode: "fresh", starting: "fresh", init_seed: 777, start_seed: 101,
+      rounds: 2, chunk_count: 4, ascension: 0, simulations: 4, learning_rate: 0.003,
+      ...architecture, eval_runs: 4, eval_start_seed: 1000, character: "ironclad",
+    },
+    id: "fresh-series",
+    engineVersion: "a".repeat(64),
+    createFreshCheckpoint: (initSeed, arch) => putBlob(freshCampaignModel(initSeed, campaignSchemaFor(arch))),
+    loadLearnedCheckpoint: () => { throw new Error("should not load learned checkpoint"); },
+  });
+
+  assert.equal(freshManifest.launch_mode, "fresh");
+  assert.equal(freshManifest.optimizer_state, "fresh");
+  assert.equal(freshManifest.init_seed, 777);
+  assert.equal(freshManifest.start_seed, 101);
+  assert.equal(Object.hasOwn(freshManifest, "parent_model_revision"), false);
+
+  const decodedFresh = decodeCampaignModel(blobs.get(freshManifest.model_revision), schema);
+  assert.equal(decodedFresh.tactical.optimizer.step, 0);
+  assert.equal(decodedFresh.strategic.optimizer.step, 0);
+  assert.ok(decodedFresh.tactical.optimizer.first.every((value) => value === 0));
+  assert.ok(decodedFresh.strategic.optimizer.first.every((value) => value === 0));
+  const fromTrainSeedDigest = await sha256(freshCampaignModel(101, schema));
+  assert.notEqual(freshManifest.model_revision, fromTrainSeedDigest);
+
+  // 2. Create a trained checkpoint with nonzero optimizer history for both Tactical and Strategic.
+  const base = decodeCampaignModel(freshCampaignModel(777, schema), schema);
+  base.tactical.optimizer.step = 19;
+  base.tactical.optimizer.first[0] = 0.25;
+  base.tactical.optimizer.second[0] = 0.04;
+  base.strategic.optimizer.step = 7;
+  base.strategic.optimizer.first[0] = -0.125;
+  base.strategic.optimizer.second[0] = 0.02;
+  const trainedBytes = encodeCampaignModel(
+    encodeBrowserModel(base.strategic.weights, base.strategic.optimizer, schema.strategic),
+    encodeBrowserModel(base.tactical.weights, base.tactical.optimizer, schema),
+  );
+  const parentDigest = await putBlob(trainedBytes);
+  const parentRevision = {
+    digest: parentDigest, step: 19, strategicStep: 7, series: "fresh-series", round: 1, ...architecture,
+  };
+  const experiments = [{ manifest: freshManifest, training: { model_revision: parentDigest } }];
+
+  // Resuming with starting="latest" must persist the exact resolved parent checkpoint digest.
+  let loadedRevision;
+  const resumedManifest = await prepareLaunchManifest({
+    config: {
+      launch_mode: "resume", starting: "latest", start_seed: 201,
+      rounds: 2, chunk_count: 4, ascension: 0, simulations: 4, learning_rate: 0.003,
+      eval_runs: 4, eval_start_seed: 1000, character: "ironclad",
+    },
+    id: "resumed-series",
+    engineVersion: "a".repeat(64),
+    revisions: [parentRevision],
+    learnedModels: new Map([[parentDigest, parentRevision]]),
+    experiments,
+    createFreshCheckpoint: () => { throw new Error("should not create fresh checkpoint"); },
+    loadLearnedCheckpoint: async (revision) => {
+      loadedRevision = revision;
+      const decoded = decodeCampaignModel(blobs.get(revision.digest), schema);
+      assert.equal(decoded.tactical.optimizer.step, 19);
+      assert.equal(decoded.strategic.optimizer.step, 7);
+    },
+  });
+
+  assert.equal(loadedRevision, parentRevision);
+  assert.equal(resumedManifest.launch_mode, "resume");
+  assert.equal(resumedManifest.optimizer_state, "restored");
+  assert.equal(resumedManifest.parent_model_revision, parentDigest);
+  assert.equal(resumedManifest.model_revision, parentDigest);
+  assert.equal(Object.hasOwn(resumedManifest, "init_seed"), false);
+  const decodedResumed = decodeCampaignModel(blobs.get(resumedManifest.model_revision), schema);
+  assert.equal(decodedResumed.tactical.optimizer.step, 19);
+  assert.equal(decodedResumed.tactical.optimizer.first[0], 0.25);
+  assert.equal(decodedResumed.strategic.optimizer.step, 7);
+  assert.equal(decodedResumed.strategic.optimizer.first[0], -0.125);
+
+  // Resuming with held-out seeds overlapping ancestor training seeds (101-104) is rejected.
+  await assert.rejects(
+    prepareLaunchManifest({
+      config: {
+        launch_mode: "resume", starting: "latest", start_seed: 201,
+        rounds: 2, chunk_count: 4, ascension: 0, simulations: 4, learning_rate: 0.003,
+        eval_runs: 4, eval_start_seed: 102, character: "ironclad",
+      },
+      id: "overlapping-resume",
+      engineVersion: "a".repeat(64),
+      revisions: [parentRevision],
+      learnedModels: new Map([[parentDigest, parentRevision]]),
+      experiments,
+      createFreshCheckpoint: () => { throw new Error("unexpected"); },
+      loadLearnedCheckpoint: () => { throw new Error("should fail before loading"); },
+    }),
+    /overlap ancestor training seeds \(101–104 from fresh-series\)/,
+  );
+});
+
+test("series extension preserves launch provenance and rechecks own and ancestor seed ranges", async () => {
+  const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const parentDigest = digest("b");
+  const childDigest = digest("c");
+  const ancestor = trainRun("ancestor", 1, {
+    start_seed: 101, chunk_count: 4, rounds: 1, trained_revision: parentDigest,
+    launch_mode: "fresh", init_seed: 55, optimizer_state: "fresh",
+  });
+  const resumedRound1 = await signAdmin("manifest", {
+    id: "child:1", series_id: "child", round: 1, rounds: 1, phase: "train",
+    workload: "campaign_self_play", start_seed: 201, chunk_size: 1, chunk_count: 4,
+    engine_version: "a".repeat(64), model_revision: parentDigest, simulations: 4,
+    ascension: 0, width: 16, heads: 2, layers: 1, learning_rate: 0.003,
+    eval_runs: 4, eval_start_seed: 209, character: "all",
+    strategic_replay_rounds: 1, tactical_replay_rounds: 3,
+    launch_mode: "resume", optimizer_state: "restored", parent_model_revision: parentDigest,
+  }, "experiments", privateKey);
+
+  const experiments = [ancestor, { manifest: resumedRound1, training: { model_revision: childDigest } }];
+
+  // Extending by 1 round trains on 205..208 (disjoint from eval 209..212 and ancestor 101..104).
+  const extended = prepareExtensionManifest(resumedRound1, { model_revision: childDigest }, 1, experiments);
+  assert.equal(extended.round, 2);
+  assert.equal(extended.rounds, 2);
+  assert.equal(extended.start_seed, 205);
+  assert.equal(extended.model_revision, childDigest);
+  assert.equal(extended.launch_mode, "resume");
+  assert.equal(extended.optimizer_state, "restored");
+  assert.equal(extended.parent_model_revision, parentDigest);
+
+  // Extending by 2 rounds would train on 205..212, overlapping eval 209..212.
+  assert.throws(
+    () => prepareExtensionManifest(resumedRound1, { model_revision: childDigest }, 2, experiments),
+    /outside the training range \(201–212\)/,
+  );
+
+  // If an ancestor overlap is present, extension rejects it too.
+  const overlappingEval = { ...resumedRound1, eval_start_seed: 102 };
+  assert.throws(
+    () => prepareExtensionManifest(overlappingEval, { model_revision: childDigest }, 1, experiments),
+    /overlap ancestor training seeds \(101–104 from ancestor\)/,
+  );
 });

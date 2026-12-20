@@ -1,3 +1,6 @@
+import { maxSeriesRounds, roundId, wireMessage } from "../../web/protocol.mjs";
+import { defaultArchitecture } from "../../web/tactical_schema.mjs";
+
 export function launchWorkload(rounds, runs, evaluation) {
   if (![rounds, runs, evaluation].every(Number.isSafeInteger) || rounds < 1 || runs < 1 || evaluation < 0) return;
   const training = rounds * runs;
@@ -176,4 +179,84 @@ export function launchIssue(config, experiments = []) {
       ];
     }
   }
+}
+
+export async function prepareLaunchManifest({
+  config, id, engineVersion, revisions = [], learnedModels = new Map(), experiments = [],
+  createFreshCheckpoint, loadLearnedCheckpoint,
+}) {
+  const {
+    rounds, starting, launch_mode: explicitMode, init_seed: explicitInitSeed,
+    parent_model_revision: explicitParent, ...fields
+  } = config;
+  const launchMode = explicitMode ?? (starting === "fresh" ? "fresh" : "resume");
+  const settings = {
+    ascension: 0, learning_rate: 0.003, eval_runs: 8, eval_start_seed: 1_000_000,
+    character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3,
+    ...fields, workload: "campaign_self_play", chunk_size: 1,
+  };
+  if (Object.hasOwn(settings, "label")) settings.label = settings.label.trim();
+
+  let architecture = {
+    width: fields.width ?? defaultArchitecture.width,
+    heads: fields.heads ?? defaultArchitecture.heads,
+    layers: fields.layers ?? defaultArchitecture.layers,
+  };
+  let model_revision;
+  let provenance;
+
+  if (launchMode === "fresh") {
+    const init_seed = explicitInitSeed;
+    const problem = launchIssue({ ...settings, ...architecture, rounds, launch_mode: "fresh", init_seed }, experiments);
+    if (problem) throw new Error(problem[1]);
+    model_revision = await createFreshCheckpoint(init_seed, architecture);
+    provenance = { launch_mode: "fresh", optimizer_state: "fresh", init_seed };
+  } else if (launchMode === "resume") {
+    const target = starting === "latest"
+      ? revisions[0]
+      : learnedModels.get(starting ?? explicitParent) ?? revisions.find(({ digest }) => digest === (starting ?? explicitParent));
+    if (!target) throw new Error("Choose a learned revision.");
+    architecture = { width: target.width, heads: target.heads, layers: target.layers };
+    const problem = launchIssue({
+      ...settings, ...architecture, rounds, launch_mode: "resume", parent_model_revision: target.digest,
+    }, experiments);
+    if (problem) throw new Error(problem[1]);
+    await loadLearnedCheckpoint(target);
+    model_revision = target.digest;
+    provenance = { launch_mode: "resume", optimizer_state: "restored", parent_model_revision: target.digest };
+  } else {
+    throw new Error("Choose either fresh weights or a checkpoint to resume.");
+  }
+
+  return {
+    ...settings, ...architecture, ...provenance,
+    id: roundId(id, 1), engine_version: engineVersion, round: 1, rounds, series_id: id,
+    phase: "train", model_revision,
+  };
+}
+
+export function prepareExtensionManifest(lastManifest, lastTraining, extraRounds, experiments = []) {
+  if (!Number.isSafeInteger(extraRounds) || extraRounds < 1) {
+    throw new Error("Enter a positive whole number of rounds.");
+  }
+  const { type, protocol_version, room, signature, created_at, ...fields } = lastManifest;
+  const { series_id: seriesId, round, start_seed, chunk_count } = fields;
+  const rounds = round + extraRounds;
+  if (rounds > maxSeriesRounds) throw new Error(`A series can have at most ${maxSeriesRounds} rounds.`);
+  const next = {
+    ...fields,
+    id: roundId(seriesId, round + 1),
+    round: round + 1,
+    rounds,
+    start_seed: start_seed + chunk_count,
+    model_revision: lastTraining.model_revision,
+  };
+  const problem = launchIssue(next, experiments);
+  if (problem) throw new Error(problem[1]);
+  try {
+    wireMessage("manifest", { ...next, room, signature, created_at });
+  } catch {
+    throw new Error("The extended training seeds must stay in range and disjoint from the evaluation seeds.");
+  }
+  return next;
 }
