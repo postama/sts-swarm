@@ -60,9 +60,9 @@ We evaluated two compact representations on the 48-episode reference workload:
    - **Shared deduplicated dictionary (`createSharedDictionary`):** Each
      referenced mechanics token list is validated and compiled into
      `{ count, tags: Int32Array, numbers: Float32Array }` once per unique token
-     sequence across the entire replay window (using an per-episode lookup cache
-     to avoid redundant serialization). Dictionary storage is bounded by
-     `O(catalog)` rather than `O(episodes)`. After preparation, `seal()` drops
+     sequence across the entire replay window (using a per-episode lookup cache
+     to avoid redundant serialization). Dictionary storage grows with
+     the total size of distinct encoded sequences. After preparation, `seal()` drops
      the interning map and vocabulary reference.
    - **Single-ArrayBuffer packed frame (`packFrame`):** Validates all frame
      invariants upfront and packs the non-token numeric fields (`entity_fields`,
@@ -130,16 +130,19 @@ losses, across:
   `packFrame` + `materializeFrame`
 - Structural assertions verifying peak materialized example residency `=== 1`
 
-In addition, every benchmark size (8, 48, 96, 192 episodes) and both Node and
-Chrome (`Chrome/159.0.8154.108`) runs produced **byte-for-byte identical**
-`outputModelSha256` and `analyticsSha256` digests:
+For 8, 48, 96 and 192 episodes, the original and optimized Node reports
+matched exactly on both trainers’ initial and per-epoch losses, example counts,
+optimizer steps, encoded sizes and both digests below. Epoch times were
+excluded. The optimized Chrome worker matched both Node digests at 48 and
+192 episodes. Only the optimized Node trainer ran at 384 episodes.
 
-| Workload | Baseline Model SHA-256 | Optimized Model SHA-256 | Match |
-| --- | --- | --- | --- |
-| 8 episodes (`8 × 1`) | `fc8b47520d87894e…` | `fc8b47520d87894e…` | Byte-identical |
-| 48 episodes (`16 × 3`, Node & Chrome) | `f569dd5b60dbc5d8…` | `f569dd5b60dbc5d8…` | Byte-identical |
-| 96 episodes (`32 × 3`) | `754fef78750f416b…` | `754fef78750f416b…` | Byte-identical |
-| 192 episodes (`64 × 3`, Node & Chrome) | `b09de6968bcd5bec…` | `b09de6968bcd5bec…` | Byte-identical |
+| Episodes | Model SHA-256 | Analytics SHA-256 |
+| ---: | --- | --- |
+| 8 | `fc8b47520d87894ebab817906f954acbe44f415103a9b5c89c453436a3690ff6` | `57a565a07e2539147d343137e5b46533bcab41dc175d8c0415d8dafadfb2dc39` |
+| 48 | `f569dd5b60dbc5d81302cce81bf42e127ea922e0a4def96540931d16f739c05b` | `e30ab1212ce66bd09cd93c5fe8f84e504d0df73dc305aeb16c586ccbd894938b` |
+| 96 | `754fef78750f416bf0b8f5936e2071ec1fd41c7a41f7902413532ab93f6ce449` | `213c6696af282644d062f6f918cd0181ee5ca948d37bed03dea9bd8d28d4360d` |
+| 192 | `b09de6968bcd5beca1b3b4e3f3aafb2dfb651292278edf37eb20fc631997993a` | `48faadfaa07b17e275692722dfa81d97e167beda21a0c5c3dc3a98d7333e6bd4` |
+| 384 | `c7cc9b7e500f1cd2ebc815b0a2c5b51b2332f57075144d5496d9404f8353ca51` | `f8ab8ba34c1a678ec8cc2500ebe9b6467d2658c41c474261c33e7c7d7d68997b` |
 
 ---
 
@@ -150,7 +153,7 @@ Run from `swarm/` on a quiet host (keep JSON outputs outside the repository):
 ```sh
 # 48-episode reference workload with per-field tensor breakdown
 node --expose-gc web/training_memory_bench.mjs --runs 16 --replay-rounds 3 \
-  --breakdown --output /tmp/m9-48.json
+  --breakdown --repetitions 2 --output /tmp/m9-48.json
 
 # Scaling matrix (8, 96, 192, 384 episodes)
 node --expose-gc web/training_memory_bench.mjs --runs 8 --replay-rounds 1 --output /tmp/m9-8.json
@@ -177,9 +180,9 @@ node --expose-gc web/training_memory_bench.mjs --runs 64 --replay-rounds 3 \
 
 ### Node Staged Memory & Wall-Time Comparison (`width=16, heads=2, layers=1`, 1 sim, `character=all`)
 
-All values are genuine measured workloads except the 384-episode baseline peak,
-which is explicitly marked as projected from the linear ~91 KiB/Tactical-frame
-baseline scaling to avoid unnecessary host memory pressure. Post-GC ArrayBuffer
+Peaks are maxima across sampled stages. Shorter allocation spikes between
+samples can exceed them. The 384-episode baseline is a projection from
+~91 KiB/Tactical frame. All optimized workloads were measured. Post-GC ArrayBuffer
 peaks include the benchmark harness's retained compressed chunks (`0.55–23.52 MiB`).
 
 | Episodes (Runs × Rounds) | Tactical Frames | Strategic Rows | Previous Peak AB (post-GC / pre-GC) | New Peak AB (post-GC / pre-GC) | Post-GC AB Reduction | Previous → New Post-GC Heap | Previous → New RSS | Previous → New Train Time |
@@ -190,12 +193,18 @@ peaks include the benchmark harness's retained compressed chunks (`0.55–23.52 
 | 192 (`64 × 3`) | 12,548 | 501 | 1,142.1 / 1,156.0 MiB | **79.4 / 103.0 MiB** | **-93.0%** | 56.8 → **29.8 MiB** | 2,029 → **756 MiB** | 91.41 s → **87.65 s (-4.1%)** |
 | 384 (`128 × 3`) | 24,543 | 983 | *~2,230 MiB (projected)* | **141.8 / 178.7 MiB** | **~-93.6%** | *~105 MiB (proj.)* → **48.9 MiB** | **894 MiB** | **171.92 s** (586.9 Tact ex/s) |
 
-*Note on training time:* Rather than introducing a slowdown, the compact
-representation runs **1.5%–4.5% faster** end-to-end because compiling each
-unique dictionary entry once eliminates repeated string vocabulary lookups and
-JS-array-to-TypedArray conversions during `campaignExamples`, offsetting the
-lightweight per-epoch token copy. Tactical throughput stayed flat at
-**578–602 ex/s** all the way from 8 to 384 episodes.
+The matched runs took 1.5%–4.5% less time with compact frames. These
+individual timings do not establish a consistent speedup. Compiling each
+unique dictionary entry once saves repeated vocabulary lookups, while each
+epoch incurs additional token copies.
+
+### Repeated 48-episode check
+
+Two passes in one Node process with `--runs 16 --replay-rounds 3 --repetitions 2`
+took 22.64 and 22.42 seconds. Both reached a sampled post-GC ArrayBuffer peak
+of 26.72 MiB (48.78 and 55.64 MiB before GC). Each pass started from the same
+checkpoint and matched every non-timing field of the original trainer's
+48-episode report. The endurance trial below covers continued learning.
 
 ### Staged Profile on the 48-Episode Reference Workload (Post-GC)
 
@@ -241,16 +250,15 @@ provides the authoritative ArrayBuffer measurement):
   2. Compressed input chunks transferred into the worker (~63 KiB/Act I episode;
      released incrementally as each chunk is decoded, so peak overlap with
      packed frames is bounded).
-- **What is bounded by `O(catalog)` / `O(1)`:**
+- **What is shared or transient:**
   - Expanded token tensors (`tokens`, `token_numbers`, `token_owners`): strictly
     **1 active frame** (~80 KiB) at a time.
-  - Shared deduplicated dictionary: `O(catalog)` (~10–25 MiB across all 4
+  - Shared deduplicated dictionary of unique sequences: (~10–25 MiB across all 4
     characters, growing sublinearly with episode count).
 - **Campaign depth caveat:** Fresh untrained agents in these benchmarks reached
   up to Floor 12 (Act I, avg 2.4–3.4 floors). Deeper Act II–III campaigns with
   larger decks and more combats per episode will proportionally increase
-  Tactical frame count per episode (~2–4× more frames per episode), while still
-  benefiting from the same >90% per-frame reduction.
+  Tactical frame count per episode by an unmeasured amount. Measure these campaigns by frame count.
 - **Recommended practical campaign sizes (desktop administrator):**
   - **64 runs/round × 3 replay rounds (192 episodes):** Comfortable everyday
     campaign size (~80 MiB worker ArrayBuffers, ~90 s training at `width=16`).
@@ -275,7 +283,7 @@ minute 10:
   training rounds**, and **52 completed held-out evaluations** with **zero
   training-worker errors** (compared to 41.2 minutes / 3,293 results / 38
   trained rounds in Milestone 8).
-- **Minute-41 contributor failure eliminated:** `contrib1-128M-1slot` (which
+- **Minute-41 contributor failure did not recur in this trial:** `contrib1-128M-1slot` (which
   previously OOM'd at 41.2m / 3,293 results in Milestone 8) survived the entire
   **54.2m / 3,936 results / 52 trained rounds** with **0 failures** (peaking at
   `122M` linear before its scheduled reconnect at minute 45 reset it to `64M`,
@@ -295,10 +303,10 @@ minute 10:
   `26.4M` live BEAM) before hitting its `256M` WASM linear-memory ceiling at
   **54.2m / 3,936 results** while serving repeated 3,000–3,900-result catch-up
   syncs to the reloading `observer-64M`. Live BEAM usage was only `26.4M`
-  (nearly 10× below linear), confirming that Emscripten 32-bit linear-memory
-  fragmentation during repeated large outbound syncs and `Session` pruning is
-  the next control-plane scaling limit for multi-hour campaigns past ~4,000
-  results.
+  at the last healthy sample. The gap is consistent with fragmentation,
+  but transient allocations could also explain the failure. Compare stable
+  and repeatedly reconnecting observers at matched history sizes, measuring
+  outbound sync and pruning separately before assigning a cause.
 
 ---
 
