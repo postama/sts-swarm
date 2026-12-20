@@ -751,8 +751,12 @@ async function verify(devtools, browser, origin) {
     assert.equal(await evaluate(admin, '!!document.querySelector(".research-lead canvas")'), false);
     await evaluate(admin, 'document.querySelector("#show-experiments").click()');
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
-    const fields = '["rounds", "runs", "simulations", "starting"].map(id => document.getElementById(id).value)';
-    assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh"]);
+    const fields = `[
+      ...["rounds", "runs", "simulations"].map(id => document.getElementById(id).value),
+      document.querySelector('input[name="launch_mode"]:checked').value,
+      document.querySelector("#starting") === null,
+    ]`;
+    assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh", true]);
     assert.equal(await evaluate(admin, 'document.querySelector("#rounds").max'), "200");
     assert.equal(await evaluate(admin, 'document.querySelector("#eval-runs").valueAsNumber'), 8);
     assert.deepEqual(await evaluate(admin, `Array.from(document.querySelectorAll("#experiment input[name=character]"),
@@ -1129,9 +1133,14 @@ async function verify(devtools, browser, origin) {
       await evaluate(admin, '[...document.querySelectorAll("button")].find(button => button.textContent.includes("All experiments")).click()');
     }
     await evaluate(admin, 'document.querySelector("#new-experiment").click()');
-    assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "latest"]);
+    assert.deepEqual(await evaluate(admin, fields), ["3", "8", "4", "fresh", true]);
+    await evaluate(admin, `(async () => {
+      document.querySelector('input[name="launch_mode"][value="resume"]').click();
+      await Promise.resolve();
+    })()`);
+    assert.equal(await evaluate(admin, 'document.querySelector("#starting").value'), "latest");
     assert.deepEqual(await evaluate(admin, '[...document.querySelector("#starting").options].map(option => option.value)'),
-      ["fresh", "latest", third.training.model_revision, second.training.model_revision, first.training.model_revision]);
+      ["latest", third.training.model_revision, second.training.model_revision, first.training.model_revision]);
 
     await evaluate(admin, `(() => {
       document.querySelector("#starting").value = ${JSON.stringify(first.training.model_revision)};
@@ -1148,7 +1157,11 @@ async function verify(devtools, browser, origin) {
     }, "launch from a selected dual-brain revision");
     await verifyAdmin(continuation, authority);
     assert.equal(continuation.character, "watcher");
+    assert.equal(continuation.launch_mode, "resume");
+    assert.equal(continuation.optimizer_state, "restored");
+    assert.equal(continuation.parent_model_revision, first.training.model_revision);
     assert.equal(continuation.model_revision, first.training.model_revision);
+    assert.equal(Object.hasOwn(continuation, "init_seed"), false);
     await waitFor(() => evaluate(admin, 'document.querySelector("dialog[open]") === null'),
       "the continuation closes the experiment dialog");
 

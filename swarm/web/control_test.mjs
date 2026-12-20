@@ -251,8 +251,10 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     document.querySelector("#runs").valueAsNumber,
     document.querySelector("#simulations").valueAsNumber,
     document.querySelector("#self-play-workload") === null,
-    document.querySelector("#starting").value,
-  ]`), ["New experiment", 8, 4, true, "fresh"]);
+    document.querySelector('input[name="launch_mode"]:checked').value,
+    document.querySelector("#starting") === null,
+    document.getElementById("init-seed").valueAsNumber,
+  ]`), ["New experiment", 8, 4, true, "fresh", true, 101]);
   assert.deepEqual(await evaluate(main, `["ascension", "width", "layers", "heads", "learning-rate", "eval-runs", "eval-start-seed"]
     .map(id => document.getElementById(id).valueAsNumber)`), [0, 16, 1, 2, 0.003, 8, 1_000_000]);
   assert.equal(await evaluate(main, 'document.querySelector("#experiment-label").maxLength'), 48);
@@ -441,7 +443,11 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   }, "the browser downloads an experiment JSON file");
   assert.deepEqual(Object.fromEntries(Object.keys(total).map((key) => [key, exported.aggregate[key]])), total);
   assert.deepEqual([exported.aggregate.win, exported.aggregate.meanHp, exported.aggregate.chunksCompleted], [win, meanHp, 2]);
-  const { aggregate, ...exportedRun } = exported;
+  const { aggregate, provenance, ...exportedRun } = exported;
+  assert.equal(provenance.launchMode, "fresh");
+  assert.equal(provenance.optimizerState, "fresh");
+  assert.equal(provenance.seeds.initSeed, 101);
+  assert.equal(provenance.parentModelRevision, null);
   assert.deepEqual(exportedRun, {
     manifest: local.manifest, lifecycle: local.lifecycle, status: "Complete",
     perPeer: [{ peerId, chunks: 2 }],
@@ -738,8 +744,11 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   await until([contributor], "contributor starts as a zero-worker admin", ([view]) =>
     view.joined && view.canSign && view.workers === 0);
   await click(contributor, "new-experiment");
-  assert.deepEqual(await evaluate(contributor, `["rounds", "runs", "simulations", "starting"].map(id =>
-    document.getElementById(id).value)`), ["3", "8", "4", "fresh"]);
+  assert.deepEqual(await evaluate(contributor, `[
+    ...["rounds", "runs", "simulations"].map(id => document.getElementById(id).value),
+    document.querySelector('input[name="launch_mode"]:checked').value,
+    document.querySelector("#starting") === null,
+  ]`), ["3", "8", "4", "fresh", true]);
   await evaluate(contributor, `document.querySelector("#runs").value = 1;
     document.querySelector("#rounds").value = 1;
     document.querySelector("#simulations").value = 1;

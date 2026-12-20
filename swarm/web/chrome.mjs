@@ -248,10 +248,11 @@ export async function launchCampaign(devtools, tab, runs, { simulations = 1, eva
     return true;
   })()`), "the new experiment button is ready");
   return devtools.evaluate(tab.sessionId, `(async () => {
-    const starting = document.querySelector("#starting");
-    starting.value = "fresh";
-    starting.dispatchEvent(new Event("change", { bubbles: true }));
-    await Promise.resolve();
+    const fresh = document.querySelector('input[name="launch_mode"][value="fresh"]');
+    if (!fresh.checked) {
+      fresh.click();
+      await Promise.resolve();
+    }
     for (const [id, value] of Object.entries({
       runs: ${runs}, rounds: 1, simulations: ${simulations}, "eval-runs": ${evalRuns}, width: 8, layers: 1, heads: 1,
     })) document.getElementById(id).value = value;

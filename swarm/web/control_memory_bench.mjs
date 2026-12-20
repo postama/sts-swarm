@@ -420,10 +420,11 @@ async function runCapacityScenario(devtools, origin) {
     await devtools.evaluate(
       admin.sessionId,
       `(async () => {
-        const starting = document.querySelector("#starting");
-        starting.value = "fresh";
-        starting.dispatchEvent(new Event("change", { bubbles: true }));
-        await Promise.resolve();
+        const fresh = document.querySelector('input[name="launch_mode"][value="fresh"]');
+        if (!fresh.checked) {
+          fresh.click();
+          await Promise.resolve();
+        }
         for (const [id, value] of Object.entries({
           runs: ${runs}, rounds: ${rounds}, simulations: ${simulations},
           "eval-runs": ${evalRuns}, width: 8, layers: 1, heads: 1,
