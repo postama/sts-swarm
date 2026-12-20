@@ -377,19 +377,23 @@ defmodule SpireSwarm.Scheduler do
   # --- Internal scheduling ---
 
   defp schedule_slots(state) do
+    now_ms = state.clock_fun.()
+    summaries = Replica.list_manifest_summaries(state.replica)
+    state = prune_completed_state(state, summaries, now_ms)
+
     state =
       Enum.reduce(0..(state.slot_count - 1), state, fn slot, acc ->
         if Map.has_key?(acc.busy_slots, slot) do
           acc
         else
-          case pick_next_job(acc) do
+          case pick_next_job(acc, summaries) do
             nil ->
               acc
 
             job ->
-              now_ms = acc.clock_fun.()
+              claim_now_ms = acc.clock_fun.()
 
-              if claim_chunk(acc, job.manifest_id, job.chunk_index, now_ms) do
+              if claim_chunk(acc, job.manifest_id, job.chunk_index, claim_now_ms) do
                 case acc.driver.start_chunk(self(), slot, job) do
                   :ok ->
                     timer =
@@ -421,23 +425,45 @@ defmodule SpireSwarm.Scheduler do
     maybe_arm_lease_wake(state)
   end
 
+  defp prune_completed_state(state, summaries, now_ms) do
+    active_ids =
+      for summary <- summaries,
+          summary.lifecycle["status"] != "canceled",
+          summary.result_count < summary.manifest["chunk_count"],
+          into: MapSet.new() do
+        summary.manifest["id"]
+      end
+
+    model_ready =
+      if map_size(state.model_ready) > MapSet.size(active_ids) do
+        Map.filter(state.model_ready, fn {id, _ts} -> MapSet.member?(active_ids, id) end)
+      else
+        state.model_ready
+      end
+
+    chunk_retry_at =
+      if map_size(state.chunk_retry_at) > 0 do
+        Map.filter(state.chunk_retry_at, fn {{id, _idx}, ts} ->
+          ts > now_ms and MapSet.member?(active_ids, id)
+        end)
+      else
+        state.chunk_retry_at
+      end
+
+    %{state | model_ready: model_ready, chunk_retry_at: chunk_retry_at}
+  end
+
   defp maybe_arm_lease_wake(state) do
     if map_size(state.busy_slots) < state.slot_count do
       now_ms = state.clock_fun.()
 
       next_expiry =
-        Replica.list_manifests(state.replica)
-        |> Enum.filter(fn entry ->
-          entry.lifecycle["status"] == "active" and
-            entry.manifest["engine_version"] == state.engine_version and
-            Map.has_key?(state.model_ready, entry.manifest["id"]) and
-            map_size(entry.results) < entry.manifest["chunk_count"]
-        end)
-        |> Enum.flat_map(fn entry ->
-          Replica.leases(state.replica, entry.manifest["id"], now_ms)
-          |> Enum.map(& &1["expires_at"])
-        end)
-        |> Enum.min(fn -> nil end)
+        Replica.next_lease_expiry(
+          state.replica,
+          state.engine_version,
+          state.model_ready,
+          now_ms
+        )
 
       if is_integer(next_expiry) do
         if state.wake_timer, do: Process.cancel_timer(state.wake_timer)
@@ -451,38 +477,111 @@ defmodule SpireSwarm.Scheduler do
     end
   end
 
-  defp pick_next_job(state) do
+  defp pick_next_job(state, summaries) do
     now_ms = state.clock_fun.()
     remote_peers = if is_list(state.peer_ids), do: state.peer_ids, else: state.peers_fun.()
     peer_ids = Enum.uniq([state.peer_id | remote_peers]) |> Enum.sort()
     rank = Enum.find_index(peer_ids, &(&1 == state.peer_id)) || 0
+    peers = max(1, length(peer_ids))
 
-    runs =
-      for entry <- Replica.list_manifests(state.replica) do
-        id = entry.manifest["id"]
+    {busy_by_series, busy_by_run} =
+      Enum.reduce(state.busy_slots, {%{}, %{}}, fn {_slot, job}, {by_series, by_run} ->
+        by_series = Map.update(by_series, job.series_id, 1, &(&1 + 1))
+
+        by_run =
+          Map.update(by_run, job.manifest_id, MapSet.new([job.chunk_index]), fn set ->
+            MapSet.put(set, job.chunk_index)
+          end)
+
+        {by_series, by_run}
+      end)
+
+    ready_by_series =
+      Enum.reduce(summaries, %{}, fn summary, acc ->
+        manifest = summary.manifest
+        id = manifest["id"]
         started_at = Map.get(state.model_ready, id)
 
-        retry_for_run =
-          for {{^id, idx}, ts} <- state.chunk_retry_at, into: %{}, do: {idx, ts}
+        if manifest["engine_version"] != state.engine_version or
+             summary.result_count >= manifest["chunk_count"] or
+             summary.lifecycle["status"] != "active" or
+             started_at == nil do
+          acc
+        else
+          series = manifest["series_id"]
+          incumbent = Map.get(acc, series)
+          evaluation = manifest["phase"] == "eval"
 
-        %{
-          manifest: entry.manifest,
-          status: entry.lifecycle["status"],
-          done?: map_size(entry.results) >= entry.manifest["chunk_count"],
-          model_ready?: started_at != nil,
-          started_at: started_at || now_ms,
-          chunk_retry_at: retry_for_run,
-          available_fun: fn index, ts -> Replica.available?(state.replica, id, index, ts) end
-        }
-      end
+          if incumbent && incumbent.evaluation && not evaluation do
+            acc
+          else
+            busy_indices = Map.get(busy_by_run, id, MapSet.new())
 
-    next_runnable_chunk(runs, state.busy_slots, %{
-      engine_version: state.engine_version,
-      rank: rank,
-      peers: length(peer_ids),
-      now_ms: now_ms,
-      last_series: state.last_series
-    })
+            retry_for_run =
+              for {{^id, idx}, ts} <- state.chunk_retry_at, into: %{}, do: {idx, ts}
+
+            grace_elapsed? = now_ms - started_at > @preferred_grace_ms
+
+            job =
+              case Replica.find_available_chunk(
+                     state.replica,
+                     id,
+                     busy_indices,
+                     retry_for_run,
+                     grace_elapsed?,
+                     rank,
+                     peers,
+                     now_ms
+                   ) do
+                {:preferred, index} ->
+                  %{
+                    manifest_id: id,
+                    series_id: series,
+                    chunk_index: index,
+                    evaluation: evaluation,
+                    preferred: true
+                  }
+
+                {:fallback, index} ->
+                  %{
+                    manifest_id: id,
+                    series_id: series,
+                    chunk_index: index,
+                    evaluation: evaluation,
+                    preferred: false
+                  }
+
+                nil ->
+                  nil
+              end
+
+            if job && better_job?(job, incumbent) do
+              Map.put(acc, series, job)
+            else
+              acc
+            end
+          end
+        end
+      end)
+
+    case Map.keys(ready_by_series) |> Enum.sort() do
+      [] ->
+        nil
+
+      ordered ->
+        fewest =
+          ordered
+          |> Enum.map(&Map.get(busy_by_series, &1, 0))
+          |> Enum.min()
+
+        tied = Enum.filter(ordered, &(Map.get(busy_by_series, &1, 0) == fewest))
+
+        chosen_series =
+          Enum.find(tied, fn series -> state.last_series == nil or series > state.last_series end) ||
+            hd(tied)
+
+        Map.fetch!(ready_by_series, chosen_series)
+    end
   end
 
   defp claim_chunk(state, manifest_id, chunk_index, now_ms) do

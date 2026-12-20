@@ -60,6 +60,47 @@ defmodule SpireSwarm.Replica do
     GenServer.call(server, :list_manifests)
   end
 
+  def manifest_count(server \\ @default_name) do
+    GenServer.call(server, :manifest_count)
+  end
+
+  def get_manifest_meta(server \\ @default_name, manifest_id) do
+    GenServer.call(server, {:get_manifest_meta, manifest_id})
+  end
+
+  def list_manifest_summaries(server \\ @default_name) do
+    GenServer.call(server, :list_manifest_summaries)
+  end
+
+  def active_leases(server \\ @default_name, now_ms) do
+    GenServer.call(server, {:active_leases, now_ms})
+  end
+
+  def next_lease_expiry(server \\ @default_name, engine_version, model_ready_ids, now_ms) do
+    GenServer.call(server, {:next_lease_expiry, engine_version, model_ready_ids, now_ms})
+  end
+
+  def find_available_chunk(
+        server \\ @default_name,
+        manifest_id,
+        busy_indices,
+        retry_map,
+        grace_elapsed?,
+        rank,
+        peers,
+        now_ms
+      ) do
+    GenServer.call(
+      server,
+      {:find_available_chunk, manifest_id, busy_indices, retry_map, grace_elapsed?, rank, peers,
+       now_ms}
+    )
+  end
+
+  def obsolete_blobs(server \\ @default_name, trained_rounds, model_retention_rounds \\ 3) do
+    GenServer.call(server, {:obsolete_blobs, trained_rounds, model_retention_rounds})
+  end
+
   # --- GenServer callbacks ---
 
   @impl true
@@ -139,6 +180,108 @@ defmodule SpireSwarm.Replica do
     {:reply, Map.values(state.manifests), state}
   end
 
+  def handle_call(:manifest_count, _from, state) do
+    {:reply, map_size(state.manifests), state}
+  end
+
+  def handle_call({:get_manifest_meta, manifest_id}, _from, state) do
+    reply =
+      case Map.fetch(state.manifests, manifest_id) do
+        {:ok, entry} -> summarize_entry(entry)
+        :error -> nil
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(:list_manifest_summaries, _from, state) do
+    summaries =
+      for {_id, entry} <- state.manifests do
+        summarize_entry(entry)
+      end
+
+    {:reply, summaries, state}
+  end
+
+  def handle_call({:active_leases, now_ms}, _from, state) do
+    active =
+      for {_id, entry} <- state.manifests,
+          entry.lifecycle["status"] == "active",
+          {_idx, %{"expires_at" => expires_at} = lease} <- entry.leases,
+          expires_at > now_ms do
+        lease
+      end
+
+    {:reply, active, state}
+  end
+
+  def handle_call({:next_lease_expiry, engine_version, model_ready_ids, now_ms}, _from, state) do
+    next_expiry =
+      Enum.reduce(state.manifests, nil, fn {id, entry}, best ->
+        if entry.lifecycle["status"] == "active" and
+             entry.manifest["engine_version"] == engine_version and
+             Map.has_key?(model_ready_ids, id) and
+             map_size(entry.results) < entry.manifest["chunk_count"] do
+          Enum.reduce(entry.leases, best, fn {_idx, %{"expires_at" => exp}}, acc ->
+            if exp > now_ms and (acc == nil or exp < acc), do: exp, else: acc
+          end)
+        else
+          best
+        end
+      end)
+
+    {:reply, next_expiry, state}
+  end
+
+  def handle_call(
+        {:find_available_chunk, manifest_id, busy_indices, retry_map, grace_elapsed?, rank, peers,
+         now_ms},
+        _from,
+        state
+      ) do
+    reply =
+      case Map.fetch(state.manifests, manifest_id) do
+        {:ok, entry} ->
+          chunk_count = entry.manifest["chunk_count"]
+
+          Enum.reduce_while(0..(chunk_count - 1), nil, fn index, fallback ->
+            retry_at = Map.get(retry_map, index)
+
+            cond do
+              MapSet.member?(busy_indices, index) ->
+                {:cont, fallback}
+
+              is_integer(retry_at) and retry_at > now_ms ->
+                {:cont, fallback}
+
+              not chunk_available?(entry, index, now_ms) ->
+                {:cont, fallback}
+
+              rem(index, peers) == rank ->
+                {:halt, {:preferred, index}}
+
+              grace_elapsed? and fallback == nil ->
+                {:cont, {:fallback, index}}
+
+              true ->
+                {:cont, fallback}
+            end
+          end)
+
+        :error ->
+          nil
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call({:obsolete_blobs, trained_rounds, model_retention_rounds}, _from, state) do
+    obsolete =
+      compute_obsolete_blobs(Map.values(state.manifests), trained_rounds, model_retention_rounds)
+
+    {:reply, obsolete, state}
+  end
+
   # --- State transitions ---
 
   defp do_apply(%{authority: nil}, _message, _now_ms), do: {:error, :no_authority}
@@ -197,7 +340,8 @@ defmodule SpireSwarm.Replica do
           if lifecycle["revision"] <= entry.lifecycle["revision"] do
             {:ok, :duplicate, state}
           else
-            updated = %{entry | lifecycle: lifecycle}
+            leases = if lifecycle["status"] == "active", do: entry.leases, else: %{}
+            updated = %{entry | lifecycle: lifecycle, leases: leases}
             {:ok, :applied, put_in(state.manifests[id], updated)}
           end
         end
@@ -229,7 +373,15 @@ defmodule SpireSwarm.Replica do
               {:ok, :duplicate, state}
             else
               lease = Map.put(claim, "expires_at", expires_at)
-              updated = %{entry | leases: Map.put(entry.leases, index, lease)}
+
+              pruned_leases =
+                if map_size(entry.leases) >= 16 do
+                  Map.filter(entry.leases, fn {_idx, %{"expires_at" => exp}} -> exp > now_ms end)
+                else
+                  entry.leases
+                end
+
+              updated = %{entry | leases: Map.put(pruned_leases, index, lease)}
               {:ok, :applied, put_in(state.manifests[id], updated)}
             end
         end
@@ -263,10 +415,19 @@ defmodule SpireSwarm.Replica do
               end
 
             :error ->
+              next_results = Map.put(entry.results, index, result)
+
+              next_leases =
+                if map_size(next_results) >= entry.manifest["chunk_count"] do
+                  %{}
+                else
+                  Map.delete(entry.leases, index)
+                end
+
               updated = %{
                 entry
-                | results: Map.put(entry.results, index, result),
-                  leases: Map.delete(entry.leases, index)
+                | results: next_results,
+                  leases: next_leases
               }
 
               {:ok, :applied, put_in(state.manifests[id], updated)}
@@ -359,4 +520,65 @@ defmodule SpireSwarm.Replica do
 
   defp maybe_append(list, true, item), do: list ++ [item]
   defp maybe_append(list, false, _item), do: list
+
+  defp summarize_entry(%Entry{} = entry) do
+    %{
+      manifest: entry.manifest,
+      lifecycle: entry.lifecycle,
+      training: entry.training,
+      result_count: map_size(entry.results)
+    }
+  end
+
+  defp chunk_available?(%Entry{} = entry, chunk_index, now_ms) do
+    not Map.has_key?(entry.results, chunk_index) and
+      case Map.fetch(entry.leases, chunk_index) do
+        {:ok, %{"expires_at" => expires_at}} -> expires_at <= now_ms
+        :error -> true
+      end
+  end
+
+  defp compute_obsolete_blobs(entries, trained_rounds, model_retention_rounds) do
+    {keep, obsolete} =
+      Enum.reduce(entries, {MapSet.new(), MapSet.new()}, fn entry, {keep, obsolete} ->
+        manifest = entry.manifest
+        done? = map_size(entry.results) >= manifest["chunk_count"]
+        latest = Map.get(trained_rounds, manifest["series_id"], 0)
+        keep_exp? = manifest["round"] > latest - manifest["tactical_replay_rounds"]
+
+        {keep, obsolete} =
+          Enum.reduce(entry.results, {keep, obsolete}, fn {_idx, %{"digest" => digest}}, {k, o} ->
+            if keep_exp?, do: {MapSet.put(k, digest), o}, else: {k, MapSet.put(o, digest)}
+          end)
+
+        keep_model? = manifest["round"] > latest - model_retention_rounds
+        model_rev = manifest["model_revision"]
+
+        {keep, obsolete} =
+          if keep_model? or not done?,
+            do: {MapSet.put(keep, model_rev), obsolete},
+            else: {keep, MapSet.put(obsolete, model_rev)}
+
+        case entry.training do
+          nil ->
+            {keep, obsolete}
+
+          training ->
+            t_model = training["model_revision"]
+            t_analytics = training["analytics_revision"]
+
+            {keep, obsolete} =
+              if keep_model?,
+                do: {MapSet.put(keep, t_model), obsolete},
+                else: {keep, MapSet.put(obsolete, t_model)}
+
+            {MapSet.put(keep, t_analytics), obsolete}
+        end
+      end)
+
+    obsolete
+    |> MapSet.difference(keep)
+    |> MapSet.to_list()
+    |> Enum.sort()
+  end
 end

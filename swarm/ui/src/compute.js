@@ -12,6 +12,7 @@ export function createCompute({
   let unsubscribe;
   const busySlots = new Map();
   const notifiedModels = new Set();
+  let lastPeerKey = null;
   let chunkWarning;
   const { complete, rates } = rollingThroughput(count);
 
@@ -95,15 +96,24 @@ export function createCompute({
 
   function schedule() {
     if (closed || !ready || !room() || room().applyingSync) return;
-    const remotePeers = room().computePeers().map(({ peerId: id }) => id);
-    void controlVm.controlCast(["scheduler_update_peers", remotePeers]);
+    const remotePeers = room().computePeers().map(({ peerId: id }) => id).sort();
+    const peerKey = remotePeers.join(",");
+    let woke = false;
+    if (peerKey !== lastPeerKey) {
+      lastPeerKey = peerKey;
+      void controlVm.controlCast(["scheduler_update_peers", remotePeers]);
+      woke = true;
+    }
     for (const [id, run] of runs) {
       if (run.modelBytes && !notifiedModels.has(id)) {
         notifiedModels.add(id);
         void controlVm.controlCast(["scheduler_model_ready", id, Date.now()]);
+        woke = true;
       }
     }
-    void controlVm.controlCast(["scheduler_wake"]);
+    if (!woke && busySlots.size < count) {
+      void controlVm.controlCast(["scheduler_wake"]);
+    }
   }
 
   async function execute(slot, run, index) {

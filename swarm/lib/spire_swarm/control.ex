@@ -53,8 +53,16 @@ defmodule SpireSwarm.Control do
      %{
        "engine_version" => EngineVersion.version(),
        "otp_release" => List.to_string(:erlang.system_info(:otp_release)),
-       "manifest_count" => length(Replica.list_manifests(state.replica))
+       "manifest_count" => Replica.manifest_count(state.replica)
      }, state}
+  end
+
+  def handle_call(["memory_stats"], _from, state) do
+    {:reply, collect_memory_stats(), state}
+  end
+
+  def handle_call(:memory_stats, _from, state) do
+    {:reply, collect_memory_stats(), state}
   end
 
   def handle_call(["configure_replica", room, public_hex, engine_version], _from, state) do
@@ -268,4 +276,66 @@ defmodule SpireSwarm.Control do
   end
 
   def handle_cast(_ignored, state), do: {:noreply, state}
+
+  defp collect_memory_stats do
+    word_size = :erlang.system_info(:wordsize)
+
+    memory =
+      :erlang.memory()
+      |> Map.new(fn {k, v} -> {Atom.to_string(k), v} end)
+
+    top_processes =
+      :erlang.processes()
+      |> Enum.reduce([], fn pid, acc ->
+        case :erlang.process_info(pid, [
+               :registered_name,
+               :dictionary,
+               :heap_size,
+               :total_heap_size,
+               :message_queue_len
+             ]) do
+          nil ->
+            acc
+
+          info ->
+            total_words = Keyword.get(info, :total_heap_size, 0)
+            heap_words = Keyword.get(info, :heap_size, 0)
+            qlen = Keyword.get(info, :message_queue_len, 0)
+
+            name =
+              case Keyword.get(info, :registered_name) do
+                atom when is_atom(atom) and atom != [] ->
+                  Atom.to_string(atom)
+
+                _ ->
+                  dict = Keyword.get(info, :dictionary, [])
+
+                  case Keyword.get(dict, :"$initial_call") do
+                    {mod, _fun, _arity} -> inspect(mod)
+                    _ -> inspect(pid)
+                  end
+              end
+
+            [
+              %{
+                "name" => name,
+                "heap_bytes" => heap_words * word_size,
+                "total_heap_bytes" => total_words * word_size,
+                "message_queue_len" => qlen
+              }
+              | acc
+            ]
+        end
+      end)
+      |> Enum.sort_by(& &1["total_heap_bytes"], :desc)
+      |> Enum.take(10)
+
+    %{
+      "ok" => true,
+      "word_size" => word_size,
+      "process_count" => :erlang.system_info(:process_count),
+      "memory" => memory,
+      "top_processes" => top_processes
+    }
+  end
 end

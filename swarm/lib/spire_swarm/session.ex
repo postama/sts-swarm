@@ -95,12 +95,24 @@ defmodule SpireSwarm.Session do
 
   # --- Pure retention helpers ---
 
-  @spec needs_model_bytes?(Replica.Entry.t()) :: boolean()
+  @spec needs_model_bytes?(Replica.Entry.t() | map()) :: boolean()
   def needs_model_bytes?(%Replica.Entry{} = entry) do
     done? = map_size(entry.results) >= entry.manifest["chunk_count"]
 
     entry.lifecycle["status"] != "canceled" and
       (not done? or (entry.manifest["phase"] == "train" and entry.training == nil))
+  end
+
+  def needs_model_bytes?(%{
+        manifest: manifest,
+        lifecycle: lifecycle,
+        training: training,
+        result_count: result_count
+      }) do
+    done? = result_count >= manifest["chunk_count"]
+
+    lifecycle["status"] != "canceled" and
+      (not done? or (manifest["phase"] == "train" and training == nil))
   end
 
   @spec obsolete_blobs([Replica.Entry.t()], %{optional(String.t()) => pos_integer()}) :: [
@@ -180,7 +192,8 @@ defmodule SpireSwarm.Session do
       trained_rounds: %{},
       model_loaded: MapSet.new(),
       advance_retry: %{},
-      pending_prefetch: [],
+      pending_prefetch: :queue.new(),
+      pending_prefetch_set: MapSet.new(),
       prefetching: MapSet.new(),
       next_prefetch_at: 0,
       pruning: false,
@@ -225,8 +238,8 @@ defmodule SpireSwarm.Session do
           state = offer_blob(state, message["digest"])
 
           state =
-            case Replica.get_manifest(state.replica, message["manifest_id"]) do
-              %Replica.Entry{manifest: m} -> consider_pruning(state, m, now_ms)
+            case Replica.get_manifest_meta(state.replica, message["manifest_id"]) do
+              %{manifest: m} -> consider_pruning(state, m, now_ms)
               nil -> state
             end
 
@@ -243,8 +256,8 @@ defmodule SpireSwarm.Session do
             |> offer_blob(message["analytics_revision"])
             |> do_reset_advance(message["manifest_id"])
 
-          case Replica.get_manifest(state.replica, message["manifest_id"]) do
-            %Replica.Entry{manifest: %{"series_id" => series, "round" => round}} ->
+          case Replica.get_manifest_meta(state.replica, message["manifest_id"]) do
+            %{manifest: %{"series_id" => series, "round" => round}} ->
               trained = Map.update(state.trained_rounds, series, round, &max(&1, round))
               %{state | trained_rounds: trained} |> schedule_prune(now_ms)
 
@@ -270,7 +283,7 @@ defmodule SpireSwarm.Session do
       "trained_rounds" => state.trained_rounds,
       "advance_status" => Map.new(state.advance_retry, fn {id, info} -> {id, info.status} end),
       "prefetching" => MapSet.size(state.prefetching),
-      "pending_prefetch" => length(state.pending_prefetch)
+      "pending_prefetch" => MapSet.size(state.pending_prefetch_set)
     }
 
     {:reply, snap, state}
@@ -291,8 +304,9 @@ defmodule SpireSwarm.Session do
   end
 
   def handle_call(["obsolete_blobs"], _from, state) do
-    entries = Replica.list_manifests(state.replica)
-    obsolete = obsolete_blobs(entries, state.trained_rounds)
+    obsolete =
+      Replica.obsolete_blobs(state.replica, state.trained_rounds, @model_retention_rounds)
+
     {:reply, Enum.filter(obsolete, &MapSet.member?(state.offered_blobs, &1)), state}
   end
 
@@ -371,11 +385,8 @@ defmodule SpireSwarm.Session do
           %{state | advance_retry: advance_retry}
 
         :quota ->
-          %{
-            state
-            | pending_prefetch: state.pending_prefetch ++ [digest],
-              next_prefetch_at: System.system_time(:millisecond) + @initial_backoff_ms
-          }
+          state = enqueue_prefetch(state, digest)
+          %{state | next_prefetch_at: System.system_time(:millisecond) + @initial_backoff_ms}
 
         _ ->
           state
@@ -459,20 +470,27 @@ defmodule SpireSwarm.Session do
   defp maybe_prune(%{prune_at: at} = state, now_ms) when now_ms < at, do: {[], state}
 
   defp maybe_prune(state, _now_ms) do
-    entries = Replica.list_manifests(state.replica)
-
     obsolete =
-      entries
-      |> obsolete_blobs(state.trained_rounds)
+      state.replica
+      |> Replica.obsolete_blobs(state.trained_rounds, @model_retention_rounds)
       |> Enum.filter(&MapSet.member?(state.offered_blobs, &1))
 
     if obsolete == [] do
       {[], %{state | prune_at: nil}}
     else
       offered = Enum.reduce(obsolete, state.offered_blobs, &MapSet.delete(&2, &1))
+      pending_set = Enum.reduce(obsolete, state.pending_prefetch_set, &MapSet.delete(&2, &1))
       action = %{"event" => "session_prune_blobs", "digests" => obsolete}
       state.emit_fun.(action)
-      {[action], %{state | offered_blobs: offered, pruning: true, prune_at: nil}}
+
+      {[action],
+       %{
+         state
+         | offered_blobs: offered,
+           pending_prefetch_set: pending_set,
+           pruning: true,
+           prune_at: nil
+       }}
     end
   end
 
@@ -485,46 +503,54 @@ defmodule SpireSwarm.Session do
     end
   end
 
-  defp do_pump_prefetch(%{pending_prefetch: []} = state, actions),
-    do: {Enum.reverse(actions), state}
-
   defp do_pump_prefetch(state, actions) do
     if MapSet.size(state.prefetching) >= @prefetch_limit do
       {Enum.reverse(actions), state}
     else
-      [digest | rest] = state.pending_prefetch
-      state = %{state | pending_prefetch: rest}
+      case :queue.out(state.pending_prefetch) do
+        {:empty, _} ->
+          {Enum.reverse(actions), %{state | pending_prefetch_set: MapSet.new()}}
 
-      if MapSet.member?(state.offered_blobs, digest) and
-           not MapSet.member?(state.prefetching, digest) do
-        action = %{"event" => "session_prefetch", "digest" => digest}
-        state.emit_fun.(action)
-        state = %{state | prefetching: MapSet.put(state.prefetching, digest)}
-        do_pump_prefetch(state, [action | actions])
-      else
-        do_pump_prefetch(state, actions)
+        {{:value, digest}, rest} ->
+          was_pending? = MapSet.member?(state.pending_prefetch_set, digest)
+
+          state = %{
+            state
+            | pending_prefetch: rest,
+              pending_prefetch_set: MapSet.delete(state.pending_prefetch_set, digest)
+          }
+
+          if was_pending? and MapSet.member?(state.offered_blobs, digest) and
+               not MapSet.member?(state.prefetching, digest) do
+            action = %{"event" => "session_prefetch", "digest" => digest}
+            state.emit_fun.(action)
+            state = %{state | prefetching: MapSet.put(state.prefetching, digest)}
+            do_pump_prefetch(state, [action | actions])
+          else
+            do_pump_prefetch(state, actions)
+          end
       end
     end
   end
 
   defp maybe_advance_or_prepare(state, now_ms) do
-    entries = Replica.list_manifests(state.replica)
-    by_id = Map.new(entries, fn e -> {e.manifest["id"], e} end)
+    summaries = Replica.list_manifest_summaries(state.replica)
+    by_id = Map.new(summaries, fn s -> {s.manifest["id"], s} end)
 
     {actions, _chosen_advance?} =
-      Enum.reduce(entries, {[], false}, fn entry, {acc, advanced?} ->
-        m = entry.manifest
+      Enum.reduce(summaries, {[], false}, fn summary, {acc, advanced?} ->
+        m = summary.manifest
         id = m["id"]
 
-        if entry.lifecycle["status"] == "canceled" do
+        if summary.lifecycle["status"] == "canceled" do
           {acc, advanced?}
         else
-          done? = map_size(entry.results) >= m["chunk_count"]
+          done? = summary.result_count >= m["chunk_count"]
           latest_trained = Map.get(state.trained_rounds, m["series_id"], 0)
           superseded? = m["round"] < latest_trained
 
           acc =
-            if needs_model_bytes?(entry) and not MapSet.member?(state.model_loaded, id) and
+            if needs_model_bytes?(summary) and not MapSet.member?(state.model_loaded, id) and
                  (not done? or (state.can_sign and not superseded?)) do
               action = %{"event" => "session_prepare_model", "manifest_id" => id}
               state.emit_fun.(action)
@@ -558,7 +584,7 @@ defmodule SpireSwarm.Session do
                 not Map.has_key?(by_id, Protocol.round_id(series, round + 1))
 
             ready_to_advance? =
-              if entry.training != nil,
+              if summary.training != nil,
                 do: pending_eval? or pending_round?,
                 else: MapSet.member?(state.model_loaded, id)
 
@@ -607,11 +633,19 @@ defmodule SpireSwarm.Session do
   defp do_queue_prefetch(state, digest) do
     if state.can_sign and
          not MapSet.member?(state.prefetching, digest) and
-         digest not in state.pending_prefetch do
-      %{state | pending_prefetch: state.pending_prefetch ++ [digest]}
+         not MapSet.member?(state.pending_prefetch_set, digest) do
+      enqueue_prefetch(state, digest)
     else
       state
     end
+  end
+
+  defp enqueue_prefetch(state, digest) do
+    %{
+      state
+      | pending_prefetch: :queue.in(digest, state.pending_prefetch),
+        pending_prefetch_set: MapSet.put(state.pending_prefetch_set, digest)
+    }
   end
 
   defp maybe_put_flag(state, key, map, str_key) do

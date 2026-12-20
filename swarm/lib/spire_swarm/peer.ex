@@ -508,8 +508,7 @@ defmodule SpireSwarm.Peer do
         end)
 
       # Forward active leases with remaining TTL
-      for entry <- Replica.list_manifests(state.replica),
-          lease <- Replica.leases(state.replica, entry.manifest["id"], now) do
+      for lease <- Replica.active_leases(state.replica, now) do
         {expires_at, claim} = Map.pop!(lease, "expires_at")
         _ = send_wire(state, claim, expires_at)
       end
