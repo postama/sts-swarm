@@ -22,37 +22,34 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M3 · Expose rollout termination and decision sources** · Ready for
-implementation. Baseline `0bb8d14c`. Covers the reporting work in
-[D3](#d3-make-incomplete-and-scripted-trajectories-visible).
+**M3 · Expose rollout termination and decision sources** · Follow-up needed.
+Review baseline `ac47fb61`. The browser path exports rollout diagnostics
+as the seventh episode field, verifies replay-observable counts, and
+aggregates capped and completed runs. The remaining issue is how the
+shared runner counts training rows.
 
-`runner.rs` already tracks `RunStatus`, preview fallbacks and scripted
-handoffs. `campaign_self_play.rs` exports a truncation flag through the
-campaign summary and keeps replay indices for the unfinished combat.
-Follow the browser path through `swarm/web/campaign_rollout.mjs` and
-`swarm/web/campaign_experience.mjs` to expose diagnostics in campaign
-reports, including capped runs.
+`runner.rs` counts all decisions in completed combats as `trained_*`
+and all policy choices in completed runs as Strategic `trained`, even when
+`RunnerConfig.collect` is false. The standalone Strategic export uses this
+mode. The diagnostics should count the rows actually produced while
+preserving decision totals.
 
 Acceptance checks
 
-- Export the exact stopping reason and last run or combat phase. Distinguish
-  search decisions, forced moves, belief fallbacks and scripted handoffs
-  in the reported counts. Account for decisions in unfinished combats as
-  well as those with training rows. State which decisions each count includes.
-- Count repeated public combat decision states in actual play. Define the
-  comparison scope and test a repeat alongside a case with resource
-  expenditure or newly revealed information. Keep the exported data compact
-  and preserve the public information boundary.
-- Verify the stopping reason, phase, and replay-observable counts against
-  deterministic playback. Test belief fallback classification at generation,
-  where the decision source is known. Exercise one capped run and one
-  completed combat through the reporting path. Preserve training targets,
-  action indices and playback results.
+- Run a seeded campaign with collection enabled and disabled. Check that
+  completed Tactical and Strategic training counts match the returned rows
+  in each mode and that decision totals still reconcile with runner steps.
+- Preserve the browser episode invariants and playback checks. Verify
+  the distinction between generation counts and what replay can reconstruct
+  from recorded indices. Keep training data, action ordering and the
+  15-field result summary stable.
+- Release the repeated-state tracking memo with the per-combat key set.
+  `TriggerMemo` retains trigger maps by design, and the current runner and
+  trace keep those references across combats. Verify the existing repeated
+  state and playback regressions after resetting both together.
 
-Return implementation commits, fixture and test commands, sample report
-output and any wire-format implications. Run `cargo test` from `rust/` and
-the relevant checks for other packages touched. The forced-row experiment
-and strength comparisons remain separate.
+Return the fix, regression commands and results. Run `cargo test` from
+`rust/` and the relevant checks for any other package touched.
 
 ## Ranked work
 
@@ -94,23 +91,12 @@ comparisons.
 
 ## 1. Decision semantics and evaluation
 
-### D3. Make incomplete and scripted trajectories visible
+### D3. Measure the impact of forced training rows
 
-The runner retains completed combats from truncated runs, drops the unfinished
-combat's learning rows and omits Strategic targets. A loop can therefore
-remove precisely the decisions that produced it. Unaccounted deck membership
-can also generate a one-hot greedy target. The runner counts fallbacks and
-scripted handoffs internally, but the campaign summary omits those counts.
-
-- [ ] Export the termination reason, last phase, repeated-state count,
-  belief fallbacks and scripted handoffs. Separate search, forced and greedy
-  rows in reports. Verify aggregate counts against replay.
-- [ ] Measure the impact of forced rows on value fitting and training cost.
+- [ ] Compare value fitting and training cost with and without forced rows.
   Retain useful value supervision while evaluating policy loss on real choices.
-  Investigate censoring before adding a blanket truncation penalty.
-
-Evidence in `runner.rs:47–73,635–712,803–833`,
-`campaign_self_play.rs:134–179,268–325` and `swarm/web/train_worker.mjs:18–60`.
+  Use rollout diagnostics to quantify censoring before considering a
+  truncation penalty.
 
 ### D4. Establish reproducible strength comparisons
 
