@@ -20,6 +20,22 @@ export function random(seed) {
   };
 }
 
+export function shuffledIndices(length, seed) {
+  const order = Int32Array.from({ length }, (_, i) => i);
+  const next = random(seed);
+  for (let i = length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    const swap = order[i];
+    order[i] = order[j];
+    order[j] = swap;
+  }
+  return order;
+}
+
+export function exampleAt(examples, index) {
+  return typeof examples.get === "function" ? examples.get(index) : examples[index];
+}
+
 export function freshWeights(schema, seed) {
   const next = random(seed);
   return Float32Array.from(schema.weights.flatMap(({ name, shape }) => {
@@ -625,22 +641,25 @@ export class TacticalTrainer {
   // Partition frames into minibatches, accumulating gradients across differently
   // sized frames without padding every candidate to the largest frame.
   epoch(examples, seed, batchSize = 16) {
-    const order = examples.slice();
-    const next = random(seed);
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(next() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
+    const order = shuffledIndices(examples.length, seed);
     for (let i = 0; i < order.length; i += batchSize) {
-      const batch = order.slice(i, i + batchSize);
-      for (const { inputs, labels } of batch) this.forward(inputs, labels, true);
-      this.step(1 / batch.length);
+      const end = Math.min(i + batchSize, order.length);
+      for (let k = i; k < end; k++) {
+        const { inputs, labels } = exampleAt(examples, order[k]);
+        this.forward(inputs, labels, true);
+      }
+      this.step(1 / (end - i));
     }
     return this.meanLoss(examples);
   }
 
   meanLoss(examples) {
-    return examples.reduce((sum, { inputs, labels }) => sum + this.forward(inputs, labels).loss, 0) / examples.length;
+    let sum = 0;
+    for (let i = 0; i < examples.length; i++) {
+      const { inputs, labels } = exampleAt(examples, i);
+      sum += this.forward(inputs, labels).loss;
+    }
+    return sum / examples.length;
   }
 }
 

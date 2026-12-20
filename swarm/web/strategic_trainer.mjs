@@ -1,4 +1,4 @@
-import { random, TacticalTrainer } from "./tactical_trainer.mjs";
+import { exampleAt, shuffledIndices, TacticalTrainer } from "./tactical_trainer.mjs";
 
 export function computeGAE(rows, values, gamma = 1, lambda = 0.95) {
   if (rows.length !== values.length) throw new Error("GAE requires one value per decision");
@@ -59,30 +59,34 @@ export class StrategicTrainer extends TacticalTrainer {
     }), gradients);
   }
 
-  #minibatch(examples, gradients) {
-    const advantages = standardizeAdvantages(examples.map(({ advantage }) => advantage));
-    return examples.reduce((loss, { inputs, selected, behavior, value }, i) => {
+  #minibatch(examples, indices, gradients) {
+    const rawAdvantages = new Array(indices.length);
+    const hasAdvantage = typeof examples.advantage === "function";
+    for (let i = 0; i < indices.length; i++) {
+      rawAdvantages[i] = hasAdvantage ? examples.advantage(indices[i]) : examples[indices[i]].advantage;
+    }
+    const advantages = standardizeAdvantages(rawAdvantages);
+    let loss = 0;
+    for (let i = 0; i < indices.length; i++) {
+      const { inputs, selected, behavior, value } = exampleAt(examples, indices[i]);
       const selection = new Float32Array(inputs.actions);
       selection[selected] = 1;
       const labels = [Float32Array.from([...selection, behavior, ...value, advantages[i]])];
-      return loss + super.forward(inputs, labels, gradients).loss;
-    }, 0);
+      loss += super.forward(inputs, labels, gradients).loss;
+    }
+    return loss;
   }
 
   epoch(examples, seed, batchSize = 16) {
-    const order = examples.slice();
-    const next = random(seed);
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(next() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
+    const order = shuffledIndices(examples.length, seed);
     const mergeTail = order.length > 1 && order.length % batchSize === 1;
     for (let i = 0; i < order.length;) {
-      const end = i + batchSize;
-      const batch = order.slice(i, mergeTail && end === order.length - 1 ? end + 1 : end);
-      this.#minibatch(batch, true);
+      const end = Math.min(order.length, i + batchSize);
+      const batchEnd = mergeTail && end === order.length - 1 ? end + 1 : end;
+      const batch = order.subarray(i, batchEnd);
+      this.#minibatch(examples, batch, true);
       this.step(1 / batch.length);
-      i += batch.length;
+      i = batchEnd;
     }
     return this.meanLoss(examples, batchSize);
   }
@@ -90,7 +94,10 @@ export class StrategicTrainer extends TacticalTrainer {
   meanLoss(examples, batchSize = 16) {
     let loss = 0;
     for (let i = 0; i < examples.length; i += batchSize) {
-      loss += this.#minibatch(examples.slice(i, i + batchSize), false);
+      const end = Math.min(examples.length, i + batchSize);
+      const indices = new Int32Array(end - i);
+      for (let k = 0; k < indices.length; k++) indices[k] = i + k;
+      loss += this.#minibatch(examples, indices, false);
     }
     return loss / examples.length;
   }
