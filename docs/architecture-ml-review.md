@@ -20,6 +20,44 @@ joins and specialized Tactical and Strategic models. Preserve browser-only
 operation. See the [project specification](../PROJECT_SPEC.md) for durable
 decisions. The changes below are review recommendations and experiments.
 
+## Active milestone
+
+**M1 · Combat die choices make progress** · Ready for implementation.
+Baseline `3dfa3914`. Scope is [D1](#d1-prevent-reversible-die-choices-from-consuming-an-entire-combat).
+The historical probe observed alternating tentative faces before the decision
+cap. The current campaign runner still presents primitive combat die actions
+to the policy, and search bounds revisits by depth. `runner.rs::step_run`
+already commits deterministic adjustments for event dice. Start with
+`combat.rs::die_modify_select_adjust_reroll_and_potion_commit`, then trace
+the decision through `position.rs`, `search.rs`, `runner.rs` and the standalone
+Tactical paths in `ml_runner.rs`.
+
+Acceptance checks
+
+- Reproduce a face-revision loop with a small seeded regression and an
+  adversarial policy. Show it on the baseline and show the same fixture
+  advancing out of die selection after the fix, including in search and
+  actual play. Preserve legitimate progress even when a roll repeats a face.
+- Present deterministic committed outcomes as policy choices where safe.
+  Test unchanged-face locking, reversible primitive edits, two providers
+  reaching the same face with distinct costs, and payment by only the
+  committed provider. A reroll still spends immediately and leaves a new
+  decision with its revealed result. Keep reactions and chance boundaries.
+- Use consistent action meanings and order across search, execution, previews
+  and recording. Verify seeded campaign playback reaches the same state and
+  outcome. Cover the standalone Tactical path where it shares the changed
+  action surface. Identify any action-index or versioning impact in the handoff.
+
+Return the implementation commits, fixture and test commands, baseline and
+fixed observations, and any remaining behavior gap. Run `cargo test` from
+`rust/` and the relevant checks for any other package touched. D2–D4 and
+training comparisons are separate work.
+
+After review, remove accepted changes from this document. Give measured
+decisions to keep existing behavior a short entry in the relevant experiment
+log with the setup, result and decision. Carry forward only unresolved work
+and its next check. Remove this milestone when D1 is resolved.
+
 ## Ranked work
 
 | Rank | Work | Expected payoff | Effort |
@@ -73,8 +111,9 @@ The agent can keep revising indefinitely.
 - [ ] Expose equivalent committed outcomes as single policy choices where safe.
   Preserve distinct costs, providers, reactions and any choice after chance.
   Keep the simulator's legal primitive actions and deterministic replay.
-- [ ] Detect repeated public states along a search path and during execution.
-  Distinguish no-progress cycles from loops that consume resources or reveal
+- [ ] Verify that no-progress die revisions cannot repeat along a search path
+  or during execution. If a loop remains after action consolidation, handle
+  it where it occurs. Preserve sequences that spend resources or reveal
   information. Require the regression cases to advance beyond die selection.
 
 Evidence in `combat.rs:499–506`, `powers.rs:2029–2135`, `search.rs:410–435`,
