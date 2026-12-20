@@ -22,41 +22,34 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M1 · Combat die choices make progress** · Ready for implementation.
-Baseline `3dfa3914`. Scope is [D1](#d1-prevent-reversible-die-choices-from-consuming-an-entire-combat).
-The historical probe observed alternating tentative faces before the decision
-cap. The current campaign runner still presents primitive combat die actions
-to the policy, and search bounds revisits by depth. `runner.rs::step_run`
-already commits deterministic adjustments for event dice. Start with
-`combat.rs::die_modify_select_adjust_reroll_and_potion_commit`, then trace
-the decision through `position.rs`, `search.rs`, `runner.rs` and the standalone
-Tactical paths in `ml_runner.rs`.
+**M2 · Keep suspended combat live in Tactical search** · Ready for
+implementation. Baseline `5e3ecf51`. Scope is
+[D2](#d2-distinguish-a-suspended-combat-from-a-terminal-outcome).
+
+`search.rs::visit_direct` uses the same outcome scoring for a genuinely
+terminal combat and a live combat with no legal combat actions. The Courier
+demonstrates the second case. Start with
+`run_items.rs::combat_item_courier_handoff_roundtrip_with_full_potion_belt`
+for the working simulator flow and add a deterministic search regression
+that reaches the handoff by selecting the real activation action.
 
 Acceptance checks
 
-- Reproduce a face-revision loop with a small seeded regression and an
-  adversarial policy. Show it on the baseline and show the same fixture
-  advancing out of die selection after the fix, including in search and
-  actual play. Preserve legitimate progress even when a roll repeats a face.
-- Present deterministic committed outcomes as policy choices where safe.
-  Test unchanged-face locking, reversible primitive edits, two providers
-  reaching the same face with distinct costs, and payment by only the
-  committed provider. A reroll still spends immediately and leaves a new
-  decision with its revealed result. Keep reactions and chance boundaries.
-- Use consistent action meanings and order across search, execution, previews
-  and recording. Verify seeded campaign playback reaches the same state and
-  outcome. Cover the standalone Tactical path where it shares the changed
-  action surface. Identify any action-index or versioning impact in the handoff.
+- Show the Courier branch backing up zero win credit on the baseline.
+  After the fix, verify that search backs up the chosen continuation
+  estimate. Verify exact win and loss values for genuinely terminal leaves.
+- Distinguish live handoffs from terminal combat in the search path. Preserve
+  genuine forced moves and the decisions that follow chance. Any continuation
+  estimate must use public information or properly sampled uncertainty.
+  Show that concealed order and live RNG cannot leak into the estimate.
+- Preserve the campaign handoff and its replay. Exercise the full potion
+  belt, purchase, potion use and combat resumption using the existing
+  simulator regression and cover any changed campaign or replay boundary.
 
-Return the implementation commits, fixture and test commands, baseline and
-fixed observations, and any remaining behavior gap. Run `cargo test` from
-`rust/` and the relevant checks for any other package touched. D2–D4 and
-training comparisons are separate work.
-
-After review, remove accepted changes from this document. Give measured
-decisions to keep existing behavior a short entry in the relevant experiment
-log with the setup, result and decision. Carry forward only unresolved work
-and its next check. Remove this milestone when D1 is resolved.
+Return the implementation commits, fixture and test commands, baseline
+and fixed backup values, and the rationale and limits of the continuation
+estimate. Run `cargo test` from `rust/` and the relevant checks for any other
+package touched. D3–D4 and playing-strength comparisons are separate work.
 
 ## Ranked work
 
@@ -69,10 +62,12 @@ and its next check. Remove this milestone when D1 is resolved.
 | 5 | [Harden swarm coordination and runtime ownership](#5-swarm-and-runtime-ownership) | Recoverable rounds and repeatable deployments | Medium |
 
 Work on **S1–S3** before committing to long distributed runs, even if the
-learning experiments are still underway. Check off a fix with its regression
-test and commit. Close an experiment with a link to its manifest, results and
-decision, including negative results. The [historical measurements](#historical-measurements)
-give a starting point for comparisons.
+learning experiments are still underway. After review, remove accepted fixes
+from this document and leave their regressions in the codebase. For experiments
+that leave the implementation unchanged, record the setup, result and decision
+in a short entry in the relevant experiment log. The
+[historical measurements](#historical-measurements) give a starting point for
+comparisons.
 
 **Suggested milestone before scaling training**
 
@@ -95,30 +90,6 @@ give a starting point for comparisons.
 | 7 | Can a round finish safely through peer churn? | [S4](#s4-bound-mesh-sync-and-straggler-costs) |
 
 ## 1. Decision semantics and evaluation
-
-### D1. Prevent reversible die choices from consuming an entire combat
-
-At round 1, evaluation seeds `1000002` and `1000003` hit the 150-decision cap
-on turn one. Replaying the final decisions showed identical public observations
-every other step. Tentative selections alternated between 1 and 5, and between
-1 and 4, respectively. Round 2 repeated the problem on `1000003` with 1 and 2
-on turn two. The rules deliberately permit revisions until the die is locked.
-The agent can keep revising indefinitely.
-
-- [ ] Turn the observed cases into deterministic small regression fixtures.
-  Verify that tentative adjustments stay reversible, only the committed
-  provider pays, and rerolls spend immediately and reveal new information.
-- [ ] Expose equivalent committed outcomes as single policy choices where safe.
-  Preserve distinct costs, providers, reactions and any choice after chance.
-  Keep the simulator's legal primitive actions and deterministic replay.
-- [ ] Verify that no-progress die revisions cannot repeat along a search path
-  or during execution. If a loop remains after action consolidation, handle
-  it where it occurs. Preserve sequences that spend resources or reveal
-  information. Require the regression cases to advance beyond die selection.
-
-Evidence in `combat.rs:499–506`, `powers.rs:2029–2135`, `search.rs:410–435`,
-`runner.rs:613–615,871–883` and historical `sim/test/die_control_test.exs:173–200`.
-The event-die commitment in the runner is a useful precedent.
 
 ### D2. Distinguish a suspended combat from a terminal outcome
 
@@ -668,7 +639,8 @@ the same eight seeds, 1,000,000–1,000,007.
 
 One simulation still invokes search. Changing the budget changes subsequent
 trajectories and which fights enter the denominator. The small repeated
-panel cannot identify the strongest budget. D1 describes observed truncations.
+panel cannot identify the strongest budget. In this historical probe, three
+truncations followed repeated tentative die-face revisions.
 
 Of 1,534 distinct Tactical training rows before replay, 531 were forced and
 1,003 had multiple legal actions. Among those multi-action rows, 471 had
