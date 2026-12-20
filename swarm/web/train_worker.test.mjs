@@ -5,7 +5,10 @@ import { gzipSync } from "node:zlib";
 import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "./campaign_model.mjs";
+import { createSharedDictionary, frameInputs, materializeFrame, packFrame } from "./experience_inputs.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
+import { StrategicTrainer } from "./strategic_trainer.mjs";
+import { TacticalTrainer } from "./tactical_trainer.mjs";
 
 const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
 await initWasm({ module_or_path: wasmBytes });
@@ -311,4 +314,171 @@ test("invalid data in the last frame of the replay window fails before any epoch
     currentListener = prevListener;
     assert.equal(emittedProgress, 0, `${name} must not emit epoch progress before failing`);
   }
+});
+
+test("packFrame + materializeFrame produces bit-for-bit identical tensors and deduplicates dictionaries", async () => {
+  const modelBytes = freshCampaignModel(501, defaultSchema);
+  const { chunks } = await makeRoundChunks({
+    seriesId: "parity-pack",
+    round: 1,
+    rounds: 1,
+    startSeed: 501,
+    count: 4,
+    modelBytes,
+    replayRounds: 1,
+  });
+
+  const shared = createSharedDictionary(defaultSchema);
+  let totalRawDictEntries = 0;
+  let checkedFrames = 0;
+
+  for (const { raw } of chunks) {
+    const [, summary, , tactical, dictionary] = JSON.parse(raw);
+    totalRawDictEntries += dictionary.length;
+    const resolve = shared.forEpisode(dictionary);
+    for (const combat of tactical.slice(0, summary.combats)) {
+      for (const [frame] of combat.frames.slice(0, 5)) {
+        const expected = frameInputs(frame, defaultSchema, dictionary);
+        const packed = packFrame(frame, resolve);
+        const actual = materializeFrame(packed, shared.entries);
+        assert.deepEqual(actual, expected);
+        checkedFrames++;
+      }
+    }
+  }
+  const sealed = shared.seal();
+  assert(checkedFrames > 0);
+  assert(sealed.length < totalRawDictEntries, `expected deduplicated dictionary (${sealed.length} < ${totalRawDictEntries})`);
+});
+
+test("lazy trainer epochs materialize one example at a time and preserve exact index shuffle", async () => {
+  const modelBytes = freshCampaignModel(601, defaultSchema);
+  const { chunks } = await makeRoundChunks({
+    seriesId: "parity-lazy",
+    round: 1,
+    rounds: 1,
+    startSeed: 601,
+    count: 2,
+    modelBytes,
+    replayRounds: 1,
+  });
+
+  const sharedT = createSharedDictionary(defaultSchema);
+  const sharedS = createSharedDictionary(defaultSchema.strategic);
+  const tRefs = [];
+  const sRefs = [];
+  for (const { raw } of chunks) {
+    const [, summary, strategic, tactical, dictionary] = JSON.parse(raw);
+    const resolveT = sharedT.forEpisode(dictionary);
+    for (const combat of tactical.slice(0, summary.combats)) {
+      for (const [frame, policy] of combat.frames.slice(0, 10)) {
+        tRefs.push({ packed: packFrame(frame, resolveT), label: Float32Array.from([...policy, ...combat.value]) });
+      }
+    }
+    if (!summary.truncated) {
+      const resolveS = sharedS.forEpisode(dictionary);
+      for (const [frame, selected, behavior] of strategic.slice(0, 5)) {
+        sRefs.push({ packed: packFrame(frame, resolveS), selected, behavior, value: [0.5, 0], advantage: 0.1 * (sRefs.length + 1) });
+      }
+    }
+  }
+  const tEntries = sharedT.seal();
+  const sEntries = sharedS.seal();
+
+  const decoded = decodeCampaignModel(modelBytes, defaultSchema);
+  const tTrainer = new TacticalTrainer(defaultSchema, decoded.tactical.weights.slice(), undefined, 0.003);
+  let activeT = 0;
+  let peakT = 0;
+  const origTForward = tTrainer.forward.bind(tTrainer);
+  tTrainer.forward = (inputs, labels, gradients) => {
+    try {
+      return origTForward(inputs, labels, gradients);
+    } finally {
+      activeT--;
+    }
+  };
+  const tDataset = {
+    length: tRefs.length,
+    get(i) {
+      activeT++;
+      peakT = Math.max(peakT, activeT);
+      return { inputs: materializeFrame(tRefs[i].packed, tEntries), labels: [tRefs[i].label] };
+    },
+  };
+  tTrainer.epoch(tDataset, 777, 4);
+  assert.equal(peakT, 1, "TacticalTrainer should materialize at most 1 example at a time");
+  assert.equal(activeT, 0);
+
+  if (sRefs.length >= 2) {
+    const sTrainer = new StrategicTrainer(defaultSchema.strategic, decoded.strategic.weights.slice(), undefined, 0.003);
+    let activeS = 0;
+    let peakS = 0;
+    const origSForward = TacticalTrainer.prototype.forward;
+    sTrainer.forward = function (...args) {
+      return origSForward.apply(this, args);
+    };
+    const origSuper = Object.getPrototypeOf(StrategicTrainer.prototype).forward;
+    let wrappedS = false;
+    const sDataset = {
+      length: sRefs.length,
+      advantage(i) {
+        return sRefs[i].advantage;
+      },
+      get(i) {
+        activeS++;
+        peakS = Math.max(peakS, activeS);
+        const r = sRefs[i];
+        return {
+          inputs: materializeFrame(r.packed, sEntries),
+          selected: r.selected,
+          behavior: r.behavior,
+          value: r.value,
+          advantage: r.advantage,
+        };
+      },
+    };
+    TacticalTrainer.prototype.forward = function (...args) {
+      try {
+        return origSuper.apply(this, args);
+      } finally {
+        if (wrappedS) activeS--;
+      }
+    };
+    try {
+      wrappedS = true;
+      sTrainer.epoch(sDataset, 777, 2);
+    } finally {
+      wrappedS = false;
+      TacticalTrainer.prototype.forward = origSuper;
+    }
+    assert.equal(peakS, 1, "StrategicTrainer should materialize at most 1 example at a time");
+    assert.equal(activeS, 0);
+  }
+});
+
+test("rejects duplicate chunks, out-of-window rounds, missing current chunks, and eval phase", async () => {
+  const modelBytes = freshCampaignModel(701, defaultSchema);
+  const { manifest, chunks } = await makeRoundChunks({
+    seriesId: "parity-window",
+    round: 1,
+    rounds: 1,
+    startSeed: 701,
+    count: 2,
+    modelBytes,
+    replayRounds: 1,
+  });
+  const base = chunks.map(({ bytes, manifest: m, result: r }) => ({ bytes: bytes.slice(), manifest: m, result: r }));
+
+  await assert.rejects(
+    runTrainWorker({ model: modelBytes, chunks: [base[0], { ...base[0], bytes: base[0].bytes.slice() }], seed: 701, manifest }),
+    /outside its replay window/,
+  );
+  await assert.rejects(
+    runTrainWorker({ model: modelBytes, chunks: [base[0]], seed: 701, manifest }),
+    /Missing current-round campaign experience/,
+  );
+  await assert.rejects(
+    runTrainWorker({ model: modelBytes, chunks: base, seed: 701, manifest: { ...manifest, phase: "eval" } }),
+    /Training requires train-phase experience/,
+  );
 });

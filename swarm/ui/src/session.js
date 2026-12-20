@@ -896,7 +896,9 @@ export function createSession(onChange) {
               void controlVm.cast(sessionTarget, ["defer_advance", id, msg, result.digest, Date.now()]);
               return;
             }
-            const copy = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes.slice();
+            const copy = bytes instanceof ArrayBuffer
+              ? new Uint8Array(bytes)
+              : (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? bytes : bytes.slice());
             chunks.push({ bytes: copy, manifest: previous.manifest, result });
           }
         }
