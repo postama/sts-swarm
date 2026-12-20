@@ -153,8 +153,7 @@ async function generateWorkload() {
       truncatedRuns += summary.truncated;
       totalFloors += summary.total_floors;
       if (summary.total_floors > maxFloors) maxFloors = summary.total_floors;
-      const estAct = summary.total_floors > 34 ? 3 : summary.total_floors > 17 ? 2 : 1;
-      if (estAct > maxAct) maxAct = estAct;
+      maxAct = Math.max(maxAct, 1 + summary.act_ii + summary.act_iii);
       dictSum += dictionary.length;
       if (dictionary.length > maxDict) maxDict = dictionary.length;
 
@@ -270,25 +269,14 @@ async function runNodeTrainingPass(workloadData) {
   }));
   recordStage(stages, "compressed_chunks_loaded", t0);
 
-  let completion;
-  const done = Promise.withResolvers();
-  const prevSelf = globalThis.self;
-  globalThis.self = {
-    postMessage(msg) {
-      if (msg.error) {
-        done.reject(new Error(msg.error));
-      } else if (msg.epoch) {
-        if (msg.brain === "Strategic" && msg.epoch === 3) {
-          recordStage(stages, "strategic_trained", t0);
-        } else if (msg.brain === "Tactical" && msg.epoch === 3) {
-          recordStage(stages, "tactical_trained", t0);
-        }
-      } else {
-        recordStage(stages, "encoded_outputs", t0);
-        completion = msg;
-        done.resolve(msg);
-      }
-    },
+  let result;
+  globalThis.self.postMessage = (msg) => {
+    if (msg.epoch) {
+      if (msg.epoch === 3) recordStage(stages, msg.brain.toLowerCase() + "_trained", t0);
+    } else {
+      result = msg;
+      if (!msg.error) recordStage(stages, "encoded_outputs", t0);
+    }
   };
 
   // Instrument Trainer prototype methods to capture exact stage boundaries without
@@ -344,7 +332,6 @@ async function runNodeTrainingPass(workloadData) {
   let peakRssBytes = 0;
 
   try {
-    await import("./train_worker.mjs");
     const trainStart = performance.now();
     await globalThis.self.onmessage({
       data: {
@@ -354,13 +341,12 @@ async function runNodeTrainingPass(workloadData) {
         manifest: workloadData.manifest,
       },
     });
-    const result = await done.promise;
+    if (result.error) throw new Error(result.error);
     const totalTrainMs = Number((performance.now() - trainStart).toFixed(2));
     const outputModelSha256 = await sha256(result.bytes);
     const analyticsSha256 = await sha256(result.analyticsBytes);
 
     // Release local references before final GC sample.
-    completion = null;
     chunksCopy.length = 0;
     recordStage(stages, "released_post_gc", t0);
 
@@ -414,7 +400,7 @@ async function runNodeTrainingPass(workloadData) {
     StrategicTrainer.prototype.meanLoss = origStratMeanLoss;
     TacticalTrainer.prototype.meanLoss = origTactMeanLoss;
     TacticalTrainer.prototype.step = origTactStep;
-    globalThis.self = prevSelf;
+    delete globalThis.self.postMessage;
   }
 }
 
@@ -557,8 +543,16 @@ const workloadData = await generateWorkload();
 const breakdown = values.breakdown ? await measureInputBreakdown(workloadData.chunks, workloadData.schema) : null;
 
 const runs = [];
-for (let rep = 0; rep < repetitions; rep++) {
-  runs.push(await runNodeTrainingPass(workloadData));
+// The worker module installs onmessage once, even across repeated imports.
+const prevSelf = globalThis.self;
+globalThis.self = {};
+try {
+  await import("./train_worker.mjs");
+  for (let rep = 0; rep < repetitions; rep++) {
+    runs.push(await runNodeTrainingPass(workloadData));
+  }
+} finally {
+  globalThis.self = prevSelf;
 }
 
 const browserResult = values.browser ? await runBrowserTrainingPass(workloadData) : null;
