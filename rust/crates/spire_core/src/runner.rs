@@ -1,10 +1,10 @@
 //! Strategic full-run loop, combat handoffs, and causal reward-to-go labeling,
 //! matching `SpireML.Strategic.Runner` (`ml/portable/strategic/runner.ex`).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use crate::analytics::{FinishedRunAnalytics, RunAnalytics};
 use crate::baseline;
@@ -16,8 +16,9 @@ use crate::features::{
 };
 use crate::merchant::ShopAction;
 use crate::model_observation::{
-    engine_combat_action_with_cache, engine_run_action, observe_run_with_cache, CombatActionRef,
-    EventPaymentRef, RewardActionRef, RunActionRef, RunItemActionRef, StaticObservationCache,
+    combat_obs_key, engine_combat_action_with_cache, engine_run_action, observe_run_with_cache,
+    CombatActionRef, CombatObsKey, EventPaymentRef, RewardActionRef, RunActionRef,
+    RunItemActionRef, StaticObservationCache, TriggerMemo,
 };
 use crate::nn::{CampaignModel, FastInferenceContext};
 use crate::policy::{self, PolicyMode, PolicySelection};
@@ -31,7 +32,7 @@ use crate::run_map::{ActRegion, RoomKind};
 use crate::run_rewards::{RewardAction, RewardClaim, RewardKind};
 use crate::search::{self, SearchConfig, SearchGuideOutput};
 use crate::tensor::{strategic_vocab, tactical_vocab, PreparedFrame};
-use crate::types::{ChooseEnemyTarget, Combat, CombatAction};
+use crate::types::{ChooseEnemyTarget, Combat, CombatAction, CombatPhase};
 
 /// Default campaign decision limit matching `SpireSwarm.CampaignSelfPlay.@limit`.
 pub const DEFAULT_DECISION_LIMIT: usize = 2_000;
@@ -153,6 +154,127 @@ impl Default for RunnerConfig {
     }
 }
 
+/// Tactical combat decision-source counts across a campaign rollout.
+///
+/// - `search`: multi-action combat decisions resolved via PUCT search (all combats).
+/// - `forced`: single-action combat decisions (`actions.len() == 1`, no search) (all combats).
+/// - `belief_fallback`: multi-action combat decisions resolved via greedy preview fallback
+///   when belief accounting was incomplete or combat was already terminal (all combats).
+/// - `handoff`: scripted mid-combat `bridge_action` transitions (`OpenCombatItem`,
+///   `ResumeCombatItem`, `CombatItem(_)`), which never emit tactical training rows.
+/// - `trained_*`: subset of `search` / `forced` / `belief_fallback` from completed combats
+///   (decisions with tactical training rows in `combats[i].decisions`).
+/// - `unfinished_*`: subset of `search` / `forced` / `belief_fallback` from an unfinished
+///   combat (`pending_combat`, replay indices only, no training rows).
+/// - `repeated_states`: count of repeated public combat decision states across actual play
+///   (per-combat scope, compared via `model_observation::combat_obs_key` at every tactical
+///   combat decision point, excluding `FinishCombat` and scripted handoffs).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TacticalDecisionCounts {
+    pub search: u64,
+    pub forced: u64,
+    pub belief_fallback: u64,
+    pub handoff: u64,
+    pub trained_search: u64,
+    pub trained_forced: u64,
+    pub trained_belief_fallback: u64,
+    pub unfinished_search: u64,
+    pub unfinished_forced: u64,
+    pub unfinished_belief_fallback: u64,
+    pub repeated_states: u64,
+}
+
+/// Strategic (non-combat) decision-source counts across a campaign rollout.
+///
+/// - `policy`: all multi-action public Strategic decisions (`actions.len() > 1`),
+///   whether the run completed or truncated.
+/// - `trained`: Strategic decisions that emitted training rows (`policy` when
+///   `status.is_complete()`, `0` when truncated).
+/// - `forced`: single-action forced non-combat run transitions (one filtered raw action
+///   or one collapsed public action reference).
+/// - `combat_finishes`: forced `FinishCombat` transitions (one per completed combat).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StrategicDecisionCounts {
+    pub policy: u64,
+    pub trained: u64,
+    pub forced: u64,
+    pub combat_finishes: u64,
+}
+
+/// Compact rollout termination and decision-source diagnostics.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RolloutDiagnostics {
+    pub status: RunStatus,
+    pub run_phase: RunPhase,
+    pub combat_phase: Option<CombatPhase>,
+    pub tactical: TacticalDecisionCounts,
+    pub strategic: StrategicDecisionCounts,
+}
+
+impl RolloutDiagnostics {
+    /// Total runner steps accounted for across tactical, handoff, combat-finish, and strategic moves.
+    pub const fn total_steps(&self) -> u64 {
+        self.tactical.search
+            + self.tactical.forced
+            + self.tactical.belief_fallback
+            + self.tactical.handoff
+            + self.strategic.combat_finishes
+            + self.strategic.policy
+            + self.strategic.forced
+    }
+
+    /// Checks whether `self` (recorded at generation) agrees with `replay` on all
+    /// replay-observable fields: exact stopping reason, last run/combat phase,
+    /// repeated public combat states, handoffs, forced moves, strategic counts,
+    /// and total multi-action tactical choices (`search + belief_fallback`, both
+    /// trained and unfinished).
+    pub fn matches_replay(&self, replay: &Self) -> bool {
+        self.status == replay.status
+            && self.run_phase == replay.run_phase
+            && self.combat_phase == replay.combat_phase
+            && self.tactical.forced == replay.tactical.forced
+            && self.tactical.handoff == replay.tactical.handoff
+            && self.tactical.search + self.tactical.belief_fallback
+                == replay.tactical.search + replay.tactical.belief_fallback
+            && self.tactical.trained_forced == replay.tactical.trained_forced
+            && self.tactical.trained_search + self.tactical.trained_belief_fallback
+                == replay.tactical.trained_search + replay.tactical.trained_belief_fallback
+            && self.tactical.unfinished_forced == replay.tactical.unfinished_forced
+            && self.tactical.unfinished_search + self.tactical.unfinished_belief_fallback
+                == replay.tactical.unfinished_search + replay.tactical.unfinished_belief_fallback
+            && self.tactical.repeated_states == replay.tactical.repeated_states
+            && self.strategic == replay.strategic
+    }
+
+    /// Serializes diagnostics to a canonical JSON object with sorted keys.
+    pub fn to_json_value(&self) -> Value {
+        json!({
+            "combat_phase": self.combat_phase.map(CombatPhase::as_str),
+            "run_phase": self.run_phase.as_str(),
+            "status": self.status.as_str(),
+            "strategic": {
+                "combat_finishes": self.strategic.combat_finishes,
+                "forced": self.strategic.forced,
+                "policy": self.strategic.policy,
+                "trained": self.strategic.trained,
+            },
+            "tactical": {
+                "belief_fallback": self.tactical.belief_fallback,
+                "forced": self.tactical.forced,
+                "handoff": self.tactical.handoff,
+                "repeated_states": self.tactical.repeated_states,
+                "search": self.tactical.search,
+                "trained_belief_fallback": self.tactical.trained_belief_fallback,
+                "trained_forced": self.tactical.trained_forced,
+                "trained_search": self.tactical.trained_search,
+                "unfinished_belief_fallback": self.tactical.unfinished_belief_fallback,
+                "unfinished_forced": self.tactical.unfinished_forced,
+                "unfinished_search": self.tactical.unfinished_search,
+            },
+        })
+    }
+}
+
 /// Complete result of a campaign rollout (`SpireML.Strategic.Runner.play/7`).
 #[derive(Debug, Clone)]
 pub struct CampaignRunResult<S, T> {
@@ -172,6 +294,7 @@ pub struct CampaignRunResult<S, T> {
     pub analytics: FinishedRunAnalytics,
     pub preview_fallbacks: usize,
     pub handoff_decisions: usize,
+    pub diagnostics: RolloutDiagnostics,
 }
 
 /// Policy and frame-recording driver for [`run_campaign_loop`].
@@ -592,6 +715,18 @@ fn run_campaign_inner<D: CampaignDriver>(
     let initial_relics = run.items.relic_history.clone();
     let mut preview_fallbacks = 0usize;
     let mut handoff_decisions = 0usize;
+    let mut seen_combat_states: HashSet<CombatObsKey> = HashSet::new();
+    let mut trigger_memo: TriggerMemo = TriggerMemo::new();
+    let mut active_combat_search = 0u64;
+    let mut active_combat_forced = 0u64;
+    let mut active_combat_belief_fallback = 0u64;
+    let mut trained_search = 0u64;
+    let mut trained_forced = 0u64;
+    let mut trained_belief_fallback = 0u64;
+    let mut repeated_states = 0u64;
+    let mut strategic_policy = 0u64;
+    let mut strategic_forced = 0u64;
+    let mut combat_finishes = 0u64;
 
     let status = loop {
         match run.phase {
@@ -632,6 +767,14 @@ fn run_campaign_inner<D: CampaignDriver>(
                     act: run.region,
                     floor: run.floor,
                 });
+                trained_search += active_combat_search;
+                trained_forced += active_combat_forced;
+                trained_belief_fallback += active_combat_belief_fallback;
+                active_combat_search = 0;
+                active_combat_forced = 0;
+                active_combat_belief_fallback = 0;
+                seen_combat_states.clear();
+                combat_finishes += 1;
                 RunAction::FinishCombat
             } else if actions.is_empty() {
                 break RunStatus::NoCombatActions;
@@ -642,9 +785,18 @@ fn run_campaign_inner<D: CampaignDriver>(
                     .combat
                     .as_ref()
                     .ok_or_else(|| "combat phase missing active combat".to_owned())?;
+                let (obs_key, _) = combat_obs_key(combat, cache, &mut trigger_memo)?;
+                if !seen_combat_states.insert(obs_key) {
+                    repeated_states += 1;
+                }
                 if let Some(rp) = replay.as_mut() {
                     let refs = position::action_references_with_cache(combat, cache)?;
                     let selected = rp.take_combat(&refs)?;
+                    if refs.len() == 1 {
+                        active_combat_forced += 1;
+                    } else {
+                        active_combat_search += 1;
+                    }
                     let engine_act =
                         engine_combat_action_with_cache(combat, &refs[selected], cache)?;
                     combat_steps += 1;
@@ -722,6 +874,13 @@ fn run_campaign_inner<D: CampaignDriver>(
                             selected,
                         });
                     }
+                    if frame.actions.len() == 1 {
+                        active_combat_forced += 1;
+                    } else if fallback {
+                        active_combat_belief_fallback += 1;
+                    } else {
+                        active_combat_search += 1;
+                    }
                     let engine_act =
                         engine_combat_action_with_cache(combat, &frame.actions[selected], cache)?;
                     combat_steps += 1;
@@ -744,16 +903,22 @@ fn run_campaign_inner<D: CampaignDriver>(
             let filtered = decision_actions_raw(raw_actions);
             match filtered.as_slice() {
                 [] => break RunStatus::NoRunActions,
-                [single] => single.clone(),
+                [single] => {
+                    strategic_forced += 1;
+                    single.clone()
+                }
                 _ => {
                     let observation = observe_run_with_cache(&run, cache)?;
                     let actions = public_run_actions(&observation)?;
                     let reference = if actions.len() == 1 {
+                        strategic_forced += 1;
                         actions[0].clone()
                     } else if let Some(rp) = replay.as_mut() {
+                        strategic_policy += 1;
                         let idx = rp.take_strategic(&actions)?;
                         actions[idx].clone()
                     } else {
+                        strategic_policy += 1;
                         let drv = driver
                             .as_deref_mut()
                             .ok_or_else(|| "campaign driver is required".to_owned())?;
@@ -819,6 +984,10 @@ fn run_campaign_inner<D: CampaignDriver>(
             starting_deck_size = next.items.deck.len();
             combat_decisions.clear();
             combat_steps = 0;
+            seen_combat_states.clear();
+            active_combat_search = 0;
+            active_combat_forced = 0;
+            active_combat_belief_fallback = 0;
         }
 
         run = next;
@@ -877,6 +1046,34 @@ fn run_campaign_inner<D: CampaignDriver>(
         },
     );
 
+    let unfinished_search = active_combat_search;
+    let unfinished_forced = active_combat_forced;
+    let unfinished_belief_fallback = active_combat_belief_fallback;
+    let diagnostics = RolloutDiagnostics {
+        status,
+        run_phase: run.phase,
+        combat_phase: run.combat.as_ref().map(|c| c.phase),
+        tactical: TacticalDecisionCounts {
+            search: trained_search + unfinished_search,
+            forced: trained_forced + unfinished_forced,
+            belief_fallback: trained_belief_fallback + unfinished_belief_fallback,
+            handoff: handoff_decisions as u64,
+            trained_search,
+            trained_forced,
+            trained_belief_fallback,
+            unfinished_search,
+            unfinished_forced,
+            unfinished_belief_fallback,
+            repeated_states,
+        },
+        strategic: StrategicDecisionCounts {
+            policy: strategic_policy,
+            trained: if complete { strategic_policy } else { 0 },
+            forced: strategic_forced,
+            combat_finishes,
+        },
+    };
+
     Ok(CampaignRunResult {
         status,
         final_run: run,
@@ -894,6 +1091,7 @@ fn run_campaign_inner<D: CampaignDriver>(
         analytics: finished_analytics,
         preview_fallbacks,
         handoff_decisions,
+        diagnostics,
     })
 }
 
@@ -1688,4 +1886,77 @@ fn run_action_ref_elixir_term(r: &RunActionRef) -> ElixirTerm {
 /// Convenience helper returning `FrameOptions::default()`.
 pub fn default_frame_options() -> FrameOptions {
     FrameOptions::default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::catalog::BoardGameCatalog;
+    use std::sync::Arc;
+
+    fn load_catalog() -> Arc<BoardGameCatalog> {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("data")
+            .join("board_game_catalog.json");
+        let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
+        let cat = Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
+        let _ = StaticObservationCache::init_global(&cat);
+        cat
+    }
+
+    #[test]
+    fn combat_obs_key_preserves_public_boundary_under_hidden_draw_permutation() {
+        let bg = load_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&bg).unwrap();
+        let mut run = Run::board_game_seeded(
+            Arc::clone(&bg),
+            crate::run_decks::Character::Ironclad,
+            crate::run::BoardGameOptions {
+                seed: 101,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        for _ in 0..25 {
+            if run.phase == RunPhase::Combat {
+                break;
+            }
+            let acts = run.legal_actions().unwrap();
+            let act = acts
+                .iter()
+                .find(|a| matches!(a, RunAction::EnterRoom(_) | RunAction::BeginCombat))
+                .unwrap_or(&acts[0])
+                .clone();
+            run = run.step(&act).unwrap();
+        }
+        let mut c = run.combat.expect("active combat");
+        while c.phase != CombatPhase::Play {
+            let acts = c.legal_actions().unwrap();
+            let (next, _) = c.step(&acts[0]).unwrap();
+            c = next;
+        }
+        let mut permuted = c.clone();
+        let mut zones = permuted.state.zones(&permuted.player).unwrap().clone();
+        assert!(zones.draw.len() >= 2, "expected concealed draw cards");
+        zones.draw.reverse();
+        assert_ne!(
+            c.state.zones(&c.player).unwrap().draw,
+            zones.draw,
+            "draw pile order should differ after reversal"
+        );
+        permuted.state.put_zones(&permuted.player.clone(), zones).unwrap();
+
+        let mut memo = TriggerMemo::new();
+        let (k1, _) = combat_obs_key(&c, cache, &mut memo).unwrap();
+        let (k2, _) = combat_obs_key(&permuted, cache, &mut memo).unwrap();
+        assert_eq!(
+            k1, k2,
+            "hidden draw pile permutation must not change public combat decision key"
+        );
+    }
 }
