@@ -330,10 +330,13 @@ ambiguous or incomplete observations, and directional reversal.
 - **Cooperative Multiplayer (2–4 Players):** Extend the simulator, unified
   parameter-shared models, and swarm self-play/inspector to cooperative 2–4
   player board-game runs.
-- **`train_worker.mjs` peak RAM at Act II–III + large rounds:** Holding 3
-  Tactical replay rounds in memory can peak at ~750 MB–1.2 GB at 32+ Act II–III
-  campaigns/round (the worker terminates cleanly after each round today); if
-  scaling to 64–128+ campaigns/round, stream/chunk replay decoding by round.
+- **`train_worker.mjs` scaling at Act II–III + large rounds:** Training frames
+  are packed into compact single-`ArrayBuffer` views with cross-episode
+  deduplicated mechanics dictionaries and lazy per-frame token materialization
+  (~91–93% lower peak ArrayBuffers, supporting 64–128 runs/round × 3 replay
+  rounds within ~80–142 MiB; see [Training Memory](TRAINING_MEMORY.md)).
+  Wall-clock CPU time per round (rather than worker RAM) is now the primary
+  practical scaling limit at very large replay windows.
 - **Optional R2 `PUT /blobs/:hash` auth:** Keep `SWARM_BLOBS` unbound unless
   needed; gate `PUT /blobs/:hash` with Cloudflare WAF/Access or signed upload
   tokens before enabling publicly.
