@@ -26,7 +26,10 @@ const learningFields = [
   "series_id", "round", "rounds", "ascension", "width", "layers", "heads", "learning_rate",
   "phase", "eval_runs", "created_at",
 ];
-const optionalLearningFields = ["eval_start_seed", "label"];
+const optionalLearningFields = [
+  "eval_start_seed", "label", "launch_mode", "optimizer_state", "init_seed", "parent_model_revision",
+];
+const launchProvenanceFields = ["launch_mode", "optimizer_state", "init_seed", "parent_model_revision"];
 const summaryFields = [
   "count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii",
   "total_floors", "combats", "combat_wins", "combat_hp", "combat_deck_size", "card_claims", "card_skips",
@@ -98,7 +101,22 @@ function validCampaign(m) {
     Number.isFinite(m.learning_rate) && m.learning_rate >= 1e-5 && m.learning_rate <= 0.1 &&
     positive(m.created_at) && integerIn(m.eval_runs, 0, 256) &&
     (!Object.hasOwn(m, "label") || (typeof m.label === "string" && m.label === m.label.trim() && m.label.length <= 48)) &&
+    validLaunchProvenance(m) &&
     validSeedPlan(m);
+}
+
+function validLaunchProvenance(m) {
+  if (!launchProvenanceFields.some((key) => Object.hasOwn(m, key))) return true;
+  if (m.launch_mode === "fresh") {
+    return m.optimizer_state === "fresh" && Object.hasOwn(m, "init_seed") && nonnegative(m.init_seed) &&
+      !Object.hasOwn(m, "parent_model_revision");
+  }
+  if (m.launch_mode === "resume") {
+    return m.optimizer_state === "restored" && Object.hasOwn(m, "parent_model_revision") &&
+      hex(m.parent_model_revision, 32) && !Object.hasOwn(m, "init_seed") &&
+      (m.phase !== "train" || m.round !== 1 || m.model_revision === m.parent_model_revision);
+  }
+  return false;
 }
 
 export const roundId = (series, round) => `${series}:${round}`;

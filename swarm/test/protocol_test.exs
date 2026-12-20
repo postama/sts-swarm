@@ -196,4 +196,77 @@ defmodule SpireSwarm.ProtocolTest do
     refute Protocol.chunk_completed?(hex, 10)
     refute Protocol.chunk_completed?(nil, 0)
   end
+
+  test "validates launch provenance fields for fresh, resumed, and historical manifests" do
+    {authority, priv} = generate_keypair()
+    round1 = train_body(%{"id" => "series:1", "round" => 1, "start_seed" => 100})
+    parent = String.duplicate("b", 64)
+
+    {:ok, fresh} =
+      Protocol.sign_admin(
+        "manifest",
+        Map.merge(round1, %{
+          "launch_mode" => "fresh",
+          "optimizer_state" => "fresh",
+          "init_seed" => 777
+        }),
+        @room,
+        priv
+      )
+
+    assert :ok = Protocol.verify_admin(fresh, authority)
+
+    {:ok, resumed} =
+      Protocol.sign_admin(
+        "manifest",
+        Map.merge(round1, %{
+          "model_revision" => parent,
+          "launch_mode" => "resume",
+          "optimizer_state" => "restored",
+          "parent_model_revision" => parent
+        }),
+        @room,
+        priv
+      )
+
+    assert :ok = Protocol.verify_admin(resumed, authority)
+
+    {:ok, resumed_round2} =
+      Protocol.sign_admin(
+        "manifest",
+        train_body(%{
+          "launch_mode" => "resume",
+          "optimizer_state" => "restored",
+          "parent_model_revision" => parent
+        }),
+        @room,
+        priv
+      )
+
+    assert :ok = Protocol.verify_admin(resumed_round2, authority)
+
+    {:ok, historical} = Protocol.sign_admin("manifest", round1, @room, priv)
+    assert :ok = Protocol.verify_admin(historical, authority)
+
+    invalid_manifests = [
+      Map.put(fresh, "optimizer_state", "restored"),
+      Map.put(fresh, "init_seed", -1),
+      Map.put(fresh, "parent_model_revision", parent),
+      Map.put(resumed, "optimizer_state", "fresh"),
+      Map.put(resumed, "init_seed", 1),
+      Map.put(resumed, "parent_model_revision", "not-hex"),
+      Map.put(resumed, "model_revision", @revision),
+      Map.put(historical, "launch_mode", "fresh"),
+      Map.put(historical, "init_seed", 101),
+      Map.put(historical, "parent_model_revision", parent),
+      Map.put(historical, "optimizer_state", "fresh")
+    ]
+
+    for invalid <- invalid_manifests do
+      assert {:error, :invalid_message} = Protocol.validate(invalid)
+    end
+
+    refute Protocol.same_manifest?(fresh, Map.put(fresh, "init_seed", 778))
+    refute Protocol.same_manifest?(resumed, Map.put(resumed, "parent_model_revision", @revision))
+  end
 end

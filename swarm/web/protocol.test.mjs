@@ -129,3 +129,46 @@ test("a result requires a consistent single-campaign summary", () => {
     assert.throws(() => validate({ ...result, summary: invalid }), /invalid_message/);
   }
 });
+
+test("launch provenance fields enforce fresh and resume consistency while allowing historical manifests", async () => {
+  const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const round1 = { ...train, id: "series:1", round: 1, start_seed: 100 };
+  const parent = "b".repeat(64);
+
+  const fresh = await signAdmin("manifest", {
+    ...round1, launch_mode: "fresh", optimizer_state: "fresh", init_seed: 777,
+  }, room, privateKey);
+  assert.equal(validate(fresh).init_seed, 777);
+
+  const resumed = await signAdmin("manifest", {
+    ...round1, model_revision: parent, launch_mode: "resume", optimizer_state: "restored",
+    parent_model_revision: parent,
+  }, room, privateKey);
+  assert.equal(validate(resumed).parent_model_revision, parent);
+
+  const resumedRound2 = await signAdmin("manifest", {
+    ...train, launch_mode: "resume", optimizer_state: "restored", parent_model_revision: parent,
+  }, room, privateKey);
+  assert.equal(validate(resumedRound2).parent_model_revision, parent);
+
+  const historical = await signAdmin("manifest", round1, room, privateKey);
+  assert.equal(validate(historical).launch_mode, undefined);
+
+  for (const invalid of [
+    { ...fresh, optimizer_state: "restored" },
+    { ...fresh, init_seed: -1 },
+    { ...fresh, parent_model_revision: parent },
+    { ...resumed, optimizer_state: "fresh" },
+    { ...resumed, init_seed: 1 },
+    { ...resumed, parent_model_revision: "not-hex" },
+    { ...resumed, model_revision: revision },
+    { ...historical, launch_mode: "fresh" },
+    { ...historical, init_seed: 101 },
+    { ...historical, parent_model_revision: parent },
+    { ...historical, optimizer_state: "fresh" },
+  ]) {
+    assert.throws(() => validate(invalid), /invalid_message/);
+  }
+  assert(!sameManifest(fresh, { ...fresh, init_seed: 778 }));
+  assert(!sameManifest(resumed, { ...resumed, parent_model_revision: revision }));
+});

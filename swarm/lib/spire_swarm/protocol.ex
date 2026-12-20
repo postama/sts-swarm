@@ -36,7 +36,8 @@ defmodule SpireSwarm.Protocol do
   @campaign_fields ~w(model_revision simulations character strategic_replay_rounds tactical_replay_rounds)
   @strategic_report_fields ~w(strategic_initial_loss strategic_epochs strategic_examples strategic_optimizer_steps analytics_revision)
   @learning_fields ~w(series_id round rounds ascension width layers heads learning_rate phase eval_runs created_at)
-  @optional_learning_fields ~w(eval_start_seed label)
+  @launch_provenance_fields ~w(launch_mode optimizer_state init_seed parent_model_revision)
+  @optional_learning_fields ~w(eval_start_seed label) ++ @launch_provenance_fields
   @summary_fields ~w(count wins losses truncated hp decisions act_ii act_iii total_floors combats combat_wins combat_hp combat_deck_size card_claims card_skips)
   @sync_entry_fields ~w(status revision completed trained)
 
@@ -419,7 +420,33 @@ defmodule SpireSwarm.Protocol do
       positive?(m["created_at"]) and
       integer_in?(m["eval_runs"], 0, 256) and
       valid_optional_label?(m) and
+      valid_launch_provenance?(m) and
       valid_seed_plan?(m)
+  end
+
+  defp valid_launch_provenance?(m) do
+    if Enum.any?(@launch_provenance_fields, &Map.has_key?(m, &1)) do
+      case m["launch_mode"] do
+        "fresh" ->
+          m["optimizer_state"] == "fresh" and
+            Map.has_key?(m, "init_seed") and
+            nonnegative?(m["init_seed"]) and
+            not Map.has_key?(m, "parent_model_revision")
+
+        "resume" ->
+          m["optimizer_state"] == "restored" and
+            Map.has_key?(m, "parent_model_revision") and
+            hex?(m["parent_model_revision"], 32) and
+            not Map.has_key?(m, "init_seed") and
+            (m["phase"] != "train" or m["round"] != 1 or
+               m["model_revision"] == m["parent_model_revision"])
+
+        _ ->
+          false
+      end
+    else
+      true
+    end
   end
 
   defp valid_optional_label?(m) do
