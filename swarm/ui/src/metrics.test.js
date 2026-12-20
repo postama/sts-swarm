@@ -93,7 +93,11 @@ test("comparison aggregates by series and shows metrics only when the latest tra
     round("disabled", 1, { evalRuns: 0, completedAt: 5000 }),
   ]), 2, []);
   const [done, pending, disabled] = data.rows;
-  assert.deepEqual(done, {
+  assert.equal(done.provenance.launchMode, "unavailable");
+  assert.equal(done.provenance.ascension, 2);
+  assert.equal(done.provenance.search.simulations, 1);
+  const { provenance: _doneProvenance, ...doneSummary } = done;
+  assert.deepEqual(doneSummary, {
     seriesId: "done", label: "Full-run self-play · Ascension 2 · done", latestRound: "done:2",
     config: { width: 20, layers: 2, heads: 4, learningRate: 0.002, simulations: 1, evalRuns: 2, evalStartSeed: 1000 },
     roundsCompleted: 1, roundsTotal: 2, runsCompleted: 3, runsTotal: 4, elapsedSeconds: 1,

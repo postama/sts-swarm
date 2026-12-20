@@ -2,7 +2,7 @@
   import CharacterMark from "./CharacterMark.svelte";
   import LineChart from "./LineChart.svelte";
   import { characterBadges } from "./entity_meta.js";
-  import { downloadJson, experimentExport, experimentMarkdown } from "./experiment_export.js";
+  import { buildProvenance, downloadJson, experimentExport, experimentMarkdown } from "./experiment_export.js";
   import { runIdentity } from "./experiment_research.js";
   import { chartMetrics, convergenceData, gameplayStats, metricsFor, runStatus,
     seriesPreset, seriesTitle, shortExperiment, statusTone, summary, trainingLosses } from "./metrics.js";
@@ -15,10 +15,15 @@
   let status = $derived(run.trainingError ? "Training error" : runStatus(run, report.compute));
   let chart = $derived(convergenceData(manifest, run.results, metric));
   let ordered = $derived(run.results.toSorted((a, b) => a.chunk_index - b.chunk_index));
+  let exportContext = $derived({
+    experiments: report.experiments,
+    runtime: { engineVersion: report.engineVersion, rustWasmSha256: report.rustWasmSha256 },
+  });
+  let provenance = $derived(buildProvenance(manifest, exportContext));
 
   async function copySummary() {
     try {
-      await navigator.clipboard.writeText(experimentMarkdown(experimentExport(run, report.compute)));
+      await navigator.clipboard.writeText(experimentMarkdown(experimentExport(run, report.compute, exportContext)));
       exportNotice = "Summary copied.";
     } catch {
       exportNotice = "Could not copy the summary. Check your clipboard permissions.";
@@ -26,7 +31,7 @@
   }
 
   function downloadExperiment() {
-    const data = experimentExport(run, report.compute);
+    const data = experimentExport(run, report.compute, exportContext);
     downloadJson(`${manifest.workload}-${shortExperiment(manifest.id)}.json`, JSON.stringify(data, null, 2) + "\n");
   }
 </script>
@@ -117,9 +122,15 @@
   {/if}
   <dl>
     <div><dt>Architecture</dt><dd>Width {manifest.width} · Depth {manifest.layers} · Heads {manifest.heads}</dd></div>
+    <div><dt>Launch mode</dt><dd>{provenance.launchMode} · optimizer {provenance.optimizerState}</dd></div>
+    {#if provenance.launchMode === "fresh"}
+      <div><dt>Initialization seed</dt><dd>{provenance.seeds.initSeed}</dd></div>
+    {:else if provenance.launchMode === "resume"}
+      <div><dt>Parent checkpoint</dt><dd class="font-mono">{provenance.parentModelRevision}</dd></div>
+    {/if}
     <div><dt>Search and learning rate</dt><dd>{manifest.simulations} MCTS simulations · {manifest.learning_rate}</dd></div>
     <div><dt>Start seed</dt><dd>{manifest.start_seed}</dd></div>
-    <div><dt>Held-out evaluation</dt><dd>{manifest.eval_runs ? `${manifest.eval_runs} runs from seed ${manifest.eval_start_seed}` : "Off"}</dd></div>
+    <div><dt>Held-out evaluation</dt><dd>{manifest.eval_runs ? `${manifest.eval_runs} runs from seed ${manifest.eval_start_seed} (${provenance.heldOutCoverage.status})` : "Off"}</dd></div>
     {#each trainingLosses(run.training) as [label, value]}<div><dt>{label}</dt><dd>{value?.toFixed(4) ?? "—"}</dd></div>{/each}
     <div><dt>Round identifier</dt><dd class="font-mono">{manifest.id}</dd></div>
     <div><dt>Series identifier</dt><dd class="font-mono">{manifest.series_id}</dd></div>

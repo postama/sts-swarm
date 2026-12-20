@@ -1,18 +1,22 @@
 import { evalSeedText, formatElapsed, runStatus, summary, trainingLosses, workloadName } from "./metrics.js";
+import { buildProvenance } from "./provenance.js";
+
+export { buildProvenance };
 
 const percent = (part, total) => total ? 100 * part / total : null;
 const decimal = (value, places = 1) => value?.toFixed(places) ?? "—";
 const percentText = (value) => value == null ? "—" : `${decimal(value)}%`;
 
-export function experimentExport(run, peers) {
+export function experimentExport(run, peers, context = {}) {
   const { manifest, lifecycle, results, training, elapsedSeconds = null } = run;
   const chunks = results.toSorted((a, b) => a.chunk_index - b.chunk_index);
   const counts = new Map();
   for (const { peer_id } of chunks) counts.set(peer_id, (counts.get(peer_id) ?? 0) + 1);
   const metrics = summary(chunks);
   const [strategicLoss = null, tacticalLoss = null] = trainingLosses(training).map(([, loss]) => loss);
+  const provenance = buildProvenance(manifest, context);
   return {
-    manifest, lifecycle, status: runStatus(run, peers),
+    manifest, lifecycle, provenance, status: runStatus(run, peers),
     aggregate: {
       ...metrics, chunksCompleted: chunks.length, chunksTotal: manifest.chunk_count,
       actIIPercent: percent(metrics.act_ii, metrics.count),
@@ -26,11 +30,31 @@ export function experimentExport(run, peers) {
   };
 }
 
-export function experimentMarkdown({ manifest, aggregate, status, perPeer }) {
+export function experimentMarkdown({ manifest, provenance, aggregate, status, perPeer }) {
   const { id, start_seed: start, chunk_count: count, model_revision: model } = manifest;
   const end = start + (count - 1);
   const winRate = percentText(aggregate.win);
   const meanHp = decimal(aggregate.meanHp);
+  const prov = provenance ?? buildProvenance(manifest);
+  const provenanceLines = [
+    "", "### Provenance", "",
+    `- Launch mode: ${prov.launchMode}`,
+    `- Optimizer state: ${prov.optimizerState}`,
+    ...(prov.launchMode === "fresh"
+      ? [`- Initialization seed: ${prov.seeds.initSeed}`]
+      : prov.launchMode === "resume"
+        ? [`- Parent checkpoint: \`${prov.parentModelRevision}\``]
+        : [`- Parent checkpoint: ${prov.parentModelRevision}`, `- Initialization seed: ${prov.seeds.initSeed}`]),
+    `- Series initial model: ${prov.initialModelRevision === "unavailable" ? "unavailable" : `\`${prov.initialModelRevision}\``}`,
+    `- Training start seed: ${prov.seeds.trainingStartSeed}`,
+    `- Held-out evaluation: ${prov.seeds.evalRuns === 0 ? "Off" : prov.seeds.evalRuns === "unavailable" ? "unavailable" : `${prov.seeds.evalRuns} runs from ${prov.seeds.evalStartSeed}`} (coverage: ${prov.heldOutCoverage.status})`,
+    `- Character / Ascension: ${prov.character} · Ascension ${prov.ascension}`,
+    `- Search: ${prov.search.simulations} sims · depth ${prov.search.depth} · exploration ${prov.search.exploration}`,
+    `- Engine version: ${prov.engine.version === "unavailable" ? "unavailable" : `\`${prov.engine.version}\``}`,
+    `- Rust WASM SHA-256: ${prov.engine.rustWasmSha256 === "unavailable" ? "unavailable" : `\`${prov.engine.rustWasmSha256}\``}`,
+    `- Schema versions: tactical v${prov.schema.tacticalVersion} (${prov.schema.tacticalVocabSize} vocab), strategic v${prov.schema.strategicVersion} (${prov.schema.strategicVocabSize} vocab)`,
+    `- Trainer: ${prov.trainer.mode} (revision: ${prov.trainer.revision})`,
+  ];
   return [
     `## ${workloadName} experiment`, "",
     `- Experiment ID: \`${id}\``,
@@ -51,6 +75,7 @@ export function experimentMarkdown({ manifest, aggregate, status, perPeer }) {
     `- Tactical loss: ${decimal(aggregate.tacticalLoss, 4)}`,
     `- Elapsed seconds: ${decimal(aggregate.elapsedSeconds)}`,
     `- Elapsed sims/s: ${aggregate.simsPerSec?.toPrecision(3) ?? "—"}`,
+    ...provenanceLines,
     "", "### Chunks per peer", "",
     ...(perPeer.length ? perPeer.map(({ peerId, chunks }) => `- \`${peerId}\`: ${chunks}`) : ["No results yet."]),
     "",

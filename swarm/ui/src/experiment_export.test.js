@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { decode, encode, signAdmin } from "../../web/protocol.mjs";
 import { comparisonJson, comparisonMarkdown, experimentExport, experimentMarkdown } from "./experiment_export.js";
+import { prepareExtensionManifest } from "./experiment_launch.js";
 
 const run = {
   manifest: {
@@ -69,4 +71,112 @@ test("comparison exports preserve workload, Ascension, and every row, escaping M
     "1.5 min", "Mean Floors 10.1<br>Act II 75.0% · Act III 25.0%<br>Win 12.5%",
     "Strategic loss -0.1250<br>Tactical loss 0.5000", "Pending<br>series-two", "| — | — | Eval queued |",
   ]) assert.ok(markdown.includes(text), text);
+});
+
+test("historical exports explicitly mark unavailable provenance fields", () => {
+  const data = experimentExport(run, []);
+  assert.equal(data.provenance.launchMode, "unavailable");
+  assert.equal(data.provenance.parentModelRevision, "unavailable");
+  assert.equal(data.provenance.optimizerState, "unavailable");
+  assert.equal(data.provenance.seeds.initSeed, "unavailable");
+  assert.equal(data.provenance.engine.version, "unavailable");
+  assert.equal(data.provenance.engine.rustWasmSha256, "unavailable");
+  assert.equal(data.provenance.trainer.revision, "unavailable");
+  assert.equal(data.provenance.trainer.pinned, false);
+  const markdown = experimentMarkdown(data);
+  assert.match(markdown, /- Launch mode: unavailable/);
+  assert.match(markdown, /- Optimizer state: unavailable/);
+  assert.match(markdown, /- Parent checkpoint: unavailable/);
+  assert.match(markdown, /- Initialization seed: unavailable/);
+});
+
+test("fresh and resumed exports survive persistence reload and series extension", async () => {
+  const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const engineVersion = "e".repeat(64);
+  const rustWasmSha256 = "f".repeat(64);
+  const freshInitModel = "1".repeat(64);
+  const trainedParent = "2".repeat(64);
+  const childAfterRound1 = "3".repeat(64);
+
+  const freshManifest = await signAdmin("manifest", {
+    id: "fresh:1", series_id: "fresh", round: 1, rounds: 1, phase: "train",
+    workload: "campaign_self_play", start_seed: 101, chunk_size: 1, chunk_count: 4,
+    engine_version: engineVersion, model_revision: freshInitModel, simulations: 8,
+    ascension: 2, width: 16, heads: 2, layers: 1, learning_rate: 0.003,
+    eval_runs: 4, eval_start_seed: 1_000_000, character: "ironclad",
+    strategic_replay_rounds: 1, tactical_replay_rounds: 3,
+    launch_mode: "fresh", optimizer_state: "fresh", init_seed: 777,
+  }, "experiments", privateKey);
+
+  const resumedManifest = await signAdmin("manifest", {
+    id: "resumed:1", series_id: "resumed", round: 1, rounds: 1, phase: "train",
+    workload: "campaign_self_play", start_seed: 201, chunk_size: 1, chunk_count: 4,
+    engine_version: engineVersion, model_revision: trainedParent, simulations: 8,
+    ascension: 2, width: 16, heads: 2, layers: 1, learning_rate: 0.003,
+    eval_runs: 4, eval_start_seed: 1_000_000, character: "ironclad",
+    strategic_replay_rounds: 1, tactical_replay_rounds: 3,
+    launch_mode: "resume", optimizer_state: "restored", parent_model_revision: trainedParent,
+  }, "experiments", privateKey);
+
+  // Simulate persistence reload via wire encode/decode (same path LocalStore uses).
+  const reloadedFresh = {
+    manifest: decode(encode(freshManifest)),
+    lifecycle: { status: "active", revision: 0 },
+    results: [],
+    training: { model_revision: trainedParent, epochs: [[0.5], [0.4]], strategic_epochs: [[0.2]] },
+  };
+  const reloadedResumed = {
+    manifest: decode(encode(resumedManifest)),
+    lifecycle: { status: "active", revision: 0 },
+    results: [],
+    training: { model_revision: childAfterRound1, epochs: [[0.3], [0.2]], strategic_epochs: [[0.1]] },
+  };
+
+  // Extend the resumed series by 1 round after reload.
+  const extendedRaw = prepareExtensionManifest(
+    reloadedResumed.manifest, reloadedResumed.training, 1, [reloadedFresh, reloadedResumed],
+  );
+  const extendedSigned = await signAdmin("manifest", extendedRaw, "experiments", privateKey);
+  const reloadedExtended = {
+    manifest: decode(encode(extendedSigned)),
+    lifecycle: { status: "active", revision: 0 },
+    results: [],
+  };
+
+  const allExperiments = [reloadedFresh, reloadedResumed, reloadedExtended];
+  const runtime = { engineVersion, rustWasmSha256 };
+
+  const freshExport = experimentExport(reloadedFresh, [], { experiments: allExperiments, runtime });
+  assert.equal(freshExport.provenance.launchMode, "fresh");
+  assert.equal(freshExport.provenance.optimizerState, "fresh");
+  assert.equal(freshExport.provenance.parentModelRevision, null);
+  assert.equal(freshExport.provenance.seeds.initSeed, 777);
+  assert.equal(freshExport.provenance.seeds.trainingStartSeed, 101);
+  assert.equal(freshExport.provenance.heldOutCoverage.status, "disjoint");
+  assert.equal(freshExport.provenance.character, "ironclad");
+  assert.equal(freshExport.provenance.ascension, 2);
+  assert.equal(freshExport.provenance.search.simulations, 8);
+  assert.equal(freshExport.provenance.engine.version, engineVersion);
+  assert.equal(freshExport.provenance.engine.rustWasmSha256, rustWasmSha256);
+
+  const resumedExport = experimentExport(reloadedResumed, [], { experiments: allExperiments, runtime });
+  assert.equal(resumedExport.provenance.launchMode, "resume");
+  assert.equal(resumedExport.provenance.optimizerState, "restored");
+  assert.equal(resumedExport.provenance.parentModelRevision, trainedParent);
+  assert.equal(resumedExport.provenance.startingModelRevision, trainedParent);
+  assert.equal(resumedExport.provenance.seeds.initSeed, null);
+  assert.equal(resumedExport.provenance.heldOutCoverage.status, "disjoint");
+  assert.deepEqual(resumedExport.provenance.heldOutCoverage.ancestorRanges, [
+    { seriesId: "fresh", upToRound: 1, start: 101, end: 104 },
+  ]);
+
+  const extendedExport = experimentExport(reloadedExtended, [], { experiments: allExperiments, runtime });
+  assert.equal(extendedExport.provenance.launchMode, "resume");
+  assert.equal(extendedExport.provenance.optimizerState, "restored");
+  assert.equal(extendedExport.provenance.parentModelRevision, trainedParent);
+  assert.equal(extendedExport.provenance.initialModelRevision, trainedParent);
+  assert.equal(extendedExport.provenance.startingModelRevision, childAfterRound1);
+  assert.equal(extendedExport.provenance.seeds.trainingStartSeed, 201);
+  assert.equal(extendedExport.provenance.seeds.roundStartSeed, 205);
+  assert.equal(extendedExport.provenance.heldOutCoverage.status, "disjoint");
 });

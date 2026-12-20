@@ -36,7 +36,11 @@
   let overviewChoices = $state({});
   let overviewMetric = $derived(overviewChoices[chartSource] ?? metricsFor()[0]);
   let series = $derived(overlayData(groups, overviewMetric, chartSource, chartAxis));
-  let comparison = $derived(comparisonData(groups, chartAscension, report.compute));
+  let comparisonContext = $derived({
+    experiments: report.experiments,
+    runtime: { engineVersion: report.engineVersion, rustWasmSha256: report.rustWasmSha256 },
+  });
+  let comparison = $derived(comparisonData(groups, chartAscension, report.compute, comparisonContext));
   let comparisonNotice = $state();
   let seriesCards = $derived(groups.map((group, index) => ({
     ...group, row: comparison.rows[index], result: seriesResult(group.rounds),
@@ -55,7 +59,7 @@
     if (!selected) return;
     const { series_id, ascension } = selected.manifest;
     const [group] = groupSeries(report.experiments.filter(({ manifest }) => manifest.series_id === series_id));
-    return { ...group, row: comparisonData([group], ascension, report.compute).rows[0] };
+    return { ...group, row: comparisonData([group], ascension, report.compute, comparisonContext).rows[0] };
   });
   let extensionError = $state();
   const expanded = new SvelteSet();

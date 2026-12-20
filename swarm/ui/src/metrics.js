@@ -1,4 +1,5 @@
 import { characterBadges } from "./entity_meta.js";
+import { buildProvenance } from "./provenance.js";
 
 export const workloadName = "Full-Run Self-Play";
 
@@ -248,11 +249,14 @@ function seriesStatus(latest, evaluation, roundsCompleted, roundsTotal, peers) {
   return roundsCompleted === roundsTotal ? "Complete" : "Queued";
 }
 
-export function comparisonData(groups, ascension, peers) {
+export function comparisonData(groups, ascension, peers, context = {}) {
+  const experiments = context.experiments ?? groups.flatMap(({ rounds }) =>
+    rounds.flatMap(({ run, evaluation }) => [run, evaluation].filter(Boolean)));
   const rows = groups.map(({ id, manifest, rounds, label }) => {
     const latest = rounds.at(-1);
     const latestRound = (latest.run ?? latest.evaluation).manifest.id;
     const latestTrain = rounds.findLast(({ run }) => run)?.run.manifest;
+    const firstTrain = rounds.find(({ round, run }) => round === 1 && run)?.run.manifest;
     const trained = rounds.findLast(({ run }) => run?.training);
     const evalRound = manifest.eval_runs ? trained : undefined;
     const total = hasEval(evalRound) ? summary(evalRound.evaluation.results) : null;
@@ -271,6 +275,7 @@ export function comparisonData(groups, ascension, peers) {
         learningRate: manifest.learning_rate ?? null, simulations: manifest.simulations ?? null,
         evalRuns: manifest.eval_runs ?? 0, evalStartSeed: manifest.eval_runs ? manifest.eval_start_seed : null,
       },
+      provenance: buildProvenance(firstTrain ?? latestTrain ?? manifest, { experiments, runtime: context.runtime }),
       roundsCompleted, roundsTotal, runsCompleted: latest.runs,
       runsTotal: latestTrain ? plannedRuns(latestTrain) * roundsTotal : null,
       elapsedSeconds: trained?.elapsedSeconds ?? null,
