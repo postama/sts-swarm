@@ -1,74 +1,314 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { sha256 } from "./blobs.mjs";
-import { encodeBrowserModel } from "./browser_model.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
-import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel, freshCampaignModel } from "./campaign_model.mjs";
-import { ManifestState, pinAuthority, signAdmin, toHex, validate } from "./protocol.mjs";
+import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "./campaign_model.mjs";
+import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 
-test("all-truncated campaign rounds publish a revision and continue Tactical training", async () => {
-  const room = "campaign";
-  const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
-  const authority = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", keys.publicKey)));
-  const settings = {
-    series_id: "series", rounds: 2, phase: "train", workload: "campaign_self_play", engine_version: "test",
-    chunk_size: 1, chunk_count: 1, character: "ironclad", ascension: 0, simulations: 1, eval_runs: 0,
-    tactical_replay_rounds: 3, strategic_replay_rounds: 1, width: 8, layers: 1, heads: 1, learning_rate: 0.001,
-  };
-  const schema = campaignSchemaFor(settings);
-  const initial = decodeCampaignModel(freshCampaignModel(42, schema), schema);
-  initial.strategic.optimizer.step = 7;
-  initial.strategic.optimizer.first[0] = -0.25;
-  initial.strategic.optimizer.second[0] = 0.5;
-  let model = encodeCampaignModel(
-    encodeBrowserModel(initial.strategic.weights, initial.strategic.optimizer, schema.strategic),
-    encodeBrowserModel(initial.tactical.weights, initial.tactical.optimizer, schema),
-  );
+const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
+await initWasm({ module_or_path: wasmBytes });
+warmup_catalog();
 
-  const messages = [];
-  globalThis.self = { postMessage: (data) => messages.push(data) };
-  try {
+const defaultArch = { width: 16, heads: 2, layers: 1 };
+const defaultSchema = campaignSchemaFor(defaultArch);
+
+let workerLoaded = false;
+let workerHandler = null;
+let currentListener = null;
+
+async function runTrainWorker({ model, chunks, seed, manifest }) {
+  if (!workerLoaded) {
+    globalThis.self = {
+      postMessage(msg) {
+        currentListener?.(msg);
+      },
+    };
     await import("./train_worker.mjs");
-    const zeros = (size) => Array(size).fill(0);
-    const frame = [[[zeros(28), 0], [zeros(28), 0]], [1], [[zeros(24), 0, [], [zeros(22)], [0]]]];
-    const analytics = { character: "ironclad", cards: {}, relics: [], campfire: [0, 0], elites: [0, 0], shops: [0, 0], killed_by: null };
-    const chunks = [];
-
-    for (const round of [1, 2]) {
-      const manifest = await signAdmin("manifest", {
-        ...settings, id: `series:${round}`, round, start_seed: 100 + round, model_revision: await sha256(model),
-      }, room, keys.privateKey);
-      const summary = { count: 1, wins: 0, losses: 0, truncated: 1, combats: 2 - round, total_floors: 1 };
-      const tactical = round === 1 ? [{ value: [1, 0.5], frames: [[frame, [1], 0]] }] : [];
-      const episode = [manifest.start_seed, summary, [0], tactical, [[]], analytics];
-      const bytes = encodeCampaignExperience(manifest, 0, gzipSync(JSON.stringify(episode)).toString("base64"));
-      chunks.push({ bytes, manifest, result: { chunk_index: 0, summary } });
-      messages.length = 0;
-      await self.onmessage({ data: { model, chunks, seed: manifest.start_seed, manifest } });
-
-      const { bytes: trained, analyticsBytes, ...fields } = messages.at(-1);
-      assert.equal(fields.error, undefined);
-      assert.deepEqual(messages.slice(0, -1).map(({ brain }) => brain), Array(3).fill("Tactical"));
-      assert.equal(fields.strategic_examples, 0);
-      assert.deepEqual(fields.strategic_epochs, []);
-      assert.equal(fields.strategic_optimizer_steps, 7);
-      assert.equal(fields.examples, 1);
-      assert(fields.optimizer_steps > decodeCampaignModel(model, schema).tactical.optimizer.step);
-      assert.deepEqual(decodeCampaignModel(trained, schema).strategic, initial.strategic);
-
-      const report = await signAdmin("training", {
-        ...fields, manifest_id: manifest.id, model_revision: await sha256(trained),
-        analytics_revision: await sha256(analyticsBytes),
-      }, room, keys.privateKey);
-      assert.equal(validate({ ...report, strategic_optimizer_steps: 0 }).strategic_optimizer_steps, 0);
-      assert.throws(() => validate({ ...report, strategic_examples: 1 }), /invalid_message/);
-      assert.throws(() => validate({ ...report, strategic_optimizer_steps: -1 }), /invalid_message/);
-      const state = await ManifestState.create(manifest, authority);
-      assert(await state.acceptTraining(report));
-      model = trained;
-    }
+    workerHandler = globalThis.self.onmessage;
+    workerLoaded = true;
+  }
+  const progress = [];
+  const done = Promise.withResolvers();
+  currentListener = (msg) => {
+    if (msg.error) done.reject(new Error(msg.error));
+    else if (msg.epoch) progress.push(msg);
+    else done.resolve(msg);
+  };
+  try {
+    await workerHandler({ data: { model: model.slice(0), chunks, seed, manifest } });
+    const result = await done.promise;
+    return { result, progress };
   } finally {
-    delete globalThis.self;
+    currentListener = null;
+  }
+}
+
+async function makeRoundChunks({ seriesId, round, rounds, startSeed, count, modelBytes, replayRounds = 3, character = "all" }) {
+  const modelRevision = await sha256(modelBytes);
+  const modelU8 = new Uint8Array(modelBytes);
+  const manifest = {
+    id: `${seriesId}:r${round}`,
+    series_id: seriesId,
+    round,
+    rounds,
+    phase: "train",
+    workload: "campaign_self_play",
+    chunk_size: 1,
+    chunk_count: count,
+    start_seed: startSeed,
+    ascension: 0,
+    character,
+    simulations: 1,
+    ...defaultArch,
+    learning_rate: 0.003,
+    tactical_replay_rounds: replayRounds,
+    strategic_replay_rounds: 1,
+    model_revision: modelRevision,
+  };
+  const chunks = [];
+  for (let i = 0; i < count; i++) {
+    const seed = startSeed + i;
+    const { raw, summary } = JSON.parse(
+      run_campaign(
+        JSON.stringify({ seed, simulations: 1, ascension: 0, evaluation: false, character, ...defaultArch }),
+        modelU8,
+      ),
+    );
+    const gz = gzipSync(Buffer.from(raw, "utf8")).toString("base64");
+    chunks.push({
+      bytes: encodeCampaignExperience(manifest, i, gz),
+      manifest,
+      result: { chunk_index: i, summary },
+      raw,
+    });
+  }
+  return { manifest, chunks };
+}
+
+test("single-round multi-character training matches authoritative baseline digests and losses", async () => {
+  const modelBytes = freshCampaignModel(101, defaultSchema);
+  const { manifest, chunks } = await makeRoundChunks({
+    seriesId: "parity-single",
+    round: 1,
+    rounds: 1,
+    startSeed: 101,
+    count: 4,
+    modelBytes,
+    replayRounds: 1,
+  });
+  const { result, progress } = await runTrainWorker({
+    model: modelBytes,
+    chunks: chunks.map(({ bytes, manifest: m, result: r }) => ({ bytes: bytes.slice(), manifest: m, result: r })),
+    seed: manifest.start_seed,
+    manifest,
+  });
+
+  const modelDigest = await sha256(result.bytes);
+  const analyticsDigest = await sha256(result.analyticsBytes);
+
+  assert.equal(progress.length, 6);
+  assert.deepEqual(progress.map((p) => [p.brain, p.epoch]), [
+    ["Strategic", 1], ["Strategic", 2], ["Strategic", 3],
+    ["Tactical", 1], ["Tactical", 2], ["Tactical", 3],
+  ]);
+
+  assert.equal(result.examples, 254);
+  assert.equal(result.optimizer_steps, 48);
+  assert.equal(result.strategic_examples, 35);
+  assert.equal(result.strategic_optimizer_steps, 9);
+  assert.equal(modelDigest, "32b5972b58c7ca6779c233416fbf563e9b15305e36ebdb2ceef49387b0499012");
+  assert.equal(analyticsDigest, "4bebb629c9005c2bb75ac16533f528b0898943f809c2c6ef4667d2d9cc285a6d");
+  assert.equal(result.initial_loss, 1.886796579179259);
+  assert.deepEqual(result.epochs.map(([loss]) => loss), [
+    1.3973307577171308,
+    1.3628177233473326,
+    1.2427641351112364,
+  ]);
+  assert.equal(result.strategic_initial_loss, 0.150741255090503);
+  assert.deepEqual(result.strategic_epochs.map(([loss]) => loss), [
+    0.028314236910332743,
+    -0.0012513916468902297,
+    -0.006294147890566462,
+  ]);
+});
+
+test("three-round replay continuing from trained optimizer state matches authoritative baseline", async () => {
+  const fresh = freshCampaignModel(201, defaultSchema);
+  const r1 = await makeRoundChunks({ seriesId: "parity-3r", round: 1, rounds: 3, startSeed: 201, count: 4, modelBytes: fresh });
+  const trained1 = await runTrainWorker({
+    model: fresh,
+    chunks: r1.chunks.map(({ bytes, manifest: m, result: r }) => ({ bytes: bytes.slice(), manifest: m, result: r })),
+    seed: r1.manifest.start_seed,
+    manifest: r1.manifest,
+  });
+  const m1 = trained1.result.bytes;
+  const decoded1 = decodeCampaignModel(m1, defaultSchema);
+  assert(decoded1.tactical.optimizer.step > 0);
+  assert(decoded1.strategic.optimizer.step > 0);
+
+  const r2 = await makeRoundChunks({ seriesId: "parity-3r", round: 2, rounds: 3, startSeed: 205, count: 4, modelBytes: m1 });
+  const r3 = await makeRoundChunks({ seriesId: "parity-3r", round: 3, rounds: 3, startSeed: 209, count: 4, modelBytes: m1 });
+  const allChunks = [...r1.chunks, ...r2.chunks, ...r3.chunks].map(({ bytes, manifest: m, result: r }) => ({
+    bytes: bytes.slice(),
+    manifest: m,
+    result: r,
+  }));
+
+  const trained3 = await runTrainWorker({
+    model: m1,
+    chunks: allChunks,
+    seed: r3.manifest.start_seed,
+    manifest: r3.manifest,
+  });
+
+  const modelDigest = await sha256(trained3.result.bytes);
+  const analyticsDigest = await sha256(trained3.result.analyticsBytes);
+
+  assert.equal(modelDigest, "c7884c19b22f83b80c616351d0cada2e0b488122c1808c0fafa00d7d7a2411e7");
+  assert.equal(analyticsDigest, "45aa636b6f9b1d8905f8c3f2ee799dbb7414fb11cbfa29a4f398fd592f38e92e");
+  assert.equal(trained3.result.examples, 619);
+  assert.equal(trained3.result.optimizer_steps, 165);
+  assert.equal(trained3.result.strategic_examples, 11);
+  assert.equal(trained3.result.strategic_optimizer_steps, 9);
+  assert.equal(trained3.result.initial_loss, 1.5697083244500214);
+  assert.deepEqual(trained3.result.epochs.map(([loss]) => loss), [
+    1.2418004196393293,
+    1.1708638146870198,
+    1.1349071732098313,
+  ]);
+  assert.equal(trained3.result.strategic_initial_loss, 0.015807879452068963);
+  assert.deepEqual(trained3.result.strategic_epochs.map(([loss]) => loss), [
+    0.004615669479887513,
+    -0.003094441682710003,
+    -0.006747035141825589,
+  ]);
+});
+
+test("truncated current-round campaigns skip Strategic updates while training Tactical", async () => {
+  const modelBytes = freshCampaignModel(301, defaultSchema);
+  const { manifest, chunks } = await makeRoundChunks({
+    seriesId: "parity-trunc",
+    round: 1,
+    rounds: 1,
+    startSeed: 301,
+    count: 2,
+    modelBytes,
+    replayRounds: 1,
+  });
+
+  const truncatedChunks = chunks.map(({ manifest: m, result: r, raw }, idx) => {
+    const record = JSON.parse(raw);
+    const [seed, summary, strategic, tactical, dictionary, analytics] = record;
+    const truncSummary = { ...summary, truncated: 1, losses: 0, wins: 0 };
+    const truncStrategic = strategic.map((row) => row[1]);
+    const truncAnalytics = { ...analytics, killed_by: null };
+    const gz = gzipSync(Buffer.from(JSON.stringify([seed, truncSummary, truncStrategic, tactical, dictionary, truncAnalytics]), "utf8")).toString("base64");
+    return {
+      bytes: encodeCampaignExperience(m, idx, gz),
+      manifest: m,
+      result: { chunk_index: idx, summary: truncSummary },
+    };
+  });
+
+  const { result, progress } = await runTrainWorker({
+    model: modelBytes,
+    chunks: truncatedChunks,
+    seed: manifest.start_seed,
+    manifest,
+  });
+
+  assert.equal(result.strategic_examples, 0);
+  assert.equal(result.strategic_initial_loss, 0);
+  assert.deepEqual(result.strategic_epochs, []);
+  assert.equal(result.strategic_optimizer_steps, 0);
+  assert(result.examples > 0);
+  assert.equal(progress.length, 3);
+  assert(progress.every((p) => p.brain === "Tactical"));
+});
+
+test("invalid data in the last frame of the replay window fails before any epoch progress", async () => {
+  const modelBytes = freshCampaignModel(401, defaultSchema);
+  const { manifest, chunks } = await makeRoundChunks({
+    seriesId: "parity-invalid",
+    round: 1,
+    rounds: 1,
+    startSeed: 401,
+    count: 3,
+    modelBytes,
+    replayRounds: 1,
+  });
+
+  const corruptCases = [
+    {
+      name: "bad tactical visit policy",
+      mutate: (record) => {
+        const combat = record[3][record[1].combats - 1];
+        combat.frames.at(-1)[1][0] = 2.5;
+      },
+      pattern: /Invalid Tactical visit policy/,
+    },
+    {
+      name: "bad dictionary token reference",
+      mutate: (record) => {
+        const combat = record[3][record[1].combats - 1];
+        combat.frames.at(-1)[0][0][0][1] = 999999;
+      },
+      pattern: /Invalid mechanics token reference/,
+    },
+    {
+      name: "bad entity feature NaN",
+      mutate: (record) => {
+        const combat = record[3][record[1].combats - 1];
+        combat.frames.at(-1)[0][0][0][0][0] = 1e9;
+      },
+      pattern: /Invalid board-once feature/,
+    },
+    {
+      name: "bad action join weight",
+      mutate: (record) => {
+        const combat = record[3][record[1].combats - 1];
+        const candidate = combat.frames.at(-1)[0][2].find((c) => c[2].length > 0);
+        if (candidate) candidate[2][0][2] = 0.5;
+        else combat.frames.at(-1)[0][2][0][2].push([0, 0, 0.5]);
+      },
+      pattern: /Invalid action join weights/,
+    },
+    {
+      name: "bad strategic behavior probability",
+      mutate: (record) => {
+        if (record[2].length > 0) record[2].at(-1)[2] = 0;
+      },
+      pattern: /Invalid campaign Strategic decision/,
+    },
+  ];
+
+  for (const { name, mutate, pattern } of corruptCases) {
+    const lastIdx = chunks.length - 1;
+    const record = JSON.parse(chunks[lastIdx].raw);
+    if (name === "bad strategic behavior probability" && record[2].length === 0) continue;
+    mutate(record);
+    const gz = gzipSync(Buffer.from(JSON.stringify(record), "utf8")).toString("base64");
+    const mutatedChunks = chunks.map(({ bytes, manifest: m, result: r }, i) => (
+      i === lastIdx
+        ? { bytes: encodeCampaignExperience(m, i, gz), manifest: m, result: r }
+        : { bytes: bytes.slice(), manifest: m, result: r }
+    ));
+
+    let emittedProgress = 0;
+    const prevListener = currentListener;
+    await assert.rejects(async () => {
+      const done = Promise.withResolvers();
+      currentListener = (msg) => {
+        if (msg.error) done.reject(new Error(msg.error));
+        else if (msg.epoch) emittedProgress++;
+        else done.resolve(msg);
+      };
+      await workerHandler({ data: { model: modelBytes.slice(0), chunks: mutatedChunks, seed: manifest.start_seed, manifest } });
+      await done.promise;
+    }, pattern, name);
+    currentListener = prevListener;
+    assert.equal(emittedProgress, 0, `${name} must not emit epoch progress before failing`);
   }
 });
