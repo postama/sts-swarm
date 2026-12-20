@@ -471,6 +471,22 @@ defmodule SpireSwarm.Mesh do
     {:noreply, state}
   end
 
+  def handle_info({:peer_sync_chunk, remote_id, remote_hello, messages}, state) do
+    {state, applied_messages} =
+      Enum.reduce(messages, {state, []}, fn {msg, received_at}, {acc, applied} ->
+        case apply_live_message(acc, remote_id, remote_hello, msg, received_at, false) do
+          {next, true} -> {next, [{msg, received_at} | applied]}
+          {next, false} -> {next, applied}
+        end
+      end)
+
+    if applied_messages != [] do
+      notify(state, {:mesh_sync_chunk, remote_id, Enum.reverse(applied_messages)})
+    end
+
+    {:noreply, state}
+  end
+
   def handle_info({:peer_sync_complete, remote_id, remote_hello, messages}, state) do
     {state, applied_messages} =
       Enum.reduce(messages, {state, []}, fn {msg, received_at}, {acc, applied} ->

@@ -177,6 +177,7 @@ defmodule SpireSwarm.Peer do
   @negotiation_timeout_ms 18_000
   @sync_timeout_ms 15_000
   @max_sync_messages 65_536
+  @sync_chunk_size 256
 
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts)
@@ -232,6 +233,8 @@ defmodule SpireSwarm.Peer do
           sent_delta: false,
           outgoing_sync: nil,
           pending_sync: nil,
+          pending_sync_count: 0,
+          total_sync_count: 0,
           neg_timer: neg_timer,
           sync_timer: nil,
           sync_timeout_ms: sync_timeout_ms,
@@ -436,7 +439,9 @@ defmodule SpireSwarm.Peer do
          state
          | phase: :syncing,
            remote_hello: hello,
-           pending_sync: []
+           pending_sync: [],
+           pending_sync_count: 0,
+           total_sync_count: 0
        }}
     end
   end
@@ -467,17 +472,37 @@ defmodule SpireSwarm.Peer do
     ordered = Enum.reverse(pending)
     send(state.mesh_pid, {:peer_sync_complete, state.remote_id, state.remote_hello, ordered})
 
-    {:noreply, %{state | phase: :ready, pending_sync: nil}}
+    {:noreply, %{state | phase: :ready, pending_sync: nil, pending_sync_count: 0}}
   end
 
   defp handle_protocol_message(message, %{phase: :syncing, pending_sync: pending} = state)
        when is_list(pending) do
-    if length(pending) >= @max_sync_messages do
+    if state.total_sync_count >= @max_sync_messages do
       send(state.mesh_pid, {:peer_rejected, state.remote_id, :sync_batch_too_large})
       {:stop, :normal, state}
     else
       received_at = System.system_time(:millisecond)
-      {:noreply, %{state | pending_sync: [{message, received_at} | pending]}}
+      next_pending = [{message, received_at} | pending]
+      next_count = state.pending_sync_count + 1
+      next_total = state.total_sync_count + 1
+
+      if next_count >= @sync_chunk_size do
+        send(
+          state.mesh_pid,
+          {:peer_sync_chunk, state.remote_id, state.remote_hello, Enum.reverse(next_pending)}
+        )
+
+        {:noreply,
+         %{state | pending_sync: [], pending_sync_count: 0, total_sync_count: next_total}}
+      else
+        {:noreply,
+         %{
+           state
+           | pending_sync: next_pending,
+             pending_sync_count: next_count,
+             total_sync_count: next_total
+         }}
+      end
     end
   end
 
@@ -493,19 +518,8 @@ defmodule SpireSwarm.Peer do
   end
 
   defp send_sync_delta(state, sync) do
-    with {:ok, delta_messages} <- Replica.delta(state.replica, sync) do
+    with {:ok, stats} <- stream_sync_delta(state, sync, nil, %{manifests: 0, results: 0}) do
       now = System.system_time(:millisecond)
-
-      stats =
-        Enum.reduce(delta_messages, %{manifests: 0, results: 0}, fn msg, acc ->
-          :ok = send_wire(state, msg, nil)
-
-          case msg["type"] do
-            "manifest" -> %{acc | manifests: acc.manifests + 1}
-            "result" -> %{acc | results: acc.results + 1}
-            _ -> acc
-          end
-        end)
 
       # Forward active leases with remaining TTL
       for lease <- Replica.active_leases(state.replica, now) do
@@ -529,6 +543,31 @@ defmodule SpireSwarm.Peer do
       end
 
       {:ok, %{state | outgoing_sync: nil, sent_delta: true}, stats}
+    end
+  end
+
+  defp stream_sync_delta(state, sync, cursor, stats) do
+    case Replica.delta_chunk(state.replica, sync, cursor, @sync_chunk_size) do
+      {:ok, messages, next_cursor} ->
+        stats =
+          Enum.reduce(messages, stats, fn msg, acc ->
+            :ok = send_wire(state, msg, nil)
+
+            case msg["type"] do
+              "manifest" -> %{acc | manifests: acc.manifests + 1}
+              "result" -> %{acc | results: acc.results + 1}
+              _ -> acc
+            end
+          end)
+
+        if next_cursor == nil do
+          {:ok, stats}
+        else
+          stream_sync_delta(state, sync, next_cursor, stats)
+        end
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

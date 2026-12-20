@@ -165,6 +165,13 @@ defmodule SpireSwarm.Control do
       {:mesh_state, snap} ->
         Transport.send_event(%{"event" => "mesh_state", "state" => snap})
 
+      {:mesh_sync_chunk, remote_id, messages} ->
+        Transport.send_event(%{
+          "event" => "mesh_sync_chunk",
+          "remote_id" => remote_id,
+          "messages" => Enum.map(messages, fn {msg, _ts} -> msg end)
+        })
+
       {:mesh_sync_batch, remote_id, messages} ->
         Transport.send_event(%{
           "event" => "mesh_sync_batch",

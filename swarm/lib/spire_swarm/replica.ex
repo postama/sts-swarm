@@ -44,6 +44,10 @@ defmodule SpireSwarm.Replica do
     GenServer.call(server, {:delta, sync_message})
   end
 
+  def delta_chunk(server \\ @default_name, sync_message, cursor \\ nil, limit \\ 256) do
+    GenServer.call(server, {:delta_chunk, sync_message, cursor, limit})
+  end
+
   def available?(server \\ @default_name, manifest_id, chunk_index, now_ms) do
     GenServer.call(server, {:available?, manifest_id, chunk_index, now_ms})
   end
@@ -138,6 +142,10 @@ defmodule SpireSwarm.Replica do
 
   def handle_call({:delta, sync_message}, _from, state) do
     {:reply, build_delta(state.manifests, sync_message), state}
+  end
+
+  def handle_call({:delta_chunk, sync_message, cursor, limit}, _from, state) do
+    {:reply, build_delta_chunk(state.manifests, sync_message, cursor, limit), state}
   end
 
   def handle_call({:available?, manifest_id, chunk_index, now_ms}, _from, state) do
@@ -520,6 +528,178 @@ defmodule SpireSwarm.Replica do
 
   defp maybe_append(list, true, item), do: list ++ [item]
   defp maybe_append(list, false, _item), do: list
+
+  defp build_delta_chunk(manifests, sync_message, cursor, limit)
+       when is_integer(limit) and limit > 0 do
+    with {:ok, %{"type" => "sync", "manifests" => remote}} <- Protocol.validate(sync_message) do
+      sorted_ids = manifests |> Map.keys() |> Enum.sort()
+
+      {messages_rev, next_cursor} =
+        collect_delta_chunk(sorted_ids, manifests, remote, cursor, limit, [])
+
+      {:ok, Enum.reverse(messages_rev), next_cursor}
+    else
+      {:ok, _other} -> {:error, :invalid_message}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp collect_delta_chunk([], _manifests, _remote, _cursor, _rem, acc), do: {acc, nil}
+
+  defp collect_delta_chunk([id | _], _manifests, _remote, cursor, 0, acc) do
+    next = cursor || {id, :manifest, 0}
+    {acc, next}
+  end
+
+  defp collect_delta_chunk([id | rest], manifests, remote, nil, remaining, acc) do
+    collect_manifest_delta(id, rest, manifests, remote, :manifest, 0, remaining, acc)
+  end
+
+  defp collect_delta_chunk(
+         [id | rest],
+         manifests,
+         remote,
+         {target_id, stage, idx},
+         remaining,
+         acc
+       ) do
+    cond do
+      id < target_id ->
+        collect_delta_chunk(rest, manifests, remote, {target_id, stage, idx}, remaining, acc)
+
+      id == target_id ->
+        collect_manifest_delta(id, rest, manifests, remote, stage, idx, remaining, acc)
+
+      true ->
+        collect_manifest_delta(id, rest, manifests, remote, :manifest, 0, remaining, acc)
+    end
+  end
+
+  defp collect_manifest_delta(id, rest, manifests, remote, stage, start_idx, remaining, acc) do
+    entry = Map.fetch!(manifests, id)
+    known = Map.get(remote, id)
+    known_rev = if known, do: known["revision"], else: 0
+    known_completed = if known, do: known["completed"], else: nil
+    known_trained = if known, do: known["trained"], else: false
+
+    {acc, remaining, next_stage} =
+      if stage == :manifest and known == nil do
+        if remaining > 0 do
+          {[entry.manifest | acc], remaining - 1, :lifecycle}
+        else
+          {acc, 0, {:halt, {id, :manifest, 0}}}
+        end
+      else
+        {acc, remaining, if(stage == :manifest, do: :lifecycle, else: stage)}
+      end
+
+    {acc, remaining, next_stage} =
+      case next_stage do
+        {:halt, _} = halt ->
+          {acc, remaining, halt}
+
+        :lifecycle ->
+          if entry.lifecycle["revision"] > known_rev do
+            if remaining > 0 do
+              {[entry.lifecycle | acc], remaining - 1, :results}
+            else
+              {acc, 0, {:halt, {id, :lifecycle, 0}}}
+            end
+          else
+            {acc, remaining, :results}
+          end
+
+        other ->
+          {acc, remaining, other}
+      end
+
+    {acc, remaining, next_stage} =
+      case next_stage do
+        {:halt, _} = halt ->
+          {acc, remaining, halt}
+
+        :results ->
+          chunk_count = entry.manifest["chunk_count"]
+
+          collect_manifest_results(
+            id,
+            entry.results,
+            known_completed,
+            start_idx,
+            chunk_count,
+            remaining,
+            acc
+          )
+
+        other ->
+          {acc, remaining, other}
+      end
+
+    case next_stage do
+      {:halt, cursor} ->
+        {acc, cursor}
+
+      :training ->
+        if entry.training != nil and not known_trained do
+          if remaining > 0 do
+            collect_delta_chunk(rest, manifests, remote, nil, remaining - 1, [
+              entry.training | acc
+            ])
+          else
+            {acc, {id, :training, 0}}
+          end
+        else
+          collect_delta_chunk(rest, manifests, remote, nil, remaining, acc)
+        end
+    end
+  end
+
+  defp collect_manifest_results(_id, _results, _known_completed, idx, chunk_count, remaining, acc)
+       when idx >= chunk_count do
+    {acc, remaining, :training}
+  end
+
+  defp collect_manifest_results(id, results, known_completed, idx, chunk_count, remaining, acc) do
+    case Map.fetch(results, idx) do
+      {:ok, result} ->
+        if Protocol.chunk_completed?(known_completed, idx) do
+          collect_manifest_results(
+            id,
+            results,
+            known_completed,
+            idx + 1,
+            chunk_count,
+            remaining,
+            acc
+          )
+        else
+          if remaining > 0 do
+            collect_manifest_results(
+              id,
+              results,
+              known_completed,
+              idx + 1,
+              chunk_count,
+              remaining - 1,
+              [result | acc]
+            )
+          else
+            {acc, 0, {:halt, {id, :results, idx}}}
+          end
+        end
+
+      :error ->
+        collect_manifest_results(
+          id,
+          results,
+          known_completed,
+          idx + 1,
+          chunk_count,
+          remaining,
+          acc
+        )
+    end
+  end
 
   defp summarize_entry(%Entry{} = entry) do
     %{
