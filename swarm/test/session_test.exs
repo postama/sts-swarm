@@ -168,4 +168,54 @@ defmodule SpireSwarm.SessionTest do
     Session.on_peer_ready(session)
     assert Enum.any?(Session.tick(session, 2_500), &(&1["event"] == "session_advance"))
   end
+
+  test "retention pruning removes obsolete digests from pending prefetch and snapshots do not mutate state" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
+    Session.configure(session, %{can_sign: true, auto_tick: false})
+
+    for round <- 1..4 do
+      m = sign_manifest(priv, "s1", round, 4, Integer.to_string(round))
+      r = sample_result(m["id"], Integer.to_string(round))
+      assert {:ok, :applied} = Replica.apply_message(replica, m)
+      assert {:ok, :applied} = Replica.apply_message(replica, r)
+      Session.record_message(session, m, "admin", 1_000)
+      Session.record_message(session, r, "other-peer", 1_000)
+    end
+
+    snap_before = Session.state_snapshot(session)
+    assert snap_before["pending_prefetch"] == 4
+    assert Session.state_snapshot(session) == snap_before
+
+    {:ok, t4} =
+      Protocol.sign_admin(
+        "training",
+        %{
+          "manifest_id" => "s1:4",
+          "model_revision" => String.duplicate("9", 64),
+          "analytics_revision" => String.duplicate("e", 64),
+          "initial_loss" => 1,
+          "epochs" => [[1, 1], [0.9, 1], [0.8, 1]],
+          "examples" => 1,
+          "optimizer_steps" => 1,
+          "strategic_initial_loss" => 0,
+          "strategic_epochs" => [],
+          "strategic_examples" => 0,
+          "strategic_optimizer_steps" => 0
+        },
+        "main",
+        priv,
+        2_000
+      )
+
+    assert {:ok, :applied} = Replica.apply_message(replica, t4)
+    Session.record_message(session, t4, "admin", 2_000)
+
+    actions = Session.tick(session, 2_000)
+    assert Enum.any?(actions, &(&1["event"] == "session_prune_blobs"))
+    snap_after = Session.state_snapshot(session)
+    assert snap_after["pending_prefetch"] == 3
+  end
 end

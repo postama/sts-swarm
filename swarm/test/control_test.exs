@@ -120,4 +120,21 @@ defmodule SpireSwarm.ControlTest do
     assert :ok = Transport.await_ready()
     assert {:ok, {:ran, "() => 1", %{a: 1}}} = Transport.run_js("() => 1", %{a: 1})
   end
+
+  test "memory_stats returns BEAM memory categories and top processes without mutating state" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    stats = GenServer.call(ctrl, ["memory_stats"])
+    assert stats["ok"] == true
+    assert is_integer(stats["process_count"]) and stats["process_count"] > 0
+    assert is_integer(stats["memory"]["total"]) and stats["memory"]["total"] > 0
+    assert is_integer(stats["memory"]["processes"])
+    assert is_integer(stats["memory"]["binary"])
+    assert is_list(stats["top_processes"]) and stats["top_processes"] != []
+    assert GenServer.call(ctrl, :status)["manifest_count"] == 0
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
 end

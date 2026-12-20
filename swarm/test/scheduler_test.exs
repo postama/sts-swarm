@@ -226,4 +226,66 @@ defmodule SpireSwarm.SchedulerTest do
                now_ms: 20_000
              })
   end
+
+  test "scheduler prunes completed manifests from model_ready and expired chunk backoffs" do
+    :persistent_term.put({TestSlotDriver, :observer}, self())
+    on_exit(fn -> :persistent_term.erase({TestSlotDriver, :observer}) end)
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+
+    {:ok, m} =
+      Protocol.sign_admin(
+        "manifest",
+        %{
+          "id" => "done:1",
+          "series_id" => "done",
+          "round" => 1,
+          "rounds" => 1,
+          "phase" => "train",
+          "workload" => "campaign_self_play",
+          "start_seed" => 10,
+          "chunk_size" => 1,
+          "chunk_count" => 1,
+          "engine_version" => "eng-1",
+          "model_revision" => String.duplicate("a", 64),
+          "simulations" => 1,
+          "ascension" => 0,
+          "width" => 16,
+          "heads" => 2,
+          "layers" => 1,
+          "learning_rate" => 0.001,
+          "eval_runs" => 0,
+          "character" => "all",
+          "strategic_replay_rounds" => 1,
+          "tactical_replay_rounds" => 3
+        },
+        "main",
+        priv,
+        1_000
+      )
+
+    assert {:ok, :applied} = Replica.apply_message(replica, m)
+
+    {:ok, sched} =
+      Scheduler.start_link(
+        peer_id: "peer-1",
+        engine_version: "eng-1",
+        slot_count: 1,
+        replica: replica,
+        driver: TestSlotDriver,
+        clock_fun: fn -> 5_000 end
+      )
+
+    Scheduler.mark_model_ready(sched, "done:1", 1_000)
+    assert_receive {:slot_started, 0, %{manifest_id: "done:1", chunk_index: 0}}
+
+    Scheduler.complete_slot(sched, 0, "done:1", 0, String.duplicate("d", 64), sample_summary())
+    _ = Scheduler.status(sched)
+
+    state = :sys.get_state(sched)
+    assert state.model_ready == %{}
+    assert state.chunk_retry_at == %{}
+    assert state.busy_slots == %{}
+  end
 end

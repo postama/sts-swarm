@@ -103,17 +103,16 @@ export class OtpMesh {
         this.onPeerReady?.();
       } else if (payload.event === "mesh_peer_closed") {
         const remoteId = payload.remote_id;
-        if (this.#syncCaches.has(remoteId)) {
-          void this.enqueue(async () => {
-            const cache = this.#syncCaches.get(remoteId);
-            this.#syncCaches.delete(remoteId);
-            try {
-              if (cache?.messages.length) await this.persistSync(cache.messages);
-            } finally {
-              this.#applyingSync = this.#syncCaches.size > 0;
-            }
-          }).catch((err) => this.onError?.(err));
-        }
+        void this.enqueue(async () => {
+          const cache = this.#syncCaches.get(remoteId);
+          if (!cache) return;
+          this.#syncCaches.delete(remoteId);
+          try {
+            if (cache.messages.length) await this.persistSync(cache.messages);
+          } finally {
+            this.#applyingSync = this.#syncCaches.size > 0;
+          }
+        }).catch((err) => this.onError?.(err));
         this.blobs?.disconnect({ remoteId });
       } else if (payload.event === "mesh_locked") {
         this.onLocked?.();

@@ -283,4 +283,106 @@ defmodule SpireSwarm.ReplicaTest do
     {:ok, partial_delta} = Replica.delta(sender, Replica.inventory(partial))
     assert Enum.map(partial_delta, & &1["type"]) == ["result", "training", "manifest"]
   end
+
+  test "delta_chunk streams the exact same messages as delta in bounded pages" do
+    {sender, authority, priv} = setup_replica()
+
+    {:ok, receiver} =
+      Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
+
+    {:ok, m1} =
+      Protocol.sign_admin("manifest", train_body(%{"chunk_count" => 4}), @room, priv, 1_000)
+
+    {:ok, m2} =
+      Protocol.sign_admin(
+        "manifest",
+        train_body(%{
+          "id" => Protocol.round_id("series", 3),
+          "round" => 3,
+          "start_seed" => 112,
+          "chunk_count" => 4
+        }),
+        @room,
+        priv,
+        1_100
+      )
+
+    assert {:ok, :applied} = Replica.apply_message(sender, m1)
+    assert {:ok, :applied} = Replica.apply_message(sender, m2)
+
+    for m <- [m1, m2], idx <- 0..3 do
+      {:ok, r} =
+        Protocol.wire_message("result", %{
+          "manifest_id" => m["id"],
+          "chunk_index" => idx,
+          "peer_id" => "worker-a",
+          "digest" => @revision,
+          "summary" => sample_summary()
+        })
+
+      assert {:ok, :applied} = Replica.apply_message(sender, r)
+    end
+
+    inv = Replica.inventory(receiver)
+    {:ok, full} = Replica.delta(sender, inv)
+
+    streamed =
+      Stream.unfold({:start, nil}, fn
+        :done ->
+          nil
+
+        {_, cursor} ->
+          {:ok, batch, next} = Replica.delta_chunk(sender, inv, cursor, 3)
+          assert length(batch) <= 3
+          {batch, if(next == nil, do: :done, else: {:cont, next})}
+      end)
+      |> Enum.concat()
+
+    assert streamed == full
+  end
+
+  test "completed and canceled manifests clear leases and expose compact metadata projections" do
+    {pid, _authority, priv} = setup_replica()
+
+    {:ok, m} =
+      Protocol.sign_admin("manifest", train_body(%{"chunk_count" => 2}), @room, priv, 1_000)
+
+    assert {:ok, :applied} = Replica.apply_message(pid, m)
+
+    for idx <- 0..1 do
+      {:ok, claim} =
+        Protocol.wire_message("claim", %{
+          "manifest_id" => m["id"],
+          "chunk_index" => idx,
+          "peer_id" => "worker-a",
+          "ttl_ms" => 5_000
+        })
+
+      assert {:ok, :applied} = Replica.apply_message(pid, claim, 1_000)
+    end
+
+    assert length(Replica.active_leases(pid, 2_000)) == 2
+    assert Replica.next_lease_expiry(pid, @engine_version, %{m["id"] => 1_000}, 2_000) == 6_000
+
+    for idx <- 0..1 do
+      {:ok, r} =
+        Protocol.wire_message("result", %{
+          "manifest_id" => m["id"],
+          "chunk_index" => idx,
+          "peer_id" => "worker-a",
+          "digest" => @revision,
+          "summary" => sample_summary()
+        })
+
+      assert {:ok, :applied} = Replica.apply_message(pid, r)
+    end
+
+    assert Replica.active_leases(pid, 2_000) == []
+    assert Replica.manifest_count(pid) == 1
+
+    meta = Replica.get_manifest_meta(pid, m["id"])
+    assert meta.result_count == 2
+    refute Map.has_key?(meta, :results)
+    refute Map.has_key?(meta, :leases)
+  end
 end
