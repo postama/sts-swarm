@@ -97,7 +97,9 @@ async function verify(devtools, browser, origin) {
 
   // Launch a small 2-round seeded series on the development panel.
   await evaluate(admin, 'document.querySelector("#show-experiments").click()');
+  await waitFor(() => evaluate(admin, '!!document.querySelector("#new-experiment")'), "new experiment button renders");
   await evaluate(admin, 'document.querySelector("#new-experiment").click()');
+  await waitFor(() => evaluate(admin, '!!document.querySelector("dialog.launch-dialog[open] #experiment")'), "launch dialog opens");
   await evaluate(admin, `(() => {
     const set = (id, val) => {
       const el = document.querySelector(id);
@@ -405,9 +407,26 @@ async function verify(devtools, browser, origin) {
   );
 
   // Open freeze form in tab B with a DIFFERENT checkpoint pair (initialFreshRev vs candidateRev)
-  // while tab A has (baselineRev vs candidateRev).
-  await evaluate(tabB, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  // while tab A has (baselineRev vs candidateRev). Wait for tab B's button and both tabs' options to render.
+  const panelButtonSelector = `[data-final-panel=${JSON.stringify(seriesId)}]`;
+  await waitFor(
+    () => evaluate(tabB, `Boolean(document.querySelector(${JSON.stringify(panelButtonSelector)}))`),
+    "tab B final panel button renders",
+  );
+  await evaluate(tabB, `document.querySelector(${JSON.stringify(panelButtonSelector)}).click()`);
   await waitFor(() => evaluate(tabB, '!!document.querySelector("#start-final-comparison")'), "tab B freeze form opens");
+
+  const hasOptions = (tab, baselineOption, candidateOption) => evaluate(tab, `(() => {
+    const b = document.querySelector("#final-baseline");
+    const c = document.querySelector("#final-candidate");
+    if (!b || !c) return false;
+    const bHas = [...b.options].some((o) => o.value === ${JSON.stringify(baselineOption)});
+    const cHas = [...c.options].some((o) => o.value === ${JSON.stringify(candidateOption)});
+    return bHas && cHas;
+  })()`);
+  await waitFor(() => hasOptions(admin, baselineRev, candidateRev), "tab A checkpoint options render");
+  await waitFor(() => hasOptions(tabB, initialFreshRev, candidateRev), "tab B checkpoint options render");
+
   await evaluate(admin, `(() => {
     const b = document.querySelector("#final-baseline");
     const c = document.querySelector("#final-candidate");
