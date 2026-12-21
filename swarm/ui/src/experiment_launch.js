@@ -566,3 +566,87 @@ export function prepareFinalEvalManifests({ seriesManifest, panel, baseline, can
     },
   };
 }
+
+const finalManifestCompareKeys = [
+  "series_id", "phase", "eval_panel", "eval_role", "model_revision",
+  "start_seed", "eval_start_seed", "eval_runs", "chunk_count",
+  "simulations", "character", "ascension", "width", "layers", "heads", "engine_version",
+];
+
+export function finalManifestMatches(existing, expected) {
+  return finalManifestCompareKeys.every((key) => existing?.[key] === expected?.[key]);
+}
+
+export function finalPanelConflict(record, baselineEntry, candidateEntry) {
+  const comparison = record?.comparison;
+  const panel = record?.panel;
+  if (!comparison || !panel) return null;
+  const mismatched = [];
+  for (const [role, entry] of [["baseline", baselineEntry], ["candidate", candidateEntry]]) {
+    const manifest = entry?.manifest ?? entry;
+    if (!manifest) continue;
+    const expected = comparison[role];
+    const matches =
+      manifest.series_id === record.series_id &&
+      manifest.phase === "eval" &&
+      manifest.eval_panel === "final" &&
+      manifest.eval_role === role &&
+      manifest.model_revision === expected?.model_revision &&
+      manifest.start_seed === panel.start_seed &&
+      manifest.eval_start_seed === panel.start_seed &&
+      manifest.eval_runs === panel.eval_runs &&
+      manifest.chunk_count === panel.eval_runs &&
+      manifest.simulations === panel.simulations &&
+      manifest.character === panel.character &&
+      manifest.ascension === panel.ascension &&
+      manifest.width === expected?.width &&
+      manifest.layers === expected?.layers &&
+      manifest.heads === expected?.heads;
+    if (!matches) mismatched.push(role);
+  }
+  if (!mismatched.length) return null;
+  return `Final ${mismatched.join(" and ")} manifest conflicts with the frozen final comparison.`;
+}
+
+export function planFinalReconciliation(record, seriesManifest, existingByRole = {}, engineVersion) {
+  const comparison = record?.comparison;
+  if (!comparison || !seriesManifest) {
+    return { status: "idle", conflicts: [], toPublish: [], error: null };
+  }
+  const manifests = prepareFinalEvalManifests({
+    seriesManifest,
+    panel: record.panel,
+    baseline: comparison.baseline,
+    candidate: comparison.candidate,
+    engineVersion,
+  });
+  const conflicts = [];
+  for (const role of ["baseline", "candidate"]) {
+    const expected = manifests[role];
+    const existing = existingByRole[role]?.manifest ?? existingByRole[role];
+    if (existing && !finalManifestMatches(existing, expected)) {
+      conflicts.push({ role, manifestId: expected.id, existing, expected });
+    }
+  }
+  if (conflicts.length) {
+    const roles = conflicts.map(({ role }) => role).join(" and ");
+    return {
+      status: "conflict",
+      conflicts,
+      toPublish: [],
+      error: `Final ${roles} manifest conflicts with the frozen final comparison.`,
+    };
+  }
+  const toPublish = [];
+  for (const role of ["baseline", "candidate"]) {
+    const expected = manifests[role];
+    const existing = existingByRole[role]?.manifest ?? existingByRole[role];
+    if (!existing) toPublish.push({ role, manifest: expected });
+  }
+  return {
+    status: toPublish.length ? "publish" : "synced",
+    conflicts: [],
+    toPublish,
+    error: null,
+  };
+}

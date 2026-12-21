@@ -7,7 +7,8 @@
   } from "./evaluation_pairs.js";
   import { downloadJson } from "./experiment_export.js";
   import {
-    compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue, suggestedFinalStartSeed,
+    compatibleFinalCheckpoints, finalPanelConflict, finalPanelCoverage, finalPanelIssue,
+    suggestedFinalStartSeed,
   } from "./experiment_launch.js";
   import { runProgress, runStatus, short, statusTone } from "./metrics.js";
 
@@ -73,8 +74,11 @@
     comparison?.ancestry?.complete ?? (frozen ? false : liveCoverage?.ancestryComplete ?? false),
   );
 
+  const conflictError = $derived(
+    finalPanelConflict(record, baselineEntry, candidateEntry) ?? report.finalConflicts?.[series.id] ?? null,
+  );
   const finalReady = $derived(Boolean(
-    baselineEntry && candidateEntry && compatibleEvaluations(baselineEntry, candidateEntry),
+    !conflictError && baselineEntry && candidateEntry && compatibleEvaluations(baselineEntry, candidateEntry),
   ));
   const finalReport = $derived(
     finalReady ? pairedEvaluationReport(baselineEntry, candidateEntry, { finalPanel: record }) : null,
@@ -154,6 +158,9 @@
   <div class="modal-body">
     {#if formError}
       <p id="final-panel-error" class="notice error" role="alert">{formError}</p>
+    {/if}
+    {#if conflictError}
+      <p id="final-panel-conflict" class="notice error" role="alert">{conflictError}</p>
     {/if}
 
     {#if !record && !frozen}

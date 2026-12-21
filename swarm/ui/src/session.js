@@ -7,7 +7,7 @@ import { OtpMesh } from "../../web/otp_mesh.mjs";
 import { evalId, finalEvalId, roundId, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import {
-  compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue,
+  compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue, planFinalReconciliation,
   prepareExtensionManifest, prepareFinalEvalManifests, prepareLaunchManifest,
 } from "./experiment_launch.js";
 import { experimentId } from "./metrics.js";
@@ -78,6 +78,7 @@ export function createSession(onChange) {
   const offeredBlobs = new Set();
   const learnedModels = new Map();
   const finalPanels = new Map();
+  const finalConflicts = new Map();
   const latestCached = new Set();
   let latestRequest;
   let nextLatestAt = 0;
@@ -205,6 +206,7 @@ export function createSession(onChange) {
       trainingManifestId: trainingRun?.state.manifest.id,
       learnedModels: revisions(),
       finalPanels: Object.fromEntries(finalPanels),
+      finalConflicts: Object.fromEntries(finalConflicts),
       experiments: [...runs.values()].map(({ state, modelBytes, trainingError,
         observedLive, start, end, claimsIssued }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
@@ -424,6 +426,7 @@ export function createSession(onChange) {
         runs.clear();
         learnedModels.clear();
         finalPanels.clear();
+        finalConflicts.clear();
         offeredBlobs.clear();
         prefetchOutcome = undefined;
         selectedId = undefined;
@@ -740,51 +743,42 @@ export function createSession(onChange) {
     return trainRuns.at(-1)?.state.manifest;
   }
 
-  const finalManifestCompareKeys = [
-    "series_id", "phase", "eval_panel", "eval_role", "model_revision",
-    "start_seed", "eval_start_seed", "eval_runs", "chunk_count",
-    "simulations", "character", "ascension", "width", "layers", "heads", "engine_version",
-  ];
-
-  function finalManifestMatches(existing, expected) {
-    return finalManifestCompareKeys.every((key) => existing?.[key] === expected?.[key]);
-  }
-
   let reconcilingFinal = false;
 
   async function reconcileFinalComparisons() {
     if (reconcilingFinal || !credentials || locked || closed || controlFailure || !mesh || !engineVersion) return;
     reconcilingFinal = true;
     try {
+      let conflictMessage = "";
+      let publishFailure = "";
       for (const record of finalPanels.values()) {
         const comparison = record.comparison;
         if (!comparison) continue;
         const seriesManifest = seriesLatestTrainManifest(record.series_id);
         if (!seriesManifest) continue;
-        const manifests = prepareFinalEvalManifests({
-          seriesManifest,
-          panel: record.panel,
-          baseline: comparison.baseline,
-          candidate: comparison.candidate,
-          engineVersion,
-        });
-        for (const role of ["baseline", "candidate"]) {
+        const existingByRole = {
+          baseline: runs.get(finalEvalId(record.series_id, "baseline"))?.state.manifest,
+          candidate: runs.get(finalEvalId(record.series_id, "candidate"))?.state.manifest,
+        };
+        const plan = planFinalReconciliation(record, seriesManifest, existingByRole, engineVersion);
+        if (plan.status === "conflict") {
+          finalConflicts.set(record.series_id, plan.error);
+          conflictMessage ||= plan.error;
+          continue;
+        }
+        finalConflicts.delete(record.series_id);
+        for (const { role, manifest } of plan.toPublish) {
           if (closed || controlFailure || locked || !mesh) return;
-          const expected = manifests[role];
-          const existing = runs.get(expected.id)?.state.manifest;
-          if (existing) {
-            if (!finalManifestMatches(existing, expected)) {
-              error = `Final ${role} manifest (${expected.id}) conflicts with the frozen final comparison.`;
-              notify();
-            }
-            continue;
-          }
-          const published = await publish("manifest", expected);
+          const published = await publish("manifest", manifest);
           if (!published) {
-            error = error || `Could not publish final ${role} evaluation (${expected.id}).`;
-            notify();
+            publishFailure ||= error || `Could not publish final ${role} evaluation (${manifest.id}).`;
           }
         }
+      }
+      const visibleError = conflictMessage || publishFailure;
+      if (visibleError) {
+        error = visibleError;
+        notify();
       }
     } finally {
       reconcilingFinal = false;

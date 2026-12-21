@@ -5,9 +5,10 @@ import { encodeBrowserModel } from "../../web/browser_model.mjs";
 import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
 import { signAdmin } from "../../web/protocol.mjs";
 import {
-  collectAncestorTrainingRanges, compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue,
-  heldOutSeedCoverage, launchIssue, launchWorkload, prepareExtensionManifest,
-  prepareFinalEvalManifests, prepareLaunchManifest, suggestedFinalStartSeed,
+  collectAncestorTrainingRanges, compatibleFinalCheckpoints, finalPanelConflict,
+  finalPanelCoverage, finalPanelIssue, heldOutSeedCoverage, launchIssue, launchWorkload,
+  planFinalReconciliation, prepareExtensionManifest, prepareFinalEvalManifests,
+  prepareLaunchManifest, suggestedFinalStartSeed,
 } from "./experiment_launch.js";
 
 const digest = (char) => char.repeat(64);
@@ -509,4 +510,75 @@ test("final panel coverage checks disjointness, dev/training/ancestor overlaps, 
   ]) {
     assert.equal(manifests.baseline[key], manifests.candidate[key], key);
   }
+});
+
+test("final panel reconciliation checks both roles before publishing and rejects mixed pairs", () => {
+  const engineVersion = "a".repeat(64);
+  const baselineRev = digest("1");
+  const candidateRev = digest("2");
+  const wrongRev = digest("9");
+  const seriesManifest = {
+    id: "s1:2", series_id: "s1", round: 2, rounds: 2, phase: "train",
+    workload: "campaign_self_play", start_seed: 103, chunk_size: 1, chunk_count: 2,
+    engine_version: engineVersion, model_revision: baselineRev, simulations: 1,
+    ascension: 0, width: 16, layers: 1, heads: 2, learning_rate: 0.003,
+    eval_runs: 2, eval_start_seed: 1_000_000, character: "all",
+    strategic_replay_rounds: 1, tactical_replay_rounds: 3,
+  };
+  const record = {
+    version: 1,
+    series_id: "s1",
+    panel: { start_seed: 105, eval_runs: 4, simulations: 1, character: "all", ascension: 0 },
+    reserved_at: 1000,
+    comparison: {
+      frozen_at: 2000,
+      baseline: { model_revision: baselineRev, width: 16, layers: 1, heads: 2 },
+      candidate: { model_revision: candidateRev, width: 16, layers: 1, heads: 2 },
+    },
+  };
+  const expected = prepareFinalEvalManifests({
+    seriesManifest,
+    panel: record.panel,
+    baseline: record.comparison.baseline,
+    candidate: record.comparison.candidate,
+    engineVersion,
+  });
+
+  // 1. Freeze-only (neither role published): schedules both roles.
+  const fromFreezeOnly = planFinalReconciliation(record, seriesManifest, {}, engineVersion);
+  assert.equal(fromFreezeOnly.status, "publish");
+  assert.deepEqual(fromFreezeOnly.toPublish.map(({ role }) => role), ["baseline", "candidate"]);
+  assert.equal(fromFreezeOnly.toPublish[0].manifest.model_revision, baselineRev);
+  assert.equal(fromFreezeOnly.toPublish[1].manifest.model_revision, candidateRev);
+
+  // 2. Matching baseline only (candidate missing): schedules only candidate.
+  const fromBaselineOnly = planFinalReconciliation(
+    record, seriesManifest, { baseline: expected.baseline }, engineVersion,
+  );
+  assert.equal(fromBaselineOnly.status, "publish");
+  assert.deepEqual(fromBaselineOnly.toPublish.map(({ role }) => role), ["candidate"]);
+  assert.equal(fromBaselineOnly.toPublish[0].manifest.model_revision, candidateRev);
+
+  // 3. Conflicting baseline with candidate missing: publishes NEITHER role and surfaces conflict.
+  const wrongBaseline = { ...expected.baseline, model_revision: wrongRev };
+  const conflictBaseline = planFinalReconciliation(
+    record, seriesManifest, { baseline: wrongBaseline }, engineVersion,
+  );
+  assert.equal(conflictBaseline.status, "conflict");
+  assert.deepEqual(conflictBaseline.toPublish, []);
+  assert.match(conflictBaseline.error, /Final baseline manifest conflicts/);
+
+  // 4. Conflicting candidate with baseline missing: publishes NEITHER role and surfaces conflict.
+  const wrongCandidate = { ...expected.candidate, model_revision: wrongRev };
+  const conflictCandidate = planFinalReconciliation(
+    record, seriesManifest, { candidate: wrongCandidate }, engineVersion,
+  );
+  assert.equal(conflictCandidate.status, "conflict");
+  assert.deepEqual(conflictCandidate.toPublish, []);
+  assert.match(conflictCandidate.error, /Final candidate manifest conflicts/);
+
+  // 5. Mixed pair (conflicting baseline + matching candidate) is flagged as a conflict and blocked in UI.
+  assert.match(finalPanelConflict(record, { manifest: wrongBaseline }, { manifest: expected.candidate }), /baseline/);
+  assert.match(finalPanelConflict(record, { manifest: expected.baseline }, { manifest: wrongCandidate }), /candidate/);
+  assert.equal(finalPanelConflict(record, { manifest: expected.baseline }, { manifest: expected.candidate }), null);
 });

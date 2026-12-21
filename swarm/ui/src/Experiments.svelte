@@ -7,6 +7,7 @@
   import ExperimentEmpty from "./ExperimentEmpty.svelte";
   import ExperimentPerformance from "./ExperimentPerformance.svelte";
   import { highlightedRuns, seriesResult, seriesWork } from "./experiment_research.js";
+  import { finalPanelConflict } from "./experiment_launch.js";
   import ExperimentLaunch from "./ExperimentLaunch.svelte";
   import FinalPanelModal from "./FinalPanelModal.svelte";
   import { compatibleEvaluations, defaultEvaluationPair, evaluationRounds } from "./evaluation_pairs.js";
@@ -115,12 +116,14 @@
     const group = allSeries.find(({ id }) => id === seriesId);
     const baseline = group?.finalEvaluations?.baseline;
     const candidate = group?.finalEvaluations?.candidate;
+    const finalPanel = report.finalPanels?.[seriesId] ?? null;
+    if (finalPanelConflict(finalPanel, baseline, candidate) || report.finalConflicts?.[seriesId]) return;
     if (!baseline || !candidate || !compatibleEvaluations(baseline, candidate)) return;
     finalModalSeriesId = undefined;
     paired = {
       series: seriesId,
       panel: "final",
-      finalPanel: report.finalPanels?.[seriesId] ?? null,
+      finalPanel,
       initial: [baseline, candidate],
       title: group.label,
     };
@@ -130,6 +133,7 @@
     const rec = report.finalPanels?.[group.id];
     const base = group.finalEvaluations?.baseline;
     const cand = group.finalEvaluations?.candidate;
+    if (finalPanelConflict(rec, base, cand) || report.finalConflicts?.[group.id]) return "Final conflict";
     if (base && cand && compatibleEvaluations(base, cand)) return "Final report";
     if (rec?.comparison || base || cand) return "Final running";
     if (rec?.panel) return "Final reserved";
