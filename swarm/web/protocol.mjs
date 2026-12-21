@@ -27,8 +27,10 @@ const learningFields = [
   "phase", "eval_runs", "created_at",
 ];
 const optionalLearningFields = [
-  "eval_start_seed", "label", "launch_mode", "optimizer_state", "init_seed", "parent_model_revision",
+  "eval_start_seed", "eval_panel", "eval_role", "label",
+  "launch_mode", "optimizer_state", "init_seed", "parent_model_revision",
 ];
+const finalEvalRoles = ["baseline", "candidate"];
 const launchProvenanceFields = ["launch_mode", "optimizer_state", "init_seed", "parent_model_revision"];
 const summaryFields = [
   "count", "wins", "losses", "truncated", "hp", "decisions", "act_ii", "act_iii",
@@ -121,16 +123,21 @@ function validLaunchProvenance(m) {
 
 export const roundId = (series, round) => `${series}:${round}`;
 export const evalId = (series, round) => `${roundId(series, round)}:eval`;
+export const finalEvalId = (series, role) => `${series}:final:${role}`;
 
 function validSeedPlan(m) {
   if ((m.eval_runs > 0 || Object.hasOwn(m, "eval_start_seed")) && !nonnegative(m.eval_start_seed)) return false;
+  const hasFinalPanel = Object.hasOwn(m, "eval_panel") || Object.hasOwn(m, "eval_role");
+  const isFinalEval = m.eval_panel === "final";
+  if (hasFinalPanel && (!isFinalEval || m.phase !== "eval" || !finalEvalRoles.includes(m.eval_role))) return false;
   const seedLimit = BigInt(Number.MAX_SAFE_INTEGER) + 1n;
   const evalStart = BigInt(m.eval_start_seed ?? 0);
   const evalEnd = evalStart + BigInt(m.eval_runs);
   if (evalEnd > seedLimit) return false;
   const roundSize = BigInt(m.chunk_count);
   if (m.phase === "eval") {
-    return m.id === evalId(m.series_id, m.round) && m.eval_runs > 0 &&
+    const expectedId = isFinalEval ? finalEvalId(m.series_id, m.eval_role) : evalId(m.series_id, m.round);
+    return m.id === expectedId && m.eval_runs > 0 &&
       m.start_seed === m.eval_start_seed && roundSize === BigInt(m.eval_runs);
   }
   if (m.phase !== "train" || m.id !== roundId(m.series_id, m.round) ||

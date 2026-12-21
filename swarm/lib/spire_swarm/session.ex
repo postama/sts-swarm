@@ -124,7 +124,8 @@ defmodule SpireSwarm.Session do
         manifest = entry.manifest
         done? = map_size(entry.results) >= manifest["chunk_count"]
         latest = Map.get(trained_rounds, manifest["series_id"], 0)
-        keep_exp? = manifest["round"] > latest - manifest["tactical_replay_rounds"]
+        final? = manifest["eval_panel"] == "final"
+        keep_exp? = final? or manifest["round"] > latest - manifest["tactical_replay_rounds"]
 
         {keep, obsolete} =
           Enum.reduce(Map.values(entry.results), {keep, obsolete}, fn %{"digest" => digest},
@@ -132,7 +133,7 @@ defmodule SpireSwarm.Session do
             if keep_exp?, do: {MapSet.put(k, digest), o}, else: {k, MapSet.put(o, digest)}
           end)
 
-        keep_model? = manifest["round"] > latest - @model_retention_rounds
+        keep_model? = final? or manifest["round"] > latest - @model_retention_rounds
         model_rev = manifest["model_revision"]
 
         {keep, obsolete} =
@@ -556,7 +557,7 @@ defmodule SpireSwarm.Session do
         else
           done? = summary.result_count >= m["chunk_count"]
           latest_trained = Map.get(state.trained_rounds, m["series_id"], 0)
-          superseded? = m["round"] < latest_trained
+          superseded? = m["eval_panel"] != "final" and m["round"] < latest_trained
 
           acc =
             if needs_model_bytes?(summary) and not MapSet.member?(state.model_loaded, id) and
@@ -618,6 +619,8 @@ defmodule SpireSwarm.Session do
   end
 
   defp offer_blob(state, _), do: state
+
+  defp consider_pruning(state, %{"eval_panel" => "final"}, _now_ms), do: state
 
   defp consider_pruning(state, manifest, now_ms) do
     latest = Map.get(state.trained_rounds, manifest["series_id"], 0)

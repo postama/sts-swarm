@@ -269,4 +269,60 @@ defmodule SpireSwarm.ProtocolTest do
     refute Protocol.same_manifest?(fresh, Map.put(fresh, "init_seed", 778))
     refute Protocol.same_manifest?(resumed, Map.put(resumed, "parent_model_revision", @revision))
   end
+
+  test "validates final panel evaluation manifests and rejects misuse" do
+    {authority, priv} = generate_keypair()
+
+    base =
+      train_body(%{
+        "round" => 1,
+        "rounds" => 1,
+        "phase" => "eval",
+        "eval_panel" => "final",
+        "eval_runs" => 4,
+        "eval_start_seed" => 2_000_000,
+        "start_seed" => 2_000_000,
+        "chunk_count" => 4
+      })
+
+    {:ok, baseline} =
+      Protocol.sign_admin(
+        "manifest",
+        Map.merge(base, %{
+          "id" => Protocol.final_eval_id("series", "baseline"),
+          "eval_role" => "baseline",
+          "model_revision" => String.duplicate("1", 64)
+        }),
+        @room,
+        priv
+      )
+
+    {:ok, candidate} =
+      Protocol.sign_admin(
+        "manifest",
+        Map.merge(base, %{
+          "id" => Protocol.final_eval_id("series", "candidate"),
+          "eval_role" => "candidate",
+          "model_revision" => String.duplicate("2", 64)
+        }),
+        @room,
+        priv
+      )
+
+    assert :ok = Protocol.verify_admin(baseline, authority)
+    assert :ok = Protocol.verify_admin(candidate, authority)
+    refute Protocol.same_manifest?(baseline, candidate)
+
+    for invalid <- [
+          Map.delete(baseline, "eval_role"),
+          Map.delete(baseline, "eval_panel"),
+          Map.put(baseline, "eval_panel", "development"),
+          Map.put(baseline, "eval_role", "other"),
+          Map.put(baseline, "id", Protocol.eval_id("series", 1)),
+          Map.put(baseline, "id", Protocol.final_eval_id("series", "candidate")),
+          Map.merge(train_body(), %{"eval_panel" => "final", "eval_role" => "baseline"})
+        ] do
+      assert {:error, :invalid_message} = Protocol.validate(invalid)
+    end
+  end
 end

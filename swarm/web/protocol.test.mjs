@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { delta, evalId, inventory, ManifestState, maxLeaseMs, pinAuthority, sameManifest, signAdmin, toHex, validate, wireMessage } from "./protocol.mjs";
+import { delta, evalId, finalEvalId, inventory, ManifestState, maxLeaseMs, pinAuthority, sameManifest, signAdmin, toHex, validate, wireMessage } from "./protocol.mjs";
 
 const room = "experiments";
 const revision = "a".repeat(64);
@@ -171,4 +171,52 @@ test("launch provenance fields enforce fresh and resume consistency while allowi
   }
   assert(!sameManifest(fresh, { ...fresh, init_seed: 778 }));
   assert(!sameManifest(resumed, { ...resumed, parent_model_revision: revision }));
+});
+
+test("final panel evaluation manifests validate role, id, and reject misuse on train or dev eval", async () => {
+  const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const baselineRev = "1".repeat(64);
+  const candidateRev = "2".repeat(64);
+  const baseFields = {
+    ...train,
+    round: 1,
+    rounds: 1,
+    phase: "eval",
+    eval_panel: "final",
+    eval_runs: 4,
+    eval_start_seed: 2_000_000,
+    start_seed: 2_000_000,
+    chunk_count: 4,
+  };
+  const baseline = await signAdmin("manifest", {
+    ...baseFields,
+    id: finalEvalId(train.series_id, "baseline"),
+    eval_role: "baseline",
+    model_revision: baselineRev,
+  }, room, privateKey);
+  const candidate = await signAdmin("manifest", {
+    ...baseFields,
+    id: finalEvalId(train.series_id, "candidate"),
+    eval_role: "candidate",
+    model_revision: candidateRev,
+  }, room, privateKey);
+
+  assert.equal(validate(baseline).eval_panel, "final");
+  assert.equal(validate(baseline).eval_role, "baseline");
+  assert.equal(validate(candidate).eval_role, "candidate");
+  assert(!sameManifest(baseline, candidate));
+
+  const { eval_role: _dropRole, ...withoutRole } = baseline;
+  const { eval_panel: _dropPanel, ...withoutPanel } = baseline;
+  for (const invalid of [
+    withoutRole,
+    withoutPanel,
+    { ...baseline, eval_panel: "development" },
+    { ...baseline, eval_role: "other" },
+    { ...baseline, id: evalId(train.series_id, 1) },
+    { ...baseline, id: finalEvalId(train.series_id, "candidate") },
+    { ...train, eval_panel: "final", eval_role: "baseline" },
+  ]) {
+    assert.throws(() => validate(invalid), /invalid_message/);
+  }
 });

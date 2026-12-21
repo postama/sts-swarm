@@ -881,7 +881,8 @@ defmodule SpireSwarm.Replica do
         chunk_count = manifest["chunk_count"]
         done? = entry.result_count >= chunk_count
         latest = Map.get(trained_rounds, manifest["series_id"], 0)
-        keep_exp? = manifest["round"] > latest - manifest["tactical_replay_rounds"]
+        final? = manifest["eval_panel"] == "final"
+        keep_exp? = final? or manifest["round"] > latest - manifest["tactical_replay_rounds"]
 
         {keep, obsolete} =
           if entry.result_count == 0 do
@@ -902,7 +903,7 @@ defmodule SpireSwarm.Replica do
             end)
           end
 
-        keep_model? = manifest["round"] > latest - model_retention_rounds
+        keep_model? = final? or manifest["round"] > latest - model_retention_rounds
         model_rev = manifest["model_revision"]
 
         {keep, obsolete} =

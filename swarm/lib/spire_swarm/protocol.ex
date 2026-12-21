@@ -37,7 +37,9 @@ defmodule SpireSwarm.Protocol do
   @strategic_report_fields ~w(strategic_initial_loss strategic_epochs strategic_examples strategic_optimizer_steps analytics_revision)
   @learning_fields ~w(series_id round rounds ascension width layers heads learning_rate phase eval_runs created_at)
   @launch_provenance_fields ~w(launch_mode optimizer_state init_seed parent_model_revision)
-  @optional_learning_fields ~w(eval_start_seed label) ++ @launch_provenance_fields
+  @optional_learning_fields ~w(eval_start_seed eval_panel eval_role label) ++
+                              @launch_provenance_fields
+  @final_eval_roles ~w(baseline candidate)
   @summary_fields ~w(count wins losses truncated hp decisions act_ii act_iii total_floors combats combat_wins combat_hp combat_deck_size card_claims card_skips)
   @sync_entry_fields ~w(status revision completed trained)
 
@@ -70,6 +72,9 @@ defmodule SpireSwarm.Protocol do
 
   @spec eval_id(String.t(), pos_integer()) :: String.t()
   def eval_id(series, round), do: "#{round_id(series, round)}:eval"
+
+  @spec final_eval_id(String.t(), String.t()) :: String.t()
+  def final_eval_id(series, role), do: "#{series}:final:#{role}"
 
   @spec valid_room?(term()) :: boolean()
   def valid_room?(value) when is_binary(value), do: Regex.match?(@room_re, value)
@@ -462,44 +467,57 @@ defmodule SpireSwarm.Protocol do
   defp valid_seed_plan?(m) do
     has_eval_seed = Map.has_key?(m, "eval_start_seed")
     eval_runs = m["eval_runs"]
+    has_final_panel = Map.has_key?(m, "eval_panel") or Map.has_key?(m, "eval_role")
+    is_final_eval = m["eval_panel"] == "final"
 
-    if (eval_runs > 0 or has_eval_seed) and not nonnegative?(m["eval_start_seed"]) do
-      false
-    else
-      seed_limit = @max_safe_integer + 1
-      eval_start = m["eval_start_seed"] || 0
-      eval_end = eval_start + eval_runs
+    cond do
+      (eval_runs > 0 or has_eval_seed) and not nonnegative?(m["eval_start_seed"]) ->
+        false
 
-      cond do
-        eval_end > seed_limit ->
-          false
+      has_final_panel and
+          (not is_final_eval or m["phase"] != "eval" or m["eval_role"] not in @final_eval_roles) ->
+        false
 
-        m["phase"] == "eval" ->
-          m["id"] == eval_id(m["series_id"], m["round"]) and
-            eval_runs > 0 and
-            m["start_seed"] == eval_start and
-            m["chunk_count"] == eval_runs
+      true ->
+        seed_limit = @max_safe_integer + 1
+        eval_start = m["eval_start_seed"] || 0
+        eval_end = eval_start + eval_runs
 
-        m["phase"] == "train" ->
-          final_id =
-            if eval_runs > 0,
-              do: eval_id(m["series_id"], m["rounds"]),
-              else: round_id(m["series_id"], m["rounds"])
-
-          if m["id"] == round_id(m["series_id"], m["round"]) and identifier?(final_id) do
-            round_size = m["chunk_count"]
-            train_start = m["start_seed"] - round_size * (m["round"] - 1)
-            train_end = train_start + round_size * m["rounds"]
-
-            train_start >= 0 and train_end <= seed_limit and
-              (eval_runs == 0 or eval_end <= train_start or eval_start >= train_end)
-          else
+        cond do
+          eval_end > seed_limit ->
             false
-          end
 
-        true ->
-          false
-      end
+          m["phase"] == "eval" ->
+            expected_id =
+              if is_final_eval,
+                do: final_eval_id(m["series_id"], m["eval_role"]),
+                else: eval_id(m["series_id"], m["round"])
+
+            m["id"] == expected_id and
+              eval_runs > 0 and
+              m["start_seed"] == eval_start and
+              m["chunk_count"] == eval_runs
+
+          m["phase"] == "train" ->
+            final_id =
+              if eval_runs > 0,
+                do: eval_id(m["series_id"], m["rounds"]),
+                else: round_id(m["series_id"], m["rounds"])
+
+            if m["id"] == round_id(m["series_id"], m["round"]) and identifier?(final_id) do
+              round_size = m["chunk_count"]
+              train_start = m["start_seed"] - round_size * (m["round"] - 1)
+              train_end = train_start + round_size * m["rounds"]
+
+              train_start >= 0 and train_end <= seed_limit and
+                (eval_runs == 0 or eval_end <= train_start or eval_start >= train_end)
+            else
+              false
+            end
+
+          true ->
+            false
+        end
     end
   end
 

@@ -218,4 +218,88 @@ defmodule SpireSwarm.SessionTest do
     snap_after = Session.state_snapshot(session)
     assert snap_after["pending_prefetch"] == 3
   end
+
+  test "final panel evaluation blobs are retained even when trained rounds advance" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
+    Session.configure(session, %{can_sign: true, auto_tick: false})
+
+    final_model = String.duplicate("a", 64)
+    final_result_digest = String.duplicate("b", 64)
+
+    {:ok, final_manifest} =
+      Protocol.sign_admin(
+        "manifest",
+        %{
+          "id" => Protocol.final_eval_id("s1", "baseline"),
+          "series_id" => "s1",
+          "round" => 1,
+          "rounds" => 1,
+          "phase" => "eval",
+          "eval_panel" => "final",
+          "eval_role" => "baseline",
+          "workload" => "campaign_self_play",
+          "start_seed" => 2_000_000,
+          "eval_start_seed" => 2_000_000,
+          "eval_runs" => 1,
+          "chunk_size" => 1,
+          "chunk_count" => 1,
+          "engine_version" => "eng-1",
+          "model_revision" => final_model,
+          "simulations" => 1,
+          "ascension" => 0,
+          "width" => 16,
+          "layers" => 1,
+          "heads" => 2,
+          "learning_rate" => 0.003,
+          "character" => "all",
+          "strategic_replay_rounds" => 1,
+          "tactical_replay_rounds" => 3
+        },
+        "main",
+        priv,
+        1_000
+      )
+
+    final_result = sample_result(final_manifest["id"], "b")
+    assert {:ok, :applied} = Replica.apply_message(replica, final_manifest)
+    assert {:ok, :applied} = Replica.apply_message(replica, final_result)
+    Session.record_message(session, final_manifest, "admin", 1_000)
+    Session.record_message(session, final_result, "admin", 1_000)
+
+    # Advance trained rounds past the normal retention window (round 5 > 1 + 3).
+    m5 = sign_manifest(priv, "s1", 5, 5, "5")
+    assert {:ok, :applied} = Replica.apply_message(replica, m5)
+    Session.record_message(session, m5, "admin", 1_500)
+
+    {:ok, t5} =
+      Protocol.sign_admin(
+        "training",
+        %{
+          "manifest_id" => "s1:5",
+          "model_revision" => String.duplicate("9", 64),
+          "analytics_revision" => String.duplicate("e", 64),
+          "initial_loss" => 1,
+          "epochs" => [[1, 1], [0.9, 1], [0.8, 1]],
+          "examples" => 1,
+          "optimizer_steps" => 1,
+          "strategic_initial_loss" => 0,
+          "strategic_epochs" => [],
+          "strategic_examples" => 0,
+          "strategic_optimizer_steps" => 0
+        },
+        "main",
+        priv,
+        2_000
+      )
+
+    assert {:ok, :applied} = Replica.apply_message(replica, t5)
+    Session.record_message(session, t5, "admin", 2_000)
+
+    obsolete = GenServer.call(session, ["obsolete_blobs"])
+    refute final_model in obsolete
+    refute final_result_digest in obsolete
+  end
 end
