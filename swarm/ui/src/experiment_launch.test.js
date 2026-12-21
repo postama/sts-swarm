@@ -443,6 +443,46 @@ test("final panel coverage checks disjointness, dev/training/ancestor overlaps, 
     /overlap the reserved final panel \(209–212\)/,
   );
 
+  // Even without a local reservation, a published baseline-only final manifest protects its seeds (105..108).
+  const freshRound1 = await signAdmin("manifest", {
+    id: "pub:1", series_id: "pub", round: 1, rounds: 1, phase: "train",
+    workload: "campaign_self_play", start_seed: 101, chunk_size: 1, chunk_count: 4,
+    engine_version: "a".repeat(64), model_revision: freshInit, simulations: 4,
+    ascension: 0, width: 16, heads: 2, layers: 1, learning_rate: 0.003,
+    eval_runs: 4, eval_start_seed: 1000, character: "all",
+    strategic_replay_rounds: 1, tactical_replay_rounds: 3,
+    launch_mode: "fresh", optimizer_state: "fresh", init_seed: 55,
+  }, "experiments", privateKey);
+  const publishedBaselineOnly = await signAdmin("manifest", {
+    id: "pub:final:baseline", series_id: "pub", round: 1, rounds: 1, phase: "eval",
+    eval_panel: "final", eval_role: "baseline",
+    workload: "campaign_self_play", start_seed: 105, chunk_size: 1, chunk_count: 4,
+    eval_start_seed: 105, eval_runs: 4,
+    engine_version: "a".repeat(64), model_revision: rootR1, simulations: 4,
+    ascension: 0, width: 16, heads: 2, layers: 1, learning_rate: 0.003,
+    character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3,
+  }, "experiments", privateKey);
+  const pubExperiments = [
+    { manifest: freshRound1, training: { model_revision: rootR1 } },
+    { manifest: publishedBaselineOnly },
+  ];
+  // Extending from round 1 (101..104) by 1 round starts at 105 -> overlaps published baseline-only final panel (105..108).
+  assert.throws(
+    () => prepareExtensionManifest(freshRound1, { model_revision: rootR1 }, 1, pubExperiments, null),
+    /overlap the published final panel \(baseline\) \(105–108\)/,
+  );
+  // A disjoint published baseline-only final panel (200..203) allows extending at 105..108.
+  const disjointPublished = {
+    manifest: { ...publishedBaselineOnly, start_seed: 200, eval_start_seed: 200 },
+  };
+  const disjointExtended = prepareExtensionManifest(
+    freshRound1, { model_revision: rootR1 }, 1,
+    [{ manifest: freshRound1, training: { model_revision: rootR1 } }, disjointPublished],
+    null,
+  );
+  assert.equal(disjointExtended.round, 2);
+  assert.equal(disjointExtended.start_seed, 105);
+
   // prepareFinalEvalManifests uses identical settings and seeds for baseline and candidate.
   const checkpoints = compatibleFinalCheckpoints(signedRound1, experiments, [
     { digest: childR1, series: "child", round: 1, width: 16, layers: 1, heads: 2, step: 4, strategicStep: 2 },

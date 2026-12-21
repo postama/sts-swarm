@@ -268,15 +268,36 @@ export function prepareExtensionManifest(
   };
   const problem = launchIssue(next, experiments);
   if (problem) throw new Error(problem[1]);
+  const firstTraining = next.start_seed - next.chunk_count * (next.round - 1);
+  const lastTrainingSeed = firstTraining + (next.chunk_count * next.rounds - 1);
+  const protectedPanels = [];
   const panel = reservedFinalPanel?.panel;
   if (panel && Number.isSafeInteger(panel.start_seed) && Number.isSafeInteger(panel.eval_runs) && panel.eval_runs > 0) {
-    const firstTraining = next.start_seed - next.chunk_count * (next.round - 1);
-    const lastTrainingSeed = firstTraining + (next.chunk_count * next.rounds - 1);
-    const panelStart = panel.start_seed;
-    const panelEnd = panelStart + (panel.eval_runs - 1);
-    if (rangesOverlap(firstTraining, lastTrainingSeed, panelStart, panelEnd)) {
+    protectedPanels.push({
+      label: "reserved final panel",
+      start: panel.start_seed,
+      end: panel.start_seed + (panel.eval_runs - 1),
+    });
+  }
+  for (const run of experiments) {
+    const manifest = run?.manifest;
+    if (!manifest || manifest.series_id !== seriesId || manifest.phase !== "eval" || manifest.eval_panel !== "final") {
+      continue;
+    }
+    const start = manifest.eval_start_seed ?? manifest.start_seed;
+    const count = manifest.eval_runs ?? manifest.chunk_count;
+    if (Number.isSafeInteger(start) && Number.isSafeInteger(count) && count > 0) {
+      protectedPanels.push({
+        label: `published final panel (${manifest.eval_role ?? "final"})`,
+        start,
+        end: start + (count - 1),
+      });
+    }
+  }
+  for (const reserved of protectedPanels) {
+    if (rangesOverlap(firstTraining, lastTrainingSeed, reserved.start, reserved.end)) {
       throw new Error(
-        `Extended training seeds (${firstTraining}–${lastTrainingSeed}) would overlap the reserved final panel (${panelStart}–${panelEnd}).`,
+        `Extended training seeds (${firstTraining}–${lastTrainingSeed}) would overlap the ${reserved.label} (${reserved.start}–${reserved.end}).`,
       );
     }
   }
