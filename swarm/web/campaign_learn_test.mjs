@@ -26,6 +26,47 @@ function splitPhases({ experiments, ...status }) {
   };
 }
 
+function assertCloseOrNull(actual, expected, tolerance, label) {
+  if (expected === null) {
+    assert.equal(actual, null, `${label} should be null`);
+    return;
+  }
+  assert.equal(typeof actual, "number", `${label} should be a number`);
+  assert.ok(
+    Math.abs(actual - expected) <= tolerance,
+    `${label}: expected ${actual} to be within ${tolerance} of ${expected}`,
+  );
+}
+
+function assertSummaryClose(actual, expected, tolerance, label) {
+  for (const key of ["character", "pairs", "degreesOfFreedom", "improved", "unchanged", "regressed"]) {
+    assert.equal(actual[key], expected[key], `${label}.${key}`);
+  }
+  assert.deepEqual(actual.caps, expected.caps, `${label}.caps`);
+  for (const key of ["level", "available", "reason"]) {
+    assert.equal(actual.confidenceInterval[key], expected.confidenceInterval[key], `${label}.confidenceInterval.${key}`);
+  }
+  for (const key of ["baselineMeanFloors", "comparisonMeanFloors", "meanDelta", "sampleSd", "standardError", "criticalValue", "marginOfError"]) {
+    assertCloseOrNull(actual[key], expected[key], tolerance, `${label}.${key}`);
+  }
+  assertCloseOrNull(actual.confidenceInterval.lower, expected.confidenceInterval.lower, tolerance, `${label}.confidenceInterval.lower`);
+  assertCloseOrNull(actual.confidenceInterval.upper, expected.confidenceInterval.upper, tolerance, `${label}.confidenceInterval.upper`);
+}
+
+function assertPairedReportClose(actual, expected, tolerance = 1e-12) {
+  assert.equal(actual.version, expected.version);
+  assert.deepEqual(actual.method, expected.method);
+  assert.deepEqual(actual.manifests, expected.manifests);
+  assert.deepEqual(actual.metrics, expected.metrics);
+  assert.deepEqual(actual.distribution, expected.distribution);
+  assert.deepEqual(actual.rows, expected.rows);
+  assertSummaryClose(actual.overall, expected.overall, tolerance, "overall");
+  assert.equal(actual.byCharacter.length, expected.byCharacter.length);
+  for (let i = 0; i < expected.byCharacter.length; i++) {
+    assertSummaryClose(actual.byCharacter[i], expected.byCharacter[i], tolerance, `byCharacter[${i}]`);
+  }
+}
+
 async function checkPairedEvaluation(devtools, tab, evaluations) {
   const read = (expression) => devtools.evaluate(tab.sessionId, expression);
   const click = (selector) => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
@@ -122,7 +163,16 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
       HTMLAnchorElement.prototype.click = click;
     }
   })()`));
-  assert.deepEqual(exportedReport, pairedEvaluationReport(first, second));
+  const expectedReport = pairedEvaluationReport(first, second);
+  const fmtSigned = (value) => {
+    const number = Number(value.toFixed(2));
+    return `${number > 0 ? "+" : number < 0 ? "−" : ""}${Math.abs(number).toFixed(2)}`;
+  };
+  assert.equal(await read('document.querySelector("[data-paired-delta]").textContent.trim()'),
+    fmtSigned(expectedReport.overall.meanDelta));
+  assert.equal(await read('document.querySelector("[data-paired-ci]").textContent.trim()'),
+    `95% CI [${fmtSigned(expectedReport.overall.confidenceInterval.lower)}, ${fmtSigned(expectedReport.overall.confidenceInterval.upper)}]`);
+  assertPairedReportClose(exportedReport, expectedReport, 1e-12);
   await devtools.call("Emulation.setDeviceMetricsOverride", { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false }, tab.sessionId);
   await screenshot("paired-evaluation-desktop");
 
