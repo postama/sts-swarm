@@ -97,8 +97,12 @@ async function verify(devtools, browser, origin) {
 
   // Launch a small 2-round seeded series on the development panel.
   await evaluate(admin, 'document.querySelector("#show-experiments").click()');
-  await waitFor(() => evaluate(admin, '!!document.querySelector("#new-experiment")'), "new experiment button renders");
-  await evaluate(admin, 'document.querySelector("#new-experiment").click()');
+  await waitFor(() => evaluate(admin, `(() => {
+    const button = document.querySelector("#new-experiment:enabled");
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`), "the new experiment button is ready");
   await waitFor(() => evaluate(admin, '!!document.querySelector("dialog.launch-dialog[open] #experiment")'), "launch dialog opens");
   await evaluate(admin, `(() => {
     const set = (id, val) => {
