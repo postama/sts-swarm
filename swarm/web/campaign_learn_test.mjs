@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
+import { pairedEvaluationReport } from "../ui/src/evaluation_pairs.js";
 import { evalId, pinAuthority, signAdmin, toHex, verifyAdmin } from "./protocol.mjs";
 import { inspectorPlayback, mobileInspectorLayout, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
@@ -102,6 +103,26 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
   const displayed = await read(`[...document.querySelectorAll("[data-pair-seed]")].map(row =>
     [...row.querySelectorAll("span > strong")].map(cell => Number(cell.textContent)))`);
   assert.deepEqual(displayed.sort(([a], [b]) => a - b), expected);
+  assert.deepEqual(
+    await read('[...document.querySelectorAll("[data-character-row]")].map((row) => row.dataset.characterRow)'),
+    ["ironclad", "silent", "defect", "watcher"],
+  );
+  const exportedReport = JSON.parse(await read(`(async () => {
+    const original = URL.createObjectURL;
+    const click = HTMLAnchorElement.prototype.click;
+    try {
+      HTMLAnchorElement.prototype.click = () => {};
+      const captured = new Promise((resolve) => {
+        URL.createObjectURL = (blob) => { resolve(blob.text()); return original(blob); };
+      });
+      document.querySelector("#export-paired-report").click();
+      return await captured;
+    } finally {
+      URL.createObjectURL = original;
+      HTMLAnchorElement.prototype.click = click;
+    }
+  })()`));
+  assert.deepEqual(exportedReport, pairedEvaluationReport(first, second));
   await devtools.call("Emulation.setDeviceMetricsOverride", { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false }, tab.sessionId);
   await screenshot("paired-evaluation-desktop");
 
