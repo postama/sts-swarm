@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { characterBadges } from "./entity_meta.js";
   import {
     compatibleEvaluations, pairedEvaluationReport, pairedReportFilename,
@@ -25,11 +25,11 @@
   const frozen = $derived(Boolean(comparison || hasFinalManifests));
   const checkpoints = $derived(compatibleFinalCheckpoints(series.manifest, report.experiments, report.learnedModels));
 
-  let startSeed = $state(suggestedFinalStartSeed(series.id, series.manifest.eval_runs || 8, report.experiments));
-  let evalRuns = $state(series.manifest.eval_runs || 8);
-  let simulations = $state(series.manifest.simulations ?? 4);
-  let character = $state(series.manifest.character ?? "all");
-  let ascension = $state(series.manifest.ascension ?? 0);
+  let startSeed = $state(untrack(() => suggestedFinalStartSeed(series.id, series.manifest.eval_runs || 8, report.experiments)));
+  let evalRuns = $state(untrack(() => series.manifest.eval_runs || 8));
+  let simulations = $state(untrack(() => series.manifest.simulations ?? 4));
+  let character = $state(untrack(() => series.manifest.character ?? "all"));
+  let ascension = $state(untrack(() => series.manifest.ascension ?? 0));
 
   let baselineRevision = $state("");
   let candidateRevision = $state("");
