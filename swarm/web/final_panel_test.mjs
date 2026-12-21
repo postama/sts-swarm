@@ -277,11 +277,209 @@ async function verify(devtools, browser, origin) {
   assert.equal(devEvalsAfterReload.length, 2);
   assert.ok(devEvalsAfterReload.every(({ manifest }) => manifest.eval_start_seed === 1_000_000));
 
+  // --- Interrupted publication recovery (reload after freeze only, and after baseline only) ---
+  const deleteTier1Manifest = async (tab, manifestId) => {
+    const deleted = await evaluate(tab, `(async () => {
+      const status = swarmStatus();
+      const db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open("spire-swarm", 4);
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => resolve(req.result);
+      });
+      const tx = db.transaction("tier1", "readwrite");
+      const store = tx.objectStore("tier1");
+      const scope = [status.room, status.publicKey, status.engineVersion];
+      let removed = 0;
+      await new Promise((resolve, reject) => {
+        const cursorReq = store.index("scope").openKeyCursor(scope);
+        cursorReq.onerror = () => reject(cursorReq.error);
+        cursorReq.onsuccess = () => {
+          const cursor = cursorReq.result;
+          if (!cursor) return;
+          const primaryKey = cursor.primaryKey;
+          if (Array.isArray(primaryKey) && primaryKey[4] === ${JSON.stringify(manifestId)}) {
+            store.delete(primaryKey);
+            removed++;
+          }
+          cursor.continue();
+        };
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error);
+      });
+      db.close();
+      return removed;
+    })()`);
+    assert.ok(deleted > 0, `expected to delete tier1 records for ${manifestId}, deleted ${deleted}`);
+  };
+
+  // Case A: Reload immediately after freeze is persisted (neither final manifest in tier1).
+  await deleteTier1Manifest(admin, finalEvalId(seriesId, "baseline"));
+  await deleteTier1Manifest(admin, finalEvalId(seriesId, "candidate"));
+  await devtools.call("Page.reload", {}, admin.sessionId);
+  await waitFor(
+    () => evaluate(admin, 'typeof window.swarmStatus === "function"').catch(() => false),
+    "reloaded page mounts for freeze-only recovery",
+  );
+  const recoveredFromFreezeOnly = await waitFor(async () => {
+    const [status] = await reports(devtools, [admin]);
+    const bases = status.experiments.filter(({ manifest }) => manifest.id === finalEvalId(seriesId, "baseline"));
+    const cands = status.experiments.filter(({ manifest }) => manifest.id === finalEvalId(seriesId, "candidate"));
+    if (bases.length !== 1 || cands.length !== 1) return false;
+    return { base: bases[0].manifest, cand: cands[0].manifest };
+  }, "reload after freeze-only publishes both final manifests");
+  assert.equal(recoveredFromFreezeOnly.base.model_revision, baselineRev);
+  assert.equal(recoveredFromFreezeOnly.cand.model_revision, candidateRev);
+  assert.equal(recoveredFromFreezeOnly.base.eval_start_seed, 105);
+  assert.equal(recoveredFromFreezeOnly.cand.eval_start_seed, 105);
+
+  // Case B: Reload after only baseline is published (candidate missing from tier1).
+  const baselineCreatedBefore = recoveredFromFreezeOnly.base.created_at;
+  await deleteTier1Manifest(admin, finalEvalId(seriesId, "candidate"));
+  await devtools.call("Page.reload", {}, admin.sessionId);
+  await waitFor(
+    () => evaluate(admin, 'typeof window.swarmStatus === "function"').catch(() => false),
+    "reloaded page mounts for baseline-only recovery",
+  );
+  const recoveredFromBaselineOnly = await waitFor(async () => {
+    const [status] = await reports(devtools, [admin]);
+    const bases = status.experiments.filter(({ manifest }) => manifest.id === finalEvalId(seriesId, "baseline"));
+    const cands = status.experiments.filter(({ manifest }) => manifest.id === finalEvalId(seriesId, "candidate"));
+    if (bases.length !== 1 || cands.length !== 1) return false;
+    return { base: bases[0].manifest, cand: cands[0].manifest };
+  }, "reload after baseline-only publishes missing candidate manifest");
+  assert.equal(recoveredFromBaselineOnly.base.created_at, baselineCreatedBefore);
+  assert.equal(recoveredFromBaselineOnly.base.model_revision, baselineRev);
+  assert.equal(recoveredFromBaselineOnly.cand.model_revision, candidateRev);
+  assert.equal(recoveredFromBaselineOnly.base.eval_start_seed, recoveredFromBaselineOnly.cand.eval_start_seed);
+  assert.equal(recoveredFromBaselineOnly.base.eval_runs, recoveredFromBaselineOnly.cand.eval_runs);
+
+  // --- Concurrent admin tab freeze race + stale reservation edit ---
+  // Reset final_panels and final manifests for this series to an unfrozen reservation, then race two admin tabs.
+  const initialFreshRev = trainRuns[0].manifest.model_revision;
+  await deleteTier1Manifest(admin, finalEvalId(seriesId, "baseline"));
+  await deleteTier1Manifest(admin, finalEvalId(seriesId, "candidate"));
+  await evaluate(admin, `(async () => {
+    const status = swarmStatus();
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open("spire-swarm", 4);
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result);
+    });
+    const tx = db.transaction("final_panels", "readwrite");
+    const store = tx.objectStore("final_panels");
+    const key = [status.room, status.publicKey, status.engineVersion, ${JSON.stringify(seriesId)}];
+    store.delete(key);
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  })()`);
+
+  // Reload tab A and open a second admin tab B in the same browser context (sharing IndexedDB).
+  const adminUrl = await evaluate(admin, "location.href");
+  await devtools.call("Page.reload", {}, admin.sessionId);
+  await waitFor(
+    () => evaluate(admin, 'typeof window.swarmStatus === "function"').catch(() => false),
+    "tab A reloads for concurrent freeze race",
+  );
+  await waitFor(async () => (await reports(devtools, [admin]))[0]?.joined, "tab A joins room");
+
+  // Reserve an unfrozen final panel in tab A.
+  await evaluate(admin, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await waitFor(() => evaluate(admin, '!!document.querySelector("#reserve-final-panel")'), "tab A reserve form opens");
+  await setInput("#final-start-seed", 300);
+  await setInput("#final-eval-runs", 2);
+  await setInput("#final-simulations", 1);
+  await evaluate(admin, 'document.querySelector("#reserve-final-panel").click()');
+  await waitFor(async () => Boolean((await reports(devtools, [admin]))[0]?.finalPanels?.[seriesId]?.panel), "tab A reserves panel");
+
+  const tabB = await devtools.open(adminUrl);
+  await waitFor(
+    () => evaluate(tabB, 'typeof window.swarmStatus === "function"').catch(() => false),
+    "tab B mounts swarm app",
+  );
+  await waitFor(
+    async () => Boolean((await reports(devtools, [tabB]))[0]?.finalPanels?.[seriesId]?.panel),
+    "tab B loads shared unfrozen reservation",
+  );
+
+  // Open freeze form in tab B with a DIFFERENT checkpoint pair (initialFreshRev vs candidateRev)
+  // while tab A has (baselineRev vs candidateRev).
+  await evaluate(tabB, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await waitFor(() => evaluate(tabB, '!!document.querySelector("#start-final-comparison")'), "tab B freeze form opens");
+  await evaluate(admin, `(() => {
+    const b = document.querySelector("#final-baseline");
+    const c = document.querySelector("#final-candidate");
+    b.value = ${JSON.stringify(baselineRev)};
+    b.dispatchEvent(new Event("change", { bubbles: true }));
+    c.value = ${JSON.stringify(candidateRev)};
+    c.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await evaluate(tabB, `(() => {
+    const b = document.querySelector("#final-baseline");
+    const c = document.querySelector("#final-candidate");
+    b.value = ${JSON.stringify(initialFreshRev)};
+    b.dispatchEvent(new Event("change", { bubbles: true }));
+    c.value = ${JSON.stringify(candidateRev)};
+    c.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+
+  // Trigger both freezes concurrently!
+  await Promise.all([
+    evaluate(admin, 'document.querySelector("#start-final-comparison").click()'),
+    evaluate(tabB, 'document.querySelector("#start-final-comparison").click()'),
+  ]);
+
+  // Wait for both tabs to settle: one wins, the other surfaces the existing-freeze error and adopts the winner.
+  const raceResult = await waitFor(async () => {
+    const [statA, statB] = await reports(devtools, [admin, tabB]);
+    const errA = await evaluate(admin, 'document.querySelector("#final-panel-error")?.textContent ?? ""');
+    const errB = await evaluate(tabB, 'document.querySelector("#final-panel-error")?.textContent ?? ""');
+    const frozenA = statA.finalPanels?.[seriesId]?.comparison;
+    const frozenB = statB.finalPanels?.[seriesId]?.comparison;
+    if (!frozenA || !frozenB) return false;
+    if (!errA && !errB) return false;
+    return { statA, statB, errA, errB, frozenA, frozenB };
+  }, "concurrent freeze race resolves with one winner and one conflict report");
+
+  assert.equal(Number(Boolean(raceResult.errA)) + Number(Boolean(raceResult.errB)), 1);
+  assert.match(raceResult.errA || raceResult.errB, /already recorded for this series/);
+  assert.equal(raceResult.frozenA.baseline.model_revision, raceResult.frozenB.baseline.model_revision);
+  assert.equal(raceResult.frozenA.candidate.model_revision, raceResult.frozenB.candidate.model_revision);
+
+  // Verify IndexedDB holds the single winning freeze and a stale reservation edit cannot overwrite it.
+  const staleCheck = await evaluate(tabB, `(async () => {
+    const { LocalStore } = await import("/test-local-store.mjs");
+    const status = swarmStatus();
+    const store = new LocalStore({ room: status.room, publicHex: status.publicKey, engineVersion: status.engineVersion });
+    const stale = await store.putFinalPanel({
+      version: 1,
+      series_id: ${JSON.stringify(seriesId)},
+      panel: { start_seed: 999, eval_runs: 2, simulations: 1, character: "all", ascension: 0 },
+      reserved_at: Date.now(),
+      comparison: null,
+    });
+    return stale;
+  })()`);
+  assert.equal(staleCheck.written, false);
+  assert.equal(staleCheck.record.comparison.baseline.model_revision, raceResult.frozenA.baseline.model_revision);
+  assert.equal(staleCheck.record.panel.start_seed, 300);
+
   return {
     browser: browser.product,
     seriesId,
     writeOrderVerified: { freezeIndex, firstManifestIndex },
     reloadedExactMatch: true,
+    interruptedRecoveryVerified: {
+      freezeOnlyRecovered: true,
+      baselineOnlyRecovered: true,
+    },
+    concurrentRaceVerified: {
+      winningBaseline: raceResult.frozenA.baseline.model_revision.slice(0, 8),
+      conflictMessage: raceResult.errA || raceResult.errB,
+      staleReservationRejected: !staleCheck.written,
+    },
     sampleFinalReport: reloadedExport,
     sampleFinalMarkdown: pairedReportMarkdown(reloadedExport),
   };

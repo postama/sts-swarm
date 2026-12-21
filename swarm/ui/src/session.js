@@ -616,13 +616,15 @@ export function createSession(onChange) {
         localStorageStatus = `Browser cache unavailable: ${reason.message}`;
       }
       if (!mesh) openMesh();
-      void reconcileFinalComparisons();
     } catch (reason) {
       error = reason.message;
     } finally {
       busy = false;
       connecting = false;
       notify();
+    }
+    if (!closed && !controlFailure && !locked && credentials && mesh && engineVersion) {
+      void reconcileFinalComparisons();
     }
   }
 
@@ -738,26 +740,54 @@ export function createSession(onChange) {
     return trainRuns.at(-1)?.state.manifest;
   }
 
+  const finalManifestCompareKeys = [
+    "series_id", "phase", "eval_panel", "eval_role", "model_revision",
+    "start_seed", "eval_start_seed", "eval_runs", "chunk_count",
+    "simulations", "character", "ascension", "width", "layers", "heads", "engine_version",
+  ];
+
+  function finalManifestMatches(existing, expected) {
+    return finalManifestCompareKeys.every((key) => existing?.[key] === expected?.[key]);
+  }
+
+  let reconcilingFinal = false;
+
   async function reconcileFinalComparisons() {
-    if (!credentials || locked || closed || !mesh || !engineVersion) return;
-    for (const record of finalPanels.values()) {
-      const comparison = record.comparison;
-      if (!comparison) continue;
-      const seriesManifest = seriesLatestTrainManifest(record.series_id);
-      if (!seriesManifest) continue;
-      const manifests = prepareFinalEvalManifests({
-        seriesManifest,
-        panel: record.panel,
-        baseline: comparison.baseline,
-        candidate: comparison.candidate,
-        engineVersion,
-      });
-      for (const role of ["baseline", "candidate"]) {
-        const manifest = manifests[role];
-        if (!runs.has(manifest.id)) {
-          await publish("manifest", manifest);
+    if (reconcilingFinal || !credentials || locked || closed || controlFailure || !mesh || !engineVersion) return;
+    reconcilingFinal = true;
+    try {
+      for (const record of finalPanels.values()) {
+        const comparison = record.comparison;
+        if (!comparison) continue;
+        const seriesManifest = seriesLatestTrainManifest(record.series_id);
+        if (!seriesManifest) continue;
+        const manifests = prepareFinalEvalManifests({
+          seriesManifest,
+          panel: record.panel,
+          baseline: comparison.baseline,
+          candidate: comparison.candidate,
+          engineVersion,
+        });
+        for (const role of ["baseline", "candidate"]) {
+          if (closed || controlFailure || locked || !mesh) return;
+          const expected = manifests[role];
+          const existing = runs.get(expected.id)?.state.manifest;
+          if (existing) {
+            if (!finalManifestMatches(existing, expected)) {
+              error = `Final ${role} manifest (${expected.id}) conflicts with the frozen final comparison.`;
+              notify();
+            }
+            continue;
+          }
+          const published = await publish("manifest", expected);
+          if (!published) {
+            error = error || `Could not publish final ${role} evaluation (${expected.id}).`;
+            notify();
+          }
         }
       }
+    } finally {
+      reconcilingFinal = false;
     }
   }
 
