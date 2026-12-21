@@ -219,3 +219,74 @@ test("tracks one-sided caps separately by round, includes capped floors in estim
   assert.match(markdown, /Two-sided 95% paired Student-t confidence interval/);
   assert.match(markdown, /\| 1000000 \| Ironclad \| 6 \| Yes \| 10 \| No \| \+4 \|/);
 });
+
+test("final panel reports distinguish final from development, reject cross-panel pairing, and preserve panel settings, checkpoints, and ancestry", () => {
+  const devEval = evaluation(1, [4, 5, 6, 7]);
+  const baseFinal = evaluation(1, [4, 5, 6, 7], {
+    id: "series:final:baseline",
+    eval_panel: "final",
+    eval_role: "baseline",
+    start_seed: 2_000_000,
+    eval_start_seed: 2_000_000,
+    model_revision: "1".repeat(64),
+    width: 16,
+    layers: 1,
+    heads: 2,
+  });
+  const candFinal = evaluation(1, [6, 7, 6, 9], {
+    id: "series:final:candidate",
+    eval_panel: "final",
+    eval_role: "candidate",
+    start_seed: 2_000_000,
+    eval_start_seed: 2_000_000,
+    model_revision: "2".repeat(64),
+    width: 16,
+    layers: 1,
+    heads: 2,
+  });
+
+  // Cannot pair a development eval with a final eval.
+  assert.deepEqual(pairEvaluations(devEval, baseFinal), []);
+  // Cannot pair two baseline final evals or mismatched settings.
+  assert.deepEqual(pairEvaluations(baseFinal, { ...candFinal, manifest: { ...candFinal.manifest, eval_role: "baseline" } }), []);
+  assert.deepEqual(pairEvaluations(baseFinal, { ...candFinal, manifest: { ...candFinal.manifest, width: 32 } }), []);
+
+  const finalPanel = {
+    version: 1,
+    series_id: "series",
+    reserved_at: 1000,
+    panel: { start_seed: 2_000_000, eval_runs: 4, simulations: 1, character: "all", ascension: 0 },
+    comparison: {
+      frozen_at: 2000,
+      baseline: { label: "Round 1 (11111111)", model_revision: "1".repeat(64), series_id: "series", round: 1, source: "trained" },
+      candidate: { label: "Round 2 (22222222)", model_revision: "2".repeat(64), series_id: "series", round: 2, source: "trained" },
+      ancestry: { status: "unknown", complete: false, series: { complete: true }, baseline: { complete: false }, candidate: { complete: true } },
+    },
+  };
+
+  const report = pairedEvaluationReport(baseFinal, candFinal, { finalPanel });
+  assert.equal(report.panel, "final");
+  assert.equal(report.panelSettings.start_seed, 2_000_000);
+  assert.equal(report.panelSettings.end_seed, 2_000_003);
+  assert.equal(report.panelSettings.eval_runs, 4);
+  assert.equal(report.checkpoints.baseline.model_revision, "1".repeat(64));
+  assert.equal(report.checkpoints.candidate.model_revision, "2".repeat(64));
+  assert.equal(report.ancestry.status, "unknown");
+  assert.equal(report.ancestry.complete, false);
+  assert.equal(report.reservedAt, 1000);
+  assert.equal(report.frozenAt, 2000);
+  assert.equal(pairedReportFilename(report), "final-eval-series.json");
+
+  const markdown = pairedReportMarkdown(report);
+  assert.match(markdown, /Final Held-Out Evaluation · Frozen Baseline vs Candidate/);
+  assert.match(markdown, /Evaluation panel: Final \(reserved held-out\)/);
+  assert.match(markdown, /seeds 2000000–2000003 \(4 runs\)/);
+  assert.match(markdown, /Ancestry coverage: unknown \(incomplete ancestry\)/);
+  assert.match(markdown, /Baseline checkpoint: `1{64}`/);
+  assert.match(markdown, /Candidate checkpoint: `2{64}`/);
+
+  // Development report is explicitly tagged as panel: "development".
+  const devReport = pairedEvaluationReport(devEval, evaluation(2, [5, 6, 7, 8]));
+  assert.equal(devReport.panel, "development");
+  assert.match(pairedReportMarkdown(devReport), /Evaluation panel: Development/);
+});

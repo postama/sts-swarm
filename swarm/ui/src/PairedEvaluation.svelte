@@ -9,9 +9,13 @@
     pairedReportFilename, pairedReportJson, pairedReportMarkdown,
   } from "./evaluation_pairs.js";
   import { downloadJson } from "./experiment_export.js";
-  import { seriesPreset } from "./metrics.js";
+  import { seriesPreset, short } from "./metrics.js";
 
-  let { session, entries, initial, initialRun, initialCharacter = "", title, close, showDiagnostics } = $props();
+  let {
+    session, entries, initial, initialRun, initialCharacter = "", title, close, showDiagnostics,
+    panel = "development", finalPanel = null,
+  } = $props();
+  const isFinal = $derived(panel === "final");
   const preset = $derived(seriesPreset(initial[0].manifest));
   const defaults = untrack(() => initial.map(({ manifest }) => manifest.id));
   let ids = $state(defaults);
@@ -25,7 +29,7 @@
   let exportNotice = $state("");
   const rounds = $derived(ids.map((id) => entries.find(({ manifest }) => manifest.id === id)));
   const pairs = $derived(pairEvaluations(...rounds));
-  const report = $derived(pairedEvaluationReport(...rounds));
+  const report = $derived(pairedEvaluationReport(...rounds, isFinal ? { finalPanel } : {}));
   const metrics = $derived(report.metrics);
   const distribution = $derived(report.distribution);
   const maxCount = $derived(Math.max(1, ...distribution.map(({ count }) => count)));
@@ -102,27 +106,39 @@
   <header class="masthead">
     <button class="text-button" onclick={() => dismiss()}>← Back</button>
     <div>
-      <p class="kicker">Held-out evaluation</p>
-      <h2 id="paired-evaluation-title">Compare rounds</h2>
+      <p class="kicker" data-paired-panel={panel}>{isFinal ? "Final held-out evaluation (frozen)" : "Development held-out evaluation"}</p>
+      <h2 id="paired-evaluation-title">{isFinal ? "Final comparison" : "Compare rounds"}</h2>
       <p class="muted">{title && title !== preset ? title + " · " : ""}{preset}</p>
     </div>
   </header>
 
   <div class="evaluation-body">
-    <section aria-label="Round selection" class="rounds">
-      {#each rounds as round, side (side)}
-        <label>{side === 0 ? "Baseline" : "Comparison"}
-          <select aria-label={side === 0 ? "Baseline round" : "Comparison round"} value={ids[side]}
-            onchange={(event) => { ids[side] = event.currentTarget.value; }}>
-            {#each entries as entry (entry.manifest.id)}
-              {#if entry === round || compatibleEvaluations(entry, rounds[1 - side])}
-                <option value={entry.manifest.id}>Round {entry.manifest.round}</option>
-              {/if}
-            {/each}
-          </select>
-        </label>
-      {/each}
-      <button onclick={() => { ids = ids.toReversed(); }}>Swap rounds</button>
+    <section aria-label={isFinal ? "Frozen final comparison" : "Round selection"} class="rounds">
+      {#if isFinal}
+        <div class="text-sm">
+          <strong>Baseline:</strong> {report.checkpoints?.baseline?.label ?? "Baseline"}
+          <code class="font-mono text-xs">{short(report.checkpoints?.baseline?.model_revision)}</code>
+          · <strong>Candidate:</strong> {report.checkpoints?.candidate?.label ?? "Candidate"}
+          <code class="font-mono text-xs">{short(report.checkpoints?.candidate?.model_revision)}</code>
+          · <span class="badge {report.ancestry?.status === "disjoint" ? "emerald" : "amber"}" data-paired-ancestry={report.ancestry?.status ?? "unknown"}>
+            Ancestry: {report.ancestry?.status ?? "unknown"}{report.ancestry?.complete === false ? " (incomplete)" : ""}
+          </span>
+        </div>
+      {:else}
+        {#each rounds as round, side (side)}
+          <label>{side === 0 ? "Baseline" : "Comparison"}
+            <select aria-label={side === 0 ? "Baseline round" : "Comparison round"} value={ids[side]}
+              onchange={(event) => { ids[side] = event.currentTarget.value; }}>
+              {#each entries as entry (entry.manifest.id)}
+                {#if entry === round || compatibleEvaluations(entry, rounds[1 - side])}
+                  <option value={entry.manifest.id}>Round {entry.manifest.round}</option>
+                {/if}
+              {/each}
+            </select>
+          </label>
+        {/each}
+        <button onclick={() => { ids = ids.toReversed(); }}>Swap rounds</button>
+      {/if}
       <div class="export-actions">
         <button id="copy-paired-report" disabled={!report.overall.pairs} onclick={copyReport}>Copy Markdown</button>
         <button id="export-paired-report" disabled={!report.overall.pairs} onclick={downloadReport}>Export JSON</button>

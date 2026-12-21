@@ -8,7 +8,8 @@
   import ExperimentPerformance from "./ExperimentPerformance.svelte";
   import { highlightedRuns, seriesResult, seriesWork } from "./experiment_research.js";
   import ExperimentLaunch from "./ExperimentLaunch.svelte";
-  import { defaultEvaluationPair, evaluationRounds } from "./evaluation_pairs.js";
+  import FinalPanelModal from "./FinalPanelModal.svelte";
+  import { compatibleEvaluations, defaultEvaluationPair, evaluationRounds } from "./evaluation_pairs.js";
   import RunInspector from "./RunInspector.svelte";
   import { maxSeriesRounds } from "../../web/protocol.mjs";
   import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown, downloadJson } from "./experiment_export.js";
@@ -19,10 +20,19 @@
   let selected = $derived(report.experiments.find(({ manifest }) => manifest.id === detail));
   let inspected = $state.raw();
   let paired = $state.raw();
+  let finalModalSeriesId = $state();
   const allSeries = $derived(groupSeries(report.experiments));
+  const finalModalSeries = $derived(allSeries.find(({ id }) => id === finalModalSeriesId));
   const evaluations = $derived(new Map(allSeries.map(({ id, rounds }) => [id, evaluationRounds(rounds)])));
   const eligible = $derived(new Set([...evaluations].filter(([, entries]) => defaultEvaluationPair(entries)).map(([id]) => id)));
-  const pairedEntries = $derived(paired ? evaluations.get(paired.series) ?? [] : []);
+  const pairedEntries = $derived.by(() => {
+    if (!paired) return [];
+    if (paired.panel === "final") {
+      const group = allSeries.find(({ id }) => id === paired.series);
+      return [group?.finalEvaluations?.baseline, group?.finalEvaluations?.candidate].filter(Boolean);
+    }
+    return evaluations.get(paired.series) ?? [];
+  });
   const inspectedPair = $derived(inspected && pairFor(inspected.manifest.series_id, inspected.manifest.id));
   let ascensionChoice = $state();
   let ascensions = $derived(ascensionsFor(report.experiments));
@@ -97,8 +107,33 @@
   function compareRounds(series, anchor, initialRun) {
     const initial = pairFor(series, anchor);
     if (!initial) return;
-    paired = { series, initial, initialRun, title: allSeries.find(({ id }) => id === series)?.label };
+    paired = { series, panel: "development", initial, initialRun, title: allSeries.find(({ id }) => id === series)?.label };
     if (initialRun) inspected = undefined;
+  }
+
+  function openFinalPaired(seriesId) {
+    const group = allSeries.find(({ id }) => id === seriesId);
+    const baseline = group?.finalEvaluations?.baseline;
+    const candidate = group?.finalEvaluations?.candidate;
+    if (!baseline || !candidate || !compatibleEvaluations(baseline, candidate)) return;
+    finalModalSeriesId = undefined;
+    paired = {
+      series: seriesId,
+      panel: "final",
+      finalPanel: report.finalPanels?.[seriesId] ?? null,
+      initial: [baseline, candidate],
+      title: group.label,
+    };
+  }
+
+  function finalPanelButtonLabel(group) {
+    const rec = report.finalPanels?.[group.id];
+    const base = group.finalEvaluations?.baseline;
+    const cand = group.finalEvaluations?.candidate;
+    if (base && cand && compatibleEvaluations(base, cand)) return "Final report";
+    if (rec?.comparison || base || cand) return "Final running";
+    if (rec?.panel) return "Final reserved";
+    return "Final panel";
   }
 
   function closePaired() {
@@ -218,7 +253,12 @@
             </select>
           </label>
         {/key}
-        {#if report.canSign}
+        {#if finalModalSeries}
+  <FinalPanelModal series={finalModalSeries} {report} {session} {openFinalPaired}
+    close={() => { finalModalSeriesId = undefined; }} />
+{/if}
+
+{#if report.canSign}
           <button id="new-experiment" class="primary" disabled={!canLaunch}
             onclick={() => launchDialog.open()}>New experiment <span aria-hidden="true">+</span></button>
         {/if}
@@ -286,6 +326,10 @@
                 <button type="button" class="text-button accent-text" data-compare-rounds={id}
                   onclick={() => compareRounds(id)}>Compare rounds</button>
               {/if}
+              {#if report.canSign || report.finalPanels?.[id] || group.finalEvaluations?.baseline || group.finalEvaluations?.candidate}
+                <button type="button" class="text-button" data-final-panel={id}
+                  onclick={() => { finalModalSeriesId = id; }}>{finalPanelButtonLabel(group)}</button>
+              {/if}
               {#if seriesCards.length > 1}
                 <button type="button" class="text-button" aria-pressed={focused.id === id}
                   onclick={() => { focusChoice = id; focusSection("activity-title", "center"); }}>
@@ -320,12 +364,23 @@
                   <li>
                     <button class="text-button round-link" id={`round-${entry.manifest.id}`} data-experiment={entry.manifest.id}
                       onclick={() => viewRound(entry.manifest.id)}>
-                      <span>Round {round} <span class="badge" class:indigo={evalPhase}>{evalPhase ? "Evaluation" : "Training"}</span></span>
+                      <span>Round {round} <span class="badge" class:indigo={evalPhase}>{evalPhase ? "Dev eval" : "Training"}</span></span>
                       <span class="muted text-xs">{runProgress(entry.manifest, entry.results.length)}</span>
                       <span class="badge {statusTone(roundStatus)}">{roundStatus}</span>
                     </button>
                   </li>
                 {/each}
+              {/each}
+              {#each [group.finalEvaluations?.baseline, group.finalEvaluations?.candidate].filter(Boolean) as entry (entry.manifest.id)}
+                {@const finalStatus = runStatus(entry, report.compute)}
+                <li>
+                  <button class="text-button round-link" id={`round-${entry.manifest.id}`} data-experiment={entry.manifest.id}
+                    onclick={() => viewRound(entry.manifest.id)}>
+                    <span>Final panel <span class="badge indigo">{entry.manifest.eval_role === "baseline" ? "Final · Baseline" : "Final · Candidate"}</span></span>
+                    <span class="muted text-xs">{runProgress(entry.manifest, entry.results.length)}</span>
+                    <span class="badge {statusTone(finalStatus)}">{finalStatus}</span>
+                  </button>
+                </li>
               {/each}
             {/if}
           </ul>
@@ -377,6 +432,7 @@
     <p role="status" class="muted">Opening paired evaluation…</p>
   {:then { default: PairedEvaluation }}
     <PairedEvaluation {session} {showDiagnostics} entries={pairedEntries} initial={paired.initial} initialRun={paired.initialRun}
+      panel={paired.panel ?? "development"} finalPanel={paired.finalPanel ?? null}
       title={paired.title} close={closePaired} />
   {:catch}
     <p role="alert">Paired evaluation could not be opened. <button onclick={closePaired}>Back</button></p>
@@ -391,6 +447,11 @@
         ...inspected, ...position, seed: inspected.manifest.start_seed + inspected.chunk,
       }) : undefined} />
   {/key}
+{/if}
+
+{#if finalModalSeries}
+  <FinalPanelModal series={finalModalSeries} {report} {session} {openFinalPaired}
+    close={() => { finalModalSeriesId = undefined; }} />
 {/if}
 
 {#if report.canSign}

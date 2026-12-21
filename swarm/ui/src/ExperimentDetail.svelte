@@ -4,7 +4,7 @@
   import { characterBadges } from "./entity_meta.js";
   import { buildProvenance, downloadJson, experimentExport, experimentMarkdown } from "./experiment_export.js";
   import { runIdentity } from "./experiment_research.js";
-  import { chartMetrics, convergenceData, gameplayStats, metricsFor, runStatus,
+  import { chartMetrics, convergenceData, evalPanelLabel, gameplayStats, metricsFor, runStatus,
     seriesPreset, seriesTitle, shortExperiment, statusTone, summary, trainingLosses } from "./metrics.js";
 
   let { run, report, inspect, back, administration, showInsights, compare } = $props();
@@ -46,7 +46,7 @@
     {#if manifest.label}<p class="muted">{seriesPreset(manifest)}</p>{/if}
     <p class="flex flex-wrap items-center gap-2">
       <span class="badge {statusTone(status)}">{status}</span>
-      <span>Round {manifest.round} of {manifest.rounds} · {manifest.phase === "eval" ? "Held-out evaluation" : "Training self-play"}</span>
+      <span>{manifest.eval_panel === "final" ? evalPanelLabel(manifest) : `Round ${manifest.round} of ${manifest.rounds} · ${evalPanelLabel(manifest)}`}</span>
     </p>
   </div>
 </header>

@@ -142,8 +142,14 @@ export function seriesLifecycleRuns(rounds) {
 
 export function groupSeries(experiments) {
   const groups = new Map();
+  const finals = new Map();
   for (const run of experiments) {
-    const { series_id, round, phase } = run.manifest;
+    const { series_id, round, phase, eval_panel, eval_role } = run.manifest;
+    if (phase === "eval" && eval_panel === "final") {
+      if (!finals.has(series_id)) finals.set(series_id, { baseline: null, candidate: null });
+      if (eval_role === "baseline" || eval_role === "candidate") finals.get(series_id)[eval_role] = run;
+      continue;
+    }
     if (!groups.has(series_id)) groups.set(series_id, new Map());
     const rounds = groups.get(series_id);
     if (!rounds.has(round)) rounds.set(round, { round });
@@ -167,13 +173,24 @@ export function groupSeries(experiments) {
         ? elapsedSeconds + Math.max(0, completed - start) / 1000 : null;
       round.elapsedSeconds = elapsedSeconds;
     }
-    return { id, manifest, rounds, title: seriesTitle(manifest) };
+    const finalEvaluations = finals.get(id) ?? { baseline: null, candidate: null };
+    return { id, manifest, rounds, finalEvaluations, title: seriesTitle(manifest) };
   });
   const counts = new Map();
   for (const { title } of grouped) counts.set(title, (counts.get(title) ?? 0) + 1);
   return grouped.map((group) => ({
     ...group, label: counts.get(group.title) > 1 ? `${group.title} · ${shortExperiment(group.id)}` : group.title,
   }));
+}
+
+export function evalPanelLabel(manifest) {
+  if (manifest?.phase !== "eval") return "Training self-play";
+  if (manifest.eval_panel === "final") {
+    return manifest.eval_role === "baseline"
+      ? "Final held-out evaluation (Baseline)"
+      : "Final held-out evaluation (Candidate)";
+  }
+  return "Development held-out evaluation";
 }
 
 export function evalAvailable(groups) {

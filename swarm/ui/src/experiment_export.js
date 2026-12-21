@@ -15,8 +15,10 @@ export function experimentExport(run, peers, context = {}) {
   const metrics = summary(chunks);
   const [strategicLoss = null, tacticalLoss = null] = trainingLosses(training).map(([, loss]) => loss);
   const provenance = buildProvenance(manifest, context);
+  const panel = manifest.phase === "eval" ? (manifest.eval_panel ?? "development") : null;
+  const evalRole = manifest.eval_panel === "final" ? manifest.eval_role : null;
   return {
-    manifest, lifecycle, provenance, status: runStatus(run, peers),
+    manifest, lifecycle, provenance, panel, evalRole, status: runStatus(run, peers),
     aggregate: {
       ...metrics, chunksCompleted: chunks.length, chunksTotal: manifest.chunk_count,
       actIIPercent: percent(metrics.act_ii, metrics.count),
@@ -58,6 +60,9 @@ export function experimentMarkdown({ manifest, provenance, aggregate, status, pe
   return [
     `## ${workloadName} experiment`, "",
     `- Experiment ID: \`${id}\``,
+    ...(manifest.phase === "eval"
+      ? [`- Evaluation panel: ${manifest.eval_panel === "final" ? `Final (${manifest.eval_role})` : "Development"}`]
+      : []),
     `- Seeds: ${start}–${end}`,
     `- Chunks completed: ${aggregate.chunksCompleted}/${aggregate.chunksTotal}`,
     ...(model ? [`- Model revision: \`${model}\``] : []),

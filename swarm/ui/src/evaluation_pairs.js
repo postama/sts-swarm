@@ -104,8 +104,16 @@ export function completedEvaluation(entry) {
 export function compatibleEvaluations(a, b) {
   if (!completedEvaluation(a) || !completedEvaluation(b)) return false;
   const x = a.manifest, y = b.manifest;
-  return x.round !== y.round && ["series_id", "engine_version", "character", "ascension", "simulations",
-    "eval_start_seed", "eval_runs"].every((key) => x[key] === y[key]);
+  const xPanel = x.eval_panel ?? "development";
+  const yPanel = y.eval_panel ?? "development";
+  if (xPanel !== yPanel) return false;
+  const shared = ["series_id", "engine_version", "character", "ascension", "simulations",
+    "eval_start_seed", "eval_runs"];
+  if (xPanel === "final") {
+    return x.eval_role !== y.eval_role &&
+      [...shared, "width", "layers", "heads"].every((key) => x[key] === y[key]);
+  }
+  return x.round !== y.round && shared.every((key) => x[key] === y[key]);
 }
 
 export function evaluationRounds(rounds) {
@@ -259,7 +267,7 @@ function characterOrder(a, b) {
   return a.localeCompare(b);
 }
 
-export function pairedEvaluationReport(baselineEntry, comparisonEntry) {
+export function pairedEvaluationReport(baselineEntry, comparisonEntry, options = {}) {
   const pairs = pairEvaluations(baselineEntry, comparisonEntry);
   const byCharacterGroups = new Map();
   for (const pair of pairs) {
@@ -274,15 +282,59 @@ export function pairedEvaluationReport(baselineEntry, comparisonEntry) {
     .sort(([a], [b]) => characterOrder(a, b))
     .map(([character, charPairs]) => ({ character, ...summarizeFloorPairs(charPairs) }));
 
+  const baseManifest = baselineEntry?.manifest ?? null;
+  const compManifest = comparisonEntry?.manifest ?? null;
+  const isFinal = baseManifest?.eval_panel === "final" && compManifest?.eval_panel === "final";
+  const panel = isFinal ? "final" : "development";
+  const finalPanel = options.finalPanel ?? null;
+
+  const finalMetadata = isFinal ? {
+    panelSettings: {
+      start_seed: baseManifest.eval_start_seed,
+      end_seed: baseManifest.eval_start_seed + baseManifest.eval_runs - 1,
+      eval_runs: baseManifest.eval_runs,
+      simulations: baseManifest.simulations,
+      character: baseManifest.character,
+      ascension: baseManifest.ascension,
+      width: baseManifest.width ?? null,
+      layers: baseManifest.layers ?? null,
+      heads: baseManifest.heads ?? null,
+      engine_version: baseManifest.engine_version,
+    },
+    checkpoints: {
+      baseline: {
+        manifest_id: baseManifest.id,
+        model_revision: baseManifest.model_revision ?? null,
+        label: finalPanel?.comparison?.baseline?.label ?? `Baseline (${baseManifest.model_revision?.slice(0, 8) ?? "?"})`,
+        series_id: finalPanel?.comparison?.baseline?.series_id ?? baseManifest.series_id,
+        round: finalPanel?.comparison?.baseline?.round ?? null,
+        source: finalPanel?.comparison?.baseline?.source ?? "unknown",
+      },
+      candidate: {
+        manifest_id: compManifest.id,
+        model_revision: compManifest.model_revision ?? null,
+        label: finalPanel?.comparison?.candidate?.label ?? `Candidate (${compManifest.model_revision?.slice(0, 8) ?? "?"})`,
+        series_id: finalPanel?.comparison?.candidate?.series_id ?? compManifest.series_id,
+        round: finalPanel?.comparison?.candidate?.round ?? null,
+        source: finalPanel?.comparison?.candidate?.source ?? "unknown",
+      },
+    },
+    ancestry: options.ancestry ?? finalPanel?.comparison?.ancestry ?? { status: "unknown", complete: false },
+    reservedAt: finalPanel?.reserved_at ?? null,
+    frozenAt: finalPanel?.comparison?.frozen_at ?? null,
+  } : {};
+
   return {
     version: 1,
+    panel,
+    ...finalMetadata,
     method: {
       ...pairedIntervalMethod,
       assumptions: [...pairedIntervalMethod.assumptions],
     },
     manifests: {
-      baseline: baselineEntry?.manifest ?? null,
-      comparison: comparisonEntry?.manifest ?? null,
+      baseline: baseManifest,
+      comparison: compManifest,
     },
     overall: summarizeFloorPairs(pairs),
     byCharacter,
@@ -310,6 +362,7 @@ export function pairedReportFilename(report) {
   const baseline = report.manifests.baseline;
   const comparison = report.manifests.comparison;
   const series = baseline?.series_id ? shortExperiment(baseline.series_id) : "series";
+  if (report.panel === "final") return `final-eval-${series}.json`;
   const bRound = baseline?.round ?? "a";
   const cRound = comparison?.round ?? "b";
   return `paired-eval-${series}-r${bRound}-vs-r${cRound}.json`;
@@ -336,15 +389,31 @@ function formatNumber(value, precision = 2) {
 }
 
 export function pairedReportMarkdown(report) {
-  const { manifests, overall, byCharacter, method, rows } = report;
+  const { manifests, overall, byCharacter, method, rows, panel, panelSettings, checkpoints, ancestry } = report;
+  const isFinal = panel === "final";
   const bRound = manifests.baseline?.round ?? "?";
   const cRound = manifests.comparison?.round ?? "?";
-  const lines = [
+  const headerLines = isFinal ? [
+    "## Final Held-Out Evaluation · Frozen Baseline vs Candidate",
+    "",
+    "- Evaluation panel: Final (reserved held-out)",
+    `- Series ID: \`${manifests.baseline?.series_id ?? "unavailable"}\``,
+    `- Final panel settings: seeds ${panelSettings?.start_seed}–${panelSettings?.end_seed} (${panelSettings?.eval_runs} runs) · ${panelSettings?.simulations} sims · character ${panelSettings?.character} · Ascension ${panelSettings?.ascension} · ${panelSettings?.width}×${panelSettings?.layers}×${panelSettings?.heads}`,
+    `- Baseline checkpoint: \`${checkpoints?.baseline?.model_revision ?? "unavailable"}\` (${checkpoints?.baseline?.label ?? "Baseline"})`,
+    `- Candidate checkpoint: \`${checkpoints?.candidate?.model_revision ?? "unavailable"}\` (${checkpoints?.candidate?.label ?? "Candidate"})`,
+    `- Baseline manifest: \`${manifests.baseline?.id ?? "unavailable"}\``,
+    `- Candidate manifest: \`${manifests.comparison?.id ?? "unavailable"}\``,
+    `- Ancestry coverage: ${ancestry?.status ?? "unknown"}${ancestry?.complete === false ? " (incomplete ancestry)" : ""}`,
+  ] : [
     `## Paired Held-Out Evaluation · Round ${bRound} → Round ${cRound}`,
     "",
+    "- Evaluation panel: Development",
     `- Series ID: \`${manifests.baseline?.series_id ?? "unavailable"}\``,
     `- Baseline manifest: \`${manifests.baseline?.id ?? "unavailable"}\` (Round ${bRound})`,
     `- Comparison manifest: \`${manifests.comparison?.id ?? "unavailable"}\` (Round ${cRound})`,
+  ];
+  const lines = [
+    ...headerLines,
     `- Matched pairs: ${overall.pairs}`,
     `- Mean floors cleared: ${formatNumber(overall.baselineMeanFloors, 2)} → ${formatNumber(overall.comparisonMeanFloors, 2)}`,
     `- Mean paired difference (comparison − baseline): ${formatSigned(overall.meanDelta, 2)} floors`,
