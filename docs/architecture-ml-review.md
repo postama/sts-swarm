@@ -22,35 +22,26 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M5 · Report paired held-out results with uncertainty** · Ready for
-implementation. Baseline `5e06a4ce`. Covers paired reporting in
-[D4](#d4-establish-reproducible-strength-comparisons).
+**M5 · Report paired held-out results with uncertainty** · Follow-up needed.
+Review baseline `cb09e6ab`. The focused tests and dedicated Chrome fixture
+verified the paired view, cap counts and export after recordings aged out.
 
-The existing Compare Rounds view matches compatible evaluations on seed
-and character and shows point estimates and the distribution of floor
-differences. Start with `swarm/ui/src/evaluation_pairs.js` and
-`PairedEvaluation.svelte`. Use the existing comparison to report how many
-pairs support an estimate, how many runs capped, and how much uncertainty
-the paired differences show.
+`swarm/web/campaign_learn_test.mjs::checkPairedEvaluation` compares Chrome's
+JSON export against a report calculated in Node using exact deep equality.
+The full browser suite reproduced a failure on a 16-pair panel. Chrome
+computed a Student-t critical value of `2.131449545559593` and Node computed
+`2.1314495455595903`. The interval differed by about `1e-15` floors.
 
-Acceptance checks
+- Keep exact checks for manifests, seed rows, cap counts and displayed
+  values at their stated precision. Allow a narrow numerical tolerance for
+  floating-point statistics in the cross-runtime assertion. Keep exact
+  export parity for values computed within the same runtime.
+- Rerun the focused evaluation tests, `web/paired_report_test.mjs` and
+  `web/campaign_learn_test.mjs` in headless Chrome. Return the fix commit,
+  commands and results.
 
-- Keep the current compatibility checks and seed-and-character pairing.
-  Show the paired floor difference and its confidence interval overall and
-  by character. Document the interval method, its assumptions, and when
-  the sample is too small to report one. Test known deltas, identical
-  outcomes, swapped rounds and small character groups.
-- Count caps separately for each round and report how capped pairs enter
-  the floor estimate. Keep the results visible when replays have aged out.
-  Verify with a fixture where only one side caps.
-- Show the same paired results in the view and in a reproducible report
-  containing both evaluation manifests, matched seed and character rows,
-  and the interval method. Verify one mixed-character comparison through
-  the normal browser entry point.
-
-Return the commits, focused test commands and an example report. Separate
-development and final panels, replay-based stratification beyond character,
-and new training runs remain separate.
+Separate development and final panels, replay-based stratification beyond
+character, and playing-strength comparisons remain separate.
 
 ## Ranked work
 
@@ -104,8 +95,8 @@ comparisons.
 - [ ] Include separately identified schema and trainer revisions in
   experiment exports when available through [S3](#s3-pin-the-learner-and-preserve-experiment-provenance).
 - [ ] Maintain a paired development panel and a separate untouched final
-  panel. Report per-seed differences and confidence intervals, stratified by
-  character, encounter, act and deck maturity. Count truncations separately.
+  panel. For comparisons that need finer strata, use retained recordings to
+  report paired differences by encounter, act and deck maturity.
 - [ ] Add sampled Run Inspector diagnostics and compact signed round metrics
   from the table below. Preserve summary playback and full model audit.
 
