@@ -168,16 +168,28 @@ export class LocalStore {
     return this.#write(async () => {
       const bytes = encoder.encode(JSON.stringify(record));
       const hash = await sha256(bytes);
+      const key = [...this.#scope, record.series_id];
       const db = await this.#open();
       const transaction = db.transaction("final_panels", "readwrite");
-      transaction.objectStore("final_panels").put({
-        key: [...this.#scope, record.series_id],
-        scope: this.#scope,
-        bytes,
-        hash,
-      });
+      const records = transaction.objectStore("final_panels");
+      let outcome = { written: true, record };
+      const prior = records.get(key);
+      prior.onsuccess = () => {
+        if (prior.result?.bytes) {
+          try {
+            const existing = JSON.parse(decoder.decode(prior.result.bytes));
+            if (existing?.comparison) {
+              outcome = { written: false, record: existing };
+              return;
+            }
+          } catch {
+            // Corrupt prior record can be replaced.
+          }
+        }
+        records.put({ key, scope: this.#scope, bytes, hash });
+      };
       await committed(transaction);
-      return record;
+      return outcome;
     });
   }
 

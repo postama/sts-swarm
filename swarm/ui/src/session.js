@@ -789,7 +789,12 @@ export function createSession(onChange) {
       reserved_at: Date.now(),
       comparison: null,
     };
-    await localStore.putFinalPanel(record);
+    const result = await localStore.putFinalPanel(record);
+    if (!result.written) {
+      finalPanels.set(seriesId, result.record);
+      notify();
+      throw new Error("A frozen final comparison is already recorded for this series and cannot be replaced.");
+    }
     finalPanels.set(seriesId, record);
     notify();
     return record;
@@ -894,8 +899,17 @@ export function createSession(onChange) {
         },
       };
 
-      // Persist both exact frozen checkpoint revisions BEFORE scheduling either final evaluation.
-      await localStore.putFinalPanel(frozenRecord);
+      // Persist both exact frozen checkpoint revisions atomically BEFORE scheduling either final evaluation.
+      const result = await localStore.putFinalPanel(frozenRecord);
+      if (!result.written) {
+        finalPanels.set(seriesId, result.record);
+        notify();
+        const prevBase = result.record.comparison?.baseline?.model_revision?.slice(0, 8) ?? "unknown";
+        const prevCand = result.record.comparison?.candidate?.model_revision?.slice(0, 8) ?? "unknown";
+        throw new Error(
+          `A frozen final comparison is already recorded for this series (${prevBase} vs ${prevCand}) and cannot be replaced.`,
+        );
+      }
       finalPanels.set(seriesId, frozenRecord);
       notify();
 
