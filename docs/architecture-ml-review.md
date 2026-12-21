@@ -22,10 +22,40 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M7 · Forced Tactical training rows** · Fixed-data pilot accepted.
-See the [Tactical experiment log](../ml/experiments/tactical-results.md#m7--forced-tactical-training-rows-value-fitting--learner-cost)
-for the result and [D3](#d3-validate-forced-row-filtering-on-trained-checkpoints)
-for the remaining check.
+**M8 · Validate forced-row filtering on trained checkpoints** · Ready for
+implementation. Baseline `cd8598be`. Covers
+[D3](#d3-validate-forced-row-filtering-on-trained-checkpoints).
+
+M7 found lower held-out value errors and faster three-epoch Tactical fitting
+with forced rows omitted. Repeat the comparison with a trained checkpoint and
+completed fights beyond Act I in both splits. Start with
+[`forced_rows_experiment.mjs`](../swarm/web/forced_rows_experiment.mjs) and
+the [Tactical experiment log](../ml/experiments/tactical-results.md#m7--forced-tactical-training-rows-value-fitting--learner-cost).
+
+Acceptance checks
+
+- Use a compatible trained SWC2 campaign checkpoint, or generate one offline
+  with the existing campaign learner. Record its digest, architecture,
+  Tactical Adam step and evidence that both moment arrays contain non-zero
+  entries. Record the checkpoint's training provenance and keep bootstrap
+  and checkpoint-selection seeds out of the comparison panels.
+- Generate the training and held-out panels once with a frozen rollout
+  checkpoint and disjoint campaign seeds. Assign each completed combat its
+  own act using verified replay or the runner's combat metadata. Report
+  distinct campaigns, completed combats and forced and multi-action rows by
+  act. Reconcile row counts and unfinished decisions with rollout diagnostics.
+  If later-act coverage is too thin to compare, report the counts and specify
+  how to obtain a larger panel.
+- Fit all rows and multi-action rows only from independent copies of the
+  same trained weights and Adam state. Keep the M7 controls and compare at
+  equal epochs and equal optimizer steps. Report held-out win Brier score and
+  final HP-fraction MAE by act and action count, with paired uncertainty by
+  campaign where coverage permits. Report actual updates, rows processed,
+  and repeated Tactical fitting times with consistent timing boundaries.
+- Return the evidence commit, reproduction commands, inputs, measurements,
+  and recommendation in a short Tactical experiment log entry. Use the
+  standalone harness for the comparison and keep production training and
+  truncation behavior unchanged.
 
 ## Ranked work
 
@@ -69,14 +99,9 @@ comparisons.
 
 ### D3. Validate forced-row filtering on trained checkpoints
 
-- [ ] Repeat the fixed-data comparison from a recorded campaign checkpoint
-  with non-zero Adam moments. Use disjoint training and held-out campaign
-  seeds with completed combats beyond Act I in both splits. Report combat
-  and row coverage by act, unfinished decisions, held-out win Brier and HP
-  MAE by act and action count, and learner time at equal epochs and steps.
-  If the result still favors filtering, evaluate the candidate's playing
-  strength on paired held-out campaigns at matched training time before
-  making a production decision.
+- [ ] Run the trained-checkpoint repeat in [M8](#active-milestone). If the
+  result favors filtering, evaluate paired held-out campaigns at matched
+  training time with Strategic held fixed before making a production decision.
 
 ### D4. Establish reproducible strength comparisons
 
