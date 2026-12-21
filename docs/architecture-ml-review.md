@@ -23,31 +23,29 @@ decisions. The changes below are review recommendations and experiments.
 ## Active milestone
 
 **M6 · Reserve a final held-out panel** · Follow-up needed.
-Review baseline `925efb9a`. The focused tests and Chrome fixture verify the
-single-admin path from reservation through a completed report and reload.
-Close the remaining gaps in extension, recovery and concurrent writes.
+Review baseline `4a009211`. The focused regressions cover protection of
+published final seeds and atomic IndexedDB freezing. Reload coverage
+includes the freeze-only and matching-baseline-only cases.
 
-- **Protect published final seeds during extension.**
-  `experiment_launch.js::prepareExtensionManifest` checks only the optional
-  local reservation. With a published final manifest for seeds 105–108 and
-  no local record, an extension starting at 105 was accepted. Reject the
-  overlap from either published role, even before the other role appears.
-  Keep the local check for reservations that have yet to be published.
-- **Recover interrupted publication.** `session.js::connect` calls
-  reconciliation before clearing `busy`, so the first missing role can fail
-  to publish. Verify reload just after the freeze and just after baseline
-  publication. Require both roles to be scheduled from the original freeze,
-  exactly one manifest per role, with matching settings and checkpoint
-  revisions. Surface a failed publication or a conflicting manifest.
-- **Make the freeze atomic across admin tabs.** `local_store.mjs::putFinalPanel`
-  writes unconditionally after the session checks its in-memory copy.
-  Two stale tabs sharing IndexedDB can both pass that check. Verify that
-  competing checkpoint selections produce one stored freeze and that the
-  other tab uses or reports the existing selection before publishing.
-  A stale reservation edit must preserve an existing freeze.
+- **Stop recovery when a published role conflicts with the freeze.**
+  `session.js::reconcileFinalComparisons` reports a conflict, then continues
+  to the next role. With a conflicting baseline and a missing candidate,
+  `publish` clears the conflict message and can schedule a candidate against
+  the wrong baseline. Check both existing roles against the freeze before
+  scheduling either missing role. Leave a visible error on conflict and
+  prevent the mixed pair from being presented as the frozen comparison.
+  Test each role as the conflict, with its counterpart missing, alongside
+  successful recovery cases.
+- **Wait for the second tab's launch controls in the Chrome fixture.**
+  `web/final_panel_test.mjs` waits for tab B to restore the IndexedDB
+  reservation, then clicks its series' Final Panel button. The review run
+  failed with a null button at line 409, then passed on retry. Wait for the
+  correct series control and checkpoint options to render before racing the
+  two submissions.
+  Keep the assertions for one winning freeze and stale edit rejection.
 
-Return the fix commits, focused test results, and the headless Chrome
-final-panel results. Pre-publication reservations remain browser-local.
+Return the fix commits, focused regression results, and successful
+headless Chrome reruns. Pre-publication reservations remain browser-local.
 Playing-strength claims and trainer deployment pinning remain separate.
 
 ## Ranked work
