@@ -4,7 +4,7 @@ import { decode, encode } from "./protocol.mjs";
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const tierOne = new Set(["manifest", "lifecycle", "result", "training"]);
-const stores = ["tier1", "experience"];
+const stores = ["tier1", "experience", "final_panels"];
 
 function committed(transaction) {
   return new Promise((resolve, reject) => {
@@ -24,10 +24,14 @@ export class LocalStore {
 
   #open() {
     return this.#database ??= new Promise((resolve, reject) => {
-      const request = indexedDB.open("spire-swarm", 3);
-      request.onupgradeneeded = () => {
+      const request = indexedDB.open("spire-swarm", 4);
+      request.onupgradeneeded = (event) => {
+        const preserveExisting = event.oldVersion === 3;
         for (const name of stores) {
-          if (request.result.objectStoreNames.contains(name)) request.result.deleteObjectStore(name);
+          if (request.result.objectStoreNames.contains(name)) {
+            if (preserveExisting) continue;
+            request.result.deleteObjectStore(name);
+          }
           const records = request.result.createObjectStore(name, { keyPath: "key" });
           records.createIndex("scope", "scope");
         }
@@ -133,6 +137,47 @@ export class LocalStore {
         };
       }
       await committed(transaction);
+    });
+  }
+
+  async loadFinalPanels() {
+    const db = await this.#open();
+    const transaction = db.transaction("final_panels");
+    const request = transaction.objectStore("final_panels").index("scope").getAll(this.#scope);
+    await committed(transaction);
+    const records = await Promise.all(request.result.map(async ({ bytes, hash }) => {
+      try {
+        if (await sha256(bytes) !== hash) throw new Error("Cached final panel SHA-256 mismatch");
+        const parsed = JSON.parse(decoder.decode(bytes));
+        if (!parsed || typeof parsed !== "object" || typeof parsed.series_id !== "string" || !parsed.panel) {
+          throw new Error("Invalid cached final panel record");
+        }
+        return parsed;
+      } catch (reason) {
+        console.warn("Rejected cached final panel record", reason);
+        return null;
+      }
+    }));
+    return records.filter(Boolean);
+  }
+
+  putFinalPanel(record) {
+    if (!record || typeof record.series_id !== "string" || !record.panel) {
+      return Promise.reject(new Error("Invalid final panel record"));
+    }
+    return this.#write(async () => {
+      const bytes = encoder.encode(JSON.stringify(record));
+      const hash = await sha256(bytes);
+      const db = await this.#open();
+      const transaction = db.transaction("final_panels", "readwrite");
+      transaction.objectStore("final_panels").put({
+        key: [...this.#scope, record.series_id],
+        scope: this.#scope,
+        bytes,
+        hash,
+      });
+      await committed(transaction);
+      return record;
     });
   }
 

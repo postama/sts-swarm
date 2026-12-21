@@ -4,9 +4,12 @@ import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, rememberRoomPin, roomDefaults, roomForbidden, roomSettings, savedRoomPin } from "../../web/room_config.mjs";
 import { OtpMesh } from "../../web/otp_mesh.mjs";
-import { evalId, roundId, signAdmin, validRoom } from "../../web/protocol.mjs";
+import { evalId, finalEvalId, roundId, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
-import { prepareExtensionManifest, prepareLaunchManifest } from "./experiment_launch.js";
+import {
+  compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue,
+  prepareExtensionManifest, prepareFinalEvalManifests, prepareLaunchManifest,
+} from "./experiment_launch.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
 
@@ -74,6 +77,7 @@ export function createSession(onChange) {
   let peerBlobs;
   const offeredBlobs = new Set();
   const learnedModels = new Map();
+  const finalPanels = new Map();
   const latestCached = new Set();
   let latestRequest;
   let nextLatestAt = 0;
@@ -200,6 +204,7 @@ export function createSession(onChange) {
       activeLeases: leaseCount > 0, leaseCount, leasesByPeer, trainingActive: Boolean(trainingRun), trainingStatus: trainingRun ? learning.status : selectedAdvanceStatus,
       trainingManifestId: trainingRun?.state.manifest.id,
       learnedModels: revisions(),
+      finalPanels: Object.fromEntries(finalPanels),
       experiments: [...runs.values()].map(({ state, modelBytes, trainingError,
         observedLive, start, end, claimsIssued }) => ({
         manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
@@ -418,6 +423,7 @@ export function createSession(onChange) {
         latestCached.clear();
         runs.clear();
         learnedModels.clear();
+        finalPanels.clear();
         offeredBlobs.clear();
         prefetchOutcome = undefined;
         selectedId = undefined;
@@ -602,6 +608,7 @@ export function createSession(onChange) {
       try {
         await localStore.prune();
         await restore(await localStore.load());
+        await restoreFinalPanels();
         const obsolete = await controlVm.call(sessionTarget, ["obsolete_blobs"]);
         if (obsolete?.length) await handlePruneBlobs(obsolete);
         localStorageStatus = "Browser cache active.";
@@ -609,6 +616,7 @@ export function createSession(onChange) {
         localStorageStatus = `Browser cache unavailable: ${reason.message}`;
       }
       if (!mesh) openMesh();
+      void reconcileFinalComparisons();
     } catch (reason) {
       error = reason.message;
     } finally {
@@ -718,8 +726,194 @@ export function createSession(onChange) {
     }
   }
 
+  async function restoreFinalPanels() {
+    const records = await localStore.loadFinalPanels();
+    for (const record of records) finalPanels.set(record.series_id, record);
+  }
+
+  function seriesLatestTrainManifest(seriesId) {
+    const trainRuns = [...runs.values()]
+      .filter(({ state }) => state.manifest.series_id === seriesId && state.manifest.phase === "train")
+      .sort((a, b) => a.state.manifest.round - b.state.manifest.round);
+    return trainRuns.at(-1)?.state.manifest;
+  }
+
+  async function reconcileFinalComparisons() {
+    if (!credentials || locked || closed || !mesh || !engineVersion) return;
+    for (const record of finalPanels.values()) {
+      const comparison = record.comparison;
+      if (!comparison) continue;
+      const seriesManifest = seriesLatestTrainManifest(record.series_id);
+      if (!seriesManifest) continue;
+      const manifests = prepareFinalEvalManifests({
+        seriesManifest,
+        panel: record.panel,
+        baseline: comparison.baseline,
+        candidate: comparison.candidate,
+        engineVersion,
+      });
+      for (const role of ["baseline", "candidate"]) {
+        const manifest = manifests[role];
+        if (!runs.has(manifest.id)) {
+          await publish("manifest", manifest);
+        }
+      }
+    }
+  }
+
+  async function reserveFinalPanel(seriesId, panelConfig) {
+    if (!credentials || locked) throw new Error("Only the swarm admin can reserve a final panel.");
+    if (closed || !localStore || busy || launching || initializing || clearingCache) {
+      throw new Error("The swarm is busy. Try again in a moment.");
+    }
+    const existing = finalPanels.get(seriesId);
+    if (existing?.comparison || runs.has(finalEvalId(seriesId, "baseline")) || runs.has(finalEvalId(seriesId, "candidate"))) {
+      throw new Error("A frozen final comparison is already recorded for this series and cannot be replaced.");
+    }
+    const seriesManifest = seriesLatestTrainManifest(seriesId);
+    if (!seriesManifest) throw new Error("Series training manifests are unavailable.");
+    const panel = {
+      start_seed: panelConfig.start_seed,
+      eval_runs: panelConfig.eval_runs,
+      simulations: panelConfig.simulations,
+      character: panelConfig.character,
+      ascension: panelConfig.ascension,
+    };
+    const experiments = [...runs.values()].map(({ state }) => state);
+    const problem = finalPanelIssue(seriesId, panel, experiments);
+    if (problem) throw new Error(problem[1]);
+    const record = {
+      version: 1,
+      series_id: seriesId,
+      panel,
+      reserved_at: Date.now(),
+      comparison: null,
+    };
+    await localStore.putFinalPanel(record);
+    finalPanels.set(seriesId, record);
+    notify();
+    return record;
+  }
+
+  async function startFinalComparison(seriesId, { baselineRevision, candidateRevision }) {
+    if (!credentials || locked) throw new Error("Only the swarm admin can start a final comparison.");
+    if (closed || !mesh || !localStore || !engineVersion || busy || launching || initializing || clearingCache) {
+      throw new Error("The swarm is busy. Try again in a moment.");
+    }
+    const existing = finalPanels.get(seriesId);
+    if (!existing?.panel) throw new Error("Reserve a final held-out panel before scheduling a comparison.");
+    if (existing.comparison || runs.has(finalEvalId(seriesId, "baseline")) || runs.has(finalEvalId(seriesId, "candidate"))) {
+      throw new Error("A frozen final comparison is already recorded for this series and cannot be replaced.");
+    }
+    if (!baselineRevision || !candidateRevision) {
+      throw new Error("Select both a baseline and a candidate checkpoint.");
+    }
+    if (baselineRevision === candidateRevision) {
+      throw new Error("Baseline and candidate checkpoints must be different model revisions.");
+    }
+    const seriesManifest = seriesLatestTrainManifest(seriesId);
+    if (!seriesManifest) throw new Error("Series training manifests are unavailable.");
+    const experiments = [...runs.values()].map(({ state }) => state);
+    const available = compatibleFinalCheckpoints(seriesManifest, experiments, revisions());
+    const baseline = available.find((item) => item.model_revision === baselineRevision);
+    const candidate = available.find((item) => item.model_revision === candidateRevision);
+    if (!baseline || !candidate) {
+      throw new Error("Both checkpoints must exist and match this series’s model architecture.");
+    }
+    const problem = finalPanelIssue(seriesId, existing.panel, experiments, {
+      baseline: baseline.model_revision,
+      candidate: candidate.model_revision,
+    });
+    if (problem) throw new Error(problem[1]);
+    const coverage = finalPanelCoverage(seriesId, existing.panel, experiments, {
+      baseline: baseline.model_revision,
+      candidate: candidate.model_revision,
+    });
+
+    const store = localStore;
+    launching = true;
+    notify();
+    try {
+      for (const checkpoint of [baseline, candidate]) {
+        try {
+          await peerBlobs.get(checkpoint.model_revision, {
+            startTimeoutMs: mesh.ready.size ? prefetchStartTimeout : 0,
+            kind: "model",
+          });
+        } catch (reason) {
+          throw new Error(`Checkpoint ${checkpoint.model_revision.slice(0, 8)} is unavailable. ${reason.message}`);
+        }
+      }
+      if (store !== localStore || closed) throw new Error("The swarm session changed. Try again.");
+      if (finalPanels.get(seriesId)?.comparison ||
+          runs.has(finalEvalId(seriesId, "baseline")) ||
+          runs.has(finalEvalId(seriesId, "candidate"))) {
+        throw new Error("A frozen final comparison is already recorded for this series and cannot be replaced.");
+      }
+
+      const manifests = prepareFinalEvalManifests({
+        seriesManifest,
+        panel: existing.panel,
+        baseline,
+        candidate,
+        engineVersion,
+      });
+      const frozenRecord = {
+        ...existing,
+        comparison: {
+          frozen_at: Date.now(),
+          baseline: {
+            manifest_id: manifests.baseline.id,
+            model_revision: baseline.model_revision,
+            label: baseline.label,
+            series_id: baseline.series_id,
+            round: baseline.round,
+            source: baseline.source,
+            width: baseline.width,
+            layers: baseline.layers,
+            heads: baseline.heads,
+          },
+          candidate: {
+            manifest_id: manifests.candidate.id,
+            model_revision: candidate.model_revision,
+            label: candidate.label,
+            series_id: candidate.series_id,
+            round: candidate.round,
+            source: candidate.source,
+            width: candidate.width,
+            layers: candidate.layers,
+            heads: candidate.heads,
+          },
+          ancestry: {
+            status: coverage.status,
+            complete: coverage.ancestryComplete,
+            series: coverage.series,
+            baseline: coverage.baseline,
+            candidate: coverage.candidate,
+          },
+        },
+      };
+
+      // Persist both exact frozen checkpoint revisions BEFORE scheduling either final evaluation.
+      await localStore.putFinalPanel(frozenRecord);
+      finalPanels.set(seriesId, frozenRecord);
+      notify();
+
+      launching = false;
+      for (const role of ["baseline", "candidate"]) {
+        const published = await publish("manifest", manifests[role]);
+        if (!published) throw new Error(error || `Could not schedule final ${role} evaluation.`);
+      }
+      return frozenRecord;
+    } finally {
+      launching = false;
+      notify();
+    }
+  }
+
   function completedSeries(seriesId) {
-    const series = [...runs.values()].filter(({ state }) => state.manifest.series_id === seriesId);
+    const series = [...runs.values()].filter(({ state }) =>
+      state.manifest.series_id === seriesId && state.manifest.eval_panel !== "final");
     if (series.some(({ state }) => state.lifecycle.status === "canceled")) {
       throw new Error("This series was canceled.");
     }
@@ -743,7 +937,9 @@ export function createSession(onChange) {
     }
     const last = completedSeries(seriesId);
     const experiments = [...runs.values()].map(({ state }) => state);
-    const next = prepareExtensionManifest(last.state.manifest, last.state.training, extraRounds, experiments);
+    const next = prepareExtensionManifest(
+      last.state.manifest, last.state.training, extraRounds, experiments, finalPanels.get(seriesId),
+    );
     const { width, layers, heads } = last.state.manifest;
     const { model_revision, optimizer_steps, strategic_optimizer_steps } = last.state.training;
 
@@ -1068,7 +1264,8 @@ export function createSession(onChange) {
   });
 
   return {
-    snapshot, connect, start, stop, launch, extendSeries, lifecycle, invite, select, inspect, importKey, clearLocalCache,
+    snapshot, connect, start, stop, launch, extendSeries, reserveFinalPanel, startFinalComparison,
+    lifecycle, invite, select, inspect, importKey, clearLocalCache,
     dismissError: () => { error = ""; notify(); },
     async retrievalStatus() {
       if (!credentials || locked || controlFailure || !controlVm || !otpStatus || clearingCache) return;

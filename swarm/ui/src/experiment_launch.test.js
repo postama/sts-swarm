@@ -5,8 +5,9 @@ import { encodeBrowserModel } from "../../web/browser_model.mjs";
 import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
 import { signAdmin } from "../../web/protocol.mjs";
 import {
-  collectAncestorTrainingRanges, heldOutSeedCoverage, launchIssue, launchWorkload,
-  prepareExtensionManifest, prepareLaunchManifest,
+  collectAncestorTrainingRanges, compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue,
+  heldOutSeedCoverage, launchIssue, launchWorkload, prepareExtensionManifest,
+  prepareFinalEvalManifests, prepareLaunchManifest, suggestedFinalStartSeed,
 } from "./experiment_launch.js";
 
 const digest = (char) => char.repeat(64);
@@ -332,4 +333,140 @@ test("series extension preserves launch provenance and rechecks own and ancestor
     () => prepareExtensionManifest(overlappingEval, { model_revision: childDigest }, 1, experiments),
     /overlap ancestor training seeds \(101–104 from ancestor\)/,
   );
+});
+
+test("final panel coverage checks disjointness, dev/training/ancestor overlaps, incomplete ancestry, and series extension", async () => {
+  const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const freshInit = digest("1");
+  const rootR1 = digest("2");
+  const rootR2 = digest("3");
+  const childR1 = digest("4");
+  const externalTrained = digest("5");
+
+  const experiments = [
+    trainRun("root", 1, {
+      start_seed: 101, chunk_count: 8, rounds: 2, model_revision: freshInit, trained_revision: rootR1,
+      launch_mode: "fresh", init_seed: 55, optimizer_state: "fresh",
+    }),
+    trainRun("root", 2, {
+      start_seed: 109, chunk_count: 8, rounds: 2, model_revision: rootR1, trained_revision: rootR2,
+      launch_mode: "fresh", init_seed: 55, optimizer_state: "fresh",
+    }),
+    {
+      manifest: {
+        id: "child:1", series_id: "child", round: 1, rounds: 1, phase: "train",
+        start_seed: 201, chunk_count: 4, eval_runs: 4, eval_start_seed: 1000,
+        model_revision: rootR1, launch_mode: "resume", parent_model_revision: rootR1,
+        optimizer_state: "restored", width: 16, layers: 1, heads: 2,
+      },
+      training: { model_revision: childR1 },
+    },
+    trainRun("other", 1, {
+      start_seed: 501, chunk_count: 8, rounds: 1, model_revision: digest("8"), trained_revision: externalTrained,
+      launch_mode: "fresh", init_seed: 77, optimizer_state: "fresh",
+    }),
+  ];
+
+  const basePanel = { start_seed: 2_000_000, eval_runs: 4, simulations: 4, character: "all", ascension: 0 };
+
+  // Disjoint final panel with fresh initial baseline + trained candidate (complete ancestry).
+  const freshAncestry = collectAncestorTrainingRanges(freshInit, experiments);
+  assert.equal(freshAncestry.complete, true);
+  assert.deepEqual(freshAncestry.ranges, []);
+
+  const disjoint = finalPanelCoverage("child", basePanel, experiments, {
+    baseline: freshInit,
+    candidate: childR1,
+  });
+  assert.equal(disjoint.status, "disjoint");
+  assert.equal(disjoint.ancestryComplete, true);
+  assert.deepEqual(disjoint.overlaps, []);
+  assert.equal(finalPanelIssue("child", basePanel, experiments, { baseline: freshInit, candidate: childR1 }), undefined);
+
+  // Overlaps development panel (1000-1003).
+  const devOverlap = finalPanelIssue("child", { ...basePanel, start_seed: 1002 }, experiments);
+  assert.equal(devOverlap[0], "final-start-seed");
+  assert.match(devOverlap[1], /disjoint from the development panel \(1000–1003\)/);
+
+  // Overlaps series own training range (201-204).
+  const selfOverlap = finalPanelIssue("child", { ...basePanel, start_seed: 203 }, experiments);
+  assert.equal(selfOverlap[0], "final-start-seed");
+  assert.match(selfOverlap[1], /series training range \(201–204\)/);
+
+  // Overlaps series ancestor training range (root:1 = 101-108).
+  const seriesAncestorOverlap = finalPanelIssue("child", { ...basePanel, start_seed: 105 }, experiments);
+  assert.equal(seriesAncestorOverlap[0], "final-start-seed");
+  assert.match(seriesAncestorOverlap[1], /series ancestor training seeds \(101–108 from root\)/);
+
+  // Overlaps candidate checkpoint ancestor training range (other:1 = 501-508).
+  const candidateOverlap = finalPanelIssue(
+    "child", { ...basePanel, start_seed: 504 }, experiments,
+    { baseline: childR1, candidate: externalTrained },
+  );
+  assert.equal(candidateOverlap[0], "final-start-seed");
+  assert.match(candidateOverlap[1], /candidate checkpoint ancestor training seeds \(501–508 from other\)/);
+
+  // Incomplete ancestry (missing checkpoint) surfaces unknown coverage while still rejecting known overlaps.
+  const unknown = finalPanelCoverage("child", basePanel, experiments, {
+    baseline: digest("f"),
+    candidate: childR1,
+  });
+  assert.equal(unknown.status, "unknown");
+  assert.equal(unknown.ancestryComplete, false);
+  assert.deepEqual(unknown.baseline.missing, [{ kind: "missing_checkpoint", revision: digest("f") }]);
+  assert.equal(finalPanelIssue("child", basePanel, experiments, { baseline: digest("f"), candidate: childR1 }), undefined);
+  assert.match(
+    finalPanelIssue("child", { ...basePanel, start_seed: 1001 }, experiments, { baseline: digest("f"), candidate: childR1 })[1],
+    /development panel/,
+  );
+
+  // Suggested start seed avoids known overlaps.
+  assert.equal(suggestedFinalStartSeed("child", 4, experiments), 2_000_000);
+
+  // Series extension rechecks reserved final panel and rejects consuming reserved seeds.
+  const signedRound1 = await signAdmin("manifest", {
+    id: "child:1", series_id: "child", round: 1, rounds: 1, phase: "train",
+    workload: "campaign_self_play", start_seed: 201, chunk_size: 1, chunk_count: 4,
+    engine_version: "a".repeat(64), model_revision: rootR1, simulations: 4,
+    ascension: 0, width: 16, heads: 2, layers: 1, learning_rate: 0.003,
+    eval_runs: 4, eval_start_seed: 1000, character: "all",
+    strategic_replay_rounds: 1, tactical_replay_rounds: 3,
+    launch_mode: "resume", optimizer_state: "restored", parent_model_revision: rootR1,
+  }, "experiments", privateKey);
+
+  const reservedNear = { panel: { start_seed: 209, eval_runs: 4 } };
+  // Extending by 1 round trains 205..208 -> disjoint from 209..212 (allowed).
+  assert.equal(prepareExtensionManifest(signedRound1, { model_revision: childR1 }, 1, experiments, reservedNear).round, 2);
+  // Extending by 2 rounds trains 205..212 -> overlaps reserved final panel 209..212 (rejected).
+  assert.throws(
+    () => prepareExtensionManifest(signedRound1, { model_revision: childR1 }, 2, experiments, reservedNear),
+    /overlap the reserved final panel \(209–212\)/,
+  );
+
+  // prepareFinalEvalManifests uses identical settings and seeds for baseline and candidate.
+  const checkpoints = compatibleFinalCheckpoints(signedRound1, experiments, [
+    { digest: childR1, series: "child", round: 1, width: 16, layers: 1, heads: 2, step: 4, strategicStep: 2 },
+    { digest: rootR1, series: "root", round: 1, width: 16, layers: 1, heads: 2, step: 4, strategicStep: 2 },
+  ]);
+  const baseline = checkpoints.find((c) => c.model_revision === rootR1);
+  const candidate = checkpoints.find((c) => c.model_revision === childR1);
+  const manifests = prepareFinalEvalManifests({
+    seriesManifest: signedRound1,
+    panel: basePanel,
+    baseline,
+    candidate,
+    engineVersion: "a".repeat(64),
+  });
+  assert.equal(manifests.baseline.id, "child:final:baseline");
+  assert.equal(manifests.candidate.id, "child:final:candidate");
+  assert.equal(manifests.baseline.eval_panel, "final");
+  assert.equal(manifests.candidate.eval_panel, "final");
+  assert.equal(manifests.baseline.model_revision, rootR1);
+  assert.equal(manifests.candidate.model_revision, childR1);
+  for (const key of [
+    "series_id", "phase", "eval_panel", "start_seed", "eval_start_seed", "eval_runs", "chunk_count",
+    "simulations", "character", "ascension", "width", "layers", "heads", "engine_version",
+  ]) {
+    assert.equal(manifests.baseline[key], manifests.candidate[key], key);
+  }
 });
