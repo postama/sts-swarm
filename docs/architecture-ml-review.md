@@ -22,36 +22,33 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M6 · Reserve a final held-out panel** · Ready for implementation.
-Baseline `d7f25739`. Covers the development and final panels in
-[D4](#d4-establish-reproducible-strength-comparisons).
+**M6 · Reserve a final held-out panel** · Follow-up needed.
+Review baseline `925efb9a`. The focused tests and Chrome fixture verify the
+single-admin path from reservation through a completed report and reload.
+Close the remaining gaps in extension, recovery and concurrent writes.
 
-The browser series evaluates each trained round on the same held-out
-panel through `swarm/ui/src/session.js`. These repeated results support
-development decisions. Add a separate final panel for comparing a frozen
-baseline and candidate. Reuse the seed-range checks in
-`experiment_launch.js` and the paired report in `evaluation_pairs.js`.
+- **Protect published final seeds during extension.**
+  `experiment_launch.js::prepareExtensionManifest` checks only the optional
+  local reservation. With a published final manifest for seeds 105–108 and
+  no local record, an extension starting at 105 was accepted. Reject the
+  overlap from either published role, even before the other role appears.
+  Keep the local check for reservations that have yet to be published.
+- **Recover interrupted publication.** `session.js::connect` calls
+  reconciliation before clearing `busy`, so the first missing role can fail
+  to publish. Verify reload just after the freeze and just after baseline
+  publication. Require both roles to be scheduled from the original freeze,
+  exactly one manifest per role, with matching settings and checkpoint
+  revisions. Surface a failed publication or a conflicting manifest.
+- **Make the freeze atomic across admin tabs.** `local_store.mjs::putFinalPanel`
+  writes unconditionally after the session checks its in-memory copy.
+  Two stale tabs sharing IndexedDB can both pass that check. Verify that
+  competing checkpoint selections produce one stored freeze and that the
+  other tab uses or reports the existing selection before publishing.
+  A stale reservation edit must preserve an existing freeze.
 
-Acceptance checks
-
-- Persist the final panel's seeds and evaluation settings before use.
-  Check disjointness from the development panel and known training ranges
-  for the series and both checkpoints' ancestors. Keep the panel reserved
-  when extending a series. Surface unknown ancestry coverage in the
-  view and export.
-- Persist both checkpoint revisions before either final evaluation starts.
-  Run both on the same final seeds and settings. Keep routine evaluations
-  on the development panel. Verify that resuming after reload uses the
-  recorded comparison and that a later checkpoint selection cannot
-  replace it.
-- Identify development and final results in the view and export. Verify
-  a seeded fixture covering disjoint ranges, overlaps and incomplete
-  ancestry. Exercise the final comparison through the normal entry point
-  and reproduce the paired report after reload.
-
-Return the commits, verification commands, and a sample final report
-from the fixture. Playing-strength claims, replay-based stratification
-beyond character, and trainer deployment pinning remain separate.
+Return the fix commits, focused test results, and the headless Chrome
+final-panel results. Pre-publication reservations remain browser-local.
+Playing-strength claims and trainer deployment pinning remain separate.
 
 ## Ranked work
 
