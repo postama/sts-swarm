@@ -59,6 +59,12 @@ Training-loss diagnostics (`meanLoss`: 1 initial + 3 post-epoch passes, matching
 
 ### Interpretation and recommendation
 
-- **Value fitting:** On this fixed Act I workload, omitting forced single-action rows did not hurt held-out value prediction; instead, `multi_action_only` achieved lower win Brier score and lower final HP-fraction MAE on **both** forced and multi-action held-out states at the 3-epoch endpoint (`0.1267` vs `0.1476` overall win Brier; `0.1829` vs `0.1884` overall HP MAE) and at both equal-step budgets (`390` and `588` optimizer steps). Because every row in a combat shares the same terminal `[win, hp]` label, forced rows add no new independent combat outcomes and mainly oversample turns with mandatory single-action transitions.
-- **Learner cost:** Forced rows account for `33.7%` of Tactical training rows and `32.1%` of 3-epoch learner wall time (`11.69 s` vs `17.20 s` `train_worker`-equivalent; `7.12 s` vs `10.49 s` pure updates; run-to-run spread `< 1%`). Per optimizer step, `multi_action_only` is `~2.5%` slower because multi-action frames evaluate more legal action candidates.
-- **Recommendation:** **Test a candidate change** that filters out `legalActions === 1` rows from Tactical training (while keeping production untouched until validated on a trained, deeper-campaign checkpoint with non-zero Adam moments and downstream playing-strength evaluation). This conclusion is limited to Tactical value fitting and learner cost on this fixed rollout dataset.
+Review rerun at `8415bdc4` reproduced the row counts, step counts, held-out
+scores to six decimals, and recorded weight digest prefixes. With the local
+WASM build (`881a68b8abee`, SHA-256 prefix) on the same Node version and host
+type, three-epoch fitting took 11.55 s filtered versus 16.95 s with all rows
+(31.9% less). At matched step counts, filtered updates took 2.4–2.6% longer.
+
+- Omitting forced rows lowered held-out win Brier score and final HP-fraction MAE in both action-count groups after three epochs and at both matched step budgets. These are row-weighted scores. Rows from the same combat share a terminal target.
+- Omitting `33.7%` of training rows reduced three-epoch Tactical fitting time by `32.1%` in Node, including the four loss passes. At matched step counts the filtered arm took about `2.5%` longer in the original timing runs. The experiment measured total update cost without isolating the cost of additional action candidates.
+- Keep all rows in the production learner pending a repeat with a trained checkpoint, non-zero Adam moments, and later-act combats. If the repeat favors filtering, evaluate the candidate on paired held-out campaigns at matched training time before deciding whether to adopt it. This pilot measures fixed-data value fitting and Tactical learner time.

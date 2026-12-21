@@ -22,34 +22,10 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M7 · Measure the value of forced Tactical training rows** · Ready for
-implementation. Baseline `5423f8b0`. Covers
-[D3](#d3-measure-the-impact-of-forced-training-rows).
-
-The browser learner trains on Tactical rows from completed combats.
-A single legal action has zero policy loss and still supplies win and HP
-targets. Start with `swarm/web/train_worker.mjs` and
-`tactical_trainer.mjs`. Run a small fixed-data comparison to measure what
-these value examples contribute and what they cost.
-
-Acceptance checks
-
-- Use the same recorded Tactical experience, starting weights and optimizer
-  state in both arms. Compare the current training set with one that omits
-  single-action rows. Keep the model architecture and loss weights fixed.
-  Report the number of forced rows, multi-action rows and unfinished
-  decisions using the rollout diagnostics.
-- Evaluate both arms on the same held-out combats, disjoint from the
-  training experience. Report win and HP prediction error for forced and
-  multi-action states separately. Report optimizer steps and elapsed training
-  time. Include an equal-step comparison so that changing the number of
-  rows per epoch does not determine the result on its own.
-- Return the seeds or manifests, commands, environment, measurements and
-  decision in a short entry in the Tactical experiment log. Keep the
-  production learner stable while gathering this evidence.
-
-The experiment measures value fitting and learner cost. Playing strength,
-changes to truncation targets, and a production rollout remain separate.
+**M7 · Forced Tactical training rows** · Fixed-data pilot accepted.
+See the [Tactical experiment log](../ml/experiments/tactical-results.md#m7--forced-tactical-training-rows-value-fitting--learner-cost)
+for the result and [D3](#d3-validate-forced-row-filtering-on-trained-checkpoints)
+for the remaining check.
 
 ## Ranked work
 
@@ -91,12 +67,16 @@ comparisons.
 
 ## 1. Decision semantics and evaluation
 
-### D3. Measure the impact of forced training rows
+### D3. Validate forced-row filtering on trained checkpoints
 
-- [ ] Compare value fitting and training cost with and without forced rows.
-  Retain useful value supervision while evaluating policy loss on real choices.
-  Use rollout diagnostics to quantify censoring before considering a
-  truncation penalty.
+- [ ] Repeat the fixed-data comparison from a recorded campaign checkpoint
+  with non-zero Adam moments. Use disjoint training and held-out campaign
+  seeds with completed combats beyond Act I in both splits. Report combat
+  and row coverage by act, unfinished decisions, held-out win Brier and HP
+  MAE by act and action count, and learner time at equal epochs and steps.
+  If the result still favors filtering, evaluate the candidate's playing
+  strength on paired held-out campaigns at matched training time before
+  making a production decision.
 
 ### D4. Establish reproducible strength comparisons
 
