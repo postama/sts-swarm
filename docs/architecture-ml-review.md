@@ -22,31 +22,34 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M6 · Reserve a final held-out panel** · Follow-up needed.
-Review baseline `4a009211`. The focused regressions cover protection of
-published final seeds and atomic IndexedDB freezing. Reload coverage
-includes the freeze-only and matching-baseline-only cases.
+**M7 · Measure the value of forced Tactical training rows** · Ready for
+implementation. Baseline `5423f8b0`. Covers
+[D3](#d3-measure-the-impact-of-forced-training-rows).
 
-- **Stop recovery when a published role conflicts with the freeze.**
-  `session.js::reconcileFinalComparisons` reports a conflict, then continues
-  to the next role. With a conflicting baseline and a missing candidate,
-  `publish` clears the conflict message and can schedule a candidate against
-  the wrong baseline. Check both existing roles against the freeze before
-  scheduling either missing role. Leave a visible error on conflict and
-  prevent the mixed pair from being presented as the frozen comparison.
-  Test each role as the conflict, with its counterpart missing, alongside
-  successful recovery cases.
-- **Wait for the second tab's launch controls in the Chrome fixture.**
-  `web/final_panel_test.mjs` waits for tab B to restore the IndexedDB
-  reservation, then clicks its series' Final Panel button. The review run
-  failed with a null button at line 409, then passed on retry. Wait for the
-  correct series control and checkpoint options to render before racing the
-  two submissions.
-  Keep the assertions for one winning freeze and stale edit rejection.
+The browser learner trains on Tactical rows from completed combats.
+A single legal action has zero policy loss and still supplies win and HP
+targets. Start with `swarm/web/train_worker.mjs` and
+`tactical_trainer.mjs`. Run a small fixed-data comparison to measure what
+these value examples contribute and what they cost.
 
-Return the fix commits, focused regression results, and successful
-headless Chrome reruns. Pre-publication reservations remain browser-local.
-Playing-strength claims and trainer deployment pinning remain separate.
+Acceptance checks
+
+- Use the same recorded Tactical experience, starting weights and optimizer
+  state in both arms. Compare the current training set with one that omits
+  single-action rows. Keep the model architecture and loss weights fixed.
+  Report the number of forced rows, multi-action rows and unfinished
+  decisions using the rollout diagnostics.
+- Evaluate both arms on the same held-out combats, disjoint from the
+  training experience. Report win and HP prediction error for forced and
+  multi-action states separately. Report optimizer steps and elapsed training
+  time. Include an equal-step comparison so that changing the number of
+  rows per epoch does not determine the result on its own.
+- Return the seeds or manifests, commands, environment, measurements and
+  decision in a short entry in the Tactical experiment log. Keep the
+  production learner stable while gathering this evidence.
+
+The experiment measures value fitting and learner cost. Playing strength,
+changes to truncation targets, and a production rollout remain separate.
 
 ## Ranked work
 
@@ -99,8 +102,7 @@ comparisons.
 
 - [ ] Include separately identified schema and trainer revisions in
   experiment exports when available through [S3](#s3-pin-the-learner-and-preserve-experiment-provenance).
-- [ ] Maintain a paired development panel and a separate untouched final
-  panel. For comparisons that need finer strata, use retained recordings to
+- [ ] For comparisons that need finer strata, use retained recordings to
   report paired differences by encounter, act and deck maturity.
 - [ ] Add sampled Run Inspector diagnostics and compact signed round metrics
   from the table below. Preserve summary playback and full model audit.
