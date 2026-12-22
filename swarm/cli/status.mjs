@@ -1,4 +1,5 @@
 import { DAEMON_SCHEMA_VERSION, redactSecret } from "./config.mjs";
+import { BUDGET_CAVEATS } from "./controller_budget.mjs";
 
 export function deriveOverallState({ daemonState, browserState, observerStatus, error }) {
   if (daemonState === "stopped") return "stopped";
@@ -37,6 +38,7 @@ export function buildDaemonStatus({
   browserPid,
   pageLoaded,
   observerStatus,
+  controllerSummary = null,
   error = null,
   secret = null,
 }) {
@@ -62,6 +64,7 @@ export function buildDaemonStatus({
     ? observerStatus.connection.readyPeers.slice(0, 128)
     : [];
 
+  const mode = config?.mode ?? observerStatus?.mode ?? "observer";
   const overallState = deriveOverallState({
     daemonState,
     browserState,
@@ -72,6 +75,7 @@ export function buildDaemonStatus({
   return {
     ok: true,
     schemaVersion: DAEMON_SCHEMA_VERSION,
+    mode,
     observedAt: now(),
     state: overallState,
     scope: {
@@ -94,11 +98,28 @@ export function buildDaemonStatus({
       pid: browserPid ?? null,
       pageLoaded: Boolean(pageLoaded),
       observerReady: Boolean(observerStatus?.initialized),
+      controllerReady: mode === "controller"
+        ? Boolean(observerStatus?.initialized && observerStatus?.canSign && observerStatus?.otpReady && !observerStatus?.controlFailed)
+        : false,
       otpReady: Boolean(observerStatus?.otpReady),
       controlFailed: Boolean(observerStatus?.controlFailed),
       workers: observerStatus?.workers ?? 0,
       canSign: Boolean(observerStatus?.canSign),
     },
+    ...(mode === "controller"
+      ? {
+        controller: {
+          ready: Boolean(observerStatus?.initialized && observerStatus?.canSign && observerStatus?.otpReady && !observerStatus?.controlFailed),
+          progressionEnabled: Boolean(observerStatus?.progressionEnabled),
+          limits: config?.limits ?? null,
+          authorizedSeries: controllerSummary?.authorizedSeries ?? observerStatus?.authorizedSeries ?? [],
+          occupancy: controllerSummary?.occupancy ?? null,
+          pendingLaunches: controllerSummary?.pendingLaunches ?? [],
+          recentPublications: controllerSummary?.recentPublications ?? [],
+          caveats: BUDGET_CAVEATS,
+        },
+      }
+      : {}),
     connection: {
       state: observerStatus?.connection?.state ?? (browserState === "unavailable" ? "browser_unavailable" : "uninitialized"),
       relayAdmitted: Boolean(observerStatus?.connection?.relayAdmitted),

@@ -7,6 +7,7 @@ import { resolveChromeExecutable, SpireError } from "./config.mjs";
 export class PipeDevTools {
   #id = 0;
   #pending = new Map();
+  #eventListeners = new Set();
   #buffer = Buffer.alloc(0);
   #closed = false;
   #writePipe;
@@ -39,6 +40,11 @@ export class PipeDevTools {
       if (frame.length > 0) {
         try {
           const reply = JSON.parse(frame);
+          if (!reply.id && reply.method) {
+            for (const listener of this.#eventListeners) {
+              try { listener(reply); } catch {}
+            }
+          }
           const pending = reply.id ? this.#pending.get(reply.id) : null;
           if (pending) {
             this.#pending.delete(reply.id);
@@ -69,6 +75,11 @@ export class PipeDevTools {
 
   get closed() {
     return this.#closed;
+  }
+
+  onEvent(listener) {
+    this.#eventListeners.add(listener);
+    return () => { this.#eventListeners.delete(listener); };
   }
 
   call(method, params = {}, sessionId = undefined, { timeoutMs = 15_000 } = {}) {
@@ -194,40 +205,101 @@ export async function launchObserverChrome({ profileDir, chromePath, onExit } = 
     return await exitPromise;
   }
 
-  async function openObserverPage(origin, { timeoutMs = 20_000, signal } = {}) {
-    if (signal?.aborted) throw new SpireError("SHUTDOWN_IN_PROGRESS", "Observer startup was canceled.");
+  async function openShellPage(origin, pagePath, globalName, label, { timeoutMs = 20_000, signal } = {}) {
+    if (signal?.aborted) throw new SpireError("SHUTDOWN_IN_PROGRESS", `${label} startup was canceled.`);
     const { targetId } = await devtools.call("Target.createTarget", { url: "about:blank" });
     try {
       const { sessionId } = await devtools.call("Target.attachToTarget", { targetId, flatten: true });
       await devtools.call("Page.enable", {}, sessionId);
-      const nav = await devtools.call("Page.navigate", { url: `${origin}/observer.html` }, sessionId, { timeoutMs });
+      const nav = await devtools.call("Page.navigate", { url: `${origin}${pagePath}` }, sessionId, { timeoutMs });
       if (nav?.errorText) {
-        throw new SpireError("NAVIGATION_FAILED", `Failed to load observer page (${nav.errorText}).`);
+        throw new SpireError("NAVIGATION_FAILED", `Failed to load ${label.toLowerCase()} page (${nav.errorText}).`);
       }
       const deadline = Date.now() + timeoutMs;
       while (Date.now() < deadline) {
-        if (signal?.aborted) throw new SpireError("SHUTDOWN_IN_PROGRESS", "Observer startup was canceled.");
-        if (devtools.closed) throw new SpireError("BROWSER_UNAVAILABLE", "Chrome disconnected while loading observer page.");
+        if (signal?.aborted) throw new SpireError("SHUTDOWN_IN_PROGRESS", `${label} startup was canceled.`);
+        if (devtools.closed) throw new SpireError("BROWSER_UNAVAILABLE", `Chrome disconnected while loading ${label.toLowerCase()} page.`);
         const state = await devtools.evaluate(sessionId, `({
-          ready: Boolean(window.spireObserver),
+          ready: Boolean(window.${globalName}),
           href: location.href,
           docState: document.readyState,
         })`, { timeoutMs: 5_000 }).catch(() => null);
         if (state?.ready) {
-          if (!state.href.startsWith(`${origin}/observer.html`)) {
-            throw new SpireError("NAVIGATION_FAILED", "Observer page redirected outside /observer.html.");
+          if (!state.href.startsWith(`${origin}${pagePath}`)) {
+            throw new SpireError("NAVIGATION_FAILED", `${label} page redirected outside ${pagePath}.`);
           }
           return { targetId, sessionId };
         }
         if (state?.href?.startsWith("chrome-error://")) {
-          throw new SpireError("NAVIGATION_FAILED", "Observer page could not be reached.");
+          throw new SpireError("NAVIGATION_FAILED", `${label} page could not be reached.`);
         }
         await delay(50);
       }
-      throw new SpireError("NAVIGATION_FAILED", "Timed out waiting for window.spireObserver on /observer.html.");
+      throw new SpireError("NAVIGATION_FAILED", `Timed out waiting for window.${globalName} on ${pagePath}.`);
     } catch (error) {
       await devtools.closeTarget(targetId);
       throw error;
+    }
+  }
+
+  function openObserverPage(origin, opts = {}) {
+    return openShellPage(origin, "/observer.html", "spireObserver", "Observer", opts);
+  }
+
+  function openControllerPage(origin, opts = {}) {
+    return openShellPage(origin, "/controller.html", "spireController", "Controller", opts);
+  }
+
+  async function provisionOriginLocalStorage(origin, storageKey, storageValue, { timeoutMs = 15_000 } = {}) {
+    const { targetId } = await devtools.call("Target.createTarget", { url: "about:blank" });
+    let sessionId;
+    let unsubscribe;
+    try {
+      ({ sessionId } = await devtools.call("Target.attachToTarget", { targetId, flatten: true }));
+      const syntheticUrl = `${origin}/__spire_provision__`;
+      await devtools.call("Fetch.enable", {
+        patterns: [{ urlPattern: `${syntheticUrl}*`, requestStage: "Request" }],
+      }, sessionId);
+      unsubscribe = devtools.onEvent((event) => {
+        if (event.method !== "Fetch.requestPaused" || event.sessionId !== sessionId) return;
+        const requestId = event.params?.requestId;
+        if (!requestId) return;
+        void devtools.call("Fetch.fulfillRequest", {
+          requestId,
+          responseCode: 200,
+          responseHeaders: [{ name: "Content-Type", value: "text/html; charset=utf-8" }],
+          body: Buffer.from("<!doctype html><html><body>provision</body></html>").toString("base64"),
+        }, sessionId).catch(() => {});
+      });
+      await devtools.call("Page.enable", {}, sessionId);
+      const nav = await devtools.call("Page.navigate", { url: syntheticUrl }, sessionId, { timeoutMs });
+      if (nav?.errorText) {
+        throw new SpireError("PROVISION_FAILED", `Failed to open origin for offline provisioning (${nav.errorText}).`);
+      }
+      const deadline = Date.now() + timeoutMs;
+      let ready = false;
+      while (Date.now() < deadline) {
+        const currentOrigin = await devtools.evaluate(sessionId, "location.origin", { timeoutMs: 3_000 }).catch(() => null);
+        if (currentOrigin === origin) {
+          ready = true;
+          break;
+        }
+        await delay(40);
+      }
+      if (!ready) {
+        throw new SpireError("PROVISION_FAILED", "Timed out waiting for origin context during offline provisioning.");
+      }
+      const verified = await devtools.evaluate(sessionId, `(() => {
+        localStorage.setItem(${JSON.stringify(storageKey)}, ${JSON.stringify(storageValue)});
+        return localStorage.getItem(${JSON.stringify(storageKey)}) === ${JSON.stringify(storageValue)};
+      })()`, { timeoutMs: 5_000 });
+      if (!verified) {
+        throw new SpireError("PROVISION_FAILED", "Failed to verify provisioned key in profile localStorage.");
+      }
+      await devtools.call("Fetch.disable", {}, sessionId).catch(() => {});
+    } finally {
+      unsubscribe?.();
+      await devtools.closeTarget(targetId);
     }
   }
 
@@ -235,6 +307,8 @@ export async function launchObserverChrome({ profileDir, chromePath, onExit } = 
     pid: child.pid,
     devtools,
     openObserverPage,
+    openControllerPage,
+    provisionOriginLocalStorage,
     shutdown,
     isAlive: () => child.exitCode === null && !devtools.closed,
   };

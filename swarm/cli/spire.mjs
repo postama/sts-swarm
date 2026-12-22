@@ -4,27 +4,31 @@ import { chmod, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
+import { launchObserverChrome } from "./chrome_pipe.mjs";
 import {
   loadConfigFile,
   profileLockPath,
+  readAdminKeyFile,
   readInviteFile,
   resolveStateDir,
   SpireError,
   statePaths,
 } from "./config.mjs";
+import { validateRequestId } from "./controller_store.mjs";
 import { probeDaemonSocket, sendIpcRequest } from "./ipc.mjs";
 import { loadLaunchConfigFile } from "./launch_config.mjs";
-import { cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
+import { acquireLock, cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 
 const DAEMON_SCRIPT = join(import.meta.dirname, "daemon.mjs");
 
 const USAGE = [
   "Usage:",
-  "  spire swarm <start --config PATH | status | reconnect | stop> [--state-dir PATH] [--chrome PATH] [--json]",
+  "  spire swarm <start --config PATH | provision-controller --config PATH --key-file PATH | status | reconnect | stop> [--state-dir PATH] [--chrome PATH] [--json]",
   "  spire experiments list [--limit N] [--state-dir PATH] [--json]",
   "  spire experiments show <SERIES> [--limit N] [--before-round R] [--state-dir PATH] [--json]",
   "  spire experiments preview --config PATH [--schedule-limit N] [--state-dir PATH] [--json]",
+  "  spire experiments launch --config PATH --request-id ID [--state-dir PATH] [--json]",
   "  spire rounds compare <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--seed SEED] [--state-dir PATH] [--json]",
 ].join("\n");
 
@@ -121,6 +125,20 @@ function formatHumanReport(commandKey, payload) {
       lines.push(`Warnings: ${p.warnings.map((wItem) => wItem.code).join(", ")}`);
     }
     return lines.join("\n");
+  }
+  if (commandKey === "experiments.launch") {
+    const l = payload.launch;
+    const remote = l.remoteReceipt
+      ? `broadcast=${l.remoteReceipt.broadcastAttempted} readyPeers=${l.remoteReceipt.readyPeerCount}`
+      : "broadcast=false";
+    return [
+      `Launched ${l.seriesId} (manifest=${l.manifestId}, requestId=${l.requestId}${l.idempotentReplay ? ", replay" : ""})`,
+      `Model: ${l.modelRevision?.slice(0, 12) ?? "—"} | durableLocal=${l.durableLocal} | ${remote}`,
+      `Reservation: ${l.reservation.rounds} rounds x (${l.reservation.runsPerRound} train + ${l.reservation.evalRuns} eval) = ${l.reservation.totalRuns} planned runs`,
+    ].join("\n");
+  }
+  if (commandKey === "swarm.provision-controller") {
+    return `Provisioned controller key for room '${payload.scope.room}' (${payload.scope.admin.slice(0, 12)}) in ${payload.profileDir}`;
   }
   return JSON.stringify(payload, null, 2);
 }
@@ -357,6 +375,102 @@ async function handleExperimentsPreview(options, restPositionals) {
   return await sendIpcRequest(paths.socketPath, "experiments.preview", { params, timeoutMs: 20_000 });
 }
 
+async function handleProvisionController(options) {
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  const config = await loadConfigFile(options.config, stateDir);
+  if (config.mode !== "controller") {
+    throw new SpireError("INVALID_CONFIG", "provision-controller requires a controller config with mode: 'controller'.");
+  }
+  if (options.chrome) config.chrome = options.chrome;
+  if (!options["key-file"]) {
+    throw new SpireError("BAD_ARGS", "Missing --key-file PATH for 'swarm provision-controller'.");
+  }
+  const backup = await readAdminKeyFile(options["key-file"]);
+  if (backup.room !== config.room || backup.publicKey !== config.admin) {
+    throw new SpireError(
+      "KEY_MISMATCH",
+      `Admin key backup (room='${backup.room}', admin=${backup.publicKey.slice(0, 12)}) does not match controller config (room='${config.room}', admin=${config.admin.slice(0, 12)}).`,
+    );
+  }
+
+  if (await probeDaemonSocket(paths.socketPath)) {
+    throw new SpireError("ALREADY_RUNNING", "Stop the daemon before provisioning controller credentials.");
+  }
+
+  await mkdir(paths.runtimeDir, { recursive: true, mode: 0o700 });
+  await chmod(paths.runtimeDir, 0o700).catch(() => {});
+
+  const lockRecord = {
+    pid: process.pid,
+    instanceId: randomUUID(),
+    startedAt: Date.now(),
+    stateDir: paths.stateDir,
+    profileDir: config.profileDir,
+    socketPath: paths.socketPath,
+  };
+
+  let stateLock;
+  let profileLock;
+  let chrome;
+  try {
+    stateLock = await acquireLock(paths.stateLockPath, lockRecord, {
+      probeSocket: probeDaemonSocket,
+      codeOnConflict: "ALREADY_RUNNING",
+    });
+    const profLock = profileLockPath(config.profileDir);
+    if (profLock !== paths.stateLockPath) {
+      profileLock = await acquireLock(profLock, lockRecord, {
+        probeSocket: probeDaemonSocket,
+        codeOnConflict: "PROFILE_LOCKED",
+      });
+    }
+
+    const signalingOrigin = new URL(config.signaling ?? config.origin.replace(/^http/, "ws")).origin;
+    const storageKey = `spire-admin:${signalingOrigin}/${config.room}`;
+
+    chrome = await launchObserverChrome({
+      profileDir: config.profileDir,
+      chromePath: config.chrome,
+    });
+    await chrome.provisionOriginLocalStorage(config.origin, storageKey, JSON.stringify(backup));
+    await chrome.shutdown();
+    chrome = null;
+
+    return {
+      ok: true,
+      schemaVersion: 1,
+      observedAt: Date.now(),
+      provisioned: true,
+      profileDir: config.profileDir,
+      scope: {
+        origin: config.origin,
+        room: config.room,
+        admin: config.admin,
+        engineVersion: config.engineVersion,
+      },
+    };
+  } finally {
+    if (chrome) await chrome.shutdown().catch(() => {});
+    if (profileLock) await profileLock.release().catch(() => {});
+    if (stateLock) await stateLock.release().catch(() => {});
+  }
+}
+
+async function handleExperimentsLaunch(options, restPositionals) {
+  if (restPositionals.length > 0) {
+    throw new SpireError("BAD_ARGS", `Unexpected arguments for 'experiments launch'.\n${USAGE}`);
+  }
+  const requestId = validateRequestId(options["request-id"]);
+  const config = await loadLaunchConfigFile(options.config);
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await sendIpcRequest(paths.socketPath, "experiments.launch", {
+    params: { config, requestId },
+    timeoutMs: 60_000,
+  });
+}
+
 async function handleRoundsCompare(options, restPositionals) {
   if (restPositionals.length !== 3) {
     throw new SpireError(
@@ -390,6 +504,8 @@ export async function runCli(argv = process.argv.slice(2)) {
         config: { type: "string" },
         "state-dir": { type: "string" },
         chrome: { type: "string" },
+        "request-id": { type: "string" },
+        "key-file": { type: "string" },
         limit: { type: "string" },
         "before-round": { type: "string" },
         "schedule-limit": { type: "string" },
@@ -410,37 +526,53 @@ export async function runCli(argv = process.argv.slice(2)) {
   try {
     let result;
     let commandKey = null;
-    if (group === "swarm" && ["start", "status", "reconnect", "stop"].includes(command)) {
+    if (group === "swarm" && ["start", "provision-controller", "status", "reconnect", "stop"].includes(command)) {
       if (rest.length > 0) {
         throw new SpireError("BAD_ARGS", `Unexpected positional arguments.\n${USAGE}`);
       }
-      if (values.limit !== undefined || values["before-round"] !== undefined || values["schedule-limit"] !== undefined || values.seed !== undefined) {
+      if (values.limit !== undefined || values["before-round"] !== undefined || values["schedule-limit"] !== undefined ||
+          values.seed !== undefined || values["request-id"] !== undefined ||
+          (command !== "provision-controller" && values["key-file"] !== undefined)) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'swarm ${command}'.\n${USAGE}`);
       }
       if (command === "start") result = await handleStart(values);
-      else if (command === "status") result = await handleStatus(values);
+      else if (command === "provision-controller") {
+        commandKey = "swarm.provision-controller";
+        result = await handleProvisionController(values);
+      } else if (command === "status") result = await handleStatus(values);
       else if (command === "reconnect") result = await handleReconnect(values);
       else if (command === "stop") result = await handleStop(values);
     } else if (group === "experiments" && command === "list") {
-      if (values.config || values.chrome || values["before-round"] !== undefined || values["schedule-limit"] !== undefined || values.seed !== undefined) {
+      if (values.config || values.chrome || values["before-round"] !== undefined || values["schedule-limit"] !== undefined ||
+          values.seed !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments list'.\n${USAGE}`);
       }
       commandKey = "experiments.list";
       result = await handleExperimentsList(values, rest);
     } else if (group === "experiments" && command === "show") {
-      if (values.config || values.chrome || values["schedule-limit"] !== undefined || values.seed !== undefined) {
+      if (values.config || values.chrome || values["schedule-limit"] !== undefined || values.seed !== undefined ||
+          values["request-id"] !== undefined || values["key-file"] !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments show'.\n${USAGE}`);
       }
       commandKey = "experiments.show";
       result = await handleExperimentsShow(values, rest);
     } else if (group === "experiments" && command === "preview") {
-      if (values.chrome || values.limit !== undefined || values["before-round"] !== undefined || values.seed !== undefined) {
+      if (values.chrome || values.limit !== undefined || values["before-round"] !== undefined || values.seed !== undefined ||
+          values["request-id"] !== undefined || values["key-file"] !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments preview'.\n${USAGE}`);
       }
       commandKey = "experiments.preview";
       result = await handleExperimentsPreview(values, rest);
+    } else if (group === "experiments" && command === "launch") {
+      if (values.chrome || values.limit !== undefined || values["before-round"] !== undefined || values["schedule-limit"] !== undefined ||
+          values.seed !== undefined || values["key-file"] !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments launch'.\n${USAGE}`);
+      }
+      commandKey = "experiments.launch";
+      result = await handleExperimentsLaunch(values, rest);
     } else if (group === "rounds" && command === "compare") {
-      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined || values["schedule-limit"] !== undefined) {
+      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
+          values["schedule-limit"] !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'rounds compare'.\n${USAGE}`);
       }
       commandKey = "rounds.compare";
