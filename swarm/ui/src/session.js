@@ -452,12 +452,24 @@ export function createSession(onChange, { mode = "app" } = {}) {
     } else if (message.type === "training") {
       if (!run.state.training) {
         run.state.training = message;
+        if (Array.isArray(run.state.lifecycle.reissue_chunks) && run.state.lifecycle.reissue_chunks.length > 0) {
+          run.state.lifecycle = {
+            ...run.state.lifecycle,
+            reissue_chunks: [],
+          };
+        }
         applied = true;
       }
     } else {
       const wasReissued = run.state.lifecycle.reissue_chunks?.includes(message.chunk_index);
       applied = accept(run, message);
       if (applied || source !== "local") offeredBlobs.add(message.digest);
+      if (applied && wasReissued && Array.isArray(run.state.lifecycle.reissue_chunks)) {
+        run.state.lifecycle = {
+          ...run.state.lifecycle,
+          reissue_chunks: run.state.lifecycle.reissue_chunks.filter((idx) => idx !== message.chunk_index),
+        };
+      }
       if (!applied && source !== "local" && (wasReissued || run.waitingForExperience === message.digest)) {
         if (wasReissued && Array.isArray(run.state.lifecycle.reissue_chunks)) {
           run.state.lifecycle = {
