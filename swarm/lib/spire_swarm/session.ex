@@ -109,13 +109,15 @@ defmodule SpireSwarm.Session do
       (not done? or (entry.manifest["phase"] == "train" and entry.training == nil))
   end
 
-  def needs_model_bytes?(%{
-        manifest: manifest,
-        lifecycle: lifecycle,
-        training: training,
-        result_count: result_count
-      }) do
-    done? = result_count >= manifest["chunk_count"]
+  def needs_model_bytes?(
+        %{
+          manifest: manifest,
+          lifecycle: lifecycle,
+          training: training,
+          result_count: result_count
+        } = summary
+      ) do
+    done? = result_count >= manifest["chunk_count"] and Map.get(summary, :reissue_count, 0) == 0
 
     lifecycle["status"] != "canceled" and
       (not done? or (manifest["phase"] == "train" and training == nil))
@@ -708,7 +710,8 @@ defmodule SpireSwarm.Session do
         if summary.lifecycle["status"] == "canceled" do
           {acc, advanced?}
         else
-          done? = summary.result_count >= m["chunk_count"]
+          reissuing? = Map.get(summary, :reissue_count, 0) > 0
+          done? = summary.result_count >= m["chunk_count"] and not reissuing?
           latest_trained = Map.get(state.trained_rounds, m["series_id"], 0)
           superseded? = m["eval_panel"] != "final" and m["round"] < latest_trained
 

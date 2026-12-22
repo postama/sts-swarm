@@ -66,7 +66,8 @@ function makeRunView(manifest, observedLive) {
 
 function needsModelBytes(run) {
   return run.state.lifecycle.status !== "canceled" &&
-    (run.end == null || (run.state.manifest.phase === "train" && !run.state.training));
+    (run.end == null || (run.state.lifecycle.reissue_chunks?.length > 0) ||
+      (run.state.manifest.phase === "train" && !run.state.training));
 }
 
 export function createSession(onChange) {
