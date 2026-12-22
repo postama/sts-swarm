@@ -77,6 +77,8 @@ export function createSession(onChange, { mode = "app" } = {}) {
   const peerId = crypto.randomUUID();
   const runs = new Map();
   let authorizedSeries = controller ? new Set() : null;
+  let pausedSeries = new Set();
+  let controllerMutationQueue = Promise.resolve();
   let progressionEnabled = !headless;
   let settings;
   let mesh;
@@ -208,6 +210,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       peerId, mode, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
       progressionEnabled,
       authorizedSeries: controller ? [...authorizedSeries].sort() : null,
+      pausedSeries: controller ? [...pausedSeries].sort() : [],
       joined: mesh?.joined ?? false,
       connecting: !locked && Boolean(connecting || (mesh && (!mesh.rtc.socket || mesh.rtc.socket.readyState === WebSocket.CONNECTING))),
       connected: mesh?.ready.size ?? 0,
@@ -254,6 +257,27 @@ export function createSession(onChange, { mode = "app" } = {}) {
     return typeof seriesId === "string" && authorizedSeries.has(seriesId);
   }
 
+  function isSeriesPaused(seriesId) {
+    return typeof seriesId === "string" && pausedSeries.has(seriesId);
+  }
+
+  function isProgressionBlocked(run) {
+    if (!controller) return false;
+    if (!run) return true;
+    const seriesId = run.state.manifest.series_id;
+    return !progressionEnabled ||
+      !isSeriesAuthorized(seriesId) ||
+      isSeriesPaused(seriesId) ||
+      run.state.lifecycle.status === "paused" ||
+      run.state.lifecycle.status === "canceled";
+  }
+
+  function serializeControllerOp(fn) {
+    const run = controllerMutationQueue.then(fn, fn);
+    controllerMutationQueue = run.catch(() => {});
+    return run;
+  }
+
   function handleOtpSessionEvent(payload) {
     if (closed || controlFailure || !payload || typeof payload !== "object") return;
     if (payload.event === "session_prune_blobs") {
@@ -263,21 +287,21 @@ export function createSession(onChange, { mode = "app" } = {}) {
     } else if (payload.event === "session_prepare_model") {
       const run = runs.get(payload.manifest_id);
       if (run && needsModelBytes(run)) {
-        if (controller && run.end != null && !isSeriesAuthorized(run.state.manifest.series_id)) return;
+        if (controller && run.end != null && isProgressionBlocked(run)) return;
         prepareModel(run);
       }
     } else if (payload.event === "session_reissue") {
       if (observer) return;
       if (controller) {
         const run = runs.get(payload.manifest_id);
-        if (!progressionEnabled || !run || !isSeriesAuthorized(run.state.manifest.series_id)) return;
+        if (isProgressionBlocked(run)) return;
       }
       void handleReissueChunk(payload.manifest_id, payload.chunk_index, payload.digest);
     } else if (payload.event === "session_advance") {
       if (observer) return;
       cacheLatestRevision();
       const run = runs.get(payload.manifest_id);
-      if (controller && (!progressionEnabled || !run || !isSeriesAuthorized(run.state.manifest.series_id))) return;
+      if (controller && isProgressionBlocked(run)) return;
       if (run && !learning && !busy && !launching && !initializing && !clearingCache && !locked && credentials) {
         void advance(run);
       }
@@ -313,27 +337,41 @@ export function createSession(onChange, { mode = "app" } = {}) {
 
   async function handleReissueChunk(manifestId, chunkIndex, digest) {
     if (observer || closed || clearingCache || locked || !credentials || !localStore || !mesh) return;
-    const run = runs.get(manifestId);
-    if (!run || run.state.lifecycle.status !== "active" || run.state.training) return;
-    if (controller && (!progressionEnabled || !isSeriesAuthorized(run.state.manifest.series_id))) return;
-    const existing = await localStore.getBlob(digest);
-    if (existing) {
-      void controlVm.cast(sessionTarget, ["prefetch_done", digest, "ok"]);
-      return;
-    }
-    const current = run.state.lifecycle.reissue_chunks ?? [];
-    const nextChunks = [...new Set([...current, chunkIndex])].sort((a, b) => a - b);
-    const nextRevision = run.state.lifecycle.revision + 1;
-    const body = {
-      manifest_id: manifestId,
-      status: "active",
-      revision: nextRevision,
-      reissue_chunks: nextChunks,
+    const doReissue = async () => {
+      if (closed || clearingCache || locked || !credentials || !localStore || !mesh) return;
+      const run = runs.get(manifestId);
+      if (!run || run.state.lifecycle.status !== "active" || run.state.training) return;
+      if (controller && isProgressionBlocked(run)) return;
+      const existing = await localStore.getBlob(digest);
+      if (existing) {
+        void controlVm.cast(sessionTarget, ["prefetch_done", digest, "ok"]);
+        return;
+      }
+      const current = run.state.lifecycle.reissue_chunks ?? [];
+      const nextChunks = [...new Set([...current, chunkIndex])].sort((a, b) => a - b);
+      const nextRevision = run.state.lifecycle.revision + 1;
+      const body = {
+        manifest_id: manifestId,
+        status: "active",
+        revision: nextRevision,
+        reissue_chunks: nextChunks,
+      };
+      if (controller) {
+        await publishDurable(`lifecycle:${manifestId}:${nextRevision}`, "lifecycle", body, {
+          check: () => {
+            if (isProgressionBlocked(run) || run.state.lifecycle.revision + 1 !== nextRevision) {
+              throw new Error("Lifecycle state changed before chunk reissue signing.");
+            }
+          },
+        });
+      } else {
+        await publish("lifecycle", body);
+      }
     };
     if (controller) {
-      await publishDurable(`lifecycle:${manifestId}:${nextRevision}`, "lifecycle", body);
+      await serializeControllerOp(doReissue);
     } else {
-      await publish("lifecycle", body);
+      await doReissue();
     }
   }
 
@@ -680,6 +718,11 @@ export function createSession(onChange, { mode = "app" } = {}) {
               ? input.authorizedSeries.filter((s) => typeof s === "string" && s.length > 0)
               : [],
           );
+          pausedSeries = new Set(
+            Array.isArray(input.pausedSeries)
+              ? input.pausedSeries.filter((s) => typeof s === "string" && s.length > 0)
+              : [],
+          );
           progressionEnabled = false;
           workerToken = undefined;
           settings = resolved;
@@ -784,7 +827,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
         await vm.call(sessionTarget, ["configure", {
           can_sign: !observer && Boolean(credentials),
           auto_tick: !headless,
-          ...(controller ? { authorized_series: [...authorizedSeries] } : {}),
+          ...(controller ? { authorized_series: [...authorizedSeries], paused_series: [...pausedSeries] } : {}),
         }], { timeoutMs: 10_000 });
         if (closed) {
           vm.deinit();
@@ -1567,17 +1610,30 @@ function recordMatchesBody(record, type, body) {
     if (observer || !credentials) return;
     const { state } = run;
     const { id, series_id, round, rounds, start_seed, chunk_count, eval_runs, eval_start_seed } = state.manifest;
-    if (controller && (!progressionEnabled || !isSeriesAuthorized(series_id))) return;
+    if (controller && isProgressionBlocked(run)) return;
     const current = () => !closed && !clearingCache && runs.get(id) === run;
     const publishStep = async (transitionKey, type, body, pendingLabel) => {
       if (controller) {
-        const res = await publishDurable(transitionKey, type, body);
+        const res = await serializeControllerOp(async () => {
+          if (!current() || isProgressionBlocked(run)) {
+            return { status: "paused", code: "SERIES_PAUSED", message: "Series progression is paused." };
+          }
+          return await publishDurable(transitionKey, type, body, {
+            check: () => {
+              if (!current() || isProgressionBlocked(run)) {
+                throw new Error("Series progression is paused.");
+              }
+            },
+          });
+        });
+        if (res.status === "paused") return false;
         if (res.status !== "applied" && res.status !== "already_applied_exact") {
           throw new Error(res.message || pendingLabel);
         }
-        return;
+        return true;
       }
       if (!await publish(type, body)) throw new Error(error || pendingLabel);
+      return true;
     };
     learning = { run, status: `Gathering experience for Round ${round}…` };
     run.trainingError = undefined;
@@ -1624,22 +1680,26 @@ function recordMatchesBody(record, type, body) {
         if (!current()) return;
         const model_revision = await localStore.putBlob(bytes);
         report.analytics_revision = await localStore.putBlob(analyticsBytes);
-        if (!current()) return;
-        await publishStep(`training:${id}`, "training", { manifest_id: id, model_revision, ...report }, "Training report pending");
+        if (!current() || (controller && isProgressionBlocked(run))) return;
+        const reported = await publishStep(`training:${id}`, "training", { manifest_id: id, model_revision, ...report }, "Training report pending");
+        if (!reported) return;
       }
+      if (!current() || (controller && isProgressionBlocked(run))) return;
       const { type, protocol_version, room, signature, created_at, ...fields } = state.manifest;
       const next = { ...fields, model_revision: state.training.model_revision };
       const evaluation = evalId(series_id, round);
       if (current() && eval_runs && !runs.has(evaluation)) {
-        await publishStep(`manifest:${evaluation}`, "manifest", {
+        const publishedEval = await publishStep(`manifest:${evaluation}`, "manifest", {
           ...next, id: evaluation, phase: "eval", start_seed: eval_start_seed, chunk_count: eval_runs,
         }, "Evaluation manifest pending");
+        if (!publishedEval) return;
       }
       const nextRound = roundId(series_id, round + 1);
       if (current() && round < rounds && !runs.has(nextRound)) {
-        await publishStep(`manifest:${nextRound}`, "manifest", {
+        const publishedNext = await publishStep(`manifest:${nextRound}`, "manifest", {
           ...next, id: nextRound, round: round + 1, start_seed: start_seed + chunk_count,
         }, "Next round manifest pending");
+        if (!publishedNext) return;
       }
       if (current()) {
         run.advanceStatus = undefined;
@@ -1852,6 +1912,16 @@ function recordMatchesBody(record, type, body) {
       await controlVm.call(sessionTarget, ["set_authorized_series", [...authorizedSeries]], { timeoutMs: 5000 });
       notify();
       return [...authorizedSeries].sort();
+    },
+    async setPausedSeries(seriesIds) {
+      if (!controller) throw new Error("Only controller sessions support setPausedSeries.");
+      if (closed || controlFailure || !controlVm) throw new Error("Controller session is not ready.");
+      pausedSeries = new Set(
+        Array.isArray(seriesIds) ? seriesIds.filter((s) => typeof s === "string" && s.length > 0) : [],
+      );
+      await controlVm.call(sessionTarget, ["set_paused_series", [...pausedSeries]], { timeoutMs: 5000 });
+      notify();
+      return [...pausedSeries].sort();
     },
     async enableProgression(enabled) {
       if (!controller) throw new Error("Only controller sessions support enableProgression.");

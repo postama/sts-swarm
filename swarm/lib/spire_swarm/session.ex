@@ -57,6 +57,10 @@ defmodule SpireSwarm.Session do
     GenServer.call(server, {:set_authorized_series, series_ids})
   end
 
+  def set_paused_series(server \\ @default_name, series_ids) do
+    GenServer.call(server, {:set_paused_series, series_ids})
+  end
+
   def set_auto_tick(server \\ @default_name, enabled?) when is_boolean(enabled?) do
     GenServer.call(server, {:set_auto_tick, enabled?})
   end
@@ -207,6 +211,7 @@ defmodule SpireSwarm.Session do
       tick_timer: nil,
       can_sign: false,
       authorized_series: nil,
+      paused_series: MapSet.new(),
       locked: false,
       clearing: false,
       applying_sync: false,
@@ -238,6 +243,11 @@ defmodule SpireSwarm.Session do
       |> Map.get("authorized_series", Map.get(opts, :authorized_series, nil))
       |> parse_authorized_series()
 
+    paused_series =
+      opts
+      |> Map.get("paused_series", Map.get(opts, :paused_series, []))
+      |> parse_series_set()
+
     reissue_deadline_ms =
       Map.get(
         opts,
@@ -262,6 +272,7 @@ defmodule SpireSwarm.Session do
       )
       |> Map.put(:can_sign, can_sign)
       |> Map.put(:authorized_series, authorized_series)
+      |> Map.put(:paused_series, paused_series)
       |> maybe_arm_tick()
 
     {:reply, %{"ok" => true}, next}
@@ -270,6 +281,11 @@ defmodule SpireSwarm.Session do
   def handle_call({:set_authorized_series, series_ids}, _from, state) do
     authorized = parse_authorized_series(series_ids)
     {:reply, %{"ok" => true}, %{state | authorized_series: authorized}}
+  end
+
+  def handle_call({:set_paused_series, series_ids}, _from, state) do
+    paused = parse_series_set(series_ids)
+    {:reply, %{"ok" => true}, %{state | paused_series: paused}}
   end
 
   def handle_call({:set_auto_tick, enabled?}, _from, state) when is_boolean(enabled?) do
@@ -298,6 +314,7 @@ defmodule SpireSwarm.Session do
       )
       |> Map.put(:can_sign, state.can_sign)
       |> Map.put(:authorized_series, state.authorized_series)
+      |> Map.put(:paused_series, state.paused_series)
       |> maybe_arm_tick()
 
     {:reply, %{"ok" => true}, next}
@@ -387,7 +404,8 @@ defmodule SpireSwarm.Session do
         if(state.authorized_series == nil,
           do: nil,
           else: MapSet.to_list(state.authorized_series) |> Enum.sort()
-        )
+        ),
+      "paused_series" => MapSet.to_list(state.paused_series) |> Enum.sort()
     }
 
     {:reply, snap, state}
@@ -399,6 +417,9 @@ defmodule SpireSwarm.Session do
 
   def handle_call(["set_authorized_series", series_ids], from, state),
     do: handle_call({:set_authorized_series, series_ids}, from, state)
+
+  def handle_call(["set_paused_series", series_ids], from, state),
+    do: handle_call({:set_paused_series, series_ids}, from, state)
 
   def handle_call(["set_auto_tick", enabled?], from, state) when is_boolean(enabled?),
     do: handle_call({:set_auto_tick, enabled?}, from, state)
@@ -621,10 +642,15 @@ defmodule SpireSwarm.Session do
           Enum.sort_by(state.missing_chunks, fn {key, _} -> key end),
           {[], state.missing_chunks},
           fn {{manifest_id, chunk_index} = key, info}, {acc, missing} ->
-            authorized? =
+            eligible_reissue? =
               case Replica.get_manifest_meta(state.replica, manifest_id) do
-                %{manifest: %{"series_id" => series_id}} -> series_authorized?(state, series_id)
-                _ -> false
+                %{manifest: %{"series_id" => series_id}, lifecycle: lifecycle} ->
+                  series_authorized?(state, series_id) and
+                    lifecycle["status"] == "active" and
+                    not controller_progression_blocked?(state, lifecycle, series_id)
+
+                _ ->
+                  false
               end
 
             deadline_reached? =
@@ -635,7 +661,7 @@ defmodule SpireSwarm.Session do
               info.last_reissue_at == nil or
                 now_ms - info.last_reissue_at >= state.reissue_cooldown_ms
 
-            if authorized? and deadline_reached? and cooldown_elapsed? and
+            if eligible_reissue? and deadline_reached? and cooldown_elapsed? and
                  not MapSet.member?(state.prefetching, info.digest) do
               action = %{
                 "event" => "session_reissue",
@@ -775,9 +801,14 @@ defmodule SpireSwarm.Session do
           superseded? = m["eval_panel"] != "final" and m["round"] < latest_trained
           authorized? = series_authorized?(state, m["series_id"])
 
+          progression_blocked? =
+            controller_progression_blocked?(state, summary.lifecycle, m["series_id"])
+
           acc =
             if needs_model_bytes?(summary) and not MapSet.member?(state.model_loaded, id) and
-                 (not done? or (state.can_sign and authorized? and not superseded?)) do
+                 (not done? or
+                    (state.can_sign and authorized? and not progression_blocked? and
+                       not superseded?)) do
               action = %{"event" => "session_prepare_model", "manifest_id" => id}
               state.emit_fun.(action)
               [action | acc]
@@ -790,6 +821,7 @@ defmodule SpireSwarm.Session do
           eligible_advance? =
             not advanced? and
               authorized? and
+              not progression_blocked? and
               m["phase"] == "train" and
               not superseded? and
               not state.locked and
@@ -894,10 +926,30 @@ defmodule SpireSwarm.Session do
 
   defp parse_authorized_series(_), do: MapSet.new()
 
+  defp parse_series_set(%MapSet{} = set), do: set
+
+  defp parse_series_set(list) when is_list(list) do
+    list |> Enum.filter(&is_binary/1) |> MapSet.new()
+  end
+
+  defp parse_series_set(_), do: MapSet.new()
+
   defp series_authorized?(%{authorized_series: nil}, _series_id), do: true
 
   defp series_authorized?(%{authorized_series: set}, series_id) do
     is_binary(series_id) and MapSet.member?(set, series_id)
+  end
+
+  defp series_paused?(%{paused_series: set}, series_id) do
+    is_binary(series_id) and MapSet.member?(set, series_id)
+  end
+
+  defp controller_progression_blocked?(%{authorized_series: nil} = state, _lifecycle, series_id) do
+    series_paused?(state, series_id)
+  end
+
+  defp controller_progression_blocked?(state, lifecycle, series_id) do
+    lifecycle["status"] == "paused" or series_paused?(state, series_id)
   end
 
   defp maybe_arm_tick(%{auto_tick: true} = state) do

@@ -444,4 +444,92 @@ defmodule SpireSwarm.SessionTest do
     assert %{"ok" => true} = Session.set_auto_tick(session, false)
     assert Session.state_snapshot(session)["auto_tick"] == false
   end
+
+  test "controller progression gate skips paused manifests and paused series without starving active series" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+
+    {:ok, session} =
+      Session.start_link(
+        name: nil,
+        replica: replica,
+        emit_fun: fn _ -> :ok end,
+        reissue_deadline_ms: 5_000,
+        reissue_cooldown_ms: 10_000
+      )
+
+    Session.configure(session, %{
+      can_sign: true,
+      auto_tick: false,
+      authorized_series: ["s_a_paused", "s_b_hold", "s_c_active"],
+      paused_series: ["s_b_hold"]
+    })
+
+    m_paused =
+      sign_manifest(priv, "s_a_paused", 1, 2, "1", %{
+        "eval_runs" => 1,
+        "eval_start_seed" => 10_000
+      })
+
+    r_paused = sample_result(m_paused["id"], "a")
+
+    {:ok, lc_paused} =
+      Protocol.sign_admin(
+        "lifecycle",
+        %{"manifest_id" => m_paused["id"], "status" => "paused", "revision" => 1},
+        "main",
+        priv,
+        1_100
+      )
+
+    m_hold =
+      sign_manifest(priv, "s_b_hold", 1, 2, "2", %{"eval_runs" => 1, "eval_start_seed" => 10_000})
+
+    r_hold = sample_result(m_hold["id"], "b")
+    t_hold = sign_training(priv, m_hold["id"], "3", "4")
+
+    m_active = sign_manifest(priv, "s_c_active", 1, 2, "5")
+    r_active = sample_result(m_active["id"], "c")
+
+    for msg <- [m_paused, r_paused, lc_paused, m_hold, r_hold, t_hold, m_active, r_active] do
+      assert {:ok, :applied} = Replica.apply_message(replica, msg)
+      Session.record_message(session, msg, "admin", 1_000)
+    end
+
+    Session.mark_model_loaded(session, m_paused["id"], true)
+    Session.mark_model_loaded(session, m_hold["id"], true)
+    Session.mark_model_loaded(session, m_active["id"], true)
+    Session.set_flags(session, %{has_ready_peers: true})
+
+    # s_a_paused (paused manifest) and s_b_hold (paused_series at post-training boundary) are skipped;
+    # s_c_active is chosen without starvation.
+    actions = Session.tick(session, 1_500)
+
+    assert [%{"manifest_id" => "s_c_active:1"}] =
+             Enum.filter(actions, &(&1["event"] == "session_advance"))
+
+    # Missing chunk tracking on a paused series never emits session_reissue.
+    Session.defer_advance(
+      session,
+      m_hold["id"],
+      "Waiting",
+      r_hold["digest"],
+      1_000,
+      %{"manifest_id" => m_hold["id"], "chunk_index" => 0}
+    )
+
+    refute Enum.any?(Session.tick(session, 10_000), &(&1["event"] == "session_reissue"))
+
+    # Clearing paused_series resumes progression for s_b_hold.
+    assert %{"ok" => true} = Session.set_paused_series(session, [])
+    assert Session.state_snapshot(session)["paused_series"] == []
+
+    # Remove s_c_active from authorized so s_b_hold is uniquely chosen.
+    assert %{"ok" => true} = Session.set_authorized_series(session, ["s_a_paused", "s_b_hold"])
+    actions_resumed = Session.tick(session, 11_000)
+
+    assert [%{"manifest_id" => "s_b_hold:1"}] =
+             Enum.filter(actions_resumed, &(&1["event"] == "session_advance"))
+  end
 end

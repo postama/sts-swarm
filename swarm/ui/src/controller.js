@@ -23,6 +23,7 @@ export const controllerMethods = Object.freeze([
   "queryExperimentPreview",
   "loadAnalytics",
   "setAuthorizedSeries",
+  "setPausedSeries",
   "enableProgression",
   "launchExperiment",
   "reconcileLaunch",
@@ -37,6 +38,7 @@ const allowedConfigKeys = new Set([
   "signaling",
   "ice",
   "authorizedSeries",
+  "pausedSeries",
 ]);
 const hex64 = /^[0-9a-f]{64}$/;
 
@@ -111,6 +113,15 @@ export function validateControllerConfig(config) {
     authorizedSeries = [...new Set(config.authorizedSeries.map((id) => id.trim()))].sort();
   }
 
+  let pausedSeries = [];
+  if (config.pausedSeries !== undefined) {
+    if (!Array.isArray(config.pausedSeries) ||
+        config.pausedSeries.some((id) => typeof id !== "string" || !id.trim())) {
+      throw new Error("Controller pausedSeries must be an array of non-empty series IDs.");
+    }
+    pausedSeries = [...new Set(config.pausedSeries.map((id) => id.trim()))].sort();
+  }
+
   return {
     room,
     admin,
@@ -118,6 +129,7 @@ export function validateControllerConfig(config) {
     ...(signaling !== undefined ? { signaling } : {}),
     ice,
     authorizedSeries,
+    pausedSeries,
   };
 }
 
@@ -163,6 +175,7 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
       hasBackup: false,
       progressionEnabled: Boolean(snap?.progressionEnabled),
       authorizedSeries: Array.isArray(snap?.authorizedSeries) ? [...snap.authorizedSeries] : [],
+      pausedSeries: Array.isArray(snap?.pausedSeries) ? [...snap.pausedSeries] : [],
       otpReady: Boolean(snap?.otpReady),
       controlFailed: Boolean(snap?.controlFailed),
       schedulerTicks: snap?.schedulerTicks ?? 0,
@@ -365,6 +378,16 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     });
   }
 
+  async function setPausedSeries(seriesIds) {
+    requireInitializedSnapshot();
+    const updated = await session.setPausedSeries(seriesIds);
+    return plainCopy({
+      ok: true,
+      pausedSeries: updated,
+      status: buildStatus(),
+    });
+  }
+
   async function enableProgression(enabled) {
     requireInitializedSnapshot();
     const active = await session.enableProgression(enabled);
@@ -476,6 +499,7 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     queryExperimentPreview,
     loadAnalytics,
     setAuthorizedSeries,
+    setPausedSeries,
     enableProgression,
     launchExperiment,
     reconcileLaunch,
