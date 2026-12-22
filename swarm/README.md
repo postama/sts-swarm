@@ -193,6 +193,36 @@ or inputs to the engine fingerprint.
 For repeatable monitoring, recording diagnostics, and physical-device
 verification, see [Monitoring and recording retrieval](MONITORING.md).
 
+## Headless Read-Only Observer
+
+`/observer.html` is a dedicated browser entry point for a future local research
+daemon. It mounts a frozen, read-only adapter at `window.spireObserver` backed
+by `createSession(..., { mode: "observer" })` with verification-only authority
+(`pinAuthority`), zero compute workers, and all signing, training advancement,
+chunk reissue, lifecycle publication, key import/backup, cache clearing, and
+replay operations disabled. Matching admin backups in `localStorage` are ignored
+and failed joins never generate an admin key.
+
+- **Initialize:** Call `await window.spireObserver.init({ room, admin, engineVersion, signaling?, ice?, invite? })`.
+  `room`, `admin` (64 lowercase hex Ed25519 public key), and `engineVersion`
+  (64 lowercase hex) are required. Pass private-room `invite` tokens through
+  `init(...)` rather than in the page URL; tokens stay in memory and are
+  scrubbed from status and errors. `engineVersion` is verified against
+  `/engine-version.json` before IndexedDB pruning, replica restore, or mesh
+  connection.
+- **Wait for readiness:** Poll `window.spireObserver.status()`, which returns
+  plain JSON-serializable state distinguishing `otpReady`,
+  `connection.relayAdmitted`, `connection.admissionRejected`,
+  `connection.readyPeerCount` / `readyPeers`, `connection.applyingSync`, and
+  `connection.receivedSyncBatches` / `lastSyncBatchAt`. Absence of a sync batch
+  (or receiving one from a subset of peers) does not prove the replica is
+  complete.
+- **Read the replica & analytics:** Call `window.spireObserver.replica()` for
+  plain serializable manifests, lifecycles, results, training reports, learned
+  models, and final panels, or `await window.spireObserver.loadAnalytics(digest)`
+  for a 64-hex round analytics rollup. Call `window.spireObserver.close()` for
+  explicit shutdown.
+
 ## Pure-AlphaZero Browser Benchmarks & Parity
 
 Measured on Apple M4 Pro (Chrome 158, Popcorn 1.0.2, 4 seeded character
