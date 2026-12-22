@@ -105,8 +105,10 @@ export function createCompute({
       woke = true;
     }
     for (const [id, run] of runs) {
-      if (run.modelBytes && !notifiedModels.has(id)) {
-        notifiedModels.add(id);
+      const reissueRev = run.state.lifecycle.reissue_chunks?.length ? run.state.lifecycle.revision : 0;
+      const modelKey = `${id}:${reissueRev}`;
+      if (run.modelBytes && !notifiedModels.has(modelKey)) {
+        notifiedModels.add(modelKey);
         void controlVm.controlCast(["scheduler_model_ready", id, Date.now()]);
         woke = true;
       }

@@ -302,4 +302,76 @@ defmodule SpireSwarm.SessionTest do
     refute final_model in obsolete
     refute final_result_digest in obsolete
   end
+
+  test "reissues a missing experience chunk after prefetch failure or bounded deadline and clears on retrieval" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+
+    {:ok, session} =
+      Session.start_link(
+        name: nil,
+        replica: replica,
+        emit_fun: fn _ -> :ok end,
+        reissue_deadline_ms: 5_000,
+        reissue_cooldown_ms: 10_000
+      )
+
+    Session.configure(session, %{can_sign: true, auto_tick: false})
+
+    m = sign_manifest(priv, "s1", 1, 2, "1")
+    r = sample_result(m["id"], "a")
+    digest = r["digest"]
+    assert {:ok, :applied} = Replica.apply_message(replica, m)
+    assert {:ok, :applied} = Replica.apply_message(replica, r)
+    Session.record_message(session, m, "admin", 1_000)
+    Session.record_message(session, r, "vanished", 1_000)
+    Session.mark_model_loaded(session, m["id"], true)
+    Session.set_flags(session, %{has_ready_peers: true})
+
+    # Advance defers because bytes are missing locally.
+    Session.defer_advance(
+      session,
+      m["id"],
+      "Waiting for experience",
+      digest,
+      1_000,
+      %{"manifest_id" => m["id"], "chunk_index" => 0}
+    )
+
+    # First tick starts prefetch; no reissue while prefetch is in flight.
+    actions1 = Session.tick(session, 1_100)
+    assert Enum.any?(actions1, &(&1["event"] == "session_prefetch" and &1["digest"] == digest))
+    refute Enum.any?(actions1, &(&1["event"] == "session_reissue"))
+
+    # Prefetch fails because producer vanished -> next tick emits session_reissue.
+    Session.prefetch_done(session, digest, :error)
+    actions2 = Session.tick(session, 2_000)
+
+    assert Enum.any?(
+             actions2,
+             &(&1["event"] == "session_reissue" and &1["manifest_id"] == m["id"] and
+                 &1["chunk_index"] == 0 and &1["digest"] == digest)
+           )
+
+    # Cooldown prevents immediate duplicate reissue.
+    actions3 = Session.tick(session, 3_000)
+    refute Enum.any?(actions3, &(&1["event"] == "session_reissue"))
+
+    # Surviving worker recomputes and announces result -> queues prefetch and clears advance backoff.
+    Session.record_message(session, %{r | "peer_id" => "survivor"}, "admin", 3_500)
+    actions4 = Session.tick(session, 3_600)
+    assert Enum.any?(actions4, &(&1["event"] == "session_prefetch" and &1["digest"] == digest))
+
+    # Retrieval succeeds -> missing chunk cleared and advance proceeds.
+    Session.prefetch_done(session, digest, :ok)
+    actions5 = Session.tick(session, 3_700)
+
+    assert Enum.any?(
+             actions5,
+             &(&1["event"] == "session_advance" and &1["manifest_id"] == m["id"])
+           )
+
+    refute Enum.any?(actions5, &(&1["event"] == "session_reissue"))
+  end
 end

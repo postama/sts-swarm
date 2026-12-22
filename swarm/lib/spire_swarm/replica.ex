@@ -14,7 +14,15 @@ defmodule SpireSwarm.Replica do
 
   defmodule Entry do
     @moduledoc false
-    defstruct [:manifest, :lifecycle, :training, leases: %{}, results: %{}, result_count: 0]
+    defstruct [
+      :manifest,
+      :lifecycle,
+      :training,
+      leases: %{},
+      results: %{},
+      result_count: 0,
+      reissue_chunks: MapSet.new()
+    ]
   end
 
   @default_name :spire_swarm_replica
@@ -242,7 +250,8 @@ defmodule SpireSwarm.Replica do
       for {_id, entry} <- state.manifests,
           entry.lifecycle["status"] in ["active", "paused"],
           entry.manifest["engine_version"] == engine_version,
-          entry.result_count < entry.manifest["chunk_count"] do
+          entry.result_count < entry.manifest["chunk_count"] or
+            MapSet.size(entry.reissue_chunks) > 0 do
         summarize_entry(entry)
       end
 
@@ -267,7 +276,8 @@ defmodule SpireSwarm.Replica do
         if entry.lifecycle["status"] == "active" and
              entry.manifest["engine_version"] == engine_version and
              Map.has_key?(model_ready_ids, id) and
-             entry.result_count < entry.manifest["chunk_count"] do
+             (entry.result_count < entry.manifest["chunk_count"] or
+                MapSet.size(entry.reissue_chunks) > 0) do
           Enum.reduce(entry.leases, best, fn {_idx, %{"expires_at" => exp}}, acc ->
             if exp > now_ms and (acc == nil or exp < acc), do: exp, else: acc
           end)
@@ -392,14 +402,36 @@ defmodule SpireSwarm.Replica do
         {:ok, :ignored, state}
 
       {:ok, entry} ->
-        with :ok <- Protocol.verify_admin(lifecycle, state.authority) do
-          if lifecycle["revision"] <= entry.lifecycle["revision"] do
-            {:ok, :duplicate, state}
-          else
-            leases = if lifecycle["status"] == "active", do: entry.leases, else: %{}
-            updated = %{entry | lifecycle: lifecycle, leases: leases}
-            {:ok, :applied, put_in(state.manifests[id], updated)}
-          end
+        reissue = Map.get(lifecycle, "reissue_chunks", [])
+
+        cond do
+          Enum.any?(reissue, &(&1 >= entry.manifest["chunk_count"])) ->
+            {:error, :invalid_chunk}
+
+          true ->
+            with :ok <- Protocol.verify_admin(lifecycle, state.authority) do
+              if lifecycle["revision"] <= entry.lifecycle["revision"] do
+                {:ok, :duplicate, state}
+              else
+                leases = if lifecycle["status"] == "active", do: entry.leases, else: %{}
+
+                reissue_chunks =
+                  if lifecycle["status"] == "active" and entry.training == nil do
+                    MapSet.new(reissue)
+                  else
+                    MapSet.new()
+                  end
+
+                updated = %{
+                  entry
+                  | lifecycle: lifecycle,
+                    leases: leases,
+                    reissue_chunks: reissue_chunks
+                }
+
+                {:ok, :applied, put_in(state.manifests[id], updated)}
+              end
+            end
         end
     end
   end
@@ -418,7 +450,9 @@ defmodule SpireSwarm.Replica do
           index >= entry.manifest["chunk_count"] ->
             {:error, :invalid_chunk}
 
-          entry.lifecycle["status"] != "active" or :ets.member(state.results_tab, {id, index}) ->
+          entry.lifecycle["status"] != "active" or
+              (:ets.member(state.results_tab, {id, index}) and
+                 not MapSet.member?(entry.reissue_chunks, index)) ->
             {:ok, :duplicate, state}
 
           true ->
@@ -466,6 +500,15 @@ defmodule SpireSwarm.Replica do
                 not Protocol.same_summary?(prior["summary"], result["summary"]) ->
                   {:error, :summary_conflict}
 
+                MapSet.member?(entry.reissue_chunks, index) ->
+                  updated = %{
+                    entry
+                    | reissue_chunks: MapSet.delete(entry.reissue_chunks, index),
+                      leases: Map.delete(entry.leases, index)
+                  }
+
+                  {:ok, :reissued, put_in(state.manifests[id], updated)}
+
                 true ->
                   {:ok, :duplicate, state}
               end
@@ -474,8 +517,10 @@ defmodule SpireSwarm.Replica do
               :ets.insert(state.results_tab, {{id, index}, result})
               next_count = entry.result_count + 1
 
+              next_reissue = MapSet.delete(entry.reissue_chunks, index)
+
               next_leases =
-                if next_count >= entry.manifest["chunk_count"] do
+                if next_count >= entry.manifest["chunk_count"] and MapSet.size(next_reissue) == 0 do
                   %{}
                 else
                   Map.delete(entry.leases, index)
@@ -484,7 +529,8 @@ defmodule SpireSwarm.Replica do
               updated = %{
                 entry
                 | result_count: next_count,
-                  leases: next_leases
+                  leases: next_leases,
+                  reissue_chunks: next_reissue
               }
 
               {:ok, :applied, put_in(state.manifests[id], updated)}
@@ -514,7 +560,7 @@ defmodule SpireSwarm.Replica do
               end
 
             true ->
-              updated = %{entry | training: report}
+              updated = %{entry | training: report, reissue_chunks: MapSet.new(), leases: %{}}
               {:ok, :applied, put_in(state.manifests[id], updated)}
           end
         end
@@ -854,12 +900,17 @@ defmodule SpireSwarm.Replica do
       manifest: entry.manifest,
       lifecycle: entry.lifecycle,
       training: entry.training,
-      result_count: entry.result_count
+      result_count: entry.result_count,
+      reissue_count: MapSet.size(entry.reissue_chunks)
     }
   end
 
   defp chunk_available?(%Entry{} = entry, results_tab, manifest_id, chunk_index, now_ms) do
-    not :ets.member(results_tab, {manifest_id, chunk_index}) and
+    needs_work? =
+      not :ets.member(results_tab, {manifest_id, chunk_index}) or
+        MapSet.member?(entry.reissue_chunks, chunk_index)
+
+    needs_work? and
       case Map.fetch(entry.leases, chunk_index) do
         {:ok, %{"expires_at" => expires_at}} -> expires_at <= now_ms
         :error -> true

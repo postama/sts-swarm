@@ -630,13 +630,13 @@ defmodule SpireSwarm.Mesh do
 
       _replica_message ->
         case Replica.apply_message(state.replica, message, received_at) do
-          {:ok, :applied} ->
+          outcome when outcome in [{:ok, :applied}, {:ok, :reissued}] ->
             if gossip? and message["type"] != "claim" do
               do_broadcast(state, message, remote_id)
             end
 
             if gossip?, do: notify(state, {:mesh_replica_applied, message})
-            {state, true}
+            {state, outcome == {:ok, :applied}}
 
           {:ok, :duplicate} ->
             if gossip? and message["type"] == "result" do

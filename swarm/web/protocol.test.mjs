@@ -220,3 +220,23 @@ test("final panel evaluation manifests validate role, id, and reject misuse on t
     assert.throws(() => validate(invalid), /invalid_message/);
   }
 });
+
+test("signed lifecycle reissue_chunks requires active status and strictly ascending chunk indices", async () => {
+  const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const valid = await signAdmin("lifecycle", {
+    manifest_id: "series-1:1",
+    status: "active",
+    revision: 1,
+    reissue_chunks: [0, 3],
+  }, "main", privateKey);
+  assert.deepEqual(validate(valid).reissue_chunks, [0, 3]);
+
+  for (const body of [
+    { manifest_id: "series-1:1", status: "paused", revision: 2, reissue_chunks: [0] },
+    { manifest_id: "series-1:1", status: "active", revision: 2, reissue_chunks: [] },
+    { manifest_id: "series-1:1", status: "active", revision: 2, reissue_chunks: [2, 2] },
+    { manifest_id: "series-1:1", status: "active", revision: 2, reissue_chunks: [3, 1] },
+  ]) {
+    await assert.rejects(() => signAdmin("lifecycle", body, "main", privateKey), /invalid_message/);
+  }
+});

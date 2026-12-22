@@ -149,7 +149,12 @@ function validSeedPlan(m) {
 }
 
 function validLifecycle(message) {
-  return statuses.includes(message.status) && nonnegative(message.revision);
+  if (!statuses.includes(message.status) || !nonnegative(message.revision)) return false;
+  if (!Object.hasOwn(message, "reissue_chunks")) return true;
+  if (message.status !== "active") return false;
+  const chunks = message.reissue_chunks;
+  return Array.isArray(chunks) && chunks.length > 0 && chunks.length <= maxChunks &&
+    chunks.every((idx, i) => nonnegative(idx) && idx < maxChunks && (i === 0 || idx > chunks[i - 1]));
 }
 
 export function sameManifest(left, right) {
@@ -179,6 +184,7 @@ export function validate(message) {
       ...optionalLearningFields.filter((key) => Object.hasOwn(message, key))];
   }
   if (type === "training") extra = strategicReportFields;
+  if (type === "lifecycle" && Object.hasOwn(message, "reissue_chunks")) extra = ["reissue_chunks"];
   if (!message || message.protocol_version !== protocolVersion || typeof type !== "string" || !Object.hasOwn(fields, type) ||
       !hasFields(message, ["type", "protocol_version", ...fields[type], ...extra, ...authFields]) || !validFields[type](message) ||
       (admin && (!validRoom(message.room) || !hex(message.signature, 64)))) {

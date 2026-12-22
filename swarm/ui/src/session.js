@@ -45,7 +45,8 @@ function makeRunView(manifest, observedLive) {
     leases: (now) => [...leases.values()].filter((claim) => claim.expires_at > now),
     claim: (message, now) => {
       const expires_at = now + message.ttl_ms;
-      if (state.lifecycle.status !== "active" || results.has(message.chunk_index) ||
+      const reissued = state.lifecycle.reissue_chunks?.includes(message.chunk_index);
+      if (state.lifecycle.status !== "active" || (results.has(message.chunk_index) && !reissued) ||
           expires_at <= (leases.get(message.chunk_index)?.expires_at ?? -Infinity)) return false;
       leases.set(message.chunk_index, { ...message, expires_at });
       return true;
@@ -235,6 +236,8 @@ export function createSession(onChange) {
     } else if (payload.event === "session_prepare_model") {
       const run = runs.get(payload.manifest_id);
       if (run && needsModelBytes(run)) prepareModel(run);
+    } else if (payload.event === "session_reissue") {
+      void handleReissueChunk(payload.manifest_id, payload.chunk_index, payload.digest);
     } else if (payload.event === "session_advance") {
       cacheLatestRevision();
       const run = runs.get(payload.manifest_id);
@@ -269,6 +272,25 @@ export function createSession(onChange) {
     } finally {
       notify();
     }
+  }
+
+  async function handleReissueChunk(manifestId, chunkIndex, digest) {
+    if (closed || clearingCache || locked || !credentials || !localStore || !mesh) return;
+    const run = runs.get(manifestId);
+    if (!run || run.state.lifecycle.status !== "active" || run.state.training) return;
+    const existing = await localStore.getBlob(digest);
+    if (existing) {
+      void controlVm.cast(sessionTarget, ["prefetch_done", digest, "ok"]);
+      return;
+    }
+    const current = run.state.lifecycle.reissue_chunks ?? [];
+    const nextChunks = [...new Set([...current, chunkIndex])].sort((a, b) => a - b);
+    await publish("lifecycle", {
+      manifest_id: manifestId,
+      status: "active",
+      revision: run.state.lifecycle.revision + 1,
+      reissue_chunks: nextChunks,
+    });
   }
 
   async function handlePrefetch(digest) {
@@ -351,8 +373,18 @@ export function createSession(onChange) {
         applied = true;
       }
     } else {
+      const wasReissued = run.state.lifecycle.reissue_chunks?.includes(message.chunk_index);
       applied = accept(run, message);
       if (applied || source !== "local") offeredBlobs.add(message.digest);
+      if (!applied && source !== "local" && (wasReissued || run.waitingForExperience === message.digest)) {
+        if (wasReissued && Array.isArray(run.state.lifecycle.reissue_chunks)) {
+          run.state.lifecycle = {
+            ...run.state.lifecycle,
+            reissue_chunks: run.state.lifecycle.reissue_chunks.filter((idx) => idx !== message.chunk_index),
+          };
+        }
+        await controlVm.call(sessionTarget, ["record_message", message, peerId, receivedAt]);
+      }
     }
 
     if (applied) {
@@ -1098,7 +1130,14 @@ export function createSession(onChange) {
               const msg = `Waiting for experience ${result.digest.slice(0, 8)}`;
               run.waitingForExperience = result.digest;
               run.advanceStatus = msg;
-              void controlVm.cast(sessionTarget, ["defer_advance", id, msg, result.digest, Date.now()]);
+              void controlVm.cast(sessionTarget, [
+                "defer_advance",
+                id,
+                msg,
+                result.digest,
+                Date.now(),
+                { manifest_id: previous.manifest.id, chunk_index: result.chunk_index },
+              ]);
               return;
             }
             const copy = bytes instanceof ArrayBuffer

@@ -19,6 +19,8 @@ defmodule SpireSwarm.Session do
   @initial_backoff_ms 5_000
   @max_backoff_ms 300_000
   @tick_interval_ms 1_000
+  @reissue_deadline_ms 15_000
+  @reissue_cooldown_ms 30_000
 
   def start_link(opts \\ []) do
     {name, init_opts} = Keyword.pop(opts, :name, @default_name)
@@ -64,9 +66,13 @@ defmodule SpireSwarm.Session do
         manifest_id,
         message,
         waiting_digest \\ nil,
-        now_ms \\ System.system_time(:millisecond)
+        now_ms \\ System.system_time(:millisecond),
+        missing_chunk \\ nil
       ) do
-    GenServer.cast(server, {:defer_advance, manifest_id, message, waiting_digest, now_ms})
+    GenServer.cast(
+      server,
+      {:defer_advance, manifest_id, message, waiting_digest, now_ms, missing_chunk}
+    )
   end
 
   def reset_advance(server \\ @default_name, manifest_id) do
@@ -172,16 +178,22 @@ defmodule SpireSwarm.Session do
     replica = Keyword.get(opts, :replica, :spire_swarm_replica)
     emit_fun = Keyword.get(opts, :emit_fun, &Transport.send_event/1)
     auto_tick? = Keyword.get(opts, :auto_tick, false)
+    reissue_deadline_ms = Keyword.get(opts, :reissue_deadline_ms, @reissue_deadline_ms)
+    reissue_cooldown_ms = Keyword.get(opts, :reissue_cooldown_ms, @reissue_cooldown_ms)
 
-    state = fresh_state(replica, emit_fun, auto_tick?)
+    state =
+      fresh_state(replica, emit_fun, auto_tick?, reissue_deadline_ms, reissue_cooldown_ms)
+
     {:ok, state}
   end
 
-  defp fresh_state(replica, emit_fun, auto_tick?) do
+  defp fresh_state(replica, emit_fun, auto_tick?, reissue_deadline_ms, reissue_cooldown_ms) do
     %{
       replica: replica,
       emit_fun: emit_fun,
       auto_tick: auto_tick?,
+      reissue_deadline_ms: reissue_deadline_ms,
+      reissue_cooldown_ms: reissue_cooldown_ms,
       tick_timer: nil,
       can_sign: false,
       locked: false,
@@ -194,6 +206,7 @@ defmodule SpireSwarm.Session do
       trained_rounds: %{},
       model_loaded: MapSet.new(),
       advance_retry: %{},
+      missing_chunks: %{},
       pending_prefetch: :queue.new(),
       pending_prefetch_set: MapSet.new(),
       prefetching: MapSet.new(),
@@ -209,8 +222,28 @@ defmodule SpireSwarm.Session do
     auto_tick? = Map.get(opts, "auto_tick", Map.get(opts, :auto_tick, true))
     can_sign = Map.get(opts, "can_sign", Map.get(opts, :can_sign, false))
 
+    reissue_deadline_ms =
+      Map.get(
+        opts,
+        "reissue_deadline_ms",
+        Map.get(opts, :reissue_deadline_ms, state.reissue_deadline_ms)
+      )
+
+    reissue_cooldown_ms =
+      Map.get(
+        opts,
+        "reissue_cooldown_ms",
+        Map.get(opts, :reissue_cooldown_ms, state.reissue_cooldown_ms)
+      )
+
     next =
-      fresh_state(state.replica, state.emit_fun, auto_tick?)
+      fresh_state(
+        state.replica,
+        state.emit_fun,
+        auto_tick?,
+        reissue_deadline_ms,
+        reissue_cooldown_ms
+      )
       |> Map.put(:can_sign, can_sign)
       |> maybe_arm_tick()
 
@@ -221,7 +254,13 @@ defmodule SpireSwarm.Session do
     cancel_timer(state.tick_timer)
 
     next =
-      fresh_state(state.replica, state.emit_fun, state.auto_tick)
+      fresh_state(
+        state.replica,
+        state.emit_fun,
+        state.auto_tick,
+        state.reissue_deadline_ms,
+        state.reissue_cooldown_ms
+      )
       |> Map.put(:can_sign, state.can_sign)
       |> maybe_arm_tick()
 
@@ -246,17 +285,31 @@ defmodule SpireSwarm.Session do
             end
 
           if message["peer_id"] != local_peer_id do
-            do_queue_prefetch(state, message["digest"])
+            digest = message["digest"]
+
+            advance_retry =
+              Enum.reject(state.advance_retry, fn {_id, info} ->
+                info.waiting_digest == digest
+              end)
+              |> Map.new()
+
+            %{state | advance_retry: advance_retry}
+            |> do_queue_prefetch(digest)
           else
             state
           end
 
         "training" ->
+          manifest_id = message["manifest_id"]
+
+          missing_chunks =
+            Map.reject(state.missing_chunks, fn {{m_id, _idx}, _info} -> m_id == manifest_id end)
+
           state =
-            state
+            %{state | missing_chunks: missing_chunks}
             |> offer_blob(message["model_revision"])
             |> offer_blob(message["analytics_revision"])
-            |> do_reset_advance(message["manifest_id"])
+            |> do_reset_advance(manifest_id)
 
           case Replica.get_manifest_meta(state.replica, message["manifest_id"]) do
             %{manifest: %{"series_id" => series, "round" => round}} ->
@@ -347,6 +400,13 @@ defmodule SpireSwarm.Session do
   end
 
   def handle_cast({:defer_advance, manifest_id, message, waiting_digest, now_ms}, state) do
+    handle_cast({:defer_advance, manifest_id, message, waiting_digest, now_ms, nil}, state)
+  end
+
+  def handle_cast(
+        {:defer_advance, manifest_id, message, waiting_digest, now_ms, missing_chunk},
+        state
+      ) do
     prev_delay = get_in(state.advance_retry, [manifest_id, :delay]) || 0
 
     delay =
@@ -360,6 +420,7 @@ defmodule SpireSwarm.Session do
     }
 
     next = put_in(state.advance_retry[manifest_id], info)
+    next = track_missing_chunk(next, missing_chunk, waiting_digest, now_ms)
 
     next =
       if is_binary(waiting_digest),
@@ -389,14 +450,26 @@ defmodule SpireSwarm.Session do
             end)
             |> Map.new()
 
-          %{state | advance_retry: advance_retry}
+          missing_chunks =
+            Map.reject(state.missing_chunks, fn {_key, info} -> info.digest == digest end)
+
+          %{state | advance_retry: advance_retry, missing_chunks: missing_chunks}
 
         :quota ->
           state = enqueue_prefetch(state, digest)
           %{state | next_prefetch_at: System.system_time(:millisecond) + @initial_backoff_ms}
 
         _ ->
-          state
+          missing_chunks =
+            Map.new(state.missing_chunks, fn {key, info} ->
+              if info.digest == digest do
+                {key, %{info | failed_prefetches: info.failed_prefetches + 1}}
+              else
+                {key, info}
+              end
+            end)
+
+          %{state | missing_chunks: missing_chunks}
       end
 
     {_actions, next} = pump_prefetch(state, System.system_time(:millisecond))
@@ -428,7 +501,17 @@ defmodule SpireSwarm.Session do
     do: handle_cast({:mark_model_loaded, manifest_id, loaded?}, state)
 
   def handle_cast(["defer_advance", manifest_id, message, waiting_digest, now_ms], state),
-    do: handle_cast({:defer_advance, manifest_id, message, waiting_digest, now_ms}, state)
+    do: handle_cast({:defer_advance, manifest_id, message, waiting_digest, now_ms, nil}, state)
+
+  def handle_cast(
+        ["defer_advance", manifest_id, message, waiting_digest, now_ms, missing_chunk],
+        state
+      ),
+      do:
+        handle_cast(
+          {:defer_advance, manifest_id, message, waiting_digest, now_ms, missing_chunk},
+          state
+        )
 
   def handle_cast(["reset_advance", manifest_id], state),
     do: handle_cast({:reset_advance, manifest_id}, state)
@@ -468,9 +551,79 @@ defmodule SpireSwarm.Session do
   defp run_tick(state, now_ms) do
     {prune_actions, state} = maybe_prune(state, now_ms)
     {prefetch_actions, state} = pump_prefetch(state, now_ms)
+    {reissue_actions, state} = maybe_reissue_missing(state, now_ms)
     {learning_actions, state} = maybe_advance_or_prepare(state, now_ms)
-    {prune_actions ++ prefetch_actions ++ learning_actions, state}
+    {prune_actions ++ prefetch_actions ++ reissue_actions ++ learning_actions, state}
   end
+
+  defp maybe_reissue_missing(state, now_ms) do
+    if not state.can_sign or not state.has_ready_peers or state.locked or state.busy or
+         state.learning or map_size(state.missing_chunks) == 0 do
+      {[], state}
+    else
+      {actions, missing_chunks} =
+        Enum.reduce(
+          Enum.sort_by(state.missing_chunks, fn {key, _} -> key end),
+          {[], state.missing_chunks},
+          fn {{manifest_id, chunk_index} = key, info}, {acc, missing} ->
+            deadline_reached? =
+              now_ms - info.first_seen_at >= state.reissue_deadline_ms or
+                info.failed_prefetches >= 1
+
+            cooldown_elapsed? =
+              info.last_reissue_at == nil or
+                now_ms - info.last_reissue_at >= state.reissue_cooldown_ms
+
+            if deadline_reached? and cooldown_elapsed? and
+                 not MapSet.member?(state.prefetching, info.digest) do
+              action = %{
+                "event" => "session_reissue",
+                "manifest_id" => manifest_id,
+                "chunk_index" => chunk_index,
+                "digest" => info.digest
+              }
+
+              state.emit_fun.(action)
+
+              updated = %{info | last_reissue_at: now_ms, failed_prefetches: 0}
+              {[action | acc], Map.put(missing, key, updated)}
+            else
+              {acc, missing}
+            end
+          end
+        )
+
+      {Enum.reverse(actions), %{state | missing_chunks: missing_chunks}}
+    end
+  end
+
+  defp track_missing_chunk(
+         state,
+         %{"manifest_id" => m_id, "chunk_index" => idx},
+         digest,
+         now_ms
+       )
+       when is_binary(m_id) and is_integer(idx) and idx >= 0 and is_binary(digest) do
+    key = {m_id, idx}
+
+    entry =
+      case Map.get(state.missing_chunks, key) do
+        %{digest: ^digest} = existing ->
+          existing
+
+        _ ->
+          %{
+            digest: digest,
+            first_seen_at: now_ms,
+            last_reissue_at: nil,
+            failed_prefetches: 0
+          }
+      end
+
+    put_in(state.missing_chunks[key], entry)
+  end
+
+  defp track_missing_chunk(state, _missing_chunk, _digest, _now_ms), do: state
 
   defp maybe_prune(%{pruning: true} = state, _now_ms), do: {[], state}
   defp maybe_prune(%{prune_at: nil} = state, _now_ms), do: {[], state}

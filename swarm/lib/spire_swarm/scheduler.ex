@@ -431,7 +431,8 @@ defmodule SpireSwarm.Scheduler do
     active_ids =
       for summary <- summaries,
           summary.lifecycle["status"] != "canceled",
-          summary.result_count < summary.manifest["chunk_count"],
+          summary.result_count < summary.manifest["chunk_count"] or
+            Map.get(summary, :reissue_count, 0) > 0,
           into: MapSet.new() do
         summary.manifest["id"]
       end
@@ -505,7 +506,8 @@ defmodule SpireSwarm.Scheduler do
         started_at = Map.get(state.model_ready, id)
 
         if manifest["engine_version"] != state.engine_version or
-             summary.result_count >= manifest["chunk_count"] or
+             (summary.result_count >= manifest["chunk_count"] and
+                Map.get(summary, :reissue_count, 0) == 0) or
              summary.lifecycle["status"] != "active" or
              started_at == nil do
           acc

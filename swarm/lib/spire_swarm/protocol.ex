@@ -275,6 +275,9 @@ defmodule SpireSwarm.Protocol do
             "training" ->
               @strategic_report_fields
 
+            "lifecycle" ->
+              if Map.has_key?(m, "reissue_chunks"), do: ["reissue_chunks"], else: []
+
             _ ->
               []
           end
@@ -323,7 +326,10 @@ defmodule SpireSwarm.Protocol do
   end
 
   defp valid_fields?("lifecycle", m) do
-    identifier?(m["manifest_id"]) and valid_lifecycle?(m) and positive?(m["revision"])
+    identifier?(m["manifest_id"]) and
+      valid_lifecycle?(m) and
+      positive?(m["revision"]) and
+      valid_reissue_chunks?(m)
   end
 
   defp valid_fields?("training", m) do
@@ -387,6 +393,18 @@ defmodule SpireSwarm.Protocol do
   defp valid_lifecycle?(m) do
     m["status"] in @statuses and nonnegative?(m["revision"])
   end
+
+  defp valid_reissue_chunks?(%{"reissue_chunks" => chunks, "status" => "active"})
+       when is_list(chunks) and chunks != [] and length(chunks) <= @max_chunks do
+    Enum.all?(chunks, &(nonnegative?(&1) and &1 < @max_chunks)) and
+      strictly_increasing?(chunks)
+  end
+
+  defp valid_reissue_chunks?(%{"reissue_chunks" => _}), do: false
+  defp valid_reissue_chunks?(_), do: true
+
+  defp strictly_increasing?([_]), do: true
+  defp strictly_increasing?([a, b | rest]), do: a < b and strictly_increasing?([b | rest])
 
   defp valid_summary?(summary) when is_map(summary) do
     has_exact_fields?(summary, @summary_fields) and

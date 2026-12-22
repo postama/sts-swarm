@@ -385,4 +385,71 @@ defmodule SpireSwarm.ReplicaTest do
     refute Map.has_key?(meta, :results)
     refute Map.has_key?(meta, :leases)
   end
+
+  test "signed lifecycle reissue_chunks makes announced chunks claimable again and deduplicates late results" do
+    {pid, _authority, priv} = setup_replica()
+
+    {:ok, m} =
+      Protocol.sign_admin("manifest", train_body(%{"chunk_count" => 2}), @room, priv, 1_000)
+
+    assert {:ok, :applied} = Replica.apply_message(pid, m)
+
+    {:ok, r0} =
+      Protocol.wire_message("result", %{
+        "manifest_id" => m["id"],
+        "chunk_index" => 0,
+        "peer_id" => "vanished-worker",
+        "digest" => @revision,
+        "summary" => sample_summary()
+      })
+
+    assert {:ok, :applied} = Replica.apply_message(pid, r0, 1_000)
+    refute Replica.available?(pid, m["id"], 0, 2_000)
+
+    # Admin reissues chunk 0 after its producer vanished before bytes were retrieved.
+    {:ok, reissue} =
+      Protocol.sign_admin(
+        "lifecycle",
+        %{
+          "manifest_id" => m["id"],
+          "status" => "active",
+          "revision" => 1,
+          "reissue_chunks" => [0]
+        },
+        @room,
+        priv
+      )
+
+    assert {:ok, :applied} = Replica.apply_message(pid, reissue, 2_000)
+    assert Replica.available?(pid, m["id"], 0, 2_000)
+
+    # A surviving worker can claim chunk 0 and return the recomputed result.
+    {:ok, claim} =
+      Protocol.wire_message("claim", %{
+        "manifest_id" => m["id"],
+        "chunk_index" => 0,
+        "peer_id" => "survivor-worker",
+        "ttl_ms" => 5_000
+      })
+
+    assert {:ok, :applied} = Replica.apply_message(pid, claim, 2_100)
+    refute Replica.available?(pid, m["id"], 0, 2_200)
+
+    {:ok, r0_recomputed} =
+      Protocol.wire_message("result", %{
+        "manifest_id" => m["id"],
+        "chunk_index" => 0,
+        "peer_id" => "survivor-worker",
+        "digest" => @revision,
+        "summary" => sample_summary()
+      })
+
+    assert {:ok, :reissued} = Replica.apply_message(pid, r0_recomputed, 2_500)
+    refute Replica.available?(pid, m["id"], 0, 10_000)
+    assert Replica.get_manifest_meta(pid, m["id"]).result_count == 1
+
+    # Original producer returning late is deduplicated and counted once.
+    assert {:ok, :duplicate} = Replica.apply_message(pid, r0, 3_000)
+    assert Replica.get_manifest_meta(pid, m["id"]).result_count == 1
+  end
 end
