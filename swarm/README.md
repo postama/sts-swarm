@@ -338,7 +338,83 @@ fetching checkpoint bytes, signing records, or publishing manifests:
   availability.
 - **Controller ownership:** See [Controller Ownership](CONTROLLER_OWNERSHIP.md)
   for the single designated controller topology, verification-only monitor
-  configuration, and 02B authorization and recovery design.
+  configuration, and 02B authorization and recovery guarantees.
+
+#### Designated Controller Daemon & Bounded Launch
+
+To enable authorized, budget-bounded launches while keeping `/observer.html`
+and ordinary observer configs permanently read-only, configure a dedicated
+persistent controller daemon (`mode: "controller"`) with explicit positive
+safe-integer workload limits (`controller.json`):
+
+```json
+{
+  "mode": "controller",
+  "origin": "http://127.0.0.1:8787",
+  "room": "main",
+  "admin": "<64-hex-ed25519-public-key>",
+  "engineVersion": "<64-hex-engine-version>",
+  "limits": {
+    "maxRounds": 10,
+    "maxRunsPerRound": 16,
+    "maxTotalRuns": 160,
+    "maxSimulations": 8,
+    "maxConcurrentSeries": 2
+  }
+}
+```
+
+1. **Provision the existing admin credential offline (while the daemon is stopped):**
+   Store the existing room admin backup JSON in a user-owned `0600` file
+   (matching `room` and `admin`) and provision it into the controller profile's
+   `localStorage` without exposing key operations over IPC:
+
+   ```sh
+   ./swarm/bin/spire swarm provision-controller --config controller.json --key-file admin-key.json --state-dir /tmp/spire-ctrl --json
+   ```
+
+   Starting a controller without a matching provisioned key fails immediately
+   with `KEY_MISSING` or `KEY_MISMATCH` and never generates a replacement key.
+
+2. **Start the controller daemon and verify readiness:**
+
+   ```sh
+   ./swarm/bin/spire swarm start --config controller.json --state-dir /tmp/spire-ctrl --json
+   ./swarm/bin/spire swarm status --state-dir /tmp/spire-ctrl --json
+   ```
+
+   The controller runs `/controller.html` with `workers: 0`, reconciles any
+   pending launch records from `<state-dir>/controller-state.json` and the
+   browser `controller_outbox` store before enabling automatic progression,
+   restricts automatic training/evaluation/next-round/reissue advancement to
+   controller-authorized series only, and disables final-panel reconciliation.
+
+3. **Preview, launch, and safely retry or recover:**
+   For `resume` launches, run `experiments preview` first and pin the concrete
+   64-hex checkpoint revision (`"starting": "latest"` is rejected at launch).
+   Every launch requires an explicit `--request-id`:
+
+   ```sh
+   ./swarm/bin/spire experiments preview --config launch.json --state-dir /tmp/spire-ctrl --json
+   ./swarm/bin/spire experiments launch --config launch.json --request-id exp-2026-01 --state-dir /tmp/spire-ctrl --json
+   ```
+
+   - **Budget enforcement:** `maxRunsPerRound` counts `runsPerRound + evalRuns`,
+     `maxTotalRuns` counts `rounds * (runsPerRound + evalRuns)`, and
+     `maxConcurrentSeries` counts incomplete authorized series (requiring both
+     training reports and scheduled held-out evaluations to finish) plus durable
+     pending reservations. Planned seed slots do not count actual executions
+     repeated by lease expiration or recovery, and elapsed time is an estimate
+     with no wall-clock kill promise.
+   - **Idempotent retry & restart recovery:** Re-running the same command with
+     the same `--request-id` and config (even after a client disconnect,
+     interrupted write, or daemon restart) reconciles against the durable
+     browser `controller_outbox` and replica, reusing the exact signed bytes
+     without re-signing. Reusing a `--request-id` with a different config or
+     scope fails with `REQUEST_CONFLICT`. To recover after an interruption,
+     restart the controller (`spire swarm stop` then `spire swarm start`) and
+     re-run the exact `spire experiments launch --config ... --request-id ...`
+     command.
 
 - **Ordering & pagination:** `experiments list` groups distinct series and
   orders them by latest known activity derived strictly from persisted
@@ -412,6 +488,7 @@ node web/paired_report_test.mjs --headless --skip-build
 node web/report_cli_test.mjs --headless --skip-build
 node web/preview_cli_test.mjs --headless --skip-build
 node web/ownership_fixture_test.mjs --headless --skip-build
+node web/controller_launch_test.mjs --headless --skip-build
 node web/control_test.mjs --headless --skip-build
 node web/swarm_workspace_test.mjs --headless --skip-build
 node web/resilience_test.mjs --headless --skip-build

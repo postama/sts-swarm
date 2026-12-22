@@ -148,7 +148,7 @@ async function cacheRecords(version, records) {
 
 async function exercise(devtools, browser, origin, engineVersion, downloadPath) {
   const evaluate = (tab, script) => devtools.evaluate(tab.sessionId, script);
-  const cacheKeys = (tab, version = 4, scopes = []) =>
+  const cacheKeys = (tab, version = 5, scopes = []) =>
     evaluate(tab, `(${cacheRecords.toString()})(${version}, ${JSON.stringify(
       scopes.map((scope) => ({ scope, key: [...scope, "test-record"] })),
     )})`);
@@ -329,7 +329,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   const oldEngine = "0".repeat(64);
   const oldScope = ["main", finished.publicKey, oldEngine];
   const otherScopes = [["main", "f".repeat(64), oldEngine], ["other-room", finished.publicKey, oldEngine]];
-  await cacheKeys(main, 4, [oldScope, ...otherScopes]);
+  await cacheKeys(main, 5, [oldScope, ...otherScopes]);
   await devtools.close(main);
 
   const recoveryUrl = new URL(defaultInvite);

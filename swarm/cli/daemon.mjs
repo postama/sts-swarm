@@ -842,7 +842,7 @@ export async function runDaemon(runtimeConfigPath) {
       if (inFlightLaunches.get(requestId)?.promise === op) {
         inFlightLaunches.delete(requestId);
       }
-    });
+    }).catch(() => {});
     return op;
   }
 

@@ -1,6 +1,6 @@
 # Swarm Controller Ownership Decision Record (02A → 02B)
 
-**Status:** Decided for Milestone 2B implementation.
+**Status:** Implemented in Milestone 2B.
 **Scope:** One designated admin controller per `(origin, room, adminPublicKey, engineVersion)` scope.
 
 ## Decision
@@ -38,29 +38,29 @@ All write authority in the browser swarm flows from `credentials` (the room's Ed
 
 ## Guarantees vs. Key-Provisioning Boundaries
 
-**Guaranteed by code (verified in 02A):**
+**Guaranteed by code (verified in 02A & 02B):**
 - Exclusive single-process local ownership of `(stateDir, canonical profileDir)` via `daemon.lock` and `<profileDir>/.spire-observer.lock` (`cli/daemon.test.mjs`).
-- `/observer.html` and observer daemon configs are permanently verification-only (`web/observer_test.mjs`, `web/preview_cli_test.mjs`).
+- `/observer.html` and observer daemon configs are permanently verification-only and reject `experiments.launch` with `OBSERVER_MODE` (`web/observer_test.mjs`, `web/preview_cli_test.mjs`, `web/controller_launch_test.mjs`).
 - Verification-only monitors on `/control.html` never sign or advance completed rounds (`web/ownership_fixture_test.mjs`).
-- A designated zero-rollout admin advances completed training rounds to missing evaluation manifests, coexisting monitors observe the signed record, and restarting the same persistent controller profile restores IndexedDB state without duplicating the signed transition (`web/ownership_fixture_test.mjs`).
+- `/controller.html` and controller daemon configs (`mode: "controller"`) require an explicit offline-provisioned admin key (`spire swarm provision-controller`), fail with `KEY_MISSING` / `KEY_MISMATCH` without generating an identity, keep rollout workers disabled (`workers === 0`), and keep invitations, key export/import, cache clearing, cancellation, and final-panel operations off the IPC surface (`ui/src/controller.test.js`, `cli/controller_store.test.mjs`, `web/controller_launch_test.mjs`).
+- Controller admissions are serialized, enforce positive safe-integer workload budgets (counting evaluation runs in every scheduled round and accounting for incomplete published series and durable pending reservations), and persist durable launch intent in `<state-dir>/controller-state.json` before browser signing (`cli/controller_store.test.mjs`, `web/controller_launch_test.mjs`).
+- Browser-side `controller_outbox` (IndexedDB v5) retains exact signed bytes before broadcast so retries and restart reconciliation never re-sign with a new timestamp; `SpireSwarm.Session` filters automatic progression (`session_advance`, `session_reissue`, done-manifest model prep) by `authorized_series` before selecting its single candidate each tick, preventing unauthorized series from advancing or starving authorized ones, and disables final-panel reconciliation completely (`test/session_test.exs`, `web/controller_launch_test.mjs`).
 
 **Relies on operational key provisioning (not enforceable by local locks):**
 - Chrome profile locks and local daemon locks only coordinate processes sharing the same local profile path. They **cannot** fence another browser profile on the same host or an independent device that possesses a copy of the same Ed25519 private key.
-- Operators must provision the admin private key **only** in the single designated controller profile, keep exported backups offline, and configure any additional dashboards in that scope as verification-only monitors (`?room=...&admin=<pubHex>&invite=<token>` without importing the private key).
+- Operators must provision the admin private key **only** in the single designated controller profile, keep exported backups offline (`0600`), and configure any additional dashboards in that scope as verification-only monitors (`?room=...&admin=<pubHex>&invite=<token>` without importing the private key).
+- Planned seed-slot limits bound scheduled training and evaluation runs only; they do not count executions repeated by lease expiration or recovery, and elapsed time is an estimate with no wall-clock kill promise.
 
-## Proposed 02B Enforcement and Recovery
-
-The following controls are **proposed for 02B** (not yet active in 02A, which adds no write IPC commands):
+## Implemented 02B Enforcement and Recovery
 
 1. **Launch-time authorization & durable intent:**
-   - The controller daemon requires an explicit controller config/mode (separate from observer configs) and enforces configured workload budgets (rounds, runs, simulations, concurrent active series).
-   - Before signing, the controller revalidates the launch proposal against the live replica (re-checking seed disjointness, ancestor overlaps, and verifying checkpoint bytes are locally available or retrievable).
-   - Before invoking browser signing, the controller persists `{ requestId, seriesId, configHash, status: "pending" }` to its local state journal so retries reconcile against the replica instead of duplicating launches.
+   - The controller daemon requires `mode: "controller"` and explicit positive safe-integer `limits` (`maxRounds`, `maxRunsPerRound`, `maxTotalRuns`, `maxSimulations`, `maxConcurrentSeries`).
+   - Before signing, the controller revalidates the launch proposal against the live replica (shared `resolveLaunchProposal` with strict resume architecture checks, requiring a concrete 64-hex revision for `resume`, re-checking seed disjointness and ancestor overlaps, and verifying checkpoint bytes or materializing fresh weights).
+   - Before invoking browser signing, the controller persists `{ requestId, seriesId, manifestId, scope, requestHash, reservation, state: "pending_intent" }` atomically to `<state-dir>/controller-state.json`, and browser `publishDurable` persists signed records to `controller_outbox` before peer broadcast.
 2. **Automatic follow-on authorization (`authorizedSeries`):**
-   - The controller persists an `authorizedSeries` set in local controller state (populated on controller-initiated launches or explicit operator adoption) and configures the session / `SpireSwarm.Session` with that set before enabling automatic progression.
-   - Automatic `session_advance` (training reports, eval manifests, next-round manifests), `session_reissue`, and `reconcileFinalComparisons` only execute for series in `authorizedSeries`.
-   - **Existing signed series outside `authorizedSeries`** remain visible for observation, reporting, and comparison, but are never auto-trained, auto-advanced, or reissued by the controller unless explicitly authorized.
+   - The controller persists `authorizedSeries` in `<state-dir>/controller-state.json` (populated only on durable accepted controller launches; explicit adoption is deferred to a later handoff) and configures `SpireSwarm.Session` with `authorized_series` before enabling `auto_tick`.
+   - Automatic `session_advance` (training reports, eval manifests, next-round manifests) and `session_reissue` only execute for series in `authorizedSeries` and use `publishDurable`. `reconcileFinalComparisons` is completely disabled in controller mode.
+   - **Existing signed series outside `authorizedSeries`** remain visible for observation, reporting, and comparison, but are never auto-trained, auto-advanced, or reissued by the controller and never starve authorized series.
 3. **Controller recovery:**
-   - On restart, the controller acquires its exclusive state and profile locks, loads persisted `authorizedSeries` and any pending launch request records, restores the IndexedDB replica, and reconnects to the relay.
-   - Any `pending` launch request is reconciled against the restored/synced replica (matching `seriesId`) before deciding whether to mark it completed or safe to retry.
-   - Automatic progression (`auto_tick` for `authorizedSeries`) is enabled only after `authorizedSeries` and the replica are loaded, preventing duplicate signed transitions or unauthorized advancement of pre-existing series.
+   - On restart, the controller acquires its exclusive state and profile locks, loads `<state-dir>/controller-state.json` (verifying scope match), restores IndexedDB (`tier1` and `controller_outbox`), and reconnects to the relay with `auto_tick: false`.
+   - Any `pending_intent` or `signed_local` launch request is reconciled against `controller_outbox` and the restored replica (reusing exact signed bytes if present) before enabling `auto_tick: true`. Absence from a partial replica never silently settles an uncertain write.
