@@ -337,3 +337,24 @@ No external physical devices or authorized remote deployments were available
 during this session. All browser measurements are same-host macOS Chrome runs;
 genuine mobile OS eviction and thermal behavior remain subject to physical
 device verification following the procedure in [MEMORY.md](MEMORY.md).
+
+## 11. Distributed-run preflight
+
+At `a6ed1404`, the implementer reported a same-host Chrome rehearsal on an
+Apple M4 Pro with five browser peers and five compute slots. Three rounds of
+64 campaigns plus eight evaluations per round finished in 390.68 seconds
+with 216 accepted results. Settings were four simulations, width 16, two
+heads, one layer, and a three-round Tactical replay window. Reported peaks
+were 64 MiB admin WASM linear memory and 115.9 MiB learner JS heap used.
+Ten isolated catch-ups of 3,904 results each completed in 1.81–1.95 seconds
+with admin linear memory at 64 MiB. The rehearsal scripts and raw reports
+were unavailable in the review workspace. These are reported measurements.
+The live memory ceiling from the earlier endurance trial remains unexplained.
+
+The review reran 42 Elixir tests, the formatter, 148 JavaScript tests, and
+the five-scenario Chrome suite with loopback access. The suite reproduced
+same-browser reissue after producer exit, learner refresh during collection
+and training, and pinned trainer execution with an explicit error when
+the pinned worker was missing. The remaining [review checks](../docs/architecture-ml-review.md#active-milestone)
+cover late-result delivery, simultaneous publication, live archive and
+restore, and sustained endurance.

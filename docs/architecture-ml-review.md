@@ -22,10 +22,14 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M9 · Forced Tactical rows beyond Act I** · Act I results accepted. The
-[Tactical experiment log](../ml/experiments/tactical-results.md#m9--forced-tactical-rows-beyond-act-i-stronger-checkpoint--coverage-check)
-records the decision to retain all rows. Later-act coverage remains open in
-[D3](#d3-measure-forced-row-filtering-beyond-act-i).
+**Distributed-run preflight** · Follow-up required before a long run.
+Verified the blob retry fix, same-browser chunk reissue and refresh, pinned
+learner behavior, and the starting evaluation. A short supervised smoke run
+can use one admin and the rehearsed same-browser configuration. The proposed
+multi-hour run still needs the recovery, authority, archive, and live
+endurance checks below. See the
+[preflight measurements](../swarm/TRAINING_MEMORY.md#11-distributed-run-preflight)
+and [starting evaluation](../ml/experiments/strategic-results.md#distributed-run-starting-evaluation).
 
 ## Ranked work
 
@@ -37,10 +41,10 @@ records the decision to retain all rows. Later-act coverage remains open in
 | 4 | [Reduce learner and engine costs](#4-training-and-rust-performance) | More updates per hour and bounded memory | Medium to large |
 | 5 | [Harden swarm coordination and runtime ownership](#5-swarm-and-runtime-ownership) | Recoverable rounds and repeatable deployments | Medium |
 
-Work on **S1–S3** before committing to long distributed runs, even if the
-learning experiments are still underway. After review, remove accepted fixes
-from this document and leave their regressions in the codebase. For experiments
-that leave the implementation unchanged, record the setup, result and decision
+Close the remaining recovery, provenance, and endurance checks in
+**S1–S4** before committing to a long distributed run. After review, remove
+accepted fixes from this document and leave their regressions in the codebase.
+For experiments that leave the implementation unchanged, record the setup, result and decision
 in a short entry in the relevant experiment log. The
 [historical measurements](#historical-measurements) give a starting point for
 comparisons.
@@ -63,7 +67,7 @@ comparisons.
 | 4 | Which model accounts for a campaign gain? | [C1](#c1-isolate-which-policy-improved) |
 | 5 | How far does Strategic credit travel? | [C2](#c2-test-credit-assignment-across-floors) |
 | 6 | Where does extra capacity pay for itself? | [P2](#p2-reduce-strategic-map-cost-before-widening-the-models) |
-| 7 | Can a round finish safely through peer churn? | [S4](#s4-bound-mesh-sync-and-straggler-costs) |
+| 7 | Can a round finish safely through peer churn? | [S4](#s4-bound-memory-across-live-training-and-peer-catch-up) |
 
 ## 1. Decision semantics and evaluation
 
@@ -81,8 +85,6 @@ comparisons.
 
 ### D4. Establish reproducible strength comparisons
 
-- [ ] Include separately identified schema and trainer revisions in
-  experiment exports when available through [S3](#s3-pin-the-learner-and-preserve-experiment-provenance).
 - [ ] For comparisons that need finer strata, use retained recordings to
   report paired differences by encounter, act and deck maturity.
 - [ ] Add sampled Run Inspector diagnostics and compact signed round metrics
@@ -427,100 +429,58 @@ and relative lease durations accommodate heterogeneous peers. A signed
 announcement still leaves two separate questions. Can the learner retrieve
 the bytes? Did the producer actually compute the right result?
 
-### S1. Ensure blob discovery reaches the holder
+### S1. Verify browser retries reach the sole holder
 
-In a historical mock with 12 peers in stable order, only the last held
-the blob. The first 11 stayed silent. With two seconds per stall and a
-15-second deadline to start, three consecutive attempts each reached only
-peers 1–8. The final waiter timing out discarded the tried set. Retrying
-from the beginning can starve a healthy producer indefinitely.
+- [ ] Exercise the actual browser retry path with the sole holder behind
+  enough silent peers to exceed the first fetch deadline, as in the
+  12-peer coordinator regression. Require eventual verified retrieval
+  across separate fetches. The OTP regression and mocked JavaScript bridge
+  cover the fixed cursor behavior in `e4e42a8f`.
 
-- [ ] Port this test to the OTP coordinator and exercise the UI retry path.
-  Cover concurrent waiters, silent peers, explicit misses and a changing
-  holder. Require eventual retrieval with a stable reachable holder.
-- [ ] Prefer known producers and advertised holders. Reply promptly to
-  misses, probe a bounded number of peers in parallel and preserve a cursor
-  across retries. Bound abandoned state and cancel redundant transfers.
+### S2. Verify recovery on late arrivals and storage failure
 
-Historical evidence in `swarm/web/peer_blobs.mjs:18–84,140–143` and
-`swarm/ui/src/session.js:15–17,684–713,767–783`. At `307c7f45` check
-`swarm/lib/spire_swarm/blob_coordinator.ex:16,100–129,249–306` and
-`swarm/ui/src/session.js:17,739`. Rotation and final-waiter cleanup still
-warrant testing. The mock result applies to the historical JS implementation.
+- [ ] Extend `preflight_recovery_test.mjs` to deliver the original result
+  after recomputation and verify duplicate receipt, one accepted chunk, and
+  one training report. Also test a cached announcement replayed before
+  replacement bytes are available, and a quota abort during prefetch.
+  Require verified bytes or a bounded, recoverable failure. The current
+  browser case verifies reissue and training after producer exit.
+- [ ] Run one mixed-browser reissue with the same seed and pinned engine.
+  Compare canonical uncompressed experience and the transport digests.
+  If equivalent content has different gzip bytes, separate content
+  identity from transport integrity before mixing those engines.
 
-### S2. Recover results lost between announcement and collection
+### S3. Prove one authoritative report and a usable checkpoint archive
 
-The reviewed scheduler could exclude a chunk from reassignment on receipt
-of its result announcement. If the only holder then vanished, the learner
-could wait indefinitely for the experience needed to train.
+- [ ] Synchronize two admin tabs at the publication boundary and observe
+  both local and outbound reports. Per-tab queues can sign different
+  timestamps and timings for the same model. Require one signed report
+  and consistent parent/child state on both tabs, a contributor, and
+  after reload. The existing browser case checks eventual agreement
+  without forcing simultaneous publication.
+- [ ] Connect the checkpoint archive helper to a supported live export
+  path. Export a trained round before pruning and restore it into a
+  clean session with both Adam states. Verify report and manifest
+  signatures against the room authority and validate their relationship
+  and the replay offline. The current helper verifies stored bytes in
+  a fixture.
 
-- [ ] Track announcement, verified bytes, learner-local storage and replica
-  availability separately. Arrange a second verified copy where possible.
-  Reissue a missing chunk deterministically after a bounded availability
-  deadline. Deduplicate late arrivals and count each accepted chunk once.
-- [ ] Test producer exit immediately after announcing, quota exhaustion,
-  learner refresh and recovery with just one remaining peer. Require either
-  round completion or an explicit recoverable failure with a reason.
-- [ ] Define a canonical digest over uncompressed content separately from
-  transport integrity. Test different gzip encoders. Sample deterministic
-  recomputations to detect validly hashed but incorrect experience.
+### S4. Bound memory across live training and peer catch-up
 
-Historical evidence in `swarm/web/protocol.mjs:274–299`. Exercise the current
-Replica, Scheduler and BlobCoordinator together when testing recovery.
-
-### S3. Pin the learner and preserve experiment provenance
-
-Rollouts and replay use versioned engines. The reviewed admin opened
-`/train_worker.mjs` from the deployment root. An open session spanning a
-deploy could sign a checkpoint produced by a different trainer graph.
-The same worker URL remained at `307c7f45`.
-
-- [ ] Bind the trainer and its dependency graph to the signed experiment.
-  Record simulator, feature schema and trainer versions separately. Keep
-  active engine isolation and reject incompatible resumes.
-- [ ] Deploy a changed trainer during an open round. Verify that the old
-  round completes on the pinned graph or explicitly stops before signing.
-  Race two admin tabs and require one authoritative child per parent/round.
-- [ ] Export manifests, model and optimizer, schema, metrics and selected
-  replays before automatic pruning across engine versions. Verify an offline
-  audit from the archive. Keep automatic pruning for the active room.
-
-Evidence in historical `swarm/ui/src/session.js:733` and
-`swarm/web/local_store.mjs:143–147`, plus `swarm/ui/src/session.js:776`
-at `307c7f45`.
-
-### S4. Bound mesh, sync and straggler costs
-
-The administrator ran out of control-plane memory during repeated catch-up.
-The cause remains open. See the [endurance results](../swarm/TRAINING_MEMORY.md#8-extended-endurance-regression-milestone-8-follow-up).
-
-A full mesh has 45 links for 10 peers, 190 for 20, 435 for 30 and 1,225
-for 50. At 50 peers, broadcasting to 49 peers and having each forward to
-48 others would cost 2,401 sends for one result. This estimate assumes
-every recipient forwards once. A history with 64 rounds of 1,024 results and 128
-manifests and reports totals 65,664 messages. That exceeds the cumulative
-65,536-message limit for a single sync, regardless of chunk size.
-
-- [ ] Support late joins beyond the limit. Compare paging missing ranges
-  with compacting verified history while preserving access to originals.
-- [ ] Compare full mesh with bounded-degree dissemination and direct routes
-  to learner, producers and replica holders. Measure relay traffic, sockets,
-  duplicate sends and reconnect time. Keep optional durable replication
-  compatible with browser-only participation.
-- [ ] Tune chunk sizes and leases to measured peer speed. Test speculative
-  reissue of the slow tail. Compare unique verified decisions per second
-  and completion latency, excluding work counted locally before acceptance.
-- [ ] **Experiment 7.** Exercise 2, 5, 10, 20 and 50 peers. Include the sole
-  holder last, exit after announcement, suspended phones, one slow worker,
-  competing admin tabs, learner refresh during collection and training,
-  mixed-browser compression, exhausted quota, deploys and long histories.
-  Require bounded memory, eventual recovery once capacity returns, no mixed
-  engines, no conflicting checkpoints and no duplicate optimizer updates.
-
-Historical evidence in `swarm/web/mesh_room.mjs:10,205–213,307–348`,
-`swarm/web/protocol.mjs:302–328`, `swarm/web/rtc_room.mjs:116–119` and
-`swarm/ui/src/compute.js:146–157`. The cumulative limit at `27d6e4d0` is in
-`swarm/lib/spire_swarm/peer.ex:179,482`.
+- [ ] Run the live endurance benchmark with the intended desktop Chrome
+  topology and replay window. Exercise training, pruning, prefetch, and
+  repeated late joins together past the previous 54.2-minute failure.
+  Check at least 60 minutes and 4,000 accepted results with no allocation
+  failures or forced reloads. If memory grows, measure live BEAM and WASM
+  linear memory against history size and sync activity before attributing
+  the growth. A three-round rehearsal and isolated catch-up checks leave
+  this combined workload open.
+- [ ] Before scaling, test paged sync or history compaction at the
+  65,536-message cap across the room's concurrent series and evaluation
+  history. Measure late-join latency, memory, and fan-out at the intended
+  peer counts, including physical devices and slow or suspended workers.
+  Use verified unique results, duplicate work, and round tail time to
+  assess scheduling changes.
 
 ### Migration notes
 
