@@ -335,11 +335,12 @@ export async function runDaemon(runtimeConfigPath) {
     }
   } catch (error) {
     lifecyclePromise = null;
+    if (shutdownController.signal.aborted) {
+      return;
+    }
     const code = error instanceof SpireError ? error.code : "STARTUP_FAILED";
     const message = redactSecret(error?.message ?? "Observer daemon failed to start.", activeSecret);
-    if (!shutdownController.signal.aborted) {
-      await writeStartupError(startupErrorFile, code, message);
-    }
+    await writeStartupError(startupErrorFile, code, message);
     await shutdown({ exitCode: 1, skipExit: true });
     process.exit(1);
   }

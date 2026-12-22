@@ -115,7 +115,7 @@ async function handleStart(options) {
 
       try {
         const status = await sendIpcRequest(paths.socketPath, "status", { timeoutMs: 5_000 });
-        if (status?.ok && status.daemon?.pid === daemonPid && status.daemon?.state !== "starting") {
+        if (status?.ok && status.daemon?.pid === daemonPid && status.daemon?.state === "running") {
           return status;
         }
         if (status?.ok && status.daemon?.pid && status.daemon.pid !== daemonPid) {
