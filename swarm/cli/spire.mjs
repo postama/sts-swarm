@@ -18,6 +18,7 @@ import { validateRequestId } from "./controller_store.mjs";
 import { probeDaemonSocket, sendIpcRequest } from "./ipc.mjs";
 import { loadLaunchConfigFile } from "./launch_config.mjs";
 import { acquireLock, cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
+import { DEFAULT_STALL_WINDOW_MS, waitForRound } from "./round_wait.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 
 const DAEMON_SCRIPT = join(import.meta.dirname, "daemon.mjs");
@@ -33,6 +34,7 @@ const USAGE = [
   "  spire experiments pause <SERIES> --request-id ID [--state-dir PATH] [--json]",
   "  spire experiments resume <SERIES> --request-id ID [--state-dir PATH] [--json]",
   "  spire rounds compare <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--seed SEED] [--state-dir PATH] [--json]",
+  "  spire rounds wait <SERIES> <ROUND> --timeout-ms N [--stall-ms M] [--state-dir PATH] [--json]",
 ].join("\n");
 
 function parseStrictInt(raw, name, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
@@ -158,6 +160,20 @@ function formatHumanReport(commandKey, payload) {
     return [
       `${verb} ${lc.seriesId} (requestId=${lc.requestId}${lc.idempotentReplay ? ", replay" : ""}) | state=${lc.state}`,
       `Targets: ${targets}`,
+    ].join("\n");
+  }
+  if (commandKey === "rounds.wait") {
+    const w = payload.wait;
+    const p = w.progress;
+    const trainText = p?.train?.present
+      ? `${p.train.chunksObserved}/${p.train.chunksExpected} (${p.train.status})`
+      : "missing";
+    const evalText = p?.evaluation?.scheduled === false
+      ? "disabled"
+      : (p?.evaluation?.present ? `${p.evaluation.chunksObserved}/${p.evaluation.chunksExpected} (${p.evaluation.status})` : "pending");
+    return [
+      `Round wait ${w.seriesId} R${w.round}: ${w.status}${w.cachedOffline ? " [cached_offline]" : ""} (${w.elapsedMs}ms)`,
+      `Train: ${trainText} | Eval: ${evalText} | Reason: ${w.reason}`,
     ].join("\n");
   }
   if (commandKey === "swarm.provision-controller") {
@@ -553,6 +569,34 @@ async function handleRoundsCompare(options, restPositionals) {
   return await sendIpcRequest(paths.socketPath, "rounds.compare", { params, timeoutMs: 20_000 });
 }
 
+async function handleRoundsWait(options, restPositionals) {
+  if (restPositionals.length !== 2) {
+    throw new SpireError("BAD_ARGS", `Expected SERIES ROUND for 'rounds wait'.\n${USAGE}`);
+  }
+  const [rawSeries, rawRound] = restPositionals;
+  const seriesId = rawSeries.trim();
+  if (!seriesId) {
+    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
+  }
+  const round = parseStrictInt(rawRound, "ROUND", { min: 1 });
+  const timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: 86_400_000 });
+  const stallMs = options["stall-ms"] !== undefined
+    ? parseStrictInt(options["stall-ms"], "--stall-ms", { min: 1, max: 86_400_000 })
+    : DEFAULT_STALL_WINDOW_MS;
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await waitForRound({
+    poll: () => sendIpcRequest(paths.socketPath, "rounds.progress", {
+      params: { seriesId, round },
+      timeoutMs: Math.min(10_000, Math.max(1_000, timeoutMs)),
+    }),
+    seriesId,
+    round,
+    timeoutMs,
+    stallMs,
+  });
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   let parsed;
   try {
@@ -566,6 +610,8 @@ export async function runCli(argv = process.argv.slice(2)) {
         "request-id": { type: "string" },
         "key-file": { type: "string" },
         rounds: { type: "string" },
+        "timeout-ms": { type: "string" },
+        "stall-ms": { type: "string" },
         limit: { type: "string" },
         "before-round": { type: "string" },
         "schedule-limit": { type: "string" },
@@ -647,11 +693,20 @@ export async function runCli(argv = process.argv.slice(2)) {
       result = await handleExperimentsPauseOrResume(commandKey, values, rest);
     } else if (group === "rounds" && command === "compare") {
       if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
-          values["schedule-limit"] !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined) {
+          values["schedule-limit"] !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined ||
+          values.rounds !== undefined || values["timeout-ms"] !== undefined || values["stall-ms"] !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'rounds compare'.\n${USAGE}`);
       }
       commandKey = "rounds.compare";
       result = await handleRoundsCompare(values, rest);
+    } else if (group === "rounds" && command === "wait") {
+      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
+          values["schedule-limit"] !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined ||
+          values.rounds !== undefined || values.seed !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'rounds wait'.\n${USAGE}`);
+      }
+      commandKey = "rounds.wait";
+      result = await handleRoundsWait(values, rest);
     } else {
       throw new SpireError("BAD_ARGS", USAGE);
     }

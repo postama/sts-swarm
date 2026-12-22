@@ -9,6 +9,7 @@ import {
 import {
   buildExperimentShowReport,
   buildExperimentsListReport,
+  buildRoundProgressReport,
   buildRoundsCompareReport,
 } from "./observer_reports.js";
 
@@ -20,6 +21,7 @@ export const controllerMethods = Object.freeze([
   "queryExperimentsList",
   "queryExperimentShow",
   "queryRoundsCompare",
+  "queryRoundProgress",
   "queryExperimentPreview",
   "loadAnalytics",
   "setAuthorizedSeries",
@@ -333,6 +335,15 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     return plainCopy({ status: controllerStatus, ...result });
   }
 
+  function queryRoundProgress(options = {}) {
+    const { snap, status: controllerStatus } = requireInitializedSnapshot();
+    const result = buildRoundProgressReport(snap, {
+      seriesId: options?.seriesId,
+      round: options?.round,
+    });
+    return plainCopy({ status: controllerStatus, ...result });
+  }
+
   function queryExperimentPreview(options = {}) {
     const { snap, status: controllerStatus } = requireInitializedSnapshot();
     const revisions = snap.learnedModels ?? [];
@@ -594,6 +605,7 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     queryExperimentsList,
     queryExperimentShow,
     queryRoundsCompare,
+    queryRoundProgress,
     queryExperimentPreview,
     loadAnalytics,
     setAuthorizedSeries,

@@ -25,6 +25,7 @@ export const ALLOWED_IPC_ACTIONS = new Set([
   "experiments.pause",
   "experiments.resume",
   "rounds.compare",
+  "rounds.progress",
 ]);
 
 const MAX_SERIES_ID_LENGTH = 128;
@@ -152,6 +153,17 @@ function validateIpcParams(action, rawParams) {
       params.seed = rawParams.seed;
     }
     return params;
+  }
+
+  if (action === "rounds.progress") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "rounds.progress requires a params object.");
+    }
+    assertAllowedKeys(rawParams, ["seriesId", "round"], "rounds.progress params");
+    return {
+      seriesId: validateSeriesId(rawParams.seriesId),
+      round: validateIntRange(rawParams.round, "round", 1, Number.MAX_SAFE_INTEGER),
+    };
   }
 
   throw new SpireError("BAD_REQUEST", "Unsupported daemon action.");

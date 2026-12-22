@@ -755,3 +755,198 @@ export function buildRoundsCompareReport(
 
   return { ok: true, report };
 }
+
+export function buildRoundProgressReport(
+  replica,
+  { seriesId, round } = {},
+) {
+  if (typeof seriesId !== "string" || !seriesId.trim()) {
+    return {
+      ok: false,
+      error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string." },
+    };
+  }
+  if (!isPositiveInt(round)) {
+    return {
+      ok: false,
+      error: { code: "BAD_ARGS", message: "round must be a positive integer." },
+    };
+  }
+
+  const experiments = replica?.experiments ?? [];
+  const pausedSeriesList = Array.isArray(replica?.pausedSeries) ? replica.pausedSeries : [];
+  const seriesEntries = experiments.filter(
+    (entry) => entry?.manifest?.series_id === seriesId && entry.manifest.eval_panel !== "final",
+  );
+  const seriesFound = seriesEntries.length > 0;
+  const seriesPaused = pausedSeriesList.includes(seriesId) ||
+    seriesEntries.some((entry) => entry?.lifecycle?.status === "paused");
+
+  const trainEntry = seriesEntries.find(
+    (entry) => entry.manifest.phase === "train" && entry.manifest.round === round,
+  ) ?? null;
+  const evalEntry = seriesEntries.find(
+    (entry) => entry.manifest.phase === "eval" && entry.manifest.round === round,
+  ) ?? null;
+
+  const trainReissues = Array.isArray(trainEntry?.lifecycle?.reissue_chunks)
+    ? [...trainEntry.lifecycle.reissue_chunks].sort((a, b) => a - b)
+    : [];
+  const evalReissues = Array.isArray(evalEntry?.lifecycle?.reissue_chunks)
+    ? [...evalEntry.lifecycle.reissue_chunks].sort((a, b) => a - b)
+    : [];
+
+  const trainObserved = Array.isArray(trainEntry?.results) ? trainEntry.results.length : 0;
+  const trainExpected = trainEntry?.manifest?.chunk_count ?? null;
+  const trainLifecycleStatus = trainEntry?.lifecycle?.status ?? null;
+  const trainLifecycleRevision = trainEntry?.lifecycle?.revision ?? null;
+  const trainingReportPresent = Boolean(trainEntry?.training);
+  const trainChunksDone = Boolean(
+    trainEntry && trainExpected > 0 && trainObserved >= trainExpected && trainReissues.length === 0,
+  );
+  const trainComplete = Boolean(
+    trainChunksDone && trainingReportPresent && trainLifecycleStatus !== "canceled",
+  );
+
+  let trainStatus = "missing";
+  if (trainEntry) {
+    if (trainLifecycleStatus === "canceled") trainStatus = "canceled";
+    else if (trainComplete) trainStatus = "complete";
+    else if (trainLifecycleStatus === "paused") trainStatus = "paused";
+    else if (trainReissues.length > 0) trainStatus = "reissuing";
+    else if (trainChunksDone) trainStatus = "awaiting_training_report";
+    else if (trainObserved > 0) trainStatus = "in_progress";
+    else trainStatus = "pending";
+  }
+
+  const evalScheduled = trainEntry
+    ? (trainEntry.manifest.eval_runs ?? 0) > 0
+    : (evalEntry ? true : null);
+  const evalObserved = Array.isArray(evalEntry?.results) ? evalEntry.results.length : 0;
+  const evalExpected = evalEntry?.manifest?.chunk_count ?? (trainEntry?.manifest?.eval_runs ?? null);
+  const evalLifecycleStatus = evalEntry?.lifecycle?.status ?? null;
+  const evalLifecycleRevision = evalEntry?.lifecycle?.revision ?? null;
+  const evalComplete = Boolean(
+    evalEntry && evalExpected > 0 && evalObserved >= evalExpected && evalReissues.length === 0 &&
+    evalLifecycleStatus !== "canceled",
+  );
+
+  let evalStatus = "pending";
+  if (evalScheduled === false) {
+    evalStatus = "not_scheduled";
+  } else if (!evalEntry) {
+    evalStatus = "pending";
+  } else if (evalLifecycleStatus === "canceled") {
+    evalStatus = "canceled";
+  } else if (evalComplete) {
+    evalStatus = "complete";
+  } else if (evalLifecycleStatus === "paused") {
+    evalStatus = "paused";
+  } else if (evalReissues.length > 0) {
+    evalStatus = "reissuing";
+  } else if (evalObserved > 0) {
+    evalStatus = "in_progress";
+  }
+
+  const complete = Boolean(trainComplete && (evalScheduled === false || evalComplete));
+  const canceled = Boolean(
+    !complete && (trainLifecycleStatus === "canceled" || (evalScheduled === true && evalLifecycleStatus === "canceled")),
+  );
+  const paused = Boolean(
+    !complete && !canceled && (seriesPaused || trainLifecycleStatus === "paused" || evalLifecycleStatus === "paused"),
+  );
+
+  let reason;
+  if (complete) {
+    reason = evalScheduled === false
+      ? `Round ${round} completed (training reported; development evaluation disabled).`
+      : `Round ${round} completed (training and development evaluation finished).`;
+  } else if (canceled) {
+    reason = `Round ${round} was canceled.`;
+  } else if (paused) {
+    reason = `Series '${seriesId}' is paused.`;
+  } else if (!seriesFound) {
+    reason = `Series '${seriesId}' has not been observed in the replica yet.`;
+  } else if (!trainEntry) {
+    reason = `Waiting for round ${round} training manifest to be published.`;
+  } else if (trainReissues.length > 0) {
+    reason = `Round ${round} training has pending chunk reissues (${trainReissues.join(", ")}).`;
+  } else if (!trainChunksDone) {
+    reason = `Round ${round} training in progress (${trainObserved}/${trainExpected} chunks).`;
+  } else if (!trainingReportPresent) {
+    reason = `Round ${round} training chunks complete (${trainObserved}/${trainExpected}); awaiting signed training report.`;
+  } else if (evalScheduled && !evalEntry) {
+    reason = `Round ${round} trained; awaiting development evaluation manifest.`;
+  } else if (evalReissues.length > 0) {
+    reason = `Round ${round} evaluation has pending chunk reissues (${evalReissues.join(", ")}).`;
+  } else {
+    reason = `Round ${round} development evaluation in progress (${evalObserved}/${evalExpected} chunks).`;
+  }
+
+  const lastActivityAt = maxTimestamp([
+    trainEntry?.manifest?.created_at,
+    trainEntry?.training?.completed_at,
+    evalEntry?.manifest?.created_at,
+  ]);
+
+  const progressKey = JSON.stringify([
+    Boolean(trainEntry),
+    trainObserved,
+    trainReissues,
+    trainingReportPresent,
+    trainLifecycleStatus,
+    trainLifecycleRevision,
+    Boolean(evalEntry),
+    evalObserved,
+    evalReissues,
+    evalLifecycleStatus,
+    evalLifecycleRevision,
+  ]);
+
+  return {
+    ok: true,
+    report: {
+      progress: {
+        seriesId,
+        round,
+        seriesFound,
+        seriesPaused,
+        complete,
+        paused,
+        canceled,
+        reason,
+        lastActivityAt,
+        progressKey,
+        manifestIds: {
+          train: trainEntry?.manifest?.id ?? null,
+          eval: evalEntry?.manifest?.id ?? null,
+        },
+        train: {
+          present: Boolean(trainEntry),
+          manifestId: trainEntry?.manifest?.id ?? null,
+          status: trainStatus,
+          chunksObserved: trainObserved,
+          chunksExpected: trainExpected,
+          reissueChunks: trainReissues,
+          trainingReportPresent,
+          trainingCompletedAt: toTimestamp(trainEntry?.training?.completed_at),
+          lifecycleStatus: trainLifecycleStatus,
+          lifecycleRevision: trainLifecycleRevision,
+          createdAt: toTimestamp(trainEntry?.manifest?.created_at),
+        },
+        evaluation: {
+          scheduled: evalScheduled,
+          present: Boolean(evalEntry),
+          manifestId: evalEntry?.manifest?.id ?? null,
+          status: evalStatus,
+          chunksObserved: evalObserved,
+          chunksExpected: evalExpected,
+          reissueChunks: evalReissues,
+          lifecycleStatus: evalLifecycleStatus,
+          lifecycleRevision: evalLifecycleRevision,
+          createdAt: toTimestamp(evalEntry?.manifest?.created_at),
+        },
+      },
+    },
+  };
+}

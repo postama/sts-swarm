@@ -3,6 +3,7 @@ import { buildLaunchPreview } from "./experiment_launch.js";
 import {
   buildExperimentShowReport,
   buildExperimentsListReport,
+  buildRoundProgressReport,
   buildRoundsCompareReport,
 } from "./observer_reports.js";
 
@@ -14,6 +15,7 @@ export const observerMethods = Object.freeze([
   "queryExperimentsList",
   "queryExperimentShow",
   "queryRoundsCompare",
+  "queryRoundProgress",
   "queryExperimentPreview",
   "loadAnalytics",
   "close",
@@ -363,6 +365,15 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return plainCopy({ status: observerStatus, ...result });
   }
 
+  function queryRoundProgress(options = {}) {
+    const { snap, status: observerStatus } = requireInitializedSnapshot();
+    const result = buildRoundProgressReport(snap, {
+      seriesId: options?.seriesId,
+      round: options?.round,
+    });
+    return plainCopy({ status: observerStatus, ...result });
+  }
+
   function queryExperimentPreview(options = {}) {
     const { snap, status: observerStatus } = requireInitializedSnapshot();
     const revisions = snap.learnedModels ?? [];
@@ -417,6 +428,7 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     queryExperimentsList,
     queryExperimentShow,
     queryRoundsCompare,
+    queryRoundProgress,
     queryExperimentPreview,
     loadAnalytics,
     close,
