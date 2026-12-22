@@ -108,11 +108,12 @@ export function buildProvenance(manifest, { experiments = [], runtime = {} } = {
       strategicVersion: schemaAvailable ? strategicSchema.version : unavailable,
       tacticalVocabSize: schemaAvailable ? tacticalSchema.vocab_size : unavailable,
       strategicVocabSize: schemaAvailable ? strategicSchema.vocab_size : unavailable,
+      sha256: !runtimeMismatch && runtime.schemaSha256 ? runtime.schemaSha256 : unavailable,
     },
     trainer: {
       mode: "browser_train_worker",
-      revision: unavailable,
-      pinned: false,
+      revision: !runtimeMismatch && runtime.trainerSha256 ? runtime.trainerSha256 : unavailable,
+      pinned: Boolean(!runtimeMismatch && runtime.trainerSha256),
     },
   };
 }

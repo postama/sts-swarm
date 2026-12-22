@@ -129,11 +129,35 @@ function fit(trainer, examples, seed, brain) {
   return { initial_loss, epochs, examples: examples.length, optimizer_steps: trainer.optimizer.step };
 }
 
-self.onmessage = async ({ data: { model, chunks, seed, manifest } }) => {
+async function verifyPinnedEngine(expectedEngineVersion) {
+  if (!expectedEngineVersion || !self.location?.href) return null;
+  const url = new URL(self.location.href);
+  const expectedPath = `/engine/${expectedEngineVersion}/train_worker.mjs`;
+  if (url.pathname !== expectedPath) {
+    throw new Error(`Pinned trainer URL mismatch: loaded ${url.pathname}, expected ${expectedPath}`);
+  }
+  const metaResponse = await fetch(new URL("./engine-version.json", url), { cache: "no-store" });
+  if (!metaResponse.ok) {
+    throw new Error(`Pinned trainer metadata returned HTTP ${metaResponse.status}`);
+  }
+  const meta = await metaResponse.json();
+  if (meta?.engine_version !== expectedEngineVersion) {
+    throw new Error(`Pinned trainer engine mismatch: got ${meta?.engine_version}, expected ${expectedEngineVersion}`);
+  }
+  return {
+    trainerUrl: url.pathname,
+    engineVersion: meta.engine_version,
+    trainerSha256: meta.trainer_sha256 ?? null,
+    schemaSha256: meta.schema_sha256 ?? null,
+  };
+}
+
+self.onmessage = async ({ data: { model, chunks, seed, manifest, expectedEngineVersion } }) => {
   try {
     if (manifest.phase !== "train" || chunks.some((chunk) => chunk.manifest.phase !== "train")) {
       throw new Error("Training requires train-phase experience");
     }
+    const pinned = await verifyPinnedEngine(expectedEngineVersion);
     const { learning_rate: learningRate } = manifest;
     const schema = campaignSchemaFor(manifest);
     const { strategic, tactical } = decodeCampaignModel(model, schema);
@@ -153,7 +177,10 @@ self.onmessage = async ({ data: { model, chunks, seed, manifest } }) => {
     const strategicReport = Object.fromEntries(Object.entries(runReport).map(([key, value]) =>
       [`strategic_${key}`, value]));
     const { analyticsBytes } = examples;
-    self.postMessage({ bytes, analyticsBytes, ...combatReport, ...strategicReport }, [bytes, analyticsBytes]);
+    self.postMessage(
+      { bytes, analyticsBytes, ...(pinned ? { __pinned: pinned } : {}), ...combatReport, ...strategicReport },
+      [bytes, analyticsBytes],
+    );
   } catch (error) {
     self.postMessage({ error: error.message });
   }

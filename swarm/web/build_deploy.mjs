@@ -43,7 +43,7 @@ try {
     await mkdir(dirname(dest), { recursive: true });
     await copyFile(join(web, asset), dest);
   }
-  for (const asset of runtimeAssets) {
+  for (const asset of ["engine-version.json", ...runtimeAssets]) {
     const versioned = join(staging, "engine", engineVersion, asset);
     await mkdir(dirname(versioned), { recursive: true });
     await copyFile(join(web, asset), versioned);

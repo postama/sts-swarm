@@ -21,6 +21,31 @@ defmodule SpireSwarm.EngineVersion do
 
   @wasm_path Path.join(@root, "swarm/web/rust_wasm/spire_wasm_bg.wasm")
 
+  @schema_patterns [
+    "rust/data/board_game_catalog.json",
+    "swarm/web/{tactical_schema,strategic_schema,strategic_vocabulary,playable_categories}.mjs"
+  ]
+  @trainer_patterns [
+    "swarm/web/{blobs,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
+    "swarm/web/{campaign_experience,campaign_model,strategic_schema,strategic_trainer,strategic_vocabulary,playable_categories,experience_inputs}.mjs"
+  ]
+
+  @schema_sha256 @schema_patterns
+                 |> Enum.flat_map(&Path.wildcard(Path.join(@root, &1)))
+                 |> Enum.sort()
+                 |> Enum.map(fn path -> {Path.relative_to(path, @root), File.read!(path)} end)
+                 |> :erlang.term_to_binary([:deterministic, {:minor_version, 2}])
+                 |> then(&:crypto.hash(:sha256, &1))
+                 |> Base.encode16(case: :lower)
+
+  @trainer_sha256 @trainer_patterns
+                  |> Enum.flat_map(&Path.wildcard(Path.join(@root, &1)))
+                  |> Enum.sort()
+                  |> Enum.map(fn path -> {Path.relative_to(path, @root), File.read!(path)} end)
+                  |> :erlang.term_to_binary([:deterministic, {:minor_version, 2}])
+                  |> then(&:crypto.hash(:sha256, &1))
+                  |> Base.encode16(case: :lower)
+
   @version @paths
            |> Enum.map(fn path -> {Path.relative_to(path, @root), File.read!(path)} end)
            |> :erlang.term_to_binary([:deterministic, {:minor_version, 2}])
@@ -28,6 +53,8 @@ defmodule SpireSwarm.EngineVersion do
            |> Base.encode16(case: :lower)
 
   def version, do: @version
+  def schema_sha256, do: @schema_sha256
+  def trainer_sha256, do: @trainer_sha256
 
   def rust_wasm_sha256 do
     case File.read(@wasm_path) do

@@ -15,7 +15,9 @@ defmodule Mix.Tasks.SpireSwarm.EngineVersion do
       path,
       JSON.encode!(%{
         engine_version: SpireSwarm.EngineVersion.version(),
-        rust_wasm_sha256: wasm_sha256
+        rust_wasm_sha256: wasm_sha256,
+        schema_sha256: SpireSwarm.EngineVersion.schema_sha256(),
+        trainer_sha256: SpireSwarm.EngineVersion.trainer_sha256()
       })
     )
   end

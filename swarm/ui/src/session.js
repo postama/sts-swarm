@@ -97,6 +97,8 @@ export function createSession(onChange) {
   let locked = false;
   let engineVersion;
   let rustWasmSha256;
+  let schemaSha256;
+  let trainerSha256;
   let compute;
   let computeEngine;
   let controlVm;
@@ -126,6 +128,8 @@ export function createSession(onChange) {
     }
     engineVersion = loaded.engine_version;
     rustWasmSha256 = /^[a-f0-9]{64}$/.test(loaded?.rust_wasm_sha256) ? loaded.rust_wasm_sha256 : undefined;
+    schemaSha256 = /^[a-f0-9]{64}$/.test(loaded?.schema_sha256) ? loaded.schema_sha256 : undefined;
+    trainerSha256 = /^[a-f0-9]{64}$/.test(loaded?.trainer_sha256) ? loaded.trainer_sha256 : undefined;
     notify();
     return engineVersion;
   }).catch((reason) => { error = reason.message; notify(); });
@@ -198,7 +202,7 @@ export function createSession(onChange) {
       applyingSync: Boolean(mesh?.applyingSync),
       runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error: controlFailure ? stoppedMessage : error, locked,
       canSign: Boolean(credentials && !locked && !controlFailure), hasBackup: Boolean(credentials), selectedId,
-      engineVersion, rustWasmSha256, engineMismatch: mesh?.engineMismatch,
+      engineVersion, rustWasmSha256, schemaSha256, trainerSha256, engineMismatch: mesh?.engineMismatch,
       controlFailed: Boolean(controlFailure), otpReady: Boolean(controlVm && otpStatus), otpRelease: otpStatus?.otp_release,
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
@@ -1078,11 +1082,15 @@ export function createSession(onChange) {
   }
 
   function train(model, chunks, manifest) {
-    const { start_seed: seed, round } = manifest;
-    const worker = new Worker("/train_worker.mjs", { type: "module" });
+    const { start_seed: seed, round, engine_version: manifestEngine } = manifest;
+    if (!manifestEngine || manifestEngine !== engineVersion) {
+      return Promise.reject(new Error(`Refusing to train manifest engine ${manifestEngine ?? "unknown"} with runtime ${engineVersion ?? "unknown"}`));
+    }
+    const pinnedUrl = `/engine/${manifestEngine}/train_worker.mjs`;
+    const worker = new Worker(pinnedUrl, { type: "module" });
     return new Promise((resolve, reject) => {
       cancelTraining = reject;
-      worker.onerror = (event) => reject(new Error(event.message));
+      worker.onerror = (event) => reject(new Error(event.message || `Failed to load pinned trainer ${pinnedUrl}`));
       worker.onmessageerror = () => reject(new Error("Invalid self-play training response"));
       worker.onmessage = ({ data }) => {
         if (data.epoch) {
@@ -1091,11 +1099,16 @@ export function createSession(onChange) {
         } else if (data.error) {
           reject(new Error(data.error));
         } else {
-          resolve(data);
+          const { __pinned: pinned, ...rest } = data;
+          if (!pinned || pinned.trainerUrl !== pinnedUrl || pinned.engineVersion !== manifestEngine) {
+            reject(new Error("Trainer worker failed pinned engine verification before signing."));
+            return;
+          }
+          resolve(rest);
         }
       };
       const modelCopy = new Uint8Array(model).slice().buffer;
-      worker.postMessage({ model: modelCopy, chunks, seed, manifest }, [
+      worker.postMessage({ model: modelCopy, chunks, seed, manifest, expectedEngineVersion: manifestEngine }, [
         modelCopy, ...chunks.map(({ bytes }) => bytes.buffer),
       ]);
     }).finally(() => {
