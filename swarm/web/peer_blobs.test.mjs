@@ -153,3 +153,71 @@ test("waiters can cancel before a peer responds and session closure releases the
   assert.deepEqual(requests, []);
   assert.deepEqual(blobs.activity(), {});
 });
+
+test("sole holder last behind silent peers succeeds on retry when coordinator preserves probe cursor", async () => {
+  const bytes = new Uint8Array(blobPartBytes + 1).fill(7);
+  const digest = await sha256(bytes);
+  const peers = Array.from({ length: 12 }, (_, idx) => {
+    const remoteId = `peer-${String(idx + 1).padStart(2, "0")}`;
+    return { remoteId, channel: { readyState: "open", send() { sent.push(remoteId); } } };
+  });
+  const holder = peers.at(-1);
+  const sent = [];
+  let onEvent;
+  let stored;
+  const cursors = new Map();
+  let blobs;
+
+  // Simulates OTP BlobCoordinator with cursor preservation across waiter timeouts (8 peers/attempt).
+  let pendingCall;
+  const controlVm = {
+    onEvent(handler) { onEvent = handler; return () => { onEvent = undefined; }; },
+    async cast(_target, [operation, _digest]) {
+      if (operation === "complete") {
+        cursors.delete(digest);
+        pendingCall?.resolve("ok");
+        pendingCall = undefined;
+      }
+    },
+    async call(_target, [operation, reqDigest]) {
+      if (operation === "reset") return;
+      assert.equal(operation, "fetch");
+      const tried = cursors.get(reqDigest) ?? new Set();
+      let probed = 0;
+      while (probed < 8) {
+        const next = peers.find((p) => !tried.has(p.remoteId));
+        if (!next) break;
+        tried.add(next.remoteId);
+        probed++;
+        onEvent({ event: "blob_request", peer_id: next.remoteId, digest: reqDigest });
+        if (next.remoteId === holder.remoteId) {
+          pendingCall = Promise.withResolvers();
+          blobs.receive(holder, wireMessage("blob_part", {
+            digest: reqDigest, parts: 2, index: 0, data: bytes.subarray(0, blobPartBytes).toBase64(),
+          }));
+          blobs.receive(holder, wireMessage("blob_part", {
+            digest: reqDigest, parts: 2, index: 1, data: bytes.subarray(blobPartBytes).toBase64(),
+          }));
+          return pendingCall.promise;
+        }
+      }
+      cursors.set(reqDigest, tried);
+      return "timeout";
+    },
+  };
+
+  blobs = new PeerBlobs({
+    getBlob: async () => stored,
+    async putBlob(value) { stored = value; },
+  }, () => peers, () => true, { controlVm });
+
+  await assert.rejects(blobs.get(digest, { startTimeoutMs: 15_000, kind: "prefetch" }), /No peer started/);
+  assert.equal(sent.length, 8);
+  assert(!sent.includes(holder.remoteId));
+
+  const retrieved = await blobs.get(digest, { startTimeoutMs: 15_000, kind: "prefetch" });
+  assert.deepEqual(retrieved, bytes);
+  assert.equal(sent.length, 12);
+  assert.equal(sent.at(-1), holder.remoteId);
+  blobs.close();
+});

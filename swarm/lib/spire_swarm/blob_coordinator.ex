@@ -14,6 +14,7 @@ defmodule SpireSwarm.BlobCoordinator do
   @default_name :spire_swarm_blob_coordinator
   @transfer_timeout_ms 60_000
   @stall_timeout_ms 2_000
+  @max_cursors 256
 
   def start_link(opts \\ []) do
     {name, init_opts} = Keyword.pop(opts, :name, @default_name)
@@ -73,7 +74,10 @@ defmodule SpireSwarm.BlobCoordinator do
       request_fun: Keyword.get(opts, :request_fun, default_request),
       stall_timeout_ms: Keyword.get(opts, :stall_timeout_ms, @stall_timeout_ms),
       transfer_timeout_ms: Keyword.get(opts, :transfer_timeout_ms, @transfer_timeout_ms),
-      pending: %{}
+      max_cursors: Keyword.get(opts, :max_cursors, @max_cursors),
+      pending: %{},
+      cursors: %{},
+      cursor_seq: 0
     }
 
     {:ok, state}
@@ -94,7 +98,7 @@ defmodule SpireSwarm.BlobCoordinator do
       end
     end
 
-    {:reply, %{"ok" => true}, %{state | pending: %{}}}
+    {:reply, %{"ok" => true}, %{state | pending: %{}, cursors: %{}, cursor_seq: 0}}
   end
 
   def handle_call({:fetch, digest, start_timeout_ms}, from, state) do
@@ -104,15 +108,19 @@ defmodule SpireSwarm.BlobCoordinator do
           {existing, state}
 
         :error ->
+          {saved_cursor, cursors} = Map.pop(state.cursors, digest)
+          initial_tried = if saved_cursor, do: saved_cursor.tried, else: MapSet.new()
+
           fresh = %{
             peer_id: nil,
-            tried: MapSet.new(),
+            tried: initial_tried,
             started: false,
             stall_timer: nil,
             waiters: []
           }
 
           rotated = rotate(fresh, digest, state)
+          state = %{state | cursors: cursors}
           {rotated, put_in(state.pending[digest], rotated)}
       end
 
@@ -216,7 +224,7 @@ defmodule SpireSwarm.BlobCoordinator do
           GenServer.reply(waiter.from, :ok)
         end
 
-        {:noreply, %{state | pending: pending}}
+        {:noreply, %{state | pending: pending, cursors: Map.delete(state.cursors, digest)}}
     end
   end
 
@@ -243,7 +251,12 @@ defmodule SpireSwarm.BlobCoordinator do
         end
       end)
 
-    {:noreply, %{state | pending: pending}}
+    cursors =
+      Map.new(state.cursors, fn {digest, cursor} ->
+        {digest, %{cursor | tried: MapSet.delete(cursor.tried, peer_id)}}
+      end)
+
+    {:noreply, %{state | pending: pending, cursors: cursors}}
   end
 
   @impl true
@@ -269,6 +282,7 @@ defmodule SpireSwarm.BlobCoordinator do
 
         if remaining == [] do
           cancel_timer(transfer.stall_timer)
+          state = save_cursor(state, digest, transfer.tried)
           {:noreply, %{state | pending: Map.delete(state.pending, digest)}}
         else
           {:noreply, put_in(state.pending[digest], %{transfer | waiters: remaining})}
@@ -315,6 +329,25 @@ defmodule SpireSwarm.BlobCoordinator do
     if peer_id, do: state.request_fun.(peer_id, digest)
 
     %{transfer | peer_id: peer_id, tried: tried, stall_timer: stall_timer}
+  end
+
+  defp save_cursor(state, digest, tried) do
+    if MapSet.size(tried) == 0 or state.max_cursors <= 0 do
+      state
+    else
+      seq = state.cursor_seq + 1
+      cursors = Map.put(state.cursors, digest, %{tried: tried, order: seq})
+
+      cursors =
+        if map_size(cursors) > state.max_cursors do
+          {oldest_digest, _} = Enum.min_by(cursors, fn {_d, %{order: order}} -> order end)
+          Map.delete(cursors, oldest_digest)
+        else
+          cursors
+        end
+
+      %{state | cursors: cursors, cursor_seq: seq}
+    end
   end
 
   defp cancel_timer(nil), do: :ok
