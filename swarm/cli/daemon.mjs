@@ -12,7 +12,12 @@ import {
 } from "./config.mjs";
 import { createIpcServer, probeDaemonSocket } from "./ipc.mjs";
 import { acquireLock } from "./lock.mjs";
-import { buildDaemonStatus, buildStoppedStatus } from "./status.mjs";
+import {
+  buildDaemonStatus,
+  buildReportErrorResponse,
+  buildReportResponse,
+  buildStoppedStatus,
+} from "./status.mjs";
 
 async function writeStartupError(path, code, message) {
   try {
@@ -198,8 +203,9 @@ export async function runDaemon(runtimeConfigPath) {
     }
   }
 
-  function currentStatusPayload() {
+  function currentStatusPayload(observerStatus = lastObserverStatus, { observedAt = undefined } = {}) {
     return buildDaemonStatus({
+      now: observedAt != null ? () => observedAt : () => Date.now(),
       config,
       paths,
       daemonState,
@@ -208,9 +214,80 @@ export async function runDaemon(runtimeConfigPath) {
       browserState: chrome?.isAlive() ? browserState : (daemonState === "starting" ? "starting" : "unavailable"),
       browserPid: chrome?.isAlive() ? chrome.pid : null,
       pageLoaded,
-      observerStatus: lastObserverStatus,
+      observerStatus,
       error: lastError,
       secret: activeSecret,
+    });
+  }
+
+  function lastKnownContext() {
+    if (!lastObserverStatus) return null;
+    const prevStatus = currentStatusPayload(lastObserverStatus, {
+      observedAt: lastObserverStatus.observedAt,
+    });
+    return {
+      observedAt: lastObserverStatus.observedAt ?? null,
+      state: prevStatus.state,
+      scope: prevStatus.scope,
+      connection: prevStatus.connection,
+      sync: prevStatus.sync,
+      coverage: prevStatus.coverage,
+    };
+  }
+
+  async function runObserverQuery(methodName, params) {
+    if (daemonState === "stopping" || daemonState === "stopped") {
+      return buildReportErrorResponse({
+        code: "SHUTDOWN_IN_PROGRESS",
+        message: "Observer daemon is stopping.",
+        lastKnown: lastKnownContext(),
+      });
+    }
+    if (!chrome?.isAlive() || !activeTab) {
+      return buildReportErrorResponse({
+        code: "BROWSER_UNAVAILABLE",
+        message: "Observer browser is unavailable; run `spire swarm reconnect` or restart the daemon.",
+        lastKnown: lastKnownContext(),
+      });
+    }
+    let queryResult;
+    try {
+      queryResult = await chrome.devtools.evaluate(
+        activeTab.sessionId,
+        `window.spireObserver.${methodName}(${JSON.stringify(params ?? {})})`,
+        { timeoutMs: 15_000 },
+      );
+    } catch (error) {
+      const message = redactSecret(error?.message ?? "Observer query failed.", activeSecret);
+      const code = /not initialized|closed/i.test(message) ? "OBSERVER_NOT_READY" : "BROWSER_UNAVAILABLE";
+      return buildReportErrorResponse({
+        code,
+        message,
+        lastKnown: lastKnownContext(),
+      });
+    }
+    if (!queryResult || typeof queryResult !== "object" || !queryResult.status) {
+      return buildReportErrorResponse({
+        code: "BROWSER_UNAVAILABLE",
+        message: "Observer adapter returned an invalid response.",
+        lastKnown: lastKnownContext(),
+      });
+    }
+    lastObserverStatus = queryResult.status;
+    const statusPayload = currentStatusPayload(queryResult.status, {
+      observedAt: queryResult.status.observedAt,
+    });
+    if (!queryResult.ok) {
+      return buildReportErrorResponse({
+        statusPayload,
+        code: queryResult.error?.code ?? "QUERY_FAILED",
+        message: queryResult.error?.message ?? "Report query failed.",
+        details: queryResult.error?.details,
+      });
+    }
+    return buildReportResponse({
+      statusPayload,
+      report: queryResult.report,
     });
   }
 
@@ -258,7 +335,7 @@ export async function runDaemon(runtimeConfigPath) {
       });
     }
 
-    ipcServer = await createIpcServer(paths.socketPath, async ({ action }) => {
+    ipcServer = await createIpcServer(paths.socketPath, async ({ action, params }) => {
       if (action === "ping") {
         return {
           ok: true,
@@ -273,6 +350,15 @@ export async function runDaemon(runtimeConfigPath) {
           await refreshObserverStatus();
         }
         return currentStatusPayload();
+      }
+      if (action === "experiments.list") {
+        return await runObserverQuery("queryExperimentsList", params);
+      }
+      if (action === "experiments.show") {
+        return await runObserverQuery("queryExperimentShow", params);
+      }
+      if (action === "rounds.compare") {
+        return await runObserverQuery("queryRoundsCompare", params);
       }
       if (action === "reconnect") {
         if (daemonState === "stopping" || daemonState === "stopped") {

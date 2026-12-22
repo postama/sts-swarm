@@ -18,13 +18,102 @@ import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 
 const DAEMON_SCRIPT = join(import.meta.dirname, "daemon.mjs");
 
-function printResult(payload, jsonMode) {
+const USAGE = [
+  "Usage:",
+  "  spire swarm <start --config PATH | status | reconnect | stop> [--state-dir PATH] [--chrome PATH] [--json]",
+  "  spire experiments list [--limit N] [--state-dir PATH] [--json]",
+  "  spire experiments show <SERIES> [--limit N] [--before-round R] [--state-dir PATH] [--json]",
+  "  spire rounds compare <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--seed SEED] [--state-dir PATH] [--json]",
+].join("\n");
+
+function parseStrictInt(raw, name, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
+  if (typeof raw !== "string" || !/^\d+$/.test(raw.trim())) {
+    throw new SpireError("BAD_ARGS", `${name} must be an integer.`);
+  }
+  const value = Number(raw.trim());
+  if (!Number.isSafeInteger(value) || value < min || value > max) {
+    throw new SpireError("BAD_ARGS", `${name} must be an integer between ${min} and ${max}.`);
+  }
+  return value;
+}
+
+function formatHumanReport(commandKey, payload) {
+  if (commandKey === "experiments.list") {
+    const lines = [
+      `State: ${payload.state} | Series: ${payload.returned}/${payload.totalSeries} (limit ${payload.limit})`,
+    ];
+    if (!payload.series?.length) {
+      lines.push("No observed experiments.");
+      return lines.join("\n");
+    }
+    for (const s of payload.series) {
+      const evalText = s.latestEvaluation
+        ? `R${s.latestEvaluation.round} mean=${s.latestEvaluation.meanFloors?.toFixed(2) ?? "—"} win=${s.latestEvaluation.winPercent?.toFixed(1) ?? "—"}%`
+        : "none";
+      lines.push(
+        `- ${s.seriesId} (${s.label}) | status=${s.status} | rounds=${s.progress.roundsObserved}/${s.progress.roundsPlanned ?? "?"} | latestEval=${evalText}`,
+      );
+    }
+    return lines.join("\n");
+  }
+  if (commandKey === "experiments.show") {
+    const lines = [
+      `Series: ${payload.seriesId} (${payload.label}) | state=${payload.state} | status=${payload.status}`,
+      `Rounds: observed=${payload.roundsSummary.observedCount} planned=${payload.roundsSummary.planned ?? "?"} missing=${payload.roundsSummary.missingRoundCount} | showing=${payload.pagination.returned} (hasMore=${payload.pagination.hasMore}${payload.pagination.nextBeforeRound ? `, nextBeforeRound=${payload.pagination.nextBeforeRound}` : ""})`,
+    ];
+    if (payload.eligibleBaseline) {
+      lines.push(
+        `Eligible baseline pair: R${payload.eligibleBaseline.baselineRound} -> R${payload.eligibleBaseline.comparisonRound}`,
+      );
+    }
+    if (payload.finalPanel?.reserved) {
+      lines.push("Final panel: reserved (separate from development evaluations)");
+    }
+    for (const r of payload.rounds ?? []) {
+      const trainText = r.train
+        ? `train=${r.train.chunksObserved}/${r.train.chunksExpected} (${r.train.status})`
+        : "train=missing";
+      const evalText = r.evaluation?.present
+        ? `eval=${r.evaluation.chunksObserved}/${r.evaluation.chunksExpected} (${r.evaluation.status}, mean=${r.evaluation.summary.meanFloors?.toFixed(2) ?? "—"})`
+        : `eval=${r.evaluation?.status ?? "missing"}`;
+      lines.push(`  R${r.round}: ${trainText} | ${evalText}`);
+    }
+    return lines.join("\n");
+  }
+  if (commandKey === "rounds.compare") {
+    const ci = payload.overall?.confidenceInterval;
+    const ciText = ci?.available ? `[${ci.lower.toFixed(2)}, ${ci.upper.toFixed(2)}]` : "unavailable";
+    const lines = [
+      `Compare ${payload.seriesId}: R${payload.baseline.round} -> R${payload.comparison.round} (comparison - baseline, ${payload.panel})`,
+      `Pairs: ${payload.overall.pairs} | Mean floors: ${payload.overall.baselineMeanFloors?.toFixed(2) ?? "—"} -> ${payload.overall.comparisonMeanFloors?.toFixed(2) ?? "—"} | Delta: ${payload.overall.meanDelta?.toFixed(2) ?? "—"} | 95% CI: ${ciText}`,
+      `Caps: baseline=${payload.overall.caps.baseline} comparison=${payload.overall.caps.comparison} either=${payload.overall.caps.either}`,
+    ];
+    if (payload.seedLookup) {
+      if (payload.seedLookup.matched) {
+        const row = payload.seedLookup.row;
+        lines.push(
+          `Seed ${row.seed} (${row.character}): baseline=${row.baseline.floors}${row.baseline.capped ? " (capped)" : ""} -> comparison=${row.comparison.floors}${row.comparison.capped ? " (capped)" : ""} | delta=${row.delta}`,
+        );
+      } else {
+        lines.push(`Seed ${payload.seedLookup.requestedSeed}: ${payload.seedLookup.message}`);
+      }
+    }
+    return lines.join("\n");
+  }
+  return JSON.stringify(payload, null, 2);
+}
+
+function printResult(payload, jsonMode, commandKey = null) {
   if (jsonMode) {
     process.stdout.write(`${JSON.stringify(payload)}\n`);
     return;
   }
   if (!payload.ok) {
     process.stderr.write(`Error [${payload.error?.code ?? "ERROR"}]: ${payload.error?.message ?? "Unknown error"}\n`);
+    return;
+  }
+  if (commandKey) {
+    process.stdout.write(`${formatHumanReport(commandKey, payload)}\n`);
     return;
   }
   process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
@@ -199,6 +288,62 @@ async function handleStop(options) {
   }
 }
 
+async function handleExperimentsList(options, restPositionals) {
+  if (restPositionals.length > 0) {
+    throw new SpireError("BAD_ARGS", `Unexpected arguments for 'experiments list'.\n${USAGE}`);
+  }
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  const params = {};
+  if (options.limit !== undefined) {
+    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: 100 });
+  }
+  return await sendIpcRequest(paths.socketPath, "experiments.list", { params, timeoutMs: 20_000 });
+}
+
+async function handleExperimentsShow(options, restPositionals) {
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected exactly one SERIES argument for 'experiments show'.\n${USAGE}`);
+  }
+  const seriesId = restPositionals[0].trim();
+  if (!seriesId) {
+    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
+  }
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  const params = { seriesId };
+  if (options.limit !== undefined) {
+    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: 50 });
+  }
+  if (options["before-round"] !== undefined) {
+    params.beforeRound = parseStrictInt(options["before-round"], "--before-round", { min: 1 });
+  }
+  return await sendIpcRequest(paths.socketPath, "experiments.show", { params, timeoutMs: 20_000 });
+}
+
+async function handleRoundsCompare(options, restPositionals) {
+  if (restPositionals.length !== 3) {
+    throw new SpireError(
+      "BAD_ARGS",
+      `Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'rounds compare'.\n${USAGE}`,
+    );
+  }
+  const [rawSeries, rawBaseline, rawComparison] = restPositionals;
+  const seriesId = rawSeries.trim();
+  if (!seriesId) {
+    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
+  }
+  const baselineRound = parseStrictInt(rawBaseline, "BASELINE_ROUND", { min: 1 });
+  const comparisonRound = parseStrictInt(rawComparison, "COMPARISON_ROUND", { min: 1 });
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  const params = { seriesId, baselineRound, comparisonRound };
+  if (options.seed !== undefined) {
+    params.seed = parseStrictInt(options.seed, "--seed", { min: 0 });
+  }
+  return await sendIpcRequest(paths.socketPath, "rounds.compare", { params, timeoutMs: 20_000 });
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   let parsed;
   try {
@@ -209,6 +354,9 @@ export async function runCli(argv = process.argv.slice(2)) {
         config: { type: "string" },
         "state-dir": { type: "string" },
         chrome: { type: "string" },
+        limit: { type: "string" },
+        "before-round": { type: "string" },
+        seed: { type: "string" },
         json: { type: "boolean", default: false },
       },
     });
@@ -220,22 +368,45 @@ export async function runCli(argv = process.argv.slice(2)) {
 
   const { positionals, values } = parsed;
   const jsonMode = Boolean(values.json);
-  const [group, command] = positionals;
+  const [group, command, ...rest] = positionals;
 
   try {
-    if (group !== "swarm" || !["start", "status", "reconnect", "stop"].includes(command)) {
-      throw new SpireError(
-        "BAD_ARGS",
-        "Usage: spire swarm <start --config PATH | status | reconnect | stop> [--state-dir PATH] [--chrome PATH] [--json]",
-      );
-    }
     let result;
-    if (command === "start") result = await handleStart(values);
-    else if (command === "status") result = await handleStatus(values);
-    else if (command === "reconnect") result = await handleReconnect(values);
-    else if (command === "stop") result = await handleStop(values);
+    let commandKey = null;
+    if (group === "swarm" && ["start", "status", "reconnect", "stop"].includes(command)) {
+      if (rest.length > 0) {
+        throw new SpireError("BAD_ARGS", `Unexpected positional arguments.\n${USAGE}`);
+      }
+      if (values.limit !== undefined || values["before-round"] !== undefined || values.seed !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'swarm ${command}'.\n${USAGE}`);
+      }
+      if (command === "start") result = await handleStart(values);
+      else if (command === "status") result = await handleStatus(values);
+      else if (command === "reconnect") result = await handleReconnect(values);
+      else if (command === "stop") result = await handleStop(values);
+    } else if (group === "experiments" && command === "list") {
+      if (values.config || values.chrome || values["before-round"] !== undefined || values.seed !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments list'.\n${USAGE}`);
+      }
+      commandKey = "experiments.list";
+      result = await handleExperimentsList(values, rest);
+    } else if (group === "experiments" && command === "show") {
+      if (values.config || values.chrome || values.seed !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments show'.\n${USAGE}`);
+      }
+      commandKey = "experiments.show";
+      result = await handleExperimentsShow(values, rest);
+    } else if (group === "rounds" && command === "compare") {
+      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'rounds compare'.\n${USAGE}`);
+      }
+      commandKey = "rounds.compare";
+      result = await handleRoundsCompare(values, rest);
+    } else {
+      throw new SpireError("BAD_ARGS", USAGE);
+    }
 
-    printResult(result, jsonMode);
+    printResult(result, jsonMode, commandKey);
     return result?.ok ? 0 : 1;
   } catch (error) {
     const code = error instanceof SpireError ? error.code : "INTERNAL_ERROR";

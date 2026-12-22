@@ -487,3 +487,31 @@ test("stop stale-cleanup fallback uses exclusive ownership and preserves a concu
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("validateIpcRequest validates exact arguments for reporting actions and rejects unsupported fields", () => {
+  assert.deepEqual(
+    validateIpcRequest(JSON.stringify({ version: 1, action: "experiments.list", params: { limit: 3 } })),
+    { version: 1, action: "experiments.list", params: { limit: 3 } },
+  );
+  assert.deepEqual(
+    validateIpcRequest(JSON.stringify({ version: 1, action: "experiments.show", params: { seriesId: "s1", limit: 10, beforeRound: 5 } })),
+    { version: 1, action: "experiments.show", params: { seriesId: "s1", limit: 10, beforeRound: 5 } },
+  );
+  assert.deepEqual(
+    validateIpcRequest(JSON.stringify({ version: 1, action: "rounds.compare", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seed: 1000000 } })),
+    { version: 1, action: "rounds.compare", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seed: 1000000 } },
+  );
+
+  // Reject unexpected params on status/ping/stop/reconnect.
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "status", params: {} })), /does not accept parameters/);
+  // Reject unknown fields or out-of-range limits.
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.list", params: { limit: 0 } })), /between 1 and 100/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.list", params: { limit: 101 } })), /between 1 and 100/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.list", params: { extra: 1 } })), /unsupported fields/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.show", params: { seriesId: "" } })), /non-empty string/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.show", params: { seriesId: "s1", limit: 51 } })), /between 1 and 50/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.compare", params: { seriesId: "s1", baselineRound: 0, comparisonRound: 2 } })), /between 1/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.compare", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seed: -1 } })), /non-negative integer/);
+  // Reject raw replica dump or arbitrary eval.
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "replica" })), /Unsupported daemon action/);
+});

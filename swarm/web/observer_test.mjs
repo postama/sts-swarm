@@ -98,7 +98,16 @@ async function verify(devtools, origin, engineVersion, fixture) {
         frozen: Object.isFrozen(window.spireObserver),
         descriptor: Object.getOwnPropertyDescriptor(window, "spireObserver"),
       })`);
-      assert.deepEqual(adapterMeta.keys, ["init", "status", "replica", "loadAnalytics", "close"]);
+      assert.deepEqual(adapterMeta.keys, [
+        "init",
+        "status",
+        "replica",
+        "queryExperimentsList",
+        "queryExperimentShow",
+        "queryRoundsCompare",
+        "loadAnalytics",
+        "close",
+      ]);
       assert.equal(adapterMeta.frozen, true);
       assert.equal(adapterMeta.descriptor.writable, false);
       assert.equal(adapterMeta.descriptor.configurable, false);

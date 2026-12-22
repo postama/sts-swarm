@@ -209,3 +209,39 @@ export function buildErrorResponse(code, message, extra = {}) {
     ...extra,
   };
 }
+
+export function buildReportResponse({ statusPayload, report }) {
+  return {
+    ok: true,
+    schemaVersion: DAEMON_SCHEMA_VERSION,
+    observedAt: statusPayload.observedAt,
+    state: statusPayload.state,
+    scope: statusPayload.scope,
+    connection: statusPayload.connection,
+    sync: statusPayload.sync,
+    coverage: statusPayload.coverage,
+    ...report,
+  };
+}
+
+export function buildReportErrorResponse({ statusPayload = null, code, message, details = undefined, lastKnown = null }) {
+  const base = {
+    ok: false,
+    schemaVersion: DAEMON_SCHEMA_VERSION,
+    observedAt: statusPayload?.observedAt ?? Date.now(),
+    ...(statusPayload ? {
+      state: statusPayload.state,
+      scope: statusPayload.scope,
+      connection: statusPayload.connection,
+      sync: statusPayload.sync,
+      coverage: statusPayload.coverage,
+    } : {}),
+    ...(lastKnown ? { lastKnown } : {}),
+    error: {
+      code,
+      message: redactSecret(message),
+      ...(details !== undefined ? { details } : {}),
+    },
+  };
+  return base;
+}

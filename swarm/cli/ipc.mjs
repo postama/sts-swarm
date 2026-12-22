@@ -10,7 +10,101 @@ import {
 } from "./config.mjs";
 import { buildErrorResponse } from "./status.mjs";
 
-export const ALLOWED_IPC_ACTIONS = new Set(["ping", "status", "reconnect", "stop"]);
+export const ALLOWED_IPC_ACTIONS = new Set([
+  "ping",
+  "status",
+  "reconnect",
+  "stop",
+  "experiments.list",
+  "experiments.show",
+  "rounds.compare",
+]);
+
+const MAX_SERIES_ID_LENGTH = 128;
+
+function assertAllowedKeys(obj, allowed, context) {
+  const unknown = Object.keys(obj).filter((key) => !allowed.includes(key));
+  if (unknown.length) {
+    throw new SpireError("BAD_REQUEST", `${context} contains unsupported fields: ${unknown.sort().join(", ")}.`);
+  }
+}
+
+function validateSeriesId(value) {
+  if (typeof value !== "string" || !value.trim() || value.length > MAX_SERIES_ID_LENGTH) {
+    throw new SpireError("BAD_REQUEST", "seriesId must be a non-empty string (at most 128 characters).");
+  }
+  return value.trim();
+}
+
+function validateIntRange(value, name, min, max) {
+  if (!Number.isInteger(value) || value < min || (max !== undefined && value > max)) {
+    const range = max !== undefined ? `between ${min} and ${max}` : `>= ${min}`;
+    throw new SpireError("BAD_REQUEST", `${name} must be an integer ${range}.`);
+  }
+  return value;
+}
+
+function validateIpcParams(action, rawParams) {
+  if (["ping", "status", "reconnect", "stop"].includes(action)) {
+    if (rawParams !== undefined) {
+      throw new SpireError("BAD_REQUEST", `Action '${action}' does not accept parameters.`);
+    }
+    return undefined;
+  }
+
+  if (action === "experiments.list") {
+    if (rawParams === undefined) return {};
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "experiments.list params must be a JSON object.");
+    }
+    assertAllowedKeys(rawParams, ["limit"], "experiments.list params");
+    const params = {};
+    if (rawParams.limit !== undefined) {
+      params.limit = validateIntRange(rawParams.limit, "limit", 1, 100);
+    }
+    return params;
+  }
+
+  if (action === "experiments.show") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "experiments.show requires a params object.");
+    }
+    assertAllowedKeys(rawParams, ["seriesId", "limit", "beforeRound"], "experiments.show params");
+    const params = { seriesId: validateSeriesId(rawParams.seriesId) };
+    if (rawParams.limit !== undefined) {
+      params.limit = validateIntRange(rawParams.limit, "limit", 1, 50);
+    }
+    if (rawParams.beforeRound !== undefined && rawParams.beforeRound !== null) {
+      params.beforeRound = validateIntRange(rawParams.beforeRound, "beforeRound", 1, Number.MAX_SAFE_INTEGER);
+    }
+    return params;
+  }
+
+  if (action === "rounds.compare") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "rounds.compare requires a params object.");
+    }
+    assertAllowedKeys(
+      rawParams,
+      ["seriesId", "baselineRound", "comparisonRound", "seed"],
+      "rounds.compare params",
+    );
+    const params = {
+      seriesId: validateSeriesId(rawParams.seriesId),
+      baselineRound: validateIntRange(rawParams.baselineRound, "baselineRound", 1, Number.MAX_SAFE_INTEGER),
+      comparisonRound: validateIntRange(rawParams.comparisonRound, "comparisonRound", 1, Number.MAX_SAFE_INTEGER),
+    };
+    if (rawParams.seed !== undefined && rawParams.seed !== null) {
+      if (!Number.isSafeInteger(rawParams.seed) || rawParams.seed < 0) {
+        throw new SpireError("BAD_REQUEST", "seed must be a non-negative integer.");
+      }
+      params.seed = rawParams.seed;
+    }
+    return params;
+  }
+
+  throw new SpireError("BAD_REQUEST", "Unsupported daemon action.");
+}
 
 export function validateIpcRequest(line) {
   let parsed;
@@ -23,7 +117,7 @@ export function validateIpcRequest(line) {
     throw new SpireError("BAD_REQUEST", "IPC request must be a JSON object.");
   }
   const keys = Object.keys(parsed);
-  if (keys.some((key) => key !== "action" && key !== "version")) {
+  if (keys.some((key) => key !== "action" && key !== "version" && key !== "params")) {
     throw new SpireError("BAD_REQUEST", "IPC request contains unsupported fields.");
   }
   if (parsed.version !== undefined && parsed.version !== DAEMON_SCHEMA_VERSION) {
@@ -32,7 +126,12 @@ export function validateIpcRequest(line) {
   if (typeof parsed.action !== "string" || !ALLOWED_IPC_ACTIONS.has(parsed.action)) {
     throw new SpireError("BAD_REQUEST", "Unsupported daemon action.");
   }
-  return { action: parsed.action, version: DAEMON_SCHEMA_VERSION };
+  const params = validateIpcParams(parsed.action, parsed.params);
+  return {
+    action: parsed.action,
+    version: DAEMON_SCHEMA_VERSION,
+    ...(params !== undefined ? { params } : {}),
+  };
 }
 
 function serializeBoundedResponse(payload) {
@@ -139,7 +238,7 @@ export async function createIpcServer(socketPath, onAction, { readTimeoutMs = 5_
   };
 }
 
-export function sendIpcRequest(socketPath, action, { timeoutMs = DEFAULT_IPC_TIMEOUT_MS } = {}) {
+export function sendIpcRequest(socketPath, action, { params, timeoutMs = DEFAULT_IPC_TIMEOUT_MS } = {}) {
   return new Promise((resolve, reject) => {
     const socket = createConnection({ path: socketPath });
     let buffer = Buffer.alloc(0);
@@ -166,7 +265,10 @@ export function sendIpcRequest(socketPath, action, { timeoutMs = DEFAULT_IPC_TIM
     });
 
     socket.once("connect", () => {
-      socket.write(`${JSON.stringify({ version: DAEMON_SCHEMA_VERSION, action })}\n`);
+      const request = params !== undefined
+        ? { version: DAEMON_SCHEMA_VERSION, action, params }
+        : { version: DAEMON_SCHEMA_VERSION, action };
+      socket.write(`${JSON.stringify(request)}\n`);
     });
 
     socket.on("data", (chunk) => {

@@ -1,7 +1,21 @@
 import { validRoom } from "../../web/protocol.mjs";
+import {
+  buildExperimentShowReport,
+  buildExperimentsListReport,
+  buildRoundsCompareReport,
+} from "./observer_reports.js";
 
 export const observerSchemaVersion = 1;
-export const observerMethods = Object.freeze(["init", "status", "replica", "loadAnalytics", "close"]);
+export const observerMethods = Object.freeze([
+  "init",
+  "status",
+  "replica",
+  "queryExperimentsList",
+  "queryExperimentShow",
+  "queryRoundsCompare",
+  "loadAnalytics",
+  "close",
+]);
 
 const allowedConfigKeys = new Set(["room", "admin", "engineVersion", "signaling", "ice", "invite"]);
 const hex64 = /^[0-9a-f]{64}$/;
@@ -161,8 +175,7 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return session;
   }
 
-  function buildStatus() {
-    const snap = session?.snapshot();
+  function buildStatusFromSnapshot(snap, observedAt = now()) {
     const rawError = snap?.error || (snap?.locked ? "Private room admission was rejected." : lastError);
     const sanitizedError = sanitizeObserverMessage(rawError, secretToken);
     const coverage = deriveObserverCoverage(snap?.experiments ?? []);
@@ -176,7 +189,7 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return plainCopy({
       schemaVersion: observerSchemaVersion,
       mode: "observer",
-      observedAt: now(),
+      observedAt,
       initialized,
       initializing,
       closed,
@@ -217,6 +230,10 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
         localStorageStatus: snap?.localStorageStatus ?? "",
       },
     });
+  }
+
+  function buildStatus() {
+    return buildStatusFromSnapshot(session?.snapshot(), now());
   }
 
   async function init(config) {
@@ -299,6 +316,51 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     }
   }
 
+  function requireInitializedSnapshot() {
+    if (closed) throw new Error("Observer session is closed.");
+    if (!initialized || !session) throw new Error("Observer session is not initialized.");
+    const observedAt = now();
+    const snap = session.snapshot();
+    return { observedAt, snap, status: buildStatusFromSnapshot(snap, observedAt) };
+  }
+
+  function queryExperimentsList(options = {}) {
+    const { snap, status: observerStatus } = requireInitializedSnapshot();
+    const result = buildExperimentsListReport(snap, {
+      limit: options?.limit,
+      peers: snap.compute ?? [],
+    });
+    return plainCopy({ status: observerStatus, ...result });
+  }
+
+  function queryExperimentShow(options = {}) {
+    const { snap, status: observerStatus } = requireInitializedSnapshot();
+    const result = buildExperimentShowReport(snap, {
+      seriesId: options?.seriesId,
+      limit: options?.limit,
+      beforeRound: options?.beforeRound,
+      peers: snap.compute ?? [],
+      runtime: {
+        engineVersion: snap.engineVersion,
+        rustWasmSha256: snap.rustWasmSha256,
+        schemaSha256: snap.schemaSha256,
+        trainerSha256: snap.trainerSha256,
+      },
+    });
+    return plainCopy({ status: observerStatus, ...result });
+  }
+
+  function queryRoundsCompare(options = {}) {
+    const { snap, status: observerStatus } = requireInitializedSnapshot();
+    const result = buildRoundsCompareReport(snap, {
+      seriesId: options?.seriesId,
+      baselineRound: options?.baselineRound,
+      comparisonRound: options?.comparisonRound,
+      seed: options?.seed,
+    });
+    return plainCopy({ status: observerStatus, ...result });
+  }
+
   function close() {
     if (closed) return { closed: true };
     closed = true;
@@ -308,5 +370,14 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return { closed: true };
   }
 
-  return Object.freeze({ init, status, replica, loadAnalytics, close });
+  return Object.freeze({
+    init,
+    status,
+    replica,
+    queryExperimentsList,
+    queryExperimentShow,
+    queryRoundsCompare,
+    loadAnalytics,
+    close,
+  });
 }
