@@ -1,6 +1,6 @@
 # Swarm Controller Ownership Decision Record (02A → 02B)
 
-**Status:** Decided for Milestone 2B implementation.  
+**Status:** Decided for Milestone 2B implementation.
 **Scope:** One designated admin controller per `(origin, room, adminPublicKey, engineVersion)` scope.
 
 ## Decision

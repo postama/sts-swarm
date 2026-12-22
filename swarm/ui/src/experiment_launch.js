@@ -198,7 +198,12 @@ export const DEFAULT_PREVIEW_SCHEDULE_LIMIT = 20;
 export const MAX_PREVIEW_SCHEDULE_LIMIT = 50;
 
 export function resolveLaunchProposal({
-  config, revisions = [], learnedModels = new Map(), experiments = [],
+  config,
+  revisions = [],
+  learnedModels = new Map(),
+  experiments = [],
+  strictResumeArchitecture = false,
+  requireConcreteCheckpoint = false,
 }) {
   const {
     rounds, starting, launch_mode: explicitMode, init_seed: explicitInitSeed,
@@ -234,6 +239,12 @@ export function resolveLaunchProposal({
     checkpointSource = "fresh";
   } else if (launchMode === "resume") {
     requestedStarting = starting ?? explicitParent ?? null;
+    if (requireConcreteCheckpoint && requestedStarting === "latest") {
+      const err = new Error("Resumed launch requires a concrete 64-hex checkpoint revision; 'latest' is only allowed in preview.");
+      err.field = "starting";
+      err.code = "CONCRETE_CHECKPOINT_REQUIRED";
+      throw err;
+    }
     target = starting === "latest"
       ? revisions[0] ?? null
       : learnedModels.get(requestedStarting) ?? revisions.find(({ digest }) => digest === requestedStarting) ?? null;
@@ -246,6 +257,18 @@ export function resolveLaunchProposal({
       err.field = "starting";
       err.code = "CHECKPOINT_UNAVAILABLE";
       throw err;
+    }
+    if (strictResumeArchitecture) {
+      for (const key of ["width", "layers", "heads"]) {
+        if (config?.[key] !== undefined && config[key] !== target[key]) {
+          const err = new Error(
+            `Resumed launch cannot override ${key} (${config[key]}); checkpoint ${target.digest.slice(0, 8)} pins ${target.width}x${target.layers}x${target.heads}.`,
+          );
+          err.field = key;
+          err.code = "ARCHITECTURE_MISMATCH";
+          throw err;
+        }
+      }
     }
     architecture = { width: target.width, heads: target.heads, layers: target.layers };
     const problem = launchIssue({
@@ -289,8 +312,11 @@ export function resolveLaunchProposal({
 export async function prepareLaunchManifest({
   config, id, engineVersion, revisions = [], learnedModels = new Map(), experiments = [],
   createFreshCheckpoint, loadLearnedCheckpoint,
+  strictResumeArchitecture = false, requireConcreteCheckpoint = false,
 }) {
-  const proposal = resolveLaunchProposal({ config, revisions, learnedModels, experiments });
+  const proposal = resolveLaunchProposal({
+    config, revisions, learnedModels, experiments, strictResumeArchitecture, requireConcreteCheckpoint,
+  });
   let model_revision;
 
   if (proposal.launchMode === "fresh") {
@@ -331,22 +357,10 @@ export function buildLaunchPreview({
     ? Math.min(scheduleLimit, MAX_PREVIEW_SCHEDULE_LIMIT)
     : DEFAULT_PREVIEW_SCHEDULE_LIMIT;
 
-  const proposal = resolveLaunchProposal({ config, revisions, learnedModels, experiments });
+  const proposal = resolveLaunchProposal({
+    config, revisions, learnedModels, experiments, strictResumeArchitecture: true,
+  });
   const { settings, architecture, provenance, target, checkpointSource, requestedStarting, rounds, workload, seedCoverage } = proposal;
-
-  // Reject explicit architecture overrides on resume when they conflict with the target checkpoint.
-  if (proposal.launchMode === "resume" && target) {
-    for (const key of ["width", "layers", "heads"]) {
-      if (config?.[key] !== undefined && config[key] !== target[key]) {
-        const err = new Error(
-          `Resumed launch cannot override ${key} (${config[key]}); checkpoint ${target.digest.slice(0, 8)} pins ${target.width}x${target.layers}x${target.heads}.`,
-        );
-        err.field = key;
-        err.code = "ARCHITECTURE_MISMATCH";
-        throw err;
-      }
-    }
-  }
 
   const evalEnabled = settings.eval_runs > 0;
   const trainingRange = {

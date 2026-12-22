@@ -715,7 +715,8 @@ test("buildLaunchPreview matches prepareLaunchManifest for fresh and resume with
   });
   assert.ok(resumePreview.warnings.some((w) => w.code === "CHECKPOINT_BYTES_NOT_VERIFIED"));
 
-  // Explicit conflicting architecture on resume is rejected.
+  // Explicit conflicting architecture on resume is rejected consistently by preview and strict CLI launch,
+  // while the interactive dashboard path continues inheriting the checkpoint architecture.
   assert.throws(
     () => buildLaunchPreview({
       config: { ...resumeConfig, width: 16 },
@@ -723,8 +724,49 @@ test("buildLaunchPreview matches prepareLaunchManifest for fresh and resume with
       learnedModels: new Map([[parentDigest, parentRev]]),
       experiments,
     }),
-    /cannot override width/,
+    (err) => err?.code === "ARCHITECTURE_MISMATCH" && /cannot override width/.test(err.message),
   );
+  await assert.rejects(
+    prepareLaunchManifest({
+      config: { ...resumeConfig, starting: parentDigest, width: 16 },
+      id: "cli-width-mismatch",
+      engineVersion: digest("e"),
+      revisions: [parentRev],
+      learnedModels: new Map([[parentDigest, parentRev]]),
+      experiments,
+      strictResumeArchitecture: true,
+      requireConcreteCheckpoint: true,
+      createFreshCheckpoint: () => { throw new Error("unexpected"); },
+      loadLearnedCheckpoint: () => { throw new Error("should fail before loading"); },
+    }),
+    (err) => err?.code === "ARCHITECTURE_MISMATCH" && /cannot override width/.test(err.message),
+  );
+  await assert.rejects(
+    prepareLaunchManifest({
+      config: { ...resumeConfig, starting: "latest" },
+      id: "cli-latest-disallowed",
+      engineVersion: digest("e"),
+      revisions: [parentRev],
+      learnedModels: new Map([[parentDigest, parentRev]]),
+      experiments,
+      strictResumeArchitecture: true,
+      requireConcreteCheckpoint: true,
+      createFreshCheckpoint: () => { throw new Error("unexpected"); },
+      loadLearnedCheckpoint: () => { throw new Error("should fail before loading"); },
+    }),
+    (err) => err?.code === "CONCRETE_CHECKPOINT_REQUIRED",
+  );
+  const dashboardResume = await prepareLaunchManifest({
+    config: { ...resumeConfig, width: 16 },
+    id: "dashboard-inherits-arch",
+    engineVersion: digest("e"),
+    revisions: [parentRev],
+    learnedModels: new Map([[parentDigest, parentRev]]),
+    experiments,
+    createFreshCheckpoint: () => { throw new Error("unexpected"); },
+    loadLearnedCheckpoint: async () => {},
+  });
+  assert.equal(dashboardResume.width, architecture.width);
 
   // Unavailable parent is rejected cleanly.
   assert.throws(
