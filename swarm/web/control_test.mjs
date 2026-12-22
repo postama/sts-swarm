@@ -118,7 +118,9 @@ async function cacheRecords(version, records) {
   const db = await new Promise((resolve, reject) => {
     const request = indexedDB.open("spire-swarm", version);
     request.onupgradeneeded = () => {
-      for (const name of ["tier1", "experience"]) {
+      const storeNames = version >= 4 ? ["tier1", "experience", "final_panels"] : ["tier1", "experience"];
+      for (const name of storeNames) {
+        if (request.result.objectStoreNames.contains(name)) continue;
         const store = request.result.createObjectStore(name, { keyPath: "key" });
         store.createIndex("scope", "scope");
       }
@@ -146,7 +148,7 @@ async function cacheRecords(version, records) {
 
 async function exercise(devtools, browser, origin, engineVersion, downloadPath) {
   const evaluate = (tab, script) => devtools.evaluate(tab.sessionId, script);
-  const cacheKeys = (tab, version = 3, scopes = []) =>
+  const cacheKeys = (tab, version = 4, scopes = []) =>
     evaluate(tab, `(${cacheRecords.toString()})(${version}, ${JSON.stringify(
       scopes.map((scope) => ({ scope, key: [...scope, "test-record"] })),
     )})`);
