@@ -105,6 +105,7 @@ async function verify(devtools, origin, engineVersion, fixture) {
         "queryExperimentsList",
         "queryExperimentShow",
         "queryRoundsCompare",
+        "queryExperimentPreview",
         "loadAnalytics",
         "close",
       ]);

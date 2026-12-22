@@ -466,4 +466,102 @@ test("close during pending init is terminal, never sets initialized, and clears 
   assert.ok(closeCalls >= 1, "session.close() must be invoked");
 });
 
+test("observer queryExperimentPreview resolves fresh and resume proposals against snapshot without side effects", async () => {
+  const parentDigest = "c".repeat(64);
+  const fake = makeFakeSession({
+    initialState: {
+      experiments: [{
+        manifest: {
+          id: "s1:1",
+          series_id: "s1",
+          round: 1,
+          rounds: 1,
+          phase: "train",
+          start_seed: 101,
+          chunk_count: 4,
+          model_revision: "1".repeat(64),
+          launch_mode: "fresh",
+          init_seed: 101,
+          optimizer_state: "fresh",
+        },
+        lifecycle: { status: "active", revision: 0 },
+        results: [{ chunk_index: 0 }, { chunk_index: 1 }, { chunk_index: 2 }, { chunk_index: 3 }],
+        training: { model_revision: parentDigest },
+      }],
+      learnedModels: [{
+        digest: parentDigest,
+        series: "s1",
+        round: 1,
+        width: 24,
+        layers: 2,
+        heads: 4,
+        step: 15,
+        strategicStep: 5,
+      }],
+    },
+  });
+  const adapter = createObserverAdapter({
+    createSession: () => fake.session,
+    now: () => 1_700_000_005_000,
+  });
+  await adapter.init({ room: "preview-room", admin: validPin, engineVersion: validEngine });
+
+  const fresh = adapter.queryExperimentPreview({
+    config: {
+      launch_mode: "fresh",
+      starting: "fresh",
+      init_seed: 555,
+      start_seed: 200,
+      rounds: 2,
+      chunk_count: 4,
+      eval_runs: 4,
+      eval_start_seed: 10_000,
+      simulations: 4,
+      character: "all",
+      ascension: 0,
+    },
+  });
+  assert.equal(fresh.ok, true);
+  assert.equal(fresh.report.preview.valid, true);
+  assert.equal(fresh.report.preview.published, false);
+  assert.equal(fresh.report.preview.publishAuthorized, false);
+  assert.equal(fresh.report.preview.resolved.initSeed, 555);
+  assert.equal(fresh.report.preview.seriesId, null);
+  assert.equal(fresh.report.preview.modelRevision, null);
+
+  const resume = adapter.queryExperimentPreview({
+    config: {
+      launch_mode: "resume",
+      starting: "latest",
+      start_seed: 300,
+      rounds: 2,
+      chunk_count: 4,
+      eval_runs: 4,
+      eval_start_seed: 10_000,
+      simulations: 4,
+    },
+  });
+  assert.equal(resume.ok, true);
+  assert.equal(resume.report.preview.checkpoint.revision, parentDigest);
+  assert.deepEqual(resume.report.preview.resolved.architecture, { width: 24, layers: 2, heads: 4 });
+  assert.equal(resume.report.preview.checkpoint.bytesVerifiedAvailable, false);
+
+  const overlap = adapter.queryExperimentPreview({
+    config: {
+      launch_mode: "resume",
+      starting: "latest",
+      start_seed: 300,
+      rounds: 2,
+      chunk_count: 4,
+      eval_runs: 4,
+      eval_start_seed: 102,
+      simulations: 4,
+    },
+  });
+  assert.equal(overlap.ok, false);
+  assert.match(overlap.error.message, /overlap ancestor training seeds/);
+  assert.equal(overlap.error.details.issues[0].field, "eval-start-seed");
+});
+
+
 

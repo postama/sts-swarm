@@ -1,4 +1,5 @@
 import { validRoom } from "../../web/protocol.mjs";
+import { buildLaunchPreview } from "./experiment_launch.js";
 import {
   buildExperimentShowReport,
   buildExperimentsListReport,
@@ -13,6 +14,7 @@ export const observerMethods = Object.freeze([
   "queryExperimentsList",
   "queryExperimentShow",
   "queryRoundsCompare",
+  "queryExperimentPreview",
   "loadAnalytics",
   "close",
 ]);
@@ -361,6 +363,44 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return plainCopy({ status: observerStatus, ...result });
   }
 
+  function queryExperimentPreview(options = {}) {
+    const { snap, status: observerStatus } = requireInitializedSnapshot();
+    const revisions = snap.learnedModels ?? [];
+    const learnedModels = new Map(revisions.map((rev) => [rev.digest, rev]));
+    try {
+      const preview = buildLaunchPreview({
+        config: options?.config,
+        revisions,
+        learnedModels,
+        experiments: snap.experiments ?? [],
+        scheduleLimit: options?.scheduleLimit,
+        observation: {
+          replicaState: observerStatus.replica?.state,
+          connectionState: observerStatus.connection?.state,
+          applyingSync: Boolean(observerStatus.connection?.applyingSync),
+        },
+      });
+      return plainCopy({
+        status: observerStatus,
+        ok: true,
+        report: { preview },
+      });
+    } catch (reason) {
+      const field = reason?.field ?? null;
+      const code = reason?.code ?? "INVALID_LAUNCH_PROPOSAL";
+      const message = sanitizeObserverMessage(reason?.message ?? "Launch proposal is invalid.", secretToken);
+      return plainCopy({
+        status: observerStatus,
+        ok: false,
+        error: {
+          code,
+          message,
+          details: field ? { issues: [{ field, code, message }] } : undefined,
+        },
+      });
+    }
+  }
+
   function close() {
     if (closed) return { closed: true };
     closed = true;
@@ -377,6 +417,7 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     queryExperimentsList,
     queryExperimentShow,
     queryRoundsCompare,
+    queryExperimentPreview,
     loadAnalytics,
     close,
   });

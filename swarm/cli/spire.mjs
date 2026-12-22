@@ -13,6 +13,7 @@ import {
   statePaths,
 } from "./config.mjs";
 import { probeDaemonSocket, sendIpcRequest } from "./ipc.mjs";
+import { loadLaunchConfigFile } from "./launch_config.mjs";
 import { cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 
@@ -23,6 +24,7 @@ const USAGE = [
   "  spire swarm <start --config PATH | status | reconnect | stop> [--state-dir PATH] [--chrome PATH] [--json]",
   "  spire experiments list [--limit N] [--state-dir PATH] [--json]",
   "  spire experiments show <SERIES> [--limit N] [--before-round R] [--state-dir PATH] [--json]",
+  "  spire experiments preview --config PATH [--schedule-limit N] [--state-dir PATH] [--json]",
   "  spire rounds compare <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--seed SEED] [--state-dir PATH] [--json]",
 ].join("\n");
 
@@ -97,6 +99,26 @@ function formatHumanReport(commandKey, payload) {
       } else {
         lines.push(`Seed ${payload.seedLookup.requestedSeed}: ${payload.seedLookup.message}`);
       }
+    }
+    return lines.join("\n");
+  }
+  if (commandKey === "experiments.preview") {
+    const p = payload.preview;
+    const r = p.resolved;
+    const w = p.workload;
+    const s = p.schedule;
+    const arch = `${r.architecture.width}x${r.architecture.layers}x${r.architecture.heads}`;
+    const startDesc = r.launchMode === "fresh"
+      ? `fresh (initSeed=${r.initSeed}, optimizer=${r.optimizerState})`
+      : `resume (${p.checkpoint.source} -> ${p.checkpoint.revision.slice(0, 12)}, optimizer=${r.optimizerState})`;
+    const lines = [
+      `Preview (unpublished, read-only) | state=${payload.state} | room=${payload.scope?.room ?? "?"}`,
+      `Mode: ${startDesc} | char=${r.character} A${r.ascension} | arch=${arch} lr=${r.learningRate} sims=${r.simulations}`,
+      `Workload: ${w.trainingRuns} train + ${w.heldOutRuns} held-out = ${w.totalRuns} total runs (${w.rounds} rounds x ${w.runsPerRound} train / ${w.evalRunsPerRound} eval)`,
+      `Seeds: train=${s.trainingRange.start}..${s.trainingRange.end} | eval=${s.heldOutRange ? `${s.heldOutRange.start}..${s.heldOutRange.end} (${s.heldOutReuse})` : "disabled"} | coverage=${p.seedCoverage.status}`,
+    ];
+    if (p.warnings?.length) {
+      lines.push(`Warnings: ${p.warnings.map((wItem) => wItem.code).join(", ")}`);
     }
     return lines.join("\n");
   }
@@ -321,6 +343,20 @@ async function handleExperimentsShow(options, restPositionals) {
   return await sendIpcRequest(paths.socketPath, "experiments.show", { params, timeoutMs: 20_000 });
 }
 
+async function handleExperimentsPreview(options, restPositionals) {
+  if (restPositionals.length > 0) {
+    throw new SpireError("BAD_ARGS", `Unexpected arguments for 'experiments preview'.\n${USAGE}`);
+  }
+  const config = await loadLaunchConfigFile(options.config);
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  const params = { config };
+  if (options["schedule-limit"] !== undefined) {
+    params.scheduleLimit = parseStrictInt(options["schedule-limit"], "--schedule-limit", { min: 1, max: 50 });
+  }
+  return await sendIpcRequest(paths.socketPath, "experiments.preview", { params, timeoutMs: 20_000 });
+}
+
 async function handleRoundsCompare(options, restPositionals) {
   if (restPositionals.length !== 3) {
     throw new SpireError(
@@ -356,6 +392,7 @@ export async function runCli(argv = process.argv.slice(2)) {
         chrome: { type: "string" },
         limit: { type: "string" },
         "before-round": { type: "string" },
+        "schedule-limit": { type: "string" },
         seed: { type: "string" },
         json: { type: "boolean", default: false },
       },
@@ -377,7 +414,7 @@ export async function runCli(argv = process.argv.slice(2)) {
       if (rest.length > 0) {
         throw new SpireError("BAD_ARGS", `Unexpected positional arguments.\n${USAGE}`);
       }
-      if (values.limit !== undefined || values["before-round"] !== undefined || values.seed !== undefined) {
+      if (values.limit !== undefined || values["before-round"] !== undefined || values["schedule-limit"] !== undefined || values.seed !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'swarm ${command}'.\n${USAGE}`);
       }
       if (command === "start") result = await handleStart(values);
@@ -385,19 +422,25 @@ export async function runCli(argv = process.argv.slice(2)) {
       else if (command === "reconnect") result = await handleReconnect(values);
       else if (command === "stop") result = await handleStop(values);
     } else if (group === "experiments" && command === "list") {
-      if (values.config || values.chrome || values["before-round"] !== undefined || values.seed !== undefined) {
+      if (values.config || values.chrome || values["before-round"] !== undefined || values["schedule-limit"] !== undefined || values.seed !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments list'.\n${USAGE}`);
       }
       commandKey = "experiments.list";
       result = await handleExperimentsList(values, rest);
     } else if (group === "experiments" && command === "show") {
-      if (values.config || values.chrome || values.seed !== undefined) {
+      if (values.config || values.chrome || values["schedule-limit"] !== undefined || values.seed !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments show'.\n${USAGE}`);
       }
       commandKey = "experiments.show";
       result = await handleExperimentsShow(values, rest);
+    } else if (group === "experiments" && command === "preview") {
+      if (values.chrome || values.limit !== undefined || values["before-round"] !== undefined || values.seed !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments preview'.\n${USAGE}`);
+      }
+      commandKey = "experiments.preview";
+      result = await handleExperimentsPreview(values, rest);
     } else if (group === "rounds" && command === "compare") {
-      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined) {
+      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined || values["schedule-limit"] !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'rounds compare'.\n${USAGE}`);
       }
       commandKey = "rounds.compare";
@@ -411,7 +454,8 @@ export async function runCli(argv = process.argv.slice(2)) {
   } catch (error) {
     const code = error instanceof SpireError ? error.code : "INTERNAL_ERROR";
     const message = error?.message ?? "Command failed.";
-    printResult(buildErrorResponse(code, message), jsonMode);
+    const details = error instanceof SpireError ? error.details : undefined;
+    printResult(buildErrorResponse(code, message, {}, details), jsonMode);
     return 1;
   }
 }

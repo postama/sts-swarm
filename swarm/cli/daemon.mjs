@@ -11,6 +11,7 @@ import {
   validateConfigObject,
 } from "./config.mjs";
 import { createIpcServer, probeDaemonSocket } from "./ipc.mjs";
+import { toManifestLaunchConfig } from "./launch_config.mjs";
 import { acquireLock } from "./lock.mjs";
 import {
   buildDaemonStatus,
@@ -356,6 +357,12 @@ export async function runDaemon(runtimeConfigPath) {
       }
       if (action === "experiments.show") {
         return await runObserverQuery("queryExperimentShow", params);
+      }
+      if (action === "experiments.preview") {
+        return await runObserverQuery("queryExperimentPreview", {
+          config: toManifestLaunchConfig(params.config),
+          ...(params.scheduleLimit !== undefined ? { scheduleLimit: params.scheduleLimit } : {}),
+        });
       }
       if (action === "rounds.compare") {
         return await runObserverQuery("queryRoundsCompare", params);

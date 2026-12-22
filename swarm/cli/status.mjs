@@ -197,7 +197,7 @@ export function buildStoppedStatus({ paths, profileDir = null, alreadyStopped = 
   };
 }
 
-export function buildErrorResponse(code, message, extra = {}) {
+export function buildErrorResponse(code, message, extra = {}, details = undefined) {
   return {
     ok: false,
     schemaVersion: DAEMON_SCHEMA_VERSION,
@@ -205,6 +205,7 @@ export function buildErrorResponse(code, message, extra = {}) {
     error: {
       code,
       message: redactSecret(message),
+      ...(details !== undefined ? { details } : {}),
     },
     ...extra,
   };

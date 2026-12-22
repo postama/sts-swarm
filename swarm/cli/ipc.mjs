@@ -8,6 +8,7 @@ import {
   MAX_IPC_RESPONSE_BYTES,
   SpireError,
 } from "./config.mjs";
+import { validateLaunchConfigObject } from "./launch_config.mjs";
 import { buildErrorResponse } from "./status.mjs";
 
 export const ALLOWED_IPC_ACTIONS = new Set([
@@ -17,6 +18,7 @@ export const ALLOWED_IPC_ACTIONS = new Set([
   "stop",
   "experiments.list",
   "experiments.show",
+  "experiments.preview",
   "rounds.compare",
 ]);
 
@@ -76,6 +78,19 @@ function validateIpcParams(action, rawParams) {
     }
     if (rawParams.beforeRound !== undefined && rawParams.beforeRound !== null) {
       params.beforeRound = validateIntRange(rawParams.beforeRound, "beforeRound", 1, Number.MAX_SAFE_INTEGER);
+    }
+    return params;
+  }
+
+  if (action === "experiments.preview") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "experiments.preview requires a params object.");
+    }
+    assertAllowedKeys(rawParams, ["config", "scheduleLimit"], "experiments.preview params");
+    const config = validateLaunchConfigObject(rawParams.config);
+    const params = { config };
+    if (rawParams.scheduleLimit !== undefined && rawParams.scheduleLimit !== null) {
+      params.scheduleLimit = validateIntRange(rawParams.scheduleLimit, "scheduleLimit", 1, 50);
     }
     return params;
   }
@@ -193,7 +208,7 @@ export async function createIpcServer(socketPath, onAction, { readTimeoutMs = 5_
         request = validateIpcRequest(line);
       } catch (error) {
         if (!socket.destroyed && socket.writable) {
-          socket.end(serializeBoundedResponse(buildErrorResponse(error.code ?? "BAD_REQUEST", error.message)));
+          socket.end(serializeBoundedResponse(buildErrorResponse(error.code ?? "BAD_REQUEST", error.message, {}, error.details)));
         }
         return;
       }
