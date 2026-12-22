@@ -182,7 +182,7 @@ Every episode in both splits passed verified replay (`playback_campaign`, `verif
 | Held-out (`20001–20256`), Act I | 256 (0/256/0) | 5.605 | 845 (595) | 8,001 | 14,426 (14,415 + 11) | 22,427 | 35.68% | 0 / 0 / 0 |
 | Held-out, Act II / III (beyond Act I) | 0 | — | 0 (0) | 0 | 0 | 0 | — | — |
 
-All 834 training combats and all 845 held-out combats were Act I fights and contributed both forced and multi-action rows (`16` handoffs in held-out, `0` repeated states). Because the probe Act II+ completed-combat rate (`0.39%`) is ~25× below the 10% panel-sizing target, the 256-campaign comparison panels fell short of the 20-campaign Act II+ target (`0` Act II+ campaigns in both splits).
+All 834 training combats and all 845 held-out combats were Act I fights and contributed both forced and multi-action rows (`16` handoffs in held-out, `0` repeated states). Both comparison panels yielded zero Act II+ campaigns. The separate probe yielded one campaign with completed Act II+ combats in 256 seeds (0.39%).
 
 ### Held-out value prediction (Act I = all; 22,427 rows / 845 combats / 256 campaigns: 8,001 forced, 14,426 multi-action)
 
@@ -222,8 +222,14 @@ All 3 timing repetitions reproduced identical final weight SHA-256 digests (`all
 | Common 2,658 steps, pure updates | 56,302.82 (50,963.71–56,330.70) | 57,985.12 (57,902.51–59,733.90) | 1.0299 (+3.0%) |
 | Common 4,149 steps, pure updates | 88,003.62 (87,904.69–170,014.38) | 90,569.21 (90,028.93–92,875.49) | 1.0292 (+2.9%) |
 
-### Decision, limitations, and next check
+### Decision and limitations
 
-- **Recommendation:** Keep all Tactical rows in production and leave production training and truncation behavior unchanged. On this stronger trained checkpoint (`step = 15,240`, `256` held-out campaigns), filtering saves `34.2%` of three-epoch fitting time (`145.87 s` to `96.02 s`), but fixed-data value fitting shows no accuracy gain: three-epoch and 2,658-step differences are inconclusive (all 95% CIs cross zero, with point estimates mostly favoring all rows), and matching the higher step budget (`4,149` steps / `4.68` effective epochs) significantly worsens held-out HP MAE (`+0.012283`, 95% CI `[+0.006069, +0.018239]`) across both forced and multi-action rows.
-- **Later-act coverage gap:** Even with focused Defect training reaching `70.6–73.3%` combat wins and `44.5%` Act I boss reach in greedy evaluation (`3.13%` Act I clears), noisy training rollouts (`evaluation = false`) achieved only `0.39%` (`1/256`) Act II+ completed-combat coverage on probe seeds and `0/512` across the comparison panels — far short of the 10% planning target needed to yield `≥20` distinct Act II+ campaigns per split at practical single-node panel sizes.
-- **Next checkpoint / rollout check to close D3:** Re-run this harness once a stronger SWC2 checkpoint (e.g., following T1 public remaining-deck encoding, T2 search/sampling fixes, or C1/C2 Strategic credit-assignment improvements, or a longer distributed swarm run) clears a `≥10%` Act II+ completed-combat probe rate under training rollouts (`evaluation = false`), using `~250` campaigns per split to secure `≥20` distinct Act II+ campaigns per split. If later-act results or the ~34% three-epoch learner-time savings later motivate reconsidering filtering, run a paired held-out playing-strength comparison at matched training wall-clock time with Strategic held fixed before changing production.
+Review at `d27cd4c1` verified the stored checkpoint digest and Adam state,
+regenerated both 256-campaign comparison panels, and reproduced the
+16-simulation training-rollout probe. Seed `5235` supplied its two Act II
+combats. The reviewer checked the full fit scores and timings against the
+stored report and reran small serial and parallel comparisons.
+
+- Keep all Tactical rows in production. Filtering reduced three-epoch fitting time by 34.2% (145.87 s to 96.02 s). The three-epoch and 2,658-step value differences remain inconclusive.
+- At 4,149 steps, filtering raised row-weighted HP MAE by 0.012283 (95% campaign-cluster interval [0.006069, 0.018239]), with the same direction in both action-count groups. Giving each campaign equal weight yielded a smaller increase of 0.006116 (95% paired interval [−0.000935, 0.013167]). The comparison covers Act I.
+- The [review](../../docs/architecture-ml-review.md#d3-measure-forced-row-filtering-beyond-act-i) tracks later-act coverage and the paired playing-strength check before any production change.

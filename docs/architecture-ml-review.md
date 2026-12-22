@@ -22,10 +22,10 @@ decisions. The changes below are review recommendations and experiments.
 
 ## Active milestone
 
-**M8 · Validate forced-row filtering on trained checkpoints** · Act I repeat
-accepted. See the
-[Tactical experiment log](../ml/experiments/tactical-results.md#m8--trained-checkpoint-forced-tactical-row-validation)
-for the decision to retain all rows. Later-act coverage remains open in [D3](#d3-measure-forced-row-filtering-beyond-act-i).
+**M9 · Forced Tactical rows beyond Act I** · Act I results accepted. The
+[Tactical experiment log](../ml/experiments/tactical-results.md#m9--forced-tactical-rows-beyond-act-i-stronger-checkpoint--coverage-check)
+records the decision to retain all rows. Later-act coverage remains open in
+[D3](#d3-measure-forced-row-filtering-beyond-act-i).
 
 ## Ranked work
 
@@ -69,14 +69,15 @@ comparisons.
 
 ### D3. Measure forced-row filtering beyond Act I
 
-- [ ] Find a stronger trained SWC2 checkpoint and estimate its Act I clear
-  rate on separate probe seeds. Use 10% as the planning target. Size disjoint
-  training and held-out panels to yield at least 20 distinct campaigns with
-  completed Act II+ combats per split. Use the M8 harness and report coverage,
-  held-out value errors by act and action count, and fitting cost at equal
-  epochs and equal steps. If filtering is reconsidered for its learner-time
-  savings, evaluate paired held-out campaigns at matched training time with
-  Strategic held fixed before changing production.
+- [ ] Probe the next stronger trained SWC2 checkpoint on separate seeds at
+  the intended training rollout settings (`evaluation = false`). Measure
+  the share of campaigns that complete an Act II or later combat. M9 observed
+  1 in 256 in its probe and 0 in 512 across both comparison panels. Use 10% as
+  the planning target and size disjoint panels for at least 20 qualifying
+  campaigns per split. Once the probe supports that panel size, repeat the
+  comparison by act and action count at equal epochs and equal steps. If
+  filtering is reconsidered, evaluate paired held-out campaigns at matched
+  training time with Strategic held fixed before changing production.
 
 ### D4. Establish reproducible strength comparisons
 
