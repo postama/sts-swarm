@@ -67,6 +67,7 @@ export default defineConfig({
       input: {
         index: resolve(import.meta.dirname, "index.html"),
         observer: resolve(import.meta.dirname, "observer.html"),
+        controller: resolve(import.meta.dirname, "controller.html"),
       },
     },
   },

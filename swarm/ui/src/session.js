@@ -5,7 +5,7 @@ import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, rememberRoomPin, roomDefaults, roomForbidden, roomSettings, savedRoomPin } from "../../web/room_config.mjs";
 import { OtpMesh } from "../../web/otp_mesh.mjs";
 import { evalId, finalEvalId, pinAuthority, roundId, signAdmin, validRoom } from "../../web/protocol.mjs";
-import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
+import { exportBackup, importBackup, keyStorage, roomCredentials, strictRoomCredentials } from "./authority.js";
 import {
   compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue, planFinalReconciliation,
   prepareExtensionManifest, prepareFinalEvalManifests, prepareLaunchManifest,
@@ -72,8 +72,12 @@ function needsModelBytes(run) {
 
 export function createSession(onChange, { mode = "app" } = {}) {
   const observer = mode === "observer";
+  const controller = mode === "controller";
+  const headless = observer || controller;
   const peerId = crypto.randomUUID();
   const runs = new Map();
+  let authorizedSeries = controller ? new Set() : null;
+  let progressionEnabled = !headless;
   let settings;
   let mesh;
   let localStore;
@@ -95,7 +99,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   let credentials;
   let workerToken;
   let adminToken;
-  let autoStart = !observer && workerInvite;
+  let autoStart = !headless && workerInvite;
   let locked = false;
   let engineVersion;
   let expectedEngineVersion;
@@ -201,14 +205,16 @@ export function createSession(onChange, { mode = "app" } = {}) {
     const trainingRun = learning && runs.get(learning.run.state.manifest.id) === learning.run ? learning.run : undefined;
     const selectedAdvanceStatus = run?.state.lifecycle.status === "active" ? run.advanceStatus : undefined;
     return {
-      peerId, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
+      peerId, mode, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
+      progressionEnabled,
+      authorizedSeries: controller ? [...authorizedSeries].sort() : null,
       joined: mesh?.joined ?? false,
       connecting: !locked && Boolean(connecting || (mesh && (!mesh.rtc.socket || mesh.rtc.socket.readyState === WebSocket.CONNECTING))),
       connected: mesh?.ready.size ?? 0,
       readyPeers: [...(mesh?.ready.keys() ?? [])],
       applyingSync: Boolean(mesh?.applyingSync),
       runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error: controlFailure ? stoppedMessage : error, locked,
-      canSign: !observer && Boolean(credentials && !locked && !controlFailure), hasBackup: !observer && Boolean(credentials), selectedId,
+      canSign: !observer && Boolean(credentials && !locked && !controlFailure), hasBackup: !headless && Boolean(credentials), selectedId,
       engineVersion, expectedEngineVersion, rustWasmSha256, schemaSha256, trainerSha256, engineMismatch: mesh?.engineMismatch,
       controlFailed: Boolean(controlFailure), otpReady: Boolean(controlVm && otpStatus), otpRelease: otpStatus?.otp_release,
       schedulerTicks, lastSchedulerTickAt,
@@ -243,6 +249,11 @@ export function createSession(onChange, { mode = "app" } = {}) {
     };
   }
 
+  function isSeriesAuthorized(seriesId) {
+    if (!controller) return true;
+    return typeof seriesId === "string" && authorizedSeries.has(seriesId);
+  }
+
   function handleOtpSessionEvent(payload) {
     if (closed || controlFailure || !payload || typeof payload !== "object") return;
     if (payload.event === "session_prune_blobs") {
@@ -251,13 +262,22 @@ export function createSession(onChange, { mode = "app" } = {}) {
       void handlePrefetch(payload.digest);
     } else if (payload.event === "session_prepare_model") {
       const run = runs.get(payload.manifest_id);
-      if (run && needsModelBytes(run)) prepareModel(run);
+      if (run && needsModelBytes(run)) {
+        if (controller && run.end != null && !isSeriesAuthorized(run.state.manifest.series_id)) return;
+        prepareModel(run);
+      }
     } else if (payload.event === "session_reissue") {
-      if (!observer) void handleReissueChunk(payload.manifest_id, payload.chunk_index, payload.digest);
+      if (observer) return;
+      if (controller) {
+        const run = runs.get(payload.manifest_id);
+        if (!progressionEnabled || !run || !isSeriesAuthorized(run.state.manifest.series_id)) return;
+      }
+      void handleReissueChunk(payload.manifest_id, payload.chunk_index, payload.digest);
     } else if (payload.event === "session_advance") {
       if (observer) return;
       cacheLatestRevision();
       const run = runs.get(payload.manifest_id);
+      if (controller && (!progressionEnabled || !run || !isSeriesAuthorized(run.state.manifest.series_id))) return;
       if (run && !learning && !busy && !launching && !initializing && !clearingCache && !locked && credentials) {
         void advance(run);
       }
@@ -295,6 +315,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
     if (observer || closed || clearingCache || locked || !credentials || !localStore || !mesh) return;
     const run = runs.get(manifestId);
     if (!run || run.state.lifecycle.status !== "active" || run.state.training) return;
+    if (controller && (!progressionEnabled || !isSeriesAuthorized(run.state.manifest.series_id))) return;
     const existing = await localStore.getBlob(digest);
     if (existing) {
       void controlVm.cast(sessionTarget, ["prefetch_done", digest, "ok"]);
@@ -302,12 +323,18 @@ export function createSession(onChange, { mode = "app" } = {}) {
     }
     const current = run.state.lifecycle.reissue_chunks ?? [];
     const nextChunks = [...new Set([...current, chunkIndex])].sort((a, b) => a - b);
-    await publish("lifecycle", {
+    const nextRevision = run.state.lifecycle.revision + 1;
+    const body = {
       manifest_id: manifestId,
       status: "active",
-      revision: run.state.lifecycle.revision + 1,
+      revision: nextRevision,
       reissue_chunks: nextChunks,
-    });
+    };
+    if (controller) {
+      await publishDurable(`lifecycle:${manifestId}:${nextRevision}`, "lifecycle", body);
+    } else {
+      await publish("lifecycle", body);
+    }
   }
 
   async function handlePrefetch(digest) {
@@ -370,7 +397,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       offeredBlobs.add(message.model_revision);
       selectedId ??= message.id;
       await controlVm.call(sessionTarget, ["record_message", message, peerId, receivedAt]);
-      if (source !== "local") await remember(message, run, cache);
+      if (source !== "local" && source !== "durable") await remember(message, run, cache);
       return true;
     }
 
@@ -425,7 +452,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
         if (!previous || newestFirst(candidate, previous) < 0) learnedModels.set(digest, candidate);
       }
       await controlVm.call(sessionTarget, ["record_message", message, peerId, receivedAt]);
-      if (source !== "local") await remember(message, run, cache);
+      if (source !== "local" && source !== "durable") await remember(message, run, cache);
     }
     return applied;
   }
@@ -457,11 +484,11 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   function canClearLocalCache() {
-    return Boolean(!observer && mesh && !controlFailure && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
+    return Boolean(!headless && mesh && !controlFailure && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
   }
 
   async function clearLocalCache() {
-    if (observer) throw new Error("Observer mode cannot clear the local cache.");
+    if (headless) throw new Error(`${controller ? "Controller" : "Observer"} mode cannot clear the local cache.`);
     if (!canClearLocalCache()) return;
     clearingCache = true;
     notify();
@@ -593,11 +620,11 @@ export function createSession(onChange, { mode = "app" } = {}) {
 
   async function connect(input) {
     if (closed) {
-      if (observer) throw new Error("Observer session is closed.");
+      if (headless) throw new Error(`${controller ? "Controller" : "Observer"} session is closed.`);
       return;
     }
     if (busy || authority) {
-      if (observer) throw new Error("Observer session is already initialized.");
+      if (headless) throw new Error(`${controller ? "Controller" : "Observer"} session is already initialized.`);
       return;
     }
     busy = true;
@@ -606,23 +633,24 @@ export function createSession(onChange, { mode = "app" } = {}) {
     locked = false;
     notify();
     try {
-      if (observer) {
+      if (headless) {
+        const label = controller ? "Controller" : "Observer";
         if (!input || typeof input !== "object" || Array.isArray(input)) {
-          throw new Error("Observer configuration must be an object.");
+          throw new Error(`${label} configuration must be an object.`);
         }
         const target = typeof input.room === "string" ? input.room.trim() : "";
-        if (!target) throw new Error("Observer requires a room name.");
+        if (!target) throw new Error(`${label} requires a room name.`);
         if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the swarm channel.");
         const publicKey = typeof input.admin === "string" ? input.admin.trim() : "";
         if (!publicKey) {
-          throw new Error("Observer requires the swarm’s Ed25519 public key (64 lowercase hex digits).");
+          throw new Error(`${label} requires the swarm’s Ed25519 public key (64 lowercase hex digits).`);
         }
         if (!/^[0-9a-f]{64}$/.test(publicKey)) {
           throw new Error("Enter the swarm’s Ed25519 public key (64 lowercase hex digits).");
         }
         const requestedEngine = typeof input.engineVersion === "string" ? input.engineVersion.trim() : "";
         if (!/^[0-9a-f]{64}$/.test(requestedEngine)) {
-          throw new Error("Observer requires an expected engine version (64 lowercase hex digits).");
+          throw new Error(`${label} requires an expected engine version (64 lowercase hex digits).`);
         }
         const signaling = input.signaling ?? defaults.signaling;
         if (typeof signaling !== "string" || !signaling.trim()) {
@@ -631,7 +659,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
         const ice = input.ice ?? "";
         if (typeof ice !== "string") throw new Error("ICE servers must be a JSON array");
         let inviteToken = null;
-        if (input.invite !== undefined && input.invite !== null) {
+        if (observer && input.invite !== undefined && input.invite !== null) {
           if (typeof input.invite !== "string" || !input.invite.trim() || /\s/.test(input.invite)) {
             throw new Error("Observer invite must be a non-empty token string.");
           }
@@ -639,18 +667,34 @@ export function createSession(onChange, { mode = "app" } = {}) {
         }
         const resolved = roomSettings(signaling, target, ice, defaults, admissionToken);
         const loadedVersion = await engineVersionPromise;
-        if (closed) throw new Error("Observer session is closed.");
+        if (closed) throw new Error(`${label} session is closed.`);
         if (!loadedVersion) throw new Error("Engine version metadata is unavailable.");
         if (loadedVersion !== requestedEngine) {
           throw new Error(`Engine version mismatch: expected ${requestedEngine}, loaded ${loadedVersion}.`);
         }
-        const pin = await pinAuthority(target, publicKey);
-        if (closed) throw new Error("Observer session is closed.");
-        workerToken = inviteToken;
-        settings = resolved;
-        authority = pin;
-        credentials = undefined;
-        expectedEngineVersion = requestedEngine;
+        if (controller) {
+          const access = await strictRoomCredentials(resolved.url.origin, target, publicKey);
+          if (closed) throw new Error("Controller session is closed.");
+          authorizedSeries = new Set(
+            Array.isArray(input.authorizedSeries)
+              ? input.authorizedSeries.filter((s) => typeof s === "string" && s.length > 0)
+              : [],
+          );
+          progressionEnabled = false;
+          workerToken = undefined;
+          settings = resolved;
+          authority = access.pin;
+          credentials = access;
+          expectedEngineVersion = requestedEngine;
+        } else {
+          const pin = await pinAuthority(target, publicKey);
+          if (closed) throw new Error("Observer session is closed.");
+          workerToken = inviteToken;
+          settings = resolved;
+          authority = pin;
+          credentials = undefined;
+          expectedEngineVersion = requestedEngine;
+        }
       } else {
         const target = input.room || defaultRoom;
         if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the swarm channel.");
@@ -737,10 +781,14 @@ export function createSession(onChange, { mode = "app" } = {}) {
           vm.deinit();
           throw new Error(`Popcorn replica configuration failed: ${configured?.error ?? "unknown"}`);
         }
-        await vm.call(sessionTarget, ["configure", { can_sign: !observer && Boolean(credentials), auto_tick: !observer }], { timeoutMs: 10_000 });
+        await vm.call(sessionTarget, ["configure", {
+          can_sign: !observer && Boolean(credentials),
+          auto_tick: !headless,
+          ...(controller ? { authorized_series: [...authorizedSeries] } : {}),
+        }], { timeoutMs: 10_000 });
         if (closed) {
           vm.deinit();
-          if (observer) throw new Error("Observer session is closed.");
+          if (headless) throw new Error(`${controller ? "Controller" : "Observer"} session is closed.`);
           return;
         }
         unsubscribeSession = vm.onEvent(handleOtpSessionEvent);
@@ -791,19 +839,19 @@ export function createSession(onChange, { mode = "app" } = {}) {
     } catch (reason) {
       error = reason.message;
       if (closed) releaseRuntime();
-      if (observer) throw reason;
+      if (headless) throw reason;
     } finally {
       busy = false;
       connecting = false;
       notify();
     }
-    if (!observer && !closed && !controlFailure && !locked && credentials && mesh && engineVersion) {
+    if (!headless && !closed && !controlFailure && !locked && credentials && mesh && engineVersion) {
       void reconcileFinalComparisons();
     }
   }
 
   async function start(count) {
-    if (observer) throw new Error("Observer mode cannot start compute workers.");
+    if (headless) throw new Error(`${controller ? "Controller" : "Observer"} mode cannot start compute workers.`);
     if (controlFailure || initializing || compute || !settings || locked || clearingCache || (busy && !workerInvite)) return;
     if (!Number.isInteger(count) || count < 1 || count > initialWorkerSlots.max) return;
     error = "";
@@ -849,6 +897,195 @@ export function createSession(onChange, { mode = "app" } = {}) {
     computeEngine = undefined;
     await drainMesh();
     openMesh();
+  }
+
+  function existingExactOrConflict(message) {
+    if (message.type === "manifest") {
+      const existing = runs.get(message.id)?.state.manifest;
+      if (!existing) return { state: "absent" };
+      if (existing.signature === message.signature && existing.created_at === message.created_at) {
+        return { state: "exact", existing };
+      }
+      return { state: "conflict", existing };
+    }
+    if (message.type === "training") {
+      const existing = runs.get(message.manifest_id)?.state.training;
+      if (!existing) return { state: "absent" };
+      if (existing.signature === message.signature && existing.completed_at === message.completed_at) {
+        return { state: "exact", existing };
+      }
+      return { state: "conflict", existing };
+    }
+    if (message.type === "lifecycle") {
+      const existing = runs.get(message.manifest_id)?.state.lifecycle;
+      if (!existing || existing.revision < message.revision) return { state: "absent" };
+      if (existing.revision === message.revision && existing.signature === message.signature) {
+        return { state: "exact", existing };
+      }
+      return { state: "conflict", existing };
+    }
+    return { state: "absent" };
+  }
+
+  async function publishDurable(transitionKey, type, body, { check, faultHook } = {}) {
+    if (observer) throw new Error("Observer mode cannot sign or publish swarm records.");
+    if (!mesh || !credentials || !localStore || locked || closed || controlFailure || clearingCache) {
+      return {
+        status: "uncertain",
+        code: "SESSION_UNAVAILABLE",
+        message: "Controller session is not ready to publish.",
+        durableLocal: false,
+      };
+    }
+    const channel = mesh;
+    return await channel.enqueue(async () => {
+      if (closed || controlFailure || locked || clearingCache || channel !== mesh) {
+        return {
+          status: "uncertain",
+          code: "SESSION_UNAVAILABLE",
+          message: "Controller session changed before publication.",
+          durableLocal: false,
+        };
+      }
+      let message;
+      let reusedOutbox = false;
+      try {
+        const existingOutbox = await localStore.getOutboxRecord(transitionKey);
+        if (existingOutbox?.message) {
+          message = existingOutbox.message;
+          reusedOutbox = true;
+        } else {
+          check?.();
+          if (faultHook === "before_outbox_write") {
+            throw new Error("Injected storage failure before durable outbox write.");
+          }
+          const signed = await signAdmin(type, body, authority.room, credentials.privateKey);
+          const stored = await localStore.putOutboxRecord(transitionKey, signed);
+          message = stored.record.message;
+          reusedOutbox = !stored.written;
+        }
+      } catch (reason) {
+        error = reason?.message ?? "Failed to persist signed record to controller outbox.";
+        notify();
+        return {
+          status: "uncertain",
+          code: "STORAGE_FAILURE",
+          message: error,
+          durableLocal: false,
+        };
+      }
+
+      if (faultHook === "after_outbox_before_apply") {
+        return {
+          status: "uncertain",
+          code: "INJECTED_INTERRUPTION",
+          message: "Injected interruption after durable outbox write and before replica application.",
+          durableLocal: false,
+          outboxStored: true,
+          reusedOutbox,
+          signedRecord: message,
+        };
+      }
+
+      const preCheck = existingExactOrConflict(message);
+      if (preCheck.state === "conflict") {
+        return {
+          status: "rejected",
+          code: "SIGNATURE_CONFLICT",
+          message: `Replica already holds a conflicting signed ${message.type} record for ${message.id ?? message.manifest_id}.`,
+          durableLocal: false,
+          reusedOutbox,
+          signedRecord: message,
+          existingRecord: preCheck.existing,
+        };
+      }
+
+      let appliedStatus = "applied";
+      if (preCheck.state === "exact") {
+        appliedStatus = "already_applied_exact";
+      } else {
+        try {
+          const applied = await apply(message, "durable");
+          if (!applied) {
+            const postCheck = existingExactOrConflict(message);
+            if (postCheck.state === "exact") {
+              appliedStatus = "already_applied_exact";
+            } else {
+              return {
+                status: "rejected",
+                code: postCheck.state === "conflict" ? "SIGNATURE_CONFLICT" : "REPLICA_REJECTED",
+                message: `Replica rejected signed ${message.type} record for ${message.id ?? message.manifest_id}.`,
+                durableLocal: false,
+                reusedOutbox,
+                signedRecord: message,
+              };
+            }
+          }
+        } catch (reason) {
+          return {
+            status: "rejected",
+            code: "REPLICA_REJECTED",
+            message: reason?.message ?? "Replica rejected signed record.",
+            durableLocal: false,
+            reusedOutbox,
+            signedRecord: message,
+          };
+        }
+      }
+
+      try {
+        await localStore.persist([message]);
+        if (message.type === "manifest") {
+          cachedManifests.add(message.id);
+          if (message.phase !== "eval" && !(message.round > 1)) selectedId = message.id;
+        }
+        localStorageStatus = "Browser cache active.";
+      } catch (reason) {
+        const msg = reason?.message ?? "Failed to durably persist signed record to tier1 storage.";
+        localStorageStatus = `Browser cache write failed: ${msg}`;
+        notify();
+        return {
+          status: "uncertain",
+          code: "STORAGE_FAILURE",
+          message: msg,
+          durableLocal: false,
+          outboxStored: true,
+          reusedOutbox,
+          signedRecord: message,
+        };
+      }
+
+      if (faultHook === "after_apply_before_broadcast") {
+        notify();
+        return {
+          status: "uncertain",
+          code: "INJECTED_INTERRUPTION",
+          message: "Injected interruption after durable local apply and before peer broadcast.",
+          durableLocal: true,
+          reusedOutbox,
+          signedRecord: message,
+          remoteReceipt: {
+            broadcastAttempted: false,
+            readyPeerCount: channel.ready.size,
+            confirmedByPeer: false,
+          },
+        };
+      }
+
+      channel.broadcast(message);
+      notify();
+      return {
+        status: appliedStatus,
+        durableLocal: true,
+        reusedOutbox,
+        signedRecord: message,
+        remoteReceipt: {
+          broadcastAttempted: true,
+          readyPeerCount: channel.ready.size,
+          confirmedByPeer: false,
+        },
+      };
+    });
   }
 
   async function publish(type, body, check) {
@@ -921,7 +1158,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   let reconcilingFinal = false;
 
   async function reconcileFinalComparisons() {
-    if (observer || reconcilingFinal || !credentials || locked || closed || controlFailure || !mesh || !engineVersion) return;
+    if (headless || reconcilingFinal || !credentials || locked || closed || controlFailure || !mesh || !engineVersion) return;
     reconcilingFinal = true;
     try {
       let conflictMessage = "";
@@ -961,7 +1198,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   async function reserveFinalPanel(seriesId, panelConfig) {
-    if (observer) throw new Error("Observer mode cannot reserve a final panel.");
+    if (headless) throw new Error(`${controller ? "Controller" : "Observer"} mode cannot reserve a final panel.`);
     if (!credentials || locked) throw new Error("Only the swarm admin can reserve a final panel.");
     if (closed || !localStore || busy || launching || initializing || clearingCache) {
       throw new Error("The swarm is busy. Try again in a moment.");
@@ -1001,7 +1238,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   async function startFinalComparison(seriesId, { baselineRevision, candidateRevision }) {
-    if (observer) throw new Error("Observer mode cannot start a final comparison.");
+    if (headless) throw new Error(`${controller ? "Controller" : "Observer"} mode cannot start a final comparison.`);
     if (!credentials || locked) throw new Error("Only the swarm admin can start a final comparison.");
     if (closed || !mesh || !localStore || !engineVersion || busy || launching || initializing || clearingCache) {
       throw new Error("The swarm is busy. Try again in a moment.");
@@ -1264,7 +1501,18 @@ export function createSession(onChange, { mode = "app" } = {}) {
     if (observer || !credentials) return;
     const { state } = run;
     const { id, series_id, round, rounds, start_seed, chunk_count, eval_runs, eval_start_seed } = state.manifest;
+    if (controller && (!progressionEnabled || !isSeriesAuthorized(series_id))) return;
     const current = () => !closed && !clearingCache && runs.get(id) === run;
+    const publishStep = async (transitionKey, type, body, pendingLabel) => {
+      if (controller) {
+        const res = await publishDurable(transitionKey, type, body);
+        if (res.status !== "applied" && res.status !== "already_applied_exact") {
+          throw new Error(res.message || pendingLabel);
+        }
+        return;
+      }
+      if (!await publish(type, body)) throw new Error(error || pendingLabel);
+    };
     learning = { run, status: `Gathering experience for Round ${round}…` };
     run.trainingError = undefined;
     run.waitingForExperience = undefined;
@@ -1311,21 +1559,21 @@ export function createSession(onChange, { mode = "app" } = {}) {
         const model_revision = await localStore.putBlob(bytes);
         report.analytics_revision = await localStore.putBlob(analyticsBytes);
         if (!current()) return;
-        if (!await publish("training", { manifest_id: id, model_revision, ...report })) throw new Error(error || "Training report pending");
+        await publishStep(`training:${id}`, "training", { manifest_id: id, model_revision, ...report }, "Training report pending");
       }
       const { type, protocol_version, room, signature, created_at, ...fields } = state.manifest;
       const next = { ...fields, model_revision: state.training.model_revision };
       const evaluation = evalId(series_id, round);
       if (current() && eval_runs && !runs.has(evaluation)) {
-        if (!await publish("manifest", {
+        await publishStep(`manifest:${evaluation}`, "manifest", {
           ...next, id: evaluation, phase: "eval", start_seed: eval_start_seed, chunk_count: eval_runs,
-        })) throw new Error(error || "Evaluation manifest pending");
+        }, "Evaluation manifest pending");
       }
       const nextRound = roundId(series_id, round + 1);
       if (current() && round < rounds && !runs.has(nextRound)) {
-        if (!await publish("manifest", {
+        await publishStep(`manifest:${nextRound}`, "manifest", {
           ...next, id: nextRound, round: round + 1, start_seed: start_seed + chunk_count,
-        })) throw new Error(error || "Next round manifest pending");
+        }, "Next round manifest pending");
       }
       if (current()) {
         run.advanceStatus = undefined;
@@ -1354,7 +1602,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   async function invite() {
-    if (observer) throw new Error("Observer mode cannot sign invites.");
+    if (headless) throw new Error(`${controller ? "Controller" : "Observer"} mode cannot sign invites.`);
     if (!credentials) return "";
     const link = new URL("/", location.origin);
     link.searchParams.set("mode", "worker");
@@ -1370,7 +1618,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   async function importKey(file) {
-    if (observer) throw new Error("Observer mode cannot import an admin key.");
+    if (headless) throw new Error(`${controller ? "Controller" : "Observer"} mode cannot import an admin key.`);
     try {
       if (!file || file.size > 4096) throw new Error("Invalid admin key backup.");
       const imported = await importBackup(JSON.parse(await file.text()));
@@ -1411,7 +1659,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor, onProgress, kind = "replay" } = {}) {
-    if (observer) return Promise.reject(new Error("Observer mode does not support replay operations."));
+    if (headless) return Promise.reject(new Error(`${controller ? "Controller" : "Observer"} mode does not support replay operations.`));
     const active = signal ? AbortSignal.any([signal, replaySession.signal]) : replaySession.signal;
     const started = performance.now();
     const progress = (status) => {
@@ -1526,8 +1774,105 @@ export function createSession(onChange, { mode = "app" } = {}) {
       return JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest, { kind: "analytics" })));
     },
     backup: () => {
-      if (observer) throw new Error("Observer mode has no admin key backup.");
+      if (headless) throw new Error(`${controller ? "Controller" : "Observer"} mode has no admin key backup export.`);
       return exportBackup(credentials);
+    },
+    async setAuthorizedSeries(seriesIds) {
+      if (!controller) throw new Error("Only controller sessions support setAuthorizedSeries.");
+      if (closed || controlFailure || !controlVm) throw new Error("Controller session is not ready.");
+      authorizedSeries = new Set(
+        Array.isArray(seriesIds) ? seriesIds.filter((s) => typeof s === "string" && s.length > 0) : [],
+      );
+      await controlVm.call(sessionTarget, ["set_authorized_series", [...authorizedSeries]], { timeoutMs: 5000 });
+      notify();
+      return [...authorizedSeries].sort();
+    },
+    async enableProgression(enabled) {
+      if (!controller) throw new Error("Only controller sessions support enableProgression.");
+      if (closed || controlFailure || !controlVm) throw new Error("Controller session is not ready.");
+      progressionEnabled = Boolean(enabled);
+      await controlVm.call(sessionTarget, ["set_auto_tick", progressionEnabled], { timeoutMs: 5000 });
+      notify();
+      return progressionEnabled;
+    },
+    async prepareAndPublishLaunch({ seriesId, config, faultHook } = {}) {
+      if (!controller) throw new Error("Only controller sessions support prepareAndPublishLaunch.");
+      if (closed || controlFailure || !mesh || !credentials || !localStore || !engineVersion || locked || clearingCache) {
+        const err = new Error("Controller session is not ready to publish.");
+        err.code = "SESSION_UNAVAILABLE";
+        throw err;
+      }
+      if (typeof seriesId !== "string" || !seriesId.trim()) {
+        const err = new Error("Controller launch requires a non-empty seriesId.");
+        err.code = "INVALID_LAUNCH_CONFIG";
+        throw err;
+      }
+      const manifestId = roundId(seriesId, 1);
+      const transitionKey = `manifest:${manifestId}`;
+      const existingOutbox = await localStore.getOutboxRecord(transitionKey);
+      if (existingOutbox?.message) {
+        return await publishDurable(transitionKey, "manifest", existingOutbox.message, { faultHook });
+      }
+      const experiments = [...runs.values()].map(({ state }) => state);
+      const manifest = await prepareLaunchManifest({
+        config,
+        id: seriesId,
+        engineVersion,
+        revisions: revisions(),
+        learnedModels,
+        experiments,
+        strictResumeArchitecture: true,
+        requireConcreteCheckpoint: true,
+        createFreshCheckpoint: async (initSeed, architecture) => {
+          const bytes = freshCampaignModel(initSeed, campaignSchemaFor(architecture));
+          return await localStore.putBlob(bytes);
+        },
+        loadLearnedCheckpoint: async (revision) => {
+          try {
+            await loadLearnedModel(revision, { startTimeoutMs: mesh.ready.size ? prefetchStartTimeout : 0 });
+          } catch (reason) {
+            const msg = reason?.message ?? "Checkpoint bytes failed verification.";
+            const isValidation = /Adam state|magic|schema|mismatch|invalid|corrupt|decode|version/i.test(msg);
+            const err = new Error(`Checkpoint ${revision.digest.slice(0, 8)} ${isValidation ? "failed validation" : "is unavailable"}: ${msg}`);
+            err.code = isValidation ? "CHECKPOINT_INVALID" : "CHECKPOINT_UNAVAILABLE";
+            err.field = "starting";
+            throw err;
+          }
+        },
+      });
+      return await publishDurable(transitionKey, "manifest", manifest, { faultHook });
+    },
+    async reconcileLaunch({ manifestId, faultHook } = {}) {
+      if (!controller) throw new Error("Only controller sessions support reconcileLaunch.");
+      if (closed || controlFailure || !mesh || !credentials || !localStore) {
+        return { status: "uncertain", code: "SESSION_UNAVAILABLE", durableLocal: false };
+      }
+      const transitionKey = `manifest:${manifestId}`;
+      const outbox = await localStore.getOutboxRecord(transitionKey);
+      if (outbox?.message) {
+        return await publishDurable(transitionKey, "manifest", outbox.message, { faultHook });
+      }
+      const existing = runs.get(manifestId)?.state.manifest;
+      if (existing) {
+        return {
+          status: "reconciled_from_replica",
+          durableLocal: true,
+          reusedOutbox: false,
+          signedRecord: existing,
+          remoteReceipt: {
+            broadcastAttempted: false,
+            readyPeerCount: mesh.ready.size,
+            confirmedByPeer: mesh.ready.size > 0,
+          },
+        };
+      }
+      return {
+        status: "absent",
+        durableLocal: false,
+        reusedOutbox: false,
+        readyPeerCount: mesh.ready.size,
+        receivedSyncBatches: mesh.receivedSyncBatches ?? 0,
+      };
     },
     close: () => {
       if (closed) return;

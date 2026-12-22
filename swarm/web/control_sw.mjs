@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 export function controlServiceWorker(shellAssets, engineVersion, observerBootAssets = []) {
   const shell = [...new Set([
-    "/index.html", "/control.html", "/swarm.html", "/observer.html", "/manifest.webmanifest",
+    "/index.html", "/control.html", "/swarm.html", "/observer.html", "/controller.html", "/manifest.webmanifest",
     "/control-192.png", "/control-512.png", "/engine-version.json",
     ...shellAssets.map((asset) => `/assets/${asset}`),
     ...observerBootAssets.map((asset) => (asset.startsWith("/") ? asset : `/${asset}`)),

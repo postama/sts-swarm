@@ -58,7 +58,7 @@ try {
 `);
 
   const shellAssets = (await readdir(join(staging, "assets")))
-    .filter((asset) => asset.startsWith("index-") || asset.startsWith("observer-") || asset.startsWith("session-"))
+    .filter((asset) => asset.startsWith("index-") || asset.startsWith("observer-") || asset.startsWith("controller-") || asset.startsWith("session-"))
     .sort();
   const observerBootAssets = ["/control_vm.mjs", ...(await cookedAssets()).map((asset) => `/${asset}`)];
   await writeFile(join(staging, "control-sw.js"), controlServiceWorker(shellAssets, engineVersion, observerBootAssets));

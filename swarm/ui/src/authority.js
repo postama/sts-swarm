@@ -33,6 +33,48 @@ export async function exportBackup({ pin, privateKey }) {
   };
 }
 
+export async function strictRoomCredentials(origin, room, publicKey) {
+  if (!validRoom(room)) {
+    const err = new Error("Invalid swarm channel.");
+    err.code = "INVALID_CONFIG";
+    throw err;
+  }
+  if (typeof publicKey !== "string" || !/^[0-9a-f]{64}(?![\s\S])/.test(publicKey)) {
+    const err = new Error("Controller requires the swarm's Ed25519 public key (64 lowercase hex digits).");
+    err.code = "INVALID_CONFIG";
+    throw err;
+  }
+  const storageKey = keyStorage(origin, room);
+  const raw = localStorage.getItem(storageKey);
+  if (!raw) {
+    const err = new Error(
+      `Controller admin key is not provisioned for room '${room}' on ${origin}. Run 'spire swarm provision-controller' first.`,
+    );
+    err.code = "KEY_MISSING";
+    throw err;
+  }
+  let saved;
+  try {
+    saved = JSON.parse(raw);
+  } catch {
+    const err = new Error("Provisioned controller admin key backup is corrupt.");
+    err.code = "KEY_MISMATCH";
+    throw err;
+  }
+  if (!saved || typeof saved !== "object" || saved.room !== room || saved.publicKey !== publicKey) {
+    const err = new Error("Provisioned controller admin key does not match the configured room or public key.");
+    err.code = "KEY_MISMATCH";
+    throw err;
+  }
+  try {
+    return await importBackup(saved);
+  } catch (reason) {
+    const err = new Error(reason?.message || "Provisioned controller admin key failed verification.");
+    err.code = "KEY_MISMATCH";
+    throw err;
+  }
+}
+
 export async function roomCredentials(origin, room, publicKey) {
   const storageKey = keyStorage(origin, room);
   const prepare = async () => {
