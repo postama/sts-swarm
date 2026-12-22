@@ -270,11 +270,71 @@ invite. Select Chrome with `chrome` in the config, `--chrome PATH`, or
   are unreachable.
 - **Crash recovery:** Profile ownership is enforced on the canonical resolved
   profile path (including symlinks). If a daemon crashes and leaves a stale lock
-  or dead socket, the next `start` or `stop` probes the socket and verifies the
-  recorded PID before reclaiming the stale lock/socket—never deleting a live
-  socket or terminating a foreign process. A normal `stop` closes the observer,
-  waits for Chrome to exit, removes `run/d.sock` and locks, and preserves the
-  profile for future starts.
+  or dead socket, `start`, recovery, and `stop` share one exclusive state-lock
+  ownership path: the process probes the socket and verifies the recorded PID,
+  reclaims the stale lock inode, and removes a stale socket only after holding
+  exclusive ownership of the state lock—never deleting a live socket or
+  terminating a foreign process. A normal `stop` closes the observer, waits for
+  Chrome to exit, removes `run/d.sock` and locks, and preserves the profile for
+  future starts.
+
+#### Read-only experiment reports
+
+With the observer daemon running (online or after a cache-only offline restart),
+query series summaries, round-level progress, and paired held-out comparisons
+without dumping the raw replica:
+
+```sh
+./swarm/bin/spire experiments list --limit 3 --state-dir /tmp/spire-obs --json
+./swarm/bin/spire experiments show SERIES --state-dir /tmp/spire-obs --json
+./swarm/bin/spire experiments show SERIES --limit 20 --before-round 41 --state-dir /tmp/spire-obs --json
+./swarm/bin/spire rounds compare SERIES 2 3 --state-dir /tmp/spire-obs --json
+./swarm/bin/spire rounds compare SERIES 2 3 --seed 1000000 --state-dir /tmp/spire-obs --json
+```
+
+- **Ordering & pagination:** `experiments list` groups distinct series and
+  orders them by latest known activity derived strictly from persisted
+  `manifest.created_at` and `training.completed_at` timestamps (with
+  deterministic tie-breaking) before applying `--limit` (default `20`, max
+  `100`). `experiments show` returns a bounded window of the latest observed
+  rounds (default `--limit 20`, max `50`) and paginates backward with
+  `--before-round NEXT_BEFORE_ROUND`, reporting `returned`,
+  `totalObservedRounds`, `hasMore`, and `nextBeforeRound`.
+- **Finding a regression using only CLI evidence:**
+  1. Run `spire experiments list --limit 3 --json` to inspect the three most
+     recently active series, their planned vs. observed progress, and their
+     latest completed development held-out evaluation.
+  2. Run `spire experiments show <SERIES> --json` on each series to inspect
+     training summaries/losses separately from held-out evaluations, identify
+     missing rounds, missing training reports, in-progress evaluations,
+     `eval_runs: 0` (not scheduled) configs, checkpoint provenance, any
+     separately reserved `finalPanel`, and the `eligibleBaseline` pair.
+  3. Run `spire rounds compare <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> --json`
+     to compare compatible completed development evaluations (direction is
+     comparison minus baseline), checking overall and per-character mean floor
+     deltas, 95% Student-*t* confidence intervals, and right-censored cap
+     counts. Add `--seed <SEED>` to inspect an individual matched seed row
+     without altering the aggregate population.
+
+#### Repeatable three-series review fixture
+
+To expose the local signed three-series fixture (`series-alpha-regression` with
+a Round 2 → Round 3 held-out regression and reserved final panel,
+`series-beta-sparse` with a round gap, missing training report, partial eval,
+and incompatible eval, `series-gamma-noeval` with `eval_runs: 0` and resume
+provenance, plus older `series-delta-older`) to an independent reviewer:
+
+```sh
+cd swarm
+node web/report_fixture_server.mjs --skip-build --dir /tmp/spire-review-fixture
+```
+
+The command prints ready-to-run `spire swarm start` and report commands pointing
+at `/tmp/spire-review-fixture/observer.json` and `/tmp/spire-review-fixture/state`.
+Once the observer daemon is started and synced (`spire swarm status --state-dir /tmp/spire-review-fixture/state --json`),
+a separate fresh agent conversation can be evaluated with:
+
+> Review the last three observed experiments, investigate any regressions, and recommend the next run. Use only the spire CLI. Cite the series IDs and rounds you rely on, keep training and held-out evidence distinct, and explain what missing or capped evidence lets you conclude.
 
 ## Pure-AlphaZero Browser Benchmarks & Parity
 
@@ -297,7 +357,11 @@ Run from `swarm/` (headless suites require local Chrome or Chromium; set
 node web/build_deploy.mjs
 MIX_OS_CONCURRENCY_LOCK=0 mix test
 MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
-node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
+node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js cli/*.test.mjs
+node web/observer_test.mjs --headless --skip-build
+node web/observer_daemon_test.mjs --headless --skip-build
+node web/paired_report_test.mjs --headless --skip-build
+node web/report_cli_test.mjs --headless --skip-build
 node web/control_test.mjs --headless --skip-build
 node web/swarm_workspace_test.mjs --headless --skip-build
 node web/resilience_test.mjs --headless --skip-build
