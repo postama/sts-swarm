@@ -319,11 +319,7 @@ pub trait CampaignDriver {
     type StrategicRecord;
     type TacticalRecord;
 
-    fn on_strategic_frame(
-        &mut self,
-        _run: &Run,
-        _frame: &StrategicFrame,
-    ) -> Result<(), String> {
+    fn on_strategic_frame(&mut self, _run: &Run, _frame: &StrategicFrame) -> Result<(), String> {
         Ok(())
     }
 
@@ -394,11 +390,7 @@ impl CampaignDriver for ModelCampaignDriver<'_> {
     type StrategicRecord = PreparedFrame;
     type TacticalRecord = PreparedFrame;
 
-    fn on_strategic_frame(
-        &mut self,
-        _run: &Run,
-        _frame: &StrategicFrame,
-    ) -> Result<(), String> {
+    fn on_strategic_frame(&mut self, _run: &Run, _frame: &StrategicFrame) -> Result<(), String> {
         Ok(())
     }
 
@@ -575,11 +567,7 @@ impl CampaignDriver for NoopDriver {
     type StrategicRecord = ();
     type TacticalRecord = ();
 
-    fn on_strategic_frame(
-        &mut self,
-        _run: &Run,
-        _frame: &StrategicFrame,
-    ) -> Result<(), String> {
+    fn on_strategic_frame(&mut self, _run: &Run, _frame: &StrategicFrame) -> Result<(), String> {
         Ok(())
     }
 
@@ -1976,7 +1964,10 @@ mod tests {
             zones.draw,
             "draw pile order should differ after reversal"
         );
-        permuted.state.put_zones(&permuted.player.clone(), zones).unwrap();
+        permuted
+            .state
+            .put_zones(&permuted.player.clone(), zones)
+            .unwrap();
 
         let mut memo = TriggerMemo::new();
         let (k1, _) = combat_obs_key(&c, cache, &mut memo).unwrap();

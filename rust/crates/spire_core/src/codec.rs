@@ -7819,8 +7819,7 @@ mod tests {
     #[test]
     fn golden_codec_v1_completes_all_16_run_kinds_bit_for_bit() {
         let golden: Value =
-            serde_json::from_str(include_str!("../tests/fixtures/codec_v1.json"))
-                .unwrap();
+            serde_json::from_str(include_str!("../tests/fixtures/codec_v1.json")).unwrap();
 
         let item_act_canonical = serde_json::to_string(&golden["run_item_action"]).unwrap();
         let item_act = decode_run_item_action(&item_act_canonical).unwrap();
@@ -7845,8 +7844,7 @@ mod tests {
     #[test]
     fn run_codec_defaults_and_retired_field_rejections_and_populated_roundtrips() {
         let golden: Value =
-            serde_json::from_str(include_str!("../tests/fixtures/codec_v1.json"))
-                .unwrap();
+            serde_json::from_str(include_str!("../tests/fixtures/codec_v1.json")).unwrap();
 
         // Retired fields in run_items
         for (field, bad_val) in [

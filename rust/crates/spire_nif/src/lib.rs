@@ -30,8 +30,9 @@ use spire_core::tensor::{
 fn catalog() -> Result<Arc<BoardGameCatalog>, String> {
     static CATALOG: OnceLock<Result<Arc<BoardGameCatalog>, String>> = OnceLock::new();
     match CATALOG.get_or_init(|| {
-        let cat = BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
-            .map_err(|e| e.to_string())?;
+        let cat =
+            BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
+                .map_err(|e| e.to_string())?;
         let arc = Arc::new(cat);
         let _ = StaticObservationCache::init_global(&arc)?;
         Ok(arc)
@@ -427,7 +428,12 @@ fn pack_batch_nif<'a>(
 
     let (t_len, tokens_vec, token_owners_vec, token_numbers_vec) = if batch.token_owners.is_empty()
     {
-        (1usize, vec![0i32; 3], vec![0i32; 1], vec![0.0f32; TOKEN_NUMBER_WIDTH])
+        (
+            1usize,
+            vec![0i32; 3],
+            vec![0i32; 1],
+            vec![0.0f32; TOKEN_NUMBER_WIDTH],
+        )
     } else {
         (
             batch.token_owners.len(),
@@ -608,7 +614,9 @@ fn tactical_collect_seed_nif<'a>(
         let cases = tactical_cases(&cat, TacticalSuite::ActOne, &[seed])?;
         let mut out = Vec::with_capacity(cases.len());
         for test_case in &cases {
-            out.push(tactical_collect_episode(&cat, test_case, &model, &search, limit, false)?);
+            out.push(tactical_collect_episode(
+                &cat, test_case, &model, &search, limit, false,
+            )?);
         }
         Ok(out)
     })
@@ -671,7 +679,9 @@ fn tactical_evaluate_seed_nif<'a>(
 ) -> NifResult<Vec<TacticalEvalRowTerm>> {
     let parsed_suite = TacticalSuite::from_str(&suite).map_err(to_nif_err)?;
     let parsed_model = match policy_mode.as_str() {
-        "direct_policy" | "mcts" => Some(parse_model(&model_cfg_json, &weights).map_err(to_nif_err)?),
+        "direct_policy" | "mcts" => {
+            Some(parse_model(&model_cfg_json, &weights).map_err(to_nif_err)?)
+        }
         _ => None,
     };
     let parsed_search = if policy_mode == "mcts" {
@@ -758,8 +768,7 @@ fn strategic_collect_episode_nif<'a>(
     collect: bool,
 ) -> NifResult<StrategicEpisodeTerm<'a>> {
     let recipe = parse_recipe(&recipe_json).map_err(to_nif_err)?;
-    let tactical_model =
-        parse_model(&tactical_cfg_json, &tactical_weights).map_err(to_nif_err)?;
+    let tactical_model = parse_model(&tactical_cfg_json, &tactical_weights).map_err(to_nif_err)?;
     let search = parse_search(&search_cfg_json).map_err(to_nif_err)?;
 
     let strategic_model = match strategic_mode.as_str() {
@@ -885,8 +894,7 @@ fn strategic_export_frames_nif<'a>(
     tactical_cfg_json: String,
     tactical_weights: Binary<'a>,
 ) -> NifResult<Vec<StrategicExportFrameTerm<'a>>> {
-    let tactical_model =
-        parse_model(&tactical_cfg_json, &tactical_weights).map_err(to_nif_err)?;
+    let tactical_model = parse_model(&tactical_cfg_json, &tactical_weights).map_err(to_nif_err)?;
     let frames = run_with_large_stack(move || {
         let cat = catalog()?;
         strategic_export_frames(cat, &tactical_model)

@@ -437,9 +437,7 @@ where
         ),
         SearchBoundary::Suspended => {
             if suspended_hops >= MAX_CONSECUTIVE_SUSPENSIONS {
-                return Err(
-                    "exceeded consecutive combat suspension limit during search".to_owned()
-                );
+                return Err("exceeded consecutive combat suspension limit during search".to_owned());
             }
             let resumed = resume_suspended_combat(combat)?;
             visit_direct(
@@ -487,15 +485,7 @@ where
                 tree.insert(key, updated);
                 Ok(value)
             } else {
-                expand_node(
-                    &combat,
-                    key,
-                    tree,
-                    guide,
-                    local_rng,
-                    cache,
-                    frame_options,
-                )
+                expand_node(&combat, key, tree, guide, local_rng, cache, frame_options)
             }
         }
         SearchBoundary::Decision { key } => {
@@ -558,15 +548,7 @@ where
                 tree.insert(key, updated);
                 Ok(value)
             } else {
-                expand_node(
-                    &combat,
-                    key,
-                    tree,
-                    guide,
-                    local_rng,
-                    cache,
-                    frame_options,
-                )
+                expand_node(&combat, key, tree, guide, local_rng, cache, frame_options)
             }
         }
     }
@@ -1202,7 +1184,12 @@ mod tests {
         let mut win_tree = HashMap::new();
         win_tree.insert(
             win_root_key,
-            make_node(&win_frame.actions, &win_priors, [0.5, 0.5], &mut Rng::new(3)),
+            make_node(
+                &win_frame.actions,
+                &win_priors,
+                [0.5, 0.5],
+                &mut Rng::new(3),
+            ),
         );
         let mut dummy_guide = |_c: &Combat,
                                actions: &[CombatActionRef],
@@ -1427,9 +1414,7 @@ mod tests {
         let extra_potions: Vec<crate::catalog::Potion> = cat
             .potions
             .values()
-            .filter(|p| {
-                p.key != p_fire.key && p.key != p_block.key && p.key != p_swift.key
-            })
+            .filter(|p| p.key != p_fire.key && p.key != p_block.key && p.key != p_swift.key)
             .take(2)
             .cloned()
             .collect();

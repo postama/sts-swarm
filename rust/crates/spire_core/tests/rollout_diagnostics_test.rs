@@ -305,8 +305,13 @@ fn repeated_public_combat_state_detected_and_distinguished_from_progress() {
         },
         potion_pool: Some(potion_pool),
     };
-    let progress_res =
-        run_campaign_loop(progress_run, Rng::new(7), &mut progress_driver, &progress_cfg).unwrap();
+    let progress_res = run_campaign_loop(
+        progress_run,
+        Rng::new(7),
+        &mut progress_driver,
+        &progress_cfg,
+    )
+    .unwrap();
     let pd = progress_res.diagnostics;
     assert_eq!(pd.total_steps(), progress_res.steps as u64);
     assert!(
@@ -378,8 +383,14 @@ fn belief_fallback_classification_at_generation_trained_and_unfinished() {
     assert_eq!(cd.run_phase, RunPhase::Combat);
     assert!(cd.combat_phase.is_some());
     assert!(cd.tactical.belief_fallback > 0);
-    assert_eq!(cd.tactical.belief_fallback, capped_res.preview_fallbacks as u64);
-    assert_eq!(cd.tactical.unfinished_belief_fallback, cd.tactical.belief_fallback);
+    assert_eq!(
+        cd.tactical.belief_fallback,
+        capped_res.preview_fallbacks as u64
+    );
+    assert_eq!(
+        cd.tactical.unfinished_belief_fallback,
+        cd.tactical.belief_fallback
+    );
     assert_eq!(cd.tactical.trained_belief_fallback, 0);
     assert_eq!(cd.total_steps(), capped_res.steps as u64);
 
@@ -404,13 +415,19 @@ fn belief_fallback_classification_at_generation_trained_and_unfinished() {
     };
     let done_res = run_campaign_loop(run, Rng::new(7), &mut done_driver, &done_cfg).unwrap();
     let dd = done_res.diagnostics;
-    assert!(!done_res.combats.is_empty(), "expected at least one completed combat");
+    assert!(
+        !done_res.combats.is_empty(),
+        "expected at least one completed combat"
+    );
     assert!(dd.tactical.trained_belief_fallback > 0);
     assert_eq!(
         dd.tactical.belief_fallback,
         dd.tactical.trained_belief_fallback + dd.tactical.unfinished_belief_fallback
     );
-    assert_eq!(dd.tactical.belief_fallback, done_res.preview_fallbacks as u64);
+    assert_eq!(
+        dd.tactical.belief_fallback,
+        done_res.preview_fallbacks as u64
+    );
     assert_eq!(dd.strategic.combat_finishes, done_res.combats.len() as u64);
     assert_eq!(dd.total_steps(), done_res.steps as u64);
 }
@@ -636,9 +653,13 @@ fn collect_flag_controls_trained_counts_without_changing_decisions_or_totals() {
         prefer_use_relic: false,
         prefer_play: true,
     };
-    let with_collect =
-        run_campaign_loop(base_run.clone(), Rng::new(7), &mut d_collect, &make_cfg(2_000, true))
-            .unwrap();
+    let with_collect = run_campaign_loop(
+        base_run.clone(),
+        Rng::new(7),
+        &mut d_collect,
+        &make_cfg(2_000, true),
+    )
+    .unwrap();
     let without_collect = run_campaign_loop(
         base_run.clone(),
         Rng::new(7),
@@ -652,7 +673,10 @@ fn collect_flag_controls_trained_counts_without_changing_decisions_or_totals() {
     assert_eq!(with_collect.won, without_collect.won);
     assert_eq!(with_collect.steps, without_collect.steps);
     assert_eq!(with_collect.floors, without_collect.floors);
-    assert_eq!(with_collect.final_run.phase, without_collect.final_run.phase);
+    assert_eq!(
+        with_collect.final_run.phase,
+        without_collect.final_run.phase
+    );
     assert_eq!(with_collect.combats.len(), without_collect.combats.len());
     assert!(!with_collect.combats.is_empty());
 
@@ -742,7 +766,10 @@ fn collect_flag_controls_trained_counts_without_changing_decisions_or_totals() {
     assert_eq!(cap_collect.status, RunStatus::DecisionLimit);
     assert_eq!(cap_collect.status, cap_nocollect.status);
     assert_eq!(cap_collect.steps, cap_nocollect.steps);
-    assert_eq!(cap_collect.diagnostics.total_steps(), cap_collect.steps as u64);
+    assert_eq!(
+        cap_collect.diagnostics.total_steps(),
+        cap_collect.steps as u64
+    );
     assert_eq!(
         cap_nocollect.diagnostics.total_steps(),
         cap_nocollect.steps as u64
@@ -760,6 +787,10 @@ fn collect_flag_controls_trained_counts_without_changing_decisions_or_totals() {
 
     let (cs_idx, cc_idx) = extract_replay_indices(&cap_collect);
     let cap_replayed = replay_actions(base_run, cs_idx, cc_idx, 10, 150).unwrap();
-    assert!(cap_collect.diagnostics.matches_replay(&cap_replayed.diagnostics));
-    assert!(cap_nocollect.diagnostics.matches_replay(&cap_replayed.diagnostics));
+    assert!(cap_collect
+        .diagnostics
+        .matches_replay(&cap_replayed.diagnostics));
+    assert!(cap_nocollect
+        .diagnostics
+        .matches_replay(&cap_replayed.diagnostics));
 }

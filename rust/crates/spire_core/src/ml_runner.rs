@@ -699,10 +699,7 @@ pub fn tactical_evaluate_case(
                     )?;
                     let pred = model.predict_fast_frame(&prepared, &mut ctx)?;
                     let scores: Vec<f64> = pred.policy.into_iter().map(f64::from).collect();
-                    let best = scores
-                        .iter()
-                        .copied()
-                        .fold(f64::NEG_INFINITY, f64::max);
+                    let best = scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
                     let mut ties: Vec<usize> = scores
                         .iter()
                         .enumerate()
@@ -959,7 +956,10 @@ fn build_run_from_recipe(
             let (card_catalog, deck) = build_physical_deck(&catalog, cards, *copies)?;
             let (hp, max_hp) = player_hp.unwrap_or((12, 12));
             let mut actors = BTreeMap::new();
-            actors.insert(PLAYER_ID.to_owned(), Actor::new(ActorRole::Player, hp, max_hp)?);
+            actors.insert(
+                PLAYER_ID.to_owned(),
+                Actor::new(ActorRole::Player, hp, max_hp)?,
+            );
             let state = State::new(actors, run_seed)?;
             let items = RunItems::new(
                 state,
@@ -1405,6 +1405,9 @@ mod tests {
         let tactical = zero_model(tactical_vocab().vocab_size());
         let frames = strategic_export_frames(catalog, &tactical).unwrap();
         let kinds: Vec<&str> = frames.iter().map(|f| f.kind.as_str()).collect();
-        assert_eq!(kinds, vec!["neow", "path", "reward", "campfire", "shop", "event"]);
+        assert_eq!(
+            kinds,
+            vec!["neow", "path", "reward", "campfire", "shop", "event"]
+        );
     }
 }

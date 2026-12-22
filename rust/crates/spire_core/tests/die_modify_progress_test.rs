@@ -131,12 +131,9 @@ fn build_die_modify_combat(
     state.put_zones("p", zones).unwrap();
 
     if !potion_keys.is_empty() {
-        let potions = potion_keys
-            .iter()
-            .map(|k| bg.potions[*k].clone())
-            .collect();
-        state = PotionInventoryOps::put(state, "p", PotionInventory::new(potions, 3).unwrap())
-            .unwrap();
+        let potions = potion_keys.iter().map(|k| bg.potions[*k].clone()).collect();
+        state =
+            PotionInventoryOps::put(state, "p", PotionInventory::new(potions, 3).unwrap()).unwrap();
     }
 
     let relics: Vec<Relic> = relic_keys.iter().map(|k| bg.relics[*k].clone()).collect();
@@ -252,8 +249,8 @@ fn reroll_spends_immediately_and_preserves_progress_when_face_repeats() {
             let (combat, known) =
                 build_die_modify_combat(&bg, seed, &["BGGambling Chip", "BGTheAbacus"], &[]);
             let initial_face = combat.state.die.face.unwrap();
-            let frame = position::previews_with_cache(&combat, cache, FrameOptions::default())
-                .unwrap();
+            let frame =
+                position::previews_with_cache(&combat, cache, FrameOptions::default()).unwrap();
             let reroll_ref = frame
                 .actions
                 .iter()
@@ -266,8 +263,8 @@ fn reroll_spends_immediately_and_preserves_progress_when_face_repeats() {
                 })
                 .cloned()
                 .unwrap();
-            let after_reroll = position::step_owned_with_cache(combat.clone(), &reroll_ref, cache)
-                .unwrap();
+            let after_reroll =
+                position::step_owned_with_cache(combat.clone(), &reroll_ref, cache).unwrap();
             if after_reroll.state.die.face == Some(initial_face) {
                 Some((combat, known, reroll_ref, initial_face))
             } else {
@@ -278,12 +275,11 @@ fn reroll_spends_immediately_and_preserves_progress_when_face_repeats() {
 
     // Preview of reroll exposes the roll_die chance boundary.
     let frame = position::frame_with_cache(&combat, cache, FrameOptions::default()).unwrap();
-    let reroll_idx = frame
-        .actions
-        .iter()
-        .position(|a| a == &reroll_ref)
-        .unwrap();
-    assert_eq!(frame.previews[reroll_idx].consequence.status, "requires_chance");
+    let reroll_idx = frame.actions.iter().position(|a| a == &reroll_ref).unwrap();
+    assert_eq!(
+        frame.previews[reroll_idx].consequence.status,
+        "requires_chance"
+    );
     assert_eq!(
         frame.previews[reroll_idx].consequence.boundary["op"],
         "roll_die"
@@ -298,7 +294,10 @@ fn reroll_spends_immediately_and_preserves_progress_when_face_repeats() {
         CombatAction::DieControl { id, .. } => id,
         other => panic!("expected DieControl, got {other:?}"),
     };
-    assert_eq!(after_reroll.state.die_control_uses.get(&reroll_id), Some(&1));
+    assert_eq!(
+        after_reroll.state.die_control_uses.get(&reroll_id),
+        Some(&1)
+    );
 
     // Reroll is no longer legal, while adjust and LockDie remain legal.
     let next_refs = position::action_references_with_cache(&after_reroll, cache).unwrap();
@@ -335,8 +334,7 @@ fn unchanged_face_locking_reversible_primitives_and_distinct_provider_costs() {
     let cache = StaticObservationCache::global().unwrap();
 
     // Both BGTheAbacus (relic, adjust +1) and BGGamblersBrew (potion, select 1..6) can reach target_face.
-    let (combat, _known) =
-        build_die_modify_combat(&bg, 7, &["BGTheAbacus"], &["BGGamblersBrew"]);
+    let (combat, _known) = build_die_modify_combat(&bg, 7, &["BGTheAbacus"], &["BGGamblersBrew"]);
     let initial_face = combat.state.die.face.unwrap();
     let target_face = (initial_face % 6) + 1;
 
@@ -422,7 +420,10 @@ fn unchanged_face_locking_reversible_primitives_and_distinct_provider_costs() {
     let after_abacus = position::step_owned_with_cache(combat.clone(), &abacus_ref, cache).unwrap();
     assert_eq!(after_abacus.phase, CombatPhase::Play);
     assert_eq!(after_abacus.state.die.face, Some(target_face));
-    assert_eq!(after_abacus.state.die_control_uses.get(&abacus_id), Some(&1));
+    assert_eq!(
+        after_abacus.state.die_control_uses.get(&abacus_id),
+        Some(&1)
+    );
     assert_eq!(after_abacus.state.potions["p"].items.len(), 1);
 
     let after_potion =

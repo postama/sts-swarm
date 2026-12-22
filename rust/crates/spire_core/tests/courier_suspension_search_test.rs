@@ -88,7 +88,10 @@ impl CampaignDriver for CourierPreferringDriver {
 }
 
 impl CourierPreferringDriver {
-    fn predict_actions(&mut self, actions: &[CombatActionRef]) -> Result<SearchGuideOutput, String> {
+    fn predict_actions(
+        &mut self,
+        actions: &[CombatActionRef],
+    ) -> Result<SearchGuideOutput, String> {
         let mut policy = vec![0.001; actions.len()];
         if let Some(idx) = actions
             .iter()
