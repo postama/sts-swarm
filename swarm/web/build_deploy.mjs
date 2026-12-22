@@ -57,7 +57,9 @@ try {
   Cache-Control: public, max-age=31536000, immutable
 `);
 
-  const shellAssets = (await readdir(join(staging, "assets"))).filter((asset) => asset.startsWith("index-"));
+  const shellAssets = (await readdir(join(staging, "assets")))
+    .filter((asset) => asset.startsWith("index-") || asset.startsWith("session-"))
+    .sort();
   await writeFile(join(staging, "control-sw.js"), controlServiceWorker(shellAssets, engineVersion));
   await rm(dist, { recursive: true, force: true });
   await rename(staging, dist);

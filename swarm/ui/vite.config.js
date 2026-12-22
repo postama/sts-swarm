@@ -60,5 +60,14 @@ export default defineConfig({
     fs: { allow: [searchForWorkspaceRoot(import.meta.dirname), web] },
   },
   preview: { headers },
-  build: { outDir: "../dist", emptyOutDir: false },
+  build: {
+    outDir: "../dist",
+    emptyOutDir: false,
+    rollupOptions: {
+      input: {
+        index: resolve(import.meta.dirname, "index.html"),
+        observer: resolve(import.meta.dirname, "observer.html"),
+      },
+    },
+  },
 });
