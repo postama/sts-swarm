@@ -92,6 +92,61 @@ function plainCopy(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+export function deriveObserverCoverage(experiments = []) {
+  let trackedManifests = 0;
+  let expectedResultChunks = 0;
+  let observedResultChunks = 0;
+  let completedManifests = 0;
+  for (const entry of experiments) {
+    trackedManifests += 1;
+    const expected = Number.isInteger(entry?.manifest?.chunk_count) && entry.manifest.chunk_count >= 0
+      ? entry.manifest.chunk_count
+      : 0;
+    const observed = Array.isArray(entry?.results) ? entry.results.length : 0;
+    expectedResultChunks += expected;
+    observedResultChunks += observed;
+    if (expected > 0 && observed >= expected) completedManifests += 1;
+  }
+  return {
+    trackedManifests,
+    expectedResultChunks,
+    observedResultChunks,
+    completedManifests,
+  };
+}
+
+export function deriveObserverConnectionState(snap, { initialized, initializing, closed, error }) {
+  if (closed) return "closed";
+  if (!initialized) {
+    if (initializing) return "starting";
+    return error ? "failed" : "uninitialized";
+  }
+  if (snap?.controlFailed) return "control_failed";
+  if (snap?.engineMismatch) return "engine_mismatch";
+  if (snap?.locked) return "admission_rejected";
+  const relayAdmitted = Boolean(snap?.joined);
+  const readyPeerCount = snap?.connected ?? 0;
+  const applyingSync = Boolean(snap?.applyingSync);
+  const receivedSyncBatches = snap?.sync?.receivedBatches ?? 0;
+  if (applyingSync) return "syncing";
+  if (relayAdmitted && readyPeerCount > 0 && receivedSyncBatches > 0) return "synced";
+  if (!relayAdmitted && readyPeerCount > 0) return "direct_peers_only";
+  if (relayAdmitted && readyPeerCount > 0) return "connected_peers";
+  if (relayAdmitted) return "relay_only";
+  if (snap?.connecting) return "connecting";
+  return "disconnected";
+}
+
+export function deriveObserverReplicaState(connectionState, coverage, snap) {
+  if (coverage.trackedManifests === 0) return "empty";
+  if (snap?.applyingSync) return "syncing";
+  const readyPeerCount = snap?.connected ?? 0;
+  const receivedSyncBatches = snap?.sync?.receivedBatches ?? 0;
+  if (readyPeerCount > 0 && receivedSyncBatches > 0) return "synced";
+  if (!snap?.joined && readyPeerCount === 0 && connectionState !== "starting") return "cached_offline";
+  return "cached";
+}
+
 export function createObserverAdapter({ createSession, now = () => Date.now() }) {
   let session;
   let initialized = false;
@@ -109,11 +164,21 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
   function buildStatus() {
     const snap = session?.snapshot();
     const rawError = snap?.error || (snap?.locked ? "Private room admission was rejected." : lastError);
+    const sanitizedError = sanitizeObserverMessage(rawError, secretToken);
+    const coverage = deriveObserverCoverage(snap?.experiments ?? []);
+    const connectionState = deriveObserverConnectionState(snap, {
+      initialized,
+      initializing,
+      closed,
+      error: sanitizedError,
+    });
+    const replicaState = deriveObserverReplicaState(connectionState, coverage, snap);
     return plainCopy({
       schemaVersion: observerSchemaVersion,
       mode: "observer",
       observedAt: now(),
       initialized,
+      initializing,
       closed,
       peerId: snap?.peerId ?? null,
       room: initialized ? (snap?.room ?? null) : null,
@@ -126,8 +191,11 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
       hasBackup: Boolean(snap?.hasBackup),
       otpReady: Boolean(snap?.otpReady),
       controlFailed: Boolean(snap?.controlFailed),
-      error: sanitizeObserverMessage(rawError, secretToken),
+      schedulerTicks: snap?.schedulerTicks ?? 0,
+      lastSchedulerTickAt: snap?.lastSchedulerTickAt ?? null,
+      error: sanitizedError,
       connection: {
+        state: connectionState,
         relayAdmitted: Boolean(snap?.joined),
         connecting: Boolean(snap?.connecting),
         admissionRejected: Boolean(snap?.locked),
@@ -137,10 +205,14 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
         receivedSyncBatches: snap?.sync?.receivedBatches ?? 0,
         lastSyncBatchAt: snap?.sync?.lastBatchAt ?? null,
         engineMismatch: Boolean(snap?.engineMismatch),
-        source: snap?.source ?? "stale/store-only",
       },
       replica: {
-        experimentCount: snap?.experiments?.length ?? 0,
+        state: replicaState,
+        experimentCount: coverage.trackedManifests,
+        trackedManifests: coverage.trackedManifests,
+        expectedResultChunks: coverage.expectedResultChunks,
+        observedResultChunks: coverage.observedResultChunks,
+        completedManifests: coverage.completedManifests,
         learnedModelCount: snap?.learnedModels?.length ?? 0,
         localStorageStatus: snap?.localStorageStatus ?? "",
       },
@@ -158,9 +230,19 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     try {
       const target = ensureSession();
       await target.connect(validated);
+      if (closed) {
+        target.close?.();
+        secretToken = null;
+        throw new Error("Observer session is closed.");
+      }
       initialized = true;
       return buildStatus();
     } catch (reason) {
+      if (closed) {
+        session?.close?.();
+        secretToken = null;
+        throw new Error("Observer session is closed.");
+      }
       const message = sanitizeObserverMessage(reason?.message ?? "Observer initialization failed.", secretToken);
       lastError = message;
       throw new Error(message);

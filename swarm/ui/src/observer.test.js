@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   createObserverAdapter,
+  deriveObserverConnectionState,
+  deriveObserverCoverage,
+  deriveObserverReplicaState,
   observerMethods,
   observerSchemaVersion,
   sanitizeObserverMessage,
@@ -348,6 +351,119 @@ test("contributor mode keeps loadAnalytics restricted while observer mode does n
     globalThis.addEventListener = prevAddEvent;
     globalThis.fetch = prevFetch;
   }
+});
+
+test("research status distinguishes control-only synced peers, signaling loss with direct peer, and offline cache", async () => {
+  const fake = makeFakeSession({
+    initialState: {
+      source: "stale/store-only", // Dashboard source stays stale/store-only with control-only publisher.
+    },
+  });
+  const adapter = createObserverAdapter({
+    createSession: () => fake.session,
+    now: () => 1_700_000_001_000,
+  });
+
+  await adapter.init({ room: "obs-room", admin: validPin, engineVersion: validEngine });
+  assert.equal(adapter.status().connection.state, "relay_only");
+  assert.equal(adapter.status().replica.state, "empty");
+
+  // Control-only publisher: compute source is stale/store-only, yet mesh is ready and sync completed.
+  fake.setState({
+    source: "stale/store-only",
+    joined: true,
+    connected: 1,
+    readyPeers: ["control-pub"],
+    applyingSync: false,
+    sync: { requests: 1, sentManifests: 0, sentResults: 0, receivedBatches: 1, lastBatchAt: 1_700_000_001_200 },
+    experiments: [
+      { manifest: { id: "s:1", chunk_count: 4 }, results: [{ chunk_index: 0 }, { chunk_index: 1 }, { chunk_index: 2 }, { chunk_index: 3 }] },
+      { manifest: { id: "s:2", chunk_count: 3 }, results: [{ chunk_index: 0 }] },
+    ],
+  });
+  const synced = adapter.status();
+  assert.equal(synced.connection.state, "synced");
+  assert.equal(synced.replica.state, "synced");
+  assert.equal(synced.replica.trackedManifests, 2);
+  assert.equal(synced.replica.expectedResultChunks, 7);
+  assert.equal(synced.replica.observedResultChunks, 5);
+  assert.equal(synced.replica.completedManifests, 1);
+
+  // Signaling drops while direct WebRTC DataChannel stays ready.
+  fake.setState({ joined: false, connected: 1, readyPeers: ["control-pub"] });
+  const directOnly = adapter.status();
+  assert.equal(directOnly.connection.state, "direct_peers_only");
+  assert.equal(directOnly.connection.relayAdmitted, false);
+  assert.equal(directOnly.connection.readyPeerCount, 1);
+
+  // Direct peer also drops: cached offline records remain distinguished from empty replica.
+  fake.setState({ joined: false, connecting: false, connected: 0, readyPeers: [] });
+  const offline = adapter.status();
+  assert.equal(offline.connection.state, "disconnected");
+  assert.equal(offline.replica.state, "cached_offline");
+
+  // Active sync batch in progress.
+  fake.setState({ joined: true, connected: 1, readyPeers: ["control-pub"], applyingSync: true });
+  assert.equal(adapter.status().connection.state, "syncing");
+  assert.equal(adapter.status().replica.state, "syncing");
+
+  assert.deepEqual(deriveObserverCoverage([]), {
+    trackedManifests: 0, expectedResultChunks: 0, observedResultChunks: 0, completedManifests: 0,
+  });
+  assert.equal(deriveObserverConnectionState({ locked: true }, { initialized: true, initializing: false, closed: false, error: "" }), "admission_rejected");
+  assert.equal(deriveObserverReplicaState("disconnected", { trackedManifests: 0 }, {}), "empty");
+});
+
+test("close during pending init is terminal, never sets initialized, and clears session state", async () => {
+  const gate = Promise.withResolvers();
+  let closeCalls = 0;
+  const fake = makeFakeSession({
+    connect: async (input, setState) => {
+      await gate.promise;
+      setState({
+        room: input.room,
+        publicKey: input.admin,
+        expectedEngineVersion: input.engineVersion,
+        otpReady: true,
+        joined: true,
+      });
+    },
+  });
+  const origClose = fake.session.close;
+  fake.session.close = () => {
+    closeCalls += 1;
+    origClose();
+  };
+  const adapter = createObserverAdapter({
+    createSession: () => fake.session,
+    now: () => 1_700_000_002_000,
+  });
+
+  const pendingInit = adapter.init({
+    room: "race-room",
+    admin: validPin,
+    engineVersion: validEngine,
+    invite: validInvite,
+  });
+  assert.equal(adapter.status().initializing, true);
+  assert.equal(adapter.status().initialized, false);
+
+  // Close while init() is awaiting session.connect().
+  assert.deepEqual(adapter.close(), { closed: true });
+  assert.equal(adapter.status().closed, true);
+  assert.equal(adapter.status().initialized, false);
+
+  // Resolve connect() after close(): init must reject and must NOT flip initialized to true.
+  gate.resolve();
+  await assert.rejects(() => pendingInit, /Observer session is closed/);
+
+  const finalStatus = adapter.status();
+  assert.equal(finalStatus.closed, true);
+  assert.equal(finalStatus.initialized, false);
+  assert.equal(finalStatus.initializing, false);
+  assert.equal(finalStatus.connection.state, "closed");
+  assert.equal(JSON.stringify(finalStatus).includes(validInvite), false);
+  assert.ok(closeCalls >= 1, "session.close() must be invoked");
 });
 
 

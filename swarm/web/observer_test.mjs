@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
@@ -134,7 +133,13 @@ async function verify(devtools, origin, engineVersion, fixture) {
       assert.equal(syncedStatus.publicKey, fixture.pin);
       assert.equal(syncedStatus.engineVersion, engineVersion);
       assert.equal(syncedStatus.expectedEngineVersion, engineVersion);
+      assert.equal(syncedStatus.connection.state, "synced");
       assert.equal(syncedStatus.connection.admissionRejected, false);
+      assert.equal(syncedStatus.replica.state, "synced");
+      assert.equal(syncedStatus.replica.trackedManifests, 3);
+      assert.equal(syncedStatus.replica.expectedResultChunks, 16);
+      assert.equal(syncedStatus.replica.observedResultChunks, 16);
+      assert.equal(syncedStatus.replica.completedManifests, 3);
       assert.ok(syncedStatus.connection.lastSyncBatchAt > 0);
       assert.equal(JSON.stringify(syncedStatus).includes(validInvite), false);
 
@@ -155,9 +160,12 @@ async function verify(devtools, origin, engineVersion, fixture) {
       assert.deepEqual(sortResults(byId.get(fixture.train5.id).results), sortResults(fixture.train5Results));
       assert.deepEqual(byId.get(fixture.train5.id).training, fixture.training5);
 
-      // Wait past one OTP auto_tick (1,000ms) with auto-advanceable train5 state present.
-      await delay(1500);
-      const afterTickStatus = await evalObs("window.spireObserver.status()");
+      // Wait for an observed OTP scheduler evaluation with auto-advanceable train5 state present.
+      const beforeTicks = syncedStatus.schedulerTicks;
+      const afterTickStatus = await waitFor(async () => {
+        const s = await evalObs("window.spireObserver.status()");
+        return s.schedulerTicks > beforeTicks ? s : null;
+      }, "observed OTP scheduler evaluation after sync", 15_000);
       assert.equal(afterTickStatus.replica.experimentCount, 3, "observer must not publish eval5");
       assert.equal(afterTickStatus.workers, 0);
       assert.equal(afterTickStatus.canSign, false);
@@ -291,8 +299,11 @@ async function verify(devtools, origin, engineVersion, fixture) {
       assert.equal(synced.workers, 0);
       assert.equal(synced.runtime, "control_plane");
 
-      await delay(1500);
-      const afterTick = await evalObs("window.spireObserver.status()");
+      const beforeBackupTicks = synced.schedulerTicks;
+      const afterTick = await waitFor(async () => {
+        const s = await evalObs("window.spireObserver.status()");
+        return s.schedulerTicks > beforeBackupTicks ? s : null;
+      }, "observed OTP scheduler evaluation with seeded backup", 15_000);
       assert.equal(afterTick.canSign, false);
       assert.equal(afterTick.replica.experimentCount, 3);
 

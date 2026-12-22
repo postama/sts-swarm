@@ -107,6 +107,10 @@ export function createSession(onChange, { mode = "app" } = {}) {
   let controlVm;
   let otpStatus;
   let controlFailure;
+  let schedulerTicks = 0;
+  let lastSchedulerTickAt = null;
+  let observerTickTimer;
+  let observerTickInFlight = false;
   const stoppedMessage = "The swarm runtime stopped. Reload to reconnect.";
   let unsubscribeSession;
   let replay;
@@ -207,6 +211,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       canSign: !observer && Boolean(credentials && !locked && !controlFailure), hasBackup: !observer && Boolean(credentials), selectedId,
       engineVersion, expectedEngineVersion, rustWasmSha256, schemaSha256, trainerSha256, engineMismatch: mesh?.engineMismatch,
       controlFailed: Boolean(controlFailure), otpReady: Boolean(controlVm && otpStatus), otpRelease: otpStatus?.otp_release,
+      schedulerTicks, lastSchedulerTickAt,
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
@@ -570,7 +575,27 @@ export function createSession(onChange, { mode = "app" } = {}) {
     return adminToken.token;
   }
 
+  async function runObserverSchedulerTick() {
+    if (!observer || !controlVm || closed || controlFailure || observerTickInFlight) return;
+    observerTickInFlight = true;
+    try {
+      await controlVm.call(sessionTarget, controlVm.tuple(controlVm.atom("tick"), Date.now()), { timeoutMs: 5000 });
+      if (closed || controlFailure) return;
+      schedulerTicks += 1;
+      lastSchedulerTickAt = Date.now();
+      notify();
+    } catch {
+      // Ignore tick errors during teardown or VM failure.
+    } finally {
+      observerTickInFlight = false;
+    }
+  }
+
   async function connect(input) {
+    if (closed) {
+      if (observer) throw new Error("Observer session is closed.");
+      return;
+    }
     if (busy || authority) {
       if (observer) throw new Error("Observer session is already initialized.");
       return;
@@ -614,11 +639,13 @@ export function createSession(onChange, { mode = "app" } = {}) {
         }
         const resolved = roomSettings(signaling, target, ice, defaults, admissionToken);
         const loadedVersion = await engineVersionPromise;
+        if (closed) throw new Error("Observer session is closed.");
         if (!loadedVersion) throw new Error("Engine version metadata is unavailable.");
         if (loadedVersion !== requestedEngine) {
           throw new Error(`Engine version mismatch: expected ${requestedEngine}, loaded ${loadedVersion}.`);
         }
         const pin = await pinAuthority(target, publicKey);
+        if (closed) throw new Error("Observer session is closed.");
         workerToken = inviteToken;
         settings = resolved;
         authority = pin;
@@ -671,7 +698,10 @@ export function createSession(onChange, { mode = "app" } = {}) {
       if (!controlVm) {
         const controlVmUrl = "/control_vm.mjs";
         const { bootControlVm } = await import(/* @vite-ignore */ controlVmUrl);
-        if (closed) return;
+        if (closed) {
+          if (observer) throw new Error("Observer session is closed.");
+          return;
+        }
         let vm;
         vm = await bootControlVm({
           // The replica and scheduler can exhaust 128 MiB during a 1,024-run round.
@@ -685,36 +715,82 @@ export function createSession(onChange, { mode = "app" } = {}) {
         });
         if (closed) {
           vm.deinit();
+          if (observer) throw new Error("Observer session is closed.");
           return;
         }
         const status = await vm.controlCall(vm.atom("status"), { timeoutMs: 10_000 });
+        if (closed) {
+          vm.deinit();
+          if (observer) throw new Error("Observer session is closed.");
+          return;
+        }
         const configured = await vm.controlCall(
           ["configure_replica", authority.room, authority.publicHex, loadedVersion],
           { timeoutMs: 10_000 },
         );
+        if (closed) {
+          vm.deinit();
+          if (observer) throw new Error("Observer session is closed.");
+          return;
+        }
         if (!configured?.ok) {
           vm.deinit();
           throw new Error(`Popcorn replica configuration failed: ${configured?.error ?? "unknown"}`);
         }
-        await vm.call(sessionTarget, ["configure", { can_sign: !observer && Boolean(credentials), auto_tick: true }], { timeoutMs: 10_000 });
+        await vm.call(sessionTarget, ["configure", { can_sign: !observer && Boolean(credentials), auto_tick: !observer }], { timeoutMs: 10_000 });
+        if (closed) {
+          vm.deinit();
+          if (observer) throw new Error("Observer session is closed.");
+          return;
+        }
         unsubscribeSession = vm.onEvent(handleOtpSessionEvent);
         controlVm = vm;
         otpStatus = status;
+        if (observer) {
+          observerTickTimer = setInterval(() => { void runObserverSchedulerTick(); }, 1000);
+        }
+      }
+      if (closed) {
+        if (observer) throw new Error("Observer session is closed.");
+        return;
       }
       peerBlobs = createPeerBlobs();
       try {
         await localStore.prune();
+        if (closed) {
+          if (observer) throw new Error("Observer session is closed.");
+          return;
+        }
         await restore(await localStore.load());
+        if (closed) {
+          if (observer) throw new Error("Observer session is closed.");
+          return;
+        }
         await restoreFinalPanels();
+        if (closed) {
+          if (observer) throw new Error("Observer session is closed.");
+          return;
+        }
         const obsolete = await controlVm.call(sessionTarget, ["obsolete_blobs"]);
+        if (closed) {
+          if (observer) throw new Error("Observer session is closed.");
+          return;
+        }
         if (obsolete?.length) await handlePruneBlobs(obsolete);
         localStorageStatus = "Browser cache active.";
       } catch (reason) {
+        if (closed && observer) throw reason;
         localStorageStatus = `Browser cache unavailable: ${reason.message}`;
       }
+      if (closed) {
+        if (observer) throw new Error("Observer session is closed.");
+        return;
+      }
       if (!mesh) openMesh();
+      if (observer) void runObserverSchedulerTick();
     } catch (reason) {
       error = reason.message;
+      if (closed) releaseRuntime();
       if (observer) throw reason;
     } finally {
       busy = false;
@@ -1405,6 +1481,10 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   function releaseRuntime() {
+    clearInterval(observerTickTimer);
+    observerTickTimer = undefined;
+    workerToken = undefined;
+    adminToken = undefined;
     unsubscribeSession?.();
     unsubscribeSession = undefined;
     const reason = new Error(controlFailure ? stoppedMessage : "Swarm session closed");
@@ -1415,6 +1495,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
     compute?.close();
     mesh?.close();
     controlVm?.deinit();
+    controlVm = undefined;
     mesh = compute = computeEngine = otpStatus = undefined;
   }
 
