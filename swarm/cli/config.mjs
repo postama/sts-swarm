@@ -1,8 +1,9 @@
+import { webcrypto } from "node:crypto";
 import { lstatSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import { validRoom } from "../web/protocol.mjs";
+import { fromHex, validRoom } from "../web/protocol.mjs";
 
 export const DAEMON_SCHEMA_VERSION = 1;
 export const MAX_IPC_REQUEST_BYTES = 16 * 1024;
@@ -11,7 +12,9 @@ export const DEFAULT_IPC_TIMEOUT_MS = 30_000;
 export const MAX_UNIX_SOCKET_PATH_BYTES = 100;
 
 const hex64 = /^[0-9a-f]{64}$/;
+const hex96 = /^[0-9a-f]{96}$/;
 const allowedConfigKeys = new Set([
+  "mode",
   "origin",
   "room",
   "admin",
@@ -21,7 +24,16 @@ const allowedConfigKeys = new Set([
   "inviteFile",
   "profileDir",
   "chrome",
+  "limits",
 ]);
+export const REQUIRED_LIMIT_KEYS = Object.freeze([
+  "maxRounds",
+  "maxRunsPerRound",
+  "maxTotalRuns",
+  "maxSimulations",
+  "maxConcurrentSeries",
+]);
+const allowedLimitKeys = new Set(REQUIRED_LIMIT_KEYS);
 
 export class SpireError extends Error {
   constructor(code, message, details = undefined) {
@@ -98,6 +110,7 @@ export function statePaths(stateDir) {
     stateLockPath: join(runtimeDir, "daemon.lock"),
     startupErrorPath: join(runtimeDir, "startup-error.json"),
     runtimeConfigPath: join(runtimeDir, "config.json"),
+    controllerStatePath: join(canonicalStateDir, "controller-state.json"),
     defaultProfileDir: join(canonicalStateDir, "profile"),
   };
 }
@@ -146,6 +159,88 @@ export async function readInviteFile(inviteFilePath) {
   return token;
 }
 
+export async function readAdminKeyFile(keyFilePath) {
+  if (typeof keyFilePath !== "string" || !keyFilePath.trim()) {
+    throw new SpireError("KEY_FILE_ERROR", "Admin key file path must be a non-empty string.");
+  }
+  let info;
+  try {
+    info = await stat(keyFilePath);
+  } catch (error) {
+    throw new SpireError("KEY_FILE_ERROR", `Cannot read admin key file (${error.code ?? "error"}).`);
+  }
+  if (!info.isFile()) {
+    throw new SpireError("KEY_FILE_ERROR", "Admin key path must be a regular file.");
+  }
+  if (typeof process.getuid === "function" && info.uid !== process.getuid()) {
+    throw new SpireError("KEY_FILE_ERROR", "Admin key file must be owned by the current user.");
+  }
+  if (process.platform !== "win32" && (info.mode & 0o077) !== 0) {
+    throw new SpireError("KEY_FILE_ERROR", "Admin key file must not be accessible by group or others (use chmod 600).");
+  }
+  let raw;
+  try {
+    raw = await readFile(keyFilePath, "utf8");
+  } catch (error) {
+    throw new SpireError("KEY_FILE_ERROR", `Failed to read admin key file (${error.code ?? "error"}).`);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new SpireError("KEY_MISMATCH", "Admin key file is not valid JSON.");
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new SpireError("KEY_MISMATCH", "Admin key backup must be a JSON object.");
+  }
+  const { room, publicKey, privateKey } = parsed;
+  if (!validRoom(room)) {
+    throw new SpireError("KEY_MISMATCH", "Invalid swarm room in admin key backup.");
+  }
+  if (typeof publicKey !== "string" || !hex64.test(publicKey)) {
+    throw new SpireError("KEY_MISMATCH", "Invalid Ed25519 public key in admin key backup.");
+  }
+  if (typeof privateKey !== "string" || !hex96.test(privateKey)) {
+    throw new SpireError("KEY_MISMATCH", "Invalid Ed25519 private key in admin key backup.");
+  }
+  try {
+    const pubCrypto = await webcrypto.subtle.importKey("raw", fromHex(publicKey), "Ed25519", false, ["verify"]);
+    const privCrypto = await webcrypto.subtle.importKey("pkcs8", fromHex(privateKey), "Ed25519", false, ["sign"]);
+    const challenge = webcrypto.getRandomValues(new Uint8Array(32));
+    const sig = await webcrypto.subtle.sign("Ed25519", privCrypto, challenge);
+    const verified = await webcrypto.subtle.verify("Ed25519", pubCrypto, sig, challenge);
+    if (!verified) {
+      throw new SpireError("KEY_MISMATCH", "Private key does not match the public key in the admin backup.");
+    }
+  } catch (error) {
+    if (error instanceof SpireError) throw error;
+    throw new SpireError("KEY_MISMATCH", "Admin key backup failed cryptographic verification.");
+  }
+  return { room, publicKey, privateKey };
+}
+
+export function validateControllerLimits(rawLimits) {
+  if (!rawLimits || typeof rawLimits !== "object" || Array.isArray(rawLimits)) {
+    throw new SpireError("INVALID_CONFIG", "Controller mode requires an explicit 'limits' object.");
+  }
+  const unknown = Object.keys(rawLimits).filter((key) => !allowedLimitKeys.has(key));
+  if (unknown.length) {
+    throw new SpireError("INVALID_CONFIG", `Unexpected controller limit keys: ${unknown.sort().join(", ")}.`);
+  }
+  const limits = {};
+  for (const key of REQUIRED_LIMIT_KEYS) {
+    if (!Object.hasOwn(rawLimits, key)) {
+      throw new SpireError("INVALID_CONFIG", `Controller limits must specify positive safe integer '${key}'.`);
+    }
+    const val = rawLimits[key];
+    if (!Number.isSafeInteger(val) || val < 1) {
+      throw new SpireError("INVALID_CONFIG", `Controller limit '${key}' must be a positive safe integer.`);
+    }
+    limits[key] = val;
+  }
+  return limits;
+}
+
 export function validateConfigObject(raw, { baseDir, stateDir }) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new SpireError("INVALID_CONFIG", "Configuration must be a JSON object.");
@@ -156,6 +251,28 @@ export function validateConfigObject(raw, { baseDir, stateDir }) {
   const unknown = Object.keys(raw).filter((key) => !allowedConfigKeys.has(key));
   if (unknown.length) {
     throw new SpireError("INVALID_CONFIG", `Unexpected config keys: ${unknown.sort().join(", ")}.`);
+  }
+
+  const mode = raw.mode === undefined ? "observer" : raw.mode;
+  if (mode !== "observer" && mode !== "controller") {
+    throw new SpireError("INVALID_CONFIG", "Config mode must be 'observer' or 'controller'.");
+  }
+  let limits = null;
+  if (mode === "observer") {
+    if (raw.limits !== undefined) {
+      throw new SpireError(
+        "INVALID_CONFIG",
+        "Observer mode does not accept controller workload limits; set mode to 'controller' to enable bounded writes.",
+      );
+    }
+  } else {
+    limits = validateControllerLimits(raw.limits);
+    if (raw.inviteFile !== undefined && raw.inviteFile !== null) {
+      throw new SpireError(
+        "INVALID_CONFIG",
+        "Controller mode signs its own admission tokens and does not use inviteFile.",
+      );
+    }
   }
 
   if (typeof raw.origin !== "string" || !raw.origin.trim()) {
@@ -253,6 +370,7 @@ export function validateConfigObject(raw, { baseDir, stateDir }) {
   }
 
   return {
+    mode,
     origin: originUrl.origin,
     room,
     admin,
@@ -262,6 +380,7 @@ export function validateConfigObject(raw, { baseDir, stateDir }) {
     inviteFile,
     profileDir,
     chrome,
+    ...(limits ? { limits } : {}),
   };
 }
 

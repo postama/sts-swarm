@@ -8,6 +8,7 @@ import {
   MAX_IPC_RESPONSE_BYTES,
   SpireError,
 } from "./config.mjs";
+import { validateRequestId } from "./controller_store.mjs";
 import { validateLaunchConfigObject } from "./launch_config.mjs";
 import { buildErrorResponse } from "./status.mjs";
 
@@ -19,6 +20,7 @@ export const ALLOWED_IPC_ACTIONS = new Set([
   "experiments.list",
   "experiments.show",
   "experiments.preview",
+  "experiments.launch",
   "rounds.compare",
 ]);
 
@@ -93,6 +95,16 @@ function validateIpcParams(action, rawParams) {
       params.scheduleLimit = validateIntRange(rawParams.scheduleLimit, "scheduleLimit", 1, 50);
     }
     return params;
+  }
+
+  if (action === "experiments.launch") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "experiments.launch requires a params object.");
+    }
+    assertAllowedKeys(rawParams, ["config", "requestId"], "experiments.launch params");
+    const requestId = validateRequestId(rawParams.requestId);
+    const config = validateLaunchConfigObject(rawParams.config);
+    return { config, requestId };
   }
 
   if (action === "rounds.compare") {

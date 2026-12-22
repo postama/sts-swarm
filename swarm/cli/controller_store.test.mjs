@@ -1,0 +1,294 @@
+import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
+import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { toHex } from "../web/protocol.mjs";
+import { readAdminKeyFile, validateConfigObject } from "./config.mjs";
+import {
+  computeConcurrencyOccupancy,
+  evaluateLaunchBudget,
+  isSeriesCompleteInReplica,
+} from "./controller_budget.mjs";
+import {
+  computeLaunchRequestHash,
+  ControllerStore,
+  validateRequestId,
+} from "./controller_store.mjs";
+import { validateIpcRequest } from "./ipc.mjs";
+
+const ADMIN_A = "a".repeat(64);
+const ENG_A = "b".repeat(64);
+const BASE_LIMITS = {
+  maxRounds: 4,
+  maxRunsPerRound: 6,
+  maxTotalRuns: 16,
+  maxSimulations: 4,
+  maxConcurrentSeries: 2,
+};
+const BASE_SCOPE = {
+  origin: "http://127.0.0.1:8787",
+  room: "main",
+  admin: ADMIN_A,
+  engineVersion: ENG_A,
+};
+
+test("validateConfigObject requires explicit controller opt-in and positive safe-integer limits", () => {
+  const dir = "/tmp/spire-cfg-test";
+  // Default observer mode works without limits.
+  const obs = validateConfigObject({ ...BASE_SCOPE }, { baseDir: dir, stateDir: dir });
+  assert.equal(obs.mode, "observer");
+  assert.equal(obs.limits, undefined);
+
+  // Observer mode rejects limits.
+  assert.throws(
+    () => validateConfigObject({ ...BASE_SCOPE, limits: BASE_LIMITS }, { baseDir: dir, stateDir: dir }),
+    /Observer mode does not accept controller workload limits/,
+  );
+
+  // Controller mode requires limits and rejects inviteFile.
+  assert.throws(
+    () => validateConfigObject({ ...BASE_SCOPE, mode: "controller" }, { baseDir: dir, stateDir: dir }),
+    /requires an explicit 'limits' object/,
+  );
+  assert.throws(
+    () => validateConfigObject({ ...BASE_SCOPE, mode: "controller", limits: BASE_LIMITS, inviteFile: "./inv" }, { baseDir: dir, stateDir: dir }),
+    /does not use inviteFile/,
+  );
+
+  // Zero, negative, float, or missing limit keys are rejected.
+  for (const bad of [
+    { ...BASE_LIMITS, maxRounds: 0 },
+    { ...BASE_LIMITS, maxRunsPerRound: -2 },
+    { ...BASE_LIMITS, maxTotalRuns: 1.5 },
+    { ...BASE_LIMITS, maxSimulations: "4" },
+    { ...BASE_LIMITS, maxConcurrentSeries: Number.MAX_SAFE_INTEGER + 1 },
+    { maxRounds: 2, maxRunsPerRound: 2, maxTotalRuns: 4, maxSimulations: 2 },
+  ]) {
+    assert.throws(
+      () => validateConfigObject({ ...BASE_SCOPE, mode: "controller", limits: bad }, { baseDir: dir, stateDir: dir }),
+      /positive safe integer/,
+    );
+  }
+
+  const ctrl = validateConfigObject({ ...BASE_SCOPE, mode: "controller", limits: BASE_LIMITS }, { baseDir: dir, stateDir: dir });
+  assert.equal(ctrl.mode, "controller");
+  assert.deepEqual(ctrl.limits, BASE_LIMITS);
+});
+
+test("readAdminKeyFile enforces 0600 permissions and Ed25519 keypair verification", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "sp-key-test-"));
+  try {
+    const pair = await webcrypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+    const other = await webcrypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+    const pubHex = toHex(await webcrypto.subtle.exportKey("raw", pair.publicKey));
+    const privHex = toHex(await webcrypto.subtle.exportKey("pkcs8", pair.privateKey));
+    const otherPrivHex = toHex(await webcrypto.subtle.exportKey("pkcs8", other.privateKey));
+
+    const keyPath = join(dir, "admin.json");
+    await writeFile(keyPath, JSON.stringify({ room: "main", publicKey: pubHex, privateKey: privHex }), { mode: 0o644 });
+    await chmod(keyPath, 0o644);
+    await assert.rejects(() => readAdminKeyFile(keyPath), /chmod 600/);
+
+    await chmod(keyPath, 0o600);
+    const loaded = await readAdminKeyFile(keyPath);
+    assert.equal(loaded.room, "main");
+    assert.equal(loaded.publicKey, pubHex);
+
+    const badPath = join(dir, "bad.json");
+    await writeFile(badPath, JSON.stringify({ room: "main", publicKey: pubHex, privateKey: otherPrivHex }), { mode: 0o600 });
+    await chmod(badPath, 0o600);
+    await assert.rejects(() => readAdminKeyFile(badPath), (err) => err.code === "KEY_MISMATCH");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("evaluateLaunchBudget enforces every limit including train+eval per round, total runs, and train/eval completion concurrency", () => {
+  const baseLaunch = { rounds: 2, runsPerRound: 4, evalRuns: 2, simulations: 4 };
+  // 2 rounds x (4 + 2) = 12 <= 16, perRound = 6 <= 6 -> allowed.
+  const ok = evaluateLaunchBudget({ config: baseLaunch, limits: BASE_LIMITS });
+  assert.equal(ok.allowed, true);
+  assert.equal(ok.reservation.plannedRunsPerRound, 6);
+  assert.equal(ok.reservation.totalRuns, 12);
+  assert.match(ok.caveats.plannedSlotsExcludeRetries, /lease expiration or recovery/);
+  assert.match(ok.caveats.elapsedTimeEstimateOnly, /no wall-clock kill/);
+
+  // Training alone fits (4 <= 6), but training + eval (4 + 3 = 7) exceeds maxRunsPerRound (6).
+  const overPerRound = evaluateLaunchBudget({
+    config: { rounds: 1, runsPerRound: 4, evalRuns: 3, simulations: 2 },
+    limits: BASE_LIMITS,
+  });
+  assert.equal(overPerRound.allowed, false);
+  assert.equal(overPerRound.violation.limit, "maxRunsPerRound");
+  assert.equal(overPerRound.violation.requested, 7);
+  assert.equal(overPerRound.violation.allowed, 6);
+
+  // Training alone fits (3*4=12 <= 16), but training + eval (3*(4+2)=18) exceeds maxTotalRuns (16).
+  const overTotal = evaluateLaunchBudget({
+    config: { rounds: 3, runsPerRound: 4, evalRuns: 2, simulations: 2 },
+    limits: BASE_LIMITS,
+  });
+  assert.equal(overTotal.allowed, false);
+  assert.equal(overTotal.violation.limit, "maxTotalRuns");
+  assert.equal(overTotal.violation.requested, 18);
+  assert.equal(overTotal.violation.allowed, 16);
+
+  // Exceeds maxRounds
+  const overRounds = evaluateLaunchBudget({
+    config: { rounds: 5, runsPerRound: 1, evalRuns: 0, simulations: 1 },
+    limits: BASE_LIMITS,
+  });
+  assert.equal(overRounds.allowed, false);
+  assert.equal(overRounds.violation.limit, "maxRounds");
+
+  // Exceeds maxSimulations
+  const overSims = evaluateLaunchBudget({
+    config: { rounds: 1, runsPerRound: 1, evalRuns: 0, simulations: 5 },
+    limits: BASE_LIMITS,
+  });
+  assert.equal(overSims.allowed, false);
+  assert.equal(overSims.violation.limit, "maxSimulations");
+
+  // Concurrency policy: train done + training report present, but eval incomplete -> still occupies a slot!
+  const replicaIncompleteEval = [
+    {
+      manifest: { id: "s1:1", series_id: "s1", round: 1, rounds: 1, phase: "train", chunk_count: 1, eval_runs: 1 },
+      lifecycle: { status: "active", revision: 0 },
+      results: [{ chunk_index: 0 }],
+      training: { model_revision: "c".repeat(64) },
+    },
+    {
+      manifest: { id: "s1:1:eval", series_id: "s1", round: 1, rounds: 1, phase: "eval", chunk_count: 1, eval_runs: 1 },
+      lifecycle: { status: "active", revision: 0 },
+      results: [],
+    },
+  ];
+  assert.equal(isSeriesCompleteInReplica("s1", replicaIncompleteEval), false);
+
+  const occ = computeConcurrencyOccupancy({
+    authorizedSeries: ["s1"],
+    replicaExperiments: replicaIncompleteEval,
+    pendingReservations: [{ seriesId: "s2" }],
+  });
+  assert.equal(occ.occupiedCount, 2);
+  const overConc = evaluateLaunchBudget({
+    config: { rounds: 1, runsPerRound: 1, evalRuns: 0, simulations: 1 },
+    limits: BASE_LIMITS,
+    authorizedSeries: ["s1"],
+    replicaExperiments: replicaIncompleteEval,
+    pendingReservations: [{ seriesId: "s2" }],
+  });
+  assert.equal(overConc.allowed, false);
+  assert.equal(overConc.violation.limit, "maxConcurrentSeries");
+
+  // Once eval completes, s1 frees its concurrency slot!
+  replicaIncompleteEval[1].results.push({ chunk_index: 0 });
+  assert.equal(isSeriesCompleteInReplica("s1", replicaIncompleteEval), true);
+  const nowAllowed = evaluateLaunchBudget({
+    config: { rounds: 1, runsPerRound: 1, evalRuns: 0, simulations: 1 },
+    limits: BASE_LIMITS,
+    authorizedSeries: ["s1"],
+    replicaExperiments: replicaIncompleteEval,
+    pendingReservations: [{ seriesId: "s2" }],
+  });
+  assert.equal(nowAllowed.allowed, true);
+});
+
+test("ControllerStore persists intents atomically, enforces idempotency/conflicts, and rolls back on journal failure", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "sp-store-test-"));
+  const filePath = join(dir, "controller-state.json");
+  try {
+    const store = await ControllerStore.open(filePath, BASE_SCOPE);
+    const reqConfig = { launchMode: "fresh", initSeed: 7, rounds: 1, runsPerRound: 1, evalRuns: 1, simulations: 1 };
+    const hash = computeLaunchRequestHash(BASE_SCOPE, reqConfig);
+
+    // Journal write failure rolls back in-memory state cleanly.
+    await assert.rejects(
+      () => store.recordIntent({
+        requestId: "req-fail",
+        seriesId: "s-fail",
+        normalizedRequest: reqConfig,
+        requestHash: hash,
+        reservation: { rounds: 1, runsPerRound: 1, evalRuns: 1, plannedRunsPerRound: 2, totalRuns: 2, simulations: 1 },
+        faultHook: "journal_write_fail",
+      }),
+      (err) => err.code === "JOURNAL_FAILURE",
+    );
+    assert.equal(store.getRequest("req-fail"), null);
+    assert.deepEqual(store.authorizedSeries, []);
+
+    // Normal intent persistence + idempotent replay + conflict detection.
+    const first = await store.recordIntent({
+      requestId: "req-1",
+      seriesId: "series-1",
+      normalizedRequest: reqConfig,
+      requestHash: hash,
+      reservation: { rounds: 1, runsPerRound: 1, evalRuns: 1, plannedRunsPerRound: 2, totalRuns: 2, simulations: 1 },
+    });
+    assert.equal(first.created, true);
+    assert.equal(first.entry.manifestId, "series-1:1");
+
+    const replay = await store.recordIntent({
+      requestId: "req-1",
+      seriesId: "series-ignored",
+      normalizedRequest: reqConfig,
+      requestHash: hash,
+      reservation: first.entry.reservation,
+    });
+    assert.equal(replay.created, false);
+    assert.equal(replay.entry.seriesId, "series-1");
+
+    const diffHash = computeLaunchRequestHash(BASE_SCOPE, { ...reqConfig, rounds: 2 });
+    await assert.rejects(
+      () => store.recordIntent({
+        requestId: "req-1",
+        seriesId: "series-2",
+        normalizedRequest: { ...reqConfig, rounds: 2 },
+        requestHash: diffHash,
+        reservation: first.entry.reservation,
+      }),
+      (err) => err.code === "REQUEST_CONFLICT",
+    );
+
+    // Reload from disk preserves state and rejects mismatched scope.
+    const reloaded = await ControllerStore.open(filePath, BASE_SCOPE);
+    assert.deepEqual(reloaded.authorizedSeries, ["series-1"]);
+    assert.equal(reloaded.getRequest("req-1").seriesId, "series-1");
+    assert.equal(reloaded.activePendingReservations().length, 1);
+
+    await assert.rejects(
+      () => ControllerStore.open(filePath, { ...BASE_SCOPE, room: "other" }),
+      (err) => err.code === "SCOPE_MISMATCH",
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("IPC validates experiments.launch and keeps forbidden admin operations off the surface", () => {
+  assert.equal(validateRequestId("req-01_a.b:c"), "req-01_a.b:c");
+  assert.throws(() => validateRequestId("bad id with spaces"), /requestId/);
+
+  const valid = validateIpcRequest(JSON.stringify({
+    version: 1,
+    action: "experiments.launch",
+    params: {
+      requestId: "req-launch-1",
+      config: { launchMode: "fresh", initSeed: 42, rounds: 1, runsPerRound: 2, evalRuns: 2, simulations: 1 },
+    },
+  }));
+  assert.equal(valid.action, "experiments.launch");
+  assert.equal(valid.params.requestId, "req-launch-1");
+
+  for (const forbidden of [
+    "invite", "keys.export", "keys.import", "cache.clear",
+    "experiments.cancel", "finalPanel.reserve", "finalPanel.start",
+  ]) {
+    assert.throws(
+      () => validateIpcRequest(JSON.stringify({ version: 1, action: forbidden })),
+      /Unsupported daemon action/,
+    );
+  }
+});
