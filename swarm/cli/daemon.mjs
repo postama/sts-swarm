@@ -100,14 +100,15 @@ function selectResumeTargets(seriesId, hold, replicaExperiments) {
     return { error: { code: "SERIES_CANCELED", message: `Series '${seriesId}' is canceled and cannot be resumed.` } };
   }
   const byId = new Map(entries.map((entry) => [entry.manifest.id, entry]));
+  const savedReissues = hold.reissueObligations ?? {};
   const targets = [];
   for (const manifestId of hold.manifestIds ?? []) {
     const entry = byId.get(manifestId);
     if (!entry || entry.lifecycle?.status !== "paused") continue;
     const currentRev = entry.lifecycle.revision ?? 0;
-    const reissueChunks = Array.isArray(entry.lifecycle.reissue_chunks)
-      ? [...entry.lifecycle.reissue_chunks].sort((a, b) => a - b)
-      : [];
+    const fromLifecycle = Array.isArray(entry.lifecycle.reissue_chunks) ? entry.lifecycle.reissue_chunks : [];
+    const fromHold = Array.isArray(savedReissues[manifestId]) ? savedReissues[manifestId] : [];
+    const reissueChunks = [...new Set([...fromLifecycle, ...fromHold])].sort((a, b) => a - b);
     targets.push({
       manifestId,
       phase: entry.manifest.phase,
@@ -1575,10 +1576,17 @@ export async function runDaemon(runtimeConfigPath) {
       coveredManifestIds = selection.coveredManifestIds;
       const existingHold = controllerStore.getSeriesHold(seriesId);
       const mergedManifestIds = [...new Set([...(existingHold?.manifestIds ?? []), ...coveredManifestIds])].sort();
+      const reissueObligations = { ...(existingHold?.reissueObligations ?? {}) };
+      for (const t of targets) {
+        if (Array.isArray(t.reissueChunks) && t.reissueChunks.length > 0) {
+          reissueObligations[t.manifestId] = [...new Set([...(reissueObligations[t.manifestId] ?? []), ...t.reissueChunks])].sort((a, b) => a - b);
+        }
+      }
       seriesHold = {
         requestId,
         pausedAt: Date.now(),
         manifestIds: mergedManifestIds,
+        reissueObligations,
         targets,
       };
     } else {

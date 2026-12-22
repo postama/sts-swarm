@@ -2332,14 +2332,14 @@ function recordMatchesBody(record, type, body) {
             haltedMessage = `Manifest '${target.manifestId}' is already canceled.`;
             break;
           }
-          const reissueChunks = Array.isArray(target.reissueChunks) && target.reissueChunks.length > 0
+          const reissueChunks = status === "active" && Array.isArray(target.reissueChunks) && target.reissueChunks.length > 0
             ? [...target.reissueChunks].sort((a, b) => a - b)
             : [];
           const body = {
             manifest_id: target.manifestId,
             status,
             revision: target.revision,
-            ...(reissueChunks.length > 0 ? { reissue_chunks: reissueChunks } : {}),
+            ...(status === "active" && reissueChunks.length > 0 ? { reissue_chunks: reissueChunks } : {}),
           };
           const transitionKey = `lifecycle:${target.manifestId}:${target.revision}`;
           const perTargetFault = (faultHook === "after_first_lifecycle_manifest" && i === 1)
@@ -2418,14 +2418,14 @@ function recordMatchesBody(record, type, body) {
         const results = [];
         for (const target of sortedTargets) {
           const transitionKey = `lifecycle:${target.manifestId}:${target.revision}`;
-          const reissueChunks = Array.isArray(target.reissueChunks) && target.reissueChunks.length > 0
+          const reissueChunks = status === "active" && Array.isArray(target.reissueChunks) && target.reissueChunks.length > 0
             ? [...target.reissueChunks].sort((a, b) => a - b)
             : [];
           const expectedBody = {
             manifest_id: target.manifestId,
             status,
             revision: target.revision,
-            ...(reissueChunks.length > 0 ? { reissue_chunks: reissueChunks } : {}),
+            ...(status === "active" && reissueChunks.length > 0 ? { reissue_chunks: reissueChunks } : {}),
           };
           const outbox = await localStore.getOutboxRecord(transitionKey);
           if (outbox?.message) {
