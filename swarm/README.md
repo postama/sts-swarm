@@ -288,9 +288,57 @@ without dumping the raw replica:
 ./swarm/bin/spire experiments list --limit 3 --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire experiments show SERIES --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire experiments show SERIES --limit 20 --before-round 41 --state-dir /tmp/spire-obs --json
+./swarm/bin/spire experiments preview --config launch.json --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire rounds compare SERIES 2 3 --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire rounds compare SERIES 2 3 --seed 1000000 --state-dir /tmp/spire-obs --json
 ```
+
+#### Read-only launch preview
+
+Validate and project a proposed fresh or resumed experiment against the
+observer's current replica (online or `cached_offline`) without creating or
+fetching checkpoint bytes, signing records, or publishing manifests:
+
+```json
+{
+  "launchMode": "fresh",
+  "initSeed": 777,
+  "label": "ironclad-baseline",
+  "character": "ironclad",
+  "ascension": 0,
+  "rounds": 5,
+  "runsPerRound": 8,
+  "startSeed": 101,
+  "simulations": 4,
+  "learningRate": 0.003,
+  "width": 16,
+  "layers": 1,
+  "heads": 2,
+  "evalRuns": 8,
+  "evalStartSeed": 1000000,
+  "strategicReplayRounds": 1,
+  "tacticalReplayRounds": 3
+}
+```
+
+- **Fresh vs. resume:** Set `"launchMode": "fresh"` with an explicit
+  non-negative integer `"initSeed"`, or `"launchMode": "resume"` with
+  `"starting": "latest"` (or a 64-hex checkpoint digest). Resume inherits the
+  target checkpoint's pinned `(width, layers, heads)` and `"restored"`
+  optimizer state; explicit architecture overrides that conflict with the
+  checkpoint are rejected.
+- **Bounded schedule & caveats:** Preview resolves `latest` to a concrete
+  revision, reports separate training and held-out workloads and per-round seed
+  ranges (summarizing large round counts via `--schedule-limit`, default `20`,
+  max `50`), checks self and ancestor seed overlaps, and leaves unpublished
+  `seriesId` and `modelRevision` unset (`null`). A valid preview is not
+  authorization to publish (`publishAuthorized: false`,
+  `bytesVerifiedAvailable: false`, `revalidationRequired: true`); a future
+  launch must revalidate against current state and verify checkpoint
+  availability.
+- **Controller ownership:** See [Controller Ownership](CONTROLLER_OWNERSHIP.md)
+  for the single designated controller topology, verification-only monitor
+  configuration, and 02B authorization and recovery design.
 
 - **Ordering & pagination:** `experiments list` groups distinct series and
   orders them by latest known activity derived strictly from persisted
@@ -362,6 +410,8 @@ node web/observer_test.mjs --headless --skip-build
 node web/observer_daemon_test.mjs --headless --skip-build
 node web/paired_report_test.mjs --headless --skip-build
 node web/report_cli_test.mjs --headless --skip-build
+node web/preview_cli_test.mjs --headless --skip-build
+node web/ownership_fixture_test.mjs --headless --skip-build
 node web/control_test.mjs --headless --skip-build
 node web/swarm_workspace_test.mjs --headless --skip-build
 node web/resilience_test.mjs --headless --skip-build
