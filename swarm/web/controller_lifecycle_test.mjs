@@ -74,6 +74,10 @@ async function writeJson(path, obj, mode = 0o600) {
 }
 
 const assets = await loadSwarmAssets(options["skip-build"]);
+assets.set("/test-local-store.mjs", {
+  raw: await readFile(new URL("./local_store.mjs", import.meta.url)),
+  type: "text/javascript",
+});
 const { engine_version: engineVersion } = JSON.parse(assets.get("/engine-version.json").raw.toString("utf8"));
 const chromeArgs = options.chrome ? ["--chrome", options.chrome] : [];
 
@@ -433,7 +437,236 @@ try {
     assert.equal(waitDisc.json?.wait?.status, "disconnected");
     assert.equal(waitDisc.json?.wait?.interveningDisconnect, true);
 
+    // Restart observer daemon for split lifecycle recovery verification.
+    const obsRestart = await runSpire([
+      "swarm", "start", "--config", obsConfigPath, "--state-dir", obsStateDir, ...chromeArgs, "--json",
+    ]);
+    assert.equal(obsRestart.code, 0, `observer restart failed: ${obsRestart.stdout} ${obsRestart.stderr}`);
+
+    // 4b. Split multi-manifest pause/resume interrupted after one durable revision,
+    // real controller restart, same-ID retry, paused training-to-eval/next-round boundary,
+    // and restoring a pending reissue_chunks obligation on resume.
+    const splitLaunchPath = join(workDir, "launch-split.json");
+    await writeJson(splitLaunchPath, {
+      launchMode: "fresh",
+      initSeed: 999,
+      label: "split-lifecycle-02c",
+      character: "ironclad",
+      ascension: 0,
+      rounds: 2,
+      runsPerRound: 1,
+      startSeed: 400,
+      simulations: 1,
+      learningRate: 0.003,
+      width: 8,
+      layers: 1,
+      heads: 2,
+      evalRuns: 1,
+      evalStartSeed: 410,
+      strategicReplayRounds: 1,
+      tacticalReplayRounds: 3,
+    });
+
+    const splitLaunched = await runSpire([
+      "experiments", "launch", "--config", splitLaunchPath, "--request-id", "req-launch-split",
+      "--state-dir", ctrlStateDir, "--json",
+    ]);
+    assert.equal(splitLaunched.code, 0, `split launch failed: ${splitLaunched.stdout} ${splitLaunched.stderr}`);
+    const splitSeriesId = splitLaunched.json.launch.seriesId;
+    const splitEval1Id = `${splitSeriesId}:1:eval`;
+    const splitTrain2Id = `${splitSeriesId}:2`;
+
+    // Wait for controller to finish R1 training and publish both R1 eval and R2 train manifests,
+    // then close the worker so split:2 remains incomplete while we exercise split pause/resume.
+    await waitFor(async () => {
+      const show = await runSpire(["experiments", "show", splitSeriesId, "--state-dir", ctrlStateDir, "--json"]);
+      const r1 = show.json?.rounds?.find((r) => r.round === 1);
+      const r2 = show.json?.rounds?.find((r) => r.round === 2);
+      return r1?.train?.trainingReportPresent && r1?.evaluation?.present && r2?.train?.present ? show.json : null;
+    }, "split series R1 eval and R2 train manifests published", 60_000);
     await devtools.close(workerTab).catch(() => {});
+
+    // Sync a signed active lifecycle revision with pending reissue_chunks: [0] on split:1:eval
+    // so both split:1:eval (rev 1, reissuing [0]) and split:2 (rev 0) are eligible pause targets.
+    const splitEval1Manifest = await waitFor(async () => {
+      const s = await devtools.evaluate(dashTab.sessionId, "swarmStatus()");
+      return s.experiments.find((e) => e.manifest.id === splitEval1Id)?.manifest ?? null;
+    }, "dashboard observes split:1:eval manifest", 20_000);
+    const reissueLifecycle = await signAdmin("lifecycle", {
+      manifest_id: splitEval1Id,
+      status: "active",
+      revision: 1,
+      reissue_chunks: [0],
+    }, room, fixture.keys.privateKey);
+    const { browserContextId: seedCtx } = await devtools.call("Target.createBrowserContext");
+    const seedUrl = new URL("/control.html", service.origin);
+    seedUrl.searchParams.set("room", room);
+    seedUrl.searchParams.set("admin", fixture.pin);
+    seedUrl.searchParams.set("invite", validInvite);
+    const seedTab = await devtools.open(seedUrl.href, `(async () => {
+      const { LocalStore } = await import("/test-local-store.mjs");
+      const store = new LocalStore(${JSON.stringify({ room, publicHex: fixture.pin, engineVersion })});
+      await store.persist(${JSON.stringify([splitEval1Manifest, reissueLifecycle])});
+    })()`, { browserContextId: seedCtx });
+    await waitFor(async () => {
+      const show = await runSpire(["experiments", "show", splitSeriesId, "--state-dir", ctrlStateDir, "--json"]);
+      const r1 = show.json?.rounds?.find((r) => r.round === 1);
+      return r1?.evaluation?.lifecycle?.revision === 1 &&
+        Array.isArray(r1?.evaluation?.lifecycle?.reissue_chunks) &&
+        r1.evaluation.lifecycle.reissue_chunks[0] === 0
+        ? show.json
+        : null;
+    }, "controller observes pending reissue_chunks on split:1:eval", 30_000);
+    await devtools.close(seedTab).catch(() => {});
+    await devtools.call("Target.disposeBrowserContext", { browserContextId: seedCtx }).catch(() => {});
+
+    // Interrupt multi-manifest pause after Target 0 (split:1:eval) is durable and before Target 1 (split:2) signs.
+    await writeJson(faultFile, { stage: "after_first_lifecycle_before_second_sign" });
+    const splitPausePartial = await runSpire([
+      "experiments", "pause", splitSeriesId, "--request-id", "req-split-pause",
+      "--state-dir", ctrlStateDir, "--json",
+    ]);
+    assert.equal(splitPausePartial.code, 1);
+    assert.equal(splitPausePartial.json?.error?.code, "STORAGE_FAILURE", `got ${splitPausePartial.stdout}`);
+    assert.equal(splitPausePartial.json?.error?.details?.durableLocal, true);
+    const partialPauseTargets = splitPausePartial.json.error.details.targets;
+    const firstPauseTarget = partialPauseTargets.find((t) => t.manifestId === splitEval1Id);
+    assert.ok(firstPauseTarget?.durableLocal, "first pause target must be durable locally");
+    assert.equal(firstPauseTarget.revision, 2);
+    assert.ok(firstPauseTarget.signature, "first pause target must record exact signature");
+    const firstPauseSig = firstPauseTarget.signature;
+
+    // Verify durable series hold and partial request persisted in controller-state.json before restart.
+    const journalBeforePauseRestart = JSON.parse(await readFile(join(ctrlStateDir, "controller-state.json"), "utf8"));
+    assert.ok(journalBeforePauseRestart.pausedSeries[splitSeriesId], "series hold must be durable on partial pause");
+    assert.deepEqual(journalBeforePauseRestart.pausedSeries[splitSeriesId].reissueObligations[splitEval1Id], [0]);
+    assert.equal(journalBeforePauseRestart.requests["req-split-pause"].state, "partial");
+
+    // Real controller restart while split pause is partial!
+    await runSpire(["swarm", "stop", "--state-dir", ctrlStateDir, "--json"]);
+    const ctrlAfterPauseRestart = await runSpire([
+      "swarm", "start", "--config", ctrlConfigPath, "--state-dir", ctrlStateDir, ...chromeArgs, "--json",
+    ], { env: { SPIRE_TEST_FAULT_FILE: faultFile } });
+    assert.equal(ctrlAfterPauseRestart.code, 0, `ctrl restart after partial pause failed: ${ctrlAfterPauseRestart.stdout}`);
+    assert.ok(
+      ctrlAfterPauseRestart.json.controller.pausedSeries.includes(splitSeriesId),
+      "series hold must persist across controller restart",
+    );
+
+    // Same-ID retry after restart finishes Target 1 without re-signing Target 0!
+    const splitPauseRetry = await runSpire([
+      "experiments", "pause", splitSeriesId, "--request-id", "req-split-pause",
+      "--state-dir", ctrlStateDir, "--json",
+    ]);
+    assert.equal(splitPauseRetry.code, 0, `split pause retry failed: ${splitPauseRetry.stdout} ${splitPauseRetry.stderr}`);
+    assert.equal(splitPauseRetry.json.lifecycle.idempotentReplay, true);
+    assert.equal(splitPauseRetry.json.lifecycle.seriesHoldActive, true);
+    const retryPauseEval = splitPauseRetry.json.lifecycle.targets.find((t) => t.manifestId === splitEval1Id);
+    const retryPauseTrain2 = splitPauseRetry.json.lifecycle.targets.find((t) => t.manifestId === splitTrain2Id);
+    assert.equal(retryPauseEval.revision, 2);
+    assert.equal(retryPauseEval.reusedOutbox, true, "first pause revision must reuse exact outbox bytes");
+    assert.equal(retryPauseEval.signature, firstPauseSig, "first pause revision signature must not change");
+    assert.equal(retryPauseTrain2.revision, 1);
+    assert.equal(retryPauseTrain2.durableLocal, true);
+
+    // Verify observer sees paused status and waiting on paused round creates zero extra work.
+    await waitFor(async () => {
+      const show = await runSpire(["experiments", "show", splitSeriesId, "--state-dir", obsStateDir, "--json"]);
+      const r2 = show.json?.rounds?.find((r) => r.round === 2);
+      return r2?.train?.lifecycle?.status === "paused" && r2?.train?.lifecycle?.revision === 1 ? show.json : null;
+    }, "observer receives paused R2 revision", 20_000);
+    const waitSplitPaused = await runSpire([
+      "rounds", "wait", splitSeriesId, "2", "--timeout-ms", "500",
+      "--state-dir", obsStateDir, "--json",
+    ]);
+    assert.equal(waitSplitPaused.code, 1);
+    assert.equal(waitSplitPaused.json?.error?.code, "ROUND_PAUSED");
+
+    // Start a worker briefly while paused and verify paused boundary prevents training report / R2 eval / extra work.
+    const pausedWorkerTab = await devtools.open(workerUrl.href, undefined, { browserContextId: workerCtx });
+    await delay(2000);
+    const showSplitWhilePaused = await runSpire(["experiments", "show", splitSeriesId, "--state-dir", ctrlStateDir, "--json"]);
+    const splitR2WhilePaused = showSplitWhilePaused.json.rounds.find((r) => r.round === 2);
+    assert.equal(splitR2WhilePaused.train.trainingReportPresent, false, "no training report while paused");
+    assert.equal(splitR2WhilePaused.evaluation.present, false, "no R2 eval manifest while paused");
+    assert.equal(splitR2WhilePaused.train.lifecycle.revision, 1, "observing pause must not create extra revisions");
+    await devtools.close(pausedWorkerTab).catch(() => {});
+
+    // Interrupt multi-manifest resume after Target 0 (split:1:eval) is durable and before Target 1 (split:2) signs.
+    await writeJson(faultFile, { stage: "after_first_lifecycle_before_second_sign" });
+    const splitResumePartial = await runSpire([
+      "experiments", "resume", splitSeriesId, "--request-id", "req-split-resume",
+      "--state-dir", ctrlStateDir, "--json",
+    ]);
+    assert.equal(splitResumePartial.code, 1);
+    assert.equal(splitResumePartial.json?.error?.code, "STORAGE_FAILURE", `got ${splitResumePartial.stdout}`);
+    assert.equal(splitResumePartial.json?.error?.details?.durableLocal, true);
+    const firstResumeTarget = splitResumePartial.json.error.details.targets.find((t) => t.manifestId === splitEval1Id);
+    assert.ok(firstResumeTarget?.durableLocal, "first resume target must be durable locally");
+    assert.equal(firstResumeTarget.revision, 3);
+    assert.deepEqual(firstResumeTarget.reissueChunks, [0], "first resume target must restore pending reissue_chunks");
+    const firstResumeSig = firstResumeTarget.signature;
+    assert.ok(firstResumeSig);
+
+    // Series hold MUST remain active across restart until all resume targets are applied.
+    await runSpire(["swarm", "stop", "--state-dir", ctrlStateDir, "--json"]);
+    const ctrlAfterResumeRestart = await runSpire([
+      "swarm", "start", "--config", ctrlConfigPath, "--state-dir", ctrlStateDir, ...chromeArgs, "--json",
+    ], { env: { SPIRE_TEST_FAULT_FILE: faultFile } });
+    assert.equal(ctrlAfterResumeRestart.code, 0, `ctrl restart after partial resume failed: ${ctrlAfterResumeRestart.stdout}`);
+    assert.ok(
+      ctrlAfterResumeRestart.json.controller.pausedSeries.includes(splitSeriesId),
+      "series hold must remain active across restart while resume is partial",
+    );
+
+    // Same-ID retry finishes resume without re-signing Target 0, clears series hold, and preserves reissue_chunks: [0]!
+    const splitResumeRetry = await runSpire([
+      "experiments", "resume", splitSeriesId, "--request-id", "req-split-resume",
+      "--state-dir", ctrlStateDir, "--json",
+    ]);
+    assert.equal(splitResumeRetry.code, 0, `split resume retry failed: ${splitResumeRetry.stdout} ${splitResumeRetry.stderr}`);
+    assert.equal(splitResumeRetry.json.lifecycle.idempotentReplay, true);
+    assert.equal(splitResumeRetry.json.lifecycle.seriesHoldActive, false);
+    const retryResumeEval = splitResumeRetry.json.lifecycle.targets.find((t) => t.manifestId === splitEval1Id);
+    const retryResumeTrain2 = splitResumeRetry.json.lifecycle.targets.find((t) => t.manifestId === splitTrain2Id);
+    assert.equal(retryResumeEval.revision, 3);
+    assert.equal(retryResumeEval.reusedOutbox, true, "first resume revision must reuse exact outbox bytes");
+    assert.equal(retryResumeEval.signature, firstResumeSig, "first resume revision signature must not change");
+    assert.deepEqual(retryResumeEval.reissueChunks, [0], "resumed eval manifest must restore reissue_chunks: [0]");
+    assert.equal(retryResumeTrain2.revision, 2);
+    assert.equal(retryResumeTrain2.durableLocal, true);
+
+    // Verify observer sees restored reissue_chunks: [0] on split:1:eval rev 3 and active split:2 rev 2.
+    await waitFor(async () => {
+      const show = await runSpire(["experiments", "show", splitSeriesId, "--state-dir", obsStateDir, "--json"]);
+      const r1 = show.json?.rounds?.find((r) => r.round === 1);
+      const r2 = show.json?.rounds?.find((r) => r.round === 2);
+      return r1?.evaluation?.lifecycle?.status === "active" &&
+        r1?.evaluation?.lifecycle?.revision === 3 &&
+        Array.isArray(r1?.evaluation?.lifecycle?.reissue_chunks) &&
+        r1.evaluation.lifecycle.reissue_chunks[0] === 0 &&
+        r2?.train?.lifecycle?.status === "active" &&
+        r2?.train?.lifecycle?.revision === 2
+        ? show.json
+        : null;
+    }, "observer receives resumed revisions with restored reissue_chunks", 20_000);
+
+    // Re-open worker and verify resumed split series completes both reissued R1 eval and R2 cleanly!
+    const finalWorkerTab = await devtools.open(workerUrl.href, undefined, { browserContextId: workerCtx });
+    const waitSplitR1 = await runSpire([
+      "rounds", "wait", splitSeriesId, "1", "--timeout-ms", "120000", "--stall-ms", "90000",
+      "--state-dir", ctrlStateDir, "--json",
+    ]);
+    assert.equal(waitSplitR1.code, 0, `split R1 wait failed: ${waitSplitR1.stdout} ${waitSplitR1.stderr}`);
+    assert.equal(waitSplitR1.json.wait.status, "completed");
+    const waitSplitR2 = await runSpire([
+      "rounds", "wait", splitSeriesId, "2", "--timeout-ms", "120000", "--stall-ms", "90000",
+      "--state-dir", ctrlStateDir, "--json",
+    ]);
+    assert.equal(waitSplitR2.code, 0, `split R2 wait failed: ${waitSplitR2.stdout} ${waitSplitR2.stderr}`);
+    assert.equal(waitSplitR2.json.wait.status, "completed");
+
+    await devtools.close(finalWorkerTab).catch(() => {});
     await devtools.close(dashTab).catch(() => {});
   });
 
@@ -442,8 +675,7 @@ try {
   await runSpire(["swarm", "stop", "--state-dir", ctrlStateDir, "--json"]);
 
   const ctrlJournal = JSON.parse(await readFile(join(ctrlStateDir, "controller-state.json"), "utf8"));
-  assert.equal(ctrlJournal.authorizedSeries.length, 2);
-  const authSeriesId = ctrlJournal.authorizedSeries[0];
+  assert.equal(ctrlJournal.authorizedSeries.length, 3);
   assert.deepEqual(Object.keys(ctrlJournal.pausedSeries), []);
 
   await writeJson(ctrlConfigPath, {
@@ -458,7 +690,7 @@ try {
     "swarm", "start", "--config", ctrlConfigPath, "--state-dir", ctrlStateDir, ...chromeArgs, "--json",
   ]);
   assert.equal(ctrlRestart.code, 0, `controller restart failed: ${ctrlRestart.stdout} ${ctrlRestart.stderr}`);
-  assert.equal(ctrlRestart.json.controller.authorizedSeries.length, 2);
+  assert.equal(ctrlRestart.json.controller.authorizedSeries.length, 3);
 
   // Find the 2-round series (evalStartSeed=102) and verify +1 extend fails with INVALID_SEED_RANGE.
   const listRes = await runSpire(["experiments", "list", "--state-dir", ctrlStateDir, "--json"]);
