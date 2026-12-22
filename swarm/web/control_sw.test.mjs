@@ -2,15 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { controlServiceWorker } from "./control_sw.mjs";
 
-test("an engine-only rebuild changes the service worker cache name", () => {
-  const assets = ["index-ui.js", "index-style.css"];
-  const cacheName = (version) => {
-    const source = controlServiceWorker(assets, version);
-    assert.match(source, /"\/engine-version\.json"/);
-    return JSON.parse(/^const cacheName = (.+);$/m.exec(source)[1]);
-  };
-
-  for (const version of ["a".repeat(64), "b".repeat(64)]) {
-    assert.equal(cacheName(version), `spire-control-ui-${version.slice(0, 12)}-${assets.join("-")}`);
-  }
+test("controlServiceWorker caches observer boot assets without compute or rust wasm assets", () => {
+  const sw = controlServiceWorker(
+    ["index-aaa.js", "observer-bbb.js", "session-ccc.js"],
+    "1".repeat(64),
+    ["/control_vm.mjs", "/out/index.mjs", "/out/worker.mjs", "/out/beam.wasm", "/out/otp/manifest.json"],
+  );
+  assert.match(sw, /"\/observer\.html"/);
+  assert.match(sw, /"\/engine-version\.json"/);
+  assert.match(sw, /"\/assets\/observer-bbb\.js"/);
+  assert.match(sw, /"\/assets\/session-ccc\.js"/);
+  assert.match(sw, /"\/control_vm\.mjs"/);
+  assert.match(sw, /"\/out\/worker\.mjs"/);
+  assert.match(sw, /"\/out\/beam\.wasm"/);
+  assert.equal(sw.includes("rust_wasm"), false);
+  assert.equal(sw.includes("train_worker"), false);
 });

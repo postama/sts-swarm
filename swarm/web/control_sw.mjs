@@ -1,10 +1,14 @@
-export function controlServiceWorker(shellAssets, engineVersion) {
-  const shell = [
-    "/index.html", "/control.html", "/swarm.html", "/manifest.webmanifest",
+import { createHash } from "node:crypto";
+
+export function controlServiceWorker(shellAssets, engineVersion, observerBootAssets = []) {
+  const shell = [...new Set([
+    "/index.html", "/control.html", "/swarm.html", "/observer.html", "/manifest.webmanifest",
     "/control-192.png", "/control-512.png", "/engine-version.json",
     ...shellAssets.map((asset) => `/assets/${asset}`),
-  ];
-  const cacheName = `spire-control-ui-${engineVersion.slice(0, 12)}-${shellAssets.join("-")}`;
+    ...observerBootAssets.map((asset) => (asset.startsWith("/") ? asset : `/${asset}`)),
+  ])];
+  const digest = createHash("sha256").update(shell.join("\n")).digest("hex").slice(0, 12);
+  const cacheName = `spire-control-ui-${engineVersion.slice(0, 12)}-${digest}`;
   return `
 const cacheName = ${JSON.stringify(cacheName)};
 const shell = ${JSON.stringify(shell)};

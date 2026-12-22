@@ -9,3 +9,8 @@ Object.defineProperty(window, "spireObserver", {
   configurable: false,
   writable: false,
 });
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register("/control-sw.js").catch((reason) =>
+    console.warn("Observer shell cache unavailable", reason));
+}
