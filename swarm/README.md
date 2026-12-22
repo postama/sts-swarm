@@ -288,6 +288,7 @@ without dumping the raw replica:
 ./swarm/bin/spire experiments list --limit 3 --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire experiments show SERIES --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire experiments show SERIES --limit 20 --before-round 41 --state-dir /tmp/spire-obs --json
+./swarm/bin/spire experiments behavior SERIES --from-round 1 --to-round 20 --character all --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire experiments preview --config launch.json --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire rounds compare SERIES 2 3 --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire rounds compare SERIES 2 3 --seed 1000000 --state-dir /tmp/spire-obs --json
@@ -478,6 +479,52 @@ safe-integer workload limits (`controller.json`):
   rounds (default `--limit 20`, max `50`) and paginates backward with
   `--before-round NEXT_BEFORE_ROUND`, reporting `returned`,
   `totalObservedRounds`, `hasMore`, and `nextBeforeRound`.
+- **Training behavior from signed rollups (`experiments behavior`):** Available
+  read-only on both observer and controller daemons (online or `cached_offline`)
+  without booting replay workers or publishing any signed records:
+
+  ```sh
+  ./swarm/bin/spire experiments behavior SERIES \
+    --from-round 1 --to-round 20 --character all \
+    [--min-offers 1] [--table-limit 25] [--timeout-ms 15000] \
+    --state-dir /tmp/spire-obs --json
+  ```
+
+  - **Bounds & pagination:** Accepts `--character` in
+    `all | ironclad | silent | defect | watcher`, caps each call to at most
+    `50` inclusive rounds (`RANGE_TOO_LARGE` above `50`; use `range.earlierPage`
+    and `range.laterPage` to step through longer histories), bounds peer rollup
+    fetch concurrency to `4`, bounds total operation time via `--timeout-ms`
+    (default `15000` ms, max `60000` ms, cancelling/stopping scheduling on
+    timeout or observer closure), and caps each of the `cards`, `relics`, and
+    `runEnders` tables via `--table-limit` (default `25`, max `100`, with
+    `totalRows`, `returned`, and `truncated`). Rollup digests are resolved
+    strictly from the selected series' verified training reports and fetched via
+    `session.loadAnalytics` / `PeerBlobs` (with SHA-256 verification and
+    IndexedDB caching); arbitrary digest fetch is never exposed on CLI or IPC.
+  - **Coverage & calculation semantics:** Shares the Insights calculations in
+    `ui/src/training_behavior.js` and `ui/src/trends.js`, returning per-round
+    metrics, weighted early-versus-late windows (early window takes the extra
+    round on odd spans; counts are summed before dividing; missing rounds stay
+    in their original requested window), decision/pathing `mix`, and compact
+    `cards`, `relics`, and `runEnders` tables with numerators, denominators, and
+    contributing round counts. `behaviorCoverage` distinguishes
+    `missingManifestRounds`, `characterExcludedRounds`,
+    `missingTrainingReportRounds`, `partialResultRounds`,
+    `missingRollupDigestRounds`, `unavailableRollupRounds`, and
+    `invalidRollupRounds`, separates `perMetric` contributing round counts from
+    `rollupFetch` blob counts, and distinguishes valid `zero_denominator` cells
+    from `missing` cells. Missing rollups or training reports still leave
+    result-summary metrics available when result chunks are complete. Partial
+    result chunks prevent claiming a complete loss denominator (`losses: null`,
+    `lossShare: null`), and `lossShare` cannot establish encounter loss rate
+    without attempt counts.
+  - **Troubleshooting:** When `behaviorCoverage.rollupFetch.retriable` is `true`
+    (an unavailable or timed-out rollup), ensure a peer holding the rollup is
+    connected (check `spire swarm status`) and retry the same command—verified
+    rollups already fetched remain cached in IndexedDB and work offline
+    (`state: "cached_offline"`). For slow links or large ranges, narrow
+    `--from-round`/`--to-round` or raise `--timeout-ms` up to `60000`.
 - **Finding a regression using only CLI evidence:**
   1. Run `spire experiments list --limit 3 --json` to inspect the three most
      recently active series, their planned vs. observed progress, and their
@@ -540,6 +587,7 @@ node web/observer_test.mjs --headless --skip-build
 node web/observer_daemon_test.mjs --headless --skip-build
 node web/paired_report_test.mjs --headless --skip-build
 node web/report_cli_test.mjs --headless --skip-build
+node web/behavior_cli_test.mjs --headless --skip-build
 node web/preview_cli_test.mjs --headless --skip-build
 node web/ownership_fixture_test.mjs --headless --skip-build
 node web/controller_launch_test.mjs --headless --skip-build
