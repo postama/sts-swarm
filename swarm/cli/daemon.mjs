@@ -248,6 +248,7 @@ export async function runDaemon(runtimeConfigPath) {
     stateLock = await acquireLock(paths.stateLockPath, lockRecord, {
       probeSocket: probeDaemonSocket,
       codeOnConflict: "ALREADY_RUNNING",
+      cleanupSocketPath: paths.socketPath,
     });
     const profLock = profileLockPath(config.profileDir);
     if (profLock !== paths.stateLockPath) {

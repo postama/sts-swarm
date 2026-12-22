@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
 import { chmod, mkdir, open, readFile, stat, unlink } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -79,21 +80,40 @@ async function safeUnlinkIfSameInode(lockPath, expectedIno) {
 /**
  * Atomically acquire an exclusive lock file, recovering safely from crashed daemons
  * without deleting a live socket or terminating any foreign process.
+ *
+ * When `cleanupSocketPath` is provided, any stale socket at that path is removed
+ * only AFTER this process holds exclusive ownership of `lockPath`.
  */
-export async function acquireLock(lockPath, record, { probeSocket, codeOnConflict = "PROFILE_LOCKED" } = {}) {
+export async function acquireLock(
+  lockPath,
+  record,
+  { probeSocket, codeOnConflict = "PROFILE_LOCKED", cleanupSocketPath = null } = {},
+) {
   const payload = { ...record, marker: LOCK_MARKER, version: 1 };
+  const release = async () => {
+    const current = await readLockFile(lockPath);
+    if (current?.record?.instanceId === payload.instanceId) {
+      await unlink(lockPath).catch(() => {});
+    }
+  };
+
   for (let attempt = 0; attempt < 8; attempt += 1) {
     try {
       await tryCreateLock(lockPath, payload);
+      if (cleanupSocketPath) {
+        try {
+          await unlink(cleanupSocketPath);
+        } catch (error) {
+          if (error.code !== "ENOENT") {
+            await release().catch(() => {});
+            throw error;
+          }
+        }
+      }
       return {
         lockPath,
         record: payload,
-        release: async () => {
-          const current = await readLockFile(lockPath);
-          if (current?.record?.instanceId === payload.instanceId) {
-            await unlink(lockPath).catch(() => {});
-          }
-        },
+        release,
       };
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
@@ -146,12 +166,41 @@ export async function acquireLock(lockPath, record, { probeSocket, codeOnConflic
     }
 
     // 3. Stale lock (PID is dead or recycled by a foreign non-daemon process, and socket is dead).
-    // Never terminate a foreign process; only clean up the dead socket path (if owned by this stateDir) and lock file.
-    if (owner.socketPath && owner.socketPath === record.socketPath) {
-      await unlink(owner.socketPath).catch(() => {});
-    }
+    // Never unlink any socket path before holding exclusive ownership of lockPath: a concurrent
+    // winner may have replaced the lock and bound a live socket while we were probing.
     await safeUnlinkIfSameInode(lockPath, info.ino);
   }
 
   throw new SpireError(codeOnConflict, "Could not acquire exclusive observer daemon lock after contention.");
+}
+
+/**
+ * Clean up a stale state lock and stale socket using the same exclusive ownership
+ * path as daemon startup, so a racing stop/cleanup can never remove a live daemon's socket.
+ */
+export async function cleanupStaleState(paths, { probeSocket, instanceId = randomUUID() } = {}) {
+  try {
+    const lock = await acquireLock(
+      paths.stateLockPath,
+      {
+        pid: process.pid,
+        instanceId,
+        startedAt: Date.now(),
+        stateDir: paths.stateDir,
+        socketPath: paths.socketPath,
+      },
+      {
+        probeSocket,
+        codeOnConflict: "ALREADY_RUNNING",
+        cleanupSocketPath: paths.socketPath,
+      },
+    );
+    await lock.release();
+    return { cleaned: true };
+  } catch (error) {
+    if (error instanceof SpireError && error.code === "ALREADY_RUNNING") {
+      return { cleaned: false, conflict: error };
+    }
+    throw error;
+  }
 }

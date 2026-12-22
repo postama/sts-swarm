@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chmod, mkdtemp, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { createConnection } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,8 +13,8 @@ import {
   statePaths,
   validateConfigObject,
 } from "./config.mjs";
-import { createIpcServer, sendIpcRequest, validateIpcRequest } from "./ipc.mjs";
-import { acquireLock, isPidAlive } from "./lock.mjs";
+import { createIpcServer, probeDaemonSocket, sendIpcRequest, validateIpcRequest } from "./ipc.mjs";
+import { acquireLock, cleanupStaleState, isPidAlive, readLockFile } from "./lock.mjs";
 import { buildDaemonStatus, buildStoppedStatus } from "./status.mjs";
 
 const validPin = "a".repeat(64);
@@ -289,6 +289,201 @@ test("status builder distinguishes live sync, direct peers, offline cache, empty
     assert.equal(stopped.daemon.state, "stopped");
     assert.equal(stopped.alreadyStopped, true);
   } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("stale probe overtaken by a winning starter preserves winning lock and live socket", async () => {
+  const dir = await mkdtemp(join("/tmp", "sp-race-"));
+  const paths = statePaths(dir);
+  let winnerLock;
+  let winnerServer;
+  try {
+    // Seed a stale lock (dead PID) and a dead socket placeholder at paths.socketPath.
+    await mkdir(paths.runtimeDir, { recursive: true, mode: 0o700 });
+    await writeFile(paths.stateLockPath, JSON.stringify({
+      marker: "spire-observer-daemon",
+      version: 1,
+      pid: 999_999_999,
+      instanceId: "crashed-owner",
+      stateDir: paths.stateDir,
+      profileDir: paths.defaultProfileDir,
+      socketPath: paths.socketPath,
+    }), { mode: 0o600 });
+    await writeFile(paths.socketPath, "stale-socket", { mode: 0o600 });
+
+    // Pause the losing starter immediately after it obtains a negative probe on the stale owner.
+    const loserProbed = Promise.withResolvers();
+    const releaseLoser = Promise.withResolvers();
+    let loserProbeCount = 0;
+
+    const loserPromise = acquireLock(
+      paths.stateLockPath,
+      {
+        pid: process.pid,
+        instanceId: "losing-starter",
+        stateDir: paths.stateDir,
+        profileDir: paths.defaultProfileDir,
+        socketPath: paths.socketPath,
+      },
+      {
+        codeOnConflict: "ALREADY_RUNNING",
+        cleanupSocketPath: paths.socketPath,
+        probeSocket: async (socketPath) => {
+          loserProbeCount += 1;
+          const live = await probeDaemonSocket(socketPath);
+          if (loserProbeCount === 1) {
+            assert.equal(live, false, "first probe must observe the stale socket");
+            loserProbed.resolve();
+            await releaseLoser.promise;
+          }
+          return live;
+        },
+      },
+    );
+
+    await loserProbed.promise;
+
+    // Winner reclaims the stale lock, removes the stale socket under exclusive ownership, and binds live IPC.
+    winnerLock = await acquireLock(
+      paths.stateLockPath,
+      {
+        pid: process.pid,
+        instanceId: "winning-starter",
+        stateDir: paths.stateDir,
+        profileDir: paths.defaultProfileDir,
+        socketPath: paths.socketPath,
+      },
+      {
+        codeOnConflict: "ALREADY_RUNNING",
+        cleanupSocketPath: paths.socketPath,
+        probeSocket: probeDaemonSocket,
+      },
+    );
+    winnerServer = await createIpcServer(paths.socketPath, async ({ action }) => ({
+      ok: true,
+      action,
+      pid: process.pid,
+      instanceId: "winning-starter",
+    }));
+
+    const winningLockStat = await stat(paths.stateLockPath);
+    const winningSockStat = await stat(paths.socketPath);
+
+    // Resume the losing starter: it must NOT unlink the winner's socket or lock and must fail with ALREADY_RUNNING.
+    releaseLoser.resolve();
+    await assert.rejects(
+      () => loserPromise,
+      (error) => error?.code === "ALREADY_RUNNING",
+    );
+
+    // Winning lock inode, record, and socket must be untouched, and a new client must reach the winner.
+    assert.equal((await stat(paths.stateLockPath)).ino, winningLockStat.ino);
+    assert.equal((await stat(paths.socketPath)).ino, winningSockStat.ino);
+    const currentLock = await readLockFile(paths.stateLockPath);
+    assert.equal(currentLock?.record?.instanceId, "winning-starter");
+
+    const ping = await sendIpcRequest(paths.socketPath, "ping");
+    assert.equal(ping.ok, true);
+    assert.equal(ping.instanceId, "winning-starter");
+  } finally {
+    await winnerServer?.close();
+    await winnerLock?.release();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("stop stale-cleanup fallback uses exclusive ownership and preserves a concurrently started daemon", async () => {
+  const dir = await mkdtemp(join("/tmp", "sp-stop-race-"));
+  const paths = statePaths(dir);
+  let winnerLock;
+  let winnerServer;
+  try {
+    await mkdir(paths.runtimeDir, { recursive: true, mode: 0o700 });
+    await writeFile(paths.stateLockPath, JSON.stringify({
+      marker: "spire-observer-daemon",
+      version: 1,
+      pid: 999_999_998,
+      instanceId: "dead-before-stop",
+      stateDir: paths.stateDir,
+      socketPath: paths.socketPath,
+    }), { mode: 0o600 });
+    await writeFile(paths.socketPath, "stale-socket", { mode: 0o600 });
+
+    // Race cleanupStaleState against a winning starter.
+    const stopProbed = Promise.withResolvers();
+    const releaseStop = Promise.withResolvers();
+    let stopProbeCount = 0;
+
+    const cleanupPromise = cleanupStaleState(paths, {
+      probeSocket: async (socketPath) => {
+        stopProbeCount += 1;
+        const live = await probeDaemonSocket(socketPath);
+        if (stopProbeCount === 1) {
+          assert.equal(live, false);
+          stopProbed.resolve();
+          await releaseStop.promise;
+        }
+        return live;
+      },
+    });
+
+    await stopProbed.promise;
+
+    winnerLock = await acquireLock(
+      paths.stateLockPath,
+      {
+        pid: process.pid,
+        instanceId: "winner-during-stop",
+        stateDir: paths.stateDir,
+        socketPath: paths.socketPath,
+      },
+      {
+        codeOnConflict: "ALREADY_RUNNING",
+        cleanupSocketPath: paths.socketPath,
+        probeSocket: probeDaemonSocket,
+      },
+    );
+    winnerServer = await createIpcServer(paths.socketPath, async ({ action }) => ({
+      ok: true,
+      action,
+      pid: process.pid,
+      instanceId: "winner-during-stop",
+    }));
+
+    releaseStop.resolve();
+    const cleanupResult = await cleanupPromise;
+    assert.equal(cleanupResult.cleaned, false);
+    assert.equal(cleanupResult.conflict?.code, "ALREADY_RUNNING");
+
+    // Winning daemon's socket and lock must still be live and reachable.
+    const ping = await sendIpcRequest(paths.socketPath, "ping");
+    assert.equal(ping.ok, true);
+    assert.equal(ping.instanceId, "winner-during-stop");
+
+    // After the winner shuts down and leaves a genuinely stale lock+socket, cleanupStaleState removes both.
+    await winnerServer.close();
+    winnerServer = null;
+    await winnerLock.release();
+    winnerLock = null;
+
+    await writeFile(paths.stateLockPath, JSON.stringify({
+      marker: "spire-observer-daemon",
+      version: 1,
+      pid: 999_999_997,
+      instanceId: "dead-after-stop",
+      stateDir: paths.stateDir,
+      socketPath: paths.socketPath,
+    }), { mode: 0o600 });
+    await writeFile(paths.socketPath, "stale-socket-2", { mode: 0o600 });
+
+    const cleaned = await cleanupStaleState(paths, { probeSocket: probeDaemonSocket });
+    assert.equal(cleaned.cleaned, true);
+    await assert.rejects(() => stat(paths.stateLockPath), { code: "ENOENT" });
+    await assert.rejects(() => stat(paths.socketPath), { code: "ENOENT" });
+  } finally {
+    await winnerServer?.close();
+    await winnerLock?.release();
     await rm(dir, { recursive: true, force: true });
   }
 });

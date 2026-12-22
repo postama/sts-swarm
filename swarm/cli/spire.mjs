@@ -13,7 +13,7 @@ import {
   statePaths,
 } from "./config.mjs";
 import { probeDaemonSocket, sendIpcRequest } from "./ipc.mjs";
-import { isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
+import { cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 
 const DAEMON_SCRIPT = join(import.meta.dirname, "daemon.mjs");
@@ -173,14 +173,25 @@ async function handleStop(options) {
     return response;
   } catch (error) {
     if (error instanceof SpireError && error.code === "DAEMON_NOT_RUNNING") {
-      // Clean up stale socket/lock ONLY if no live daemon process owns it.
+      // Clean up stale socket/lock ONLY through the shared exclusive state ownership path.
       if (daemonPid && isPidAlive(daemonPid) && isSpireDaemonPid(daemonPid)) {
         try { process.kill(daemonPid, "SIGTERM"); } catch {}
         await waitForDaemonExit(daemonPid, 5_000);
       }
-      if (!daemonPid || !isPidAlive(daemonPid) || !isSpireDaemonPid(daemonPid)) {
-        await unlink(paths.socketPath).catch(() => {});
-        await unlink(paths.stateLockPath).catch(() => {});
+      const cleanup = await cleanupStaleState(paths, { probeSocket: probeDaemonSocket });
+      if (!cleanup.cleaned) {
+        // A concurrent daemon took ownership; try stopping it via IPC without touching its socket.
+        try {
+          const response = await sendIpcRequest(paths.socketPath, "stop", { timeoutMs: 15_000 });
+          const nextPid = cleanup.conflict?.details?.pid;
+          if (nextPid) await waitForDaemonExit(nextPid, 10_000);
+          return response;
+        } catch (retryError) {
+          if (retryError instanceof SpireError && retryError.code === "DAEMON_NOT_RUNNING") {
+            return buildStoppedStatus({ paths, alreadyStopped: true });
+          }
+          throw retryError;
+        }
       }
       return buildStoppedStatus({ paths, alreadyStopped: true });
     }
