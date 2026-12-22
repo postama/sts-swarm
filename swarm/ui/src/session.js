@@ -1906,10 +1906,13 @@ function recordMatchesBody(record, type, body) {
     runtimeDiagnostics: () => controlFailure,
     retrievalActivity: () => peerBlobs?.activity() ?? {},
     replayAvailability: (digest) => offeredBlobs.has(digest),
-    async loadAnalytics(digest) {
+    async loadAnalytics(digest, { signal, startTimeoutMs } = {}) {
       if (locked || (!observer && workerInvite && !credentials)) throw new Error("Analytics is unavailable in contributor mode.");
       if (!peerBlobs) throw new Error("Swarm session is not connected.");
-      return JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest, { kind: "analytics" })));
+      const opts = { kind: "analytics" };
+      if (signal) opts.signal = signal;
+      if (Number.isFinite(startTimeoutMs) && startTimeoutMs > 0) opts.startTimeoutMs = startTimeoutMs;
+      return JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest, opts)));
     },
     backup: () => {
       if (headless) throw new Error(`${controller ? "Controller" : "Observer"} mode has no admin key backup export.`);

@@ -11,6 +11,7 @@ import {
   validateConfigObject,
 } from "./config.mjs";
 import { evalId, roundId } from "../web/protocol.mjs";
+import { DEFAULT_BEHAVIOR_TIMEOUT_MS } from "../ui/src/behavior_report.js";
 import {
   BUDGET_CAVEATS,
   computeConcurrencyOccupancy,
@@ -594,7 +595,7 @@ export async function runDaemon(runtimeConfigPath) {
     };
   }
 
-  async function runObserverQuery(methodName, params) {
+  async function runObserverQuery(methodName, params, { timeoutMs = 15_000 } = {}) {
     if (daemonState === "stopping" || daemonState === "stopped") {
       return buildReportErrorResponse({
         code: "SHUTDOWN_IN_PROGRESS",
@@ -614,7 +615,7 @@ export async function runDaemon(runtimeConfigPath) {
       queryResult = await chrome.devtools.evaluate(
         activeTab.sessionId,
         `${adapterGlobal}.${methodName}(${JSON.stringify(params ?? {})})`,
-        { timeoutMs: 15_000 },
+        { timeoutMs },
       );
     } catch (error) {
       const message = redactSecret(error?.message ?? "Observer query failed.", activeSecret);
@@ -1833,6 +1834,10 @@ export async function runDaemon(runtimeConfigPath) {
       }
       if (action === "experiments.show") {
         return await runObserverQuery("queryExperimentShow", params);
+      }
+      if (action === "experiments.behavior") {
+        const evalTimeout = (params?.timeoutMs ?? DEFAULT_BEHAVIOR_TIMEOUT_MS) + 10_000;
+        return await runObserverQuery("queryExperimentBehavior", params, { timeoutMs: evalTimeout });
       }
       if (action === "experiments.preview") {
         return await runObserverQuery("queryExperimentPreview", {

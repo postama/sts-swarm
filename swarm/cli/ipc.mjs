@@ -11,6 +11,12 @@ import {
 import { validateRequestId } from "./controller_store.mjs";
 import { validateLaunchConfigObject } from "./launch_config.mjs";
 import { buildErrorResponse } from "./status.mjs";
+import {
+  MAX_BEHAVIOR_ROUND_SPAN,
+  MAX_BEHAVIOR_TABLE_LIMIT,
+  MAX_BEHAVIOR_TIMEOUT_MS,
+  VALID_BEHAVIOR_CHARACTERS,
+} from "../ui/src/behavior_report.js";
 
 export const ALLOWED_IPC_ACTIONS = new Set([
   "ping",
@@ -19,6 +25,7 @@ export const ALLOWED_IPC_ACTIONS = new Set([
   "stop",
   "experiments.list",
   "experiments.show",
+  "experiments.behavior",
   "experiments.preview",
   "experiments.launch",
   "experiments.extend",
@@ -84,6 +91,51 @@ function validateIpcParams(action, rawParams) {
     }
     if (rawParams.beforeRound !== undefined && rawParams.beforeRound !== null) {
       params.beforeRound = validateIntRange(rawParams.beforeRound, "beforeRound", 1, Number.MAX_SAFE_INTEGER);
+    }
+    return params;
+  }
+
+  if (action === "experiments.behavior") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "experiments.behavior requires a params object.");
+    }
+    assertAllowedKeys(
+      rawParams,
+      ["seriesId", "fromRound", "toRound", "character", "minOffers", "tableLimit", "timeoutMs"],
+      "experiments.behavior params",
+    );
+    const params = { seriesId: validateSeriesId(rawParams.seriesId) };
+    if (rawParams.fromRound !== undefined && rawParams.fromRound !== null) {
+      params.fromRound = validateIntRange(rawParams.fromRound, "fromRound", 1, Number.MAX_SAFE_INTEGER);
+    }
+    if (rawParams.toRound !== undefined && rawParams.toRound !== null) {
+      params.toRound = validateIntRange(rawParams.toRound, "toRound", 1, Number.MAX_SAFE_INTEGER);
+    }
+    if (params.fromRound !== undefined && params.toRound !== undefined) {
+      if (params.fromRound > params.toRound) {
+        throw new SpireError("BAD_REQUEST", `fromRound (${params.fromRound}) cannot exceed toRound (${params.toRound}).`);
+      }
+      if (params.toRound - params.fromRound + 1 > MAX_BEHAVIOR_ROUND_SPAN) {
+        throw new SpireError(
+          "RANGE_TOO_LARGE",
+          `Requested round range (${params.fromRound}..${params.toRound}) exceeds maximum span of ${MAX_BEHAVIOR_ROUND_SPAN} rounds.`,
+        );
+      }
+    }
+    if (rawParams.character !== undefined && rawParams.character !== null) {
+      if (typeof rawParams.character !== "string" || !VALID_BEHAVIOR_CHARACTERS.includes(rawParams.character.trim())) {
+        throw new SpireError("BAD_REQUEST", `character must be one of: ${VALID_BEHAVIOR_CHARACTERS.join(", ")}.`);
+      }
+      params.character = rawParams.character.trim();
+    }
+    if (rawParams.minOffers !== undefined && rawParams.minOffers !== null) {
+      params.minOffers = validateIntRange(rawParams.minOffers, "minOffers", 0, Number.MAX_SAFE_INTEGER);
+    }
+    if (rawParams.tableLimit !== undefined && rawParams.tableLimit !== null) {
+      params.tableLimit = validateIntRange(rawParams.tableLimit, "tableLimit", 1, MAX_BEHAVIOR_TABLE_LIMIT);
+    }
+    if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
+      params.timeoutMs = validateIntRange(rawParams.timeoutMs, "timeoutMs", 1, MAX_BEHAVIOR_TIMEOUT_MS);
     }
     return params;
   }

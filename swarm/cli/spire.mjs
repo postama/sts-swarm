@@ -20,6 +20,13 @@ import { loadLaunchConfigFile } from "./launch_config.mjs";
 import { acquireLock, cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
 import { DEFAULT_STALL_WINDOW_MS, waitForRound } from "./round_wait.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
+import {
+  DEFAULT_BEHAVIOR_TIMEOUT_MS,
+  MAX_BEHAVIOR_ROUND_SPAN,
+  MAX_BEHAVIOR_TABLE_LIMIT,
+  MAX_BEHAVIOR_TIMEOUT_MS,
+  VALID_BEHAVIOR_CHARACTERS,
+} from "../ui/src/behavior_report.js";
 
 const DAEMON_SCRIPT = join(import.meta.dirname, "daemon.mjs");
 
@@ -28,6 +35,7 @@ const USAGE = [
   "  spire swarm <start --config PATH | provision-controller --config PATH --key-file PATH | status | reconnect | stop> [--state-dir PATH] [--chrome PATH] [--json]",
   "  spire experiments list [--limit N] [--state-dir PATH] [--json]",
   "  spire experiments show <SERIES> [--limit N] [--before-round R] [--state-dir PATH] [--json]",
+  "  spire experiments behavior <SERIES> [--from-round FIRST] [--to-round LAST] [--character CHAR] [--min-offers N] [--table-limit N] [--timeout-ms MS] [--state-dir PATH] [--json]",
   "  spire experiments preview --config PATH [--schedule-limit N] [--state-dir PATH] [--json]",
   "  spire experiments launch --config PATH --request-id ID [--state-dir PATH] [--json]",
   "  spire experiments extend <SERIES> --rounds N --request-id ID [--state-dir PATH] [--json]",
@@ -89,6 +97,17 @@ function formatHumanReport(commandKey, payload) {
         : `eval=${r.evaluation?.status ?? "missing"}`;
       lines.push(`  R${r.round}: ${trainText} | ${evalText}`);
     }
+    return lines.join("\n");
+  }
+  if (commandKey === "experiments.behavior") {
+    const cov = payload.behaviorCoverage;
+    const rf = cov.rollupFetch;
+    const lines = [
+      `Behavior ${payload.seriesId} (${payload.label ?? "unlabeled"}) | state=${payload.state} | char=${payload.character} | rounds=${payload.filters.fromRound}..${payload.filters.toRound}`,
+      `Coverage: loadedRollups=${cov.loadedRollupRoundCount}/${cov.requestedRoundCount} (digests ${rf.digestsLoaded}/${rf.uniqueDigestsRequested}, unavailable=${rf.digestsUnavailable}, invalid=${rf.digestsInvalid}) | missingManifest=${cov.missingManifestRounds.length} missingTraining=${cov.missingTrainingReportRounds.length} partialResults=${cov.partialResultRounds.length}`,
+      `Mix: runs=${payload.mix.runs} meanFloors=${payload.mix.meanFloors?.toFixed(2) ?? "—"} win=${payload.mix.winRate != null ? `${(payload.mix.winRate * 100).toFixed(1)}%` : "—"}`,
+      `Tables: cards=${payload.tables.cards.returned}/${payload.tables.cards.totalRows} relics=${payload.tables.relics.returned}/${payload.tables.relics.totalRows} runEnders=${payload.tables.runEnders.returned}/${payload.tables.runEnders.totalRows} (losses=${payload.tables.runEnders.losses ?? "incomplete"})`,
+    ];
     return lines.join("\n");
   }
   if (commandKey === "rounds.compare") {
@@ -400,6 +419,55 @@ async function handleExperimentsShow(options, restPositionals) {
   return await sendIpcRequest(paths.socketPath, "experiments.show", { params, timeoutMs: 20_000 });
 }
 
+async function handleExperimentsBehavior(options, restPositionals) {
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected exactly one SERIES argument for 'experiments behavior'.\n${USAGE}`);
+  }
+  const seriesId = restPositionals[0].trim();
+  if (!seriesId) {
+    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
+  }
+  const params = { seriesId };
+  if (options["from-round"] !== undefined) {
+    params.fromRound = parseStrictInt(options["from-round"], "--from-round", { min: 1 });
+  }
+  if (options["to-round"] !== undefined) {
+    params.toRound = parseStrictInt(options["to-round"], "--to-round", { min: 1 });
+  }
+  if (params.fromRound !== undefined && params.toRound !== undefined) {
+    if (params.fromRound > params.toRound) {
+      throw new SpireError("BAD_ARGS", `--from-round (${params.fromRound}) cannot exceed --to-round (${params.toRound}).`);
+    }
+    const span = params.toRound - params.fromRound + 1;
+    if (span > MAX_BEHAVIOR_ROUND_SPAN) {
+      throw new SpireError(
+        "RANGE_TOO_LARGE",
+        `Requested round range (${params.fromRound}..${params.toRound}, ${span} rounds) exceeds maximum span of ${MAX_BEHAVIOR_ROUND_SPAN} rounds. Narrow --from-round/--to-round or paginate in chunks of at most ${MAX_BEHAVIOR_ROUND_SPAN} rounds.`,
+      );
+    }
+  }
+  if (options.character !== undefined) {
+    const ch = options.character.trim();
+    if (!VALID_BEHAVIOR_CHARACTERS.includes(ch)) {
+      throw new SpireError("BAD_ARGS", `--character must be one of: ${VALID_BEHAVIOR_CHARACTERS.join(", ")}.`);
+    }
+    params.character = ch;
+  }
+  if (options["min-offers"] !== undefined) {
+    params.minOffers = parseStrictInt(options["min-offers"], "--min-offers", { min: 0 });
+  }
+  if (options["table-limit"] !== undefined) {
+    params.tableLimit = parseStrictInt(options["table-limit"], "--table-limit", { min: 1, max: MAX_BEHAVIOR_TABLE_LIMIT });
+  }
+  if (options["timeout-ms"] !== undefined) {
+    params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_BEHAVIOR_TIMEOUT_MS });
+  }
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_BEHAVIOR_TIMEOUT_MS) + 15_000;
+  return await sendIpcRequest(paths.socketPath, "experiments.behavior", { params, timeoutMs: ipcTimeoutMs });
+}
+
 async function handleExperimentsPreview(options, restPositionals) {
   if (restPositionals.length > 0) {
     throw new SpireError("BAD_ARGS", `Unexpected arguments for 'experiments preview'.\n${USAGE}`);
@@ -615,6 +683,11 @@ export async function runCli(argv = process.argv.slice(2)) {
         "stall-ms": { type: "string" },
         limit: { type: "string" },
         "before-round": { type: "string" },
+        "from-round": { type: "string" },
+        "to-round": { type: "string" },
+        character: { type: "string" },
+        "min-offers": { type: "string" },
+        "table-limit": { type: "string" },
         "schedule-limit": { type: "string" },
         seed: { type: "string" },
         json: { type: "boolean", default: false },
@@ -658,11 +731,21 @@ export async function runCli(argv = process.argv.slice(2)) {
       result = await handleExperimentsList(values, rest);
     } else if (group === "experiments" && command === "show") {
       if (values.config || values.chrome || values["schedule-limit"] !== undefined || values.seed !== undefined ||
-          values["request-id"] !== undefined || values["key-file"] !== undefined) {
+          values["request-id"] !== undefined || values["key-file"] !== undefined ||
+          values["from-round"] !== undefined || values["to-round"] !== undefined ||
+          values.character !== undefined || values["min-offers"] !== undefined || values["table-limit"] !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments show'.\n${USAGE}`);
       }
       commandKey = "experiments.show";
       result = await handleExperimentsShow(values, rest);
+    } else if (group === "experiments" && command === "behavior") {
+      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
+          values["schedule-limit"] !== undefined || values.seed !== undefined || values["request-id"] !== undefined ||
+          values["key-file"] !== undefined || values.rounds !== undefined || values["stall-ms"] !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments behavior'.\n${USAGE}`);
+      }
+      commandKey = "experiments.behavior";
+      result = await handleExperimentsBehavior(values, rest);
     } else if (group === "experiments" && command === "preview") {
       if (values.chrome || values.limit !== undefined || values["before-round"] !== undefined || values.seed !== undefined ||
           values["request-id"] !== undefined || values["key-file"] !== undefined) {

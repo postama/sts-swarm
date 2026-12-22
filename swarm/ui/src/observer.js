@@ -1,4 +1,9 @@
 import { validRoom } from "../../web/protocol.mjs";
+import {
+  buildExperimentBehaviorReport,
+  fetchBehaviorRollups,
+  planBehaviorScope,
+} from "./behavior_report.js";
 import { buildLaunchPreview } from "./experiment_launch.js";
 import {
   buildExperimentShowReport,
@@ -14,6 +19,7 @@ export const observerMethods = Object.freeze([
   "replica",
   "queryExperimentsList",
   "queryExperimentShow",
+  "queryExperimentBehavior",
   "queryRoundsCompare",
   "queryRoundProgress",
   "queryExperimentPreview",
@@ -173,6 +179,7 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
   let expectedEngineVersion = null;
   let secretToken = null;
   let lastError = "";
+  const closeController = new AbortController();
 
   function ensureSession() {
     if (!session) session = createSession(() => {}, { mode: "observer" });
@@ -354,6 +361,24 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return plainCopy({ status: observerStatus, ...result });
   }
 
+  async function queryExperimentBehavior(options = {}) {
+    const { snap, status: observerStatus } = requireInitializedSnapshot();
+    const planned = planBehaviorScope(snap, options);
+    if (!planned.ok) {
+      return plainCopy({ status: observerStatus, ...planned });
+    }
+    const { rollupOutcomes, fetchMeta } = await fetchBehaviorRollups({
+      digests: planned.scope.digestsToFetch,
+      loadAnalytics: (digest, opts) => session.loadAnalytics(digest, opts),
+      timeoutMs: planned.scope.params.timeoutMs,
+      signal: closeController.signal,
+      now,
+    });
+    if (closed) throw new Error("Observer session is closed.");
+    const result = buildExperimentBehaviorReport(planned.scope, { rollupOutcomes, fetchMeta });
+    return plainCopy({ status: observerStatus, ...result });
+  }
+
   function queryRoundsCompare(options = {}) {
     const { snap, status: observerStatus } = requireInitializedSnapshot();
     const result = buildRoundsCompareReport(snap, {
@@ -416,6 +441,7 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     if (closed) return { closed: true };
     closed = true;
     initialized = false;
+    closeController.abort(new Error("Observer session is closed."));
     session?.close?.();
     secretToken = null;
     return { closed: true };
@@ -427,6 +453,7 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     replica,
     queryExperimentsList,
     queryExperimentShow,
+    queryExperimentBehavior,
     queryRoundsCompare,
     queryRoundProgress,
     queryExperimentPreview,
