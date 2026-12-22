@@ -223,6 +223,59 @@ and failed joins never generate an admin key.
   for a 64-hex round analytics rollup. Call `window.spireObserver.close()` for
   explicit shutdown.
 
+### Persistent Observer Daemon & `spire` CLI
+
+The repo-local CLI executable lives at `swarm/bin/spire` and manages a detached
+Node daemon owning a dedicated persistent headless Chrome profile against
+`/observer.html` over a private `--remote-debugging-pipe` (no DevTools TCP port)
+and a private `0600` Unix domain socket inside a `0700` runtime directory.
+
+Select a daemon/state directory consistently across commands with `--state-dir PATH`
+or `SPIRE_STATE_DIR` (defaults to `$XDG_STATE_HOME/spire-swarm` or
+`~/.local/state/spire-swarm`; keep the path short on macOS to stay within the
+Unix socket `sun_path` limit). Within `<state-dir>`, the daemon stores its
+runtime socket and lock under `run/` and its persistent Chrome profile under
+`profile/` unless `profileDir` is overridden in the config file.
+
+Example config (`observer.json`):
+
+```json
+{
+  "origin": "http://127.0.0.1:8787",
+  "room": "main",
+  "admin": "<64-hex-ed25519-public-key>",
+  "engineVersion": "<64-hex-engine-version>",
+  "inviteFile": "./invite.token"
+}
+```
+
+For private rooms, store the raw invite token in a user-owned `0600` file
+referenced by `inviteFile` (inline invites in config or CLI arguments are
+rejected). Replace `inviteFile` and run `reconnect` to recover from an expired
+invite. Select Chrome with `chrome` in the config, `--chrome PATH`, or
+`CHROME_BIN`.
+
+```sh
+./swarm/bin/spire swarm start --config observer.json --state-dir /tmp/spire-obs --json
+./swarm/bin/spire swarm status --state-dir /tmp/spire-obs --json
+./swarm/bin/spire swarm reconnect --state-dir /tmp/spire-obs --json
+./swarm/bin/spire swarm stop --state-dir /tmp/spire-obs --json
+```
+
+- **Offline restart:** After a warm session activates `/control-sw.js` (which
+  caches `/observer.html`, observer assets, `/engine-version.json`,
+  `/control_vm.mjs`, and the Popcorn OTP control VM assets), stopping and
+  restarting against the same origin and engine pin restores cached IndexedDB
+  coverage (`state: "cached_offline"`) even when both the app host and relay
+  are unreachable.
+- **Crash recovery:** Profile ownership is enforced on the canonical resolved
+  profile path (including symlinks). If a daemon crashes and leaves a stale lock
+  or dead socket, the next `start` or `stop` probes the socket and verifies the
+  recorded PID before reclaiming the stale lock/socket—never deleting a live
+  socket or terminating a foreign process. A normal `stop` closes the observer,
+  waits for Chrome to exit, removes `run/d.sock` and locks, and preserves the
+  profile for future starts.
+
 ## Pure-AlphaZero Browser Benchmarks & Parity
 
 Measured on Apple M4 Pro (Chrome 158, Popcorn 1.0.2, 4 seeded character
