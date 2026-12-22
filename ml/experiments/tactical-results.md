@@ -137,9 +137,14 @@ All 3 timing repetitions reproduced identical final weight SHA-256 digests (`all
 | Common 792 steps, pure updates | 14,754.53 (14,747.84–14,762.19) | 15,084.41 (15,077.49–15,089.17) | 1.0224 (+2.2%) |
 | Common 1,215 steps, pure updates | 22,637.61 (22,608.28–22,692.04) | 23,124.49 (23,123.49–23,160.54) | 1.0215 (+2.2%) |
 
-### Limitations, later-act next check, and recommendation
+### Decision and limitations
 
-- **M7 value-fitting advantage did not replicate from a trained checkpoint:** Unlike M7's fresh-init pilot, resuming from `step = 4,077` with warm Adam moments did not favor omitting forced rows on held-out value prediction. At matched optimizer steps (`792` and `1,215`), `all_rows` achieved lower point-estimate Win Brier and overall HP MAE across both forced and multi-action rows (e.g., `0.174658` vs `0.187550` Win Brier at `792` steps), though all 95% campaign-paired CIs straddled zero. At equal epochs (`3` ep), both arms were effectively tied (`-0.005153` Win Brier, `48/48` campaigns; `+0.000480` HP MAE), and `all_rows`'s higher 3-epoch Brier (`0.192703` vs `0.174658` at `792` steps) reflects overfitting past ~2 epochs on the fixed panel rather than a per-step benefit of filtering.
-- **Learner cost:** Omitting `34.84%` of training rows reduced 3-epoch `train_worker`-equivalent Tactical fitting time by `33.4%` (`37.43 s` → `24.93 s`), while matched-step updates remained `2.2%` slower per step.
-- **Later-act coverage gap & concrete next check:** The 8-round offline checkpoint improved Act I combat win rate to `62%` (`meanFloors = 3.76–3.77`, max floor `12` in probes) but yielded `0` Act II/III combats across 192 comparison campaigns and 264 probe campaigns. To cover later acts, obtain a stronger SWC2 checkpoint from a longer multi-round swarm or parallelized offline training run (with `>= 10%` of campaigns clearing Act I) and rerun `forced_rows_experiment.mjs --checkpoint <stronger.swc2>` on disjoint seeds sized to collect at least `20` distinct Act II+ campaigns per split.
-- **Recommendation:** **Keep all rows in production training** and leave production training and truncation behavior unchanged. Because M8 showed no value-fitting gain from a trained checkpoint (and lacks Act II/III coverage), do not adopt forced-row filtering now; if the `~33%` learner speedup is revisited once a stronger checkpoint exists, evaluate it via paired held-out playing-strength campaigns at matched training time with Strategic held fixed (per D3).
+Review rerun at `0ba32669` reproduced the SWC2 digest, Adam state, coverage
+of the 192 comparison campaigns, and the logged scores and intervals to six
+decimals. On the same host type and Node version, three-epoch fitting took
+24.76 s filtered and 37.16 s with all rows (33.4% less). Matched-step updates
+took 2.0–2.2% longer with filtering.
+
+- At matched optimizer steps, point estimates for overall win Brier score and HP MAE favored keeping all rows. At three epochs, the overall point estimates split between the arms. The reported 95% campaign-cluster intervals all include zero. Held-out Brier score worsened from 792 to 1,215 updates in both arms.
+- Omitting `34.84%` of training rows reduced three-epoch Tactical fitting time by `33.4%` (37.43 s to 24.93 s), including the four loss passes. The filtered arm took about `2.2%` longer at matched step counts.
+- Keep all rows in production. The trained-checkpoint comparison covers Act I, and the value-fitting differences are inconclusive. The [review](../../docs/architecture-ml-review.md#d3-measure-forced-row-filtering-beyond-act-i) tracks the later-act check and the playing-strength test needed before adopting filtering.
