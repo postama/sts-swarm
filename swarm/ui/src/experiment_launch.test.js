@@ -5,10 +5,10 @@ import { encodeBrowserModel } from "../../web/browser_model.mjs";
 import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
 import { signAdmin } from "../../web/protocol.mjs";
 import {
-  collectAncestorTrainingRanges, compatibleFinalCheckpoints, finalPanelConflict,
+  buildLaunchPreview, collectAncestorTrainingRanges, compatibleFinalCheckpoints, finalPanelConflict,
   finalPanelCoverage, finalPanelIssue, heldOutSeedCoverage, launchIssue, launchWorkload,
   planFinalReconciliation, prepareExtensionManifest, prepareFinalEvalManifests,
-  prepareLaunchManifest, suggestedFinalStartSeed,
+  prepareLaunchManifest, resolveLaunchProposal, suggestedFinalStartSeed,
 } from "./experiment_launch.js";
 
 const digest = (char) => char.repeat(64);
@@ -581,4 +581,213 @@ test("final panel reconciliation checks both roles before publishing and rejects
   assert.match(finalPanelConflict(record, { manifest: wrongBaseline }, { manifest: expected.candidate }), /baseline/);
   assert.match(finalPanelConflict(record, { manifest: expected.baseline }, { manifest: wrongCandidate }), /candidate/);
   assert.equal(finalPanelConflict(record, { manifest: expected.baseline }, { manifest: expected.candidate }), null);
+});
+
+test("buildLaunchPreview matches prepareLaunchManifest for fresh and resume without materializing checkpoints", async () => {
+  const architecture = { width: 24, heads: 4, layers: 2 };
+  const freshConfig = {
+    launch_mode: "fresh",
+    starting: "fresh",
+    init_seed: 999,
+    start_seed: 101,
+    rounds: 3,
+    chunk_count: 6,
+    ascension: 2,
+    simulations: 8,
+    learning_rate: 0.002,
+    ...architecture,
+    eval_runs: 4,
+    eval_start_seed: 5000,
+    character: "silent",
+    label: "  fresh preview parity  ",
+  };
+
+  const freshPreview = buildLaunchPreview({ config: freshConfig, experiments: [] });
+  const freshManifest = await prepareLaunchManifest({
+    config: freshConfig,
+    id: "parity-fresh",
+    engineVersion: digest("e"),
+    createFreshCheckpoint: async () => digest("1"),
+    loadLearnedCheckpoint: () => { throw new Error("unexpected"); },
+  });
+
+  assert.equal(freshPreview.valid, true);
+  assert.equal(freshPreview.published, false);
+  assert.equal(freshPreview.publishAuthorized, false);
+  assert.equal(freshPreview.revalidationRequired, true);
+  assert.equal(freshPreview.seriesId, null);
+  assert.equal(freshPreview.modelRevision, null);
+  assert.equal(freshPreview.resolved.character, freshManifest.character);
+  assert.equal(freshPreview.resolved.ascension, freshManifest.ascension);
+  assert.equal(freshPreview.resolved.label, freshManifest.label);
+  assert.equal(freshPreview.resolved.launchMode, freshManifest.launch_mode);
+  assert.equal(freshPreview.resolved.optimizerState, freshManifest.optimizer_state);
+  assert.equal(freshPreview.resolved.initSeed, freshManifest.init_seed);
+  assert.equal(freshPreview.resolved.parentModelRevision, null);
+  assert.deepEqual(freshPreview.resolved.architecture, {
+    width: freshManifest.width,
+    layers: freshManifest.layers,
+    heads: freshManifest.heads,
+  });
+  assert.equal(freshPreview.resolved.learningRate, freshManifest.learning_rate);
+  assert.equal(freshPreview.resolved.simulations, freshManifest.simulations);
+  assert.equal(freshPreview.resolved.runsPerRound, freshManifest.chunk_count);
+  assert.equal(freshPreview.resolved.rounds, freshManifest.rounds);
+  assert.deepEqual(freshPreview.workload, {
+    trainingRuns: 18,
+    heldOutRuns: 12,
+    totalRuns: 30,
+    simulationsPerDecision: 8,
+    rounds: 3,
+    runsPerRound: 6,
+    evalRunsPerRound: 4,
+  });
+  assert.deepEqual(freshPreview.schedule.trainingRange, { start: 101, end: 118 });
+  assert.deepEqual(freshPreview.schedule.heldOutRange, { start: 5000, end: 5003 });
+  assert.equal(freshPreview.schedule.heldOutReuse, "same_seeds_each_round");
+  assert.equal(freshPreview.schedule.summarized, false);
+  assert.deepEqual(freshPreview.schedule.rounds, [
+    { round: 1, train: { startSeed: 101, endSeed: 106, runs: 6 }, eval: { startSeed: 5000, endSeed: 5003, runs: 4 } },
+    { round: 2, train: { startSeed: 107, endSeed: 112, runs: 6 }, eval: { startSeed: 5000, endSeed: 5003, runs: 4 } },
+    { round: 3, train: { startSeed: 113, endSeed: 118, runs: 6 }, eval: { startSeed: 5000, endSeed: 5003, runs: 4 } },
+  ]);
+  assert.equal(freshPreview.seedCoverage.status, "disjoint");
+
+  // Resume from "latest" resolves concrete revision and pinned architecture without fetching bytes.
+  const parentDigest = digest("b");
+  const parentRev = {
+    digest: parentDigest,
+    step: 42,
+    strategicStep: 11,
+    series: "parity-fresh",
+    round: 1,
+    ...architecture,
+  };
+  const experiments = [{ manifest: freshManifest, training: { model_revision: parentDigest } }];
+  const resumeConfig = {
+    launch_mode: "resume",
+    starting: "latest",
+    start_seed: 201,
+    rounds: 2,
+    chunk_count: 5,
+    ascension: 2,
+    simulations: 4,
+    learning_rate: 0.001,
+    eval_runs: 4,
+    eval_start_seed: 6000,
+    character: "silent",
+  };
+
+  const resumePreview = buildLaunchPreview({
+    config: resumeConfig,
+    revisions: [parentRev],
+    learnedModels: new Map([[parentDigest, parentRev]]),
+    experiments,
+  });
+  const resumeManifest = await prepareLaunchManifest({
+    config: resumeConfig,
+    id: "parity-resume",
+    engineVersion: digest("e"),
+    revisions: [parentRev],
+    learnedModels: new Map([[parentDigest, parentRev]]),
+    experiments,
+    createFreshCheckpoint: () => { throw new Error("unexpected"); },
+    loadLearnedCheckpoint: async () => {},
+  });
+
+  assert.equal(resumePreview.seriesId, null);
+  assert.equal(resumePreview.modelRevision, null);
+  assert.equal(resumePreview.resolved.launchMode, "resume");
+  assert.equal(resumePreview.resolved.optimizerState, "restored");
+  assert.equal(resumePreview.resolved.parentModelRevision, resumeManifest.parent_model_revision);
+  assert.deepEqual(resumePreview.resolved.architecture, architecture);
+  assert.deepEqual(resumePreview.checkpoint, {
+    mode: "resume",
+    requested: "latest",
+    source: "latest",
+    revision: parentDigest,
+    seriesId: "parity-fresh",
+    round: 1,
+    step: 42,
+    strategicStep: 11,
+    architecture,
+    bytesVerifiedAvailable: false,
+  });
+  assert.ok(resumePreview.warnings.some((w) => w.code === "CHECKPOINT_BYTES_NOT_VERIFIED"));
+
+  // Explicit conflicting architecture on resume is rejected.
+  assert.throws(
+    () => buildLaunchPreview({
+      config: { ...resumeConfig, width: 16 },
+      revisions: [parentRev],
+      learnedModels: new Map([[parentDigest, parentRev]]),
+      experiments,
+    }),
+    /cannot override width/,
+  );
+
+  // Unavailable parent is rejected cleanly.
+  assert.throws(
+    () => resolveLaunchProposal({
+      config: { ...resumeConfig, starting: digest("f") },
+      revisions: [parentRev],
+      learnedModels: new Map([[parentDigest, parentRev]]),
+      experiments,
+    }),
+    /Choose a learned revision/,
+  );
+});
+
+test("buildLaunchPreview summarizes large round schedules and surfaces incomplete ancestry and offline warnings", () => {
+  const orphanDigest = digest("d");
+  const orphanRev = {
+    digest: orphanDigest,
+    step: 10,
+    strategicStep: 3,
+    series: "orphan-series",
+    round: 2,
+    width: 16,
+    layers: 1,
+    heads: 2,
+  };
+  const preview = buildLaunchPreview({
+    config: {
+      launch_mode: "resume",
+      starting: orphanDigest,
+      start_seed: 1000,
+      rounds: 60,
+      chunk_count: 10,
+      eval_runs: 0,
+      eval_start_seed: 0,
+      simulations: 4,
+    },
+    revisions: [orphanRev],
+    learnedModels: new Map([[orphanDigest, orphanRev]]),
+    experiments: [],
+    scheduleLimit: 10,
+    observation: { replicaState: "cached_offline", connectionState: "disconnected", applyingSync: false },
+  });
+
+  assert.equal(preview.schedule.summarized, true);
+  assert.equal(preview.schedule.roundsTotal, 60);
+  assert.equal(preview.schedule.returned, 10);
+  assert.equal(preview.schedule.omittedRounds, 50);
+  assert.deepEqual(preview.schedule.omittedRange, { startRound: 6, endRound: 55 });
+  assert.equal(preview.schedule.rounds[0].round, 1);
+  assert.deepEqual(preview.schedule.rounds[0].train, { startSeed: 1000, endSeed: 1009, runs: 10 });
+  assert.equal(preview.schedule.rounds[0].eval, null);
+  assert.equal(preview.schedule.rounds.at(-1).round, 60);
+  assert.deepEqual(preview.schedule.rounds.at(-1).train, { startSeed: 1590, endSeed: 1599, runs: 10 });
+  assert.deepEqual(preview.workload, {
+    trainingRuns: 600,
+    heldOutRuns: 0,
+    totalRuns: 600,
+    simulationsPerDecision: 4,
+    rounds: 60,
+    runsPerRound: 10,
+    evalRunsPerRound: 0,
+  });
+  assert.equal(preview.seedCoverage.ancestryComplete, false);
+  assert.ok(preview.warnings.some((w) => w.code === "INCOMPLETE_ANCESTRY"));
+  assert.ok(preview.warnings.some((w) => w.code === "OFFLINE_CACHED_OBSERVATION"));
 });

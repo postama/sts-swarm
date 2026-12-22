@@ -194,14 +194,16 @@ export function launchIssue(config, experiments = []) {
   }
 }
 
-export async function prepareLaunchManifest({
-  config, id, engineVersion, revisions = [], learnedModels = new Map(), experiments = [],
-  createFreshCheckpoint, loadLearnedCheckpoint,
+export const DEFAULT_PREVIEW_SCHEDULE_LIMIT = 20;
+export const MAX_PREVIEW_SCHEDULE_LIMIT = 50;
+
+export function resolveLaunchProposal({
+  config, revisions = [], learnedModels = new Map(), experiments = [],
 }) {
   const {
     rounds, starting, launch_mode: explicitMode, init_seed: explicitInitSeed,
     parent_model_revision: explicitParent, ...fields
-  } = config;
+  } = config ?? {};
   const launchMode = explicitMode ?? (starting === "fresh" ? "fresh" : "resume");
   const settings = {
     ascension: 0, learning_rate: 0.003, eval_runs: 8, eval_start_seed: 1_000_000,
@@ -215,36 +217,283 @@ export async function prepareLaunchManifest({
     heads: fields.heads ?? defaultArchitecture.heads,
     layers: fields.layers ?? defaultArchitecture.layers,
   };
-  let model_revision;
   let provenance;
+  let target = null;
+  let checkpointSource;
+  let requestedStarting = null;
 
   if (launchMode === "fresh") {
     const init_seed = explicitInitSeed;
     const problem = launchIssue({ ...settings, ...architecture, rounds, launch_mode: "fresh", init_seed }, experiments);
-    if (problem) throw new Error(problem[1]);
-    model_revision = await createFreshCheckpoint(init_seed, architecture);
+    if (problem) {
+      const err = new Error(problem[1]);
+      err.field = problem[0];
+      throw err;
+    }
     provenance = { launch_mode: "fresh", optimizer_state: "fresh", init_seed };
+    checkpointSource = "fresh";
   } else if (launchMode === "resume") {
-    const target = starting === "latest"
-      ? revisions[0]
-      : learnedModels.get(starting ?? explicitParent) ?? revisions.find(({ digest }) => digest === (starting ?? explicitParent));
-    if (!target) throw new Error("Choose a learned revision.");
+    requestedStarting = starting ?? explicitParent ?? null;
+    target = starting === "latest"
+      ? revisions[0] ?? null
+      : learnedModels.get(requestedStarting) ?? revisions.find(({ digest }) => digest === requestedStarting) ?? null;
+    if (!target) {
+      const err = new Error(
+        starting === "latest"
+          ? "No learned checkpoints are available in the current replica to resolve 'latest'."
+          : "Choose a learned revision.",
+      );
+      err.field = "starting";
+      err.code = "CHECKPOINT_UNAVAILABLE";
+      throw err;
+    }
     architecture = { width: target.width, heads: target.heads, layers: target.layers };
     const problem = launchIssue({
       ...settings, ...architecture, rounds, launch_mode: "resume", parent_model_revision: target.digest,
     }, experiments);
-    if (problem) throw new Error(problem[1]);
-    await loadLearnedCheckpoint(target);
-    model_revision = target.digest;
+    if (problem) {
+      const err = new Error(problem[1]);
+      err.field = problem[0];
+      throw err;
+    }
     provenance = { launch_mode: "resume", optimizer_state: "restored", parent_model_revision: target.digest };
+    checkpointSource = starting === "latest" ? "latest" : "explicit";
   } else {
-    throw new Error("Choose either fresh weights or a checkpoint to resume.");
+    const err = new Error("Choose either fresh weights or a checkpoint to resume.");
+    err.field = "launch-mode";
+    throw err;
+  }
+
+  const workload = launchWorkload(rounds, settings.chunk_count, settings.eval_runs);
+  const seedCoverage = heldOutSeedCoverage({
+    ...settings,
+    ...architecture,
+    rounds,
+    ...provenance,
+  }, experiments);
+
+  return {
+    launchMode,
+    rounds,
+    settings,
+    architecture,
+    provenance,
+    target,
+    checkpointSource,
+    requestedStarting,
+    workload,
+    seedCoverage,
+  };
+}
+
+export async function prepareLaunchManifest({
+  config, id, engineVersion, revisions = [], learnedModels = new Map(), experiments = [],
+  createFreshCheckpoint, loadLearnedCheckpoint,
+}) {
+  const proposal = resolveLaunchProposal({ config, revisions, learnedModels, experiments });
+  let model_revision;
+
+  if (proposal.launchMode === "fresh") {
+    model_revision = await createFreshCheckpoint(proposal.provenance.init_seed, proposal.architecture);
+  } else {
+    await loadLearnedCheckpoint(proposal.target);
+    model_revision = proposal.target.digest;
   }
 
   return {
-    ...settings, ...architecture, ...provenance,
-    id: roundId(id, 1), engine_version: engineVersion, round: 1, rounds, series_id: id,
+    ...proposal.settings, ...proposal.architecture, ...proposal.provenance,
+    id: roundId(id, 1), engine_version: engineVersion, round: 1, rounds: proposal.rounds, series_id: id,
     phase: "train", model_revision,
+  };
+}
+
+function buildRoundScheduleEntry(round, startSeed, chunkCount, evalRuns, evalStartSeed) {
+  const trainStart = startSeed + chunkCount * (round - 1);
+  const trainEnd = trainStart + chunkCount - 1;
+  return {
+    round,
+    train: { startSeed: trainStart, endSeed: trainEnd, runs: chunkCount },
+    eval: evalRuns > 0
+      ? { startSeed: evalStartSeed, endSeed: evalStartSeed + evalRuns - 1, runs: evalRuns }
+      : null,
+  };
+}
+
+export function buildLaunchPreview({
+  config,
+  revisions = [],
+  learnedModels = new Map(),
+  experiments = [],
+  scheduleLimit = DEFAULT_PREVIEW_SCHEDULE_LIMIT,
+  observation = null,
+}) {
+  const limit = Number.isInteger(scheduleLimit) && scheduleLimit >= 1
+    ? Math.min(scheduleLimit, MAX_PREVIEW_SCHEDULE_LIMIT)
+    : DEFAULT_PREVIEW_SCHEDULE_LIMIT;
+
+  const proposal = resolveLaunchProposal({ config, revisions, learnedModels, experiments });
+  const { settings, architecture, provenance, target, checkpointSource, requestedStarting, rounds, workload, seedCoverage } = proposal;
+
+  // Reject explicit architecture overrides on resume when they conflict with the target checkpoint.
+  if (proposal.launchMode === "resume" && target) {
+    for (const key of ["width", "layers", "heads"]) {
+      if (config?.[key] !== undefined && config[key] !== target[key]) {
+        const err = new Error(
+          `Resumed launch cannot override ${key} (${config[key]}); checkpoint ${target.digest.slice(0, 8)} pins ${target.width}x${target.layers}x${target.heads}.`,
+        );
+        err.field = key;
+        err.code = "ARCHITECTURE_MISMATCH";
+        throw err;
+      }
+    }
+  }
+
+  const evalEnabled = settings.eval_runs > 0;
+  const trainingRange = {
+    start: settings.start_seed,
+    end: settings.start_seed + settings.chunk_count * rounds - 1,
+  };
+  const heldOutRange = evalEnabled
+    ? { start: settings.eval_start_seed, end: settings.eval_start_seed + settings.eval_runs - 1 }
+    : null;
+
+  const summarized = rounds > limit;
+  const scheduleRounds = [];
+  let omittedRange = null;
+  let omittedRounds = 0;
+  if (!summarized) {
+    for (let r = 1; r <= rounds; r++) {
+      scheduleRounds.push(
+        buildRoundScheduleEntry(r, settings.start_seed, settings.chunk_count, settings.eval_runs, settings.eval_start_seed),
+      );
+    }
+  } else {
+    const headCount = Math.ceil(limit / 2);
+    const tailCount = Math.floor(limit / 2);
+    for (let r = 1; r <= headCount; r++) {
+      scheduleRounds.push(
+        buildRoundScheduleEntry(r, settings.start_seed, settings.chunk_count, settings.eval_runs, settings.eval_start_seed),
+      );
+    }
+    const tailStart = rounds - tailCount + 1;
+    omittedRange = { startRound: headCount + 1, endRound: tailStart - 1 };
+    omittedRounds = tailStart - headCount - 1;
+    for (let r = tailStart; r <= rounds; r++) {
+      scheduleRounds.push(
+        buildRoundScheduleEntry(r, settings.start_seed, settings.chunk_count, settings.eval_runs, settings.eval_start_seed),
+      );
+    }
+  }
+
+  const warnings = [];
+  if (seedCoverage.status === "unknown" || !seedCoverage.ancestryComplete) {
+    warnings.push({
+      code: "INCOMPLETE_ANCESTRY",
+      message: "Checkpoint lineage is incomplete in the current replica; only known ancestor training ranges could be checked for overlap.",
+    });
+  }
+  if (proposal.launchMode === "resume") {
+    warnings.push({
+      code: "CHECKPOINT_BYTES_NOT_VERIFIED",
+      message: "Preview resolves checkpoint metadata only and does not fetch or verify checkpoint bytes; launch must verify availability before publishing.",
+    });
+  }
+  if (observation) {
+    if (observation.replicaState === "cached_offline" || observation.connectionState === "disconnected" || observation.connectionState === "connecting") {
+      warnings.push({
+        code: "OFFLINE_CACHED_OBSERVATION",
+        message: "Preview was resolved against a disconnected or cached offline replica; revalidate against a synced swarm before launching.",
+      });
+    } else if (observation.connectionState !== "synced" || observation.applyingSync) {
+      warnings.push({
+        code: "PARTIAL_OBSERVATION",
+        message: "Replica observation may be partial or still syncing; revalidate against current swarm state before launching.",
+      });
+    }
+  }
+
+  return {
+    valid: true,
+    published: false,
+    publishAuthorized: false,
+    revalidationRequired: true,
+    seriesId: null,
+    modelRevision: null,
+    resolved: {
+      character: settings.character,
+      ascension: settings.ascension,
+      label: Object.hasOwn(settings, "label") && settings.label ? settings.label : null,
+      launchMode: provenance.launch_mode,
+      optimizerState: provenance.optimizer_state,
+      initSeed: provenance.launch_mode === "fresh" ? provenance.init_seed : null,
+      parentModelRevision: provenance.launch_mode === "resume" ? provenance.parent_model_revision : null,
+      architecture: { ...architecture },
+      learningRate: settings.learning_rate,
+      simulations: settings.simulations,
+      runsPerRound: settings.chunk_count,
+      chunkSize: settings.chunk_size,
+      rounds,
+      replay: {
+        strategicReplayRounds: settings.strategic_replay_rounds,
+        tacticalReplayRounds: settings.tactical_replay_rounds,
+      },
+      evaluation: {
+        enabled: evalEnabled,
+        evalRuns: settings.eval_runs,
+        evalStartSeed: evalEnabled ? settings.eval_start_seed : null,
+        reuseSchedule: evalEnabled ? "same_seeds_each_round" : "disabled",
+      },
+    },
+    checkpoint: proposal.launchMode === "fresh"
+      ? {
+        mode: "fresh",
+        source: checkpointSource,
+        initSeed: provenance.init_seed,
+        revision: null,
+        bytesVerifiedAvailable: false,
+      }
+      : {
+        mode: "resume",
+        requested: requestedStarting,
+        source: checkpointSource,
+        revision: target.digest,
+        seriesId: target.series ?? null,
+        round: target.round ?? null,
+        step: target.step ?? null,
+        strategicStep: target.strategicStep ?? null,
+        architecture: { width: target.width, layers: target.layers, heads: target.heads },
+        bytesVerifiedAvailable: false,
+      },
+    workload: {
+      trainingRuns: workload.training,
+      heldOutRuns: workload.heldOut,
+      totalRuns: workload.total,
+      simulationsPerDecision: settings.simulations,
+      rounds,
+      runsPerRound: settings.chunk_count,
+      evalRunsPerRound: settings.eval_runs,
+    },
+    schedule: {
+      trainingRange,
+      heldOutRange,
+      heldOutReuse: evalEnabled ? "same_seeds_each_round" : "disabled",
+      roundsTotal: rounds,
+      returned: scheduleRounds.length,
+      summarized,
+      omittedRounds,
+      omittedRange,
+      rounds: scheduleRounds,
+    },
+    seedCoverage: {
+      status: seedCoverage.status,
+      ancestryComplete: seedCoverage.ancestryComplete,
+      ownRange: seedCoverage.ownRange,
+      evalRange: seedCoverage.evalRange,
+      overlaps: seedCoverage.overlaps,
+      ancestorRanges: seedCoverage.ancestorRanges,
+      missing: seedCoverage.missing,
+    },
+    warnings,
   };
 }
 
