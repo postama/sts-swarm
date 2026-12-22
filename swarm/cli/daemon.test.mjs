@@ -501,6 +501,18 @@ test("validateIpcRequest validates exact arguments for reporting actions and rej
     validateIpcRequest(JSON.stringify({ version: 1, action: "rounds.compare", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seed: 1000000 } })),
     { version: 1, action: "rounds.compare", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seed: 1000000 } },
   );
+  assert.deepEqual(
+    validateIpcRequest(JSON.stringify({
+      version: 1,
+      action: "experiments.behavior",
+      params: { seriesId: "s1", fromRound: 1, toRound: 10, character: "ironclad", minOffers: 3, tableLimit: 20, timeoutMs: 5000 },
+    })),
+    {
+      version: 1,
+      action: "experiments.behavior",
+      params: { seriesId: "s1", fromRound: 1, toRound: 10, character: "ironclad", minOffers: 3, tableLimit: 20, timeoutMs: 5000 },
+    },
+  );
 
   // Reject unexpected params on status/ping/stop/reconnect.
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "status", params: {} })), /does not accept parameters/);
@@ -510,8 +522,13 @@ test("validateIpcRequest validates exact arguments for reporting actions and rej
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.list", params: { extra: 1 } })), /unsupported fields/);
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.show", params: { seriesId: "" } })), /non-empty string/);
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.show", params: { seriesId: "s1", limit: 51 } })), /between 1 and 50/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.behavior", params: { seriesId: "s1", fromRound: 5, toRound: 2 } })), /cannot exceed/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.behavior", params: { seriesId: "s1", fromRound: 1, toRound: 51 } })), /exceeds maximum span/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.behavior", params: { seriesId: "s1", character: "invalid" } })), /character must be one of/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.behavior", params: { seriesId: "s1", tableLimit: 101 } })), /between 1 and 100/);
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.compare", params: { seriesId: "s1", baselineRound: 0, comparisonRound: 2 } })), /between 1/);
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.compare", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seed: -1 } })), /non-negative integer/);
-  // Reject raw replica dump or arbitrary eval.
+  // Reject raw replica dump, arbitrary digest fetch, or arbitrary eval.
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "replica" })), /Unsupported daemon action/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "loadAnalytics", params: { digest: "a".repeat(64) } })), /Unsupported daemon action/);
 });

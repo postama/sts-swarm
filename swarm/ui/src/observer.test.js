@@ -66,9 +66,9 @@ function makeFakeSession(overrides = {}) {
           sync: { requests: 1, sentManifests: 0, sentResults: 0, receivedBatches: 0, lastBatchAt: null },
         };
       },
-      loadAnalytics: async (digest) => {
-        calls.push(["loadAnalytics", digest]);
-        if (overrides.loadAnalytics) return overrides.loadAnalytics(digest);
+      loadAnalytics: async (digest, opts) => {
+        calls.push(["loadAnalytics", digest, opts]);
+        if (overrides.loadAnalytics) return overrides.loadAnalytics(digest, opts);
         return { digest, rounds: 1 };
       },
       close: () => {
@@ -561,5 +561,50 @@ test("observer queryExperimentPreview resolves fresh and resume proposals agains
   assert.equal(overlap.ok, false);
   assert.match(overlap.error.message, /overlap ancestor training seeds/);
   assert.equal(overlap.error.details.issues[0].field, "eval-start-seed");
+});
+
+test("observer queryExperimentBehavior cancels in-flight rollup fetches on close", async () => {
+  let aborted = false;
+  const fake = makeFakeSession({
+    initialState: {
+      experiments: [{
+        manifest: {
+          id: "s1:1",
+          series_id: "s1",
+          round: 1,
+          rounds: 1,
+          phase: "train",
+          ascension: 0,
+          character: "ironclad",
+          start_seed: 100,
+          chunk_size: 1,
+          chunk_count: 1,
+          model_revision: "1".repeat(64),
+          created_at: 1000,
+        },
+        lifecycle: { status: "active", revision: 0 },
+        results: [{ chunk_index: 0, summary: { count: 1, losses: 1 } }],
+        training: { model_revision: "2".repeat(64), analytics_revision: "c".repeat(64) },
+      }],
+    },
+    loadAnalytics: async (_digest, opts) => {
+      return await new Promise((_resolve, reject) => {
+        opts?.signal?.addEventListener("abort", () => {
+          aborted = true;
+          reject(new Error("aborted on close"));
+        }, { once: true });
+      });
+    },
+  });
+  const adapter = createObserverAdapter({
+    createSession: () => fake.session,
+    now: () => 1_700_000_006_000,
+  });
+  await adapter.init({ room: "beh-room", admin: validPin, engineVersion: validEngine });
+  const pending = adapter.queryExperimentBehavior({ seriesId: "s1", fromRound: 1, toRound: 1, timeoutMs: 5000 });
+  await new Promise((r) => setTimeout(r, 15));
+  adapter.close();
+  await assert.rejects(() => pending, /Observer session is closed/);
+  assert.equal(aborted, true, "closing observer must abort in-flight rollup fetches");
 });
 
