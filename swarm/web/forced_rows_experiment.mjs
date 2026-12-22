@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { arch, cpus, platform, totalmem } from "node:os";
 import { parseArgs } from "node:util";
+import { Worker, isMainThread, parentPort } from "node:worker_threads";
 import { gzipSync } from "node:zlib";
 import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience, readCampaignExperience, validActionIndex } from "./campaign_experience.mjs";
@@ -11,6 +12,32 @@ import { createSharedDictionary, materializeFrame, numbers, packFrame } from "./
 import initWasm, { playback_campaign, run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 import { exampleAt, shuffledIndices, TacticalTrainer } from "./tactical_trainer.mjs";
 
+if (!isMainThread) {
+  const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
+  await initWasm({ module_or_path: wasmBytes });
+  warmup_catalog();
+  parentPort.on("message", async ({ id, index, manifest, opts, modelU8 }) => {
+    const { raw, summary } = JSON.parse(run_campaign(JSON.stringify(opts), modelU8));
+    const gzBase64 = gzipSync(Buffer.from(raw, "utf8")).toString("base64");
+    const bytes = encodeCampaignExperience(manifest, index, gzBase64);
+    const episode = await readCampaignExperience(bytes, manifest, { chunk_index: index, summary });
+    const strategicIndices = episode.summary.truncated
+      ? episode.strategic
+      : episode.strategic.map((row) => row[1]);
+    const combatIndexLists = episode.tactical.map(
+      (combat) => combat.selected ?? combat.frames.map((row) => row[2]),
+    );
+    const trace = JSON.parse(
+      playback_campaign(
+        BigInt(opts.seed),
+        opts.character,
+        opts.ascension,
+        JSON.stringify([strategicIndices, combatIndexLists, episode.summary, episode.diagnostics]),
+      ),
+    );
+    parentPort.postMessage({ id, summary, episode, trace });
+  });
+} else {
 const { values } = parseArgs({
   options: {
     "train-runs": { type: "string", default: "48" },
@@ -32,6 +59,7 @@ const { values } = parseArgs({
     epochs: { type: "string", default: "3" },
     repetitions: { type: "string", default: "3" },
     "bootstrap-samples": { type: "string", default: "2000" },
+    workers: { type: "string", default: "1" },
     output: { type: "string" },
   },
 });
@@ -56,6 +84,7 @@ const config = {
   epochs: Number(values.epochs),
   repetitions: Number(values.repetitions),
   bootstrapSamples: Number(values["bootstrap-samples"]),
+  workers: Number(values.workers),
 };
 
 assert(Number.isInteger(config.trainRuns) && config.trainRuns >= 1, "--train-runs must be >= 1");
@@ -71,6 +100,7 @@ assert(Number.isInteger(config.batchSize) && config.batchSize >= 1, "--batch-siz
 assert(Number.isInteger(config.epochs) && config.epochs >= 1, "--epochs must be >= 1");
 assert(Number.isInteger(config.repetitions) && config.repetitions >= 1, "--repetitions must be >= 1");
 assert(Number.isInteger(config.bootstrapSamples) && config.bootstrapSamples >= 100, "--bootstrap-samples must be >= 100");
+assert(Number.isInteger(config.workers) && config.workers >= 1, "--workers must be >= 1");
 
 const round = (value, digits = 6) => Number(value.toFixed(digits));
 
@@ -294,42 +324,95 @@ async function generateSplit(name, startSeed, runCount, schema, modelU8, modelRe
   let nextCombatId = 0;
 
   const genStart = performance.now();
+  let rolled;
+  if (config.workers > 1) {
+    const pool = Array.from({ length: config.workers }, () => new Worker(new URL(import.meta.url)));
+    try {
+      rolled = await new Promise((resolveAll, rejectAll) => {
+        const results = new Array(runCount);
+        let nextIdx = 0;
+        let doneCount = 0;
+        const dispatch = (worker) => {
+          if (nextIdx >= runCount) return;
+          const idx = nextIdx++;
+          const onMsg = (msg) => {
+            worker.off("message", onMsg);
+            worker.off("error", onErr);
+            results[idx] = msg;
+            if (++doneCount === runCount) resolveAll(results);
+            else dispatch(worker);
+          };
+          const onErr = (err) => {
+            worker.off("message", onMsg);
+            rejectAll(err);
+          };
+          worker.on("message", onMsg);
+          worker.on("error", onErr);
+          worker.postMessage({
+            id: idx,
+            index: idx,
+            manifest,
+            opts: {
+              seed: startSeed + idx,
+              simulations: config.simulations,
+              ascension: config.ascension,
+              evaluation: false,
+              character: config.character,
+              width: config.width,
+              heads: config.heads,
+              layers: config.layers,
+            },
+            modelU8,
+          });
+        };
+        for (const w of pool) dispatch(w);
+      });
+    } finally {
+      for (const w of pool) await w.terminate();
+    }
+  } else {
+    rolled = [];
+    for (let index = 0; index < runCount; index++) {
+      const seed = startSeed + index;
+      const { raw, summary } = JSON.parse(
+        run_campaign(
+          JSON.stringify({
+            seed,
+            simulations: config.simulations,
+            ascension: config.ascension,
+            evaluation: false,
+            character: config.character,
+            width: config.width,
+            heads: config.heads,
+            layers: config.layers,
+          }),
+          modelU8,
+        ),
+      );
+      const gzBase64 = gzipSync(Buffer.from(raw, "utf8")).toString("base64");
+      const bytes = encodeCampaignExperience(manifest, index, gzBase64);
+      const episode = await readCampaignExperience(bytes, manifest, { chunk_index: index, summary });
+      const strategicIndices = episode.summary.truncated
+        ? episode.strategic
+        : episode.strategic.map((row) => row[1]);
+      const combatIndexLists = episode.tactical.map(
+        (combat) => combat.selected ?? combat.frames.map((row) => row[2]),
+      );
+      const trace = JSON.parse(
+        playback_campaign(
+          BigInt(seed),
+          config.character,
+          config.ascension,
+          JSON.stringify([strategicIndices, combatIndexLists, episode.summary, episode.diagnostics]),
+        ),
+      );
+      rolled.push({ summary, episode, trace });
+    }
+  }
+
   for (let index = 0; index < runCount; index++) {
     const seed = startSeed + index;
-    const { raw, summary } = JSON.parse(
-      run_campaign(
-        JSON.stringify({
-          seed,
-          simulations: config.simulations,
-          ascension: config.ascension,
-          evaluation: false,
-          character: config.character,
-          width: config.width,
-          heads: config.heads,
-          layers: config.layers,
-        }),
-        modelU8,
-      ),
-    );
-    const gzBase64 = gzipSync(Buffer.from(raw, "utf8")).toString("base64");
-    const bytes = encodeCampaignExperience(manifest, index, gzBase64);
-    const episode = await readCampaignExperience(bytes, manifest, { chunk_index: index, summary });
-
-    // Verified replay to assign each completed combat its exact act from the simulator trace.
-    const strategicIndices = episode.summary.truncated
-      ? episode.strategic
-      : episode.strategic.map((row) => row[1]);
-    const combatIndexLists = episode.tactical.map(
-      (combat) => combat.selected ?? combat.frames.map((row) => row[2]),
-    );
-    const trace = JSON.parse(
-      playback_campaign(
-        BigInt(seed),
-        config.character,
-        config.ascension,
-        JSON.stringify([strategicIndices, combatIndexLists, episode.summary, episode.diagnostics]),
-      ),
-    );
+    const { summary, episode, trace } = rolled[index];
     assert(!trace.error, `Seed ${seed}: verified replay failed: ${trace.error}`);
     assert.equal(trace.verification, "recorded_actions", `Seed ${seed}: unexpected replay verification mode`);
     const combatFloors = trace.floors.filter((f) => f.combat !== null);
@@ -886,9 +969,11 @@ async function runTimedArm(dataset, baseTactical, schema, threeEpochSteps, commo
 }
 
 // --- Main ---
-const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
-await initWasm({ module_or_path: wasmBytes });
-warmup_catalog();
+if (config.workers === 1) {
+  const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
+  await initWasm({ module_or_path: wasmBytes });
+  warmup_catalog();
+}
 
 const schema = campaignSchemaFor({ width: config.width, heads: config.heads, layers: config.layers });
 
@@ -1163,3 +1248,4 @@ if (values.output) {
 }
 
 console.log(JSON.stringify(report, null, 2));
+}

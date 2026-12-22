@@ -1,12 +1,23 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
+import { Worker, isMainThread, parentPort } from "node:worker_threads";
 import { gzipSync } from "node:zlib";
 import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "./campaign_model.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 
+if (!isMainThread) {
+  const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
+  await initWasm({ module_or_path: wasmBytes });
+  warmup_catalog();
+  parentPort.on("message", ({ id, opts, modelU8 }) => {
+    const { raw, summary } = JSON.parse(run_campaign(JSON.stringify(opts), modelU8));
+    const gz = gzipSync(Buffer.from(raw, "utf8")).toString("base64");
+    parentPort.postMessage({ id, summary, gz });
+  });
+} else {
 const { values } = parseArgs({
   options: {
     rounds: { type: "string", default: "6" },
@@ -22,6 +33,7 @@ const { values } = parseArgs({
     "learning-rate": { type: "string", default: "0.003" },
     "tactical-replay-rounds": { type: "string", default: "3" },
     "series-id": { type: "string", default: "m8-bootstrap" },
+    workers: { type: "string", default: "1" },
     output: { type: "string" },
     "meta-output": { type: "string" },
   },
@@ -41,6 +53,7 @@ const config = {
   learningRate: Number(values["learning-rate"]),
   tacticalReplayRounds: Number(values["tactical-replay-rounds"]),
   seriesId: values["series-id"],
+  workers: Number(values.workers),
 };
 
 assert(Number.isInteger(config.rounds) && config.rounds >= 1, "--rounds must be >= 1");
@@ -48,6 +61,7 @@ assert(Number.isInteger(config.runsPerRound) && config.runsPerRound >= 1, "--run
 assert(Number.isInteger(config.startSeed) && config.startSeed >= 0, "--start-seed must be >= 0");
 assert(Number.isInteger(config.simulations) && config.simulations >= 1, "--simulations must be >= 1");
 assert(Number.isInteger(config.tacticalReplayRounds) && config.tacticalReplayRounds >= 1, "--tactical-replay-rounds must be >= 1");
+assert(Number.isInteger(config.workers) && config.workers >= 1, "--workers must be >= 1");
 assert(values.output, "--output path is required");
 
 const roundNum = (v, digits = 6) => Number(v.toFixed(digits));
@@ -106,9 +120,52 @@ async function runTrainWorker({ model, chunks, seed, manifest }) {
   }
 }
 
-const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
-await initWasm({ module_or_path: wasmBytes });
-warmup_catalog();
+const pool = [];
+if (config.workers > 1) {
+  for (let w = 0; w < config.workers; w++) {
+    pool.push(new Worker(new URL(import.meta.url)));
+  }
+} else {
+  const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
+  await initWasm({ module_or_path: wasmBytes });
+  warmup_catalog();
+}
+
+function runRollouts(tasks) {
+  if (config.workers === 1) {
+    return Promise.resolve(
+      tasks.map(({ opts, modelU8 }) => {
+        const { raw, summary } = JSON.parse(run_campaign(JSON.stringify(opts), modelU8));
+        const gz = gzipSync(Buffer.from(raw, "utf8")).toString("base64");
+        return { summary, gz };
+      }),
+    );
+  }
+  return new Promise((resolveAll, rejectAll) => {
+    const results = new Array(tasks.length);
+    let nextIdx = 0;
+    let doneCount = 0;
+    const dispatch = (worker) => {
+      if (nextIdx >= tasks.length) return;
+      const idx = nextIdx++;
+      const onMsg = (msg) => {
+        worker.off("message", onMsg);
+        worker.off("error", onErr);
+        results[idx] = msg;
+        if (++doneCount === tasks.length) resolveAll(results);
+        else dispatch(worker);
+      };
+      const onErr = (err) => {
+        worker.off("message", onMsg);
+        rejectAll(err);
+      };
+      worker.on("message", onMsg);
+      worker.on("error", onErr);
+      worker.postMessage({ id: idx, ...tasks[idx] });
+    };
+    for (const w of pool) dispatch(w);
+  });
+}
 
 const schema = campaignSchemaFor({ width: config.width, heads: config.heads, layers: config.layers });
 let modelBytes = freshCampaignModel(config.modelSeed, schema);
@@ -144,6 +201,23 @@ for (let r = 1; r <= config.rounds; r++) {
   };
 
   const genStart = performance.now();
+  const tasks = [];
+  for (let i = 0; i < config.runsPerRound; i++) {
+    tasks.push({
+      opts: {
+        seed: roundStartSeed + i,
+        simulations: config.simulations,
+        ascension: config.ascension,
+        evaluation: false,
+        character: config.character,
+        width: config.width,
+        heads: config.heads,
+        layers: config.layers,
+      },
+      modelU8,
+    });
+  }
+  const batch = await runRollouts(tasks);
   const roundChunks = [];
   let wins = 0;
   let losses = 0;
@@ -154,23 +228,8 @@ for (let r = 1; r <= config.rounds; r++) {
   let actIII = 0;
   let totalFloors = 0;
 
-  for (let i = 0; i < config.runsPerRound; i++) {
-    const seed = roundStartSeed + i;
-    const { raw, summary } = JSON.parse(
-      run_campaign(
-        JSON.stringify({
-          seed,
-          simulations: config.simulations,
-          ascension: config.ascension,
-          evaluation: false,
-          character: config.character,
-          width: config.width,
-          heads: config.heads,
-          layers: config.layers,
-        }),
-        modelU8,
-      ),
-    );
+  for (let i = 0; i < batch.length; i++) {
+    const { summary, gz } = batch[i];
     wins += summary.wins;
     losses += summary.losses;
     truncated += summary.truncated;
@@ -180,7 +239,6 @@ for (let r = 1; r <= config.rounds; r++) {
     actIII += summary.act_iii;
     totalFloors += summary.total_floors;
 
-    const gz = gzipSync(Buffer.from(raw, "utf8")).toString("base64");
     roundChunks.push({
       bytes: encodeCampaignExperience(manifest, i, gz),
       manifest,
@@ -272,4 +330,6 @@ const metadata = {
 if (values["meta-output"]) {
   await writeFile(values["meta-output"], JSON.stringify(metadata, null, 2));
 }
+for (const w of pool) await w.terminate();
 console.log(JSON.stringify(metadata, null, 2));
+}
