@@ -2,6 +2,8 @@ export class OtpMesh {
   #queue = Promise.resolve();
   #applyingSync = false;
   #pendingSyncEvents = 0;
+  #receivedSyncBatches = 0;
+  #lastSyncBatchAt = null;
   #syncCaches = new Map();
   #unsubscribe;
   #presenceTimer;
@@ -104,6 +106,8 @@ export class OtpMesh {
               await this.apply(msg, cache, Date.now());
             }
             await this.persistSync(cache.messages);
+            this.#receivedSyncBatches++;
+            this.#lastSyncBatchAt = Date.now();
           } finally {
             this.#pendingSyncEvents--;
             this.#syncCaches.delete(remoteId);
@@ -164,6 +168,14 @@ export class OtpMesh {
 
   get applyingSync() {
     return this.#applyingSync;
+  }
+
+  get receivedSyncBatches() {
+    return this.#receivedSyncBatches;
+  }
+
+  get lastSyncBatchAt() {
+    return this.#lastSyncBatchAt;
   }
 
   enqueue(operation, { notify = true } = {}) {

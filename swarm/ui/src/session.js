@@ -4,7 +4,7 @@ import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, rememberRoomPin, roomDefaults, roomForbidden, roomSettings, savedRoomPin } from "../../web/room_config.mjs";
 import { OtpMesh } from "../../web/otp_mesh.mjs";
-import { evalId, finalEvalId, roundId, signAdmin, validRoom } from "../../web/protocol.mjs";
+import { evalId, finalEvalId, pinAuthority, roundId, signAdmin, validRoom } from "../../web/protocol.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials } from "./authority.js";
 import {
   compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue, planFinalReconciliation,
@@ -70,7 +70,8 @@ function needsModelBytes(run) {
       (run.state.manifest.phase === "train" && !run.state.training));
 }
 
-export function createSession(onChange) {
+export function createSession(onChange, { mode = "app" } = {}) {
+  const observer = mode === "observer";
   const peerId = crypto.randomUUID();
   const runs = new Map();
   let settings;
@@ -94,9 +95,10 @@ export function createSession(onChange) {
   let credentials;
   let workerToken;
   let adminToken;
-  let autoStart = workerInvite;
+  let autoStart = !observer && workerInvite;
   let locked = false;
   let engineVersion;
+  let expectedEngineVersion;
   let rustWasmSha256;
   let schemaSha256;
   let trainerSha256;
@@ -138,7 +140,7 @@ export function createSession(onChange) {
   function syncSessionFlags() {
     if (!controlVm || closed || controlFailure) return;
     void controlVm.cast(sessionTarget, ["set_flags", {
-      can_sign: Boolean(credentials),
+      can_sign: !observer && Boolean(credentials),
       locked,
       clearing: clearingCache,
       applying_sync: Boolean(mesh?.applyingSync),
@@ -202,8 +204,8 @@ export function createSession(onChange) {
       readyPeers: [...(mesh?.ready.keys() ?? [])],
       applyingSync: Boolean(mesh?.applyingSync),
       runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error: controlFailure ? stoppedMessage : error, locked,
-      canSign: Boolean(credentials && !locked && !controlFailure), hasBackup: Boolean(credentials), selectedId,
-      engineVersion, rustWasmSha256, schemaSha256, trainerSha256, engineMismatch: mesh?.engineMismatch,
+      canSign: !observer && Boolean(credentials && !locked && !controlFailure), hasBackup: !observer && Boolean(credentials), selectedId,
+      engineVersion, expectedEngineVersion, rustWasmSha256, schemaSha256, trainerSha256, engineMismatch: mesh?.engineMismatch,
       controlFailed: Boolean(controlFailure), otpReady: Boolean(controlVm && otpStatus), otpRelease: otpStatus?.otp_release,
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
@@ -226,7 +228,11 @@ export function createSession(onChange) {
       locallyRecoveredChunks: [...(run?.locallyRecovered ?? [])],
       locallyExecuted: run?.executed.length ?? 0, executedChunks: run?.executed ?? [],
       duplicates: run?.duplicates ?? 0, done: run?.end != null, claimsIssued: run?.claimsIssued ?? 0,
-      sync: mesh?.sync, rejected: previousRejected + (mesh?.rejected ?? 0),
+      sync: mesh ? {
+        ...mesh.sync,
+        receivedBatches: mesh.receivedSyncBatches,
+        lastBatchAt: mesh.lastSyncBatchAt,
+      } : undefined, rejected: previousRejected + (mesh?.rejected ?? 0),
       runSimsPerSec: seconds > 0 ? totalSims / seconds : 0,
       ...compute?.status(),
     };
@@ -242,8 +248,9 @@ export function createSession(onChange) {
       const run = runs.get(payload.manifest_id);
       if (run && needsModelBytes(run)) prepareModel(run);
     } else if (payload.event === "session_reissue") {
-      void handleReissueChunk(payload.manifest_id, payload.chunk_index, payload.digest);
+      if (!observer) void handleReissueChunk(payload.manifest_id, payload.chunk_index, payload.digest);
     } else if (payload.event === "session_advance") {
+      if (observer) return;
       cacheLatestRevision();
       const run = runs.get(payload.manifest_id);
       if (run && !learning && !busy && !launching && !initializing && !clearingCache && !locked && credentials) {
@@ -280,7 +287,7 @@ export function createSession(onChange) {
   }
 
   async function handleReissueChunk(manifestId, chunkIndex, digest) {
-    if (closed || clearingCache || locked || !credentials || !localStore || !mesh) return;
+    if (observer || closed || clearingCache || locked || !credentials || !localStore || !mesh) return;
     const run = runs.get(manifestId);
     if (!run || run.state.lifecycle.status !== "active" || run.state.training) return;
     const existing = await localStore.getBlob(digest);
@@ -445,10 +452,11 @@ export function createSession(onChange) {
   }
 
   function canClearLocalCache() {
-    return Boolean(mesh && !controlFailure && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
+    return Boolean(!observer && mesh && !controlFailure && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
   }
 
   async function clearLocalCache() {
+    if (observer) throw new Error("Observer mode cannot clear the local cache.");
     if (!canClearLocalCache()) return;
     clearingCache = true;
     notify();
@@ -553,7 +561,7 @@ export function createSession(onChange) {
   }
 
   function admissionToken() {
-    if (!credentials) return workerToken;
+    if (observer || !credentials) return workerToken;
     const now = Date.now();
     if (!adminToken || adminToken.exp <= now + 60_000) {
       const exp = now + inviteLifetimeMs;
@@ -563,52 +571,101 @@ export function createSession(onChange) {
   }
 
   async function connect(input) {
-    if (busy || authority) return;
+    if (busy || authority) {
+      if (observer) throw new Error("Observer session is already initialized.");
+      return;
+    }
     busy = true;
     connecting = true;
     error = "";
     locked = false;
     notify();
     try {
-      const target = input.room || defaultRoom;
-      if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the swarm channel.");
-      const loadedVersion = await engineVersionPromise;
-      if (!loadedVersion) throw new Error("Engine version metadata is unavailable.");
-      const resolved = roomSettings(input.signaling, target, input.ice, defaults, admissionToken);
-      const tokenKey = inviteKey(resolved.url.origin, target);
-      const sharedToken = target === room && resolved.url.origin === new URL(defaults.signaling).origin
-        ? params.get("invite") : null;
-      workerToken = sharedToken ?? localStorage.getItem(tokenKey);
-      const publicKey = input.admin.trim();
-      if (publicKey && !/^[0-9a-f]{64}$/.test(publicKey)) {
-        throw new Error("Enter the swarm’s Ed25519 public key (64 lowercase hex digits).");
-      }
-      let access;
-      if (workerInvite) {
-        const pin = publicKey || savedRoomPin(resolved.url.origin, target);
-        if (!pin) {
-          locked = await roomForbidden(resolved.url);
-          if (locked) return;
-          throw new Error("Open a worker invite to connect to the swarm.");
+      if (observer) {
+        if (!input || typeof input !== "object" || Array.isArray(input)) {
+          throw new Error("Observer configuration must be an object.");
         }
-        access = await roomCredentials(resolved.url.origin, target, pin);
+        const target = typeof input.room === "string" ? input.room.trim() : "";
+        if (!target) throw new Error("Observer requires a room name.");
+        if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the swarm channel.");
+        const publicKey = typeof input.admin === "string" ? input.admin.trim() : "";
+        if (!publicKey) {
+          throw new Error("Observer requires the swarm’s Ed25519 public key (64 lowercase hex digits).");
+        }
+        if (!/^[0-9a-f]{64}$/.test(publicKey)) {
+          throw new Error("Enter the swarm’s Ed25519 public key (64 lowercase hex digits).");
+        }
+        const requestedEngine = typeof input.engineVersion === "string" ? input.engineVersion.trim() : "";
+        if (!/^[0-9a-f]{64}$/.test(requestedEngine)) {
+          throw new Error("Observer requires an expected engine version (64 lowercase hex digits).");
+        }
+        const signaling = input.signaling ?? defaults.signaling;
+        if (typeof signaling !== "string" || !signaling.trim()) {
+          throw new Error("Use a ws:// or wss:// signaling URL");
+        }
+        const ice = input.ice ?? "";
+        if (typeof ice !== "string") throw new Error("ICE servers must be a JSON array");
+        let inviteToken = null;
+        if (input.invite !== undefined && input.invite !== null) {
+          if (typeof input.invite !== "string" || !input.invite.trim() || /\s/.test(input.invite)) {
+            throw new Error("Observer invite must be a non-empty token string.");
+          }
+          inviteToken = input.invite;
+        }
+        const resolved = roomSettings(signaling, target, ice, defaults, admissionToken);
+        const loadedVersion = await engineVersionPromise;
+        if (!loadedVersion) throw new Error("Engine version metadata is unavailable.");
+        if (loadedVersion !== requestedEngine) {
+          throw new Error(`Engine version mismatch: expected ${requestedEngine}, loaded ${loadedVersion}.`);
+        }
+        const pin = await pinAuthority(target, publicKey);
+        workerToken = inviteToken;
+        settings = resolved;
+        authority = pin;
+        credentials = undefined;
+        expectedEngineVersion = requestedEngine;
       } else {
-        access = await roomCredentials(resolved.url.origin, target, publicKey);
+        const target = input.room || defaultRoom;
+        if (!validRoom(target)) throw new Error("Use letters, digits, hyphens, or underscores for the swarm channel.");
+        const loadedVersion = await engineVersionPromise;
+        if (!loadedVersion) throw new Error("Engine version metadata is unavailable.");
+        const resolved = roomSettings(input.signaling, target, input.ice, defaults, admissionToken);
+        const tokenKey = inviteKey(resolved.url.origin, target);
+        const sharedToken = target === room && resolved.url.origin === new URL(defaults.signaling).origin
+          ? params.get("invite") : null;
+        workerToken = sharedToken ?? localStorage.getItem(tokenKey);
+        const publicKey = input.admin.trim();
+        if (publicKey && !/^[0-9a-f]{64}$/.test(publicKey)) {
+          throw new Error("Enter the swarm’s Ed25519 public key (64 lowercase hex digits).");
+        }
+        let access;
+        if (workerInvite) {
+          const pin = publicKey || savedRoomPin(resolved.url.origin, target);
+          if (!pin) {
+            locked = await roomForbidden(resolved.url);
+            if (locked) return;
+            throw new Error("Open a worker invite to connect to the swarm.");
+          }
+          access = await roomCredentials(resolved.url.origin, target, pin);
+        } else {
+          access = await roomCredentials(resolved.url.origin, target, publicKey);
+        }
+        settings = resolved;
+        authority = access.pin;
+        credentials = access.privateKey ? access : undefined;
+        if (sharedToken) localStorage.setItem(tokenKey, sharedToken);
+        rememberRoomPin(resolved.url.origin, authority);
+        localStorage.setItem(iceKey(input.signaling, target), input.ice);
+        const page = new URL(location.href);
+        page.searchParams.set("room", target);
+        page.searchParams.set("admin", authority.publicHex);
+        page.searchParams.delete("manual");
+        if (!sharedToken) page.searchParams.delete("invite");
+        if (input.signaling !== defaults.originSignaling) page.searchParams.set("signaling", input.signaling);
+        else page.searchParams.delete("signaling");
+        history.replaceState(null, "", page);
       }
-      settings = resolved;
-      authority = access.pin;
-      credentials = access.privateKey ? access : undefined;
-      if (sharedToken) localStorage.setItem(tokenKey, sharedToken);
-      rememberRoomPin(resolved.url.origin, authority);
-      localStorage.setItem(iceKey(input.signaling, target), input.ice);
-      const page = new URL(location.href);
-      page.searchParams.set("room", target);
-      page.searchParams.set("admin", authority.publicHex);
-      page.searchParams.delete("manual");
-      if (!sharedToken) page.searchParams.delete("invite");
-      if (input.signaling !== defaults.originSignaling) page.searchParams.set("signaling", input.signaling);
-      else page.searchParams.delete("signaling");
-      history.replaceState(null, "", page);
+      const loadedVersion = engineVersion;
       localStore = new LocalStore({ ...authority, engineVersion: loadedVersion });
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required.");
       if (!controlVm) {
@@ -639,7 +696,7 @@ export function createSession(onChange) {
           vm.deinit();
           throw new Error(`Popcorn replica configuration failed: ${configured?.error ?? "unknown"}`);
         }
-        await vm.call(sessionTarget, ["configure", { can_sign: Boolean(credentials), auto_tick: true }], { timeoutMs: 10_000 });
+        await vm.call(sessionTarget, ["configure", { can_sign: !observer && Boolean(credentials), auto_tick: true }], { timeoutMs: 10_000 });
         unsubscribeSession = vm.onEvent(handleOtpSessionEvent);
         controlVm = vm;
         otpStatus = status;
@@ -658,17 +715,19 @@ export function createSession(onChange) {
       if (!mesh) openMesh();
     } catch (reason) {
       error = reason.message;
+      if (observer) throw reason;
     } finally {
       busy = false;
       connecting = false;
       notify();
     }
-    if (!closed && !controlFailure && !locked && credentials && mesh && engineVersion) {
+    if (!observer && !closed && !controlFailure && !locked && credentials && mesh && engineVersion) {
       void reconcileFinalComparisons();
     }
   }
 
   async function start(count) {
+    if (observer) throw new Error("Observer mode cannot start compute workers.");
     if (controlFailure || initializing || compute || !settings || locked || clearingCache || (busy && !workerInvite)) return;
     if (!Number.isInteger(count) || count < 1 || count > initialWorkerSlots.max) return;
     error = "";
@@ -707,6 +766,7 @@ export function createSession(onChange) {
   }
 
   async function stop() {
+    if (observer) return;
     if (initializing || clearingCache || !compute) return;
     compute.close();
     compute = undefined;
@@ -716,6 +776,7 @@ export function createSession(onChange) {
   }
 
   async function publish(type, body, check) {
+    if (observer) throw new Error("Observer mode cannot sign or publish swarm records.");
     if (!mesh || !credentials || locked || busy || initializing || clearingCache) return false;
     busy = true;
     error = "";
@@ -740,6 +801,7 @@ export function createSession(onChange) {
   }
 
   async function launch(config) {
+    if (observer) throw new Error("Observer mode cannot launch experiments.");
     const engine_version = snapshot().engineVersion;
     if (!engine_version || !mesh || !credentials || locked || launching || busy || clearingCache) return;
     lastLaunch = Math.max(Date.now(), lastLaunch + 1);
@@ -783,7 +845,7 @@ export function createSession(onChange) {
   let reconcilingFinal = false;
 
   async function reconcileFinalComparisons() {
-    if (reconcilingFinal || !credentials || locked || closed || controlFailure || !mesh || !engineVersion) return;
+    if (observer || reconcilingFinal || !credentials || locked || closed || controlFailure || !mesh || !engineVersion) return;
     reconcilingFinal = true;
     try {
       let conflictMessage = "";
@@ -823,6 +885,7 @@ export function createSession(onChange) {
   }
 
   async function reserveFinalPanel(seriesId, panelConfig) {
+    if (observer) throw new Error("Observer mode cannot reserve a final panel.");
     if (!credentials || locked) throw new Error("Only the swarm admin can reserve a final panel.");
     if (closed || !localStore || busy || launching || initializing || clearingCache) {
       throw new Error("The swarm is busy. Try again in a moment.");
@@ -862,6 +925,7 @@ export function createSession(onChange) {
   }
 
   async function startFinalComparison(seriesId, { baselineRevision, candidateRevision }) {
+    if (observer) throw new Error("Observer mode cannot start a final comparison.");
     if (!credentials || locked) throw new Error("Only the swarm admin can start a final comparison.");
     if (closed || !mesh || !localStore || !engineVersion || busy || launching || initializing || clearingCache) {
       throw new Error("The swarm is busy. Try again in a moment.");
@@ -1006,6 +1070,7 @@ export function createSession(onChange) {
   }
 
   async function extendSeries(seriesId, extraRounds) {
+    if (observer) throw new Error("Observer mode cannot add rounds.");
     if (!credentials || locked) throw new Error("Only the swarm admin can add rounds.");
     if (closed || !mesh || busy || launching || initializing || clearingCache) {
       throw new Error("The swarm is busy. Try again in a moment.");
@@ -1083,6 +1148,7 @@ export function createSession(onChange) {
   }
 
   function train(model, chunks, manifest) {
+    if (observer || !credentials) return Promise.reject(new Error("Observer mode cannot run training."));
     const { start_seed: seed, round, engine_version: manifestEngine } = manifest;
     if (!manifestEngine || manifestEngine !== engineVersion) {
       return Promise.reject(new Error(`Refusing to train manifest engine ${manifestEngine ?? "unknown"} with runtime ${engineVersion ?? "unknown"}`));
@@ -1119,6 +1185,7 @@ export function createSession(onChange) {
   }
 
   async function advance(run) {
+    if (observer || !credentials) return;
     const { state } = run;
     const { id, series_id, round, rounds, start_seed, chunk_count, eval_runs, eval_start_seed } = state.manifest;
     const current = () => !closed && !clearingCache && runs.get(id) === run;
@@ -1204,12 +1271,14 @@ export function createSession(onChange) {
   }
 
   function lifecycle(id, status) {
+    if (observer) throw new Error("Observer mode cannot publish lifecycle changes.");
     const run = runs.get(id);
     if (!run || run.end || run.state.lifecycle.status === "canceled") return;
     return publish("lifecycle", { manifest_id: id, status, revision: run.state.lifecycle.revision + 1 });
   }
 
   async function invite() {
+    if (observer) throw new Error("Observer mode cannot sign invites.");
     if (!credentials) return "";
     const link = new URL("/", location.origin);
     link.searchParams.set("mode", "worker");
@@ -1225,6 +1294,7 @@ export function createSession(onChange) {
   }
 
   async function importKey(file) {
+    if (observer) throw new Error("Observer mode cannot import an admin key.");
     try {
       if (!file || file.size > 4096) throw new Error("Invalid admin key backup.");
       const imported = await importBackup(JSON.parse(await file.text()));
@@ -1265,6 +1335,7 @@ export function createSession(onChange) {
   }
 
   function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor, onProgress, kind = "replay" } = {}) {
+    if (observer) return Promise.reject(new Error("Observer mode does not support replay operations."));
     const active = signal ? AbortSignal.any([signal, replaySession.signal]) : replaySession.signal;
     const started = performance.now();
     const progress = (status) => {
@@ -1369,10 +1440,25 @@ export function createSession(onChange) {
     retrievalActivity: () => peerBlobs?.activity() ?? {},
     replayAvailability: (digest) => offeredBlobs.has(digest),
     async loadAnalytics(digest) {
-      if (locked || (workerInvite && !credentials)) throw new Error("Analytics is unavailable in contributor mode.");
+      if (locked || (!observer && workerInvite && !credentials)) throw new Error("Analytics is unavailable in contributor mode.");
+      if (!peerBlobs) throw new Error("Swarm session is not connected.");
       return JSON.parse(new TextDecoder().decode(await peerBlobs.get(digest, { kind: "analytics" })));
     },
-    backup: () => exportBackup(credentials),
+    backup: () => {
+      if (observer) throw new Error("Observer mode has no admin key backup.");
+      return exportBackup(credentials);
+    },
+    close: () => {
+      if (closed) return;
+      closed = true;
+      clearTimeout(notification);
+      notification = undefined;
+      releaseRuntime();
+    },
+    schedulerTick: async (nowMs = Date.now()) => {
+      if (!controlVm || closed || controlFailure) return null;
+      return await controlVm.call(sessionTarget, controlVm.tuple(controlVm.atom("tick"), nowMs), { timeoutMs: 5000 });
+    },
     diagnostics: async () => ({
       ...snapshot(), controlFailure, paths: await mesh?.rtc.paths() ?? [], connections: mesh?.rtc.connections() ?? [],
     }),
