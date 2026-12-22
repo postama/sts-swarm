@@ -329,7 +329,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   const oldEngine = "0".repeat(64);
   const oldScope = ["main", finished.publicKey, oldEngine];
   const otherScopes = [["main", "f".repeat(64), oldEngine], ["other-room", finished.publicKey, oldEngine]];
-  await cacheKeys(main, 3, [oldScope, ...otherScopes]);
+  await cacheKeys(main, 4, [oldScope, ...otherScopes]);
   await devtools.close(main);
 
   const recoveryUrl = new URL(defaultInvite);
@@ -451,7 +451,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(provenance.seeds.initSeed, 101);
   assert.equal(provenance.parentModelRevision, null);
   assert.deepEqual(exportedRun, {
-    manifest: local.manifest, lifecycle: local.lifecycle, status: "Complete",
+    manifest: local.manifest, lifecycle: local.lifecycle, panel: null, evalRole: null, status: "Complete",
     perPeer: [{ peerId, chunks: 2 }],
     chunks: ordered(local.results),
   });
