@@ -26,6 +26,7 @@ export const controllerMethods = Object.freeze([
   "enableProgression",
   "launchExperiment",
   "reconcileLaunch",
+  "recoverOutbox",
   "close",
 ]);
 
@@ -416,6 +417,7 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     try {
       const result = await session.reconcileLaunch({
         manifestId: options?.manifestId,
+        seriesId: options?.seriesId,
         faultHook: options?.faultHook,
       });
       return plainCopy({
@@ -426,6 +428,28 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     } catch (reason) {
       const code = reason?.code ?? "RECONCILIATION_FAILED";
       const message = sanitizeObserverMessage(reason?.message ?? "Launch reconciliation failed.");
+      return plainCopy({
+        ok: false,
+        status: buildStatus(),
+        error: { code, message },
+      });
+    }
+  }
+
+  async function recoverOutbox(options = {}) {
+    requireInitializedSnapshot();
+    try {
+      const result = await session.recoverOutbox({
+        faultHook: options?.faultHook,
+      });
+      return plainCopy({
+        ok: true,
+        status: buildStatus(),
+        recovery: result,
+      });
+    } catch (reason) {
+      const code = reason?.code ?? "OUTBOX_RECOVERY_FAILED";
+      const message = sanitizeObserverMessage(reason?.message ?? "Outbox recovery failed.");
       return plainCopy({
         ok: false,
         status: buildStatus(),
@@ -455,6 +479,7 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     enableProgression,
     launchExperiment,
     reconcileLaunch,
+    recoverOutbox,
     close,
   });
 }

@@ -115,6 +115,7 @@ export async function runDaemon(runtimeConfigPath) {
   let launchQueue = Promise.resolve();
   const inFlightLaunches = new Map();
   let lastReplicaExperiments = [];
+  let lastReplicaFresh = false;
 
   async function releaseLocksAndSocket() {
     if (ipcServer) {
@@ -166,18 +167,40 @@ export async function runDaemon(runtimeConfigPath) {
     return chrome;
   }
 
+  async function fetchFreshReplicaExperiments() {
+    if (!chrome?.isAlive() || !activeTab) {
+      lastReplicaFresh = false;
+      return { fresh: false, experiments: [] };
+    }
+    try {
+      const rep = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.replica()`, { timeoutMs: 10_000 });
+      if (Array.isArray(rep?.experiments)) {
+        lastReplicaExperiments = rep.experiments;
+        lastReplicaFresh = true;
+        return { fresh: true, experiments: rep.experiments };
+      }
+    } catch {
+      // Do not silently substitute stale replica data.
+    }
+    lastReplicaFresh = false;
+    return { fresh: false, experiments: [] };
+  }
+
   async function refreshObserverStatus() {
-    if (!chrome?.isAlive() || !activeTab) return lastObserverStatus;
+    if (!chrome?.isAlive() || !activeTab) {
+      lastReplicaFresh = false;
+      return lastObserverStatus;
+    }
     try {
       const snap = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.status()`, { timeoutMs: 5_000 });
       if (snap && typeof snap === "object") {
         lastObserverStatus = snap;
       }
       if (isController && snap?.initialized) {
-        const rep = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.replica()`, { timeoutMs: 5_000 }).catch(() => null);
-        if (Array.isArray(rep?.experiments)) lastReplicaExperiments = rep.experiments;
+        await fetchFreshReplicaExperiments();
       }
     } catch (error) {
+      lastReplicaFresh = false;
       if (daemonState !== "stopping" && daemonState !== "stopped") {
         lastError = { code: "BROWSER_UNAVAILABLE", message: redactSecret(error.message, activeSecret) };
       }
@@ -187,12 +210,18 @@ export async function runDaemon(runtimeConfigPath) {
 
   async function reconcilePendingControllerLaunches(browser, tab) {
     if (!isController || !controllerStore) return;
+    await browser.devtools.evaluate(
+      tab.sessionId,
+      `window.spireController.setAuthorizedSeries(${JSON.stringify(controllerStore.authorizedSeries)})`,
+      { timeoutMs: 10_000 },
+    );
     const pending = controllerStore.activePendingReservations();
     for (const entry of pending) {
       if (shutdownController.signal.aborted) return;
+      if (entry.kind && entry.kind !== "launch") continue;
       const res = await browser.devtools.evaluate(
         tab.sessionId,
-        `window.spireController.reconcileLaunch(${JSON.stringify({ manifestId: entry.manifestId })})`,
+        `window.spireController.reconcileLaunch(${JSON.stringify({ manifestId: entry.manifestId, seriesId: entry.seriesId })})`,
         { timeoutMs: 15_000 },
       ).catch(() => null);
       if (!res?.ok || !res.reconciliation) continue;
@@ -219,12 +248,18 @@ export async function runDaemon(runtimeConfigPath) {
       }
     }
 
-    // Sync durable authorizedSeries to browser and only then enable automatic progression.
+    // Sync durable authorizedSeries to browser, recover applicable authorized outbox entries,
+    // and only then enable automatic progression.
     await browser.devtools.evaluate(
       tab.sessionId,
       `window.spireController.setAuthorizedSeries(${JSON.stringify(controllerStore.authorizedSeries)})`,
       { timeoutMs: 10_000 },
     );
+    await browser.devtools.evaluate(
+      tab.sessionId,
+      "window.spireController.recoverOutbox()",
+      { timeoutMs: 15_000 },
+    ).catch(() => null);
     const enabled = await browser.devtools.evaluate(
       tab.sessionId,
       "window.spireController.enableProgression(true)",
@@ -324,6 +359,7 @@ export async function runDaemon(runtimeConfigPath) {
       authorizedSeries: controllerStore.authorizedSeries,
       replicaExperiments: lastReplicaExperiments,
       pendingReservations,
+      replicaFresh: lastReplicaFresh,
     });
     const recentPublications = allRequests
       .filter((r) => r.state === "published")
@@ -519,7 +555,7 @@ export async function runDaemon(runtimeConfigPath) {
         // Re-verify / re-broadcast exact signed record if needed without re-signing.
         const recRes = await chrome.devtools.evaluate(
           activeTab.sessionId,
-          `window.spireController.reconcileLaunch(${JSON.stringify({ manifestId: existing.manifestId })})`,
+          `window.spireController.reconcileLaunch(${JSON.stringify({ manifestId: existing.manifestId, seriesId: existing.seriesId })})`,
           { timeoutMs: 15_000 },
         ).catch(() => null);
         if (recRes?.status) lastObserverStatus = recRes.status;
@@ -536,6 +572,7 @@ export async function runDaemon(runtimeConfigPath) {
           activeTab.sessionId,
           `window.spireController.reconcileLaunch(${JSON.stringify({
             manifestId: existing.manifestId,
+            seriesId: existing.seriesId,
             ...(faultStage ? { faultHook: faultStage } : {}),
           })})`,
           { timeoutMs: 15_000 },
@@ -644,6 +681,16 @@ export async function runDaemon(runtimeConfigPath) {
       });
     }
 
+    // Require a fresh scoped replica read before hard admission decisions.
+    const freshReplica = await fetchFreshReplicaExperiments();
+    if (!freshReplica.fresh) {
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(liveStatus),
+        code: "REPLICA_UNAVAILABLE",
+        message: "Cannot evaluate launch admission without a fresh scoped replica observation.",
+      });
+    }
+
     // Enforce workload & concurrency budgets (excluding this request's own pending reservation if retrying).
     const otherPending = controllerStore.activePendingReservations().filter((r) => r.requestId !== requestId);
     const otherAuthorized = existing
@@ -653,8 +700,9 @@ export async function runDaemon(runtimeConfigPath) {
       config: launchConfig,
       limits: config.limits,
       authorizedSeries: otherAuthorized,
-      replicaExperiments: lastReplicaExperiments,
+      replicaExperiments: freshReplica.experiments,
       pendingReservations: otherPending,
+      replicaFresh: true,
     });
     if (!budget.allowed) {
       return buildReportErrorResponse({

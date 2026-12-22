@@ -8,7 +8,9 @@ import { toHex } from "../web/protocol.mjs";
 import { readAdminKeyFile, validateConfigObject } from "./config.mjs";
 import {
   computeConcurrencyOccupancy,
+  evaluateExtensionBudget,
   evaluateLaunchBudget,
+  hasPendingReissues,
   isSeriesCompleteInReplica,
 } from "./controller_budget.mjs";
 import {
@@ -194,6 +196,115 @@ test("evaluateLaunchBudget enforces every limit including train+eval per round, 
     pendingReservations: [{ seriesId: "s2" }],
   });
   assert.equal(nowAllowed.allowed, true);
+});
+
+test("conservative concurrency counts unobserved authorized series, stale reads, pending reissues, and pending extensions", () => {
+  const oneSlotLimits = { ...BASE_LIMITS, maxConcurrentSeries: 1 };
+
+  // Authorized published series absent from replica MUST still occupy a slot.
+  const absentResult = evaluateLaunchBudget({
+    config: { rounds: 1, runsPerRound: 1, evalRuns: 0, simulations: 1 },
+    limits: oneSlotLimits,
+    authorizedSeries: ["s-absent"],
+    replicaExperiments: [],
+  });
+  assert.equal(absentResult.allowed, false);
+  assert.equal(absentResult.violation.limit, "maxConcurrentSeries");
+  assert.deepEqual(absentResult.occupancy.unobservedAuthorized, ["s-absent"]);
+
+  // Complete-looking result count with a pending lifecycle reissue MUST NOT free a slot.
+  const reissuingReplica = [
+    {
+      manifest: { id: "s1:1", series_id: "s1", round: 1, rounds: 1, phase: "train", chunk_count: 1, eval_runs: 1 },
+      lifecycle: { status: "active", revision: 1, reissue_chunks: [0] },
+      results: [{ chunk_index: 0 }],
+      training: { model_revision: "c".repeat(64) },
+    },
+    {
+      manifest: { id: "s1:1:eval", series_id: "s1", round: 1, rounds: 1, phase: "eval", chunk_count: 1, eval_runs: 1 },
+      lifecycle: { status: "active", revision: 0 },
+      results: [{ chunk_index: 0 }],
+    },
+  ];
+  assert.equal(hasPendingReissues(reissuingReplica[0]), true);
+  assert.equal(isSeriesCompleteInReplica("s1", reissuingReplica), false);
+  const reissueBlocked = evaluateLaunchBudget({
+    config: { rounds: 1, runsPerRound: 1, evalRuns: 0, simulations: 1 },
+    limits: oneSlotLimits,
+    authorizedSeries: ["s1"],
+    replicaExperiments: reissuingReplica,
+  });
+  assert.equal(reissueBlocked.allowed, false);
+  assert.equal(reissueBlocked.violation.limit, "maxConcurrentSeries");
+
+  // Clear reissue -> complete when replicaFresh is true, but still occupied when replicaFresh is false.
+  reissuingReplica[0].lifecycle.reissue_chunks = [];
+  assert.equal(isSeriesCompleteInReplica("s1", reissuingReplica), true);
+  const staleBlocked = evaluateLaunchBudget({
+    config: { rounds: 1, runsPerRound: 1, evalRuns: 0, simulations: 1 },
+    limits: oneSlotLimits,
+    authorizedSeries: ["s1"],
+    replicaExperiments: reissuingReplica,
+    replicaFresh: false,
+  });
+  assert.equal(staleBlocked.allowed, false);
+
+  // Completed series frees slot until there is a pending extension intent for it.
+  const freshAllowed = evaluateLaunchBudget({
+    config: { rounds: 1, runsPerRound: 1, evalRuns: 0, simulations: 1 },
+    limits: oneSlotLimits,
+    authorizedSeries: ["s1"],
+    replicaExperiments: reissuingReplica,
+    replicaFresh: true,
+  });
+  assert.equal(freshAllowed.allowed, true);
+
+  const pendingExtendBlocks = evaluateLaunchBudget({
+    config: { rounds: 1, runsPerRound: 1, evalRuns: 0, simulations: 1 },
+    limits: oneSlotLimits,
+    authorizedSeries: ["s1"],
+    replicaExperiments: reissuingReplica,
+    pendingReservations: [{ seriesId: "s1", kind: "extend" }],
+    replicaFresh: true,
+  });
+  assert.equal(pendingExtendBlocks.allowed, false);
+  assert.equal(pendingExtendBlocks.violation.limit, "maxConcurrentSeries");
+
+  // Extension budget: training alone fits (2*2=4 <= 5), but cumulative train+eval (2*(2+1)=6 > 5) fails.
+  const evalFail = evaluateExtensionBudget({
+    seriesId: "s1",
+    currentRounds: 1,
+    extraRounds: 1,
+    runsPerRound: 2,
+    evalRuns: 1,
+    simulations: 1,
+    limits: { ...oneSlotLimits, maxTotalRuns: 5 },
+    authorizedSeries: ["s1"],
+    replicaExperiments: reissuingReplica,
+    replicaFresh: true,
+  });
+  assert.equal(evalFail.allowed, false);
+  assert.equal(evalFail.violation.limit, "maxTotalRuns");
+  assert.equal(evalFail.addedWorkload.totalRuns, 3);
+  assert.equal(evalFail.totalWorkload.totalRuns, 6);
+
+  // Within limits -> allowed and reports added + total workload.
+  const extOk = evaluateExtensionBudget({
+    seriesId: "s1",
+    currentRounds: 1,
+    extraRounds: 1,
+    runsPerRound: 2,
+    evalRuns: 1,
+    simulations: 1,
+    limits: { ...oneSlotLimits, maxTotalRuns: 6 },
+    authorizedSeries: ["s1"],
+    replicaExperiments: reissuingReplica,
+    replicaFresh: true,
+  });
+  assert.equal(extOk.allowed, true);
+  assert.equal(extOk.addedWorkload.rounds, 1);
+  assert.equal(extOk.totalWorkload.rounds, 2);
+  assert.equal(extOk.totalWorkload.totalRuns, 6);
 });
 
 test("ControllerStore persists intents atomically, enforces idempotency/conflicts, and rolls back on journal failure", async () => {

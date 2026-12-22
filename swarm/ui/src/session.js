@@ -899,6 +899,33 @@ export function createSession(onChange, { mode = "app" } = {}) {
     openMesh();
   }
 
+const ENVELOPE_KEYS = new Set(["type", "protocol_version", "room", "signature", "created_at", "completed_at"]);
+
+function canonicalJson(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(",")}}`;
+}
+
+function recordMatchesBody(record, type, body) {
+  if (!record || record.type !== type) return false;
+  if (!body || typeof body !== "object") return false;
+  if (type === "lifecycle") {
+    if (record.manifest_id !== body.manifest_id) return false;
+    if (record.status !== body.status) return false;
+    if (record.revision !== body.revision) return false;
+    const recReissues = Array.isArray(record.reissue_chunks) ? record.reissue_chunks : [];
+    const bodyReissues = Array.isArray(body.reissue_chunks) ? body.reissue_chunks : [];
+    return canonicalJson(recReissues) === canonicalJson(bodyReissues);
+  }
+  for (const [key, val] of Object.entries(body)) {
+    if (ENVELOPE_KEYS.has(key) || val === undefined) continue;
+    if (canonicalJson(record[key]) !== canonicalJson(val)) return false;
+  }
+  return true;
+}
+
   function existingExactOrConflict(message) {
     if (message.type === "manifest") {
       const existing = runs.get(message.id)?.state.manifest;
@@ -921,6 +948,9 @@ export function createSession(onChange, { mode = "app" } = {}) {
       if (!existing || existing.revision < message.revision) return { state: "absent" };
       if (existing.revision === message.revision && existing.signature === message.signature) {
         return { state: "exact", existing };
+      }
+      if (existing.revision > message.revision) {
+        return { state: "superseded", existing };
       }
       return { state: "conflict", existing };
     }
@@ -952,6 +982,16 @@ export function createSession(onChange, { mode = "app" } = {}) {
       try {
         const existingOutbox = await localStore.getOutboxRecord(transitionKey);
         if (existingOutbox?.message) {
+          if (!recordMatchesBody(existingOutbox.message, type, body)) {
+            return {
+              status: "rejected",
+              code: "OUTBOX_BODY_CONFLICT",
+              message: `Controller outbox already holds a different signed ${type} record for ${transitionKey}.`,
+              durableLocal: false,
+              reusedOutbox: true,
+              existingRecord: existingOutbox.message,
+            };
+          }
           message = existingOutbox.message;
           reusedOutbox = true;
         } else {
@@ -961,6 +1001,16 @@ export function createSession(onChange, { mode = "app" } = {}) {
           }
           const signed = await signAdmin(type, body, authority.room, credentials.privateKey);
           const stored = await localStore.putOutboxRecord(transitionKey, signed);
+          if (!stored.written && !recordMatchesBody(stored.record.message, type, body)) {
+            return {
+              status: "rejected",
+              code: "OUTBOX_BODY_CONFLICT",
+              message: `Controller outbox already holds a different signed ${type} record for ${transitionKey}.`,
+              durableLocal: false,
+              reusedOutbox: true,
+              existingRecord: stored.record.message,
+            };
+          }
           message = stored.record.message;
           reusedOutbox = !stored.written;
         }
@@ -988,6 +1038,17 @@ export function createSession(onChange, { mode = "app" } = {}) {
       }
 
       const preCheck = existingExactOrConflict(message);
+      if (preCheck.state === "superseded") {
+        return {
+          status: "superseded",
+          code: "LIFECYCLE_SUPERSEDED",
+          message: `Replica already holds a newer lifecycle revision (${preCheck.existing.revision}) for ${message.manifest_id}.`,
+          durableLocal: false,
+          reusedOutbox,
+          signedRecord: message,
+          existingRecord: preCheck.existing,
+        };
+      }
       if (preCheck.state === "conflict") {
         return {
           status: "rejected",
@@ -1369,13 +1430,18 @@ export function createSession(onChange, { mode = "app" } = {}) {
     if (series.some(({ state }) => state.lifecycle.status === "canceled")) {
       throw new Error("This series was canceled.");
     }
+    if (series.some(({ state }) => Array.isArray(state.lifecycle.reissue_chunks) && state.lifecycle.reissue_chunks.length > 0)) {
+      throw new Error("Wait for reissued chunks in this series to finish.");
+    }
     const training = series.filter(({ state }) => state.manifest.phase === "train")
       .sort((a, b) => a.state.manifest.round - b.state.manifest.round);
     const last = training.at(-1);
     if (!last || training.length !== last.state.manifest.rounds || training.some(({ state, end }, index) => {
       const { round, eval_runs } = state.manifest;
+      const evalRun = eval_runs ? runs.get(evalId(seriesId, round)) : null;
       return round !== index + 1 || end == null || !state.training ||
-        (eval_runs && runs.get(evalId(seriesId, round))?.end == null);
+        (eval_runs && (!evalRun || evalRun.end == null ||
+          (Array.isArray(evalRun.state.lifecycle.reissue_chunks) && evalRun.state.lifecycle.reissue_chunks.length > 0)));
     }) || series.some(({ end }) => end == null)) {
       throw new Error("Wait for this series to finish training and evaluation.");
     }
@@ -1842,7 +1908,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       });
       return await publishDurable(transitionKey, "manifest", manifest, { faultHook });
     },
-    async reconcileLaunch({ manifestId, faultHook } = {}) {
+    async reconcileLaunch({ manifestId, seriesId = null, faultHook } = {}) {
       if (!controller) throw new Error("Only controller sessions support reconcileLaunch.");
       if (closed || controlFailure || !mesh || !credentials || !localStore) {
         return { status: "uncertain", code: "SESSION_UNAVAILABLE", durableLocal: false };
@@ -1850,10 +1916,26 @@ export function createSession(onChange, { mode = "app" } = {}) {
       const transitionKey = `manifest:${manifestId}`;
       const outbox = await localStore.getOutboxRecord(transitionKey);
       if (outbox?.message) {
+        if (seriesId && outbox.message.series_id !== seriesId) {
+          return {
+            status: "rejected",
+            code: "IDENTITY_CONFLICT",
+            message: `Outbox manifest ${manifestId} belongs to series '${outbox.message.series_id}', not '${seriesId}'.`,
+            durableLocal: false,
+          };
+        }
         return await publishDurable(transitionKey, "manifest", outbox.message, { faultHook });
       }
       const existing = runs.get(manifestId)?.state.manifest;
       if (existing) {
+        if (seriesId && existing.series_id !== seriesId) {
+          return {
+            status: "rejected",
+            code: "IDENTITY_CONFLICT",
+            message: `Replica manifest ${manifestId} belongs to series '${existing.series_id}', not '${seriesId}'.`,
+            durableLocal: false,
+          };
+        }
         return {
           status: "reconciled_from_replica",
           durableLocal: true,
@@ -1862,7 +1944,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
           remoteReceipt: {
             broadcastAttempted: false,
             readyPeerCount: mesh.ready.size,
-            confirmedByPeer: mesh.ready.size > 0,
+            confirmedByPeer: false,
           },
         };
       }
@@ -1872,6 +1954,111 @@ export function createSession(onChange, { mode = "app" } = {}) {
         reusedOutbox: false,
         readyPeerCount: mesh.ready.size,
         receivedSyncBatches: mesh.receivedSyncBatches ?? 0,
+      };
+    },
+    async recoverOutbox({ faultHook } = {}) {
+      if (!controller) throw new Error("Only controller sessions support recoverOutbox.");
+      if (closed || controlFailure || !mesh || !credentials || !localStore) {
+        return { status: "uncertain", code: "SESSION_UNAVAILABLE", entries: [] };
+      }
+      const records = await localStore.loadOutboxRecords();
+      const typeOrder = { manifest: 0, training: 1, lifecycle: 2 };
+      records.sort((a, b) => {
+        const ta = typeOrder[a.message.type] ?? 9;
+        const tb = typeOrder[b.message.type] ?? 9;
+        if (ta !== tb) return ta - tb;
+        if (a.message.type === "manifest") {
+          const ra = a.message.round ?? 0;
+          const rb = b.message.round ?? 0;
+          if (ra !== rb) return ra - rb;
+          const pa = a.message.phase === "train" ? 0 : 1;
+          const pb = b.message.phase === "train" ? 0 : 1;
+          if (pa !== pb) return pa - pb;
+          return (a.message.id ?? "").localeCompare(b.message.id ?? "");
+        }
+        if (a.message.type === "lifecycle") {
+          const idCmp = (a.message.manifest_id ?? "").localeCompare(b.message.manifest_id ?? "");
+          if (idCmp !== 0) return idCmp;
+          return (a.message.revision ?? 0) - (b.message.revision ?? 0);
+        }
+        return (a.message.manifest_id ?? "").localeCompare(b.message.manifest_id ?? "");
+      });
+
+      const entries = [];
+      for (const { transitionKey, message } of records) {
+        if (closed || controlFailure) break;
+        let seriesId = null;
+        let isFinal = false;
+        if (message.type === "manifest") {
+          seriesId = message.series_id ?? null;
+          isFinal = message.eval_panel === "final";
+        } else {
+          const run = runs.get(message.manifest_id);
+          if (!run) {
+            entries.push({ transitionKey, type: message.type, status: "skipped_missing_manifest" });
+            continue;
+          }
+          seriesId = run.state.manifest.series_id ?? null;
+          isFinal = run.state.manifest.eval_panel === "final";
+        }
+        if (isFinal) {
+          entries.push({ transitionKey, type: message.type, seriesId, status: "skipped_forbidden_final" });
+          continue;
+        }
+        if (!isSeriesAuthorized(seriesId)) {
+          entries.push({ transitionKey, type: message.type, seriesId, status: "skipped_unauthorized" });
+          continue;
+        }
+        const check = existingExactOrConflict(message);
+        if (check.state === "exact") {
+          entries.push({
+            transitionKey,
+            type: message.type,
+            seriesId,
+            status: "already_applied_exact",
+            rebroadcast: false,
+          });
+          continue;
+        }
+        if (check.state === "superseded") {
+          entries.push({
+            transitionKey,
+            type: message.type,
+            seriesId,
+            status: "superseded",
+            currentRevision: check.existing?.revision ?? null,
+            outboxRevision: message.revision ?? null,
+            rebroadcast: false,
+          });
+          continue;
+        }
+        if (check.state === "conflict") {
+          entries.push({
+            transitionKey,
+            type: message.type,
+            seriesId,
+            status: "conflict",
+            code: "SIGNATURE_CONFLICT",
+            rebroadcast: false,
+          });
+          continue;
+        }
+        const res = await publishDurable(transitionKey, message.type, message, { faultHook });
+        entries.push({
+          transitionKey,
+          type: message.type,
+          seriesId,
+          status: res.status,
+          durableLocal: Boolean(res.durableLocal),
+          reusedOutbox: Boolean(res.reusedOutbox),
+          rebroadcast: Boolean(res.remoteReceipt?.broadcastAttempted),
+          ...(res.code ? { code: res.code } : {}),
+        });
+      }
+      return {
+        status: "ok",
+        recoveredCount: entries.filter((e) => e.status === "applied").length,
+        entries,
       };
     },
     close: () => {
