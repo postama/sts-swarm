@@ -215,3 +215,111 @@ test("IPC validates rounds.progress parameters", () => {
     /round must be an integer/,
   );
 });
+
+test("waitForRound bounds in-flight polls to the remaining deadline and rejects late completions", async () => {
+  const pendingReplica = {
+    experiments: [
+      {
+        manifest: { id: "s1:1", series_id: "s1", round: 1, rounds: 1, phase: "train", chunk_count: 2, eval_runs: 0, created_at: 100 },
+        lifecycle: { status: "active", revision: 0 },
+        results: [{ chunk_index: 0 }],
+      },
+    ],
+  };
+  const completeReplica = {
+    experiments: [
+      {
+        manifest: { id: "s1:1", series_id: "s1", round: 1, rounds: 1, phase: "train", chunk_count: 2, eval_runs: 0, created_at: 100 },
+        lifecycle: { status: "active", revision: 0 },
+        results: [{ chunk_index: 0 }, { chunk_index: 1 }],
+        training: { completed_at: 200, model_revision: "a".repeat(64) },
+      },
+    ],
+  };
+
+  // 1. Deterministic clock regression: first poll timely (1/2 chunks), second poll completes at 900ms > 250ms deadline.
+  let clock = 1000;
+  const seenTimeouts = [];
+  let callIndex = 0;
+  const lateCompleted = await waitForRound({
+    poll: async ({ remainingMs, timeoutMs }) => {
+      seenTimeouts.push({ remainingMs, timeoutMs });
+      callIndex += 1;
+      if (callIndex === 1) {
+        clock += 50;
+        return makeProgressResponse(pendingReplica);
+      }
+      // Response arrives at t=1900 (900ms elapsed against 250ms deadline).
+      clock += 800;
+      return makeProgressResponse(completeReplica);
+    },
+    seriesId: "s1",
+    round: 1,
+    timeoutMs: 250,
+    stallMs: 5000,
+    pollIntervalMs: 50,
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+  });
+  assert.equal(lateCompleted.ok, false);
+  assert.equal(lateCompleted.error.code, "WAIT_TIMEOUT");
+  assert.equal(lateCompleted.wait.status, "timeout");
+  // Must preserve the last timely observation (1/2 chunks, NOT the late 2/2 completed response).
+  assert.equal(lateCompleted.wait.progress.complete, false);
+  assert.equal(lateCompleted.wait.progress.train.chunksObserved, 1);
+  assert.equal(lateCompleted.wait.progress.train.chunksExpected, 2);
+  // Per-poll timeout shrinks with remaining deadline (no 1-second floor).
+  assert.deepEqual(seenTimeouts, [
+    { remainingMs: 250, timeoutMs: 250 },
+    { remainingMs: 150, timeoutMs: 150 },
+  ]);
+
+  // 2. Real-time regression: slow poll that takes 900ms against a 120ms deadline times out promptly with WAIT_TIMEOUT.
+  const wallStart = Date.now();
+  let aborted = false;
+  const slowWall = await waitForRound({
+    poll: async ({ signal }) => {
+      signal.addEventListener("abort", () => { aborted = true; }, { once: true });
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      return makeProgressResponse(completeReplica);
+    },
+    seriesId: "s1",
+    round: 1,
+    timeoutMs: 120,
+    stallMs: 5000,
+    pollIntervalMs: 50,
+  });
+  const wallElapsed = Date.now() - wallStart;
+  assert.equal(slowWall.ok, false);
+  assert.equal(slowWall.error.code, "WAIT_TIMEOUT");
+  assert.equal(slowWall.wait.status, "timeout");
+  assert.equal(aborted, true, "deadline timeout must abort the in-flight poll signal");
+  assert.ok(wallElapsed < 600, `expected prompt timeout near 120ms, took ${wallElapsed}ms`);
+
+  // 3. REQUEST_TIMEOUT when poll budget equals remaining deadline produces WAIT_TIMEOUT (not DISCONNECTED).
+  let reqClock = 5000;
+  let reqCalls = 0;
+  const reqTimeoutRes = await waitForRound({
+    poll: async ({ remainingMs }) => {
+      reqCalls += 1;
+      if (reqCalls === 1) {
+        reqClock += 50;
+        return makeProgressResponse(pendingReplica);
+      }
+      reqClock += remainingMs;
+      throw new SpireError("REQUEST_TIMEOUT", "Timed out waiting for daemon response (rounds.progress).");
+    },
+    seriesId: "s1",
+    round: 1,
+    timeoutMs: 250,
+    stallMs: 5000,
+    pollIntervalMs: 50,
+    now: () => reqClock,
+    sleep: async (ms) => { reqClock += ms; },
+  });
+  assert.equal(reqTimeoutRes.ok, false);
+  assert.equal(reqTimeoutRes.error.code, "WAIT_TIMEOUT");
+  assert.equal(reqTimeoutRes.wait.status, "timeout");
+  assert.equal(reqTimeoutRes.wait.interveningDisconnect, false);
+  assert.equal(reqTimeoutRes.wait.progress.train.chunksObserved, 1);
+});

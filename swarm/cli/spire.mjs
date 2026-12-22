@@ -586,9 +586,10 @@ async function handleRoundsWait(options, restPositionals) {
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
   return await waitForRound({
-    poll: () => sendIpcRequest(paths.socketPath, "rounds.progress", {
+    poll: ({ timeoutMs: pollTimeoutMs, signal }) => sendIpcRequest(paths.socketPath, "rounds.progress", {
       params: { seriesId, round },
-      timeoutMs: Math.min(10_000, Math.max(1_000, timeoutMs)),
+      timeoutMs: pollTimeoutMs,
+      signal,
     }),
     seriesId,
     round,

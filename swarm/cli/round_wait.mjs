@@ -3,6 +3,7 @@ import { DAEMON_SCHEMA_VERSION, SpireError } from "./config.mjs";
 
 export const DEFAULT_POLL_INTERVAL_MS = 250;
 export const DEFAULT_STALL_WINDOW_MS = 30_000;
+export const MAX_POLL_TIMEOUT_MS = 10_000;
 
 function isConnectedState(response) {
   const connState = response?.connection?.state;
@@ -124,14 +125,82 @@ export async function waitForRound({
   let interveningDisconnect = false;
   let polls = 0;
 
+  const buildTimeoutResult = (observedAt = now()) => {
+    const reason = `Timed out after ${timeoutMs}ms waiting for series '${seriesId}' round ${round}. Last state: ${lastProgress?.reason ?? "pending"}`;
+    return buildWaitPayload({
+      ok: false,
+      waitStatus: "timeout",
+      seriesId,
+      round,
+      startedAt,
+      observedAt: Math.max(observedAt, lastObservedAt),
+      timeoutMs,
+      deadline,
+      stallWindowMs,
+      lastProgressAt,
+      lastResponse,
+      lastProgress,
+      interveningDisconnect,
+      reason,
+      errorCode: "WAIT_TIMEOUT",
+      errorMessage: reason,
+    });
+  };
+
   while (true) {
+    const remainingBeforePoll = deadline - now();
+    if (polls > 0 && remainingBeforePoll <= 0) {
+      return buildTimeoutResult(now());
+    }
+
+    const pollBudgetMs = Math.max(1, remainingBeforePoll);
+    const pollTimeoutMs = Math.max(1, Math.min(MAX_POLL_TIMEOUT_MS, pollBudgetMs));
+    const pollController = new AbortController();
+    let deadlineTimer = null;
+    let pollTimedOut = false;
+
     let response;
     try {
-      response = await poll();
+      const pollPromise = Promise.resolve().then(() => poll({
+        remainingMs: pollBudgetMs,
+        timeoutMs: pollTimeoutMs,
+        deadline,
+        signal: pollController.signal,
+      }));
+      // Prevent unhandled rejection if the deadline timer wins before pollPromise settles.
+      pollPromise.catch(() => {});
+
+      const deadlinePromise = new Promise((resolve) => {
+        deadlineTimer = setTimeout(() => {
+          pollTimedOut = true;
+          pollController.abort();
+          resolve({ __waitTimedOut: true });
+        }, pollBudgetMs);
+        deadlineTimer.unref?.();
+      });
+
+      const raced = await Promise.race([pollPromise, deadlinePromise]);
+      clearTimeout(deadlineTimer);
+      deadlineTimer = null;
+
+      if (pollTimedOut || raced?.__waitTimedOut) {
+        return buildTimeoutResult(now());
+      }
+      response = raced;
     } catch (error) {
+      if (deadlineTimer !== null) {
+        clearTimeout(deadlineTimer);
+        deadlineTimer = null;
+      }
       const observedAt = now();
-      interveningDisconnect = true;
       const code = error instanceof SpireError ? error.code : "DISCONNECTED";
+      if (
+        pollTimedOut ||
+        (code === "REQUEST_TIMEOUT" && (observedAt >= deadline || pollBudgetMs <= MAX_POLL_TIMEOUT_MS))
+      ) {
+        return buildTimeoutResult(observedAt);
+      }
+      interveningDisconnect = true;
       const reason = error?.message ?? "Lost connection to swarm daemon while waiting for round.";
       return buildWaitPayload({
         ok: false,
@@ -156,6 +225,9 @@ export async function waitForRound({
     }
 
     const observedAt = now();
+    if (observedAt >= deadline) {
+      return buildTimeoutResult(observedAt);
+    }
     lastObservedAt = observedAt;
     polls += 1;
 

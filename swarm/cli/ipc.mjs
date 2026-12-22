@@ -301,19 +301,30 @@ export async function createIpcServer(socketPath, onAction, { readTimeoutMs = 5_
   };
 }
 
-export function sendIpcRequest(socketPath, action, { params, timeoutMs = DEFAULT_IPC_TIMEOUT_MS } = {}) {
+export function sendIpcRequest(socketPath, action, { params, timeoutMs = DEFAULT_IPC_TIMEOUT_MS, signal } = {}) {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new SpireError("REQUEST_TIMEOUT", `Timed out waiting for daemon response (${action}).`));
+      return;
+    }
     const socket = createConnection({ path: socketPath });
     let buffer = Buffer.alloc(0);
     let settled = false;
+
+    const onAbort = () => {
+      done(reject, new SpireError("REQUEST_TIMEOUT", `Timed out waiting for daemon response (${action}).`));
+    };
 
     const done = (fn, value) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
       socket.destroy();
       fn(value);
     };
+
+    signal?.addEventListener("abort", onAbort, { once: true });
 
     const timer = setTimeout(() => {
       done(reject, new SpireError("REQUEST_TIMEOUT", `Timed out waiting for daemon response (${action}).`));
