@@ -37,6 +37,20 @@ export function computeLaunchRequestHash(scope, normalizedConfig) {
   return createHash("sha256").update(canonicalStringify(payload)).digest("hex");
 }
 
+export function computeMutationRequestHash(scope, kind, normalizedArgs) {
+  const payload = {
+    kind,
+    scope: {
+      origin: scope.origin,
+      room: scope.room,
+      admin: scope.admin,
+      engineVersion: scope.engineVersion,
+    },
+    args: normalizedArgs,
+  };
+  return createHash("sha256").update(canonicalStringify(payload)).digest("hex");
+}
+
 function sameScope(left, right) {
   return Boolean(
     left && right &&
@@ -92,6 +106,7 @@ export class ControllerStore {
           version: CONTROLLER_STORE_VERSION,
           scope: normalizedScope,
           authorizedSeries: [],
+          pausedSeries: {},
           requests: {},
         };
         return new ControllerStore(filePath, fresh);
@@ -117,6 +132,9 @@ export class ControllerStore {
     const authorizedSeries = Array.isArray(parsed.authorizedSeries)
       ? [...new Set(parsed.authorizedSeries.filter((id) => typeof id === "string" && id.length > 0))].sort()
       : [];
+    const pausedSeries = parsed.pausedSeries && typeof parsed.pausedSeries === "object" && !Array.isArray(parsed.pausedSeries)
+      ? parsed.pausedSeries
+      : {};
     const requests = parsed.requests && typeof parsed.requests === "object" && !Array.isArray(parsed.requests)
       ? parsed.requests
       : {};
@@ -124,6 +142,7 @@ export class ControllerStore {
       version: CONTROLLER_STORE_VERSION,
       scope: normalizedScope,
       authorizedSeries,
+      pausedSeries,
       requests,
     });
   }
@@ -134,6 +153,19 @@ export class ControllerStore {
 
   get authorizedSeries() {
     return [...this.#state.authorizedSeries];
+  }
+
+  get pausedSeriesIds() {
+    return Object.keys(this.#state.pausedSeries).sort();
+  }
+
+  getPausedSeries() {
+    return structuredClone(this.#state.pausedSeries);
+  }
+
+  getSeriesHold(seriesId) {
+    const hold = this.#state.pausedSeries[seriesId];
+    return hold ? structuredClone(hold) : null;
   }
 
   getRequest(requestId) {
@@ -147,7 +179,17 @@ export class ControllerStore {
 
   activePendingReservations() {
     return Object.values(this.#state.requests)
-      .filter((entry) => entry.state === "pending_intent" || entry.state === "signed_local")
+      .filter((entry) => {
+        const kind = entry.kind ?? "launch";
+        if (kind !== "launch" && kind !== "extend") return false;
+        return entry.state === "pending_intent" || entry.state === "signed_local";
+      })
+      .map((entry) => structuredClone(entry));
+  }
+
+  activePendingMutations() {
+    return Object.values(this.#state.requests)
+      .filter((entry) => entry.state === "pending_intent" || entry.state === "signed_local" || entry.state === "partial")
       .map((entry) => structuredClone(entry));
   }
 
@@ -169,11 +211,11 @@ export class ControllerStore {
   }) {
     const existing = this.#state.requests[requestId];
     if (existing) {
-      if (existing.requestHash !== requestHash || !sameScope(existing.scope, this.#state.scope)) {
+      if ((existing.kind ?? "launch") !== "launch" || existing.requestHash !== requestHash || !sameScope(existing.scope, this.#state.scope)) {
         throw new SpireError(
           "REQUEST_CONFLICT",
-          `Request ID '${requestId}' was already used with a different launch configuration or scope.`,
-          { requestId, existingSeriesId: existing.seriesId, existingState: existing.state },
+          `Request ID '${requestId}' was already used with a different operation, configuration, or scope.`,
+          { requestId, existingKind: existing.kind ?? "launch", existingSeriesId: existing.seriesId, existingState: existing.state },
         );
       }
       return { created: false, entry: structuredClone(existing) };
@@ -181,6 +223,7 @@ export class ControllerStore {
 
     const entry = {
       requestId,
+      kind: "launch",
       seriesId,
       manifestId: roundId(seriesId, 1),
       scope: this.scope,
@@ -237,5 +280,95 @@ export class ControllerStore {
       throw error;
     }
     return structuredClone(this.#state.requests[requestId]);
+  }
+
+  async recordMutationIntent({
+    requestId,
+    kind,
+    seriesId,
+    target,
+    normalizedRequest,
+    requestHash,
+    reservation = null,
+    seriesHold = null,
+    now = Date.now(),
+    faultHook,
+  }) {
+    const existing = this.#state.requests[requestId];
+    if (existing) {
+      if ((existing.kind ?? "launch") !== kind || existing.requestHash !== requestHash || !sameScope(existing.scope, this.#state.scope)) {
+        throw new SpireError(
+          "REQUEST_CONFLICT",
+          `Request ID '${requestId}' was already used with a different operation, arguments, or scope.`,
+          {
+            requestId,
+            existingKind: existing.kind ?? "launch",
+            existingSeriesId: existing.seriesId,
+            existingState: existing.state,
+          },
+        );
+      }
+      return { created: false, entry: structuredClone(existing) };
+    }
+
+    const entry = {
+      requestId,
+      kind,
+      seriesId,
+      manifestId: target?.manifestId ?? null,
+      target: structuredClone(target),
+      scope: this.scope,
+      requestHash,
+      normalizedRequest: structuredClone(normalizedRequest),
+      reservation: reservation ? structuredClone(reservation) : null,
+      state: "pending_intent",
+      signedManifest: null,
+      signedRevisions: [],
+      durableLocal: false,
+      remoteReceipt: null,
+      lastError: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const prevRequests = { ...this.#state.requests };
+    const prevPaused = structuredClone(this.#state.pausedSeries);
+    this.#state.requests[requestId] = entry;
+    if (seriesHold) {
+      this.#state.pausedSeries[seriesId] = structuredClone(seriesHold);
+    }
+    try {
+      await this.persist({ faultHook });
+    } catch (error) {
+      this.#state.requests = prevRequests;
+      this.#state.pausedSeries = prevPaused;
+      throw error;
+    }
+    return { created: true, entry: structuredClone(entry) };
+  }
+
+  async setSeriesHold(seriesId, hold, { faultHook } = {}) {
+    const prevPaused = structuredClone(this.#state.pausedSeries);
+    this.#state.pausedSeries[seriesId] = structuredClone(hold);
+    try {
+      await this.persist({ faultHook });
+    } catch (error) {
+      this.#state.pausedSeries = prevPaused;
+      throw error;
+    }
+    return structuredClone(this.#state.pausedSeries[seriesId]);
+  }
+
+  async clearSeriesHold(seriesId, { faultHook } = {}) {
+    if (!Object.hasOwn(this.#state.pausedSeries, seriesId)) return false;
+    const prevPaused = structuredClone(this.#state.pausedSeries);
+    delete this.#state.pausedSeries[seriesId];
+    try {
+      await this.persist({ faultHook });
+    } catch (error) {
+      this.#state.pausedSeries = prevPaused;
+      throw error;
+    }
+    return true;
   }
 }

@@ -29,6 +29,9 @@ const USAGE = [
   "  spire experiments show <SERIES> [--limit N] [--before-round R] [--state-dir PATH] [--json]",
   "  spire experiments preview --config PATH [--schedule-limit N] [--state-dir PATH] [--json]",
   "  spire experiments launch --config PATH --request-id ID [--state-dir PATH] [--json]",
+  "  spire experiments extend <SERIES> --rounds N --request-id ID [--state-dir PATH] [--json]",
+  "  spire experiments pause <SERIES> --request-id ID [--state-dir PATH] [--json]",
+  "  spire experiments resume <SERIES> --request-id ID [--state-dir PATH] [--json]",
   "  spire rounds compare <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--seed SEED] [--state-dir PATH] [--json]",
 ].join("\n");
 
@@ -135,6 +138,26 @@ function formatHumanReport(commandKey, payload) {
       `Launched ${l.seriesId} (manifest=${l.manifestId}, requestId=${l.requestId}${l.idempotentReplay ? ", replay" : ""})`,
       `Model: ${l.modelRevision?.slice(0, 12) ?? "—"} | durableLocal=${l.durableLocal} | ${remote}`,
       `Reservation: ${l.reservation.rounds} rounds x (${l.reservation.runsPerRound} train + ${l.reservation.evalRuns} eval) = ${l.reservation.totalRuns} planned runs`,
+    ].join("\n");
+  }
+  if (commandKey === "experiments.extend") {
+    const e = payload.extension;
+    const remote = e.remoteReceipt
+      ? `broadcast=${e.remoteReceipt.broadcastAttempted} readyPeers=${e.remoteReceipt.readyPeerCount}`
+      : "broadcast=false";
+    return [
+      `Extended ${e.seriesId} -> ${e.manifestId} (+${e.addedWorkload.rounds} rounds, total=${e.totalWorkload.rounds}, requestId=${e.requestId}${e.idempotentReplay ? ", replay" : ""})`,
+      `Parent: R${e.parentRound} (${e.parentModelRevision?.slice(0, 12) ?? "—"}) | durableLocal=${e.durableLocal} | ${remote}`,
+      `Workload: +${e.addedWorkload.totalRuns} runs (total=${e.totalWorkload.totalRuns} planned runs)`,
+    ].join("\n");
+  }
+  if (commandKey === "experiments.pause" || commandKey === "experiments.resume") {
+    const lc = payload.lifecycle;
+    const verb = commandKey === "experiments.pause" ? "Paused" : "Resumed";
+    const targets = (lc.targets ?? []).map((t) => `${t.manifestId}@r${t.revision}`).join(", ") || "series hold only";
+    return [
+      `${verb} ${lc.seriesId} (requestId=${lc.requestId}${lc.idempotentReplay ? ", replay" : ""}) | state=${lc.state}`,
+      `Targets: ${targets}`,
     ].join("\n");
   }
   if (commandKey === "swarm.provision-controller") {
@@ -471,6 +494,42 @@ async function handleExperimentsLaunch(options, restPositionals) {
   });
 }
 
+async function handleExperimentsExtend(options, restPositionals) {
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected SERIES for 'experiments extend'.\n${USAGE}`);
+  }
+  const seriesId = restPositionals[0].trim();
+  if (!seriesId) {
+    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
+  }
+  const rounds = parseStrictInt(options.rounds, "--rounds", { min: 1, max: 1000 });
+  const requestId = validateRequestId(options["request-id"]);
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await sendIpcRequest(paths.socketPath, "experiments.extend", {
+    params: { seriesId, rounds, requestId },
+    timeoutMs: 60_000,
+  });
+}
+
+async function handleExperimentsPauseOrResume(action, options, restPositionals) {
+  const label = action === "experiments.pause" ? "experiments pause" : "experiments resume";
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected SERIES for '${label}'.\n${USAGE}`);
+  }
+  const seriesId = restPositionals[0].trim();
+  if (!seriesId) {
+    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
+  }
+  const requestId = validateRequestId(options["request-id"]);
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await sendIpcRequest(paths.socketPath, action, {
+    params: { seriesId, requestId },
+    timeoutMs: 60_000,
+  });
+}
+
 async function handleRoundsCompare(options, restPositionals) {
   if (restPositionals.length !== 3) {
     throw new SpireError(
@@ -506,6 +565,7 @@ export async function runCli(argv = process.argv.slice(2)) {
         chrome: { type: "string" },
         "request-id": { type: "string" },
         "key-file": { type: "string" },
+        rounds: { type: "string" },
         limit: { type: "string" },
         "before-round": { type: "string" },
         "schedule-limit": { type: "string" },
@@ -531,7 +591,7 @@ export async function runCli(argv = process.argv.slice(2)) {
         throw new SpireError("BAD_ARGS", `Unexpected positional arguments.\n${USAGE}`);
       }
       if (values.limit !== undefined || values["before-round"] !== undefined || values["schedule-limit"] !== undefined ||
-          values.seed !== undefined || values["request-id"] !== undefined ||
+          values.seed !== undefined || values["request-id"] !== undefined || values.rounds !== undefined ||
           (command !== "provision-controller" && values["key-file"] !== undefined)) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'swarm ${command}'.\n${USAGE}`);
       }
@@ -565,11 +625,26 @@ export async function runCli(argv = process.argv.slice(2)) {
       result = await handleExperimentsPreview(values, rest);
     } else if (group === "experiments" && command === "launch") {
       if (values.chrome || values.limit !== undefined || values["before-round"] !== undefined || values["schedule-limit"] !== undefined ||
-          values.seed !== undefined || values["key-file"] !== undefined) {
+          values.seed !== undefined || values["key-file"] !== undefined || values.rounds !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments launch'.\n${USAGE}`);
       }
       commandKey = "experiments.launch";
       result = await handleExperimentsLaunch(values, rest);
+    } else if (group === "experiments" && command === "extend") {
+      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
+          values["schedule-limit"] !== undefined || values.seed !== undefined || values["key-file"] !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments extend'.\n${USAGE}`);
+      }
+      commandKey = "experiments.extend";
+      result = await handleExperimentsExtend(values, rest);
+    } else if (group === "experiments" && (command === "pause" || command === "resume")) {
+      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
+          values["schedule-limit"] !== undefined || values.seed !== undefined || values["key-file"] !== undefined ||
+          values.rounds !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'experiments ${command}'.\n${USAGE}`);
+      }
+      commandKey = `experiments.${command}`;
+      result = await handleExperimentsPauseOrResume(commandKey, values, rest);
     } else if (group === "rounds" && command === "compare") {
       if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
           values["schedule-limit"] !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined) {

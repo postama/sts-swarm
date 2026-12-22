@@ -15,6 +15,7 @@ import {
 } from "./controller_budget.mjs";
 import {
   computeLaunchRequestHash,
+  computeMutationRequestHash,
   ControllerStore,
   validateRequestId,
 } from "./controller_store.mjs";
@@ -395,11 +396,112 @@ test("IPC validates experiments.launch and keeps forbidden admin operations off 
 
   for (const forbidden of [
     "invite", "keys.export", "keys.import", "cache.clear",
-    "experiments.cancel", "finalPanel.reserve", "finalPanel.start",
+    "experiments.cancel", "experiments.adopt", "finalPanel.reserve", "finalPanel.start",
   ]) {
     assert.throws(
       () => validateIpcRequest(JSON.stringify({ version: 1, action: forbidden })),
       /Unsupported daemon action/,
     );
+  }
+
+  const ext = validateIpcRequest(JSON.stringify({
+    version: 1,
+    action: "experiments.extend",
+    params: { seriesId: "s-1", rounds: 2, requestId: "req-ext-1" },
+  }));
+  assert.equal(ext.action, "experiments.extend");
+  assert.equal(ext.params.rounds, 2);
+
+  assert.throws(
+    () => validateIpcRequest(JSON.stringify({
+      version: 1,
+      action: "experiments.extend",
+      params: { seriesId: "s-1", rounds: 0, requestId: "req-ext-bad" },
+    })),
+    /rounds must be an integer/,
+  );
+
+  const pause = validateIpcRequest(JSON.stringify({
+    version: 1,
+    action: "experiments.pause",
+    params: { seriesId: "s-1", requestId: "req-pause-1" },
+  }));
+  assert.equal(pause.action, "experiments.pause");
+
+  const resume = validateIpcRequest(JSON.stringify({
+    version: 1,
+    action: "experiments.resume",
+    params: { seriesId: "s-1", requestId: "req-resume-1" },
+  }));
+  assert.equal(resume.action, "experiments.resume");
+});
+
+test("ControllerStore persists mutation intents, pausedSeries holds, and legacy launch compatibility", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "sp-mut-store-"));
+  const filePath = join(dir, "controller-state.json");
+  try {
+    // Write a legacy v1 launch journal without `kind` or `pausedSeries` and verify backward compatibility.
+    const launchCfg = { launchMode: "fresh", initSeed: 7, rounds: 1, runsPerRound: 1, evalRuns: 1, simulations: 1 };
+    const launchHash = computeLaunchRequestHash(BASE_SCOPE, launchCfg);
+    await writeFile(filePath, JSON.stringify({
+      version: 1,
+      scope: BASE_SCOPE,
+      authorizedSeries: ["s-legacy"],
+      requests: {
+        "req-legacy": {
+          requestId: "req-legacy",
+          seriesId: "s-legacy",
+          manifestId: "s-legacy:1",
+          scope: BASE_SCOPE,
+          requestHash: launchHash,
+          normalizedRequest: launchCfg,
+          reservation: { rounds: 1, runsPerRound: 1, evalRuns: 1, plannedRunsPerRound: 2, totalRuns: 2, simulations: 1 },
+          state: "pending_intent",
+        },
+      },
+    }), { mode: 0o600 });
+
+    const store = await ControllerStore.open(filePath, BASE_SCOPE);
+    assert.deepEqual(store.authorizedSeries, ["s-legacy"]);
+    assert.deepEqual(store.pausedSeriesIds, []);
+    assert.equal(store.activePendingReservations().length, 1);
+
+    // Reusing req-legacy with an extend operation fails with REQUEST_CONFLICT.
+    const extHash = computeMutationRequestHash(BASE_SCOPE, "extend", { seriesId: "s-legacy", rounds: 1 });
+    await assert.rejects(
+      () => store.recordMutationIntent({
+        requestId: "req-legacy",
+        kind: "extend",
+        seriesId: "s-legacy",
+        target: { manifestId: "s-legacy:2" },
+        normalizedRequest: { seriesId: "s-legacy", rounds: 1 },
+        requestHash: extHash,
+      }),
+      (err) => err.code === "REQUEST_CONFLICT",
+    );
+
+    // Record pause mutation + series hold, verify reload preserves both, then clear hold.
+    const pauseHash = computeMutationRequestHash(BASE_SCOPE, "pause", { seriesId: "s-legacy" });
+    const pauseRec = await store.recordMutationIntent({
+      requestId: "req-pause-1",
+      kind: "pause",
+      seriesId: "s-legacy",
+      target: { status: "paused", targets: [{ manifestId: "s-legacy:1", revision: 1, reissueChunks: [0] }] },
+      normalizedRequest: { seriesId: "s-legacy" },
+      requestHash: pauseHash,
+      seriesHold: { requestId: "req-pause-1", pausedAt: 1000, manifestIds: ["s-legacy:1"] },
+    });
+    assert.equal(pauseRec.created, true);
+    assert.deepEqual(store.pausedSeriesIds, ["s-legacy"]);
+    assert.equal(store.activePendingMutations().length, 2);
+
+    const reloaded = await ControllerStore.open(filePath, BASE_SCOPE);
+    assert.deepEqual(reloaded.pausedSeriesIds, ["s-legacy"]);
+    assert.deepEqual(reloaded.getSeriesHold("s-legacy").manifestIds, ["s-legacy:1"]);
+
+    await reloaded.clearSeriesHold("s-legacy");
+    assert.deepEqual(reloaded.pausedSeriesIds, []);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

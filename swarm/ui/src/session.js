@@ -2131,6 +2131,380 @@ function recordMatchesBody(record, type, body) {
         entries,
       };
     },
+    async prepareAndPublishExtension({
+      seriesId,
+      extraRounds,
+      expectedNextManifestId = null,
+      expectedBaseRound = null,
+      expectedModelRevision = null,
+      faultHook,
+    } = {}) {
+      if (!controller) throw new Error("Only controller sessions support prepareAndPublishExtension.");
+      if (closed || controlFailure || !mesh || !credentials || !localStore || !engineVersion || locked || clearingCache) {
+        const err = new Error("Controller session is not ready to publish.");
+        err.code = "SESSION_UNAVAILABLE";
+        throw err;
+      }
+      if (!isSeriesAuthorized(seriesId)) {
+        const err = new Error(`Series '${seriesId}' is not authorized for this controller.`);
+        err.code = "UNAUTHORIZED_SERIES";
+        throw err;
+      }
+      if (isSeriesPaused(seriesId)) {
+        const err = new Error(`Series '${seriesId}' is paused; resume it before extending.`);
+        err.code = "SERIES_PAUSED";
+        throw err;
+      }
+      return await serializeControllerOp(async () => {
+        if (closed || controlFailure || !mesh || !credentials || !localStore || locked || clearingCache) {
+          const err = new Error("Controller session is not ready to publish.");
+          err.code = "SESSION_UNAVAILABLE";
+          throw err;
+        }
+        if (isSeriesPaused(seriesId)) {
+          const err = new Error(`Series '${seriesId}' is paused; resume it before extending.`);
+          err.code = "SERIES_PAUSED";
+          throw err;
+        }
+        let last;
+        try {
+          last = completedSeries(seriesId);
+        } catch (reason) {
+          const msg = reason?.message ?? "Series is not eligible for extension.";
+          const err = new Error(msg);
+          err.code = /canceled/i.test(msg)
+            ? "SERIES_CANCELED"
+            : (/reissue/i.test(msg) ? "SERIES_REISSUING" : "SERIES_INCOMPLETE");
+          throw err;
+        }
+        if (expectedBaseRound != null && last.state.manifest.round !== expectedBaseRound) {
+          const err = new Error(`Series '${seriesId}' latest completed round is ${last.state.manifest.round}, expected ${expectedBaseRound}.`);
+          err.code = "SERIES_STATE_CHANGED";
+          throw err;
+        }
+        if (expectedModelRevision && last.state.training?.model_revision !== expectedModelRevision) {
+          const err = new Error(`Series '${seriesId}' latest trained checkpoint changed before extension publication.`);
+          err.code = "SERIES_STATE_CHANGED";
+          throw err;
+        }
+        const experiments = [...runs.values()].map(({ state }) => state);
+        let next;
+        try {
+          next = prepareExtensionManifest(
+            last.state.manifest,
+            last.state.training,
+            extraRounds,
+            experiments,
+            finalPanels.get(seriesId),
+          );
+        } catch (reason) {
+          const msg = reason?.message ?? "Invalid extension manifest.";
+          const err = new Error(msg);
+          err.code = /overlap|seed|range|disjoint/i.test(msg) ? "INVALID_SEED_RANGE" : "INVALID_EXTENSION";
+          throw err;
+        }
+        if (expectedNextManifestId && next.id !== expectedNextManifestId) {
+          const err = new Error(`Computed extension manifest '${next.id}' does not match intended target '${expectedNextManifestId}'.`);
+          err.code = "SERIES_STATE_CHANGED";
+          throw err;
+        }
+        const transitionKey = `manifest:${next.id}`;
+        const existingOutbox = await localStore.getOutboxRecord(transitionKey);
+        if (existingOutbox?.message) {
+          return await publishDurable(transitionKey, "manifest", next, { faultHook });
+        }
+        const { width, layers, heads } = last.state.manifest;
+        const { model_revision, optimizer_steps, strategic_optimizer_steps } = last.state.training;
+        try {
+          await loadLearnedModel({
+            digest: model_revision,
+            width,
+            layers,
+            heads,
+            step: optimizer_steps,
+            strategicStep: strategic_optimizer_steps,
+          }, { startTimeoutMs: mesh.ready.size ? prefetchStartTimeout : 0 });
+        } catch (reason) {
+          const msg = reason?.message ?? "Trained checkpoint failed verification.";
+          const isValidation = /Adam state|magic|schema|mismatch|invalid|corrupt|decode|version/i.test(msg);
+          const err = new Error(`Trained checkpoint ${model_revision.slice(0, 8)} ${isValidation ? "failed validation" : "is unavailable"}: ${msg}`);
+          err.code = isValidation ? "CHECKPOINT_INVALID" : "CHECKPOINT_UNAVAILABLE";
+          throw err;
+        }
+        return await publishDurable(transitionKey, "manifest", next, {
+          faultHook,
+          check: () => {
+            if (isSeriesPaused(seriesId)) {
+              throw new Error("Series was paused before extension signing.");
+            }
+            if (completedSeries(seriesId) !== last) {
+              throw new Error("Series state changed before extension signing.");
+            }
+          },
+        });
+      });
+    },
+    async applyLifecycleRevisions({ seriesId, status, targets = [], holdAfter = null, faultHook } = {}) {
+      if (!controller) throw new Error("Only controller sessions support applyLifecycleRevisions.");
+      if (status !== "paused" && status !== "active") {
+        const err = new Error("Controller lifecycle mutations only support 'paused' or 'active' status.");
+        err.code = "BAD_ARGS";
+        throw err;
+      }
+      if (closed || controlFailure || !mesh || !credentials || !localStore || locked || clearingCache) {
+        return {
+          status: "uncertain",
+          code: "SESSION_UNAVAILABLE",
+          message: "Controller session is not ready to publish lifecycle revisions.",
+          results: [],
+          allApplied: false,
+          anyDurableLocal: false,
+        };
+      }
+      if (!isSeriesAuthorized(seriesId)) {
+        return {
+          status: "rejected",
+          code: "UNAUTHORIZED_SERIES",
+          message: `Series '${seriesId}' is not authorized for this controller.`,
+          results: [],
+          allApplied: false,
+          anyDurableLocal: false,
+        };
+      }
+      return await serializeControllerOp(async () => {
+        if (holdAfter === true && !pausedSeries.has(seriesId)) {
+          pausedSeries.add(seriesId);
+          await controlVm.call(sessionTarget, ["set_paused_series", [...pausedSeries]], { timeoutMs: 5000 });
+          notify();
+        }
+        const sortedTargets = [...targets].sort((a, b) => a.manifestId.localeCompare(b.manifestId));
+        const results = [];
+        let halted = false;
+        let haltedStatus = null;
+        let haltedCode = null;
+        let haltedMessage = null;
+
+        for (let i = 0; i < sortedTargets.length; i++) {
+          const target = sortedTargets[i];
+          const run = runs.get(target.manifestId);
+          if (!run) {
+            results.push({
+              manifestId: target.manifestId,
+              revision: target.revision,
+              status: "absent",
+              durableLocal: false,
+              code: "MANIFEST_NOT_FOUND",
+              message: `Manifest '${target.manifestId}' is not in the current replica.`,
+            });
+            halted = true;
+            haltedStatus = "uncertain";
+            haltedCode = "MANIFEST_NOT_FOUND";
+            haltedMessage = `Manifest '${target.manifestId}' is not in the current replica.`;
+            break;
+          }
+          if (run.state.manifest.series_id !== seriesId || run.state.manifest.eval_panel === "final") {
+            results.push({
+              manifestId: target.manifestId,
+              revision: target.revision,
+              status: "rejected",
+              durableLocal: false,
+              code: "INVALID_TARGET",
+              message: `Manifest '${target.manifestId}' is not an eligible development manifest for series '${seriesId}'.`,
+            });
+            halted = true;
+            haltedStatus = "rejected";
+            haltedCode = "INVALID_TARGET";
+            haltedMessage = `Manifest '${target.manifestId}' is not an eligible development manifest for series '${seriesId}'.`;
+            break;
+          }
+          if (run.state.lifecycle.status === "canceled") {
+            results.push({
+              manifestId: target.manifestId,
+              revision: target.revision,
+              status: "rejected",
+              durableLocal: false,
+              code: "SERIES_CANCELED",
+              message: `Manifest '${target.manifestId}' is already canceled.`,
+            });
+            halted = true;
+            haltedStatus = "rejected";
+            haltedCode = "SERIES_CANCELED";
+            haltedMessage = `Manifest '${target.manifestId}' is already canceled.`;
+            break;
+          }
+          const reissueChunks = Array.isArray(target.reissueChunks) && target.reissueChunks.length > 0
+            ? [...target.reissueChunks].sort((a, b) => a - b)
+            : [];
+          const body = {
+            manifest_id: target.manifestId,
+            status,
+            revision: target.revision,
+            ...(reissueChunks.length > 0 ? { reissue_chunks: reissueChunks } : {}),
+          };
+          const transitionKey = `lifecycle:${target.manifestId}:${target.revision}`;
+          const perTargetFault = (faultHook === "after_first_lifecycle_manifest" && i === 1)
+            ? "after_outbox_before_apply"
+            : (faultHook === "after_first_lifecycle_before_second_sign" && i === 1)
+              ? "before_outbox_write"
+              : (i === 0 ? faultHook : undefined);
+          const pub = await publishDurable(transitionKey, "lifecycle", body, {
+            faultHook: perTargetFault,
+            check: () => {
+              if (run.state.lifecycle.status === "canceled") {
+                throw new Error(`Manifest '${target.manifestId}' was canceled before signing.`);
+              }
+              if (run.state.lifecycle.revision + 1 !== target.revision) {
+                throw new Error(
+                  `Manifest '${target.manifestId}' lifecycle revision is ${run.state.lifecycle.revision}, expected ${target.revision - 1}.`,
+                );
+              }
+            },
+          });
+          results.push({
+            manifestId: target.manifestId,
+            revision: target.revision,
+            status: pub.status,
+            durableLocal: Boolean(pub.durableLocal),
+            reusedOutbox: Boolean(pub.reusedOutbox),
+            signature: pub.signedRecord?.signature ?? null,
+            reissueChunks,
+            remoteReceipt: pub.remoteReceipt ?? {
+              broadcastAttempted: false,
+              readyPeerCount: mesh?.ready?.size ?? 0,
+              confirmedByPeer: false,
+            },
+            ...(pub.code ? { code: pub.code } : {}),
+            ...(pub.message ? { message: pub.message } : {}),
+          });
+          if (pub.status !== "applied" && pub.status !== "already_applied_exact") {
+            halted = true;
+            haltedStatus = pub.status;
+            haltedCode = pub.code ?? "LIFECYCLE_INCOMPLETE";
+            haltedMessage = pub.message ?? `Lifecycle revision for '${target.manifestId}' did not complete.`;
+            break;
+          }
+        }
+
+        const allApplied = !halted && results.length === sortedTargets.length &&
+          results.every((r) => r.status === "applied" || r.status === "already_applied_exact");
+        const anyDurableLocal = results.some((r) => r.durableLocal);
+        if (allApplied && holdAfter === false && pausedSeries.has(seriesId)) {
+          pausedSeries.delete(seriesId);
+          await controlVm.call(sessionTarget, ["set_paused_series", [...pausedSeries]], { timeoutMs: 5000 });
+          notify();
+        }
+        return {
+          status: allApplied ? "applied" : (anyDurableLocal ? "partial" : (haltedStatus ?? "uncertain")),
+          ...(haltedCode ? { code: haltedCode } : {}),
+          ...(haltedMessage ? { message: haltedMessage } : {}),
+          allApplied,
+          anyDurableLocal,
+          results,
+          remoteReceipt: {
+            broadcastAttempted: results.some((r) => r.remoteReceipt?.broadcastAttempted),
+            readyPeerCount: mesh?.ready?.size ?? 0,
+            confirmedByPeer: false,
+          },
+        };
+      });
+    },
+    async reconcileLifecycleRevisions({ seriesId, status, targets = [], holdAfter = null, faultHook } = {}) {
+      if (!controller) throw new Error("Only controller sessions support reconcileLifecycleRevisions.");
+      if (closed || controlFailure || !mesh || !credentials || !localStore) {
+        return { status: "uncertain", code: "SESSION_UNAVAILABLE", results: [], allApplied: false };
+      }
+      return await serializeControllerOp(async () => {
+        const sortedTargets = [...targets].sort((a, b) => a.manifestId.localeCompare(b.manifestId));
+        const results = [];
+        for (const target of sortedTargets) {
+          const transitionKey = `lifecycle:${target.manifestId}:${target.revision}`;
+          const reissueChunks = Array.isArray(target.reissueChunks) && target.reissueChunks.length > 0
+            ? [...target.reissueChunks].sort((a, b) => a - b)
+            : [];
+          const expectedBody = {
+            manifest_id: target.manifestId,
+            status,
+            revision: target.revision,
+            ...(reissueChunks.length > 0 ? { reissue_chunks: reissueChunks } : {}),
+          };
+          const outbox = await localStore.getOutboxRecord(transitionKey);
+          if (outbox?.message) {
+            const pub = await publishDurable(transitionKey, "lifecycle", expectedBody, { faultHook });
+            results.push({
+              manifestId: target.manifestId,
+              revision: target.revision,
+              status: pub.status,
+              durableLocal: Boolean(pub.durableLocal),
+              reusedOutbox: Boolean(pub.reusedOutbox),
+              signature: pub.signedRecord?.signature ?? null,
+              reissueChunks,
+              remoteReceipt: pub.remoteReceipt ?? {
+                broadcastAttempted: false,
+                readyPeerCount: mesh?.ready?.size ?? 0,
+                confirmedByPeer: false,
+              },
+              ...(pub.code ? { code: pub.code } : {}),
+              ...(pub.message ? { message: pub.message } : {}),
+            });
+            continue;
+          }
+          const existing = runs.get(target.manifestId)?.state.lifecycle;
+          if (existing && existing.revision === target.revision && recordMatchesBody(existing, "lifecycle", expectedBody)) {
+            results.push({
+              manifestId: target.manifestId,
+              revision: target.revision,
+              status: "reconciled_from_replica",
+              durableLocal: true,
+              reusedOutbox: false,
+              signature: existing.signature ?? null,
+              reissueChunks,
+              remoteReceipt: {
+                broadcastAttempted: false,
+                readyPeerCount: mesh?.ready?.size ?? 0,
+                confirmedByPeer: false,
+              },
+            });
+            continue;
+          }
+          if (existing && existing.revision > target.revision) {
+            results.push({
+              manifestId: target.manifestId,
+              revision: target.revision,
+              status: "superseded",
+              durableLocal: false,
+              reusedOutbox: false,
+              currentRevision: existing.revision,
+            });
+            continue;
+          }
+          results.push({
+            manifestId: target.manifestId,
+            revision: target.revision,
+            status: "absent",
+            durableLocal: false,
+            reusedOutbox: false,
+          });
+        }
+        const allApplied = results.length === sortedTargets.length &&
+          results.every((r) =>
+            r.status === "applied" || r.status === "already_applied_exact" || r.status === "reconciled_from_replica");
+        if (allApplied && holdAfter === false && pausedSeries.has(seriesId)) {
+          pausedSeries.delete(seriesId);
+          await controlVm.call(sessionTarget, ["set_paused_series", [...pausedSeries]], { timeoutMs: 5000 });
+          notify();
+        }
+        return {
+          status: allApplied ? "applied" : (results.some((r) => r.durableLocal) ? "partial" : "absent"),
+          allApplied,
+          results,
+          remoteReceipt: {
+            broadcastAttempted: results.some((r) => r.remoteReceipt?.broadcastAttempted),
+            readyPeerCount: mesh?.ready?.size ?? 0,
+            confirmedByPeer: false,
+          },
+        };
+      });
+    },
     close: () => {
       if (closed) return;
       closed = true;

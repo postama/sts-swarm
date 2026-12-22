@@ -21,6 +21,9 @@ export const ALLOWED_IPC_ACTIONS = new Set([
   "experiments.show",
   "experiments.preview",
   "experiments.launch",
+  "experiments.extend",
+  "experiments.pause",
+  "experiments.resume",
   "rounds.compare",
 ]);
 
@@ -105,6 +108,27 @@ function validateIpcParams(action, rawParams) {
     const requestId = validateRequestId(rawParams.requestId);
     const config = validateLaunchConfigObject(rawParams.config);
     return { config, requestId };
+  }
+
+  if (action === "experiments.extend") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "experiments.extend requires a params object.");
+    }
+    assertAllowedKeys(rawParams, ["seriesId", "rounds", "requestId"], "experiments.extend params");
+    const seriesId = validateSeriesId(rawParams.seriesId);
+    const rounds = validateIntRange(rawParams.rounds, "rounds", 1, 1000);
+    const requestId = validateRequestId(rawParams.requestId);
+    return { seriesId, rounds, requestId };
+  }
+
+  if (action === "experiments.pause" || action === "experiments.resume") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", `${action} requires a params object.`);
+    }
+    assertAllowedKeys(rawParams, ["seriesId", "requestId"], `${action} params`);
+    const seriesId = validateSeriesId(rawParams.seriesId);
+    const requestId = validateRequestId(rawParams.requestId);
+    return { seriesId, requestId };
   }
 
   if (action === "rounds.compare") {

@@ -26,6 +26,9 @@ export const controllerMethods = Object.freeze([
   "setPausedSeries",
   "enableProgression",
   "launchExperiment",
+  "extendExperiment",
+  "applyLifecycleRevisions",
+  "reconcileLifecycleRevisions",
   "reconcileLaunch",
   "recoverOutbox",
   "close",
@@ -435,6 +438,101 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     }
   }
 
+  async function extendExperiment(options = {}) {
+    requireInitializedSnapshot();
+    try {
+      const result = await session.prepareAndPublishExtension({
+        seriesId: options?.seriesId,
+        extraRounds: options?.extraRounds,
+        expectedNextManifestId: options?.expectedNextManifestId,
+        expectedBaseRound: options?.expectedBaseRound,
+        expectedModelRevision: options?.expectedModelRevision,
+        faultHook: options?.faultHook,
+      });
+      return plainCopy({
+        ok: result.status === "applied" || result.status === "already_applied_exact",
+        status: buildStatus(),
+        publication: result,
+        ...(result.status === "applied" || result.status === "already_applied_exact"
+          ? {}
+          : {
+            error: {
+              code: result.code ?? "EXTENSION_FAILED",
+              message: sanitizeObserverMessage(result.message ?? "Extension publication failed."),
+            },
+          }),
+      });
+    } catch (reason) {
+      const code = reason?.code ?? "INVALID_EXTENSION";
+      const message = sanitizeObserverMessage(reason?.message ?? "Series extension failed.");
+      return plainCopy({
+        ok: false,
+        status: buildStatus(),
+        error: { code, message },
+      });
+    }
+  }
+
+  async function applyLifecycleRevisions(options = {}) {
+    requireInitializedSnapshot();
+    try {
+      const result = await session.applyLifecycleRevisions({
+        seriesId: options?.seriesId,
+        status: options?.status,
+        targets: options?.targets,
+        holdAfter: options?.holdAfter,
+        faultHook: options?.faultHook,
+      });
+      return plainCopy({
+        ok: Boolean(result.allApplied),
+        status: buildStatus(),
+        publication: result,
+        ...(result.allApplied
+          ? {}
+          : {
+            error: {
+              code: result.code ?? "LIFECYCLE_INCOMPLETE",
+              message: sanitizeObserverMessage(result.message ?? "Lifecycle update did not complete for all targets."),
+            },
+          }),
+      });
+    } catch (reason) {
+      const code = reason?.code ?? "LIFECYCLE_FAILED";
+      const message = sanitizeObserverMessage(reason?.message ?? "Lifecycle update failed.");
+      return plainCopy({
+        ok: false,
+        status: buildStatus(),
+        error: { code, message },
+      });
+    }
+  }
+
+  async function reconcileLifecycleRevisions(options = {}) {
+    requireInitializedSnapshot();
+    try {
+      const result = await session.reconcileLifecycleRevisions({
+        seriesId: options?.seriesId,
+        status: options?.status,
+        targets: options?.targets,
+        holdAfter: options?.holdAfter,
+        faultHook: options?.faultHook,
+      });
+      return plainCopy({
+        ok: true,
+        status: buildStatus(),
+        reconciliation: result,
+      });
+    } catch (reason) {
+      const code = reason?.code ?? "RECONCILIATION_FAILED";
+      const message = sanitizeObserverMessage(reason?.message ?? "Lifecycle reconciliation failed.");
+      return plainCopy({
+        ok: false,
+        status: buildStatus(),
+        error: { code, message },
+      });
+    }
+  }
+
   async function reconcileLaunch(options = {}) {
     requireInitializedSnapshot();
     try {
@@ -502,6 +600,9 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     setPausedSeries,
     enableProgression,
     launchExperiment,
+    extendExperiment,
+    applyLifecycleRevisions,
+    reconcileLifecycleRevisions,
     reconcileLaunch,
     recoverOutbox,
     close,

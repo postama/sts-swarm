@@ -113,6 +113,7 @@ export function buildDaemonStatus({
           progressionEnabled: Boolean(observerStatus?.progressionEnabled),
           limits: config?.limits ?? null,
           authorizedSeries: controllerSummary?.authorizedSeries ?? observerStatus?.authorizedSeries ?? [],
+          pausedSeries: controllerSummary?.pausedSeries ?? observerStatus?.pausedSeries ?? [],
           occupancy: controllerSummary?.occupancy ?? null,
           pendingLaunches: controllerSummary?.pendingLaunches ?? [],
           recentPublications: controllerSummary?.recentPublications ?? [],
