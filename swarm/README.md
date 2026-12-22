@@ -291,6 +291,7 @@ without dumping the raw replica:
 ./swarm/bin/spire experiments preview --config launch.json --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire rounds compare SERIES 2 3 --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire rounds compare SERIES 2 3 --seed 1000000 --state-dir /tmp/spire-obs --json
+./swarm/bin/spire rounds wait SERIES 2 --timeout-ms 60000 --state-dir /tmp/spire-obs --json
 ```
 
 #### Read-only launch preview
@@ -397,24 +398,77 @@ safe-integer workload limits (`controller.json`):
    ```sh
    ./swarm/bin/spire experiments preview --config launch.json --state-dir /tmp/spire-ctrl --json
    ./swarm/bin/spire experiments launch --config launch.json --request-id exp-2026-01 --state-dir /tmp/spire-ctrl --json
+   ./swarm/bin/spire experiments pause SERIES --request-id pause-01 --state-dir /tmp/spire-ctrl --json
+   ./swarm/bin/spire experiments resume SERIES --request-id resume-01 --state-dir /tmp/spire-ctrl --json
+   ./swarm/bin/spire experiments extend SERIES --rounds 1 --request-id ext-01 --state-dir /tmp/spire-ctrl --json
+   ./swarm/bin/spire rounds wait SERIES 2 --timeout-ms 60000 --state-dir /tmp/spire-ctrl --json
    ```
 
    - **Budget enforcement:** `maxRunsPerRound` counts `runsPerRound + evalRuns`,
-     `maxTotalRuns` counts `rounds * (runsPerRound + evalRuns)`, and
-     `maxConcurrentSeries` counts incomplete authorized series (requiring both
-     training reports and scheduled held-out evaluations to finish) plus durable
-     pending reservations. Planned seed slots do not count actual executions
-     repeated by lease expiration or recovery, and elapsed time is an estimate
-     with no wall-clock kill promise.
-   - **Idempotent retry & restart recovery:** Re-running the same command with
-     the same `--request-id` and config (even after a client disconnect,
-     interrupted write, or daemon restart) reconciles against the durable
-     browser `controller_outbox` and replica, reusing the exact signed bytes
-     without re-signing. Reusing a `--request-id` with a different config or
-     scope fails with `REQUEST_CONFLICT`. To recover after an interruption,
-     restart the controller (`spire swarm stop` then `spire swarm start`) and
-     re-run the exact `spire experiments launch --config ... --request-id ...`
-     command.
+     `maxTotalRuns` counts `rounds * (runsPerRound + evalRuns)` (including
+     cumulative rounds and per-round development evaluations on `extend`), and
+     `maxConcurrentSeries` counts every authorized series until completion is
+     positively proven in a fresh scoped replica observation (requiring accepted
+     training chunks with no pending `reissue_chunks`, the signed training
+     report, and scheduled development evaluations with no pending reissues)
+     plus durable pending launch and extension reservations. Unobserved
+     authorized series, stale or failed replica reads, paused incomplete series,
+     and pending extensions never free capacity. Planned seed slots do not count
+     actual executions repeated by lease expiration or recovery, and elapsed
+     time is an estimate with no wall-clock kill promise.
+   - **Scoped lifecycle controls (`pause`, `resume`, `extend`):** Mutations are
+     accepted only in a ready designated controller for its already-authorized
+     series; observer daemons reject all mutations with `OBSERVER_MODE`, and
+     cancellation, key handling, adoption, invitations, final panels, and cache
+     clearing remain off the IPC surface.
+     - `experiments pause` persists a durable series hold in
+       `controller-state.json` and applies ordinary signed `lifecycle` revisions
+       (`status: "paused"`, preserving any `reissue_chunks`) to every incomplete
+       non-canceled development `train` and `eval` manifest in the series,
+       including completed-train manifests awaiting a training report,
+       evaluation manifest, or next-round manifest. A controller-specific OTP
+       and pre-signing progression gate blocks automatic training, evaluation,
+       next-round publication, and chunk reissue while paused. Remote compute
+       workers may still finish previously leased work or observe the pause only
+       once connected.
+     - `experiments resume` revalidates authorization and admission invariants
+       and unpauses only the manifests paused by that controller series hold
+       (preserving `reissue_chunks`), clearing the series hold once all intended
+       revisions are durably applied.
+     - `experiments extend` requires a completed, non-paused, non-canceled,
+       non-reissuing authorized series, reuses the latest verified trained
+       checkpoint and optimizer metadata, validates cumulative workload and seed
+       disjointness (including against reserved/published final panels), and
+       reserves the reactivated concurrent slot before signing.
+   - **Idempotent retry, receipts & restart recovery:** Every mutation persists
+     a durable `--request-id`, normalized scope/arguments, and exact intended
+     targets before signing; reusing `--request-id` with different arguments or
+     scope fails with `REQUEST_CONFLICT`. `controller_outbox` binds each
+     transition key to its intended body as well as identity, preserves exact
+     signed bytes without re-signing, and recovers applicable authorized outbox
+     entries (including automatic chunk reissues, training reports, and
+     lifecycle revisions, skipping already-applied or superseded revisions and
+     never publishing unauthorized series or final panels) before enabling
+     automatic progression on restart. `remoteReceipt.confirmedByPeer` remains
+     `false` unless backed by exact-record peer evidence (a ready peer link
+     alone does not confirm delivery). To recover after an interruption, restart
+     the controller (`spire swarm stop` then `spire swarm start`) and re-run the
+     exact mutation command with the same `--request-id`.
+   - **Read-only round wait (`rounds wait`):** Available on both observer and
+     controller daemons by polling the compact read-only `rounds.progress` IPC
+     operation. Completion requires accepted training chunks (no pending
+     reissues), the signed training report, and completed scheduled development
+     evaluation (or training report alone when `eval_runs: 0`). If cached
+     evidence already proves completion while offline, `rounds wait` returns
+     immediately with `cachedOffline: true` (`offlineLabel: "cached_offline"`).
+     Otherwise it distinguishes `paused`, `canceled`, `disconnected` (with
+     `interveningDisconnect: true` and `remainingTimeoutMs` so a new wait can
+     resume), `stalled`, and `timeout` (`WAIT_TIMEOUT`), reporting manifest IDs,
+     observed/expected counts, reissue state, timestamps, and last reason. Stall
+     detection uses an explicit bounded window (`--stall-ms`, default `30000` ms
+     when less than `--timeout-ms`) measured from the last observed progress
+     fingerprint change while connected. A client exit, disconnect, or timeout
+     has zero lifecycle side effects.
 
 - **Ordering & pagination:** `experiments list` groups distinct series and
   orders them by latest known activity derived strictly from persisted
@@ -489,6 +543,7 @@ node web/report_cli_test.mjs --headless --skip-build
 node web/preview_cli_test.mjs --headless --skip-build
 node web/ownership_fixture_test.mjs --headless --skip-build
 node web/controller_launch_test.mjs --headless --skip-build
+node web/controller_lifecycle_test.mjs --headless --skip-build
 node web/control_test.mjs --headless --skip-build
 node web/swarm_workspace_test.mjs --headless --skip-build
 node web/resilience_test.mjs --headless --skip-build
