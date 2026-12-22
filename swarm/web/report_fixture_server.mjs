@@ -1,5 +1,6 @@
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
 import { attachRelay } from "../signaling/local.mjs";
@@ -69,8 +70,21 @@ await writeFile(
 
 const manifestCount = new Set(fixture.messages.filter((m) => m.type === "manifest").map((m) => m.id)).size;
 
+let serviceClosed = false;
+function closeService() {
+  if (serviceClosed) return;
+  serviceClosed = true;
+  for (const socket of service.relay.clients) socket.terminate();
+  service.relay.close();
+  service.server.closeAllConnections();
+  service.server.close();
+}
+
 const stopSignal = Promise.withResolvers();
-const onSignal = () => stopSignal.resolve();
+const onSignal = () => {
+  closeService();
+  stopSignal.resolve();
+};
 process.on("SIGINT", onSignal);
 process.on("SIGTERM", onSignal);
 
@@ -115,14 +129,16 @@ try {
     }, null, 2));
 
     await stopSignal.promise;
-    await devtools.close(tab).catch(() => {});
-    await devtools.call("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
+    await Promise.race([
+      (async () => {
+        await devtools.close(tab).catch(() => {});
+        await devtools.call("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
+      })(),
+      delay(1_500),
+    ]);
   });
 } finally {
-  for (const socket of service.relay.clients) socket.terminate();
-  service.relay.close();
-  service.server.closeAllConnections();
-  service.server.close();
+  closeService();
   if (!options.dir) {
     await rm(workDir, { recursive: true, force: true });
   }
