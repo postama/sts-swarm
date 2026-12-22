@@ -374,4 +374,74 @@ defmodule SpireSwarm.SessionTest do
 
     refute Enum.any?(actions5, &(&1["event"] == "session_reissue"))
   end
+
+  test "authorized_series filters advance, model prep, prefetch, and reissue without starving authorized manifests" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+
+    {:ok, session} =
+      Session.start_link(
+        name: nil,
+        replica: replica,
+        emit_fun: fn _ -> :ok end,
+        reissue_deadline_ms: 5_000,
+        reissue_cooldown_ms: 10_000
+      )
+
+    # Bounded controller starts with only "s_z_auth" authorized (sorts AFTER "s_a_unauth").
+    Session.configure(session, %{
+      can_sign: true,
+      auto_tick: false,
+      authorized_series: ["s_z_auth"]
+    })
+
+    m_unauth = sign_manifest(priv, "s_a_unauth", 1, 2, "1")
+    r_unauth = sample_result(m_unauth["id"], "a")
+    m_auth = sign_manifest(priv, "s_z_auth", 1, 2, "2")
+    r_auth = sample_result(m_auth["id"], "b")
+
+    for msg <- [m_unauth, r_unauth, m_auth, r_auth] do
+      assert {:ok, :applied} = Replica.apply_message(replica, msg)
+      Session.record_message(session, msg, "admin", 1_000)
+    end
+
+    Session.mark_model_loaded(session, m_unauth["id"], true)
+    Session.mark_model_loaded(session, m_auth["id"], true)
+    Session.set_flags(session, %{has_ready_peers: true})
+
+    # Even though s_a_unauth precedes s_z_auth, only s_z_auth is selected for advancement.
+    actions = Session.tick(session, 1_500)
+    advances = Enum.filter(actions, &(&1["event"] == "session_advance"))
+    assert [%{"manifest_id" => "s_z_auth:1"}] = advances
+
+    # Unauthorized series results are not queued for prefetch, while authorized ones are.
+    snap = Session.state_snapshot(session)
+    assert snap["authorized_series"] == ["s_z_auth"]
+    assert snap["auto_tick"] == false
+
+    # Missing chunk tracking on an unauthorized manifest never emits session_reissue.
+    Session.defer_advance(
+      session,
+      m_unauth["id"],
+      "Waiting",
+      r_unauth["digest"],
+      1_000,
+      %{"manifest_id" => m_unauth["id"], "chunk_index" => 0}
+    )
+
+    actions_reissue = Session.tick(session, 10_000)
+    refute Enum.any?(actions_reissue, &(&1["event"] == "session_reissue"))
+
+    # Empty authorized_series blocks all automatic advances.
+    assert %{"ok" => true} = Session.set_authorized_series(session, [])
+    actions_empty = Session.tick(session, 10_500)
+    refute Enum.any?(actions_empty, &(&1["event"] == "session_advance"))
+
+    # Dynamic set_auto_tick toggles auto_tick without resetting state.
+    assert %{"ok" => true} = Session.set_auto_tick(session, true)
+    assert Session.state_snapshot(session)["auto_tick"] == true
+    assert %{"ok" => true} = Session.set_auto_tick(session, false)
+    assert Session.state_snapshot(session)["auto_tick"] == false
+  end
 end

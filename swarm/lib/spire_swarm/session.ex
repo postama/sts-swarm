@@ -53,6 +53,14 @@ defmodule SpireSwarm.Session do
     GenServer.cast(server, {:set_flags, flags})
   end
 
+  def set_authorized_series(server \\ @default_name, series_ids) do
+    GenServer.call(server, {:set_authorized_series, series_ids})
+  end
+
+  def set_auto_tick(server \\ @default_name, enabled?) when is_boolean(enabled?) do
+    GenServer.call(server, {:set_auto_tick, enabled?})
+  end
+
   def on_peer_ready(server \\ @default_name) do
     GenServer.cast(server, :on_peer_ready)
   end
@@ -198,6 +206,7 @@ defmodule SpireSwarm.Session do
       reissue_cooldown_ms: reissue_cooldown_ms,
       tick_timer: nil,
       can_sign: false,
+      authorized_series: nil,
       locked: false,
       clearing: false,
       applying_sync: false,
@@ -224,6 +233,11 @@ defmodule SpireSwarm.Session do
     auto_tick? = Map.get(opts, "auto_tick", Map.get(opts, :auto_tick, true))
     can_sign = Map.get(opts, "can_sign", Map.get(opts, :can_sign, false))
 
+    authorized_series =
+      opts
+      |> Map.get("authorized_series", Map.get(opts, :authorized_series, nil))
+      |> parse_authorized_series()
+
     reissue_deadline_ms =
       Map.get(
         opts,
@@ -247,7 +261,26 @@ defmodule SpireSwarm.Session do
         reissue_cooldown_ms
       )
       |> Map.put(:can_sign, can_sign)
+      |> Map.put(:authorized_series, authorized_series)
       |> maybe_arm_tick()
+
+    {:reply, %{"ok" => true}, next}
+  end
+
+  def handle_call({:set_authorized_series, series_ids}, _from, state) do
+    authorized = parse_authorized_series(series_ids)
+    {:reply, %{"ok" => true}, %{state | authorized_series: authorized}}
+  end
+
+  def handle_call({:set_auto_tick, enabled?}, _from, state) when is_boolean(enabled?) do
+    next =
+      if enabled? do
+        state = %{state | auto_tick: true}
+        if state.tick_timer == nil, do: maybe_arm_tick(state), else: state
+      else
+        cancel_timer(state.tick_timer)
+        %{state | auto_tick: false, tick_timer: nil}
+      end
 
     {:reply, %{"ok" => true}, next}
   end
@@ -264,6 +297,7 @@ defmodule SpireSwarm.Session do
         state.reissue_cooldown_ms
       )
       |> Map.put(:can_sign, state.can_sign)
+      |> Map.put(:authorized_series, state.authorized_series)
       |> maybe_arm_tick()
 
     {:reply, %{"ok" => true}, next}
@@ -279,14 +313,21 @@ defmodule SpireSwarm.Session do
 
         "result" ->
           state = offer_blob(state, message["digest"])
+          meta = Replica.get_manifest_meta(state.replica, message["manifest_id"])
 
           state =
-            case Replica.get_manifest_meta(state.replica, message["manifest_id"]) do
+            case meta do
               %{manifest: m} -> consider_pruning(state, m, now_ms)
               nil -> state
             end
 
-          if message["peer_id"] != local_peer_id do
+          authorized_result? =
+            case meta do
+              %{manifest: %{"series_id" => series_id}} -> series_authorized?(state, series_id)
+              _ -> state.authorized_series == nil
+            end
+
+          if message["peer_id"] != local_peer_id and authorized_result? do
             digest = message["digest"]
 
             advance_retry =
@@ -340,7 +381,13 @@ defmodule SpireSwarm.Session do
       "trained_rounds" => state.trained_rounds,
       "advance_status" => Map.new(state.advance_retry, fn {id, info} -> {id, info.status} end),
       "prefetching" => MapSet.size(state.prefetching),
-      "pending_prefetch" => MapSet.size(state.pending_prefetch_set)
+      "pending_prefetch" => MapSet.size(state.pending_prefetch_set),
+      "auto_tick" => state.auto_tick,
+      "authorized_series" =>
+        if(state.authorized_series == nil,
+          do: nil,
+          else: MapSet.to_list(state.authorized_series) |> Enum.sort()
+        )
     }
 
     {:reply, snap, state}
@@ -349,6 +396,12 @@ defmodule SpireSwarm.Session do
   # JS-friendly list calls via Popcorn.Proxy
   def handle_call(["configure", opts], from, state),
     do: handle_call({:configure, opts}, from, state)
+
+  def handle_call(["set_authorized_series", series_ids], from, state),
+    do: handle_call({:set_authorized_series, series_ids}, from, state)
+
+  def handle_call(["set_auto_tick", enabled?], from, state) when is_boolean(enabled?),
+    do: handle_call({:set_auto_tick, enabled?}, from, state)
 
   def handle_call(["reset"], from, state),
     do: handle_call(:reset, from, state)
@@ -568,6 +621,12 @@ defmodule SpireSwarm.Session do
           Enum.sort_by(state.missing_chunks, fn {key, _} -> key end),
           {[], state.missing_chunks},
           fn {{manifest_id, chunk_index} = key, info}, {acc, missing} ->
+            authorized? =
+              case Replica.get_manifest_meta(state.replica, manifest_id) do
+                %{manifest: %{"series_id" => series_id}} -> series_authorized?(state, series_id)
+                _ -> false
+              end
+
             deadline_reached? =
               now_ms - info.first_seen_at >= state.reissue_deadline_ms or
                 info.failed_prefetches >= 1
@@ -576,7 +635,7 @@ defmodule SpireSwarm.Session do
               info.last_reissue_at == nil or
                 now_ms - info.last_reissue_at >= state.reissue_cooldown_ms
 
-            if deadline_reached? and cooldown_elapsed? and
+            if authorized? and deadline_reached? and cooldown_elapsed? and
                  not MapSet.member?(state.prefetching, info.digest) do
               action = %{
                 "event" => "session_reissue",
@@ -714,10 +773,11 @@ defmodule SpireSwarm.Session do
           done? = summary.result_count >= m["chunk_count"] and not reissuing?
           latest_trained = Map.get(state.trained_rounds, m["series_id"], 0)
           superseded? = m["eval_panel"] != "final" and m["round"] < latest_trained
+          authorized? = series_authorized?(state, m["series_id"])
 
           acc =
             if needs_model_bytes?(summary) and not MapSet.member?(state.model_loaded, id) and
-                 (not done? or (state.can_sign and not superseded?)) do
+                 (not done? or (state.can_sign and authorized? and not superseded?)) do
               action = %{"event" => "session_prepare_model", "manifest_id" => id}
               state.emit_fun.(action)
               [action | acc]
@@ -729,6 +789,7 @@ defmodule SpireSwarm.Session do
 
           eligible_advance? =
             not advanced? and
+              authorized? and
               m["phase"] == "train" and
               not superseded? and
               not state.locked and
@@ -822,6 +883,21 @@ defmodule SpireSwarm.Session do
       Map.has_key?(map, str_key) -> Map.put(state, key, Map.fetch!(map, str_key))
       true -> state
     end
+  end
+
+  defp parse_authorized_series(nil), do: nil
+  defp parse_authorized_series(%MapSet{} = set), do: set
+
+  defp parse_authorized_series(list) when is_list(list) do
+    list |> Enum.filter(&is_binary/1) |> MapSet.new()
+  end
+
+  defp parse_authorized_series(_), do: MapSet.new()
+
+  defp series_authorized?(%{authorized_series: nil}, _series_id), do: true
+
+  defp series_authorized?(%{authorized_series: set}, series_id) do
+    is_binary(series_id) and MapSet.member?(set, series_id)
   end
 
   defp maybe_arm_tick(%{auto_tick: true} = state) do
