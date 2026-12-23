@@ -19,11 +19,17 @@ backwards-compatibility shims, and superseded "training wheel" code paths
 instead of merely turning them off behind flags or config options. Writing or
 restoring focused code for a future experiment is cheap; leaving behind dead
 paths, stale workarounds, and complex branching is expensive and error-prone.
+When a refactor would simplify the code, recommend it and explain what it
+would simplify.
 
 Make implementation decisions evident in code and tests. Skip standalone
 technical decision records. Keep `PROJECT_SPEC.md` focused on project goals
 and constraints. Keep operator instructions in the relevant README and
 benchmark reports focused on measurements, reproduction steps, and limitations.
+
+Capture follow-up ideas in the root `todo.md`. Remove entries as they are
+resolved or dropped, with the goal of deleting the file once it is empty.
+Keep `todo.md` local and never commit it.
 
 Commit frequently in small, atomic, verified commits: one logical change per
 commit (for example, a spec update, a single module/feature with its tests, or
