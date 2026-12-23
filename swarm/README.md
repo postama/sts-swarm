@@ -292,6 +292,8 @@ without dumping the raw replica:
 ./swarm/bin/spire experiments preview --config launch.json --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire rounds compare SERIES 2 3 --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire rounds compare SERIES 2 3 --seed 1000000 --state-dir /tmp/spire-obs --json
+./swarm/bin/spire rounds replay SERIES 2 --seed 1000000 --phase eval --state-dir /tmp/spire-obs --json
+./swarm/bin/spire rounds analyze SERIES 2 3 --limit 10 --state-dir /tmp/spire-obs --json
 ./swarm/bin/spire rounds wait SERIES 2 --timeout-ms 60000 --state-dir /tmp/spire-obs --json
 ```
 
@@ -525,6 +527,68 @@ safe-integer workload limits (`controller.json`):
     rollups already fetched remain cached in IndexedDB and work offline
     (`state: "cached_offline"`). For slow links or large ranges, narrow
     `--from-round`/`--to-round` or raise `--timeout-ms` up to `60000`.
+- **Seed recordings and paired replay analysis (`rounds replay`, `rounds analyze`):**
+  Available read-only on both observer and controller daemons without booting
+  rollout workers, model training, or model verification/auditing. The browser
+  lazily starts the single serialized replay worker and pinned Rust WASM on
+  demand, reconstructs one recording at a time, discards traces after
+  extracting compact evidence, and returns bounded JSON projections:
+
+  ```sh
+  ./swarm/bin/spire rounds replay SERIES ROUND --seed SEED \
+    [--phase eval|train] [--cursor 0] [--window-size 25] [--timeout-ms 15000] \
+    --state-dir /tmp/spire-obs --json
+
+  ./swarm/bin/spire rounds analyze SERIES BASELINE_ROUND COMPARISON_ROUND \
+    [--limit 10] [--character all|ironclad|silent|defect|watcher] \
+    [--seed SEED ...] [--example-limit 5] [--timeout-ms 30000] \
+    --state-dir /tmp/spire-obs --json
+  ```
+
+  - **Seed replay (`rounds replay`):** Resolves an observed development result
+    by series, round, `--phase` (`eval` default, or `train`), and exact
+    `--seed`. Returns stable evidence references (`manifestId`, `chunkIndex`,
+    `seed`, `digest`, `character`, `engineVersion`, `modelRevision`,
+    `act`/`floor`/`repeatVisit`, and `cursor`) plus a bounded recorded-decision
+    window (`--cursor`, default `0`; `--window-size`, default `25`, max `100`;
+    `--timeout-ms`, default `15000`, max `60000`). Use
+    `window.navigation.previousRequest` / `nextRequest` (`previousCursor` /
+    `nextCursor`) to step through a recording. Window items carry only recorded
+    public observations (routes, room decisions, floor entry/exit HP and gold,
+    combat opening hands, early-turn enemy snapshots, ordered actions/targets,
+    enemy-phase HP/Block, and revealed card reward offers/selections). If a
+    recording is outside retention, unavailable, invalid, fails reconstruction,
+    cannot load pinned playback assets, or times out, `rounds replay` still
+    returns the known run summary alongside `evidenceStatus` and `evidenceReason`.
+  - **Paired replay analysis (`rounds analyze`):** Requires compatible
+    completed development held-out rounds in the same series (matching
+    `rounds compare`) and preserves the full aggregate comparison (`overall`,
+    `byCharacter`, `metrics`, `distribution`, cap counts, 95% CI, and
+    `direction: "comparison_minus_baseline"`). Defaults to selecting up to
+    `--limit` pairs (default `10`, max `50`) ordered by largest absolute paired
+    floor change (`|delta|`) with ascending seed tie-breaking. `--character`
+    and exact `--seed` filters (repeatable or comma-separated, max `50` seeds)
+    apply only to replay analysis without altering aggregates or silently
+    substituting another seed when a selected recording is unavailable.
+  - **Coverage, opportunities & limits:** `replayCoverage` reports
+    `requestedPairs`, `inWindowEligiblePairs` (a ready peer link or offered
+    digest establishes retention eligibility at most, not retrievability),
+    `verifiedRecordings`, `verifiedRecordingPairs`, `analyzedPairs`, and exact
+    seed lists for `outsideRetention`, `unavailable`,
+    `invalidOrFailedReconstruction`, `assetUnavailable`, `timedOut`, and
+    `unattempted` pairs. Patterns reuse `behavior_patterns.js`, preserve
+    unchanged qualifying opportunities in `opportunities` and
+    `eligibleOpportunities`, and return occurrence counts, distinct affected
+    seeds, and bounded examples (`--example-limit`, default `5`, max `25`;
+    capping examples leaves counts and denominators intact) with `replayRefs`
+    that `rounds replay` can reopen directly. `--timeout-ms` (default `30000`,
+    max `120000`) stops starting new pairs and aborts in-flight playback on
+    expiry without breaking follow-up requests. Findings are descriptive
+    evidence over recorded trajectories, especially after paths, observations,
+    or choices diverge. Retained cached recordings are usable offline when
+    pinned playback assets are available; if a required playback asset is
+    unavailable offline, `assetUnavailable` / `offlinePlayback` reports the
+    specific reason while preserving result summaries and aggregate comparisons.
 - **Finding a regression using only CLI evidence:**
   1. Run `spire experiments list --limit 3 --json` to inspect the three most
      recently active series, their planned vs. observed progress, and their
@@ -588,6 +652,7 @@ node web/observer_daemon_test.mjs --headless --skip-build
 node web/paired_report_test.mjs --headless --skip-build
 node web/report_cli_test.mjs --headless --skip-build
 node web/behavior_cli_test.mjs --headless --skip-build
+node web/replay_cli_test.mjs --headless --skip-build
 node web/preview_cli_test.mjs --headless --skip-build
 node web/ownership_fixture_test.mjs --headless --skip-build
 node web/controller_launch_test.mjs --headless --skip-build

@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
 import { roomName } from "../signaling/room.mjs";
+import { observerMethods } from "../ui/src/observer.js";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
@@ -98,17 +99,7 @@ async function verify(devtools, origin, engineVersion, fixture) {
         frozen: Object.isFrozen(window.spireObserver),
         descriptor: Object.getOwnPropertyDescriptor(window, "spireObserver"),
       })`);
-      assert.deepEqual(adapterMeta.keys, [
-        "init",
-        "status",
-        "replica",
-        "queryExperimentsList",
-        "queryExperimentShow",
-        "queryRoundsCompare",
-        "queryExperimentPreview",
-        "loadAnalytics",
-        "close",
-      ]);
+      assert.deepEqual(adapterMeta.keys, [...observerMethods]);
       assert.equal(adapterMeta.frozen, true);
       assert.equal(adapterMeta.descriptor.writable, false);
       assert.equal(adapterMeta.descriptor.configurable, false);
