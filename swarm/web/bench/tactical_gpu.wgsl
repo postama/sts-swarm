@@ -57,7 +57,13 @@ fn denseForward(@builtin(global_invocation_id) id: vec3<u32>) {
     sum += values[arg(3) + row * arg(1) + i] * values[arg(4) + i * columns + col];
   }
   let y = sum + values[arg(5) + col];
-  values[arg(6) + id.x] = select(y, tanh(y), arg(7) != 0);
+  if (arg(7) == 0) {
+    values[arg(6) + id.x] = y;
+  } else {
+    // Float32 tanh already rounds to ±1 at ±10. Limit the intrinsic's
+    // input because Metal can return a non-finite result for large values.
+    values[arg(6) + id.x] = select(tanh(clamp(y, -10.0, 10.0)), sign(y), abs(y) >= 10.0);
+  }
 }
 @compute @workgroup_size(64)
 fn denseInputGradient(@builtin(global_invocation_id) id: vec3<u32>) {

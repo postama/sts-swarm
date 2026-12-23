@@ -80,6 +80,26 @@ function parameterAt(schema, index) {
   }
 }
 
+async function verifySaturation(gpu, workload) {
+  const cpu = cpuTrainer(workload);
+  cpu.layers.action_features.bias.set([48, -48]);
+  cpu.layers.policy_logits.kernel.set([0.125, -0.125]);
+  const [frame] = framesFor(workload.examples, [0]);
+  const expected = cpu.forward(frame.inputs, [frame.label]).loss;
+  const trainer = gpuTrainer(gpu, { ...workload, tactical: cpu });
+  try {
+    trainer.resetLoss();
+    trainer.submit([frame], { training: false });
+    await trainer.sync();
+    const [actual] = await trainer.read("values", trainer.persistentWords - 1, 1);
+    const error = Math.abs(actual - expected);
+    if (error > 3e-5) throw new Error(`WebGPU saturated activation loss differs by ${error}`);
+    return error;
+  } finally {
+    trainer.destroy();
+  }
+}
+
 async function verify(gpu, workload) {
   const { examples, manifest, schema } = workload;
   const indices = tacticalBatches(examples.length, manifest.start_seed + 1, batchSize).next().value;
@@ -237,7 +257,8 @@ self.runTacticalFit = async (url, { checkOnly = false } = {}) => {
   const workload = await loadWorkload(url);
   const prepareMs = performance.now() - prepareStart;
   const result = { width: workload.schema.width, examples: workload.examples.length, batchSize, epochs,
-    gpuSetupMs, gpuAdapter: gpu.info, prepareMs, parity: await verify(gpu, workload) };
+    gpuSetupMs, gpuAdapter: gpu.info, prepareMs, parity: await verify(gpu, workload),
+    saturatedActivationLossError: await verifySaturation(gpu, workload) };
   if (checkOnly) return result;
   result.serial = await runCpu(workload, 1);
   result.fourWorkers = await runCpu(workload, 4);
