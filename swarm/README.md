@@ -340,9 +340,6 @@ fetching checkpoint bytes, signing records, or publishing manifests:
   `bytesVerifiedAvailable: false`, `revalidationRequired: true`); a future
   launch must revalidate against current state and verify checkpoint
   availability.
-- **Controller ownership:** See [Controller Ownership](CONTROLLER_OWNERSHIP.md)
-  for the single designated controller topology, verification-only monitor
-  configuration, and 02B authorization and recovery guarantees.
 
 #### Designated Controller Daemon & Bounded Launch
 
@@ -369,6 +366,13 @@ safe-integer workload limits (`controller.json`):
 ```
 
 1. **Provision the existing admin credential offline (while the daemon is stopped):**
+   For each `(origin, room, admin public key, engine version)` scope, provision
+   the private key in a single controller profile. Open other dashboards as
+   verification-only monitors with `/control.html?room=<room>&admin=<pubHex>&invite=<token>`
+   and leave the private key out of those profiles. Local locks coordinate
+   processes sharing the same profile path. A separate profile or device with
+   a copy of the private key can still sign.
+
    Store the existing room admin backup JSON in a user-owned `0600` file
    (matching `room` and `admin`) and provision it into the controller profile's
    `localStorage` without exposing key operations over IPC:
