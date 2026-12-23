@@ -20,6 +20,8 @@ function packTacticalExample([frame, policy, selected], value, resolveToken) {
 
 function tacticalDataset(refs, dictionaryEntries) {
   return {
+    refs,
+    dictionaryEntries,
     length: refs.length,
     get(index) {
       const { packed, label } = refs[index];
@@ -116,13 +118,13 @@ async function campaignExamples(chunks, current, schema, strategicTrainer) {
   };
 }
 
-function fit(trainer, examples, seed, brain) {
+async function fit(trainer, examples, seed, brain, epochStep = (model, data, epochSeed) => model.epoch(data, epochSeed)) {
   if (!examples.length) throw new Error(`No completed decisions for ${brain}`);
   const initial_loss = trainer.meanLoss(examples);
   const epochs = [];
   for (let epoch = 1; epoch <= 3; epoch++) {
     const start = performance.now();
-    const loss = trainer.epoch(examples, seed + epoch);
+    const loss = await epochStep(trainer, examples, seed + epoch);
     epochs.push([loss, performance.now() - start]);
     self.postMessage({ epoch, loss, brain });
   }
@@ -152,7 +154,7 @@ async function verifyPinnedEngine(expectedEngineVersion) {
   };
 }
 
-self.onmessage = async ({ data: { model, chunks, seed, manifest, expectedEngineVersion } }) => {
+export async function trainCampaign({ model, chunks, seed, manifest, expectedEngineVersion }, tacticalEpoch) {
   try {
     if (manifest.phase !== "train" || chunks.some((chunk) => chunk.manifest.phase !== "train")) {
       throw new Error("Training requires train-phase experience");
@@ -165,10 +167,10 @@ self.onmessage = async ({ data: { model, chunks, seed, manifest, expectedEngineV
     const tacticalTrainer = new TacticalTrainer(schema, tactical.weights, tactical.optimizer, learningRate);
     const examples = await campaignExamples(chunks, manifest, schema, strategicTrainer);
     const runReport = examples.strategic.length
-      ? fit(strategicTrainer, examples.strategic, seed, "Strategic")
+      ? await fit(strategicTrainer, examples.strategic, seed, "Strategic")
       : { initial_loss: 0, epochs: [], examples: 0, optimizer_steps: strategic.optimizer.step };
     examples.strategic = null;
-    const combatReport = fit(tacticalTrainer, examples.tactical, seed, "Tactical");
+    const combatReport = await fit(tacticalTrainer, examples.tactical, seed, "Tactical", tacticalEpoch);
     examples.tactical = null;
     const bytes = encodeCampaignModel(
       encodeBrowserModel(strategic.weights, strategic.optimizer, schema.strategic),
@@ -184,4 +186,6 @@ self.onmessage = async ({ data: { model, chunks, seed, manifest, expectedEngineV
   } catch (error) {
     self.postMessage({ error: error.message });
   }
-};
+}
+
+self.onmessage = ({ data }) => trainCampaign(data);

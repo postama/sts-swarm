@@ -32,6 +32,13 @@ export function shuffledIndices(length, seed) {
   return order;
 }
 
+export function* tacticalBatches(length, seed, batchSize = 16) {
+  const order = shuffledIndices(length, seed);
+  for (let start = 0; start < order.length; start += batchSize) {
+    yield order.subarray(start, start + batchSize);
+  }
+}
+
 export function exampleAt(examples, index) {
   return typeof examples.get === "function" ? examples.get(index) : examples[index];
 }
@@ -640,15 +647,13 @@ export class TacticalTrainer {
 
   // Partition frames into minibatches, accumulating gradients across differently
   // sized frames without padding every candidate to the largest frame.
-  epoch(examples, seed, batchSize = 16) {
-    const order = shuffledIndices(examples.length, seed);
-    for (let i = 0; i < order.length; i += batchSize) {
-      const end = Math.min(i + batchSize, order.length);
-      for (let k = i; k < end; k++) {
-        const { inputs, labels } = exampleAt(examples, order[k]);
+  epoch(examples, seed, batchSize) {
+    for (const batch of tacticalBatches(examples.length, seed, batchSize)) {
+      for (const index of batch) {
+        const { inputs, labels } = exampleAt(examples, index);
         this.forward(inputs, labels, true);
       }
-      this.step(1 / (end - i));
+      this.step(1 / batch.length);
     }
     return this.meanLoss(examples);
   }

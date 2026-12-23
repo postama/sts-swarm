@@ -8,6 +8,7 @@ import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "./ca
 import { createSharedDictionary, frameInputs, materializeFrame, packFrame } from "./experience_inputs.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 import { StrategicTrainer } from "./strategic_trainer.mjs";
+import { sumTacticalGradients, tacticalShardGradient } from "./tactical_shards.mjs";
 import { TacticalTrainer } from "./tactical_trainer.mjs";
 
 const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
@@ -380,6 +381,57 @@ test("packFrame + materializeFrame produces bit-for-bit identical tensors and de
   const sealed = shared.seal();
   assert(checkedFrames > 0);
   assert(sealed.length < totalRawDictEntries, `expected deduplicated dictionary (${sealed.length} < ${totalRawDictEntries})`);
+});
+
+test("Tactical shards reduce before one Adam step with fixed partition order", async (t) => {
+  const model = freshCampaignModel(601, defaultSchema);
+  const { chunks: [{ raw }] } = await makeRoundChunks({
+    seriesId: "parity-shards", round: 1, rounds: 1, startSeed: 601, count: 1, modelBytes: model,
+  });
+  const [, summary, , tactical, dictionary] = JSON.parse(raw);
+  const shared = createSharedDictionary(defaultSchema);
+  const resolve = shared.forEpisode(dictionary);
+  const frames = tactical.slice(0, summary.combats).flatMap(({ value, frames }) =>
+    frames.map(([frame, policy]) => ({ packed: packFrame(frame, resolve), label: Float32Array.from([...policy, ...value]) })));
+  assert(frames.length > 16);
+  const batch = frames.slice(1, 16);
+  const entries = shared.seal();
+  const { weights } = decodeCampaignModel(model, defaultSchema).tactical;
+
+  const parent = new TacticalTrainer(defaultSchema, weights);
+  parent.gradient.set(tacticalShardGradient(parent, frames.slice(0, 16), entries).gradient);
+  parent.step(1 / 16);
+  const state = () => new TacticalTrainer(defaultSchema, parent.weights.slice(), structuredClone(parent.optimizer));
+  const serial = state();
+  for (const { packed, label } of batch) serial.forward(materializeFrame(packed, entries), [label], true);
+  const serialGradient = serial.gradient.slice();
+  serial.step(1 / batch.length);
+
+  function update(partitions) {
+    const trainer = state();
+    const shards = partitions.map((frames) => tacticalShardGradient(state(), frames, entries));
+    const count = sumTacticalGradients(trainer.gradient, shards);
+    assert.equal(count, batch.length);
+    const gradient = trainer.gradient.slice();
+    trainer.step(1 / count);
+    return { gradient, weights: trainer.weights, optimizer: trainer.optimizer };
+  }
+
+  assert.deepEqual(update([batch]), { gradient: serialGradient, weights: serial.weights, optimizer: serial.optimizer });
+  const partitions = [batch.slice(0, 4), batch.slice(4, 9), batch.slice(9)];
+  const parallel = update(partitions);
+  assert.deepEqual(update(partitions), parallel);
+  assert.equal(parallel.optimizer.step, parent.optimizer.step + 1);
+  for (const [actual, expected, tolerance] of [
+    [parallel.gradient, serialGradient, 5e-6 * batch.length],
+    [parallel.weights, serial.weights, 1e-4],
+    [parallel.optimizer.first, serial.optimizer.first, 1e-6],
+    [parallel.optimizer.second, serial.optimizer.second, 1e-6],
+  ]) {
+    const maxError = actual.reduce((max, value, index) => Math.max(max, Math.abs(value - expected[index])), 0);
+    assert(maxError <= tolerance, `maximum error ${maxError} exceeds ${tolerance}`);
+    t.diagnostic(`max error ${maxError} (tolerance ${tolerance})`);
+  }
 });
 
 test("lazy trainer epochs materialize one example at a time and preserve exact index shuffle", async () => {
