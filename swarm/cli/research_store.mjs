@@ -398,6 +398,24 @@ function normalizeScope(rawScope, fieldName = "expectedScope") {
   return Object.keys(scope).length > 0 ? scope : null;
 }
 
+export function findScopeMismatches(observedScope, expectedScope) {
+  if (!expectedScope) return [];
+  const fields = ["origin", "room", "admin", "engineVersion"];
+  const mismatches = [];
+  for (const field of fields) {
+    if (expectedScope[field] !== undefined && expectedScope[field] !== null) {
+      if (observedScope?.[field] !== expectedScope[field]) {
+        mismatches.push({
+          field,
+          expected: expectedScope[field],
+          observed: observedScope?.[field] ?? null,
+        });
+      }
+    }
+  }
+  return mismatches;
+}
+
 function normalizeLinkedSeries(rawList) {
   if (rawList === undefined || rawList === null) return [];
   if (!Array.isArray(rawList)) {
@@ -705,7 +723,28 @@ export async function updateInvestigation(archiveDir, id, patch = {}, { now = ()
     if (patch.conclusion !== undefined) record.conclusion = normalizeNullableString(patch.conclusion, "conclusion");
     if (patch.nextQuestion !== undefined) record.nextQuestion = normalizeNullableString(patch.nextQuestion, "nextQuestion");
     if (patch.expectedScope !== undefined) {
-      record.expectedScope = normalizeScope(patch.expectedScope, "expectedScope");
+      const nextExpectedScope = normalizeScope(patch.expectedScope, "expectedScope");
+      if (nextExpectedScope && record.evidence.length > 0) {
+        const conflicts = [];
+        for (const ref of record.evidence) {
+          const mismatches = findScopeMismatches(ref.scope, nextExpectedScope);
+          if (mismatches.length > 0) {
+            conflicts.push({
+              evidenceId: ref.evidenceId,
+              kind: ref.kind,
+              mismatches,
+            });
+          }
+        }
+        if (conflicts.length > 0) {
+          throw new SpireError(
+            "SCOPE_MISMATCH",
+            `Cannot update expectedScope for '${record.id}': conflicts with ${conflicts.length} already-attached evidence record(s) (${conflicts.map((c) => c.evidenceId).join(", ")}).`,
+            { investigationId: record.id, expectedScope: nextExpectedScope, conflicts },
+          );
+        }
+      }
+      record.expectedScope = nextExpectedScope;
     }
     if (patch.engineVersion !== undefined) {
       const engineVersion = normalizeNullableString(patch.engineVersion, "engineVersion", { maxLen: 64 });
@@ -771,6 +810,7 @@ export async function attachImmutableEvidence(
     capturedAt = Date.now(),
     observedAt = null,
     scope,
+    expectedScope = null,
     selection = {},
     preservation,
     summary = {},
@@ -785,10 +825,13 @@ export async function attachImmutableEvidence(
   assertNoForbiddenSecrets(summary);
   assertNoForbiddenSecrets(selection);
 
+  const normalizedExpectedScope = expectedScope !== undefined && expectedScope !== null
+    ? normalizeScope(expectedScope, "expectedScope")
+    : null;
   const safeEvidenceId = evidenceId ? validateEvidenceId(evidenceId) : generateEvidenceId(kind, capturedAt);
   const paths = investigationPaths(archiveDir, id);
 
-  // First confirm the investigation exists before writing the immutable evidence file.
+  // Confirm the investigation exists before acquiring the lock so missing IDs never create directories.
   await readInvestigation(archiveDir, id, { verifyEvidenceFiles: false });
 
   const evidenceDocument = {
@@ -806,31 +849,63 @@ export async function attachImmutableEvidence(
     payload,
   };
 
-  // Step 1: Write immutable evidence file FIRST (atomic, fsynced, write-once).
-  // An interruption before Step 2 leaves no dangling reference in record.json.
-  const evPath = paths.evidencePath(safeEvidenceId);
-  const { sha256 } = await writeImmutableJson(evPath, evidenceDocument);
-
-  const reference = {
-    evidenceId: safeEvidenceId,
-    kind,
-    label: evidenceDocument.label,
-    sha256,
-    file: `evidence/${safeEvidenceId}.json`,
-    capturedAt,
-    observedAt: evidenceDocument.observedAt,
-    scope,
-    selection,
-    preservation,
-    summary,
-  };
-
-  // Step 2: Under exclusive record lock, re-read record.json, append reference, and atomically rewrite.
+  // Acquire the exclusive record lock BEFORE writing the immutable evidence file so we can
+  // validate attachment scope against the current record atomically without leaving orphaned files.
   return await withRecordLock(paths.lockPath, async () => {
     const { record } = await readInvestigation(archiveDir, id, { verifyEvidenceFiles: true });
     if (record.evidence.some((e) => e.evidenceId === safeEvidenceId)) {
       throw new SpireError("EVIDENCE_EXISTS", `Evidence '${safeEvidenceId}' is already linked to '${id}'.`);
     }
+
+    const recordMismatches = findScopeMismatches(scope, record.expectedScope);
+    if (recordMismatches.length > 0) {
+      throw new SpireError(
+        "SCOPE_MISMATCH",
+        `Evidence scope does not match current investigation expectedScope (${recordMismatches.map((m) => m.field).join(", ")}).`,
+        {
+          investigationId: record.id,
+          mismatches: recordMismatches,
+          expectedScope: record.expectedScope,
+          observedScope: scope,
+        },
+      );
+    }
+    if (normalizedExpectedScope) {
+      const explicitMismatches = findScopeMismatches(scope, normalizedExpectedScope);
+      if (explicitMismatches.length > 0) {
+        throw new SpireError(
+          "SCOPE_MISMATCH",
+          `Evidence scope does not match expected scope (${explicitMismatches.map((m) => m.field).join(", ")}).`,
+          {
+            investigationId: record.id,
+            mismatches: explicitMismatches,
+            expectedScope: normalizedExpectedScope,
+            observedScope: scope,
+          },
+        );
+      }
+    }
+
+    // Step 1: Write immutable evidence file FIRST (atomic, fsynced, write-once) while holding the lock.
+    // An interruption before Step 2 leaves no dangling reference in record.json.
+    const evPath = paths.evidencePath(safeEvidenceId);
+    const { sha256 } = await writeImmutableJson(evPath, evidenceDocument);
+
+    const reference = {
+      evidenceId: safeEvidenceId,
+      kind,
+      label: evidenceDocument.label,
+      sha256,
+      file: `evidence/${safeEvidenceId}.json`,
+      capturedAt,
+      observedAt: evidenceDocument.observedAt,
+      scope,
+      selection,
+      preservation,
+      summary,
+    };
+
+    // Step 2: Append reference and atomically rewrite record.json.
     record.evidence.push(reference);
     if (linkedSeriesAdditions.length > 0) {
       record.linkedSeries = mergeLinkedSeries(record.linkedSeries, linkedSeriesAdditions);

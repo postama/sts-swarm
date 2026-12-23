@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chmod, mkdir, mkdtemp, rm, unlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, rm, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -507,6 +507,133 @@ test("spire research CLI subcommands work offline without a daemon", async () =>
     const reproMissing = await runSpire(["research", "reproduce", "inv-cli-1", "--archive-dir", archiveDir, "--json"]);
     assert.equal(reproMissing.code, 1);
     assert.equal(reproMissing.json.error.code, "EVIDENCE_NOT_FOUND");
+  } finally {
+    await rm(archiveDir, { recursive: true, force: true });
+  }
+});
+
+test("archive scope race: concurrent expectedScope update during capture rejects without linking or orphaned evidence", async () => {
+  const archiveDir = await mkdtemp(join(tmpdir(), "spire-arch-race-"));
+  const ENGINE_C = "c".repeat(64);
+  try {
+    // Investigation starts without a pinned engineVersion (or pinned to ENGINE_B)
+    await createInvestigation(archiveDir, {
+      id: "inv-race-1",
+      title: "Concurrent scope update race",
+      expectedScope: { room: "main", admin: ADMIN_A },
+    });
+
+    const eval1 = makeEvalEntry("series-race", 1, [6, 8, 10], { model: MODEL_1, engine: ENGINE_B });
+    const eval2 = makeEvalEntry("series-race", 2, [7, 9, 11], { model: MODEL_2, engine: ENGINE_B });
+    const replica = { experiments: [eval1, eval2] };
+    const scopeB = {
+      origin: "http://127.0.0.1:8787",
+      room: "main",
+      admin: ADMIN_A,
+      engineVersion: ENGINE_B,
+      expectedEngineVersion: ENGINE_B,
+    };
+
+    let updatedConcurrently = false;
+    await assert.rejects(
+      () => captureCompareEvidence({
+        archiveDir,
+        investigationId: "inv-race-1",
+        ipcRequest: async (action, params) => {
+          if (action === "rounds.compare") {
+            const res = buildRoundsCompareReport(replica, params);
+            return { ok: true, observedAt: 1_700_000_500_000, scope: scopeB, ...res.report };
+          }
+          if (action === "rounds.compare_inputs") {
+            // Simulate concurrent update pinning expectedScope to ENGINE_C after capture read record.expectedScope!
+            if (!updatedConcurrently) {
+              updatedConcurrently = true;
+              await updateInvestigation(archiveDir, "inv-race-1", {
+                expectedScope: { room: "main", admin: ADMIN_A, engineVersion: ENGINE_C },
+              });
+            }
+            const res = await buildRoundsCompareInputsReport(replica, params);
+            return { ok: true, observedAt: 1_700_000_500_010, scope: scopeB, ...res.report };
+          }
+          throw new Error(`Unexpected action ${action}`);
+        },
+        params: { seriesId: "series-race", baselineRound: 1, comparisonRound: 2 },
+      }),
+      (err) => err.code === "SCOPE_MISMATCH",
+    );
+
+    const { record, paths } = await readInvestigation(archiveDir, "inv-race-1");
+    assert.equal(record.expectedScope.engineVersion, ENGINE_C);
+    assert.equal(record.evidence.length, 0, "rejected capture must not link evidence");
+    const evidenceFiles = await readdir(paths.evidenceDir);
+    assert.deepEqual(evidenceFiles, [], "rejected capture must leave no orphaned evidence files");
+  } finally {
+    await rm(archiveDir, { recursive: true, force: true });
+  }
+});
+
+test("archive scope consistency: editing expectedScope conflicts with already-attached evidence and fails cleanly", async () => {
+  const archiveDir = await mkdtemp(join(tmpdir(), "spire-arch-scope-edit-"));
+  const ENGINE_C = "c".repeat(64);
+  try {
+    await createInvestigation(archiveDir, {
+      id: "inv-race-2",
+      title: "Scope edit after attachment",
+      expectedScope: { room: "main", admin: ADMIN_A },
+    });
+
+    const eval1 = makeEvalEntry("series-edit", 1, [6, 8, 10], { model: MODEL_1, engine: ENGINE_B });
+    const eval2 = makeEvalEntry("series-edit", 2, [7, 9, 11], { model: MODEL_2, engine: ENGINE_B });
+    const replica = { experiments: [eval1, eval2] };
+    const scopeB = {
+      origin: "http://127.0.0.1:8787",
+      room: "main",
+      admin: ADMIN_A,
+      engineVersion: ENGINE_B,
+      expectedEngineVersion: ENGINE_B,
+    };
+
+    const captured = await captureCompareEvidence({
+      archiveDir,
+      investigationId: "inv-race-2",
+      ipcRequest: async (action, params) => {
+        if (action === "rounds.compare") {
+          const res = buildRoundsCompareReport(replica, params);
+          return { ok: true, observedAt: 1_700_000_500_000, scope: scopeB, ...res.report };
+        }
+        if (action === "rounds.compare_inputs") {
+          const res = await buildRoundsCompareInputsReport(replica, params);
+          return { ok: true, observedAt: 1_700_000_500_010, scope: scopeB, ...res.report };
+        }
+        throw new Error(`Unexpected action ${action}`);
+      },
+      params: { seriesId: "series-edit", baselineRound: 1, comparisonRound: 2 },
+    });
+    assert.equal(captured.record.evidence.length, 1);
+
+    // Conflicting engineVersion update must fail cleanly and leave expectedScope unchanged
+    await assert.rejects(
+      () => updateInvestigation(archiveDir, "inv-race-2", {
+        expectedScope: { room: "main", admin: ADMIN_A, engineVersion: ENGINE_C },
+      }),
+      (err) => err.code === "SCOPE_MISMATCH" && Array.isArray(err.details?.conflicts) && err.details.conflicts.length === 1,
+    );
+
+    const afterReject = await readInvestigation(archiveDir, "inv-race-2");
+    assert.equal(afterReject.record.expectedScope.engineVersion, undefined);
+    assert.equal(afterReject.record.evidence.length, 1);
+
+    // Compatible expectedScope update (pinning to ENGINE_B) succeeds
+    const pinned = await updateInvestigation(archiveDir, "inv-race-2", {
+      expectedScope: { room: "main", admin: ADMIN_A, engineVersion: ENGINE_B },
+    });
+    assert.equal(pinned.record.expectedScope.engineVersion, ENGINE_B);
+
+    // Offline reproduction remains intact and readable
+    const repro = await reproduceComparisonOffline(archiveDir, "inv-race-2");
+    assert.equal(repro.ok, true);
+    assert.equal(repro.verified, true);
+    assert.equal(repro.scope.engineVersion, ENGINE_B);
   } finally {
     await rm(archiveDir, { recursive: true, force: true });
   }
