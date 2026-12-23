@@ -883,6 +883,15 @@ with `web/tactical_heldout_bench.mjs WORKLOAD CPU_CHECKPOINT GPU_CHECKPOINT`.
 The evaluator requires a local simulator WASM build and rejects seeds that
 overlap the workload.
 
+Use `web/tactical_self_play_bench.mjs --output DIR WORKLOAD CHECKPOINT` to
+include fresh rollouts in the budget. Each completed cohort uses the same
+number of campaign seeds and three Tactical passes, then supplies the model
+for the next cohort. Strategic stays fixed. The benchmark retains the last
+checkpoint each backend completed within `--budget-ms`. Evaluate those
+checkpoints with the generated `evaluation-source.json` and a disjoint
+seed range. `--matched-webgpu` or `--matched-cpu` adds an earlier checkpoint
+from a faster arm to the same evaluation panel.
+
 ### Replay snapshots
 
 Floor records contain the chosen route, room decisions, and before/after HP

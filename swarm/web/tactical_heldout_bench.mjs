@@ -50,9 +50,9 @@ function scorePanel(panel, backend) {
   };
 }
 
-function pairedFloors(pairs) {
+function pairedFloors(pairs, cpu = "fourWorkers", gpu = "webgpu") {
   if (!pairs.length) return null;
-  const deltas = pairs.map(({ results: { fourWorkers, webgpu } }) => webgpu.total_floors - fourWorkers.total_floors);
+  const deltas = pairs.map(({ results }) => results[gpu].total_floors - results[cpu].total_floors);
   const mean = deltas.reduce((sum, delta) => sum + delta, 0) / deltas.length;
   const next = random(0x57504755);
   const draws = Array.from({ length: 10000 }, () => {
@@ -78,6 +78,8 @@ async function main() {
     runs: { type: "string", default: "128" },
     seed: { type: "string", default: "2170000" },
     workers: { type: "string", default: "4" },
+    "matched-cpu": { type: "string" },
+    "matched-webgpu": { type: "string" },
     output: { type: "string" },
   } });
   const [workloadPath, cpuPath, gpuPath] = positionals;
@@ -94,6 +96,8 @@ async function main() {
     fourWorkers: await readFile(cpuPath),
     webgpu: await readFile(gpuPath),
   };
+  if (values["matched-cpu"]) models.matchedCpu = await readFile(values["matched-cpu"]);
+  if (values["matched-webgpu"]) models.matchedWebgpu = await readFile(values["matched-webgpu"]);
   const { width, heads, layers, character, simulations, ascension } = manifest;
   const options = { width, heads, layers, character, simulations, ascension, evaluation: true };
   const schema = campaignSchemaFor(options);
@@ -112,6 +116,13 @@ async function main() {
     pairedFloors: pairedFloors(panel),
     uncappedPairedFloors: pairedFloors(panel.filter(({ results }) => !results.fourWorkers.truncated && !results.webgpu.truncated)),
   };
+  if (models.matchedCpu || models.matchedWebgpu) {
+    const cpu = models.matchedCpu ? "matchedCpu" : "fourWorkers";
+    const gpu = models.matchedWebgpu ? "matchedWebgpu" : "webgpu";
+    report.matchedCohortFloors = pairedFloors(panel, cpu, gpu);
+    report.uncappedMatchedCohortFloors = pairedFloors(
+      panel.filter(({ results }) => !results[cpu].truncated && !results[gpu].truncated), cpu, gpu);
+  }
   if (values.output) await writeFile(values.output, JSON.stringify({ ...report, panel }, null, 2) + "\n");
   console.log(JSON.stringify(report, null, 2));
 }

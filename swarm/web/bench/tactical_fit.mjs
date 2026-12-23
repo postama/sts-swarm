@@ -290,10 +290,14 @@ const start = performance.now();
 const gpu = await openTacticalGpu();
 const gpuSetupMs = performance.now() - start;
 
-self.runTacticalFit = async (url, { checkOnly = false, budgetMs, updates, backend } = {}) => {
+self.runTacticalFit = async (url, { checkOnly = false, budgetMs, updates, fitEpochs, backend } = {}) => {
   const prepareStart = performance.now();
   const workload = await loadWorkload(url);
   const prepareMs = performance.now() - prepareStart;
+  if (fitEpochs) {
+    if (!workload.examples.length) throw new Error("Cohort has no completed Tactical frames");
+    updates = fitEpochs * Math.ceil(workload.examples.length / batchSize);
+  }
   if (budgetMs || updates) {
     const fit = await runLimitedFit(gpu, workload, { budgetMs, updates, backend });
     return { width: workload.schema.width, examples: workload.examples.length, batchSize,
