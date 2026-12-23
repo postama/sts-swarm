@@ -1,9 +1,4 @@
 import { validRoom } from "../../web/protocol.mjs";
-import {
-  buildExperimentBehaviorReport,
-  fetchBehaviorRollups,
-  planBehaviorScope,
-} from "./behavior_report.js";
 import { buildLaunchPreview } from "./experiment_launch.js";
 import {
   buildExperimentShowReport,
@@ -12,10 +7,7 @@ import {
   buildRoundsCompareInputsReport,
   buildRoundsCompareReport,
 } from "./observer_reports.js";
-import {
-  executeRoundReplay,
-  executeRoundsAnalyze,
-} from "./replay_report.js";
+import { createReadOnlyQueries } from "./readonly_queries.js";
 
 export const observerSchemaVersion = 1;
 export const observerMethods = Object.freeze([
@@ -343,6 +335,19 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return { observedAt, snap, status: buildStatusFromSnapshot(snap, observedAt) };
   }
 
+  const {
+    queryExperimentBehavior,
+    queryRoundReplay,
+    queryRoundsAnalyze,
+  } = createReadOnlyQueries({
+    requireInitializedSnapshot,
+    loadAnalytics: (digest, opts) => session.loadAnalytics(digest, opts),
+    replayAvailability: (digest) => session.replayAvailability?.(digest),
+    inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
+    signal: closeController.signal,
+    now,
+  });
+
   function queryExperimentsList(options = {}) {
     const { snap, status: observerStatus } = requireInitializedSnapshot();
     const result = buildExperimentsListReport(snap, {
@@ -366,24 +371,6 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
         trainerSha256: snap.trainerSha256,
       },
     });
-    return plainCopy({ status: observerStatus, ...result });
-  }
-
-  async function queryExperimentBehavior(options = {}) {
-    const { snap, status: observerStatus } = requireInitializedSnapshot();
-    const planned = planBehaviorScope(snap, options);
-    if (!planned.ok) {
-      return plainCopy({ status: observerStatus, ...planned });
-    }
-    const { rollupOutcomes, fetchMeta } = await fetchBehaviorRollups({
-      digests: planned.scope.digestsToFetch,
-      loadAnalytics: (digest, opts) => session.loadAnalytics(digest, opts),
-      timeoutMs: planned.scope.params.timeoutMs,
-      signal: closeController.signal,
-      now,
-    });
-    if (closed) throw new Error("Observer session is closed.");
-    const result = buildExperimentBehaviorReport(planned.scope, { rollupOutcomes, fetchMeta });
     return plainCopy({ status: observerStatus, ...result });
   }
 
@@ -416,34 +403,6 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
       seriesId: options?.seriesId,
       round: options?.round,
     });
-    return plainCopy({ status: observerStatus, ...result });
-  }
-
-  async function queryRoundReplay(options = {}) {
-    const { snap, status: observerStatus } = requireInitializedSnapshot();
-    const result = await executeRoundReplay({
-      replica: snap,
-      options,
-      replayAvailability: (digest) => Boolean(session.replayAvailability?.(digest)),
-      inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
-      signal: closeController.signal,
-      now,
-    });
-    if (closed) throw new Error("Observer session is closed.");
-    return plainCopy({ status: observerStatus, ...result });
-  }
-
-  async function queryRoundsAnalyze(options = {}) {
-    const { snap, status: observerStatus } = requireInitializedSnapshot();
-    const result = await executeRoundsAnalyze({
-      replica: snap,
-      options,
-      replayAvailability: (digest) => Boolean(session.replayAvailability?.(digest)),
-      inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
-      signal: closeController.signal,
-      now,
-    });
-    if (closed) throw new Error("Observer session is closed.");
     return plainCopy({ status: observerStatus, ...result });
   }
 

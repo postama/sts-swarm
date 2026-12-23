@@ -1,9 +1,4 @@
 import { validRoom } from "../../web/protocol.mjs";
-import {
-  buildExperimentBehaviorReport,
-  fetchBehaviorRollups,
-  planBehaviorScope,
-} from "./behavior_report.js";
 import { buildLaunchPreview } from "./experiment_launch.js";
 import {
   deriveObserverConnectionState,
@@ -18,10 +13,7 @@ import {
   buildRoundsCompareInputsReport,
   buildRoundsCompareReport,
 } from "./observer_reports.js";
-import {
-  executeRoundReplay,
-  executeRoundsAnalyze,
-} from "./replay_report.js";
+import { createReadOnlyQueries } from "./readonly_queries.js";
 
 export const controllerSchemaVersion = 1;
 export const controllerMethods = Object.freeze([
@@ -238,6 +230,19 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     return { observedAt, snap, status: buildStatusFromSnapshot(snap, observedAt) };
   }
 
+  const {
+    queryExperimentBehavior,
+    queryRoundReplay,
+    queryRoundsAnalyze,
+  } = createReadOnlyQueries({
+    requireInitializedSnapshot,
+    loadAnalytics: (digest, opts) => session.loadAnalytics(digest, opts),
+    replayAvailability: (digest) => session.replayAvailability?.(digest),
+    inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
+    signal: closeController.signal,
+    now,
+  });
+
   async function init(config) {
     if (closed) throw new Error("Controller session is closed.");
     if (initialized || initializing) throw new Error("Controller session is already initialized.");
@@ -339,24 +344,6 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     return plainCopy({ status: controllerStatus, ...result });
   }
 
-  async function queryExperimentBehavior(options = {}) {
-    const { snap, status: controllerStatus } = requireInitializedSnapshot();
-    const planned = planBehaviorScope(snap, options);
-    if (!planned.ok) {
-      return plainCopy({ status: controllerStatus, ...planned });
-    }
-    const { rollupOutcomes, fetchMeta } = await fetchBehaviorRollups({
-      digests: planned.scope.digestsToFetch,
-      loadAnalytics: (digest, opts) => session.loadAnalytics(digest, opts),
-      timeoutMs: planned.scope.params.timeoutMs,
-      signal: closeController.signal,
-      now,
-    });
-    if (closed) throw new Error("Controller session is closed.");
-    const result = buildExperimentBehaviorReport(planned.scope, { rollupOutcomes, fetchMeta });
-    return plainCopy({ status: controllerStatus, ...result });
-  }
-
   function queryRoundsCompare(options = {}) {
     const { snap, status: controllerStatus } = requireInitializedSnapshot();
     const result = buildRoundsCompareReport(snap, {
@@ -386,34 +373,6 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
       seriesId: options?.seriesId,
       round: options?.round,
     });
-    return plainCopy({ status: controllerStatus, ...result });
-  }
-
-  async function queryRoundReplay(options = {}) {
-    const { snap, status: controllerStatus } = requireInitializedSnapshot();
-    const result = await executeRoundReplay({
-      replica: snap,
-      options,
-      replayAvailability: (digest) => Boolean(session.replayAvailability?.(digest)),
-      inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
-      signal: closeController.signal,
-      now,
-    });
-    if (closed) throw new Error("Controller session is closed.");
-    return plainCopy({ status: controllerStatus, ...result });
-  }
-
-  async function queryRoundsAnalyze(options = {}) {
-    const { snap, status: controllerStatus } = requireInitializedSnapshot();
-    const result = await executeRoundsAnalyze({
-      replica: snap,
-      options,
-      replayAvailability: (digest) => Boolean(session.replayAvailability?.(digest)),
-      inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
-      signal: closeController.signal,
-      now,
-    });
-    if (closed) throw new Error("Controller session is closed.");
     return plainCopy({ status: controllerStatus, ...result });
   }
 

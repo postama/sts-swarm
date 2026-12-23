@@ -133,3 +133,71 @@ test("createSession in controller mode blocks compute workers, final panels, inv
     }
   });
 });
+
+test("controller paired analysis captures status and cancels playback on close", async () => {
+  const experiments = [1, 2].map((round) => ({
+    manifest: {
+      id: `s1:${round}:eval`,
+      series_id: "s1",
+      round,
+      rounds: 2,
+      phase: "eval",
+      eval_panel: "development",
+      workload: "campaign_self_play",
+      ascension: 0,
+      character: "all",
+      simulations: 4,
+      start_seed: 100,
+      eval_start_seed: 100,
+      eval_runs: 1,
+      chunk_size: 1,
+      chunk_count: 1,
+      model_revision: String(round).repeat(64),
+      engine_version: ENG_A,
+    },
+    lifecycle: { status: "active", revision: 0 },
+    results: [{
+      chunk_index: 0,
+      digest: String(round + 2).repeat(64),
+      summary: { count: 1, wins: 0, losses: 1, total_floors: round },
+    }],
+  }));
+  let connected = 1;
+  const playbackCalls = [];
+  const session = {
+    connect: async () => {},
+    snapshot: () => ({ engineVersion: ENG_A, connected, experiments }),
+    replayAvailability: () => true,
+    inspect: async (manifestId, chunkIndex, seed, { mode }) => {
+      playbackCalls.push({ manifestId, chunkIndex, seed, mode });
+      connected = 0;
+      return { floors: [{
+        act: 1, floor: 1, room: "r1", kind: "combat", decisions: [{ kind: "enter_room" }],
+      }] };
+    },
+  };
+  const adapter = createControllerAdapter({ createSession: () => session });
+  await adapter.init({ room: "main", admin: PUB_A, engineVersion: ENG_A });
+
+  const options = { seriesId: "s1", baselineRound: 1, comparisonRound: 2, timeoutMs: 5000 };
+  const result = await adapter.queryRoundsAnalyze(options);
+  assert.equal(result.ok, true, result.error?.message);
+  assert.equal(result.status.mode, "controller");
+  assert.equal(result.status.connection.readyPeerCount, 1);
+  assert.equal(result.report.replayCoverage.analyzedPairs, 1);
+  assert.deepEqual(playbackCalls, experiments.map(({ manifest }) => ({
+    manifestId: manifest.id, chunkIndex: 0, seed: 100, mode: "playback",
+  })));
+
+  const playbackStarted = Promise.withResolvers();
+  session.inspect = (_manifestId, _chunkIndex, _seed, { signal }) => new Promise((_resolve, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    playbackStarted.resolve(signal);
+  });
+
+  const pending = adapter.queryRoundsAnalyze(options);
+  const playbackSignal = await playbackStarted.promise;
+  adapter.close();
+  await assert.rejects(pending, /Session closed/);
+  assert.equal(playbackSignal.aborted, true);
+});
