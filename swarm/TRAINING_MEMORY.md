@@ -309,7 +309,7 @@ minute 10:
   outbound sync and pruning separately before assigning a cause.
 
 For a follow-up using the same sync path, repeat the [control-plane
-endurance procedure](MEMORY.md#2-measurement-methodology--introspection)
+endurance procedure](CONTROL_PLANE_BENCHMARKS.md#reproduce-the-benchmarks)
 at the existing memory limits. Aim for at least 60 minutes and 4,000 accepted
 results across the swarm without allocation failures or recovery reloads.
 Record scheduled reconnects separately.
@@ -336,7 +336,7 @@ rollups are unchanged.
 No external physical devices or authorized remote deployments were available
 during this session. All browser measurements are same-host macOS Chrome runs;
 genuine mobile OS eviction and thermal behavior remain subject to physical
-device verification following the procedure in [MEMORY.md](MEMORY.md).
+device verification. See the [device trial procedure](CONTROL_PLANE_BENCHMARKS.md#physical-device-verification).
 
 ## 11. Distributed-run preflight
 
