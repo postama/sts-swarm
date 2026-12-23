@@ -24,8 +24,9 @@ would simplify.
 
 Make implementation decisions evident in code and tests. Skip standalone
 technical decision records. Keep `PROJECT_SPEC.md` focused on project goals
-and constraints. Keep operator instructions in the relevant README and
-benchmark reports focused on measurements, reproduction steps, and limitations.
+and constraints. Keep operator instructions in the relevant README. Retire
+historical benchmark reports and retain only short notes that explain why an
+alternative was set aside.
 
 Capture follow-up ideas in the root `todo.md`. Remove entries as they are
 resolved or dropped, with the goal of deleting the file once it is empty.

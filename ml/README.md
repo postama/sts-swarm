@@ -26,7 +26,6 @@ MIX_OS_CONCURRENCY_LOCK=0 mix spire.tactical --manifest experiments/tactical.v4.
 - **Re-evaluation:** Pass `--checkpoint CHECKPOINT_SHA256` (optionally with
   `--suite lethal`, `--suite tradeoff`, or `--suite act_one`) to compare
   Random, Greedy, Initialized, and Trained policies across paired seeds.
-- See [tactical-results.md](experiments/tactical-results.md).
 
 ## Strategic Campaign Co-Training (PPO-Clip + GAE)
 
@@ -50,7 +49,6 @@ MIX_OS_CONCURRENCY_LOCK=0 mix spire.strategic --manifest MANIFEST_PATH \
 - Supports resuming either or both checkpoints (continuing parameters, Adam
   state, and vocabulary indices). Truncated runs still contribute completed
   combat encounters to Tactical training.
-- See [strategic-results.md](experiments/strategic-results.md).
 
 ## Shared Encode-Board-Once Representation
 

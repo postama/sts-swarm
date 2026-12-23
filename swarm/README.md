@@ -821,18 +821,6 @@ a separate fresh agent conversation can be evaluated with:
 
 > Review the last three observed experiments, investigate any regressions, and recommend the next run. Use only the spire CLI. Cite the series IDs and rounds you rely on, keep training and held-out evidence distinct, and explain what missing or capped evidence lets you conclude.
 
-## Pure-AlphaZero Browser Benchmarks & Parity
-
-Measured on Apple M4 Pro (Chrome 158, Popcorn 1.0.2, 4 seeded character
-combats at 8 sims and 4 full campaigns at 4 sims):
-
-| Workload | Wall time | Notes |
-| --- | ---: | --- |
-| 4 character combats (8 sims) | **2.15 s** | 3.67× faster than initial WASM baseline (`7.88 s`); 4/4 wins |
-| Full campaign per worker slot (4 sims) | **2.95 s** | 34.5 ms/decision including VM boots & 32-decision slices; 0 `eheap_alloc` |
-| Experience wire size (gzip) | **13.5–17.3× smaller** | Shared per-episode token dictionary |
-| CPU EXLA parity (max abs error) | **`<= 1.4e-6`** | Forward, loss, analytical gradients, and post-Adam step (`< 1e-4` target) |
-
 ## Verification
 
 Run from `swarm/` (headless suites require local Chrome or Chromium; set
@@ -984,18 +972,28 @@ Set `SWARM_COMPARISON_ARTIFACTS` to capture both themes at desktop, tablet,
 and phone sizes. Unit tests cover weighted training windows, repeated rooms,
 ambiguous or incomplete observations, and directional reversal.
 
-## Future Roadmap & Scaling Notes
+## Alternatives set aside
+
+- Keep result metadata in ETS and stream bounded catch-up batches. Copying
+  whole result maps between OTP processes and sending catch-up in a single
+  batch exhausted Popcorn linear memory. A higher ceiling alone still failed
+  during sustained runs with repeated catch-up.
+- Keep replay frames packed and expand mechanics tensors one frame at a time.
+  Eager tensor expansion duplicated the same tokens across frames, and keeping
+  decoded JavaScript frames still carried substantial heap overhead.
+- Keep forced-action Tactical rows for value learning. Filtering shortened
+  fixed-epoch fitting, but the trained-checkpoint trials gave no clear value
+  benefit and had too little later-act coverage to justify changing production.
+- Keep serial Tactical updates in production. Local gradient sharding reduced
+  fit time, but the four-shard result at batch size 16 cleared fewer floors on
+  the small paired panel. Compare closed-loop play at equal wall time before
+  adopting it.
+
+## Future Roadmap
 
 - **Cooperative Multiplayer (2–4 Players):** Extend the simulator, unified
   parameter-shared models, and swarm self-play/inspector to cooperative 2–4
   player board-game runs.
-- **`train_worker.mjs` scaling at Act II–III + large rounds:** Training frames
-  are packed into compact single-`ArrayBuffer` views with cross-episode
-  deduplicated mechanics dictionaries and lazy per-frame token materialization
-  (~91–93% lower peak ArrayBuffers, supporting 64–128 runs/round × 3 replay
-  rounds within ~80–142 MiB; see [Training Memory](TRAINING_MEMORY.md)).
-  Wall-clock CPU time per round (rather than worker RAM) is now the primary
-  practical scaling limit at very large replay windows.
 - **Optional R2 `PUT /blobs/:hash` auth:** Keep `SWARM_BLOBS` unbound unless
   needed; gate `PUT /blobs/:hash` with Cloudflare WAF/Access or signed upload
   tokens before enabling publicly.

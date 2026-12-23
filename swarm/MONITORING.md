@@ -36,64 +36,6 @@ progress to reject unsuitable comparisons. Matching endpoint capacity is a
 necessary check and brief mid-window changes can still occur. Evaluation and
 learning have different workloads and should have their own timed runs.
 
-## Same-host baseline
-
-Chrome 159.0.8154.108 ran on an Apple M4 Pro with 12 logical CPUs and 24 GiB
-RAM. The baseline used commit `bbb85c20`, a 60-second warm-up and one
-60-second sample per view, targeting two contributors with one and two slots.
-It used one search simulation per decision and a 1,024-run round.
-
-| View | Renderer tasks (ms) | Accepted runs | Advertised slots at window edges |
-| --- | ---: | ---: | --- |
-| Idle administrator | 12 | 0 | 0 → 0 |
-| Background experiments | 232 | 76 | 1 → 0 |
-| Foreground experiments | 345 | 96 | 1 → 0 |
-| Swarm | 204 | 0 | 0 → 0 |
-| Expanded diagnostics | 109 | 0 | 0 → 0 |
-
-The active trials in this baseline lost contributors. Treat their renderer
-samples as observations under reduced load. Training impact requires an
-equivalent campaign phase and healthy contributor capacity. The 16-simulation
-workload reduces the rate of result traffic and permits longer self-play
-windows while preserving the same seed and configuration across views.
-
-## Matched monitoring trials
-
-The diagnostics build ran two passes of the 16-simulation campaign. All
-eight 60-second windows started and ended with the three expected slots
-advertised. Timing was taken from the administrator page. Some windows
-overlapped separate local correctness suites or capacity probes. The
-spread between the two Swarm samples illustrates why a single count gives
-weak evidence about view-specific training impact.
-
-| View | Renderer tasks (ms), pass 1 / 2 | Accepted runs, pass 1 / 2 |
-| --- | ---: | ---: |
-| Background experiments | 713 / 787 | 230 / 232 |
-| Foreground experiments | 847 / 887 | 213 / 226 |
-| Swarm | 744 / 626 | 183 / 224 |
-| Expanded diagnostics | 625 / 708 | 225 / 231 |
-
-These trials spent about 1.0–1.5% of elapsed time in measured administrator
-renderer tasks. Expanded diagnostics stayed within the same range as the
-collapsed view. Repeat counts varied within individual views. This sample
-size and the overlapping local tests leave the effect of page activity on
-self-play throughput uncertain.
-
-A quiet-host check on the final application repeated background and
-expanded diagnostics with 60 seconds of warm-up and 60 seconds of
-measurement. Both views had three healthy slots at both endpoints.
-
-| View | Renderer tasks (ms) | Accepted runs | Runs from 1-slot / 2-slot contributor |
-| --- | ---: | ---: | ---: |
-| Background experiments | 760 | 231 | 82 / 149 |
-| Expanded diagnostics | 702 | 230 | 82 / 148 |
-
-The observed difference was one accepted run. The result supports similar
-throughput in this particular self-play comparison. It leaves throughput
-during training and held-out evaluation open. The 1-simulation baseline and
-16-simulation monitoring trials answer different questions. Use the
-same-workload capacity probes below to compare the VM ceiling.
-
 ## Browser and control ownership
 
 The browser session projects OTP metadata into experiment and capacity
@@ -101,28 +43,11 @@ snapshots. App captures a bounded 60-second history from those snapshots.
 Swarm and contributor views use that history and local worker status.
 Contribution workers own execution and publish completion rates. Chart.js
 instances belong to mounted charts and are destroyed with those charts.
-Snapshot construction still walks known experiments, results and active
-leases. The measured renderer fractions left that path without evidence
-for a new cache or invalidation layer.
-
-## Control VM capacity
-
-A 1,024-run round at one simulation per decision reproduced control VM
-failures on both contributors after hundreds of accepted results. The runtime
-reported `eheap_alloc` while attempting a 3,332,104-byte allocation with a
-128 MiB desktop ceiling. At that point the contributor could show stale slots
-and connected state. A fatal exit now stops local work and clears live
-capacity, leaves stored research available after reload, and shows a reload
-action. The Chrome workspace suite injects a runtime failure and verifies
-reconnection through that action.
-
-The same 60-second warm-up and 15-second capacity probe retained all three
-slots with a 256 MiB desktop ceiling. The original failure reproduced with
-0 slots at both endpoints. The follow-up had 743 accepted results at the
-start and 930 at the end. Other local tests ran during the probe. Use the counts as capacity evidence. Popcorn starts with
-64 MiB of shared WASM memory and can grow up to the ceiling. The additional
-desktop headroom can increase peak memory in large rooms. The mobile ceiling
-is 64 MiB, and larger mobile rooms require physical testing.
+Snapshot construction walks known experiments, results, and active leases.
+Keep the direct projection. Matched self-play trials spent about 1–1.5% of
+elapsed time on administrator renderer tasks, which gave little reason to
+add a cache and invalidation layer. Training and evaluation were outside
+those windows.
 
 ## Retrieval ownership
 
@@ -151,42 +76,6 @@ monitoring windows.
 SWARM_WORKSPACE_ARTIFACTS=/tmp/swarm-workspace \
   node web/swarm_workspace_test.mjs --headless --skip-build
 ```
-
-## Retrieval and endurance evidence
-
-In the workspace suite, a late observer received a genuine campaign
-recording after an injected response hold. The hold lasted about 3.3 seconds,
-during which OTP issued a new request. After release, the browser reached
-the IndexedDB put after 16 ms, committed within 1 ms, and sent the worker
-message about 0.5 ms later. The worker message to visible replay took about
-289 ms. Reopening from local storage took about 104 ms with the same UI
-polling. That last measure includes reconstruction and differs from restarting
-an already open playback. The release-to-write interval combines transport,
-reassembly and hash verification. UI-ready timings include up to one
-100 ms poll interval.
-
-The workspace suite completed a 48-run self-play round, a signed learning
-report and three held-out evaluations with a compute-free administrator
-and independent one- and two-slot contributors. It exercised desktop
-light and dark themes, tablet, a standard mobile viewport and a short
-mobile viewport. It also verified that
-a canceled viewer could reopen while the OTP transfer remained in flight and
-that an injected quota failure surfaced clearly and could be retried.
-The campaign suite covered cancellation behind a busy replay worker, partial
-pair coverage, both completed evaluation traces, and behavioral analysis.
-One analysis pass processed 16 pairs in 1.02 seconds with roughly 6.1 MiB of
-renderer heap after garbage collection.
-
-The mesh endurance suite synchronized 1,023 results in one transaction,
-recovered a lost offer, and exercised TURN refresh and skewed leases. Compute
-endurance rotated stalled and disconnected transfers and trained two
-concurrent series. Twelve active view and replay cycles reused the cached recording without a
-peer request. The administrator renderer heap sample went from 4.0 to
-4.7 MiB after GC while the campaign and its retained records changed. At a
-matched expanded-panel state across twelve idle cycles, listener counts
-were 41 and 40, DOM nodes were 1,189 and 971, and the post-GC renderer heap
-went from 3.2 to 3.6 MiB. These short renderer samples leave long-term
-and whole-browser memory behavior open.
 
 ## Physical-device procedure
 
