@@ -541,7 +541,9 @@ safe-integer workload limits (`controller.json`):
 
   ./swarm/bin/spire rounds analyze SERIES BASELINE_ROUND COMPARISON_ROUND \
     [--limit 10] [--character all|ironclad|silent|defect|watcher] \
-    [--seed SEED ...] [--example-limit 5] [--timeout-ms 30000] \
+    [--seed SEED ...] [--example-limit 5] \
+    [--finding-limit 20] [--finding-offset 0] \
+    [--opportunity-limit 25] [--opportunity-offset 0] [--timeout-ms 30000] \
     --state-dir /tmp/spire-obs --json
   ```
 
@@ -551,9 +553,11 @@ safe-integer workload limits (`controller.json`):
     `seed`, `digest`, `character`, `engineVersion`, `modelRevision`,
     `act`/`floor`/`repeatVisit`, and `cursor`) plus a bounded recorded-decision
     window (`--cursor`, default `0`; `--window-size`, default `25`, max `100`;
-    `--timeout-ms`, default `15000`, max `60000`). Use
+    `--timeout-ms`, default `15000`, max `60000`). Dense windows are also
+    byte-bounded (`maxWindowBytes: 180000`) to stay within the 256 KiB IPC
+    socket envelope; when `window.truncatedByByteBudget` is `true`, use
     `window.navigation.previousRequest` / `nextRequest` (`previousCursor` /
-    `nextCursor`) to step through a recording. Window items carry only recorded
+    `nextCursor`) to step deterministically through the recording. Window items carry only recorded
     public observations (routes, room decisions, floor entry/exit HP and gold,
     combat opening hands, early-turn enemy snapshots, ordered actions/targets,
     enemy-phase HP/Block, and revealed card reward offers/selections). If a
@@ -581,7 +585,15 @@ safe-integer workload limits (`controller.json`):
     `eligibleOpportunities`, and return occurrence counts, distinct affected
     seeds, and bounded examples (`--example-limit`, default `5`, max `25`;
     capping examples leaves counts and denominators intact) with `replayRefs`
-    that `rounds replay` can reopen directly. `--timeout-ms` (default `30000`,
+    that `rounds replay` can reopen directly. Displayed findings and
+    opportunity groups are bounded and deterministically pageable via
+    `--finding-limit` (default `20`, max `50`), `--finding-offset` (default `0`),
+    `--opportunity-limit` (default `25`, max `100`), and `--opportunity-offset`
+    (default `0`), with `findingsPagination`, `opportunitiesPagination`, and
+    `responseBounds` reporting total/returned counts, `hasMore`, `nextOffset`,
+    and byte-budget truncation (`maxReportBytes: 200000`, keeping the full
+    aggregate comparison, selected seeds, and `replayCoverage` intact inside the
+    256 KiB IPC socket limit). `--timeout-ms` (default `30000`,
     max `120000`) stops starting new pairs and aborts in-flight playback on
     expiry without breaking follow-up requests. Findings are descriptive
     evidence over recorded trajectories, especially after paths, observations,

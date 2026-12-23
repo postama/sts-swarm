@@ -23,15 +23,26 @@ export const DEFAULT_REPLAY_WINDOW_SIZE = 25;
 export const MAX_REPLAY_WINDOW_SIZE = 100;
 export const DEFAULT_REPLAY_TIMEOUT_MS = 15_000;
 export const MAX_REPLAY_TIMEOUT_MS = 60_000;
+export const MAX_REPLAY_WINDOW_BYTES = 180_000;
 
 export const DEFAULT_ANALYZE_LIMIT = 10;
 export const MAX_ANALYZE_LIMIT = 50;
 export const DEFAULT_ANALYZE_EXAMPLE_LIMIT = 5;
 export const MAX_ANALYZE_EXAMPLE_LIMIT = 25;
+export const DEFAULT_ANALYZE_FINDING_LIMIT = 20;
+export const MAX_ANALYZE_FINDING_LIMIT = 50;
+export const DEFAULT_ANALYZE_OPPORTUNITY_LIMIT = 25;
+export const MAX_ANALYZE_OPPORTUNITY_LIMIT = 100;
 export const DEFAULT_ANALYZE_TIMEOUT_MS = 30_000;
 export const MAX_ANALYZE_TIMEOUT_MS = 120_000;
 export const MAX_ANALYZE_SEEDS = 50;
+export const MAX_REPLAY_REPORT_BYTES = 200_000;
 const ANALYZE_BLOB_START_TIMEOUT_MS = 3_000;
+
+const utf8Encoder = new TextEncoder();
+function utf8ByteLength(value) {
+  return utf8Encoder.encode(typeof value === "string" ? value : JSON.stringify(value)).byteLength;
+}
 
 export const REPLAY_RECORDING_SCOPE_CAVEAT =
   "Recorded decision windows contain reconstructed room routes, decisions, floor entry/exit HP and gold, combat opening hands, early-turn enemy snapshots, ordered actions, and enemy-phase HP/Block where recorded. Per-action board state, changing hands, historical inventories, and alternate map branches are not carried in recordings.";
@@ -222,7 +233,11 @@ function projectReplayWindow(trace, { cursor, windowSize, summary }) {
 
   const slice = steps.slice(cursor, cursor + windowSize);
   const enemyNamesByFloor = new Map();
-  const items = slice.map((step, offset) => {
+  const items = [];
+  let usedBytes = 2; // "[]"
+  let truncatedByByteBudget = false;
+  for (let offset = 0; offset < slice.length; offset += 1) {
+    const step = slice[offset];
     const stepCursor = cursor + offset;
     const floor = floors[step.floor] ?? {};
     const bounds = floorBounds.get(step.floor);
@@ -290,7 +305,7 @@ function projectReplayWindow(trace, { cursor, windowSize, summary }) {
       };
     }
 
-    return {
+    const item = {
       cursor: stepCursor,
       floorIndex: step.floor,
       act: floor.act ?? null,
@@ -309,7 +324,14 @@ function projectReplayWindow(trace, { cursor, windowSize, summary }) {
       target: targetName(action, names) ?? null,
       recordedData,
     };
-  });
+    const itemBytes = utf8ByteLength(item) + (items.length > 0 ? 1 : 0);
+    if (items.length > 0 && usedBytes + itemBytes > MAX_REPLAY_WINDOW_BYTES) {
+      truncatedByByteBudget = true;
+      break;
+    }
+    items.push(item);
+    usedBytes += itemBytes;
+  }
 
   const hasPrevious = cursor > 0;
   const previousCursor = hasPrevious ? Math.max(0, cursor - windowSize) : null;
@@ -324,6 +346,8 @@ function projectReplayWindow(trace, { cursor, windowSize, summary }) {
       cursor,
       windowSize,
       returned: items.length,
+      truncatedByByteBudget,
+      maxWindowBytes: MAX_REPLAY_WINDOW_BYTES,
       hasPrevious,
       previousCursor,
       hasNext,
@@ -611,6 +635,45 @@ export function validateRoundsAnalyzeParams(options = {}) {
       error: { code: "BAD_ARGS", message: `exampleLimit must be an integer between 1 and ${MAX_ANALYZE_EXAMPLE_LIMIT}.` },
     };
   }
+  const findingLimit = options.findingLimit === undefined || options.findingLimit === null
+    ? DEFAULT_ANALYZE_FINDING_LIMIT
+    : options.findingLimit;
+  if (!Number.isInteger(findingLimit) || findingLimit < 1 || findingLimit > MAX_ANALYZE_FINDING_LIMIT) {
+    return {
+      ok: false,
+      error: { code: "BAD_ARGS", message: `findingLimit must be an integer between 1 and ${MAX_ANALYZE_FINDING_LIMIT}.` },
+    };
+  }
+  const findingOffset = options.findingOffset === undefined || options.findingOffset === null
+    ? 0
+    : options.findingOffset;
+  if (!Number.isInteger(findingOffset) || findingOffset < 0) {
+    return {
+      ok: false,
+      error: { code: "BAD_ARGS", message: "findingOffset must be a non-negative integer." },
+    };
+  }
+  const opportunityLimit = options.opportunityLimit === undefined || options.opportunityLimit === null
+    ? DEFAULT_ANALYZE_OPPORTUNITY_LIMIT
+    : options.opportunityLimit;
+  if (!Number.isInteger(opportunityLimit) || opportunityLimit < 1 || opportunityLimit > MAX_ANALYZE_OPPORTUNITY_LIMIT) {
+    return {
+      ok: false,
+      error: {
+        code: "BAD_ARGS",
+        message: `opportunityLimit must be an integer between 1 and ${MAX_ANALYZE_OPPORTUNITY_LIMIT}.`,
+      },
+    };
+  }
+  const opportunityOffset = options.opportunityOffset === undefined || options.opportunityOffset === null
+    ? 0
+    : options.opportunityOffset;
+  if (!Number.isInteger(opportunityOffset) || opportunityOffset < 0) {
+    return {
+      ok: false,
+      error: { code: "BAD_ARGS", message: "opportunityOffset must be a non-negative integer." },
+    };
+  }
   const timeoutMs = options.timeoutMs === undefined || options.timeoutMs === null
     ? DEFAULT_ANALYZE_TIMEOUT_MS
     : options.timeoutMs;
@@ -631,6 +694,10 @@ export function validateRoundsAnalyzeParams(options = {}) {
       hasExplicitLimit,
       seeds,
       exampleLimit,
+      findingLimit,
+      findingOffset,
+      opportunityLimit,
+      opportunityOffset,
       timeoutMs,
     },
   };
@@ -655,6 +722,10 @@ export async function executeRoundsAnalyze({
     hasExplicitLimit,
     seeds,
     exampleLimit,
+    findingLimit,
+    findingOffset,
+    opportunityLimit,
+    opportunityOffset,
     timeoutMs,
   } = validated.params;
 
@@ -897,7 +968,7 @@ export async function executeRoundsAnalyze({
     signal?.removeEventListener("abort", onExternalAbort);
   }
 
-  const findings = collector.findings().map((finding) => {
+  const allFindings = collector.findings().map((finding) => {
     const capped = finding.examples.slice(0, exampleLimit).map((ex) => ({
       seed: ex.seed,
       character: ex.character,
@@ -936,11 +1007,12 @@ export async function executeRoundsAnalyze({
       eligibleOpportunities: finding.eligible,
       examplesReturned: capped.length,
       examplesTruncated: finding.examples.length > capped.length,
+      examplesTruncatedByByteBudget: false,
       examples: capped,
     };
   });
 
-  const opportunities = [...opportunityGroups.values()]
+  const allOpportunities = [...opportunityGroups.values()]
     .map(({ affectedSeeds: seedSet, ...rest }) => ({
       ...rest,
       affectedSeeds: seedSet.size,
@@ -955,76 +1027,232 @@ export async function executeRoundsAnalyze({
   const offlineFromPeers = (replica?.connected ?? 0) === 0;
   const elapsedMs = Math.max(0, now() - startedAt);
 
+  const baseReport = {
+    // Preserve the full existing aggregate comparison from rounds compare untouched.
+    ...compareResult.report,
+    selection: {
+      mode: selectionMode,
+      candidatePopulationCount: allPairs.length,
+      characterFilter: character,
+      characterCandidateCount: characterCandidates.length,
+      requestedSeeds: seeds,
+      limit,
+      exampleLimit,
+      findingLimit,
+      findingOffset,
+      opportunityLimit,
+      opportunityOffset,
+      timeoutMs,
+      selectedCount: selectedPairs.length,
+      selectedSeeds: selectedPairs.map((pair) => pair.seed),
+      filtersApplyOnlyToReplayAnalysis: true,
+      noSilentSeedSubstitution: true,
+    },
+    replayCoverage: {
+      requestedPairs: selectedPairs.length,
+      inWindowEligiblePairs,
+      verifiedRecordings,
+      verifiedRecordingPairs,
+      analyzedPairs,
+      outsideRetention: {
+        count: outsideRetentionSeeds.length,
+        seeds: outsideRetentionSeeds,
+      },
+      unavailable: {
+        count: unavailableSeeds.length,
+        seeds: unavailableSeeds,
+      },
+      invalidOrFailedReconstruction: {
+        count: invalidOrFailedSeeds.length,
+        seeds: invalidOrFailedSeeds,
+      },
+      assetUnavailable: {
+        count: assetUnavailableSeeds.length,
+        seeds: assetUnavailableSeeds,
+      },
+      timedOut: {
+        count: timedOutSeeds.length,
+        seeds: timedOutSeeds,
+      },
+      unattempted: {
+        count: unattemptedSeeds.length,
+        seeds: unattemptedSeeds,
+      },
+      deadlineExceeded: timedOut,
+      elapsedMs,
+      retriable: unavailableSeeds.length > 0 || timedOutSeeds.length > 0 || unattemptedSeeds.length > 0,
+    },
+    offlinePlayback: {
+      offlineFromPeers,
+      usableOfflineWithPinnedAssets: assetUnavailableSeeds.length === 0 && (analyzedPairs > 0 || !offlineFromPeers),
+      reason: assetUnavailableReason
+        ?? (offlineFromPeers
+          ? (analyzedPairs > 0
+            ? "Retained cached recordings reconstructed offline with pinned playback assets."
+            : "No peers connected; only locally cached recordings with pinned playback assets can be analyzed offline.")
+          : "Pinned playback assets available."),
+    },
+    selectedPairDetails: selectedSeedReports,
+    opportunities: [],
+    findings: [],
+    opportunitiesPagination: {
+      total: allOpportunities.length,
+      offset: opportunityOffset,
+      limit: opportunityLimit,
+      returned: 0,
+      truncated: false,
+      truncatedByByteBudget: false,
+      hasMore: false,
+      nextOffset: null,
+    },
+    findingsPagination: {
+      total: allFindings.length,
+      offset: findingOffset,
+      limit: findingLimit,
+      returned: 0,
+      truncated: false,
+      truncatedByByteBudget: false,
+      hasMore: false,
+      nextOffset: null,
+      totalExamplesReturned: 0,
+    },
+    responseBounds: {
+      maxReportBytes: MAX_REPLAY_REPORT_BYTES,
+      findingsTotal: allFindings.length,
+      findingsReturned: 0,
+      opportunitiesTotal: allOpportunities.length,
+      opportunitiesReturned: 0,
+      truncatedByByteBudget: false,
+    },
+    caveats: {
+      descriptiveEvidence: PAIRED_DESCRIPTIVE_EVIDENCE_CAVEAT,
+      recordingScope: REPLAY_RECORDING_SCOPE_CAVEAT,
+    },
+  };
+
+  // Enforce deterministic byte budget across opportunities, findings, and examples
+  // while keeping the aggregate comparison, selected seeds, and coverage intact.
+  const baseBytes = utf8ByteLength(baseReport);
+  const availableBytes = Math.max(0, MAX_REPLAY_REPORT_BYTES - baseBytes - 1024);
+  const oppSlice = allOpportunities.slice(opportunityOffset, opportunityOffset + opportunityLimit);
+  const oppBudget = Math.floor(availableBytes * 0.35);
+  const boundedOpportunities = [];
+  let oppUsedBytes = 0;
+  let opportunitiesTruncatedByByteBudget = false;
+  for (const opp of oppSlice) {
+    const rowBytes = utf8ByteLength(opp) + (boundedOpportunities.length > 0 ? 1 : 0);
+    if (oppUsedBytes + rowBytes > oppBudget) {
+      opportunitiesTruncatedByByteBudget = true;
+      break;
+    }
+    boundedOpportunities.push(opp);
+    oppUsedBytes += rowBytes;
+  }
+
+  const findingSlice = allFindings.slice(findingOffset, findingOffset + findingLimit);
+  const findingsBudget = Math.max(0, availableBytes - oppUsedBytes);
+  const boundedFindings = [];
+  let findingsUsedBytes = 0;
+  let findingsTruncatedByByteBudget = false;
+  let anyExamplesTruncatedByByteBudget = false;
+  let totalExamplesReturned = 0;
+
+  for (const finding of findingSlice) {
+    const sep = boundedFindings.length > 0 ? 1 : 0;
+    const fullBytes = utf8ByteLength(finding) + sep;
+    if (findingsUsedBytes + fullBytes <= findingsBudget) {
+      boundedFindings.push(finding);
+      findingsUsedBytes += fullBytes;
+      totalExamplesReturned += finding.examples.length;
+      continue;
+    }
+    // Try fitting this finding with fewer examples (down to 0) while preserving exact counts/denominators.
+    const emptyFinding = {
+      ...finding,
+      examplesReturned: 0,
+      examplesTruncated: finding.occurrences > 0,
+      examplesTruncatedByByteBudget: finding.examples.length > 0,
+      examples: [],
+    };
+    const emptyBytes = utf8ByteLength(emptyFinding) + sep;
+    if (findingsUsedBytes + emptyBytes > findingsBudget) {
+      findingsTruncatedByByteBudget = true;
+      break;
+    }
+    const keptExamples = [];
+    let currentBytes = emptyBytes;
+    for (const ex of finding.examples) {
+      const exBytes = utf8ByteLength(ex) + (keptExamples.length > 0 ? 1 : 0);
+      if (findingsUsedBytes + currentBytes + exBytes > findingsBudget) break;
+      keptExamples.push(ex);
+      currentBytes += exBytes;
+    }
+    const trimmedFinding = {
+      ...finding,
+      examplesReturned: keptExamples.length,
+      examplesTruncated: finding.occurrences > keptExamples.length,
+      examplesTruncatedByByteBudget: keptExamples.length < finding.examples.length,
+      examples: keptExamples,
+    };
+    const trimmedBytes = utf8ByteLength(trimmedFinding) + sep;
+    if (findingsUsedBytes + trimmedBytes > findingsBudget) {
+      findingsTruncatedByByteBudget = true;
+      break;
+    }
+    if (trimmedFinding.examplesTruncatedByByteBudget) {
+      anyExamplesTruncatedByByteBudget = true;
+    }
+    boundedFindings.push(trimmedFinding);
+    findingsUsedBytes += trimmedBytes;
+    totalExamplesReturned += keptExamples.length;
+    if (trimmedFinding.examplesTruncatedByByteBudget) {
+      // Budget is exhausted; stop before later findings.
+      if (boundedFindings.length < findingSlice.length) {
+        findingsTruncatedByByteBudget = true;
+      }
+      break;
+    }
+  }
+
+  const oppHasMore = opportunityOffset + boundedOpportunities.length < allOpportunities.length;
+  const findingsHasMore = findingOffset + boundedFindings.length < allFindings.length;
+  const truncatedByByteBudget =
+    opportunitiesTruncatedByByteBudget || findingsTruncatedByByteBudget || anyExamplesTruncatedByByteBudget;
+
+  baseReport.opportunities = boundedOpportunities;
+  baseReport.findings = boundedFindings;
+  baseReport.opportunitiesPagination = {
+    total: allOpportunities.length,
+    offset: opportunityOffset,
+    limit: opportunityLimit,
+    returned: boundedOpportunities.length,
+    truncated: oppHasMore || opportunityOffset > 0,
+    truncatedByByteBudget: opportunitiesTruncatedByByteBudget,
+    hasMore: oppHasMore,
+    nextOffset: oppHasMore ? opportunityOffset + boundedOpportunities.length : null,
+  };
+  baseReport.findingsPagination = {
+    total: allFindings.length,
+    offset: findingOffset,
+    limit: findingLimit,
+    returned: boundedFindings.length,
+    truncated: findingsHasMore || findingOffset > 0 || anyExamplesTruncatedByByteBudget,
+    truncatedByByteBudget: findingsTruncatedByByteBudget || anyExamplesTruncatedByByteBudget,
+    hasMore: findingsHasMore,
+    nextOffset: findingsHasMore ? findingOffset + boundedFindings.length : null,
+    totalExamplesReturned,
+  };
+  baseReport.responseBounds = {
+    maxReportBytes: MAX_REPLAY_REPORT_BYTES,
+    findingsTotal: allFindings.length,
+    findingsReturned: boundedFindings.length,
+    opportunitiesTotal: allOpportunities.length,
+    opportunitiesReturned: boundedOpportunities.length,
+    truncatedByByteBudget,
+  };
+
   return {
     ok: true,
-    report: {
-      // Preserve the full existing aggregate comparison from rounds compare untouched.
-      ...compareResult.report,
-      selection: {
-        mode: selectionMode,
-        candidatePopulationCount: allPairs.length,
-        characterFilter: character,
-        characterCandidateCount: characterCandidates.length,
-        requestedSeeds: seeds,
-        limit,
-        exampleLimit,
-        timeoutMs,
-        selectedCount: selectedPairs.length,
-        selectedSeeds: selectedPairs.map((pair) => pair.seed),
-        filtersApplyOnlyToReplayAnalysis: true,
-        noSilentSeedSubstitution: true,
-      },
-      replayCoverage: {
-        requestedPairs: selectedPairs.length,
-        inWindowEligiblePairs,
-        verifiedRecordings,
-        verifiedRecordingPairs,
-        analyzedPairs,
-        outsideRetention: {
-          count: outsideRetentionSeeds.length,
-          seeds: outsideRetentionSeeds,
-        },
-        unavailable: {
-          count: unavailableSeeds.length,
-          seeds: unavailableSeeds,
-        },
-        invalidOrFailedReconstruction: {
-          count: invalidOrFailedSeeds.length,
-          seeds: invalidOrFailedSeeds,
-        },
-        assetUnavailable: {
-          count: assetUnavailableSeeds.length,
-          seeds: assetUnavailableSeeds,
-        },
-        timedOut: {
-          count: timedOutSeeds.length,
-          seeds: timedOutSeeds,
-        },
-        unattempted: {
-          count: unattemptedSeeds.length,
-          seeds: unattemptedSeeds,
-        },
-        deadlineExceeded: timedOut,
-        elapsedMs,
-        retriable: unavailableSeeds.length > 0 || timedOutSeeds.length > 0 || unattemptedSeeds.length > 0,
-      },
-      offlinePlayback: {
-        offlineFromPeers,
-        usableOfflineWithPinnedAssets: assetUnavailableSeeds.length === 0 && (analyzedPairs > 0 || !offlineFromPeers),
-        reason: assetUnavailableReason
-          ?? (offlineFromPeers
-            ? (analyzedPairs > 0
-              ? "Retained cached recordings reconstructed offline with pinned playback assets."
-              : "No peers connected; only locally cached recordings with pinned playback assets can be analyzed offline.")
-            : "Pinned playback assets available."),
-      },
-      selectedPairDetails: selectedSeedReports,
-      opportunities,
-      findings,
-      caveats: {
-        descriptiveEvidence: PAIRED_DESCRIPTIVE_EVIDENCE_CAVEAT,
-        recordingScope: REPLAY_RECORDING_SCOPE_CAVEAT,
-      },
-    },
+    report: baseReport,
   };
 }

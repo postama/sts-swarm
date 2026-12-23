@@ -19,7 +19,9 @@ import {
 } from "../ui/src/behavior_report.js";
 import {
   MAX_ANALYZE_EXAMPLE_LIMIT,
+  MAX_ANALYZE_FINDING_LIMIT,
   MAX_ANALYZE_LIMIT,
+  MAX_ANALYZE_OPPORTUNITY_LIMIT,
   MAX_ANALYZE_SEEDS,
   MAX_ANALYZE_TIMEOUT_MS,
   MAX_REPLAY_TIMEOUT_MS,
@@ -268,7 +270,20 @@ function validateIpcParams(action, rawParams) {
     }
     assertAllowedKeys(
       rawParams,
-      ["seriesId", "baselineRound", "comparisonRound", "limit", "character", "seeds", "exampleLimit", "timeoutMs"],
+      [
+        "seriesId",
+        "baselineRound",
+        "comparisonRound",
+        "limit",
+        "character",
+        "seeds",
+        "exampleLimit",
+        "findingLimit",
+        "findingOffset",
+        "opportunityLimit",
+        "opportunityOffset",
+        "timeoutMs",
+      ],
       "rounds.analyze params",
     );
     const params = {
@@ -293,6 +308,18 @@ function validateIpcParams(action, rawParams) {
     }
     if (rawParams.exampleLimit !== undefined && rawParams.exampleLimit !== null) {
       params.exampleLimit = validateIntRange(rawParams.exampleLimit, "exampleLimit", 1, MAX_ANALYZE_EXAMPLE_LIMIT);
+    }
+    if (rawParams.findingLimit !== undefined && rawParams.findingLimit !== null) {
+      params.findingLimit = validateIntRange(rawParams.findingLimit, "findingLimit", 1, MAX_ANALYZE_FINDING_LIMIT);
+    }
+    if (rawParams.findingOffset !== undefined && rawParams.findingOffset !== null) {
+      params.findingOffset = validateIntRange(rawParams.findingOffset, "findingOffset", 0, Number.MAX_SAFE_INTEGER);
+    }
+    if (rawParams.opportunityLimit !== undefined && rawParams.opportunityLimit !== null) {
+      params.opportunityLimit = validateIntRange(rawParams.opportunityLimit, "opportunityLimit", 1, MAX_ANALYZE_OPPORTUNITY_LIMIT);
+    }
+    if (rawParams.opportunityOffset !== undefined && rawParams.opportunityOffset !== null) {
+      params.opportunityOffset = validateIntRange(rawParams.opportunityOffset, "opportunityOffset", 0, Number.MAX_SAFE_INTEGER);
     }
     if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
       params.timeoutMs = validateIntRange(rawParams.timeoutMs, "timeoutMs", 1, MAX_ANALYZE_TIMEOUT_MS);

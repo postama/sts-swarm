@@ -2,17 +2,25 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   DEFAULT_ANALYZE_EXAMPLE_LIMIT,
+  DEFAULT_ANALYZE_FINDING_LIMIT,
   DEFAULT_ANALYZE_LIMIT,
+  DEFAULT_ANALYZE_OPPORTUNITY_LIMIT,
   DEFAULT_REPLAY_WINDOW_SIZE,
   executeRoundReplay,
   executeRoundsAnalyze,
   MAX_ANALYZE_EXAMPLE_LIMIT,
+  MAX_ANALYZE_FINDING_LIMIT,
   MAX_ANALYZE_LIMIT,
+  MAX_ANALYZE_OPPORTUNITY_LIMIT,
+  MAX_REPLAY_REPORT_BYTES,
+  MAX_REPLAY_WINDOW_BYTES,
   MAX_REPLAY_WINDOW_SIZE,
   validateRoundReplayParams,
   validateRoundsAnalyzeParams,
 } from "./replay_report.js";
 import { buildRoundsCompareReport } from "./observer_reports.js";
+import { MAX_IPC_RESPONSE_BYTES } from "../../cli/config.mjs";
+import { buildReportResponse } from "../../cli/status.mjs";
 
 const ENGINE = "e".repeat(64);
 const MODEL_1 = "1".repeat(64);
@@ -437,4 +445,248 @@ test("executeRoundsAnalyze classifies missing/outside/invalid/timed-out without 
   });
   assert.equal(followUp.ok, true);
   assert.equal(followUp.report.replayCoverage.analyzedPairs, 1);
+});
+
+test("large rounds analyze report (50 pairs, 24 encounters, 96+ findings at max options) stays under MAX_IPC_RESPONSE_BYTES and pages deterministically", async () => {
+  const pairCount = 50;
+  const rows1 = Array.from({ length: pairCount }, (_, i) => ({ floors: 10 + (i % 5), win: false }));
+  const rows2 = Array.from({ length: pairCount }, (_, i) => ({ floors: 12 + (i % 7), win: i % 3 === 0 }));
+  const r1 = makeEvalEntry("s-large", 1, MODEL_1, rows1);
+  const r2 = makeEvalEntry("s-large", 2, MODEL_2, rows2);
+  const replica = { connected: 2, experiments: [r1, r2] };
+
+  function makeMultiEncounterTrace(variant) {
+    const floors = [];
+    for (let e = 0; e < 24; e += 1) {
+      const encounter = `Encounter_${String(e + 1).padStart(2, "0")}`;
+      const isBaseline = variant === "base";
+      const openingCard = isBaseline
+        ? { key: "BGStrike", name: "Strike" }
+        : { key: "BGDefend", name: "Defend" };
+      const outcome = isBaseline ? "lost" : "won";
+      const exitHp = isBaseline ? 20 : 62;
+      const turnsCount = isBaseline ? 3 : 1;
+      const combatTurns = Array.from({ length: turnsCount }, (_, idx) => ({
+        number: idx + 1,
+        die: 4,
+        hand: [
+          { key: "BGStrike", name: "Strike" },
+          { key: "BGDefend", name: "Defend" },
+        ],
+        enemies: [{ id: "e1", key: encounter, name: encounter, hp: 30, max_hp: 30, block: 0 }],
+        actions: [
+          { kind: "play", card: openingCard, target_id: "e1", target: encounter },
+          { kind: "end_turn" },
+        ],
+        enemy_before: { hp: 70, block: 0 },
+        enemy_after: { hp: exitHp, block: 0 },
+      }));
+      floors.push({
+        act: 1 + Math.floor(e / 8),
+        floor: (e % 8) + 1,
+        room: `r${e + 1}`,
+        kind: "combat",
+        cleared: outcome === "won",
+        before: { hp: 70, gold: 99 + e },
+        after: { hp: exitHp, gold: 110 + e },
+        decisions: [
+          { kind: "enter_room" },
+          { kind: "begin_combat" },
+          { kind: "finish_combat" },
+          { kind: "finish_room" },
+        ],
+        combat: {
+          encounter,
+          outcome,
+          turns: combatTurns,
+        },
+      });
+    }
+    return { floors };
+  }
+
+  const baseTrace = makeMultiEncounterTrace("base");
+  const compTrace = makeMultiEncounterTrace("comp");
+
+  const statusPayload = {
+    observedAt: 1_700_000_123_456,
+    state: "synced_live",
+    scope: {
+      origin: "http://127.0.0.1:8787",
+      room: "main",
+      admin: "a".repeat(64),
+      engineVersion: ENGINE,
+      expectedEngineVersion: ENGINE,
+    },
+    connection: {
+      state: "synced",
+      relayAdmitted: true,
+      connecting: false,
+      admissionRejected: false,
+      readyPeerCount: 4,
+      readyPeers: ["peer-1", "peer-2", "peer-3", "peer-4"],
+      applyingSync: false,
+      receivedSyncBatches: 12,
+      lastSyncBatchAt: 1_700_000_123_000,
+      engineMismatch: false,
+    },
+    sync: {
+      completedBatches: 12,
+      lastBatchAt: 1_700_000_123_000,
+      applying: false,
+      schedulerTicks: 50,
+      lastSchedulerTickAt: 1_700_000_123_400,
+      globalCompleteness: "unknown",
+    },
+    coverage: {
+      state: "synced",
+      trackedManifests: 2,
+      expectedResultChunks: 100,
+      observedResultChunks: 100,
+      completedManifests: 2,
+      learnedModels: 2,
+      localStorageStatus: "",
+    },
+  };
+
+  // Max supported options: 50 pairs, 25 examples/finding, 50 findings, 100 opportunities
+  const analyzed = await executeRoundsAnalyze({
+    replica,
+    options: {
+      seriesId: "s-large",
+      baselineRound: 1,
+      comparisonRound: 2,
+      limit: MAX_ANALYZE_LIMIT,
+      exampleLimit: MAX_ANALYZE_EXAMPLE_LIMIT,
+      findingLimit: MAX_ANALYZE_FINDING_LIMIT,
+      opportunityLimit: MAX_ANALYZE_OPPORTUNITY_LIMIT,
+    },
+    replayAvailability: () => true,
+    inspect: async (manifestId) => (manifestId === r1.manifest.id ? baseTrace : compTrace),
+  });
+  assert.equal(analyzed.ok, true);
+
+  const envelope = buildReportResponse({ statusPayload, report: analyzed.report });
+  const serialized = `${JSON.stringify(envelope)}\n`;
+  const envelopeBytes = Buffer.byteLength(serialized, "utf8");
+  assert.ok(
+    envelopeBytes <= MAX_IPC_RESPONSE_BYTES,
+    `Serialized IPC envelope (${envelopeBytes} bytes) must fit within MAX_IPC_RESPONSE_BYTES (${MAX_IPC_RESPONSE_BYTES})`,
+  );
+
+  // Aggregate comparison, all 50 selected seeds, and coverage are preserved intact
+  const expectedCompare = buildRoundsCompareReport(replica, { seriesId: "s-large", baselineRound: 1, comparisonRound: 2 });
+  assert.deepEqual(analyzed.report.overall, expectedCompare.report.overall);
+  assert.deepEqual(analyzed.report.byCharacter, expectedCompare.report.byCharacter);
+  assert.equal(analyzed.report.selection.selectedCount, 50);
+  assert.equal(analyzed.report.selectedPairDetails.length, 50);
+  assert.equal(analyzed.report.replayCoverage.analyzedPairs, 50);
+
+  // 24 encounters x 4 patterns/encounter = 96 findings
+  assert.ok(analyzed.report.findingsPagination.total >= 96, `expected >= 96 findings, got ${analyzed.report.findingsPagination.total}`);
+  assert.equal(analyzed.report.findingsPagination.returned, analyzed.report.findings.length);
+  assert.ok(analyzed.report.findings.length > 0);
+  assert.ok(analyzed.report.findings.length < analyzed.report.findingsPagination.total);
+  assert.equal(analyzed.report.findingsPagination.hasMore, true);
+  assert.equal(analyzed.report.findingsPagination.nextOffset, analyzed.report.findings.length);
+  assert.equal(analyzed.report.responseBounds.truncatedByByteBudget, true);
+  assert.equal(analyzed.report.responseBounds.maxReportBytes, MAX_REPLAY_REPORT_BYTES);
+
+  // Exact counts & denominators are preserved on every included finding
+  for (const finding of analyzed.report.findings) {
+    assert.equal(finding.occurrences, 50);
+    assert.equal(finding.affectedSeeds, 50);
+    assert.equal(finding.eligibleOpportunities, 50);
+    assert.equal(finding.examplesReturned, finding.examples.length);
+  }
+
+  // Deterministic pagination via findingOffset returns the next non-overlapping slice
+  const page2 = await executeRoundsAnalyze({
+    replica,
+    options: {
+      seriesId: "s-large",
+      baselineRound: 1,
+      comparisonRound: 2,
+      limit: MAX_ANALYZE_LIMIT,
+      exampleLimit: 2,
+      findingLimit: 10,
+      findingOffset: analyzed.report.findingsPagination.nextOffset,
+    },
+    replayAvailability: () => true,
+    inspect: async (manifestId) => (manifestId === r1.manifest.id ? baseTrace : compTrace),
+  });
+  assert.equal(page2.ok, true);
+  assert.equal(page2.report.findings.length, 10);
+  assert.equal(page2.report.findingsPagination.offset, analyzed.report.findingsPagination.nextOffset);
+  const page1Ids = new Set(analyzed.report.findings.map((f) => f.id));
+  for (const f of page2.report.findings) {
+    assert.equal(page1Ids.has(f.id), false, `page 2 finding ${f.id} should not duplicate page 1`);
+  }
+});
+
+test("executeRoundReplay enforces window byte bound at max windowSize and keeps nextCursor pageable", async () => {
+  const eval1 = makeEvalEntry("s-win", 1, MODEL_1, [{ floors: 20, win: false }]);
+  const replica = { connected: 0, experiments: [eval1] };
+
+  // Create a trace with 100 heavy combat turn-1 steps (large hands & enemies) so 100 items exceed MAX_REPLAY_WINDOW_BYTES.
+  const largeHand = Array.from({ length: 40 }, (_, i) => ({
+    key: `CardKeyLongIdentifier_${i}`,
+    name: `Very Long Card Name For Byte Bound Testing Number ${i}`,
+  }));
+  const largeEnemies = Array.from({ length: 8 }, (_, i) => ({
+    id: `e${i}`,
+    key: `Enemy_${i}`,
+    name: `Verbose Enemy Encounter Participant ${i}`,
+    hp: 99,
+    max_hp: 99,
+    block: 12,
+  }));
+  const floors = Array.from({ length: 100 }, (_, f) => ({
+    act: 1,
+    floor: f + 1,
+    room: `r${f}`,
+    kind: "combat",
+    cleared: true,
+    before: { hp: 70, gold: 100 },
+    after: { hp: 65, gold: 110 },
+    decisions: [],
+    combat: {
+      encounter: `Heavy Encounter ${f}`,
+      outcome: "won",
+      turns: [{
+        number: 1,
+        die: 3,
+        hand: largeHand,
+        enemies: largeEnemies,
+        actions: [{ kind: "play", card: largeHand[0], target_id: "e0", target: largeEnemies[0].name }],
+      }],
+    },
+  }));
+
+  const res = await executeRoundReplay({
+    replica,
+    options: { seriesId: "s-win", round: 1, phase: "eval", seed: 100, cursor: 0, windowSize: MAX_REPLAY_WINDOW_SIZE },
+    replayAvailability: () => true,
+    inspect: async () => ({ floors }),
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.report.window.truncatedByByteBudget, true);
+  assert.equal(res.report.window.maxWindowBytes, MAX_REPLAY_WINDOW_BYTES);
+  assert.ok(res.report.window.returned > 0 && res.report.window.returned < MAX_REPLAY_WINDOW_SIZE);
+  assert.equal(res.report.window.hasNext, true);
+  assert.equal(res.report.window.nextCursor, res.report.window.returned);
+
+  const envelopeBytes = Buffer.byteLength(`${JSON.stringify(res.report)}\n`, "utf8");
+  assert.ok(envelopeBytes < MAX_IPC_RESPONSE_BYTES, `replay report (${envelopeBytes} bytes) must fit comfortably within IPC limit`);
+
+  // Following nextCursor continues cleanly from the exact next step
+  const nextRes = await executeRoundReplay({
+    replica,
+    options: res.report.window.navigation.nextRequest,
+    replayAvailability: () => true,
+    inspect: async () => ({ floors }),
+  });
+  assert.equal(nextRes.ok, true);
+  assert.equal(nextRes.report.window.cursor, res.report.window.nextCursor);
+  assert.equal(nextRes.report.window.items[0].cursor, res.report.window.nextCursor);
 });
