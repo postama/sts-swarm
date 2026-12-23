@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { chmod, mkdir, mkdtemp, rm, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -443,6 +444,69 @@ test("concurrent evidence attachments preserve all attachments with zero danglin
       const ev = await readEvidence(archiveDir, "inv-conc", `ev-replay-conc-${idx}`);
       assert.equal(ev.evidence.payload.report.seed, 100 + idx);
     }
+  } finally {
+    await rm(archiveDir, { recursive: true, force: true });
+  }
+});
+
+test("spire research CLI subcommands work offline without a daemon", async () => {
+  const spireBin = join(import.meta.dirname, "../bin/spire");
+  const runSpire = (args) => new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [spireBin, ...args], {
+      env: process.env,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (d) => { stdout += d.toString("utf8"); });
+    child.stderr.on("data", (d) => { stderr += d.toString("utf8"); });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      let json = null;
+      try { json = JSON.parse(stdout.trim()); } catch {}
+      resolve({ code, stdout, stderr, json });
+    });
+  });
+
+  const archiveDir = await mkdtemp(join(tmpdir(), "spire-arch-cli-"));
+  try {
+    const created = await runSpire([
+      "research", "create",
+      "--id", "inv-cli-1",
+      "--title", "CLI offline smoke",
+      "--hypothesis", "Test CLI archive creation",
+      "--primary-metric", "Mean floors",
+      "--archive-dir", archiveDir,
+      "--json",
+    ]);
+    assert.equal(created.code, 0, created.stderr || created.stdout);
+    assert.equal(created.json.ok, true);
+    assert.equal(created.json.record.id, "inv-cli-1");
+    assert.equal(created.json.record.revisions.code.source, "cli_checkout");
+
+    const updated = await runSpire([
+      "research", "update", "inv-cli-1",
+      "--status", "active",
+      "--observation", "Baseline recorded",
+      "--archive-dir", archiveDir,
+      "--json",
+    ]);
+    assert.equal(updated.code, 0);
+    assert.equal(updated.json.record.status, "active");
+    assert.equal(updated.json.record.observations.length, 1);
+
+    const listed = await runSpire(["research", "list", "--archive-dir", archiveDir, "--json"]);
+    assert.equal(listed.code, 0);
+    assert.equal(listed.json.total, 1);
+    assert.equal(listed.json.investigations[0].id, "inv-cli-1");
+
+    const shown = await runSpire(["research", "show", "inv-cli-1", "--archive-dir", archiveDir, "--json"]);
+    assert.equal(shown.code, 0);
+    assert.equal(shown.json.record.hypothesis, "Test CLI archive creation");
+
+    const reproMissing = await runSpire(["research", "reproduce", "inv-cli-1", "--archive-dir", archiveDir, "--json"]);
+    assert.equal(reproMissing.code, 1);
+    assert.equal(reproMissing.json.error.code, "EVIDENCE_NOT_FOUND");
   } finally {
     await rm(archiveDir, { recursive: true, force: true });
   }

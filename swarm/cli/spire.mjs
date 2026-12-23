@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { launchObserverChrome } from "./chrome_pipe.mjs";
 import {
+  DAEMON_SCHEMA_VERSION,
   loadConfigFile,
   profileLockPath,
   readAdminKeyFile,
@@ -18,6 +19,23 @@ import { validateRequestId } from "./controller_store.mjs";
 import { probeDaemonSocket, sendIpcRequest } from "./ipc.mjs";
 import { loadLaunchConfigFile } from "./launch_config.mjs";
 import { acquireLock, cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
+import {
+  captureAnalyzeEvidence,
+  captureBehaviorEvidence,
+  captureCompareEvidence,
+  captureReplayEvidence,
+  reproduceComparisonOffline,
+} from "./research_capture.mjs";
+import {
+  createInvestigation,
+  listInvestigations,
+  MAX_LIST_INVESTIGATIONS,
+  readEvidence,
+  readInvestigation,
+  readJsonInputFile,
+  resolveArchiveDir,
+  updateInvestigation,
+} from "./research_store.mjs";
 import { DEFAULT_STALL_WINDOW_MS, waitForRound } from "./round_wait.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 import {
@@ -59,6 +77,12 @@ const USAGE = [
   "  spire rounds replay <SERIES> <ROUND> --seed SEED [--phase eval|train] [--cursor N] [--window-size N] [--timeout-ms MS] [--state-dir PATH] [--json]",
   "  spire rounds analyze <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--limit N] [--character CHAR] [--seed SEED ...] [--example-limit N] [--finding-limit N] [--finding-offset N] [--opportunity-limit N] [--opportunity-offset N] [--timeout-ms MS] [--state-dir PATH] [--json]",
   "  spire rounds wait <SERIES> <ROUND> --timeout-ms N [--stall-ms M] [--state-dir PATH] [--json]",
+  "  spire research create [--input PATH] [--id ID] [--title TEXT] [--hypothesis TEXT] [--controls TEXT] [--primary-metric TEXT] [--status STATUS] [--engine-version HEX] [--code-revision SHA] [--observation TEXT] [--conclusion TEXT] [--next-question TEXT] [--archive-dir PATH] [--json]",
+  "  spire research update <ID> [--input PATH] [--title TEXT] [--hypothesis TEXT] [--controls TEXT] [--primary-metric TEXT] [--status STATUS] [--engine-version HEX] [--code-revision SHA] [--observation TEXT] [--conclusion TEXT] [--next-question TEXT] [--archive-dir PATH] [--json]",
+  "  spire research list [--limit N] [--status STATUS] [--archive-dir PATH] [--json]",
+  "  spire research show <ID> [--evidence-id EID] [--archive-dir PATH] [--json]",
+  "  spire research capture <ID> <compare|behavior|replay|analyze> ... [--label TEXT] [--expected-engine-version HEX] [--expected-room ROOM] [--expected-admin HEX] [--state-dir PATH] [--archive-dir PATH] [--json]",
+  "  spire research reproduce <ID> [--evidence-id EID] [--archive-dir PATH] [--json]",
 ].join("\n");
 
 function parseStrictInt(raw, name, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
@@ -241,6 +265,57 @@ function formatHumanReport(commandKey, payload) {
   }
   if (commandKey === "swarm.provision-controller") {
     return `Provisioned controller key for room '${payload.scope.room}' (${payload.scope.admin.slice(0, 12)}) in ${payload.profileDir}`;
+  }
+  if (commandKey === "research.create" || commandKey === "research.update") {
+    const r = payload.record;
+    return [
+      `Investigation ${r.id} (${r.status}) | title=${r.title ?? "untitled"} | evidence=${r.evidence.length} | observations=${r.observations.length}`,
+      `Archive: ${payload.archiveDir} | series=${r.provenance?.resolvedSeriesIds?.join(", ") || "none"} | missing=${r.provenance?.missing?.join(", ") || "none"}`,
+    ].join("\n");
+  }
+  if (commandKey === "research.list") {
+    const lines = [
+      `Archive: ${payload.archiveDir} | Investigations: ${payload.returned}/${payload.total}${payload.malformed?.length ? ` (malformed=${payload.malformed.length})` : ""}`,
+    ];
+    for (const inv of payload.investigations ?? []) {
+      lines.push(`- ${inv.id} (${inv.status}) | ${inv.title ?? "untitled"} | evidence=${inv.evidenceCount} | series=${inv.linkedSeriesIds.join(", ") || "none"}`);
+    }
+    return lines.join("\n");
+  }
+  if (commandKey === "research.show") {
+    if (payload.evidence) {
+      const ev = payload.evidence;
+      return [
+        `Evidence ${ev.evidenceId} (${ev.kind}) in ${ev.investigationId} | status=${ev.preservation?.status ?? "unknown"}`,
+        `Scope: room=${ev.scope?.room ?? "?"} engine=${ev.scope?.engineVersion?.slice(0, 12) ?? "?"} | capturedAt=${ev.capturedAt} observedAt=${ev.observedAt ?? "null"}`,
+      ].join("\n");
+    }
+    const r = payload.record;
+    const lines = [
+      `Investigation ${r.id} (${r.status}) | ${r.title ?? "untitled"}`,
+      `Hypothesis: ${r.hypothesis ?? "—"}`,
+      `Primary metric: ${r.primaryMetric ?? "—"} | Controls: ${r.controls ?? "—"}`,
+      `Revisions: code=${r.revisions?.code?.commit?.slice(0, 12) ?? "missing"} (${r.revisions?.code?.source ?? "missing"}) | engine=${r.revisions?.engine?.engineVersion?.slice(0, 12) ?? "missing"} (${r.revisions?.engine?.source ?? "missing"})`,
+      `Evidence (${r.evidence.length}): ${r.evidence.map((e) => `${e.evidenceId}[${e.kind}:${e.preservation?.status ?? "?"}]`).join(", ") || "none"}`,
+    ];
+    if (r.conclusion) lines.push(`Conclusion: ${r.conclusion}`);
+    if (r.nextQuestion) lines.push(`Next question: ${r.nextQuestion}`);
+    return lines.join("\n");
+  }
+  if (commandKey === "research.capture") {
+    const ref = payload.reference;
+    return [
+      `Captured ${ref.kind} evidence ${ref.evidenceId} into ${payload.record.id} | preservation=${ref.preservation.status}`,
+      `Scope: room=${ref.scope.room} engine=${ref.scope.engineVersion.slice(0, 12)} | sha256=${ref.sha256.slice(0, 12)} | capturedAt=${ref.capturedAt} observedAt=${ref.observedAt ?? "null"}`,
+    ].join("\n");
+  }
+  if (commandKey === "research.reproduce") {
+    const ci = payload.overall?.confidenceInterval;
+    const ciText = ci?.available ? `[${ci.lower.toFixed(2)}, ${ci.upper.toFixed(2)}]` : "unavailable";
+    return [
+      `Offline reproduction VERIFIED for ${payload.investigationId} (${payload.evidenceId})`,
+      `${payload.seriesId} R${payload.baseline.round} -> R${payload.comparison.round} (${payload.direction}) | pairs=${payload.matchedPairs} | delta=${payload.overall.meanDelta?.toFixed(2) ?? "—"} | 95% CI=${ciText} | caps=${payload.overall.caps.baseline}/${payload.overall.caps.comparison}`,
+    ].join("\n");
   }
   return JSON.stringify(payload, null, 2);
 }
@@ -806,6 +881,273 @@ async function handleRoundsWait(options, restPositionals) {
   });
 }
 
+function buildResearchPatchFromOptions(options, baseInput = {}) {
+  const merged = { ...baseInput };
+  if (options.id !== undefined) merged.id = options.id;
+  if (options.title !== undefined) merged.title = options.title;
+  if (options.hypothesis !== undefined) merged.hypothesis = options.hypothesis;
+  if (options.controls !== undefined) merged.controls = options.controls;
+  if (options["primary-metric"] !== undefined) merged.primaryMetric = options["primary-metric"];
+  if (options.status !== undefined) merged.status = options.status;
+  if (options["engine-version"] !== undefined) merged.engineVersion = options["engine-version"];
+  if (options["code-revision"] !== undefined) merged.codeRevision = options["code-revision"];
+  if (options.observation !== undefined) merged.observation = options.observation;
+  if (options.conclusion !== undefined) merged.conclusion = options.conclusion;
+  if (options["next-question"] !== undefined) merged.nextQuestion = options["next-question"];
+  return merged;
+}
+
+function extractExpectedScopeOptions(options) {
+  const scope = {};
+  if (options["expected-engine-version"] !== undefined) scope.engineVersion = options["expected-engine-version"].trim();
+  if (options["expected-room"] !== undefined) scope.room = options["expected-room"].trim();
+  if (options["expected-admin"] !== undefined) scope.admin = options["expected-admin"].trim();
+  return Object.keys(scope).length > 0 ? scope : null;
+}
+
+async function handleResearchCreate(options, restPositionals) {
+  if (restPositionals.length > 0) {
+    throw new SpireError("BAD_ARGS", `Unexpected positional arguments for 'research create'.\n${USAGE}`);
+  }
+  const archiveDir = resolveArchiveDir(options["archive-dir"]);
+  const fileInput = options.input ? await readJsonInputFile(options.input) : {};
+  const input = buildResearchPatchFromOptions(options, fileInput);
+  const { record } = await createInvestigation(archiveDir, input);
+  return {
+    ok: true,
+    schemaVersion: DAEMON_SCHEMA_VERSION,
+    archiveDir,
+    record,
+  };
+}
+
+async function handleResearchUpdate(options, restPositionals) {
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected ID for 'research update'.\n${USAGE}`);
+  }
+  const id = restPositionals[0].trim();
+  const archiveDir = resolveArchiveDir(options["archive-dir"]);
+  const fileInput = options.input ? await readJsonInputFile(options.input) : {};
+  const patch = buildResearchPatchFromOptions(options, fileInput);
+  const { record } = await updateInvestigation(archiveDir, id, patch);
+  return {
+    ok: true,
+    schemaVersion: DAEMON_SCHEMA_VERSION,
+    archiveDir,
+    record,
+  };
+}
+
+async function handleResearchList(options, restPositionals) {
+  if (restPositionals.length > 0) {
+    throw new SpireError("BAD_ARGS", `Unexpected positional arguments for 'research list'.\n${USAGE}`);
+  }
+  const archiveDir = resolveArchiveDir(options["archive-dir"]);
+  const limit = options.limit !== undefined
+    ? parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_LIST_INVESTIGATIONS })
+    : 50;
+  const status = options.status !== undefined ? options.status.trim() : null;
+  const listed = await listInvestigations(archiveDir, { limit, status });
+  return {
+    ok: true,
+    schemaVersion: DAEMON_SCHEMA_VERSION,
+    ...listed,
+  };
+}
+
+async function handleResearchShow(options, restPositionals) {
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected ID for 'research show'.\n${USAGE}`);
+  }
+  const id = restPositionals[0].trim();
+  const archiveDir = resolveArchiveDir(options["archive-dir"]);
+  if (options["evidence-id"] !== undefined) {
+    const { record, reference, evidence } = await readEvidence(archiveDir, id, options["evidence-id"]);
+    return {
+      ok: true,
+      schemaVersion: DAEMON_SCHEMA_VERSION,
+      archiveDir,
+      investigationId: record.id,
+      reference,
+      evidence,
+    };
+  }
+  const { record } = await readInvestigation(archiveDir, id, { verifyEvidenceFiles: true });
+  return {
+    ok: true,
+    schemaVersion: DAEMON_SCHEMA_VERSION,
+    archiveDir,
+    record,
+  };
+}
+
+async function handleResearchCapture(options, restPositionals) {
+  if (restPositionals.length < 2) {
+    throw new SpireError(
+      "BAD_ARGS",
+      `Expected <ID> <compare|behavior|replay|analyze> ... for 'research capture'.\n${USAGE}`,
+    );
+  }
+  const [rawId, kind, ...kindArgs] = restPositionals;
+  const investigationId = rawId.trim();
+  const archiveDir = resolveArchiveDir(options["archive-dir"]);
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  const label = options.label ?? null;
+  const expectedScope = extractExpectedScopeOptions(options);
+
+  let captured;
+  if (kind === "compare") {
+    if (kindArgs.length !== 3) {
+      throw new SpireError("BAD_ARGS", "Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'research capture <ID> compare'.");
+    }
+    const [rawSeries, rawBaseline, rawComparison] = kindArgs;
+    const params = {
+      seriesId: rawSeries.trim(),
+      baselineRound: parseStrictInt(rawBaseline, "BASELINE_ROUND", { min: 1 }),
+      comparisonRound: parseStrictInt(rawComparison, "COMPARISON_ROUND", { min: 1 }),
+    };
+    if (options.seed !== undefined && options.seed.length > 0) {
+      if (options.seed.length > 1) {
+        throw new SpireError("BAD_ARGS", "'research capture ... compare' accepts at most one --seed option.");
+      }
+      params.seed = parseStrictInt(options.seed[0], "--seed", { min: 0 });
+    }
+    captured = await captureCompareEvidence({
+      archiveDir,
+      investigationId,
+      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: 30_000 }),
+      params,
+      label,
+      expectedScope,
+    });
+  } else if (kind === "behavior") {
+    if (kindArgs.length !== 1) {
+      throw new SpireError("BAD_ARGS", "Expected SERIES for 'research capture <ID> behavior'.");
+    }
+    const params = { seriesId: kindArgs[0].trim() };
+    if (options["from-round"] !== undefined) params.fromRound = parseStrictInt(options["from-round"], "--from-round", { min: 1 });
+    if (options["to-round"] !== undefined) params.toRound = parseStrictInt(options["to-round"], "--to-round", { min: 1 });
+    if (options.character !== undefined) {
+      const ch = options.character.trim();
+      if (!VALID_BEHAVIOR_CHARACTERS.includes(ch)) {
+        throw new SpireError("BAD_ARGS", `--character must be one of: ${VALID_BEHAVIOR_CHARACTERS.join(", ")}.`);
+      }
+      params.character = ch;
+    }
+    if (options["min-offers"] !== undefined) params.minOffers = parseStrictInt(options["min-offers"], "--min-offers", { min: 0 });
+    if (options["table-limit"] !== undefined) params.tableLimit = parseStrictInt(options["table-limit"], "--table-limit", { min: 1, max: MAX_BEHAVIOR_TABLE_LIMIT });
+    if (options["timeout-ms"] !== undefined) params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_BEHAVIOR_TIMEOUT_MS });
+    const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_BEHAVIOR_TIMEOUT_MS) + 15_000;
+    captured = await captureBehaviorEvidence({
+      archiveDir,
+      investigationId,
+      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: ipcTimeoutMs }),
+      params,
+      label,
+      expectedScope,
+    });
+  } else if (kind === "replay") {
+    if (kindArgs.length !== 2) {
+      throw new SpireError("BAD_ARGS", "Expected SERIES ROUND for 'research capture <ID> replay'.");
+    }
+    const [rawSeries, rawRound] = kindArgs;
+    if (!options.seed || options.seed.length !== 1) {
+      throw new SpireError("BAD_ARGS", "'research capture ... replay' requires exactly one --seed SEED.");
+    }
+    const params = {
+      seriesId: rawSeries.trim(),
+      round: parseStrictInt(rawRound, "ROUND", { min: 1 }),
+      seed: parseStrictInt(options.seed[0], "--seed", { min: 0 }),
+    };
+    if (options.phase !== undefined) {
+      const phase = options.phase.trim();
+      if (!VALID_REPLAY_PHASES.includes(phase)) {
+        throw new SpireError("BAD_ARGS", `--phase must be one of: ${VALID_REPLAY_PHASES.join(", ")}.`);
+      }
+      params.phase = phase;
+    }
+    if (options.cursor !== undefined) params.cursor = parseStrictInt(options.cursor, "--cursor", { min: 0 });
+    if (options["window-size"] !== undefined) params.windowSize = parseStrictInt(options["window-size"], "--window-size", { min: 1, max: MAX_REPLAY_WINDOW_SIZE });
+    if (options["timeout-ms"] !== undefined) params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_REPLAY_TIMEOUT_MS });
+    const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_REPLAY_TIMEOUT_MS) + 15_000;
+    captured = await captureReplayEvidence({
+      archiveDir,
+      investigationId,
+      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: ipcTimeoutMs }),
+      params,
+      label,
+      expectedScope,
+    });
+  } else if (kind === "analyze") {
+    if (kindArgs.length !== 3) {
+      throw new SpireError("BAD_ARGS", "Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'research capture <ID> analyze'.");
+    }
+    const [rawSeries, rawBaseline, rawComparison] = kindArgs;
+    const params = {
+      seriesId: rawSeries.trim(),
+      baselineRound: parseStrictInt(rawBaseline, "BASELINE_ROUND", { min: 1 }),
+      comparisonRound: parseStrictInt(rawComparison, "COMPARISON_ROUND", { min: 1 }),
+    };
+    if (options.limit !== undefined) params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_ANALYZE_LIMIT });
+    if (options.character !== undefined) {
+      const ch = options.character.trim();
+      if (!VALID_REPLAY_CHARACTERS.includes(ch)) {
+        throw new SpireError("BAD_ARGS", `--character must be one of: ${VALID_REPLAY_CHARACTERS.join(", ")}.`);
+      }
+      params.character = ch;
+    }
+    if (options.seed !== undefined && options.seed.length > 0) {
+      const rawTokens = options.seed.flatMap((entry) => entry.split(",").map((s) => s.trim()).filter((s) => s.length > 0));
+      if (rawTokens.length === 0 || rawTokens.length > MAX_ANALYZE_SEEDS) {
+        throw new SpireError("BAD_ARGS", `--seed must provide between 1 and ${MAX_ANALYZE_SEEDS} seeds.`);
+      }
+      params.seeds = rawTokens.map((tok) => parseStrictInt(tok, "--seed", { min: 0 }));
+    }
+    if (options["example-limit"] !== undefined) params.exampleLimit = parseStrictInt(options["example-limit"], "--example-limit", { min: 1, max: MAX_ANALYZE_EXAMPLE_LIMIT });
+    if (options["finding-limit"] !== undefined) params.findingLimit = parseStrictInt(options["finding-limit"], "--finding-limit", { min: 1, max: MAX_ANALYZE_FINDING_LIMIT });
+    if (options["finding-offset"] !== undefined) params.findingOffset = parseStrictInt(options["finding-offset"], "--finding-offset", { min: 0 });
+    if (options["opportunity-limit"] !== undefined) params.opportunityLimit = parseStrictInt(options["opportunity-limit"], "--opportunity-limit", { min: 1, max: MAX_ANALYZE_OPPORTUNITY_LIMIT });
+    if (options["opportunity-offset"] !== undefined) params.opportunityOffset = parseStrictInt(options["opportunity-offset"], "--opportunity-offset", { min: 0 });
+    if (options["timeout-ms"] !== undefined) params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_ANALYZE_TIMEOUT_MS });
+    const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_ANALYZE_TIMEOUT_MS) + 20_000;
+    captured = await captureAnalyzeEvidence({
+      archiveDir,
+      investigationId,
+      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: ipcTimeoutMs }),
+      params,
+      label,
+      expectedScope,
+    });
+  } else {
+    throw new SpireError("BAD_ARGS", `Unsupported capture kind '${kind}'. Expected one of: compare, behavior, replay, analyze.`);
+  }
+
+  return {
+    ok: true,
+    schemaVersion: DAEMON_SCHEMA_VERSION,
+    archiveDir,
+    reference: captured.reference,
+    record: captured.record,
+  };
+}
+
+async function handleResearchReproduce(options, restPositionals) {
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected ID for 'research reproduce'.\n${USAGE}`);
+  }
+  const id = restPositionals[0].trim();
+  const archiveDir = resolveArchiveDir(options["archive-dir"]);
+  const result = await reproduceComparisonOffline(archiveDir, id, {
+    evidenceId: options["evidence-id"] ?? null,
+  });
+  return {
+    schemaVersion: DAEMON_SCHEMA_VERSION,
+    archiveDir,
+    ...result,
+  };
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   let parsed;
   try {
@@ -838,6 +1180,24 @@ export async function runCli(argv = process.argv.slice(2)) {
         "finding-offset": { type: "string" },
         "opportunity-limit": { type: "string" },
         "opportunity-offset": { type: "string" },
+        "archive-dir": { type: "string" },
+        input: { type: "string" },
+        id: { type: "string" },
+        title: { type: "string" },
+        hypothesis: { type: "string" },
+        controls: { type: "string" },
+        "primary-metric": { type: "string" },
+        status: { type: "string" },
+        "engine-version": { type: "string" },
+        "code-revision": { type: "string" },
+        observation: { type: "string" },
+        conclusion: { type: "string" },
+        "next-question": { type: "string" },
+        "evidence-id": { type: "string" },
+        label: { type: "string" },
+        "expected-engine-version": { type: "string" },
+        "expected-room": { type: "string" },
+        "expected-admin": { type: "string" },
         json: { type: "boolean", default: false },
       },
     });
@@ -961,6 +1321,24 @@ export async function runCli(argv = process.argv.slice(2)) {
       }
       commandKey = "rounds.wait";
       result = await handleRoundsWait(values, rest);
+    } else if (group === "research" && command === "create") {
+      commandKey = "research.create";
+      result = await handleResearchCreate(values, rest);
+    } else if (group === "research" && command === "update") {
+      commandKey = "research.update";
+      result = await handleResearchUpdate(values, rest);
+    } else if (group === "research" && command === "list") {
+      commandKey = "research.list";
+      result = await handleResearchList(values, rest);
+    } else if (group === "research" && command === "show") {
+      commandKey = "research.show";
+      result = await handleResearchShow(values, rest);
+    } else if (group === "research" && command === "capture") {
+      commandKey = "research.capture";
+      result = await handleResearchCapture(values, rest);
+    } else if (group === "research" && command === "reproduce") {
+      commandKey = "research.reproduce";
+      result = await handleResearchReproduce(values, rest);
     } else {
       throw new SpireError("BAD_ARGS", USAGE);
     }
