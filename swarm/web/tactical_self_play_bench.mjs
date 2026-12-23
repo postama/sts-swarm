@@ -37,15 +37,17 @@ async function collect(workers, model, options, firstSeed, count) {
 
 async function runArm(browser, workers, initial, config, backend, originalSeeds) {
   const { files, fit } = browser;
-  const { options, runs, seed, budgetMs, epochs, learningRate } = config;
+  const { options, runs, seed, budgetMs, epochs, learningRate, replayRounds = 1,
+    rounds: roundLimit = Infinity, updatesPerRound, name = backend } = config;
   const schema = campaignSchemaFor(options);
   const initialStep = decodeCampaignModel(initial, schema).tactical.optimizer.step;
   const rounds = [];
   const artifacts = [];
+  const history = [];
   let model = initial;
   let optimizerStep = initialStep;
   const start = performance.now();
-  for (let round = 1; performance.now() - start < budgetMs; round++) {
+  for (let round = 1; round <= roundLimit && performance.now() - start < budgetMs; round++) {
     const roundStart = performance.now();
     const start_seed = seed + (round - 1) * runs;
     for (let i = 0; i < runs; i++) {
@@ -53,9 +55,9 @@ async function runArm(browser, workers, initial, config, backend, originalSeeds)
     }
     const model_revision = await sha256(model);
     const manifest = {
-      ...options, id: `${backend}:r${round}`, series_id: backend, round, phase: "train",
+      ...options, id: `${name}:r${round}`, series_id: name, round, phase: "train",
       workload: "campaign_self_play", chunk_size: 1, chunk_count: runs, start_seed,
-      learning_rate: learningRate, model_revision,
+      learning_rate: learningRate, model_revision, tactical_replay_rounds: replayRounds,
     };
     const episodes = await collect(workers, model, { ...options, evaluation: false }, start_seed, runs);
     const rolloutMs = performance.now() - roundStart;
@@ -63,20 +65,25 @@ async function runArm(browser, workers, initial, config, backend, originalSeeds)
       manifest, result: { summary, chunk_index },
       bytesBase64: Buffer.from(encodeCampaignExperience(manifest, chunk_index, gz)).toString("base64"),
     }));
-    const payload = Buffer.from(JSON.stringify({ modelBase64: model.toString("base64"), manifest, chunks }));
-    const path = `/cohorts/${backend}-${round}`;
+    history.push(chunks);
+    if (history.length > replayRounds) history.shift();
+    const payload = Buffer.from(JSON.stringify({ modelBase64: model.toString("base64"), manifest, chunks: history.flat() }));
+    const path = `/cohorts/${name}-${round}`;
     files.set(path, { type: "application/json", raw: payload });
 
     // A round that cannot start fitting within the budget contributes no trained checkpoint.
     const canFit = performance.now() - start < budgetMs;
     const trainingStart = performance.now();
-    const result = canFit ? await fit(path, { fitEpochs: epochs, backend }) : null;
+    const result = canFit ? await fit(path, updatesPerRound
+      ? { updates: updatesPerRound, backend }
+      : { fitEpochs: epochs, backend }) : null;
     files.delete(path);
     const candidate = result && Buffer.from(result.checkpoint, "base64");
     if (candidate) {
       assert.deepEqual(strategicBytes(candidate), strategicBytes(initial));
       const step = decodeCampaignModel(candidate, schema).tactical.optimizer.step;
       assert.equal(step, optimizerStep + result.steps);
+      if (updatesPerRound) assert.equal(result.steps, updatesPerRound);
     }
     const candidateSha256 = candidate && await sha256(candidate);
     const elapsedMs = performance.now() - start;
@@ -84,6 +91,7 @@ async function runArm(browser, workers, initial, config, backend, originalSeeds)
     const row = {
       round, start_seed, runs, rolloutMs, fitMs: result && performance.now() - trainingStart,
       elapsedMs, accepted, model_revision, candidateSha256, steps: result?.steps, frames: result?.examples,
+      trainedFrames: result?.frames, replayCohorts: history.length,
       rolloutMeanFloors: episodes.reduce((total, { summary }) => total + summary.total_floors, 0) / runs,
       rolloutWins: episodes.reduce((total, { summary }) => total + summary.wins, 0),
       rolloutActII: episodes.reduce((total, { summary }) => total + summary.act_ii, 0),
@@ -94,11 +102,11 @@ async function runArm(browser, workers, initial, config, backend, originalSeeds)
       model = candidate;
       optimizerStep += result.steps;
     }
-    console.error(`${backend} round ${round} at ${(elapsedMs / 1000).toFixed(1)} s ${accepted ? "counted" : "past cutoff"}`);
+    console.error(`${name} round ${round} at ${(elapsedMs / 1000).toFixed(1)} s ${accepted ? "counted" : "past cutoff"}`);
   }
   const accepted = rounds.filter((round) => round.accepted);
   const report = {
-    backend, completedRounds: accepted.length, freshCampaigns: accepted.length * runs, optimizerStep,
+    backend, name, learningRate, replayRounds, completedRounds: accepted.length, freshCampaigns: accepted.length * runs, optimizerStep,
     updates: optimizerStep - initialStep, elapsedMs: accepted.at(-1)?.elapsedMs ?? 0,
     rolloutMs: accepted.reduce((sum, x) => sum + x.rolloutMs, 0),
     fitMs: accepted.reduce((sum, x) => sum + x.fitMs, 0),
@@ -115,6 +123,7 @@ async function main() {
     workers: { type: "string", default: "4" },
     chrome: { type: "string" },
     output: { type: "string" },
+    schedules: { type: "string" },
   } });
   assert.equal(positionals.length, 2, "Provide a workload manifest template and a starting SWC2 checkpoint");
   assert(values.output, "--output expects an artifact directory");
@@ -126,6 +135,19 @@ async function main() {
   const initial = await readFile(modelPath);
   const { width, heads, layers, character, simulations, ascension, learning_rate: learningRate } = template.manifest;
   const options = { width, heads, layers, character, simulations, ascension };
+  const sweep = values.schedules ? JSON.parse(await readFile(values.schedules, "utf8")) : null;
+  if (values.schedules) {
+    assert(sweep && typeof sweep === "object", "Schedules must be a JSON object");
+    assert([sweep.rounds, sweep.updatesPerRound].every((n) => Number.isSafeInteger(n) && n > 0));
+    assert(Array.isArray(sweep.schedules) && sweep.schedules.length > 0);
+    const names = new Set();
+    for (const { name, learningRate, replayRounds } of sweep.schedules) {
+      assert(typeof name === "string" && /^[a-z][a-z0-9-]*$/.test(name) && !names.has(name));
+      assert(Number.isFinite(learningRate) && learningRate > 0);
+      assert(Number.isSafeInteger(replayRounds) && replayRounds > 0);
+      names.add(name);
+    }
+  }
   const originalSeeds = new Set(template.chunks.map(({ manifest, result }) => manifest.start_seed + result.chunk_index));
   const config = { options, runs, seed, budgetMs, epochs: 3, learningRate, rolloutWorkers: Math.min(runs, workerCount) };
   await mkdir(values.output, { recursive: true });
@@ -136,13 +158,20 @@ async function main() {
     await withTacticalBrowser(values.chrome, async ({ files, fit, browser }) => {
       const arms = [];
       const evalChunks = template.chunks.map(({ manifest, result }) => ({ manifest, result }));
-      const report = { config, arms, browser: browser.product, node: process.version, cpu: cpus()[0]?.model,
+      const report = { config: sweep ? { ...config, budgetMs: null, epochs: null, rounds: sweep.rounds,
+        updatesPerRound: sweep.updatesPerRound, schedules: sweep.schedules } : config,
+        arms, browser: browser.product, node: process.version, cpu: cpus()[0]?.model,
         initialModelSha256: await sha256(initial), wasmSha256: await sha256(await readFile(wasmUrl)) };
-      for (const backend of ["fourWorkers", "webgpu"]) {
-        const arm = await runArm({ files, fit }, workerPool, initial, config, backend, originalSeeds);
+      const variants = sweep
+        ? sweep.schedules.map(({ name, learningRate, replayRounds }) => ({ ...config, name, learningRate, replayRounds,
+          backend: "webgpu", budgetMs: Infinity, rounds: sweep.rounds, updatesPerRound: sweep.updatesPerRound }))
+        : ["fourWorkers", "webgpu"].map((backend) => ({ ...config, backend }));
+      for (const variant of variants) {
+        const arm = await runArm({ files, fit }, workerPool, initial, variant, variant.backend, originalSeeds);
+        const { name } = arm.report;
         arms.push(arm.report);
-        await writeFile(join(values.output, `${backend}.swc2`), arm.model);
-        const dir = join(values.output, backend);
+        await writeFile(join(values.output, `${name}.swc2`), arm.model);
+        const dir = join(values.output, name);
         await mkdir(dir, { recursive: true });
         for (const { round, payload, candidate } of arm.artifacts) {
           await writeFile(join(dir, `r${round}.json.gz`), gzipSync(payload));

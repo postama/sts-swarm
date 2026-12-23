@@ -892,6 +892,14 @@ checkpoints with the generated `evaluation-source.json` and a disjoint
 seed range. `--matched-webgpu` or `--matched-cpu` adds an earlier checkpoint
 from a faster arm to the same evaluation panel.
 
+For a WebGPU schedule sweep, pass `--schedules FILE` to the self-play
+benchmark. The JSON file specifies `rounds`, `updatesPerRound`, and an array
+of `schedules` with `name`, `learningRate`, and `replayRounds`. Each arm
+collects fresh cohorts and takes the same number of updates per cohort.
+To evaluate named checkpoints, pass one workload and repeat
+`--checkpoint NAME=PATH` to the held-out benchmark. Set `--reference NAME`
+to compute paired differences against a named arm instead of the start.
+
 ### Replay snapshots
 
 Floor records contain the chosen route, room decisions, and before/after HP

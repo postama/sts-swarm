@@ -294,8 +294,8 @@ self.runTacticalFit = async (url, { checkOnly = false, budgetMs, updates, fitEpo
   const prepareStart = performance.now();
   const workload = await loadWorkload(url);
   const prepareMs = performance.now() - prepareStart;
+  if (!workload.examples.length) throw new Error("Workload has no completed Tactical frames");
   if (fitEpochs) {
-    if (!workload.examples.length) throw new Error("Cohort has no completed Tactical frames");
     updates = fitEpochs * Math.ceil(workload.examples.length / batchSize);
   }
   if (budgetMs || updates) {
