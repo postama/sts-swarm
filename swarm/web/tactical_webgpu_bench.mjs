@@ -11,16 +11,25 @@ const { positionals, values } = parseArgs({ allowPositionals: true, options: {
   output: { type: "string" },
   check: { type: "boolean", default: false },
   "budget-ms": { type: "string" },
+  updates: { type: "string" },
+  backend: { type: "string" },
   "checkpoint-dir": { type: "string" },
 } });
 if (!positionals.length) throw new Error("Provide one or more saved training workload JSON files");
 const budgetMs = values["budget-ms"] === undefined ? undefined : Number(values["budget-ms"]);
+const updates = values.updates === undefined ? undefined : Number(values.updates);
+const limit = budgetMs ?? updates;
+const limited = limit !== undefined;
 const checkpointDir = values["checkpoint-dir"];
-if (budgetMs !== undefined && (!Number.isSafeInteger(budgetMs) || budgetMs < 1 ||
+if (limited && ((budgetMs !== undefined && updates !== undefined) ||
+    !Number.isSafeInteger(limit) || limit < 1 ||
     !checkpointDir || values.check || positionals.length !== 1)) {
-  throw new Error("A positive --budget-ms requires --checkpoint-dir and one workload");
+  throw new Error("Use one positive --budget-ms or --updates with --checkpoint-dir and one workload");
 }
-if (budgetMs) await mkdir(checkpointDir, { recursive: true });
+if (values.backend && (!limited || !["fourWorkers", "webgpu"].includes(values.backend))) {
+  throw new Error("--backend selects fourWorkers or webgpu for a limited fit");
+}
+if (limited) await mkdir(checkpointDir, { recursive: true });
 
 const web = new URL("./", import.meta.url);
 const files = new Map();
@@ -59,10 +68,11 @@ try {
       const url = `/workloads/${i}`;
       const inputSha256 = createHash("sha256").update(files.get(url).raw).digest("hex");
       console.error(`Running ${workload}`);
-      for (const backend of budgetMs ? ["fourWorkers", "webgpu"] : [undefined]) {
-        const opts = JSON.stringify({ checkOnly: values.check, budgetMs, backend });
+      const backends = limited ? (values.backend ? [values.backend] : ["fourWorkers", "webgpu"]) : [undefined];
+      for (const backend of backends) {
+        const opts = JSON.stringify({ checkOnly: values.check, budgetMs, updates, backend });
         const result = await devtools.evaluate(tab.sessionId, `runTacticalFit(${JSON.stringify(url)}, ${opts})`);
-        if (budgetMs) {
+        if (limited) {
           const checkpoint = Buffer.from(result.checkpoint, "base64");
           delete result.checkpoint;
           result.checkpointPath = join(checkpointDir, `${backend}.swc2`);

@@ -250,10 +250,10 @@ async function runGpu(gpu, workload) {
   }
 }
 
-async function runBudgetFit(gpu, workload, budgetMs, backend) {
+async function runLimitedFit(gpu, workload, { budgetMs, updates, backend }) {
   const { schema, examples, manifest, tactical, strategicBytes } = workload;
   const start = performance.now();
-  const deadline = start + budgetMs;
+  const deadline = budgetMs ? start + budgetMs : Infinity;
   const cpu = backend === "fourWorkers" ? cpuTrainer(workload) : null;
   const trainer = cpu ? null : gpuTrainer(gpu, workload);
   const pool = cpu ? new TacticalShardPool(4, cpu, examples.dictionaryEntries) : null;
@@ -262,7 +262,7 @@ async function runBudgetFit(gpu, workload, budgetMs, backend) {
   try {
     train: for (let epoch = 1; ; epoch++) {
       for (const batch of tacticalBatches(examples.length, manifest.start_seed + epoch, batchSize)) {
-        if (performance.now() >= deadline) break train;
+        if (steps === updates || performance.now() >= deadline) break train;
         if (cpu) {
           await pool.update(cpu, examples, batch);
         } else {
@@ -290,12 +290,12 @@ const start = performance.now();
 const gpu = await openTacticalGpu();
 const gpuSetupMs = performance.now() - start;
 
-self.runTacticalFit = async (url, { checkOnly = false, budgetMs, backend } = {}) => {
+self.runTacticalFit = async (url, { checkOnly = false, budgetMs, updates, backend } = {}) => {
   const prepareStart = performance.now();
   const workload = await loadWorkload(url);
   const prepareMs = performance.now() - prepareStart;
-  if (budgetMs) {
-    const fit = await runBudgetFit(gpu, workload, budgetMs, backend);
+  if (budgetMs || updates) {
+    const fit = await runLimitedFit(gpu, workload, { budgetMs, updates, backend });
     return { width: workload.schema.width, examples: workload.examples.length, batchSize,
       gpuSetupMs, gpuAdapter: gpu.info, prepareMs, budgetMs, backend, ...fit };
   }

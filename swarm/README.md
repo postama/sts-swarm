@@ -875,6 +875,9 @@ For a fixed-data comparison at matched wall time, pass one saved workload
 with `--budget-ms` and `--checkpoint-dir`. Both arms spend that budget on
 Tactical updates. The fit leaves loss diagnostics outside the budget and
 saves the original Strategic checkpoint alongside each Tactical result.
+Use `--updates COUNT` in place of `--budget-ms` to match the number and
+order of minibatches. `--backend fourWorkers` or `--backend webgpu` runs
+only the selected arm when the other checkpoint is already available.
 Score the two checkpoints and the original model on the same held-out seeds
 with `web/tactical_heldout_bench.mjs WORKLOAD CPU_CHECKPOINT GPU_CHECKPOINT`.
 The evaluator requires a local simulator WASM build and rejects seeds that
