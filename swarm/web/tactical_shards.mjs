@@ -46,7 +46,7 @@ export class TacticalShardPool {
     });
   }
 
-  async epoch(trainer, examples, seed, batchSize) {
+  async train(trainer, examples, seed, batchSize) {
     for (const batch of tacticalBatches(examples.length, seed, batchSize)) {
       const shardCount = Math.min(this.workers.length, batch.length);
       const pending = [];
@@ -61,6 +61,10 @@ export class TacticalShardPool {
       const count = sumTacticalGradients(trainer.gradient, shards);
       trainer.step(1 / count);
     }
+  }
+
+  async epoch(trainer, examples, seed, batchSize) {
+    await this.train(trainer, examples, seed, batchSize);
     return trainer.meanLoss(examples);
   }
 

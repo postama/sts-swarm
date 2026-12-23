@@ -854,6 +854,23 @@ node web/campaign_learn_test.mjs --headless --skip-build
 Set `SWARM_WORKSPACE_ARTIFACTS` to capture desktop, tablet, and phone
 views of a live campaign with independent contributors.
 
+### Tactical WebGPU benchmark
+
+Save a workload with `web/training_memory_bench.mjs --workload-output PATH`.
+Run the Tactical-only comparison in Chrome with a hardware WebGPU adapter
+and localhost access. Pass each saved workload as a positional argument.
+
+```sh
+node web/tactical_webgpu_bench.mjs --output /tmp/tactical-webgpu.json \
+  /path/to/width-16-workload.json /path/to/width-64-workload.json
+```
+
+The three backends use the same starting Tactical weights, Adam state,
+minibatch order, and loss passes. The report times updates, diagnostics,
+and total fit. It also records WebGPU packing, CPU-side submission, and
+checkpoint readback. `--check` runs the first-minibatch loss, gradient, and
+Adam comparison without fitting the complete workload.
+
 ### Replay snapshots
 
 Floor records contain the chosen route, room decisions, and before/after HP
