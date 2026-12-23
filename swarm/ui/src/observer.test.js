@@ -611,3 +611,52 @@ test("observer queryExperimentBehavior cancels in-flight rollup fetches on close
   assert.equal(aborted, true, "closing observer must abort in-flight rollup fetches");
 });
 
+test("observer queryRoundReplay aborts in-flight playback on close", async () => {
+  let aborted = false;
+  const fake = makeFakeSession({
+    initialState: {
+      experiments: [{
+        manifest: {
+          id: "s1:1:eval",
+          series_id: "s1",
+          round: 1,
+          rounds: 1,
+          phase: "eval",
+          eval_panel: "development",
+          ascension: 0,
+          character: "ironclad",
+          start_seed: 100,
+          eval_start_seed: 100,
+          eval_runs: 1,
+          chunk_size: 1,
+          chunk_count: 1,
+          model_revision: "1".repeat(64),
+          engine_version: validEngine,
+          created_at: 1000,
+        },
+        lifecycle: { status: "active", revision: 0 },
+        results: [{ chunk_index: 0, digest: "d".repeat(64), summary: { count: 1, wins: 0, losses: 1, total_floors: 3 } }],
+        training: null,
+      }],
+    },
+  });
+  fake.session.replayAvailability = () => true;
+  fake.session.inspect = (_manifestId, _chunkIndex, _seed, opts) => new Promise((_resolve, reject) => {
+    assert.equal(opts.mode, "playback");
+    opts?.signal?.addEventListener("abort", () => {
+      aborted = true;
+      reject(new Error("aborted on close"));
+    }, { once: true });
+  });
+  const adapter = createObserverAdapter({
+    createSession: () => fake.session,
+    now: () => 1_700_000_006_000,
+  });
+  await adapter.init({ room: "replay-room", admin: validPin, engineVersion: validEngine });
+  const pending = adapter.queryRoundReplay({ seriesId: "s1", round: 1, phase: "eval", seed: 100, timeoutMs: 5000 });
+  await new Promise((r) => setTimeout(r, 15));
+  adapter.close();
+  await assert.rejects(() => pending, /aborted on close|Observer session is closed/);
+  assert.equal(aborted, true, "closing observer must abort in-flight replay playback");
+});
+

@@ -13,6 +13,10 @@ import {
 import { evalId, roundId } from "../web/protocol.mjs";
 import { DEFAULT_BEHAVIOR_TIMEOUT_MS } from "../ui/src/behavior_report.js";
 import {
+  DEFAULT_ANALYZE_TIMEOUT_MS,
+  DEFAULT_REPLAY_TIMEOUT_MS,
+} from "../ui/src/replay_report.js";
+import {
   BUDGET_CAVEATS,
   computeConcurrencyOccupancy,
   evaluateExtensionBudget,
@@ -1862,6 +1866,14 @@ export async function runDaemon(runtimeConfigPath) {
       }
       if (action === "rounds.progress") {
         return await runObserverQuery("queryRoundProgress", params);
+      }
+      if (action === "rounds.replay") {
+        const evalTimeout = (params?.timeoutMs ?? DEFAULT_REPLAY_TIMEOUT_MS) + 10_000;
+        return await runObserverQuery("queryRoundReplay", params, { timeoutMs: evalTimeout });
+      }
+      if (action === "rounds.analyze") {
+        const evalTimeout = (params?.timeoutMs ?? DEFAULT_ANALYZE_TIMEOUT_MS) + 15_000;
+        return await runObserverQuery("queryRoundsAnalyze", params, { timeoutMs: evalTimeout });
       }
       if (action === "reconnect") {
         if (daemonState === "stopping" || daemonState === "stopped") {

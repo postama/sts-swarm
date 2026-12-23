@@ -17,6 +17,16 @@ import {
   MAX_BEHAVIOR_TIMEOUT_MS,
   VALID_BEHAVIOR_CHARACTERS,
 } from "../ui/src/behavior_report.js";
+import {
+  MAX_ANALYZE_EXAMPLE_LIMIT,
+  MAX_ANALYZE_LIMIT,
+  MAX_ANALYZE_SEEDS,
+  MAX_ANALYZE_TIMEOUT_MS,
+  MAX_REPLAY_TIMEOUT_MS,
+  MAX_REPLAY_WINDOW_SIZE,
+  VALID_REPLAY_CHARACTERS,
+  VALID_REPLAY_PHASES,
+} from "../ui/src/replay_report.js";
 
 export const ALLOWED_IPC_ACTIONS = new Set([
   "ping",
@@ -33,6 +43,8 @@ export const ALLOWED_IPC_ACTIONS = new Set([
   "experiments.resume",
   "rounds.compare",
   "rounds.progress",
+  "rounds.replay",
+  "rounds.analyze",
 ]);
 
 const MAX_SERIES_ID_LENGTH = 128;
@@ -216,6 +228,76 @@ function validateIpcParams(action, rawParams) {
       seriesId: validateSeriesId(rawParams.seriesId),
       round: validateIntRange(rawParams.round, "round", 1, Number.MAX_SAFE_INTEGER),
     };
+  }
+
+  if (action === "rounds.replay") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "rounds.replay requires a params object.");
+    }
+    assertAllowedKeys(
+      rawParams,
+      ["seriesId", "round", "seed", "phase", "cursor", "windowSize", "timeoutMs"],
+      "rounds.replay params",
+    );
+    const params = {
+      seriesId: validateSeriesId(rawParams.seriesId),
+      round: validateIntRange(rawParams.round, "round", 1, Number.MAX_SAFE_INTEGER),
+      seed: validateIntRange(rawParams.seed, "seed", 0, Number.MAX_SAFE_INTEGER),
+    };
+    if (rawParams.phase !== undefined && rawParams.phase !== null) {
+      if (typeof rawParams.phase !== "string" || !VALID_REPLAY_PHASES.includes(rawParams.phase.trim())) {
+        throw new SpireError("BAD_REQUEST", `phase must be one of: ${VALID_REPLAY_PHASES.join(", ")}.`);
+      }
+      params.phase = rawParams.phase.trim();
+    }
+    if (rawParams.cursor !== undefined && rawParams.cursor !== null) {
+      params.cursor = validateIntRange(rawParams.cursor, "cursor", 0, Number.MAX_SAFE_INTEGER);
+    }
+    if (rawParams.windowSize !== undefined && rawParams.windowSize !== null) {
+      params.windowSize = validateIntRange(rawParams.windowSize, "windowSize", 1, MAX_REPLAY_WINDOW_SIZE);
+    }
+    if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
+      params.timeoutMs = validateIntRange(rawParams.timeoutMs, "timeoutMs", 1, MAX_REPLAY_TIMEOUT_MS);
+    }
+    return params;
+  }
+
+  if (action === "rounds.analyze") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "rounds.analyze requires a params object.");
+    }
+    assertAllowedKeys(
+      rawParams,
+      ["seriesId", "baselineRound", "comparisonRound", "limit", "character", "seeds", "exampleLimit", "timeoutMs"],
+      "rounds.analyze params",
+    );
+    const params = {
+      seriesId: validateSeriesId(rawParams.seriesId),
+      baselineRound: validateIntRange(rawParams.baselineRound, "baselineRound", 1, Number.MAX_SAFE_INTEGER),
+      comparisonRound: validateIntRange(rawParams.comparisonRound, "comparisonRound", 1, Number.MAX_SAFE_INTEGER),
+    };
+    if (rawParams.limit !== undefined && rawParams.limit !== null) {
+      params.limit = validateIntRange(rawParams.limit, "limit", 1, MAX_ANALYZE_LIMIT);
+    }
+    if (rawParams.character !== undefined && rawParams.character !== null) {
+      if (typeof rawParams.character !== "string" || !VALID_REPLAY_CHARACTERS.includes(rawParams.character.trim())) {
+        throw new SpireError("BAD_REQUEST", `character must be one of: ${VALID_REPLAY_CHARACTERS.join(", ")}.`);
+      }
+      params.character = rawParams.character.trim();
+    }
+    if (rawParams.seeds !== undefined && rawParams.seeds !== null) {
+      if (!Array.isArray(rawParams.seeds) || rawParams.seeds.length === 0 || rawParams.seeds.length > MAX_ANALYZE_SEEDS) {
+        throw new SpireError("BAD_REQUEST", `seeds must be a non-empty array of at most ${MAX_ANALYZE_SEEDS} integers.`);
+      }
+      params.seeds = rawParams.seeds.map((s) => validateIntRange(s, "seeds[]", 0, Number.MAX_SAFE_INTEGER));
+    }
+    if (rawParams.exampleLimit !== undefined && rawParams.exampleLimit !== null) {
+      params.exampleLimit = validateIntRange(rawParams.exampleLimit, "exampleLimit", 1, MAX_ANALYZE_EXAMPLE_LIMIT);
+    }
+    if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
+      params.timeoutMs = validateIntRange(rawParams.timeoutMs, "timeoutMs", 1, MAX_ANALYZE_TIMEOUT_MS);
+    }
+    return params;
   }
 
   throw new SpireError("BAD_REQUEST", "Unsupported daemon action.");

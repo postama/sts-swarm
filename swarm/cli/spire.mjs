@@ -27,6 +27,18 @@ import {
   MAX_BEHAVIOR_TIMEOUT_MS,
   VALID_BEHAVIOR_CHARACTERS,
 } from "../ui/src/behavior_report.js";
+import {
+  DEFAULT_ANALYZE_TIMEOUT_MS,
+  DEFAULT_REPLAY_TIMEOUT_MS,
+  MAX_ANALYZE_EXAMPLE_LIMIT,
+  MAX_ANALYZE_LIMIT,
+  MAX_ANALYZE_SEEDS,
+  MAX_ANALYZE_TIMEOUT_MS,
+  MAX_REPLAY_TIMEOUT_MS,
+  MAX_REPLAY_WINDOW_SIZE,
+  VALID_REPLAY_CHARACTERS,
+  VALID_REPLAY_PHASES,
+} from "../ui/src/replay_report.js";
 
 const DAEMON_SCRIPT = join(import.meta.dirname, "daemon.mjs");
 
@@ -42,6 +54,8 @@ const USAGE = [
   "  spire experiments pause <SERIES> --request-id ID [--state-dir PATH] [--json]",
   "  spire experiments resume <SERIES> --request-id ID [--state-dir PATH] [--json]",
   "  spire rounds compare <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--seed SEED] [--state-dir PATH] [--json]",
+  "  spire rounds replay <SERIES> <ROUND> --seed SEED [--phase eval|train] [--cursor N] [--window-size N] [--timeout-ms MS] [--state-dir PATH] [--json]",
+  "  spire rounds analyze <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--limit N] [--character CHAR] [--seed SEED ...] [--example-limit N] [--timeout-ms MS] [--state-dir PATH] [--json]",
   "  spire rounds wait <SERIES> <ROUND> --timeout-ms N [--stall-ms M] [--state-dir PATH] [--json]",
 ].join("\n");
 
@@ -194,6 +208,34 @@ function formatHumanReport(commandKey, payload) {
       `Round wait ${w.seriesId} R${w.round}: ${w.status}${w.cachedOffline ? " [cached_offline]" : ""} (${w.elapsedMs}ms)`,
       `Train: ${trainText} | Eval: ${evalText} | Reason: ${w.reason}`,
     ].join("\n");
+  }
+  if (commandKey === "rounds.replay") {
+    const lines = [
+      `Replay ${payload.seriesId} R${payload.round} (${payload.phase}) seed=${payload.seed} (${payload.character}) | outcome=${payload.outcome} floors=${payload.floors}${payload.capped ? " (capped)" : ""} | evidence=${payload.evidenceStatus}`,
+    ];
+    if (payload.window) {
+      const w = payload.window;
+      lines.push(
+        `Window: cursor=${w.cursor} returned=${w.returned}/${w.totalSteps} (prev=${w.previousCursor ?? "none"}, next=${w.nextCursor ?? "none"})`,
+      );
+      for (const item of w.items.slice(0, 10)) {
+        lines.push(`  [${item.cursor}] ${item.location} (${item.roomTitle}${item.repeatVisit > 1 ? ` #${item.repeatVisit}` : ""}) ${item.label}${item.target ? ` -> ${item.target}` : ""}`);
+      }
+    } else if (payload.evidenceReason) {
+      lines.push(`Reason: ${payload.evidenceReason}`);
+    }
+    return lines.join("\n");
+  }
+  if (commandKey === "rounds.analyze") {
+    const cov = payload.replayCoverage;
+    const ci = payload.overall?.confidenceInterval;
+    const ciText = ci?.available ? `[${ci.lower.toFixed(2)}, ${ci.upper.toFixed(2)}]` : "unavailable";
+    const lines = [
+      `Analyze ${payload.seriesId}: R${payload.baseline.round} -> R${payload.comparison.round} (${payload.direction}) | pairs=${payload.overall.pairs} delta=${payload.overall.meanDelta?.toFixed(2) ?? "—"} 95% CI=${ciText}`,
+      `Selection: ${payload.selection.selectedCount}/${payload.selection.characterCandidateCount} (char=${payload.selection.characterFilter}, mode=${payload.selection.mode}) | Coverage: analyzed=${cov.analyzedPairs}/${cov.requestedPairs} eligible=${cov.inWindowEligiblePairs} outside=${cov.outsideRetention.count} unavailable=${cov.unavailable.count} failed=${cov.invalidOrFailedReconstruction.count} timedOut=${cov.timedOut.count} unattempted=${cov.unattempted.count}`,
+      `Findings: ${payload.findings.length} recurring patterns across ${payload.opportunities.length} qualifying opportunity groups`,
+    ];
+    return lines.join("\n");
   }
   if (commandKey === "swarm.provision-controller") {
     return `Provisioned controller key for room '${payload.scope.room}' (${payload.scope.admin.slice(0, 12)}) in ${payload.profileDir}`;
@@ -631,10 +673,94 @@ async function handleRoundsCompare(options, restPositionals) {
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
   const params = { seriesId, baselineRound, comparisonRound };
-  if (options.seed !== undefined) {
-    params.seed = parseStrictInt(options.seed, "--seed", { min: 0 });
+  if (options.seed !== undefined && options.seed.length > 0) {
+    if (options.seed.length > 1) {
+      throw new SpireError("BAD_ARGS", "'rounds compare' accepts at most one --seed option.");
+    }
+    params.seed = parseStrictInt(options.seed[0], "--seed", { min: 0 });
   }
   return await sendIpcRequest(paths.socketPath, "rounds.compare", { params, timeoutMs: 20_000 });
+}
+
+async function handleRoundsReplay(options, restPositionals) {
+  if (restPositionals.length !== 2) {
+    throw new SpireError("BAD_ARGS", `Expected SERIES ROUND for 'rounds replay'.\n${USAGE}`);
+  }
+  const [rawSeries, rawRound] = restPositionals;
+  const seriesId = rawSeries.trim();
+  if (!seriesId) {
+    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
+  }
+  const round = parseStrictInt(rawRound, "ROUND", { min: 1 });
+  if (!options.seed || options.seed.length !== 1) {
+    throw new SpireError("BAD_ARGS", "'rounds replay' requires exactly one --seed SEED.");
+  }
+  const seed = parseStrictInt(options.seed[0], "--seed", { min: 0 });
+  const params = { seriesId, round, seed };
+  if (options.phase !== undefined) {
+    const phase = options.phase.trim();
+    if (!VALID_REPLAY_PHASES.includes(phase)) {
+      throw new SpireError("BAD_ARGS", `--phase must be one of: ${VALID_REPLAY_PHASES.join(", ")}.`);
+    }
+    params.phase = phase;
+  }
+  if (options.cursor !== undefined) {
+    params.cursor = parseStrictInt(options.cursor, "--cursor", { min: 0 });
+  }
+  if (options["window-size"] !== undefined) {
+    params.windowSize = parseStrictInt(options["window-size"], "--window-size", { min: 1, max: MAX_REPLAY_WINDOW_SIZE });
+  }
+  if (options["timeout-ms"] !== undefined) {
+    params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_REPLAY_TIMEOUT_MS });
+  }
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_REPLAY_TIMEOUT_MS) + 15_000;
+  return await sendIpcRequest(paths.socketPath, "rounds.replay", { params, timeoutMs: ipcTimeoutMs });
+}
+
+async function handleRoundsAnalyze(options, restPositionals) {
+  if (restPositionals.length !== 3) {
+    throw new SpireError(
+      "BAD_ARGS",
+      `Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'rounds analyze'.\n${USAGE}`,
+    );
+  }
+  const [rawSeries, rawBaseline, rawComparison] = restPositionals;
+  const seriesId = rawSeries.trim();
+  if (!seriesId) {
+    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
+  }
+  const baselineRound = parseStrictInt(rawBaseline, "BASELINE_ROUND", { min: 1 });
+  const comparisonRound = parseStrictInt(rawComparison, "COMPARISON_ROUND", { min: 1 });
+  const params = { seriesId, baselineRound, comparisonRound };
+  if (options.limit !== undefined) {
+    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_ANALYZE_LIMIT });
+  }
+  if (options.character !== undefined) {
+    const ch = options.character.trim();
+    if (!VALID_REPLAY_CHARACTERS.includes(ch)) {
+      throw new SpireError("BAD_ARGS", `--character must be one of: ${VALID_REPLAY_CHARACTERS.join(", ")}.`);
+    }
+    params.character = ch;
+  }
+  if (options.seed !== undefined && options.seed.length > 0) {
+    const rawTokens = options.seed.flatMap((entry) => entry.split(",").map((s) => s.trim()).filter((s) => s.length > 0));
+    if (rawTokens.length === 0 || rawTokens.length > MAX_ANALYZE_SEEDS) {
+      throw new SpireError("BAD_ARGS", `--seed must provide between 1 and ${MAX_ANALYZE_SEEDS} seeds.`);
+    }
+    params.seeds = rawTokens.map((tok) => parseStrictInt(tok, "--seed", { min: 0 }));
+  }
+  if (options["example-limit"] !== undefined) {
+    params.exampleLimit = parseStrictInt(options["example-limit"], "--example-limit", { min: 1, max: MAX_ANALYZE_EXAMPLE_LIMIT });
+  }
+  if (options["timeout-ms"] !== undefined) {
+    params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_ANALYZE_TIMEOUT_MS });
+  }
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_ANALYZE_TIMEOUT_MS) + 20_000;
+  return await sendIpcRequest(paths.socketPath, "rounds.analyze", { params, timeoutMs: ipcTimeoutMs });
 }
 
 async function handleRoundsWait(options, restPositionals) {
@@ -689,7 +815,11 @@ export async function runCli(argv = process.argv.slice(2)) {
         "min-offers": { type: "string" },
         "table-limit": { type: "string" },
         "schedule-limit": { type: "string" },
-        seed: { type: "string" },
+        seed: { type: "string", multiple: true },
+        phase: { type: "string" },
+        cursor: { type: "string" },
+        "window-size": { type: "string" },
+        "example-limit": { type: "string" },
         json: { type: "boolean", default: false },
       },
     });
@@ -778,11 +908,33 @@ export async function runCli(argv = process.argv.slice(2)) {
     } else if (group === "rounds" && command === "compare") {
       if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
           values["schedule-limit"] !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined ||
-          values.rounds !== undefined || values["timeout-ms"] !== undefined || values["stall-ms"] !== undefined) {
+          values.rounds !== undefined || values["timeout-ms"] !== undefined || values["stall-ms"] !== undefined ||
+          values.phase !== undefined || values.cursor !== undefined || values["window-size"] !== undefined ||
+          values["example-limit"] !== undefined) {
         throw new SpireError("BAD_ARGS", `Unsupported option for 'rounds compare'.\n${USAGE}`);
       }
       commandKey = "rounds.compare";
       result = await handleRoundsCompare(values, rest);
+    } else if (group === "rounds" && command === "replay") {
+      if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
+          values["schedule-limit"] !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined ||
+          values.rounds !== undefined || values["stall-ms"] !== undefined || values["from-round"] !== undefined ||
+          values["to-round"] !== undefined || values.character !== undefined || values["min-offers"] !== undefined ||
+          values["table-limit"] !== undefined || values["example-limit"] !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'rounds replay'.\n${USAGE}`);
+      }
+      commandKey = "rounds.replay";
+      result = await handleRoundsReplay(values, rest);
+    } else if (group === "rounds" && command === "analyze") {
+      if (values.config || values.chrome || values["before-round"] !== undefined ||
+          values["schedule-limit"] !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined ||
+          values.rounds !== undefined || values["stall-ms"] !== undefined || values["from-round"] !== undefined ||
+          values["to-round"] !== undefined || values["min-offers"] !== undefined || values["table-limit"] !== undefined ||
+          values.phase !== undefined || values.cursor !== undefined || values["window-size"] !== undefined) {
+        throw new SpireError("BAD_ARGS", `Unsupported option for 'rounds analyze'.\n${USAGE}`);
+      }
+      commandKey = "rounds.analyze";
+      result = await handleRoundsAnalyze(values, rest);
     } else if (group === "rounds" && command === "wait") {
       if (values.config || values.chrome || values.limit !== undefined || values["before-round"] !== undefined ||
           values["schedule-limit"] !== undefined || values["request-id"] !== undefined || values["key-file"] !== undefined ||

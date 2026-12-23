@@ -17,6 +17,10 @@ import {
   buildRoundProgressReport,
   buildRoundsCompareReport,
 } from "./observer_reports.js";
+import {
+  executeRoundReplay,
+  executeRoundsAnalyze,
+} from "./replay_report.js";
 
 export const controllerSchemaVersion = 1;
 export const controllerMethods = Object.freeze([
@@ -28,6 +32,8 @@ export const controllerMethods = Object.freeze([
   "queryExperimentBehavior",
   "queryRoundsCompare",
   "queryRoundProgress",
+  "queryRoundReplay",
+  "queryRoundsAnalyze",
   "queryExperimentPreview",
   "loadAnalytics",
   "setAuthorizedSeries",
@@ -369,6 +375,34 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     return plainCopy({ status: controllerStatus, ...result });
   }
 
+  async function queryRoundReplay(options = {}) {
+    const { snap, status: controllerStatus } = requireInitializedSnapshot();
+    const result = await executeRoundReplay({
+      replica: snap,
+      options,
+      replayAvailability: (digest) => Boolean(session.replayAvailability?.(digest)),
+      inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
+      signal: closeController.signal,
+      now,
+    });
+    if (closed) throw new Error("Controller session is closed.");
+    return plainCopy({ status: controllerStatus, ...result });
+  }
+
+  async function queryRoundsAnalyze(options = {}) {
+    const { snap, status: controllerStatus } = requireInitializedSnapshot();
+    const result = await executeRoundsAnalyze({
+      replica: snap,
+      options,
+      replayAvailability: (digest) => Boolean(session.replayAvailability?.(digest)),
+      inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
+      signal: closeController.signal,
+      now,
+    });
+    if (closed) throw new Error("Controller session is closed.");
+    return plainCopy({ status: controllerStatus, ...result });
+  }
+
   function queryExperimentPreview(options = {}) {
     const { snap, status: controllerStatus } = requireInitializedSnapshot();
     const revisions = snap.learnedModels ?? [];
@@ -633,6 +667,8 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     queryExperimentBehavior,
     queryRoundsCompare,
     queryRoundProgress,
+    queryRoundReplay,
+    queryRoundsAnalyze,
     queryExperimentPreview,
     loadAnalytics,
     setAuthorizedSeries,
