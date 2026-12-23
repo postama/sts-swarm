@@ -686,6 +686,96 @@ simulator, and never enter live browser replica storage or signing paths.
   format covers bundled checkpoint bytes). Reading prior-engine archives never
   hydrates a current browser replica or supplies a launch/extension checkpoint.
 
+#### Durable Round Watches & Follow-Up Decisions (`spire watches`, `spire events`)
+
+Create daemon-owned watches in `<state-dir>/watches-state.json` (scoped to
+`origin`, `room`, `admin`, and `engineVersion`) so round monitoring survives
+client disconnects and daemon restarts without changing swarm lifecycle state:
+
+```sh
+./swarm/bin/spire watches create SERIES ROUND [--watch-id ID] [--poll-interval-ms 1000] [--timeout-ms 300000] [--stall-ms 30000] [--state-dir /tmp/spire-obs] [--json]
+./swarm/bin/spire watches list [--status active|completed|stalled|paused|canceled|timed_out|watch_canceled] [--series-id SERIES] [--limit 50] [--state-dir /tmp/spire-obs] [--json]
+./swarm/bin/spire watches show WATCH_ID [--state-dir /tmp/spire-obs] [--json]
+./swarm/bin/spire watches cancel WATCH_ID [--reason "..."] [--state-dir /tmp/spire-obs] [--json]
+./swarm/bin/spire events list [--watch-id ID] [--status pending|decided|executed|uncertain] [--kind KIND] [--actionable-only] [--pending-only] [--limit 50] [--state-dir /tmp/spire-obs] [--json]
+./swarm/bin/spire events decide EVENT_ID --action recommend|acknowledge|dismiss [--watch-id ID] [--summary "..."] [--input recommendation.json] [--consumer-id ID] [--state-dir /tmp/spire-obs] [--json]
+```
+
+- **Restart, reconnect & disconnect semantics:** Active watches reload with
+  their original scope and `deadlineAt` after `spire swarm reconnect` or a
+  daemon restart. Disconnected periods never establish a stall or completed
+  work; stall detection resumes from connected progress observations only.
+- **Deduplicated events & budget rejections:** Watches persist one event per
+  terminal transition (`round_completed`, `round_stalled`, `round_paused`,
+  `round_canceled`, `watch_timeout`), and controller `BUDGET_EXCEEDED`
+  rejections persist one `budget_rejected` event keyed by `requestId` without
+  retrying in a loop. `events decide` allows at most one decision per
+  actionable event (replaying an identical decision is idempotent; a
+  conflicting second decision fails with `DECISION_EXISTS`).
+- **Explicit unattended follow-up launch & recovery:** Interactive mode is the
+  default and publishes nothing to the swarm. To allow a bounded follow-up
+  launch on a controller daemon after a `round_completed` event, opt in
+  explicitly on the watch with a bounded `followUpBudget` JSON file
+  (`{ "maxRounds", "maxRunsPerRound", "maxTotalRuns", "maxSimulations" }`
+  within controller limits):
+
+  ```sh
+  ./swarm/bin/spire watches create SERIES ROUND --mode unattended --unattended-opt-in --budget-file followup-budget.json --state-dir /tmp/spire-ctrl --json
+  ./swarm/bin/spire events decide EVENT_ID --watch-id WATCH_ID --action launch --config followup.json --summary "..." --state-dir /tmp/spire-ctrl --json
+  ```
+
+  The daemon persists the decision and deterministic `launchRequestId`
+  (`followup-<hash>`) before invoking the existing controller launch path (no
+  new signing path). If a launch receipt is lost or uncertain, the event and
+  decision are exposed with `uncertain` state (`DECISION_EXECUTION_UNCERTAIN`).
+  To recover without risking a duplicate launch, inspect `spire events list`
+  and re-run the exact same `spire events decide` command (which reconciles
+  through the same `launchRequestId`).
+
+#### Local MCP Server (`spire mcp serve`)
+
+Expose the same daemon IPC operations, report envelopes, bounds, and offline
+archive services over local stdio JSON-RPC 2.0 without booting a second browser
+or spawning per-call CLI subprocesses:
+
+```sh
+./swarm/bin/spire mcp serve --state-dir /tmp/spire-obs --archive-dir /tmp/spire-archive
+```
+
+- **Read-only by default:** Exposes `swarm_status`, `experiments_list`,
+  `experiments_show`, `experiments_behavior`, `experiments_preview`,
+  `rounds_compare`, `rounds_replay`, `rounds_analyze`, `rounds_progress`,
+  `rounds_wait`, `watches_create`, `watches_list`, `watches_show`,
+  `watches_cancel`, `events_list`, `events_decide` (interactive only), and
+  offline `research_list`, `research_show`, and `research_reproduce`.
+- **Optional controller tools:** Pass `--enable-controller` when pointing at a
+  designated controller daemon to additionally expose `experiments_launch`,
+  `experiments_extend`, `experiments_pause`, `experiments_resume`, and
+  unattended follow-up execution. All mutations still enforce daemon
+  authorization, observer-mode rejection (`OBSERVER_MODE`), workload budgets,
+  request IDs, and reconciliation. Key provisioning, daemon start/stop, raw
+  browser evaluation, invitations, cache clearing, cancellation, and final
+  panels remain off MCP.
+- **Example MCP client configuration:**
+
+  ```json
+  {
+    "mcpServers": {
+      "spire-swarm": {
+        "command": "/path/to/sts-optimizer/swarm/bin/spire",
+        "args": [
+          "mcp",
+          "serve",
+          "--state-dir",
+          "/tmp/spire-obs",
+          "--archive-dir",
+          "/tmp/spire-archive"
+        ]
+      }
+    }
+  }
+  ```
+
 #### Repeatable offline research review fixture
 
 To generate a self-contained offline archive (paired comparison with capped and
@@ -755,6 +845,8 @@ node web/preview_cli_test.mjs --headless --skip-build
 node web/ownership_fixture_test.mjs --headless --skip-build
 node web/controller_launch_test.mjs --headless --skip-build
 node web/controller_lifecycle_test.mjs --headless --skip-build
+node web/mcp_cli_parity_test.mjs --headless --skip-build
+node web/watch_decision_test.mjs --headless --skip-build
 node web/control_test.mjs --headless --skip-build
 node web/swarm_workspace_test.mjs --headless --skip-build
 node web/resilience_test.mjs --headless --skip-build

@@ -1879,14 +1879,14 @@ export async function runDaemon(runtimeConfigPath) {
     void pollActiveWatchesOnce();
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
-      payload: { watch },
+      report: { watch },
     });
   }
 
   function handleWatchesList(params) {
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
-      payload: watchStore.listWatches(params ?? {}),
+      report: watchStore.listWatches(params ?? {}),
     });
   }
 
@@ -1903,7 +1903,7 @@ export async function runDaemon(runtimeConfigPath) {
     const { events } = watchStore.listEvents({ watchId: watch.watchId, limit: 100 });
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
-      payload: { watch, events },
+      report: { watch, events },
     });
   }
 
@@ -1913,14 +1913,14 @@ export async function runDaemon(runtimeConfigPath) {
     });
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
-      payload: result,
+      report: result,
     });
   }
 
   function handleEventsList(params) {
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
-      payload: watchStore.listEvents(params ?? {}),
+      report: watchStore.listEvents(params ?? {}),
     });
   }
 
@@ -1988,7 +1988,7 @@ export async function runDaemon(runtimeConfigPath) {
     if (params.action !== "launch") {
       return buildReportResponse({
         statusPayload: currentStatusPayload(),
-        payload: {
+        report: {
           event: rec.event,
           decision: rec.decision,
           idempotentReplay: rec.idempotentReplay,
@@ -1999,7 +1999,7 @@ export async function runDaemon(runtimeConfigPath) {
     if (rec.decision.executionState === "executed") {
       return buildReportResponse({
         statusPayload: currentStatusPayload(),
-        payload: {
+        report: {
           event: rec.event,
           decision: rec.decision,
           launch: rec.decision.launchResult,
@@ -2065,7 +2065,7 @@ export async function runDaemon(runtimeConfigPath) {
       });
       return buildReportResponse({
         statusPayload: currentStatusPayload(),
-        payload: {
+        report: {
           event: updated.event,
           decision: updated.decision,
           launch: launchRes.launch,
