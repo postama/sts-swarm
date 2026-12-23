@@ -20,10 +20,10 @@ instead of merely turning them off behind flags or config options. Writing or
 restoring focused code for a future experiment is cheap; leaving behind dead
 paths, stale workarounds, and complex branching is expensive and error-prone.
 
-Keep PROJECT_SPEC.md at a high level. Update it when the user establishes or
-revises a durable design decision, and distinguish decisions from open
-experiments. Keep implementation details, progress counts, and task logs in more
-appropriate places.
+Make implementation decisions evident in code and tests. Skip standalone
+technical decision records. Keep `PROJECT_SPEC.md` focused on project goals
+and constraints. Keep operator instructions in the relevant README and
+benchmark reports focused on measurements, reproduction steps, and limitations.
 
 Commit frequently in small, atomic, verified commits: one logical change per
 commit (for example, a spec update, a single module/feature with its tests, or
