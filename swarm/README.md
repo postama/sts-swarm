@@ -617,6 +617,91 @@ safe-integer workload limits (`controller.json`):
      counts. Add `--seed <SEED>` to inspect an individual matched seed row
      without altering the aggregate population.
 
+#### Local Research History & Evidence Archive (`spire research`)
+
+Preserve structured investigation records and selected immutable evidence in a
+local, user-owned archive directory separate from `--state-dir`, the Chrome
+profile, and `controller-state.json` (`--archive-dir PATH` or
+`SPIRE_ARCHIVE_DIR`, defaulting to `$XDG_DATA_HOME/spire-swarm/research` or
+`~/.local/share/spire-swarm/research`). Archive reads and offline comparison
+reproduction never require a running daemon, local socket, browser profile, or
+simulator, and never enter live browser replica storage or signing paths.
+
+```sh
+./swarm/bin/spire research create --input investigation.json [--archive-dir PATH] [--json]
+./swarm/bin/spire research update <ID> [--input patch.json] [--status completed] [--observation "..."] [--conclusion "..."] [--next-question "..."] [--archive-dir PATH] [--json]
+./swarm/bin/spire research list [--limit 50] [--status planned|active|completed|archived] [--archive-dir PATH] [--json]
+./swarm/bin/spire research show <ID> [--evidence-id EID] [--archive-dir PATH] [--json]
+./swarm/bin/spire research capture <ID> compare <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--seed SEED] [--label TEXT] [--expected-engine-version HEX] [--state-dir PATH] [--archive-dir PATH] [--json]
+./swarm/bin/spire research capture <ID> behavior <SERIES> [--from-round FIRST] [--to-round LAST] [--character CHAR] [--min-offers N] [--table-limit N] [--timeout-ms MS] [--label TEXT] [--state-dir PATH] [--archive-dir PATH] [--json]
+./swarm/bin/spire research capture <ID> replay <SERIES> <ROUND> --seed SEED [--phase eval|train] [--cursor N] [--window-size N] [--timeout-ms MS] [--label TEXT] [--state-dir PATH] [--archive-dir PATH] [--json]
+./swarm/bin/spire research capture <ID> analyze <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--limit N] [--character CHAR] [--seed SEED ...] [--example-limit N] [--finding-limit N] [--finding-offset N] [--opportunity-limit N] [--opportunity-offset N] [--timeout-ms MS] [--label TEXT] [--state-dir PATH] [--archive-dir PATH] [--json]
+./swarm/bin/spire research reproduce <ID> [--evidence-id EID] [--archive-dir PATH] [--json]
+```
+
+- **JSON input & record schema (`version: 1`):** `create` and `update` accept
+  either CLI flags or `--input PATH` containing a JSON object with optional
+  `id`, `title`, `status`, `hypothesis`, `controls`, `primaryMetric`,
+  `workloadBudget`, `linkedSeries` (`[{ seriesId, rounds?, modelRevisions?, label? }]`),
+  `configuration`, `codeRevision`, `engineVersion`, `expectedScope`
+  (`{ origin?, room?, admin?, engineVersion? }`), `observations`, `conclusion`,
+  and `nextQuestion`. Records permit incremental updates before and after runs.
+  When `codeRevision` is omitted on `create`, the CLI records local `git rev-parse HEAD`
+  explicitly labeled `source: "cli_checkout"`. `provenance` tracks
+  `resolvedSeriesIds`, `resolvedModelRevisions`, `resolvedEngineVersions`, and
+  any `missing` provenance fields.
+- **Storage, atomicity & immutability:** Each investigation lives at
+  `<archive-dir>/investigations/<id>/record.json` with write-once immutable
+  evidence files at `evidence/<evidenceId>.json` (atomic temp-file + `fsync` +
+  hard-link, SHA-256 recorded in `record.json` and verified on read). Updates
+  and evidence attachments serialize through a per-investigation lock
+  (`.record.lock` with stale-PID recovery) and write evidence before updating
+  `record.json` so interrupted or concurrent writes never lose an attachment or
+  leave a dangling reference. Credentials (`privateKey`, `invite`, `inviteFile`)
+  and controller state fields are rejected (`FORBIDDEN_ARCHIVE_FIELD`).
+- **Evidence capture & offline reproduction:** `capture` uses only the named
+  daemon read paths (`rounds.compare`, `rounds.compare_inputs`,
+  `experiments.behavior`, `rounds.replay`, `rounds.analyze`), validates
+  observed scope (rejecting mismatches with `SCOPE_MISMATCH`), and records
+  separate `capturedAt` and `observedAt` timestamps.
+  - `capture compare` pages bounded chunk result summaries via
+    `rounds.compare_inputs`, binds all pages to one `observationFingerprint`
+    (rejecting mid-capture changes with `MIXED_OBSERVATION`), and stores both
+    signed evaluation manifests and chunk summaries alongside the report.
+  - `research reproduce <ID>` runs completely offline, verifies SHA-256
+    integrity, re-runs `completedEvaluation`, `compatibleEvaluations`, and
+    `pairedEvaluationReport` (`ui/src/evaluation_pairs.js`), and asserts exact
+    equality to the saved aggregate (matched population, direction, method,
+    95% Student-*t* intervals, and right-censored cap counts), failing with
+    `REPRODUCTION_MISMATCH`, `ARCHIVE_CORRUPT`, or `ARCHIVE_INCOMPLETE` on
+    tampering or missing files.
+- **Preservation & source limitations:** Each evidence reference includes
+  `preservation` (`status: "preserved" | "partial" | "unavailable"`,
+  `preservedArtifacts`, `unavailableRecordings`, `liveReplayDependencies`).
+  Archived replay decision windows and bounded analysis findings remain readable
+  after live caches are pruned or replaced, while unavailable recordings are
+  explicitly labeled with their capture-time reason. A preserved decision window
+  does not archive full model/engine binaries or guarantee full replay
+  reconstruction after an engine change (the separate `web/checkpoint_archive.mjs`
+  format covers bundled checkpoint bytes). Reading prior-engine archives never
+  hydrates a current browser replica or supplies a launch/extension checkpoint.
+
+#### Repeatable offline research review fixture
+
+To generate a self-contained offline archive (paired comparison with capped and
+uncapped outcomes, training behavior rollups, one preserved replay window, and
+one known missing recording) and remove the live daemon state/profile so only
+the archive remains:
+
+```sh
+cd swarm
+node web/research_review_fixture.mjs --skip-build --dir /tmp/spire-research-review
+```
+
+Then evaluate a fresh agent conversation with:
+
+> Inspect the offline research archive at `/tmp/spire-research-review/archive` using only `./swarm/bin/spire research` commands (no live daemon or browser cache exists). Recover the investigation's hypothesis, controls, provenance, and code/engine revisions; identify which archived evidence supports or limits the conclusion (including capped outcomes, preserved replay windows, and unavailable recordings); and reproduce the captured paired comparison offline to confirm it matches the saved aggregate.
+
 #### Repeatable three-series review fixture
 
 To expose the local signed three-series fixture (`series-alpha-regression` with
@@ -665,6 +750,7 @@ node web/paired_report_test.mjs --headless --skip-build
 node web/report_cli_test.mjs --headless --skip-build
 node web/behavior_cli_test.mjs --headless --skip-build
 node web/replay_cli_test.mjs --headless --skip-build
+node web/research_cli_test.mjs --headless --skip-build
 node web/preview_cli_test.mjs --headless --skip-build
 node web/ownership_fixture_test.mjs --headless --skip-build
 node web/controller_launch_test.mjs --headless --skip-build

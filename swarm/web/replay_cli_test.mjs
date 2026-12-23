@@ -576,10 +576,21 @@ try {
     assert.deepEqual(analyzeAll.json.byCharacter, cmpBefore.json.byCharacter);
     assert.equal(analyzeAll.json.direction, "comparison_minus_baseline");
 
-    // Match dashboard behaviorPatterns() counts & order exactly!
-    assert.equal(analyzeAll.json.findings.length, fixture.expectedFindings.length);
+    // Default findingLimit bounds findings and reports exact total & pagination metadata
+    assert.equal(analyzeAll.json.findingsPagination.total, fixture.expectedFindings.length);
+    assert.equal(analyzeAll.json.findingsPagination.returned, analyzeAll.json.findings.length);
+    assert.equal(analyzeAll.json.findings.length, Math.min(20, fixture.expectedFindings.length));
+    assert.equal(analyzeAll.json.findingsPagination.hasMore, fixture.expectedFindings.length > 20);
+
+    // Fetch all findings with --finding-limit 50 and verify exact dashboard behaviorPatterns() counts & order!
+    const analyzeAllFindings = await runSpire([
+      "rounds", "analyze", fixture.seriesId, "1", "2", "--limit", "4", "--example-limit", "2", "--finding-limit", "50",
+      "--state-dir", obsStateDir, "--json",
+    ]);
+    assert.equal(analyzeAllFindings.code, 0, analyzeAllFindings.stdout);
+    assert.equal(analyzeAllFindings.json.findings.length, fixture.expectedFindings.length);
     for (let i = 0; i < fixture.expectedFindings.length; i++) {
-      const actual = analyzeAll.json.findings[i];
+      const actual = analyzeAllFindings.json.findings[i];
       const expected = fixture.expectedFindings[i];
       assert.equal(actual.id, expected.id);
       assert.equal(actual.pattern, expected.pattern);
